@@ -308,8 +308,8 @@ export const draftPorteur = (d: CreatorDraft): PorteurDArme => {
   return sp ? porteurDeLEspece(sp) : {};
 };
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
-export const draftLevel = (d: CreatorDraft, niveau = 1): CareerLevelData | undefined =>
-  levelsForCareer(d.careerId).find((l) => l.level === niveau);
+export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): CareerLevelData | undefined =>
+  niveauxAuCatalogue(d.careerId, cat).find((l) => l.level === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
  *  (« CT », « F »… ; cf. le champ characteristics de CareerLevelData). SOURCE UNIQUE
@@ -872,15 +872,15 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
 const STATUT_SANS_NIVEAU: Status = { tier: 'bronze', standing: 0 };
 
 /** Le Statut du niveau `niveau` de la carrière choisie, le premier par défaut, ou `STATUT_SANS_NIVEAU`. */
-export function draftStatus(d: CreatorDraft, niveau = 1): Status {
-  const lvl = draftLevel(d, niveau);
+export function draftStatus(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): Status {
+  const lvl = draftLevel(d, niveau, cat);
   return lvl ? lvl.status : STATUT_SANS_NIVEAU;
 }
 /** La bourse — faces et montant d'UN tirage au Statut du niveau `niveau` (le premier par défaut ; le niveau atteint
  *  d'un héros qui entre au-delà, ZI 14 l.57-62), terme fixe de la procédure compris (CRB 016 l.15-21), PUR/déterministe (`d.seed`), jamais une relance (LDB 05 :
  *  un seul jet). La ceinture d'agentivité (`wealthRoll`, geste requis avant affichage) vit dans l'UI. */
-export function draftWealth(d: CreatorDraft, niveau = 1): TirageDeRichesse {
-  const statut = draftStatus(d, niveau);
+export function draftWealth(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): TirageDeRichesse {
+  const statut = draftStatus(d, niveau, cat);
   return rollInitialWealth(statut, fluxDeCreation(d.seed, 'bourse'), procedureDe(d).richesse[statut.tier]);
 }
 /** Pose le geste « Tirer aux dés » de la bourse — FIGÉ (aucune relance, LDB 05 l.578 n'en offre
@@ -900,7 +900,7 @@ export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogue
 }
 
 export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string[] {
-  if (!niveauxAuCatalogue(d.careerId, cat).some((l) => l.level === 1)) return [];
+  if (!draftLevel(d, 1, cat)) return [];
   return emplacementsDeDotation(dotationsDuBrouillon(d, cat))
     .filter((e) => estEmplacementRacine(e) && !emplacementTranche(e, d.trappingChoices ?? {}))
     .map((e) => trappingRefLabel(e.ref, cat));
@@ -1045,7 +1045,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
 };
 
 export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d), level: draftLevel(d), cat });
+  return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d), level: draftLevel(d, 1, cat), cat });
 }
 
 // ── Construction finale ──

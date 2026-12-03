@@ -4,6 +4,8 @@ import { casesDuNiveau } from '../../engine/casesDeCarriere';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { itemFromTrappingById } from '../../engine/items';
+import { ouvrirLeBanc } from '../banc.testkit';
+import { equiperDuPlan } from '../monde/planDuNiveau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { dotationsDuBrouillon, newDraft } from './brouillon';
 
@@ -88,5 +90,42 @@ it('résout le conflit de port avec les qualités du catalogue qui remet les dot
     const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], id, cat);
     expect(dote.items?.map((objet) => [objet.trappingId, objet.equipped]))
       .toEqual([[MANTEAU, gardeLeManteau], [CUIRASSE, true]]);
+  }
+});
+
+it('remet et porte l’équipement d’un plan que seul le catalogue de la partie contient', () => {
+  const id = idDeFixtureSousCatalogue('planDeCarriere', 'plan-prive-dotation', undefined, vide);
+  const avecPlan = catalogueDeTest({
+    ...livre,
+    'plans-de-carriere.json': [{
+      id, type: 'plans-de-carriere', label: 'Plan privé', maison: 'Plan de test.',
+      carriere: { id: CARRIERE }, talents: {}, competences: {}, caracteristiques: {},
+      equipement: { 2: [{ id: CUIRASSE }] },
+    }],
+  });
+  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 2, planDeCarriere: id });
+  for (const [cat, dote] of [[avecPlan, true], [b, false], [avecPlan, true]] as const) {
+    const resultat = equiperDuPlan(heros, fabriqueLocale('plan'), cat);
+    expect(resultat.remise).toEqual(dote ? [{ ref: { id: CUIRASSE } }] : []);
+    if (dote) expect(resultat.heros.items).toEqual([expect.objectContaining({ trappingId: CUIRASSE, equipped: true })]);
+  }
+});
+
+it('coche une possession acquise si elle figure au niveau suivant dans le catalogue actif', () => {
+  const id = idDeFixtureSousCatalogue('creature', 'bete-privee-dotation', undefined, vide);
+  const avecBete = catalogueDeTest({ ...livre, 'careerLevels.json': [
+    niveau(1, []), niveau(2, [{ id, type: 'creature' }]),
+  ] });
+  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const banc = ouvrirLeBanc({ catalogue: avecBete, etat: { party: [heros] } });
+  for (const [cat, cases] of [[avecBete, 1], [b, 0], [avecBete, 1]] as const) {
+    banc.recomposer(cat);
+    banc.setState({ party: [heros], possessions: [] });
+    const uid = banc.actions.ajouterLaPossession({
+      nature: 'bete', ownerId: heros.id, location: { kind: 'avec-son-proprietaire' }, ref: { id }, items: [],
+    });
+    expect(banc.getState().possessions).toEqual([expect.objectContaining({ uid, ref: { id } })]);
+    expect(casesDuNiveau(banc.getState().party[0], CARRIERE, 1)).toBe(cases);
+    expect(casesDuNiveau(heros, CARRIERE, 1)).toBe(0);
   }
 });
