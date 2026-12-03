@@ -1,8 +1,8 @@
 /**
  * LES OPS DU MONDE DE LA TENUE (MyEdO/game#5473, #5474, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4, § 3.6) :
  * ce que `changerDeTenant`, `presenceDeFaction`, `poserAttitude` et `changerDeFaction` écrivent dans l'état
- * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.attitudes`, la faction de la compagnie du groupe dans
- * `Jeu.compagnies`), jamais dans le document d'auteur, et leur refus pur. Joué par le canal des ops du
+ * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.attitudes`, la faction d'une compagnie dans `Jeu.compagnies`,
+ * celle du groupe par défaut, #5753), jamais dans le document d'auteur, et leur refus pur. Joué par le canal des ops du
  * monde (`noyau/opsDuMonde.ts`).
  */
 import type { Get, Set } from './flowTypes';
@@ -16,7 +16,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { tenantDesigne } from '../engine/factions';
-import { avecLaCompagnie } from './compagnies';
+import { avecLaCompagnie, compagnieDeLOp, refusDeLaCompagnieDeLOp } from './compagnies';
 import { t } from '../i18n';
 
 type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
@@ -54,7 +54,7 @@ export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): string | 
     }
     case 'presenceDeFaction': return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? refusDeLaFaction(s, o.faction.id);
     case 'poserAttitude': return refusDeLaFaction(s, o.faction.id) ?? refusDeLaFaction(s, o.relation.faction.id);
-    case 'changerDeFaction': return o.faction === null ? null : refusDeLaFaction(s, o.faction.id);
+    case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null : refusDeLaFaction(s, o.faction.id));
   }
 }
 
@@ -77,7 +77,7 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
       return { ...tel, attitudes: { ...attitudes, [o.faction.id]: { ...attitudes[o.faction.id], [o.relation.faction.id]: o.relation.attitude } } };
     case 'changerDeFaction': {
       const faction = o.faction;
-      return { ...tel, compagnies: avecLaCompagnie(compagnies, s.compagnieDuGroupe, ({ faction: _faction, ...sans }) => (faction === null ? sans : { ...sans, faction: faction.id })) };
+      return { ...tel, compagnies: avecLaCompagnie(compagnies, compagnieDeLOp(o, s), ({ faction: _faction, ...sans }) => (faction === null ? sans : { ...sans, faction: faction.id })) };
     }
   }
 }

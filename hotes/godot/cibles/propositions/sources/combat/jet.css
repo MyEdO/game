@@ -51,7 +51,6 @@
 #jet .dr-du-jet{height:14px;line-height:14px;font-size:12px;letter-spacing:.6px;color:#4a3420;display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
 #jet .dr-du-jet b{font-weight:400;font-size:12px;color:#2a1d12}
 #jet :is([data-place="fenetre/issue-phrase"],[data-place="fenetre/reglage-phrase"])>.glose{padding:0 6px;text-align:center}
-#suites .place>.plaque{width:100%}
 
 
 /* avant le dé, chaque nature à sa place (`PLACES_DU_REGLAGE`, `../rendu.js`) : la sorte du Test en grande ligne, une

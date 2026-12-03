@@ -26,6 +26,8 @@ import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { avecLeMontant } from '../engine/money';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
@@ -37,8 +39,8 @@ export interface GesteDExploration {
 
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
  *  fermée (`marcheOuverte`) ou sans chemin à pied qui y finisse. */
-function marcheVers(s: Jeu, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
-  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins) : null;
+function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
+  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
   return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
 }
@@ -61,7 +63,7 @@ function gestesSansScene(s: Jeu): GesteDExploration[] {
 
 /** Les gestes d'exploration du groupe ; aucun hors exploration ; sans scène, ceux qui ne la lisent pas
  *  (`gestesSansScene`). */
-export function gestesDExploration(s: Jeu): GesteDExploration[] {
+export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
   if (s.mode !== 'exploration') return [];
   const { scene, partyPos } = s;
   if (!scene) return gestesSansScene(s);

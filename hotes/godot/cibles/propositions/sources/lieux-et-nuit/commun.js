@@ -58,7 +58,7 @@ const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = ''
     <div class="qui">${nom({ texte: h.nom, cle: `héros ${h.nom}` })}
       <div class="l2">${sousTitre({ texte: h.car })}${h.max ? `<span class="pv chiffres">${h.pv} / ${h.max}</span>` : ''}</div>
       ${h.max ? vie(h.pv, h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
-      ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true }) : ''}<p>${d.texte}</p></div>` : ''}
+      ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true, marque: true }) : ''}<p>${d.texte}</p></div>` : ''}
       ${d.html ?? ''}
     </div>
   </div>`]; }))), { piece: 'socle', tete: (titre ? ruban(titre) : '') + clouer(4) });
@@ -71,7 +71,7 @@ const hote = ({ id, classe = '', x, y, l, icone, nom, sous, marque, corps = '', 
    sur sa grille (`colonne`) : les services en plein, qui défilent, `pied` en note sous eux, quel qu'en soit le nombre ;
    `suite` : ce qui suit la note dans le même panneau, à sa place */
 const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => cadre('rail', null, null, null, null, 'bois', `
-  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => plaque(n, { icone: i, armee: !!a, prix: compte })).join(''), note: glose({ texte: pied }) })}${suite}
+  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: glose({ texte: pied }) })}${suite}
 `, { tete: ruban(titre), piece });
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
    `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */

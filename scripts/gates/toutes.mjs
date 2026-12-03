@@ -670,6 +670,17 @@ export const ECRIT_LU = {
       'vite (scripts/web/construire-une-page.mjs, lu par projets/malepierre/construire.mjs, #5582, #5205) empaquette la façade du noyau du projet malepierre (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/malepierre/ (`ecritFerme`)',
   },
+  'atelier-pnj:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/atelier-pnj/':
+        'la page de l’Atelier des PNJ et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['atelier-pnj'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`)',
+  },
   'personnage-3d:tests': {
     ecrit: [],
     ecritFerme: {

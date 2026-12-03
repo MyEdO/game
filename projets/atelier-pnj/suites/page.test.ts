@@ -1,0 +1,220 @@
+// @vitest-environment jsdom
+/** La page de l'atelier écrit, à chaque geste, l'entité personnage du PNJ, et montre la fiche que rend le noyau pour
+ *  elle (`ficheEditee` puis `ficheDuCombattant`), ou ses fautes (`fautesDeLEntite`) : dans chaque mode de création et
+ *  pour chaque option ; Mes PNJ gardés, rechargés, une entité fautive écartée, un document v1 refusé, une troupe aux
+ *  ids distincts, l'export réimporté à l'identique. MyEdO/game#5705 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  careersForSpecies,
+  cheminLisible,
+  emptyNarratif,
+  entreeDe,
+  especesOffertes,
+  fautesDeLEntite,
+  ficheDeHerosDuBrouillon,
+  ficheEditee,
+  fillDraftDefaults,
+  listesDeSorts,
+  newDraft,
+  sortsImprimes,
+  withCareer,
+  withSpecies,
+  type SceneEntity,
+} from '../../../src/noyau';
+import { profilsDuBestiaire } from '../atelier';
+import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
+import { cat, choisir, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, POS, presser } from './page.testkit';
+
+const profils = profilsDuBestiaire();
+/** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
+const [profilDEspece, especeDuProfil] = profils.flatMap((p) => {
+  const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
+  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
+  return sp && careersForSpecies(sp, false, cat).length > 1 ? [[p.id, sp] as const] : [];
+})[0];
+const [premiere, suivante] = careersForSpecies(especeDuProfil, false, cat);
+
+beforeEach(() => localStorage.clear());
+
+describe('la page de l’atelier écrit l’entité et montre la fiche du noyau', () => {
+  it.each([profils[0], profils[Math.floor(profils.length / 2)], profils[profils.length - 1]].map((p) => [p.id]))('profil du bestiaire %s', (id) => {
+    const racine = page();
+    choisir(racine, 'profil', id);
+    const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } };
+    montreLaFiche(racine, ent);
+    expect(ecrite(racine)).toEqual(ent);
+  });
+
+  it('montre les fautes d’un personnage hors schéma, et aucune fiche', () => {
+    const racine = page();
+    const id = `${profils[0].id}-hors-du-bestiaire`;
+    choisir(racine, 'profil', id);
+    const fautes = fautesDeLEntite({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } }, cat);
+    expect(fautes.length).toBeGreaterThan(0);
+    const fiche = racine.querySelector('.atelier-corps .fiche')!;
+    expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map((x) => `${cheminLisible(x.lieu)} : ${x.message}`));
+    expect(fiche.querySelector('[data-section]')).toBeNull();
+  });
+
+  it('PNJ de carrière : carrière de départ, Niveau, carrière suivante, menus des carrières de l’espèce', () => {
+    const racine = page();
+    choisir(racine, 'profil', profilDEspece);
+    presser(racine, 'mode', 'carriere');
+    choisir(racine, 'espece', especeDuProfil.id);
+    const offertes = [...racine.querySelector<HTMLSelectElement>('[data-a="carriere"]')!.options].map((o) => o.value);
+    expect(offertes).toEqual(careersForSpecies(especeDuProfil, false, cat).map((c) => c.id));
+    choisir(racine, 'carriere', premiere.id);
+    choisir(racine, 'niveau', '2');
+    presser(racine, 'ajouterCarriere');
+    choisir(racine, 'carriere', suivante.id, 1);
+    const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profilDEspece }, appearance: { species: especeDuProfil.id }, carrieres: { [premiere.id]: 2, [suivante.id]: 1 } };
+    montreLaFiche(racine, ent);
+    expect(ecrite(racine)).toEqual(ent);
+    cocher(racine, 'ignorer', true);
+    expect(racine.querySelector<HTMLSelectElement>('[data-a="carriere"]')!.options.length).toBe(careersForSpecies(especeDuProfil, true, cat).length);
+  });
+
+  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve', () => {
+    const racine = page();
+    presser(racine, 'mode', 'heros');
+    choisir(racine, 'espece', especeDuProfil.id);
+    choisir(racine, 'carriere', premiere.id);
+    const heros = (graine: number) => ficheDeHerosDuBrouillon(fillDraftDefaults(withCareer(withSpecies(newDraft(graine), especeDuProfil.id), premiere.id), 'presentation'), { [premiere.id]: 1 }, cat);
+    const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: heros(0) };
+    montreLaFiche(racine, ent);
+    expect(ecrite(racine)).toEqual(ent);
+    presser(racine, 'retirer');
+    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, heros: heros(1) };
+    montreLaFiche(racine, retire);
+    expect(ecrite(racine)).toEqual(retire);
+  });
+
+  it('options : nom fixé, variation, mutation, possession, sorts d’un lanceur ; re-tirer change l’id', () => {
+    const lanceur = profils.find((p) => {
+      const c = ficheEditee({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: p.id } }, emptyNarratif(), cat);
+      return c && !sortsImprimes(c.porteurDeFiche, cat) && listesDeSorts(c, cat).length;
+    })!;
+    const racine = page();
+    choisir(racine, 'profil', lanceur.id);
+    const sort = racine.querySelector<HTMLSelectElement>('[data-a="ajouterTenu"][data-sorte="sort"]')!.options[1].value;
+    const mutation = racine.querySelector<HTMLSelectElement>('[data-a="ajouterTenu"][data-sorte="mutation"]')!.options[1].value;
+    const possession = racine.querySelector<HTMLSelectElement>('[data-a="ajouterTenu"][data-sorte="possession"]')!.options[1].value;
+    choisir(racine, 'ajouterTenu', sort, 0);
+    choisir(racine, 'ajouterTenu', mutation, 1);
+    choisir(racine, 'ajouterTenu', possession, 2);
+    cocher(racine, 'variation', true);
+    presser(racine, 'retirer');
+    const anonyme: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true }, mutations: [mutation], inventaire: { [possession]: true } };
+    montreLaFiche(racine, anonyme);
+    expect(ecrite(racine)).toEqual(anonyme);
+    choisir(racine, 'nom', 'Nom de test');
+    montreLaFiche(racine, { ...anonyme, label: 'Nom de test' });
+    expect(ecrite(racine)).toEqual({ ...anonyme, id: 'pnj-2', label: 'Nom de test' });
+  });
+});
+
+describe('Mes PNJ', () => {
+  it('garde chaque PNJ neuf à part, sous un id libre ; « Garder » ne remplace que le PNJ rouvert', () => {
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    presser(racine, 'garder');
+    choisir(racine, 'profil', profils[1].id);
+    presser(racine, 'garder');
+    expect(gardes().map((p) => p.entite.creature?.id)).toEqual([profils[0].id, profils[1].id]);
+    expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(2);
+    presser(racine, 'ouvrir');
+    choisir(racine, 'nom', 'Nom de test');
+    presser(racine, 'garder');
+    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test', undefined]);
+  });
+
+  it.each([['statbloc'], ['nom fixé']])('garde une troupe de N PNJ en %s', (cas) => {
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    if (cas === 'statbloc') presser(racine, 'mode', 'statbloc');
+    else choisir(racine, 'nom', 'Nom de test');
+    racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value = '4';
+    presser(racine, 'troupe');
+    expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(4);
+    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe('Troupe de 4 gardée.');
+  });
+
+  it('garde, recharge du stockage, ouvre et supprime', () => {
+    let racine = page();
+    choisir(racine, 'profil', profils[1].id);
+    choisir(racine, 'rencontre', 'Rencontre de test');
+    choisir(racine, 'notes', 'Note de test');
+    presser(racine, 'garder');
+    const garde = gardes();
+    racine = page(localStorage.getItem(CLE_DU_STOCKAGE)!);
+    expect(gardes()).toEqual(garde);
+    expect(racine.querySelector('.mes-pnj [data-rencontre="Rencontre de test"] .garde')).not.toBeNull();
+    presser(racine, 'ouvrir');
+    montreLaFiche(racine, garde[0].entite);
+    expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('Note de test');
+    presser(racine, 'supprimer');
+    expect(gardes()).toEqual([]);
+  });
+
+  it('écarte au chargement une entité fautive, et dit sa faute', () => {
+    const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
+    const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
+    const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 2, pnj: [{ entite: bonne }, { entite: fautive }] }));
+    expect(racine.querySelectorAll('.mes-pnj .garde')).toHaveLength(1);
+    const [faute] = fautesDeLEntite(fautive, cat);
+    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${cheminLisible(faute.lieu)} : ${faute.message}`);
+  });
+
+  it('garde une troupe de N entités aux ids distincts, variées, rangées dans sa rencontre', () => {
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    choisir(racine, 'rencontre', 'Embuscade de test');
+    racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value = '4';
+    presser(racine, 'troupe');
+    const troupe = gardes();
+    expect(new Set(troupe.map((p) => p.entite.id)).size).toBe(4);
+    for (const p of troupe) {
+      expect(p.rencontre).toBe('Embuscade de test');
+      expect(p.entite.combat?.randomChars).toBe(true);
+    }
+    expect(racine.querySelectorAll('.mes-pnj [data-rencontre="Embuscade de test"] .garde')).toHaveLength(4);
+  });
+
+  it('exporte le document, que l’import rend à l’identique ; refuse un document v1', async () => {
+    let exporte = '';
+    window.claude = { use: async () => ({ save: async ({ data }) => { exporte = data; } }) };
+    let racine = page();
+    choisir(racine, 'profil', profils[2].id);
+    choisir(racine, 'rencontre', 'Rencontre de test');
+    presser(racine, 'troupe');
+    const avant = gardes();
+    presser(racine, 'exporter');
+    await expect.poll(() => exporte).not.toBe('');
+    racine = page();
+    const importer = async (texte: string) => {
+      const input = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
+      Object.defineProperty(input, 'files', { value: [new File([texte], 'pnj.json')], configurable: true });
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).not.toBe('');
+    };
+    await importer(exporte);
+    expect(gardes()).toEqual(avant);
+    await importer(JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj: [] }));
+    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(REFUS_DE_LA_VERSION_1);
+    delete window.claude;
+  });
+
+  it('copie le texte et le Markdown de la fiche du noyau', async () => {
+    const copies: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { copies.push(t); } }, configurable: true });
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    presser(racine, 'copierTexte');
+    presser(racine, 'copierMarkdown');
+    await expect.poll(() => copies.length).toBe(2);
+    const f = ficheDuNoyau({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profils[0].id } });
+    expect(copies[0].split('\n')[0]).toBe(f.nom.toUpperCase());
+    expect(copies[1].split('\n')[0]).toBe(`## ${f.nom}`);
+    for (const c of copies) for (const x of f.caracteristiques) expect(c).toContain(`${x.valeur}`);
+  });
+});

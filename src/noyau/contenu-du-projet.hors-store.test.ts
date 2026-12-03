@@ -27,7 +27,7 @@ describe('le contenu du projet', () => {
     expect(banc.getState().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
     const lue = lireSave(texteDeSave(banc), FORMAT) as SaveGame;
     expect('formatDuContenu' in lue.data, 'le format se déclare à l’ouverture, jamais par la save').toBe(false);
-    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 4, formatDuContenu: FORMAT, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } }, () => {}, 0, chargerLaSave(lue).etat);
+    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 4, formatDuContenu: FORMAT, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, () => {}, 0, chargerLaSave(lue).etat);
     try {
       expect(partie.etat().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
       expect(partie.etat().formatDuContenu).toBe(FORMAT);

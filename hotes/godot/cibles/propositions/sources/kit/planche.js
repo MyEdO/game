@@ -32,13 +32,13 @@ const FEUILLES = {
     coinsHorsCombat(), repere(1150, 560, 'coins(ronds, attrs) ↓'),
   ],
   plaques: () => [
-    page('plaques', 24, 22, 1232, 380, 'bois', "plaque(libelle, { survol, armee, fermee, icone, numero, prix, taille })",
-      suite(...[['plaque(\'Attaquer\')', {}], ['{ survol: true }', { survol: true }], ['{ armee: true }', { armee: true }], ['{ fermee: true }', { fermee: true }]].map(([a, o]) => piece(a, plaque('Attaquer', o), 'width:140px')), piece("{ icone: 'epee', prix: '2/-' }", plaque('Acheter', { icone: 'epee', prix: '2/-' }), 'width:190px'),
-        piece("{ taille: 'geste' }", large(96, plaque('Utiliser une compétence', { taille: 'geste' })), 'width:120px'), piece("{ prix: '25 PX' }", plaque('', { prix: '<span class="chiffres">25 PX</span>', taille: 'petite' }), 'width:110px')),
-      suite(...[["{ taille: 'petite' }", {}], ['petite, survol', { survol: true }], ['petite, armee', { armee: true }], ['petite, fermee', { fermee: true }]].map(([a, o]) => piece(a, plaque('Réussite', { taille: 'petite', ...o }), 'width:130px')),
-        piece("plaque(…, { fermee }) + raison(texte)", `<div style="position:relative;display:flex;justify-content:center;margin-top:40px">${plaque('Lancer', { fermee: true })}${raison('Plus de Chance à dépenser.')}</div>`, 'width:220px'),
+    page('plaques', 24, 22, 1232, 380, 'bois', "Kit.plaque(libelle, attrs, { survol, armee, fermee, gauche, icone, numero, prix, taille, bulle })",
+      suite(...[['plaque(\'Attaquer\')', {}], ['{ survol: true }', { survol: true }], ['{ armee: true }', { armee: true }], ['{ fermee: true }', { fermee: true }]].map(([a, o]) => piece(a, Kit.plaque('Attaquer', '', o), 'width:140px')), piece("{ icone: 'epee', prix: '2/-' }", Kit.plaque('Acheter', '', { icone: dessin('epee'), prix: '2/-' }), 'width:190px'),
+        piece("{ taille: 'geste' }", large(96, Kit.plaque('Utiliser une compétence', '', { taille: 'geste' })), 'width:120px'), piece("{ prix: '25 PX' }", Kit.plaque('', '', { prix: '<span class="chiffres">25 PX</span>', taille: 'petite' }), 'width:110px')),
+      suite(...[["{ taille: 'petite' }", {}], ['petite, survol', { survol: true }], ['petite, armee', { armee: true }], ['petite, fermee', { fermee: true }]].map(([a, o]) => piece(a, Kit.plaque('Réussite', '', { taille: 'petite', ...o }), 'width:130px')),
+        piece("{ fermee, bulle: raison(texte) }", `<div style="position:relative;display:flex;justify-content:center;margin-top:40px">${Kit.plaque('Lancer', '', { fermee: true, bulle: raison('Plus de Chance à dépenser.') })}</div>`, 'width:220px'),
         piece("onglets(noms, active)", `<div style="position:relative;width:300px;height:30px">${onglets(['État', 'Charge', 'Cargaison'], 'État')}</div>`)),
-      suite(piece("{ taille: 'appel' }", plaque('Commencer', { taille: 'appel', armee: true, icone: 'route' }), 'width:230px'), piece('{ numero: 2 }', plaque('Parlons.', { numero: 2, classe: 'gauche' }), 'width:190px'),
+      suite(piece("{ taille: 'appel' }", Kit.plaque('Commencer', '', { taille: 'appel', armee: true, icone: dessin('route') }), 'width:230px'), piece('{ numero: 2 }', Kit.plaque('Parlons.', '', { numero: 2, gauche: true }), 'width:190px'),
         ...[['carte(nom, sous, { portrait })', {}], ['{ armee, marque }', { armee: true, marque: 'Action et Mouvement' }], ['{ fermee: true }', { fermee: true }]].map(([a, o]) => piece(a, large(220, carte('Bjorn', 'Chasseur', { portrait: portrait('bjorn', { taille: 'petit' }), ...o })))))),
     page('saisies', 24, 426, 700, 270, 'parchemin', 'bourse(…) · champ(…) — parchemin',
       suite(piece('bourse({ heros, avoir })', large(220, bourse({ heros: 'Bjorn', avoir: '14/-' }))), piece("bourse({ parts, total })", large(300, bourse({ parts: [['Bjorn', '10/-', '14/-'], ['Mira', '5/-', '9/-']], total: '15/-' })))),
@@ -84,7 +84,7 @@ const FEUILLES = {
     issue('Victoire', { action: 'Continuer' }), repere(364, 430, "issue('Victoire', { action })"),
     `<div style="position:absolute;left:364px;top:500px">${Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen')}</div>`,
     apercu({ nom: 'Orc', sous: 'Cible', vers: 'gauche', style: 'left:420px;top:480px;--pointe:30px', corps: `<p style="margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px">300 de large, la pointe vers ce qu’on survole, à 12 de lui.</p>${appel("apercu({ nom, sous, corps, vers: 'gauche' })")}` }),
-    `<div class="action-de-coin" data-piece="action de coin">${plaque('Continuer', { armee: true })}${plaque('Plus tard')}</div>`, repere(1120, 576, 'action de coin ↓'),
+    `<div class="action-de-coin" data-piece="action de coin">${Kit.plaque('Continuer', '', { armee: true })}${Kit.plaque('Plus tard', '')}</div>`, repere(1120, 576, 'action de coin ↓'),
   ],
 };
 /* les titres (#4585) : le cartouche de titre, le ruban, le titre de panneau, l'intertitre et le filet posé au-dessus de

@@ -18,7 +18,8 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
     case 'ligne': return e.texte;
-    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure': return '';
+    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -58,6 +59,9 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
     case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure': return e.critique.rangee.id;
+    case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : '';
+    case 'effondrementDeStructure': return e.structure;
+    case 'chuteDeLaPasserelle': return e.nom;
   }
 }
 

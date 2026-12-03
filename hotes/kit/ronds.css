@@ -1,6 +1,6 @@
 /* Les ronds du kit commun (#5236) : le disque numéroté, les réserves, le médaillon, le sceau, le bouton rond et les
    gestes qui le portent (croix, retour, coins, ouvrir, outil, moins-plus). Une seule source, que `kit.css` et la feuille des maquettes
-   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après `jetons.css`. Cotes et teintes :
+   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après `jetons.css`, avant `plaques.css`. Cotes et teintes :
    `hotes/godot/cibles/propositions/kit.md`. */
 .disque{flex:none;border-radius:50%;box-shadow:0 2px 5px var(--ombre-forte)}
 .disque>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte);font-family:"Grenze Gotisch";font-weight:600;color:var(--ivoire)}
@@ -72,6 +72,8 @@
 .bouton-rond.arme>div{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre))}
 .bouton-rond.ferme{color:var(--eteint);box-shadow:0 3px 6px var(--ombre),0 0 0 1px var(--noir)}
 .bouton-rond.ferme>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%)}
+/* le rond en marque, qui ne se presse pas */
+span.bouton-rond{display:block}
 /* le bouton rond et les gestes qui le portent sont des `<button>` */
 button:is(.bouton-rond,.outil,.retour,.ouvrir){border:0;cursor:pointer;font:inherit}
 button:is(.outil,.retour,.ouvrir){padding:0;color:inherit;background:none}

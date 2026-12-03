@@ -52,7 +52,7 @@ export const roll = (n: number, sides: number, rng: RNG) => {
 
 /** Flux RNG DÉRIVÉ d'une graine racine : un flux par chemin de segments (`${graine}:${segment}…`), si
  *  bien que deux étapes ne se partagent jamais un tirage et qu'un tirage ne dépend pas de ceux d'avant. */
-export function fluxDerive(graine: number, ...segments: readonly (string | number)[]): RNG {
+export function fluxDerive(graine: number, ...segments: readonly (string | number)[]): RNGAGraine {
   return makeRNG(hashSeed([graine, ...segments].join(':')));
 }
 

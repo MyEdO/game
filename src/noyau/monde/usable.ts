@@ -138,7 +138,7 @@ export function actionsAuthorees(ent: SceneEntity, flags: Drapeaux = {}): Action
  * clé `usable.<id>` — l'id est de la LOGIQUE, le libellé de l'AFFICHAGE. Une action sans libellé dont
  * le catalogue n'a pas la clé est refusée à la porte (`actionAuthoreeSchema`).
  */
-export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAuSol = {} }: EtatDesOffres = {}): ActionOfferte[] {
+export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAuSol = {} }: EtatDesOffres = {}, cat: Catalogue = catalogueDuProcessus()): ActionOfferte[] {
   const out: ActionOfferte[] = [];
   for (const [id, cap] of Object.entries(CAPACITES))
     if (cap.offerte(ent)) out.push({ id, label: t(cap.label), origine: 'capacite' });
@@ -146,7 +146,7 @@ export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAu
     out.push({ id: a.id, label: libelleDAction(a), origine: 'authoree' });
   // ASSISE : l'auteur l'ACTIVE sur l'instance (`usable.assise`) et `placesJouables` porte la
   // géométrie du TYPE — deux faits, deux gardes, aucune ne redit l'autre.
-  if (ent.usable?.assise && placesJouables(scene, ent.id).length)
+  if (ent.usable?.assise && placesJouables(scene, ent.id, cat).length)
     out.push({ id: 'sasseoir', label: t('usable.sasseoir'), origine: 'assise' });
   if (objetsAuSol[ent.id]?.[0]) out.push({ id: ACTION_RAMASSER, label: t('usable.ramasser'), origine: 'objet-pose' });
   return out;
@@ -155,13 +155,13 @@ export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAu
 /** Une entité APPELLE-t-elle un geste ? SOURCE UNIQUE de l'affordance (curseur main, halo), du choix
  *  de l'entité qu'un clic sur la CASE traite, et de ce que l'éditeur montre à l'auteur — trois
  *  lectures qui mentiraient séparément. Un décor est utilisable parce qu'il OFFRE quelque chose. */
-export const estUtilisable = (scene: Scene, ent: SceneEntity, etat: EtatDesOffres = {}): boolean =>
-  actionsDe(scene, ent, etat).length > 0;
+export const estUtilisable = (scene: Scene, ent: SceneEntity, etat: EtatDesOffres = {}, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  actionsDe(scene, ent, etat, cat).length > 0;
 
 /** L'entité `ent` a-t-elle un rôle en JEU : départ du groupe, membre d'une rencontre (`enrolledEntityIds` : une monture
  *  chevauchée en est membre, le spawn n'appaire que celles du roster), ou ce qu'elle offre à la scène neuve
  *  (`estUtilisable` : dialogue, marchand, actions, assise). Une telle entité vit dans la zone jouable
  *  (`dansLaZoneJouable`) ; un pur décor peut vivre dehors. Lu par la pose de l'éditeur (`borneALaCarte`) et par la
  *  validation (`validateScene`). #4392 */
-export const aUnRoleEnJeu = (scene: Scene, ent: SceneEntity): boolean =>
-  ent.kind === 'heroStart' || enrolledEntityIds(scene).has(ent.id) || estUtilisable(scene, ent);
+export const aUnRoleEnJeu = (scene: Scene, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  ent.kind === 'heroStart' || enrolledEntityIds(scene).has(ent.id) || estUtilisable(scene, ent, undefined, cat);
