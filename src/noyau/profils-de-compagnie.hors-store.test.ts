@@ -22,6 +22,13 @@ import type { RuleValue } from '../engine/policy';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
+  'reglesOptionnelles.json': [
+    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+  ],
+  'carrieres-aleatoires.json': [{
+    id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Carrières humaines', source: SOURCE,
+    die: { n: 1, sides: 2 }, entries: [{ id: 'chasseur', min: 1, max: 2 }],
+  }],
   'careers.json': (['chasseur', 'alchimiste'] as const).map((id) => ({ id, type: 'careers' as const, label: id, class: { id: 'citadins' as const }, source: SOURCE })),
   'species.json': [{
     id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, family: 'Humains', refChar: 'humain', refCareer: 'humain',
@@ -51,6 +58,7 @@ describe('la frontière du profil de compagnie', () => {
   it.each([
     ['carrière inconnue', avec({ carriere: 'agitateur', plan: undefined }), 'carrière inconnue : agitateur'],
     ['espèce inconnue', avec({ espece: 'humains-tileens' }), 'espèce inconnue : humains-tileens'],
+    ['carrière hors de la colonne privée', avec({ carriere: 'alchimiste', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « alchimiste »'],
     ['plan inconnu', avec({ plan: 'chamane' }), 'plan de carrière inconnu : chamane'],
     ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), 'le plan « alchimiste » ne vise pas la carrière « chasseur »'],
     ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(-1, 0, 0, 0)],

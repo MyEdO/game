@@ -348,28 +348,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .defile.suite{mask-image:linear-gradient(#000 calc(100% - var(--fondu)),transparent)}
 .defile.avant{mask-image:linear-gradient(transparent,#000 var(--fondu))}
 .defile.avant.suite{mask-image:linear-gradient(transparent,#000 var(--fondu),#000 calc(100% - var(--fondu)),transparent)}
-/* fermer un panneau : la croix, en haut à droite */
-.croix{position:absolute;right:22px;top:18px}
-/* quitter un lieu : la pastille de retour, 30 / 34 du coin bas-gauche, son libellé au-dessus d'elle */
-.retour{position:absolute;left:30px;bottom:34px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px}
-/* le libellé d'une sortie ou d'un écran à ouvrir a sa boîte, quelle que soit sa longueur : deux lignes posées sur le rond */
-.retour>span{width:124px;height:36px;display:flex;align-items:flex-end;font-size:14.5px;line-height:18px;color:var(--ivoire)}
-/* hors combat : le journal et le système, 30 / 23 du coin bas-droit */
-#coins{position:absolute;right:30px;bottom:23px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
-/* ouvrir un écran posé sur celui-ci : la pastille du bord droit, à 24 */
-.ouvrir{position:absolute;right:24px;display:flex;align-items:center;justify-content:flex-end;gap:11px}
-.ouvrir span{flex:none;width:124px;text-align:right;font-size:13.5px;color:var(--ivoire);white-space:nowrap}
 /* l'action de coin, qui concerne tout l'écran : une pile de plaques moyennes, 24 / 28 du coin bas-droit, la principale
    au-dessus */
 .action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
 .action-de-coin .plaque{flex:none}
-/* l'outil à libellé */
-.outil{width:88px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.outil span{font-size:11.5px;color:var(--creme-2);white-space:nowrap;letter-spacing:.7px}
-.outil.ouvert span{color:var(--ivoire)}
-/* régler une quantité */
-.moins-plus{display:flex;align-items:center;gap:6px}
-.moins-plus .bouton-rond{box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
 /* la raison d'un refus, ou le détail de ce que le curseur survole : sur une ligne jusqu'à 320, puis à la ligne */
 .bulle-refus{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);width:max-content;max-width:320px;padding:4px 11px 5px;font-family:"Spectral";font-style:italic;font-weight:400;font-size:13px;line-height:17px;letter-spacing:0;white-space:normal;color:var(--encre);box-shadow:0 6px 14px var(--ombre),0 0 0 1px var(--contour),inset 0 0 14px var(--brou);border-radius:2px;z-index:4}
 .bulle-refus::before{content:"";position:absolute;left:calc(50% - 5px);bottom:-5px;width:9px;height:9px;background:var(--parchemin);transform:rotate(45deg);translate:var(--pointe,0) 0;box-shadow:2px 2px 0 var(--contour)}
@@ -407,17 +389,3 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .fond.bois .champ>b.vide{color:var(--eteint)}
 .fond.bois .curseur-texte{background:var(--ivoire)}
 
-/* le bouton rond, après les pièces qui le placent : menu, petit, moyen, grand, maitre ; repos, survol, armé, fermé */
-.bouton-rond{flex:none;border-radius:50%;padding:3px;color:var(--or);box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour)}
-.bouton-rond>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 2px 5px var(--ombre-forte)}
-.bouton-rond.menu{width:20px;height:20px;padding:2px}
-.bouton-rond.petit{width:34px;height:34px;padding:3px}
-.bouton-rond.moyen{width:44px;height:44px;padding:4px}
-.bouton-rond.grand{width:52px;height:52px;padding:4px}
-.bouton-rond.maitre{width:92px;height:92px;padding:5px}
-.bouton-rond b{font-family:"Grenze Gotisch";font-weight:600;font-size:18px;color:var(--ivoire)}
-.bouton-rond.survol{box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour),0 0 8px var(--halo)}
-.bouton-rond.arme{color:var(--encre);box-shadow:0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
-.bouton-rond.arme>div{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre))}
-.bouton-rond.ferme{color:var(--eteint);box-shadow:0 3px 6px var(--ombre),0 0 0 1px var(--noir)}
-.bouton-rond.ferme>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%)}

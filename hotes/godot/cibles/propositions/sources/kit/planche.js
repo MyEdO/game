@@ -18,18 +18,18 @@ const marques = (matiere) => [
 ];
 const FEUILLES = {
   boutons: () => [
-    page('ronds', 24, 22, 1060, 234, 'bois', "rond(contenu, taille, { survol, arme, ferme })",
-      suite(...TAILLES.map((t) => piece(`rond('epee', '${t}')`, rond('epee', t)))),
-      suite(piece("rond('epee')", rond('epee')), piece('{ survol: true }', rond('epee', 'moyen', { survol: true })), piece('{ arme: true }', rond('epee', 'moyen', { arme: true })), piece('{ ferme: true }', rond('epee', 'moyen', { ferme: true })), piece("rond(2, 'petit')", rond(2, 'petit')),
+    page('ronds', 24, 22, 1060, 234, 'bois', "Kit.rond(contenu, libelle, attrs, taille, { survol, arme, ferme })",
+      suite(...TAILLES.map((t) => piece(`rond(epee, …, '${t}')`, Kit.rond(dessin('epee'), 'Attaquer', '', t)))),
+      suite(piece("rond(epee, …, 'moyen')", Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen')), piece('{ survol: true }', Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen', { survol: true })), piece('{ arme: true }', Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen', { arme: true })), piece('{ ferme: true }', Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen', { ferme: true })), piece("rond(2, …, 'petit')", Kit.rond(2, 'Deux', '', 'petit')),
         piece("moinsPlus({ entre })", moinsPlus({ entre: '<b class="chiffres">3</b>' })), piece('moinsPlus({ moins: false, entre })', moinsPlus({ moins: false, entre: '<b class="chiffres">0</b>' })))),
-    page('outils', 24, 280, 1040, 146, 'bois', "outil(nom, libelle, { ouvert, ferme, taille })",
-      suite(piece("outil('carte', 'Carte')", outil('carte', 'Carte')), piece('{ ouvert: true }', outil('carte', 'Carte', { ouvert: true })), piece('{ ferme: true }', outil('carte', 'Carte', { ferme: true })), piece("{ taille: 'grand' }", outil('carte', 'Carte', { taille: 'grand' })))),
+    page('outils', 24, 280, 1040, 146, 'bois', "Kit.outil(dessin, libelle, attrs, { ouvert, ferme, taille })",
+      suite(piece("outil(carte, 'Carte', '')", Kit.outil(dessin('carte'), 'Carte', '')), piece('{ ouvert: true }', Kit.outil(dessin('carte'), 'Carte', '', { ouvert: true })), piece('{ ferme: true }', Kit.outil(dessin('carte'), 'Carte', '', { ferme: true })), piece("{ taille: 'grand' }", Kit.outil(dessin('carte'), 'Carte', '', { taille: 'grand' })))),
     page('medaillons', 24, 450, 1060, 130, 'bois', "medaillon(nom, { taille, ferme, inerte, vise })",
       suite(...['grand', 'moyen', 'petit'].map((t) => piece(t === 'grand' ? "medaillon('carte')" : `{ taille: '${t}' }`, medaillon('carte', { taille: t }))), piece('{ vise: true }', medaillon('carte', { vise: true })), piece('{ ferme: true }', medaillon('carte', { ferme: true })), piece('{ inerte: true }', medaillon('carte', { inerte: true })))),
-    croix(), repere(1110, 30, 'croix() →'),
-    `<div style="position:absolute;top:300px;right:0">${ouvrir('La carte', 'carte', 1)}</div>`, repere(1088, 352, "ouvrir('La carte', 'carte', 1)"),
-    retour('Quitter la planche'), repere(180, 664, "← retour('Quitter la planche')"),
-    coins(), repere(1150, 560, 'coins() ↓'),
+    Kit.croix(dessin('croix'), 'data-piece="fermer"'), repere(1110, 30, 'croix(…) →'),
+    `<div style="position:absolute;top:300px;right:0">${Kit.ouvrir('La carte', dessin('carte'), 'data-piece="ouvrir-1"')}</div>`, repere(1088, 352, "ouvrir('La carte', carte, attrs)"),
+    Kit.retour('Quitter la planche', dessin('sortie'), 'data-piece="retour"'), repere(180, 664, "← retour('Quitter la planche', sortie, attrs)"),
+    coinsHorsCombat(), repere(1150, 560, 'coins(ronds, attrs) ↓'),
   ],
   plaques: () => [
     page('plaques', 24, 22, 1232, 380, 'bois', "plaque(libelle, { survol, armee, fermee, icone, numero, prix, taille })",
@@ -78,11 +78,11 @@ const FEUILLES = {
   /* les pièces d'un écran de gestion et d'une issue : leur place est celle de leur gabarit (`../../dispositions.md`) */
   annonces: () => [
     cartouche({ icone: 'carte', nom: 'La planche', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre' }),
-    croix(),
+    Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     signets([{ nom: 'Tests', compte: 11 }, { nom: 'Combat', compte: 22, marque: true }, { nom: 'Destin & Résistance', compte: 1 }, { nom: 'Voyage', compte: 32, marque: true }], 'Combat'),
     repere(1096, 262, "signets(sections, 'Combat')"),
     issue('Victoire', { action: 'Continuer' }), repere(364, 430, "issue('Victoire', { action })"),
-    `<div style="position:absolute;left:364px;top:500px">${rond('epee')}</div>`,
+    `<div style="position:absolute;left:364px;top:500px">${Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen')}</div>`,
     apercu({ nom: 'Orc', sous: 'Cible', vers: 'gauche', style: 'left:420px;top:480px;--pointe:30px', corps: `<p style="margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px">300 de large, la pointe vers ce qu’on survole, à 12 de lui.</p>${appel("apercu({ nom, sous, corps, vers: 'gauche' })")}` }),
     `<div class="action-de-coin" data-piece="action de coin">${plaque('Continuer', { armee: true })}${plaque('Plus tard')}</div>`, repere(1120, 576, 'action de coin ↓'),
   ],

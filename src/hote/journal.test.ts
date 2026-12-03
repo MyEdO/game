@@ -13,6 +13,8 @@ import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, t
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
 import { inanimateCombatant } from '../engine/inanimate';
+import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure, type CritiqueDeStructure } from '../engine/structureCritical';
+import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -394,6 +396,34 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     const rangee: CritiqueDuNavire = { localisation: 'coque', rangee: 'rangee-de-test' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeNavire`
     const phrase: EntreeDuJournal = { sorte: 'critiqueDeNavire', critique: 'Critique navire (coque) : Coque abîmée.' };
+    expect([rangee, phrase]).toHaveLength(2);
+  });
+});
+
+describe('le journal rédige un Critique de Structure (#4574)', () => {
+  /** Un Critique de Structure dont la rangée est un id que le Codex ne connaît pas : il se dit tel quel. */
+  const critique = (sur: Partial<CritiqueDeStructure> = {}): EntreeDuJournal =>
+    ({ sorte: 'critiqueDeStructure', critique: { rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'rangee-de-test' }, ...sur } });
+
+  it('chaque forme dit sa rangée, Triviale ou Effondrement, ponctuée une fois (AA 10 l.116-127)', () => {
+    expect(redigerLEntree(critique())).toBe('Critique de Structure : rangee-de-test.');
+    expect(redigerLEntree(critique({ triviale: true }))).toBe('Critique de Structure : rangee-de-test (Triviale).');
+    expect(redigerLEntree(critique({ effondree: true }))).toBe('Critique de Structure : rangee-de-test — Effondrement !');
+    expect(redigerLEntree(critique({ rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'rangee !' } }))).toBe('Critique de Structure : rangee !');
+    expect(tonDeLEntree(critique())).toBe('neutre');
+  });
+
+  it('chaque rangée de la table livrée se dit par son libellé, au tirage', () => {
+    const cat = catalogueDuProcessus();
+    const lignes = tableDesCritiquesDeStructure(cat).map((r) => redigerLEntree({ sorte: 'critiqueDeStructure', critique: lireCritiqueDeStructure(r.min, cat).critique }));
+    expect(lignes).toEqual(tableDesCritiquesDeStructure(cat).map((r) => `Critique de Structure : ${r.label}${r.trivial ? ' (Triviale).' : r.destroyed ? ' — Effondrement !' : '.'}`));
+  });
+
+  it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
+    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const rangee: CritiqueDeStructure = { rangee: 'secouee' };
+    // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeStructure`
+    const phrase: EntreeDuJournal = { sorte: 'critiqueDeStructure', critique: 'Critique de Structure : Secouée.' };
     expect([rangee, phrase]).toHaveLength(2);
   });
 });

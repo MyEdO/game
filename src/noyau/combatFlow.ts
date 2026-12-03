@@ -344,7 +344,12 @@ import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesE
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, structureAimCell, ramVsNonDoor } from '../engine/structures';
-import { lireCritiqueDeStructure, structureCollapseLog, type StructureCriticalResolved } from '../engine/structureCritical';
+import {
+  CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
+  lireCritiqueDeStructure,
+  structureCollapseLog,
+  type StructureCriticalResolved,
+} from '../engine/structureCritical';
 import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import {
   actorIn,
@@ -2714,20 +2719,23 @@ export function applyStructureCriticalToTarget(
   };
   const rolled = rollTableStep(table, battleRng(), { get });
   const outcome = lireCritiqueDeStructure(rolled.die, catalogue);
-  if (!outcome.entry.trivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 07 l.79
-  if (outcome.destroyed) target.effondree = true; // AA 10 l.127
-  const auteur = ctx.attackerId ?? null;
-  applyOps(target, [{ op: 'wounds' as const, amount: outcome.wounds }].filter((op) => op.amount > 0), {
-    idNeuf: forgerUnId, rng: battleRng(), auteurId: auteur, catalogue,
+  if (!outcome.critique.triviale) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 07 l.79
+  if (outcome.critique.effondree) target.effondree = true; // AA 10 l.127
+  const applique = applyOps(target, [{ op: 'wounds' as const, amount: outcome.wounds }].filter((op) => op.amount > 0), {
+    idNeuf: forgerUnId, rng: battleRng(), auteurId: ctx.attackerId ?? null, catalogue,
   });
-  log.push(...outcome.log.map((l) => ligneDeTexte(l)));
-  if (outcome.note) log.push(ligneDeTexte(outcome.note, { rattache: true })); // effets verbatim sur les personnes (débris/Tests), non simulés
+  // Le Critique, puis ce qu'il a appliqué, puis les effets verbatim sur les personnes (débris/Tests), non simulés.
+  const tete: EntreeDuJournal = { sorte: 'critiqueDeStructure', critique: outcome.critique };
+  const note = outcome.note ? [ligneDeTexte(outcome.note, { rattache: true })] : [];
+  log.push(tete);
+  for (const l of applique) log.push({ ...l, rattache: true });
+  log.push(...note);
   if (target.kind === 'heros' || ctx.attackerKind === 'heros') {
     // Étape à TABLE de la séquence : `table` DÉCLARE le tirage (id de ligne stable, dé naturel/effectif),
-    // `reveal` porte le rendu détaillé partagé (qui inflige → arme → victime).
-    const lignesDeLaTable = rolled.lines.map((l) => ligneDeTexte(l));
+    // `reveal` porte le rendu détaillé partagé (qui inflige → arme → victime), les faits appliqués vont à l'étape.
+    const lignesRevelees = [tete, ...note];
     const entry: RevealEntry = {
-      kind: 'critique', title: tr('step.critiqueStructure'), dice: rolled.roll, lines: lignesDeLaTable,
+      kind: 'critique', title: tr('step.critiqueStructure'), dice: rolled.roll, lines: lignesRevelees,
       subjectId: target.id, actorId: ctx.attackerId, weapon: ctx.weapon, details: [],
     };
     // Étape poussée DÉJÀ tirée : le mint fait descendre l'enjeu à la ligne atteinte (`stakeAtTableRow`
@@ -2735,7 +2743,7 @@ export function applyStructureCriticalToTarget(
     pushTableDone(set, {
       id: `cons-critique-de-structure-${target.id}-${target.criticalWounds ?? 0}-${rolled.roll}`,
       kind: 'critique', actorId: target.id, icon: 'journal/critique', label: dataLabel(entry.title),
-      table, result: rolled, reveal: entry, outcome: recapDe(lignesDeLaTable),
+      table, result: rolled, reveal: entry, outcome: recapDe(lignesRevelees), faits: faitsDe(applique),
       stake: enjeuDeCombatSousCatalogue('structure-critique', undefined, catalogue),
     }, catalogue);
   }
@@ -10477,15 +10485,13 @@ export const TABLES = {
       const tables = new Map<string, TableStepDef>();
       const structure = cat['structure-criticals.json'];
       if (structure) {
+        const rows = tableDesCritiquesDeStructure(cat);
         tables.set(STRUCTURE_CRIT_TABLE, {
           label: dataLabel(structure.label),
           die: structureCriticalsDie(cat),
-          rows: tableDesCritiquesDeStructure(cat),
-          lines: (die) => {
-            const { log, note } = lireCritiqueDeStructure(die, cat);
-            return note ? [...log, note] : log;
-          },
-          entryCategory: 'structureCriticals',
+          rows,
+          lines: (die) => [findTableEntry(rows, die).label],
+          entryCategory: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
         });
       }
       if (cat['artillery-misfire.json']) {

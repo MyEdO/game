@@ -667,11 +667,6 @@ const V8C5: Site[] = [
     apres: t('social.statusMod', { beg: t('social.fragBegging'), side: 'Bronze<Argent', sign: '+', mod: 10 }),
   },
   {
-    site: 'structureCritical.ts — Critique de Structure (Blessures supplémentaires en fragment)',
-    avant: `Critique de Structure : ${'Mur lézardé'}${` — ${2} Blessure(s)`}${''}.`,
-    apres: t('structCrit.line', { label: 'Mur lézardé', suite: t('structCrit.fragWounds', { n: 2 }), collapse: '' }),
-  },
-  {
     site: 'structureCritical.ts — Effondrement → brèche (fonction de PRODUCTION)',
     avant: "La palissade s'effondre — une brèche s'ouvre.",
     apres: structureCollapseLog(fixtureText('La palissade')),
@@ -774,8 +769,8 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(18);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(22);
-    expect(TOUS.length).toBe(119);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(21);
+    expect(TOUS.length).toBe(118);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

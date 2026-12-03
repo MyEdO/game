@@ -54,6 +54,7 @@ export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJourn
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export type { CritiqueDuCombattant } from '../engine/critical';
 export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
+export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';

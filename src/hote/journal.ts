@@ -6,7 +6,7 @@ import {
   CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type CritiqueDuCombattant, type CritiqueDuNavire, type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -42,6 +42,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'fiasco': return texteDuTirage(e.tirage);
     case 'critique': return texteDuCritique(e.critique);
     case 'critiqueDeNavire': return texteDuCritiqueDeNavire(e.critique);
+    case 'critiqueDeStructure': return texteDuCritiqueDeStructure(e.critique);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -271,6 +272,12 @@ function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   return ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase);
 }
 
+/** La ligne d'un Critique de Structure : sa rangée, Triviale ou Effondrement. AA 10 l.116-127 */
+function texteDuCritiqueDeStructure(c: CritiqueDeStructure): string {
+  const phrase = t('structCrit.line', { label: refLabel(c.rangee.category, { id: c.rangee.id }) });
+  return ponctuee(c.effondree ? t('structCrit.effondree', { phrase }) : c.triviale ? t('structCrit.triviale', { phrase }) : phrase);
+}
+
 /** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
@@ -335,12 +342,12 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 }
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
- *  pour un dé, pour un tirage, pour une Blessure critique et pour un Critique de coque. */
+ *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque et pour un Critique de Structure. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure': return 'neutre';
   }
 }
 
