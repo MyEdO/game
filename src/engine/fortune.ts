@@ -1,7 +1,7 @@
 import { fortuneMax } from './talentEffects';
 import type { CauseDuDeces, Combatant } from './types';
 import type { Applique } from './faits';
-import { basculerHorsDeCombat, COND, hasCondition, poserInconscient, purgerEtats, sortirDeLaRencontre } from './conditions';
+import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
 
 /**
  * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
@@ -61,7 +61,7 @@ export function survivreParLeDestin(c: Combatant, auteur: string | null, enRenco
   c.fate = fate - 1;
   purgerEtats(c, (x) => x.id === COND.hemorragique, a);
   c.wounds.current = Math.max(1, c.wounds.current);
-  if (!hasCondition(c, COND.inconscient)) poserInconscient(c, auteur);
+  poserInconscientSiAbsent(c, auteur);
   if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur);
   return true;
 }
