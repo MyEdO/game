@@ -1,17 +1,17 @@
 import type { WallPart } from '../../../data/schemas/structureAppearance.types';
-import type { StructureAppearanceDef } from '../../../data';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { entreeDeLaCollection, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import type { WallSeg } from '../scene';
-import { structureAppearances } from '../../../data';
 import { shade } from '../../../lib/ombrage';
 import { apparenceDuSegment, facadeAppearance, facadeRegit, type FacadeEdge } from '../facades';
 import { catalogEntry, MISSING_ID, MISSING_TONE, MISSING_TONE_DARK } from './missing';
 import { RELIEF_PART_KEYS } from '../../../data/schemas/defs/structureAppearance';
 
-const MAP: Record<string, EntreeVivante<StructureAppearanceDef>> = Object.fromEntries(structureAppearances.map((s) => [s.id, s]));
+type ApparenceDeStructure = EntreeVivante<Catalogue['structureAppearance.json'][number]>;
 
 /** Entrée de REPLI VISIBLE (#877) : un mur au ton d'alarme, jamais l'apparence d'une autre structure. */
-const MISSING: EntreeVivante<StructureAppearanceDef> = {
+const MISSING: ApparenceDeStructure = {
   id: MISSING_ID,
   type: 'structureAppearance',
   label: 'Apparence absente du catalogue',
@@ -23,33 +23,32 @@ const MISSING: EntreeVivante<StructureAppearanceDef> = {
 /** Apparence d'une structure par id. `id` absent = INTENTIONNEL (aucune structure posée) → mur nu.
  *  Un `id` PRÉSENT mais SANS entrée dans `structureAppearance.json` est une donnée à corriger (#832) :
  *  repli VISIBLE + avertissement DEV, jamais l'identité d'une autre apparence. */
-export function structureAppearance(id?: string): EntreeVivante<StructureAppearanceDef> {
-  if (!id) return MAP['plain'];
-  return catalogEntry((cle) => MAP[cle], id, 'structure', MISSING);
+export function structureAppearance(id: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ApparenceDeStructure {
+  return catalogEntry((cle) => entreeDeLaCollection(cat['structureAppearance.json'] ?? [], cle, cat), id || 'plain', 'structure', MISSING);
 }
 
 /** Apparence d'un mur d'arête — SOURCE UNIQUE iso + POV : override visuel, puis structure, sinon mur
  *  nu. L'apparence est une DONNÉE de la carte ; la hauteur n'y entre pas (#1180). */
-export function wallApp(seg: WallSeg): EntreeVivante<StructureAppearanceDef> {
-  return structureAppearance(apparenceDuSegment(seg));
+export function wallApp(seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): ApparenceDeStructure {
+  return structureAppearance(apparenceDuSegment(seg), cat);
 }
 
 /** Apparence de la façade authorée `id` (`noyau/monde/facades`) : celle de son mur, sous l'id de la façade ; une
  *  apparence de structure si `id` n'est pas une façade. */
-export function facadeStructureAppearance(id?: string): EntreeVivante<StructureAppearanceDef> {
+export function facadeStructureAppearance(id: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ApparenceDeStructure {
   const definition = facadeAppearance(id);
-  if (!definition) return structureAppearance(id);
-  return { ...structureAppearance(definition.wallAppearance), id: definition.id };
+  if (!definition) return structureAppearance(id, cat);
+  return { ...structureAppearance(definition.wallAppearance, cat), id: definition.id };
 }
 
 /** Croisée de repli (def SANS bloc `window`) = celle de `plain` (DONNÉE JSON : teinte de la vitre) —
  *  jamais un littéral de couleur (garde-fou renderer). C'est un repli de PART absente sur une def
  *  RÉELLE, pas le repli d'un id inconnu : celui-là est le ton d'alarme de `noyau/monde/volume/missing.ts` (#877). */
-const defaultWindow = () => structureAppearance('plain').window;
+const defaultWindow = (cat: Catalogue) => structureAppearance('plain', cat).window;
 
 /** Couleur de base d’une partie de mur dans la palette servie à Godot. Elle vient des champs de
  *  l’apparence et de leurs replis (`?? face` pour une apparence incomplète). */
-export function wallPartColor(app: EntreeVivante<StructureAppearanceDef>, part: WallPart): string {
+export function wallPartColor(app: ApparenceDeStructure, part: WallPart, cat: Catalogue = catalogueDuProcessus()): string {
   switch (part) {
     case 'face': case 'parapet': case 'linteau': return app.face;
     case 'panneau': return app.wood?.inset ?? app.face;
@@ -62,7 +61,7 @@ export function wallPartColor(app: EntreeVivante<StructureAppearanceDef>, part: 
     case 'vantail': return app.door?.leaf ?? app.wood?.inset ?? app.window?.frame ?? shade(app.face, 0.78);
     case 'vantail-planche': return app.door?.plank ?? app.wood?.skirt ?? app.post;
     case 'poignee': return app.door?.handle ?? app.cap ?? app.wood?.cap ?? app.face;
-    case 'vitre': return app.window?.glass ?? defaultWindow()?.glass ?? app.face;
+    case 'vitre': return app.window?.glass ?? defaultWindow(cat)?.glass ?? app.face;
     case 'meneau': return app.window?.mullion ?? app.wood?.frame ?? app.post;
     case 'poteau': return app.post;
     case 'joint': return app.detail?.courses?.joint ?? app.post;
@@ -128,7 +127,7 @@ const estSurchargeable = (part: WallPart): part is (typeof RELIEF_PART_KEYS)[num
  *  (apparence × partie) comme l'est sa couleur (`wallPartColor`). `wallM` = épaisseur de la matière
  *  pleine du mur (`wallMatterM`). 0 = la partie reste un PLAN unique, au plan médian du mur (le carreau
  *  d'une croisée). */
-export function wallPartDepthM(app: EntreeVivante<StructureAppearanceDef>, part: WallPart, wallM: number): number {
+export function wallPartDepthM(app: ApparenceDeStructure, part: WallPart, wallM: number): number {
   const relief = wallPartRelief(part);
   if (relief.famille === 'matiere') return wallM;
   const surchargeable = estSurchargeable(part);
@@ -138,6 +137,6 @@ export function wallPartDepthM(app: EntreeVivante<StructureAppearanceDef>, part:
 
 /** Apparence d'une ARÊTE de mur du rendu web (`wallGeometry` de `walls.ts`), résolue en sa def : la façade authorée sur
  *  l'arête l'emporte tant que le segment ne pose ni structure ni override (`facadeRegit`), sinon `wallApp` (#1180). */
-export function edgeAppearance(facade: FacadeEdge | undefined, seg: WallSeg): EntreeVivante<StructureAppearanceDef> {
-  return facadeRegit(facade, seg) ? facadeStructureAppearance(facade.appearance) : wallApp(seg);
+export function edgeAppearance(facade: FacadeEdge | undefined, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): ApparenceDeStructure {
+  return facadeRegit(facade, seg) ? facadeStructureAppearance(facade.appearance, cat) : wallApp(seg, cat);
 }

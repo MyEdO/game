@@ -7,6 +7,7 @@ import {
   retraitDuMonde,
   toitsDuMonde,
   toitsLeves,
+  volumeDepuis,
   volumeDuMonde,
   type MorceauDuMonde,
   type RetraitDuMonde,
@@ -37,6 +38,7 @@ import { buildOpaque } from '../vision';
 import { capsSolid } from './floors';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { catalogueDuBanc } from '../../banc.testkit';
+import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -80,6 +82,36 @@ const teinteAuSommet = (matiere: string, sommet: { x: number; y: number; z: numb
 };
 
 describe('volumeDuMonde (#3476)', () => {
+  it('refait les poses, les couleurs et les morceaux sur la même scène quand le catalogue change', () => {
+    const scene = marche();
+    scene.entities.push({ id: 'table-du-banc', kind: 'prop', decor: { id: 'table' }, pos: { x: 0, y: 0 } });
+    const catalogue = (color: string, hM: number) => catalogueDeTest({
+      'terrains.json': [
+        { id: 'plancher', type: 'terrains', label: 'Plancher du banc', maison: 'Sol du banc d’essai', swatch: '#111111', walkable: true, priority: 1, stops: {} },
+      ],
+      'materials.json': [
+        { id: 'bois-chene', type: 'materials', label: 'Bois du banc', domain: 'prop', color, roughness: 0.6, metalness: 0 },
+      ],
+      'props.json': [
+        { id: 'table', type: 'props', label: 'Table du banc', volume: { capIdentite: 'S', primitives: [
+          { kind: 'box', center: { xM: 0, yM: 0, hM: hM / 2 }, size: { xM: 0.5, yM: 0.5, hM }, material: 'bois-chene' },
+        ] } },
+      ],
+    });
+    const a = catalogue('#220011', 0.5);
+    const b = catalogue('#004422', 1);
+    const premier = volumeDepuis(scene, null, undefined, a);
+    const repris = volumeDepuis(scene, premier.etat, undefined, b);
+    const morceauPose = (volume: VolumeDuMonde) => volume.morceaux.find(({ cle }) => cle.startsWith('pose/'))!;
+
+    expect(posesDesDecors(scene, a).map(({ prop }) => prop)).toEqual(['table']);
+    expect(morceauPose(premier.volume).positions).not.toEqual(morceauPose(repris.volume).positions);
+    expect(morceauPose(premier.volume).couleurs).not.toEqual(morceauPose(repris.volume).couleurs);
+    expect(repris.volume).toEqual(volumeDepuis(scene, null, undefined, b).volume);
+    expect(volumeDuMonde(scene, undefined, a)).toEqual(premier.volume);
+    expect(volumeDuMonde(scene, undefined, b)).toEqual(repris.volume);
+  });
+
   it('trois sommets par triangle : trois nombres par position et par normale, quatre par couleur opaque, trois nombres de case par triangle', () => {
     for (const m of volumeDuMonde(marche()).morceaux) {
       expect(m.positions.length % 9).toBe(0);
