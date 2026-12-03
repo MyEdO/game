@@ -12,10 +12,10 @@ import type { PorteurDeStatut } from '../../engine/social';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
-import type { IdDePretire } from '../designations';
+import type { IdDeCompagnie, IdDeHerosPlace, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
-import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
+import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree, type OptionsDeRecrutement } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
@@ -226,10 +226,18 @@ export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId
 /** L'intention qui fait entrer un brouillon engagé au groupe. */
 export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' | 'remplacerLeHeros' }>;
 
-/** L'intention qui fait entrer au groupe le brouillon `d`, son entrée de roster sous l'id `idDeLEntree` : le héros
- *  ajouté sous cet id (`recruterLeHeros`), ou, en édition, en place du héros `heroId`, qui garde son id et désigne son
- *  entrée par `idDeRoster` quand elle porte un autre id (`remplacerLeHeros`). */
-export function intentionDEngagement(d: CreatorDraft, idDeLEntree: IdDeHerosDuRoster, heroId?: string): IntentionDEngagement {
+/** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
+ *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options`. */
+export type EntreeDeLEngagement =
+  | { idDeLEntree: IdDeHerosDuRoster; heroId?: string }
+  | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement };
+
+/** L'intention qui fait entrer le brouillon `d` par `entree` : levé dans sa compagnie sous un id neuf, ou ajouté au groupe
+ *  sous l'id de son entrée de roster (`recruterLeHeros`), ou, en édition, en place du héros `heroId`, qui garde son id et
+ *  désigne son entrée par `idDeRoster` quand elle porte un autre id (`remplacerLeHeros`). */
+export function intentionDEngagement(d: CreatorDraft, entree: EntreeDeLEngagement): IntentionDEngagement {
+  if ('compagnie' in entree) return { type: 'recruterLeHeros', args: [{ brouillon: d }, entree.compagnie, entree.options] };
+  const { idDeLEntree, heroId } = entree;
   if (!heroId) return { type: 'recruterLeHeros', args: [{ brouillon: d, id: idDeLEntree }] };
   return { type: 'remplacerLeHeros', args: [heroId, { brouillon: d, id: heroId, ...(idDeLEntree === heroId ? {} : { idDeRoster: idDeLEntree }) }] };
 }
@@ -237,4 +245,14 @@ export function intentionDEngagement(d: CreatorDraft, idDeLEntree: IdDeHerosDuRo
 /** L'intention qui renvoie du groupe le héros `heroId`. */
 export function intentionDeRenvoi(heroId: string): Intention {
   return { type: 'renvoyerLeHeros', args: [heroId] };
+}
+
+/** L'intention qui lie le héros `heroId` à son patron `patronId`, ou l'en délie (`null`). */
+export function intentionDAffectationAuPatron(heroId: IdDeHerosPlace, patronId: IdDeHerosPlace | null): Extract<Intention, { type: 'affecterAuPatron' }> {
+  return { type: 'affecterAuPatron', args: [heroId, patronId] };
+}
+
+/** L'intention qui crée une compagnie nommée `label`. */
+export function intentionDeCreationDeCompagnie(label: string): Extract<Intention, { type: 'creerLaCompagnie' }> {
+  return { type: 'creerLaCompagnie', args: [label] };
 }

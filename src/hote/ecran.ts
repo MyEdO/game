@@ -59,6 +59,14 @@ import {
   gestesDeLObjet,
   libelleDuDepot,
   porteurParId,
+  membreParId,
+  placeDuHeros,
+  buildAdvancementView,
+  niveauSuivant,
+  offresDeCarac,
+  offresDeCompetence,
+  offresDeTalent,
+  refKey,
   locationLabel,
   refLabel,
   TITRE_DE_LA_NUIT,
@@ -108,6 +116,7 @@ import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
+  bouton,
   elementsDesGestes,
   ligne,
   resume,
@@ -131,6 +140,7 @@ import {
   type Touche,
   TOUCHES_RAPIDES,
 } from './elements';
+import { zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
 /**
  * @contrat Vue
@@ -138,7 +148,9 @@ import {
  *
  * Une zone vide n'a rien à montrer : hors combat, les zones `combat.*` ; en combat, `exploration.gestes` ; sans
  * fenêtre, les zones `fenetre.*` ; sans conversation, ou sous une fenêtre, les zones `dialogue.*` ; sans fiche, les
- * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`.
+ * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`. Le Compendium que
+ * l'hôte tient en panneau (`PanneauDeLHote`) ajoute ses zones (`ZonesDuCompendium`, sans atelier :
+ * `zonesDeConsultation`) et `compendium.gestes` ; sans lui, elles sont absentes.
  *
  * Chaque élément porte son `type` (sa forme de donnée, jamais une fenêtre), son `id`, stable dans sa zone, son `ton`
  * quand il dit un texte (`neutre`, `reussite`, `echec`, `alerte` : une variation du thème de l'hôte) et ses textes,
@@ -161,7 +173,7 @@ import {
  * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
  * le porte aussi.
  */
-export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
+export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDuCompendium> {
   /** le titre de la fenêtre qui tient la main. */
   'fenetre.titre': Ligne[];
   /** l'étape de séquence quand elle n'est pas le titre, et le nom de qui tient la main quand aucun jet du corps ne
@@ -289,7 +301,10 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
    * description au détail ; Possessions, chaque possession en bouton qui la nomme, son nombre quand il y en a
    * plusieurs, les équipées d'abord (une arme : tenue dans le set actif) ; il la choisit, `{ fiche }` portant son
    * `objet`, la choisie pressée la laisse ; puis une puce par nature de ses mentions (`mention/<nature>`), la nature
-   * au libellé, ses mentions et leur nombre en valeur.
+   * au libellé, ses mentions et leur nombre en valeur ; Progression, d'un membre du groupe : ses PX en puce, puis
+   * chaque groupe d'offres de sa vue d'avancement sous son titre en ligne (`groupe/<groupe>`), Caractéristiques,
+   * Compétences, Talents, Niveau suivant, chaque offre en entité : ses points, son coût, puis le bouton qui joue son
+   * achat, refusé avec sa raison.
    */
   'fiche.sections': Entite[];
   /** le livre et la page du profil dont le combattant est l'instance, en puce qui ouvre le Compendium sur ce livre
@@ -305,6 +320,9 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
    * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter.
    */
   'fiche.objet': Entite[];
+  /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
+   *  ouvert. */
+  'compendium.gestes'?: Bouton[];
 }
 
 type Combat = NonNullable<Projection['combat']>;
@@ -1432,6 +1450,7 @@ const SECTIONS_DU_STATBLOC = {
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
+  progression: 'ecran.statbloc.progression',
 } as const;
 
 /** Une entrée nommée du profil en puce (`terme`), le premier paragraphe de sa description au détail. */
@@ -1443,8 +1462,9 @@ const entrees = (id: string, liste: readonly EntreeDeLaFiche[]): Puce[] => liste
  *  porte ; ses Traits et ses Mutations ; ses Compétences, la valeur de leur Test, leur Caractéristique et leurs
  *  Augmentations au détail, par nom ; ses Talents et leur niveau ; ses sorts ; ses prières ; chacune de ses
  *  possessions en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`) ; la choisie, pressée,
- *  se laisse ; puis ses mentions, une puce par nature. Le premier paragraphe d'une description au détail. */
-function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
+ *  se laisse ; puis ses mentions, une puce par nature ; la progression d'un membre du groupe (`progressionDeLaFiche`).
+ *  Le premier paragraphe d'une description au détail. */
+function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   return {
     attaques: f.armes.map((a, i) => ({
@@ -1479,7 +1499,42 @@ function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<key
         }),
       ...f.mentions.map((m) => puce(`mention/${m.nature}`, m.titre, m.mentions.map((x) => (x.nombre > 1 ? t('ecran.fiche.possession', { libelle: x.libelle, nombre: x.nombre }) : x.libelle)).join(', '))),
     ],
+    progression: progressionDeLaFiche(etat, f.id),
   };
+}
+
+/** Une offre de la vue d'avancement en entité de nom `nom` : ses points en puce quand elle en a (`points`, `null` :
+ *  aucun), son coût en PX, puis le bouton `libelle` qui joue son geste, refusé avec sa raison. */
+const entiteDOffre = (id: string, nom: string, points: { cle: 'augmentations' | 'pris'; valeur: number } | null, cout: number | null, o: GesteFermable, libelle: string): Entite => ({
+  type: 'entite', id, ton: 'neutre', nom, elements: [
+    ...(points ? [puce('points', t(`ecran.progression.${points.cle}`), String(points.valeur))] : []),
+    puce('cout', t('ecran.progression.cout'), cout === null ? null : t('ecran.px', { px: cout })),
+    boutonDeGeste('acheter', libelle, o.geste, o.refus),
+  ],
+});
+
+/** La progression du héros `id` de la compagnie (`placeDuHeros`), lu en jeu (`membreParId`), vide pour un autre
+ *  porteur : ses PX, puis les offres de
+ *  sa vue d'avancement (`buildAdvancementView`), chaque groupe sous son titre : ses Caractéristiques
+ *  (`offresDeCarac`), ses Compétences (`offresDeCompetence`) et ses Talents (`offresDeTalent`) de carrière, chacun en
+ *  entité qui l'achète (`entiteDOffre`), et le niveau suivant de sa carrière (`niveauSuivant`), qui y passe. */
+function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
+  const heros = placeDuHeros(etat, id) && membreParId(etat, id);
+  if (!heros) return [];
+  const vue = buildAdvancementView(etat, heros);
+  const acheter = t('ecran.progression.acheter');
+  const groupe = (cle: string, titre: string, offres: Entite[]): Element[] => (offres.length ? [ligne(`groupe/${cle}`, titre), ...offres] : []);
+  const suivant = niveauSuivant(vue);
+  return [
+    puce('experience', t('ecran.experience'), String(vue.xp)),
+    ...groupe('caracteristiques', t('ecran.progression.caracteristiques'), offresDeCarac(vue).map((o) =>
+      entiteDOffre(`carac/${o.id}`, o.label, { cle: 'augmentations', valeur: o.points }, o.cout, o, acheter))),
+    ...groupe('competences', t('ecran.statbloc.competences'), offresDeCompetence(vue).map((o) =>
+      entiteDOffre(`competence/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'augmentations', valeur: o.points }, o.cout, o, acheter))),
+    ...groupe('talents', t('ecran.statbloc.talents'), offresDeTalent(vue).map((o) =>
+      entiteDOffre(`talent/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'pris', valeur: o.possede }, o.cout, o, acheter))),
+    ...groupe('niveau', t('ecran.progression.niveau'), suivant ? [entiteDOffre('niveau', suivant.label, null, suivant.cost, suivant, t('ecran.progression.passer'))] : []),
+  ];
 }
 
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
@@ -1553,7 +1608,7 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
 function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLEcran, 'fiche.porteur' | 'fiche.gestes' | 'fiche.profil' | 'fiche.sections' | 'fiche.source' | 'fiche.objet'> {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
   if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
-  const sections = sectionsDeLaFiche(f, ouverte);
+  const sections = sectionsDeLaFiche(etat, f, ouverte);
   return {
     'fiche.porteur': [porteurDeLaFiche(etat, f)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
@@ -1566,7 +1621,7 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
 }
 
 /** Les zones de l'écran de la partie `etat`, de sa projection `p`, de la fenêtre qui tient la main `fenetre`, du
- *  panneau que l'hôte tient ouvert `panneau` : la fiche ou la création (`zonesDeLaCreation`), du roster `roster` que
+ *  panneau que l'hôte tient ouvert `panneau` : la fiche, la création (`zonesDeLaCreation`) ou le Compendium, du roster `roster` que
  *  l'hôte montre au groupe à composer et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
  *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
 export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
@@ -1613,6 +1668,10 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
+    ...(panneau && 'compendium' in panneau ? {
+      ...zonesDeConsultation(panneau.compendium.session),
+      'compendium.gestes': [bouton('fermer', t('ecran.compendium.fermer'), { compendium: null })],
+    } : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };
 }

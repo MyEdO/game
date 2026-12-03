@@ -9,10 +9,8 @@ import {
   articleDuCatalogue,
   encombrement,
   gabaritDObjet,
-  libelleDEtat,
   maladies,
   nomDeCarriere,
-  nomDeSort,
   sequelles,
   souillure,
   type Combatant,
@@ -21,7 +19,9 @@ import {
   causesDEtat,
   formatMoney,
   refusDuMontant,
+  refLabel,
   t,
+  texteDeLEtat,
   toBrass,
   ICON_DEFS,
   type IconId,
@@ -63,7 +63,7 @@ export function voieLisible(h: Porteur): { nom: string; signe: string; apercu: A
   const nom = voie.nom.replace(/^[^(]*\(|\)$/g, '');
   const s = SIGNES_DE_VOIE[voie.spec];
   const signe = s ? `<i class="signe-de-voie" style="--teinte:${s.teinte}" aria-label="${esc(nom)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.trace}</svg></i>` : '';
-  return { nom, signe, apercu: { nom: voie.nom, nature: voie.talent === 'magie-des-arcanes' ? 'Collège de magie' : 'Culte', ...(voie.sorts.length ? { texte: voie.sorts.map((s) => nomDeSort(s.id)).join(' · ') } : {}) } };
+  return { nom, signe, apercu: { nom: voie.nom, nature: voie.talent === 'magie-des-arcanes' ? 'Collège de magie' : 'Culte', ...(voie.sorts.length ? { texte: voie.sorts.map((s) => refLabel('spells', { id: s.id })).join(' · ') } : {}) } };
 }
 /** La carrière d'un héros et, pour un lanceur, son Collège ou son dieu : « Pyromancien · Feu », « Prêtre guerrier · Ulric ». */
 export function carriereDe(h: Porteur): string {
@@ -80,7 +80,7 @@ const mesure = (libelle: string, valeur: string, dessous: string) => ligne({ lib
 export const ligneDeVie = (c: Combatant) => mesureDesBlessures(Math.max(0, c.wounds.current), c.wounds.max);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
 export const causeDEtat = (c: Combatant, e: Combatant['conditions'][number]): string => causesDEtat(c, e).join(' ') || 'Cause non précisée.';
-export const etats = (c: Combatant) => (c.conditions.length ? `<div class="etats">${c.conditions.map((e) => `<span class="etiquette rectangle cire"${apercuDe({ nom: libelleDEtat(e.id, e.value), nature: 'État', texte: causeDEtat(c, e) })}>${esc(libelleDEtat(e.id, e.value))}</span>`).join('')}</div>` : '');
+export const etats = (c: Combatant) => (c.conditions.length ? `<div class="etats">${c.conditions.map((e) => `<span class="etiquette rectangle cire"${apercuDe({ nom: texteDeLEtat(e.id, e.value), nature: 'État', texte: causeDEtat(c, e) })}>${esc(texteDeLEtat(e.id, e.value))}</span>`).join('')}</div>` : '');
 
 /** Le séjour d'un héros, à la place de sa vie : son bâtiment, les jours qui restent, et la jauge du séjour écoulé. */
 export const sejourDe = ({ ou, reste, total }: J.Sejour) =>
@@ -92,7 +92,7 @@ function ligneDEtat(h: J.Heros, visee: Visee | undefined, meilleur: boolean): st
   const c = h.c;
   const s = h.sejour;
   const dit = visee ? `${esc(visee.competence)} ${visee.cible} · <b class="chiffres">${visee.chances}\u00a0%</b>`
-    : c.conditions.length ? esc(c.conditions.map((e) => libelleDEtat(e.id, e.value)).join(', '))
+    : c.conditions.length ? esc(c.conditions.map((e) => texteDeLEtat(e.id, e.value)).join(', '))
       : s ? `<span class="revient">de retour dans ${s.reste} jour${s.reste > 1 ? 's' : ''}</span>`
         : !J.valide(h) ? 'hors de combat'
           : sequelles(c).length ? `<span class="marque">${sequelles(c).length > 1 ? `${sequelles(c).length} séquelles` : esc(sequelles(c)[0].label)}</span>`
@@ -116,7 +116,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
   const s = h.sejour;
   const identite: Apercu = {
     nom: c.label, nature: [carriereDe(h), r?.nom, h.espece].filter(Boolean).join(' · '),
-    texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
+    texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   return carte({
     nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"`,

@@ -450,8 +450,8 @@ export const ECRIT_LU = {
   },
   'test:recette': {
     ecrit: [],
-    lit: ['scripts/recette/', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'package.json'],
-    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve',
+    lit: ['scripts/recette/', 'scripts/web/', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'package.json'],
+    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir()',
   },
   typecheck: {
     ecrit: [],
@@ -673,6 +673,17 @@ export const ECRIT_LU = {
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/chroniques/construire.mjs, #5582, #5584) empaquette la façade du noyau du projet chroniques (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/chroniques/ (`ecritFerme`)',
+  },
+  'malepierre:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/malepierre/':
+        'la page du projet malepierre et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/malepierre/construire.mjs, #5582, #5205) empaquette la façade du noyau du projet malepierre (`partie.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/malepierre/ (`ecritFerme`)',
   },
   'personnage-3d:tests': {
     ecrit: [],

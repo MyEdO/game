@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addCondition, COND, poserInconscientDeSaignement, poserEtatAAuteur } from '../../../../src/engine/conditions';
 import { disponible, nouvellePartie, partir, type Heros } from '../jeu';
-import { causesDEtat, libelleDEtat, poserLesReglesDuRoguelite } from '../noyau';
+import { causesDEtat, poserLesReglesDuRoguelite, texteDeLEtat } from '../noyau';
 import { carteDeHeros, causeDEtat, etats } from './pieces';
 import { ecranDeLExpedition } from './lieux';
 
@@ -45,10 +45,10 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
     poserEtatAAuteur(h.c, COND.inconscient, 1, null);
     addCondition(h.c, COND.sonne, 2);
     const fiche = apercus(etats(h.c)).map((a) => JSON.parse(a) as { nom: string; texte: string });
-    expect(fiche.map((a) => a.nom)).toEqual(h.c.conditions.map((e) => libelleDEtat(e.id, e.value)));
+    expect(fiche.map((a) => a.nom)).toEqual(h.c.conditions.map((e) => texteDeLEtat(e.id, e.value)));
     for (const a of fiche) expect(a.texte, a.nom).not.toBe('');
     const carte = JSON.parse(apercus(carteDeHeros(h, false))[0]) as { texte: string };
-    for (const e of h.c.conditions) expect(carte.texte).toContain(`**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(h.c, e)}`);
+    for (const e of h.c.conditions) expect(carte.texte).toContain(`**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(h.c, e)}`);
   });
 });
 

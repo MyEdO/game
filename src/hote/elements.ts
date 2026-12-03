@@ -17,6 +17,7 @@ import type {
   LigneSousLeNom,
   PageDeCreation,
   PlanMisEnPage,
+  SessionDuCompendium,
 } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
@@ -94,9 +95,13 @@ export interface FicheOuverte { porteur: string; objet?: string }
 /** La création d'un héros qu'un hôte tient : son brouillon et la page ouverte. Un état de l'hôte, jamais de la partie. */
 export interface CreationOuverte { brouillon: CreatorDraft; page: PageDeCreation }
 
-/** Le panneau qu'un hôte tient ouvert par-dessus la partie, un seul à la fois : la fiche d'un combattant ou la
- *  création d'un héros ; `null` sans panneau. */
-export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuverte } | null;
+/** Le Compendium qu'un hôte tient en panneau : sa session, et la fiche d'où un renvoi l'a ouvert, que sa fermeture
+ *  rouvre (`null` sans elle). Un état de l'hôte, jamais de la partie. */
+export interface CompendiumOuvert { session: SessionDuCompendium; fiche: FicheOuverte | null }
+
+/** Le panneau qu'un hôte tient ouvert par-dessus la partie, un seul à la fois : la fiche d'un combattant, la
+ *  création d'un héros ou le Compendium ; `null` sans panneau. */
+export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuverte } | { compendium: CompendiumOuvert } | null;
 
 /** Un geste de la création : l'ouvrir sur un brouillon neuf, jouer un geste de son brouillon, aller à une page,
  *  engager le héros dans le groupe. */
@@ -115,12 +120,13 @@ export type EntreeDeLAccueil = 'jouer' | 'reprendre' | 'salon' | 'combat' | 'ate
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
  *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : la ferme), un
- *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, l'id du scénario de test à démarrer
+ *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
+ *  le ferme), l'id du scénario de test à démarrer
  *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
  *  roster de l'hôte (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' };
 
 /**
  * @contrat Vue

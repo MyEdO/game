@@ -22,7 +22,7 @@ import {
   PRIERE_DE_SOIN,
   ARMURES_DE_LA_FORGE,
 } from './src/jeu';
-import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeSort, nomDeTalent } from './src/noyau';
+import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent, refLabel } from './src/noyau';
 
 export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', import.meta.url));
 
@@ -30,7 +30,7 @@ const nomme = (nom: string, id: string): string => `${nom} (${id})`;
 const objet = (id: string): string => nomme(articleDuCatalogue(id).label, id);
 /** Le prix d'un acte de l'hospice à un palier : en CO, gratuit, ou un tiret s'il n'y est pas pratiqué. */
 const prixALHospice = (co: number | null): string => (co == null ? '–' : co ? formatMoney(enCouronnes(co)) : 'gratuit');
-const sort = (id: string): string => nomme(nomDeSort(id), id);
+const sort = (id: string): string => nomme(refLabel('spells', { id }), id);
 const competence = (cle: string): string => { const [id, spec] = cle.split(':'); return nomme(nomDeCompetence(spec ? { id, spec } : { id }), cle); };
 const talent = (ref: { id: string; spec?: string }): string => nomme(nomDeTalent(ref), ref.spec ? `${ref.id}:${ref.spec}` : ref.id);
 const creatures = (ids: readonly string[]): string => ids.map((id) => nomme(nomDeCreature(id), id)).join(' + ');
