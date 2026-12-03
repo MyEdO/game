@@ -129,12 +129,15 @@ type EntreeNommable = Readonly<Record<string, unknown>> & { readonly id: string 
 const entreeDeCollection = (collection: unknown, id: string, cat: Catalogue): EntreeNommable | undefined =>
   Array.isArray(collection) ? entreeDeLaCollection<EntreeNommable>(collection, id, cat) : undefined;
 
+export function entreeDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, id: string, cat: Catalogue): EntreeNommable | undefined {
+  const { fichier } = lireCleDEspace(SOURCES_DE_SPECS[source].univers);
+  const d = DATASET_DE_L_ESPACE[fichier];
+  return d && entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
+}
+
 /** Libellé d'un id dans l'univers de la source de spécialisation. */
 export function libelleDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, specId: string, cat: Catalogue): string {
-  const decl = SOURCES_DE_SPECS[source];
-  const { fichier } = lireCleDEspace(decl.univers);
-  const d = DATASET_DE_L_ESPACE[fichier];
-  return libelleDeSource(decl, (id) => d && entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat))(specId);
+  return libelleDeSource(SOURCES_DE_SPECS[source], (id) => entreeDeSpecSource(source, id, cat))(specId);
 }
 
 /** Libellé de spécialisation sous le catalogue passé. */

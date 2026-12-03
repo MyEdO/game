@@ -6,15 +6,18 @@
 import { describe, it, expect } from 'vitest';
 import { ciblesDAnimositeAcquise, traitAcquis } from './psychology';
 import { ciblePsy } from './psych/ciblage';
-import { findGroupById } from '../data';
+import { catalogueDu } from './catalogueDu';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
+const cat = catalogueDeTest(livreDe(catalogueDu({})));
 const humain = { groups: ['humain'] };
 const tueur = (groups: string[], p: { traits?: { id: string; hidden?: boolean }[] } = {}) => ({ id: 'tueur', groups, ...p });
 const groupes = (...ids: string[]) => ids.map((id) => ciblePsy.groupe(id));
 
 describe('ciblesDAnimositeAcquise — le tueur de la Race du porteur (ADE II 09 l.15)', () => {
   it('ses sous-groupes seulement, dans l’ordre de `groups.json`, le premier par défaut', () => {
-    expect(findGroupById('humain')?.race).toBe(true);
+    expect(entreeDe('groups', 'humain', cat)?.race).toBe(true);
     expect(ciblesDAnimositeAcquise(humain, tueur(['soldat', 'humain', 'criminel']))).toEqual({
       candidats: groupes('criminel', 'soldat'),
       parDefaut: ciblePsy.groupe('criminel'),
@@ -32,6 +35,18 @@ describe('ciblesDAnimositeAcquise — le tueur de la Race du porteur (ADE II 09 
 });
 
 describe('ciblesDAnimositeAcquise — le tueur d’une autre Race (ADE II 09 l.15)', () => {
+  it('l’ordre des Groupes et la Race par défaut viennent du catalogue reçu', () => {
+    const variante = catalogueDeTest({ 'groups.json': [
+      { type: 'groups', id: 'soldat', label: 'Soldats' },
+      { type: 'groups', id: 'nain', label: 'Nains' },
+      { type: 'groups', id: 'mort-vivant', label: 'Morts-vivants', race: true },
+    ] });
+    expect(ciblesDAnimositeAcquise(humain, tueur(['nain', 'mort-vivant', 'soldat']), variante)).toEqual({
+      candidats: groupes('soldat', 'nain', 'mort-vivant'),
+      parDefaut: ciblePsy.groupe('mort-vivant'),
+    });
+  });
+
   it('sa Race ou ses sous-groupes, la Race par défaut (Q16 A, #3045)', () => {
     expect(ciblesDAnimositeAcquise(humain, tueur(['soldat', 'nain']))).toEqual({
       candidats: groupes('nain', 'soldat'),
