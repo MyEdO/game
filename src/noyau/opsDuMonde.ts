@@ -1,8 +1,10 @@
 /**
- * Ops du MONDE : des ops que le noyau retire de la liste qui les porte, joue une fois sur l'état du monde, ou sur les
- * héros que la liste vise (`ContexteDuMonde.heros`), puis rend le reste à `applyOps` (qui les laisse inertes). Composé
- * par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée du Tableau des Événements
- * (`noyau/interludeFlow.ts`). Celles de la tenue et du déplacement se jouent sans référent.
+ * Ops du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) : des ops que le noyau retire de la liste qui les porte, joue une
+ * fois sur l'état du monde, ou sur les héros que la liste vise (`ContexteDuMonde.heros`), puis rend le reste à `applyOps`
+ * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée du Tableau
+ * des Événements (`noyau/interludeFlow.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
+ * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique.ts`). Celles de la tenue et du déplacement se jouent
+ * sans référent.
  * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22 ; LDB 75 l.11
  */
 import type { Get, Set } from './flowTypes';
@@ -18,6 +20,7 @@ import {
   estOpDeLaTenue,
   estOpDeDeplacement,
   estOpDuMarche,
+  estOpDuMonde,
   estOpDuPaiementEnObjets,
   resolveFormula,
   type GameOp,
@@ -34,13 +37,8 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
 import { crediterLesPx } from './partyFlow';
+import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
-
-/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
- *  dieu tiré, de la tenue ou du déplacement. */
-export const estOpDuMonde = (o: GameOp): boolean =>
-  estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o) || estOpDIntermede(o) || estOpDePx(o) || estOpDeTirageDeDivinite(o)
-  || estOpDeLaTenue(o) || estOpDeDeplacement(o);
 
 /** L'op du monde `o` se joue-t-elle sur les héros que la liste vise (`ContexteDuMonde.heros`) : de l'intermède ou des
  *  PX ? */
@@ -87,7 +85,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
 function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): LigneDuMonde[] {
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
-  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, h, ctx.rng), ctx.label);
+  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), ctx.label);
   if (estOpDuMarche(o)) {
     return alterLeMarche(get, set, o, nomDeSource({ label: ctx.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, ctx.rng))), ctx.rng);
   }

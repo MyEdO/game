@@ -7,7 +7,20 @@ import { VUE_DE_BASE } from '../planches.mjs'
 import { FIL_DE_LA_PAGE_MS, WEBGL_LOGICIEL, servir } from '../servir.mjs'
 import { consoleGuard, evaluate, launchSession, poserFichier, sleep, waitFor } from '../../../scripts/recette/lib.mjs'
 
-export { ATTENTE_ECHUE, clic, evaluate, geste, molette, realKey, realKeyDown, realKeyUp, shot, sleep, waitFor } from '../../../scripts/recette/lib.mjs'
+export {
+  ATTENTE_ECHUE,
+  clic,
+  evaluate,
+  geste,
+  molette,
+  realKey,
+  realKeyDown,
+  realKeyUp,
+  setViewport as fenetre,
+  shot,
+  sleep,
+  waitFor,
+} from '../../../scripts/recette/lib.mjs'
 
 /** Le champ de fichier que la page pose au choix d'un fichier (`hotes/godot/pont/fichier.ts`). */
 const CHAMP_DU_FICHIER = 'input[data-fichier]'

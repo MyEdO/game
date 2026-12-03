@@ -35,7 +35,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
-import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuPaiementEnObjets, tirerLaTable,
+import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { valeurAuxDes } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
@@ -143,7 +143,7 @@ import {
   totalDesBourses,
   porteursDeLaCotisation,
 } from './bourseFlow';
-import { estOpDuMonde, exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, seJoueSurLesHerosVises, type ContexteDuMonde } from './opsDuMonde';
+import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, seJoueSurLesHerosVises, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { computeStateVisible } from './visionState';
@@ -1138,8 +1138,9 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
- *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : `flowSchema` n'en
- *    prouve pas le placement.
+ *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
+ *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
+ *    placement.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -1269,15 +1270,6 @@ export function messageCibleHorsScene(e: { label?: string; on?: EffectOp['on'] }
     + 'Une scène vise `party`, `hero` (+ `heroId`), `navire`, `membreAuHasard`, le `testeur` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
 }
 
-/** Le refus d'une op de NAVIRE posée sur une autre cible que `navire` : elle n'y aurait aucun effet. */
-function messageOpDuNavireHorsNavire(e: { on?: EffectOp['on']; ops: readonly GameOp[] }): string | undefined {
-  const ops = e.ops.filter(estOpDuNavire).map((o) => o.op);
-  const on = genreDeCible(e.on) ?? 'party';
-  return ops.length && on !== 'navire'
-    ? t('eff.opDuNavireHorsNavire', { on, ops: ops.join(', ') })
-    : undefined;
-}
-
 /** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (le testeur y est cuit en héros). */
 const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'testeur'] satisfies CibleDEffetDeScene[];
 
@@ -1289,18 +1281,6 @@ function messageOpDesHerosHorsDesHeros(e: { on?: EffectOp['on']; ops: readonly G
   return ops.length && !CIBLES_DES_HEROS_VISES.includes(on)
     ? t('eff.opDesHerosHorsDesHeros', { on, ops: ops.join(', ') })
     : undefined;
-}
-
-/** Les cibles de scène qui désignent au plus UN héros : l'op `attaquesSubies` n'en vise pas d'autre. */
-const CIBLES_UNIQUES: readonly string[] = ['heros', 'membreAuHasard'] satisfies CibleDEffetDeScene[];
-
-/** Le refus de l'op `attaquesSubies` accompagnée dans sa feuille (sa série garde la suite de la feuille, pas ses
- *  voisines : #1508), ou posée sur une cible qui n'est pas unique. MDG 15 l.163-164 */
-function messageAttaquesSubiesMalPosee(e: { on?: EffectOp['on']; ops: readonly GameOp[] }): string | undefined {
-  const on = genreDeCible(e.on) ?? 'party';
-  if (!e.ops.some(estOpDAttaquesSubies)) return undefined;
-  if (e.ops.length > 1) return t('eff.attaquesSubiesSeuleDansSaFeuille', { on, ops: e.ops.map((o) => o.op).join(', ') });
-  return CIBLES_UNIQUES.includes(on) ? undefined : t('eff.attaquesSubiesSansCibleUnique', { on });
 }
 
 /** MyEdO/game#5251 */
@@ -1320,7 +1300,7 @@ function operationImmediatePourUnMembre(o: GameOp): boolean {
 export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops: readonly GameOp[] }): string | undefined {
   if (e.portee === 'compagnie' && (e.pendantJours !== undefined || e.untilTime !== undefined || !e.ops.every(operationImmediatePourUnMembre)
     || (e.on !== undefined && e.on !== 'groupe' && e.on !== 'heros'))) return t('eff.porteeCompagnieImmediate');
-  return messageOpDuNavireHorsNavire(e) ?? messageOpDesHerosHorsDesHeros(e) ?? messageAttaquesSubiesMalPosee(e);
+  return messageOpDesHerosHorsDesHeros(e);
 }
 
 function statutDuTest(spec: FlowTest) {
@@ -2581,19 +2561,21 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   ambitionLost: {
     group: 'Afflictions', label: libelleEffet('ambitionLost'), icon: 'journal/ambition-brisee',
     make: () => ({ type: 'ambitionLost', heroId: '' }),
-    refusDOuverture: (e, s) => (acquisitionPsychoActive() ? refusSansHeros(s, e.heroId) : t('eff.ambitionOptionEteinte')),
+    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) =>
+      (acquisitionPsychoActive(catalogueDu(s)) ? refusSansHeros(s, e.heroId) : t('eff.ambitionOptionEteinte')),
     apply: (e, env) => {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
       if (!cible) return;
       const difficulte: Difficulty = 'accessible';
-      const calme = calmeDAcquisition(cible, difficulte, battleRng());
+      const cat = env.get().catalogue;
+      const calme = calmeDAcquisition(cible, difficulte, battleRng(), cat);
       if (!calme) return;
       const line: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: CALME, difficulte }, roll: calme.roll, cible: calme.target, dr: calme.sl }, reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
       env.get().ecrireAuJournal(line);
       if (calme.success) return;
       env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });
-      ouvrirLeTrauma(env.set, cible);
+      ouvrirLeTrauma(env.set, cible, cat);
     },
   },
   inflictPsychology: {

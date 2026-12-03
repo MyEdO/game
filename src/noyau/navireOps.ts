@@ -11,7 +11,17 @@ import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { tirerSigne, type RNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { estOpDuNavire, resolveFormula, tirerLaTable, type Formula, type GameOp, type OpDuNavire, type OpsCtx } from '../engine/ops';
+import {
+  estNomDOpDuNavire,
+  estOpDuNavire,
+  opsJoueesEnPlace,
+  resolveFormula,
+  tirerLaTable,
+  type Formula,
+  type GameOp,
+  type OpDuNavire,
+  type OpsCtx,
+} from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -409,10 +419,10 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   return true;
 }
 
-/** Une table à rangées en ligne dont une rangée porte une op de NAVIRE : elle se tire à la portée du navire,
- *  où ses ops se résolvent ; `applyOps` les laisserait inertes. MDG 15 l.213-218, l.258 */
+/** Une table à rangées en ligne qui joue en place une op de NAVIRE (`opsJoueesEnPlace`) : elle se tire à la portée du
+ *  navire, où ses ops se résolvent ; `applyOps` les laisserait inertes. MDG 15 l.213-218, l.258 ; #5663 */
 const estTableDuNavire = (o: GameOp): o is Extract<GameOp, { op: 'rollTable' }> =>
-  o.op === 'rollTable' && o.entries !== undefined && o.entries.some((r) => r.ops.some((x) => estOpDuNavire(x) || estTableDuNavire(x)));
+  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ op }) => estNomDOpDuNavire(op));
 
 /** Applique la feuille `e` (`on: 'navire'`) au navire de campagne, ops dans l'ordre authoré ; rend les
  *  lignes du journal (aussi posées au recap du jour en mer). */

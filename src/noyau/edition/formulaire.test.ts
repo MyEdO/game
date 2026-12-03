@@ -42,6 +42,8 @@ import {
   type SorteDePorteur,
 } from '../sceneEditLecture';
 import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
+import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
+import type { NatureDeMotif } from '../../data/schemas/motifs/types';
 import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import seaEventsJson from '../../data/sea-events.json';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
@@ -85,7 +87,7 @@ import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { CONDITION_TOUJOURS, recast, statblockDeLaCreature } from '../../data/valeursNeuves';
 import { DIFFICULTY_LABELS } from '../../engine/types';
-import type { GameOp } from '../../engine/ops';
+import { estNomDAttaquesSubies, estNomDOpDuMonde, estNomDOpDuNavire, type GameOp } from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
@@ -208,7 +210,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes.map((v) => v.cle).sort()).toEqual(Object.keys(OP_DEFS).sort());
+    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o) && !estNomDOpDuNavire(o) && !estNomDAttaquesSubies(o)).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
     expect(variantes.find((v) => v.cle === 'corruption')!.valeur).toEqual(newOp('corruption'));
@@ -838,11 +840,20 @@ function saisiesDesFormulaires(): Map<string, string> {
  *  de sa sorte de porteur. */
 const segmentsDe = (chemin: string): Segment[] => chemin.replace(/<[^>]*>|\{\d*\}/g, '').split('/').slice(1).map((s) => (/^\d+$/.test(s) ? Number(s) : s));
 
-/** La carte où vivent les porteurs de la carte de `PORTEURS` : deux lieux, reliés par une route à pied et en diligence. */
+/** Le premier motif du registre de la nature `nature` (`NATURE_DES_MOTIFS`). */
+const motifDeNature = <N extends NatureDeMotif>(nature: N) => (Object.keys(NATURE_DES_MOTIFS) as IdDeMotif[]).find((id): id is IdDeMotifDe<N> => estDeNature(id, nature))!;
+
+/** La carte où vivent les porteurs de la carte de `PORTEURS` : deux lieux, reliés par une route à pied et en diligence, et
+ *  une pose, une zone semée et un tracé du décor. */
 const CARTE_DES_PORTEURS: WorldMap = {
   ...emptyWorldMap('monde'),
   places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' } }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 's' } }],
   routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied', 'diligence'] }],
+  decor: {
+    poses: [{ id: 'pose-0', motif: motifDeNature('seme'), pos: { x: 30, y: 30 } }],
+    zones: [{ id: 'zone-0', motif: motifDeNature('seme'), contour: [{ x: 10, y: 10 }, { x: 20, y: 10 }, { x: 15, y: 20 }], graine: 1 }],
+    traces: [{ id: 'trace-0', motif: motifDeNature('trace'), points: [{ x: 10, y: 50 }, { x: 40, y: 60 }] }],
+  },
 };
 
 /** Les données de chaque sorte de porteur que descend `saisiesDesFormulaires` : la table est totale. */
@@ -858,6 +869,9 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   scene: [emptyScene('s', 4, 4)],
   lieu: CARTE_DES_PORTEURS.places,
   route: CARTE_DES_PORTEURS.routes,
+  pose: CARTE_DES_PORTEURS.decor!.poses,
+  etendue: CARTE_DES_PORTEURS.decor!.zones,
+  trace: CARTE_DES_PORTEURS.decor!.traces,
   carte: [CARTE_DES_PORTEURS],
   projet: [{ id: 'projet' }],
   affaires: [{ id: 'aff', titre: 'La route' }],
@@ -878,8 +892,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     const attendues: Record<string, string> = Object.fromEntries([
       ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/gate<kind=${kind}>/who`, 'variantes']),
       ['zone/onCross/0<op=condition>/resolveWindow', 'variantes'],
-      ['zone/onCross/0<op=navireMod>/jusqua', 'variantes'],
-      ...['infestation>/chaqueNuit<kind=effet>/effet', 'aura>/passive/0<op=augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
+      ...['ops/0<op=navireMod>/jusqua', 'on'].map((cle) => [`declencheur/flow<kind=effet>/effet<type=ops>/${cle}`, 'variantes']),
+      ['objets/onHitEffects/0/on', 'variantes'],
       ...effets.flatMap((parts) => [[parts, 'ajouter'], [`${parts}/0`, 'variantes']]),
     ]);
     expect(Object.keys(attendues)).toHaveLength(16);
@@ -898,7 +912,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       expect(variantes).toHaveLength(3);
       expect(choixDuNoeud(variantes?.find((v) => v.libelle === 'Cible désignée')?.noeud)?.map((c) => c.valeur)).toContain('victime');
     }
-    const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', 'zone/onCross/0<op=navireMod>/jusqua'];
+    const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', 'declencheur/flow<kind=effet>/effet<type=ops>/ops/0<op=navireMod>/jusqua'];
     expect(horsObjet.map((c) => saisies.get(`${c}<forme=0>`)), 'la variante hors objet se choisit parmi ses valeurs').toEqual(horsObjet.map(() => 'choix'));
     const donnee = zone({ crossTest: { characteristic: 'force', gate: { kind: 'partyDead', who: 'any' } } });
     const selecteur = champ(formulaireDe('zone', donnee, CADRE_VIDE), donnee, 'crossTest', 'gate', 'who');

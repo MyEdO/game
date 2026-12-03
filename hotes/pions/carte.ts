@@ -2,9 +2,11 @@
  * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
  * `src/hote/projection.ts`) dessiné en `<svg>` à l'un de ses niveaux de zoom, cadré sur une fenêtre de son emprise :
  * chaque lieu du plan à sa position, son nom au coin que le plan pose, montré à partir de son niveau d'apparition et
- * suivi de ses lignes, chaque route en segment d'un lieu à l'autre. Un lieu à symbole (`LieuDuPlan.symbole`) cite son
+ * suivi de ses lignes, chaque route en segment d'un lieu à l'autre, sur le décor du plan (`DecorDuPlan`) : ses aplats et
+ * ses tracés tels que le noyau les compose, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite son
  * dessin, que le projet donne (`MotifsDuProjet`), posé une fois. Un nom en cartouche s'écrit sur le ruban que le plan
- * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5642, MyEdO/game#5651, MyEdO/game#5652
+ * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
+ * MyEdO/game#5652
  */
 import type { Projection } from '../../src/hote/projection';
 import { esc } from '../kit/kit';
@@ -53,7 +55,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
   const haut = (cote * motifs.hauteur) / motifs.largeur;
   const corps = (monde.corps * L) / z;
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
-  const symboles = [...new Set(monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])))];
+  const symboles = [...new Set([...monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])), ...monde.decor.poses.map((p) => p.symbole)])];
   const ref = new Map(symboles.map((cle, n) => [cle, `motif-${n}`]));
   /** Le corps `c` et son halo, en style d'un `<tspan>`. */
   const style = (c: number) => `font-size:${c}px;stroke-width:${monde.halo * c}px`;
@@ -70,6 +72,12 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
       + l.lignes.map((g, i) => `<tspan class="${g.genre}" x="${ex}" dy="${i ? corps * monde.interligne : sousLeNom}" style="${style(corps)}">${esc(g.nom)}</tspan>`).join('')
       + '</text>';
   };
+  /** Une pose du décor, à la largeur d'un symbole à son échelle sur la carte, retournée autour de son axe en miroir. */
+  const poses = monde.decor.poses.map((p) => {
+    const [x, y, l] = [p.x * L, p.y * H, monde.symbole * L * p.echelle];
+    const h = (l * motifs.hauteur) / motifs.largeur;
+    return `<use href="#${ref.get(p.symbole)}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"${p.miroir ? ` transform="matrix(-1 0 0 1 ${2 * x} 0)"` : ''}/>`;
+  });
   const routes = monde.routes.map((r) => {
     const [x1, y1] = point.get(r.de)!;
     const [x2, y2] = point.get(r.vers)!;
@@ -86,5 +94,5 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
   });
   const defs = symboles.map((cle) => `<symbol id="${ref.get(cle)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`);
   return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
-    + `<defs>${defs.join('')}</defs><g class="routes">${routes.join('')}</g><g class="lieux">${lieux.join('')}</g></svg>`;
+    + `<defs>${defs.join('')}</defs><g class="decor">${monde.decor.fragments.join('')}${poses.join('')}</g><g class="routes">${routes.join('')}</g><g class="lieux">${lieux.join('')}</g></svg>`;
 }

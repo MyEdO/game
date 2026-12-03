@@ -10,7 +10,7 @@ import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSche
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
 import { refusDAccesSchema } from './acces';
-import { authoredStakeSchema, OP_DEFS, gameOpSchema, OPS_NON_TYPEES } from './mecanique';
+import { authoredStakeSchema, mecaniqueDe, OP_DEFS, OPS_NON_TYPEES, REGIMES_DE_SCENE } from './mecanique';
 import { coDescendre, descendre, enfantsDe, declarationDEnfants, defDe } from './descente';
 import { fautesProseFinale, classificationsProseLocale } from '../../../../scripts/guards/lib/proseNommee.mjs';
 import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
@@ -67,12 +67,12 @@ describe('prose nommée — déclaration et provenance locales', () => {
       if (defDe(valeur)) bornes.push(valeur);
     }
     const finale = { bornesAtteintes: new Set<unknown>(), exclusions: new Map<string, { motif: string; preuve: string }>() };
-    const fautes = fautesProseFinale([projetSchema, ...Object.values(SITES).map(s => s.schema), gameOpSchema], primitives, bornes, finale);
+    const fautes = fautesProseFinale([projetSchema, ...Object.values(SITES).map(s => s.schema), mecaniqueDe(REGIMES_DE_SCENE).gameOp], primitives, bornes, finale);
     console.log('bornes structurées importées', JSON.stringify({ candidates: bornes.length, atteintes: finale.bornesAtteintes.size }));
     console.log('exclusions runtime', JSON.stringify([...finale.exclusions]));
     console.log('défauts runtime', JSON.stringify({ compte: fautes.length, fautes }));
     expect(fautes).toEqual([]);
-    expect(unionDuNoeud(gameOpSchema)?.variantes.length).toBe(Object.keys(OP_DEFS).length);
+    expect(unionDuNoeud(mecaniqueDe(REGIMES_DE_SCENE).gameOp)?.variantes.length).toBe(Object.keys(OP_DEFS).length);
     expect(OPS_NON_TYPEES).not.toContain('narrative');
   });
   it('une catchall technique sans déclaration de dispatch rougit', () => {

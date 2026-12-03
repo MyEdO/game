@@ -11,7 +11,8 @@
  * marche forcée au niveau carte.
  */
 import type { IconId } from '../data/schemas/icons';
-import type { IdDeMotif } from '../data/schemas/motifs';
+import type { IdDeMotifDe } from '../data/schemas/motifs';
+import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import type { Scene } from './monde/scene';
 import type { CampaignVessel, EtatDeJeu } from './etat';
 import { milieuDeLaCoque } from '../engine/coque';
@@ -79,7 +80,7 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Point d'arrivée nommé dans la scène (sinon heroStart). */
   entry?: string;
   /** Symbole du lieu (id du registre src/data/schemas/motifs), surcharge celui de sa Taille (`motifDuLieu`). */
-  motif?: IdDeMotif;
+  motif?: IdDeMotifDe<'seme' | 'symbole'>;
   /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.439-506) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
    *  `naval-ports.json` — les champs `PortProfile` ci-dessous sont alors des SURCHARGES locales
@@ -201,6 +202,7 @@ export interface WorldMap {
   params?: WorldMapParams;
   places: MapPlace[];
   routes: MapRoute[];
+  decor?: DecorDeCarte;
 }
 
 /** Un porteur `T` dont l'`id` s'écrit en texte, avant le parse qui le marque. */
@@ -640,6 +642,11 @@ export const auCadre = (p: { x: number; y: number }): { x: number; y: number } =
 
 /** La largeur du symbole d'un lieu (`PlanDeLaCarte.symbole`), en fraction de la largeur du plan. */
 export const LARGEUR_DU_SYMBOLE = 0.042;
+
+/** Le rayon, en unités du cadre de la carte (`CADRE`), sous lequel un point touche un lieu, une pose, un sommet ou un
+ *  point du décor : la demi-largeur du symbole d'un lieu (`LARGEUR_DU_SYMBOLE`, fraction de la largeur du plan, que vaut
+ *  `CADRE.w`). */
+export const RAYON_DU_LIEU = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
 
 // ── Format de PROJET (export/import éditeur) ────────────────────────────────────────────────
 // `{ type: 'projet', id, label, versionContenu, scenes, worldMap?, narratif }` (paquet de campagne

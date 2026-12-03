@@ -249,7 +249,7 @@ import { soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
-import { entreeEnRencontre } from '../engine/persistence';
+import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { testValue, actorHasSkill, soutienDetail, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
@@ -453,11 +453,12 @@ function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatan
  *  Trait envers l'une des Cibles qu'offre le tueur `foeId` (`ciblesDAnimositeAcquise`, `acquerirLeTrait`) ; rend
  *  sa ligne de journal, `null` sans Trait posé d'office. */
 function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: string | undefined): string | null {
-  const tueur = foeId === undefined ? undefined : porteurParId(get(), foeId);
+  const jeu = get();
+  const tueur = foeId === undefined ? undefined : porteurParId(jeu, foeId);
   if (!tueur) return null;
-  const calme = calmeDAcquisition(hero, 'intermediaire', battleRng());
+  const calme = calmeDAcquisition(hero, 'intermediaire', battleRng(), jeu.catalogue);
   if (!calme || calme.success) return null;
-  return acquerirLeTrait(get, set, hero, PSY.animosite, ciblesDAnimositeAcquise(hero, tueur));
+  return acquerirLeTrait(get, set, hero, PSY.animosite, ciblesDAnimositeAcquise(hero, tueur, jeu.catalogue));
 }
 
 /** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
@@ -1639,9 +1640,7 @@ export function createCombatSlice(get: Get, set: Set) {
       set({ battle: { ...battle, stances: { ...battle.stances, [active.id]: { ...armee, [stance]: !armee[stance] } } } });
     },
 
-    // `weaponUid` DÉSIGNE l'arme rechargée, chacune son cycle (arbitrage utilisateur 2026-08-16, #2998,
-    // `docs/plans/2026-08-16-hud-combat.md` : « si j ai 2 armes à distance elles gèrent chacune leur propre rechargement
-    // et munition ») ; absent, la première à recharger. LDB 62 l.335 ; LDB 12 l.170-174
+    // LDB 62 l.335, LDB 12 l.170-174, #2998
     rechargerLArme: (weaponUid?: string) => {
       const { battle } = get();
       if (!battle || battle.over) return;
@@ -1823,13 +1822,7 @@ export function createCombatSlice(get: Get, set: Set) {
         // Re-dérive les armes ACTIVES depuis les items persistés : une arme usée/détruite au combat
         // précédent (damageTaken/destroyed sur l'ItemInstance) reste usée/détruite (LDB 62 l.135).
         if (c.items?.length) recomputeLoadout(c);
-        // Armes à distance CHARGÉES au début du combat (le cycle de charge ne joue que pour les armes à
-        // Recharge) — CHACUNE la sienne. Le CHOIX de munition n'est PAS réinitialisé : la munition est un
-        // état de l'ARME (arbitrage utilisateur 2026-08-16, #2998 : « si j ai 2 armes à distance elles gèrent
-        // chacune leur propre rechargement et munition ») et se fixe au chargement
-        // (AskUserQuestion 2026-08-16), donc celui posé au
-        // combat précédent (ou à l'équipement) tient ; `loadWeapon` capture le choix courant, et
-        // `selectedAmmo` retombe sur la 1re compatible quand il n'y en a aucun.
+        // #2998
         for (const rw of c.weapons.filter((w) => w.type === 'distance')) loadWeapon(resolveTrapping, c, rw);
         return c;
       };
@@ -2004,7 +1997,9 @@ export function createCombatSlice(get: Get, set: Set) {
       // écriture de scène. `all` = tous les participants, groupe compris.
       const deboutScene = releaseSeatsOfCombatants(get().scene, all, get().party);
       get().marquerUnCombatOuvert();
-      set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene });
+      // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs de rencontre
+      // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
+      set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene, party: get().party.map(compteursDeRencontreRemis) });
       // Les lignes des effets d'ouverture partent au journal de combat.
       const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { battle.log.push(ev('detail', entree, c?.id)); };
       // Effets « début de combat » authorés de chaque combattant (inerte tant qu'aucune donnée ne porte

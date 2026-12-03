@@ -4,10 +4,10 @@
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique';
+import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
-import { applyOps, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
+import { applyOps, estNomDAttaquesSubies, estNomDOpDuMonde, estNomDOpDuNavire, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
@@ -18,6 +18,9 @@ import type { Catalogue } from '../catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+
+/** Une op que seule la famille de scène admet (#5663). */
+const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op);
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
 const premiereCondition = (doc: Catalogue['miscast.json']) => {
@@ -257,8 +260,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('le facteur de Manann est jugé dans le catalogue au chemin facteur.id', () => {
     const op = { op: 'manann', facteur: { id: 'vaincre-stromfels' } };
-    expect(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(op))).toEqual(op);
-    const fantome = parserSousCatalogue(gameOpSchema, { ...op, facteur: { id: 'facteur-fantome-1468' } }, catalogueDuProcessus());
+    const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => opDeScene.parse(op))).toEqual(op);
+    const fantome = parserSousCatalogue(opDeScene, { ...op, facteur: { id: 'facteur-fantome-1468' } }, catalogueDuProcessus());
     expect(fantome.error?.issues).toContainEqual(expect.objectContaining({
       path: ['facteur', 'id'],
       message: 'GameOp « manann » : « facteur-fantome-1468 » est absent du catalogue des facteurs de l’humeur de Manann (sea-events.json#manann.factors).',
@@ -300,10 +304,15 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     }
   });
 
-  it('le parse expose chaque charge stricte du registre sous son discriminant', () => {
-    const catalogue = unionDuNoeud(gameOpSchema);
+  it.each([
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpDuMonde(op) && !deScene(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !deScene(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: () => true },
+  ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
+    const { gameOp, opDefs } = mecaniqueDe(regimes);
+    const catalogue = unionDuNoeud(gameOp);
     expect(catalogue?.discriminant).toBe('op');
-    const charges = Object.entries(OP_DEFS);
+    const charges = Object.entries(opDefs).filter(([op]) => offertes(op));
     expect(catalogue?.variantes).toHaveLength(charges.length);
     expect(new Map(catalogue?.variantes.map(({ cle, noeud }) => [cle, noeud]))).toEqual(new Map(charges));
     for (const [op, noeud] of charges) {

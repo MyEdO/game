@@ -9,7 +9,8 @@
  * fin, sa sortie en focus), puis, chacun sur un pont neuf, le premier document de la liasse de `liasse-de-documents` lu, et
  * dans `magie` la Fléchette choisie parmi les sorts de l'actif, la fiche du lanceur, sa fenêtre d'incantation avant puis après le jet et un pas
  * de Surincantation alloué, la création d'un héros ouverte dans `marche-equipement` (la race avant puis après son d100,
- * la carrière tirée, les Caractéristiques en 100 points, chacune en liste), la carte du monde, la journée de route arrêtée aux jets des héros puis ces jets tombés, et le récit d'une arrivée dans `voyage`, puis dans `bataille-de-masse` l'entre-deux-aventures
+ * la carrière tirée, les Caractéristiques en 100 points, chacune en liste), la carte du monde, la même carte sous un
+ * décor d'essai (`VOYAGE_SOUS_DECOR` : une forêt semée, un lac, une rivière, une montagne posée, #5630), la journée de route arrêtée aux jets des héros puis ces jets tombés, et le récit d'une arrivée dans `voyage`, puis dans `bataille-de-masse` l'entre-deux-aventures
  * (un onglet par héros), les Scènes du premier Round de la bataille et l'entre-deux-Rounds, dans
  * `entre-deux-aventures` les formulaires d'ouvrage et de dépôt du forgeron, et un formulaire de chaque saisie près d'un
  * geste refusé (`elementsDesGestes`) et d'un curseur. Chaque vue porte
@@ -29,8 +30,11 @@
  */
 import { clicDuCombattant, creerPontFige, type MondeDuPont, type Suite } from '../pont/pont';
 import { enFocus, gestesDessines } from '../pont/dessines';
-import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle, type DecorDeCarte } from '../../../src/noyau/index';
 import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
+import { scenario as voyageDuCommun } from '../../../src/scenes/test-scenarios/voyage';
+import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
+import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../../src/hote/ecran';
 import {
   elementsDesGestes,
@@ -184,6 +188,27 @@ export function renoncerAuChoixDInterlude(vue: Suite['vue']): Bouton | undefined
     && jeu.args[2] === 'non' && jeu.args[3] === etape.id);
 }
 
+/** Le décor d'essai de la carte du voyage (#5630) : une forêt de sapins semée entre Weiler et Federholz, un lac, la
+ *  rivière qui en sort vers le sud, une montagne posée à l'est. */
+const DECOR_D_ESSAI: DecorDeCarte = {
+  poses: [{ id: 'montagne', motif: 'relief/montagne', pos: { x: 84, y: 50 } }],
+  zones: [
+    { id: 'foret', motif: 'vegetation/sapin', graine: 5630, contour: [{ x: 34, y: 20 }, { x: 58, y: 16 }, { x: 62, y: 40 }, { x: 46, y: 50 }, { x: 32, y: 40 }] },
+    { id: 'lac', motif: 'eau/lac', graine: 1, contour: [{ x: 6, y: 22 }, { x: 18, y: 16 }, { x: 24, y: 30 }, { x: 14, y: 42 }, { x: 4, y: 34 }] },
+  ],
+  traces: [{ id: 'riviere', motif: 'eau/riviere', largeur: 0.8, points: [{ x: 20, y: 38 }, { x: 34, y: 56 }, { x: 48, y: 66 }, { x: 56, y: 88 }, { x: 60, y: 100 }] }],
+};
+
+/** Le scénario `voyage` dont la carte porte le décor d'essai (`DECOR_D_ESSAI`), remis au pont de sa planche. */
+const VOYAGE_SOUS_DECOR: TestScenario = {
+  ...voyageDuCommun,
+  id: 'voyage-sous-decor',
+  construire: (idNeuf, cat) => {
+    const c = voyageDuCommun.construire(idNeuf, cat);
+    return { ...c, worldMap: { ...c.worldMap!, decor: DECOR_D_ESSAI } };
+  },
+};
+
 /** Les vues figées de l'écran, et la planche de chacune de celles qu'une partie montre ; avec `listage`, chaque pont
  *  indexe d'abord ses modèles (`modeles`), et chaque planche porte les corps de ses combattants (`vue.corps`). */
 function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Planche[] } {
@@ -194,8 +219,8 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
    *  de chaque suite à `journal`. L'écran de la recette ne fait qu'ajouter à son journal et les ids d'une ligne
    *  repartent de zéro à chaque partie : seul le combat du dôme verse au journal des vues. `planche` rend la planche
    *  de la suite `s` de sa partie. */
-  const unPont = (journal: Ligne[]) => {
-    const pont = creerPontFige(contenu);
+  const unPont = (journal: Ligne[], duJeu: ContenuDUnJeu = contenu) => {
+    const pont = creerPontFige(duJeu);
     let scenario = '';
     const appeler = (methode: string, entree: unknown): Suite => {
       const r = JSON.parse(pont.appeler(methode, JSON.stringify(entree))) as { ok: boolean } & Suite;
@@ -360,6 +385,10 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   s = viderLesFenetres(voyage.jouer, voyage.jouer('demarrer', { scenario: 'voyage', graine: 7 }));
   s = voyage.jouer('jouer', s.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu);
   figer(voyage, 'carte-du-monde', 'carte du monde', s);
+  const sousDecor = unPont([], { ...contenu, scenarios: [VOYAGE_SOUS_DECOR] });
+  const carteDecoree = viderLesFenetres(sousDecor.jouer, sousDecor.jouer('demarrer', { scenario: VOYAGE_SOUS_DECOR.id, graine: 7 }));
+  figer(sousDecor, 'carte-du-monde-decor', 'carte du monde sous son décor', sousDecor.jouer('jouer', carteDecoree.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu));
+  sousDecor.fermer();
   const plan = s.vue.zones['fenetre.corps'].find((e): e is Plan => e.type === 'plan')!;
   s = voyage.jouer('jouer', plan.points.flatMap((p) => p.elements).find((e): e is Choix => e.id === 'r-grandroute')!.valeurs[0].jeu);
   figer(voyage, 'voyage-jets', 'voyage : la journée arrêtée aux jets des héros', s);

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/liaison.gd" id="2_liaison"]
 
 [node name="Plan" instance=ExtResource("1_plan")]
+clip_contents = true
 theme = ExtResource("t_carte_du_lieu")
 pointeur = &"edition"
 
@@ -12,3 +13,13 @@ pointeur = &"edition"
 script = ExtResource("2_liaison")
 champ = "unites"
 propriete = &"unites"
+
+[node name="esquisse" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "esquisse"
+propriete = &"esquisse"
+
+[node name="surligne" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "surligne"
+propriete = &"surligne"

@@ -11,11 +11,31 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 
-/** Les ops de NAVIRE : résolues sur la seule cible `navire` d'un EffectOp (`noyau/navireOps.ts`), inertes
- *  partout ailleurs. */
+/** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
+ *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
+ *  #5663 */
 const OPS_DU_NAVIRE = ['shipMorale', 'manann', 'shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
-export type OpDuNavire = Extract<GameOp, { op: (typeof OPS_DU_NAVIRE)[number] }>;
-export const estOpDuNavire = (o: GameOp): o is OpDuNavire => (OPS_DU_NAVIRE as readonly string[]).includes(o.op);
+export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
+export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
+export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
+export const estOpDuNavire = (o: GameOp): o is OpDuNavire => estNomDOpDuNavire(o.op);
+
+/** Une op lue par `opsJoueesEnPlace` : celle du moteur comme celle de l'auteur. */
+type OpParcourue = { readonly op: string; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
+
+/** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
+ *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`
+ *  (`noyau/navireOps.ts`), qui déplie et programme, et par la feuille de scène de la grammaire
+ *  (`data/schemas/grammaire/mecanique.ts`), qui refuse une op de navire hors de `on: 'navire'`. #5663 */
+export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (string | number)[] = []): { op: string; chemin: (string | number)[] }[] {
+  return ops.flatMap((o, i) => {
+    const ici = [...chemin, i];
+    const imbriquees = o.op === 'rollTable' ? (o.entries ?? []).flatMap((r, j) => opsJoueesEnPlace(r.ops, [...ici, 'entries', j, 'ops']))
+      : o.op === 'delayed' ? opsJoueesEnPlace(o.ops ?? [], [...ici, 'ops'])
+        : [];
+    return [{ op: o.op, chemin: ici }, ...imbriquees];
+  });
+}
 
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. LDB 22 */
 const OPS_D_INTERMEDE = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'activitesDuGroupe', 'argentParEchelon', 'faveurAcquise', 'incidentDeBete', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
@@ -49,9 +69,19 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
-/** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille `ops` qui la porte ; `applyOps` la
- *  laisse inerte. */
-export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => o.op === 'attaquesSubies';
+/** Les ops du MONDE nommées (`money` à `groupe` mis à part, champ réservé du payload) : jouées par `jouerLesOpsDuMonde`
+ *  (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ; seule une famille mécanique au régime `opsDuMonde` les admet
+ *  (`data/schemas/grammaire/mecanique.ts`). #5650 */
+const OPS_DU_MONDE = [...OPS_D_INTERMEDE, ...OPS_DE_LA_TENUE, 'px', 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie'] as const satisfies readonly GameOp['op'][];
+export type NomDOpDuMonde = (typeof OPS_DU_MONDE)[number];
+export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readonly string[]).includes(op);
+/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
+ *  dieu tiré, de la tenue ou du déplacement. */
+export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
+/** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille de scène `ops` qui la porte ; `applyOps`
+ *  la laisse inerte ; seule une famille mécanique au régime `attaquesSubies` l'admet. #5663 */
+export const estNomDAttaquesSubies = (op: string): boolean => op === 'attaquesSubies';
+export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => estNomDAttaquesSubies(o.op);
 
 /**
  * CLÉ d'un dé d'op (#1508) — rang de l'op dans SON tableau + champ qui le porte (`#3.hauteur`).

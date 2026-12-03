@@ -347,11 +347,12 @@ export function bestForCombined(
   party: Combatant[],
   t1: TestDesigne,
   t2: TestDesigne,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value1: number; value2: number } | null {
-  const able = party.filter((c) => peutTenter(c, t1) && peutTenter(c, t2));
-  const r = maxBy(able, (c) => Math.min(testValue(c, t1), testValue(c, t2)));
+  const able = party.filter((c) => peutTenter(c, t1, cat) && peutTenter(c, t2, cat));
+  const r = maxBy(able, (c) => Math.min(testValue(c, t1, undefined, cat), testValue(c, t2, undefined, cat)));
   if (!r) return null;
-  return { actor: r.item, value1: testValue(r.item, t1), value2: testValue(r.item, t2) };
+  return { actor: r.item, value1: testValue(r.item, t1, undefined, cat), value2: testValue(r.item, t2, undefined, cat) };
 }
 
 /** Meilleure OPTION TENTABLE pour un acteur parmi un catalogue d'options portant des Tests (`testsDe`) :
@@ -514,9 +515,10 @@ export function soutienBonus(
   party: Combatant[],
   leader: Combatant,
   sujet: SujetDuJet,
-  eligible?: (c: Combatant) => boolean,
+  eligible: ((c: Combatant) => boolean) | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return soutienDetail(party, leader, sujet, eligible).bonus;
+  return soutienDetail(party, leader, sujet, eligible, cat).bonus;
 }
 
 /** Meilleur résultat SOUTENU d'un groupe pour une Scène à Tests AU CHOIX (ADE II 8) : pour chaque
@@ -529,13 +531,14 @@ export function bestAssistedOption(
   crew: Combatant[],
   tests: readonly TestDesigne[],
   meneur?: Combatant,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value: number; test: TestDesigne; support: SupportDetail } | null {
   // Chaque Test est résolu en Soutien sur TOUT l'équipage `crew`, mené par `meneur` quand le geste le
   // nomme, par le plus compétent sinon.
   const perTest = tests.flatMap((test) => {
     const res = meneur
-      ? soutenuPar(crew, partyBest([meneur], test), test)
-      : partyAssisted(crew, test);
+      ? soutenuPar(crew, partyBest([meneur], test, undefined, undefined, cat), test, undefined, cat)
+      : partyAssisted(crew, test, undefined, undefined, cat);
     return res ? [{ test, res }] : [];
   });
   const r = maxBy(perTest, (x) => x.res.value);

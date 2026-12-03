@@ -12,11 +12,13 @@ function colline(r: () => number): string {
 export const motifs: FamilleDeMotifs = [
   {
     id: 'relief/montagne',
+    nature: 'seme',
     label: 'Montagne',
     variantes: variantes(201, 4, (r) => { const h = 62 + r() * 24; return pic(50, 92, 36 + r() * 9, h, 2.6, r, h > 70); }),
   },
   {
     id: 'relief/colline',
+    nature: 'seme',
     label: 'Colline',
     variantes: variantes(211, 4, colline),
   },

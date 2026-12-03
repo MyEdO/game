@@ -16,10 +16,13 @@ import { describe, expect, it } from 'vitest';
 import { avecLeSaisonnier, avecLesSeulsDecors, enSaison, erreurDe, modelesCommites, morceauxDe, servirLesModeles, table, type Reponse } from './pont.testkit';
 import type { CoqueServie, DecorServi, MondeDuPont, MorceauxDuPont } from './pont';
 import {
+  MOTIFS_DES_OUTILS,
+  NATURE_DES_MOTIFS,
   UNITES_DU_PLAN_DE_CARTE,
   cotesDeMarchesDeLaCouche,
   type AreteDessinee,
   type CoteDeMarches,
+  type IdDeMotif,
   type RetraitDuMonde,
   type Scene,
 } from '../../../src/noyau/index';
@@ -58,7 +61,7 @@ interface Edition {
   calque: CalqueAffiche | null;
   planche?: { image: string };
   chapitre?: { book: string; ch: string };
-  memoire?: { calques: { version: string; calques: Record<string, Record<string, Record<string, unknown>>> }; oublier: string[]; deplacer: { de: string; vers: string }[] };
+  memoire?: { calques: { version: string; scenes: Record<string, Record<string, Record<string, unknown>>>; carte: Record<string, unknown> | null }; oublier: string[]; deplacer: { de: string; vers: string }[] };
 }
 
 /** L'édition d'une réponse réussie, ou l'échec qui dit la réponse. */
@@ -635,9 +638,9 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     expect([e.vue.zones['editeur.carte'], logique(e).filter((id) => /^logique\/(lieu|route)/.test(id))]).toEqual([[], []]);
     const carte = presser(boutonDe(e, 'document/carte'));
     const z = carte.vue.zones;
-    expect([z['editeur.scenes'], z['editeur.options'], z['editeur.couches'], z['editeur.presse'], z['editeur.pointee'], z['editeur.calque']]).toEqual([[], [], [], [], [], []]);
-    expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false]]);
-    expect(logique(carte).filter((id) => !/^logique\/(lieu|route)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
+    expect([z['editeur.scenes'], z['editeur.options'], z['editeur.couches'], z['editeur.presse'], z['editeur.pointee']]).toEqual([[], [], [], [], []]);
+    expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false], ['outil/motif', false], ['outil/etendue', false], ['outil/trace', false]]);
+    expect(logique(carte).filter((id) => !/^logique\/(lieu|route|pose|etendue|trace)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
     const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.libelle);
     const plan = planDe(carte);
     expect([plan.id, plan.unites], 'le plan publie les unités de son pointeur').toEqual(['carte/plan', UNITES_DU_PLAN_DE_CARTE]);
@@ -707,6 +710,65 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     expect(valeursDeLInspecteur(posee, 'route/sens').map((b) => b.id)).toEqual(['route/sens/deux', `route/sens/${premier.id}`, `route/sens/${second.id}`]);
   });
 
+  it('à l’outil Étendue, ses options sont les motifs d’une zone, son esquisse se montre au plan jusqu’à sa fermeture sur le premier sommet, puis la zone au décor du plan (#5630)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const cliquer = (u: number, v: number) => { editionDe(appel('editer', surLePlan('appui', u, v))); return editionDe(appel('editer', surLePlan('relache', u, v))); };
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    const etendue = presser(boutonDe(carte, 'outil/etendue'));
+    const motifs = (etendue.vue.zones['editeur.options'][0] as Choix).valeurs;
+    expect(motifs.map((b) => b.id)).toEqual(MOTIFS_DES_OUTILS.etendue.options.map((m) => `motif/${m}`));
+    const lac = motifs.find((b) => NATURE_DES_MOTIFS[b.id.slice('motif/'.length) as IdDeMotif] === 'aplat')!;
+    presser(lac);
+    cliquer(0.2, 0.6);
+    const esquissee = cliquer(0.5, 0.6);
+    expect(planDe(esquissee).esquisse).toEqual({ outil: 'etendue', motif: lac.id.slice('motif/'.length), points: [{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.6 }] });
+    cliquer(0.35, 0.9);
+    const fermee = cliquer(0.2, 0.6);
+    expect([planDe(fermee).esquisse, planDe(fermee).decor.fragments.length - planDe(carte).decor.fragments.length]).toEqual([null, 1]);
+  });
+
+  it('l’élément du décor sélectionné se surligne au plan, en fragment `<path>` au cadre ; désélectionné, plus rien (#5630)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const cliquer = (u: number, v: number) => { editionDe(appel('editer', surLePlan('appui', u, v))); return editionDe(appel('editer', surLePlan('relache', u, v))); };
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    expect(planDe(carte).surligne).toBeNull();
+    presser(boutonDe(carte, 'outil/etendue'));
+    for (const [u, v] of [[0.2, 0.6], [0.5, 0.6], [0.35, 0.9]]) cliquer(u, v);
+    const fermee = cliquer(0.2, 0.6);
+    expect(planDe(fermee).surligne).toMatch(/^<path d="M[^"]+Z" fill="none" stroke="var\(--or-eclat\)"/);
+    presser(boutonDe(fermee, 'outil/select'));
+    const deselectionnee = cliquer(0.97, 0.05);
+    expect([planDe(deselectionnee).surligne, planDe(deselectionnee).points.some((p) => p.ton !== 'neutre')]).toEqual([null, false]);
+    expect(planDe(cliquer(0.35, 0.7)).surligne).toBe(planDe(fermee).surligne);
+  });
+
+  it('une pose qu’un lieu glissé recouvre, que l’appui au plan ne désigne plus, se choisit à la zone Logique, s’inspecte et se supprime (#5630)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const pointer = (geste: 'appui' | 'glisse' | 'relache', u: number, v: number) => editionDe(appel('editer', surLePlan(geste, u, v)));
+    const poses = (x: Edition) => (x.vue.zones['editeur.logique'].find((el) => el.id === 'logique/pose/liste') as Choix | undefined)?.valeurs ?? [];
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    const lieu = planDe(carte).points[0];
+    presser(valeursDe(presser(boutonDe(carte, 'outil/motif')), 'motifs')[0]);
+    pointer('appui', 0.9, 0.9);
+    const posee = pointer('relache', 0.9, 0.9);
+    const [pose] = poses(posee).filter((b) => b.presse);
+    expect(posee.vue.zones['editeur.logique'].find((el) => el.id === 'logique/pose')).toMatchObject({ texte: 'Poses (1)' });
+    presser(boutonDe(posee, 'outil/select'));
+    pointer('appui', lieu.x, lieu.y);
+    pointer('glisse', 0.9, 0.9);
+    pointer('relache', 0.9, 0.9);
+    pointer('appui', 0.9, 0.9);
+    const recouverte = pointer('relache', 0.9, 0.9);
+    expect([choisi(recouverte), poses(recouverte).some((b) => b.presse)], 'l’appui sur la pose désigne le lieu qui la recouvre').toEqual([lieu.id, false]);
+    const choisie = presser(boutonDe(recouverte, pose.id));
+    expect([boutonDe(choisie, pose.id).presse, choisie.vue.zones['editeur.inspecteur'].map((el) => el.id)]).toEqual([true, expect.arrayContaining(['valeur/motif', 'pose/supprimer'])]);
+    const supprimee = presser(boutonDe(choisie, 'pose/supprimer'));
+    expect([poses(supprimee), planDe(supprimee).decor.poses.length - planDe(carte).decor.poses.length]).toEqual([[], 0]);
+  });
+
   it('« Plan du lieu » montre au plan les points d’intérêt du lieu, aux outils du plan : Épingler en pose un au point, le glissé le déplace, « Retirer le point d’intérêt » l’ôte ; le refermer rend la carte', () => {
     const { appel } = table(undefined, null, contenuDeLEditeur);
     const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
@@ -716,7 +778,8 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const choisi = presser(boutonDe(carte, `logique/lieu/${lieu}`));
     expect([boutonDe(choisi, 'lieu/plan').presse, choisi.vue.zones['editeur.inspecteur'].some((el) => el.id === 'lieu/poi/retirer')]).toEqual([false, false]);
     const ouvert = presser(boutonDe(choisi, 'lieu/plan'));
-    expect([planDe(ouvert).id, planDe(ouvert).unites, boutonDe(ouvert, 'lieu/plan').presse, boutonDe(ouvert, 'lieu/poi/retirer').refus !== null]).toEqual(['lieu/plan', UNITES_DU_PLAN_DE_CARTE, true, true]);
+    expect([planDe(ouvert).id, planDe(ouvert).unites, planDe(ouvert).decor, boutonDe(ouvert, 'lieu/plan').presse, boutonDe(ouvert, 'lieu/poi/retirer').refus !== null])
+      .toEqual(['lieu/plan', UNITES_DU_PLAN_DE_CARTE, { fragments: [], poses: [] }, true, true]);
     expect((ouvert.vue.zones['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/epingler', false]]);
     const avant = planDe(ouvert).points.length;
     presser(boutonDe(ouvert, 'outil/epingler'));
@@ -1534,12 +1597,12 @@ describe('l’éditeur de carte par le pont, le calque de référence', () => {
 
     presser(boutonDe(renonce, 'calque/charger'));
     const charge = jouer({ geste: 'chargement', image: { largeur: 200, hauteur: 100 } });
-    expect(charge.calque).toMatchObject({ image: demande.planche!.image, plan: 0, opacite: 0.6, dessus: true });
+    expect(charge.calque).toMatchObject({ sur: 'scene', image: demande.planche!.image, plan: 0, opacite: 0.6, dessus: true });
     const [hg, hd, bd, bg] = charge.calque!.coins;
     expect(hg, 'le coin haut-gauche de l’image au coin de la case 0, 0').toEqual({ x: -0.5, y: -0.5 });
     expect([hd.y, bd.x - hd.x, bg.x, (hd.x - hg.x) / (bg.y - hg.y)], 'l’image droite, sans déformation').toEqual([-0.5, 0, -0.5, 2]);
     const sceneId = demande.planche!.image.split('/')[2];
-    expect(charge.memoire).toEqual({ calques: { version: expect.any(String), calques: { [sceneId]: { 0: expect.objectContaining({ largeur: 200, hauteur: 100 }) } } }, oublier: [], deplacer: [] });
+    expect(charge.memoire).toEqual({ calques: { version: expect.any(String), scenes: { [sceneId]: { 0: expect.objectContaining({ largeur: 200, hauteur: 100 }) } }, carte: null }, oublier: [], deplacer: [] });
   });
 
   it('la scène renommée garde son calque : sa planche se déplace sous son nouvel identifiant ; la scène retirée le garde pour une annulation', () => {
@@ -1548,7 +1611,7 @@ describe('l’éditeur de carte par le pont, le calque de référence', () => {
     const charge = jouer({ geste: 'chargement', image: { largeur: 200, hauteur: 100 } });
     const renommee = editionDe(appel('editer', { type: 'identifier', args: ['cour'] }));
     expect(renommee.calque?.image).toBe(`calques/${CAMPAGNE}/cour/0`);
-    expect(renommee.memoire).toEqual({ calques: { version: expect.any(String), calques: { cour: { 0: expect.objectContaining({ largeur: 200 }) } } }, oublier: [], deplacer: [{ de: charge.calque!.image, vers: `calques/${CAMPAGNE}/cour/0` }] });
+    expect(renommee.memoire).toEqual({ calques: { version: expect.any(String), scenes: { cour: { 0: expect.objectContaining({ largeur: 200 }) } }, carte: null }, oublier: [], deplacer: [{ de: charge.calque!.image, vers: `calques/${CAMPAGNE}/cour/0` }] });
     const retiree = presser(boutonDe(renommee, 'scenes/retirer'));
     expect(retiree.memoire, 'le retrait s’annule : rien d’oublié').toBeUndefined();
     expect(presser(boutonDe(retiree, 'annuler')).calque?.image).toBe(`calques/${CAMPAGNE}/cour/0`);
@@ -1588,7 +1651,7 @@ describe('l’éditeur de carte par le pont, le calque de référence', () => {
     expect(presser(boutonDe(plus, 'calque/dessous')).calque!.dessus).toBe(false);
     const cache = presser(boutonDe(plus, 'calque/visible'));
     expect([cache.calque, boutonDe(cache, 'calque/caler').refus]).toEqual([null, 'Un calque caché ne se cale pas']);
-    expect(cache.memoire?.calques.calques[charge.calque!.image.split('/')[2]][0]).toMatchObject({ visible: false, dessus: false, opacite: 0.7 });
+    expect(cache.memoire?.calques.scenes[charge.calque!.image.split('/')[2]][0]).toMatchObject({ visible: false, dessus: false, opacite: 0.7 });
     const visible = presser(boutonDe(cache, 'calque/visible'));
     presser(boutonDe(visible, 'calque/caler'));
     const ajoutee = presser(boutonDe(visible, 'couche/ajouter'));
@@ -1606,12 +1669,53 @@ describe('l’éditeur de carte par le pont, le calque de référence', () => {
     const gardes = JSON.stringify(charge.memoire!.calques);
     const rouverte = ouvrirLaCarte(gardes).ouverte;
     expect([rouverte.calque, rouverte.memoire]).toEqual([charge.calque, undefined]);
-    for (const autre of [JSON.stringify({ ...charge.memoire!.calques, version: 'ancien' }), '{']) {
+    const { scenes, version } = charge.memoire!.calques;
+    for (const autre of [JSON.stringify({ ...charge.memoire!.calques, version: 'ancien' }), JSON.stringify({ version, calques: scenes }), '{']) {
       const ecartee = ouvrirLaCarte(autre).ouverte;
       expect(ecartee.calque).toBeNull();
-      expect(ecartee.memoire, 'les calques retirés, à garder vides').toEqual({ calques: { version: charge.memoire!.calques.version, calques: {} }, oublier: [], deplacer: [] });
+      expect(ecartee.memoire, 'les calques retirés, à garder vides').toEqual({ calques: { version: charge.memoire!.calques.version, scenes: {}, carte: null }, oublier: [], deplacer: [] });
       expect(lignes(ecartee)['calque/ecartes']).toBe('Calques d’un autre format : ils ont été retirés.');
     }
+  });
+
+  it('sur la carte du monde : la planche se charge sous `calques/<projet>/carte`, se pose dans le cadre de la carte, se cale par quatre appuis du plan sans déformation, rouverte revient, retirée s’oublie', () => {
+    const { ouverte, jouer, presser } = ouvrirLaCarte();
+    const carte = presser(boutonDe(ouverte, 'document/carte'));
+    expect([carte.calque, lignes(carte)]).toEqual([null, { calque: 'Calque de référence · carte du monde', 'calque/aucun': 'Décalquer une carte (image locale) sur la carte du monde.' }]);
+    expect((carte.vue.zones['editeur.carte'][0] as Plan).rapport, 'le cadre du plan de la carte, 100 × 64').toBe(100 / 64);
+    const demande = presser(boutonDe(carte, 'calque/charger'));
+    expect(demande.planche).toEqual({ image: `calques/${CAMPAGNE}/carte` });
+    const charge = jouer({ geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
+    expect(charge.calque, 'une image carrée, carrée dans le cadre 100 × 64 : 64 % de sa largeur, toute sa hauteur').toEqual({
+      sur: 'carte', image: `calques/${CAMPAGNE}/carte`, coins: [{ x: 0, y: 0 }, { x: 0.64, y: 0 }, { x: 0.64, y: 1 }, { x: 0, y: 1 }], opacite: 0.6, dessus: true,
+    });
+    expect([lignes(charge)['calque/echelle'], charge.memoire?.calques.carte, charge.memoire?.calques.scenes]).toEqual(['L’image couvre 64 % de la largeur de la carte', expect.objectContaining({ largeur: 100 }), {}]);
+
+    /** L'appui au point du plan où tombe le pixel (`px`, `py`) du calque posé, ses coins en fractions du plan. */
+    const auPixel = (c: NonNullable<Edition['calque']>, px: number, py: number) => {
+      const [hg, hd, , bg] = c.coins;
+      return { geste: 'appui', point: { case: { x: 0, y: 0 }, f: { x: (hg.x + ((hd.x - hg.x) * px) / 100) * 100, y: (hg.y + ((bg.y - hg.y) * py) / 100) * 100 } } };
+    };
+    const enCalage = presser(boutonDe(charge, 'calque/caler'));
+    const pas = [auPixel(charge.calque!, 0, 0), { geste: 'appui', point: { case: { x: 10, y: 10 }, f: { x: 10, y: 10 } } }, auPixel(charge.calque!, 100, 0)].map((g) => lignes(jouer(g))['calque/calage']);
+    expect([lignes(enCalage)['calque/calage'], ...pas]).toEqual([
+      'Cliquez un 1ᵉʳ point repérable sur l’image (ville, confluent)',
+      'Cliquez le point de la carte qui correspond à ce point',
+      'Cliquez un 2ᵉ point repérable sur l’image, loin du premier',
+      'Cliquez le point de la carte qui correspond à ce 2ᵉ point',
+    ]);
+    const cale = jouer({ geste: 'appui', point: { case: { x: 30, y: 10 }, f: { x: 30, y: 10 } } });
+    const [hg, hd, bd, bg] = cale.calque!.coins;
+    expect(hg, 'le pixel 0, 0 au point appuyé').toEqual({ x: 0.1, y: 0.1 });
+    expect([(hd.x - hg.x) * 100, (bg.y - hg.y) * 64, bd.x - hd.x], 'un carré de l’image, carré dans le repère du cadre (100 × 64)').toEqual([20, 20, 0].map((v) => expect.closeTo(v)));
+    expect([lignes(cale)['calque/echelle'], (cale.vue.zones['editeur.carte'][0] as Plan).points.map((p) => p.ton)], 'les appuis du calage ne sélectionnent aucun lieu')
+      .toEqual(['L’image couvre 20 % de la largeur de la carte', (carte.vue.zones['editeur.carte'][0] as Plan).points.map((p) => p.ton)]);
+
+    const rouverte = ouvrirLaCarte(JSON.stringify(cale.memoire!.calques));
+    expect(rouverte.presser(boutonDe(rouverte.ouverte, 'document/carte')).calque, 'rouverte, la carte retrouve son calque').toEqual(cale.calque);
+    expect(presser(boutonDe(cale, 'document/scene')).calque, 'la scène ouverte n’a pas celui de la carte').toBeNull();
+    const retire = presser(boutonDe(presser(boutonDe(cale, 'document/carte')), 'calque/retirer'));
+    expect([retire.calque, retire.memoire?.oublier, retire.memoire?.calques.carte]).toEqual([null, [`calques/${CAMPAGNE}/carte`], null]);
   });
 });
 
@@ -1975,7 +2079,7 @@ describe('l’éditeur de carte par le pont, le formulaire tiré du schéma (#36
     expect(validation(), 'rouverte du dépôt, la validation ne dit aucune erreur').toMatch(sansErreur);
   });
 
-  it('un flux s’écrit branche par branche : l’action d’un décor et le flux d’une op à la traversée d’une zone reçoivent une séquence, un pas « Effet » et un pas « Si » ; enregistrés, la validation ne dit aucune erreur (#3606 M2b)', { timeout: 120_000 }, () => {
+  it('un flux s’écrit branche par branche : l’action d’un décor et le flux d’une op de son Effet reçoivent une séquence, un pas « Effet » et un pas « Si » ; enregistrés, la validation ne dit aucune erreur (#3606 M2b, #5663)', { timeout: 120_000 }, () => {
     const { appel } = table();
     let e = editionDe(appel('editer', { ouvrir: servi.id, projet: JSON.stringify(servi) }));
     const jouer = (edition: unknown) => (e = editionDe(appel('editer', { edition })));
@@ -2012,35 +2116,30 @@ describe('l’éditeur de carte par le pont, le formulaire tiré du schéma (#36
     jouer({ geste: 'relache', point: point(5, 5) });
     e = editionDe(appel('editer', valeursDeLInspecteur(e, 'valeur/usable/ajouter')[0].jeu));
     ecrireLeFlux('valeur/usable/actions/0/flow', (pas) => {
-      choisir(`${pas}/type`, 'Définir un indicateur');
-      saisir(`${pas}/flag`, 'braise');
-    }, 'braise');
-
-    presser('outil/zone'); presser('zone/effect');
-    jouer({ geste: 'appui', point: point(1, 1) });
-    jouer({ geste: 'relache', point: point(2, 2) });
-    presser('valeur/onCross/0/retirer');
-    presser('valeur/onCross/ajouter');
-    choisir('valeur/onCross/0/op', 'Infestation du navire');
-    e = editionDe(appel('editer', valeursDeLInspecteur(e, 'valeur/onCross/0/test/crewTestType')[0].jeu));
-    ecrireLeFlux('valeur/onCross/0/chaqueNuit', (pas) => {
+      choisir(`${pas}/type`, 'Effets mécaniques');
+      choisir(`${pas}/on/forme`, 'Cible désignée');
+      choisir(`${pas}/on`, 'Le navire');
       presser(`${pas}/ops/ajouter`);
-      choisir(`${pas}/ops/0/op`, 'Points de Corruption');
-      saisir(`${pas}/ops/0/amount`, 1);
-    }, 'rats');
+      choisir(`${pas}/ops/0/op`, 'Infestation du navire');
+      e = editionDe(appel('editer', valeursDeLInspecteur(e, `${pas}/ops/0/test/crewTestType`)[0].jeu));
+      ecrireLeFlux(`${pas}/ops/0/chaqueNuit`, (nuit) => {
+        presser(`${nuit}/ops/ajouter`);
+        choisir(`${nuit}/ops/0/op`, 'Points de Corruption');
+        saisir(`${nuit}/ops/0/amount`, 1);
+      }, 'rats');
+    }, 'braise');
     expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur\(s\))/);
 
     const enregistree = editionDe(appel('editer', boutonDe(e, 'enregistrer').jeu));
-    const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.effectZones?.some((z) => z.onCross?.some((o) => o.op === 'infestation')))!;
+    const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.entities?.some((en) => en.usable))!;
     const si = (drapeau: string) => ({ kind: 'si', condition: { kind: 'flag', expr: drapeau }, alors: { kind: 'sequence', etapes: [] } });
-    expect(scene.entities?.find((en) => en.usable)?.usable?.actions?.[0].flow).toEqual({ kind: 'sequence', etapes: [
-      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'braise' } }] },
+    expect(scene.entities!.find((en) => en.usable)!.usable!.actions![0].flow).toMatchObject({ kind: 'sequence', etapes: [
+      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'infestation', chaqueNuit: { kind: 'sequence', etapes: [
+        { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruption', amount: 1 }] } }] },
+        si('rats'),
+      ] } }] } }] },
       si('braise'),
     ] });
-    expect(scene.effectZones!.flatMap((z) => z.onCross ?? []).find((o) => o.op === 'infestation')).toMatchObject({ chaqueNuit: { kind: 'sequence', etapes: [
-      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruption', amount: 1 }] } }] },
-      si('rats'),
-    ] } });
   });
 
   it('une référence d’un flux se choisit dans la liste de sa portée, exactement : nul marchand parmi les décors de SA scène, les scènes du projet pour une transition ; choisie, elle s’écrit (#3606 M2d)', { timeout: 120_000 }, () => {

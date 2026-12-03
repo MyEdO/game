@@ -9,6 +9,8 @@ export const RACINE_DES_CATALOGUES = 'src/data';
  * extraite des champs `<field>` littéraux des defs (`champsLitteraux`) — typage RÉEL des ids côté
  * consommateurs TS. Avec `idUnion.out`, l'union s'écrit dans ce module à part (chemin depuis la racine),
  * et le registre des définitions ne la porte plus : un consommateur lit les ids sans importer les defs.
+ * Avec `idUnion.par`, émet AUSSI `export type <par.typeName> = { <valeur>: <ids> }` : les ids rangés par la valeur
+ * littérale du champ `par.field` de leur entrée (`idsParChamp`), le typage d'un id par sorte (la nature d'un motif).
  * `fields` (option PAR registre) : quand un module de def exporte PLUSIEURS noms (pas 1 seul via
  * `exportName`), liste ces noms → chaque entrée du tableau généré devient `{ champ1, champ2, … }`
  * (ex. `src/data/schemas/defs/` : `file` + `schema`).
@@ -19,7 +21,7 @@ export const RACINE_DES_CATALOGUES = 'src/data';
  * littéraux `id` et `libelle` (`vocabulaireDuRegistre`, `scripts/gen-registry.mjs`), s'écrit sous `nom` dans
  * `SORTIE_VOCABULAIRES_D_ART` : un VOCABULAIRE (`src/data/schemas/grammaire/vocabulaires.ts`), donc l'espace
  * `vocabulaire:<nom>` de l'index des ids, que `TYPES` (`src/data/schemas/grammaire/ref.ts`) peut déclarer.
- * @type {{ dir:string, out:string, exportName?:string, arrayName:string, type?:string, typeFrom?:string, importDir?:string, idUnion?:{ typeName:string, field:string, out?:string }, vocabulaire?:{ nom:string, id:string, libelle:string }, fields?:string[], constFields?:Record<string,string> }[]}
+ * @type {{ dir:string, out:string, exportName?:string, arrayName:string, type?:string, typeFrom?:string, importDir?:string, idUnion?:{ typeName:string, field:string, out?:string, par?:{ field:string, typeName:string } }, vocabulaire?:{ nom:string, id:string, libelle:string }, fields?:string[], constFields?:Record<string,string> }[]}
  */
 export const REGISTRIES = [
   {
@@ -80,7 +82,7 @@ export const REGISTRIES = [
     arrayName: 'FAMILLES_DE_MOTIFS',
     type: 'FamilleDeMotifs',
     typeFrom: './types',
-    idUnion: { typeName: 'IdDeMotifGenere', field: 'id', out: 'src/data/schemas/motifs.generated.ts' },
+    idUnion: { typeName: 'IdDeMotifGenere', field: 'id', out: 'src/data/schemas/motifs.generated.ts', par: { field: 'nature', typeName: 'IdsDeMotifParNature' } },
   },
   {
     // Sons (assets CC0) : 1 son (avec variantes) = 1 fichier defs/ ; vocabulaire `sons`, que désigne un effet.

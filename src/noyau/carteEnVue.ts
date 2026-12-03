@@ -26,7 +26,8 @@ import {
   type MapPlace,
   type WorldMap,
 } from './worldMap';
-import { CADRE_DES_MOTIFS, VARIANTES_PAR_MOTIF, type IdDeMotif } from '../data/schemas/motifs';
+import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
+import { decorDuPlan, symboleDuMotif, type DecorDuPlan } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import { condCtx } from './bourseFlow';
@@ -68,9 +69,9 @@ export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
 
-/** Le plan de la carte : chaque lieu (`lieuDuPlan`), chaque route qui en relie deux, et la largeur d'un symbole en
- *  fraction de la largeur du plan (`LARGEUR_DU_SYMBOLE`). */
-export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[]; symbole: number }
+/** Le plan de la carte : chaque lieu (`lieuDuPlan`), chaque route qui en relie deux, la largeur d'un symbole en
+ *  fraction de la largeur du plan (`LARGEUR_DU_SYMBOLE`), et son décor (`decorDuPlan`). */
+export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[]; symbole: number; decor: DecorDuPlan }
 
 /** Une ligne sous le nom d'un lieu : le nom de son tenant, ou d'une compagnie qui s'y tient. */
 export interface LigneSousLeNom { genre: 'tenant' | 'compagnie'; nom: string }
@@ -105,11 +106,11 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
 }
 
 /** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
-const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotif>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
+const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotifDe<'symbole'>>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
 
 /** Le symbole du lieu `p` : le sien (`MapPlace.motif`), sinon celui de sa Taille (`tailleDuLieu`) ; `undefined` sans
  *  l'un ni l'autre. PUR. */
-export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdDeMotif | undefined {
+export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdDeMotifDe<'seme' | 'symbole'> | undefined {
   const taille = tailleDuLieu(p);
   return p.motif ?? (taille === undefined ? undefined : MOTIF_DE_LA_TAILLE[taille]);
 }
@@ -118,14 +119,14 @@ export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdD
 const RANG_DU_MOTIF: Readonly<Partial<Record<IdDeMotif, RangDuCartouche>>> = { 'lieu/capitale': 'capitale', 'lieu/ville': 'ville', 'lieu/grande-ville': 'ville' };
 
 /** Le lieu `p` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), `ici` ou
- *  non, sous ses `trajets` ; son symbole (`motifDuLieu`) à la variante que son id tire (`hash32`), et le rang du
+ *  non, sous ses `trajets` ; son symbole (`motifDuLieu`) à la variante que son id tire (`symboleDuMotif`), et le rang du
  *  cartouche que ce symbole donne (`RANG_DU_MOTIF`). PUR. */
 export function lieuDuPlan(p: MapPlace, ici: boolean, trajets: TrajetEnVue[]): LieuDuPlan {
   const motif = motifDuLieu(p);
   const bandeau = motif && RANG_DU_MOTIF[motif];
   return {
     id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici, trajets,
-    ...(motif && { symbole: `${motif}/${1 + (hash32(p.id) % VARIANTES_PAR_MOTIF[motif])}` }),
+    ...(motif && { symbole: symboleDuMotif(motif, hash32(p.id)) }),
     ...(bandeau && { bandeau }),
   };
 }
@@ -210,9 +211,10 @@ function lignesDuLieu(s: Jeu, lieu: IdDeLieu): LigneSousLeNom[] {
  *  leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
  *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
  *  lieu se lit de l'état : le lieu du groupe (`lieuDuGroupe`), les bouts des routes ouvertes depuis lui, le rang du
- *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Rend aussi l'emprise des
- *  symboles et des noms posés à tous les niveaux, aux proportions du cadre. PUR. */
-function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[] }[], ctx: ReturnType<typeof condCtx>) {
+ *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor n'arrête aucun nom.
+ *  Rend aussi l'emprise des symboles, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du
+ *  cadre. PUR. */
+function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[] }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[]) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
   const demiL = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
@@ -261,7 +263,26 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
       : nom;
     places[i] = { etiquette, apparition: pris.k };
   }
-  return { places, emprise: emprise([...symboles.flat(), ...posees.flat()]) };
+  return { places, emprise: emprise([...symboles.flat(), ...posees.flat(), ...decor]) };
+}
+
+/** Les boîtes du décor de la carte `map` au cadre : chaque pose (`decor`) à la largeur d'un symbole à son échelle,
+ *  chaque contour de zone et chaque tracé à son enveloppe. PUR. */
+function boitesDuDecor(map: WorldMap, decor: DecorDuPlan): Boite[] {
+  const enveloppe = (points: readonly { x: number; y: number }[]): Boite => {
+    const p = points.map(auCadre);
+    const [x, y] = [Math.min(...p.map((q) => q.x)), Math.min(...p.map((q) => q.y))];
+    return { x, y, l: Math.max(...p.map((q) => q.x)) - x, h: Math.max(...p.map((q) => q.y)) - y };
+  };
+  return [
+    ...decor.poses.map((p) => {
+      const l = LARGEUR_DU_SYMBOLE * CADRE.w * p.echelle;
+      const h = (l * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
+      return { x: p.x * CADRE.w - l / 2, y: p.y * CADRE.h - h / 2, l, h };
+    }),
+    ...(map.decor?.zones ?? []).map((z) => enveloppe(z.contour)),
+    ...(map.decor?.traces ?? []).map((t) => enveloppe(t.points)),
+  ];
 }
 
 /** L'emprise des boîtes `boites` plus `MARGE_DE_L_EMPRISE`, élargie aux proportions du cadre, en fractions du plan ; le
@@ -279,19 +300,21 @@ function emprise(boites: readonly Boite[]): PlanMisEnPage['emprise'] {
 }
 
 /** Le plan de la carte `map` vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), chacun de ses
- *  `trajets` (`trajetsDepuis`) sous sa destination, mis en page : les lignes sous chaque nom (`lignesDuLieu`), chaque nom
- *  posé (`placerLesEtiquettes`) et l'emprise. PUR. */
+ *  `trajets` (`trajetsDepuis`) sous sa destination, son décor (`decorDuPlan`), mis en page : les lignes sous chaque nom
+ *  (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. PUR. */
 export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, trajets: TrajetEnVue[]): PlanMisEnPage {
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
   const existe = new Set(visibles.map((p) => p.id));
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
   const lieux = visibles.map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id, trajets.filter((tr) => tr.destination === p.id)), lignes: lignesDuLieu(s, p.id) }));
-  const { places, emprise } = placerLesEtiquettes(s, map, lieux, ctx);
+  const decor = decorDuPlan(map);
+  const { places, emprise } = placerLesEtiquettes(s, map, lieux, ctx, boitesDuDecor(map, decor));
   return {
     lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
     routes: map.routes.filter((r) => existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
+    decor,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux: NIVEAUX_DE_ZOOM, corps: CORPS, interligne: INTERLIGNE, halo: HALO, emprise,
   };
 }

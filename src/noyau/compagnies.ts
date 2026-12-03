@@ -10,6 +10,7 @@ import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { actorIn } from './monde/combatants';
+import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { t } from '../i18n';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
@@ -155,3 +156,10 @@ export const refusDeLaTenue = (tenante: Compagnie | undefined): string | null =>
 
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
 export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;
+
+/** Le référent de `membre` pour un crédit de PX (`caracDuCombattant`), son terme `misHorsDeCombat` compté sur le groupe
+ *  engagé (`party`), chacun lu en jeu (`actorIn`). CRB 076 l.127 ; MyEdO/game#5204 */
+export const referentAuGroupe = (s: Jeu, membre: Combatant): Referent => ({
+  ...caracDuCombattant(membre),
+  misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat(s.party.map((h) => actorIn(s, h.id) ?? h), victime),
+});
