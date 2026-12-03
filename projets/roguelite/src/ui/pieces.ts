@@ -28,9 +28,10 @@ import {
   type Money,
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
-import { mesureDesBlessures, sequellesDe } from '../../../../hotes/pions/bande';
+import { sequellesDe } from '../../../../hotes/pions/bande';
+import { mesureDesBlessures } from '../../../../hotes/kit/fiche';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
-import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
+import { apercuDe, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { carte, rang } from '../../../../hotes/kit/figures';
 import { ligne } from '../../../../hotes/kit/textes';
 
@@ -122,7 +123,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
     nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"`,
     portrait: `<span class="au-portrait">${portraitDeHeros(h, 'grand', true)}${s ? medaillon(icone(J.LIEUX_DE_SEJOUR[s.ou].icone), { taille: 'petit' }) : ''}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}</span>`,
     corps: `${s ? sejourDe(s) : ligneDeVie(c)}${ligneDEtat(h, o.visee, !!o.meilleur)}`,
-    fermee: !!o.refus, refus: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,
+    fermee: !!o.refus, titre: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,
   });
 }
 
@@ -222,9 +223,3 @@ export function achat(o: ({ prix: number; avoir: number } | { prix: Money; parti
   return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ? icone(o.icone) : '', titre: refus ? esc(refus) : '' });
 }
 
-/** Ce qui se pose à un rectangle de la scène fixe : `data-rect`, que `ajusterLaScene` ancre au bord le plus proche. */
-export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}" style="left:${rect[0]}px;top:${rect[1]}px${rect[2] ? `;width:${rect[2]}px;height:${rect[3]}px` : ''}"`;
-/** Un cadre du kit posé à son rectangle d'une scène fixe (`CADRES` des maquettes) ; `etire` : il prend la place que
- *  l'écran laisse au-delà de la vue de référence (`ajusterLaScene`). */
-export const cadreA = (rect: [number, number, number, number], contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean } = {}) =>
-  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''}>${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, balise: 'div', tete: o.tete ?? '' })}</div>`;

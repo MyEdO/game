@@ -2300,10 +2300,6 @@ export const FLOWS = paresseux({
     lens: resultRollLens((p) => p.value, TEST_DU_CONTRE_SORT),
   }),
 
-  // (Test de Psychologie héros (Peur/Terreur/Traits ciblés, LDB 21) : PLUS de flux `psych` dédié. C'est
-  //  une CASCADE de Round — résolue par le `FLOWS.cascade` générique, applier 'psychologieDeCombat'. La Peur
-  //  forcée (Résilience) prend le DR maximal du `forcerLaReussite` générique, comme la psy de rencontre.)
-
   /** Entrée en Frénésie (LDB 21 l.31-35) : Test de FM. */
   frenesie: () => makeRollFlow<PendingFrenzy>({
     key: 'pendingFrenzy',

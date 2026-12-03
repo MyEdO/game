@@ -5,7 +5,6 @@
  */
 import type { Combatant, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
-import { findTraitById } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canStrikeFirst } from '../qualities/dispatch';
@@ -62,32 +61,32 @@ export function offHandPenalty(c: Combatant, base: number, cat: Catalogue = cata
 }
 
 /** Pénalité de défense après une double frappe (LDB 10 l.773), celle de la capacité qui la porte ; 0 sans. */
-export function dualStrikeDefensePenalty(c: Combatant): number {
-  return featuresOf(c).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
+export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
 }
 
 /** Modes d'attaque conférés par les capacités du combattant (ex. 'dual-wield' via Maniement de deux armes). */
-export function attackModesFor(c: Combatant): string[] {
+export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const out: string[] = [];
-  for (const { def } of featuresOf(c)) if (def.attackModes) out.push(...def.attackModes);
+  for (const { def } of featuresOf(c, cat)) if (def.attackModes) out.push(...def.attackModes);
   return out;
 }
 
 /** Bonus de Dégâts des talents pour CETTE attaque : Coup puissant (mêlée), Tir précis (distance),
  *  Combat déloyal (Bagarre), Charge berserk/Déterminé (en Charge). LDB 10. */
-export function talentDamageBonus(c: Combatant, weapon: Weapon, charged: boolean): number {
+export function talentDamageBonus(c: Combatant, weapon: Weapon, charged: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const melee = weapon.type === 'melee';
   const brawl = melee && weapon.subType === 'bagarre'; // Groupe « Bagarre » (id)
   return (
-    (melee ? levelSum(c, (d) => !!d.meleeDamageBonus) : levelSum(c, (d) => !!d.rangedDamageBonus)) +
-    (brawl ? levelSum(c, (d) => !!d.brawlDamageBonus) : 0) +
-    (charged && melee ? levelSum(c, (d) => !!d.chargeDamageBonus) : 0)
+    (melee ? levelSum(c, (d) => !!d.meleeDamageBonus, cat) : levelSum(c, (d) => !!d.rangedDamageBonus, cat)) +
+    (brawl ? levelSum(c, (d) => !!d.brawlDamageBonus, cat) : 0) +
+    (charged && melee ? levelSum(c, (d) => !!d.chargeDamageBonus, cat) : 0)
   );
 }
 
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
-export function isSlayer(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.slayer);
+export function isSlayer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.slayer);
 }
 
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
@@ -96,75 +95,81 @@ export function talentDamageReduction(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** Frappe blessante (LDB 10) : +niveau Blessures quand on inflige une Blessure Critique. */
-export function talentCritExtraWounds(c: Combatant): number {
-  return levelSum(c, (d) => !!d.critExtraWounds);
+export function talentCritExtraWounds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.critExtraWounds, cat);
 }
 
 /** Tir sûr (LDB 10) : PA de la cible ignorés au tir (niveau). */
-export function talentRangedAPIgnore(c: Combatant): number {
-  return levelSum(c, (d) => !!d.rangedAPIgnore);
+export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.rangedAPIgnore, cat);
 }
 
 /** La pénalité de Localisation visée est-elle annulée ? Frappe assommante (Tête + arme Assommante,
  *  mêlée) / Tir mortel (à distance). LDB 10. */
-export function ignoresCalledShotPenalty(c: Combatant, kind: 'melee' | 'distance', location: string | null | undefined, weaponHasAssommante: boolean): boolean {
-  if (kind === 'distance') return featuresOf(c).some(({ def }) => def.ignoreCalledShotRanged);
-  return location === 'tete' && weaponHasAssommante && featuresOf(c).some(({ def }) => def.ignoreCalledShotHead);
+export function ignoresCalledShotPenalty(
+  c: Combatant,
+  kind: 'melee' | 'distance',
+  location: string | null | undefined,
+  weaponHasAssommante: boolean,
+  cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  if (kind === 'distance') return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotRanged);
+  return location === 'tete' && weaponHasAssommante && featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead);
 }
 
 /** Tireur d'élite (LDB 10) : ignore les modificateurs de Taille de la cible au tir. */
-export function ignoresSizeRangedMods(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.ignoreSizeRangedMods);
+export function ignoresSizeRangedMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.ignoreSizeRangedMods);
 }
 
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */
-export function sniperRangeAdjust(c: Combatant, band: RangeBandId, mod: number): number {
-  if (mod >= 0 || !featuresOf(c).some(({ def }) => def.sniper)) return mod;
+export function sniperRangeAdjust(c: Combatant, band: RangeBandId, mod: number, cat: Catalogue = catalogueDuProcessus()): number {
+  if (mod >= 0 || !featuresOf(c, cat).some(({ def }) => def.sniper)) return mod;
   if (band === 'longue') return 0;
   return Math.ceil(mod / 2);
 }
 
 /** Combat instinctif (LDB 10) : +10 × niveau à l'Initiative de combat. */
-export function talentInitiativeBonus(c: Combatant): number {
-  return 10 * levelSum(c, (d) => !!d.initiativeBonus);
+export function talentInitiativeBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return 10 * levelSum(c, (d) => !!d.initiativeBonus, cat);
 }
 
 /** Tir rapide (LDB 10) : pré-emption d'initiative gratuite avec une arme à distance CHARGÉE. */
-export function canPreemptRanged(c: Combatant): boolean {
-  if (!featuresOf(c).some(({ def }) => def.strikeFirstRanged)) return false;
+export function canPreemptRanged(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!featuresOf(c, cat).some(({ def }) => def.strikeFirstRanged)) return false;
   return c.weapons.some((w) => w.type === 'distance' && weaponLoaded(c, w));
 }
 
 /** Vigilance (LDB 10) : peut tester Perception (+0) pour ignorer la Surprise. */
-export function hasSurpriseSave(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.surpriseSave);
+export function hasSurpriseSave(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.surpriseSave);
 }
 
 /** Rechargement rapide (toutes armes) / Artilleur (Poudre noire) : +DR au Test de rechargement. LDB 10. */
-export function reloadDRBonus(c: Combatant, weapon: Weapon | undefined): number {
-  const blackpowder = groupeAPoudre(weaponGroup(weapon));
-  return levelSum(c, (d) => d.reloadDR === 'all' || (d.reloadDR === 'blackpowder' && blackpowder));
+export function reloadDRBonus(c: Combatant, weapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const blackpowder = groupeAPoudre(weaponGroup(weapon), cat);
+  return levelSum(c, (d) => d.reloadDR === 'all' || (d.reloadDR === 'blackpowder' && blackpowder), cat);
 }
 
 /** Sprinter / Fuite ! (LDB 10) : +1 Mouvement en Course / en Fuite. */
-export function runMovementBonus(c: Combatant): number {
-  return featuresOf(c).some(({ def }) => def.runBonus) ? 1 : 0;
+export function runMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).some(({ def }) => def.runBonus) ? 1 : 0;
 }
-export function fleeMovementBonus(c: Combatant): number {
-  return featuresOf(c).some(({ def }) => def.fleeBonus) ? 1 : 0;
+export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
 
 /** Fuite ! variante AA 13 l.68 : +1 Mouvement pour la Cible d'une Poursuite (0 sans la capacité).
  *  Présent uniquement en mode « Avantage de groupe » (porté par la variante réglée de `talents.json`,
  *  résolue par `effectiveEntry`) — GÉNÉRIQUE : tout talent déclarant `pursuitTargetBonus`. */
-export function pursuitTargetMovementBonus(c: Combatant): number {
-  return featuresOf(c).some(({ def }) => def.pursuitTargetBonus) ? 1 : 0;
+export function pursuitTargetMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).some(({ def }) => def.pursuitTargetBonus) ? 1 : 0;
 }
 
 /** Porte-bouclier (LDB 10 l.972). Bouclier = `isShieldItem`. */
-export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefined): number {
+export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!parryWeapon || !isShieldItem(parryWeapon)) return 0;
-  return levelSum(c, (d) => !!d.shieldAdvantage);
+  return levelSum(c, (d) => !!d.shieldAdvantage, cat);
 }
 
 /** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 13 l.84) : coût en
@@ -172,9 +177,9 @@ export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefin
  *  (`isShieldItem`). GÉNÉRIQUE — tout talent déclarant `advantageDefenseReaction`.
  *  Présent uniquement en mode « Avantage de groupe » (porté par la variante réglée, résolue par
  *  `effectiveEntry`, `src/engine/variants.ts`). */
-export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined): number {
+export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!parryWeapon || !isShieldItem(parryWeapon)) return 0;
-  for (const { def } of featuresOf(c)) if (def.advantageDefenseReaction) return def.advantageDefenseReaction.avantage;
+  for (const { def } of featuresOf(c, cat)) if (def.advantageDefenseReaction) return def.advantageDefenseReaction.avantage;
   return 0;
 }
 
@@ -186,11 +191,15 @@ export interface ContreSurDefense { choisie: boolean; plafond?: number }
  *  `counterOnDefenseWin`), arme de PARADE Rapide exigée par `counterRequiresFastParry`, déclaration et
  *  plafond par Niveau portés par `counterDeclaredPerLevel`. Une contre-attaque non déclarée prime.
  *  LDB 85 l.71 ; LDB 10 l.1037. */
-export function contreSurDefenseGagnee(c: Combatant, parryWeapon: Weapon | undefined): ContreSurDefense | null {
-  const fast = canStrikeFirst(parryWeapon ? [parryWeapon] : []);
+export function contreSurDefenseGagnee(
+  c: Combatant,
+  parryWeapon: Weapon | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): ContreSurDefense | null {
+  const fast = canStrikeFirst(parryWeapon ? [parryWeapon] : [], cat);
   const porteuses: { cap: Pick<CombatFeature, 'counterOnDefenseWin' | 'counterRequiresFastParry' | 'counterDeclaredPerLevel'>; niveau: number }[] = [
-    ...(c.traits ?? []).map((t) => ({ cap: findTraitById(t.id)?.capabilities ?? {}, niveau: 1 })),
-    ...featuresOf(c).map(({ def, ctx }) => ({ cap: def, niveau: ctx.level })),
+    ...(c.traits ?? []).map((t) => ({ cap: entreeDe('traits', t.id, cat)?.capabilities ?? {}, niveau: 1 })),
+    ...featuresOf(c, cat).map(({ def, ctx }) => ({ cap: def, niveau: ctx.level })),
   ];
   let plafond = 0;
   for (const { cap, niveau } of porteuses) {
@@ -208,8 +217,8 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
 }
 
 /** Renversement (LDB 10) : vole TOUS les Avantages adverses au lieu de +1 sur un opposé gagné. */
-export function hasStealAdvantage(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.stealAdvantage);
+export function hasStealAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.stealAdvantage);
 }
 
 /** Frappe blessante — variante « Nouveaux talents et talents mis à jour » (AA 13 l.57) : porte-t-il la
@@ -221,105 +230,105 @@ export function hasCritRollTwiceTalent(c: Combatant, cat: Catalogue = catalogueD
 }
 
 /** Maîtrise du combat (LDB 10) : compte pour 1+niveau personnes au calcul du surnombre. */
-export function outnumberCountBonus(c: Combatant): number {
-  return levelSum(c, (d) => !!d.outnumberCount);
+export function outnumberCountBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.outnumberCount, cat);
 }
 
 /** Renversement — variante « Avantage de groupe » (AA 13 l.92-98) : prend 1 Avantage dans la réserve adverse
  *  (au lieu de tout l'Avantage individuel via `stealAdvantage`, lecture LDB). */
-export function stealsOneAdvantage(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.stealOne);
+export function stealsOneAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.stealOne);
 }
 
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 11 l.44) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (l.4387, « compte comme deux combattants »). */
-export function advantageTransferWeight(c: Combatant): number {
-  return featuresOf(c).reduce((m, { def }) => Math.max(m, def.transferWeight ?? 1), 1);
+export function advantageTransferWeight(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((m, { def }) => Math.max(m, def.transferWeight ?? 1), 1);
 }
 
 /** Artilleur / Rechargement rapide — variante AA (l.4353/4434) : recharger compte comme une Action
  *  Évaluer → +1 Avantage supplémentaire au rechargement. Lu par le flux de rechargement (mode groupe). */
-export function reloadGrantsAssessAdvantage(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.reloadAssessAdvantage);
+export function reloadGrantsAssessAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.reloadAssessAdvantage);
 }
 
 /** Cavalier émérite — variante AA (l.4369) : Taille considérée = celle de la monture contre la Peur/
  *  Terreur causée UNIQUEMENT par la Taille de l'adversaire. Lu par la résolution de peur montée. */
-export function fearSizeAsMount(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.fearSizeAsMount);
+export function fearSizeAsMount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.fearSizeAsMount);
 }
 
 /** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 11 l.37 : 2 Avantages) pour
  *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 13 l.74 → 1). Défaut 2. Lu par le
  *  Désengagement en mode « Avantage de groupe ». */
-export function retreatAdvantageCost(c: Combatant): number {
-  return featuresOf(c).reduce((m, { def }) => (def.retreatCost != null ? Math.min(m, def.retreatCost) : m), 2);
+export function retreatAdvantageCost(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((m, { def }) => (def.retreatCost != null ? Math.min(m, def.retreatCost) : m), 2);
 }
 
 /** Impitoyable (LDB 10 l.591) : au Désengagement « Sacrifier l'Avantage », le porteur GARDE niveau
  *  Avantages au lieu de tomber à 0 (0 si le talent est absent). Mode Livre de base uniquement. */
-export function keptAdvantageOnDisengage(c: Combatant): number {
-  return levelSum(c, (d) => !!d.keepAdvantageOnDisengage);
+export function keptAdvantageOnDisengage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.keepAdvantageOnDisengage, cat);
 }
 
 /** Impitoyable (LDB 10 l.591) : le porteur peut se Désengager en Sacrifiant l'Avantage même sans être
  *  strictement supérieur en Avantage à ses adversaires (Mode Livre de base). */
-export function canDisengageWithLessAdvantage(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.disengageWithLessAdvantage);
+export function canDisengageWithLessAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.disengageWithLessAdvantage);
 }
 
 /** Battement — variante AA (l.4361) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre
  *  de Battement (Action, Test de Corps à corps NON opposé retirant de l'Avantage à la réserve adverse). */
-export function hasBattement(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.battement);
+export function hasBattement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.battement);
 }
 
 /** Distraire (LDB 10 / AA 13 l.51) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre de
  *  Distraction (Mouvement, Test opposé Athlétisme/Calme empêchant la cible de gagner de l'Avantage). */
-export function hasDistraire(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.distraire);
+export function hasDistraire(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.distraire);
 }
 
 /** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */
-export function hasBraveheart(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.braveheart);
+export function hasBraveheart(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.braveheart);
 }
 
 /** Endurci (LDB 10) : PB d'Hémorragique ignorés (niveau). */
-export function bleedIgnoreLevel(c: Combatant): number {
-  return levelSum(c, (d) => !!d.bleedIgnore);
+export function bleedIgnoreLevel(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.bleedIgnore, cat);
 }
 
 /** Niveau GÉNÉRIQUE d'une capacité de combat booléenne, par clé (somme des niveaux des talents qui la
  *  portent). Permet à la DONNÉE (un État qui déclare `stacksReducedBy: '<clé>'`) de lire une capacité
  *  sans la coder en dur — ex. Hémorragique réduit par Endurci (`bleedIgnore`). */
-export function featureLevel(c: Combatant, key: keyof CombatFeature): number {
-  return levelSum(c, (d) => !!d[key]);
+export function featureLevel(c: Combatant, key: keyof CombatFeature, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d[key], cat);
 }
 
 /** Agrège les capacités de combat BOOLÉENNES de `c` en `Record<clé, niveau>` (somme des niveaux des
  *  features qui portent le drapeau) — vue éditable lue par la Condition `capability` (Cœur vaillant
  *  `braveheart`…). Champs non-booléens (offHandPenalty/reloadDR/attackModes) ignorés. */
-export function aggregateCapabilities(c: Combatant): Record<string, number> {
+export function aggregateCapabilities(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const { def, ctx } of featuresOf(c))
+  for (const { def, ctx } of featuresOf(c, cat))
     for (const [k, v] of Object.entries(def)) if (v === true) out[k] = (out[k] ?? 0) + ctx.level;
   return out;
 }
 
 /** Harmonisation aethyrique (LDB 10) : pas d'Imparfaite sur un double RÉUSSI de Focalisation. */
-export function hasFocusHarmony(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.focusNoMiscastOnDouble);
+export function hasFocusHarmony(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.focusNoMiscastOnDouble);
 }
 
 /** Diction instinctive (LDB 10) : pas d'Imparfaite sur un double RÉUSSI de Langue (Magick). */
-export function hasInstinctiveDiction(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.castNoMiscastOnDouble);
+export function hasInstinctiveDiction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.castNoMiscastOnDouble);
 }
 
 /** Effrayant (LDB 10) : Indice de Peur du porteur (niveau), 0 sinon. */
-export function talentFearIndice(c: Combatant): number {
-  return levelSum(c, (d) => !!d.causesFear);
+export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.causesFear, cat);
 }
 
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
@@ -330,10 +339,10 @@ export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Inversion d'un Test RATÉ de la Compétence `q.skill` (Sociable → Ragot, Pharmacologie →
  *  Métier (Apothicaire)…), dans le contexte que le Talent déclare (Pilote, Pansement de fortune) : renvoie le plafond de DR éventuel (`capDR`), `null` si aucun talent ne
  *  s'applique. Réf STRUCTURÉE par id. LDB 10. */
-export function talentReverseFailed(c: Combatant, q: ReverseQuery): { capDR?: number } | null {
+export function talentReverseFailed(c: Combatant, q: ReverseQuery, cat: Catalogue = catalogueDuProcessus()): { capDR?: number } | null {
   const teste = q.skill;
   if (!teste) return null;
-  for (const { def } of featuresOf(c)) {
+  for (const { def } of featuresOf(c, cat)) {
     const rf = def.reverseFailed;
     if (!rf || (rf.contexte != null && rf.contexte !== q.contexte)) continue;
     if (rf.skills.some((s) => refCouvre(s, teste))) return { capDR: rf.capDR };
@@ -342,8 +351,8 @@ export function talentReverseFailed(c: Combatant, q: ReverseQuery): { capDR?: nu
 }
 
 /** Costaud (LDB 10) : limite d'Encombrement +2 × niveau. Remplace le check `talentId === 'costaud'`. */
-export function talentEncumbranceBonus(c: Combatant): number {
-  return 2 * levelSum(c, (d) => !!d.encumbranceBonus);
+export function talentEncumbranceBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return 2 * levelSum(c, (d) => !!d.encumbranceBonus, cat);
 }
 
 /** Cœur PUR de `traitEncumbranceFactor` — le plus grand `encumbranceFactor` porté l'emporte (JAMAIS
@@ -356,19 +365,21 @@ export function maxEncumbranceFactor(capabilities: { encumbranceFactor?: number 
 /** Encombrement portable ×N (ADE II 2 l.751, folio 31) : facteur MULTIPLICATIF sur (Bonus de Force +
  *  Bonus d'Endurance), porté par le Trait RACIAL (`capabilities.encumbranceFactor`, Ogre) — composé par
  *  `items.maxEncumbrance`. 1 = aucune capacité de ce type (aucun effet sur `maxEncumbrance`). */
-export function traitEncumbranceFactor(c: Combatant): number {
-  return maxEncumbranceFactor((c.traits ?? []).map((t) => ({ encumbranceFactor: findTraitById(t.id)?.capabilities?.encumbranceFactor })));
+export function traitEncumbranceFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return maxEncumbranceFactor((c.traits ?? []).map((t) => ({
+    encumbranceFactor: entreeDe('traits', t.id, cat)?.capabilities?.encumbranceFactor,
+  })));
 }
 
 /** Chirurgie (LDB 10) : le combattant peut opérer (mode de soin chirurgical). Remplace `talentId === 'chirurgie'`. */
-export function hasSurgery(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.surgery);
+export function hasSurgery(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.surgery);
 }
 
 /** Commandant d'équipe (AA 13 l.29-35) : le combattant porte le Talent qui l'autorise à diriger une
  *  équipe d'artillerie (Arme d'équipe) à portée de voix. Lu par l'affordance + la substitution de score. */
-export function hasCommandTeam(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.commandTeam);
+export function hasCommandTeam(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.commandTeam);
 }
 
 /** Chansons de marin CONNUES du combattant (MDG 09 l.36 : « Chaque fois qu'un Personnage achète un

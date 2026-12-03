@@ -249,7 +249,7 @@
 .ouvert .ligne-de-liste>.plaque{flex:none;width:76px}
 .ouvert .nature{font-style:italic;margin:0}
 .gestes-o{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.gestes-o .plaque.large,.gestes-o .plaque:is(:first-child,.large+*):is(:last-child,:has(+.large)){grid-column:1 / -1}
+.gestes-o .plaque:has(.prix),.gestes-o .plaque:is(:first-child,:has(.prix)+*):is(:last-child,:has(+.plaque .prix)){grid-column:1 / -1}
 .gestes-o .bulle-refus{left:auto;right:0;transform:none}
 .gestes-o .bulle-refus::before{left:auto;right:60px}
 .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
@@ -273,7 +273,7 @@
 .talent .plaque{flex:none;width:94px}
 .talent.clos .nom-propre{color:rgba(42,29,18,.6)}
 #talents .ligne-de-liste>.cout{margin-left:0;width:38px}
-#talents .ligne-de-liste>.plaque.composant{flex:none;width:146px}
+#talents .ligne-de-liste>.plaque:has(.prix:not(.seul)){flex:none;width:146px}
 #talents .rub{margin-top:8px;white-space:normal}
 #talents .rub:first-child{margin-top:0}
 .pied-de-bourse{margin-top:8px;padding:0 4px;color:var(--encre)}
@@ -296,7 +296,7 @@
 .ouvre{align-self:stretch;display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 10px;align-items:start}
 .ouvre .rub{padding-top:3px}
 .page-c>.glose{margin:6px 0 0;align-self:stretch;text-align:center}
-.plaque.devenir{flex:none;align-self:stretch;margin-top:auto}
+#vise .page-c>.plaque{flex:none;align-self:stretch;margin-top:auto}
 #autre .deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
 #autre .plaques{height:28px;margin:0 0 8px}
 #autre>.fond>.rub{margin-top:9px;white-space:normal}

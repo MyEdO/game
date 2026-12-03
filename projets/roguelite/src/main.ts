@@ -1,8 +1,8 @@
 /**
  * L'interface de Grisefosse : l'état de l'interface (l'écran ouvert, le héros servi, le carton), le routage des gestes
  * par délégation des clics (`data-a`), et un rendu complet par geste. Un carton ouvert ne laisse passer que ses gestes. Les écrans vivent sous `./ui` : les lieux
- * (hameau, expédition), les services du hameau, la fiche du héros, le rejeu du combat, tous au gabarit commun
- * (`./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
+ * (hameau, expédition), les services du hameau, la fiche du héros, le rejeu du combat, tous au gabarit d'écran du kit
+ * (`hotes/kit/ecran`, habillé par `./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
 import { suivreLePlan, type CharKey } from './noyau';
@@ -11,7 +11,8 @@ import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from '../../../hotes/kit/kit';
 import { installerLesSurvols } from '../../../hotes/kit/survols';
-import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
+import { ajusterLaScene } from '../../../hotes/kit/ecran';
+import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
 import {
   ajusterLeFond,
@@ -110,7 +111,7 @@ function rendre() {
     if (avant != null && panoramaCentre) pano.scrollLeft = avant;
     else { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42; panoramaCentre = true; }
   }
-  ajusterLaScene();
+  ajusterLaScene(hauteurDeVue());
   ajusterLeFond();
   gloserDans($('#jeu'));
 }
@@ -279,7 +280,7 @@ function demarrer(): void {
 
   window.addEventListener('resize', () => {
     mettreALEchelle();
-    ajusterLaScene();
+    ajusterLaScene(hauteurDeVue());
     ajusterLeFond();
     const pano = document.querySelector<HTMLElement>('.panorama');
     if (pano) pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42;
