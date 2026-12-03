@@ -4,6 +4,11 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import type { TrappingResolver } from '../trappings.types';
+import type { CouleurNommee } from '../materials.types';
+
+/** La couleur du nuancier que l'id désigne sous `cat`. */
+export const couleurDe = (id: string, cat: Catalogue): CouleurNommee | undefined =>
+  collectionDuCatalogue('materials', cat).find((m): m is CouleurNommee => m.domain === 'couleur' && m.id === id);
 
 /** Candidats de l’objet résolu, hors silhouette imposée et attaque naturelle. */
 export function candidatsDApparenceDObjet(trappingId: string | undefined, id: string | undefined, resoudre: TrappingResolver, cat: Catalogue): string[] {
