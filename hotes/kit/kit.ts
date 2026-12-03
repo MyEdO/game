@@ -72,9 +72,9 @@ const coeurDuRond = (contenu: string | number, taille: TailleDeRond) =>
 /** Le rond d'un geste à libellé, que le bouton du geste porte. */
 const rondDuGeste = (trace: string, taille: TailleDeRond, etat: EtatDuRond = {}) => `<div class="${habitDuRond(taille, etat)}">${coeurDuRond(trace, taille)}</div>`;
 
-/** Le bouton rond du kit, sans libellé : son pictogramme (`picto`) ou son chiffre, son nom en bulle. */
-export const rondMuet = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string =>
-  `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rondMuet">${coeurDuRond(contenu, taille)}</button>`;
+/** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle. */
+export const rond = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string =>
+  `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
 
 /** L'outil : un rond et son libellé dessous ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu. */
 export const outil = (trace: string, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>
@@ -83,10 +83,10 @@ export const outil = (trace: string, libelle: string, attrs: string, { ouvert = 
 /** Fermer un panneau : le rond de laiton au pictogramme de fermeture (`interface/fermer`), `moyen` pour l'écran, `petit`
  *  dans un panneau ; la feuille le place. */
 export const croix = (trace: string, attrs: string, taille: 'petit' | 'moyen' = 'moyen'): string =>
-  `<div class="croix" data-primitive="croix">${rondMuet(trace, 'Fermer', attrs, taille)}</div>`;
+  `<div class="croix" data-primitive="croix">${rond(trace, 'Fermer', attrs, taille)}</div>`;
 
-/** Les ronds du coin bas-droit de l'écran (le journal, et le système sous lui). */
-export const coins = (ronds: string): string => `<div class="coins-de-l-ecran" data-primitive="coins">${ronds}</div>`;
+/** Les ronds du coin bas-droit de l'écran (le journal, et le système sous lui) ; `attrs`, ceux de leur pile. */
+export const coins = (ronds: string, attrs = ''): string => `<div class="coins-de-l-ecran" ${attrs} data-primitive="coins">${ronds}</div>`;
 
 /** Quitter un lieu ou un écran : le grand rond du coin bas-gauche, son libellé au-dessus dit où l'on retourne. */
 export const retour = (libelle: string, trace: string, attrs: string): string =>
@@ -101,7 +101,7 @@ export const ouvrir = (libelle: string, trace: string, attrs: string): string =>
 export interface Reglage { dessins: { moins: string; plus: string }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
 /** Régler une quantité : − et +, la valeur réglée (`entre`) entre les deux. */
 export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true }: Reglage): string =>
-  `<div class="moins-plus" data-primitive="moinsPlus">${rondMuet(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rondMuet(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
+  `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
 
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));

@@ -1,5 +1,5 @@
 /* Le kit dans une page web libre, lu après `kit.css` : ses pièces remises dans le flux de la page, la matière
-   parchemin, la plaque, le rond, les gestes à rond et les signets en boutons, les notes, la case d'objet,
+   parchemin, la plaque et les signets en boutons (le rond et ses gestes : `ronds.css`), les notes, la case d'objet,
    le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
 .cadre { position: relative; padding: 9px; }
 .cadre > .fond { height: auto; padding: 22px 18px 18px; }
@@ -10,10 +10,7 @@ button.plaque > div { width: 100%; }
 button.plaque.armee:hover:not(:disabled) > div { color: var(--encre); filter: brightness(1.06); }
 button.plaque:disabled { cursor: not-allowed; }
 /* le rond, les gestes à rond et libellé (outil, retour, ouvrir) et les signets, en bouton */
-button:is(.bouton-rond, .outil, .retour, .ouvrir, .signet) { border: 0; cursor: pointer; font: inherit; }
-button:is(.outil, .retour, .ouvrir) { padding: 0; color: inherit; background: none; }
-button:is(.signet, .retour) { text-align: left; }
-button:is(.bouton-rond, .outil, .retour, .ouvrir):disabled { cursor: not-allowed; }
+button.signet { border: 0; cursor: pointer; font: inherit; text-align: left; }
 .plaque .prix { margin-left: 10px; }
 .parchemin { color: var(--encre); }
 .parchemin .glose, .parchemin .sous-titre { color: var(--encre-2); }
