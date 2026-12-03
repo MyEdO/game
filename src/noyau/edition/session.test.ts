@@ -73,7 +73,8 @@ import {
 import { champsDeclares, champsDuRecord, choixDuNoeud, elementDuNoeud, recordDuNoeud } from '../codex/editFields';
 import { apparencesDObjetsSchema, couleursSchema, slotSchema } from '../../data/schemas/grammaire/valeurs';
 import { apparences, apparencesAdmissiblesDObjet, findTrappingById } from '../../data/apparencesObjets';
-import { emptyStatblock, statblockDeLaCreature } from '../../data/valeursNeuves';
+import { emptyStatblock } from '../../data/valeursNeuves';
+import { statblockDeLaCreature } from '../monde/spawn';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDAccesSchema } from '../../data/schemas/grammaire/acces';
 import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './session';

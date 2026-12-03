@@ -2,7 +2,6 @@ import { expect, it } from 'vitest';
 import { suiteDe, table } from './pont.testkit';
 import type { Bouton, Element } from '../../../src/hote/elements';
 import { findCreatureById } from '../../../src/data';
-import { statblockDeLaCreature } from '../../../src/data/valeursNeuves';
 import { randomizeChars } from '../../../src/engine/statblock';
 import { CHAR_KEYS, type Characteristics } from '../../../src/engine/types';
 import { emptyNarratif } from '../../../src/noyau/monde/campaignNarratif';
@@ -11,7 +10,7 @@ import { emptyScene, type SceneEntity } from '../../../src/noyau/monde/scene';
 import { ficheDEntite } from '../../../src/noyau/monde/sceneNpc';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import { paquetDuJeu } from '../../../src/noyau/index';
+import { paquetDuJeu, statblockDeLaCreature } from '../../../src/noyau/index';
 
 type Edition = { vue: { zones: Record<string, Element[]> }; depot?: { texte: string } };
 
