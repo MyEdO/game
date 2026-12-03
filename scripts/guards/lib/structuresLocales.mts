@@ -12,13 +12,17 @@
  *
  * Classes, jugées dans cet ordre (`classeDuNoeud`) :
  *   D5  nœud non validant ;
+ *   A   STRUCTURE DU DOMAINE (`structureDuDomaine`, `grammaire/interne/domaine.ts`) : nœud de la grammaire admis au
+ *       nœud, composé par un seul def par construction, avec sa raison et son ticket (#5630) ;
  *   G   nœud DE LA GRAMMAIRE (atteint par identité depuis un export de `grammaire/*` ou `OP_DEFS`, ou
  *       produit de fabrique) PARTAGÉ : composé par au moins deux schémas de def ou par une déclaration
  *       d'op ; un produit se juge sur sa CLASSE (fabrique, rôle, clés d'extra et leur empreinte) ;
  *   C   record ;
  *   G1  nœud de la grammaire composé par un seul def ;
  *   L   tout autre nœud objet.
- * Le STOCK (`STRUCTURES_LOCALES`, `horsStrateStock.mjs`) porte D5, G1 et L. G et C sont hors stock.
+ * Le STOCK (`STRUCTURES_LOCALES`, `horsStrateStock.mjs`) porte D5, G1 et L. G et C sont hors stock ; A, hors stock,
+ * reste un site mesuré (`sitesDeStructure`), que la porte des comptes admet à la tête sauf s'il est au stock à la base
+ * (`STRUCTURES_LOCALES.admis`, `occurrencesStock.mjs`).
  * La valeur d'un record se classe à son propre chemin (`{}`).
  *
  * CLÉ d'un site : `(nom du document, chemin de schéma normalisé)`. Une branche d'union se nomme par
@@ -30,7 +34,7 @@
  * ferme (`ouverts`) — côtés d'une intersection (`&0`/`&1` ne sont pas des positions de la donnée, `segmentDeCle`),
  * enveloppes, côtés d'un pipe —, puis, de proche en proche, les enfants de même segment de nœuds conjoints
  * (intersection implicite). Un point est UN site, de la classe la plus lourde de ses nœuds objets ou non validants
- * (`D5` > `L` > `G1` > `G`), d'empreinte les champs fusionnés de ses objets. Quand le point ne porte que des
+ * (`D5` > `L` > `G1` > `A` > `G`), d'empreinte les champs fusionnés de ses objets. Quand le point ne porte que des
  * records, il prend leur classe la plus lourde (`G` > `C`). Le reste (`.*`) d'un objet conjoint
  * n'est pas un site quand son point est déjà `D5`, qu'un autre objet y ferme le reste (`catchall` `never`), ou que son
  * point est `G` : le reste d’un nœud partagé se compte dans le schéma de grammaire qui le déclare.
@@ -56,18 +60,19 @@ import { declarationDEnfants, defDe, descendre, enfantsDe, ouverts, valeursAdmis
 import { CLES_ENVELOPPE } from '../../../src/data/schemas/grammaire/document';
 import { famillesConstruites, OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
 import { classeDeProduit, empreinteDeNoeud } from '../../../src/data/schemas/grammaire/produits';
+import { admissionAuDomaine } from '../../../src/data/schemas/grammaire/structuresDuDomaine';
 import { estDocumentARangees } from './documentARangees.mts';
 import { estFeuilleDId } from '../../../src/data/schemas/grammaire/ref';
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
 import { estModule } from './importGraph.mjs';
 import { listerEntrees, parUnitesDeCode } from './lister.mjs';
-import { empreinteDeChamps } from './occurrencesStock.mjs';
+import { empreinteDeChamps, STRUCTURES_LOCALES } from './occurrencesStock.mjs';
 import { PORTEURS } from './porteursDesComptes.mjs';
 import type { Site } from './stock.mjs';
 import { DECROISSANT, type RegenerationDeStock } from './stockDeSites.mjs';
 
-/** Les classes d'un nœud de site ; `D5`, `G1` et `L` sont au stock. */
-export type ClasseDeStructure = 'D5' | 'G' | 'C' | 'G1' | 'L';
+/** Les classes d'un nœud de site ; `D5`, `G1` et `L` sont au stock, `A` est un site admis hors stock. */
+export type ClasseDeStructure = 'D5' | 'A' | 'G' | 'C' | 'G1' | 'L';
 
 /** Un nœud de site, classé : le nom de son document (`nomDuDocument`), sa clé de schéma, sa classe et son empreinte. */
 export interface NoeudDeStructure extends Readonly<Site>, ChampsDeStructure {
@@ -82,9 +87,9 @@ export type SiteDeStructure = Site & ChampsDeStructure;
 /** Les types de nœud non validants (D5). */
 const NON_VALIDANTS: ReadonlySet<string> = new Set(['unknown', 'any', 'custom']);
 /** Le POIDS d'une classe dans un point conjoint : la plus lourde fait la classe du site. */
-const POIDS: Readonly<Record<ClasseDeStructure, number>> = { C: 0, G: 1, G1: 2, L: 3, D5: 4 };
-/** Les classes portées au stock. */
-const AU_STOCK: ReadonlySet<ClasseDeStructure> = new Set(['D5', 'G1', 'L']);
+const POIDS: Readonly<Record<ClasseDeStructure, number>> = { C: 0, G: 1, A: 2, G1: 3, L: 4, D5: 5 };
+/** Les classes des sites mesurés : celles du stock, et `A`. */
+const DE_SITE: ReadonlySet<ClasseDeStructure> = new Set(['D5', 'A', 'G1', 'L']);
 
 const estNoeud = (x: unknown): x is object => typeof x === 'object' && x !== null && defDe(x) !== undefined;
 
@@ -341,6 +346,7 @@ export function noeudsDeStructure(defs: readonly SchemaDef[] = [...SCHEMA_DEFS, 
   const classe = (n: object): ClasseDeStructure => {
     const type = defDe(n)!.type;
     if (NON_VALIDANTS.has(type)) return 'D5';
+    if (admissionAuDomaine(n)) return 'A';
     const fabrique = classeDeFabrique(n);
     const deGrammaire = fabrique !== undefined || grammaire.has(n);
     if (deGrammaire) {
@@ -510,18 +516,19 @@ export function cheminsDeDocument(defs: readonly SchemaDef[] = [...SCHEMA_DEFS, 
   return out.sort((a, b) => parUnitesDeCode(a.fichier, b.fichier) || parUnitesDeCode(a.ref, b.ref));
 }
 
-/** Les sites du stock des structures locales : D5, G1 et L, avec classe et empreinte. */
+/** Les sites des structures locales : D5, G1 et L, ceux du stock, et A, admis hors stock (`STRUCTURES_LOCALES.admis`),
+ *  avec classe et empreinte. */
 export const sitesDeStructure = (noeuds: readonly NoeudDeStructure[] = noeudsDeStructure()): SiteDeStructure[] =>
-  noeuds.filter((n) => AU_STOCK.has(n.classe)).map(({ fichier, ref, classe, empreinte }) => ({ fichier, ref, classe, empreinte }));
+  noeuds.filter((n) => DE_SITE.has(n.classe)).map(({ fichier, ref, classe, empreinte }) => ({ fichier, ref, classe, empreinte }));
 
 /** Le MOTIF du stock, dernière phrase du refus de sa régénération. */
 export const MOTIF_STRUCTURES_LOCALES =
   'Une structure neuve compose un nœud PARTAGÉ de la grammaire (`src/data/schemas/grammaire/`) : elle ne s’inscrit pas ici.';
 
-/** La RÉGÉNÉRATION du stock (`PORTEURS.STRUCTURES_LOCALES`), sites sans classe ni empreinte. Commande :
+/** La RÉGÉNÉRATION du stock (`PORTEURS.STRUCTURES_LOCALES`), sites non admis sans classe ni empreinte. Commande :
  *  `npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/structuresLocales.mts [--check]`. */
 export const regenerations = (noeuds: readonly NoeudDeStructure[] = noeudsDeStructure()): RegenerationDeStock[] => [{
   chemin: fileURLToPath(new URL(`../../../${PORTEURS.STRUCTURES_LOCALES}`, import.meta.url)),
   politique: DECROISSANT,
-  collections: [{ nom: 'STRUCTURES_LOCALES', sites: sitesDeStructure(noeuds).map(({ fichier, ref }) => ({ fichier, ref })), motif: MOTIF_STRUCTURES_LOCALES }],
+  collections: [{ nom: 'STRUCTURES_LOCALES', sites: sitesDeStructure(noeuds).filter((s) => !STRUCTURES_LOCALES.admis(s)).map(({ fichier, ref }) => ({ fichier, ref })), motif: MOTIF_STRUCTURES_LOCALES }],
 }];

@@ -25,7 +25,7 @@ const lignes = (xs: readonly string[]) => [...xs].sort();
 describe('stock des structures locales : observé == stock', () => {
   it('chaque site mesuré est au stock et chaque entrée du stock est mesurée', () => {
     const { neuves, perimees } = ecartDuVolet({
-      sites: sitesDeStructure(),
+      sites: sitesDeStructure().filter((s) => !VOLET.admis(s)),
       stock: STRUCTURES_LOCALES,
       ou: `\`${PORTEURS.STRUCTURES_LOCALES}\``,
       remede: { neuve: remedeDeNaissance(VOLET.cible) },

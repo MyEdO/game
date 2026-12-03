@@ -4976,7 +4976,7 @@ export const fr = {
   'codex.f.woundsDealt': 'les Blessures infligées',
   'codex.f.blessuresMax': 'les Blessures maximales',
   'codex.f.misHorsDeCombat': 'le nombre de combattants mis hors de combat',
-  'codex.f.misHorsDeCombat.victime': 'le nombre de fois où « {victime} » a été mis hors de combat par lui',
+  'codex.f.misHorsDeCombat.victime': '1 si « {victime} » a été mis hors de combat, sinon 0',
   'codex.f.tailleDuNavire': 'la Taille du navire',
   'codex.f.valeurCargaison': 'la valeur de la cargaison (en sous de cuivre)',
   'codex.f.bareme': 'les PX du barème « {poste} »',

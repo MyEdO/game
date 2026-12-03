@@ -81,7 +81,6 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const releve = (hs: readonly Heros[]) => hs.map((h) => ({ id: h.c.id, xp: h.c.xp ?? 0, sous: sous([h]) }));
     expect({ xp: groupe().map((h) => h.c.xp ?? 0), sous: sous(groupe()) })
       .toEqual({ xp: pxAvant.map((x) => x + PX_PAR_SALLE.combat), sous: sousAvant + butin * PA_PER_CO });
-    rentrer(e, false); // MyEdO/game#5632
     installerLeStockageDuBanc();
     expect(sauver(e)).toBe(true);
     const relue = charger()!;

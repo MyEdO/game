@@ -233,8 +233,9 @@ export type FormuleDe<J> =
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
    *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. */
   | { valeurCargaison: true }
-  /** NOMBRE de combattants que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`), ceux
-   *  d'id `victime` seuls quand il est posé. 0 hors d'un combattant. #5347 */
+  /** NOMBRE de combattants distincts que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`),
+   *  celui d'id `victime` seul quand il est posé ; pour un crédit de PX, le référent est le groupe engagé
+   *  (`referentAuGroupe`). 0 hors d'un combattant. #5347 ; CRB 076 l.127 ; MyEdO/game#5204 */
   | { misHorsDeCombat: true; victime?: string }
   /** PX d'un poste du barème de récompense, lu sur le modèle de progression du référent (`pxDuBareme`).
    *  LDB 51 l.232-249 ; CRB 076 l.127-138 */
