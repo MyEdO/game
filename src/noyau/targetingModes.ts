@@ -86,6 +86,7 @@ import {
   emettreLApproche,
   journaliserLEscalade,
   frappePiloteeEnAttente,
+  teleportationEnTete,
   type AttackPreview,
   type AttackPlan,
 } from './combatFlow';
@@ -739,26 +740,27 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`). */
-export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleporte);
+export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleportes?.[0]?.id);
 
 /** TÉLÉPORTATION (op `teleport`, LDB 47 l.517-519) : le combattant téléporté arrive sur l'une des cases en
  *  surbrillance (survol des obstacles). */
 function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): void {
-  const battle = get().battle;
+  const { battle, scene } = get();
   const teleporte = teleporteDe(get());
-  if (!battle || !teleporte?.pos) return;
+  if (!battle || !scene || !teleporte?.pos) return;
   const k = tileKey(pt.x, pt.y, pt.z);
   if (!battle.reachable.has(k)) return;
   const from = { ...teleporte.pos };
   const mount = mountOf(battle, teleporte);
-  placeCombatant(teleporte, get().scene, pt);
-  if (mount) placeCombatant(mount, get().scene, pt); // couple cavalier↔monture solidaire (comme le déplacement)
+  placeCombatant(teleporte, scene, pt);
+  if (mount) placeCombatant(mount, scene, pt); // couple cavalier↔monture solidaire (comme le déplacement)
   displaceSmaller(get, mount ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
   bus.emit(EVT.ANIM_MOVE, { id: teleporte.id, path: [{ ...pt }] });
   if (mount) bus.emit(EVT.ANIM_MOVE, { id: mount.id, path: [{ ...pt }] });
   const ligne = ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(teleporte) })), teleporte.id);
-  set({ battle: { ...battle, action: null, teleporte: undefined, reachable: new Map(), preview: null, log: [...battle.log, ligne] } });
+  const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) });
+  set({ battle: { ...battle, ...suite, preview: null, log: [...battle.log, ligne] } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 

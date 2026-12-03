@@ -174,7 +174,9 @@ export {
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   estNomDOpDuWalkerDeCombat,
+  estNomDePoussee,
   estNomDeRebond,
+  estNomDeTeleportation,
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBourseDuGroupe,
@@ -796,14 +798,14 @@ function minutesDHorloge(o: OpDuree, ref: Combatant, ctx: OpsCtx): number | unde
  *  `stacks`, `engagedAdvantageGap`, `woundsDealt`, `sl`) y valent leur valeur courante — un terme qu'un
  *  site omettrait vaudrait 0 en silence. `ctx` est lu à l'appel : `woundsDealt` est vivant pendant la
  *  boucle d'`applyOps`. */
+function formuleDuCtx(f: Formula, ref: Combatant, ctx: OpsCtx): number {
+  return resolveFormula(f, ref, ctx.rng, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx.sl);
+}
+
 /** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
 function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, ref: Combatant, ctx: OpsCtx): number {
   const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, ref, ctx)) : 0;
   return Math.max(0, formuleDuCtx(o.meters, ref, ctx)) + parDR;
-}
-
-function formuleDuCtx(f: Formula, ref: Combatant, ctx: OpsCtx): number {
-  return resolveFormula(f, ref, ctx.rng, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx.sl);
 }
 
 /** Durée INTRINSÈQUE portée par l'op (Rounds, sinon horloge depuis `ctx.now`), à défaut celle du

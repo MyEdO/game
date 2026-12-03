@@ -173,6 +173,8 @@ const champs = {
     opsDifferees: 'admis',
     zones: 'admis',
     opsDuWalkerDeCombat: 'admis',
+    poussees: 'admis',
+    teleportations: 'admis',
     rebonds: 'admis',
   }).flow
     .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); }).optional(),

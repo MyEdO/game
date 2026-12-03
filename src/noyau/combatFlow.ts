@@ -5783,7 +5783,7 @@ export function finishPlayerAction(get: Get, set: SetFn, lines: EntreeDuJournal[
     // au routage unique, qui les écrit dans le MÊME `log` que `lines`. File vide (heal/focus) → no-op.
     const b = markActed(get, set); // scellé AVANT la copie du journal : les lignes du Test d'approche en font partie
     const extra = drainPendingLog(get, set);
-    set({ battle: { ...b, action: b.teleporte ? 'teleportation' : null, selectedSpellId: null } });
+    set({ battle: { ...b, action: b.teleportes ? 'teleportation' : null, selectedSpellId: null } });
     journaliser(get, set, lines, kind, { extra });
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
@@ -7606,8 +7606,8 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
   };
 }
 
-/** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : la case d'arrivée se choisit au mode `teleportation`,
- *  parmi les cases que la distance survole (`flyReachable`), et `battle.teleporte` nomme qui s'y rend.
+/** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : elle entre dans la file `battle.teleportes`, dont la tête
+ *  choisit sa case d'arrivée au mode `teleportation`, parmi les cases que sa distance survole (`teleportationEnTete`).
  *  LDB 47 l.517-519 ; VDM 08 l.247 */
 export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTeleportation'>> {
   return {
@@ -7616,12 +7616,22 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       const scene = get().scene;
       if (!battle || !scene || !cible.pos) return [ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(cible), m: metres }))];
       if (isOutOfAction(cible)) return [];
-      const reachable = flyReachable(scene, cible.pos, casesDansLaPortee(metres, sceneMetresPerTile(scene)), moveEnv(battle, cible));
-      set({ battle: { ...battle, action: 'teleportation', reachable, teleporte: cible.id } });
+      const teleportes = [...(battle.teleportes ?? []), { id: cible.id, cases: casesDansLaPortee(metres, sceneMetresPerTile(scene)) }];
+      set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }) } });
       bus.emit(EVT.SCENE_DIRTY);
       return [ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(cible), m: metres }))];
     },
   };
+}
+
+/** Le mode de la file `teleportes` de `b` : sa tête encore en jeu tient le mode `teleportation` et les cases qu'elle survole ;
+ *  file vide, le mode se referme. */
+export function teleportationEnTete(scene: Scene, b: BattleState): Pick<BattleState, 'action' | 'reachable' | 'teleportes'> {
+  const [tete, ...reste] = b.teleportes ?? [];
+  if (!tete) return { action: null, reachable: new Map(), teleportes: undefined };
+  const c = inBattleId(b, tete.id);
+  if (!c?.pos || isOutOfAction(c)) return teleportationEnTete(scene, { ...b, teleportes: reste });
+  return { action: 'teleportation', reachable: flyReachable(scene, c.pos, tete.cases, moveEnv(b, c)), teleportes: b.teleportes };
 }
 
 /** RECONSTITUTION DIFFÉRÉE (op `scheduleRespawn`, Gardien éternel) : PROGRAMME (file `scheduledEffects`, horloge) la
@@ -8537,10 +8547,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  (`advanceTurn`), la pause de début de Round (`enterRoundStartPause`), le premier Tour du Round après les
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
-export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleporte' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
+export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
   | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
   return {
-    action: null, teleporte: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
+    action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null,
   };
 }

@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
+import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
 import {
   applyOps,
@@ -250,17 +251,17 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('valeur RÉSERVÉE au même nœud que la feuille : acceptée sur SON champ seul, et le refus garde le message nommé d’`idDe`', () => {
-    expect(parserSousCatalogue(gameOpSchema, { op: 'exposeDisease', disease: { id: ARG_TEMPLATE } }, catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'scheduleRespawn', creature: { id: SELF_REF }, delayDays: 1 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'exposeDisease', disease: { id: ARG_TEMPLATE } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'scheduleRespawn', creature: { id: SELF_REF }, delayDays: 1 }, catalogueDuProcessus()).success).toBe(true);
     // Hors du champ qui la déclare, la valeur réservée est un id comme un autre : refusé.
-    expect(parserSousCatalogue(gameOpSchema, { op: 'contractDisease', disease: { id: ARG_TEMPLATE } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'summon', creature: { id: SELF_REF }, count: 1 }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'exposeDisease', disease: { id: INDICE_TEMPLATE } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'contractDisease', disease: { id: ARG_TEMPLATE } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'summon', creature: { id: SELF_REF }, count: 1 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'exposeDisease', disease: { id: INDICE_TEMPLATE } }, catalogueDuProcessus()).success).toBe(false);
     for (const [op, champ, catalogue, dataset, reste] of [
       ['exposeDisease', 'disease', 'maladies', 'maladies.json', {}],
       ['scheduleRespawn', 'creature', 'créatures', 'creatures.json', { delayDays: 1 }],
     ] as const) {
-      const res = parserSousCatalogue(gameOpSchema, { op, [champ]: { id: 'entite-fantome' }, ...reste }, catalogueDuProcessus());
+      const res = parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op, [champ]: { id: 'entite-fantome' }, ...reste }, catalogueDuProcessus());
       expect(res.success, `${op}.${champ}`).toBe(false);
       expect(res.error!.issues.map((i) => [i.path.join('.'), i.message]), `${op}.${champ}`).toEqual([
         [`${champ}.id`, `GameOp « ${op} » : « entite-fantome » est absent du catalogue des ${catalogue} (${dataset}).`],

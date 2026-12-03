@@ -38,7 +38,9 @@ import {
   estNomDOpDuGroupe,
   estNomDOpDuNavire,
   estNomDOpDuWalkerDeCombat,
+  estNomDePoussee,
   estNomDeRebond,
+  estNomDeTeleportation,
   estOpDuMonde,
   messageRecurrenceHorloge,
   opsJoueesEnPlace,
@@ -1618,6 +1620,10 @@ const OPS_A_CHEMIN_RESTREINT = {
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
   /** Jouées par un crochet du walker de combat (`applyLeafOps`, `noyau/combatEffects.ts`). */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
+  /** Jouée par le walker de combat (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. */
+  poussees: { estNom: estNomDePoussee, genre: 'une poussée' },
+  /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort. */
+  teleportations: { estNom: estNomDeTeleportation, genre: 'une téléportation' },
   /** Déclaré par `applyCast` (`noyau/combatFlow.ts`) sur la touche d'un Projectile magique. */
   rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
 } as const;
@@ -1637,6 +1643,8 @@ type NomsDesClasses = {
   attaquesGratuites: 'grantFreeAttack';
   marqueursDeCombat: NomDeMarqueurDeCombat;
   opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
+  poussees: 'push';
+  teleportations: 'teleport';
   rebonds: 'chain';
 };
 /** La sortie de l'union des ops `D` au régime `R` : sans les ops qu'il refuse. */
@@ -1665,7 +1673,7 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
  *  déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
  *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette
  *  énumération, restent à la famille fermée. #5676 #5698 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
+export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
 
@@ -2680,6 +2688,31 @@ function nommerCleRefusee(issue: z.core.$ZodIssue, refus: CleRefusee): z.core.$Z
   return cles.length ? [auChamp, { ...issue, keys: cles, message: `Clés non reconnues : « ${cles.join(' », « ')} ».` }] : [auChamp];
 }
 
+/** Une table référencée (`rollTable`, `tables.json`) que tire une op de ce conteneur ne porte, à aucune profondeur de ses
+ *  rangées, une op d'une classe restreinte que `refusee` nomme : elle y serait aussi inerte qu'écrite en place. #5698 */
+const tablesJoueesSans = (refusee: (op: string) => ClasseRestreinte | undefined) => raffinementDeCatalogue<unknown>((lire) => {
+  const catalogue = lire.catalogueLu('table');
+  const refuseeDans = (id: string, vues: Set<string>): { op: string; classe: ClasseRestreinte } | undefined => {
+    if (vues.has(id)) return undefined;
+    vues.add(id);
+    for (const o of entreeDe('effectTables', id, catalogue())?.entries.flatMap((r) => r.ops) ?? []) {
+      const classe = refusee(o.op);
+      if (classe) return { op: o.op, classe };
+      const imbriquee = o.op === 'rollTable' && 'table' in o ? refuseeDans(o.table.id, vues) : undefined;
+      if (imbriquee) return imbriquee;
+    }
+    return undefined;
+  };
+  return (o, ctx) => {
+    if (!estObjet(o) || o.op !== 'rollTable' || !estObjet(o.table) || typeof o.table.id !== 'string') return;
+    const refus = refuseeDans(o.table.id, new Set());
+    if (refus) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'],
+      message: `« rollTable » : la table « ${o.table.id} » porte « ${refus.op} », ${OPS_A_CHEMIN_RESTREINT[refus.classe].genre} : ce conteneur ne la joue pas.`,
+    });
+  };
+});
+
 /** L'union des ops de `charges` ; une op d'une classe à chemin restreint que `refusee` nomme n'y est ni offerte ni
  *  admise : elle est refusée nommément. #5650 #5663 */
 function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Regimes>(
@@ -2692,6 +2725,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
   },
 ) {
   const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && OPS_A_CHEMIN_RESTREINT[classe].estNom(op));
+  const tablesJouees = z.unknown().check(tablesJoueesSans(refusee));
   const chargeDe = (v: unknown): D[keyof D] | undefined =>
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
   const partagee = (v: unknown) => groupe !== undefined && estObjet(v) && !groupe.particulieres.some(op => op === v.op);
@@ -2716,7 +2750,10 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
       return z.NEVER;
     }
     const res = charge.safeParse(v);
-    if (res.success) return res.data as SortieDesOps<D, R>;
+    if (res.success) {
+      if (estObjet(v) && v.op === 'rollTable' && estObjet(v.table)) for (const issue of tablesJouees.safeParse(v).error?.issues ?? []) ctx.addIssue(issue);
+      return res.data as SortieDesOps<D, R>;
+    }
     const relue = relireChargeSansReperes(charge, v, res.error.issues);
     if (relue?.success) {
       for (const issue of res.error.issues) ctx.addIssue({ ...issue, continue: true });

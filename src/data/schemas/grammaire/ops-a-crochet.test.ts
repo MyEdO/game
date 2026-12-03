@@ -8,8 +8,10 @@
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`plafondsDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
- *  - `summon`, `scheduleRespawn`, `push`, `teleport` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source
- *    que `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés sans store ;
+ *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
+ *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés sans store ;
+ *  - `push` (`poussees`, #5698) : les mêmes, et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
+ *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
  *  - `chain` (`rebonds`, #5698) : sort, que `applyCast` lit à la touche d'un Projectile magique.
  * Tout autre conteneur la refuse au parse, nommément. Un témoin par conteneur, avec son contrôle positif.
  */
@@ -27,12 +29,21 @@ import { idDeFixture } from '../../idDeFixture.testkit';
 type Schema = Parameters<typeof parserSousCatalogue>[0];
 
 const CREATURE = idDeFixture('creature', 'creature-de-la-fixture-5698');
-/** La base vivante, plus la créature qu'invoque le témoin de `summon`. */
+const TABLE_QUI_POUSSE = idDeFixture('table', 'table-qui-pousse-de-la-fixture-5698');
+const TABLE_QUI_TIRE_LA_POUSSEE = idDeFixture('table', 'table-qui-tire-la-poussee-de-la-fixture-5698');
+const TABLE_QUI_SOIGNE = idDeFixture('table', 'table-qui-soigne-de-la-fixture-5698');
+const table = (id: string, ops: readonly unknown[]) => ({ id, type: 'tables', label: id, die: { n: 1, sides: 10 }, source: { book: 'livre-de-base', page: 1 }, entries: [{ min: 1, max: 10, ops }] });
+/** La base vivante, plus la créature qu'invoque le témoin de `summon` et les tables que tire le témoin de `rollTable`. */
 const CATALOGUE = catalogueAvec({
   'creatures.json': [{
     id: CREATURE, type: 'creatures', label: 'Créature', source: { book: 'livre-de-base', page: 1 }, title: null, folder: null,
     char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
   }],
+  'tables.json': [
+    table(TABLE_QUI_POUSSE, [{ op: 'push', meters: 2 }]),
+    table(TABLE_QUI_TIRE_LA_POUSSEE, [{ op: 'rollTable', table: { id: TABLE_QUI_POUSSE } }]),
+    table(TABLE_QUI_SOIGNE, [{ op: 'heal', amount: 1 }]),
+  ],
 } as never);
 
 /** Les fautes du parse de `valeur` par `schema`, chacune `chemin message`. */
@@ -90,6 +101,9 @@ const CONTENEURS = {
 type Conteneur = keyof typeof CONTENEURS;
 const TOUS = Object.keys(CONTENEURS) as Conteneur[];
 
+/** Les conteneurs que joue le walker de combat, ses crochets compris. */
+const DU_WALKER: Conteneur[] = ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)'];
+
 /** Pour chaque op à crochet, son témoin et, parmi les `CONTENEURS`, ceux qui la jouent. */
 const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Conteneur[] }[] = [
   {
@@ -104,10 +118,9 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, POUSSEE, TELEPORTATION].map((temoin) => ({
-    op: temoin.op, temoin: () => temoin,
-    ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)'] as Conteneur[],
-  })),
+  ...[INVOCATION, RECONSTITUTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: DU_WALKER })),
+  { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
+  { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
 ];
 
@@ -129,8 +142,28 @@ describe('#5676 — une op à crochet n’est exprimable que là où son exécut
     expect(fautes(effectSchema, feuille([ZONE], 'groupe'))).toContain('ops.0.op « zone » est une zone : ce conteneur ne la joue pas.');
     expect(fautes(passifsDe(), [GRATUITE])).toContain('0.op « grantFreeAttack » est une attaque gratuite : ce conteneur ne la joue pas.');
     expect(fautes(effectSchema, feuille([{ op: 'breakBlade' }], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
-    expect(fautes(flowSchema, effet([POUSSEE]))).toContain('effet.ops.0.op « push » est une op du walker de combat : ce conteneur ne la joue pas.');
+    expect(fautes(flowSchema, effet([POUSSEE]))).toContain('effet.ops.0.op « push » est une poussée : ce conteneur ne la joue pas.');
+    expect(fautes(flowSchema, effet([INVOCATION]))).toContain('effet.ops.0.op « summon » est une op du walker de combat : ce conteneur ne la joue pas.');
+    expect(fautes(champ('traits.json', 'effects'), declenche([TELEPORTATION]))).toContain('0.flow.effet.ops.0.op « teleport » est une téléportation : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([REBOND]))).toContain('0.flow.effet.ops.0.op « chain » est un rebond de Projectile magique : ce conteneur ne la joue pas.');
+  });
+});
+
+describe('#5698 — une table référencée ne se tire que d’un conteneur qui joue chacune de ses ops', () => {
+  const tirer = (id: string) => ({ op: 'rollTable', table: { id } });
+  const TIRENT_UNE_TABLE = TOUS.filter((c) => CONTENEURS[c](tirer(TABLE_QUI_SOIGNE)));
+
+  it('une table sans op restreinte : tirée par tout conteneur qui tire une table', () => {
+    expect(TIRENT_UNE_TABLE).toEqual(expect.arrayContaining([...DU_WALKER, 'effet déclenché d’une Manœuvre', 'feuille de scène', 'Flow de catalogue (critique, maladie)']));
+  });
+
+  it.each([TABLE_QUI_POUSSE, TABLE_QUI_TIRE_LA_POUSSEE])('%s : tirée par les seuls conteneurs qui jouent la poussée', (id) => {
+    expect(TIRENT_UNE_TABLE.filter((c) => CONTENEURS[c](tirer(id)))).toEqual([...DU_WALKER, 'rangée `ops` de `tables.json`']);
+  });
+
+  it('hors de son régime, le refus se dit à son `table.id`', () => {
+    expect(fautes(flowSchema, effet([tirer(TABLE_QUI_TIRE_LA_POUSSEE)])))
+      .toContain(`effet.ops.0.table.id « rollTable » : la table « ${TABLE_QUI_TIRE_LA_POUSSEE} » porte « push », une poussée : ce conteneur ne la joue pas.`);
   });
 });
 
@@ -216,7 +249,7 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
 
 describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur sans store (`runPureFlowLines`)', () => {
   const effets = champ('traits.json', 'effects');
-  const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE, TELEPORTATION].map((op) => [op.op, trigger, op] as const));
+  const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE].map((op) => [op.op, trigger, op] as const));
 
   it.each(cas(['onRoundStart', 'onHit', 'onDeath']))('%s à %s : admise', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
