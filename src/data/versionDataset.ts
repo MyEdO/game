@@ -67,7 +67,7 @@ export function versionDeLaBibliotheque(): number {
 /**
  * Mémo d'une valeur DÉRIVÉE d'un dataset, invalidé par sa version — le NOYAU partagé de tout index
  * vivant (`indexParId`/`indexParChamp`, `src/data/index.ts`) et de toute vue dérivée (`TRAITS`,
- * `siegeEngines`, `indexDesTerrains`, `defsGlobaux`). Le calcul est PARESSEUX : rien ne se construit à
+ * `siegeEngines`, `defsGlobaux`). Le calcul est PARESSEUX : rien ne se construit à
  * l'import, la première lecture paie.
  */
 export function memoParVersion<T>(cle: CleDeDataset | readonly CleDeDataset[], calcul: () => T): () => T {

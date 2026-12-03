@@ -67,7 +67,7 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
     return dansLaZoneJouable(scene, x, y) && !estAbsent(tileAt(scene, x, y, z));
   };
   return (delta) => {
-    if (mobiles.some(porteParLaScene)) return null; // `placeCombatant` ne les déplace pas
+    if (mobiles.some((mobile) => porteParLaScene(mobile))) return null; // `placeCombatant` ne les déplace pas
     const translation = mobiles.map((mobile) => ({
       mobile,
       depart: { ...mobile.pos },
