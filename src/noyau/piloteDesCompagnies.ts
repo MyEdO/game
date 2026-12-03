@@ -1,0 +1,106 @@
+/**
+ * LE PILOTE DES COMPAGNIES DE L'IA (MyEdO/game#5214, design v3 D4) : à l'entretien de l'horloge, chaque compagnie pilotée
+ * joue un tour par période échue depuis son dernier tour (`jouerLesToursDesCompagnies`). Un tour reçoit d'abord la
+ * récompense de sa période, un fait du monde (l'op `px`, `jouerLesOpsDuMonde`), puis son pilote joue par les seuls verbes
+ * du joueur (`jouerPourLIA`) : il engage la première recrue manquante que le recrutement admet, puis fait suivre son plan à
+ * chaque membre (`suivreLePlanDuHeros`).
+ */
+import type { Get, Set } from './flowTypes';
+import type { EtatDeJeu, Jeu } from './etat';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
+import type { IdDeCompagnie } from './designations';
+import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
+import type { HerosEngage } from './creation/engagement';
+import type { Combatant } from '../engine/types';
+import { hashSeed } from '../engine/dice';
+import { fluxDeCreation } from '../engine/character';
+import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
+import { jouerPourLIA } from './cascade';
+import { jouerLesOpsDuMonde } from './opsDuMonde';
+import { entreesDesOpsDuMonde } from './combatEffects';
+import { surfaceTientLaMain } from './modalArbiter';
+import { battleRng } from './battleRng';
+import { WORLD_STEP_OWNER } from './pendings';
+import { especesOffertes, newDraft, rollDraftName, tirerUneEspeceOfferte, withCareer, withSpecies } from './creation/brouillon';
+import { fillDraftDefaults } from './creation/defauts';
+
+/** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
+const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s);
+
+/** Un geste du pilote au nom de l'acteur `acteurId`, qui ne tient que les verbes du joueur ; rend son refus, sinon
+ *  `null` (`jouerPourLIA`). */
+type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => string | null;
+
+/** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles dont la carrière manque,
+ *  chaque membre vivant couvrant une recrue de sa carrière ; aucune si l'effectif est complet. */
+function recruesManquantes(p: ProfilDeCompagnie, vivants: readonly Combatant[]): RecrueDuProfil[] {
+  if (vivants.length >= p.effectif) return [];
+  const carrieres: (string | undefined)[] = vivants.map((h) => h.career);
+  return p.recrues.filter((r) => {
+    const i = carrieres.indexOf(r.carriere);
+    if (i < 0) return true;
+    carrieres.splice(i, 1);
+    return false;
+  });
+}
+
+/** L'engagement de la recrue `r` sous la graine `graine` : un brouillon de création de cette graine, son espèce (celle que
+ *  la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
+ *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
+ *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
+ *  règles maison changées depuis (`Partie.recomposer`). */
+function engagementDeLaRecrue(r: RecrueDuProfil, graine: number): HerosEngage | undefined {
+  const vierge = newDraft(graine);
+  const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge).map((e) => e.id), carriere: r.carriere });
+  if (typeof espece !== 'string') return undefined;
+  const brouillon = fillDraftDefaults(rollDraftName(withCareer(withSpecies(vierge, espece), r.carriere), hashSeed(`${graine}/nom`)), 'presentation');
+  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
+}
+
+/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : il engage au siège du monde, la
+ *  décision de groupe qu'est un engagement par budget, la première recrue manquante (`recruesManquantes`) que le
+ *  recrutement admet, chacune sous la graine que l'état du tirage de la partie, lu sans tirer (`RNGAGraine.graine`, celui
+ *  que la save garde), la compagnie, le tour et son rang dérivent (`hashSeed`), puis fait
+ *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
+ *  joueur (`jouer`) ; un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
+function jouerLePilote(lire: () => EtatDeJeu, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie, tour: number): void {
+  const vivants = () => effectifDeLaCompagnie(lire(), compagnie).filter((h) => !h.dead);
+  const graine = battleRng().graine();
+  recruesManquantes(p, vivants()).some((r) => {
+    const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${tour}/${p.recrues.indexOf(r)}`));
+    return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
+  });
+  for (const { id } of vivants()) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
+}
+
+/** La récompense d'une période du profil `p` (l'op `px` de son terme de barème), un fait du monde joué sur les membres de
+ *  la compagnie `compagnie`, le premier pour référent. LDB 51 l.232-249 ; CRB 076 l.127-138 */
+function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie): void {
+  const membres = effectifDeLaCompagnie(get(), compagnie).map((h) => h.id);
+  const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: p.recompense }], {
+    label: compagnieParId(get(), compagnie)?.label, rng: battleRng(),
+    referent: () => (membres.length ? membreParId(get(), membres[0]) : undefined), heros: () => membres,
+  });
+  for (const entree of entreesDesOpsDuMonde(lignes)) get().ecrireAuJournal(entree);
+}
+
+/** Les tours dus des compagnies pilotées : pour chacune, un tour par période échue depuis `dernierTour`, qui avance d'une
+ *  période AVANT le tour qu'il date (un verbe du tour qui fait passer le temps ne rejoue pas la même période). Le tour ne
+ *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
+ *  compagnies, attendent l'entretien suivant, leur date gardée. */
+export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
+  for (const { id } of get().compagnies) {
+    for (;;) {
+      const s = get();
+      const pilotage = compagnieParId(s, id)?.pilotage;
+      if (!pilotage) break;
+      const profil = s.profilsDeCompagnie[pilotage.profil];
+      if (s.gameTime - pilotage.dernierTour < profil.periode) break;
+      if (!tourJouable(s)) return;
+      const dernierTour = pilotage.dernierTour + profil.periode;
+      set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
+      recompenser(get, set, id, profil);
+      jouerLePilote(get, (acteurId, geste) => jouerPourLIA(get, acteurId, geste), id, profil, dernierTour);
+    }
+  }
+}

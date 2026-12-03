@@ -23,6 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -59,7 +60,7 @@ import { libelleDeLaFermeture } from './libelles';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
 import { surfaceDesEtapes, surfaceOf } from './rollSeam';
-import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor } from './netOwnership';
+import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
@@ -83,7 +84,7 @@ import { clotureHorsCombat } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import { tenuParUnHumain } from './sieges';
+import { siegeDe, tenuParUnHumain } from './sieges';
 import { jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal } from './voyageCadence';
@@ -2283,6 +2284,18 @@ export function jouerLesFenetresDuPiloteIA(get: Get): void {
     jouerLeDrive(get, def.auto.drive);
     return get() !== avant;
   });
+}
+
+/** Joue `geste` au nom de l'IA qui conduit `acteurId` (#5042), en combat comme hors combat : au siège qui le tient
+ *  (`siegeDe`), sous le PILOTE IA, puis les fenêtres que ce geste ouvre à son porteur (`jouerLesFenetresDuPiloteIA`). Le
+ *  geste ne tient que les verbes du joueur (`ActionsDuNoyau`). Rend le premier refus dit au pilote, sinon `null`. */
+export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: ActionsDuNoyau) => void): string | null {
+  let refus: string | null = null;
+  withActingSeat(siegeDe(get(), acteurId), () => {
+    geste(get());
+    jouerLesFenetresDuPiloteIA(get);
+  }, { get, refuser: (texte) => { refus ??= texte; }, pilote: 'ia' });
+  return refus;
 }
 
 /** Rejoue `manche` tant qu'elle le demande, au plus `SEQUENCE_HARD_MAX_ROUNDS` fois : la boucle du jeu d'office. */

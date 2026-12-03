@@ -6,6 +6,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import type { MerchantState } from './merchantFlow';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -18,7 +19,7 @@ describe('Panier de vente (#22b)', () => {
     const b = itemFromTrappingById('dague', idsDeTest)!;
     hero.items = [a, b];
     const merchant: MerchantState = {
-      entityId: 'm', archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false,
+      entityId: 'm', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false,
     };
     banc.setState({ party: [hero], merchant });
     return { heroId: hero.id, a, b };

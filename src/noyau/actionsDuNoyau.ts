@@ -16,7 +16,7 @@ import type * as tavernFlow from './tavernFlow';
 import type { ModeDEvaluation } from './merchantFlow';
 import type { Pt } from './monde/path';
 import type {
-  IdDeCombattant, IdDeHeros, IdDeMembre, IdDeHerosPlace, IdDeCompagnie, IdDePorteur, IdDePossession, IdDObjet,
+  IdDeCombattant, IdDeHeros, IdDeMembre, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDIntention, IdDeLigneDeButin,
   IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
@@ -184,10 +184,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
-  /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe ; engage au groupe un héros de la réserve
+  /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
    *  de la compagnie du groupe ; passe un héros engagé à cette réserve ; passe un héros d'une réserve à celle d'une autre
    *  compagnie (#5303). */
-  creerLaCompagnie: (label: TexteLibre) => void;
+  creerLaCompagnie: (label: TexteLibre, profil?: IdDeProfil) => void;
   engagerLeHeros: (membreId: IdDeMembre) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie) => void;
@@ -241,6 +241,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   acheterLeSort: (membreId: IdDeMembre, spellId: IdDeSort) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
+   *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
+  suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
   /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
   /** Édite la bio mutable d'un héros hors combat (Motivation + Ambitions court/long, LDB 05) — persisté en save + roster. */
@@ -303,9 +306,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
    *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
-  /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient le groupe (forgeron du hub de
-   *  ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`). */
-  ouvrirLaBoutique: (echoppeId: IdDEchoppeDuLieu) => void;
+  /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
+   *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
+   *  MyEdO/game#5214 */
+  ouvrirLaBoutique: (echoppeId: IdDEchoppeDuLieu, compagnie?: IdDeCompagnie) => void;
   /** Jeux de taverne (option `jeux-de-taverne`, NADJ 16) : ouvrir la modale / jouer une partie
    *  (choisir un jeu + un adversaire, résolution par le moteur générique). */
   ouvrirLesJeux: (entityId?: IdDEntiteDeScene) => void;

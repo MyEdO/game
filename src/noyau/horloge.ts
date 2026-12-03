@@ -11,6 +11,7 @@ import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { checkPartyWiped } from './partyWipe';
+import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
@@ -60,6 +61,7 @@ function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apres
     }
   }
   checkPartyWiped(get, set);
+  jouerLesToursDesCompagnies(get, set);
 }
 
 /** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous une fenêtre qui tient la

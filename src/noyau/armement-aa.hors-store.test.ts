@@ -3,6 +3,7 @@ import { findTrappingById, findWeaponGroupById, trappingsEffectifs, trappingsIns
 import { resetRule, setRule } from '../engine/policy';
 import { codexLookupById } from './codex/registry';
 import { prixDeLigne, type MerchantState } from './merchantFlow';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const REGLE = 'combat-aa-armement';
 const qualites = (id: string) => findTrappingById(id)?.qualities.map((q) => q.id);
@@ -75,7 +76,7 @@ describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77
   it('rechiffre une même ligne de stock du marchand à la bascule', () => {
     const id = 'long-fusil-d-hochland';
     const marchand: MerchantState = {
-      entityId: 'armurier', archetype: 'forgeron', settlement: 'ville', resaleRate: 0.5,
+      entityId: 'armurier', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'forgeron', settlement: 'ville', resaleRate: 0.5,
       stock: [{ id, qty: 1 }], cart: [], bargainLocked: false,
     };
     const prix = () => prixDeLigne(marchand, id, undefined, [])?.gold;

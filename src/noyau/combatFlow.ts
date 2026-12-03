@@ -677,8 +677,8 @@ import {
 } from './combatEffects';
 import { teamCommandMod } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
-import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant, withActingSeat } from './netOwnership';
-import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
+import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant } from './netOwnership';
+import { jetSurfaced, tenuParUnHumain } from './sieges';
 import { resolveRecoverTest } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
@@ -736,8 +736,10 @@ import {
   type TableStepCtx,
   type CascadeApplier,
   jouerLesFenetresDuPiloteIA,
+  jouerPourLIA,
   denouerLaRangee,
 } from './cascade';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
 import { effectiveTalents } from '../engine/talentEffects';
 import { nightBands, splitBandRows } from './nightBands';
@@ -9027,19 +9029,12 @@ function enJeu(jouer: () => void): void {
   }
 }
 
-/** Joue `geste` au nom de l'IA qui conduit `acteur` (#5042) : au siège qui le tient (`siegeDe`), sous le PILOTE IA que
- *  `controlsCombatant` reconnaît, puis les fenêtres que ce geste ouvre à son porteur, jouées d'office
- *  (`jouerLesFenetresDuPiloteIA`) — continuations comprises, dans le même contexte synchrone. La cible d'un couple
- *  monté que demande le geste (LDB 14 l.181) est `cibleId`, celle de la décision. Un refus s'y tait : il se lit à l'état
- *  inchangé (`rienNaBouge`). */
-function jouerSousLePiloteIA(get: Get, acteur: Combatant, geste: () => void, cibleId?: string): void {
-  withActingSeat(siegeDe(get(), acteur.id), () => {
-    geste();
-    jouerLesFenetresDuPiloteIA(get);
-    if (!cibleId || !get().pendingMountTarget) return;
-    get().fenetreChoisir('cibleDeMonture', 'cible', cibleId);
-    jouerLesFenetresDuPiloteIA(get);
-  }, { get, refuser: () => undefined, pilote: 'ia' });
+/** Joue `geste` au nom de l'IA qui conduit `acteur` en combat (`jouerPourLIA`), puis la cible d'un couple monté que
+ *  demande le geste (LDB 14 l.181), `cibleId`, celle de la décision, au même pilote. Un refus s'y tait : il se lit à
+ *  l'état inchangé (`rienNaBouge`). */
+function jouerSousLePiloteIA(get: Get, acteur: Combatant, geste: (actions: ActionsDuNoyau) => void, cibleId?: string): void {
+  jouerPourLIA(get, acteur.id, geste);
+  if (cibleId && get().pendingMountTarget) jouerPourLIA(get, acteur.id, (a) => a.fenetreChoisir('cibleDeMonture', 'cible', cibleId));
   const tour = tourEnCoursDe(get().battle!, acteur.id);
   if (tour?.reglages && !combatAdvanceBlocked(get()) && !frappePiloteeEnAttente(get().battle!, acteur.id)) delete tour.reglages;
 }
@@ -9938,14 +9933,14 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       // Manœuvre sur soi gratuite (arbitrage du 2026-11-26), par le geste du joueur, puis l'IA re-décide.
       const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, () => get().manoeuvrerSurSoi(maneuverId));
+      jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if (entreraitEnFrenesie(get, enemy, input, action)) {
       // Entrer en Frénésie (LDB 21 l.31), par le geste du joueur : son Test prend l'Action ; les gratuites partent, puis
       // l'IA re-décide sur le budget qui reste (LDB 21 l.33). Une fenêtre ouverte reprend le tour à sa fermeture.
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, () => get().entrerEnFrenesie());
+      jouerSousLePiloteIA(get, enemy, (a) => a.entrerEnFrenesie());
       if (rienNaBouge(get, enemy, avant)) break;
       if (drainerLesGratuites(get, set, enemy)) return;
     } else break;
@@ -10001,7 +9996,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       // La manœuvre sur soi par le geste du joueur (#5042) ; refusée, son tour finit.
       const { maneuverId } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, () => get().manoeuvrerSurSoi(maneuverId));
+      jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
       if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'enemyAdvance'));
       return;

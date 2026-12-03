@@ -26,7 +26,7 @@ const DERIVEES = new Set<string>([...JET, ...MONDE]);
 const NOM = [...ROUTES.keys()].filter((a) => !DERIVEES.has(a));
 
 describe('#1051 — construction de la table : fail-fast sur clé dupliquée', () => {
-  const R: Route = { rule: () => true };
+  const R: Route = { rule: () => true, sujets: null };
 
   it('deux groupes qui fournissent la MÊME clé lèvent un litige nommant l’intent', () => {
     expect(() => buildRoutes([['jetLancer', R]], [['recruterLeHeros', R], ['jetLancer', R]])).toThrow(/jetLancer/);
@@ -37,7 +37,7 @@ describe('#1051 — construction de la table : fail-fast sur clé dupliquée', (
   });
 
   it('des groupes disjoints s’assemblent, et la dernière route posée est CONSULTABLE', () => {
-    const t = buildRoutes([['leverLaMain', R]], [['fenetreValider', { rule: () => false }]]);
+    const t = buildRoutes([['leverLaMain', R]], [['fenetreValider', { rule: () => false, sujets: null }]]);
     expect([...t.keys()]).toEqual(['leverLaMain', 'fenetreValider']);
     expect(t.get('fenetreValider')!.rule({} as never, 0, [])).toBe(false);
   });

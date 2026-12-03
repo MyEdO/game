@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLaPosition, compagnieParId, refusEnRoute } from './compagnies';
+import { avecLaPosition, compagnieParId, compagnieTenante, refusDeLaTenue, refusEnRoute } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
@@ -27,7 +27,7 @@ import {
   type ServiceDHebergement,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { condCtx } from './bourseFlow';
+import { conditionCtxDe } from './bourseFlow';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -68,16 +68,17 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   return [];
 }
 
-/** Les services du lieu où se tient le groupe (`placeServices`, à l'offre de repos de la scène du lieu) ; aucun hors de
- *  tout lieu. */
-export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): ResolvedPlaceService[] {
-  const ici = lieuDuGroupe(s);
+/** Les services du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe (`placeServices`, à l'offre de
+ *  repos de la scène du lieu) ; aucun hors de tout lieu. */
+export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): ResolvedPlaceService[] {
+  const ici = lieuDuGroupe(s, compagnie);
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu (son accès réservé, `refusDAcces`), ou `null` : il est ouvert. */
-export function refusDuService(s: Jeu, svc: ResolvedPlaceService): string | null {
-  return svc.acces ? refusDAcces(svc.acces, condCtx(() => s)) : null;
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe (son accès
+ *  réservé, `refusDAcces`, sous la `conditionCtxDe` de la compagnie), ou `null` : il lui est ouvert. MyEdO/game#5214 */
+export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
+  return svc.acces ? refusDAcces(svc.acces, conditionCtxDe(s, compagnie)) : null;
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
@@ -97,9 +98,10 @@ export function refuserLeServiceFerme(get: Get, set: Set, id: string | undefined
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
 export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
 
-/** Les échoppes du lieu où se tient le groupe : ce qu'ouvre `ouvrirLaBoutique`. */
-export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): Echoppe[] {
-  return servicesDuLieu(s).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
+/** Les échoppes du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : ce qu'ouvre
+ *  `ouvrirLaBoutique`. MyEdO/game#5214 */
+export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): Echoppe[] {
+  return servicesDuLieu(s, compagnie).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
 /** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` se
@@ -125,12 +127,13 @@ export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaParti
 const refusHorsDeLEcran = (s: Jeu): string | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : t('lieu.horsDeLEcran'));
 
 /** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
- *  (le groupe engagé y passe), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
- *  joue. MyEdO/game#5474 */
+ *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`), entretien dû (`refusDEntretienDu`), compagnie
+ *  à aucun lieu de la carte ; `null` si elle se joue. MyEdO/game#5474 ; MyEdO/game#5214 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): string | null {
   const c = compagnieParId(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
+    ?? refusDeLaTenue(compagnieTenante(s, compagnie))
     ?? refusDEntretienDu(s)
     ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
 }

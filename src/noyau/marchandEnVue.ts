@@ -30,7 +30,7 @@ import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFen
 import { garanti } from '../lib/garanti';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDuMembre } from './visionDuGroupe';
-import { herosHorsScene } from './compagnies';
+import { effectifDeLaCompagnie } from './compagnies';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
@@ -131,10 +131,10 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       payer: { geste: choix('payer', true), refus: devis.refus },
     },
     vente: {
-      heros: herosHorsScene(s).map((h) => ({
+      heros: effectifDeLaCompagnie(s, m.compagnie).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
         possessions: (h.items ?? []).map((it) => ({
-          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, s, cat), auLot: auLot.has(it.uid),
+          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat), auLot: auLot.has(it.uid),
           basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
         })),
       })),

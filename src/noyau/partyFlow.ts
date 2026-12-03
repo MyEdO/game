@@ -81,7 +81,7 @@ import { skillCharacteristicById } from '../engine/character';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { toMoney, Money, formatMoney, toBrass } from '../engine/money';
+import { add, toMoney, Money, formatMoney, toBrass } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
@@ -130,7 +130,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDeCompagnie, IdDeHeros } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeProfil } from './designations';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
@@ -1236,13 +1236,17 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
-/** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`) ; refusé
- *  par `refusEnRoute`. MyEdO/game#5251 ; MyEdO/game#5474 */
-export function creerLaCompagnie(get: Get, set: Set, label: string): void {
-  if (compositionRefusee(get, set, refusEnRoute(get()))) return;
+/** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`), pilotée
+ *  par le profil `profil` depuis le moment présent ; refusé par `refusEnRoute` ou un profil que le jeu ne déclare pas
+ *  (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ; MyEdO/game#5214 */
+export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil): void {
+  const avant = get();
+  const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
+  if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
-  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s) }] });
+  const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
+  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage }] });
 }
 
 /** Raison du refus d'ENGAGER au groupe le héros `heroId` de la réserve de la compagnie du groupe, pour le siège qui
@@ -1353,7 +1357,8 @@ export function transfererLeReserviste(s: Jeu, set: Set, heroId: string, compagn
  *  place → préserve l'index/ordre) et à SON rang (`net.rangs`) ; refusé par `refusDeComposerLeHeros`, la possession
  *  passe du siège qui décide (`decidingSeat`, qui possède `heroId`) au remplaçant (l'ancien id est libéré).
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
- *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé (un remplacement n'est pas un recrutement) ; un id
+ *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
+ *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle. Un id
  *  déjà placé est refusé et dit (`refusDejaPlace`). */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): void {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1366,7 +1371,8 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   const memeHeros = verdict.id === heroId;
   const refus = memeHeros ? (sortant.deces ? t('pf.herosDecede') : null) : refusDejaPlace(s, verdict.id);
   if (compositionRefusee(get, set, refus)) return;
-  const bati = withBourseMoney(herosDeLEngagement(heros, s.forgerUnId, battleRng()), bourseOf(sortant), s.forgerUnId, s.catalogue);
+  const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng());
+  const bati = withBourseMoney(engage, memeHeros ? bourseOf(sortant) : add(bourseOf(sortant), bourseOf(engage)), s.forgerUnId, s.catalogue);
   const patron = memeHeros ? sortant.patron : undefined;
   const { heros: remplace, successionDeDestinee } = memeHeros ? {
     heros: {
@@ -1467,7 +1473,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
-    creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
+    creerLaCompagnie: (label, profil) => creerLaCompagnie(get, set, label, profil),
     changerDeCompagnie: (herosPlaceId, compagnie) => changerDeCompagnie(get, set, herosPlaceId, compagnie),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
