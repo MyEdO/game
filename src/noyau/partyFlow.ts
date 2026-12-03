@@ -1074,7 +1074,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const { entree, seat } = recrue;
   const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
   const { heros: recrute, successionDeDestinee } = reprendrePourLaDestinee(s.successionDeDestinee, bati);
-  const wealth = richesseDeLEngagement(heros, battleRng());
+  const wealth = richesseDeLEngagement(heros, battleRng(), s.catalogue);
   const ownership = { ...s.net.ownership, [recrute.id]: seat };
   if (entree.ou === 'groupe') {
     const premierJeu = s.campaignSceneId !== null ? premierJeuPourLaDestinee({ ...s, successionDeDestinee }, recrute, seat) : null;
@@ -1111,9 +1111,9 @@ export interface OptionsDeRecrutement { aGages?: true }
 
 /** La première semaine de gages que coûte `heros`, recruté à gages à l'entrée `entree`, et la cotisation de la compagnie
  *  qu'il rejoint ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
-function avanceDesGages(s: Pick<Jeu, 'compagnieDuGroupe'>, heros: HerosEngage, entree: EntreeDuRecrute, options: OptionsDeRecrutement): { montant: Money; cotisation: { compagnie: IdDeCompagnie } } | undefined {
+function avanceDesGages(s: Pick<Jeu, 'compagnieDuGroupe'> & CatalogueDeLaPartie, heros: HerosEngage, entree: EntreeDuRecrute, options: OptionsDeRecrutement): { montant: Money; cotisation: { compagnie: IdDeCompagnie } } | undefined {
   if (!options.aGages) return undefined;
-  return { montant: gagesHebdo(carriereDeLEngagement(heros)), cotisation: { compagnie: compagnieDeLEntree(s, entree) } };
+  return { montant: gagesHebdo(carriereDeLEngagement(heros, s.catalogue)), cotisation: { compagnie: compagnieDeLEntree(s, entree) } };
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */

@@ -1918,7 +1918,7 @@ const CODEX_SPECS = {
             : { ...idRefRow('characteristics', achat.id, undefined, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) };
         ajouter(niveau, [rangee as CodexRow]);
       }
-      const equipement = equipementDuPlan(p);
+      const equipement = equipementDuPlan(p, undefined, cat);
       for (const niveau of new Set(equipement.map((o) => o.niveau))) {
         ajouter(niveau, [
           { t: 'sub', label: tr('codex.plan.equipement') } as CodexRow,

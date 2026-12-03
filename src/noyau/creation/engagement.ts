@@ -24,6 +24,7 @@ import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
+import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -83,16 +84,17 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
     const def = pregens.find((p) => p.id === h.pretire);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
   }
-  const refus = refusDuBrouillon(h.brouillon, catalogueDu(s));
+  const cat = catalogueDu(s);
+  const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
-  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau)) {
-    return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
+  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) {
+    return { refus: t('party.niveauHorsCarriere', { carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat), niveau: h.niveau }) };
   }
   if (h.niveau !== undefined && h.budget) return { refus: t('party.niveauEtBudget') };
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
   if (refusB) return { refus: refusB };
-  if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, catalogueDuProcessus())?.carriere.id !== h.brouillon.careerId) {
-    return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: careerLabelFor({ career: h.brouillon.careerId }) }) };
+  if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, cat)?.carriere.id !== h.brouillon.careerId) {
+    return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
@@ -123,32 +125,32 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Ca
     if ('heros' in verdict) hero = verdict.heros;
   }
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
-  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf);
+  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, cat);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
 /** Le Niveau de carrière où entre le brouillon engagé `h` : celui que son budget atteint, lu d'un essai de son héros
  *  sur une fabrique jetable (#2907), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
-export function niveauDeLEngagement(h: EngagementDuBrouillon): number {
-  return h.budget ? (herosDuBrouillon(h, fabriqueLocale('essai'), catalogueDuProcessus()).careerLevel ?? 1) : h.niveau ?? 1;
+export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): number {
+  return h.budget ? (herosDuBrouillon(h, fabriqueLocale('essai'), cat).careerLevel ?? 1) : h.niveau ?? 1;
 }
 
 /** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré, ou celle du
  *  brouillon au Niveau où il entre (`niveauDeLEngagement`). MyEdO/game#5222 ; MyEdO/game#5601 */
-export function carriereDeLEngagement(h: HerosEngage): PorteurDeStatut {
+export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): PorteurDeStatut {
   if ('pretire' in h) {
     const actuelle = carriereActuelle(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'));
     return { career: actuelle?.id, careerLevel: actuelle?.niveau };
   }
-  return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h) };
+  return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
  *  `rng`, ou celle du brouillon au Statut du niveau où il entre (`niveauDeLEngagement`, `draftWealth`). LDB 05 l.574 ;
  *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 */
-export function richesseDeLEngagement(h: HerosEngage, rng: RNG): Money {
+export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Money {
   if ('pretire' in h) return richesseDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng);
-  return draftWealth(h.brouillon, niveauDeLEngagement(h)).montant;
+  return draftWealth(h.brouillon, niveauDeLEngagement(h, cat), cat).montant;
 }
 
 /** Un pré-tiré tel que le groupe le recrute : son nom, son espèce, sa carrière en cours, l'intention qui le recrute,

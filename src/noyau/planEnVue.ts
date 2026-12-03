@@ -13,7 +13,7 @@ import { membreParId } from './compagnies';
 import { refusDeSuivreLePlan } from './delegationDuPlan';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { findTrappingById } from '../data/index';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 
@@ -46,12 +46,13 @@ function refusAuLieu(lignes: readonly LigneDAchat[], id: string): RefusAuLieu | 
 export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): PlanEnVue | null {
   const c = membreParId(s, heroId);
   if (!c) return null;
-  const etat = { ...s, catalogue: catalogueDu(s) };
+  const cat = catalogueDu(s);
+  const etat = { ...s, catalogue: cat };
   const lignes = lignesDuLieu(etat, heroId);
-  const objets = equipementManquant(c).map(({ ref }): ObjetEnVue => ({
-    ref, nom: garanti(findTrappingById(ref.id), ref.id, 'objet du plan').label, refus: refusAuLieu(lignes, ref.id),
+  const objets = equipementManquant(c, cat).map(({ ref }): ObjetEnVue => ({
+    ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: refusAuLieu(lignes, ref.id),
   }));
-  const etapes = planDuNiveau(c, selectionDuLieu(etat, heroId)).map(({ geste: _geste, ...e }): EtapeEnVue => e);
+  const etapes = planDuNiveau(c, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
   if (!objets.length && !etapes.length) return null;
   const premier = objets[0]?.refus;
   const refusDesObjets = !premier ? null : premier.genre === 'etal' ? premier.refus : t('plan.refus.horsDuLieu');
