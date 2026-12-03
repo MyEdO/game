@@ -997,8 +997,9 @@ const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
-export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'base'>): TestResult {
-  return { roll: res.roll, target: res.target, success: evaluateTest(res.roll, res.target).success, sl: res.sl, isDouble: res.roll === 100 || res.roll % 11 === 0, ...(res.base != null ? { base: res.base } : {}) };
+export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'base'>, cat?: Catalogue): TestResult {
+  const success = evaluateTest(res.roll, res.target, undefined, getTestPolicy(cat)).success;
+  return { roll: res.roll, target: res.target, success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
 /** Issue d'un Contre-sort à partir d'un jet de contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà
@@ -1030,9 +1031,9 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
  *  UNIQUE des modificateurs (`castTestDRMods`, `kind = 'dissipation'`). `env` = état magique du
  *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `extraMod` s'ajoute à la VALEUR du Test
  *  avant le dé (Soutien du groupe uni, LDB 12 l.189 — cf. `soutenuBonusOf`). */
-export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
+export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0, cat?: Catalogue): CounterspellOutcome {
   const value = counterspellValue(counter, cat) + extraMod;
-  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng);
+  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng, 0, getTestPolicy(cat));
   return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }, cat), castT, cat);
 }
 
@@ -1072,7 +1073,8 @@ export function soutenuLeaderOf(unis: readonly Combatant[], cat: Catalogue = cat
  * réactive (`LDB 46 l.156` porte à FM/2 cases), maison, verbatim au ticket #1042.
  */
 export function soutenuBonusOf(unis: readonly Combatant[], leader: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return soutienBonus([...unis], leader, { skill: incantationArcane().skill, characteristic: castingCharKey(leader, incantationArcane(), cat) });
+  const test = incantationArcane();
+  return soutienBonus([...unis], leader, { skill: test.skill, characteristic: castingCharKey(leader, test, cat) }, undefined, cat);
 }
 
 export interface MissileResult extends CastResult {
@@ -1227,14 +1229,14 @@ export function rederiveCastSL(
   current: CastResult & Partial<MissileResult>,
   missile: boolean,
   bonusSL = 1,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat?: Catalogue,
 ): CastResult & Partial<MissileResult> {
   // Un refus d'incanter (cible nulle) n'a pas de Test à re-dériver. LDB 09 l.17
   if (current.target <= 0) return current;
   const t: TestResult = {
     roll: current.roll,
     target: current.target,
-    success: evaluateTest(current.roll, current.target).success,
+    success: evaluateTest(current.roll, current.target, undefined, getTestPolicy(cat)).success,
     sl: current.sl + bonusSL,
     isDouble: isDoubleRoll(current.roll),
   };

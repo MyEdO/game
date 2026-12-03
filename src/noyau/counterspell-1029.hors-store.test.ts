@@ -15,6 +15,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -75,6 +76,44 @@ function freeze(caster: Combatant, target: Combatant, result: Record<string, unk
 }
 
 describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N contre-lanceurs', () => {
+  it('la composition de la partie décide si une Force inéluctable au DR insuffisant ouvre le Contre-sort', () => {
+    const { heroes: [h1], E } = setup();
+    const ldb = banc.getState().catalogue;
+    const livre = livreDe(ldb);
+    banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': true } }));
+    freeze(E, h1, { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
+    expect(routeCounterspell(banc.getState, banc.setState)).toBe(false);
+    expect(banc.getState().pendingCounterspell).toBeNull();
+
+    banc.recomposer(ldb);
+    freeze(E, h1, { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
+    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
+    expect(banc.getState().pendingCounterspell?.participants.map((p) => p.id)).toContain(h1.id);
+  });
+
+  it('un Contre-sort lancé puis fixé lit le plafond et les bandes du catalogue de la partie', () => {
+    const { heroes: [h1, h2], E } = setup();
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'test-plus-de-100': true, 'test-bandes-auto': 'off' },
+    }));
+    const chanteur = reluDans(banc.getState, h1);
+    chanteur.characteristics.intelligence = 115;
+    chanteur.characteristics['force-mentale'] = 115;
+    freeze(E, chanteur, { cast: true, roll: 12, target: 60, sl: 20, isCritical: false, isFumble: false });
+    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
+    banc.getState().jetRegler('contreSort', 'declaration', 'solo', chanteur.id);
+    banc.getState().jetRegler('contreSort', 'declaration', 'passer', h2.id);
+    const resultat = () => banc.getState().pendingCounterspell!.participants.find((p) => p.id === chanteur.id)!.result!.counter;
+    banc.getState().jetLancer('contreSort', chanteur.id);
+    expect(resultat().target).toBeGreaterThan(99);
+
+    banc.getState().jetImposerLeResultat('contreSort', 96, chanteur.id);
+    expect(resultat()).toMatchObject({ roll: 96, success: true });
+    expect(resultat().target).toBeGreaterThan(99);
+  });
+
   it('« Puissance totale » (LDB 46 l.31) est DISSIPABLE : la fenêtre s’ouvre malgré un DR insuffisant', () => {
     const { heroes, E } = setup();
     freeze(E, heroes[0], { ...CRIT, cast: false, missile: false }, { missile: false, critChoice: 'puissance' });
@@ -92,11 +131,11 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     // Le MÊME choix sans le DR (« si vous obtenez suffisamment de DR ») ne verrouille rien.
     const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', family: 'arcane', cn: 4, duration: null };
     freeze(E, heroes[0], { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
-    expect(isDispellableCast(banc.getState().pendingCast!, SORT)).toBe(true);
+    expect(isDispellableCast(banc.getState().pendingCast!, SORT, banc.getState().catalogue)).toBe(true);
     // Et SANS choix enregistré, rien n'est « inéluctable » : LDB 46 l.28 — sans choix, l'effet est le
     // lancer sur les Imparfaites Mineures, PAS un des trois. La garde ne lit QUE `pc.critChoice`.
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false });
-    expect(isDispellableCast(banc.getState().pendingCast!, SORT),
+    expect(isDispellableCast(banc.getState().pendingCast!, SORT, banc.getState().catalogue),
       'un Critique non tranché n’est pas une Force inéluctable implicite').toBe(true);
   });
 
@@ -137,7 +176,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(E2, 'la rencontre fournit un second ennemi').toBeTruthy();
     expect(effectivelyHostile(E2, E)).toBe(false);
     expect(effectivelyHostile(heroes[0], E)).toBe(true);
-    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0]).map((c) => c.id);
+    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0], banc.getState().catalogue).map((c) => c.id);
     expect(ids, 'un lanceur du même camp que le lanceur n’est pas candidat').not.toContain(E2.id);
     expect(ids).toContain(heroes[0].id);
   });

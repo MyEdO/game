@@ -343,8 +343,6 @@ export interface OpposedResult {
 
 /**
  * Test opposé — LDB 12 l.160.
- * Arbitrage maison (jeu sans MJ, AGENTS.md règle 7) : l'égalité résiduelle que la source laisse
- * au choix du MJ est tranchée en statu quo (`tie`), jamais en relance.
  * Les deux jets sortent de `rollTest`, qui ne pose AUCUNE valeur nue : sans `bases`, le départage à DR
  * égal se fait sur les CIBLES — et avec deux Difficultés DIFFÉRENTES, elles ne sont plus comparables
  * (`LDB 12 l.166` applique les modificateurs aux deux groupes). `bases` porte les nues des DEUX camps
@@ -412,11 +410,7 @@ export function resolveOpposed(attacker: TestResult, defender: TestResult): Oppo
  *  - `true` : le jeteur doit L'EMPORTER, la conséquence est portée par `success` (Piège-lame,
  *    `LDB 62 l.280` : « Si vous l'emportez, votre adversaire laisse tomber la lame »).
  *
- * Hors égalité les deux lectures coïncident ; le champ n'est lu qu'à l'ÉGALITÉ PARFAITE (même DR ET
- * même valeur nue). ARBITRAGE maison (`LDB 12 l.160` — le RAW y laisse le MJ choisir entre deux
- * solutions ; il n'y a pas de MJ, AGENTS.md règle 7) : le jeu retient la PREMIÈRE, statu quo — refaire
- * le Test rouvrirait la fenêtre en boucle, sans borne, sur un jet que le joueur croyait résolu. Statu
- * quo = la branche PORTEUSE de la conséquence n'est pas prise, quel qu'en soit le camp.
+ * À égalité de DR et de valeur nue, `defenderMustWin` sélectionne la branche de statu quo. LDB 12 l.160.
  */
 export function opposedBranchSuccess(o: OpposedResult, defenderMustWin?: boolean): boolean {
   if (o.winner === 'egalite') return !defenderMustWin;
@@ -460,14 +454,14 @@ export function bumpSL(t: TestResult, by = 1): TestResult {
  *  `{ roll, target, success: true, sl, isDouble: isDoubleRoll(roll) }` recopié dans chaque résolveur forcé — atome
  *  PARTAGÉ, voisin de `bumpSL`. `cible` = la cible AVANT bornage, bornée et MESURÉE ici comme dans `evaluateTest` ;
  *  `base` = valeur nue, à fournir quand le site la connaît (départage opposé, LDB 12 l.160). */
-export function forcedTR(jet: JetDeTest, roll: number, cible: number, sl: number, base?: number): TestResult {
-  return observer(jet, reussiteForcee(roll, cible, sl, base), true);
+export function forcedTR(jet: JetDeTest, roll: number, cible: number, sl: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
+  return observer(jet, reussiteForcee(roll, cible, sl, base, policy), true);
 }
 
 /** La réussite forcée de `forcedTR`, sans l'observer : le dé que le joueur choisit sur une réussite déjà forcée
  *  (`imposerLeResultat`) réécrit le jet que la Résilience a acheté (LDB 17 l.68), il n'en jette aucun. */
-export function reussiteForcee(roll: number, cible: number, sl: number, base?: number): TestResult {
-  const { target, clamped } = clampTarget(cible);
+export function reussiteForcee(roll: number, cible: number, sl: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
+  const { target, clamped } = clampTarget(cible, policy);
   return { roll, target, success: true, sl, isDouble: isDoubleRoll(roll), ...(base != null ? { base } : {}), ...(clamped ? { clamped } : {}) };
 }
 
