@@ -740,4 +740,5 @@ export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';

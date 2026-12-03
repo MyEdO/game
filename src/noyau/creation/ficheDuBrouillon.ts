@@ -21,9 +21,10 @@ import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../../data/schemas/
 /** `c` pris au Niveau 1 de la carrière `carriere`, hors partie : le coût du changement (`changeCostFor`) crédité puis
  *  dépensé par le geste `changerDeCarriere` (`simulerAchatsDeProgression`). Lève sur son refus. LDB 07 l.144 ;
  *  CRB 048 l.72 */
-function prendreLaCarriere(c: Combatant, carriere: string): Combatant {
-  const cout = buildAdvancementView(HORS_COMBAT, c).changeCostFor(carriere);
-  const r = simulerAchatsDeProgression(HORS_COMBAT, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, 1] }]);
+function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Combatant {
+  const etat = { ...HORS_COMBAT, catalogue: cat };
+  const cout = buildAdvancementView(etat, c).changeCostFor(carriere);
+  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, 1] }]);
   if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${r.refus})`);
   return r.heros;
 }
@@ -87,6 +88,6 @@ export function ficheDeHerosDuBrouillon(
   if (etapes[0]?.[0] !== d.careerId) throw new Error(`Fiche du brouillon : le parcours commence par ${etapes[0]?.[0]}, pas par la carrière du brouillon ${d.careerId}`);
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
-  for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere) : c, niveau, idNeuf, cat);
+  for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat);
   return ficheDuHeros(c, carrieres, cat);
 }

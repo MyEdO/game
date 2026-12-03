@@ -737,7 +737,7 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
     const pose = [{ geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'l-ombre-du-fleuve' } }, { geste: 'appui', point: point(1, 1) }, { geste: 'relache', point: point(1, 1) }] satisfies GesteDEdition[];
     const posee = pose.reduce<SessionDEdition>(editer, ouverteSur(emptyScene('retrait', 6, 6)));
     const id = posee.sel?.type === 'entity' ? posee.sel.id : '';
-    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!) });
+    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, id) });
     expect(sceneEditee(s).entities.find((e) => e.id === id)?.statblock, 'le profil copié').toBeDefined();
     const g = retrait('entite', id, ['statblock', 'label']);
     expect(refusDeLaValeur(s, g)).toBe('requis');
@@ -917,9 +917,9 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const id = idDe(ombre);
     const ent = entiteDeLaSelection(sceneEditee(ombre), ombre.sel)!;
     const creature = findCreatureById('l-ombre-du-fleuve')!;
-    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature)]);
-    const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
-    expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature), char: { ...statblockDeLaCreature(creature).char, force: 42 }, talents: [{ id: 'affable' }] });
+    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature, id)]);
+    const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature, id)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
+    expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature, id), char: { ...statblockDeLaCreature(creature, id).char, force: 42 }, talents: [{ id: 'affable' }] });
     const talent = formulaireDe('entite', entiteDeLaSelection(sceneEditee(copie), copie.sel)!, cadre()).find((f) => f.key === 'statblock')!;
     const idDuTalent = champsDeclares(elementDuNoeud(champsDeclares(talent.noeud)!.find(([cle]) => cle === 'talents')![1]))!.find(([cle]) => cle === 'id')![1];
     expect(choixDuNoeud(idDuTalent)!.map((o) => o.valeur), 'l’identifiant d’un Talent : chaque Talent du catalogue').toEqual(talents.map((t) => t.id));
@@ -936,19 +936,17 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     expect(formulaireDe('entite', ent, cadre()).map((f) => f.key)).not.toContain('presetId');
   });
 
-  it('pour chaque créature du Bestiaire, un profil offert sans refus s’écrit en une entité que le schéma admet ; une copie que son schéma refuse le dit (#3606 M1b)', () => {
+  it('pour chaque créature du Bestiaire, chaque profil offert, sans refus, s’écrit en une entité que le schéma admet (#3606 M1b, #5766)', () => {
     const fautives: string[] = [];
-    let refusees = 0;
     for (const c of creatures) {
       const ent = { id: 'e1', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: c.id } } as const;
       for (const choix of choixDuChamp('entite', ent, ['statblock'], cadre()) ?? []) {
-        if (choix.refus !== null) { refusees++; continue; }
+        if (choix.refus !== null) { fautives.push(`${c.id} : ${choix.libelle} — ${choix.refus}`); continue; }
         const ecrite = avecLaValeurDuPorteur('entite', ent, ['statblock'], choix.valeur, cadre());
         if (!ecrite.ok || !parserSousCatalogue(sceneEntitySchema, ecrite.valeur, catalogueDuProcessus()).success) fautives.push(`${c.id} : ${choix.libelle}`);
       }
     }
     expect(fautives).toEqual([]);
-    expect(refusees, 'des copies du Bestiaire sont refusées, chacune de sa raison').toBeGreaterThan(0);
   });
 
   it('un PNJ de carrière ne se voit offrir ni profil personnalisé, ni preset, ni tenue, qu’il ne porte pas ; le reste de son apparence, si (#3606 M1b, M1c)', () => {

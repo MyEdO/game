@@ -104,29 +104,12 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* `taille` : menu, petit, moyen, grand, maitre, affiche ; sans `genre`, la place est libre */
   const portrait = (genre, { camp = CAMP[genre] ?? 'heros', taille = 'moyen', choisi = false, classe = '', style = '' } = {}) => `<div class="portrait ${genre ? `${MATIERE[camp]} ${camp}` : 'fer vide'} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait" style="${style}"><div>${genre ? `<svg viewBox="0 0 78 90" preserveAspectRatio="xMidYMax slice">${BUSTES[genre]}</svg>` : Kit.picto(dessin('plus'), 26)}</div></div>`;
 
-  /* le bouton rond : `contenu` = nom de pictogramme ou chiffre ; `taille` menu, petit, moyen, grand, maitre ; le pictogramme suit */
-  const ROND = { menu: 11, petit: 18, moyen: 20, grand: 24, maitre: 44 };
-  const rond = (contenu, taille = 'moyen', { ferme = false, arme = false, survol = false } = {}) => `<div class="bouton-rond ${ferme ? 'fer ferme' : 'laiton'} ${taille}${arme ? ' arme' : ''}${survol ? ' survol' : ''}" data-primitive="rond"><div>${ICONE[contenu] ? Kit.picto(dessin(contenu), ROND[taille]) : `<b>${contenu}</b>`}</div></div>`;
   /* la plaque : `taille` appel, moyenne, petite, ou geste (la rangée des gestes de la fenêtre du bas, sur trois lignes au
      plus) ; `numero` : sa touche, en tête ; `prix` : un nombre, à droite du libellé, seul au centre sans libellé */
   const plaque = (libelle, { armee = false, fermee = false, survol = false, icone = null, numero = null, prix = null, taille = 'moyenne', classe = '', style = '' } = {}) => `<div class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''} ${classe}" data-primitive="plaque" style="${style}"><div>${numero == null ? '' : `<b class="numero">${numero}</b>`}${icone ? Kit.picto(dessin(icone), 19) : ''}${libelle}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}</div></div>`;
   /* choisir par carte : la plaque haute, un portrait et deux lignes ; `marque` : son étiquette, sur sa ligne sous le texte ;
      `refus` : la bulle de la carte fermée survolée ; `detail` : tout son détail, dans la bulle de son survol */
   const carte = (nom, sous, { armee = false, fermee = false, portrait: buste = '', classe = '', refus = '', detail = '', marque = '' } = {}) => `<div class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''} ${classe}" data-primitive="carte"><div>${buste}<div class="qui"><div class="n gothique">${nom}</div><div class="c" data-secondaire>${sous}</div></div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}</div>${refus ? raison(refus) : ''}${detail ? raison(detail, { survolee: false }) : ''}</div>`;
-  /* l'outil : un rond et son libellé ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu */
-  const outil = (nom, libelle, { ouvert = false, ferme = false, taille = 'petit' } = {}) => `<div class="outil${ouvert ? ' ouvert' : ''}" data-primitive="outil">${rond(nom, taille, { ferme, arme: ouvert })}<span class="rubrique">${libelle}</span></div>`;
-  /* le médaillon à pictogramme : `taille` grand, moyen, petit ; `inerte` : il ne se presse pas ; `vise` : ce qu'il
-     désigne est visé */
-  const MEDAILLON = { grand: 27, moyen: 20, petit: 15 };
-  const medaillon = (nom, { taille = 'grand', ferme = false, inerte = false, vise = false } = {}) => `<div class="medaillon ${ferme || inerte ? 'fer' : 'laiton'} ${taille}${ferme ? ' ferme' : ''}${inerte ? ' inerte' : ''}${vise ? ' vise' : ''}" data-primitive="medaillon"><div>${Kit.picto(dessin(nom), MEDAILLON[taille])}</div></div>`;
-  /* les réserves d'un héros : un jeton par réserve, chacun dans sa case de largeur fixe, son icône
-     (un pictogramme, ou le portrait de qui la porte) et son disque ; son nom et sa valeur dans la bulle de son survol
-     (`survol`), comme les influences du seuil (fiche `user-doctrine-icone-identifie-survol-detaille`) ; `taille` du disque */
-  const reserves = (r, taille = 'petit') => `<div class="en-reserve ${taille}" data-primitive="reserves">${r.map(({ valeur, icone, nom, survol = false }) => `<div class="res${valeur ? '' : ' vide'}">${icone}${Kit.disque(valeur, { taille, vide: !valeur })}${survol ? raison(`${nom} : ${valeur}`) : ''}</div>`).join('')}</div>`;
-  /* le sceau de cire : `contenu` = nom de pictogramme ou chiffre ; `taille` menu, petit, moyen, grand, maitre ; `etat` reussite, reussite critique ou
-     vide ; `de` : le dé dont le chiffre est le jet, écrit dessous */
-  const SCEAU = { menu: 12, petit: 15, moyen: 20, grand: 26, maitre: 32 };
-  const sceau = (contenu, taille = 'petit', { etat = '', classe = '', de = '' } = {}) => `<div class="sceau ${taille} ${etat}${de ? ' de' : ''} ${classe}" data-primitive="sceau">${ICONE[contenu] ? Kit.picto(dessin(contenu), SCEAU[taille]) : `<b>${contenu}</b>`}${de ? `<i>${de}</i>` : ''}</div>`;
   /* le ruban : le titre d'un cadre, centré sur son `left` */
   const ruban = (texte, { style = '' } = {}) => `<div class="ruban gothique" data-primitive="ruban" style="${style}">${texte}</div>`;
   /* le cadre de chêne ferré : géométrie en px (une cote `null` reste à la feuille), `matiere` du fond, `ruban`,
@@ -211,7 +194,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const cartouche = ({ icone, nom: nomme, sous = '', marque = '', texte = nomme, taille = 'ligne' }) => {
     const deTitre = taille === 'titre';
     const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-    const corps = `${medaillon(icone, deTitre ? { inerte: true } : { taille: 'moyen' })}<div>${deTitre ? `<div class="n gothique" data-texte="${texte}">${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle: texte })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
+    const corps = `${Kit.medaillon(dessin(icone), deTitre ? { taille: 'grand', inerte: true } : { taille: 'moyen' })}<div>${deTitre ? `<div class="n gothique" data-texte="${texte}">${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle: texte })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
     return deTitre ? cadre('titre', null, null, null, null, 'bois cartouche', corps, { piece: 'cartouche' }) : `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   };
   /* le rang d'un personnage : son portrait, son nom (`gothique` : celui qui agit, la taille de son `nom`), `sous` ce qu'il
@@ -330,17 +313,10 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   };
 
   /* ───────── la charte des gestes ───────── */
-  /* fermer un panneau posé sur le jeu : la croix de laiton, en haut à droite de l'écran. `dansLePanneau` : elle se pose
-     dans le cadre qu'elle ferme, dont la feuille la place */
-  const croix = ({ dansLePanneau = false } = {}) => `<div class="croix" data-primitive="croix"${dansLePanneau ? '' : ' data-piece="fermer"'}>${rond('croix')}</div>`;
-  /* quitter un lieu ou un écran de jeu : la pastille du bas à gauche, son libellé dit où l'on retourne */
   /* hors combat : le journal, et le système sous lui, au coin bas droit (`../dispositions.md`) */
-  const coins = () => `<div id="coins" data-primitive="coins" data-piece="coins">${rond('journal', 'grand')}${rond('systeme', 'grand')}</div>`;
-  const retour = (libelle, icone = 'sortie') => `<div class="retour" data-primitive="retour" data-piece="retour">${rond(icone, 'grand')}<span class="rubrique ombre">${libelle}</span></div>`;
-  /* ouvrir un écran posé sur celui-ci (carte, dossier du navire, postes de bord) : la pastille du bord droit, la `rang`-ième */
-  const ouvrir = (libelle, icone, rang) => `<div class="ouvrir" data-primitive="ouvrir" data-piece="ouvrir-${rang}"><span class="rubrique ombre">${libelle}</span>${rond(icone)}</div>`;
-  /* régler une quantité : − et +, la valeur réglée entre les deux ; un bord atteint se ferme */
-  const moinsPlus = ({ moins = true, plus = true, entre = '' } = {}) => `<div class="moins-plus" data-primitive="moinsPlus">${rond('moins', 'menu', { ferme: !moins })}${entre}${rond('plus', 'menu', { ferme: !plus })}</div>`;
+  const coinsHorsCombat = () => Kit.coins(`${Kit.rond(dessin('journal'), 'Journal', '')}${Kit.rond(dessin('systeme'), 'Système', '')}`, 'data-piece="coins"');
+  /* le réglage d'une quantité des maquettes (`Kit.moinsPlus`) : les dessins de − et de +, sans action */
+  const REGLAGE = { dessins: { moins: dessin('moins'), plus: dessin('plus') }, attrsMoins: '', attrsPlus: '' };
   /* fiche `user-arbitrage-raison-de-refus-au-survol-jamais-inline` : la bulle du geste fermé que le curseur survole, ou
      le détail de ce qu'il survole (fiche `user-doctrine-icone-identifie-survol-detaille`) ; `survolee: false` : ce
      qu'elle qualifie n'est pas sous le curseur, la bulle est cachée et ne se pose au-dessus de rien */
@@ -348,13 +324,13 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* #3004. Acte individuel : `bourse({ heros, avoir })`, la bourse de celui qui agit. Entreprise commune ou tarif par
      personne : `bourse({ parts: [[nom, part, avoir]], total })`, la part de chacun réglable avant validation ;
      `reglable: false` pour qui regarde sans régler (l'invité d'une partie à plusieurs). */
-  const bourse = ({ heros, avoir, parts, total, reglable = true }) => `<div class="qui-paie${parts ? ' parts' : ''}" data-primitive="bourse">${medaillon('bourse', { taille: 'moyen' })}<div class="q">${parts
-    ? `<span class="rubrique">Bourses du groupe</span>${parts.map(([nom, part, reste]) => `<div class="part"><span>${nom}</span>${reglable ? moinsPlus({ entre: `<b class="chiffres">${part}</b>` }) : `<b class="chiffres">${part}</b>`}<i>sur ${reste}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span><b class="chiffres">${total}</b></div>`
+  const bourse = ({ heros, avoir, parts, total, reglable = true }) => `<div class="qui-paie${parts ? ' parts' : ''}" data-primitive="bourse">${Kit.medaillon(dessin('bourse'), { taille: 'moyen' })}<div class="q">${parts
+    ? `<span class="rubrique">Bourses du groupe</span>${parts.map(([nom, part, reste]) => `<div class="part"><span>${nom}</span>${reglable ? Kit.moinsPlus(`<b class="chiffres">${part}</b>`, REGLAGE) : `<b class="chiffres">${part}</b>`}<i>sur ${reste}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span><b class="chiffres">${total}</b></div>`
     : `<span class="rubrique">Bourse ${de(heros)}</span><b class="chiffres">${avoir}</b>`}</div></div>`;
   /* les bourses du groupe au pied d'une page : une case fixe par héros, son portrait et sa part, puis le total ; le −/+
      de la part réglée (`reglee`) autour du portrait, ce que la bourse contient dans la bulle du survol (fiche
      `user-doctrine-icone-identifie-survol-detaille`) ; `reglable: false` comme `bourse` */
-  const rangeeDeBourses = ({ parts, total, reglable = true }) => `<div class="bourses" data-primitive="rangeeDeBourses">${parts.map(({ id, nom, part, avoir, reglee }) => `<div class="case-bourse">${reglable && reglee ? moinsPlus({ entre: portrait(id, { taille: 'menu' }) }) : portrait(id, { taille: 'menu' })}<b class="chiffres" data-texte="part ${nom}">${part}</b>${raison(`${nom} : ${part} sur ${avoir}`, { survolee: false })}</div>`).join('')}<div class="case-bourse total">${medaillon('bourse', { taille: 'petit' })}<b class="chiffres" data-texte="total">${total}</b></div></div>`;
+  const rangeeDeBourses = ({ parts, total, reglable = true }) => `<div class="bourses" data-primitive="rangeeDeBourses">${parts.map(({ id, nom, part, avoir, reglee }) => `<div class="case-bourse">${reglable && reglee ? Kit.moinsPlus(portrait(id, { taille: 'menu' }), REGLAGE) : portrait(id, { taille: 'menu' })}<b class="chiffres" data-texte="part ${nom}">${part}</b>${raison(`${nom} : ${part} sur ${avoir}`, { survolee: false })}</div>`).join('')}<div class="case-bourse total">${Kit.medaillon(dessin('bourse'), { taille: 'petit' })}<b class="chiffres" data-texte="total">${total}</b></div></div>`;
   /* « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe », « Test d’Intuition ») */
   const de = (nom) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(String(nom)) ? `d’${nom}` : `de ${nom}`);
   /* saisir un texte : le libellé de rubrique s'il y en a un, la valeur et son curseur, ou l'attente d'un champ vide ;
@@ -363,7 +339,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange,
-    dessin, BASE, BUSTES, portrait, rond, plaque, carte, outil, medaillon, reserves, sceau, ruban, cadre, clouer, cartouche, titre, nom, sousTitre, rubrique, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
-    puce, ligneDeListe, separateur, filet, segments, ouiNon, reglette, jauge, vie, rangDePas, monter, croix, coins, retour, ouvrir, moinsPlus, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
+    dessin, BASE, BUSTES, portrait, plaque, carte, ruban, cadre, clouer, cartouche, titre, nom, sousTitre, rubrique, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
+    puce, ligneDeListe, separateur, filet, segments, ouiNon, reglette, jauge, vie, rangDePas, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
   });
 }

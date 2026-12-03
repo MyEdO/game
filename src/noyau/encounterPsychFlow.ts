@@ -140,13 +140,14 @@ export function openEncounterPsych(get: Get, set: Set): void {
   const s = get();
   if (s.pendingCascade || !s.scene) return;
   const npcs = sceneFearSources(s);
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif);
+  const cat = s.catalogue;
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const sourcesDeRencontre: SourceEnVue[] = [
     ...npcs.map(sourceCombattant),
     ...etiquetteDeScene(s.scene),
-    ...npcs.flatMap((pnj) => etiquettesDesObjetsPortes(pnj, resolveTrapping)),
+    ...npcs.flatMap((pnj) => etiquettesDesObjetsPortes(pnj, resolveTrapping, cat)),
   ];
-  const objetsDesHeros = s.party.map((h) => ({ porteur: h.id, sources: etiquettesDesObjetsPortes(h, resolveTrapping) }));
+  const objetsDesHeros = s.party.map((h) => ({ porteur: h.id, sources: etiquettesDesObjetsPortes(h, resolveTrapping, cat) }));
   if (!sourcesDeRencontre.length && !objetsDesHeros.some(({ sources }) => sources.length > 0)) return;
   // …PUIS le verdict « tant que vous défendez les êtres aimés » (l.75) sur ce qui a SURVÉCU à la borne
   // (pose authorée d'un Amour, Peur héritée) : le roster de la rencontre est le groupe + les PNJ présents.

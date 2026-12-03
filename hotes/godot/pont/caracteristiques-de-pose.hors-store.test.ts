@@ -18,7 +18,7 @@ const CONTROLE = 'valeur/combat/randomChars';
 const servi = paquetDuJeu(campagneDeTest);
 const preset = { id: 'preset-temoin', base: { id: 'humain' } };
 const narratif = { ...emptyNarratif(), presetsPnj: [preset] };
-const statblock = statblockDeLaCreature(findCreatureById('humain')!);
+const statblock = statblockDeLaCreature(findCreatureById('humain')!, 'statbloc');
 const entites: SceneEntity[] = [
   { kind: 'personnage', id: 'carriere', pos: { x: 1, y: 1 }, creature: { id: 'humain' } },
   { kind: 'personnage', id: 'preset', pos: { x: 2, y: 1 }, presetId: preset.id },

@@ -779,7 +779,7 @@ function choixDesOptions(ent: SceneEntity, chemin: readonly Segment[], cat: Cata
  *  schéma (`customStatblockSchema`) qu'elle viole. */
 function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): readonly ChoixDuContexte[] {
   const creature = entreeDe('creatures', ent.creature?.id, cat);
-  const copie = creature && statblockDeLaCreature(creature);
+  const copie = creature && statblockDeLaCreature(creature, ent.id);
   const lue = copie && parserSousCatalogue(customStatblockSchema, copie, cat);
   return [
     { valeur: emptyStatblock(nomDEntite(ent, presetDe, cat)), libelle: t('ecran.editeur.profil.neuf'), refus: null },

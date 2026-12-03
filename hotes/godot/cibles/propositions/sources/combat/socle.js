@@ -17,7 +17,7 @@ const combattant = (genre, camp, nom, pv, max, classe = '', etats = '') => rang(
 const borne = (n) => `<div class="borne">${Kit.disque(n)}<span class="rubrique ombre">Round ${n}</span>${filet({ fondu: true })}</div>`;
 const vieux = (t) => `<p class="vieux ombre">${t}</p>`, neuf = (t) => `<p class="ombre">${t}</p>`, borneJ = (t) => `<p class="borne-j ombre">${t}</p>`;
 /* la pièce fixe : le système */
-const SYSTEME = `<div id="systeme" data-piece="systeme">${rond('systeme')}</div>`;
+const SYSTEME = `<div id="systeme" data-piece="systeme">${Kit.rond(dessin('systeme'), 'Système', '', 'moyen')}</div>`;
 const mesure = (nom, valeur, teinte = 'cire') => { const [a, b] = valeur.split(' / '); return ligne({ libelle: nom, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(a / b, { teinte, taille: 'forte' }) }); };
 // Partagé avec les scripts de page chargés après celui-ci.
 Object.assign(globalThis, { P, losange, combattant, borne, vieux, neuf, borneJ, SYSTEME, mesure });

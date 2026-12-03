@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bourse, carte, cartouche } from './figures';
-import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rondMuet, signets } from './kit';
+import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
 import { ligneDeListe } from './listes';
-import { rangDePas, reglette, reserves } from './marques';
+import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';
 import { ligne } from './textes';
 
@@ -50,9 +50,9 @@ describe('les primitives du kit', () => {
   });
 
   it('le rond est un bouton nommé : fermé, il ne se presse pas ; il porte un pictogramme ou un chiffre', () => {
-    const ferme = poser(rondMuet('<path d="M1 1h2"/>', 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
+    const ferme = poser(rond('<path d="M1 1h2"/>', 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
     expect([ferme.disabled, ferme.getAttribute('aria-label'), ferme.dataset.a]).toEqual([true, 'Journal', 'journal']);
-    expect(poser(rondMuet(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
+    expect(poser(rond(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
   });
 
   it('l’outil est un bouton qui dit son écran ouvert ; fermé, il ne se presse pas', () => {
@@ -99,6 +99,15 @@ describe('les primitives du kit', () => {
   it('les réserves disent le nom et la valeur de chaque jeton au survol, et marquent l’épuisée', () => {
     const r = poser(reserves([{ valeur: 2, icone: '', nom: 'Destin' }, { valeur: 0, icone: '', nom: 'Résilience' }]));
     expect([...r.querySelectorAll<HTMLElement>('.res')].map((e) => [e.dataset.bulle, e.classList.contains('vide')])).toEqual([['Destin : 2', false], ['Résilience : 0', true]]);
+    const ouverte = poser(reserves([{ valeur: 1, icone: '', nom: 'Chance', bulle: '<span class="bulle-refus">Chance : 1</span>' }]));
+    expect(ouverte.querySelector('.res > .bulle-refus')!.textContent).toBe('Chance : 1');
+  });
+
+  it('le sceau écrit un chiffre, nombre ou chiffres écrits, et grave un pictogramme', () => {
+    const contenu = (c: string | number) => poser(sceau(c, 'grand')).querySelector('.sceau')!;
+    expect([contenu(7), contenu('05')].map((e) => e.querySelector('b')?.textContent)).toEqual(['7', '05']);
+    expect(contenu('<path d="M0 0"/>').querySelector('svg[data-primitive="picto"]')).not.toBeNull();
+    expect(contenu('').children.length).toBe(0);
   });
 
   it('le cartouche de titre porte un médaillon inerte, de fer ; celui d’une ligne, de laiton', () => {
