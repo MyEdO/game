@@ -320,6 +320,27 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
+  # `chroniques:recette` (#5631) : les jeux du lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`) sur son
+  # entrée (`projets/chroniques/godot.ts`), en natif.
+  chroniques-recette:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: prologue
+        uses: ./.github/actions/prologue
+      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/caches-3d
+      - name: Chroniques — recettes
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' chroniques:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run chroniques:recette
+      - name: Arbre inchangé
+        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: git status --porcelain && test -z "$(git status --porcelain)"
+
   # `godot:recette` (#3945) : les jeux `combat`, `editeur` et `compendium` des recettes natives de l'hôte Godot
   # (`lot-de-recettes.mjs --natif`), sans export ni navigateur ; `canari.yml` joue le lot natif entier.
   godot-recette:
