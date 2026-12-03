@@ -337,8 +337,8 @@ function modsDesTraitsImprimes(traits: TraitsDesignes): Partial<Record<CharKey, 
  *  le spawn d'une créature et celui d'un statbloc (#5774) : ses options (LDB 76 l.45), Traits facultatifs ordinaires
  *  (`optPoses`, fusionnés et appliqués en direct) ou notes « swap » (ZI : bonus de Caractéristique sur la base, Compétences
  *  sur le profil final, Taille, Traits retirés, Blessures imposées) ; le joker « all-traits » n'est qu'une indication au
- *  choix ; ses Compétences d'auteur (AA 10 l.142-146) ; son tirage figé ou ses Caractéristiques aléatoires (LDB 77
- *  l.108) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
+ *  choix ; ses Compétences d'auteur (AA 10 l.142-146) ; son tirage figé ou ses Caractéristiques aléatoires
+ *  (LDB 77 l.108) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
  *  avances des Compétences imprimées, `imprimes` ce que les Traits imprimés y ajoutent, et où se lisent, de plus, celles de
  *  l'auteur. */
 function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, number>>, tailleDeBase: SizeCategory, id: string, extras: SpawnExtras | undefined) {
