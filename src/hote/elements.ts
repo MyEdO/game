@@ -17,9 +17,9 @@ import type {
   LigneSousLeNom,
   PageDeCreation,
   PlanMisEnPage,
+  SessionDuCompendium,
 } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
-import type { SessionDuCompendium } from '../noyau/index';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
