@@ -116,11 +116,24 @@ describe('convertisseur v1', () => {
     expect(lu.pnj[0].entite.combat).toBeUndefined();
   });
 
-  it('prend l’id d’une spécialisation écrite en libellé, et retire seule une spécialisation « au choix », le PNJ restant', () => {
-    const lu = converti([{ ...NU, sk: [{ id: aSpecs, spec: specEnLibelle.label, adv: 5 }, { id: aSpecs, spec: 'au choix', adv: 3 }] }]);
+  it('résout par la porte la spécialisation ou l’argument écrit en libellé ou en id, et retire seul ce qui ne se résout pas ni ne se désigne, le PNJ restant', () => {
+    const valeur = (adv: number) => NU.base[CHAR_KEYS.indexOf(caracteristiqueDeLaCompetence(aSpecs)) + 1]! + adv;
+    const lu = converti([{
+      ...NU,
+      sk: [{ id: aSpecs, spec: specEnLibelle.label, adv: 5 }, { id: aSpecs, spec: specEnLibelle.id, adv: 4 }, { id: aSpecs, spec: 'au choix', adv: 3 }, { id: aSpecs, spec: 'Spécialité inconnue', adv: 2 }],
+      tr: [{ id: 'taille', v: null, arg: 'Grande', r: null }, { id: 'taille', v: null, arg: 'grande', r: null }, { id: 'taille', v: null, arg: 'Petite - Enorme', r: null }],
+    }]);
     expect(lu.pnj).toHaveLength(1);
-    expect(lu.pnj[0].entite.statblock!.skills![0]).toEqual({ id: aSpecs, spec: specEnLibelle.id, value: NU.base[CHAR_KEYS.indexOf(caracteristiqueDeLaCompetence(aSpecs)) + 1]! + 5 });
-    expect(lu.rapport).toEqual([`Nu : Compétence ${libelleDe('skills', aSpecs)} : spécialisation « au choix » hors du catalogue, retirée`]);
+    expect(lu.pnj[0].entite.statblock!.skills).toEqual([
+      { id: aSpecs, spec: specEnLibelle.id, value: valeur(5) }, { id: aSpecs, spec: specEnLibelle.id, value: valeur(4) },
+      { id: aSpecs, value: valeur(3) }, { id: aSpecs, value: valeur(2) },
+    ]);
+    expect(lu.pnj[0].entite.statblock!.traits).toEqual([{ id: 'taille', arg: 'grande' }, { id: 'taille', arg: 'grande' }, { id: 'taille' }]);
+    expect(lu.rapport).toEqual([[
+      'Nu : Trait Taille : argument « Petite - Enorme » hors du catalogue, retiré',
+      `Compétence ${libelleDe('skills', aSpecs)} : spécialisation au choix non désignée, retirée`,
+      `Compétence ${libelleDe('skills', aSpecs)} : spécialisation « Spécialité inconnue » hors du catalogue, retirée`,
+    ].join(' ; ')]);
   });
 
   it('écrit les Blessures d’un PNJ v1 qui ne les calcule pas, et calcule celles d’un PNJ qui les calcule', () => {

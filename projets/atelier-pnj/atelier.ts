@@ -20,6 +20,9 @@ import {
   levelsForCareer,
   listesDeSorts,
   newDraft,
+  parseSkillRef,
+  parseTalentRef,
+  parseTraitInstance,
   sortsImprimes,
   statblockDeLaCreature,
   talentMaxById,
@@ -108,13 +111,11 @@ export const libelleDe = (cle: 'careers' | 'species' | 'spells' | 'mutations' | 
 /** L'entrée `id` est-elle au catalogue, dans la collection `cle` ? */
 export const auCatalogue = (cle: 'creatures' | 'skills' | 'talents' | 'traits' | 'spells' | 'mutations' | 'trappings' | 'species', id: string): boolean => entreeDe(cle, id, CATALOGUE) !== undefined;
 
-/** La spécialisation `texte` de l'entrée `id` (Compétence, Talent, ou argument d'un Trait) : l'id de la spécialisation
- *  que son catalogue liste sous ce libellé, sinon `texte` tel quel. */
-export function specParLibelle(cle: 'skills' | 'talents' | 'traits', id: string, texte: string): string {
-  const specs = (entreeDe(cle, id, CATALOGUE) as { specs?: readonly { id: string; label?: string }[] } | undefined)?.specs ?? [];
-  const lisible = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  return specs.find((x) => x.id === texte || (x.label !== undefined && lisible(x.label) === lisible(texte)))?.id ?? texte;
-}
+/** La Compétence, le Talent ou le Trait que la saisie « format livre » `texte` désigne (« Libellé (Spécialisation) »),
+ *  lue par la porte. */
+export const lisCompetence = (texte: string) => parseSkillRef(texte, CATALOGUE);
+export const lisTalent = (texte: string) => parseTalentRef(texte, CATALOGUE);
+export const lisTrait = (texte: string) => parseTraitInstance(texte, CATALOGUE);
 
 /** Le prix de la possession `id`, tel que le catalogue l'imprime, `undefined` s'il n'en imprime aucun. */
 export function prixDeLaPossession(id: string): { gold?: number; silver?: number; brass?: number } | undefined {
@@ -215,11 +216,11 @@ export const CLES_DU_PROFIL: readonly CleDuProfil[] = ['M', ...CHAR_KEYS, 'B'];
 /** La Caractéristique de la Compétence `id`. */
 export const caracteristiqueDeLaCompetence = (id: string): CharKey => entreeDe('skills', id, CATALOGUE)!.characteristic as CharKey;
 
-/** `ent` en statbloc copié du profil `profil` du bestiaire (`statblockDeLaCreature`), ses options gardées, son
- *  `label` posé : le sien, sinon celui du profil. */
+/** `ent` en statbloc copié du profil `profil` du bestiaire (`statblockDeLaCreature`), ses options gardées, le profil
+ *  gardé pour l'espèce et la forme du corps, son `label` posé : le sien, sinon celui du profil. */
 export function auStatblocDuProfil(ent: SceneEntity, profil: string): SceneEntity {
   const statblock = statblockDeLaCreature(entreeDe('creatures', profil, CATALOGUE)!, ent.id);
-  return { ...sansCorps(ent), statblock, label: ent.label ?? statblock.label };
+  return { ...sansCorps(ent), creature: { id: profil }, statblock, label: ent.label ?? statblock.label };
 }
 
 /** `ent` au statbloc `statblock`. */
@@ -313,7 +314,7 @@ export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: Ai
     for (const id of talents) sb = auTalent(sb, id, fois(id));
   };
   let sb = base;
-  let neuf: SceneEntity = { ...sansCorps(ent), statblock: sb, label: ent.label ?? base.label };
+  let neuf: SceneEntity = { ...sansCorps(ent), ...(ent.creature ? { creature: ent.creature } : {}), statblock: sb, label: ent.label ?? base.label };
   const modele = choisie('modele');
   if (modele) {
     const niveau = choisies.modele!.niveau;

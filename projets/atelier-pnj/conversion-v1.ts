@@ -12,8 +12,10 @@ import {
   fautesDuPersonnage,
   formatMoney,
   libelleDe,
+  lisCompetence,
+  lisTalent,
+  lisTrait,
   portees,
-  specParLibelle,
   type SceneEntity,
   type Statbloc,
   valeurDeLaCompetence,
@@ -193,8 +195,11 @@ const libelleV1 = (id: string): string => LIBELLES_V1[id] ?? (id.replace(/\b([dl
 
 /** Les listes d'un statbloc qu'un PNJ v1 remplit, et le nom de leurs entrées au rapport. */
 const LISTES = { skills: 'Compétence', talents: 'Talent', traits: 'Trait' } as const;
-/** Les champs d'une entrée de liste qu'un PNJ v1 écrit en libellé, et leur nom au rapport. */
-const CHAMPS = { spec: 'spécialisation « {v} » hors du catalogue, retirée', arg: 'argument « {v} » hors du catalogue, retiré' } as const;
+/** Les champs d'une entrée de liste que la saisie v1 pose sans que le statbloc les admette, et leur nom au rapport. */
+const CHAMPS = {
+  spec: 'spécialisation « {v} » hors du catalogue, retirée', arg: 'argument « {v} » hors du catalogue, retiré',
+  choix: 'spécialisation au choix non désignée, retirée',
+} as const;
 
 /** `ent` sans les champs des Compétences, Talents et Traits que le schéma refuse : la spécialisation ou l'argument d'une
  *  entrée refusée retiré seul, l'entrée entière si elle reste refusée, chacun nommé dans `pertes` ; `undefined` si une faute
@@ -241,16 +246,14 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
     pertes.push(`${sorte} « ${libelleV1(idV1)} » hors du catalogue, retiré`);
     return [];
   };
-  /** La spécialisation v1 `spec` de l'entrée `idDe` : son id au catalogue, retrouvé par son libellé s'il en est un. */
-  const specV1 = (cle: 'skills' | 'talents' | 'traits', idDe: string, spec: string | null | undefined) => (spec ? specParLibelle(cle, idDe, spec) : undefined);
-  const skills = v1.sk.flatMap((s) => garde('Compétence', 'skills', s.id, s)).map((s) => {
-    const spec = specV1('skills', s.id, s.spec);
-    return { id: s.id, ...(spec ? { spec } : {}), value: valeurDeLaCompetence(char, s.id, s.adv) };
-  });
-  const talents = v1.ta.flatMap((t) => garde('Talent', 'talents', t.id, t)).map((t) => {
-    const spec = specV1('talents', t.id, t.spec);
-    return { id: t.id, ...(spec ? { spec } : {}), ...(t.n && t.n > 1 ? { times: t.n } : {}) };
-  });
+  /** La saisie « format livre » de l'entrée `id` de `cle` à la spécialisation ou l'argument v1 `texte`. */
+  const saisie = (cle: 'skills' | 'talents' | 'traits', id: string, texte: string) => `${libelleDe(cle, id)} (${texte})`;
+  const skills = v1.sk.flatMap((s) => garde('Compétence', 'skills', s.id, s)).map((s) => ({
+    ...(s.spec ? lisCompetence(saisie('skills', s.id, s.spec)) : { id: s.id }), value: valeurDeLaCompetence(char, s.id, s.adv),
+  }));
+  const talents = v1.ta.flatMap((t) => garde('Talent', 'talents', t.id, t)).map((t) => ({
+    ...(t.spec ? lisTalent(saisie('talents', t.id, t.spec)) : { id: t.id }), ...(t.n && t.n > 1 ? { times: t.n } : {}),
+  }));
   const traits = v1.tr.flatMap((t) => {
     const idTrait = idCommun('traits', TRAITS_V1, t.id, /^bno-/);
     if (!idTrait) {
@@ -258,10 +261,9 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
       return [];
     }
     if (t.v != null && typeof t.v !== 'number') pertes.push(`Trait ${libelleDe('traits', idTrait)} : Indice non chiffré perdu`);
-    const arg = specV1('traits', idTrait, t.arg);
     return [{
-      id: idTrait, ...(typeof t.v === 'number' ? { value: t.v } : {}),
-      ...(arg ? { arg } : {}), ...(t.r != null ? { range: t.r } : {}), ...(t.n != null ? { count: t.n } : {}),
+      ...(t.arg ? { ...lisTrait(saisie('traits', idTrait, t.arg)), id: idTrait } : { id: idTrait }),
+      ...(typeof t.v === 'number' ? { value: t.v } : {}), ...(t.r != null ? { range: t.r } : {}), ...(t.n != null ? { count: t.n } : {}),
     }];
   });
   const sorts = (v1.sp ?? []).flatMap((idV1) => {
@@ -288,7 +290,7 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
   };
   const apparence = { ...(espece ? { species: espece } : {}), ...(v1.genre ? { sex: v1.genre === 'f' ? 'F' as const : 'M' as const } : {}) };
   const entite: SceneEntity = {
-    id, kind: 'personnage', pos: { x: 0, y: 0 }, label: nom, statblock,
+    id, kind: 'personnage', pos: { x: 0, y: 0 }, label: nom, ...(profil ? { creature: { id: profil } } : {}), statblock,
     ...(mutations.length ? { mutations } : {}),
     ...(sorts.length ? { combat: { spells: sorts } } : {}),
     ...(inventaire.length ? { inventaire: portees(inventaire) } : {}),

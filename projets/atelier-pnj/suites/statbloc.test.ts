@@ -1,20 +1,21 @@
 // @vitest-environment jsdom
 /** Le mode statbloc de l'atelier écrit le statbloc du personnage, copié d'un profil du bestiaire
- *  (`statblockDeLaCreature`), son `label` posé, et chaque champ édité ; une aide de création de chaque sorte écrit le
+ *  (`statblockDeLaCreature`), le profil gardé, son `label` posé, et chaque champ édité ; sans retouche, sa fiche est
+ *  celle du profil, hors son nom et sa source ; une aide de création de chaque sorte écrit le
  *  statbloc qu'elle dit ; un PNJ de carrière ne se voit offrir aucune aide, et l'écran dit pourquoi. La fiche montrée
  *  est celle que rend le noyau pour l'entité écrite. MyEdO/game#5705 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bonusDe, entreeDe, fautesDeLEntite, ficheEditee, emptyNarratif, statblockDeLaCreature, type CharKey, type SceneEntity } from '../../../src/noyau';
-import { aidesDeCreation, caracteristiqueDeLaCompetence, profilsDuBestiaire, refusDesAides, type Statbloc } from '../atelier';
+import { aidesDeCreation, caracteristiqueDeLaCompetence, personnageDuProfil, profilsDuBestiaire, refusDesAides, type Statbloc } from '../atelier';
 import type { Aide } from '../aides';
-import { cat, choisir, ecrite, montreLaFiche, page, POS, presser } from './page.testkit';
+import { cat, choisir, ecrite, ficheDuNoyau, montreLaFiche, page, POS, presser } from './page.testkit';
 
-/** Le personnage `id` au statbloc `statblock`, nommé de son libellé. */
-const auStatbloc = (statblock: Statbloc, id = 'pnj-0'): SceneEntity => ({ id, kind: 'personnage', pos: POS, statblock, label: statblock.label });
+/** Le personnage `id` du profil `profil` au statbloc `statblock`, nommé de son libellé. */
+const auStatbloc = (profil: string, statblock: Statbloc, id = 'pnj-0'): SceneEntity => ({ id, kind: 'personnage', pos: POS, creature: { id: profil }, statblock, label: statblock.label });
 /** Le statbloc copié du profil `profil`. */
 const copie = (profil: string): Statbloc => statblockDeLaCreature(entreeDe('creatures', profil, cat)!, 'pnj-0');
 /** Les profils dont le statbloc copié est un personnage sans faute. */
-const profils = profilsDuBestiaire().filter((p) => !fautesDeLEntite(auStatbloc(copie(p.id)), cat).length);
+const profils = profilsDuBestiaire().filter((p) => !fautesDeLEntite(auStatbloc(p.id, copie(p.id)), cat).length);
 /** Un profil sans faute dont le statbloc a des Compétences et un Trait Arme chiffré sans argument. */
 const arme = profils.find((p) => copie(p.id).skills?.length && copie(p.id).traits?.some((t) => t.id === 'arme' && t.arg === undefined && typeof t.value === 'number'))!;
 /** La valeur de `k` au profil de `sb`. */
@@ -46,8 +47,8 @@ describe('mode statbloc', () => {
     choisir(racine, 'profil', arme.id);
     presser(racine, 'mode', 'statbloc');
     let sb = copie(arme.id);
-    montreLaFiche(racine, auStatbloc(sb));
-    expect(ecrite(racine)).toEqual(auStatbloc(sb));
+    montreLaFiche(racine, auStatbloc(arme.id, sb));
+    expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb));
 
     choisir(racine, 'car', String(v(sb, 'force') + 7), 3);
     sb = { ...sb, char: { ...sb.char, force: v(sb, 'force') + 7 } };
@@ -66,8 +67,25 @@ describe('mode statbloc', () => {
     sb = { ...sb, talents: [...(sb.talents ?? []), { id: talent }] };
     presser(racine, 'retirerDuStatbloc');
     sb = { ...sb, skills: sb.skills!.slice(1) };
-    montreLaFiche(racine, auStatbloc(sb));
-    expect(ecrite(racine)).toEqual(auStatbloc(sb, 'pnj-1'));
+    montreLaFiche(racine, auStatbloc(arme.id, sb));
+    expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb, 'pnj-1'));
+  });
+
+  it.each(profils.filter((_, i) => i % 60 === 0).map((p) => [p.id]))('montre, sans retouche, la fiche du profil %s, hors son nom et sa source', (id) => {
+    const source = ficheDuNoyau(personnageDuProfil(id, 'pnj-0')).source!.libelle;
+    /** La fiche montrée par `racine`, sans son nom ni la ligne qui cite la source du profil. */
+    const montree = (racine: HTMLElement): string => {
+      const fiche = racine.querySelector('.atelier-corps .fiche')!.cloneNode(true) as Element;
+      fiche.querySelector('[data-primitive="nom"]')!.remove();
+      for (const x of [...fiche.children]) if (x.textContent!.includes(source)) x.remove();
+      return fiche.textContent!;
+    };
+    const racine = page();
+    choisir(racine, 'profil', id);
+    const duProfil = montree(racine);
+    presser(racine, 'mode', 'statbloc');
+    expect(montree(racine)).toBe(duProfil);
+    expect(ecrite(racine).creature).toEqual({ id });
   });
 });
 
@@ -100,6 +118,7 @@ describe('aides de création', () => {
     const apres = avances(sb);
     for (const c of aide.competences) expect(apres[`${c.id}|${c.spec ?? ''}`], c.id).toBe(Math.max(avant[`${c.id}|${c.spec ?? ''}`] ?? 0, 10));
     for (const id of aide.talents) expect(fois(sb, id), id).toBe(Math.max(fois(depart, id), Math.max(1, Math.min(2, maxi(ent, id) ?? 2))));
+    expect(ent.creature).toEqual({ id: arme.id });
     expect(ent.combat?.optionals).toEqual(aide.traitsFacultatifs.map((id) => ({ id })));
     expect(Object.keys(ent.inventaire ?? {}).sort()).toEqual([...aide.possessions].sort());
     expect(notes.split('\n').filter((l) => l.startsWith('Modèle de carrière'))).toHaveLength(1);
@@ -118,6 +137,7 @@ describe('aides de création', () => {
     const depart = copie(arme.id);
     const sb = ent.statblock!;
     for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(depart.char[k]! + ((aide.profil as Partial<Record<string, number>>)[k] ?? 0));
+    expect(ent.creature).toEqual({ id: arme.id });
     expect(avances(sb)).toEqual(avances(depart));
     const indice = (x: Statbloc, id: string) => x.traits?.find((t) => t.id === id && t.arg === undefined)?.value as number | undefined;
     expect(indice(sb, 'arme')).toBe(indice(depart, 'arme')! + aide.arme!);
@@ -135,6 +155,7 @@ describe('aides de création', () => {
     const ent = ecrite(racine);
     const depart = copie(arme.id);
     const cle = `${aide.competence.id}|${aide.competence.spec ?? ''}`;
+    expect(ent.creature).toEqual({ id: arme.id });
     expect(avances(ent.statblock!)[cle]).toBe((avances(depart)[cle] ?? 0) + 20);
     expect(fois(ent.statblock!, aide.talent)).toBe(Math.max(fois(depart, aide.talent), maxi(ent, aide.talent) ?? 1));
     montreLaFiche(racine, ent);
