@@ -20,7 +20,9 @@ import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
 import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
 import { t } from '../i18n';
-import { trajetsDepuis } from './carteEnVue';
+import { planDepuis, trajetsDepuis } from './carteEnVue';
+import { TRAVEL_DEFAULTS } from '../engine/travel';
+import { placeById } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { encounterTable } from '../engine/travelTables';
 import { noteEvent } from './evenementDuJour';
@@ -407,6 +409,34 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     expect(st.travelPlan).toBeNull();
     expect(st.scene?.id).toBe('lieu-a-scene');
     expect(texteDe(st.journal[st.journal.length - 1])).toBe('Aucun passage n’est proposé pour ce mode sur cette route.');
+  });
+});
+
+describe('le trajet hors-piste (`MapRoute.horsPiste`), MyEdO/game#5702', () => {
+  /** Le plan et les trajets de la carte `carte` vus du lieu de départ `pa`. */
+  const vu = (carte: WorldMap) => {
+    setup(carte);
+    const st = banc.getState();
+    const ici = placeById(st.worldMap!, lieuDeTest('pa'))!;
+    const trajets = trajetsDepuis(st, st.worldMap!, ici);
+    return { dessinees: planDepuis(st, st.worldMap!, ici, trajets).routes.map((r) => r.route), offerts: trajets.map((tr) => tr.route) };
+  };
+  /** La durée en minutes du trajet `r1` à pied depuis `pa`, sur la carte `carte`. */
+  const duree = (carte: WorldMap) => {
+    setup(carte);
+    const st = banc.getState();
+    return devisDeTrajet(st, st.worldMap!.routes[0], lieuDeTest('pa'), 'pied').plan!.travelMinutes;
+  };
+
+  it('n’est pas tracé sur le plan de la carte, mais reste offert parmi les trajets', () => {
+    expect(vu(map())).toEqual({ dessinees: ['r1'], offerts: ['r1'] });
+    expect(vu(map({ horsPiste: true }))).toEqual({ dessinees: [], offerts: ['r1'] });
+  });
+
+  it('dure ce que dure le même trajet sur route, divisé par le facteur hors-piste de la carte (défaut maison)', () => {
+    const surRoute = duree(map());
+    expect(duree(map({ horsPiste: true }))).toBeCloseTo(surRoute / TRAVEL_DEFAULTS.offRoadSpeedFactor);
+    expect(duree({ ...map({ horsPiste: true }), params: { offRoadSpeedFactor: 0.25 } })).toBeCloseTo(surRoute / 0.25);
   });
 });
 

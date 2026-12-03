@@ -1783,5 +1783,431 @@
       "book": "archives-de-l-empire-1",
       "page": 10
     }
+  },
+  {
+    "id": "holgau",
+    "type": "locations",
+    "label": "Holgau",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « ville à cartouche (écu) »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "montfort",
+    "type": "locations",
+    "label": "Montfort",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « ville à cartouche (sans écu) »"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 20,
+      "note": "EDOC 06 l.61"
+    }
+  },
+  {
+    "id": "karak-ziflin",
+    "type": "locations",
+    "label": "Karak Ziflin",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 284,
+      "note": "LDB 55 l.167"
+    }
+  },
+  {
+    "id": "karak-azgaraz",
+    "type": "locations",
+    "label": "Karak Azgaraz",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 270,
+      "note": "LDB 53 l.17"
+    }
+  },
+  {
+    "id": "ohlhofen",
+    "type": "locations",
+    "label": "Ohlhofen",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "wallenholt",
+    "type": "locations",
+    "label": "Wallenholt",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "kotzdam",
+    "type": "locations",
+    "label": "Kotzdam",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "lussen",
+    "type": "locations",
+    "label": "Lüssen",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "maisberg",
+    "type": "locations",
+    "label": "Maisberg",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "lechheim",
+    "type": "locations",
+    "label": "Lechheim",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "amchensee",
+    "type": "locations",
+    "label": "Amchensee",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "schwachhof",
+    "type": "locations",
+    "label": "Schwachhof",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "gramdorf",
+    "type": "locations",
+    "label": "Gramdorf",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "midfurt",
+    "type": "locations",
+    "label": "Midfurt",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "grosslin",
+    "type": "locations",
+    "label": "Grosslin",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "dabernick",
+    "type": "locations",
+    "label": "Dabernick",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "onling",
+    "type": "locations",
+    "label": "Onling",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "lengern",
+    "type": "locations",
+    "label": "Lengern",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "oberonl",
+    "type": "locations",
+    "label": "Oberonl",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "waldenhof",
+    "type": "locations",
+    "label": "Waldenhof",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "achern",
+    "type": "locations",
+    "label": "Achern",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "haal",
+    "type": "locations",
+    "label": "Haal",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "hupeberg",
+    "type": "locations",
+    "label": "Hupeberg",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "lilahalle",
+    "type": "locations",
+    "label": "Lilahalle",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "konigsdorf",
+    "type": "locations",
+    "label": "Königsdorf",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
+    },
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "graumarkschlosse",
+    "type": "locations",
+    "label": "Graumarkschlosse",
+    "parent": {
+      "id": "les-bastions-et-forteresses"
+    },
+    "prefix": null,
+    "suffix": null,
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "sanglac-castle",
+    "type": "locations",
+    "label": "Sanglac Castle",
+    "parent": {
+      "id": "les-bastions-et-forteresses"
+    },
+    "prefix": null,
+    "suffix": null,
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "swollen-corpse",
+    "type": "locations",
+    "label": "The Swollen Corpse",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "reikwald-circle",
+    "type": "locations",
+    "label": "The Reikwald Circle",
+    "parent": {
+      "id": "sites-anciens-et-ruines-terrifiantes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "farbrandts-tomb",
+    "type": "locations",
+    "label": "Farbrandt's Tomb",
+    "parent": {
+      "id": "sites-anciens-et-ruines-terrifiantes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
   }
 ]

@@ -301,7 +301,8 @@ function emprise(boites: readonly Boite[]): PlanMisEnPage['emprise'] {
 
 /** Le plan de la carte `map` vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), chacun de ses
  *  `trajets` (`trajetsDepuis`) sous sa destination, son décor (`decorDuPlan`), mis en page : les lignes sous chaque nom
- *  (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. PUR. */
+ *  (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise ; une route hors-piste (`MapRoute.horsPiste`) n'y
+ *  est pas tracée, son trajet reste offert. MyEdO/game#5702 PUR. */
 export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, trajets: TrajetEnVue[]): PlanMisEnPage {
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
@@ -312,7 +313,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, trajets:
   const { places, emprise } = placerLesEtiquettes(s, map, lieux, ctx, boitesDuDecor(map, decor));
   return {
     lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
-    routes: map.routes.filter((r) => existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
+    routes: map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux: NIVEAUX_DE_ZOOM, corps: CORPS, interligne: INTERLIGNE, halo: HALO, emprise,
