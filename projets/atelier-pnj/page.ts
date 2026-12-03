@@ -1,18 +1,29 @@
 /** La page de l'Atelier des PNJ : chaque geste écrit l'entité personnage du PNJ par la façade (`atelier.ts`), et la
  *  fiche montrée est toujours celle que rend le noyau pour elle (`ficheDuPersonnage`), ou ses fautes. Modes de création
- *  (profil du bestiaire, PNJ de carrière, façon PJ), options, Mes PNJ, troupe, export, import, impression et copies.
+ *  (profil du bestiaire, PNJ de carrière, façon PJ, statbloc), aides de création, options, Mes PNJ, troupe, export, import,
+ *  conversion d'un export v1, impression et copies.
  *  MyEdO/game#5705 */
 import { cadre, esc, plaque } from '../../hotes/kit/kit';
 import { segments, champ } from '../../hotes/kit/saisies';
-import { rubrique } from '../../hotes/kit/textes';
+import { rubrique, sousTitre } from '../../hotes/kit/textes';
+import { t } from '../../src/i18n';
+import { REFERENCE_DES_AIDES, type Aide } from './aides';
 import {
+  aidesDeCreation,
   aLIdentifiant,
   aLInventaire,
+  appliquerLAide,
   auProfil,
+  auStatbloc,
+  auStatblocDuProfil,
   auxMutations,
   auxSorts,
+  caracteristiqueDeLaCompetence,
   carrieresOuvertes,
+  charAbr,
   cheminLisible,
+  CLES_DU_PROFIL,
+  competencesDuCatalogue,
   dEspece,
   especeDuPersonnage,
   especesDeCreation,
@@ -27,20 +38,38 @@ import {
   possessionsDuCatalogue,
   prixDeLaPossession,
   profilsDuBestiaire,
+  refusDesAides,
   sortsAChoisir,
+  talentsDuCatalogue,
+  traitsDuCatalogue,
   varie,
+  type CleDuProfil,
   type CodexItem,
   type Faute,
   type Choix,
   type Parcours,
   type SceneEntity,
+  type Statbloc,
 } from './atelier';
+import { convertirLExportV1 } from './conversion-v1';
 import { ficheEnHtml, ficheEnTexte, pieces } from './fiche';
 import { chargerMesPnj, ecrireLeDocument, garderMesPnj, lireLeDocument, type PnjGarde } from './mesPnj';
 
 /** Les modes de création d'un PNJ. */
-type Mode = 'profil' | 'carriere' | 'heros';
-const MODES: [Mode, string][] = [['profil', 'Profil du bestiaire'], ['carriere', 'PNJ de carrière'], ['heros', 'Façon PJ']];
+type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
+const MODES: [Mode, string][] = [['profil', 'Profil du bestiaire'], ['carriere', 'PNJ de carrière'], ['heros', 'Façon PJ'], ['statbloc', 'Statbloc']];
+
+/** Les sortes d'entrées d'un statbloc que la page édite, leur titre, et les champs de chacune. */
+type SorteDuStatbloc = 'skills' | 'talents' | 'traits';
+const SORTES_DU_STATBLOC: [SorteDuStatbloc, string, [string, string, 'nombre' | 'texte'][]][] = [
+  ['skills', 'Compétences', [['spec', 'Spécialisation', 'texte'], ['value', 'Valeur', 'nombre']]],
+  ['talents', 'Talents', [['spec', 'Spécialisation', 'texte'], ['times', 'Fois', 'nombre']]],
+  ['traits', 'Traits', [['arg', 'Argument', 'texte'], ['value', 'Indice', 'nombre']]],
+];
+/** Les entrées de la sorte `sorte` du statbloc `sb`, champ par champ. */
+const entreesDu = (sb: Statbloc, sorte: SorteDuStatbloc): readonly Record<string, unknown>[] => (sb[sorte] ?? []) as readonly object[] as readonly Record<string, unknown>[];
+/** Les sortes d'aides de création, et leur titre. */
+const SORTES_D_AIDES: Record<Aide['sorte'], string> = { modele: 'Modèle de carrière', renfort: 'Renfort', role: 'Rôle de bête' };
 
 /** L'état de la page : l'entité du PNJ, et ce que le formulaire tient hors d'elle. */
 interface Etat {
@@ -57,6 +86,9 @@ interface Etat {
   recherche: string;
   choisis: Set<number>;
   message: string;
+  /** L'aide de création choisie (`<sorte>:<id>`), et le Niveau d'un modèle de carrière. */
+  aide: string;
+  niveauDAide: number;
 }
 
 /** La capacité de téléchargement d'un artefact claude.ai. */
@@ -86,6 +118,16 @@ function menu(libelle: string, attrs: string, liste: readonly Choix[], la: strin
 /** Une case à cocher libellée. */
 const coche = (libelle: string, attrs: string, oui: boolean): string => `<label class="coche"><input type="checkbox" ${attrs}${oui ? ' checked' : ''}> ${esc(libelle)}</label>`;
 
+/** L'abréviation de la clé `k` du profil. */
+const abrege = (k: CleDuProfil): string => (k === 'M' ? t('ecran.statbloc.m') : k === 'B' ? t('ecran.statbloc.b') : charAbr(k));
+/** La clé d'une aide de création dans son menu. */
+const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
+/** `ent` sans le libellé de son statbloc, posé faute de nom : le statbloc quitté ou remplacé l'emporte. */
+function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
+  const { label, ...reste } = ent;
+  return label === ent.statblock?.label ? reste : ent;
+}
+
 /** Les profils du bestiaire en options. */
 const profils = (): Choix[] => profilsDuBestiaire().map((p: CodexItem) => ({ id: p.id, label: p.label, group: p.group }));
 
@@ -96,6 +138,7 @@ export function demarrer(racine: HTMLElement): void {
   const e: Etat = {
     ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, graine: 0, tirage: 0,
     notes: '', rencontre: '', mes: lu.pnj, recherche: '', choisis: new Set(), message: lu.refus.join('\n'),
+    aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
   /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche. */
@@ -116,7 +159,7 @@ export function demarrer(racine: HTMLElement): void {
   /** Le PNJ ouvert : son entité, son mode, ses notes et sa rencontre. */
   function ouvrir(p: PnjGarde): void {
     e.ent = p.entite;
-    e.mode = p.entite.heros ? 'heros' : p.entite.carrieres ? 'carriere' : 'profil';
+    e.mode = p.entite.heros ? 'heros' : p.entite.carrieres ? 'carriere' : p.entite.statblock ? 'statbloc' : 'profil';
     if (p.entite.creature) e.profil = p.entite.creature.id;
     e.notes = p.notes ?? '';
     e.rencontre = p.rencontre ?? '';
@@ -147,7 +190,8 @@ export function demarrer(racine: HTMLElement): void {
   function formulaire(): string {
     const ent = e.ent;
     const corps: string[] = [segments(MODES.map(([k, n]) => [k, esc(n)] as const), e.mode, 'data-a="mode"', { egaux: true })];
-    if (e.mode !== 'heros') corps.push(menu('Profil du bestiaire', 'data-a="profil"', profils(), ent.creature?.id));
+    if (e.mode !== 'heros') corps.push(menu('Profil du bestiaire', 'data-a="profil"', profils(), ent.creature?.id ?? e.profil));
+    if (ent.statblock) corps.push(statbloc(ent.statblock));
     const espece = e.mode === 'heros' ? ent.heros?.species.id : especeDuPersonnage(ent);
     if (e.mode === 'carriere') {
       const especes = especesDuProfil(ent);
@@ -161,7 +205,8 @@ export function demarrer(racine: HTMLElement): void {
       }${menu('Niveau', 'data-a="niveau"', niveauxDeLaCarriere(id).map((n) => ({ id: String(n.niveau), label: `${n.niveau} · ${n.label}` })), String(niveau))}${rang ? plaque('Retirer', 'data-a="retirerCarriere"', { taille: 'petite' }) : ''}</div>`);
       corps.push(coche('Ignorer les restrictions de race', 'data-a="ignorer"', e.ignorer), ...lignes, plaque('Ajouter une carrière suivante', 'data-a="ajouterCarriere"', { taille: 'petite', fermee: !ouvertes.length }));
     }
-    corps.push(champ('Nom (vide : tiré)', 'data-a="nom"', { valeur: ent.label ?? '' }));
+    corps.push(aides());
+    corps.push(champ(ent.statblock ? 'Nom (vide : celui du statbloc)' : 'Nom (vide : tiré)', 'data-a="nom"', { valeur: ent.label ?? '' }));
     if (e.mode !== 'heros') corps.push(coche('Variation du profil', 'data-a="variation"', !!ent.combat?.randomChars));
     corps.push(plaque('Re-tirer', 'data-a="retirer"'));
     const sorts = sortsAChoisir(ent);
@@ -171,6 +216,36 @@ export function demarrer(racine: HTMLElement): void {
     corps.push(liste('Possessions', 'possession', Object.keys(ent.inventaire ?? {}), possessions, (id) => `${esc(libelleDe('trappings', id))} ${prixDeLaPossession(id) ? pieces(prixDeLaPossession(id)!) : ''}`, true));
     corps.push(champ('Notes', 'data-a="notes"', { valeur: e.notes, nature: 'lignes' }), champ('Rencontre', 'data-a="rencontre"', { valeur: e.rencontre }));
     return corps.join('');
+  }
+
+  /** Le statbloc `sb` éditable : son profil, ses Compétences, Talents et Traits, chacun retirable et ses champs saisis,
+   *  et le menu qui en ajoute un. */
+  function statbloc(sb: Statbloc): string {
+    const profil = `<div class="barre profil-du-statbloc">${CLES_DU_PROFIL.map((k) => `<label class="champ nombre"><span class="rubrique">${esc(abrege(k))}</span><input type="number" data-a="car" data-k="${k}" value="${sb.char[k] ?? ''}"></label>`).join('')}</div>`;
+    const offerts: Record<SorteDuStatbloc, Choix[]> = { skills: competencesDuCatalogue(), talents: talentsDuCatalogue(), traits: traitsDuCatalogue() };
+    const listes = SORTES_DU_STATBLOC.map(([sorte, titre, champs]) => {
+      const entrees = entreesDu(sb, sorte);
+      const lignes = entrees.map((x, rang) => `<div class="entree-du-statbloc" data-sorte="${sorte}" data-rang="${rang}"><span>${esc(libelleDe(sorte, String(x.id)))}</span>${champs.map(([cle, libelle, nature]) => {
+        const v = x[cle];
+        return `<label class="champ ${nature}"><span class="rubrique">${esc(libelle)}</span><input type="${nature === 'nombre' ? 'number' : 'text'}" data-a="champDuStatbloc" data-champ="${cle}" value="${typeof v === 'number' || typeof v === 'string' ? esc(String(v)) : ''}"${nature === 'nombre' && v !== undefined && typeof v !== 'number' ? ' disabled' : ''}></label>`;
+      }).join('')}${plaque('Retirer', 'data-a="retirerDuStatbloc"', { taille: 'petite' })}</div>`).join('');
+      return `<div class="statbloc" data-sorte="${sorte}">${rubrique({ texte: esc(titre) })}${lignes}${menu('', `data-a="ajouterAuStatbloc" data-sorte="${sorte}"`, offerts[sorte], '', `Ajouter : ${titre.toLowerCase()}`)}</div>`;
+    }).join('');
+    return `${rubrique({ texte: 'Profil' })}${profil}${listes}`;
+  }
+
+  /** Les aides de création : le menu, le Niveau d'un modèle, le bouton qui l'applique ; ou pourquoi elles ne s'offrent
+   *  pas. */
+  function aides(): string {
+    const refus = refusDesAides(e.ent);
+    const titre = rubrique({ texte: 'Aides de création' });
+    if (refus) return `<div class="aides">${titre}<p class="message">${esc(refus)}</p></div>`;
+    const liste = aidesDeCreation();
+    const choisie = liste.find((a) => cleDAide(a) === e.aide);
+    const ref = REFERENCE_DES_AIDES;
+    return `<div class="aides">${titre}${menu('', 'data-a="aide"', liste.map((a) => ({ id: cleDAide(a), label: a.label, group: SORTES_D_AIDES[a.sorte] })), e.aide)}${
+      choisie?.sorte === 'modele' ? menu('Niveau', 'data-a="niveauDAide"', [1, 2, 3, 4].map((n) => ({ id: String(n), label: String(n) })), String(e.niveauDAide)) : ''
+    }${plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' })}${sousTitre({ texte: esc(`${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`) })}</div>`;
   }
 
   /** La liste des `tenus` d'une sorte `sorte` (sorts, mutations, possessions), chacun retirable, et le menu qui en ajoute
@@ -203,6 +278,7 @@ export function demarrer(racine: HTMLElement): void {
         `<label class="champ nombre"><span class="rubrique">Troupe</span><input type="number" min="2" max="30" value="5" data-a="nombre"></label>`,
         plaque('Garder en troupe', 'data-a="troupe"', { fermee: e.mode === 'heros' }),
         plaque('Exporter', 'data-a="exporter"'), plaque('Importer', 'data-a="importerFichier"'), '<input type="file" accept=".json,application/json" data-a="importer" hidden>',
+        plaque('Convertir un export v1', 'data-a="convertirFichier"'), '<input type="file" accept=".json,application/json" data-a="convertir" hidden>',
         plaque('Imprimer', 'data-a="imprimer"'), plaque('Copier le texte', 'data-a="copierTexte"'), plaque('Copier en Markdown', 'data-a="copierMarkdown"'),
       ].join('')}</div><p class="message" role="status">${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
       <div class="atelier-corps"><div class="formulaire">${formulaire()}</div><div class="fiche">${'fiche' in r ? ficheEnHtml(r.fiche) : fautes(r.fautes)}</div></div>
@@ -274,7 +350,13 @@ export function demarrer(racine: HTMLElement): void {
         if (mode === e.mode) return;
         if (e.ent.creature) e.profil = e.ent.creature.id;
         const parcours = parcoursDe(e.ent);
+        const quitte = e.mode;
         e.mode = mode;
+        if (mode === 'statbloc') {
+          e.ent = auStatblocDuProfil(e.ent, e.profil);
+          break;
+        }
+        if (quitte === 'statbloc') e.ent = sansLibelleDuStatbloc(e.ent);
         if (mode === 'heros') e.ent = varie(e.ent, false);
         if (mode === 'carriere' && !Object.keys(parcours).length) {
           const ouverte = carrieresOuvertes(especeDuPersonnage(auProfil(e.ent, e.profil)), e.ignorer)[0];
@@ -282,7 +364,45 @@ export function demarrer(racine: HTMLElement): void {
         } else auParcours(mode === 'profil' ? {} : parcours);
         break;
       }
-      case 'profil': e.ent = auProfil(e.ent, valeur, e.mode === 'carriere' ? parcoursDe(e.ent) : undefined); e.profil = valeur; break;
+      case 'profil':
+        e.ent = e.mode === 'statbloc' ? auStatblocDuProfil(sansLibelleDuStatbloc(e.ent), valeur) : auProfil(e.ent, valeur, e.mode === 'carriere' ? parcoursDe(e.ent) : undefined);
+        e.profil = valeur;
+        break;
+      case 'car': {
+        const sb = e.ent.statblock!;
+        const { [el.dataset.k as CleDuProfil]: _v, ...char } = sb.char;
+        e.ent = auStatbloc(e.ent, { ...sb, char: valeur === '' ? char : { ...char, [el.dataset.k!]: Number(valeur) } });
+        break;
+      }
+      case 'ajouterAuStatbloc': case 'retirerDuStatbloc': case 'champDuStatbloc': {
+        const sb = e.ent.statblock!;
+        const ligne = el.closest<HTMLElement>('[data-rang]');
+        const sorte = (ligne ?? el).dataset.sorte as SorteDuStatbloc;
+        const entrees = [...entreesDu(sb, sorte)];
+        const rang = Number(ligne?.dataset.rang);
+        if (a === 'ajouterAuStatbloc') {
+          if (!valeur) return;
+          entrees.push(sorte === 'skills' ? { id: valeur, value: sb.char[caracteristiqueDeLaCompetence(valeur)] ?? 0 } : { id: valeur });
+        } else if (a === 'retirerDuStatbloc') entrees.splice(rang, 1);
+        else {
+          const champ = el.dataset.champ!;
+          const { [champ]: _v, ...reste } = entrees[rang];
+          entrees[rang] = valeur === '' ? reste : { ...reste, [champ]: (el as HTMLInputElement).type === 'number' ? Number(valeur) : valeur };
+        }
+        const { [sorte]: _l, ...autres } = sb;
+        e.ent = auStatbloc(e.ent, (entrees.length ? { ...autres, [sorte]: entrees } : autres) as Statbloc);
+        break;
+      }
+      case 'aide': e.aide = valeur; break;
+      case 'niveauDAide': e.niveauDAide = Number(valeur); break;
+      case 'appliquerAide': {
+        const aide = aidesDeCreation().find((x) => cleDAide(x) === e.aide)!;
+        const { ent, horsCatalogue } = appliquerLAide(e.ent, aide, e.niveauDAide);
+        e.ent = ent;
+        e.mode = 'statbloc';
+        e.message = [`${aide.label} appliqué.`, ...(horsCatalogue.length ? [`Hors du catalogue, non écrit : ${horsCatalogue.join(', ')}.`] : [])].join(' ');
+        break;
+      }
       case 'espece': auParcours(e.mode === 'heros' ? {} : parcoursDe(e.ent), valeur); break;
       case 'ignorer': e.ignorer = (el as HTMLInputElement).checked; break;
       case 'carriere': case 'niveau': {
@@ -342,9 +462,10 @@ export function demarrer(racine: HTMLElement): void {
         break;
       case 'exporter': void exporter(e.choisis.size ? selection() : e.mes.length ? e.mes : [courant()]); return;
       case 'importerFichier': racine.querySelector<HTMLInputElement>('[data-a="importer"]')!.click(); return;
-      case 'importer': {
+      case 'convertirFichier': racine.querySelector<HTMLInputElement>('[data-a="convertir"]')!.click(); return;
+      case 'importer': case 'convertir': {
         const fichier = (el as HTMLInputElement).files?.[0];
-        if (fichier) void fichier.text().then((texte) => importer(texte));
+        if (fichier) void fichier.text().then((texte) => (a === 'importer' ? importer(texte) : convertir(texte)));
         return;
       }
       case 'imprimer': imprimer(selection()); return;
@@ -367,6 +488,19 @@ export function demarrer(racine: HTMLElement): void {
     } else {
       garder(lu.pnj);
       e.message = [`${lu.pnj.length} PNJ importé(s).`, ...lu.refus].join('\n');
+    }
+    montrer();
+  }
+
+  /** Convertit l'export v1 `texte` (`convertirLExportV1`), garde ses PNJ admis dans Mes PNJ, et affiche le rapport de
+   *  conversion. */
+  function convertir(texte: string): void {
+    const lu = convertirLExportV1(texte);
+    if ('erreur' in lu) {
+      e.message = lu.erreur;
+    } else {
+      garder(lu.pnj);
+      e.message = [`${lu.pnj.length} PNJ converti(s).`, ...lu.rapport].join('\n');
     }
     montrer();
   }
