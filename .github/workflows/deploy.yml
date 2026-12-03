@@ -10,6 +10,11 @@ on:
         type: choice
         options: [dev, jeu]
         default: dev
+      projet:
+        description: "Projet exporté sur la cible dev : jeu-de-role ou chroniques ; la cible jeu exporte toujours le jeu de rôle"
+        type: choice
+        options: [jeu-de-role, chroniques]
+        default: jeu-de-role
 
 concurrency:
   group: deploy-${{ inputs.cible }}
@@ -27,6 +32,11 @@ jobs:
         run: |
           echo "::error::La cible jeu se construit depuis main."
           exit 1
+      - name: Vérifier le projet de production
+        if: ${{ inputs.cible == 'jeu' && inputs.projet != 'jeu-de-role' }}
+        run: |
+          echo "::error::La cible jeu exporte le jeu de rôle."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -37,7 +47,7 @@ jobs:
       - run: npm run typecheck
       - uses: ./.github/actions/caches-3d
       - name: Construire l’export Web Godot
-        run: npm run jeu-de-role:web
+        run: npm run ${{ inputs.projet }}:web
       # PROD_DEPLOY_KEY : clé privée SSH dont la publique est une deploy key en écriture sur cgauche/cgauche.github.io
       - if: ${{ inputs.cible == 'jeu' }}
         uses: actions/checkout@v4
@@ -83,5 +93,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "deploy: dev WFRP (${GITHUB_SHA::8})"
+          git commit -qm "deploy: dev ${{ inputs.projet }} (${GITHUB_SHA::8})"
           git push --force origin deploiement:main

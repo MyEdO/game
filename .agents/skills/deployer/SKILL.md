@@ -13,7 +13,7 @@ description: Déployer le jeu en test (« déploie en test », /dev) ou en prod 
 | `jeu` | https://cgauche.github.io/jeu/ | la production : l’export Web Godot et ses modèles, dans le dossier `jeu/` du dépôt `cgauche/cgauche.github.io` |
 | `dev` (défaut) | https://cgauche.github.io/dev/ | la version de développement : l’export Web Godot et ses modèles, à la racine du dépôt `cgauche/dev` |
 
-Les deux cibles construisent l’export Godot par `npm run jeu-de-role:web` (le pont démarré sur l’entrée du jeu de rôle, `projets/jeu-de-role/godot.ts`).
+Les deux cibles construisent l’export Godot par `npm run <projet>:web`, le pont démarré sur l’entrée du projet : `jeu` exporte toujours le jeu de rôle (`projets/jeu-de-role/godot.ts`), `dev` celui de l’entrée `projet` du workflow (`jeu-de-role` par défaut, ou `chroniques`, `projets/chroniques/godot.ts`).
 Le workflow se déclenche manuellement et construit le commit distant de la ref demandée.
 La commande produit `dist/godot/index.html`, `dist/godot/index.pck` et les ressources de l’export. Elle permet de les vérifier sans lancer le workflow.
 
@@ -35,12 +35,13 @@ Ne touche pas `jeu/`. Se lance depuis `main`, ou depuis une branche poussée par
 l'hôte Godot :
 
 ```bash
-gh workflow run deploy.yml
+gh workflow run deploy.yml                      # le jeu de rôle
+gh workflow run deploy.yml -f projet=chroniques # la carte du Reikland de Chroniques
 gh run list --workflow=deploy.yml -L 1
 ```
 
 Depuis un fil de projet cloud, sans `gh workflow` : l'outil GitHub `actions_run_trigger` (`run_workflow`, workflow
-`deploy.yml`, la ref, `inputs: { cible }`).
+`deploy.yml`, la ref, `inputs: { cible, projet }`) ; sans `gh workflow` ni cet outil, `gh api -X POST repos/MyEdO/game/actions/workflows/deploy.yml/dispatches -f ref=<ref> -f inputs[cible]=dev -f inputs[projet]=chroniques`.
 
 ## Exécutable de bureau
 
