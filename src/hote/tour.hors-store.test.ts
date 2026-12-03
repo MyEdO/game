@@ -1,9 +1,9 @@
 /**
  * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE, À ZÉRO SIÈGE (MyEdO/game#5753 ; plan `docs/plans/2026-12-03-tour-de-campagne.md`
- * § 3.8) : trois compagnies de l'IA de cinq membres, de deux factions hostiles, jouent trois tours ; au troisième, la
- * guilde et la ligue se rencontrent en E, rencontre jouée en `auto` dans sa partie dérivée et rendue au monde : les morts
- * et les Blessures reviennent aux réserves, le vainqueur prend le lieu, la compagnie du groupe et la scène du monde ne
- * bougent pas ; l'issue, la prise et la clôture s'écrivent au journal. Une sauvegarde prise rencontre en attente, rouverte,
+ * § 3.8, § 3.12) : trois compagnies de l'IA de cinq membres, de deux factions hostiles, jouent deux tours ; au premier, la
+ * ligue seule prend E sans combat ; au second, la guilde et la ligue se rencontrent en D, rencontre jouée en `auto` dans
+ * sa partie dérivée et rendue au monde : les morts et les Blessures reviennent aux réserves, le vainqueur prend le lieu, la
+ * compagnie du groupe et la scène du monde ne bougent pas ; l'issue, la prise et la clôture s'écrivent au journal. Une sauvegarde prise rencontre en attente, rouverte,
  * rejoue la rencontre à l'identique ; la même graine rejoue le même tour ; un rapport faux (autre lieu, membre ajouté,
  * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé.
  *
@@ -51,10 +51,10 @@ const sceneDu = (lieu: string): Scene => buildScene({
   encounters: [{ id: REGLAGE.rencontre, adversaire: { id: 'adverse' } }],
 });
 
-/** La chaîne A-B-C-D-E, 4 km à pied d'un lieu au suivant ; A à D tenus par la guilde, E par personne. */
+/** La chaîne A-B-C-D-E, 4 km à pied d'un lieu au suivant ; A à C tenus par la guilde, D et E par personne. */
 const carte = (): WorldMap => ({
   id: 'carte-du-tour', label: 'Carte du tour',
-  places: LIEUX.map((id, i) => ({ id, label: `Lieu ${i}`, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === E ? {} : { tenant: { faction: { id: GUILDE } } }) })),
+  places: LIEUX.map((id, i) => ({ id, label: `Lieu ${i}`, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === D || id === E ? {} : { tenant: { faction: { id: GUILDE } } }) })),
   routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'] })),
 });
 
@@ -93,17 +93,17 @@ const etatDuMonde = (o: PartieAuGroupe) => {
 const sansPas = ({ pas: _, ...r }: RencontreJouee) => r;
 
 describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#5753)', () => {
-  it('trois tours : la rencontre de la guilde et de la ligue en E se joue dans sa partie dérivée et revient au monde', () => {
+  it('deux tours : la ligue prend E sans combat, puis sa rencontre avec la guilde en D se joue dans sa partie dérivée et revient au monde', () => {
     const { o, g1, l1 } = partieDuTour();
     try {
       const groupeAvant = structuredClone(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe));
       const sceneAvant = o.partie.etat().scene?.id;
       expect(jouerLeTourDeCampagne(o, JEU), 'tour 1').toEqual([]);
-      expect(jouerLeTourDeCampagne(o, JEU), 'tour 2').toEqual([]);
+      expect(tenantDe(o.partie.etat(), { lieu: E }), 'la ligue, seule en E, le prend').toEqual({ faction: { id: LIGUE } });
       const reserves = (ids: string[]) => ids.map((id) => compagnieParId(o.partie.etat(), id)!.reserve);
       const avant = structuredClone(reserves([g1, l1]));
       const jouees = jouerLeTourDeCampagne(o, JEU);
-      expect(jouees.map((r) => [r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 3').toEqual([[{ lieu: E }, [g1, l1]]]);
+      expect(jouees.map((r) => [r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
       const [{ issue, rapport, pas }] = jouees;
       expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
@@ -112,13 +112,13 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       const blessures = (r: typeof apres) => r.flat().map((m) => [m.heros.id, m.heros.wounds.current, !!m.heros.dead]);
       expect(blessures(apres), 'morts et Blessures reviennent au monde').not.toEqual(blessures(avant));
       const vainqueur = issue === 'victoire' ? GUILDE : LIGUE;
-      expect(tenantDe(o.partie.etat(), { lieu: E }), 'le vainqueur prend E, tenu par personne').toEqual({ faction: { id: vainqueur } });
+      expect(tenantDe(o.partie.etat(), { lieu: D }), 'le vainqueur prend D, tenu par personne').toEqual({ faction: { id: vainqueur } });
       expect(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe), 'la compagnie du groupe').toEqual(groupeAvant);
       expect([o.partie.etat().scene?.id, o.partie.etat().party], 'la scène et le groupe du monde').toEqual([sceneAvant, []]);
-      expect(o.partie.etat().tourDeCampagne, 'le tour est clos').toMatchObject({ numero: 4, rencontres: [] });
+      expect(o.partie.etat().tourDeCampagne, 'le tour est clos').toMatchObject({ numero: 3, rencontres: [] });
       const faits = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.slice(-3).map((f) => f.genre), 'l’issue, la prise puis la clôture au journal').toEqual(['issue', 'prise', 'cloture']);
-      expect(faits[faits.length - 2], 'la prise de E').toMatchObject({ genre: 'prise', numero: 3, lieu: { id: E }, tenant: { id: vainqueur } });
+      expect(faits[faits.length - 2], 'la prise de D').toMatchObject({ genre: 'prise', numero: 2, lieu: { id: D }, tenant: { id: vainqueur } });
     } finally {
       o.partie.fermer();
     }
@@ -129,7 +129,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
     const autre = partieDuTour();
     let rouverte: PartieAuGroupe | null = null;
     try {
-      for (let i = 0; i < 2; i++) jouerLeTourDeCampagne(o, JEU);
+      jouerLeTourDeCampagne(o, JEU);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend').toHaveLength(1);
       const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z')), null);
@@ -155,7 +155,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       const deO = jouerLeTourDeCampagne(o, JEU).map(sansPas);
       expect(jouerLeTourDeCampagne(r, JEU).map(sansPas), 'la save rouverte rejoue le même rapport').toEqual(deO);
       expect(etatDuMonde(r), 'et le même état').toEqual(etatDuMonde(o));
-      for (let i = 0; i < 2; i++) jouerLeTourDeCampagne(autre.o, JEU);
+      jouerLeTourDeCampagne(autre.o, JEU);
       expect(jouerLeTourDeCampagne(autre.o, JEU).map(sansPas), 'la même graine rejoue le même tour').toEqual(deO);
       expect(etatDuMonde(autre.o)).toEqual(etatDuMonde(o));
     } finally {

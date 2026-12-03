@@ -689,7 +689,7 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export {
-  gesteDeResoudreLeTour, ordresOfferts, partieDeLaRencontre, premierTour, rapportDeLaRencontre, refusDuReglageDuTour,
+  gesteDeResoudreLeTour, ordresOfferts, partieDeLaRencontre, premierTour, rapportDeLaRencontre, refusDesCompagniesDeDepart, refusDuReglageDuTour,
   type OrdreDeCampagne, type RapportDeRencontre, type RencontreDuTour, type ReglageDuTour, type TourDeCampagne, type TrajetDuTour,
 } from './tourDeCampagne';
 export { sceneDuRegistre } from './monde/registreDesScenes';

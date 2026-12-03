@@ -83,9 +83,8 @@ lot B de #5221, les compagnies tenues par un siège humain, aura son propre desi
 - L'op `deplacerCompagnie` reçoit `compagnie?: { id }` (absente : la compagnie du groupe), et `changerDeFaction`
   aussi. `avecLaPosition` prend la compagnie en paramètre. Départs et arrivées du tour passent par cette op, jamais
   par une écriture directe.
-- Le verbe `creerLaCompagnie` reste au lieu du groupe ; une compagnie se pose ailleurs par l'op. Un projet pose ses
-  compagnies de départ par un Flow de son paquet (ops `deplacerCompagnie` et `changerDeFaction` sur la compagnie),
-  joué à l'ouverture comme tout fait du monde.
+- Le verbe `creerLaCompagnie` reste au lieu du groupe ; une compagnie se pose ailleurs par l'op. Un projet déclare
+  ses compagnies de départ dans son paquet, au lieu qui les porte (§ 3.12).
 
 ### 3.3 La configuration du jeu
 
@@ -185,7 +184,8 @@ par un rapport. Le groupe humain ne quitte donc jamais sa propre partie, et aucu
 - **La prise du lieu**, valeur maison du tour (lacune du système, révisable) : si le tenant du lieu est une faction
   du camp vaincu, ou personne, la faction de la première compagnie du camp vainqueur devient le tenant (op
   `changerDeTenant`). Le vaincu qui survit reste au lieu : le tour suivant, son ordre (le sien ou celui de l'IA) le
-  fait partir ou se rebattre. Aucune retraite automatique n'est écrite.
+  fait partir ou se rebattre. Aucune retraite automatique n'est écrite pour une rencontre de lieu (celle d'une route :
+  § 3.13).
 - **L'hôte** : `jouerLeTourDeCampagne(o, ecoute)` (`src/hote/tour.ts`) envoie `resoudreLeTour`, joue les fenêtres du
   monde qui ont un geste attendu jusqu'au repos (l'entretien peut ouvrir une séquence avant la clôture
   `reprendreLeTour`), comme le fait `jouerLaRencontre`, puis, pour chaque rencontre, dérive la partie, y entre, joue `jouerLeCombat` en cadence `auto`, rend le
@@ -221,6 +221,101 @@ journal du noyau en entrée typée (`ecrireAuJournal`), que la chronique de #558
 Une partie ouvre toujours la compagnie du groupe (amendement A1 du lieu). Sans siège, elle reste vide et hors carte :
 elle n'a ni ordre ni rencontre. `checkPartyWiped` est neutre à `party` vide (`src/noyau/partyWipe.ts:53`).
 
+### 3.12 Ce que le monde de Chroniques exige encore du noyau (lot P2, #5585)
+
+Mesure du 2026-12-03 à `7ae6913d2d` : aucun Flow ne se joue à l'ouverture d'une partie neuve (le narratif d'un paquet
+n'a pas d'ouverture jouable, `ouvertureSchema`, `src/data/schemas/grammaire/campagne.ts:123-129` ;
+`jouerLeFlowDeScene` exige une scène, `src/noyau/partie.ts:357`) ; et une compagnie de l'IA ne bouge jamais sur une
+carte sans tenant : son lieu de départ est déjà à conquérir et l'IA y tient (`src/noyau/tourDeCampagne.ts:181`,
+`:193-195`), tandis que la prise ne suit qu'une rencontre (§ 3.8).
+
+- **Compagnies de départ** : `MapPlace.compagnies?: { label; profil; faction }[]`, donnée d'auteur du paquet à côté de
+  `tenant` (la faction jugée à la frontière du paquet par `ref('faction')`). Une fonction du noyau, exportée à côté de
+  `premierTour`, crée chacune par `creerLaCompagnie(label, profil)` puis la pose et la rallie par les ops
+  `deplacerCompagnie` et `changerDeFaction` (`jouerLesOpsDuMonde`), dans l'ordre de `worldMap.places` puis de la
+  liste. Ses deux appelants sont les deux naissances d'une partie : `ouvrirAuGroupe` d'une partie neuve (aucune
+  compagnie remise par l'appelant ; la réouverture d'une save et la partie dérivée en remettent,
+  `src/hote/partie.ts:186`, `src/hote/tour.ts:42`) et `chargerLeProjet` après la pose de sa carte
+  (`src/noyau/entreeEnScene.ts:110-113`). Verdict d'ouverture : le profil est déclaré par le jeu (`creerLaCompagnie`
+  le refuserait en silence). Les ids forgés suivent cet ordre fixe, donc le rejeu forge les mêmes. Les membres viennent
+  du pilote, une recrue par période (`piloteDesCompagnies.ts`).
+- **Prise sans combat**, valeur maison du tour (lacune du système, révisable), sœur de la prise après rencontre : à la
+  clôture `reprendreLeTour`, après les arrivées et les collisions, chaque lieu (ordre de `worldMap.places`) où ne se
+  tiennent que des compagnies à membre vivant d'une seule faction, et que cette faction doit conquérir (le prédicat
+  `aConquerir` de l'IA, § 3.6), passe à elle (op `changerDeTenant`, fait `prise` au journal). Écart assumé avec § 3.8
+  sous trois factions (un lieu tenu par une faction neutre absente se prend sans combat, pas après une victoire) :
+  il se tranche avec les camps par faction de #5210.
+- **Le temps ne passe qu'au tour** : sous un tour déclaré, `laisserPasserLeTemps` est refusé comme le voyage
+  (`src/noyau/horloge.ts:70-74`, `src/noyau/travelFlow.ts:424`) ; sinon une arrivée échue reste en route et la date
+  d'arrivée suivante part d'un `debut` périmé.
+- **La page** joue le tour (`jouerLeTourDeCampagne`) à la place de son pas du temps (`laisserPasser` et ses lecteurs
+  partent), montre la chronique (les faits du tour rédigés par `src/hote/journal.ts`) et rejoue un combat du tour
+  (`hotes/pions/rejeu.ts`, sur les pas et l'issue que l'hôte rend). Son contenu choisit une durée de tour au moins
+  égale à la période du pilote et des départs assez proches pour qu'une collision tombe en dix tours.
+
+### 3.13 Les compagnies qui se croisent en chemin (lot P2, #5585)
+
+Demande de l'utilisateur au fil du 2026-12-03 : « si team 1 va de A à B et team 2 va de B a À, en toute logique ils
+devraient se rencontrer au milieu ». Mesure à `7ae6913d2d` : une collision ne se lit qu'aux lieux, à la clôture
+(`rencontresDuMonde`, `src/noyau/tourDeCampagne.ts`) ; deux compagnies hostiles qui suivent la même route en sens
+inverse échangent leurs lieux sans se voir.
+
+- **La marche** : `TrajetDuTour` reçoit sa minute de départ (`depart`), ses heures de marche pour la route entière
+  (`heures`) et ses heures de route par jour (`H`), lues au devis du départ (l'effectif, donc la vitesse, peut changer
+  en route). La marche suit la loi qui
+  calcule l'arrivée (`travelPlanCalc`, `src/engine/travel.ts`) : `H` heures de marche au début de chaque tranche de
+  24 h. Heures marchées au bout de τ minutes : `h(τ) = ⌊τ/1440⌋·H + min(τ mod 1440, 60H)/60` ; part de route faite
+  depuis `depuis` à la minute `t` : `1 − (h(arrivee − depart) − h(t − depart)) / heures`.
+- **Le croisement** : à la clôture `reprendreLeTour`, avant les arrivées, deux trajets de compagnies hostiles
+  (`attitudeEnvers`) sur la même route en sens inverse se croisent à la première minute où leurs deux parts font la
+  route entière. Il compte s'il tombe dans le tour (après `debut`, au plus à `debut + duree`) et avant chacune des deux
+  arrivées. Tout trajet présent à la clôture a `depart ≤ debut < arrivee` (départs au seul `debut`, arrivées échues
+  effacées à chaque clôture) : un croisement ne tombe que pendant que les deux marchent.
+- **Une rencontre par route et par tour** : les compagnies d'une route qui croisent ce tour au moins une compagnie
+  hostile se partagent en deux camps comme à un lieu (§ 3.7, `rencontresDuMonde`) ; aucun croisement n'est sauté. Une
+  compagnie qui se bat en chemin n'arrive pas ce tour : une arrivée déjà échue reste en route un tour de plus, et
+  `ordonner` est refusé pendant ce temps. La minute de la rencontre, le premier croisement de ses compagnies, se
+  recalcule depuis les trajets : la rencontre ne la porte pas.
+- **La rencontre en chemin** : `RencontreDuTour` dit où elle a lieu, `{ lieu }` ou `{ route }`, l'id de route jugé
+  contre `worldMap.routes` au chargement. Elle se joue comme une rencontre de lieu (§ 3.8), dans sa partie dérivée, sur
+  la scène de route que le jeu déclare : `ReglageDuTour.sceneDeRoute`, obligatoire, qui porte la même rencontre à
+  ancre `adversaire`, jugée par `refusDuReglageDuTour`. Graine : `fluxDerive(graine, numero, 'route', route)` (le lieu
+  garde la sienne, qu'un id de route ne peut plus rejoindre). Les rencontres de route précèdent celles de lieu dans
+  `rencontres`, dans l'ordre de `worldMap.routes` : c'est l'ordre de jeu de l'hôte et du journal.
+- **Après**, valeur maison révisable : aucune prise. Le camp vainqueur poursuit sa marche, son arrivée inchangée. Les
+  survivants du camp vaincu rebroussent chemin : chaque trajet vaincu garde `depart` et `heures`, échange `depuis` et
+  `vers`, et arrive à la minute où `h` atteint `2w`, `w = h(m − depart)` les heures marchées jusqu'à la minute `m` de
+  la rencontre (même formule que l'arrivée d'un départ). Vainqueur et vaincu finissent donc au même lieu, celui d'où
+  venait le vaincu : quand ils y sont tous deux, la collision de lieu (§ 3.7) les remet face à face, le vaincu rangé
+  dans le même camp que toute compagnie de sa faction ou alliée postée à ce lieu (les compagnies de départ de § 3.12
+  comprises), sauf si le vaincu en est reparti : le vainqueur le poursuit, voulu. Sans issue (impasse), chacun poursuit
+  sa marche.
+- **Journal** : la rencontre et son issue désignent la route (ses deux lieux) au lieu d'un lieu.
+- **Lecteurs de `{ lieu } | { route }`** (inventaire du juge à `7a1633dd22`) : `src/noyau/tourDeCampagne.ts` (journal
+  de la rencontre et de l'issue, `RapportDeRencontre.lieu`, `sceneLabel`, graine, `memeLieu`, prise sautée sur une
+  route), `src/hote/tour.ts` (choix de la scène), `src/engine/journal.ts` et `src/hote/journal.ts` (`FaitDuTour`),
+  `src/noyau/persistance/save.ts` (jugement de la rencontre en attente).
+
+### 3.14 Les compagnies sur les fleuves (lot P2, #5585)
+
+Mesure du 2026-12-03 sur `projets/chroniques/chroniques-projet.json` : 44 routes sur 134 n'offrent que
+`barge-fluviale` ; le graphe des routes à pied a 26 composantes, la plus grande de 48 lieux sur 97 (Carroburg, Achern,
+Midfurt n'ont aucune route à pied). Une compagnie qui ne marche qu'à pied (`routesAPied`, `planDeMarche` en `'pied'`)
+laisse la moitié de la carte hors d'atteinte.
+
+- **Le mode d'une route pour une compagnie** : `'pied'` quand la route l'offre, sinon `'barge-fluviale'` quand elle
+  l'offre ; une route qui n'offre ni l'un ni l'autre (mer, monture, diligence seule) n'est pas ouverte à la compagnie.
+  Les ordres possibles, le refus d'`ordonner`, le plan de marche et le Dijkstra de l'IA lisent le même prédicat ; le
+  Dijkstra garde sa distance en km.
+- **Le devis** : `devisDeTrajet` au mode retenu, son seul calcul de vitesse et de plan. Une compagnie voyage en passagère
+  (vitesse du véhicule, `vitesseSurLaRoute`) : la coque du groupe (`coqueDeDescente`, qui lit `vessel` et le batelier
+  du groupe) ne lui sert jamais.
+- **Le passage**, valeur d'adaptation maison révisable : aucun tarif n'est prélevé sur une compagnie ; l'achat d'un
+  billet et ses classes restent au voyage du groupe.
+- **La marche du § 3.13** vaut pour la barge : `H` est les heures de route du devis (`DevisDeTrajet.hours`, la cadence
+  standard pour un véhicule), portées par le trajet avec ses `heures` ; une rencontre en chemin sur une route fluviale
+  se joue sur la même scène de route.
+
 ## 4. Lots (un chantier, `chantier/5753`)
 
 | Lot | Contenu | Preuve |
@@ -229,7 +324,7 @@ elle n'a ni ordre ni rencontre. `checkPartyWiped` est neutre à `party` vide (`s
 | T2 | État, réglage, premier tour à l'ouverture, `ordonner`, `resoudreLeTour`, `devisDeTrajet` à effectif, départs, arrivées par clôture, collisions, clôture ; voyage refusé sous tour ; save | suite du tour (sans combat) |
 | T3 | `lancerLeCombat` à camps ; partie dérivée, entrée par `Partie.entrer`, rapport, `rendreLaRencontre`, prise ; `jouerLeTourDeCampagne` ; malepierre migré | `src/hote/tour.hors-store.test.ts` : trois tours à zéro siège et trois compagnies de l'IA, une collision résolue et rendue, une save prise rencontre en attente rechargée et rejouée à l'identique ; `npm test -- projets/malepierre` |
 | T4 (#5695) | `ProfilDeCompagnie.ordres`, ordres de l'IA, refus d'un siège humain ; hôte texte | même suite : trois tours où le siège de l'hôte ordonne une compagnie non pilotée à côté d'une compagnie de l'IA, la même graine rejouant les mêmes ordres ; refus d'un siège sur la compagnie pilotée ; l'hôte texte joue un tour où l'IA ordonne |
-| P2 (#5585) | Chroniques : factions, compagnies de départ, profils, rencontre de chaque scène, page qui joue le tour, chronique | recette : dix tours à la graine 1, identiques au rechargement ; un combat rejoué |
+| P2 (#5585) | Noyau : compagnies de départ du paquet, prise sans combat (§ 3.12), rencontres en chemin (§ 3.13) ; Chroniques : factions, compagnies de départ, profils, rencontre de chaque scène, page qui joue le tour, chronique | recette : dix tours à la graine 1, identiques au rechargement ; un combat rejoué |
 
 ## 5. Pistes écartées
 
@@ -241,8 +336,14 @@ elle n'a ni ordre ni rencontre. `checkPartyWiped` est neutre à `party` vide (`s
 - **Résoudre les collisions par la Puissance de bataille** (`src/engine/massBattle.ts`) : H4 de l'épique retient le
   combat tactique automatique, rejouable.
 - **Attendre #5210** : deux camps couvrent deux factions rivales et leurs alliés ; #5210 ne change que le partage.
-- **Une retraite automatique du vaincu** : aucun lecteur ne l'exige ; l'ordre du tour suivant décide.
-- **Collisions sur une route** : le ticket ne vise que le même lieu.
+- **Une retraite automatique du vaincu d'une rencontre de lieu** : aucun lecteur ne l'exige ; l'ordre du tour suivant
+  décide.
+- **Le dépassement** (même route, même sens) : la demande ne vise que le sens inverse ; après une rencontre en chemin,
+  vainqueur et vaincu marchant dans le même sens à des rythmes jour/nuit décalés, une règle de dépassement les
+  recroiserait en revanches fausses.
+- **`MapRoute.ambush.scene` comme scène de route** (`src/data/schemas/defs-scenes/worldmap.ts`) : optionnelle, elle
+  porte le péril « Attaqués ! » du voyage du groupe et sa propre rencontre ; la scène d'un des deux lieux serait
+  arbitraire (quel bout ?).
 
 ## 6. Jugement
 
@@ -263,3 +364,14 @@ et hôte texte absent ; clé `tourDeCampagne` partagée entre réglage et état 
 dérivée pris aux préférences de l'hôte ; fenêtres du monde non jouées par l'hôte ; parallèle à `devisDeTrajet` ; DoD
 réparti sur deux suites ; renvois non tracés). Tous de forme locale, intégrés en v4 sans nouvelle ronde ; la v4 se
 prouve par sa suite et par le juge du diff.
+
+Ronde 1 du § 3.12 (juge neuf, 2026-12-03) : CORRIGER, porteur `MapPlace.compagnies` confirmé ; trois à corriger (couture
+du noyau et critère de partie neuve, champ ignoré par `chargerLeProjet`, temps qui passe hors du tour) et trois mineurs
+(mesure du figement, verdict de faction en double, prédicat de la prise), tous de forme locale, intégrés sans nouvelle
+ronde.
+
+Ronde 1 du § 3.13 (juge neuf, 2026-12-03) : CORRIGER, trois bloquants (marche lue linéaire contre la loi de
+`travelPlanCalc`, trajet du vaincu sans départ, deux rencontres d'un tour à même graine), deux à corriger (croisement
+sauté perdu, pistes écartées démenties) et trois mineurs (lecteurs de l'union, porteur de la scène de route, ordre des
+rencontres), intégrés par la correction que le juge préférait (une rencontre par route et par tour) sans nouvelle
+ronde.

@@ -329,8 +329,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  se tient le groupe (`reposDuLieu`) : à un lieu de la carte, son établissement d'hébergement `hebergementId`. */
   ouvrirLeRepos: (hebergementId?: IdDHebergementDuLieu) => void;
   /** Le TEMPS PASSE hors combat de `minutes` minutes (noyau/horloge) : l'horloge avance, puis l'entretien de chaque
-   *  jour franchi (`avancerLeTemps`). Refus DIT en combat, sous une fenêtre qui tient la main, et d'une durée qui
-   *  n'est pas un nombre entier de minutes, au moins une (`refusDeLaisserPasserLeTemps`). */
+   *  jour franchi (`avancerLeTemps`). Refus DIT en combat, sous un tour de campagne (le temps y passe par
+   *  `resoudreLeTour`), sous une fenêtre qui tient la main, et d'une durée qui n'est pas un nombre entier de minutes, au
+   *  moins une (`refusDeLaisserPasserLeTemps`). */
   laisserPasserLeTemps: (minutes: number) => void;
   /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
    *  révélation. Refus DIT (`refusDOrdonner`) ; l'offre : `ordresOfferts`. MyEdO/game#5753 */

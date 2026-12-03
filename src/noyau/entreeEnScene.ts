@@ -24,6 +24,7 @@ import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
+import { refusDesCompagniesDeDepart } from './tourDeCampagne';
 import { avecLaPosition } from './compagnies';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -104,14 +105,18 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie) : null;
+      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${refusDesCompagnies}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
-      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée.
+      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée, les
+      // compagnies de départ de la carte aux leurs.
       if (worldMap !== undefined) {
         const lieu = placeOfScene(worldMap, entry.id)?.id;
         set({ worldMap, ...avecLaPosition(get(), lieu === undefined ? null : { lieu }) });
+        get().poserLesCompagniesDeDepart();
       }
       // Ouverture cérémonielle du chapitre (#717) : posée ICI, `lancerLaScene` vient de remettre l'état à
       // l'init. Absente du paquet = démarrage direct.

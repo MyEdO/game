@@ -2,8 +2,9 @@
  * LE TOUR DE CAMPAGNE (MyEdO/game#5753, #5695 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3) : chaque compagnie de
  * la carte reçoit un ordre (`ordonner`), celles de l'IA le leur à la révélation ; la révélation (`resoudreLeTour`) fait
  * partir les compagnies qui marchent, avance le temps d'un tour, puis, en clôture (`reprendreLeTour`), fait arriver celles
- * dont la marche s'achève, révèle les rencontres des camps hostiles réunis à un même lieu, et clôt le tour quand aucune
- * n'attend. Un seul écrivain de la position : l'op `deplacerCompagnie`.
+ * dont la marche s'achève, révèle les rencontres des camps hostiles réunis à un même lieu, donne à une faction seule le
+ * lieu qu'elle doit conquérir, et clôt le tour quand aucune n'attend. Une partie neuve pose les compagnies de départ de sa
+ * carte (`poserLesCompagniesDeDepart`, plan § 3.12). Un seul écrivain de la position : l'op `deplacerCompagnie`.
  */
 import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
@@ -16,6 +17,10 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Designe, EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { SaveGame } from './persistance/save';
+import type { GameOp } from '../engine/ops';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { WorldMap } from './worldMap';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
@@ -26,6 +31,7 @@ import { garanti } from '../lib/garanti';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
+import { creerLaCompagnie } from './partyFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
@@ -85,7 +91,40 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap'>)
   return null;
 }
 
+/** Ce qui refuse les compagnies de départ de la carte `carte` (`MapPlace.compagnies`) sous les profils `profils` que le jeu
+ *  déclare : une compagnie d'un profil qu'il ne déclare pas ; `null` si elles sont admises. */
+export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie): string | null {
+  for (const lieu of carte.places) {
+    const inconnue = lieu.compagnies?.find((c) => !Object.keys(profils).includes(c.profil));
+    if (inconnue) return t('tour.depart.profilInconnu', { lieu: lieu.label, compagnie: inconnue.label, profil: inconnue.profil });
+  }
+  return null;
+}
+
+/** Joue les ops du monde `ops`, sans référent ni héros visé. */
+const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
+  void jouerLesOpsDuMonde(get, set, ops, { rng: battleRng(), referent: () => undefined, heros: () => [] });
+
+/** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
+ *  dans l'ordre de `worldMap.places` puis de chaque liste : chacune créée sous son profil (`creerLaCompagnie`), posée à son
+ *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`. */
+function poserLesCompagniesDeDepart(get: Get, set: Set): void {
+  for (const lieu of get().worldMap?.places ?? []) {
+    for (const { label, profil, faction } of lieu.compagnies ?? []) {
+      creerLaCompagnie(get, set, label, profil);
+      const { compagnies } = get();
+      const { id } = compagnies[compagnies.length - 1];
+      jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu.id } } }, { op: 'changerDeFaction', compagnie: { id }, faction }]);
+    }
+  }
+}
+
 const aUnMembreVivant = (s: Jeu, id: IdDeCompagnie): boolean => effectifDeLaCompagnie(s, id).some((h) => !h.dead);
+
+/** Le lieu `lieu` est-il à conquérir pour la faction `faction` : son tenant n'est pas elle (`tenantDe`) ; sans faction,
+ *  tout lieu l'est. Lu par les ordres de l'IA (`ordreDeLIA`) et la prise sans combat (`prendreLesLieuxSansCombat`). */
+const aConquerir = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
+  faction === undefined || !memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
 
 /** Les routes du lieu `lieu` ouvertes à la marche (`routesFrom`, mode `pied`, hors mer). */
 const routesAPied = (s: Jeu, lieu: IdDeLieu): MapRoute[] =>
@@ -178,7 +217,6 @@ export function ordreDeLIA(s: Jeu, id: IdDeCompagnie): OrdreDeCampagne {
   const depart = c?.position?.lieu;
   if (profil?.ordres?.cible !== 'conquerir' || depart === undefined) return TENIR;
   const faction = c!.faction;
-  const aConquerir = (lieu: IdDeLieu) => faction === undefined || !memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
   const distance = new Map<IdDeLieu, number>([[depart, 0]]);
   const premierPas = new Map<IdDeLieu, MapRoute>();
   const atteints = new Set<IdDeLieu>();
@@ -190,7 +228,7 @@ export function ordreDeLIA(s: Jeu, id: IdDeCompagnie): OrdreDeCampagne {
     }
     if (ici === undefined) return TENIR;
     atteints.add(ici);
-    if (aConquerir(ici)) {
+    if (aConquerir(s, faction, ici)) {
       const pas = premierPas.get(ici);
       return pas ? { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) } } : TENIR;
     }
@@ -229,7 +267,7 @@ const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal(
 /** Joue l'op du monde `deplacerCompagnie` de la compagnie `id` vers `vers` (`null` : sur la route). */
 function deplacer(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu | null): void {
   const ecrite = vers && { lieu: { id: vers.lieu }, ...(vers.etablissement ? { etablissement: { id: vers.etablissement } } : {}) };
-  jouerLesOpsDuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: ecrite }], { rng: battleRng(), referent: () => undefined, heros: () => [] });
+  jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: ecrite }]);
 }
 
 const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne): void =>
@@ -267,8 +305,9 @@ function revelerEtPartir(get: Get, set: Set): void {
   }
 }
 
-/** Étapes 4 à 6, clôture du temps du tour : les arrivées échues, les rencontres révélées, et sans rencontre, la clôture du
- *  tour (numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage). */
+/** Étapes 4 à 6, clôture du temps du tour : les arrivées échues, les rencontres révélées, la prise sans combat
+ *  (`prendreLesLieuxSansCombat`), et sans rencontre, la clôture du tour (numéro suivant, début à `gameTime`, ordres vidés,
+ *  graine de reprise du tirage). */
 function reprendreLeTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   for (const { id } of get().compagnies) {
@@ -283,6 +322,7 @@ function reprendreLeTour(get: Get, set: Set): void {
   for (const r of rencontres) {
     journaliser(get, { genre: 'rencontre', numero, lieu: designeLeLieu(s, r.lieu), camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] });
   }
+  prendreLesLieuxSansCombat(get, set);
   if (rencontres.length) return avecLeTour(set, (tour) => ({ ...tour, rencontres }));
   cloreLeTour(get, set);
 }
@@ -373,6 +413,27 @@ function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): string |
   return rapport.possessions.every((p) => membres.has(p.ownerId)) ? null : t('tour.refus.autrePossession');
 }
 
+/** Le lieu `ref` passe à la faction `faction` (op `changerDeTenant`), fait `prise` au journal : la prise après une
+ *  rencontre (`prendreLeLieu`) et sans combat (`prendreLesLieuxSansCombat`). */
+function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>): void {
+  const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
+  jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
+  const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
+  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get(), ref), tenant: { id: faction, nom } });
+}
+
+/** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, où ne se
+ *  tiennent que des compagnies à membre vivant d'une seule faction, et que cette faction doit conquérir (`aConquerir`),
+ *  passe à elle (`passerALaFaction`). */
+function prendreLesLieuxSansCombat(get: Get, set: Set): void {
+  for (const p of get().worldMap?.places ?? []) {
+    const s = get();
+    const factions = new Set(s.compagnies.filter((c) => c.position?.lieu === p.id && aUnMembreVivant(s, c.id)).map((c) => c.faction));
+    const [faction] = factions;
+    if (factions.size === 1 && faction !== undefined && aConquerir(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction);
+  }
+}
+
 /** La prise du lieu de la rencontre `r` à l'issue `issue` : si son tenant est une faction du camp vaincu, ou personne, la
  *  faction de la première compagnie du camp vainqueur devient son tenant (op `changerDeTenant`), fait `prise` au journal ;
  *  une impasse ne prend rien. Valeur maison du tour, plan § 3.8. */
@@ -386,11 +447,7 @@ function prendreLeLieu(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeR
     const f = compagnieParId(s, id)?.faction;
     return f !== undefined && memeTenant(tenant, { faction: { id: f } });
   });
-  if (faction === undefined || !tenuParLeVaincu) return;
-  const lieu = { lieu: { id: r.lieu.lieu }, ...(r.lieu.etablissement ? { etablissement: { id: r.lieu.etablissement } } : {}) };
-  jouerLesOpsDuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }], { rng: battleRng(), referent: () => undefined, heros: () => [] });
-  const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
-  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get(), r.lieu), tenant: { id: faction, nom } });
+  if (faction !== undefined && tenuParLeVaincu) passerALaFaction(get, set, r.lieu, faction);
 }
 
 /** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la
@@ -420,6 +477,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
 
 export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
   return {
+    poserLesCompagniesDeDepart: () => poserLesCompagniesDeDepart(get, set),
     ordonner: (compagnie, ordre) => {
       const refus = refusDOrdonner(get(), compagnie, ordre);
       if (refus) return void refuserGeste(get, set, refus);
