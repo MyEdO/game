@@ -104,9 +104,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* `taille` : menu, petit, moyen, grand, maitre, affiche ; sans `genre`, la place est libre */
   const portrait = (genre, { camp = CAMP[genre] ?? 'heros', taille = 'moyen', choisi = false, classe = '', style = '' } = {}) => `<div class="portrait ${genre ? `${MATIERE[camp]} ${camp}` : 'fer vide'} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait" style="${style}"><div>${genre ? `<svg viewBox="0 0 78 90" preserveAspectRatio="xMidYMax slice">${BUSTES[genre]}</svg>` : Kit.picto(dessin('plus'), 26)}</div></div>`;
 
-  /* la plaque : `taille` appel, moyenne, petite, ou geste (la rangée des gestes de la fenêtre du bas, sur trois lignes au
-     plus) ; `numero` : sa touche, en tête ; `prix` : un nombre, à droite du libellé, seul au centre sans libellé */
-  const plaque = (libelle, { armee = false, fermee = false, survol = false, icone = null, numero = null, prix = null, taille = 'moyenne', classe = '', style = '' } = {}) => `<div class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''} ${classe}" data-primitive="plaque" style="${style}"><div>${numero == null ? '' : `<b class="numero">${numero}</b>`}${icone ? Kit.picto(dessin(icone), 19) : ''}${libelle}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}</div></div>`;
   /* choisir par carte : la plaque haute, un portrait et deux lignes ; `marque` : son étiquette, sur sa ligne sous le texte ;
      `refus` : la bulle de la carte fermée survolée ; `detail` : tout son détail, dans la bulle de son survol */
   const carte = (nom, sous, { armee = false, fermee = false, portrait: buste = '', classe = '', refus = '', detail = '', marque = '' } = {}) => `<div class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''} ${classe}" data-primitive="carte"><div>${buste}<div class="qui"><div class="n gothique">${nom}</div><div class="c" data-secondaire>${sous}</div></div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}</div>${refus ? raison(refus) : ''}${detail ? raison(detail, { survolee: false }) : ''}</div>`;
@@ -213,7 +210,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* les sections d'un panneau en onglets, sur son bord haut : l'active est le ruban, les autres des plaques ; `cadre` :
      chaque onglet à sa place `cadre/onglet-k`, de même largeur, une section absente (`null`) laisse la sienne vide */
   const onglets = (noms, active, cadre = '') => {
-    const onglet = (s) => (s === active ? ruban(s) : plaque(s, { taille: 'petite' }));
+    const onglet = (s) => (s === active ? ruban(s) : Kit.plaque(s, '', { taille: 'petite' }));
     return `<div class="onglets" data-primitive="onglets">${cadre ? places(cadre, Object.fromEntries(noms.map((s, k) => [`onglet-${k + 1}`, s && onglet(s)]))) : noms.map(onglet).join('')}</div>`;
   };
   /* les sections d'un panneau en signets, au bord droit de son registre : `sections` = [{ nom, compte, marque }], le
@@ -229,7 +226,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const apercu = ({ nom: nomme, sous = '', corps = '', vers = 'gauche', style = '' }) => `<div class="apercu parchemin vers-${vers}" data-primitive="apercu" data-piece="apercu"${mobile('survol')} style="${style}"><div class="tete">${nom({ texte: nomme, taille: 'grand' })}${sous ? sousTitre({ texte: sous }) : ''}</div>${corps}</div>`;
   /* la bannière d'issue d'un combat, et sous elle, chacun à sa place (`issue/suite`, `issue/geste`), ce que l'issue
      laisse (`suite`) et sa sortie, une plaque d'appel */
-  const issue = (texte, { action = '', suite = '' } = {}) => `<div class="issue-du-combat" data-primitive="issue" data-piece="issue"><div class="banniere"><span class="gothique" data-texte="issue">${texte}</span></div>${places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste: action && plaque(action, { armee: true, taille: 'appel' }) })}</div>`;
+  const issue = (texte, { action = '', suite = '' } = {}) => `<div class="issue-du-combat" data-primitive="issue" data-piece="issue"><div class="banniere"><span class="gothique" data-texte="issue">${texte}</span></div>${places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste: action && Kit.plaque(action, '', { armee: true, taille: 'appel' }) })}</div>`;
   /* le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre) ; `cle` : son rôle au relevé */
   const titre = ({ texte, cle = '', ecran = false }) => `<div class="titre${ecran ? ' ecran' : ''} gothique" data-primitive="titre"${cle ? ` data-texte="${cle}"` : ''}>${texte}</div>`;
   /* le nom d'une personne, d'un lieu, d'un objet : `taille` grand, moyen ou petit ; `cle` : son rôle au relevé */
@@ -339,7 +336,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange,
-    dessin, BASE, BUSTES, portrait, plaque, carte, ruban, cadre, clouer, cartouche, titre, nom, sousTitre, rubrique, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
+    dessin, BASE, BUSTES, portrait, carte, ruban, cadre, clouer, cartouche, titre, nom, sousTitre, rubrique, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
     puce, ligneDeListe, separateur, filet, segments, ouiNon, reglette, jauge, vie, rangDePas, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
   });
 }
