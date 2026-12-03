@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+// MyEdO/game#5805
+import { afterEach, describe, expect, it } from 'vitest';
+import { ajusterLaScene, CADRES, cadreA, ecran } from './ecran';
+
+const poser = (html: string) => {
+  document.body.innerHTML = html;
+  return document.body;
+};
+const vue = (largeur: number, hauteur: number) => Object.assign(window, { innerWidth: largeur, innerHeight: hauteur });
+afterEach(() => { document.body.innerHTML = ''; });
+
+describe('le gabarit d’écran du kit', () => {
+  it('l’écran est un dialogue nommé : ses cadres à leur rôle, le socle en rangée avec sa consigne, la croix', () => {
+    const page = poser(ecran({ nom: 'Fiche de Bjorn', fermer: '', cadres: cadreA(CADRES.identite, 'identité'), socle: { cartes: ['<button class="carte">A</button>', '<button class="carte">B</button>'], consigne: 'Qui tente ?' } }));
+    const dialogue = page.querySelector('[role="dialog"]')!;
+    expect(dialogue.getAttribute('aria-label')).toBe('Fiche de Bjorn');
+    expect(page.querySelector<HTMLElement>('.place-cadre')!.dataset.rect).toBe(CADRES.identite.join(' '));
+    const socle = page.querySelector('.socle-compagnie')!;
+    expect(socle.closest<HTMLElement>('.place-cadre')!.dataset.rect).toBe(CADRES.socle.join(' '));
+    expect(socle.classList.contains('a-choisir')).toBe(true);
+    expect(socle.querySelector('.ruban')!.textContent).toBe('Qui tente ?');
+    expect(socle.querySelectorAll('.rang-heros > .carte')).toHaveLength(2);
+    expect(page.querySelector<HTMLElement>('.croix button')!.dataset.a).toBe('fermer-panneau');
+  });
+
+  it('un lieu n’est ni dialogue ni fermable ; un socle sans carte dit son vide', () => {
+    const page = poser(ecran({ nom: 'Hameau', classe: 'lieu', fermer: '', cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
+    expect(page.querySelector('[role="dialog"]')).toBeNull();
+    expect(page.querySelector('.croix')).toBeNull();
+    expect(page.querySelector('.socle-compagnie .vide')!.textContent).toBe('Personne.');
+  });
+
+  it('la scène se réduit à la hauteur de vue demandée et ancre ses cadres : le socle au bas de la vue', () => {
+    vue(1366, 768);
+    const page = poser(ecran({ nom: 'Fiche', fermer: '', cadres: cadreA(CADRES.identite, ''), socle: { cartes: [] } }));
+    ajusterLaScene(960);
+    const scene = page.querySelector<HTMLElement>('.scene-fixe')!;
+    expect(scene.style.transform).toBe('scale(0.8)');
+    expect(scene.style.height).toBe('960px');
+    const socle = page.querySelector<HTMLElement>('.socle-compagnie')!.closest<HTMLElement>('.place-cadre')!;
+    expect(socle.style.top).toBe(`${CADRES.socle[1] + 960 - 720}px`);
+    expect(page.querySelector<HTMLElement>(`[data-rect="${CADRES.identite.join(' ')}"]`)!.style.top).toBe(`${CADRES.identite[1]}px`);
+  });
+});

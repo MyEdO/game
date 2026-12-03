@@ -66,3 +66,19 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 .apercu-du-jeu .corps-apercu ul { margin: 0 0 4px; padding-left: 16px; font-size: 13.5px; line-height: 18px; }
 abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-underline-offset: 2px; cursor: help; }
 .traits { display: flex; flex-wrap: wrap; gap: 4px; }
+/* la liste à choisir (`listeAChoisir`, MyEdO/game#5805) : son filtre, puis ses groupes qui défilent, chaque entrée une
+   ligne de liste en bouton */
+.liste-a-choisir { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.liste-a-choisir > .entrees { min-height: 0; max-height: 320px; overflow-y: auto; scrollbar-width: thin; }
+.liste-a-choisir .groupe > .rubrique { display: block; margin: 8px 0 2px; }
+.liste-a-choisir .entree { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.liste-a-choisir .entree:hover .ligne-de-liste:not(.choisie) { background: var(--voile); }
+.liste-a-choisir :is(.entree, .groupe)[hidden] { display: none; }
+/* la case à cocher (`caseACocher`) : la case native cachée, le trou du kit, plein de sa coche quand elle est cochée */
+.case-a-cocher { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: "Fell", serif; font-size: 15px; }
+.case-a-cocher > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.case-a-cocher > .trou { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; border: 1.5px solid var(--trait-encre); background: rgba(60,40,20,.08); color: var(--encre); }
+.case-a-cocher > .trou > svg { visibility: hidden; }
+.case-a-cocher > input:checked + .trou { border-color: var(--laiton); background: linear-gradient(180deg, var(--or-eclat), var(--or-moyen)); }
+.case-a-cocher > input:checked + .trou > svg { visibility: visible; }
+.case-a-cocher > input:focus-visible + .trou { box-shadow: 0 0 0 1px var(--laiton), 0 0 6px var(--halo); }
