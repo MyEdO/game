@@ -1,10 +1,10 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { deElide, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, elision, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
-  shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
+  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
+  shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
   type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
@@ -60,16 +60,19 @@ function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
   switch (f.genre) {
     case 'ordre': return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
-    case 'depart': return t('tour.journal.depart', { compagnie: f.compagnie.nom, lieu: f.vers.nom });
+    case 'depart': {
+      const date = jourImperial(toDate(f.arrivee));
+      return t('tour.journal.depart', { compagnie: f.compagnie.nom, le: elision('le', date), date });
+    }
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
       const camps = { camp: noms(f.camps[0]), adverse: noms(f.camps[1]) };
-      return 'lieu' in f ? t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps }) : t('tour.journal.rencontreEnRoute', { de: f.route[0].nom, a: f.route[1].nom, ...camps });
+      return 'lieu' in f ? t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps }) : t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...camps });
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs) };
       if ('lieu' in f) return camp ? t('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : t('tour.journal.impasse', { lieu: f.lieu.nom });
-      const route = { de: f.route[0].nom, a: f.route[1].nom };
+      const route = { de: deElide(f.route[0].nom), a: f.route[1].nom };
       return camp ? t('tour.journal.victoireEnRoute', { ...route, ...camp }) : t('tour.journal.impasseEnRoute', route);
     }
     case 'prise': return t('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
