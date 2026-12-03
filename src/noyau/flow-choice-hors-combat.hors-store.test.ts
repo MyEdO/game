@@ -12,10 +12,11 @@ import { walkFlow } from '../engine/flowCore';
 import { runCombatFlow } from './combat/triggeredTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
-/** Les Sorts dont un nœud `choix` se rencontre sans passer par la branche d'un Test. */
+/** Les Sorts dont un nœud `choix` imbriqué se rencontre sans passer par la branche d'un Test ; le `choix` racine se
+ *  règle à la fenêtre d'incantation (`effetAuChoix`). */
 const sortsAChoixDirect = spells.filter((s) => {
   let direct = false;
-  if (s.effects) walkFlow(s.effects, (f, chemin) => { if (f.kind === 'choix' && !chemin.includes('reussite') && !chemin.includes('echec')) direct = true; });
+  if (s.effects) walkFlow(s.effects, (f, chemin) => { if (f.kind === 'choix' && chemin.length > 0 && !chemin.includes('reussite') && !chemin.includes('echec')) direct = true; });
   return direct;
 });
 

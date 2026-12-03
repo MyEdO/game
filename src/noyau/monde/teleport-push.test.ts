@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { pushAway } from './path';
+import { DIR8_DELTA } from '../../geometry/dir8';
+import { pushAway, sensDepuis } from './path';
 import type { Scene } from './scene';
 
 /**
@@ -19,30 +20,23 @@ const scene = (w: number, h: number, walls: string[] = []): Scene => {
   } as unknown as Scene;
 };
 
-describe('pushAway — recul en ligne (Poussée)', () => {
-  it('repousse de N cases dans la direction opposée au lanceur', () => {
+describe('pushAway — recul en ligne (Poussée, LDB 47 l.479)', () => {
+  it('repousse de N cases dans le sens donné', () => {
     const s = scene(10, 10);
-    const r = pushAway(s, { x: 2, y: 5 }, { x: 4, y: 5 }, 2, { blocked: new Set() });
-    expect(r).toEqual({ dest: { x: 6, y: 5 }, pushed: 2, collided: false });
+    expect(pushAway(s, sensDepuis({ x: 2, y: 5 }, { x: 4, y: 5 }), { x: 4, y: 5 }, 2, { blocked: new Set() }))
+      .toEqual({ dest: { x: 6, y: 5 }, pushed: 2, heurte: null });
+    expect(pushAway(s, sensDepuis({ x: 2, y: 2 }, { x: 3, y: 3 }), { x: 3, y: 3 }, 2, { blocked: new Set() }).dest).toEqual({ x: 5, y: 5 });
+    expect(pushAway(s, DIR8_DELTA.N, { x: 4, y: 5 }, 2, { blocked: new Set() }).dest).toEqual({ x: 4, y: 3 });
   });
 
-  it('diagonale : le recul suit le signe de dx/dy', () => {
-    const s = scene(10, 10);
-    const r = pushAway(s, { x: 2, y: 2 }, { x: 3, y: 3 }, 2, { blocked: new Set() });
-    expect(r.dest).toEqual({ x: 5, y: 5 });
-  });
-
-  it('s’arrête devant un mur (collision signalée — Dégâts = distance restante, MJ)', () => {
+  it('s’arrête devant un mur ou un occupant, et dit lequel', () => {
     const s = scene(10, 10, ['6,5']);
-    const r = pushAway(s, { x: 2, y: 5 }, { x: 4, y: 5 }, 3, { blocked: new Set() });
-    expect(r).toEqual({ dest: { x: 5, y: 5 }, pushed: 1, collided: true });
+    expect(pushAway(s, { gx: 1, gy: 0 }, { x: 4, y: 5 }, 3, { blocked: new Set() })).toEqual({ dest: { x: 5, y: 5 }, pushed: 1, heurte: 'obstacle' });
+    expect(pushAway(scene(10, 10), { gx: 1, gy: 0 }, { x: 4, y: 5 }, 3, { blocked: new Set(['5,5']) })).toEqual({ dest: { x: 4, y: 5 }, pushed: 0, heurte: 'occupant' });
   });
 
-  it('s’arrête devant un occupant ; cible au contact du lanceur sans direction → immobile', () => {
-    const s = scene(10, 10);
-    const r = pushAway(s, { x: 2, y: 5 }, { x: 4, y: 5 }, 3, { blocked: new Set(['5,5']) });
-    expect(r).toEqual({ dest: { x: 4, y: 5 }, pushed: 0, collided: true });
-    const same = pushAway(s, { x: 4, y: 5 }, { x: 4, y: 5 }, 3, { blocked: new Set() });
-    expect(same.pushed).toBe(0); // superposé : pas de direction → pas de recul (cas dégénéré sûr)
+  it('sans sens (cible sur le lanceur), rien ne bouge', () => {
+    expect(pushAway(scene(10, 10), sensDepuis({ x: 4, y: 5 }, { x: 4, y: 5 }), { x: 4, y: 5 }, 3, { blocked: new Set() }))
+      .toEqual({ dest: { x: 4, y: 5 }, pushed: 0, heurte: null });
   });
 });
