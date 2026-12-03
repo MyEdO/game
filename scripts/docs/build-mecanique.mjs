@@ -36,9 +36,9 @@ function rendu() {
   const TRIGGERS = 'src/noyau/triggeredEffects.ts'
   const TRAUMA = 'src/engine/trauma.ts'
   const CAPS = 'src/engine/capabilities.ts'
-  const INDEX = 'src/data/index.ts'
   const OBJETS = 'src/data/schemas/trappings.types.ts'
   const DEFS = 'src/data/schemas/defs'
+  const TRAITS = `${DEFS}/traits.ts`
   const QUALITES = `${DEFS}/qualities.ts`
   const SYMPTOMES = `${DEFS}/symptoms.ts`
   const DATA = 'src/data'
@@ -52,7 +52,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, INDEX, OBJETS, DEFS, QUALITES]) ancre(p, 'source du générateur')
+  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, OBJETS, DEFS, TRAITS, QUALITES]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -186,7 +186,7 @@ function rendu() {
   const champsDuSchema = (nom) => listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))
     .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
   const CAPACITES = [
-    ['TraitCapabilities', INDEX],
+    ['TraitCapabilities', TRAITS],
     ['QualityCapabilities', QUALITES],
     ['ItemCapabilities', OBJETS],
     ['SymptomCapabilities', SYMPTOMES],

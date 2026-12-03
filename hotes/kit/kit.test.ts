@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bourse, carte, cartouche } from './figures';
-import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rondMuet, signets } from './kit';
+import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
 import { ligneDeListe } from './listes';
 import { rangDePas, reglette, reserves } from './marques';
 import { champ, segments } from './saisies';
@@ -50,9 +50,9 @@ describe('les primitives du kit', () => {
   });
 
   it('le rond est un bouton nommé : fermé, il ne se presse pas ; il porte un pictogramme ou un chiffre', () => {
-    const ferme = poser(rondMuet('<path d="M1 1h2"/>', 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
+    const ferme = poser(rond('<path d="M1 1h2"/>', 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
     expect([ferme.disabled, ferme.getAttribute('aria-label'), ferme.dataset.a]).toEqual([true, 'Journal', 'journal']);
-    expect(poser(rondMuet(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
+    expect(poser(rond(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
   });
 
   it('l’outil est un bouton qui dit son écran ouvert ; fermé, il ne se presse pas', () => {

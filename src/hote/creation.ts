@@ -23,6 +23,7 @@ import {
   type RubriqueDeCreation,
 } from '../noyau/index';
 import { listeEt, t, type MsgKey } from '../i18n';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import {
   ligne,
@@ -249,15 +250,16 @@ export interface ZonesDeLaCreation {
 export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0], c: CreationOuverte | null): ZonesDeLaCreation {
   const creer = bouton('creation', t('ecran.creation.creer'), c ? null : { geste: 'ouvrir', args: [] }, c ? null : refusDUnNouveauHeros(etat), c !== null);
   if (!c) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
-  const pages = pagesDeCreation(c.brouillon);
+  const cat = etat.catalogue;
+  const pages = pagesDeCreation(c.brouillon, cat);
   const rang = pages.indexOf(c.page);
   const precedente = pages[rang - 1];
   const suivante = pages[rang + 1];
-  const refus = suivante ? refusDeLaPage(c.brouillon, c.page) : refusDEngagement(etat, c.brouillon);
+  const refus = suivante ? refusDeLaPage(c.brouillon, c.page, cat) : refusDEngagement(etat, c.brouillon);
   return {
     'groupe.gestes': [creer],
     'creation.titre': [ligne('page', t('ecran.creation.page', { page: t(`crea.page.${c.page}`), rang: rang + 1, total: pages.length }))],
-    'creation.corps': rubriquesDeLaPage(c.brouillon, c.page).map(element),
+    'creation.corps': rubriquesDeLaPage(c.brouillon, c.page, undefined, cat).map(element),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante
@@ -269,8 +271,8 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0], 
 
 /** La création `c` après le geste `g`, qui n'est ni son ouverture ni son engagement : une page, ou un geste du
  *  brouillon. */
-export const apresLaCreation = (c: CreationOuverte, g: Exclude<GesteDeLaCreation, { geste: 'ouvrir' | 'engager' }>): CreationOuverte =>
-  g.geste === 'page' ? { ...c, page: g.args[0] } : { ...c, brouillon: apresLeGeste(c.brouillon, g) };
+export const apresLaCreation = (c: CreationOuverte, g: Exclude<GesteDeLaCreation, { geste: 'ouvrir' | 'engager' }>, cat?: Catalogue): CreationOuverte =>
+  g.geste === 'page' ? { ...c, page: g.args[0] } : { ...c, brouillon: apresLeGeste(c.brouillon, g, cat) };
 
 /** Le bouton des zones `z` qui joue le geste de la création `creation`, égal en profondeur (`jsonCanonique`) ;
  *  `undefined` quand l'écran n'en offre aucun. */

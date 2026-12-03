@@ -1,15 +1,50 @@
 import { describe, it, expect } from 'vitest';
 import { creatureAttacks, souffleDuType } from './creatureAttacks';
-import { findManeuverById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { difficulteDeLArg } from './tests';
 import type { TraitInstance } from './statEntry';
 
+const source = { book: 'livre-de-base', page: 341 } as const;
+const vide = catalogueDeTest({});
+const manoeuvres = [
+  ['arme', 'arme', 'arme', 'action', 0],
+  ['morsure', 'morsure', 'morsure', 'free', 1],
+  ['attaque-caudale', 'caudale', 'caudale', 'free', 1],
+  ['cornes', 'cornes', 'cornes', 'charge', 0],
+  ['tentacules', 'tentacules', 'tentacules', 'free', 0],
+  ['souffle', 'souffle', 'souffle', 'free', 2],
+  ['etreinte-glaciale', 'etreinte-glaciale', 'etreinte', 'action', 2],
+] as const;
+const rendu = { id: idDeFixtureSousCatalogue('rendu', 'souffle', undefined, vide) };
+const cat = catalogueDeTest({
+  'traits.json': manoeuvres.map(([id, manoeuvre]) => ({
+    id, type: 'traits', label: id, attaque: true, source,
+    ...(id === 'souffle' ? { specsSource: 'breathTypes' } : {}),
+    grantsManeuvers: [{ id: idDeFixtureSousCatalogue('maneuver', manoeuvre, undefined, vide) }],
+  })),
+  'maneuvers.json': manoeuvres.map(([, id, kind, activation, coutEnAvantage]) => ({
+    id, type: 'maneuvers', label: id, source, kind, activation, coutEnAvantage,
+    ciblage: kind === 'souffle' ? 'zone' : 'melee',
+    magic: kind === 'souffle' || kind === 'etreinte',
+    effects: kind === 'souffle' ? [{
+      trigger: 'onHit', on: 'victime', flow: {
+        kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { indiceOf: true } }] },
+      },
+    }] : [],
+  })),
+  'breath-types.json': [
+    { id: 'feu', type: 'breath-types', label: 'Feu', source, rendu, ignoreAP: true },
+    { id: 'poison', type: 'breath-types', label: 'Poison', source, rendu, ignoreAP: true, etat: idDeFixtureSousCatalogue('etat', 'empoisonne', undefined, vide) },
+  ],
+});
+
 const DRAGON: TraitInstance[] = [{ id: 'arme', value: 10 }, { id: 'armure', value: 5 }, { id: 'attaque-caudale', value: 9 }, { id: 'morsure', value: 10 }, { id: 'souffle', value: 15, arg: 'feu' }, { id: 'taille', arg: 'Énorme' }, { id: 'vol', value: 80 }];
-const by = (ts: TraitInstance[], k: string) => creatureAttacks(ts).find((a) => a.kind === k)!;
+const by = (ts: TraitInstance[], k: string) => creatureAttacks(ts, cat).find((a) => a.kind === k)!;
 
 describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', () => {
   it('le Dragon a Arme, Attaque caudale, Morsure, Souffle (ordre des traits)', () => {
-    expect(creatureAttacks(DRAGON).map((a) => a.kind)).toEqual(['arme', 'caudale', 'morsure', 'souffle']);
+    expect(creatureAttacks(DRAGON, cat).map((a) => a.kind)).toEqual(['arme', 'caudale', 'morsure', 'souffle']);
   });
   it('extrait l’Indice de Dégâts (+N)', () => {
     expect(by(DRAGON, 'morsure').bonus).toBe(10);
@@ -39,9 +74,9 @@ describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', (
     const a = by(DRAGON, 'souffle');
     expect([a.trigger, a.avantage, a.aoe, a.magic, a.type]).toEqual(['free', 2, true, true, 'feu']);
   });
-  it('le trait octroie la manœuvre PAR ID (grantsManeuvers → findManeuverById) ; le Type de Souffle la compose', () => {
-    expect(by(DRAGON, 'souffle').def).toEqual(souffleDuType(findManeuverById('souffle')!, 'feu'));
-    expect(by([{ id: 'souffle', value: 10, arg: 'poison', difficulte: 'difficile' }], 'souffle').def).toEqual(souffleDuType(findManeuverById('souffle')!, 'poison', 'difficile'));
+  it('le trait octroie la manœuvre PAR ID (grantsManeuvers) ; le Type de Souffle la compose', () => {
+    expect(by(DRAGON, 'souffle').def).toEqual(souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'feu', undefined, cat));
+    expect(by([{ id: 'souffle', value: 10, arg: 'poison', difficulte: 'difficile' }], 'souffle').def).toEqual(souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'poison', 'difficile', cat));
     // L'Indice de l'instance est porté (injecté en {indiceOf}).
     const m = by([{ id: 'morsure', value: 10 }], 'morsure');
     expect([m.def.id, m.indice]).toEqual(['morsure', 10]);
@@ -64,7 +99,7 @@ describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', (
   });
 
   it('le Venin n’est PAS une attaque (Atout de la Morsure)', () => {
-    expect(creatureAttacks([{ id: 'venin', arg: 'difficile' }, { id: 'morsure', value: 8 }]).map((a) => a.kind)).toEqual(['morsure']);
+    expect(creatureAttacks([{ id: 'venin', arg: 'difficile' }, { id: 'morsure', value: 8 }], cat).map((a) => a.kind)).toEqual(['morsure']);
   });
   it('difficulteDeLArg : la Difficulté du Venin se lit à l’id de son arg (LDB 85 l.423) ; un arg qui n’en désigne aucune vaut `DIFFICULTE_PAR_DEFAUT`', () => {
     expect(difficulteDeLArg('difficile')).toBe('difficile');
@@ -74,6 +109,6 @@ describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', (
     expect(difficulteDeLArg('de Très Facile à Très Difficile')).toBe('intermediaire');
   });
   it('ignore les traits non-attaque (Armure, Taille, Vol…)', () => {
-    expect(creatureAttacks([{ id: 'armure', value: 3 }, { id: 'taille', arg: 'Grande' }, { id: 'vision-nocturne' }])).toEqual([]);
+    expect(creatureAttacks([{ id: 'armure', value: 3 }, { id: 'taille', arg: 'Grande' }, { id: 'vision-nocturne' }], cat)).toEqual([]);
   });
 });

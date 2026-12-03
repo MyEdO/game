@@ -43,7 +43,8 @@ import {
   withTrappingChoice,
 } from './brouillon';
 import { procedureDe } from './procedure';
-import { levelsForCareer } from '../../data';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
@@ -58,26 +59,26 @@ import {
   type EmplacementDeDotation,
 } from '../../engine/trappingChoices';
 
-function fillSpecies(d: CreatorDraft): CreatorDraft {
-  if (draftSpecies(d)) return d;
-  const first = especesOffertes(d)[0];
+function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+  if (draftSpecies(d, cat)) return d;
+  const first = especesOffertes(d, cat)[0];
   return first ? withSpecies(d, first.id) : d;
 }
 
-function fillCareer(d: CreatorDraft): CreatorDraft {
-  const sp = draftSpecies(d);
-  if (!sp || draftLevel(d)) return d;
-  const pool = carrieresOffertes(d);
-  const withLevel = pool.find((c) => levelsForCareer(c.id).some((l) => l.level === 1)) ?? pool[0];
+function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+  const sp = draftSpecies(d, cat);
+  if (!sp || draftLevel(d, 1, cat)) return d;
+  const pool = carrieresOffertes(d, cat);
+  const withLevel = pool.find((c) => levelsForCareer(c.id, cat).some((l) => l.level === 1)) ?? pool[0];
   return withLevel ? withCareer(d, withLevel.id) : d;
 }
 
-function fillChars(d: CreatorDraft): CreatorDraft {
-  const sp = draftSpecies(d);
+function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+  const sp = draftSpecies(d, cat);
   if (!sp) return d;
   let cur = d.charsRolled ? d : rollDraftChars(d);
-  const keys = careerCharKeys(cur);
-  const { total, quota } = repartition(cur, 'augmentation');
+  const keys = careerCharKeys(cur, cat);
+  const { total, quota } = repartition(cur, 'augmentation', cat);
   if (keys.length && total !== quota) {
     const alloc: Partial<Record<CharKey, number>> = {};
     let remaining = quota;
@@ -93,54 +94,58 @@ function fillChars(d: CreatorDraft): CreatorDraft {
   return cur;
 }
 
-function fillStar(d: CreatorDraft): CreatorDraft {
-  return d.star ? d : rollDraftStar(d);
+function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+  return d.star ? d : rollDraftStar(d, cat);
 }
 
-function fillSkills(d: CreatorDraft): CreatorDraft {
-  const sp = draftSpecies(d);
+function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+  const sp = draftSpecies(d, cat);
   if (!sp) return d;
   let cur = d;
 
   // 5a — Compétences de race : quotas + Spécialisations (1re libre du pool de l'emplacement).
   const quotas = procedureDe(cur).competencesDEspece;
   if (cur.speciesPlus5.length !== quotas.plus5 || cur.speciesPlus3.length !== quotas.plus3) {
-    cur = withSpeciesSkillDefaults(cur);
+    cur = withSpeciesSkillDefaults(cur, cat);
   }
-  for (const ref of speciesSkillRefs(cur)) {
-    const retenue = speciesSkillPick(cur, ref);
-    if (retenue && attendSaSpec(retenue)) cur = withSpeciesSkillSpec(cur, ref, designer('skill', ref, undefined, libreDEspece(sp, ref, [...cur.speciesPlus5, ...cur.speciesPlus3].filter((r) => r !== retenue))).spec ?? '');
+  for (const ref of speciesSkillRefs(cur, cat)) {
+    const retenue = speciesSkillPick(cur, ref, cat);
+    if (retenue && attendSaSpec(retenue, cat)) {
+      const autres = [...cur.speciesPlus5, ...cur.speciesPlus3].filter((r) => r !== retenue);
+      const libre = libreDEspece(sp, ref, autres);
+      cur = withSpeciesSkillSpec(cur, ref, designer('skill', ref, undefined, libre, undefined, cat).spec ?? '', cat);
+    }
   }
 
   // Entrées d'espèce « A ou B » — première option.
   const speciesTalentChoices = { ...cur.speciesTalentChoices };
-  for (const e of speciesTalentChoiceEntries(cur)) speciesTalentChoices[e.adresse] ??= e.options[0];
+  for (const e of speciesTalentChoiceEntries(cur, cat)) speciesTalentChoices[e.adresse] ??= e.options[0];
   cur = { ...cur, speciesTalentChoices };
 
-  if (speciesTalentRandomCount(cur) > 0 && !cur.talentsRolled) cur = rollDraftTalents(cur);
+  if (speciesTalentRandomCount(cur, cat) > 0 && !cur.talentsRolled) cur = rollDraftTalents(cur);
   // Utilisation d'un Talent tiré : celle que `rollRandomTalent` désigne sans choix.
-  for (const t of speciesTalentRandomDrawn(cur)) if (t.utilisations.length && t.utilisationChoisie == null) cur = withRandomTalentSpec(cur, t.adresse, t.ref.spec ?? t.utilisations[0]);
+  for (const t of speciesTalentRandomDrawn(cur, cat)) if (t.utilisations.length && t.utilisationChoisie == null) cur = withRandomTalentSpec(cur, t.adresse, t.ref.spec ?? t.utilisations[0]);
 
   // 5b — Compétences de carrière : répartition égale des Augmentations, 1re spécialisation libre des jokers dotés.
-  if (careerAdvTotal(cur) !== procedureDe(cur).competencesDeCarriere.quota) cur = withEvenCareerSkillAdvances(cur);
-  for (const { adresse } of careerSkillEntries(cur)) {
-    const c = careerSkillEntries(cur).find((e) => e.adresse === adresse)!;
-    if (!c.designee && (cur.skillAdvances[c.cle] ?? 0) > 0) cur = withCareerSkillSpec(cur, c, designer('skill', c.ref, undefined, c.libre).spec ?? '');
+  if (careerAdvTotal(cur, cat) !== procedureDe(cur).competencesDeCarriere.quota) cur = withEvenCareerSkillAdvances(cur, cat);
+  for (const { adresse } of careerSkillEntries(cur, cat)) {
+    const c = careerSkillEntries(cur, cat).find((e) => e.adresse === adresse)!;
+    if (!c.designee && (cur.skillAdvances[c.cle] ?? 0) > 0) cur = withCareerSkillSpec(cur, c, designer('skill', c.ref, undefined, c.libre, undefined, cat).spec ?? '', cat);
   }
 
   // 5c — Talent de carrière : première option dont le Maxi n'est pas atteint (1re spécialisation d'un joker).
   if (!cur.careerTalent) {
-    const probe = probeHero(cur, false);
-    const pick = careerTalentOptions(cur)
+    const probe = probeHero(cur, false, false, cat);
+    const pick = careerTalentOptions(cur, cat)
       .map((o) => o.selected ?? o.choices?.[0])
-      .find((t) => t && !talentMaxReached(probe, t.id, t.spec));
+      .find((t) => t && !talentMaxReached(probe, t.id, t.spec, cat));
     if (pick) cur = withCareerTalent(cur, pick);
   }
 
   // Sorts de Magie mineure inclus au Talent : les N premiers.
-  const quota = pettySpellQuota(cur);
+  const quota = pettySpellQuota(cur, cat);
   if (quota && cur.pettySpells.length !== quota) {
-    const minors = idsDeLaSousListe('spell', 'mineure', catalogueDuProcessus());
+    const minors = idsDeLaSousListe('spell', 'mineure', cat);
     cur = { ...cur, pettySpells: minors.slice(0, quota) };
   }
   return cur;
@@ -148,27 +153,27 @@ function fillSkills(d: CreatorDraft): CreatorDraft {
 
 /** Le premier emplacement de dotation sans valeur du brouillon `d` : une racine non tranchée (`emplacementTranche`),
  *  ou l'emplacement qui la suit (`sousEmplacementActif`) dont la valeur manque. */
-function emplacementOuvert(d: CreatorDraft): EmplacementDeDotation | undefined {
+function emplacementOuvert(d: CreatorDraft, cat: Catalogue): EmplacementDeDotation | undefined {
   const choix = d.trappingChoices ?? {};
-  let e = emplacementsDeDotation(dotationsDuBrouillon(d)).find((r) => estEmplacementRacine(r) && !emplacementTranche(r, choix));
+  let e = emplacementsDeDotation(dotationsDuBrouillon(d, cat)).find((r) => estEmplacementRacine(r) && !emplacementTranche(r, choix));
   while (e && choix[e.adresse] !== undefined) e = sousEmplacementActif(e, choix);
   return e;
 }
 
 /** La bourse tirée, puis chaque emplacement de dotation ouvert (`emplacementOuvert`) à la première de ses valeurs pour
  *  le porteur du brouillon (`valeursDeLEmplacement`). */
-function fillTrappings(d: CreatorDraft): CreatorDraft {
+function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   const cur = rollDraftWealth(d);
-  const e = emplacementOuvert(cur);
-  const v = e && valeursDeLEmplacement(e, draftPorteur(cur))[0];
-  return e && v !== undefined ? fillTrappings(withTrappingChoice(cur, e.adresse, v)) : cur;
+  const e = emplacementOuvert(cur, cat);
+  const v = e && valeursDeLEmplacement(e, draftPorteur(cur, cat), cat)[0];
+  return e && v !== undefined ? fillTrappings(withTrappingChoice(cur, e.adresse, v), cat) : cur;
 }
 
 function fillDetails(d: CreatorDraft): CreatorDraft {
   return d.label.trim() ? d : withEtatCivil(d, { label: 'Aventurier' });
 }
 
-const STEP_FILLERS: Record<StepId, (d: CreatorDraft) => CreatorDraft> = {
+const STEP_FILLERS: Record<StepId, (d: CreatorDraft, cat: Catalogue) => CreatorDraft> = {
   species: fillSpecies,
   career: fillCareer,
   chars: fillChars,
@@ -181,12 +186,12 @@ const STEP_FILLERS: Record<StepId, (d: CreatorDraft) => CreatorDraft> = {
 
 /** Applique les défauts de recette étape par étape jusqu'à `upto` INCLUSE — PUR, réutilise
  *  `brouillon.ts` (jamais un chemin parallèle). INVARIANT : `validateStep(fillDraftDefaults(d, s), s')`
- *  est `null` pour chaque étape `s' <= s` de `stepIds(d)`. */
-export function fillDraftDefaults(d: CreatorDraft, upto: StepId): CreatorDraft {
-  const order = stepIds(d);
+ *  est `null` pour chaque étape `s' <= s` de `stepIds(d, cat)`. */
+export function fillDraftDefaults(d: CreatorDraft, upto: StepId, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const order = stepIds(d, cat);
   const idx = order.indexOf(upto);
   const cutoff = idx === -1 ? order.length - 1 : idx;
   let cur = d;
-  for (let i = 0; i <= cutoff; i++) cur = STEP_FILLERS[order[i]](cur);
+  for (let i = 0; i <= cutoff; i++) cur = STEP_FILLERS[order[i]](cur, cat);
   return cur;
 }

@@ -6,6 +6,7 @@ import {
   Combatant,
   Characteristics,
   CHAR_KEYS,
+  type CharKey,
   BodyShape,
   SkillInstance,
   TalentInstance,
@@ -38,6 +39,7 @@ import {
   CreatureData,
   type SkillData,
   type SkillRef,
+  type SkillRefDesignee,
   type TalentRef,
 } from '../../data';
 import { vehicleCombatant } from '../../engine/vehicle';
@@ -75,12 +77,12 @@ import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { lierLesComposants } from '../../engine/magic';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
-import { blessuresReconciliees, blessuresPosees } from '../../engine/characteristics';
+import { blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
-import { traitCharMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
+import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
 import type { Mutation } from '../../engine/corruption';
@@ -151,8 +153,10 @@ function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): 
 
 
 /** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 02 l.138-140 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
+const CONSTRUCTION_DE_NUEE: Partial<Characteristics> = { 'capacite-de-combat': 10 };
+
 function applySwarmBuild(chars: Characteristics): Characteristics {
-  chars['capacite-de-combat'] += 10;
+  for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) chars[k as keyof Characteristics] += v;
   return chars;
 }
 
@@ -233,22 +237,23 @@ function designateSpec(sk: SkillData, choix: true | string[], seed: string): str
   return pool[makeRNG(hashSeed(seed)).int(0, pool.length - 1)];
 }
 
-/** Compétences du BESTIAIRE — refs structurées `SkillRef` (id + valeur de Test imprimée). Réf. inconnue
- *  du catalogue ignorée (rien d'inventé). `seed` = graine STABLE du porteur : elle rend la désignation
- *  d'un `choix` déterministe par uid (deux projections du même pion désignent la même spécialisation). */
-export function skillsFromBook(list: SkillRef[] | undefined, printedChars: Characteristics, seed: string): SkillInstance[] {
-  const out: SkillInstance[] = [];
-  (list ?? []).forEach((ref, i) => {
+/** Compétences du BESTIAIRE — refs structurées `SkillRef` (id + valeur de Test imprimée), chacune DÉSIGNÉE : un `choix`
+ *  tiré (`designateSpec`), « toutes » déployée sur le pool. Réf. inconnue du catalogue ignorée (rien d'inventé). `seed` =
+ *  graine STABLE du porteur : elle rend la désignation déterministe par uid (deux projections du même pion désignent la
+ *  même spécialisation). */
+export function competencesDesignees(list: readonly SkillRef[] | undefined, seed: string): SkillRefDesignee[] {
+  return (list ?? []).flatMap((ref, i) => {
     const sk = byId('skill', ref.id);
-    if (!sk) return;
-    if (ref.choix === 'toutes') {
-      for (const spec of specPoolOf(sk)) out.push(skillInstance(sk.id, spec, ref.value, printedChars));
-      return;
-    }
+    if (!sk) return [];
+    if (ref.choix === 'toutes') return specPoolOf(sk).map((spec) => ({ id: sk.id, spec, value: ref.value }));
     const spec = ref.choix != null ? designateSpec(sk, ref.choix, `${seed}:${sk.id}:${i}`) : ref.spec;
-    out.push(skillInstance(sk.id, spec, ref.value, printedChars));
+    return [{ id: sk.id, ...(spec === undefined ? {} : { spec }), value: ref.value }];
   });
-  return out;
+}
+
+/** Les Compétences désignées de `list` (`competencesDesignees`), leurs avances lues sur le profil imprimé. */
+export function skillsFromBook(list: readonly SkillRef[] | undefined, printedChars: Characteristics, seed: string): SkillInstance[] {
+  return competencesDesignees(list, seed).map((ref) => skillInstance(ref.id, ref.spec, ref.value, printedChars));
 }
 
 /** Talents d'une créature/statbloc → `TalentInstance[]` (`talentId` + `spec` + `times`), depuis les refs
@@ -421,6 +426,31 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   return combattant;
 }
 
+/** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire pour le porteur `id`, que `statblockToCombatant` rend comme
+ *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » → 0, #2304) ramené au profil de
+ *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods` de ses Traits, `CONSTRUCTION_DE_NUEE`), les
+ *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences désignées pour `id`
+ *  (`competencesDesignees`) à leur valeur sur ce profil ; ses Traits, Talents, sorts et sa dotation, par id. */
+export function statblockDeLaCreature(c: CreatureData, id: string): CustomStatblock {
+  const retire = traitCharMods(c.traits);
+  const nuee = isSwarm(c.traits);
+  if (nuee) for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) retire[k as CharKey] = (retire[k as CharKey] ?? 0) + v;
+  const char: CustomStatblock['char'] = {};
+  for (const k of CHAR_KEYS) char[k] = (c.char[k] ?? 0) - (retire[k] ?? 0);
+  const mouvement = traitPassiveMods(c.traits).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
+  if (typeof c.char.M === 'number') char.M = c.char.M - mouvement;
+  if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, id)) : c.char.B;
+  const skills = competencesDesignees(c.skills, `spec:${id}`);
+  return {
+    type: 'statblock', label: c.label, char, traits: c.traits,
+    ...(skills.length ? { skills: skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id)] ?? 0) })) } : {}),
+    ...(c.talents.length ? { talents: c.talents } : {}),
+    ...(c.spells.length ? { spells: c.spells } : {}),
+    ...(c.trappings.length ? { trappings: c.trappings } : {}),
+    ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
+  };
+}
+
 export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x: number; y: number; z?: number }, appearance?: EntityAppearance, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const poses = sb.traits ?? [];
   const appris = posesApprises(poses, extras);
@@ -516,6 +546,7 @@ function equiperDeLInventaire(
   inventaire: InventaireDAuteur,
   resolveTrapping: TrappingResolver,
   trappings: CreatureData['trappings'] | undefined,
+  traitsImprimes: TraitsDesignes,
   cat: Catalogue,
 ): void {
   const contexte = contexteDeNaissanceDObjet(c, cat);
@@ -552,7 +583,7 @@ function equiperDeLInventaire(
   }
   c.items = armuresRapides([...dotations, ...auteurSeul], cat);
   const deLaFiche = new Set(fiche.items.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0 }, cat);
+  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes }, cat);
   const armeDEquipe = fiche.items.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);
@@ -605,9 +636,10 @@ export function spawnEnemy(
   // Tenue d'auteur (id) → `Combatant.career`, en combat comme en exploration.
   if (a?.tenue) c.career = a.tenue;
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
-  const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : (porteur.presetCreature ?? entreeDe('creatures', porteur.ref, cat))?.trappings;
+  const profil = porteur.presetCreature ?? porteur.statblock ?? entreeDe('creatures', porteur.ref, cat);
+  const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
   if (trappings?.length || c.items?.length || Object.keys(opts?.inventaire ?? {}).length) {
-    equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings, cat);
+    equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings, profil?.traits ?? [], cat);
   }
   if (porteur.parcours) argentDuPnj(c, cat);
   lierLesComposants(c, cat);

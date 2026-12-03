@@ -69,7 +69,7 @@ export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire };
 
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
 const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
-  stepIds(d).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
+  stepIds(d, cat).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
  *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
@@ -218,9 +218,9 @@ export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>
 /** Ce que l'engagement de `d` écrit au roster : le héros (l'id `heroId` conservé en édition, sinon un id neuf de
  *  `idDuRoster`), sa Richesse de départ et le brouillon EXACT, que le roster garde pour rouvrir le héros sans perte et
  *  l'engager de nouveau. */
-export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId?: IdDeHerosDuRoster): RosterEntry {
+export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId: IdDeHerosDuRoster | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RosterEntry {
   const id = heroId ?? idDuRoster('hero');
-  return { hero: { ...buildHero(d, idDuRoster, id), id }, wealth: draftWealth(d).montant, draft: d };
+  return { hero: { ...buildHero(d, idDuRoster, id, cat), id }, wealth: draftWealth(d, 1, cat).montant, draft: d };
 }
 
 /** L'intention qui fait entrer un brouillon engagé au groupe. */
