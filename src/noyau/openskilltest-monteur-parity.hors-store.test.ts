@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runFlow } from './combatEffects';
 import { creerPartie, etatInitialDuJeu, EVT, previsualiserLeTest } from './index';
 import { emptyScene } from './monde/scene';
@@ -10,7 +11,6 @@ import { rollStep } from './rollSeam';
 import { DIFFICULTY_MODIFIERS, type Combatant, type ModLine } from '../engine/types';
 import { clampTarget } from '../engine/tests';
 import { testStatePenalty } from '../engine/conditions';
-import { setRule, resetRule } from '../engine/policy';
 import { battleRng, seedBattleRng } from './battleRng';
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDe, lignesDe } from '../engine/modLine.testkit';
@@ -243,7 +243,6 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
  */
 describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
   beforeEach(() => {
-    resetRule('social-reaction-au-statut');
     banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {} });
   });
 
@@ -268,7 +267,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
   });
 
   it('sous l’option « Réaction au Statut », la ligne DIT l’inversion (label et valeur de la même source)', () => {
-    setRule('social-reaction-au-statut', true);
+    banc.recomposer(catalogueDeTest(livreDe(catalogueDuBanc({ 'social-reaction-au-statut': true }))));
     const h = noble('h1');
     banc.setState({ party: [h] });
     seedBattleRng(1);
@@ -284,7 +283,6 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
       expect(pt.psychMod).toBeUndefined();
     } finally {
       int.mockRestore();
-      resetRule('social-reaction-au-statut');
     }
   });
 

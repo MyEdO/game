@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
@@ -197,7 +197,7 @@ import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
-import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
+import { groupesLabel, refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef as enjeuDuCombat } from '../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
@@ -228,7 +228,7 @@ import { ev, journaliser, type CombatEvent } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
 import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
-import { dataLabel, groupesLabel, type WaterExposureMode } from '../data';
+import { dataLabel, type WaterExposureMode } from '../data';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
@@ -1327,29 +1327,29 @@ function statutDuTest(spec: FlowTest) {
 }
 
 // LDB 08 l.40-46
-const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>): boolean =>
-  statut !== undefined && rule('social-reaction-au-statut');
+const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>, cat: Catalogue): boolean =>
+  statut !== undefined && regle('social-reaction-au-statut', cat);
 
 function preparerLeTestDeScene(
-  s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined,
+  s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
 ) {
   const imposed = options?.impose;
-  const groupes = isSocialTest(spec) && spec.vsGroups?.length ? spec.vsGroups : undefined;
+  const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
   const statut = statutDuTest(spec);
   const ligneStatut = (acteur: Combatant) => statut
-    ? ligneDeStatut(statut.competence, actorStatus(acteur), statut.target, { ...statut, reaction: options?.reaction })
+    ? ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat)
     : undefined;
   const socialMod = groupes || statut
-    ? (c: Combatant) => (groupes ? socialPsychMod(c, groupes) : 0) + (ligneStatut(c)?.value ?? 0)
+    ? (c: Combatant) => (groupes ? socialPsychMod(c, groupes, cat) : 0) + (ligneStatut(c)?.value ?? 0)
     : undefined;
   const admis = (c: Combatant): boolean => !parmi || parmi.includes(c.id);
   const best = imposed
     ? (!imposed.dead ? { actor: imposed } : null)
-    : partyBest(s.party.filter(admis), spec, socialMod);
+    : partyBest(s.party.filter(admis), spec, socialMod, undefined, cat);
   if (!best) return undefined;
   // `parmi` : la `gate` s'est jugée par héros ; la décision se lit sur le testeur retenu, seul. MDG 15 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party });
+  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
@@ -1359,22 +1359,22 @@ function preparerLeTestDeScene(
   // Deux populations DISTINCTES : `living` = qui peut SOUTENIR (`soutiensPossibles`, LDB 12 l.187-196) ; `runners` =
   // qui peut LANCER, dans le groupe engagé (`groupeEnJeu`) ou le porteur imposé. `noSupport` : l.197. L'adjacence se
   // lit sur la file (`adjacentAuMeneur`).
-  const runners = imposed ? [best.actor] : groupeEnJeu(s).filter((c) => admis(c) && peutTenter(c, { skill: spec.skill }));
+  const runners = imposed ? [best.actor] : groupeEnJeu(s).filter((c) => admis(c) && peutTenter(c, { skill: spec.skill }, cat));
   const candidates = runners.map((actor) => {
     const living = soutiensPossibles(s, actor);
     // Soutien (LDB 12 l.187-200) : si CET acteur mène, les AUTRES membres capables l'assistent (+10, plafond
     // Bonus de Carac). Calculé par candidat car le sélecteur laisse le joueur choisir qui lance. `noSupport`
     // (l.197 : maladie/poison/peur/danger) coupe le Soutien à la source ; adjacence (l.196) : `adjacentAuMeneur`.
-    const soutD = spec.noSupport ? null : soutienDetail(living, actor, spec, adjacentAuMeneur(s, actor));
+    const soutD = spec.noSupport ? null : soutienDetail(living, actor, spec, adjacentAuMeneur(s, actor), cat);
     const sout = soutD?.bonus ?? 0;
     // `spec.sense` (vue/ouïe, LDB 18) restreint le malus de Surdité au seul Test de Perception auditif — le
     // Soutien (`sout`, plafonné au Bonus de Carac du meneur) et le mod social ne dépendent pas du sens.
-    const lignesPsy = groupes ? socialPsychLines(actor, groupes) : [];
+    const lignesPsy = groupes ? socialPsychLines(actor, groupes, cat) : [];
     const psychMod = lignesPsy.reduce((total, ligne) => total + ligne.value, 0);
     const ligneDeStatutDuTest = ligneStatut(actor);
     const socialLines = ligneDeStatutDuTest ? [...lignesPsy, ligneDeStatutDuTest] : lignesPsy;
-    const value = testValue(actor, spec, spec.sense) + psychMod + (ligneDeStatutDuTest?.value ?? 0) + sout;
-    const psychLabel = groupes && socialPsychLabel(actor, groupes);
+    const value = testValue(actor, spec, spec.sense, cat) + psychMod + (ligneDeStatutDuTest?.value ?? 0) + sout;
+    const psychLabel = groupes && socialPsychLabel(actor, groupes, cat);
     // Objet catalogué → match par `trappingId` STABLE (id, jamais le libellé).
     const tool = spec.tool ? actor.items?.find((i) => i.trappingId === spec.tool && !i.destroyed) : undefined;
     // Ligne montée par le MONTEUR CANONIQUE (`rollSeam.rollStep`) : la valeur FONDUE se déclare avec ses
@@ -1389,7 +1389,7 @@ function preparerLeTestDeScene(
       ...(soutD ? { soutien: soutD } : {}),
       ...(socialLines.length ? { dansLaValeur: socialLines } : {}),
       pont,
-    });
+    }, cat);
     return {
       id: actor.id, label: nomDe(actor), value,
       // La LIGNE MONTÉE voyage avec le candidat : base NUE + lignes nommées telles que le monteur les
@@ -1397,7 +1397,7 @@ function preparerLeTestDeScene(
       base: line.base, ...(line.mods ? { mods: line.mods } : {}),
       target: line.target, ...(line.clamped != null ? { clamped: line.clamped } : {}),
       psychMod: psychMod || undefined,
-      psychDetail: groupes && psychLabel ? t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes) }) : undefined,
+      psychDetail: groupes && psychLabel ? t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes, cat) }) : undefined,
       itemUid: tool?.uid,
       // Détail du Soutien de CE candidat (il change avec le meneur : le plafond est celui de SA
       // Caractéristique) — porté pour l'affichage, la valeur reste soutenue.
@@ -1412,12 +1412,13 @@ function preparerLeTestDeScene(
 /** La ligne du candidat et la probabilité (0 à 1) de réussite de son d100 naturel.
  *  `undefined` si aucune ligne certaine ne peut être préparée pour ce candidat. */
 export function previsualiserLeTest(
-  s: EtatDeJeu, acteurId: string, noeud: { test: FlowTest },
+  s: EtatDeJeu & Partial<CatalogueDeLaPartie>, acteurId: string, noeud: { test: FlowTest },
 ): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number } | undefined {
   const { test } = noeud;
-  if (test.crewTestType || reactionAuStatutActive(statutDuTest(test))) return undefined;
+  const cat = catalogueDu(s);
+  if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
   const cc = conditionCtxDe(s);
-  const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc));
+  const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc, cat), cat);
   if (!candidats) return undefined;
   const candidat = candidats.candidates.find(({ id }) => id === acteurId);
   if (!candidat) return undefined;
@@ -1449,14 +1450,15 @@ export function openSkillTest(
     porteur?: PorteurDuFlow;
   },
 ): boolean {
-  const reaction = reactionAuStatutActive(statutDuTest(spec)) ? tirerLaReactionAuStatut(battleRng()) : undefined;
+  const cat = get().catalogue;
+  const reaction = reactionAuStatutActive(statutDuTest(spec), cat) ? tirerLaReactionAuStatut(battleRng(), cat) : undefined;
   // MSRC 15 l.149-159.
-  const capricieux = isSocialTest(spec) && spec.vsCapricieux ? tirerLeCapricieux(battleRng()) : undefined;
+  const capricieux = isSocialTest(spec, cat) && spec.vsCapricieux ? tirerLeCapricieux(battleRng(), cat) : undefined;
   const capriciousRoll = capricieux?.roll;
   const capDR = capricieux?.dr ?? 0;
   const impose = opts?.actorId ? actorIn(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;
-  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, { impose, reaction });
+  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
   if (!preparation) return false;
   const { candidates, def, difficulty, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
@@ -1578,7 +1580,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       }
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation.
       const cc = condCtx(get);
-      const parmi = testeursAdmis(get(), node.test, cc);
+      const parmi = testeursAdmis(get(), node.test, cc, get().catalogue);
       if (porteur !== undefined && parmi && !parmi.includes(porteur.heroId)) return after;
       const qui = porteur !== undefined ? { actorId: porteur.heroId, porteur } : parmi ? { parmi } : undefined;
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
@@ -1628,11 +1630,11 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
 }
 
 /** Les héros vivants qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
-function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx): string[] | undefined {
+function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx, cat: Catalogue): string[] | undefined {
   // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
   if (!test.gate && !test.testeur) return undefined;
   return s.party.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
-    && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
+    && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h), catalogue: cat }).joue).map((h) => h.id);
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */

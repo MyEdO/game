@@ -5,9 +5,9 @@
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { Combatant, CharKey } from './types';
-import { psychologies, refLabel, testSkillLabel } from '../data';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t, deElide } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { itemCapability } from './capabilities';
@@ -189,8 +189,8 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  (`combatTestPenalty`) UNE SEULE fois, sans double-compte. = Caractéristique effective + avances + passifs
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
-export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense?: PairedSense): number {
-  return testValue(c, sujet, sense) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease });
+export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease }, cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
@@ -215,24 +215,24 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
  *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Sans `skill` (Test de
  *  Caractéristique), seule la mise hors d'action compte. */
 export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !isOutOfAction(c) && (!sujet.skill || possesses(c, sujet.skill, cat));
+  return !isOutOfAction(c, cat) && (!sujet.skill || possesses(c, sujet.skill, cat));
 }
 
 /** Ce que nomme un refus : le Test d'une Compétence (spécialisation comprise) ou d'une Caractéristique, ou une action. */
 type QuoiRefuse = TestDesigne | { action: string };
-function quoiRefuse(quoi: QuoiRefuse): PlayerText {
-  return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi)) });
+function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
+  return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
  *  (`peutTenter`). LDB 09 l.30. */
-export function refusPersonneNePeutTenter(quoi: QuoiRefuse): PlayerText {
-  return t('refus.personneNePeutTenter', { quoi: quoiRefuse(quoi) });
+export function refusPersonneNePeutTenter(quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  return t('refus.personneNePeutTenter', { quoi: quoiRefuse(quoi, cat) });
 }
 
 /** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`). LDB 09 l.30. */
-export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): PlayerText {
-  return t('refus.nePeutTenter', { qui: nomDe(c), quoi: quoiRefuse(quoi) });
+export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  return t('refus.nePeutTenter', { qui: nomDe(c), quoi: quoiRefuse(quoi, cat) });
 }
 
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
@@ -250,28 +250,28 @@ function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
  *  `socialPsychLabel` (affichage) en dépendent tous deux, donc l'immunité à la Psychologie (LDB 17 l.59,
  *  Détermination) s'y lit UNE fois, par le MÊME prédicat que la Peur/Terreur (`isPsychImmune`) : tant
  *  qu'elle dure, aucun de ces malus ne se manifeste, et l'étiquette disparaît avec lui. */
-function containedSocialPenalty(tester: Combatant, type: string, targetGroups: string[]): boolean {
-  if (isPsychImmune(tester)) return false;
+function containedSocialPenalty(tester: Combatant, type: string, targetGroups: string[], cat: Catalogue): boolean {
+  if (isPsychImmune(tester, undefined, cat)) return false;
   const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
-  const possede = effectivePsychTraits(tester).some((t) => t.type === type && t.cible && vise(t.cible, interlocuteur, 'percu', tester));
+  const possede = effectivePsychTraits(tester, cat).some((t) => t.type === type && t.cible && vise(t.cible, interlocuteur, 'percu', tester, cat));
   if (!possede) return false;
-  const actif = (tester.psychState ?? []).some((p) => p.type === type && p.active && p.cible && vise(p.cible, interlocuteur, 'percu', tester));
+  const actif = (tester.psychState ?? []).some((p) => p.type === type && p.active && p.cible && vise(p.cible, interlocuteur, 'percu', tester, cat));
   return !actif;
 }
 
 /** Les entrées de `psychology.json` qui DÉCLARENT un `containedSocialMod` et dont le malus « contenu »
  *  s'applique à `tester` envers `targetGroups` — SOURCE UNIQUE de la valeur et de l'étiquette : ni −20/−10
  *  ni `animosite`/`prejuge` ne sont écrits dans le moteur (un nouveau Trait le déclare en donnée). */
-function containedSocialEntries(tester: Combatant, targetGroups: string[]): { id: string; label: string; mod: number }[] {
-  return psychologies
-    .filter((p) => p.containedSocialMod != null && containedSocialPenalty(tester, p.id, targetGroups))
+function containedSocialEntries(tester: Combatant, targetGroups: string[], cat: Catalogue): { id: string; label: string; mod: number }[] {
+  return collectionDuCatalogue('psychologies', cat)
+    .filter((p) => p.containedSocialMod != null && containedSocialPenalty(tester, p.id, targetGroups, cat))
     .map((p) => ({ id: p.id, label: p.label, mod: p.containedSocialMod! }));
 }
 
 /** Pénalité de Sociabilité des Traits psy ciblés de `tester` envers les groupes `targetGroups` (LDB 21,
  *  `containedSocialMod`) — cumulable. À consommer sur un Test de Sociabilité ciblé (dialogue/interaction). */
-export function socialPsychMod(tester: Combatant, targetGroups: string[]): number {
-  return containedSocialEntries(tester, targetGroups).reduce((sum, e) => sum + e.mod, 0);
+export function socialPsychMod(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): number {
+  return containedSocialEntries(tester, targetGroups, cat).reduce((sum, e) => sum + e.mod, 0);
 }
 
 /** UNE ligne de mod PAR Trait psy « contenu » qui pèse (LDB 21) — la forme que consomme le monteur de
@@ -279,32 +279,32 @@ export function socialPsychMod(tester: Combatant, targetGroups: string[]): numbe
  *  de SA psychologie — catégorie `psychologies`, celle qui indexe `psychology.json` par id (la
  *  catégorie `psychologie` liste des TRAITS, elle ne résoudrait que par homonymie) — jamais une somme
  *  anonyme : c'est la même donnée que `socialPsychMod` (Σ) et `socialPsychLabel` (texte), par source. */
-export function socialPsychLines(tester: Combatant, targetGroups: string[]): ModLine[] {
-  return containedSocialEntries(tester, targetGroups)
+export function socialPsychLines(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return containedSocialEntries(tester, targetGroups, cat)
     .map((e) => ({ label: e.label, value: e.mod, famille: 'jet' as const, ref: { category: 'psychologies', id: e.id } }));
 }
 
 /** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
-export function socialPsychLabel(tester: Combatant, targetGroups: string[]): string | undefined {
-  const parts = containedSocialEntries(tester, targetGroups).map((e) => `${e.label} ${e.mod < 0 ? '−' : '+'}${Math.abs(e.mod)}`);
+export function socialPsychLabel(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const parts = containedSocialEntries(tester, targetGroups, cat).map((e) => `${e.label} ${e.mod < 0 ? '−' : '+'}${Math.abs(e.mod)}`);
   return parts.length ? parts.join(' · ') : undefined;
 }
 
 /** Un Test (compétence ou caractéristique) relève-t-il de la **Sociabilité** (LDB 21 : malus psy −20/−10) ?
  *  Vrai si la caractéristique sous-jacente est `sociabilite` (Charme, Marchandage, Intimidation, Commérage…). */
-export function isSocialTest(sujet: SujetDuJet): boolean {
-  return caracteristiqueDuSujet(sujet) === 'sociabilite';
+export function isSocialTest(sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return caracteristiqueDuSujet(sujet, cat) === 'sociabilite';
 }
 
 /** La Caractéristique d'un Test : la sienne, ou celle de sa Compétence ; `undefined` sans l'une ni l'autre. */
-function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet): CharKey | undefined {
-  return characteristic ?? (skill ? skillCharKeyById(skill.id) : undefined);
+function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Catalogue): CharKey | undefined {
+  return characteristic ?? (skill ? skillCharKeyById(skill.id, cat) : undefined);
 }
 
 /** Vrai quand un effet actif interdit à `c` la Chance aux Tests de la Caractéristique de `sujet`
  *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
-export function chanceInterdite(c: Combatant, sujet: SujetDuJet): boolean {
-  const car = caracteristiqueDuSujet(sujet);
+export function chanceInterdite(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const car = caracteristiqueDuSujet(sujet, cat);
   return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
 }
 
@@ -363,9 +363,10 @@ export function bestSkilledOption<T>(
   actor: Combatant,
   options: readonly T[],
   testsDe: (option: T) => readonly TestDesigne[],
+  cat: Catalogue = catalogueDuProcessus(),
 ): { option: T; value: number } | null {
   const tentables = options.flatMap((option) => {
-    const b = bestForTests([actor], testsDe(option));
+    const b = bestForTests([actor], testsDe(option), undefined, cat);
     return b ? [{ option, value: b.value }] : [];
   });
   return maxBy(tentables, (x) => x.value)?.item ?? null;
@@ -389,10 +390,10 @@ export interface SupportDetail {
  *  La provenance ne porte QUE des ids : le moteur est pur, et le NOM se résout au RENDU (couture
  *  unique) — un résolveur à fournir par appelant s'oublie, et l'écran affiche
  *  alors l'id brut (recette B3a). */
-export function soutienMod(support?: SupportDetail): ModLine | undefined {
+export function soutienMod(support: SupportDetail | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
   if (!support || support.count <= 0) return undefined;
   return {
-    label: refLabel('regles', RULE_REF.soutien),
+    label: refLabel('regles', RULE_REF.soutien, undefined, cat),
     value: support.bonus,
     famille: 'jet',
     ref: RULE_REF.soutien,
@@ -404,8 +405,8 @@ export function soutienMod(support?: SupportDetail): ModLine | undefined {
  *  AFFICHÉE redevient celle du meneur seul et le Soutien reprend sa place de ligne de mod. SOURCE
  *  UNIQUE du geste « base = value − Soutien » que chaque surface soutenue réécrivait (Activité,
  *  Dissipation, Rechargement d'Arme d'équipe, Test de scène, étape de cascade, récap de voyage). */
-export function supportSplit(value: number, support?: SupportDetail): { base: number; mods: ModLine[] } {
-  const m = soutienMod(support);
+export function supportSplit(value: number, support: SupportDetail | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { base: number; mods: ModLine[] } {
+  const m = soutienMod(support, cat);
   return { base: value - (m?.value ?? 0), mods: m ? [m] : [] };
 }
 
@@ -435,7 +436,7 @@ export function testValueSplit(
   opts: { support?: SupportDetail; sujet?: SujetContextualise; sense?: PairedSense; fused?: number } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { base: number; mods: ModLine[]; exact: boolean } {
-  const sup = supportSplit(value, opts?.support);
+  const sup = supportSplit(value, opts?.support, cat);
   const sujet = opts?.sujet;
   // Rien à décomposer (côté MONDE, Test sans compétence ni caractéristique) : la valeur EST la base,
   // il n'y a aucune reconstruction à rater.
@@ -530,7 +531,7 @@ export function soutienBonus(
 export function bestAssistedOption(
   crew: Combatant[],
   tests: readonly TestDesigne[],
-  meneur?: Combatant,
+  meneur: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value: number; test: TestDesigne; support: SupportDetail } | null {
   // Chaque Test est résolu en Soutien sur TOUT l'équipage `crew`, mené par `meneur` quand le geste le

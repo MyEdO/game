@@ -1,15 +1,12 @@
 /** LDB 08. */
 import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status } from './money';
-import { rule } from './policy';
 import { rollDice, type RNG } from './dice';
 import { findTableEntry } from './tables';
-import capricieuxJson from '../data/tableau-capricieux.json';
-import reactionAuStatutJson from '../data/reaction-au-statut.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
+import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as capricieux from '../data/schemas/defs/tableau-capricieux';
 import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
@@ -102,41 +99,34 @@ export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
 }
 
-/** La table Capricieux VIVANTE (MSRC 15 l.149-159) — la collection que le Codex édite (`tableauCapricieux`, `data/overrides.ts`). */
-type LigneDuCapricieux = RangeeDe<typeof capricieux>;
-export const TABLE_DU_CAPRICIEUX: LigneDuCapricieux[] = rangeesDe<typeof capricieux>(capricieuxJson);
-/** Le dé de la table Capricieux, lu sur sa table. */
-export const deDuCapricieux = () => deDeTirageDe<typeof capricieux>(capricieuxJson);
-
 /** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
-export function tirerLeCapricieux(rng: RNG): { roll: number; dr: number } {
-  const roll = rollDice(deDuCapricieux(), rng);
-  return { roll, dr: findTableEntry(TABLE_DU_CAPRICIEUX, roll).dr };
+export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {
+  const roll = rollDice(deDeTirageDe<typeof capricieux>(cat['tableau-capricieux.json'] ?? []), rng);
+  return { roll, dr: findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), roll).dr };
 }
 
-/** La table de Réaction au Statut VIVANTE (LDB 08 l.38-46) — la collection que le Codex édite (`reactionAuStatut`). */
 type LigneDeReactionAuStatut = RangeeDe<typeof reactionAuStatut>;
-export const TABLE_DE_REACTION_AU_STATUT: LigneDeReactionAuStatut[] = rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson);
 
 /** L'issue d'un tirage de Réaction au Statut. */
 export type IssueDeReaction = LigneDeReactionAuStatut['issue'];
 
 /** Un tirage sur la table de Réaction au Statut (LDB 08 l.40-46) : l'issue de sa rangée. PUR. */
-export function tirerLaReactionAuStatut(rng: RNG): IssueDeReaction {
-  return findTableEntry(TABLE_DE_REACTION_AU_STATUT, rollDice(deDeTirageDe<typeof reactionAuStatut>(reactionAuStatutJson), rng)).issue;
+export function tirerLaReactionAuStatut(rng: RNG, cat: Catalogue = catalogueDuProcessus()): IssueDeReaction {
+  const roll = rollDice(deDeTirageDe<typeof reactionAuStatut>(cat['reaction-au-statut.json'] ?? []), rng);
+  return findTableEntry(collectionDuCatalogue('reactionAuStatut', cat), roll).issue;
 }
 
 type IdDeCompetence = NonNullable<FlowTest['skill']>['id'];
 type AvisSurLeStatut = FlowTest['avisSurLeStatut'];
-type ModDeBase = (actor: Status, target: Status, mendicite: boolean) => number;
+type ModDeBase = (actor: Status, target: Status, mendicite: boolean, cat: Catalogue) => number;
 
 const PAS_DU_STATUT = 10;
 
 const MOD_DE_BASE_DU_STATUT = {
   /** LDB 08 l.57/63. */
-  charme: (actor, target, mendicite) => {
+  charme: (actor, target, mendicite, cat) => {
     if (mendicite) return PAS_DU_STATUT;
-    const ecart = rule('social-statut-meme-echelon') ? ecartDeStatut(actor, target) : ecartDEchelon(actor, target);
+    const ecart = regle('social-statut-meme-echelon', cat) ? ecartDeStatut(actor, target) : ecartDEchelon(actor, target);
     return ecart === 0 ? 0 : Math.sign(ecart) * PAS_DU_STATUT;
   },
   /** LDB 08 l.73. */
@@ -154,12 +144,12 @@ export function estUneCompetenceDeStatut(id: IdDeCompetence | undefined): id is 
 }
 
 /** LDB 08 l.44-46/59. */
-const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: CompetenceDeStatut, avis: AvisSurLeStatut) => number> = {
+const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: CompetenceDeStatut, avis: AvisSurLeStatut, cat: Catalogue) => number> = {
   'braver-le-statut': () => 0,
   'reactions-classiques': (base) => base,
-  'opinions-extremes': (base, competence, avis) => {
+  'opinions-extremes': (base, competence, avis, cat) => {
     if (competence === 'charme') return base === 0 ? 0 : -base;
-    const avisEffectif = avis ?? rule('social-opinions-extremes-avis-par-defaut');
+    const avisEffectif = avis ?? regle('social-opinions-extremes-avis-par-defaut', cat);
     if (avisEffectif === 'favorable') return base + PAS_DU_STATUT;
     if (avisEffectif === 'hostile') return base - PAS_DU_STATUT;
     return base;
@@ -172,11 +162,13 @@ export function ligneDeStatut(
   actor: Status,
   target: Status,
   { begging, reaction, avisSurLeStatut }: Pick<FlowTest, 'begging' | 'avisSurLeStatut'> & { reaction?: IssueDeReaction } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): ModLine | undefined {
-  const mendicite = competence === 'charme' && !!begging && rule('social-mendicite-statut')
+  const mendicite = competence === 'charme' && !!begging && regle('social-mendicite-statut', cat)
     && actor.tier === 'bronze' && target.tier === 'argent';
-  const base = MOD_DE_BASE_DU_STATUT[competence](actor, target, mendicite);
-  const value = reaction ? MOD_SOUS_LA_REACTION[reaction](base, competence, avisSurLeStatut) : base;
+  const calculerLaBase: ModDeBase = MOD_DE_BASE_DU_STATUT[competence];
+  const base = calculerLaBase(actor, target, mendicite, cat);
+  const value = reaction ? MOD_SOUS_LA_REACTION[reaction](base, competence, avisSurLeStatut, cat) : base;
   if (!value) return undefined;
 
   const ecart = ecartDeStatut(actor, target);

@@ -5,7 +5,7 @@ import { formatDice, totalDuDe, type DiceSpec } from './dice';
  * Lecture PARTAGÉE d'une rangée par fourchette `[min, max]`, bornes incluses.
  * Signale le jet qui ne tombe dans aucune rangée.
  */
-export function findTableEntry<T extends { min: number; max: number }>(table: T[], roll: number): T {
+export function findTableEntry<T extends { min: number; max: number }>(table: readonly T[], roll: number): T {
   return garanti(table.find((e) => roll >= e.min && roll <= e.max), roll, 'rangée de table');
 }
 
