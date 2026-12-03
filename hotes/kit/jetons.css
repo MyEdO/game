@@ -1,0 +1,48 @@
+/* La tête du kit d'interface web commun (#5220, #5236) : polices, jetons de teinte, remise à zéro, matières. Seule
+   source de chacun : `kit.css` l'importe, la feuille des maquettes aussi
+   (`hotes/godot/cibles/propositions/sources/gestes.css`) ; cotes et teintes dans
+   `hotes/godot/cibles/propositions/kit.md`. Ses polices sont sous `polices/`, avec leurs licences. */
+@font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
+@font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
+@font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}
+@font-face{font-family:"Fell";src:url(polices/IMFeENit28P.ttf);font-style:italic}
+@font-face{font-family:"Spectral";src:url(polices/Spectral-Regular.ttf)}
+@font-face{font-family:"Spectral";src:url(polices/Spectral-Italic.ttf);font-style:italic}
+@font-face{font-family:"Spectral";src:url(polices/Spectral-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Chiffres";src:url(polices/OpenSans-SemiBold.ttf);font-weight:600}
+:root{
+  --creme:#e9dcc0; --creme-2:#c9b995; --encre:#2a1d12; --encre-2:#5a4530;
+  --or:#e2c06a; --or-sombre:#8a6a26; --cire:#9c2a1a; --cire-clair:#c8452c;
+  --bois:#2a1a10; --fer:#1a1917;
+  --ivoire:#f3e6c6; --or-eclat:#f3dc93; --or-moyen:#c39c44; --laiton:#a8842f; --laiton-ombre:#4a3410;
+  --sepia:#3a1a10; --rouille:#5a2a12; --chene:#3b2718; --chene-nuit:#1b100a; --lit:#0d0806;
+  --fer-clair:#3a3833; --fer-eclat:#4a4740; --fer-mat:#26231f; --fer-sombre:#131210; --eteint:#8d8474;
+  --cire-sombre:#5a130b; --sang:#7c1f14; --encre-cire:#3a0c06; --lie:#5b1d14; --lie-sombre:#3c110b;
+  --cire-creux:rgba(60,10,5,.45); --cire-reflet:rgba(255,170,140,.35);
+  --vert-clair:#86a35a; --vert:#4c6a30; --vert-sombre:#22361a; --vert-creux:rgba(15,35,8,.45); --vert-reflet:rgba(210,240,170,.35);
+  --empreinte-clair:#bfa97a; --empreinte:#a08a5c; --empreinte-sombre:#7a6540;
+  --parchemin-clair:#e6d5ad; --parchemin:#d6c196; --parchemin-sombre:#b89f6e;
+  --toile-clair:#d9c69b; --toile:#a58d62; --toile-sombre:#6d5a3c;
+  --carte-parchemin:#e6d5ad; --carte-terre:#b3b06e; --carte-encre:#1f1a1c; --carte-pin-clair:#5d7a45; --carte-pin-sombre:#33502f; --carte-feuillu-clair:#93ab5c; --carte-feuillu-sombre:#5f7f3e; --carte-herbe-clair:#b3b06e; --carte-herbe-sombre:#84894e; --carte-bois-clair:#9a7648; --carte-bois-sombre:#5e4329; --carte-roche-clair:#bdb7a6; --carte-roche:#928c7c; --carte-roche-sombre:#5c574b; --carte-neige:#f6f1e4; --carte-neige-sombre:#b7c0c3; --carte-eau-clair:#9cc0c4; --carte-eau-sombre:#5d8794; --carte-mur-clair:#efe2c2; --carte-mur-sombre:#b5a383; --carte-toit-clair:#b5472f; --carte-toit-sombre:#7a2a1e; --carte-ardoise-clair:#727988; --carte-ardoise-sombre:#454a59; --carte-or:#e2c06a;
+  --ennemi-clair:#9a4030; --ennemi:#6a2015; --ennemi-sombre:#2e0c08;
+  --pnj-clair:#8f8672; --pnj:#5f5747; --pnj-sombre:#37322a;
+  --buste:#2a1f17; --buste-ennemi:#170a08; --buste-pnj:#14100c; --chevelure:#1c1410; --sanguine:#8f2a1a; --sanguine-voile:rgba(143,42,26,.25);
+  --clou-clair:#a39c8c; --clou:#33302a; --clou-sombre:#0a0908;
+  --contour:#150d04; --filet-or:rgba(226,192,106,.35); --filet-or-vif:rgba(226,192,106,.8);
+  --filet-encre:rgba(60,40,20,.45); --trait-encre:rgba(60,40,20,.7); --filet-creme:rgba(201,185,149,.45);
+  --halo:rgba(255,214,140,.5); --halo-vif:rgba(255,214,140,.75); --halo-ennemi:rgba(224,85,58,.6);
+  --reflet:rgba(255,220,160,.12); --reflet-vif:rgba(255,245,200,.7); --voile:rgba(255,245,215,.25); --voile-fort:rgba(255,248,222,.55);
+  --brou:rgba(70,40,10,.5); --ombre:rgba(0,0,0,.6); --ombre-forte:rgba(0,0,0,.8); --noir:#000;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--noir)}
+
+/* matières */
+.bois{background-color:var(--bois);background-image:var(--tex-bois),linear-gradient(180deg,var(--chene) 0%,var(--bois) 55%,var(--chene-nuit) 100%);background-blend-mode:multiply,normal}
+.parchemin{background-color:var(--parchemin);background-image:var(--tex-parchemin),radial-gradient(120% 90% at 50% 40%,var(--parchemin-clair) 0%,var(--parchemin) 55%,var(--parchemin-sombre) 100%);background-blend-mode:multiply,normal;color:var(--encre)}
+.laiton{background:linear-gradient(135deg,var(--laiton-ombre) 0%,var(--laiton) 22%,var(--or-eclat) 45%,var(--or-moyen) 62%,var(--laiton-ombre) 100%)}
+.fer{background:linear-gradient(135deg,var(--fer-clair) 0%,var(--fer-sombre) 40%,var(--fer-eclat) 55%,var(--fer-sombre) 100%)}
+.gothique{font-family:"Grenze Gotisch",serif;font-weight:600;letter-spacing:.3px}
+.rubrique{font-family:"Fell SC",serif;letter-spacing:1.1px}
+.chiffres{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px}
+.ombre{text-shadow:0 1px 2px var(--noir),0 0 10px var(--ombre-forte),0 0 22px var(--ombre-forte)}

@@ -245,8 +245,8 @@ Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/sa
 
 ## Sources des propositions
 
-Chaque proposition a sa source HTML, CSS et JS sous `propositions/sources/<famille>/`, polices communes sous
-`propositions/sources/polices/` (OFL). Une image se refait depuis sa source, jamais à la main :
+Chaque proposition a sa source HTML, CSS et JS sous `propositions/sources/<famille>/`, polices communes, celles du
+kit commun `hotes/kit/polices/` (OFL). Une image se refait depuis sa source, jamais à la main :
 `node propositions/sources/rendre.mjs <chemin absolu du .html> <sortie.png> [échelle]`, sous Playwright, dépendance de
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
 que pose `npx playwright install chromium` (vue 1707 × 780, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : une page lie par chemin relatif le socle
@@ -255,7 +255,8 @@ qu'elle prolonge, et une pièce neuve s'ajoute à ce socle plutôt que dans une 
 `commerce` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
 `combat-suite` et le combat naval de `voyage`. `accueil-et-systeme`, que prolonge `outils`, garde sa propre feuille
 commune. Deux socles de gestes se posent sur les trois, et aucune famille n'en recopie une pièce. Le kit
-(`gestes.css`, `gestes.js`, que toute page charge avant son socle) : la définition unique de chaque pièce d'interface,
+(`gestes.css`, `gestes.js`, que toute page charge avant son socle ; `gestes.css` importe la tête du kit commun,
+`hotes/kit/jetons.css`) : la définition unique de chaque pièce d'interface,
 cotes et signatures dans `propositions/kit.md`, chacune posée à chaque taille et dans chaque état sur la planche
 (`sources/kit/planche-*.html`). Le jet
 (`combat/jet.css`, `jet.js`) : le bandeau du bas, ses camps et son verdict, le testeur et les réglages d'avant le dé,
