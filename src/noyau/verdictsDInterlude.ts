@@ -4,25 +4,23 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import { positionDuGroupe } from './compagnies';
-import {
-  ACTIVITIES,
-  combatStakeRef,
-  findCareerById,
-  type CatalogStake,
-  findSpellById,
-  findTalentById,
-  findTrappingById,
-  findTrappingEnVente,
-  levelsForCareer,
-  offertSousSonEffet,
-  refLabel,
-  type TrappingData,
-} from '../data';
+import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { findTrappingEnVente } from '../data/schemas/catalogue/objets';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, offertASonEdition as offertSousLeCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  entreeDe,
+  offertASonEdition as offertSousLeCatalogue,
+  offertSousSonEffet,
+  regle,
+  type Catalogue,
+} from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
@@ -38,7 +36,6 @@ import { buildWeapon } from '../engine/items';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
 import { RULE_REF } from '../engine/ruleRefs';
-import { effectiveEntry } from '../engine/variants';
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
@@ -145,17 +142,17 @@ export function offreDe(s: Pick<Jeu, 'interlude'>, heroId: string, activiteId: s
 export function refusDeRetrait(s: EtatDeComposition, depotId: IdDeDepot): string | null {
   const dep = (s.bank ?? []).find((d) => d.uid === depotId);
   if (!dep) return null;
-  const mecenat = dep.kind === 'mecenat' ? activiteDeMecenat() : undefined;
+  const mecenat = dep.kind === 'mecenat' ? activiteDeMecenat(catalogueDu(s)) : undefined;
   if (mecenat) return refusDOuvertureDActivite(s, dep.heroId, mecenat, { depotId });
   return dep.kind === 'planque' ? refusAvantLesActivites(s, dep.heroId) : refusDActivite(s, dep.heroId);
 }
 
 /** L'Activité de Mécénat, variante d'Opération bancaire. ACE 12 l.45-49 */
-const activiteDeMecenat = (): ActivityDef | undefined => ACTIVITIES.find((a) => a.resolver === 'mecenat');
+const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'mecenat');
 
 /** Classe du héros, `id` STABLE (`ClassData.id`) — les ops d'intermède visent une Classe par id. */
-export function heroClass(h: Combatant): string {
-  return findCareerById(h.career ?? '')?.class.id ?? '';
+export function heroClass(h: Combatant, cat: Catalogue = catalogueDuProcessus()): string {
+  return entreeDe('careers', h.career, cat)?.class.id ?? '';
 }
 
 /** La table d'événements d'intermède `tableId` (`tables.json`), lue à l'appel (une édition au Codex s'y voit). */
@@ -170,16 +167,16 @@ export function evenementDuJet(tableId: string, jet: number, cat: Catalogue = ca
 
 /** L'enjeu du tirage sur la table d'intermède `tableId` (`enjeu`) : son texte et la règle dont la table est l'outil.
  *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export function enjeuDuTirage(tableId: string): CatalogStake {
-  const { key } = garanti(tableDIntermede(tableId).enjeu, tableId, 'enjeu du tirage');
+export function enjeuDuTirage(tableId: string, cat: Catalogue = catalogueDuProcessus()): CatalogStake {
+  const { key } = garanti(tableDIntermede(tableId, cat).enjeu, tableId, 'enjeu du tirage');
   return { key: { ...key } };
 }
 
 /** La conséquence de la rangée `ev` (`consequence`), chacun de ses Tests enjeué à SA rangée (`effectTableRows`) quand
  *  il ne porte pas déjà le sien ; `undefined` sans conséquence. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }): Flow | undefined {
+export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }, cat: Catalogue = catalogueDuProcessus()): Flow | undefined {
   if (!ev.consequence) return undefined;
-  const enjeu = combatStakeRef('interlude-rangee-test', { entryId: garanti(ev.id, 'rangée à conséquence', 'id de rangée') });
+  const enjeu = combatStakeRef('interlude-rangee-test', { entryId: garanti(ev.id, 'rangée à conséquence', 'id de rangée') }, cat);
   return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
 }
 
@@ -211,13 +208,13 @@ function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Je
 }
 
 /** Le modificateur vise-t-il la Classe du héros (sans `classes`, toutes) ? */
-const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant): boolean => !m.classes || m.classes.includes(heroClass(h));
+const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Catalogue): boolean => !m.classes || m.classes.includes(heroClass(h, cat));
 
 /** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros, et leur pourcentage cumulé : chacun
  *  vise le gain de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 */
 export function revenusDeLaPeriode(s: EtatDInterlude, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
   const h = s.party.find((x) => x.id === heroId);
-  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h) && (!m.carrieres || m.carrieres.some((c) => c === h.career))) : [];
+  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && (!m.carrieres || m.carrieres.some((c) => c === h.career))) : [];
   return { effets, pct: effets.reduce((n, e) => n + (e.pct ?? 0), 0) };
 }
 
@@ -230,7 +227,7 @@ export function standingDesRevenus(s: EtatDInterlude, heroId: string): number {
  *  l.99, l.111, l.135 */
 export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, activiteId: string): Extract<ModificateurDIntermede, { op: 'modificateurDActivite' }>[] {
   const h = s.party.find((x) => x.id === heroId);
-  return h ? modificateursDuGenre(s, heroId, 'modificateurDActivite').filter((m) => m.activites.some((a) => a === activiteId) && viseLaClasse(m, h)) : [];
+  return h ? modificateursDuGenre(s, heroId, 'modificateurDActivite').filter((m) => m.activites.some((a) => a === activiteId) && viseLaClasse(m, h, catalogueDu(s))) : [];
 }
 
 /** Le pourcentage cumulé que la période ajoute au prix du tuteur de l'Activité `activiteId` pour la Compétence ou le
@@ -245,7 +242,7 @@ export function pctDuTuteur(s: EtatDInterlude, heroId: string, activiteId: strin
  *  LDB 22 l.32 */
 function depotsPermis(s: EtatDInterlude, heroId: string): readonly GenreDeDepot[] | undefined {
   const h = s.party.find((x) => x.id === heroId);
-  const restrictions = h ? modificateursDuGenre(s, heroId, 'depotsRestreints').filter((m) => viseLaClasse(m, h)) : [];
+  const restrictions = h ? modificateursDuGenre(s, heroId, 'depotsRestreints').filter((m) => viseLaClasse(m, h, catalogueDu(s))) : [];
   return restrictions.length ? restrictions.reduce<readonly GenreDeDepot[]>((g, m) => g.filter((x) => m.genres.includes(x)), ['investir', 'planque', 'mecenat']) : undefined;
 }
 
@@ -253,7 +250,7 @@ function depotsPermis(s: EtatDInterlude, heroId: string): readonly GenreDeDepot[
  *  chronique ; le geste et l'écran lisent `refusDeRevenus`. LDB 22 l.32, l.64, l.72, l.111, l.123 */
 export function blocageDeRevenus(s: EtatDInterlude, heroId: string): string | null {
   const h = s.party.find((x) => x.id === heroId);
-  const bloquant = h && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, h));
+  const bloquant = h && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, h, catalogueDu(s)));
   return h && bloquant ? t('if.incomeBlocked', { name: nomDe(h), event: libelleDuModificateur(bloquant) }) : null;
 }
 
@@ -268,7 +265,7 @@ export function depotsDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): { 
 export function refusDeRevenus(s: EtatDInterlude, heroId: string): string | null {
   const h = s.party.find((x) => x.id === heroId);
   return refusDActivite(s, heroId) ?? blocageDeRevenus(s, heroId)
-    ?? (h && !voiesDeGain(h).length ? t('if.sansCompetenceDeGain', { name: nomDe(h) }) : null);
+    ?? (h && !voiesDeGain(h, catalogueDu(s)).length ? t('if.sansCompetenceDeGain', { name: nomDe(h) }) : null);
 }
 
 const herosDe = (s: EtatDInterlude, heroId: string): Combatant | undefined => s.party.find((h) => h.id === heroId);
@@ -280,10 +277,10 @@ export function refusDArtisanat(s: EtatDInterlude, heroId: string, trappingId?: 
   const refus = refusAvantLesActivites(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
-  if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: findTrappingById(h.craft.trappingId)?.label ?? h.craft.trappingId });
+  if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: entreeDe('trappings', h.craft.trappingId, catalogueDu(s))?.label ?? h.craft.trappingId });
   if (!metierOf(h)) return t('if.craftNoSkill', { name: nomDe(h) });
   if (trappingId == null) return null;
-  const tr = findTrappingEnVente(trappingId);
+  const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
   const spec = craftSpecOf(tr);
   if (!spec) return t('trade.craftRefused', { reason: outOfTradeReason(tr.label) });
@@ -295,8 +292,8 @@ export const recetteDe = (def: Pick<ActivityDef, 'recettes'>, resultat: string) 
   Object.entries(def.recettes ?? {}).find(([id]) => id === resultat)?.[1];
 
 /** Le prix cumulé des `composants`, en sous de cuivre (`prixDeLaFiche`). CRB 048 l.169-170 */
-const prixDesComposants = (composants: readonly string[]): number =>
-  composants.reduce((n, c) => n + toBrass(prixDeLaFiche(garanti(findTrappingById(c), c, 'composant d’invention')) ?? fromBrass(0)), 0);
+const prixDesComposants = (composants: readonly string[], cat: Catalogue): number =>
+  composants.reduce((n, c) => n + toBrass(prixDeLaFiche(garanti(entreeDe('trappings', c, cat), c, 'composant d’invention'), undefined, cat) ?? fromBrass(0)), 0);
 
 /** L'invention planifiée d'un héros : la Trapping produite et ce que coûte sa Construction, en sous de cuivre, par
  *  l'Artisanat (matériaux) ou par la Commission. CRB 048 l.169-170 */
@@ -304,19 +301,19 @@ export interface InventionPlanifiee { resultat: string; materiaux: number; comma
 
 /** L'invention que `h` a planifiée (`craft.etape` `pret`), lue à l'Activité d'invention de son édition ; `undefined`
  *  sans plan achevé. CRB 048 l.165-170 */
-export function inventionPlanifiee(h: Combatant): InventionPlanifiee | undefined {
+export function inventionPlanifiee(h: Combatant, cat: Catalogue = catalogueDuProcessus()): InventionPlanifiee | undefined {
   if (h.craft?.etape !== ETAPES_D_INVENTION.pret) return undefined;
-  const def = activiteDuVerbe(h, 'invention');
+  const def = activiteDuVerbe(h, 'invention', cat);
   const composants = def && recetteDe(def, h.craft.trappingId);
   if (!composants || !def.materiauxDeConstruction || !def.commandeDeConstruction) return undefined;
-  const prix = prixDesComposants(composants);
+  const prix = prixDesComposants(composants, cat);
   return { resultat: h.craft.trappingId, materiaux: def.materiauxDeConstruction * prix, commande: def.commandeDeConstruction * prix };
 }
 
 /** Le prix de la Commande de la Trapping `t` par `h`, en sous de cuivre : celui de la Construction de son invention
  *  planifiée, sinon son prix listé. LDB 23 l.182 ; CRB 048 l.170 */
-export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price'>): number {
-  const inv = inventionPlanifiee(h);
+export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price'>, cat: Catalogue = catalogueDuProcessus()): number {
+  const inv = inventionPlanifiee(h, cat);
   return inv?.resultat === t.id ? inv.commande : toBrass(priceToMoney(t.price));
 }
 
@@ -326,7 +323,7 @@ function refusDInvention(s: EtatDeDepot, heroId: string, def: ActivityDef, resul
   const refus = refusDeLActivite(s, heroId, def);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
-  if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: findTrappingById(h.craft.trappingId)?.label ?? h.craft.trappingId });
+  if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: entreeDe('trappings', h.craft.trappingId, catalogueDu(s))?.label ?? h.craft.trappingId });
   return resultat === undefined || recetteDe(def, resultat) ? null : t('if.trappingUnknown', { id: resultat });
 }
 
@@ -334,7 +331,7 @@ function refusDInvention(s: EtatDeDepot, heroId: string, def: ActivityDef, resul
  *  invention de l'édition, puis des matériaux hors de la bourse. CRB 048 l.169 */
 function refusDeConstruction(s: EtatDeDepot, heroId: string): string | null {
   const h = herosDe(s, heroId);
-  const inv = h && inventionPlanifiee(h);
+  const inv = h && inventionPlanifiee(h, catalogueDu(s));
   const refus = refusDActivite(s, heroId);
   if (refus || !h) return refus;
   if (!inv) return t('if.craftNone', { name: nomDe(h) });
@@ -343,9 +340,9 @@ function refusDeConstruction(s: EtatDeDepot, heroId: string): string | null {
 
 /** Refus d'un Talent qu'Apprentissage particulier ne peut pas enseigner au héros : inconnu, ou hors de
  *  `learnableTalents`. LDB 23 l.68 */
-function refusDuTalentAApprendre(h: Combatant, talentId: string): string | null {
-  if (!findTalentById(talentId)) return t('if.talentUnknown', { id: talentId });
-  return learnOptionOf(h, talentId) ? null : t('if.talentNonApprenable', { name: nomDe(h), label: refLabel('talents', { id: talentId }) });
+function refusDuTalentAApprendre(h: Combatant, talentId: string, cat: Catalogue): string | null {
+  if (!entreeDe('talents', talentId, cat)) return t('if.talentUnknown', { id: talentId });
+  return learnOptionOf(h, talentId, cat) ? null : t('if.talentNonApprenable', { name: nomDe(h), label: refLabel('talents', { id: talentId }, undefined, cat) });
 }
 
 /** Refus d'un Apprentissage particulier AVANT le tirage du tuteur : Activité, Talent à apprendre, PX, puis
@@ -355,15 +352,16 @@ export function refusDApprentissage(s: EtatDInterlude, heroId: string, talentId:
   const refus = refusDActivite(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
-  const opt = learnOptionOf(h, talentId);
-  if (!opt) return refusDuTalentAApprendre(h, talentId);
+  const cat = catalogueDu(s);
+  const opt = learnOptionOf(h, talentId, cat);
+  if (!opt) return refusDuTalentAApprendre(h, talentId, cat);
   return refusDePx(h, opt.xpCost) ?? refusDeBourse(h, fromBrass(opt.tutorMinBrass), 'if.tuteurMinKo');
 }
 
 /** L'option d'Entraînement (`entrainementOptions`) de clé `cle` (`cleDEntrainement`), ou `undefined` : hors carrière
  *  seulement. */
-export function optionDEntrainement(h: Combatant, cle: IdDEntrainement): EntrainementOption | undefined {
-  return entrainementOptions(h).find((o) => cleDEntrainement(o) === cle);
+export function optionDEntrainement(h: Combatant, cle: IdDEntrainement, cat: Catalogue = catalogueDuProcessus()): EntrainementOption | undefined {
+  return entrainementOptions(h, cat).find((o) => cleDEntrainement(o) === cle);
 }
 
 /** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au
@@ -381,9 +379,9 @@ export function refusDEntrainement(s: EtatDInterlude, heroId: string, cle: IdDEn
   const refus = refusDActivite(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
-  const opt = optionDEntrainement(h, cle);
+  const opt = optionDEntrainement(h, cle, catalogueDu(s));
   if (!opt) return t('if.entrainementUnknown', { name: nomDe(h) });
-  return refusDExpert(s, h, activiteDuVerbe(h, 'entrainement'), opt.advanced)
+  return refusDExpert(s, h, activiteDuVerbe(h, 'entrainement', catalogueDu(s)), opt.advanced)
     ?? refusDePx(h, opt.xpCost) ?? refusDeBourse(h, fromBrass(opt.tutorMinBrass), 'if.tuteurMinKo');
 }
 
@@ -393,12 +391,12 @@ export function refusDEntrainement(s: EtatDInterlude, heroId: string, cle: IdDEn
  *  volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 */
 export function refusDeCommande(s: EtatDInterlude, heroId: string, trappingId: string): string | null {
   const h = herosDe(s, heroId);
-  const def = h && activiteDuVerbe(h, 'commande');
+  const def = h && activiteDuVerbe(h, 'commande', catalogueDu(s));
   const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def) : 1) ?? (h ? refusDExpert(s, h, def, false) : null);
   if (refus || !h) return refus;
-  const inv = inventionPlanifiee(h);
+  const inv = inventionPlanifiee(h, catalogueDu(s));
   if (inv?.resultat === trappingId) return refusDeBourse(h, fromBrass(inv.commande), 'if.orderTooExpensive');
-  const tr = findTrappingEnVente(trappingId);
+  const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
   const block = orderBlockOf(tr);
   if (block === 'sans-prix') return t('trade.orderRefused', { reason: outOfTradeReason(tr.label) });
@@ -432,9 +430,9 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   if (depotsPermis(s, heroId)?.includes(kind) === false) return t('if.depotRestreint', { name: nomDe(h) });
-  if (kind === 'investir' && actorStatus(h).tier === 'bronze') return t('if.bankTierKo', { name: nomDe(h) });
+  if (kind === 'investir' && actorStatus(h, catalogueDu(s)).tier === 'bronze') return t('if.bankTierKo', { name: nomDe(h) });
   if (kind === 'mecenat') {
-    const def = activiteDeMecenat();
+    const def = activiteDeMecenat(catalogueDu(s));
     if (!def || !activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return t('if.mecenatHorsLieu');
     const min = toBrass(toMoney(def.minInvest ?? {}));
     if (montant < min) return t('if.mecenatMin', { min: formatMoney(fromBrass(min)) });
@@ -464,14 +462,14 @@ export interface CiblesDActivite {
   traitsPsy: TraitPsyChoisissable[];
 }
 
-export function ciblesDActivite(h: Combatant, def: ActivityDef): CiblesDActivite {
+export function ciblesDActivite(h: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): CiblesDActivite {
   const items = h.items ?? [];
   return {
     armes: def.resolver === 'masterWeapon'
       ? items.filter((i) => (i.kind === 'melee' || i.kind === 'distance') && i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
     artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? items.filter((i) => i.identified === false) : [],
-    sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h).filter((x) => x.cost > 0) : [],
+    sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0) : [],
     traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
   };
 }
@@ -501,8 +499,8 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined): GameO
 }
 
 /** Le Savoir (Magie) qu'exige l'identification d'un artefact, ou `undefined`. ADE II 4 l.41 */
-export const savoirDeLaMagie = (h: Combatant): Combatant['skills'][number] | undefined =>
-  (possesses(h, SAVOIR_MAGIE) ? h.skills.find((k) => refCouvre(SAVOIR_MAGIE, k)) : undefined);
+export const savoirDeLaMagie = (h: Combatant, cat: Catalogue): Combatant['skills'][number] | undefined =>
+  (possesses(h, SAVOIR_MAGIE, cat) ? h.skills.find((k) => refCouvre(SAVOIR_MAGIE, k)) : undefined);
 const SAVOIR_MAGIE = { id: 'savoir', spec: 'magie' } as const;
 
 /** Refus d'une cible : liste vide (`vide`), ou, la cible choisie (`choisie`), cible hors de la liste (`horsListe`). */
@@ -531,7 +529,7 @@ function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesCh
 /** Refus de la cible d'une Activité du catalogue : celle de son résolveur, puis le Trait psychologique au choix ; avant le
  *  choix de ses cibles (`choisie` faux), seule une cible qui manque au héros la ferme. */
 function refusDeCibleDActivite(s: EtatDeComposition, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): string | null {
-  const cibles = ciblesDActivite(h, def);
+  const cibles = ciblesDActivite(h, def, catalogueDu(s));
   return refusDeCibleDuResolveur(s, h, def, cibles, opts, choisie)
     ?? (retireUnTraitAuChoix(def) ? refusDeCible(h, cibles.traitsPsy.map((x) => x.cle), opts.traitPsy, 'if.noPsychTrait', 'if.psychTraitNotTarget', choisie) : null);
 }
@@ -543,7 +541,7 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
     case 'masterWeapon': return refusDeCible(h, cibles.armes.map((i) => i.uid), opts.itemUid, 'if.noWeaponToMaster', 'if.weaponNotTarget', choisie);
     case 'identify':
       return refusDeCible(h, cibles.artefacts.map((i) => i.uid), opts.itemUid, 'if.noArtefact', 'if.artefactNotTarget', choisie)
-        ?? (savoirDeLaMagie(h) ? null : t('if.noSavoirMagie', { name: nomDe(h) }));
+        ?? (savoirDeLaMagie(h, catalogueDu(s)) ? null : t('if.noSavoirMagie', { name: nomDe(h) }));
     case 'identifyByResearch': return refusDeCible(h, cibles.artefacts.map((i) => i.uid), opts.itemUid, 'if.noArtefact', 'if.artefactNotTarget', choisie);
     case 'memorizeDiscount': return refusDeCible(h, cibles.sorts.map((x) => x.spell.id), opts.spellId, 'if.noSpellToMemorize', 'if.spellNotTarget', choisie);
     case 'mecenat': {
@@ -551,7 +549,7 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
       return dep?.kind === 'mecenat' && dep.heroId === h.id ? null : t('if.mecenatDepotKo', { name: nomDe(h) });
     }
     case 'reputation': {
-      const { tier, standing } = actorStatus(h);
+      const { tier, standing } = actorStatus(h, catalogueDu(s));
       return refusDeBourse(h, statusIncomeMax(tier, standing), 'if.reputationPurseKo');
     }
     default: return null;
@@ -616,15 +614,15 @@ export function refusDOuvertureDActivite(s: EtatDeComposition, heroId: string, d
   const refus = refusDeLActivite(s, heroId, def) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, opts.talentId ?? '') : null);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
-  if (!choisie && cibleAChoisir(h, def, opts)) return refusDeCibleDActivite(s, h, def, opts, choisie);
+  if (!choisie && cibleAChoisir(h, def, opts, catalogueDu(s))) return refusDeCibleDActivite(s, h, def, opts, choisie);
   const preJet = preJetDActivite(s, heroId, def, opts);
   return refusDeCibleDActivite(s, h, def, opts, choisie)
     ?? (preJet || !activityRolls(def) ? preJet?.refus ?? refusDeReussiteSansObjet(h, def, opts) : t('if.activiteSansCompetence', { label: def.label }));
 }
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique) absente d'`opts` ? */
-function cibleAChoisir(h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
-  const { armes, artefacts, sorts, traitsPsy } = ciblesDActivite(h, def);
+function cibleAChoisir(h: Combatant, def: ActivityDef, opts: CiblesChoisies, cat: Catalogue): boolean {
+  const { armes, artefacts, sorts, traitsPsy } = ciblesDActivite(h, def, cat);
   return (def.resolver === 'dressageAnimal' && opts.animalUid === undefined)
     || ((armes.length > 0 || artefacts.length > 0) && opts.itemUid === undefined)
     || (sorts.length > 0 && opts.spellId === undefined)
@@ -690,7 +688,7 @@ export type EtatDeFaveur = EtatDInterlude & Pick<Jeu, 'favors'>;
  *  `settleFavorActivity` et du volet. LDB 23 l.147-151 */
 export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorId: string): string | null {
   const h = herosDe(s, heroId);
-  const def = h && activiteDuVerbe(h, 'rachatDeFaveur');
+  const def = h && activiteDuVerbe(h, 'rachatDeFaveur', catalogueDu(s));
   const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def) : 1);
   if (refus) return refus;
   const favor = (s.favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
@@ -721,10 +719,11 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
   const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(s, pa.heroId, def) : 1);
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
-  const opt = pa.talent ? learnOptionOf(h, pa.talent) : undefined;
+  const cat = catalogueDu(s);
+  const opt = pa.talent ? learnOptionOf(h, pa.talent, cat) : undefined;
   return (def && !offertSousSonEffet(def, h) ? t('if.activiteFermee', { label: def.label }) : null)
     ?? (def?.resolver === 'dressageAnimal' ? refusDeDressage(s, h, pa.dressage ?? {}, true) : null)
-    ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent) : null)
+    ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent, cat) : null)
     ?? (opt && pa.success ? refusDePx(h, opt.xpCost) : null)
     ?? (pa.tutorBrass ? refusDeBourse(h, fromBrass(pa.tutorBrass), 'if.tuteurKo') : null)
     ?? (pa.costBrass ? refusDeBourse(h, fromBrass(pa.costBrass), 'if.reputationPurseKo') : null);
@@ -734,10 +733,10 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
  *  emplacement, chaque option d'un « A ou B », et, pour un joker non désigné, chaque Spécialisation que le héros en porte
  *  (sinon la Compétence nue). Une carrière sans Compétence de gain n'en a aucune. LDB 07 l.82 ; LDB 08 l.110 ;
  *  CRB 048 l.143 */
-export function voiesDeGain(h: Combatant): TestDesigne[] {
-  const slot = competenceDeGain(h);
+export function voiesDeGain(h: Combatant, cat: Catalogue = catalogueDuProcessus()): TestDesigne[] {
+  const slot = competenceDeGain(h, cat);
   if (!slot || !h.career) return [];
-  const designee = designationsFor(h, h.career)[slot.key];
+  const designee = designationsFor(h, h.career, cat)[slot.key];
   if (designee) {
     const { id, spec } = parseRefKey(designee);
     return [{ skill: { id, ...(spec ? { spec } : {}) } }];
@@ -763,6 +762,7 @@ export interface ContexteDePreJet { ouvrage?: { difficulty: Difficulty } }
 function voiesDuTest(
   s: EtatDeComposition, h: Combatant, def: ActivityDef, cibles: CiblesChoisies, fails: Record<string, number>, ctx: ContexteDePreJet,
 ): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
+  const cat = catalogueDu(s);
   switch (def.resolver) {
     case 'dressageAnimal': {
       const animal = ciblesDeDressage(s, h).find((x) => x.bete.uid === cibles.animalUid);
@@ -770,16 +770,16 @@ function voiesDuTest(
     }
     case 'income':
     case 'reputation':
-      return { voies: voiesDeGain(h).map((test) => ({ test })) };
+      return { voies: voiesDeGain(h, cat).map((test) => ({ test })) };
     case 'craftExtended': {
       const ouvrage = ctx.ouvrage ?? h.craft;
       const metier = metierOf(h);
       return ouvrage ? { voies: [{ test: { skill: { id: 'metier', ...(metier?.spec ? { spec: metier.spec } : {}) } }, difficulty: ouvrage.difficulty }] } : undefined;
     }
     case 'learnTalent': {
-      const talent = findTalentById(cibles.talentId ?? '');
+      const talent = entreeDe('talents', cibles.talentId, cat);
       if (!talent) return undefined;
-      const tMax = effectiveEntry(talent).max;
+      const tMax = talent.max;
       const char: CharKey = tMax && typeof tMax === 'object' ? tMax.bonusOf : 'intelligence';
       const tentatives = fails[talent.id] ?? 0;
       return {
@@ -788,7 +788,7 @@ function voiesDuTest(
       };
     }
     case 'masterWeapon': {
-      const item = ciblesDActivite(h, def).armes.find((i) => i.uid === cibles.itemUid);
+      const item = ciblesDActivite(h, def, cat).armes.find((i) => i.uid === cibles.itemUid);
       if (!item) return undefined;
       // L'arme synthétique n'a pas d'uid retrouvable : le gate de maîtrise est inerte pour ce Test.
       const kind = item.kind === 'distance' ? ('distance' as const) : ('melee' as const);
@@ -796,7 +796,7 @@ function voiesDuTest(
       return { voies: [{ test: { skill: { id: weaponSkillId(kind) } }, valeur }] };
     }
     case 'identify': {
-      const savoir = savoirDeLaMagie(h);
+      const savoir = savoirDeLaMagie(h, cat);
       return savoir ? { voies: [{ test: { skill: { id: savoir.id, ...(savoir.spec ? { spec: savoir.spec } : {}) } } }] } : undefined;
     }
     case 'knowledgeResearch': {
@@ -808,9 +808,9 @@ function voiesDuTest(
       };
     }
     case 'ritualFocus': {
-      const sp = findSpellById(cibles.spellId ?? h.ritual?.spellId ?? '');
+      const sp = entreeDe('spells', cibles.spellId ?? h.ritual?.spellId, cat);
       const sk = sp ? focusSkillFor(h, sp) : undefined;
-      const valeur = sp ? focusValueOf(h, sp) : null;
+      const valeur = sp ? focusValueOf(h, sp, cat) : null;
       return sk && valeur != null ? { voies: [{ test: { skill: { id: 'focalisation', ...(sk.spec ? { spec: sk.spec } : {}) } }, valeur }] } : undefined;
     }
     default:
@@ -829,19 +829,20 @@ export function preJetDActivite(
   const voies = h ? voiesDuTest(s, h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
   const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: m.source === undefined ? undefined : { category: 'effectTableRows', id: m.source } }));
   const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
-  const spec = h && derivees ? travelActivitySpec(h, def, derivees) : null;
+  const cat = catalogueDu(s);
+  const spec = h && derivees ? travelActivitySpec(h, def, derivees, cat) : null;
   if (!h || !spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (derivees?.voies ?? []).some((v) => v.valeur != null);
   const ligne = rollLine({
     actor: h, test: spec.test, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods,
     ...(valeurPosee ? { valeurEtrangere: true } : {}),
-  });
+  }, cat);
   return { ...spec, ligne };
 }
 
 /** L'état que lit le devis de clôture. */
-export type EtatDeCloture = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'pendingOrders' | 'gameTime'>;
+export type EtatDeCloture = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'pendingOrders' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
 
 type LotDeCloture = NonNullable<NonNullable<Jeu['interlude']>['perHero'][string]['closeOps']>[number];
 
@@ -877,9 +878,9 @@ export interface DevisDeCloture {
 
 /** La période d'un interlude de `weeks` semaines ouvert à `gameTime` : son repos en jours, et l'heure de la reprise.
  *  PUR. CRB 038 l.214 */
-export const periodeDeLInterlude = (gameTime: number, weeks: number): { jours: number; reprise: number } => {
-  const jours = weeks * joursParSemaine();
-  return { jours, reprise: aubeApresNuits(gameTime, jours) };
+export const periodeDeLInterlude = (gameTime: number, weeks: number, cat: Catalogue = catalogueDuProcessus()): { jours: number; reprise: number } => {
+  const jours = weeks * joursParSemaine(cat);
+  return { jours, reprise: aubeApresNuits(gameTime, jours, cat) };
 };
 
 /** Le devis de clôture de l'interlude ouvert, ou `null` hors interlude. Devoirs du rang (`devoirsDuPouvoir` du modèle),
@@ -888,13 +889,14 @@ export const periodeDeLInterlude = (gameTime: number, weeks: number): { jours: n
 export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
   const itl = s.interlude;
   if (!itl) return null;
+  const cat = catalogueDu(s);
   const participants = s.party.filter((h) => itl.perHero[h.id] && !h.dead);
   const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const gaspillages = s.party.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) })).filter((g) => g.brass > 0);
   const revenus = participants.map((h) => {
     const st = itl.perHero[h.id];
-    const piece = !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h).tier, 1).unite, 1)) : 0;
+    const piece = !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h, cat).tier, 1).unite, 1)) : 0;
     return { heroId: h.id, brass: st.revenueBrass + (st.retraitsBrass ?? 0) + piece };
   }).filter((r) => r.brass > 0);
   return {
@@ -907,7 +909,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
       return d.type === 'retrogradation' && (h.careerLevel ?? 1) >= d.niveau ? [{ heroId: h.id, niveau: (h.careerLevel ?? 1) - 1 }] : [];
     }),
     testsDeGain: sansRevenus
-      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '').length && voiesDeGain(h).length > 0)
+      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '', cat).length && voiesDeGain(h, cat).length > 0)
       .map((h) => h.id),
     conserve: (s.bank ?? []).reduce((n, b) => n + b.brass, 0),
     commandes: (s.pendingOrders ?? []).map((o) => o.trappingId),
@@ -915,7 +917,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
     lots: participants
       .filter((h) => (itl.perHero[h.id].closeOps ?? []).length > 0)
       .map((h) => ({ heroId: h.id, lots: itl.perHero[h.id].closeOps! })),
-    ...periodeDeLInterlude(s.gameTime, itl.weeks),
+    ...periodeDeLInterlude(s.gameTime, itl.weeks, cat),
   };
 }
 

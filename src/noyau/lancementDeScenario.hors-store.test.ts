@@ -12,7 +12,6 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
-import { resetRule, setRule } from '../engine/policy';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { dayIndex } from '../engine/clock';
 import { positionDuGroupe } from './compagnies';
@@ -44,16 +43,12 @@ describe('menu des scénarios de test → lancerScenario', () => {
   });
 
   it('règle `interlude-actif` coupée (LDB 21 l.108) : « Lancer » n’ouvre aucun interlude, la bataille démarre', () => {
-    setRule('interlude-actif', false);
-    try {
-      lancer('bataille-de-masse');
-      const s = banc.getState();
-      expect(s.interlude).toBeNull();
-      expect(s.massBattle?.round).toBe(1);
-      expect(s.screen).toBe('massBattle');
-    } finally {
-      resetRule('interlude-actif');
-    }
+    banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
+    lancer('bataille-de-masse');
+    const s = banc.getState();
+    expect(s.interlude).toBeNull();
+    expect(s.massBattle?.round).toBe(1);
+    expect(s.screen).toBe('massBattle');
   });
 });
 

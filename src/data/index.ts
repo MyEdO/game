@@ -79,7 +79,6 @@ import {
   collectionDuCatalogue,
   entreeDe,
 } from './schemas/catalogue/catalogue';
-export { offertSousSonEffet } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
