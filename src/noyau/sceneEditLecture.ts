@@ -150,6 +150,7 @@ import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type S
 import { tableTotale } from '../lib/tableTotale';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { estUnNavireAPonts, rectangleDesPonts, refusDePoseDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 
@@ -480,13 +481,17 @@ export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undef
   return sel?.type === 'entity' ? scene.entities.find((e) => e.id === sel.id) : undefined;
 }
 
-/** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est de son schéma
- *  (`sceneEntitySchema`, ids jugés sous `cat`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à
- *  l'enregistrement et à l'essai. */
+/** Les fautes de l'entité `ent` sous son schéma (`sceneEntitySchema`, ids jugés sous `cat`), chacune à son chemin
+ *  (`validateDocument`) ; aucune pour une entité admise. */
+export const fautesDeLEntite = (ent: unknown, cat: Catalogue): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+
+/** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est sans faute
+ *  (`fautesDeLEntite`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à l'enregistrement et à
+ *  l'essai. */
 export const ficheEditee = (ent: SceneEntity, narratif: NarratifBlock, cat: Catalogue): Combatant | undefined =>
-  parserSousCatalogue(sceneEntitySchema, ent, cat).success
-    ? ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat)
-    : undefined;
+  fautesDeLEntite(ent, cat).length
+    ? undefined
+    : ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat);
 
 /** Le cap de l'entité `ent` : le sien, sinon le cap d'identité (`CAP_IDENTITE_PROP`). */
 const capDeLEntite = (ent: SceneEntity): Dir8 => ent.facing ?? CAP_IDENTITE_PROP;

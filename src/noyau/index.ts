@@ -482,6 +482,7 @@ export {
   capsDeLaPose,
   effectZoneRect,
   entiteDeLaSelection,
+  fautesDeLEntite,
   ficheEditee,
   FACES_D_ARETE,
   ficheDePersonnage,
@@ -643,7 +644,11 @@ export {
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
-export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
+export { buildHero, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './creation/brouillon';
+export { fillDraftDefaults } from './creation/defauts';
+export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
+export type { Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
