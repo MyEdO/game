@@ -12,8 +12,11 @@
  *  - 'attaque'   : `LDB 51 l.221` (sans rencontre configurée → narratif au journal) ;
  *  - 'narratif'  : le texte de la ligne, journalisé tel quel.
  */
-import peripetiesJson from './peripeties.json';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import type { Catalogue } from './schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 
 /** Le dé du seuil quotidien des Péripéties (`tirageQuotidien`), lu à l'appel. */
-export const peripetieSeuilDie = (): DeDeTable => deDeLaTableTiree(peripetiesJson.tirageQuotidien);
+export const peripetieSeuilDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable =>
+  deDeLaTableTiree(garanti(cat['peripeties.json'], 'peripeties.json', 'table des Péripéties').tirageQuotidien);
