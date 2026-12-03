@@ -218,7 +218,8 @@ Variantes : **21 aujourd'hui**. **Cible : 11.**
 **Ce que le catalogue ne ferme pas encore.** Le relevé `brut` nomme des éléments que cette section ne range sous aucune nature, faute d'avoir lu leur gabarit : `fenetre-du-bas`, le pilote (`p.vieux` ×86, `p.ombre`, `p.borne-j`, `div.camp`, `div.regle`, `div.enjeu`, `div.pv`, `div.bascules`, `div.annonce`, `div.rangees`), `combat` (`div.action`, `div.situation`, `div.rapides`), `recit` (`div.gains`, `div.vaincus`, `div.lignes-b`), le reste de `fiche` (`div.talent`, `div.bourse-px`, `div.exigences`, `div.bloc-t`, `div.arme`, `div.embarquee`, `p.livre`), `consultation` (`div.groupe`, `div.livres`, `div.noms`, `div.familles`, `div.categories`), `gestion` (`div.tourne`, `div.affiche`, `div.avis-cloues`, `div.code`, `div.mj`), `ouverture` (`div.solde`, `div.reprise`, `div.tome`, `div.campagne`), `lieu-et-voyage` hors voyage (`div.couche`, `div.ost`, `div.voies`, `div.patient`, `div.forces`) et `edition` (`div.pinceau`, `div.terrains`). Chacun reçoit sa nature dans le lot de son gabarit ; une nature neuve passe par un « À valider ».
 
 Part de design seule : ce document tranche, il ne code rien. Il n'y a pas de troisième kit : la définition unique de
-chaque pièce commune va dans `sources/gestes.js` et `sources/gestes.css`, que `sources/rendu.html` charge. Après
+chaque pièce commune va dans `sources/gestes.js` et `sources/gestes.css`, que `sources/rendu.html` charge
+après le paquet du kit commun (`hotes/kit`, entrée `sources/paquet-du-kit.ts`, sous `globalThis.Kit`, #5236). Après
 migration, `combat/socle.js`, `combat/combat.css`, `lieux-et-nuit/commun.js` et `lieux-et-nuit/commun.css` ne gardent
 que ce qui est propre à leurs écrans (§ 5). Relevé de départ : `/mnt/project-files/kit-commun/inventaire.md`.
 
@@ -282,8 +283,8 @@ leurs matrices telles quelles : ce sont des images, pas des teintes.
 | `--ombre`, `--ombre-forte` | `rgba(0,0,0,.6)`, `rgba(0,0,0,.8)` | `.55`, `.65`, `.7`, `.75`, `.85` | ombres portées et intérieures |
 | `--noir` | `#000` | | fonds, dégradés d'écran |
 
-Police des chiffres : une seule classe `.chiffres` (`"Chiffres"` = Open Sans SemiBold, celle du jeu Godot, lue à
-`../../projet/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre d'un disque ou d'un sceau. Écartées : `.lin`
+Police des chiffres : une seule classe `.chiffres` (`"Chiffres"` = Open Sans SemiBold, celle du jeu Godot, lue au
+kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre d'un disque ou d'un sceau. Écartées : `.lin`
 (la même police sous un second nom) et `.lineale` (Inter). Voir § 6, point 1.
 
 ## 2. Pièces : valeur retenue, valeurs écartées, raison

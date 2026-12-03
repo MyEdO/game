@@ -117,9 +117,9 @@ déclare les seules zones du dépôt.
 | `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, `schemas`, feuilles |
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
-| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
+| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
-| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les projets web | rien |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | rien |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
@@ -718,7 +718,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin (`planche.html`, servie
                             par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
-                            `page.css` à sa page et sert `polices/` à côté.
+                            `page.css` à sa page et sert `polices/` à côté. Les maquettes le chargent en paquet
+                            (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous `globalThis.Kit`, #5236)
+                            et lisent ses polices.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

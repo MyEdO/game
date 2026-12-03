@@ -245,8 +245,8 @@ Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/sa
 
 ## Sources des propositions
 
-Chaque proposition a sa source HTML, CSS et JS sous `propositions/sources/<famille>/`, polices communes sous
-`propositions/sources/polices/` (OFL). Une image se refait depuis sa source, jamais à la main :
+Chaque proposition a sa source HTML, CSS et JS sous `propositions/sources/<famille>/`, polices communes, celles du
+kit commun `hotes/kit/polices/` (OFL). Une image se refait depuis sa source, jamais à la main :
 `node propositions/sources/rendre.mjs <chemin absolu du .html> <sortie.png> [échelle]`, sous Playwright, dépendance de
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
 que pose `npx playwright install chromium` (vue 1707 × 780, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : une page lie par chemin relatif le socle

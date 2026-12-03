@@ -1,13 +1,13 @@
 /* Le kit des images d'intention (#3935, #4411) : polices, jetons de teinte, matières, puis chaque pièce de `gestes.js`.
    Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
-@font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
-@font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
-@font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}
-@font-face{font-family:"Fell";src:url(polices/IMFeENit28P.ttf);font-style:italic}
-@font-face{font-family:"Spectral";src:url(polices/Spectral-Regular.ttf)}
-@font-face{font-family:"Spectral";src:url(polices/Spectral-Italic.ttf);font-style:italic}
-@font-face{font-family:"Spectral";src:url(polices/Spectral-SemiBold.ttf);font-weight:600}
-@font-face{font-family:"Chiffres";src:url(../../../projet/polices/OpenSans-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Grenze Gotisch";src:url(../../../../kit/polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
+@font-face{font-family:"Fell SC";src:url(../../../../kit/polices/IMFeENsc28P.ttf)}
+@font-face{font-family:"Fell";src:url(../../../../kit/polices/IMFeENrm28P.ttf)}
+@font-face{font-family:"Fell";src:url(../../../../kit/polices/IMFeENit28P.ttf);font-style:italic}
+@font-face{font-family:"Spectral";src:url(../../../../kit/polices/Spectral-Regular.ttf)}
+@font-face{font-family:"Spectral";src:url(../../../../kit/polices/Spectral-Italic.ttf);font-style:italic}
+@font-face{font-family:"Spectral";src:url(../../../../kit/polices/Spectral-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Chiffres";src:url(../../../../kit/polices/OpenSans-SemiBold.ttf);font-weight:600}
 :root{
   --creme:#e9dcc0; --creme-2:#c9b995; --encre:#2a1d12; --encre-2:#5a4530;
   --or:#e2c06a; --or-sombre:#8a6a26; --cire:#9c2a1a; --cire-clair:#c8452c;
