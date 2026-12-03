@@ -26,7 +26,8 @@ const SORTE = 'echoppe-de-test';
 export const ARTICLE = 'article-de-test';
 const PLAN = 'plan-de-test';
 const source = { book: 'livre-de-base', page: 291 };
-export const CATALOGUE = catalogueAvec({
+/** Les entrées que le banc déclare au catalogue ; une suite qui en déclare d'autres les étend. */
+export const DECLARES = {
   'trappings.json': [{
     type: 'trappings', id: ARTICLE, label: 'Article de test', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
@@ -37,7 +38,8 @@ export const CATALOGUE = catalogueAvec({
     id: PLAN, type: 'plans-de-carriere', label: 'Plan de test', carriere: { id: 'soldat' },
     talents: {}, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: { 1: [{ id: ARTICLE }] },
   }],
-} as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+};
+export const CATALOGUE = catalogueAvec(DECLARES as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 /** L'article du plan, désigné sous le catalogue de la suite. */
 export const REF_DE_L_ARTICLE = { id: idDeFixtureSousCatalogue('trapping', ARTICLE, undefined, CATALOGUE) };
 const X = lieuDeTest('bourg');
