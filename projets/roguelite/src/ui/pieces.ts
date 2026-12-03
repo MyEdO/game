@@ -123,7 +123,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
     nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"`,
     portrait: `<span class="au-portrait">${portraitDeHeros(h, 'grand', true)}${s ? medaillon(icone(J.LIEUX_DE_SEJOUR[s.ou].icone), { taille: 'petit' }) : ''}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}</span>`,
     corps: `${s ? sejourDe(s) : ligneDeVie(c)}${ligneDEtat(h, o.visee, !!o.meilleur)}`,
-    fermee: !!o.refus, refus: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,
+    fermee: !!o.refus, titre: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,
   });
 }
 

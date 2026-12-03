@@ -31,8 +31,7 @@ d'équipage de MDG 14 l.23-27 ; « Tests de Puissance ce Round »
 `src/data/activities.json` ; « Cogue pirate » de `src/data/sea-events.json:1100`. « Lancer le dé » (`verbe.cascadeTirage.lancer`), « Tout lancer » (`verbe.lancerAll`), « Poursuite — manche {n} »,
 « Rattrapés — que fait le groupe ? », « Abandonner {who} », « S'arrêter et les affronter », « Abandonner la fuite »,
 « Prendre la fuite », « Combattre », « Se soumettre », « Un prisonnier à sacrifier à Stromfels », « Livrer un membre
-d'équipage », « Refuser », « Poster », « Retirer du poste », « {armee} l’emporte », « Focalisation complète — le NI du
-Sort est atteint. », les refus « Exige une Planification réussie au préalable. » et « Exige un Repérage réussi au
+d'équipage », « Refuser », « Poster », « Retirer du poste », « {armee} l’emporte », les refus « Exige une Planification réussie au préalable. » et « Exige un Repérage réussi au
 préalable. » ; Activités de préparation et leurs enjeux de `src/data/activities.json` ; verbatim de LDB 46 l.28,
 LDB 14 l.19 et ADE II 08 l.124. Tout seuil, dé et total est un
 exemple.
@@ -140,7 +139,8 @@ exemple.
 
 ## focalisation-atteinte, focalisation-critique
 - Les deux fins de la Focalisation. Atteinte : le cumul rejoint le Niveau d'incantation, tous les losanges pleins,
-  « Focalisation complète — le NI du Sort est atteint. » (`out.focusDone`), la ligne « 7 DR cumulés » de la colonne
+  « Focalisation complète — le NI du Sort est atteint. » (phrase de la maquette, sans clé au catalogue ; le journal
+  dit `cs.focusEnough`), la ligne « 7 DR cumulés » de la colonne
   de droite en cire (LDB 46 l.132). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
   cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `src/noyau/combatSlice.ts:3401-3419`).
   Gestes d'après le dé du socle, « Relancer » et « Résilience » fermées sur la réussite.
