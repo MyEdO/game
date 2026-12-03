@@ -24,13 +24,14 @@ import { emptyScene } from './monde/scene';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
-import { rollMiscast, miscastRowSource, miscastTableId } from '../engine/miscast';
+import { miscastRowSource, miscastTableId } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
 import { prayerForActionBy } from '../engine/magic';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { aucunDe, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { texteDe } from '../engine/journal.testkit';
@@ -126,9 +127,9 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     banc.abandonner();
     const { H, E, patch } = auContact(banc.getState());
     banc.setState(patch);
-    const m = rollMiscast('colere', desEnSuite([de]), 2, undefined, 56, catalogueDuProcessus()); // 56 + 2 × 10 = 76
-    expect(m.rowId).toBe('colere-vous-avez-peche-contre-moi');
-    applyOps(H, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([de]), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), m.rowId) });
+    const m = tirerAuDe('colere', 56, undefined, { peche: 2 }); // 56 + 2 × 10 = 76
+    expect(m.tirage.rangee.id).toBe('colere-vous-avez-peche-contre-moi');
+    applyOps(H, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([de]), now: MAINTENANT, source: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), m.tirage.rangee.id) });
     return { H, E };
   }
   const gate = (H: Combatant, id: string, spellId?: string) =>
@@ -182,10 +183,10 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
 
 describe('les rangées portent leurs ops (LDB 40 l.64, l.74)', () => {
   it('41-45 n\'agit que sur les cibles, 76-80 que sur le prêtre', () => {
-    const indigne = rollMiscast('colere', aucunDe, 0, undefined, 41, catalogueDuProcessus());
+    const indigne = tirerAuDe('colere', 41);
     expect(indigne.ops).toEqual([]);
     expect(indigne.targetOps.map((o) => o.op)).toEqual(['condition', 'deityBan']);
-    const peche = rollMiscast('colere', aucunDe, 0, undefined, 76, catalogueDuProcessus());
+    const peche = tirerAuDe('colere', 76);
     expect(peche.ops.map((o) => o.op)).toEqual(['prayerForAction']);
     expect(peche.targetOps).toEqual([]);
   });
