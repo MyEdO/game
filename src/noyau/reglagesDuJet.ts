@@ -73,6 +73,8 @@ export interface ReglagesDuJet {
     formeConjuree: IdDeFormeConjuree;
     /** VDM 09 l.346-354 */
     choixDeCibles: IdDeChoixDeCibles;
+    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
+    effetAuChoix: boolean;
     /** LDB 40 l.42 */
     discret: boolean;
     /** EDOC 13 l.276 */
@@ -213,7 +215,7 @@ export const REGLAGES_DU_JET = {
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
-    choixDeCibles: offertDuSort(avant, 'choixDeCibles'),
+    choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
     surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres,
     ciblesSupplementaires: apres,

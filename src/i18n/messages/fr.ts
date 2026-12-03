@@ -241,6 +241,7 @@ export const fr = {
   'reglage.defense.riposte': 'Riposte',
   'reglage.incantation.effetCritique': 'Incantation Critique',
   'reglage.incantation.choixDeCibles': 'Cibles du sort',
+  'reglage.incantation.effetAuChoix': 'Effet du sort',
   'reglage.incantation.formeConjuree': 'Forme conjurée',
   'reglage.incantation.discret': 'Incantation discrète',
   'reglage.incantation.jetsDeTable': 'Jets de table choisis',

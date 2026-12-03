@@ -21537,101 +21537,97 @@
     },
     "desc": "Vous exercez votre autorité sur les créatures qui possèdent à la fois les Traits *Mort-vivant* et *Éthéré*. Choisissez l'un des effets suivants :\n\n- Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer.\n- Invoquez un nombre de fantômes (**WFJDR**, page 328) égal à votre DR. Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort. L'invocation d'esprits est interdite par le Collège d'Améthyste.",
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "choix",
-          "invite": "Contraindre les esprits : soumettre les esprits présents à vos ordres (sinon : arracher des fantômes au voile de la mort)",
-          "oui": {
-            "kind": "si",
-            "condition": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "trait",
-                  "ref": {
-                    "id": "mort-vivant"
-                  }
-                },
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "trait",
-                  "ref": {
-                    "id": "ethere"
-                  }
-                }
-              ]
+      "kind": "choix",
+      "invite": "Contraindre les esprits : soumettre les esprits présents à vos ordres (sinon : arracher des fantômes au voile de la mort)",
+      "oui": {
+        "kind": "si",
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "mort-vivant"
+              }
             },
-            "alors": {
-              "kind": "test",
-              "test": {
-                "characteristic": "force-mentale",
-                "opposed": {
-                  "attacker": "force-mentale"
-                }
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Contraindre les esprits : l'esprit vous obéit jusqu'au prochain lever du soleil — vous pouvez lui ordonner de fuir ou de combattre, et seul le Sort Libération de la mort peut le délivrer ; commandement d'une créature non modélisé, arbitrage MJ."
-                    }
-                  ]
-                }
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "ethere"
               }
             }
+          ]
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "opposed": {
+              "attacker": "force-mentale"
+            }
           },
-          "non": {
+          "reussite": {
             "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "summon",
-                      "creature": {
-                        "id": "fantome"
-                      },
-                      "count": 0,
-                      "countPerSL": {
-                        "every": 1,
-                        "amount": 1
-                      }
-                    }
-                  ]
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Contraindre les esprits : l'esprit vous obéit jusqu'au prochain lever du soleil — vous pouvez lui ordonner de fuir ou de combattre, et seul le Sort Libération de la mort peut le délivrer ; commandement d'une créature non modélisé, arbitrage MJ."
                 }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Contraindre les esprits : les fantômes arrachés au voile de la mort ne sont pas sous vos ordres, sauf si vous lancez à nouveau ce Sort ; l'invocation d'esprits est interdite par le Collège d'Améthyste."
-                    }
-                  ]
-                }
-              }
-            ]
+              ]
+            }
           }
         }
-      ]
+      },
+      "non": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "fantome"
+                  },
+                  "count": 0,
+                  "countPerSL": {
+                    "every": 1,
+                    "amount": 1
+                  },
+                  "allyOfCaster": false
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Contraindre les esprits : les fantômes arrachés au voile de la mort ne sont pas sous vos ordres, sauf si vous lancez à nouveau ce Sort ; l'invocation d'esprits est interdite par le Collège d'Améthyste."
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",

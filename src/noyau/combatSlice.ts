@@ -2572,6 +2572,10 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
         set({ pendingCast: { ...pc, choixDeCibles: id } });
       },
+      effetAuChoix: (oui) => {
+        const pc = get().pendingCast;
+        if (pc) set({ pendingCast: { ...pc, effetAuChoix: oui } });
+      },
       discret: (discreet) => {
         const pc = get().pendingCast;
         if (pc) set({ pendingCast: { ...pc, discreet } });

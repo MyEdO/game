@@ -85,6 +85,8 @@ export interface FenetreDIncantation {
   jete: boolean;
   ligne: LigneDIncantation;
   ton: ChoixNomme<boolean> | null;
+  /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
+  effet: ChoixNomme<boolean> | null;
   forme: ChoixNomme | null;
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
@@ -261,6 +263,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: false, libelle: t('incantation.ton.aVoixHaute'), refus: refusDuReglage(s, 'discret') },
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
+      : null,
+    effet: montre('effetAuChoix') && sort.effects?.kind === 'choix'
+      ? { ...choix('effetAuChoix', pc.effetAuChoix ?? true, [
+          { valeur: true, libelle: t('valeur.oui'), refus: refusDuReglage(s, 'effetAuChoix') },
+          { valeur: false, libelle: t('valeur.non'), refus: refusDuReglage(s, 'effetAuChoix') },
+        ]), libelle: dataLabel(sort.effects.invite) }
       : null,
     // LDB 47
     forme: montre('formeConjuree')

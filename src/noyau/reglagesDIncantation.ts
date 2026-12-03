@@ -62,7 +62,7 @@ export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string)
 
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
-  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'discret' | 'jetsDeTable'
+  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'discret' | 'jetsDeTable'
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
@@ -85,6 +85,8 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     // LDB 47
     formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
+    // VDM 09 l.311
+    effetAuChoix: () => sort.effects?.kind === 'choix',
     // LDB 40 l.42
     discret: () => castInfoIsPrayer(sort) && !!regle('priere-conviction', cat),
     // EDOC 13 l.276

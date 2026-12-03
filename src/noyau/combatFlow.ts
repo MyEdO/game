@@ -6714,11 +6714,20 @@ export function overcastTargetCandidates(
   });
 }
 
-/** Sort effectif d'un pendingCast : NI DOUBLÉ pour une lecture au grimoire (LDB 47 l.21), QUADRUPLÉ
- *  pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
-export function effectiveSpellOf(pc: { spellId: string; grimoire?: boolean }, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof findSpell> {
-  const spell = entreeDe('spells', pc.spellId, cat);
-  if (!spell || !pc.grimoire || spell.cn == null) return spell;
+/** Le Sort `spell` réduit à la branche de son effet racine `choix` que le lanceur retient (`effetAuChoix`, `oui` par
+ *  défaut), jouée une fois pour tout le lancer. VDM 09 l.311 */
+function effetRetenu<S extends Pick<SortJoue, 'effects'>>(spell: S, effetAuChoix?: boolean): S {
+  const e = spell.effects;
+  return e?.kind === 'choix' ? { ...spell, effects: effetAuChoix === false ? e.non : e.oui } : spell;
+}
+
+/** Sort effectif d'un pendingCast : son effet retenu (`effetRetenu`), NI DOUBLÉ pour une lecture au grimoire
+ *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
+export function effectiveSpellOf(pc: { spellId: string; grimoire?: boolean; effetAuChoix?: boolean }, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof findSpell> {
+  const lu = entreeDe('spells', pc.spellId, cat);
+  if (!lu) return lu;
+  const spell = effetRetenu(lu, pc.effetAuChoix);
+  if (!pc.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   return { ...spell, cn: effectiveCastingNumber(spell.cn, subject, GRIMOIRE_NI_MODS) };
 }
@@ -6861,8 +6870,9 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 /** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) : aucun jet, DR = NI ; le
  *  Flow se joue par le walker (`runCastFlow`), une passe par côté (`spellFlowFor`). */
 function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
-  const spell = findSpellById(spellId);
-  if (!spell) return [];
+  const lu = findSpellById(spellId);
+  if (!lu) return [];
+  const spell = effetRetenu(lu);
   const sl = spell.cn ?? 0;
   const sourceSpell = sourceDissipableDe(spell, caster);
   const affects = filtreHorsPoseDuSort(spell);
