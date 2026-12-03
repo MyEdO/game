@@ -1,7 +1,7 @@
 /** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 ; MyEdO/game#5474 */
 import {
   agirAuHameau, brouillonDeLaRecrue, carteDuHameau, dotationsDeCarriere, HAMEAU, idDObjet, LOGEMENT_DU_RELAIS, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
-  ouvrirLaPartieDuRoguelite, PartieDuRoguelite, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
+  ouvrirLaPartieDuRoguelite, PartieDuRoguelite, remiseDuPlanALaRecrue, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
   type Sejour,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
@@ -65,16 +65,13 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
   const brouillon = brouillonDeLaRecrue(graine, p.id, espece, identite, estUtile);
   const apercu = lireLaRecrue(brouillon, graine);
   const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e));
-  const ajouter = (id: string) => {
-    const connu = idDObjet(id);
-    if (!connu) throw new Error(`Dotation inconnue pour la recrue ${p.id} : ${id}.`);
-    dotations.push({ ref: { id: connu } });
-  };
-  p.dotation?.forEach(ajouter);
   const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));
   for (const id of munitions) if (!apercu.items?.some((i) => i.trappingId === id) && !dotations.some((d) => d.ref.id === id)) {
-    ajouter(id);
+    const connu = idDObjet(id);
+    if (!connu) throw new Error(`Munition inconnue pour la recrue ${p.id} : ${id}.`);
+    dotations.push({ ref: { id: connu } });
   }
+  dotations.push(...remiseDuPlanALaRecrue(apercu, dotations, graine));
   const initialisation: InitialisationDuRecrute = {
     dotations,
     designations: (identite.designations ?? []).filter(({ niveau }) => niveau > 1).map(({ niveau, ...ref }) => ({ niveau, ref })),

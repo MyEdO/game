@@ -37,9 +37,10 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
       if (id === 'forge') for (const k of ['secondaire', 'tir', 'armure']) { await p.click(`.emplacement[data-k="${k}"]`); await relever(`forge ${k}`); }
       await geste(p, 'fermer-panneau');
     }
-    // Le lanceur passé au niveau 2 : ses Compétences et les sorts de sa voie tiennent à la salle d'armes.
+    // Le lanceur passé au niveau 2 par son plan, qui lui fait prendre sa voie : ses Compétences et les sorts de sa voie
+    // tiennent à la salle d'armes.
     await geste(p, 'batiment', 'salle'); await p.click(`.socle-compagnie .carte >> nth=${LANCEUR}`);
-    await p.click('.salle [data-a="plan"]'); await p.locator('.salle :has(> [data-a="talent"])', { hasText: 'Magie des Arcanes' }).locator('[data-a="talent"]').click();
+    await p.click('.salle [data-a="plan"]');
     if (!(await p.$('.salle [data-a="sort"]'))) { defauts++; console.log(`${taille.join('x')} : le lanceur n'a pas atteint sa voie`); }
     await relever('salle, lanceur de niveau 2'); await geste(p, 'fermer-panneau');
     await geste(p, 'chronique'); await relever('chronique'); await geste(p, 'fermer-panneau');

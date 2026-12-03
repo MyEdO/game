@@ -2,11 +2,15 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as J from '../jeu';
 import {
   articleDuCatalogue,
+  equipementManquant,
+  formatMoney,
   probabiliteDeReussite,
   libelleDeCarac,
   maniement,
   progression,
   poserLesReglesDuRoguelite,
+  suivreLePlan,
+  toBrass,
 } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
 import { casesDuNiveau, testValue } from '../../../../src/noyau';
@@ -14,6 +18,7 @@ import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
 import { esc } from '../../../../hotes/kit/kit';
 import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.testkit';
+import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -131,6 +136,37 @@ describe('un seul écran de progression', () => {
   });
 });
 
+describe('« Suivre le plan » et l’équipement du plan (MyEdO/game#5601)', () => {
+  it('sans PX, le plan nomme d’abord les objets que le hameau remet, à leur prix, s’ouvre tant que le premier se paie, et le clic les achète tels quels', () => {
+    const e = J.nouvellePartie(7);
+    poserLaBourse(e, 10_000);
+    poserLesTrophees(e, 10);
+    J.ameliorer(e, 'salle');
+    const { id } = J.recrue(e, J.PROFILS.find((p) => p.id === 'soldat')!).c;
+    const membre = () => e.heros(id)!;
+    const suivre = () => suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e, membre()));
+    membre().c.xp = 5000;
+    suivre();
+    J.ameliorer(e, 'forge');
+    J.ameliorer(e, 'forge');
+    membre().c.xp = 0;
+    expect(equipementManquant(membre().c).map((o) => o.ref.id)).toEqual(['plastron', 'heaume']);
+    const objets = J.objetsDuPlanAuHameau(e, membre());
+    expect(objets.map((o) => o.id)).toEqual(['plastron']);
+    const plan = () => progressionDuHeros(e, membre()).match(/<div class="plan"[^>]*>[\s\S]*?<\/button>/)![0];
+    const lignes = apercuDe(plan()).texte.split('\n');
+    expect(lignes.slice(0, objets.length)).toEqual(objets.map((o) => `${o.label} · ${formatMoney(o.prix)}`));
+    expect(lignes.slice(objets.length)).toEqual(lignes.slice(objets.length).map(() => expect.stringMatching(/ · \d+ PX$/)));
+    expect(plan()).toMatch(/<button[^>]*class="[^"]*armee[^"]*"[^>]*data-a="plan"/);
+
+    const bourse = toBrass(J.bourseDe(e.roster));
+    const pris = suivre().achats.flatMap((a) => (a.genre === 'objet' ? [a.label] : []));
+    expect(pris).toEqual(objets.map((o) => o.label));
+    expect(bourse - toBrass(J.bourseDe(e.roster))).toBe(objets.reduce((s, o) => s + toBrass(o.prix), 0));
+    expect(equipementManquant(membre().c)).toEqual([]);
+  });
+});
+
 describe('le panneau d’exigences suit le modèle de progression du héros', () => {
   it('4e : Caractéristiques de carrière, huit Compétences et un Talent, à 5 × niveau points (LDB 07 l.124-131)', () => {
     const { e, h } = salle4e('soldat', 1, 900);
@@ -144,7 +180,8 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
   it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 05 l.84', () => {
     const e = J.nouvellePartie(3);
     e.batiments.salle = 2;
-    const h = alchimiste4eAvecMetiers(10, createHero);
+    e.etat.fixerLeGroupe([...e.etat.party, alchimiste4eAvecMetiers(10, createHero).c]);
+    const h = e.heros(e.etat.party[e.etat.party.length - 1].id)!;
     const html = progressionDuHeros(e, h);
     expect(progression(h.c).competencesDeCompletionValidees).toBe(6);
     expect(html).toContain('8 Compétences à +10</span><span class="cpt chiffres">6 / 8</span>');

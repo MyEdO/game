@@ -21,6 +21,7 @@ import {
   type RefDesignee,
   buildHero,
   designationDeCompetence,
+  equiperDuPlan,
   fabriqueLocale,
   ficheDuCombattant,
   raisonVerrouEtat,
@@ -28,6 +29,8 @@ import {
   memeSpecialisation,
   planDe,
   rangDansLePlan,
+  remettreEtPorter,
+  type DotationResolue,
   type RNG,
   type Combatant,
   type CharKey,
@@ -141,6 +144,14 @@ export function nouvelleRecrue(graine: number, carriere: string, espece: string,
 
 /** Aperçu de création pour résoudre les branches de dotation du profil. */
 export const lireLaRecrue = (brouillon: CreatorDraft, graine: number): Combatant => buildHero(brouillon, fabriqueLocale(`r${graine}`));
+
+/** Les objets que le plan de carrière de la recrue attend à son niveau de création et qui manquent à son aperçu
+ *  `apercu` doté de `dotations` (`equiperDuPlan`) : elle les reçoit à l'engagement, sans prix. Valeur d'adaptation,
+ *  MyEdO/game#5601 */
+export function remiseDuPlanALaRecrue(apercu: Combatant, dotations: readonly DotationResolue[], graine: number): DotationResolue[] {
+  const ids = fabriqueLocale(`r${graine}`);
+  return equiperDuPlan(remettreEtPorter(apercu, dotations, ids), ids).remise;
+}
 
 /** CRB 006 l.9-17 ; CRB 013 l.7-9 */
 export function tirerUneEspece(rng: RNG, carriere: string, especes: readonly string[]): string {
