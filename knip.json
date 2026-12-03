@@ -11,6 +11,7 @@
     "hotes/godot/pont/entree-*.ts",
     "hotes/godot/recettes/*.ts",
     "hotes/godot/cibles/propositions/sources/rendre.mjs",
+    "hotes/godot/cibles/propositions/sources/paquet-du-kit.ts",
     "projets/roguelite/src/main.ts",
     "projets/roguelite/recette/*.{mjs,ts}",
     "projets/roguelite/{balayage,equilibrage,catalogue}.ts",

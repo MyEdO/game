@@ -62,4 +62,19 @@ export const icons: IconFamily = [
       `<path ${K} d="M12.5 14 L18 15.5"/>` +
       `<path ${K} d="M3 20 C5.5 18.3 8 18.3 10.5 20 C13 21.7 15.5 21.7 18 20 C19 19.3 20 19 21 19"/>`,
   },
+  {
+    id: 'nautique/cordage',
+    label: 'Cordage',
+    svg: `<g ${K}><path d="M6 3c5 3-3 6 2 9s-3 6 2 9M14 3c5 3-3 6 2 9s-3 6 2 9"/></g>`,
+  },
+  {
+    id: 'nautique/coque',
+    label: 'Coque',
+    svg: `<g ${K}><path d="M3 8h18c0 6-3 11-9 12C6 19 3 14 3 8zM12 8v12M7 12h10"/></g>`,
+  },
+  {
+    id: 'nautique/equipage',
+    label: 'Équipage',
+    svg: `<g ${K}><circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="9" r="2.500"/><path d="M2.500 20c0-4 2.500-6 5.500-6s5.500 2 5.500 6M14 20c0-3 1.500-5 4-5 2 0 3.500 1.500 3.500 4"/></g>`,
+  },
 ];

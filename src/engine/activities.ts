@@ -19,21 +19,16 @@ import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
 import {
-  trappingsEnVente,
-  talents,
-  levelsForCareer,
   skills,
   specPoolOf,
-  specCatalogOf,
-  refLabel,
-  findCareerById,
-  findTalentById,
-  offertASonEdition,
-  type TalentData,
   type TrappingData,
 } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
@@ -252,13 +247,13 @@ export function activityConditionCtx(actor: Combatant): ConditionCtx {
 /** TOTAL des `testMods` d'une Activité pour un acteur donné, et le LIBELLÉ de la ligne : les termes
  *  gatés sont évalués contre la vue d'acteur (`buildActorView`, la MÊME que les Flows et les verrous
  *  d'État — aucune 2ᵉ projection). PURE. Sans `testMods`, ou tous les gates faux : `mod` 0. */
-export function activityTestMod(def: Pick<ActivityDef, 'testMods'>, actor: Combatant): { mod: number; label?: string } {
+export function activityTestMod(def: Pick<ActivityDef, 'testMods'>, actor: Combatant, cat: Catalogue = catalogueDuProcessus()): { mod: number; label?: string } {
   const ctx = activityConditionCtx(actor);
   let mod = 0;
   const labels: string[] = [];
   for (const m of def.testMods ?? []) {
     if (m.when != null && !evalCondition(m.when, ctx)) continue;
-    const valeur = valeurSansTirage(m.mod, actor);
+    const valeur = valeurSansTirage(m.mod, actor, cat);
     mod += valeur;
     if (m.label && valeur !== 0) labels.push(m.label);
   }
@@ -328,11 +323,11 @@ export function activityModLines(mod: number | undefined, modLabel: string | und
 /** Carrières JAMAIS PERDUES d'un héros (`Combatant.careerHistory`, cumulé — absent = `[career]`) →
  *  Classes correspondantes (ids de `ClassData`, via `findCareerById`). PURE. Sert le gate `scope:'ever'`
  *  (AA 12 l.5 « n'a jamais appartenu »), distinct de la Classe COURANTE (LDB 23 l.197). */
-export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory'>): Set<string> {
+export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory'>, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   const ids = h.careerHistory ?? (h.career ? [h.career] : []);
   const out = new Set<string>();
   for (const id of ids) {
-    const cls = findCareerById(id)?.class.id;
+    const cls = entreeDe('careers', id, cat)?.class.id;
     if (cls) out.add(cls);
   }
   return out;
@@ -345,13 +340,14 @@ export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory
 export function classGatedDifficulty(
   def: { difficulty?: Difficulty; classGate?: { classes: string[]; outsidePenalty: number; scope?: 'current' | 'ever' } },
   hero: Pick<Combatant, 'career' | 'careerHistory'>,
+  cat: Catalogue = catalogueDuProcessus(),
 ): Difficulty {
   const base = def.difficulty ?? DIFFICULTE_PAR_DEFAUT;
   const gate = def.classGate;
   if (!gate) return base;
   const covered = gate.scope === 'ever'
-    ? [...gate.classes].some((c) => everBelongedClasses(hero).has(c))
-    : gate.classes.includes(findCareerById(hero.career ?? '')?.class.id ?? '');
+    ? [...gate.classes].some((c) => everBelongedClasses(hero, cat).has(c))
+    : gate.classes.includes(entreeDe('careers', hero.career, cat)?.class.id ?? '');
   if (covered) return base;
   return easeDifficulty(base, -gate.outsidePenalty);
 }
@@ -436,6 +432,7 @@ export function travelActivitySpec(
   actor: Combatant,
   def: ActivityDef,
   opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivitySpec | null {
   const drTarget = def.extended && opts.stages != null ? def.extended.drPerStage * opts.stages : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return null;
@@ -444,17 +441,17 @@ export function travelActivitySpec(
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
   // Activité SANS Test (Récupérer) : pas d'étape-jet.
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
-  const situation = activityTestMod(def, actor);
+  const situation = activityTestMod(def, actor, cat);
   const mods = [...activityModLines(situation.mod, situation.label), ...(opts.mods ?? [])];
   const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
   const lues = voies.map((voie) => {
-    const value = voie.valeur ?? testValue(actor, voie.test);
-    const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, voie.test), classGate: def.classGate }, actor);
+    const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);
+    const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, voie.test), classGate: def.classGate }, actor, cat);
     return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible) };
   });
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
-  const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, test);
+  const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, test, cat);
   const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute)?.item;
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;
@@ -712,24 +709,24 @@ interface EntrainementCommun {
 export const cleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>): string => refKey(o.id, o.spec);
 
 /** Le libellé d'une option d'Entraînement, lu de son id et de sa spécialisation (`cleDEntrainement`). */
-export const libelleDEntrainement = ({ id, spec }: Pick<EntrainementOption, 'id' | 'spec'>): string =>
-  estCharKey(id) ? CHAR_LABELS[id] : refLabel('skills', { id, spec });
+export const libelleDEntrainement = ({ id, spec }: Pick<EntrainementOption, 'id' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string =>
+  estCharKey(id) ? CHAR_LABELS[id] : refLabel('skills', { id, spec }, undefined, cat);
 
 /** Options d'Entraînement : Compétences et Caractéristiques HORS carrière seulement — celles DE carrière s'achètent
  *  par l'Avancement normal (`buySkillAdvance`/`buyCharAdvance`), sans tuteur à payer ; une Compétence à
  *  Spécialisations liste UNE option par spec ; une Augmentation au-delà de la table du modèle n'est pas offerte.
  *  LDB 09 l.42 ; LDB 23 l.132-136 ; CRB 048 l.216 */
-export function entrainementOptions(hero: Combatant): EntrainementOption[] {
+export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntrainementOption[] {
   const career = hero.career ?? '';
-  const levels = levelsForCareer(career);
+  const levels = levelsForCareer(career, cat);
   const level = hero.careerLevel ?? 1;
-  const sSlots = skillSlots(levels, level);
+  const sSlots = skillSlots(levels, level, cat);
   const careerChars = availableChars(levels, level);
-  const designations = designationsFor(hero, career);
+  const designations = designationsFor(hero, career, cat);
   /** Le chiffrage et le tuteur de l'option hors carrière `cible` déjà acquise `advances` points, ou rien au-delà de la
    *  table. */
   const chiffree = (cible: CibleDAugmentation, advanced: boolean, advances: number) => {
-    const c = coutDeLAugmentation(hero, cible, false);
+    const c = coutDeLAugmentation(hero, cible, false, undefined, cat);
     if (!c.ok) return [];
     const range = entrainementTutorRange(hero, { advanced, xpCost: c.cout });
     return [{ advanced, advances, xpCost: c.cout, tutorMinBrass: range.minBrass, tutorMaxBrass: range.maxBrass }];
@@ -738,17 +735,17 @@ export function entrainementOptions(hero: Combatant): EntrainementOption[] {
   const chars: EntrainementOption[] = CHAR_KEYS
     .filter((k) => !inCareerChar(careerChars, k))
     .flatMap((k) => chiffree({ kind: 'caracteristique', char: k }, false, hero.charAdvances?.[k] ?? 0).map((c) => ({
-      kind: 'caracteristique' as const, id: k, label: libelleDEntrainement({ id: k }), ...c,
+      kind: 'caracteristique' as const, id: k, label: libelleDEntrainement({ id: k }, cat), ...c,
     })));
 
   const skillOptions: EntrainementOption[] = [];
-  for (const s of skills) {
-    const specs = specPoolOf(s); // options OFFERTES au joueur (Entraînement)
+  for (const s of collectionDuCatalogue('skills', cat)) {
+    const specs = poolDeSpecs(s, cat); // options OFFERTES au joueur (Entraînement)
     for (const spec of specs.length ? specs : [undefined]) {
-      if (competenceEnCarriere(hero, sSlots, designations, s.id, spec).statut != null) continue; // de carrière → Avancement normal
+      if (competenceEnCarriere(hero, sSlots, designations, s.id, spec, cat).statut != null) continue; // de carrière → Avancement normal
       const known = hero.skills.find((k) => k.id === s.id && memeSpecialisation(k.spec, spec));
       for (const c of chiffree({ kind: 'competence', competence: { id: s.id, spec } }, s.acces === 'avancee', known?.advances ?? 0)) {
-        skillOptions.push({ kind: 'competence' as const, id: s.id, spec, label: libelleDEntrainement({ id: s.id, spec }), ...c });
+        skillOptions.push({ kind: 'competence' as const, id: s.id, spec, label: libelleDEntrainement({ id: s.id, spec }, cat), ...c });
       }
     }
   }
@@ -831,8 +828,8 @@ export interface CraftOption {
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
  *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. */
-export function craftCatalog(): CraftOption[] {
-  return trappingsEnVente()
+export function craftCatalog(cat: Catalogue = catalogueDuProcessus()): CraftOption[] {
+  return trappingsEnVente(cat)
     .filter((t) => listedBrass(t.price) > 0)
     .flatMap((t) => {
       const spec = craftSpecOf(t);
@@ -865,28 +862,28 @@ export interface LearnOption {
  *  s'achètent par l'Avancement), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni à spécialisation (`LearnOption` ne porte aucune spec, l'achat ne produirait pas l'identité
  *  `(talentId, spec)` que lit `arcaneDomainGate`). LDB 23 l.68 ; CRB 048 l.224 */
-export function learnableTalents(hero: Combatant): LearnOption[] {
-  const apprendre = learnOptionWith(hero);
-  return talents.flatMap((t) => apprendre(t) ?? []).sort((a, b) => parLibelle(a.label, b.label));
+export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
+  const apprendre = learnOptionWith(hero, cat);
+  return collectionDuCatalogue('talents', cat).flatMap((t) => apprendre(t) ?? []).sort((a, b) => parLibelle(a.label, b.label));
 }
 
 /** L'option de `learnableTalents` du Talent `talentId`, ou `undefined` (id inconnu, Talent non apprenable). */
-export function learnOptionOf(hero: Combatant, talentId: string): LearnOption | undefined {
-  const t = findTalentById(talentId);
-  return t && learnOptionWith(hero)(t);
+export function learnOptionOf(hero: Combatant, talentId: string, cat: Catalogue = catalogueDuProcessus()): LearnOption | undefined {
+  const t = entreeDe('talents', talentId, cat);
+  return t && learnOptionWith(hero, cat)(t);
 }
 
-function learnOptionWith(hero: Combatant): (t: TalentData) => LearnOption | undefined {
-  const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? ''), hero.careerLevel ?? 1);
-  const desig = designationsFor(hero, hero.career ?? '');
+function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>) => LearnOption | undefined {
+  const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
+  const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
   return (t) => {
-    if (t.editionExclusive && !offertASonEdition(t, edition)) return undefined;
-    if (specCatalogOf(t).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
-    if (talentEnCarriere(hero, slots, desig, t.id, undefined) != null) return undefined; // de carrière → Avancement
-    if (talentMaxReached(hero, t.id)) return undefined;
-    if (modeleDe(hero).apprentissage.premierNiveauSeul && talentAcquisitions(hero, t.id) > 0) return undefined;
-    const xpCost = coutDuTalent(hero, t.id);
+    if (t.editionExclusive && !offertASonEdition(t, edition, cat)) return undefined;
+    if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
+    if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement
+    if (talentMaxReached(hero, t.id, undefined, cat)) return undefined;
+    if (modeleDe(hero).apprentissage.premierNiveauSeul && talentAcquisitions(hero, t.id, undefined, cat) > 0) return undefined;
+    const xpCost = coutDuTalent(hero, t.id, undefined, cat);
     const { minBrass, maxBrass } = tutorCostRange(hero, xpCost);
     return { id: t.id, label: t.label, xpCost, tutorMinBrass: minBrass, tutorMaxBrass: maxBrass };
   };
@@ -912,8 +909,8 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability'>): '
 
 /** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée
  *  `orderBlockOf` (partagée avec `orderItem`), sur `trappingsEnVente`. */
-export function orderCatalog(): { id: string; label: string; categorie: string; priceBrass: number }[] {
-  return trappingsEnVente()
+export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; categorie: string; priceBrass: number }[] {
+  return trappingsEnVente(cat)
     .filter((t) => orderBlockOf(t) === null)
     .map((t) => ({ id: t.id, label: t.label, categorie: t.categorie, priceBrass: listedBrass(t.price) }))
     .sort((a, b) => a.priceBrass - b.priceBrass);

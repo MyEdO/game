@@ -9,6 +9,8 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { porterAuParcours } from '../../engine/pnjDeCarriere';
 import { itemFromTrappingById } from '../../engine/items';
 import { ouvrirLeBanc } from '../banc.testkit';
+import { refusDeLInterlude } from '../interludeFlow';
+import { enjeuDuTirage, evenementDuJet, voiesDeGain } from '../verdictsDInterlude';
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
 import { remettreEtPorter } from '../remiseDObjets';
@@ -237,5 +239,36 @@ it('affiche, simule et débite la même augmentation sous le catalogue d’avanc
     banc.actions.acheterLaCaracteristique(...achat.geste.args);
     expect(banc.getState().party[0]).toMatchObject({ xp: 100 - cout, characteristics: { force: force + 1 } });
     expect(heros).toMatchObject({ xp: 100, characteristics: { force } });
+  }
+});
+
+it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de gain dans le catalogue actif', () => {
+  const skill = idDeFixtureSousCatalogue('skill', 'competence-privee-interlude', undefined, vide);
+  const table = 'table-privee-interlude';
+  const catalogueDInterlude = (ouvert: boolean, rang: string) => catalogueDeTest({
+    ...livre,
+    'reglesOptionnelles.json': [
+      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Interlude', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: ouvert },
+    ],
+    'careerLevels.json': [
+      ouvert ? { ...niveau(1, []), skills: [{ id: skill }], gain: { id: skill } } : niveau(1, []),
+    ],
+    'skills.json': [{ id: skill, type: 'skills', label: 'Compétence de gain', characteristic: 'sociabilite', acces: 'base', source: SOURCE }],
+    'tables.json': [{
+      id: table, type: 'tables', label: 'Table privée', die: { n: 1, sides: 10 },
+      enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+      entries: [{ id: rang, label: rang, min: 1, max: 10, ops: [] }],
+    }],
+  });
+  const a = catalogueDInterlude(true, 'rang-a');
+  const b = catalogueDInterlude(false, 'rang-b');
+  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1 });
+  const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
+  for (const [cat, ouvert, rang] of [[a, true, 'rang-a'], [b, false, 'rang-b'], [a, true, 'rang-a']] as const) {
+    banc.recomposer(cat);
+    expect(refusDeLInterlude(banc.getState()) === null).toBe(ouvert);
+    expect(voiesDeGain(heros, cat)).toEqual(ouvert ? [{ skill: { id: skill } }] : []);
+    expect(enjeuDuTirage(table, cat).key.kind).toBe('interlude-evenement');
+    expect(evenementDuJet(table, 4, cat).id).toBe(rang);
   }
 });

@@ -24,8 +24,7 @@ describe('Complétude : tout sort porte ses effets dans un Flow exécutable (Spe
     for (const sp of spells) {
       const flow = sp.effects;
       expect(flow, sp.label).toBeDefined();
-      expect(flow!.kind, sp.label).toBe('sequence');
-      // Toute feuille de 1er niveau est un EffectOp (le seed n'émet que `{type:'ops', on}`).
+      // Toute feuille de premier niveau est un EffectOp `{type:'ops', on}`.
       for (const eff of flowEffects(flow!)) expect(eff.type, sp.label).toBe('ops');
       // Les ops se lisent par cible — l'union (target+caster) couvre tous les effets du sort.
       const all = [...spellOps(flow, 'target'), ...spellOps(flow, 'caster')];

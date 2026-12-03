@@ -71,7 +71,7 @@ import {
 import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
-import { facingToward, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
+import { facingToward, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { rollWindsOfMagic, hasSecondeVue } from '../engine/windsOfMagic';
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
@@ -178,7 +178,6 @@ import {
   maneuverEffectsOf,
   maneuverEffects,
   freeAttackSourcesOf,
-  triggerEffectOps,
   fireOwnTestFailed,
   ciblesDeLEffet,
   flowOffert,
@@ -291,7 +290,6 @@ import {
   EMPTY_FLOW,
   testFlow,
   type FlowTest,
-  type EffectTrigger,
 } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { applyOps, estOpDAttaquesSubies, reussiteSansObjet, resolveFormula, SELF_REF, skillDRBonus, type GameOp, type OpsCtx } from '../engine/ops';
@@ -619,7 +617,7 @@ import {
 import { weatherExposure, type ExposureSeverity } from '../engine/exposure';
 import type { TravelRecapDay } from './travelFlow';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
-import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, tileKey, tileFromKey, Pt } from './monde/path';
+import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, Pt } from './monde/path';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import {
   adversairesDe,
@@ -2308,16 +2306,12 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     releaseSeatsOfDowned(get, set); // un corps mis hors d'action ne tient plus sa chaise
     crediterLAuteur(get, set, c, c.misHorsDeCombatPar, parActeur);
     emitCombatEvent('onSlain', { get, set, battle: get().battle, self: c, sink, triggerCtx: { rng: battleRng() } });
-    lines.push(...resolveTriggerImpureOps(get, set, c, 'onSlain'));
   }
   if (c.dead && !c.mortNotifiee) {
     c.mortNotifiee = true;
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { rng: battleRng() } });
-    // Ops IMPURES « à la mort » (Gardien éternel : reconstitution ; toute zone laissée en mourant) — inertes dans
-    // applyOps, résolues ici (grille/initiative) comme au lancement d'un sort d'invocation/zone.
-    lines.push(...resolveTriggerImpureOps(get, set, c, 'onDeath'));
   }
   return parActeur;
 }
@@ -4335,7 +4329,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
   const log = [...battle.log];
     if (defender.pos && attacker.pos && !isOutOfAction(attacker)) {
       const tiles = Math.max(1, Math.round(2 / sceneMetresPerTile(get().scene))); // 2 m RAW → cases
-      const r = pushAway(get().scene!, defender.pos, attacker.pos, tiles, { blocked: occupied(battle, attacker) });
+      const r = pushAway(get().scene!, sensDepuis(defender.pos, attacker.pos), attacker.pos, tiles, { blocked: occupied(battle, attacker) });
       if (r.pushed > 0) {
         const from = { ...attacker.pos };
         placeCombatant(attacker, get().scene, r.dest);
@@ -5802,7 +5796,7 @@ export function finishPlayerAction(get: Get, set: SetFn, lines: EntreeDuJournal[
     // au routage unique, qui les écrit dans le MÊME `log` que `lines`. File vide (heal/focus) → no-op.
     const b = markActed(get, set); // scellé AVANT la copie du journal : les lignes du Test d'approche en font partie
     const extra = drainPendingLog(get, set);
-    set({ battle: { ...b, action: null, selectedSpellId: null } });
+    set({ battle: { ...b, action: b.teleportes ? 'teleportation' : null, selectedSpellId: null } });
     journaliser(get, set, lines, kind, { extra });
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
@@ -6733,11 +6727,26 @@ export function overcastTargetCandidates(
   });
 }
 
-/** Sort effectif d'un pendingCast : NI DOUBLÉ pour une lecture au grimoire (LDB 47 l.21), QUADRUPLÉ
- *  pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
-export function effectiveSpellOf(pc: { spellId: string; grimoire?: boolean }, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof findSpell> {
-  const spell = entreeDe('spells', pc.spellId, cat);
-  if (!spell || !pc.grimoire || spell.cn == null) return spell;
+/** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : la branche de son effet racine `choix`
+ *  qu'il retient (`effetAuChoix`, `oui` par défaut ; VDM 09 l.311), le cap de ses poussées au choix (`directionDePoussee`,
+ *  à l'opposé du lanceur par défaut ; VDM 06 l.427). */
+function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'> = {}): S {
+  const e = spell.effects;
+  const retenu = e?.kind === 'choix' ? (choix.effetAuChoix === false ? e.non : e.oui) : e;
+  const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
+  const effects = retenu && cap ? reecrireLesOps(retenu, (o) => (o.op === 'push' && o.direction === 'auChoix' ? { ...o, direction: cap } : o)) : retenu;
+  return effects === e ? spell : { ...spell, effects };
+}
+
+/** Sort effectif d'un pendingCast : sous les choix du lanceur (`choixDuLanceur`), NI DOUBLÉ pour une lecture au grimoire
+ *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
+export function effectiveSpellOf(
+  pc: { spellId: string; grimoire?: boolean } & Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'>, cat: Catalogue = catalogueDuProcessus(),
+): ReturnType<typeof findSpell> {
+  const lu = entreeDe('spells', pc.spellId, cat);
+  if (!lu) return lu;
+  const spell = choixDuLanceur(lu, pc);
+  if (!pc.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   return { ...spell, cn: effectiveCastingNumber(spell.cn, subject, GRIMOIRE_NI_MODS) };
 }
@@ -6880,8 +6889,9 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 /** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) : aucun jet, DR = NI ; le
  *  Flow se joue par le walker (`runCastFlow`), une passe par côté (`spellFlowFor`). */
 function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
-  const spell = findSpellById(spellId);
-  if (!spell) return [];
+  const lu = findSpellById(spellId);
+  if (!lu) return [];
+  const spell = choixDuLanceur(lu);
   const sl = spell.cn ?? 0;
   const sourceSpell = sourceDissipableDe(spell, caster);
   const affects = filtreHorsPoseDuSort(spell);
@@ -7187,7 +7197,6 @@ export function applyCast(
   // réévaluation ci-dessous (et à chaque recalcul de Projectile) est le SEUL point qui verse ce DR.
   const overcastDamageSteps = Math.max(0, extras?.overcastDamageSteps ?? 0);
   const chosenTableRolls = extras?.chosenTableRolls;
-  let teleportReach: Map<string, number> | null = null; // Téléportation (Jalon 2.6) : posé APRÈS finishPlayerAction
   const [ancre, ...autres] = targets;
   // Résistance à la Magie (LDB 85 l.302 / LDB 10 l.1026) : le modificateur du TALENT est celui de la
   // ZONE des cibles de ce lancement (un seul pour tout le Sort) ; celui du TRAIT reste per-cible. Une
@@ -7385,25 +7394,6 @@ export function applyCast(
         // ci-dessus par runCastFlow → applyOps (expansion charMod différentiel + grantTrait via
         // engine/polymorph, auto-restitués à l'expiration). Plus de site dédié.
       }
-      // POUSSÉE (Jalon 2.6 — « Toutes les créatures à BFM mètres sont repoussées de BFM
-      // mètres », LDB 47 l.479) : recul en ligne (direction lanceur→cible) jusqu'à
-      // l'obstacle ; la collision est journalisée (Dégâts = distance restante, MJ).
-      for (const op of spellOps(spell.effects, 'caster')) {
-        if (op.op !== 'push' || !battle || !caster.pos) continue;
-        const pushTiles = casesDansLaPortee(resolveFormula(op.meters, caster, battleRng()), sceneMetresPerTile(get().scene));
-        for (const t of targets) {
-          if (t.id === caster.id || !t.pos || isOutOfAction(t)) continue;
-          const r = pushAway(get().scene!, caster.pos, t.pos, pushTiles, { blocked: occupied(battle, t) });
-          if (r.pushed > 0) {
-            const fromPos = { ...t.pos };
-            if (!placeCombatant(t, get().scene, r.dest)) continue;
-            bus.emit(EVT.ANIM_MOVE, { id: t.id, path: [{ ...r.dest }] });
-            logLines.push(ligneDeTexte(tr('cf.pousse', { name: nomDe(t), m: r.pushed * sceneMetresPerTile(get().scene) })));
-            applyZoneCrossings(get, set, t, [...tilesBetween(fromPos, r.dest), { ...r.dest }]); // une poussée TRAVERSE (Mur de feu, L11)
-          }
-          if (r.collided) logLines.push(ligneDeTexte(tr('cf.percuteUnObstacle', { name: nomDe(t) })));
-        }
-      }
       // Sort « Souffle » (LDB 47 l.509) : « comme si vous aviez dépensé 2 Avantages pour activer
       // le Trait Souffle » — délégué à l'attaque de ZONE du Trait, centrée sur la CIBLE du sort,
       // Dégâts = Bonus d'Endurance du lanceur, Type mappé du Domaine. Sans coût d'Avantage (le
@@ -7425,24 +7415,6 @@ export function applyCast(
         }
       }
       poserLaZone();
-      // TÉLÉPORTATION (Jalon 2.6 — « vous vous téléportez de BFM mètres (+BFM par +2 DR) »,
-      // LDB 47 l.517-519) : le choix de la case d'arrivée suit l'Appliquer (mode 'teleportation',
-      // cases = survol des obstacles, atterrissage libre — cliquerLaCaseDuCombat).
-      const tpOp = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'teleport' }> => o.op === 'teleport');
-      if (tpOp && res.cast) {
-        let meters = Math.max(0, resolveFormula(tpOp.meters, caster, battleRng()));
-        if (tpOp.perSL) {
-          meters += Math.floor(slFor(caster) / Math.max(1, tpOp.perSL.every))
-            * Math.max(0, resolveFormula(tpOp.perSL.metersFormula, caster, battleRng()));
-        }
-        if (battle && caster.pos) {
-          const tpTiles = casesDansLaPortee(meters, sceneMetresPerTile(get().scene));
-          teleportReach = flyReachable(get().scene!, caster.pos, tpTiles, moveEnv(battle, caster));
-          logLines.push(ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(caster), m: meters })));
-        } else {
-          logLines.push(ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(caster), m: meters })));
-        }
-      }
     } else if (res.isFumble) {
       // Prière → Colère des dieux ; Sort → Incantation Imparfaite Mineure (subsumée par la Règle du 8 sur « 88 »).
       if (castInfoIsPrayer(spell)) logLines.push(...contrecoup('colere', { componentDowngrade: componentUsed }));
@@ -7476,15 +7448,6 @@ export function applyCast(
     //  op `wounds bypassArmour:'metal'` — dispatché par le `domainOnHitEffects` ci-dessus, plus de code dédié.)
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
     logLines.push(...domainCasterOps(caster, spell, battleRng(), get().forgerUnId));
-    // INVOCATION (op `summon` du Flow éditable — Nécromancie, Hurlement du loup, Manifestation de démon,
-    // Roi de la Nature…) : la/les créature(s) entrent en combat près du lanceur et se dissipent à
-    // l'expiration (noyau/summonFlow). Effet IMPUR du Flow résolu ici (grille/initiative) ; les feuilles
-    // `on:'caster'` sont par ailleurs jouées par runCastFlow (où `summon` reste inerte → pas de doublon).
-    for (const sOp of spellOps(spell.effects, 'caster')) {
-      if (sOp.op !== 'summon') continue;
-      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? null;
-      logLines.push(...applySummon(get, set, caster, sOp, { sl: slFor(caster), rounds, label: spell.label, rng: battleRng(), spellId: spell.id }));
-    }
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     if (spellOps(spell.effects, 'caster').length) {
@@ -7516,11 +7479,6 @@ export function applyCast(
   // battle absent, runCombatHooks('onCastResolved') est un no-op (aucune machinerie abonnée).
   emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, targets: res.cast && !res.dispelled ? ciblesDuLancer : undefined, sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), rng: battleRng() } });
   finishPlayerAction(get, set, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
-  // Téléportation (Jalon 2.6) : le choix de case suit la clôture du cast (qui remet action: null).
-  if (teleportReach && get().battle) {
-    set({ battle: { ...get().battle!, action: 'teleportation', reachable: teleportReach } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
 }
 
 /** Le centre de la ZdE d'un sort sans placeur, relevé AVANT que son Flow ne joue : le lanceur ou la cible qui l'ancre ; un
@@ -7619,42 +7577,94 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
   };
 }
 
-/** Résout les ops IMPURES (grille/initiative) d'un déclencheur — GÉNÉRIQUE, pas limité à summon : un
- *  effet de DONNÉE déclenché (Trait/Talent/Atout) qui invoque ou programme une reconstitution est résolu
- *  ICI, comme au lancement d'un sort. `summon`/`scheduleRespawn` sont inertes dans `applyOps` (moteur pur) ;
- *  on les moissonne (`triggerEffectOps`) et on les dispatche vers leur résolveur state (applySummon /
- *  scheduleRespawnFromOp). Les autres impures fonctionnent dans leur propre contexte : la zone par le crochet
- *  `crochetDeZone` du walker de combat, la frappe gratuite, les réactions de combat. */
-export function resolveTriggerImpureOps(get: Get, set: SetFn, actor: Combatant, trigger: EffectTrigger): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
-  for (const { op } of triggerEffectOps(actor, trigger, objetDuNarratif(get().campaignNarratif))) {
-    if (op.op === 'summon') lines.push(...applySummon(get, set, actor, op, { rng: battleRng() }));
-    else if (op.op === 'scheduleRespawn') lines.push(...scheduleRespawnFromOp(get, set, actor, op));
-  }
-  return lines;
+/** Les crochets d'`applyOps` qui JOUENT l'op `summon` et PROGRAMMENT l'op `scheduleRespawn` (`OpsCtx.onInvocation`,
+ *  `onReconstitution`) : l'invocateur est le porteur de l'effet, ou le lanceur du sort, dont le contexte porte la durée, les
+ *  DR et l'identité. #5698 */
+export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
+  return {
+    onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
+      sl: ctx.sl ?? 0, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
+      ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
+    }),
+    onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),
+  };
 }
 
-/** RECONSTITUTION DIFFÉRÉE (op `scheduleRespawn`, Gardien éternel — Bestiaire de Middenheim) : à la mort du
- *  porteur, PROGRAMME (file `scheduledEffects`, horloge) la ré-invocation de la créature à `gameTime + d10
- *  jours`. Le délai `delayDays` est ROULÉ ici (`battleRng`, donc déterministe en test) ; `SELF_REF` se
+/** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, ou
+ *  vers le cap que l'op fixe, jusqu'au premier obstacle ou occupant, et traverse les zones de son chemin. Hors grille, rien
+ *  ne bouge. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 */
+export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
+  return {
+    onPoussee: (op, metres, cible, ctx) => {
+      const battle = get().battle;
+      const scene = get().scene;
+      const immobile = { lignes: [], parcourus: 0, heurte: null };
+      if (!battle || !scene || !cible.pos || isOutOfAction(cible)) return immobile;
+      const sens = op.direction && op.direction !== 'auChoix' ? DIR8_DELTA[op.direction]
+        : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, cible.pos) : null;
+      if (!sens) return immobile;
+      const mpt = sceneMetresPerTile(scene);
+      const r = pushAway(scene, sens, cible.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, cible) });
+      const depart = { ...cible.pos };
+      const bouge = r.pushed > 0 && placeCombatant(cible, scene, r.dest);
+      const lignes: EntreeDuJournal[] = [];
+      if (bouge) {
+        bus.emit(EVT.ANIM_MOVE, { id: cible.id, path: [{ ...r.dest }] });
+        lignes.push(ligneDeTexte(tr('cf.pousse', { name: nomDe(cible), m: r.pushed * mpt })));
+        applyZoneCrossings(get, set, cible, [...tilesBetween(depart, r.dest), { ...r.dest }]); // une poussée TRAVERSE (Mur de feu, L11)
+      }
+      if (r.heurte) lignes.push(ligneDeTexte(tr(r.heurte === 'obstacle' ? 'cf.percuteUnObstacle' : 'cf.percuteUnOccupant', { name: nomDe(cible) })));
+      return { lignes, parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
+    },
+  };
+}
+
+/** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : elle entre dans la file `battle.teleportes`, dont la tête
+ *  choisit sa case d'arrivée au mode `teleportation`, parmi les cases que sa distance survole (`teleportationEnTete`).
+ *  LDB 47 l.517-519 ; VDM 08 l.247 */
+export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTeleportation'>> {
+  return {
+    onTeleportation: (_op, metres, cible) => {
+      const battle = get().battle;
+      const scene = get().scene;
+      if (!battle || !scene || !cible.pos) return [ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(cible), m: metres }))];
+      if (isOutOfAction(cible)) return [];
+      const teleportes = [...(battle.teleportes ?? []), { id: cible.id, cases: casesDansLaPortee(metres, sceneMetresPerTile(scene)) }];
+      set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }) } });
+      bus.emit(EVT.SCENE_DIRTY);
+      return [ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(cible), m: metres }))];
+    },
+  };
+}
+
+/** Le mode de la file `teleportes` de `b` : sa tête encore en jeu tient le mode `teleportation` et les cases qu'elle survole ;
+ *  file vide, le mode se referme. */
+export function teleportationEnTete(scene: Scene, b: BattleState): Pick<BattleState, 'action' | 'reachable' | 'teleportes'> {
+  const [tete, ...reste] = b.teleportes ?? [];
+  if (!tete) return { action: null, reachable: new Map(), teleportes: undefined };
+  const c = inBattleId(b, tete.id);
+  if (!c?.pos || isOutOfAction(c)) return teleportationEnTete(scene, { ...b, teleportes: reste });
+  return { action: 'teleportation', reachable: flyReachable(scene, c.pos, tete.cases, moveEnv(b, c)), teleportes: b.teleportes };
+}
+
+/** RECONSTITUTION DIFFÉRÉE (op `scheduleRespawn`, Gardien éternel) : PROGRAMME (file `scheduledEffects`, horloge) la
+ *  ré-invocation de la créature à `gameTime + jours`, délai et nombre tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
  *  résout au porteur de fiche du défunt (`Combatant.porteurDeFiche`, #1882). Un INSTANTANÉ minimal du défunt (id/name/kind/pos)
- *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un
- *  Effet de scène. Sans position (hors grille) : pas de point de reconstitution → no-op. */
-function scheduleRespawnFromOp(
-  _get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>,
+ *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un Effet de
+ *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 */
+function programmerLaReconstitution(
+  set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { jours, nombre }: { jours: number; nombre: number },
 ): EntreeDuJournal[] {
   if (!actor.pos) return [];
-  // `SELF_REF` : la fiche du défunt, quel qu'en soit le porteur (Middenheim 04 p.115, LDB 76 l.11, #1882).
+  // LDB 76 l.11 ; #1882
   const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
-  const days = resolveFormula(op.delayDays, actor, battleRng());
-  const count = Math.max(1, resolveFormula(op.count ?? 1, actor, battleRng()));
   const respawn: ScheduledRespawn = {
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count, allyOfCaster: op.allyOfCaster },
+    summon: { porteur, count: nombre, allyOfCaster: op.allyOfCaster },
   };
-  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + days * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
-  return [ligneDeTexte(tr('cf.sourceReconstruite', { name: nomDe(actor), days, s: days > 1 ? 's' : '' }))];
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
+  return [ligneDeTexte(tr('cf.sourceReconstruite', { name: nomDe(actor), days: jours, s: jours > 1 ? 's' : '' }))];
 }
 
 /** Type de Souffle du Domaine des Arcanes du lanceur (`DomainData.arcane`). LDB 47 l.509 */
@@ -8550,10 +8560,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  (`advanceTurn`), la pause de début de Round (`enterRoundStartPause`), le premier Tour du Round après les
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
-export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
+export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
   | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
   return {
-    action: null, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
+    action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null,
   };
 }

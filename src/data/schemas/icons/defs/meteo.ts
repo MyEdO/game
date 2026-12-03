@@ -48,4 +48,14 @@ export const icons: IconFamily = [
     svg: `<path ${K} d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h15a2.5 2.5 0 1 1-2.5 2.5M3 16h7"/>` +
       `<path ${KF} d="M14 18.6v2.4M12.8 19.8h2.4M19 17.2v2.4M17.8 18.4h2.4"/>`,
   },
+  {
+    id: 'meteo/couvert',
+    label: 'Ciel couvert',
+    svg: `<g ${K}><path d="M7 17a4 4 0 0 1 .5-8 5 5 0 0 1 9.500 1.500 3.300 3.300 0 0 1 0 6.500zM9 20.500h7"/></g>`,
+  },
+  {
+    id: 'meteo/brume',
+    label: 'Brume',
+    svg: `<g ${K}><path d="M4 8h13M7 12h13M4 16h11M9 20h9"/></g>`,
+  },
 ];

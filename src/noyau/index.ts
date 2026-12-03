@@ -132,7 +132,6 @@ export {
   weaponGroups,
   type PorteurDeSexe,
   findSpellById,
-  levelsForCareer,
   libelleDAuteur,
   lightLevels,
   lightTones,
@@ -724,3 +723,5 @@ export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient }
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { statblockDeLaCreature } from '../data/valeursNeuves';

@@ -11,8 +11,8 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
-import type { IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
-import { choixDeCiblesEnAttente, choixDeCiblesRetenu } from './reglagesDIncantation';
+import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, estCapDePoussee } from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -85,6 +85,10 @@ export interface FenetreDIncantation {
   jete: boolean;
   ligne: LigneDIncantation;
   ton: ChoixNomme<boolean> | null;
+  /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
+  effet: ChoixNomme<boolean> | null;
+  /** Le cap des poussées au choix du Sort : à l'opposé du lanceur, ou l'un des huit caps (`directionDePoussee`). VDM 06 l.427 */
+  direction: ChoixNomme | null;
   forme: ChoixNomme | null;
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
@@ -132,6 +136,11 @@ export function refusDeLaForme(s: EtatDIncantation, arme: IdDeFormeConjuree): st
 export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles): string | null {
   return refusDuReglage(s, 'choixDeCibles')
     ?? (choixDeCiblesEnAttente(s).some((option) => option.id === id) ? null : t('incantation.refus.choixDeCibles'));
+}
+
+/** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 06 l.427 */
+export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): string | null {
+  return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : t('incantation.refus.capDePoussee'));
 }
 
 /** Ce que permet maintenant la Surincantation du jet en attente : `null` sans jet, sans lanceur ou sans Sort. */
@@ -261,6 +270,17 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: false, libelle: t('incantation.ton.aVoixHaute'), refus: refusDuReglage(s, 'discret') },
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
+      : null,
+    effet: montre('effetAuChoix') && sort.effects?.kind === 'choix'
+      ? { ...choix('effetAuChoix', pc.effetAuChoix ?? true, [
+          { valeur: true, libelle: t('valeur.oui'), refus: refusDuReglage(s, 'effetAuChoix') },
+          { valeur: false, libelle: t('valeur.non'), refus: refusDuReglage(s, 'effetAuChoix') },
+        ]), libelle: dataLabel(sort.effects.invite) }
+      : null,
+    direction: montre('directionDePoussee')
+      ? choix('directionDePoussee', pc.directionDePoussee ?? 'loin', capsDePousseeEnAttente(s).map((cap) => ({
+          valeur: cap.id, libelle: cap.label, refus: refusDuReglage(s, 'directionDePoussee'),
+        })))
       : null,
     // LDB 47
     forme: montre('formeConjuree')

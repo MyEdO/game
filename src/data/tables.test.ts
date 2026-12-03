@@ -5,7 +5,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { effectTables, findEffectTableById } from './index';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { estObjet } from '../lib/objet.mjs';
-import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { TOUTES_LES_OPS } from './schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -65,11 +65,12 @@ describe('bien-formation des ops rollTable (tous les datasets)', () => {
     expect(bad, `rollTable doit porter entries OU table :\n${JSON.stringify(bad)}`).toEqual([]);
   });
 
+  /** Jugée hors de tout conteneur, chaque classe restreinte ouverte : le régime de son conteneur, le parse de son dataset le juge. */
   it('chaque référence de table est jugée au parse', () => {
     const refs = ops.filter((o) => 'table' in o);
     expect(refs.length).toBeGreaterThan(0);
     const bad = refs.flatMap((op) => {
-      const resultat = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
+      const resultat = parserSousCatalogue(TOUTES_LES_OPS.gameOp, op, catalogueDuProcessus());
       return resultat.success ? [] : [{ op, fautes: resultat.error.issues }];
     });
     expect(bad, `référence de table refusée :\n${JSON.stringify(bad)}`).toEqual([]);
