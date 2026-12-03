@@ -8,6 +8,11 @@ import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { makeRNG } from '../engine/dice';
+import { appliquerCritiqueDeNavire, rollShipCritical, shipCritEntryCodexCategory, shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
+import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, type ShipCritTable } from '../data/schemas/catalogue/shipCriticals';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
+import { garanti } from '../lib/garanti';
+import { inanimateCombatant } from '../engine/inanimate';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -322,6 +327,73 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     const rangee: CritiqueDuCombattant = { localisation: 'corps', rangee: 'rangee-de-test', mortelle: false };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critique`
     const phrase: EntreeDuJournal = { sorte: 'critique', critique: 'Blessure critique (Corps) — Entaille.' };
+    expect([rangee, phrase]).toHaveLength(2);
+  });
+});
+
+describe('le journal rédige un Critique de coque (#4574)', () => {
+  const maritime = jeuDesCritiquesMaritimes(catalogueDuProcessus());
+  const coqueMaritime = shipCritEntryCodexCategory(maritime, 'coque');
+  /** Un Critique de coque dont la rangée est un id que le Codex ne connaît pas : il se dit tel quel. */
+  const critique = (sur: Partial<CritiqueDuNavire> = {}): EntreeDuJournal =>
+    ({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque', rangee: { category: coqueMaritime, id: 'rangee-de-test' }, ...sur } });
+  const coque = () => inanimateCombatant({ id: 'coque', refId: 'diligence', label: 'Coque', bodyShape: 'vehicule', hull: { e: 45, woundsB: 50 } });
+  const lignes = (entrees: readonly EntreeDuJournal[]): (string | null)[] => entrees.map(redigerLEntree);
+  /** Les rangées du jeu maritime livré, chacune avec sa Localisation. */
+  const rangeesMaritimes = (Object.entries(maritime.tables) as [ShipCritKey, ShipCritTable][]).flatMap(([loc, table]) => table.map((rangee) => ({ loc, rangee })));
+
+  it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 13 l.664/696)', () => {
+    expect(redigerLEntree(critique())).toBe('Critique navire (coque) : rangee-de-test.');
+    expect(redigerLEntree(critique({ eclats: 4 }))).toBe('Critique navire (coque) : rangee-de-test — Éclats 4.');
+    expect(redigerLEntree(critique({ rangee: { category: coqueMaritime, id: 'rangee !' } }))).toBe('Critique navire (coque) : rangee !');
+    const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.loc !== 'coque' && !/[!?…]$/.test(r.rangee.label)), 'maritime', 'rangée hors coque sans ponctuation forte');
+    expect(redigerLEntree(critique({ localisation: loc, rangee: { category: shipCritEntryCodexCategory(maritime, loc), id: rangee.id } })))
+      .toBe(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label}.`);
+    expect(tonDeLEntree(critique())).toBe('neutre');
+  });
+
+  it('chaque Critique de coque en plus est nommé par sa rangée, au premier rang, sans les Éclats qui ne s’appliquent pas à lui (MDG 13 l.696)', () => {
+    const { loc, rangee: provoque } = garanti(rangeesMaritimes.find((r) => r.rangee.hullCrits), 'maritime', 'rangée à Critiques de coque en plus');
+    const livre = livreDe(catalogueDuProcessus());
+    const doc = garanti(livre['ship-criticals.json'], 'ship-criticals.json', 'jeu maritime du livre');
+    /** Toute rangée de coque porte des Éclats : aucun Critique en plus ne peut les taire par hasard. */
+    const cat = catalogueDeTest({ ...livre, 'ship-criticals.json': { ...doc, tables: { ...doc.tables, coque: doc.tables.coque.map((r) => ({ ...r, shrapnel: r.shrapnel || 3 })) } } });
+    const jeu = jeuDesCritiquesMaritimes(cat);
+    const rng = makeRNG(1);
+    const tire = rollShipCritical(loc, rng, provoque.min, jeu, cat);
+    const out = appliquerCritiqueDeNavire(coque(), [], tire, rng, idsDeTest, null, { set: jeu }, cat);
+    expect(out.extraHullCrits.length, 'prémisse : la rangée provoque des Critiques en plus').toBeGreaterThan(0);
+    expect(critiquesDeNavireDe(out.lines)).toEqual([{ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}) }, ...out.extraHullCrits.map((e) => e.critique)]);
+    expect(out.lines.filter((e) => e.sorte === 'critiqueDeNavire' && e.rattache), 'chaque Critique est une entrée de premier rang').toEqual([]);
+    expect(lignes(out.lines).filter((l) => /Éclats/.test(l ?? '')), 'seul le Critique principal dit ses Éclats').toEqual(tire.shrapnel ? [redigerLEntree(out.lines[0])] : []);
+  });
+
+  it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 13 l.664)', () => {
+    const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.rangee.shrapnel), 'maritime', 'rangée à Éclats');
+    const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
+    for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
+      const tire = rollShipCritical(loc, makeRNG(1), rangee.min);
+      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
+      expect(out.shrapnel, `${cas} : personne n’est touché`).toEqual([]);
+      expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
+      expect(lignes(out.lines), cas).toContain(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
+    }
+  });
+
+  it('une seule source : la rangée dite est celle du jeu de la coque au tirage', () => {
+    const fluvial = jeuDesCritiquesFluviales(catalogueDuProcessus());
+    const premiere = garanti(fluvial.tables.coque?.[0], fluvial.id, 'rangée de coque du jeu fluvial');
+    const tire = rollShipCritical('coque', makeRNG(1), undefined, fluvial);
+    expect(tire.critique.rangee).toEqual({ category: shipCritEntryCodexCategory(fluvial, 'coque'), id: premiere.id });
+    expect(tire.critique.rangee.category).not.toBe(coqueMaritime);
+    expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${shipLocationLabel('coque')}) : ${premiere.label}`);
+  });
+
+  it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
+    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const rangee: CritiqueDuNavire = { localisation: 'coque', rangee: 'rangee-de-test' };
+    // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeNavire`
+    const phrase: EntreeDuJournal = { sorte: 'critiqueDeNavire', critique: 'Critique navire (coque) : Coque abîmée.' };
     expect([rangee, phrase]).toHaveLength(2);
   });
 });

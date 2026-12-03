@@ -80,7 +80,7 @@ describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : pl
 
   it.each(ATTENDU)('d10 %i — « %s » : Athlétisme %s, UNE épreuve pour le gréement ET le nid-de-pie', (min, id, difficulty) => {
     const crit = rangee(min as number);
-    expect(crit.id).toBe(id);
+    expect(crit.critique.rangee.id).toBe(id);
     const hit = crit.crewHit!;
     expect(hit.crewTarget, 'l.680 : « les Personnages dans le nid-de-pie doivent AUSSI effectuer un Test »')
       .toEqual({ stations: ['greement', 'nid-de-pie'] });
