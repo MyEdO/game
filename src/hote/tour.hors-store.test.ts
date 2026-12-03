@@ -5,7 +5,8 @@
  * sa partie dérivée et rendue au monde : les morts et les Blessures reviennent aux réserves, le vainqueur prend le lieu, la
  * compagnie du groupe et la scène du monde ne bougent pas ; l'issue, la prise et la clôture s'écrivent au journal. Une sauvegarde prise rencontre en attente, rouverte,
  * rejoue la rencontre à l'identique ; la même graine rejoue le même tour ; un rapport faux (autre lieu, membre ajouté,
- * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé.
+ * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé. Deux compagnies qui se croisent en
+ * chemin se battent sur la scène de route du réglage (plan § 3.13).
  *
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
@@ -33,7 +34,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 const LIEUX = [A, B, C, D, E];
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre', sceneDeRoute: 'scene-route' };
 const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 const CONQUERANTS: ProfilDeCompagnie = {
@@ -45,9 +46,10 @@ const JEU: JeuOuvert = {
   profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE, composition: { regles: {} },
 };
 
-/** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse`. */
-const sceneDu = (lieu: string): Scene => buildScene({
-  id: `scene-${lieu}`, label: lieu, size: [12, 12], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [9, 9] },
+/** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
+ *  côté. */
+const sceneDu = (lieu: string, cote = 12): Scene => buildScene({
+  id: `scene-${lieu}`, label: lieu, size: [cote, cote], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [9, 9] },
   encounters: [{ id: REGLAGE.rencontre, adversaire: { id: 'adverse' } }],
 });
 
@@ -79,7 +81,7 @@ function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, f
 
 /** La partie du tour lancée sur la carte, le groupe vide : G1 (guilde) en B, G2 (guilde) en A, L1 (ligue) en E. */
 function partieDuTour(graine: number = ENTREES.graine) {
-  const scenes = LIEUX.map(sceneDu);
+  const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
   const o = ouvrirLeLancement({ ...ENTREES, graine }, JEU, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
   return { o, g1: poser(o, 'Guilde 1', 'g', B, GUILDE), g2: poser(o, 'Guilde 2', 'h', A, GUILDE), l1: poser(o, 'Ligue 1', 'l', E, LIGUE) };
 }
@@ -103,7 +105,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       const reserves = (ids: string[]) => ids.map((id) => compagnieParId(o.partie.etat(), id)!.reserve);
       const avant = structuredClone(reserves([g1, l1]));
       const jouees = jouerLeTourDeCampagne(o, JEU);
-      expect(jouees.map((r) => [r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
+      expect(jouees.map((r) => ['lieu' in r && r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
       const [{ issue, rapport, pas }] = jouees;
       expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
@@ -162,6 +164,36 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       o.partie.fermer();
       autre.o.partie.fermer();
       rouverte?.partie.fermer();
+    }
+  });
+});
+
+describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
+  it('deux compagnies de l’IA qui se croisent sur la route se battent sur la scène de route du réglage, et l’issue désigne la route', () => {
+    const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
+    const carteDuChemin: WorldMap = {
+      id: 'carte-du-chemin', label: 'Carte du chemin',
+      places: [
+        { id: X, label: 'Lieu X', pos: { x: 0, y: 0 }, scene: { id: `scene-${X}` }, tenant: { faction: { id: LIGUE } } },
+        { id: Y, label: 'Lieu Y', pos: { x: 10, y: 0 }, scene: { id: `scene-${Y}` }, tenant: { faction: { id: GUILDE } } },
+      ],
+      routes: [{ id: 'route-xy', a: { id: X }, b: { id: Y }, km: 8, modes: ['pied'] }],
+    };
+    const scenes = [sceneDu(X), sceneDu(Y), sceneDu('route', 14)];
+    const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDuChemin, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    try {
+      const g = poser(o, 'Guilde', 'g', Y, GUILDE);
+      const l = poser(o, 'Ligue', 'l', X, LIGUE);
+      const [jouee, ...autres] = jouerLeTourDeCampagne(o, JEU);
+      expect(autres).toEqual([]);
+      expect(jouee.rapport.compagnies.map((c) => c.id)).toEqual([g, l]);
+      expect('route' in jouee && jouee.route, 'la rencontre en chemin').toBe('route-xy');
+      expect(jouee.pas[0].terrain.w, 'jouée sur la scène de route').toBe(14);
+      const faits = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+      expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
+      expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);
+    } finally {
+      o.partie.fermer();
     }
   });
 });

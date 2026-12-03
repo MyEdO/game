@@ -694,6 +694,7 @@ export {
   rapportDeLaRencontre,
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
+  type OuDeLaRencontre,
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';

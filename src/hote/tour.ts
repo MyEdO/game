@@ -7,21 +7,20 @@
  */
 import {
   desFixes, effectifDeLaCompagnie, gesteDeResoudreLeTour, partieDeLaRencontre, placeById, rapportDeLaRencontre, sceneDuRegistre, snapshotSave,
-  type AdversaireDuCombat, type Jeu, type RapportDeRencontre, type RefDeLieu, type ResultatDeLAppel,
+  type AdversaireDuCombat, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type ResultatDeLAppel,
 } from '../noyau/index';
 import { jouerLeCombat, type Pas } from './combat';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
 
-/** Une rencontre du tour jouée dans sa partie dérivée : son lieu, son issue au camp du groupe, ses pas (rejeu `pions`) et
- *  le rapport rendu au monde. */
-export interface RencontreJouee {
-  lieu: RefDeLieu;
+/** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, son issue au camp du groupe, ses pas (rejeu
+ *  `pions`) et le rapport rendu au monde. */
+export type RencontreJouee = OuDeLaRencontre & {
   issue: RapportDeRencontre['issue'];
   pas: Pas[];
   rapport: RapportDeRencontre;
-}
+};
 
 /** Joue les fenêtres à geste attendu du monde `o` jusqu'au repos, depuis les résultats reçus `recus` ; lève une erreur de
  *  règle si une fenêtre y tient la main sans geste attendu. */
@@ -34,7 +33,8 @@ function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[]
 const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
   camp.map((compagnie) => ({ compagnie, membres: effectifDeLaCompagnie(s, compagnie).flatMap((h) => (h.dead ? [] : [h.id])) }));
 
-/** Joue dans sa partie dérivée la première rencontre en attente du monde `o`, du jeu `jeu`, et en rend le rapport au
+/** Joue dans sa partie dérivée la première rencontre en attente du monde `o`, du jeu `jeu`, sur la scène de son lieu, ou
+ *  sur la scène de route du réglage pour une rencontre en chemin (`ReglageDuTour.sceneDeRoute`), et en rend le rapport au
  *  monde ; `ecoute` répond aux choix sans défaut du combat (`jouerLeCombat`). */
 function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>): RencontreJouee {
   const monde = o.partie.etat();
@@ -46,10 +46,11 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
   let pas: Pas[];
   try {
     const s = derivee.partie.etat();
-    const { lieu, camps } = s.tourDeCampagne!.rencontres[0];
-    const place = s.worldMap && placeById(s.worldMap, lieu.lieu);
-    const scene = place && sceneDuRegistre(place.scene.id);
-    valider(scene, `aucune scène au lieu ${lieu.lieu}`);
+    const rencontre = s.tourDeCampagne!.rencontres[0];
+    const { camps } = rencontre;
+    const idDeScene = 'route' in rencontre ? reglage!.sceneDeRoute : s.worldMap && placeById(s.worldMap, rencontre.lieu.lieu)?.scene.id;
+    const scene = idDeScene ? sceneDuRegistre(idDeScene) : undefined;
+    valider(scene, `aucune scène ${'route' in rencontre ? `de route ${idDeScene}` : `au lieu ${rencontre.lieu.lieu}`}`);
     const entree = derivee.partie.entrer({ scene: scene!, combat: { rencontre: reglage!.rencontre, camps: { groupe: engagees(s, camps[0]), adverses: engagees(s, camps[1]) } } });
     const combat = jouerLeCombat(derivee, [entree], ecoute);
     pas = combat.pas;
@@ -60,7 +61,7 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
   const rendu = o.partie.rendreLaRencontre(rapport);
   if (rendu.issue === 'refusee') throw new ErreurDeGeste('regle', `rapport refusé : ${rendu.refus}`);
   jouerJusquAuRepos(o, [rendu]);
-  return { lieu: rapport.lieu, issue: rapport.issue, pas, rapport };
+  return { ...('lieu' in rapport ? { lieu: rapport.lieu } : { route: rapport.route }), issue: rapport.issue, pas, rapport };
 }
 
 /**

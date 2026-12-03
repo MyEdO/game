@@ -32,7 +32,7 @@ import type { Scene } from '../../src/noyau/monde/scene';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 
 const [A, B] = ['a', 'b'].map((id) => lieuDeTest(`tour-texte-${id}`));
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre', sceneDeRoute: 'scene-route' };
 /** Le profil des conquérants : sa période est la durée du tour, son pilote recrute pendant le temps du premier tour. */
 const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
@@ -60,7 +60,7 @@ const carte = (): WorldMap => ({
 
 const SCENARIO: TestScenario = {
   id: 'tour-texte', order: 0, category: 'scenarios', icon: 'scenario/voyage', title: 'Tour de campagne', tests: 'le tour joué à l’hôte texte', partyNote: 'Un meneur',
-  construire: () => ({ party: [heros('meneur', 40, [])], scene: sceneDu(A), extraScenes: [sceneDu(B)], worldMap: carte() }),
+  construire: () => ({ party: [heros('meneur', 40, [])], scene: sceneDu(A), extraScenes: [sceneDu(B), sceneDu('route')], worldMap: carte() }),
 };
 /** Ce que le jeu déclare : une réserve, le profil des conquérants et le réglage du tour. */
 const JEU = { tientUneReserve: true, profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE } satisfies Partial<JeuOuvert>;

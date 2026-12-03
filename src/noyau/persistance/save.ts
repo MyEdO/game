@@ -256,13 +256,19 @@ const tourDeCampagneSchema = z.strictObject({
     z.strictObject({ verbe: z.literal('tenir') }),
     z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema }),
   ])),
-  trajets: z.record(z.string(), z.strictObject({ route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, arrivee: z.number() })),
-  rencontres: z.array(z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]) })),
+  trajets: z.record(z.string(), z.strictObject({
+    route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
+  })),
+  rencontres: z.array(z.union([
+    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
+    z.strictObject({ route: z.string(), camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
+  ])),
 }).nullable();
 
 /** Le tour de campagne de `data` est-il refusé : sa forme (`tourDeCampagneSchema`), une compagnie qu'il nomme (ordre,
- *  trajet, camp d'une rencontre) absente de la save, ou un lieu qu'il nomme qui ne désigne aucun nœud de la carte de l'état
- *  (`resolu`) ? MyEdO/game#5753 */
+ *  trajet, camp d'une rencontre) absente de la save, un lieu qu'il nomme qui ne désigne aucun nœud de la carte de l'état
+ *  (`resolu`), ou une route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte ? MyEdO/game#5753,
+ *  MyEdO/game#5585 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
   if (!lu.success) return true;
@@ -273,9 +279,15 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
-    ...rencontres.map((r) => r.lieu),
+    ...rencontres.flatMap((r) => ('lieu' in r ? [r.lieu] : [])),
   ];
-  return !nommees.every((id) => compagnies.has(id)) || !lieux.every(resolu);
+  const routes = new Set((data.worldMap?.routes ?? []).map((r) => r.id));
+  const routesNommees = [
+    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.route] : [])),
+    ...Object.values(trajets).flatMap((t) => (t ? [t.route] : [])),
+    ...rencontres.flatMap((r) => ('route' in r ? [r.route] : [])),
+  ];
+  return !nommees.every((id) => compagnies.has(id)) || !lieux.every(resolu) || !routesNommees.every((id) => routes.has(id));
 }
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
