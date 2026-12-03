@@ -23,7 +23,7 @@ afterEach(fermerLaTable);
 /** Une partie de l'hôte texte à `TAILLE` engagés : `jouer` lève sur un geste refusé, `refus` rend le texte du refus
  *  d'un geste, `etat` rejoue son fichier. */
 function partie() {
-  const t = table(undefined, [], TAILLE, true);
+  const t = table(undefined, [], { tailleDuGroupe: TAILLE, tientUneReserve: true });
   expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
   const jouer = (...gestes: Parameters<typeof t.jouer>) => {
     const r = t.jouer(...gestes);

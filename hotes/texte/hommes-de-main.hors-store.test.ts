@@ -18,7 +18,7 @@ afterEach(fermerLaTable);
 
 describe('les Hommes de main à l’hôte texte', () => {
   it('lier, refuser, rejouer, délier', () => {
-    const t = table(undefined, [], TAILLE);
+    const t = table(undefined, [], { tailleDuGroupe: TAILLE });
     expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
     const patronDe = (id: string) => {
       const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
