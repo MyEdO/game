@@ -11,7 +11,8 @@ import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser } from '../../scripts/source/resoudre.mjs';
-import { ACTIVITIES, buildings } from '../data';
+import { buildings } from '../data';
+import { fragmentBlocs, parseChapitre } from '../data/schemas/source/decoupe';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { gele, refusDe } from './porteDuProjet.testkit';
 import { auChemin } from '../lib/objet.mjs';
@@ -103,13 +104,16 @@ describe('parseProject — le refus est une DONNÉE (`ProjetRefuse`)', () => {
   });
 
   it('la FORME DISQUE d’un projet (prose adressée sans son texte) : `prose-non-materialisee`, au chemin du nœud ; servie, elle passe', () => {
+    const chapitre = parseChapitre('# Section forgée\n\nUn passage forgé par le test, assez long pour être adressé sans ambiguïté aucune.\n');
+    const section = chapitre.sections.find((s) => s.title === 'Section forgée')!;
+    const descRef = { book: 'livre-de-base', ch: '21', parts: [fragmentBlocs(chapitre, { sec: section.slug, secOcc: section.occ, b0: 0, b1: 0 })] };
     const [pnj, ...autres] = paquetDeTest.narratif.presetsPnj;
-    const disque = { ...paquetDeTest, narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef: ACTIVITIES.find((a) => a.descRef)!.descRef } }, ...autres] } };
+    const disque = { ...paquetDeTest, narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef } }, ...autres] } };
     const refus = refusDe(disque);
     expect(refus.cause).toBe('prose-non-materialisee');
     expect(refus.fautes.map((f) => f.chemin)).toEqual([['narratif', 'presetsPnj', 0, 'profil']]);
     expect(refus.message).toContain(`Bloc narratif › PNJ « ${pnj.id} » › profil`);
-    expect(() => parseProject(materialiser(disque).racine), 'la forme SERVIE (`materialiser`) passe la porte').not.toThrow();
+    expect(() => parseProject(materialiser(disque, { lecteur: () => chapitre }).racine), 'la forme SERVIE (`materialiser`) passe la porte').not.toThrow();
   });
 });
 

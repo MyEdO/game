@@ -402,17 +402,61 @@ export function sansFolioDuDossier(dir, registre = REGISTRE_LIVRES, avecListe = 
   return livre != null && avecListe.includes(livre.id) && sansFolioDe(livre.id)
 }
 
-/** Balaie UN dossier de livre → ses sites d'écart de FORME (les familles à stock). */
-export const scanDossier = (dir) => sitesDuDossier(cheminDe(dir), lireDossier(dir), listeDuDossier(dir), sansFolioDuDossier(dir))
+/** Les familles ROUGES, nommées sans stock, dans l'ordre du rapport : l'en-tête de leur section, geste compris. */
+export const ROUGES = [
+  { famille: 'grain', entete: (n) => `GRAIN — ${n} écart(s) à la liste de découpe (geste : node scripts/raw/recouper-source.mjs <id>) :` },
+  { famille: 'mobilier', entete: (n) => `MOBILIER — ${n} site(s) de mobilier de page (geste : node scripts/raw/reparer-mobilier.mjs <id>) :` },
+  { famille: 'titre-soude', entete: (n) => `TITRES SOUDÉS — ${n} ligne(s) (geste : node scripts/raw/reparer-titres.mjs <id>) :` },
+  {
+    famille: 'titre-de-niveau',
+    entete: (n) => `TITRES DE NIVEAU DE CARRIÈRE — ${n} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`,
+  },
+  { famille: 'imperatif-soude', entete: (n) => `TRAIT D'UNION VERBE-PRONOM — ${n} site(s) (geste : rendre le trait d'union au .md, puis npm run raw:reanchor) :` },
+]
 
-/** Balaie UN dossier au GRAIN — rien pour un livre sans liste de découpe. */
-export const grainDuDossier = (dir) => {
+/**
+ * La MESURE d'UN dossier, PURE sur ses textes : `dir` est le chemin POSIX du dossier relatif au dépôt, `fichiers` les
+ * `{ fichier, texte }` de ses `.md`. La configuration du livre servi (liste de découpe, `sansFolio`, onglets, gabarit de
+ * titre, `niveauDeSection`, exemptions de mobilier du dossier) se lit hors `Source/`. Rend les sites des familles à
+ * stock (`sitesDuDossier`), puis ceux des `ROUGES`, chacun nommé à sa `famille`.
+ * @param {string} dir @param {readonly { fichier: string, texte: string }[]} lus @param {object[]} [exemptionsMobilier]
+ * @returns {(import('../guards/lib/stock.mjs').Site & { famille: string, nombre?: number })[]}
+ */
+export function mesureDuDossier(dir, lus, exemptionsMobilier = EXEMPTIONS_MOBILIER) {
+  const fichiers = lus.map(({ fichier, texte }) => ({ nom: fichier, texte }))
+  const textes = new Map(fichiers.map((f) => [f.nom, f.texte]))
+  const texteDe = (nom) => textes.get(nom) ?? ''
+  const livre = livreDuDossier(dir)
   const liste = listeDuDossier(dir)
-  return liste ? ecartsAuGrain(cheminDe(dir), lireDossier(dir), liste) : []
+  const exemptions = exemptionsMobilier.filter((e) => dansLeDossier(e, dir))
+  const nommes = (famille, sites) => sites.map((s) => ({ famille, ...s }))
+  return [
+    ...sitesDuDossier(dir, fichiers, liste, sansFolioDuDossier(dir)),
+    ...nommes('grain', liste ? ecartsAuGrain(dir, fichiers, liste) : []),
+    ...nommes('mobilier', rougesAuSite(liste ? mobilierDuDossier(dir, texteDe, liste, ongletsDe(livre.id), { exemptions }) : [], exemptions)),
+    ...nommes('titre-soude', livre && livresATitres().includes(livre.id) ? titresSoudesDuDossier(dir, texteDe, decoupeDe(livre.id)) : []),
+    ...nommes('titre-de-niveau', titresDeNiveauDuDossier(dir, fichiers, niveauDeSectionDe(livre?.abbr))),
+    ...nommes('imperatif-soude', fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
+  ]
 }
 
-/** Écarts au grain de TOUS les dossiers FR, dans l'ordre du corpus. */
-export const grainAll = (dossiers = dossiersFR()) => dossiers.flatMap((d) => grainDuDossier(d))
+/** Le `fichier` d'une exemption de mobilier tombe-t-il dans le dossier `dir` (chemin POSIX) ? PUR. */
+const dansLeDossier = (exemption, dir) => exemption.fichier.startsWith(`${dir}/`)
+
+/** Les rouges `mobilier` des exemptions dont le `fichier` ne tombe dans AUCUN des dossiers mesurés `dirs` (chemins
+ *  POSIX) : aucune mesure de dossier ne les voit, chacune couvre 0 site. PURE sur la configuration.
+ * @param {string[]} dirs @param {object[]} [exemptions]
+ * @returns {import('../guards/lib/stock.mjs').Site[]} */
+export const exemptionsOrphelines = (dirs, exemptions = EXEMPTIONS_MOBILIER) =>
+  rougesAuSite([], exemptions.filter((e) => !dirs.some((dir) => dansLeDossier(e, dir))))
+
+/** La MESURE (`mesureDuDossier`) de tous les dossiers FR, lus sur le disque, dans l'ordre du corpus, puis les
+ *  exemptions de mobilier orphelines de ces dossiers (`exemptionsOrphelines`), famille `mobilier`.
+ * @param {string[]} [dossiers] @param {object[]} [exemptions] */
+export const mesureAll = (dossiers = dossiersFR(), exemptions = EXEMPTIONS_MOBILIER) => [
+  ...dossiers.flatMap((d) => mesureDuDossier(cheminDe(d), lireDossier(d).map(({ nom, texte }) => ({ fichier: nom, texte })), exemptions)),
+  ...exemptionsOrphelines(dossiers.map(cheminDe), exemptions).map((s) => ({ famille: 'mobilier', ...s })),
+]
 
 const rougeDUnSite = (s) => ({
   fichier: s.fichier,
@@ -430,47 +474,12 @@ export const rougesAuSite = (sites, exemptions = EXEMPTIONS_MOBILIER) => [
   ...exemptionsFausses(sites, exemptions).map(({ exemption: e, couverts }) => ({ fichier: e.fichier, ref: `exemption qui couvre ${couverts} site(s) pour ${e.jetons} déclaré(s) : ${e.ancre}` })),
 ]
 
-/**
- * MOBILIER DE PAGE de tous les dossiers FR dont le livre a des `onglets` (`rougesAuSite`).
- * @param {string[]} [dossiers] @param {object[]} [exemptions]
- */
-export function mobilierAll(dossiers = dossiersFR(), exemptions = EXEMPTIONS_MOBILIER, avecListe = livresDecoupes()) {
-  const sites = dossiers.flatMap((d) => {
-    const livre = livreDuDossier(d)
-    if (!livre || !avecListe.includes(livre.id)) return []
-    const textes = new Map(lireDossier(d).map((f) => [f.nom, f.texte]))
-    return mobilierDuDossier(cheminDe(d), (nom) => textes.get(nom) ?? '', decoupeDe(livre.id), ongletsDe(livre.id), { exemptions })
-  })
-  return rougesAuSite(sites, exemptions)
-}
-
-/**
- * TRAIT D'UNION VERBE-PRONOM de tous les `.md` des dossiers FR.
- * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
- */
-export function imperatifsSoudesAll(dossiers = dossiersFR(), lire = lireDossier) {
-  return dossiers.flatMap((d) => lire(d).flatMap(({ nom, texte }) => {
-    const fichier = `${cheminDe(d)}/${nom}`
-    return sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier }))
-  }))
-}
-
 /** Les ROUGES de la famille `titre-soude` d'UN dossier de livre, fichier par fichier dans l'ordre de sa
  *  liste de découpe — PUR : `texteDe(nom)` rend le texte d'un fichier. `{ fichier, ref }`.
  * @returns {import('../guards/lib/stock.mjs').Site[]}
  */
 export const titresSoudesDuDossier = (dir, texteDe, liste) =>
   nomsDeLaListe(liste).flatMap((nom) => sitesDeTitresSoudes(texteDe(nom)).map((s) => ({ fichier: `${dir}/${nom}`, ref: `l.${s.ligne} ${s.classe} : ${s.texte.trim().slice(0, 60)}` })))
-
-/** TITRES SOUDÉS de tous les dossiers FR dont le livre déclare un `gabaritTitre`. */
-export function titresSoudesAll(dossiers = dossiersFR(), aTitres = livresATitres()) {
-  return dossiers.flatMap((d) => {
-    const livre = livreDuDossier(d)
-    if (!livre || !aTitres.includes(livre.id)) return []
-    const textes = new Map(lireDossier(d).map((f) => [f.nom, f.texte]))
-    return titresSoudesDuDossier(cheminDe(d), (nom) => textes.get(nom) ?? '', decoupeDe(livre.id))
-  })
-}
 
 /**
  * Les ROUGES de la famille `titre-de-niveau` d'UN dossier — PUR : chaque titre de niveau de carrière
@@ -495,27 +504,22 @@ export function titresDeNiveauDuDossier(dir, fichiers, niveauDeSection) {
   return out
 }
 
-/** TITRES DE NIVEAU DE CARRIÈRE de tous les dossiers suivis, le `niveauDeSection` lu au livre du dossier.
- * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
- * @param {(d: string) => number} [niveauDe] */
-export function titresDeNiveauAll(dossiers = dossiersFR(), lire = lireDossier, niveauDe = (d) => niveauDeSectionDe(livreDuDossier(d)?.abbr)) {
-  return dossiers.flatMap((d) => titresDeNiveauDuDossier(cheminDe(d), lire(d), niveauDe(d)))
-}
-
 /**
  * Les DOSSIERS FR suivis, dans l'ordre POSIX : l'union des livres à `dir` de `books.json` et du
  * balayage de `Source/` sur `PREFIXES_FR`. Un livre enregistré dont le dossier manque sur le disque
  * LÈVE — un corpus amputé rendrait un vert muet (`sourceCorpus.mjs`, refus du vide).
+ * `porte` : la passe qu'exige le listage de `Source/` (`listerDossier`, `porteDuSource.mjs`).
+ * @param {string} [racine] @param {[string, string][]} [books] @param {{ porte?: object }} [options]
  * @returns {string[]}
  */
-export function dossiersFR(racine = RACINE_SOURCE, books = BOOKS) {
+export function dossiersFR(racine = RACINE_SOURCE, books = BOOKS, { porte } = {}) {
   const vus = new Set()
   for (const [abbr, dir] of books) {
     const p = cheminDe(dir)
     if (!existsSync(p)) throw new Error(`check-source-format : livre "${abbr}" de books.json sans dossier sur le disque (${p})`)
     vus.add(p)
   }
-  for (const nom of listerDossier(racine, { absent: 'lever' })) {
+  for (const nom of listerDossier(racine, { absent: 'lever', porte })) {
     if (!PREFIXES_FR.some((p) => nom.startsWith(p))) continue
     const p = `${racine}/${nom}`
     let st
@@ -527,12 +531,11 @@ export function dossiersFR(racine = RACINE_SOURCE, books = BOOKS) {
   return out
 }
 
-/** Balaie tous les dossiers FR → sites agrégés, dans l'ordre du corpus. */
-export function scanAll(dossiers = dossiersFR()) {
-  const out = []
-  for (const dir of dossiers) out.push(...scanDossier(dir))
-  return out
-}
+/** Les sites des familles à stock (`FAMILLES`) d'une mesure (`mesureAll`). PURE. */
+const sitesAStock = (mesure) => mesure.filter((s) => FAMILLES.includes(s.famille))
+
+/** Les sites des familles à stock de tous les dossiers FR (`mesureAll`), dans l'ordre du corpus. */
+export const scanAll = (dossiers = dossiersFR()) => sitesAStock(mesureAll(dossiers))
 
 /** L'écart des `sites` au `stock` de ce volet (`ecartDuVolet`), un site neuf refusé comme à la porte des
  *  comptes (`remedeDeNaissance`). PURE. */
@@ -587,7 +590,8 @@ export const regenerations = (sites = scanAll(), naissance = naissanceEnPlace(ST
 
 function main() {
   const dossiers = dossiersFR()
-  const sites = scanAll(dossiers)
+  const mesure = mesureAll(dossiers)
+  const sites = sitesAStock(mesure)
   const comptes = comptesParFamille(sites, FAMILLES)
   const stock = lireEntreesDeSite(STOCK_PATH)
 
@@ -600,40 +604,12 @@ function main() {
     if (parDossier.has(dir)) console.log(`  ${dir} — ${parDossier.get(dir)} écart(s)`)
   }
 
-  // GRAIN : la confrontation à la liste de découpe est ROUGE, jamais stockée — son geste est
-  // `node scripts/raw/recouper-source.mjs <id du livre>`.
-  const grain = grainAll(dossiers)
-  if (grain.length) {
-    console.log(`GRAIN — ${grain.length} écart(s) à la liste de découpe (geste : node scripts/raw/recouper-source.mjs <id>) :`)
-    for (const g of grain) console.log(`  ${g.fichier} — ${g.ref}`)
-  }
-
-  // MOBILIER : rouge nommé, jamais stocké — son geste est `node scripts/raw/reparer-mobilier.mjs <id>`.
-  const mobilier = mobilierAll(dossiers)
-  if (mobilier.length) {
-    console.log(`MOBILIER — ${mobilier.length} site(s) de mobilier de page (geste : node scripts/raw/reparer-mobilier.mjs <id>) :`)
-    for (const m of mobilier) console.log(`  ${m.fichier} — ${m.ref}`)
-  }
-
-  // TITRES SOUDÉS : rouge nommé, jamais stocké — son geste est `node scripts/raw/reparer-titres.mjs <id>`.
-  const soudes = titresSoudesAll(dossiers)
-  if (soudes.length) {
-    console.log(`TITRES SOUDÉS — ${soudes.length} ligne(s) (geste : node scripts/raw/reparer-titres.mjs <id>) :`)
-    for (const t of soudes) console.log(`  ${t.fichier} — ${t.ref}`)
-  }
-
-  // TITRES DE NIVEAU : rouge nommé, jamais stocké — son geste est `node scripts/raw/reparer-titres-de-niveau.mjs <id>`.
-  const niveaux = titresDeNiveauAll(dossiers)
-  if (niveaux.length) {
-    console.log(`TITRES DE NIVEAU DE CARRIÈRE — ${niveaux.length} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`)
-    for (const t of niveaux) console.log(`  ${t.fichier} — ${t.ref}`)
-  }
-
-  // TRAIT D'UNION VERBE-PRONOM : rouge nommé, jamais stocké — son geste est de rendre le trait d'union au `.md`.
-  const imperatifs = imperatifsSoudesAll(dossiers)
-  if (imperatifs.length) {
-    console.log(`TRAIT D'UNION VERBE-PRONOM — ${imperatifs.length} site(s) (geste : rendre le trait d'union au .md, puis npm run raw:reanchor) :`)
-    for (const t of imperatifs) console.log(`  ${t.fichier} — ${t.ref}`)
+  // Les ROUGES, nommés sans stock, chacun sous l'en-tête qui dit son geste.
+  const rouges = ROUGES.map(({ famille, entete }) => ({ entete, sites: mesure.filter((s) => s.famille === famille) }))
+  for (const { entete, sites: deLaFamille } of rouges) {
+    if (!deLaFamille.length) continue
+    console.log(entete(deLaFamille.length))
+    for (const r of deLaFamille) console.log(`  ${r.fichier} — ${r.ref}`)
   }
 
   const { neuves, perimees } = ecartDuStock(sites, stock)
@@ -645,7 +621,7 @@ function main() {
     console.log('Entrée(s) SOLDÉE(s) (livre ré-extrait) :')
     for (const s of perimees) console.log(`  ${s}`)
   }
-  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !niveaux.length && !imperatifs.length) {
+  if (!neuves.length && !perimees.length && rouges.every((r) => !r.sites.length)) {
     console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu.')
     return
   }

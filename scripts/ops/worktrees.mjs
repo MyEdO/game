@@ -38,6 +38,7 @@ import {
 import { natureDuChemin } from '../guards/lib/natureDuChemin.mjs'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { depotDeLArbre, etatDuDemiRetire, mesurerProtectionWorktree } from '../guards/lib/protectionWorktree.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { DELAI_MESURE_PROCESSUS_MS, mesurerProcessusWorktrees } from '../guards/lib/processusWorktrees.mjs'
 import { normaliserRacine } from '../port-dev.mjs'
 import { PREFIXE_DE_CHANTIER } from './nomsDeChantier.mjs'
@@ -245,7 +246,7 @@ export function inventaire({
   if (!principal) return { ok: false, refus: 'git worktree list n’a rien rendu' }
   const tenus = arbresTenus({ worktrees: bruts, racine, cwd })
 
-  const depot = depotDe(principal)
+  const depot = depotDe(principal, { porte: porteDeTousLesProjets })
   const fusionLue = sansFetch || gestes.fetchOrigin(depot).disponible === true
 
   let snapshot
@@ -271,7 +272,7 @@ export function inventaire({
     let sale = Boolean(illisible)
     if (!absent && !illisible) {
       try {
-        const etat = gestes.etatDeLArbre(depotDeLArbre(w.chemin, sansGit ? communDuDepot() : undefined, { enPanne: () => { illisible = 'git en panne sur son dossier' } }))
+        const etat = gestes.etatDeLArbre(depotDeLArbre(w.chemin, sansGit ? communDuDepot() : undefined, { porte: porteDeTousLesProjets, enPanne: () => { illisible = 'git en panne sur son dossier' } }))
         sale = (demiRetire ? etatDuDemiRetire(w.chemin, communDuDepot(), etat) : etat).some((e) => e.etat !== '!!') || Boolean(illisible)
       } catch (e) {
         illisible = e.message
@@ -283,7 +284,7 @@ export function inventaire({
       const vu = gestes.estAncetre(depot, w.head, TRONC.suivi)
       fusionne = vu.disponible && !vu.absent ? vu.valeur === true : null
     }
-    const protection = absent ? undefined : mesurer(w.chemin, { snapshot, ...(sansGit && communDuDepot() ? { commun: communDuDepot() } : {}) })
+    const protection = absent ? undefined : mesurer(w.chemin, { snapshot, porte: porteDeTousLesProjets, ...(sansGit && communDuDepot() ? { commun: communDuDepot() } : {}) })
     const enrichi = { ...w, absent, demiRetire, sale, fusionne, protection, ...(illisible ? { illisible } : {}) }
     return { ...enrichi, classe: classerWorktree({ ...enrichi, principal: false }, { tenus }) }
   })
@@ -314,7 +315,7 @@ export function inventaire({
  * @returns {{chemin: string, geste: string, ok: boolean, detail: string, dureeMs: number}[]}
  */
 export function purger({ principal = RACINE, worktrees, gestes = GESTES_DE_LA_PURGE, nature = natureDuChemin, signaler = () => {} }) {
-  const depot = depotDe(principal)
+  const depot = depotDe(principal, { porte: porteDeTousLesProjets })
   const joues = []
   const jouer = (chemin, geste, faire) => {
     signaler({ chemin, geste, ok: null })

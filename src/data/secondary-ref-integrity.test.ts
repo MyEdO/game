@@ -7,15 +7,21 @@
  * couvre ce cas, ex. `zweihander-flamberge`/`cimeterre`).
  *
  * Lot 2 (#563) a migré 15 entrées réelles (`traits.json`/`qualities.json`/`trappings.json`/
- * `spells.json`/`naval-traits.json`) — les morsures ci-dessous gardent des fixtures SYNTHÉTIQUES
- * pour isoler chaque cas, contre le VRAI corpus `Source/` (jamais des livres inventés), patron déjà
- * établi par `book-source-integrity.test.ts` pour l'ancre.
+ * `spells.json`/`naval-traits.json`) : elles se jugent au lecteur que rend la porte du Source (`violationsDuLecteur`,
+ * #5573). Les morsures ci-dessous isolent chaque cas sur un livre FORGÉ (`livresForges`) au dossier que le registre
+ * déclare pour son livre : folios, titres et prose inventés.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { auditSecondaries, auditSecondaryRef, secondaryEntriesOf } from '../../scripts/guards/lib/folioIntegrity.mjs';
+import {
+  auditSecondaries, auditSecondaryRef, secondaryEntriesOf,
+} from '../../scripts/guards/lib/folioIntegrity.mjs';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
+import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
+// @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
 
 const DIR = __dirname;
 /** Les datasets `.json` de `src/data`, en ordre total — UN listage pour les deux sites qui le lisent. */
@@ -28,11 +34,11 @@ describe('secondaryEntriesOf — walk de `alsoIn[]`', () => {
         id: 'exemple',
         label: 'Exemple',
         source: { book: 'livre-de-base', page: 1 },
-        alsoIn: [{ book: 'zoo-imperial', page: 23, quote: 'une preuve' }],
+        alsoIn: [{ book: 'zoo-imperial', page: 901, quote: 'une preuve' }],
       },
     ];
     expect(secondaryEntriesOf(data)).toEqual([
-      { key: 'exemple.alsoIn[0]', book: 'zoo-imperial', page: 23, label: 'Exemple', quote: 'une preuve' },
+      { key: 'exemple.alsoIn[0]', book: 'zoo-imperial', page: 901, label: 'Exemple', quote: 'une preuve' },
     ]);
   });
 
@@ -42,59 +48,71 @@ describe('secondaryEntriesOf — walk de `alsoIn[]`', () => {
 });
 
 describe('auditSecondaryRef — attestation POSITIVE (#563 Lot 1 item 2, morsures)', () => {
-  it('ATTESTÉ par LABEL : `Fouissement` retrouvé dans le span du folio 23 déclaré (ZI, réel)', () => {
-    // ZI 02 - Griffon.md : marqueur data-folio="23" en tête, section "FOUISSEMENT" quelques lignes
-    // après, avant le marqueur suivant — span réel, aucun livre inventé.
-    const r = auditSecondaryRef({ book: 'zoo-imperial', page: 23, label: 'Fouissement', quote: undefined });
+  const LIVRE = 'zoo-imperial';
+  /** Folio de la section `SOUFFLE FORGÉ` ; `PHRASE` y est imprimée. */
+  const FOLIO = 901;
+  const PHRASE = 'cette bête forgée souffle une brume inventée sur toute la page du banc';
+  /** Tête de chapitre (#1897) : `03 - Tete.md` porte `QUOTE_DE_TETE` AVANT son premier marqueur (911), et
+   *  `02 - Avant.md` finit sur 910 : la continuité situe la tête en 910. */
+  const QUOTE_DE_TETE = 'une phrase inventée qui ouvre son chapitre avant tout marqueur de folio';
+  const forge = livresForges({
+    [livreExtraitDe(LIVRE).dir]: {
+      '01 - Bete forgee.md': [
+        `# <span id="page-1-0" data-folio="${FOLIO}"></span>**BÊTE FORGÉE**`, '', '#### **SOUFFLE FORGÉ**', '', `${PHRASE}.`, '',
+        `<span id="page-2-0" data-folio="${FOLIO + 1}"></span>Une suite inventée.`, '',
+      ].join('\n'),
+      '02 - Avant.md': [
+        '<span id="page-3-0" data-folio="909"></span>Une page inventée.', '',
+        '<span id="page-4-0" data-folio="910"></span>La dernière page inventée du chapitre.', '',
+      ].join('\n'),
+      '03 - Tete.md': [
+        '# **TÊTE FORGÉE**', '', `${QUOTE_DE_TETE}.`, '',
+        '<span id="page-5-0" data-folio="911"></span>Une page inventée.', '',
+      ].join('\n'),
+    },
+  });
+  afterAll(forge.effacer);
+  const audit = (entry: { page: number; label: string | undefined; quote: string | undefined }, book = LIVRE) =>
+    auditSecondaryRef({ book, ...entry }, forge.lecteur);
+
+  it('ATTESTÉ par LABEL : le titre de section retrouvé dans le span du folio déclaré', () => {
+    const r = audit({ page: FOLIO, label: 'Souffle forgé', quote: undefined });
     expect(r.verdict).toBe('attesté');
     expect(r.via).toBe('label');
   });
 
   it('MORSURE (a) — ni label ni quote dans le span déclaré → non-attesté (rouge)', () => {
-    // Folio 1 du ZI existe (dans les bornes), mais ce label fabriqué n'y figure nulle part.
-    const r = auditSecondaryRef({ book: 'zoo-imperial', page: 1, label: 'Fouissement-Inexistant-XYZ', quote: undefined });
+    // Le folio 909 existe (dans les bornes), mais ce label fabriqué n'y figure nulle part.
+    const r = audit({ page: 909, label: 'Souffle-Inexistant-XYZ', quote: undefined });
     expect(r.verdict).toBe('non-attesté');
   });
 
   it('MORSURE (b) — folio hors bornes du livre → folio-impossible (rouge)', () => {
-    const r = auditSecondaryRef({ book: 'zoo-imperial', page: 999999, label: 'Fouissement', quote: undefined });
+    const r = audit({ page: 999999, label: 'Souffle forgé', quote: undefined });
     expect(r.verdict).toBe('folio-impossible');
-    expect(typeof r.max).toBe('number');
+    expect(r.max).toBe(911);
   });
 
   it('MORSURE (c) — quote NON verbatim (mot altéré) → non-attesté (rouge)', () => {
-    const r = auditSecondaryRef({
-      book: 'zoo-imperial',
-      page: 23,
-      label: undefined,
-      quote: "cette créature peut se déplacer en VOLANT un tunnel dans la terre",
-    });
+    const r = audit({ page: FOLIO, label: undefined, quote: PHRASE.replace('souffle', 'CRACHE') });
     expect(r.verdict).toBe('non-attesté');
   });
 
   it('ATTESTÉ par QUOTE verbatim (cas TABLE, où le label du porteur ne suffit pas)', () => {
-    const r = auditSecondaryRef({
-      book: 'zoo-imperial',
-      page: 23,
-      label: undefined,
-      quote: "cette créature peut se déplacer en creusant un tunnel dans la terre",
-    });
+    const r = audit({ page: FOLIO, label: undefined, quote: PHRASE });
     expect(r.verdict).toBe('attesté');
     expect(r.via).toBe('quote');
   });
 
-  // Tête de chapitre (#1897) : ZI 11 - Chat sauvage.md l.27, avant le premier marqueur (l.47 = 83) ;
-  // 10 - Macareux a bec tranchant.md finit sur 82.
   it.each([
-    [82, 'attesté'],
-    [83, 'non-attesté'],
+    [910, 'attesté'],
+    [911, 'non-attesté'],
   ] as const)('tête de chapitre, située par continuité : quote en folio %i → %s', (page, verdict) => {
-    const quote = "En présence d'une créature Déstabilisante, une créature Instable compte ses Avantages";
-    expect(auditSecondaryRef({ book: 'zoo-imperial', page, label: undefined, quote }).verdict).toBe(verdict);
+    expect(audit({ page, label: undefined, quote: QUOTE_DE_TETE }).verdict).toBe(verdict);
   });
 
   it('livre-hors-atlas si le livre déclaré n\'a pas d\'extraction FR', () => {
-    const r = auditSecondaryRef({ book: 'inexistant', page: 1, label: 'X', quote: undefined });
+    const r = audit({ page: 1, label: 'X', quote: undefined }, 'inexistant');
     expect(r.verdict).toBe('livre-hors-atlas');
   });
 });
@@ -110,16 +128,23 @@ function alsoInPoses(node: unknown): number {
   );
 }
 
+let reel: ReturnType<typeof auditSecondaries> | undefined;
+/** L'audit des `alsoIn` réels, joué au lecteur que rend la porte du Source (`violationsDuLecteur`, livres extraits de
+ *  `books.json`). Mémoïsé : un seul passage par la porte pour toute la garde. */
+function auditReel(): ReturnType<typeof auditSecondaries> {
+  reel ??= violationsDuLecteur((lecteur) => [auditSecondaries(DIR, lecteur)])[0];
+  return reel;
+}
+
 describe('auditSecondaries — les entrées `alsoIn` réelles de src/data/*.json', () => {
   it('toutes les entrées `alsoIn` réelles sont ATTESTÉES (aucune violation)', () => {
-    const { violations } = auditSecondaries(DIR);
-    expect(violations).toEqual([]);
+    expect(auditReel().violations).toEqual([]);
   });
 
   it('l’audit VOIT chaque `alsoIn` posé : aucun emplacement secondaire ne sort de la mesure en silence', () => {
     const poses = DATASETS.filter((f) => f !== 'books.json')
       .reduce((n, f) => n + alsoInPoses(JSON.parse(readFileSync(join(DIR, f), 'utf8'))), 0);
-    const { total } = auditSecondaries(DIR);
+    const { total } = auditReel();
     expect(poses, 'aucun `alsoIn` posé : la garde ne mesurerait rien').toBeGreaterThan(0);
     expect(total, `${poses} emplacement(s) posé(s), ${total} audité(s)`).toBe(poses);
   });
@@ -130,7 +155,7 @@ describe('auditSecondaries — les entrées `alsoIn` réelles de src/data/*.json
  * est déjà à cet emplacement par sa `source`. C'est un no-op documentaire — en pratique un canal
  * détourné pour transporter une donnée du livre faute de champ typé (la donnée appartient à la
  * `desc`, règle stricte 5). Distinct du cas LÉGITIME multi-folios : même livre, page DIFFÉRENTE
- * (une entrée à cheval sur deux pages, ex. `cimeterre` 90→91).
+ * (une entrée à cheval sur deux pages, ex. `cimeterre`).
  */
 function selfRepublications(data: unknown): string[] {
   const out: string[] = [];
@@ -160,14 +185,14 @@ describe('un `alsoIn` ne républie JAMAIS son ancre (livre ET folio identiques)'
   it('MORSURE — un secondaire forgé sur le folio de l\'ancre est dénoncé', () => {
     expect(
       selfRepublications([
-        { id: 'forge', source: { book: 'vents-de-la-magie', page: 167 }, alsoIn: [{ book: 'vents-de-la-magie', page: 167, quote: 'une preuve' }] },
+        { id: 'forge', source: { book: 'vents-de-la-magie', page: 901 }, alsoIn: [{ book: 'vents-de-la-magie', page: 901, quote: 'une preuve' }] },
       ]),
-    ).toEqual(['forge.alsoIn[0] = source (vents-de-la-magie p.167)']);
+    ).toEqual(['forge.alsoIn[0] = source (vents-de-la-magie p.901)']);
   });
 
   it('LÉGITIME — même livre, folio DIFFÉRENT (entrée à cheval sur deux pages) reste muet', () => {
     expect(
-      selfRepublications([{ id: 'cheval', source: { book: 'livre-de-base', page: 90 }, alsoIn: [{ book: 'livre-de-base', page: 91 }] }]),
+      selfRepublications([{ id: 'cheval', source: { book: 'livre-de-base', page: 901 }, alsoIn: [{ book: 'livre-de-base', page: 902 }] }]),
     ).toEqual([]);
   });
 });

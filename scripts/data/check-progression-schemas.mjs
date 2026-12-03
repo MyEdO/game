@@ -4,27 +4,37 @@
 // tables de schéma des chapitres du `Source/`.
 //
 // `--careers <chemin>` / `--careerLevels <chemin>` confrontent d'AUTRES fichiers que ceux de `src/data`
-// au `Source/` — c'est ce qui rend le chemin d'ÉCHEC de ce CLI
-// (message + code 1) éprouvable de bout en bout par `src/data/progression-schemas.test.ts`, et pas
-// seulement son vert.
+// au `Source/`, et `--racine <dossier>` lit les livres sous une AUTRE racine que celle du dépôt, où se résout le
+// `dir` de chaque livre du registre (`lecteurDuDisque`, `scripts/source/lieux.mjs`) : un corpus forgé, un paramètre,
+// jamais une passe (#5573). C'est ce qui rend le chemin d'ÉCHEC de ce CLI (message + code 1) éprouvable de bout en
+// bout par `src/data/progression-schemas.test.ts` sur un livre forgé, et pas seulement son vert.
 import { readFileSync } from 'node:fs'
-import { auditProgressionSchemas, formatViolation } from '../guards/lib/progressionSchemas.mjs'
+import { auditProgressionSchemas, formatViolation, schemasDuSource } from '../guards/lib/progressionSchemas.mjs'
+import { lecteurDuDisque } from '../source/lieux.mjs'
 
-/** @param {string} nom @returns {any} */
-function option(nom) {
+/** Le chemin que porte l'option `--nom`, ou `undefined`. @param {string} nom @returns {string | undefined} */
+function chemin(nom) {
   const i = process.argv.indexOf(`--${nom}`)
   if (i < 0) return undefined
-  const chemin = process.argv[i + 1]
-  if (!chemin) {
-    console.error(`--${nom} attend un chemin de fichier JSON`)
+  const valeur = process.argv[i + 1]
+  if (!valeur) {
+    console.error(`--${nom} attend un chemin`)
     process.exit(2)
   }
-  return JSON.parse(readFileSync(chemin, 'utf8'))
+  return valeur
 }
 
+/** Le JSON du fichier que nomme l'option `--nom`, ou `undefined`. @param {string} nom @returns {any} */
+function json(nom) {
+  const c = chemin(nom)
+  return c === undefined ? undefined : JSON.parse(readFileSync(c, 'utf8'))
+}
+
+const racine = chemin('racine')
 const a = auditProgressionSchemas({
-  careers: option('careers'),
-  careerLevels: option('careerLevels'),
+  schemas: racine === undefined ? undefined : schemasDuSource(lecteurDuDisque(racine)).schemas,
+  careers: json('careers'),
+  careerLevels: json('careerLevels'),
 })
 
 /** @param {{ book: string, page: number | null, fichier: string, ligne: number }} t */

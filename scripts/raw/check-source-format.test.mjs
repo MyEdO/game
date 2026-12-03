@@ -3,7 +3,7 @@
 // fichier fautif), puis sur de VRAIS dossiers fabriqués sous `os.tmpdir()` (le chemin disque : listing,
 // lecture, chemin POSIX) —, la clé de site ne porte aucune position, et le stock COMMITTÉ est le
 // point fixe de sa régénération (`texteRegenere`) sur les écarts mesurés sur l'arbre, dans les deux
-// sens.
+// sens. L'arbre se mesure par la porte du Source (`violationsDesDossiers`), seule lectrice de `Source/`.
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -11,21 +11,30 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  sitesDuDossier, scanDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
+  sitesDuDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
   comptesDeTables, balisesResiduelles, liensDIndex, regenerations,
-  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, lireDossier,
-  FAMILLES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
+  ecartsAuGrain, rougesAuSite, titresSoudesDuDossier, titresDeNiveauDuDossier, mesureDuDossier, mesureAll, exemptionsOrphelines,
+  FAMILLES, ROUGES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
 } from './check-source-format.mjs'
+import { violationsDesDossiers } from '../source/porteDuSource.mjs'
 import {
   comptesParFamille, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, naissanceEnPlace, texteDeStock, texteEnPlace,
   texteRegenere,
 } from '../guards/lib/stockDeSites.mjs'
-import { BOOKS, decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, livresDecoupes, nomsDeLaListe, ongletsDe, readText } from './_lib.mjs'
-import { chiffresDes, fenetreDe, mobilierDuDossier } from './lib/mobilier.mjs'
-import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
+import { gabaritTitreDe, livreExtraitDe, livresATitres, livresDecoupes, nomsDeLaListe, ongletsDe } from './_lib.mjs'
+import { mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+
+/** La MESURE de chaque dossier FR du corpus (`mesureDuDossier`), lue une fois par la porte du Source. */
+let mesure
+const mesureParDossier = () => (mesure ??= violationsDesDossiers(mesureDuDossier))
+const mesureDuCorpus = () => mesureParDossier().map((v) => v.violation)
+/** Les sites des familles à stock de l'arbre. */
+const sitesDeLArbre = () => mesureDuCorpus().filter((s) => FAMILLES.includes(s.famille))
+/** Les rouges d'une famille sans stock (`ROUGES`) sur l'arbre. */
+const rougesDeLArbre = (famille) => mesureDuCorpus().filter((s) => s.famille === famille)
 
 const DIR = 'Source/Livre'
 /** Le dossier `Source/` d'un livre extrait, par son id stable, en séparateurs `/`. */
@@ -319,7 +328,7 @@ test('DISQUE : un dossier au format ne rend rien ; un dossier « scan/folio », 
   try {
     // Un dossier au FORMAT, mais qu'aucune liste de découpe ne déclare : son GRAIN reste inconnu,
     // et c'est là le seul écart qu'il porte.
-    assert.deepEqual(scanDossier(conforme.dir).map((s) => `${s.famille} ${s.ref}`), ['sans-decoupe grain non déclaré'])
+    assert.deepEqual(scanAll([conforme.dir]).map((s) => `${s.famille} ${s.ref}`), ['sans-decoupe grain non déclaré'])
   } finally { rmSync(conforme.racine, { recursive: true, force: true }) }
 
   const casse = dossierJetable('WH - V4 - Scan', [
@@ -328,7 +337,7 @@ test('DISQUE : un dossier au format ne rend rien ; un dossier « scan/folio », 
     indexVivant(['01 - Credits.md', '17 - _GoBack.md']),
   ])
   try {
-    const sites = scanDossier(casse.dir)
+    const sites = scanAll([casse.dir])
     assert.deepEqual(sites.map((s) => s.famille), [
       'ligne1-hors-format', 'ligne1-hors-format', 'ancre-seule', 'ancre-seule', 'nom-de-signet', 'index-mort', 'sans-decoupe', 'sans-decoupe',
     ])
@@ -347,20 +356,17 @@ test('DISQUE : un dossier au format ne rend rien ; un dossier « scan/folio », 
   } finally { rmSync(casse.racine, { recursive: true, force: true }) }
 })
 
-test('DISQUE : le BALAYAGE voit les 16 livres à `dir` ET les dossiers FR hors registre', () => {
-  const dossiers = dossiersFR()
-  for (const [abbr, dir] of BOOKS) {
-    assert.ok(dossiers.includes(dir.split('\\').join('/')), `livre ${abbr} absent du balayage`)
-  }
-  // Les trois dossiers PRÉ-PIPELINE ne sont dans aucun `dir` de `books.json` : sans le balayage
-  // par préfixe, ils échapperaient à toute garde (c'est le trou que cette garde ferme).
-  const horsRegistre = dossiers.filter((d) => !BOOKS.some(([, dir]) => dir.split('\\').join('/') === d))
-  assert.deepEqual(horsRegistre, [
-    "Source/Boite d'Initiation WFRP 4e Edition VF",
-    'Source/WH4_FR_BI_Livre_Aventure',
-    'Source/WH4_FR_BI_Livre_Ubersreik',
-  ])
-  for (const p of PREFIXES_FR) assert.ok(dossiers.some((d) => d.startsWith(`Source/${p}`)), `préfixe muet : ${p}`)
+test('DISQUE : le BALAYAGE voit les livres à `dir` ET les dossiers FR hors registre, chacun une fois', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'wfrp-balayage-')).split('\\').join('/')
+  try {
+    // Un dossier par préfixe FR, hors registre ; un livre enregistré hors préfixe ; une VO et un fichier, ignorés.
+    const horsRegistre = PREFIXES_FR.map((p) => `${racine}/${p}Hors registre`)
+    const enregistre = `${racine}/Livre enregistre`
+    for (const d of [...horsRegistre, enregistre, `${racine}/Livre VO`]) mkdirSync(d)
+    writeFileSync(`${racine}/${PREFIXES_FR[0]}fichier.md`, '# X\n')
+    const books = [['ENR', enregistre], ['DOUBLE', horsRegistre[0]]]
+    assert.deepEqual(dossiersFR(racine, books), [...horsRegistre, enregistre].sort())
+  } finally { rmSync(racine, { recursive: true, force: true }) }
 })
 
 test('un livre de `books.json` dont le dossier MANQUE lève — un corpus amputé rendrait un vert muet', () => {
@@ -370,10 +376,31 @@ test('un livre de `books.json` dont le dossier MANQUE lève — un corpus amput�
   )
 })
 
-// --- Le STOCK committé ---
+// --- La MESURE d'un dossier lu, et le STOCK committé ---
+
+test('mesureDuDossier : un dossier sans liste de découpe rend ses familles à stock et ses rouges, chacun nommé à sa famille', () => {
+  const sites = mesureDuDossier(DIR, [
+    { fichier: '01 - A.md', texte: '*Pages PDF 6-8*\n\n<span id="page-5-0" data-folio="3"></span>Suivezmoi.\n' },
+    { fichier: '00 - Index.md', texte: '# Index\n\n- [a](<01 - A.md>)\n' },
+  ])
+  assert.deepEqual(sites.map((s) => [s.famille, s.fichier]), [
+    ['sans-decoupe', `${DIR}/01 - A.md`],
+    ['imperatif-soude', `${DIR}/01 - A.md`],
+  ])
+})
+
+test('mesure de l’arbre : chaque site porte une famille connue, et le dossier que la porte lui attache', () => {
+  const connues = [...FAMILLES, ...ROUGES.map((r) => r.famille)]
+  const parDossier = mesureParDossier()
+  assert.ok(parDossier.length, 'aucun site mesuré : la mesure serait muette')
+  for (const { dossier, violation } of parDossier) {
+    assert.ok(connues.includes(violation.famille), JSON.stringify(violation))
+    assert.ok(violation.fichier === dossier || violation.fichier.startsWith(`${dossier}/`), JSON.stringify({ dossier, violation }))
+  }
+})
 
 test('stock COMMITTÉ : chaque écart mesuré y a son entrée, et aucune entrée n’est soldée', () => {
-  const { neuves, perimees } = ecartDuStock(scanAll(), lireEntreesDeSite(STOCK_PATH))
+  const { neuves, perimees } = ecartDuStock(sitesDeLArbre(), lireEntreesDeSite(STOCK_PATH))
   assert.deepEqual(neuves, [], `écart(s) hors du stock :\n${neuves.join('\n')}`)
   assert.deepEqual(perimees, [], `entrée(s) SOLDÉE(s) à retirer :\n${perimees.join('\n')}`)
 })
@@ -382,13 +409,13 @@ test('stock COMMITTÉ : chaque écart mesuré y a son entrée, et aucune entrée
 // écrit par `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs`. Ce test le
 // vérifie à l'octet, ORDRE compris, là où l'écart ci-dessus ne juge que les ensembles.
 test('stock COMMITTÉ : le rendu EXACT et ORDONNÉ des écarts mesurés sur l’arbre', () => {
-  for (const r of regenerations(scanAll())) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
+  for (const r of regenerations(sitesDeLArbre())) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
 })
 
 // Le `quoi` ne dépend jamais de la mesure du run : deux soldes disjoints d'un même stock le laissent
 // identique, et le pilote de fusion les fusionne sans conflit.
 test('un solde laisse le quoi à l’octet', () => {
-  const sites = scanAll()
+  const sites = sitesDeLArbre()
   const [s0] = sites
   const reste = sites.filter((s) => s.famille !== s0.famille || s.fichier !== s0.fichier || s.ref !== s0.ref)
   assert.ok(reste.length < sites.length)
@@ -407,7 +434,7 @@ test('stock COMMITTÉ : chaque entrée nomme sa famille, son chapitre et sa réf
 })
 
 test('stock TRUQUÉ : une entrée retirée rend son site NEUF, une entrée sans écart est SOLDÉE', () => {
-  const sites = scanAll()
+  const sites = sitesDeLArbre()
   const stock = lireEntreesDeSite(STOCK_PATH)
   const ecart = (s) => ecartDuStock(sites, s)
   const ampute = ecart(stock.slice(1))
@@ -492,145 +519,57 @@ test('survie : une `preuve` posée à la main sur une entrée de format lui surv
 })
 
 // --- MOBILIER DE PAGE (#1739) : la famille `mobilier`, rouge nommé sans stock ---
-
-/** Les exemptions DU livre : celles des autres livres ne couvrent aucun de ses sites, et `rougesAuSite`
- *  les dirait mortes dans son seul contexte. */
-const exemptionsDe = (id) => EXEMPTIONS_MOBILIER.filter((e) => e.fichier.startsWith(`${dossierDe(id)}/`))
-/** Les sites de mobilier d'un livre à onglets, chaque texte passé par `retouche(nom, texte)`. */
-const mobilierAvec = (id, retouche = (_, t) => t, exemptions = exemptionsDe(id)) => {
-  const dir = dossierDe(id)
-  return mobilierDuDossier(dir, (nom) => retouche(nom, readText(`${dir}/${nom}`)), decoupeDe(id), ongletsDe(id), { exemptions })
-}
-const LIVRES_A_ONGLETS = livresDecoupes().filter((id) => ongletsDe(id) != null)
-/** Les livres à onglets qui portent des exemptions (`EXEMPTIONS_MOBILIER`) : le contrat d'une
- *  exemption ne se juge que là. */
-const LIVRES_EXEMPTES = LIVRES_A_ONGLETS.filter((id) => exemptionsDe(id).length)
+// Le prédicat (sites, exemption au site, `jetons`) se juge à `lib/mobilier.test.mjs` ; ici, sa composition en rouges.
 
 test('mobilier : l’arbre est VERT — aucun site hors exemption, toute exemption couvre ses `jetons` sites', () => {
-  assert.ok(LIVRES_A_ONGLETS.length, 'aucun livre à onglets : la famille serait muette')
-  assert.deepEqual(mobilierAll(), [])
+  assert.ok(livresDecoupes().some((id) => ongletsDe(id) != null), 'aucun livre à onglets : la famille serait muette')
+  assert.deepEqual(rougesDeLArbre('mobilier'), [])
 })
 
-test('mobilier : un chiffre d’onglet RÉINJECTÉ en ligne seule ou dans une ligne ROUGIT, nommé à sa ligne', () => {
-  for (const id of LIVRES_A_ONGLETS) {
-    const liste = decoupeDe(id)
-    const i = liste.findIndex((e) => chiffresDes(ongletsDe(id), fenetreDe(e)).size)
-    const x = [...chiffresDes(ongletsDe(id), fenetreDe(liste[i]))][0]
-    const cible = nomsDeLaListe(liste)[i]
-    const sites = mobilierAvec(id, (nom, t) => (nom === cible ? [t, '', x, '', `fin de paragraphe ${x}`].join('\n') : t))
-    const rouges = rougesAuSite(sites, exemptionsDe(id))
-    assert.equal(rouges.length, 2, `${id} : ${JSON.stringify(rouges)}`)
-    assert.ok(rouges.every((r) => r.fichier.endsWith(`/${cible}`) && r.ref.includes(`« ${x} »`)))
-    assert.deepEqual(rouges.map((r) => r.ref.split(' ')[1]), ['romain-seul', 'mot'])
-  }
+test('mobilier : un chiffre d’onglet réinjecté rougit à sa ligne ; exempté, il se tait ; une exemption qui ne couvre rien rougit', () => {
+  const liste = [{ titre: 'Combat', page: 4, pageFin: 5 }]
+  const [nom] = nomsDeLaListe(liste)
+  const texte = ['Du texte.', '', 'I', '', 'La fin du paragraphe I'].join('\n')
+  const onglets = [{ chiffre: 'I', pages: [3, 7] }]
+  const exemption = { fichier: `${DIR}/${nom}`, ancre: /^La fin du paragraphe/, jetons: 1, raison: 'banc' }
+  const morte = { fichier: `${DIR}/${nom}`, ancre: /^aucune ligne ne porte ce texte$/, jetons: 1, raison: 'banc' }
+  const rouges = (exemptions) => rougesAuSite(mobilierDuDossier(DIR, () => texte, liste, onglets, { exemptions }), exemptions).map((r) => [r.fichier, r.ref.split(' : ')[0]])
+  assert.deepEqual(rouges([]), [[`${DIR}/${nom}`, 'l.3 romain-seul « I »'], [`${DIR}/${nom}`, 'l.5 mot « I »']])
+  assert.deepEqual(rouges([exemption]), [[`${DIR}/${nom}`, 'l.3 romain-seul « I »']])
+  assert.deepEqual(rouges([exemption, morte]), [[`${DIR}/${nom}`, 'l.3 romain-seul « I »'], [`${DIR}/${nom}`, `exemption qui couvre 0 site(s) pour 1 déclaré(s)`]])
 })
 
-test('mobilier : le pronom « I » EXEMPTÉ ne rougit pas ; sans son exemption il rougirait, et une exemption qui ne couvre rien rougit', () => {
-  assert.ok(LIVRES_EXEMPTES.length, 'aucun livre exempté : le contrat de l’exemption serait muet')
-  for (const id of LIVRES_EXEMPTES) {
-    const exemptes = mobilierAvec(id).filter((s) => s.exemption)
-    assert.ok(exemptes.length, `${id} : aucun site exempté mesuré`)
-    assert.deepEqual(rougesAuSite(mobilierAvec(id), exemptionsDe(id)), [])
-    const sans = mobilierAvec(id, undefined, [])
-    assert.equal(rougesAuSite(sans, []).length, exemptes.length)
-    const morte = { fichier: exemptes[0].fichier, ancre: /^aucune ligne ne porte ce texte$/, jetons: 1, raison: 'banc' }
-    const avecMorte = [...exemptionsDe(id), morte]
-    assert.deepEqual(rougesAuSite(mobilierAvec(id, undefined, avecMorte), avecMorte).map((r) => r.ref), [`exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`])
-  }
-})
-
-test('mobilier : l’ancre suit le gisement et refuse sa disparition ou sa duplication', () => {
-  for (const id of LIVRES_EXEMPTES) {
-    const [cible] = mobilierAvec(id).filter((s) => s.exemption)
-    const { fichier, ligne, exemption } = cible
-    const nom = fichier.slice(fichier.lastIndexOf('/') + 1)
-    const avec = (retouche) => mobilierAvec(id, (n, texte) => (n === nom ? retouche(texte) : texte))
-    const deplace = avec((texte) => `\n\n${texte}`)
-    assert.deepEqual(rougesAuSite(deplace, exemptionsDe(id)), [])
-    assert.equal(deplace.find((s) => s.exemption === exemption)?.ligne, ligne + 2)
-
-    const remplacer = (texte, retouche) => {
-      const lignes = texte.split('\n')
-      lignes.splice(ligne - 1, 1, ...retouche(lignes[ligne - 1]))
-      return lignes.join('\n')
-    }
-    const diagnostic = { fichier, ref: `exemption qui couvre 0 site(s) pour ${exemption.jetons} déclaré(s) : ${exemption.ancre}` }
-    assert.deepEqual(rougesAuSite(avec((texte) => remplacer(texte, () => [''])), exemptionsDe(id)), [diagnostic])
-
-    const duplication = avec((texte) => remplacer(texte, (original) => [original, original]))
-    assert.deepEqual(duplication.filter((s) => !s.exemption).map((s) => s.ligne),
-      [...Array(exemption.jetons).fill(ligne), ...Array(exemption.jetons).fill(ligne + 1)])
-    assert.deepEqual(rougesAuSite(duplication, exemptionsDe(id)).slice(-1), [diagnostic])
-  }
-})
-
-test('mobilier : un chiffre d’onglet AJOUTÉ à une ligne EXEMPTÉE rougit — l’exemption couvre ses `jetons`, pas la ligne', () => {
-  for (const id of LIVRES_EXEMPTES) {
-    const [cible] = mobilierAvec(id).filter((s) => s.exemption)
-    const nom = cible.fichier.slice(cible.fichier.lastIndexOf('/') + 1)
-    const retouche = (n, t) => (n !== nom ? t : t.split('\n').map((l, j) => (j === cible.ligne - 1 ? `${l} ${cible.jeton}` : l)).join('\n'))
-    const rouges = rougesAuSite(mobilierAvec(id, retouche), exemptionsDe(id))
-    assert.equal(rouges.length, 1, `${id} : ${JSON.stringify(rouges)}`)
-    assert.ok(rouges[0].fichier === cible.fichier && rouges[0].ref.startsWith(`l.${cible.ligne} mot « ${cible.jeton} »`))
-  }
+test('mobilier : une exemption dont le fichier ne tombe dans AUCUN dossier mesuré rougit, à son fichier', () => {
+  const dedans = { fichier: `${DIR}/01 - X.md`, ancre: /^dedans$/, jetons: 1, raison: 'banc' }
+  const voisin = { fichier: `${DIR}-Voisin/01 - X.md`, ancre: /^voisin$/, jetons: 2, raison: 'banc' }
+  assert.deepEqual(exemptionsOrphelines([DIR], [dedans, voisin]), [{ fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
+  assert.deepEqual(mesureAll([], [voisin]), [{ famille: 'mobilier', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
 })
 
 // --- TITRES SOUDÉS (#1739) : la famille `titre-soude`, rouge nommé sans stock ---
 
 test('livresATitres : la seule liste des livres à gabarit de titre, chacun avec son gabarit', () => {
   const ids = livresATitres()
-  assert.ok(ids.includes('core-rulebook-5e'), ids.join(', '))
+  assert.ok(ids.length, 'aucun livre à gabarit de titre : la famille serait muette')
   for (const id of ids) assert.ok(gabaritTitreDe(id), id)
 })
 
 test('titre-soude : l’arbre est VERT — aucun titre soudé ni titre à deux gras dans un livre à gabarit', () => {
-  assert.ok(livresATitres().length, 'aucun livre à gabarit de titre : la famille serait muette')
-  assert.deepEqual(titresSoudesAll(), [])
+  assert.deepEqual(rougesDeLArbre('titre-soude'), [])
 })
 
-test('titre-soude : un titre RE-SOUDÉ à son corps ROUGIT, nommé à sa ligne', () => {
-  for (const id of livresATitres()) {
-    const dir = livreExtraitDe(id).dir.split('\\').join('/')
-    const liste = decoupeDe(id)
-    const nom = nomsDeLaListe(liste).find((n) => /^# \*\*[^*]+\*\*\n\n[A-Z]/m.test(readText(`${dir}/${n}`)))
-    const resoude = (n, t) => (n === nom ? t.replace(/^# (\*\*[^*]+\*\*)\n\n(?=[A-Z])/m, '$1 ') : t)
-    const rouges = titresSoudesDuDossier(dir, (n) => resoude(n, readText(`${dir}/${n}`)), liste)
-    assert.equal(rouges.length, 1, id)
-    assert.match(rouges[0].ref, /^l\.\d+ p5 : \*\*/)
-    assert.equal(rouges[0].fichier, `${dir}/${nom}`)
-  }
+test('titre-soude : un titre SOUDÉ à son corps ROUGIT, nommé à son fichier et à sa ligne', () => {
+  const liste = [{ titre: 'Combat', page: 6, pageFin: 8 }, { titre: 'Magie', page: 9, pageFin: 9 }]
+  const textes = { '01 - Combat.md': '*Pages PDF 6-8*\n\n# **Combat**\n\nLe texte qui suit.\n', '02 - Magie.md': '*Pages PDF 9*\n\n**Magie** Le texte qui suit.\n' }
+  assert.deepEqual(titresSoudesDuDossier(DIR, (n) => textes[n], liste), [{ fichier: `${DIR}/02 - Magie.md`, ref: 'l.3 p5 : **Magie** Le texte qui suit.' }])
 })
 
 // --- TITRES DE NIVEAU DE CARRIÈRE (#5341) : la famille `titre-de-niveau`, rouge nommé sans stock ---
-
-const LDB_DIR = 'Source/Warhammer v4 - Livre de base version corrigee'
-const LDB_STATUT = '08 - Statut.md'
+// Chaque forme relevée au corpus et le cycle de glyphes se jugent à `lib/titres-de-niveau.test.mjs` ; ici, leur
+// composition au dossier.
 
 test('titre-de-niveau : l’arbre est VERT — tout titre de niveau de tout dossier suivi est à sa forme canonique', () => {
-  assert.deepEqual(titresDeNiveauAll(), [])
-})
-
-test('titre-de-niveau : chaque forme relevée au corpus, réinjectée dans un dossier réel, ROUGIT à sa ligne', () => {
-  // Le titre de Niveau 1 tel que l'extraction l'a rendu ; une forme qui a perdu son `h` rompt aussi le cycle.
-  const formes = [
-    [(t) => `h ${t}`, true], [(t) => `<sup>h</sup> ${t}`, true], [(t) => t, false], [(t) => `### ${t}`, false], [(t) => `## ${t}`, false],
-    [(t) => `#### <sup>h</sup> ${t}`, true], [(t) => `### <sup>h</sup> ${t}`, true], [(t) => `### h ${t}`, true],
-  ]
-  for (const [forme, garde] of formes) {
-    let ligne = 0
-    const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
-      ...f,
-      texte: f.texte.split('\n').map((l, j) => {
-        const m = /^#### h (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
-        if (!m || ligne) return l
-        ligne = j + 1
-        return forme(m[1])
-      }).join('\n'),
-    }))
-    const rouges = titresDeNiveauAll([LDB_DIR], lire)
-    const attendus = [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`], ...(garde ? [] : [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} sans glyphe`]])]
-    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), attendus, forme('T'))
-  }
+  assert.deepEqual(rougesDeLArbre('titre-de-niveau'), [])
 })
 
 test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de table de profil ne rougit pas', () => {
@@ -641,37 +580,14 @@ test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de 
   ])
 })
 
-// Cycle de glyphes (#5362), sur les titres réels du Pamphlétaire (LDB `08 - Statut.md`).
-const CYCLE_LDB = ['#### h **Pamphlétaire – Bronze 1**', '#### ② **Agitateur – Bronze 2**', '#### ③ **Fauteur de Troubles – Bronze 3**', '#### ④ **Démagogue – Bronze 5**']
+/** Un cycle de quatre titres de niveau aux noms inventés. */
+const CYCLE = ['#### h **Veilleur – Bronze 1**', '#### ② **Guetteur – Bronze 2**', '#### ③ **Vigie – Bronze 3**', '#### ④ **Sentinelle – Bronze 5**']
 
 test('titre-de-niveau : le cycle h → ② → ③ → ④ d’un fichier ne rougit pas ; un glyphe manquant ou hors cycle rougit à sa ligne', () => {
   const dossier = (lignes) => titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: lignes.join('\n') }], 3)
-  assert.deepEqual(dossier([...CYCLE_LDB, ...CYCLE_LDB]), [])
-  assert.deepEqual(dossier([CYCLE_LDB[0], '#### **Agitateur – Bronze 2**', CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 sans glyphe de niveau : #### **Agitateur – Bronze 2**' }])
-  assert.deepEqual(dossier([CYCLE_LDB[0], CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 niveau 3 où le cycle attend le niveau 2 : #### ③ **Fauteur de Troubles – Bronze 3**' }])
-})
-
-test('titre-de-niveau : sur le dossier réel du LDB, un ④ réécrit en `h`, ou un `②` qui suit le schéma, rougit à sa ligne', () => {
-  /** Les rouges du dossier du LDB quand la première ligne de `08 - Statut.md` qui ouvre sur `tete` la
-   *  remplace par `par`, et le numéro de cette ligne. */
-  const muter = (tete, par) => {
-    let ligne = 0
-    const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
-      ...f,
-      texte: f.texte.split('\n').map((l, j) => {
-        if (ligne || !l.startsWith(tete)) return l
-        ligne = j + 1
-        return par + l.slice(tete.length)
-      }).join('\n'),
-    }))
-    const rouges = titresDeNiveauAll([LDB_DIR], lire).map((r) => `${r.fichier} ${r.ref.split(' : ')[0]}`)
-    return { rouges, ligne }
-  }
-  const statut = `${LDB_DIR}/${LDB_STATUT}`
-  const a = muter('#### ④ ', '#### h ')
-  assert.deepEqual(a.rouges, [`${statut} l.${a.ligne} niveau 1 où le cycle attend le niveau 4`])
-  const b = muter('#### h ', '#### ② ')
-  assert.equal(b.rouges[0], `${statut} l.${b.ligne} niveau 2 où le cycle attend le niveau 1`)
+  assert.deepEqual(dossier([...CYCLE, ...CYCLE]), [])
+  assert.deepEqual(dossier([CYCLE[0], '#### **Guetteur – Bronze 2**', CYCLE[2], CYCLE[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 sans glyphe de niveau : #### **Guetteur – Bronze 2**' }])
+  assert.deepEqual(dossier([CYCLE[0], CYCLE[2], CYCLE[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 niveau 3 où le cycle attend le niveau 2 : #### ③ **Vigie – Bronze 3**' }])
 })
 
 test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son niveauDeSection est 4 ou plus', () => {
@@ -679,26 +595,21 @@ test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son ni
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 4), [{ fichier: DIR, ref: 'niveauDeSection 4 : un titre de niveau de carrière #### y ouvrirait une section' }])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])
-  assert.deepEqual(titresDeNiveauAll([LDB_DIR], lireDossier, () => 4).map((r) => r.fichier), [LDB_DIR])
 })
 
 // --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---
 
-const TALENTS_LDB = `${LDB_DIR}/10 - Talents.md`
-/** Le dossier du LDB lu sur disque, le chapitre des Talents passé par `retouche`. */
-const ldbRetouche = (retouche) => () => lireDossier(LDB_DIR).map((f) => (f.nom === '10 - Talents.md' ? { ...f, texte: retouche(f.texte) } : f))
-
 test('imperatif-soude : l’arbre est VERT — aucun pronom soudé ni détaché de son verbe dans un dossier FR', () => {
-  assert.deepEqual(imperatifsSoudesAll(), [])
+  assert.deepEqual(rougesDeLArbre('imperatif-soude'), [])
 })
 
 test('imperatif-soude : un trait d’union RETIRÉ ou DÉTACHÉ rougit, nommé à sa ligne et à sa classe', () => {
-  const lire = ldbRetouche((t) => t.replace('rappelez-vous', 'rappelezvous').replace('Rappelez-vous', 'Rappelez- vous'))
-  const rouges = imperatifsSoudesAll([LDB_DIR], lire)
-  assert.equal(rouges.length, 2, JSON.stringify(rouges))
-  for (const r of rouges) assert.equal(r.fichier, TALENTS_LDB)
-  assert.match(rouges[0].ref, /^l\.\d+ soude « rappelezvous » : /)
-  assert.match(rouges[1].ref, /^l\.\d+ detache « Rappelez- vous » : /)
+  const rouges = mesureDuDossier(DIR, [{ fichier: '01 - X.md', texte: 'Du texte.\nRappelezvous le chemin.\nRappelez- vous le chemin.' }])
+    .filter((s) => s.famille === 'imperatif-soude')
+  assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' : ')[0]]), [
+    [`${DIR}/01 - X.md`, 'l.2 soude « Rappelezvous »'],
+    [`${DIR}/01 - X.md`, 'l.3 detache « Rappelez- vous »'],
+  ])
 })
 
 test('imperatif-soude : les mots du livre et le trait d’union présent ne sont pas des sites', () => {

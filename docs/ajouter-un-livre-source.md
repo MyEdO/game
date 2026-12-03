@@ -912,7 +912,9 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    texte n'est plus là), `IRRÉCUPÉRABLE` (l'adresse ne résolvait déjà pas à `--depuis`). Sur un
    montage, c'est le verdict le plus coûteux qui gouverne : un fragment `PERDUE` rend l'adresse
    entière `PERDUE`, même si un autre fragment n'était qu'`AMBIGUË`. **`--apply` n'écrit que les
-   `RECALÉE`** ; les trois autres se règlent à la main, au PDF.
+   `RECALÉE`** ; les trois autres se règlent à la main, au PDF. Le relevé de rappel
+   (`scripts/raw/releve-rappel.json`) se rejoue de même, hors des racines par défaut :
+   `--racine scripts/raw --dataset releve-rappel --cle adresse`.
 5. `node scripts/raw/anchor-fill.mjs <ABBR> --ch NN --apply` s'il reste des blocs sans folio (PDF du
    registre SEUL, lu par pdfminer : `lib/pdf-lignes.py` puis `lib/colonnes.mjs`) : il pose des ancres
    `data-folio` **ciblées**, et saute tout candidat absent, multiple ou hors bornes. Aucune ligne ne
@@ -1043,6 +1045,8 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
   le texte du lien nomme. Si aucun titre ne le porte (un `#implemente` vise un CHAMP, pas une
   section) : dans un SOMMAIRE, l'entrée annonce une section qui n'existe pas — elle part en entier ;
   dans la PROSE, le balisage de lien part et le texte reste.
-- `node scripts/source/reparer-adresses.mjs` (+ `--apply`, `--dataset <nom>`, `--depuis <ref-git>`) —
-  adresses `descRef` recalées après une correction d'extraction ; sortie 1 tant qu'une adresse reste
-  cassée. La garde qui les JUGE est `src/data/prose-resolution.test.ts`.
+- `node scripts/source/reparer-adresses.mjs` (+ `--apply`, `--dataset <nom>`, `--depuis <ref-git>`,
+  `--racine <dossier>`, `--cle <nom>`) — adresses `descRef` recalées après une correction d'extraction ;
+  sortie 1 tant qu'une adresse reste cassée. La garde qui les JUGE est `src/data/prose-resolution.test.ts`.
+  Le relevé de rappel se recale par
+  `--racine scripts/raw --dataset releve-rappel --cle adresse` (ses adresses vivent sous `adresse`).

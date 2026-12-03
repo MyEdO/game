@@ -34,8 +34,9 @@
 //     (`chargerDossiers`, `scripts/raw/lib/dossiers.mjs`) : refusée sinon, et rien n'est écrit ;
 //   node scripts/raw/workflow-args.mjs table-simulee <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ> --seed <graine> [--max-echanges <n>] [--personas a,b,c,d]
 //     args de `.claude/workflows/table-simulee.js`, dont `dossier` = l'OBJET de la fiche commitée chargée.
-// Les fichiers `Source/` d'un chapitre se dérivent de `chapterFile`.
+// Les fichiers `Source/` d'un chapitre se dérivent de `chapterFile`, au lecteur reçu (`lecteur`, le disque par défaut).
 import { REGISTRE_LIVRES, chapterFile, coeursDuRegistre, domainesDe, estLivreExtrait, livreDuSigle } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { chargerDossiers } from './lib/dossiers.mjs'
 import { dossiersDesProjets } from './lib/fichiersCitants.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
@@ -143,8 +144,8 @@ const VERDICT_DE_FICHE = 'DOSSIER'
 const DATE_DU_RUN = /^\d{4}-\d{2}-\d{2}$/
 const CHAPITRE = /^\d+$/
 
-/** Le fichier `Source/` d'un chapitre (`chapterFile`), chemin POSIX relatif à l'arbre, `null` sans fichier. */
-const fichierDuChapitre = (abbr, nn) => chapterFile(abbr, nn)?.path.replace(/\\/g, '/') ?? null
+/** Le fichier `Source/` d'un chapitre (`chapterFile`) au lecteur `lecteur`, chemin POSIX relatif à l'arbre, `null` sans fichier. */
+const fichierDuChapitre = (abbr, nn, lecteur) => chapterFile(abbr, nn, undefined, lecteur)?.path.replace(/\\/g, '/') ?? null
 
 /**
  * Les familles de la fiche, PROJETÉES de `ficheDeDossier` pour le workflow qui la remplit, dans l'ordre
@@ -173,8 +174,8 @@ function exigerChapitre(livre, chapitre) {
 }
 
 /** Le fichier `Source/` d'un chapitre, ou LÈVE en le nommant. */
-function fichierExige(livre, chapitre, fichierDe) {
-  const fichier = fichierDe(livre, chapitre)
+function fichierExige(livre, chapitre, lecteur) {
+  const fichier = fichierDuChapitre(livre, chapitre, lecteur)
   if (!fichier) throw new Error(`workflow-args: ${livre} ${chapitre} n'a aucun fichier chapitre (chapterFile)`)
   return fichier
 }
@@ -190,10 +191,11 @@ function exigerArbreEtDate(worktree, date) {
 /**
  * Les `args` de `.claude/workflows/dossier-de-chapitre.js`. LÈVE en nommant la cause.
  * @param {string} livre sigle de `src/data/books.json` @param {string} chapitre numéro (`01`)
- * @param {{ worktree: string, date: string, commit: string, compagnons?: string[], fichierDe?: (abbr: string, nn: string) => string | null }} options
- *   `commit` = la tête de l'arbre lu (`lecture.commit` de la fiche) ; `compagnons` = `<ABBR>-<NN>`
+ * @param {{ worktree: string, date: string, commit: string, compagnons?: string[], lecteur?: import('../source/lieux.mjs').LecteurDesFolios }} options
+ *   `commit` = la tête de l'arbre lu (`lecture.commit` de la fiche) ; `compagnons` = `<ABBR>-<NN>` ; `lecteur` = le
+ *   lecteur du Source où se résout le fichier d'un chapitre
  */
-export function argsDeDossierDeChapitre(livre, chapitre, { worktree, date, commit, compagnons = [], fichierDe = fichierDuChapitre }) {
+export function argsDeDossierDeChapitre(livre, chapitre, { worktree, date, commit, compagnons = [], lecteur = LECTEUR_DU_DISQUE }) {
   exigerChapitre(livre, chapitre)
   exigerArbreEtDate(worktree, date)
   if (typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit))
@@ -202,10 +204,10 @@ export function argsDeDossierDeChapitre(livre, chapitre, { worktree, date, commi
     const m = /^(.+)-(\d+)$/.exec(c)
     if (!m) throw new Error(`workflow-args: compagnon « ${c} » — attendu <ABBR>-<NN> (ex. EDOC-03)`)
     exigerChapitre(m[1], m[2])
-    return fichierExige(m[1], m[2], fichierDe)
+    return fichierExige(m[1], m[2], lecteur)
   })
   return {
-    livre, chapitre, fichiers: [fichierExige(livre, chapitre, fichierDe)], compagnons: fichiersCompagnons,
+    livre, chapitre, fichiers: [fichierExige(livre, chapitre, lecteur)], compagnons: fichiersCompagnons,
     worktree, date, commit, familles: famillesDeLaFiche(),
   }
 }
@@ -214,9 +216,9 @@ export function argsDeDossierDeChapitre(livre, chapitre, { worktree, date, commi
  * Les `args` de `.claude/workflows/table-simulee.js` : `dossier` = l'OBJET de la fiche commitée du
  * chapitre, chargée et gardée par `chargerDossiers` ; `typeDePointAuMJ` = la forme projetée du `type` d'un
  * point au MJ (`famillesDeLaFiche`), d'où le workflow dérive ses catégories d'IMPRO. LÈVE sans fiche.
- * @param {{ worktree: string, date: string, seed: string, maxEchanges?: number, personas?: string[], dir?: string | string[], fichierDe?: (abbr: string, nn: string) => string | null }} options
+ * @param {{ worktree: string, date: string, seed: string, maxEchanges?: number, personas?: string[], dir?: string | string[], lecteur?: import('../source/lieux.mjs').LecteurDesFolios }} options
  */
-export function argsDeTableSimulee(livre, chapitre, { worktree, date, seed, maxEchanges, personas, dir = dossiersDesProjets(), fichierDe = fichierDuChapitre }) {
+export function argsDeTableSimulee(livre, chapitre, { worktree, date, seed, maxEchanges, personas, dir = dossiersDesProjets(), lecteur = LECTEUR_DU_DISQUE }) {
   exigerChapitre(livre, chapitre)
   exigerArbreEtDate(worktree, date)
   const fiches = chargerDossiers(dir)
@@ -224,7 +226,7 @@ export function argsDeTableSimulee(livre, chapitre, { worktree, date, seed, maxE
   if (!charge)
     throw new Error(`workflow-args: aucune fiche ${[dir].flat().map((d) => `${d}/${livre}/${chapitre}.json`).join(' ni ')} — un dossier de chapitre se lit (\`dossier-de-chapitre\`) et s'écrit (\`ecrire-fiche\`) avant toute table ; fiches : ${fiches.map((f) => f.chemin).join(', ') || '(aucune)'}`)
   return {
-    livre, chapitre, fichiers: [fichierExige(livre, chapitre, fichierDe)], dossier: charge.fiche, typeDePointAuMJ: famillesDeLaFiche().pointsAuMJ.entree.properties.type, seed, worktree, date,
+    livre, chapitre, fichiers: [fichierExige(livre, chapitre, lecteur)], dossier: charge.fiche, typeDePointAuMJ: famillesDeLaFiche().pointsAuMJ.entree.properties.type, seed, worktree, date,
     ...(maxEchanges === undefined ? {} : { maxEchanges }),
     ...(personas === undefined ? {} : { personas }),
   }

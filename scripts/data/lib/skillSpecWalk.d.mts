@@ -4,5 +4,4 @@ export type BookLike = { id: string; dir?: string | null };
 export function isSentinel(s: string): boolean;
 export function walkSkillRefs(entry: unknown, visit: (node: SkillRefNode) => void, arrName?: 'skills' | 'talents'): void;
 export function skillArraysOf(entry: unknown): unknown[][];
-export function extractedBooks(books: readonly BookLike[], root: string): { extraits: Set<string>; dirManquant: string[] };
-export function frenchSourceDirs(root: string): string[];
+export function extractedBooks(books: readonly BookLike[]): { extraits: Set<string>; dirManquant: string[] };

@@ -1,23 +1,68 @@
 // LIEUX d'un texte dans son livre et PREUVE d'une adresse figée, par la relation de texte (`aligner`,
 // `src/data/schemas/source/decoupe.ts`) : un foyer, lu par `judge` (`derive-decoupes.mjs`, raison d'un ECHEC) et par
-// les migrations qui adressent une prose (`scripts/migrations/lib/adressesFigees.mjs`). Lecture du disque :
-// `lecteur-fs.mjs`.
-import { chapitresDe, lireChapitre } from './lecteur-fs.mjs'
+// les migrations qui adressent une prose (`scripts/migrations/lib/adressesFigees.mjs`). Le Source se lit par un LECTEUR
+// reçu (`LecteurDeLivres`) : celui du disque (`lecteur-fs.mjs`, `lecteurDuDisque`) par défaut, celui que la porte bâtit
+// sous test (`violationsDesLivres`, `violationsDuLecteur`, `porteDuSource.mjs`), ou un corpus forgé (`corpusForge.testkit.ts`).
+import { chapitresDe, lireChapitre, textesDuLivre } from './lecteur-fs.mjs'
+import { RACINE_DEPOT } from './adresses.mjs'
 import {
-  adresseDe, aligner, estDeContenu, estErreur, filDuChapitre, fragmentBlocs, intervalleDe, ouDeLAdresse, resoudreAdresse,
+  adresseDe, aligner, estDeContenu, estErreur, filDuChapitre, fichierDuChapitre, fragmentBlocs, intervalleDe, ouDeLAdresse, resoudreAdresse,
   tablesOf, unitesDe, unitesDeLAdresse, unitesDuBloc, unitesDuTexte,
 } from '../../src/data/schemas/source/decoupe.ts'
 
-/** Mémo par livre : chaque chapitre, ses blocs au fil (`BlocDuFil`), leurs unités et la longueur de leur
- *  contenu hors habillage. */
-const _blocsDuLivre = new Map()
+/**
+ * L'accès au Source d'un module qui le lit : le chapitre parsé d'une adresse (`resoudre.mjs`), ou `null`, et les
+ * chapitres d'un livre, dans leur graphie de fichier et dans l'ordre.
+ * @typedef {{ lire: (bookId: string, ch: string) => import('../../src/data/schemas/source/decoupe.ts').ChapitreParse | null,
+ *   chapitres: (bookId: string) => string[] }} LecteurDeLivres
+ */
+/** Le lecteur complet : les chapitres parsés, et le TEXTE brut de chaque `.md` d'un livre, sommaire compris, dans l'ordre du listage.
+ * @typedef {LecteurDeLivres & { textes: (bookId: string) => { fichier: string, texte: string }[] }} LecteurDesFolios
+ */
 
-/** Les blocs d'un livre entier, chapitre par chapitre, dans l'ordre du fil. */
-function blocsDuLivre(livre) {
-  if (!_blocsDuLivre.has(livre)) {
+/** Le lecteur du disque (`lecteur-fs.mjs`) sous `racine`, où se résout le `dir` d'un livre : celle du dépôt en
+ *  production, un corpus de fixture sous banc (#5573, un paramètre, jamais une passe). Il rend aussi le texte brut de
+ *  chaque `.md` du dossier d'un livre (`textes`, `textesDuLivre`).
+ *  @param {string} [racine] @returns {LecteurDesFolios} */
+export const lecteurDuDisque = (racine = RACINE_DEPOT) => Object.freeze({
+  lire: (bookId, ch) => lireChapitre(bookId, ch, undefined, racine),
+  chapitres: (bookId) => chapitresDe(bookId, undefined, racine),
+  textes: (bookId) => textesDuLivre(bookId, undefined, racine),
+})
+
+/** Le lecteur du disque à la racine du dépôt : le lecteur par défaut de la production. */
+export const LECTEUR_DU_DISQUE = lecteurDuDisque()
+
+/** Les chapitres du livre `bookId` au lecteur `lecteur`, dans l'ordre des chapitres : le nom de base de leur fichier
+ *  (`fichierDuChapitre` sur les noms de `textes`), leur texte et leur parse — la forme que la porte remet à un invariant
+ *  de livre (`ChapitreDuLivre`, `porteDuSource.mjs`).
+ *  @param {string} bookId @param {LecteurDesFolios} [lecteur]
+ *  @returns {{ fichier: string, texte: string, parse: import('../../src/data/schemas/source/decoupe.ts').ChapitreParse }[]} */
+export function chapitresDuLecteur(bookId, lecteur = LECTEUR_DU_DISQUE) {
+  const textes = lecteur.textes(bookId)
+  const fichiers = textes.map((t) => t.fichier)
+  return lecteur.chapitres(bookId).map((ch) => {
+    const fichier = /** @type {string} */ (fichierDuChapitre(fichiers, ch))
+    return {
+      fichier,
+      texte: /** @type {{ texte: string }} */ (textes.find((t) => t.fichier === fichier)).texte,
+      parse: /** @type {import('../../src/data/schemas/source/decoupe.ts').ChapitreParse} */ (lecteur.lire(bookId, ch)),
+    }
+  })
+}
+
+/** Mémo par lecteur PUIS par livre : chaque chapitre, ses blocs au fil (`BlocDuFil`), leurs unités et la longueur de
+ *  leur contenu hors habillage. Un livre lu par un lecteur ne se sert jamais à un autre. */
+const _blocsDuLivre = new WeakMap()
+
+/** Les blocs d'un livre entier, chapitre par chapitre, dans l'ordre du fil. @param {string} livre @param {LecteurDeLivres} lecteur */
+function blocsDuLivre(livre, lecteur) {
+  if (!_blocsDuLivre.has(lecteur)) _blocsDuLivre.set(lecteur, new Map())
+  const memo = _blocsDuLivre.get(lecteur)
+  if (!memo.has(livre)) {
     const chapitres = []
-    for (const ch of chapitresDe(livre)) {
-      const chapitre = lireChapitre(livre, ch)
+    for (const ch of lecteur.chapitres(livre)) {
+      const chapitre = lecteur.lire(livre, ch)
       if (!chapitre) continue
       const blocs = filDuChapitre(chapitre).flatMap((el) => {
         if (el.kind !== 'bloc') return []
@@ -27,9 +72,9 @@ function blocsDuLivre(livre) {
       })
       chapitres.push({ ch, chapitre, blocs })
     }
-    _blocsDuLivre.set(livre, chapitres)
+    memo.set(livre, chapitres)
   }
-  return _blocsDuLivre.get(livre)
+  return memo.get(livre)
 }
 
 /**
@@ -37,14 +82,14 @@ function blocsDuLivre(livre) {
  * compris) dont le rendu la contient (`aligner`) et dont aucune suite plus courte ne la contient — un
  * bloc qui la contient seul est un lieu. Une suite ne s'allonge que tant que ses blocs intérieurs, que
  * la desc couvre entiers hors habillage, ne sont pas plus longs qu'elle.
- * @param {string} livre @param {string} desc
+ * @param {string} livre @param {string} desc @param {LecteurDeLivres} [lecteur]
  * @returns {{ ch: string, depart: { sec: string, secOcc: number, idx: number }, fin: { sec: string, secOcc: number, idx: number }, blocs: number }[]}
  */
-export function lieuxDe(livre, desc) {
+export function lieuxDe(livre, desc, lecteur = LECTEUR_DU_DISQUE) {
   const texte = unitesDuTexte(desc)
   const longueur = texte.filter(estDeContenu).reduce((n, u) => n + u.norm.length, 0)
   const lieux = []
-  for (const { ch, chapitre, blocs } of blocsDuLivre(livre)) {
+  for (const { ch, chapitre, blocs } of blocsDuLivre(livre, lecteur)) {
     const contient = (a, z) => {
       if (a === z) return aligner(texte, blocs[a].unites) !== null
       const unites = unitesDe(chapitre, intervalleDe(chapitre, blocs[a].bloc, blocs[z].bloc))
@@ -91,11 +136,12 @@ export const ouDeLaCible = ({ ch, sec, secOcc, b0, b1 }) => `ch.${ch} §${sec}#$
  *    unité (`plusPetiteUnite`).
  * @param {{ id: string, desc: string, source: { book: string } }} entree
  * @param {{ ch: string, sec: string, secOcc: number, b0: number, b1: number, ajoute?: object[] }} cible
+ * @param {LecteurDeLivres} [lecteur]
  */
-export function prouver(entree, cible) {
+export function prouver(entree, cible, lecteur = LECTEUR_DU_DISQUE) {
   const livre = entree.source.book
   const ou = `${entree.id} → ${livre} ${ouDeLaCible(cible)}`
-  const chapitre = lireChapitre(livre, cible.ch)
+  const chapitre = lecteur.lire(livre, cible.ch)
   if (!chapitre) return { erreur: `${ou} : chapitre introuvable` }
   const ref = { book: livre, ch: cible.ch, parts: [fragmentBlocs(chapitre, cible)] }
   const resolu = resoudreAdresse(chapitre, ref)
@@ -109,7 +155,7 @@ export function prouver(entree, cible) {
     return { erreur: `${ou} : l'ajoute prouvé ${JSON.stringify(alignement.ajoute)} n'est pas l'ajoute consigné` }
   }
 
-  const lieux = lieuxDe(livre, entree.desc)
+  const lieux = lieuxDe(livre, entree.desc, lecteur)
   if (lieux.length !== 1) {
     return { erreur: `${ou} : ${lieux.length} lieux du livre contiennent la desc (${lieux.map(ouDuLieu).join(', ') || 'aucun'})` }
   }

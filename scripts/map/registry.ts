@@ -8,14 +8,12 @@
  *    telle quelle (aucune recompilation). Aucune grille ASCII n'existe derrière ces cases, donc aucun
  *    `source` : le rapport donne des COORDONNÉES de case et le dit (`check.mts`).
  */
-import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Scene } from '../../src/noyau/monde/scene';
 import type { ZoneSeed } from '../../src/noyau/monde/asciiMap';
 import { parseProject } from '../../src/noyau/worldMap';
-// @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { materialiser } from '../source/resoudre.mjs';
+import { materialiserLeDocument } from '../source/porteDuSource.mjs';
 import { buildOperaFloorplan, operaZoneLayers, OPERA_ZONE_SEEDS } from '../../src/scenes/opera/floorplan';
 import { REZ_ASCII, ETAGE_ASCII } from '../../src/scenes/opera/floorplan.ascii';
 import { composerLeJeu } from '../../src/hote/catalogue';
@@ -83,9 +81,9 @@ export function findMap(key: string): MapEntry {
 /** Scènes d'un PROJET (`.json` exporté par l'éditeur, ou paquet commité), une entrée par scène du document.
  *  La Scène est relue par `parseProject` (migrations de schéma + `normalizeScene`, le MÊME chemin que le
  *  jeu) : elle est déjà compilée dans le document, rien n'est rebâti. Le document est lu en forme servie
- *  (`materialiser`), qui laisse tel quel un export sans prose adressée. */
+ *  par la porte du Source (`materialiserLeDocument`), qui laisse tel quel un export sans prose adressée. */
 export function loadProjectMaps(path: string): MapEntry[] {
-  const doc = parseProject(materialiser(JSON.parse(readFileSync(path, 'utf8'))).racine);
+  const doc = parseProject(materialiserLeDocument(path).racine);
   const file = basename(path);
   return doc.scenes.map((scene) => ({
     key: `${path}#${scene.id}`,

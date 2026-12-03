@@ -8,7 +8,7 @@
  * (`remplacerAncre`) ; le compte TEXTUEL est confronté au compte STRUCTUREL.
  */
 import { sigleDe } from '../../raw/_lib.mjs';
-import { ouDeLaCible, prouver } from '../../source/lieux.mjs';
+import { LECTEUR_DU_DISQUE, ouDeLaCible, prouver } from '../../source/lieux.mjs';
 import { jsonIndente, remplacerAncre } from '../../source/reecriture-ancree.mjs';
 
 /**
@@ -17,9 +17,10 @@ import { jsonIndente, remplacerAncre } from '../../source/reecriture-ancree.mjs'
  * @param {string} brut
  * @param {Readonly<Record<string, { ch: string, sec: string, secOcc: number, b0: number, b1: number, ajoute?: object[] }>>} adresses
  * @param {string} fichier chemin du document, pour les messages
+ * @param {import('../../source/lieux.mjs').LecteurDeLivres} [lecteur] le lecteur du Source des preuves (`prouver`) : le disque par défaut
  * @returns {{ texte: string, gestes: { id: string, adresse: string }[], restantes: string[], echecs: string[] }}
  */
-export function migrerParAdressesFigees(brut, adresses, fichier) {
+export function migrerParAdressesFigees(brut, adresses, fichier, lecteur = LECTEUR_DU_DISQUE) {
   /** @type {string[]} */
   const echecs = [];
   /** @type {string[]} */
@@ -49,7 +50,7 @@ export function migrerParAdressesFigees(brut, adresses, fichier) {
       echecs.push(`${ou} : ${livre ? `livre sans extraction FR (${livre})` : 'sans `source.book`'}`);
       continue;
     }
-    const preuve = prouver(entree, cible);
+    const preuve = prouver(entree, cible, lecteur);
     if (preuve.erreur) {
       echecs.push(`${fichier} ${preuve.erreur}`);
       continue;

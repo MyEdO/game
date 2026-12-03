@@ -25,7 +25,7 @@ export function verifierCiblesPures(racine, generateurs) {
  * Windows, 10 appels) : 56 à 693 ms selon la charge, d'où un seul appel par `docs:build`, transmis aux processus mesurés.
  */
 export function ignoresGit(racine) {
-  return nonSuivisIgnoresDe(depotDe(racine))
+  return nonSuivisIgnoresDe(depotDe(racine, { porte: porteDeTousLesProjets }))
 }
 
 const mesures = new Map()

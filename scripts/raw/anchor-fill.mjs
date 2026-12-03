@@ -49,13 +49,13 @@
 //   --offset : offset K−folio fourni par
 //   l'appelant (livre VIERGE, aucune ancre à dériver — cf. `folio-bootstrap.mjs`).
 //   --replacer : folios à l'ancre mal posée, retirée puis replacée par l'alignement (§6-7).
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { listerDossier } from '../guards/lib/lister.mjs'
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { livreDuSigle, pdfDuSigle, premiereLigneDeContenu, readText } from './_lib.mjs'
+import { livreDuSigle, pdfDuSigle, premiereLigneDeContenu } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { estSeparateur, numeroDuFichier, plageDeLigne1, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { MIN_QUOTE_LEN, offsetToLine, headAnchor } from './reanchor.mjs'
 import { cle } from './sonde-titres.mjs'
@@ -122,13 +122,12 @@ export function compactAnchor(joined, head, min = COMPACT_MIN) {
 }
 
 // ---------- offset (id PDF 0-based) - (folio imprimé), constant par livre ----------
-export function resolveBookOffset(dir) {
-  if (!existsSync(dir)) return { ok: false, reason: 'dossier introuvable' }
-  const files = listerDossier(dir, { absent: 'vide' }).filter((f) => numeroDuFichier(f) != null)
+/** L'offset d'un livre dérivé des `textes` de son dossier (`{ fichier, texte }`, ceux d'un lecteur `lieux.mjs`) : seuls
+ *  les fichiers numérotés comptent. @param {{ fichier: string, texte: string }[]} textes */
+export function offsetDesTextes(textes) {
   const offsets = new Set()
   let count = 0
-  for (const file of files) {
-    const text = readText(join(dir, file))
+  for (const { texte: text } of textes.filter((t) => numeroDuFichier(t.fichier) != null)) {
     const re = new RegExp(ANCHOR_RE)
     let m
     while ((m = re.exec(text))) {
@@ -542,28 +541,29 @@ export function planReplace(file, lu, offset, pageAt, replacer) {
 }
 
 // ---------- pilote un livre ----------
-// `offset` : amorce d'un livre VIERGE (aucune ancre → `resolveBookOffset` n'a rien à dériver) ;
+// Le livre se lit au lecteur du disque (`LECTEUR_DU_DISQUE`) ; `apply` écrit au dossier du livre sous la racine du dépôt.
+// `offset` : amorce d'un livre VIERGE (aucune ancre → `offsetDesTextes` n'a rien à dériver) ;
 // l'appelant fournit alors l'offset qu'il a LU au pied/en-tête des pages du PDF
 // (`folio-bootstrap.mjs`). Absent → offset dérivé des ancres existantes, comme d'habitude.
 // `boites` : le JSON de `lib/pdf-lignes.py` déjà produit (sinon lu au PDF).
 // `replacer` : folios dont l'ancre existante est mal posée (relevée par un témoin de folio, ex.
 // `reparer-schemas-de-progression.mjs --check`) : retirée, puis REPLACÉE par l'alignement comme un
 // folio manquant ; le fichier ne s'écrit que si chacune est reposée.
-export function runBook(abbr, { chapter = null, apply = false, dir: dirOverride, offset: offsetOverride = null, boites = null, replacer = new Set() } = {}) {
+export function runBook(abbr, { chapter = null, apply = false, offset: offsetOverride = null, boites = null, replacer = new Set() } = {}) {
   const livre = livreDuSigle(abbr)
-  const dir = dirOverride ?? livre?.dir
-  if (!dir || !livre) return { abbr, ok: false, reason: `sigle sans livre extrait au registre : ${abbr}` }
-  const off = offsetOverride == null ? resolveBookOffset(dir) : { ok: true, offset: offsetOverride }
+  if (!livre) return { abbr, ok: false, reason: `sigle sans livre extrait au registre : ${abbr}` }
+  const dir = livre.dir
+  const textes = LECTEUR_DU_DISQUE.textes(livre.id).filter((t) => numeroDuFichier(t.fichier) != null)
+  const introuvable = { abbr, ok: false, reason: 'dossier introuvable' }
+  if (offsetOverride == null && !textes.length) return introuvable
+  const off = offsetOverride == null ? offsetDesTextes(textes) : { ok: true, offset: offsetOverride }
   if (!off.ok) return { abbr, ok: false, reason: off.reason }
   let pdfPath
   try { pdfPath = pdfDuSigle(abbr) } catch (e) { return { abbr, ok: false, reason: e.message } }
-  if (!existsSync(dir)) return { abbr, ok: false, reason: 'dossier introuvable' }
-  let files = listerDossier(dir, { absent: 'vide' }).filter((f) => numeroDuFichier(f) != null)
-  if (chapter != null) files = files.filter((f) => numeroDuFichier(f) === Number(chapter))
+  if (!textes.length) return introuvable
   const pages = pagesEnLignes(livre.id, boites)
   const chapters = []
-  for (const file of files) {
-    const lu = readText(join(dir, file))
+  for (const { fichier: file, texte: lu } of textes.filter((t) => chapter == null || numeroDuFichier(t.fichier) === Number(chapter))) {
     const { plan, texte } = planReplace(file, lu, off.offset, (K) => pages.get(K), replacer)
     chapters.push(plan)
     if (apply && texte != null && texte !== lu) writeFileSync(join(dir, file), texte)

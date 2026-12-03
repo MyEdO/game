@@ -163,12 +163,6 @@ export const EXEMPTIONS = [
     date: "2026-09-23",
   },
   {
-    fichier: "scripts/migrations/lib/joue.mjs",
-    ancre: "filter: (src) => path.extname(src).toLowerCase() !== '.\u0070df',",
-    raison: "FILTRE d’extension de la copie du corpus : écarte TOUS les PDF, n’en nomme aucun",
-    date: "2026-10-28",
-  },
-  {
     fichier: "scripts/migrations/lib/1699-source-chemins-ascii.test.mjs",
     ancre: "writeFileSync(join(racine, `${LIVRE}.\u0070df`), '\u0070df-factice')",
     raison: RAISON_PDF_FACTICE,

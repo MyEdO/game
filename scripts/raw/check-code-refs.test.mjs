@@ -2,66 +2,76 @@
 // vers un chapitre introuvable est détectée dans le CODE, une réf valide reste silencieuse. Le PLAFOND
 // des stocks vit ici, jamais dans la garde : les deux sont soldés, ce test exige leur ABSENCE et un VRAI
 // src/ sans aucun site, mesuré aussi par la gate `npm run raw:check-code-refs` (`main()` de
-// check-code-refs.mjs). Lancé par `npm run test:raw`.
+// check-code-refs.mjs). Lancé par `npm run test:raw`. Un cas nommé lit un chapitre FORGÉ, absent du disque, sous une
+// racine jetable (`avecLivresForges`) ; la propriété des vrais citants se juge dans la porte du Source
+// (`violationsDuLecteur`, `porteDuSource.mjs`).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { scanDeadCodeRefs, scanEmptyLineCodeRefs, regenerations, sitesDeCode } from './check-code-refs.mjs'
+import { livreDuSigle } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 
-// LDB 07 (Source/…/07 - Carrieres.md) fait moins de 999 lignes — chapitre réel, court, stable :
-// sert d'ancrage pour planter une réf hors borne sans toucher au vrai src/.
+/** Le chapitre forgé `901` de LDB et de MSRC : 5 lignes inventées, l.1, l.3 et l.5 pleines, l.2 et l.4 BLANCHES. */
+const CHAPITRE_FORGE = ['Ligne une.', '', 'Ligne trois.', '', 'Ligne cinq.'].join('\n')
+const LIVRES = Object.fromEntries(['LDB', 'MSRC'].map((sigle) => [livreDuSigle(sigle).dir, { '901 - Forge.md': CHAPITRE_FORGE }]))
+
+/** Joue `fn(dir, lecteur)` sur un citant `name` de contenu `content` sous un `src/` jetable, au lecteur des livres forgés. */
 function withTempSrcDir(name, content, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'check-code-refs-'))
   writeFileSync(join(dir, name), content, 'utf8')
-  try { fn(dir) } finally { rmSync(dir, { recursive: true, force: true }) }
+  try { avecLivresForges(LIVRES, (lecteur) => fn(dir, lecteur)) } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
-test('réf morte de code (ligne hors borne du chapitre résolu) → détectée', () => {
-  withTempSrcDir('x.ts', '// règle LDB 7 l.999 hors borne\n', (dir) => {
-    const dead = scanDeadCodeRefs(dir)
-    assert.equal(dead.length, 1)
-    assert.equal(dead[0].kind, 'out-of-bounds')
-    assert.equal(dead[0].hi, 999)
-    assert.ok(dead[0].chapterLines < 999)
+/** Les réfs mortes et sur ligne vide des VRAIS citants, jugées une fois dans la porte du Source. */
+let reel
+const reelDuDepot = () => (reel ??= violationsDuLecteur((lecteur) => [scanDeadCodeRefs(undefined, lecteur), scanEmptyLineCodeRefs(undefined, lecteur)]))
+
+test('réf morte de code (ligne hors borne du chapitre résolu) → détectée, au compte de lignes du chapitre lu', () => {
+  withTempSrcDir('x.ts', '// règle LDB 901 l.6 hors borne\n', (dir, lecteur) => {
+    const dead = scanDeadCodeRefs(dir, lecteur)
+    assert.deepEqual(dead.map(({ kind, hi, chapterLines, chapterFile }) => ({ kind, hi, chapterLines, chapterFile })), [
+      { kind: 'out-of-bounds', hi: 6, chapterLines: 5, chapterFile: '901 - Forge.md' },
+    ])
   })
 })
 
-test('réf valide (ligne dans les bornes du chapitre résolu) → silence', () => {
-  withTempSrcDir('x.ts', '// règle LDB 7 l.2 dans les bornes\n', (dir) => {
-    assert.equal(scanDeadCodeRefs(dir).length, 0)
+test('réf valide (dernière ligne du chapitre résolu) → silence', () => {
+  withTempSrcDir('x.ts', '// règle LDB 901 l.5 dans les bornes\n', (dir, lecteur) => {
+    assert.equal(scanDeadCodeRefs(dir, lecteur).length, 0)
   })
 })
 
 test('chapitre INTROUVABLE → détecté (kind chapter-not-found) — la garde du code échoue dessus', () => {
-  withTempSrcDir('x.ts', '// règle LDB 9999 l.5 vers un chapitre inexistant\n', (dir) => {
-    const dead = scanDeadCodeRefs(dir)
+  withTempSrcDir('x.ts', '// règle LDB 9999 l.5 vers un chapitre inexistant\n', (dir, lecteur) => {
+    const dead = scanDeadCodeRefs(dir, lecteur)
     assert.equal(dead.length, 1)
     assert.equal(dead[0].kind, 'chapter-not-found')
   })
 })
 
 test('plage l.X-Y : la borne HAUTE est vérifiée', () => {
-  withTempSrcDir('x.ts', '// plage LDB 7 l.1-999 qui déborde\n', (dir) => {
-    const dead = scanDeadCodeRefs(dir)
+  withTempSrcDir('x.ts', '// plage LDB 901 l.1-6 qui déborde\n', (dir, lecteur) => {
+    const dead = scanDeadCodeRefs(dir, lecteur)
     assert.equal(dead.length, 1)
-    assert.equal(dead[0].hi, 999)
+    assert.equal(dead[0].hi, 6)
   })
 })
 
-test('réf « autre livre » (MSRC 16 l.99999) hors borne → détectée via refRe', () => {
-  withTempSrcDir('x.ts', '// MSRC 16 l.99999 déborde franchement\n', (dir) => {
-    const dead = scanDeadCodeRefs(dir)
-    assert.equal(dead.length, 1)
-    assert.equal(dead[0].abbr, 'MSRC')
+test('réf « autre livre » (MSRC 901 l.6) hors borne → détectée via refRe', () => {
+  withTempSrcDir('x.ts', '// MSRC 901 l.6 déborde\n', (dir, lecteur) => {
+    const dead = scanDeadCodeRefs(dir, lecteur)
+    assert.deepEqual(dead.map(({ abbr, kind }) => [abbr, kind]), [['MSRC', 'out-of-bounds']])
   })
 })
 
-test('réf « autre livre » en PLAGE (MSRC 13 l.5-9999) : la borne HAUTE de la plage est vérifiée, pas juste la borne basse', () => {
-  withTempSrcDir('x.ts', '// MSRC 13 l.5-9999 plage qui déborde par le HAUT\n', (dir) => {
-    const dead = scanDeadCodeRefs(dir)
+test('réf « autre livre » en PLAGE (MSRC 901 l.5-9999) : la borne HAUTE de la plage est vérifiée, pas juste la borne basse', () => {
+  withTempSrcDir('x.ts', '// MSRC 901 l.5-9999 plage qui déborde par le HAUT\n', (dir, lecteur) => {
+    const dead = scanDeadCodeRefs(dir, lecteur)
     assert.equal(dead.length, 1)
     assert.equal(dead[0].abbr, 'MSRC')
     assert.equal(dead[0].hi, 9999)
@@ -69,52 +79,50 @@ test('réf « autre livre » en PLAGE (MSRC 13 l.5-9999) : la borne HAUTE de la 
 })
 
 test('.json scanné comme .ts/.tsx', () => {
-  withTempSrcDir('data.json', '{ "note": "LDB 7 l.999" }\n', (dir) => {
-    assert.equal(scanDeadCodeRefs(dir).length, 1)
+  withTempSrcDir('data.json', '{ "note": "LDB 901 l.6" }\n', (dir, lecteur) => {
+    assert.equal(scanDeadCodeRefs(dir, lecteur).length, 1)
   })
 })
 
 test('non-régression : les VRAIS citants n’ont aucune réf morte ni aucune réf sur ligne VIDE', () => {
-  const mortes = scanDeadCodeRefs()
+  const [mortes, vides] = reelDuDepot()
   assert.deepEqual(mortes.map((d) => `${d.fichier}:${d.row} — ${d.ref}`), [], 'réf(s) de code MORTE(S)')
-  const vides = scanEmptyLineCodeRefs()
   assert.deepEqual(vides.map((v) => `${v.fichier}:${v.row} — ${v.ref}`), [], 'réf(s) de code sur ligne VIDE')
 })
 
-// LDB 07 l.1 porte `*Pages PDF 48-51*`, LDB 07 l.2 est BLANCHE — ancrage réel du contrôle « ligne non vide ».
 test('réf dans les bornes mais sur une ligne VIDE → détectée', () => {
-  withTempSrcDir('x.ts', '// règle LDB 7 l.2 tombe sur du blanc\n', (dir) => {
-    const vides = scanEmptyLineCodeRefs(dir)
+  withTempSrcDir('x.ts', '// règle LDB 901 l.2 tombe sur du blanc\n', (dir, lecteur) => {
+    const vides = scanEmptyLineCodeRefs(dir, lecteur)
     assert.equal(vides.length, 1)
     assert.equal(vides[0].lo, 2)
     assert.equal(vides[0].hi, 2)
-    assert.equal(scanDeadCodeRefs(dir).length, 0, 'la ligne est dans les bornes : le contrôle de bornes doit rester muet')
+    assert.equal(scanDeadCodeRefs(dir, lecteur).length, 0, 'la ligne est dans les bornes : le contrôle de bornes doit rester muet')
   })
 })
 
 test('réf sur une ligne NON vide → silence du contrôle « ligne non vide »', () => {
-  withTempSrcDir('x.ts', '// règle LDB 7 l.1 porte du texte\n', (dir) => {
-    assert.equal(scanEmptyLineCodeRefs(dir).length, 0)
+  withTempSrcDir('x.ts', '// règle LDB 901 l.1 porte du texte\n', (dir, lecteur) => {
+    assert.equal(scanEmptyLineCodeRefs(dir, lecteur).length, 0)
   })
 })
 
 test('réf HORS BORNE : affaire du contrôle de bornes, jamais comptée deux fois par « ligne vide »', () => {
-  withTempSrcDir('x.ts', '// règle LDB 7 l.999 hors borne\n', (dir) => {
-    assert.equal(scanDeadCodeRefs(dir).length, 1)
-    assert.equal(scanEmptyLineCodeRefs(dir).length, 0)
+  withTempSrcDir('x.ts', '// règle LDB 901 l.6 hors borne\n', (dir, lecteur) => {
+    assert.equal(scanDeadCodeRefs(dir, lecteur).length, 1)
+    assert.equal(scanEmptyLineCodeRefs(dir, lecteur).length, 0)
   })
 })
 
 test('plage l.X-Y : vide seulement si TOUTE la plage est blanche', () => {
-  withTempSrcDir('a.ts', '// plage LDB 7 l.1-2 dont une ligne porte du texte\n', (dir) => {
-    assert.equal(scanEmptyLineCodeRefs(dir).length, 0)
+  withTempSrcDir('a.ts', '// plage LDB 901 l.1-2 dont une ligne porte du texte\n', (dir, lecteur) => {
+    assert.equal(scanEmptyLineCodeRefs(dir, lecteur).length, 0)
   })
 })
 
 test('liste l.X+Y ou l.X/Y : chaque ANCRE se juge seule, la boîte englobante ne couvre pas l’ancre blanche', () => {
   for (const sep of ['+', '/']) {
-    withTempSrcDir('a.ts', `// liste LDB 7 l.1${sep}2 dont l'ancre 2 est blanche\n`, (dir) => {
-      assert.deepEqual(scanEmptyLineCodeRefs(dir).map((v) => [v.ref, v.lo, v.hi]), [['LDB 7 l.2', 2, 2]])
+    withTempSrcDir('a.ts', `// liste LDB 901 l.1${sep}2 dont l'ancre 2 est blanche\n`, (dir, lecteur) => {
+      assert.deepEqual(scanEmptyLineCodeRefs(dir, lecteur).map((v) => [v.ref, v.lo, v.hi]), [['LDB 901 l.2', 2, 2]])
     })
   }
 })
@@ -125,5 +133,5 @@ test('sitesDeCode : le site d’une réf du code est son fichier et sa réf, rie
 })
 
 test('régime ZÉRO-TOLÉRANCE (#583, #1898) : les deux stocks restent ABSENTS', () => {
-  for (const r of regenerations()) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
+  for (const r of regenerations(...reelDuDepot())) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
 })

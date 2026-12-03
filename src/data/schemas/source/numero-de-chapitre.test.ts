@@ -70,6 +70,10 @@ function corpusDe(dir: string) {
       const p = chemin(book, ch);
       return p ? parseChapitre(readFileSync(p, 'utf8')) : null;
     },
+    texte: (book: string, ch: string) => {
+      const p = chemin(book, ch);
+      return p ? readFileSync(p, 'utf8') : null;
+    },
     oublier: () => false,
     livres: () => [LIVRE],
     abbr: () => 'FORGE',

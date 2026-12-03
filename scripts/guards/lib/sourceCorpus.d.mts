@@ -17,7 +17,7 @@ export interface ReadCorpusOptions {
   porte?: PasseDesProjets;
 }
 
-/** Corpus MÉMOÏSÉ par clé (dossiers + extensions + `tests`) : même clé = même tableau, gelé. Les
+/** Corpus MÉMOÏSÉ par clé (dossiers + extensions + `tests` + zones exclues par la passe) : même clé = même tableau, gelé. Les
  *  dossiers entrent dans la clé en chemin POSIX depuis la racine — absolu, relatif et séparateur
  *  final désignent le MÊME corpus. Licéité et prix : en-tête de `sourceCorpus.mjs`.
  *  LÈVE dès qu'une BASE rend 0 fichier, en la nommant (REFUS DU VIDE, en-tête de

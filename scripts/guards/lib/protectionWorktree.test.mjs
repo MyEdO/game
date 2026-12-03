@@ -5,13 +5,15 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, renameSync, 
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawn } from 'node:child_process'
-import { ajouterWorktree, commitDe, depotDe, retirerWorktree, reussi, worktreesDe, etatDeLArbre } from './gitPorte.mjs'
+import { INDEX, ajouterWorktree, commitDe, depotDe, lireEnLot, retirerWorktree, reussi, worktreesDe, etatDeLArbre } from './gitPorte.mjs'
 import { instanceDeDepot } from './depotGabarit.mjs'
-import { ignoresAuthores, mesurerProtectionWorktree, relierFichierGit, retirerResiduelVide } from './protectionWorktree.mjs'
+import { depotDeLArbre, etatDuDemiRetire, ignoresAuthores, mesurerProtectionWorktree, relierFichierGit, retirerResiduelVide } from './protectionWorktree.mjs'
+import { porteDeTousLesProjets } from './porteDesProjets.mjs'
+import { DEPOT, estRefusDeLaPorte } from './serrureDesProjets.mjs'
 import { DELAI_MESURE_PROCESSUS_MS, mesurerProcessusWorktrees, porteeProcessus } from './processusWorktrees.mjs'
 import { prefixeDeRefus } from './categorieDeRefus.mjs'
 import { listerDossier } from './lister.mjs'
-import { lancerGit } from '../../test/gitDeBanc.mjs'
+import { gitDeLArbreReel, lancerGit } from '../../test/gitDeBanc.mjs'
 
 const snapshot = { portee: 'banc', processus: [] }
 function terrain(t) {
@@ -23,6 +25,34 @@ function terrain(t) {
   return { racine, depot, arbre }
 }
 const mesurer = (chemin) => mesurerProtectionWorktree(chemin, { snapshot })
+
+test('#5573 le dépôt d\'un arbre ne porte que la passe de son appelant : sans elle, une lecture de projets/ est refusée', () => {
+  const fichier = 'projets/roguelite/src/ui/habillage.ts'
+  assert.throws(() => lireEnLot(depotDeLArbre(DEPOT), INDEX, [fichier]), estRefusDeLaPorte)
+  assert.match(lireEnLot(depotDeLArbre(DEPOT, undefined, { porte: porteDeTousLesProjets }), INDEX, [fichier]).get(fichier), /\S/)
+})
+
+test('#5573 l\'arbre à demi retiré lit sa règle perdue sous projets/ par la seule passe de son appelant', (t) => {
+  const commun = mkdtempSync(join(tmpdir(), 'commun-demi-retire-'))
+  t.after(() => rmSync(commun, { recursive: true, force: true }))
+  const administration = join(commun, 'worktrees', 'banc')
+  mkdirSync(administration, { recursive: true })
+  writeFileSync(join(administration, 'gitdir'), join(DEPOT, '.git') + '\n')
+  writeFileSync(join(administration, 'commondir'), gitDeLArbreReel(DEPOT, { net: true })('rev-parse', '--path-format=absolute', '--git-common-dir') + '\n')
+  writeFileSync(join(administration, 'HEAD'), 'ref: refs/heads/main\n')
+  const etat = [{ etat: ' D', chemins: ['projets/roguelite/.gitignore'] }, { etat: '??', chemins: ['banc-demi-retire.txt'] }]
+  assert.throws(() => etatDuDemiRetire(DEPOT, commun, etat), estRefusDeLaPorte)
+  assert.deepEqual(etatDuDemiRetire(DEPOT, commun, etat, { porte: porteDeTousLesProjets }), [etat[1]])
+})
+
+test('#5573 le retrait mesure la protection sous la passe du dépôt de l\'appelant', (t) => {
+  const b = terrain(t)
+  const vues = []
+  const refuse = retirerWorktree(depotDe(b.racine, { porte: porteDeTousLesProjets }), b.arbre, { mesurer: (_chemin, options) => (vues.push(options), { ok: false, refus: ['banc'] }) })
+  assert.equal(reussi(refuse), false)
+  assert.equal(vues.length, 1)
+  assert.equal(vues[0].porte, porteDeTousLesProjets)
+})
 
 test('#2795 protection borne le collecteur réel et conserve son expiration', (t) => {
   const b = terrain(t)

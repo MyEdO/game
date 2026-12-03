@@ -5,9 +5,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { classer, glypheFuite, grasDeTete, plusLongueCroissante, regenerations, sansGlyphe } from './sonde-titres.mjs'
+import { classer, glypheFuite, grasDeTete, plusLongueCroissante, regenerations, sansGlyphe, sondeDuLivre } from './sonde-titres.mjs'
 import { infidelite, reparerLivre } from './reparer-titres.mjs'
-import { gabaritTitreDe } from './_lib.mjs'
+import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
@@ -744,3 +745,19 @@ test('#1739 : titre SUIVI d’un titre — les lignes SANS LETTRE se sautent des
   assert.deepEqual(ts.map((t) => [t.texte, t.forme, t.titreMd ? t.titreMd.l + 1 : null]), [['Alpha', 'ok', 1], ['Beta', 'ok', 5]])
   assert.deepEqual(ss, [])
 })
+
+// #5573 : la sonde lit les `.md` d'un livre au lecteur reçu (`sondeDuLivre`). Un livre à gabarit de titre prête son
+// dossier et sa liste de découpe ; chaque fichier de la liste est forgé sous une racine jetable (`avecLivresForges`).
+const [LIVRE_SONDE] = livresATitres()
+const NOMS_SONDE = nomsDeLaListe(decoupeDe(LIVRE_SONDE))
+const DIR_SONDE = livreExtraitDe(LIVRE_SONDE).dir
+const forges = (noms) => Object.fromEntries(noms.map((nom, i) => [nom, `### **Forge ${i}**\n\ncorps ${i}`]))
+
+test('#5573 : `sondeDuLivre` lit chaque fichier de la liste de découpe au lecteur reçu', () => avecLivresForges({ [DIR_SONDE]: forges(NOMS_SONDE) }, (lecteur) => {
+  const sonde = sondeDuLivre(LIVRE_SONDE, [], lecteur)
+  assert.deepEqual(sonde.fichiers.map((f) => [f.nom, f.lignes]), NOMS_SONDE.map((nom, i) => [nom, [`### **Forge ${i}**`, '', `corps ${i}`]]))
+}))
+
+test('#5573 : un fichier de la liste de découpe absent du livre lu lève, nommé', () => avecLivresForges({ [DIR_SONDE]: forges(NOMS_SONDE.slice(1)) }, (lecteur) => {
+  assert.throws(() => sondeDuLivre(LIVRE_SONDE, [], lecteur), new RegExp(`${echapperRegex(NOMS_SONDE[0])} — fichier de la liste de découpe absent du livre`))
+}))

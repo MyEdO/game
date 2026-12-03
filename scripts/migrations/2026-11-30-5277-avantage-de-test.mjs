@@ -13,14 +13,14 @@
  * une source documentaire introuvable arrête tout (exit 1), sans écriture.
  *
  * ENTRÉES : `src/data/tables.json`, `src/data/activities.json` et `src/data/regles.json`.
- * Chapitres CRB 046 et 047 sous `Source/`, lus par `lireChapitre` lorsque les tables 5e sont à compléter.
+ * Chapitres CRB 046 et 047 sous `Source/`, lus par le lecteur du disque (`LECTEUR_DU_DISQUE`) lorsque les tables 5e sont à compléter.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { empreinteDeForme, remplacerLaFormeDAvant } from './lib/formeDAvant.mjs';
-import { lireChapitre } from '../source/lecteur-fs.mjs';
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -115,7 +115,7 @@ for (const table of aCompleter) {
   const r = REGLE_DE_LA_TABLE[table.id];
   table.rule = { id: r.id, type: 'regle' };
   if (!r.ch) { if (!regles.some((x) => x.id === r.id)) erreurs.push(`regles.json : ${r.id} introuvable`); continue; }
-  const chapitre = lireChapitre(CRB, r.ch);
+  const chapitre = LECTEUR_DU_DISQUE.lire(CRB, r.ch);
   const tete = chapitre?.sections.find((x) => x.slug === r.sec);
   if (!tete) { erreurs.push(`${r.id} : section ${r.sec} absente du chapitre ${r.ch}`); continue; }
   const descRef = { book: CRB, ch: r.ch, parts: [fragmentBlocs(chapitre, { sec: tete.slug, secOcc: tete.occ, b0: 0, b1: 0 })] };

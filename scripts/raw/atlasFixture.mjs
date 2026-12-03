@@ -44,24 +44,20 @@ export function avecAtlasFixture(pages, fn, { prefixe = 'atlas-banc-', coeur = c
 }
 
 /**
- * Bâtit un LIVRE extrait JETABLE (dossier de chapitres `NN - Chapitre NN.md`, une ancre `data-folio`
- * par folio, une ligne de texte après chacune), joue `fn(registre)` avec un registre d'UNE entrée —
- * celle du sigle au registre réel, son `dir` posé sur la fixture —, puis l'efface. C'est la couture
- * `registre` des lecteurs de folios (`folioIndexOf`, _lib.mjs) : un banc dit sa géométrie de folios,
- * jamais celle du `Source/` du jour.
+ * La GÉOMÉTRIE DE FOLIOS d'un livre de banc, à forger par `avecLivresForges` (`lib/livreForge.testkit.mjs`) : le dossier
+ * que le registre réel déclare pour `sigle`, un chapitre `NN - Chapitre NN.md` par entrée, une ancre `data-folio` par
+ * folio et une ligne de texte inventée après chacune. Un banc dit sa géométrie de folios, jamais celle du `Source/` du jour.
  * @param {string} sigle sigle d'un livre EXTRAIT du registre réel
  * @param {Record<number, number[]>} chapitres numéro de chapitre -> folios ancrés, dans l'ordre
- * @param {(registre: object[]) => any} fn
+ * @returns {Record<string, Record<string, string>>}
  */
-export function avecLivreFixture(sigle, chapitres, fn) {
+export function foliosForges(sigle, chapitres) {
   const livre = livreDuSigle(sigle)
   if (!livre) throw new Error(`atlasFixture: aucun livre extrait de sigle « ${sigle} » au registre src/data/books.json`)
-  const dir = mkdtempSync(join(tmpdir(), 'livre-banc-'))
-  try {
-    for (const [ch, folios] of Object.entries(chapitres)) {
-      const lignes = [`# Chapitre ${ch}`, ...folios.flatMap((f) => [`<span data-folio="${f}"></span>`, `texte du folio ${f}`])]
-      writeFileSync(join(dir, `${String(ch).padStart(2, '0')} - Chapitre ${ch}.md`), lignes.join('\n') + '\n', 'utf8')
-    }
-    return fn([{ ...livre, dir }])
-  } finally { rmSync(dir, { recursive: true, force: true }) }
+  return {
+    [livre.dir]: Object.fromEntries(Object.entries(chapitres).map(([ch, folios]) => [
+      `${String(ch).padStart(2, '0')} - Chapitre ${ch}.md`,
+      [`# Chapitre ${ch}`, ...folios.flatMap((f) => [`<span data-folio="${f}"></span>`, `texte du folio ${f}`])].join('\n') + '\n',
+    ])),
+  }
 }

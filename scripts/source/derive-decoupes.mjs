@@ -1,8 +1,8 @@
 // Dérivation AUTOMATIQUE des adresses : chaque `desc` de `src/data/<dataset>.json` est-elle
 // retrouvable telle quelle dans le livre qu'elle cite, sous forme de suite contiguë de blocs ? Le
 // parsing et la résolution viennent ENTIÈREMENT de `src/data/schemas/source/decoupe.ts` (source unique), la
-// lecture du disque de `lecteur-fs.mjs` ; ce fichier n'est qu'un chercheur de correspondances + un
-// rapport.
+// lecture du Source d'un lecteur reçu (`LecteurDeLivres`, `lieux.mjs`), celui du disque par défaut ; ce fichier
+// n'est qu'un chercheur de correspondances + un rapport.
 //
 // Verdicts : EXACT (un run contigu de blocs d'une même section) · EXACT-MULTI-SECTIONS (un run
 // contigu à cheval sur plusieurs sections d'un même chapitre, adressé par UN intervalle : `finSec`
@@ -26,18 +26,18 @@ import {
   MIN_FRAGMENT, aligner, cellRefFor, estDeContenu, estErreur, findCells, findRuns, joinNorm, unitesDeLAdresse,
   unitesDuBloc, unitesDuTexte,
 } from '../../src/data/schemas/source/decoupe.ts'
-import { chapitresDe, lireChapitre } from './lecteur-fs.mjs'
-import { lieuxDe } from './lieux.mjs'
+import { LECTEUR_DU_DISQUE, lieuxDe } from './lieux.mjs'
 import { sigleDe } from '../raw/_lib.mjs'
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
-/** Chapitres PARSÉS d'un livre, dans l'ordre. @returns {{ ch: string, chapitre: object }[]} */
-function chapitresDuLivre(bookId) {
+/** Chapitres PARSÉS d'un livre, dans l'ordre. @param {string} bookId
+ *  @param {import('./lieux.mjs').LecteurDeLivres} lecteur @returns {{ ch: string, chapitre: object }[]} */
+function chapitresDuLivre(bookId, lecteur) {
   const out = []
-  for (const ch of chapitresDe(bookId)) {
-    const chapitre = lireChapitre(bookId, ch)
+  for (const ch of lecteur.chapitres(bookId)) {
+    const chapitre = lecteur.lire(bookId, ch)
     if (chapitre) out.push({ ch, chapitre })
   }
   return out
@@ -98,16 +98,18 @@ const partieStricteDuBloc = (s, b, unites) => (aligner(unites, unitesDuBloc(s, b
  * Juge une entrée : SEULE définition du verdict d'adressabilité du dépôt — le rapport de dérivation
  * ci-dessous en juge par elle, jamais par un second chemin. Aucune migration datée ne l'importe
  * (`scripts/guards/lib/migrationsVerdictVivant.mjs`).
+ * @param {{ source?: { book?: string }, desc?: unknown }} entry
+ * @param {import('./lieux.mjs').LecteurDeLivres} [lecteur]
  * @returns {{ verdict: string, ref?: object, reason?: string, verification?: string }}
  */
-export function judge(entry) {
+export function judge(entry, lecteur = LECTEUR_DU_DISQUE) {
   const book = entry?.source?.book
   if (!book || !sigleDe(book)) {
     return { verdict: 'SANS-SOURCE', reason: book ? `livre sans dir: ${book}` : 'source.book absent' }
   }
   const unites = unitesDuTexte(typeof entry.desc === 'string' ? entry.desc : '')
   if (!unites.some(estDeContenu)) return { verdict: 'ECHEC', reason: 'desc-vide' }
-  const chapitres = chapitresDuLivre(book)
+  const chapitres = chapitresDuLivre(book, lecteur)
   const texte = chaineDe(unites)
 
   for (const { ch, chapitre } of chapitres) {
@@ -156,7 +158,7 @@ export function judge(entry) {
   const orpheline = unites.filter(estDeContenu).find((u) => !chapitres.some(({ chapitre }) =>
     chapitre.sections.some((s) => s.blocks.some((_, b) => aligner([u], unitesDuBloc(s, b)) !== null))))
   if (orpheline) return { verdict: 'ECHEC', reason: `introuvable: « ${coupeAuMot(orpheline.norm, 70)} »` }
-  const [lieu] = texte.length >= MIN_FRAGMENT ? lieuxDe(book, entry.desc) : []
+  const [lieu] = texte.length >= MIN_FRAGMENT ? lieuxDe(book, entry.desc, lecteur) : []
   return { verdict: 'ECHEC', reason: lieu ? contenueNonProposee(lieu.blocs) : PRESENTE_AU_LIVRE }
 }
 

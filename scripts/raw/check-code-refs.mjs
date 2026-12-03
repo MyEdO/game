@@ -2,7 +2,7 @@
 // `check-refs.mjs` borne les réfs des DOCS (docs/raw) ; rien ne couvrait celles du CODE — vécu :
 // `<ABRÉV> NN l.X` dont X dépasse la dernière ligne du chapitre. Ici : pour chaque réf `<ABRÉV> NN l.X[-Y|+n…]`
 // des CITANTS (`RACINES_CITANTES`, `lib/fichiersCitants.mjs`, hors ignorés de git), résout le
-// fichier-chapitre (`chapterFile`, _lib.mjs)
+// chapitre au lecteur reçu (`texteDuChapitre`, _lib.mjs)
 // et signale la réf dont la borne haute dépasse le nombre de lignes du chapitre, OU dont le chapitre
 // est introuvable. Regex de réfs RÉUTILISÉE (`refRe`/`ancresDuSuffixe`/`borneHaute`/`bookOf`) — jamais réécrite.
 // Cliquet NOMINATIF (`scripts/raw/dead-code-refs-stock.json`, écart calculé par `ecartDuVolet` de
@@ -23,7 +23,8 @@
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { refRe, ancresDuSuffixe, borneHaute, chapterFile, bookOf, readText } from './_lib.mjs'
+import { refRe, ancresDuSuffixe, borneHaute, texteDuChapitre, bookOf } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
@@ -47,19 +48,24 @@ function* refsInLine(ln) {
   }
 }
 
-const chapterTextCache = new Map()
-function chapterLinesOf(path) {
-  if (!chapterTextCache.has(path)) chapterTextCache.set(path, readText(path).split('\n'))
-  return chapterTextCache.get(path)
-}
-function lineCount(path) {
-  return chapterLinesOf(path).length
+/** Le chapitre `(abbr, nn)` au lecteur `lecteur` : le nom de son fichier et ses lignes, ou `null` ; une coupe de
+ *  lignes par chapitre lu (`texteDuChapitre` rend le même objet pour le même lecteur). */
+function lignesDuLecteur(lecteur) {
+  const coupes = new Map()
+  return (abbr, nn) => {
+    const lu = texteDuChapitre(abbr, nn, lecteur)
+    if (!lu) return null
+    if (!coupes.has(lu)) coupes.set(lu, { file: lu.fichier, lignes: lu.texte.split('\n') })
+    return coupes.get(lu)
+  }
 }
 
 /** Parcourt `racines` (`RACINES_CITANTES` par défaut) et retourne les réfs mortes du code :
  *  `{ fichier, row, ref, abbr, nn, hi, kind, chapterLines?, chapterFile? }`.
- *  `kind` ∈ `out-of-bounds` (chapitre résolu, ligne hors borne) | `chapter-not-found` (chapitre absent). */
-export function scanDeadCodeRefs(racines = RACINES_CITANTES, chapitreDe = chapterFile) {
+ *  `kind` ∈ `out-of-bounds` (chapitre résolu, ligne hors borne) | `chapter-not-found` (chapitre absent).
+ *  Le Source se lit au lecteur `lecteur` : celui du disque par défaut, celui de la porte sous test. */
+export function scanDeadCodeRefs(racines = RACINES_CITANTES, lecteur = LECTEUR_DU_DISQUE) {
+  const chapitreDe = lignesDuLecteur(lecteur)
   const dead = []
   for (const f of fichiersCitants(racines)) {
     const rel = f.split('\\').join('/')
@@ -72,7 +78,7 @@ export function scanDeadCodeRefs(racines = RACINES_CITANTES, chapitreDe = chapte
           dead.push({ fichier: rel, row: i + 1, ref, abbr, nn, hi, kind: 'chapter-not-found' })
           continue
         }
-        const chapterLines = lineCount(cf.path)
+        const chapterLines = cf.lignes.length
         if (hi > chapterLines) {
           dead.push({ fichier: rel, row: i + 1, ref, abbr, nn, hi, kind: 'out-of-bounds', chapterLines, chapterFile: cf.file })
         }
@@ -86,7 +92,8 @@ export function scanDeadCodeRefs(racines = RACINES_CITANTES, chapitreDe = chapte
  *  chapitre résolu : `{ fichier, row, ref, abbr, nn, lo, hi, chapterFile }`. Une réf dans les bornes qui
  *  tombe sur du blanc ne cite RIEN — symptôme d'une dérive de lignes (ré-extraction, restitution de
  *  folio). Les réfs hors borne / à chapitre introuvable sont l'affaire de `scanDeadCodeRefs`. */
-export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, chapitreDe = chapterFile) {
+export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, lecteur = LECTEUR_DU_DISQUE) {
+  const chapitreDe = lignesDuLecteur(lecteur)
   const vides = []
   for (const f of fichiersCitants(racines)) {
     const rel = f.split('\\').join('/')
@@ -95,7 +102,7 @@ export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, chapitreDe = c
       for (const { abbr, nn, hi: borne, ancres } of refsInLine(ln)) {
         const cf = chapitreDe(abbr, nn)
         if (!cf) continue
-        const chap = chapterLinesOf(cf.path)
+        const chap = cf.lignes
         if (borne > chap.length) continue
         for (const [lo, hi] of ancres) {
           if (chap.slice(lo - 1, hi).some((l) => l.trim() !== '')) continue

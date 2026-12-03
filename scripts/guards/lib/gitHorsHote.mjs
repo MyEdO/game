@@ -41,6 +41,7 @@ import { INDEX, depotDe, fichiersDuGrep, listerImage } from './gitPorte.mjs'
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
 import { analyserCorpus, typescript } from './dialecte.mjs'
 import { estModule } from './importGraph.mjs'
+import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 import { creerProvenanceFs } from './provenanceFs.mjs'
 
 /** L'arbre lu par défaut : celui où VIT ce module. */
@@ -61,7 +62,7 @@ export const IMPORT_DE_L_HOTE = "from[[:space:]]+['\"][^'\"]*gitPorte\\.mjs['\"]
 
 /** Les sources du périmètre, chemins POSIX relatifs, triés. */
 export function sourcesDesPortes(racine = RACINE) {
-  const depot = depotDe(racine)
+  const depot = depotDe(racine, { porte: porteDeTousLesProjets })
   const sources = [...listerImage(depot, INDEX, ...DOSSIERS_DES_PORTES), ...fichiersDuGrep(depot, [], IMPORT_DE_L_HOTE, [])]
   return [...new Set(sources)].filter((f) => estModule(f) && !estFichierVitest(f) && !estKitDeTest(f) && f !== HOTE).sort()
 }

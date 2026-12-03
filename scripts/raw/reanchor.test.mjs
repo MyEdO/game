@@ -2,7 +2,7 @@
 // node --test). Le cas réel (`e0cf886a` → `c54ba899`) : une réf `ZI 13 l.954` pointait sur un texte
 // hors-sujet, quand le vrai passage vivait en `ZI 2 l.68` — `reanchor.mjs` l'avait dans son rapport
 // (LOW + « texte trouvé en ZI 2 l.68 ») mais ne bloquait rien. Lancé par `npm run test:raw`.
-import { test } from 'node:test'
+import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -28,6 +28,9 @@ import {
   RAWDIR,
 } from './reanchor.mjs'
 import { avecAtlasFixture } from './atlasFixture.mjs'
+import { livreDuSigle } from './_lib.mjs'
+import { livresForges } from './lib/livreForge.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 
 // La fiche vit SOUS un cœur : un Atlas est PARTITIONNÉ, et la couture refuse une page de règles
 // posée à sa racine. Fabrique PARTAGÉE avec les autres bancs de lecteurs (`atlasFixture.mjs`).
@@ -35,6 +38,28 @@ const withTempRawDir = (content, fn) =>
   avecAtlasFixture({ 'fixture.md': content }, (dir, coeur) => fn(dir, `${coeur}/fixture.md`), { prefixe: 'reanchor-' })
 /** Source de catalogues d'un Atlas de fixture : aucun (`pagesDeLAtlasRendues`). */
 const AUCUN_CATALOGUE = () => new Map()
+
+// Le CORPUS FORGÉ que lisent les balayages du banc (`scan`, option `lecteur`, #5573) : sous `tmpdir`, le dossier de chaque
+// livre cité porte ses chapitres de fixture, lignes de remplissage et phrases forgées posées à leur ligne. Aucune prose
+// du Source n'y est recopiée. Il se forge par `livresForges` (`lib/livreForge.testkit.mjs`) et se lit à son lecteur, un paramètre, jamais une passe.
+const PHRASE = 'Une phrase forgée pour le banc du ré-ancrage, assez longue pour ancrer.'
+const CC = 'Seconde phrase forgée du banc, citée au tiret cadratin dans sa fiche.'
+const MONTE = 'Troisième phrase forgée du banc, citée en italique derrière un titre gras'
+const HEMO = 'Quatrième phrase forgée du banc, présente dans deux livres à la fois.'
+const POURSUITE = 'Titre forgé de la poursuite'
+/** Un chapitre de `n` lignes de remplissage, chaque phrase de `phrases` posée à sa ligne (1-based). */
+const chapitreForge = (n, phrases = {}) => `${Array.from({ length: n }, (_, i) => phrases[i + 1] ?? `Ligne de remplissage ${i + 1}.`).join('\n')}\n`
+const { lecteur: LECTEUR_DU_CORPUS, effacer: effacerLeCorpus } = livresForges(Object.fromEntries(Object.entries({
+  LDB: {
+    '05': chapitreForge(15, { 12: CC }), '07': chapitreForge(12, { 9: PHRASE }), '14': chapitreForge(25, { 20: MONTE }),
+    '15': chapitreForge(12, { 10: POURSUITE }), '16': chapitreForge(35, { 30: HEMO }),
+  },
+  AA: { '07': chapitreForge(15, { 11: HEMO }) },
+  CRB: { '075': chapitreForge(46) },
+}).map(([sigle, chapitres]) => [livreDuSigle(sigle).dir, Object.fromEntries(Object.entries(chapitres).map(([ch, texte]) => [`${ch} - Forge.md`, texte]))])))
+after(effacerLeCorpus)
+/** Les options d’un balayage de banc : aucun catalogue, le lecteur du corpus forgé. */
+const BANC = { catalogues: AUCUN_CATALOGUE, lecteur: LECTEUR_DU_CORPUS }
 
 // ---------- classifyQuote (pur, fixtures synthétiques — reproduit la FORME du bug réel) ----------
 
@@ -80,14 +105,12 @@ test('citation dupliquée (occurrences multiples) → MEDIUM, jamais auto-résol
   assert.deepEqual(r.candidates, [1, 3])
 })
 
-// ---------- scan() bout en bout (docs/raw temporaire + chapitre RÉEL LDB 7, patron check-refs.test.mjs) ----------
-
-const LDB7_LINE9 = "Votre Carrière correspond à votre travail lorsque vous n'êtes pas en expédition (ou qu'une aventure vous est tombée dessus, comme cela arrive souvent). Elle représente votre entraînement, votre classe sociale et vos perspectives futures. Warhammer Fantasy (**WFJDR)** regroupe les Carrières similaires en Classes."
+// ---------- scan() bout en bout (docs/raw temporaire + chapitre forgé LDB 7, patron check-refs.test.mjs) ----------
 
 test('scan() : citation juste → silencieuse (pas de ligne LOW, pas dans lowRows)', () => {
-  const md = `Une note.\n> « ${LDB7_LINE9} »\n> \`LDB 7 l.9\`\n`
+  const md = `Une note.\n> « ${PHRASE} »\n> \`LDB 7 l.9\`\n`
   withTempRawDir(md, (dir) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
+    const r = scan(dir, { ...BANC })
     assert.equal(r.tally.OK, 1)
     assert.equal(r.tally.LOW, 0)
     assert.equal(r.lowRows.length, 0)
@@ -97,7 +120,7 @@ test('scan() : citation juste → silencieuse (pas de ligne LOW, pas dans lowRow
 test('scan() : citation introuvable dans le chapitre cité → LOW, alimente lowRows (unité du cliquet)', () => {
   const md = `Une note.\n> « Une phrase qui n'existe nulle part dans ce chapitre source. »\n> \`LDB 7 l.9\`\n`
   withTempRawDir(md, (dir, relatif) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
+    const r = scan(dir, { ...BANC })
     assert.equal(r.tally.LOW, 1)
     assert.equal(r.lowRows.length, 1)
     assert.equal(basename(r.lowRows[0].fichier), 'fixture.md', 'le site NOMME la fiche où la réf est lue')
@@ -107,10 +130,10 @@ test('scan() : citation introuvable dans le chapitre cité → LOW, alimente low
   })
 })
 
-test('scan() : citation présente mais à une autre ligne du chapitre RÉEL → DRIFT (réparable, jamais silencieux)', () => {
-  const md = `Une note.\n> « ${LDB7_LINE9} »\n> \`LDB 7 l.3\`\n`
+test('scan() : citation présente mais à une autre ligne du chapitre cité → DRIFT (réparable, jamais silencieux)', () => {
+  const md = `Une note.\n> « ${PHRASE} »\n> \`LDB 7 l.3\`\n`
   withTempRawDir(md, (dir) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
+    const r = scan(dir, { ...BANC })
     assert.equal(r.tally.DRIFT, 1)
     assert.equal(r.tally.OK, 0)
   })
@@ -150,12 +173,23 @@ test('écart : deux sites de la MÊME réf dans la MÊME fiche se distinguent pa
 // ---------- auto-cohérence sur le VRAI Atlas (le cliquet vaut pour de vrai, pas seulement en fixture) ----------
 
 test('régime ZÉRO-TOLÉRANCE (#1898) : le VRAI Atlas n’a aucun site ❌ LOW, et reanchor-low-stock.json reste ABSENT', () => {
-  const r = scan(RAWDIR, {})
-  assert.deepEqual(sitesLow(r.lowRows).map((x) => `${x.fichier} :: ${x.ref}`), [], 'réf(s) ❌ LOW : la citation est introuvable à la ligne annoncée')
-  for (const x of regenerations(r.lowRows)) assert.equal(ecartDeRegeneration(x, texteEnPlace(x.chemin)), null)
-  // #2199 : la citation à réf EN TÊTE se lit aussi — aucune dérive, aucune ambiguïté, aucune réf nue sans chapitre.
-  assert.deepEqual({ DRIFT: r.tally.DRIFT, MEDIUM: r.tally.MEDIUM, 'NO-SOURCE': r.tally['NO-SOURCE'] }, { DRIFT: 0, MEDIUM: 0, 'NO-SOURCE': 0 },
-    r.sections.flatMap((x) => x.rows.filter((w) => w.status !== 'RANGE').map((w) => `${x.file} ${w.full} ${w.status} ${w.detail}`)).join('\n'))
+  // Le balayage se joue DANS la porte du Source, au lecteur de tous les livres extraits (`violationsDuLecteur`).
+  const ZERO = ['DRIFT', 'MEDIUM', 'NO-SOURCE']
+  const ecarts = violationsDuLecteur((lecteur) => {
+    const r = scan(RAWDIR, { lecteur })
+    return [
+      // réf ❌ LOW : la citation est introuvable à la ligne annoncée.
+      ...sitesLow(r.lowRows).map((x) => `LOW ${x.fichier} :: ${x.ref}`),
+      ...regenerations(r.lowRows).flatMap((x) => {
+        const ecart = ecartDeRegeneration(x, texteEnPlace(x.chemin))
+        return ecart === null ? [] : [`régénération ${x.chemin} : ${JSON.stringify(ecart)}`]
+      }),
+      // #2199 : la citation à réf EN TÊTE se lit aussi — aucune dérive, aucune ambiguïté, aucune réf nue sans chapitre.
+      ...ZERO.filter((statut) => r.tally[statut] !== 0).map((statut) => `${statut} : ${r.tally[statut]}`),
+      ...r.sections.flatMap((x) => x.rows.filter((w) => ZERO.includes(w.status)).map((w) => `${x.file} ${w.full} ${w.status} ${w.detail}`)),
+    ]
+  })
+  assert.deepEqual(ecarts, [])
 })
 
 // ---------- citation à réf EN TÊTE (#2199) : `> **Verbatim** (l.X) : « … »`, `LDB 59 l.43 : « … »` ----------
@@ -190,60 +224,55 @@ test('chapitre d’une réf nue : la réf à sigle de son paragraphe, sinon l’
   assert.deepEqual(chapitresDeLaSection(lignes, 9), [], 'le titre `##` ferme la remontée')
 })
 
-const MONTE = "Lorsque vous chevauchez, vous subissez une pénalité de -20 pour toute tentative d'utiliser la Compétence Esquive"
-const CC = "votre capacité à vous battre au Corps à corps, à exécuter une frappe mesurée, et de votre efficacité dans le tumulte d'une mêlée générale."
-
-test('scan() : réf au tiret décalée → DRIFT ; `(l.X).** *« … »*` décalée, chapitre de section → 🟡 à trancher (LDB 05 l.345, LDB 14 l.184 réels)', () => {
-  withTempRawDir(`## S\n\n- CC : LDB 05 l.300 — « ${CC} »\n`, (dir) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
-    assert.deepEqual([r.tally.DRIFT, r.sections[0]?.rows[0]?.found], [1, 345])
+test('scan() : réf au tiret décalée → DRIFT ; `(l.X).** *« … »*` décalée, chapitre de section → 🟡 à trancher', () => {
+  withTempRawDir(`## S\n\n- CC : LDB 05 l.5 — « ${CC} »\n`, (dir) => {
+    const r = scan(dir, { ...BANC })
+    assert.deepEqual([r.tally.DRIFT, r.sections[0]?.rows[0]?.found], [1, 12])
   })
-  withTempRawDir(`## S\n\nle Combat monté (LDB 14 l.177).\n\n**6. Esquive à cheval -20 (l.150).** *« ${MONTE} »*\n`, (dir) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
-    assert.deepEqual([r.tally.DRIFT, r.tally.MEDIUM, r.sections[0]?.rows[0]?.found], [0, 1, 184], 'chapitre déduit de la section : signalé, jamais réparé')
+  withTempRawDir(`## S\n\nle Combat monté (LDB 14 l.15).\n\n**6. Esquive à cheval -20 (l.4).** *« ${MONTE} »*\n`, (dir) => {
+    const r = scan(dir, { ...BANC })
+    assert.deepEqual([r.tally.DRIFT, r.tally.MEDIUM, r.sections[0]?.rows[0]?.found], [0, 1, 20], 'chapitre déduit de la section : signalé, jamais réparé')
   })
 })
 
-const HEMO = 'Une fois tous les États *Hémorragique* retirés, gagnez un État *Exténué*.'
-
 test('scan() : un lien DÉDUIT ne se répare jamais seul — 🟡 à trancher, porte rouge, fiche INCHANGÉE après --apply', () => {
   const cas = {
-    'FP-a : titre derrière une PLAGE de synthèse, lien par simple blanc': `## Poursuite\n\n- Étapes de la poursuite (LDB 15 l.90-108) « Modificateurs de Mouvement » : différence de M = DR bonus.\n`,
-    'FP-b : réf nue, chapitre pris à une AUTRE réf de la section': `## Hémorragie\n\nMise à jour d'Aux Armes (AA 07 l.3).\n\nAu livre de base (l.109) « ${HEMO} »\n`,
+    'FP-a : titre derrière une PLAGE de synthèse, lien par simple blanc': `## Poursuite\n\n- Étapes de la poursuite (LDB 15 l.4-8) « ${POURSUITE} » : différence de M = DR bonus.\n`,
+    'FP-b : réf nue, chapitre pris à une AUTRE réf de la section': `## Hémorragie\n\nMise à jour d'Aux Armes (AA 07 l.3).\n\nAu livre de base (l.30) « ${HEMO} »\n`,
   }
   for (const [nom, md] of Object.entries(cas)) {
     withTempRawDir(md, (dir, relatif) => {
-      const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
+      const r = scan(dir, { ...BANC })
       assert.deepEqual([r.tally.DRIFT, r.tally.MEDIUM], [0, 1], nom)
-      scan(dir, { catalogues: AUCUN_CATALOGUE, apply: true })
+      scan(dir, { ...BANC, apply: true })
       assert.equal(readFileSync(join(dir, relatif), 'utf8'), md, `${nom} : --apply n’écrit rien`)
     })
   }
-  withTempRawDir(`## Hémorragie\n\nMise à jour d'Aux Armes (AA 07 l.3).\n\nAu livre de base (LDB 16 l.109) « ${HEMO} »\n`, (dir) => {
-    assert.equal(scan(dir, { catalogues: AUCUN_CATALOGUE }).tally.OK, 1, 'témoin : la réf à sigle explicite reste juste')
+  withTempRawDir(`## Hémorragie\n\nMise à jour d'Aux Armes (AA 07 l.3).\n\nAu livre de base (LDB 16 l.30) « ${HEMO} »\n`, (dir) => {
+    assert.equal(scan(dir, { ...BANC }).tally.OK, 1, 'témoin : la réf à sigle explicite reste juste')
   })
 })
 
 test('scan() : `> **Verbatim** (l.X)` nue, chapitre lu à l’en-tête — juste → OK, décalée → DRIFT réécrite par --apply, sans chapitre → NO-SOURCE', () => {
-  const juste = `## S\n\n**Sources RAW :** \`LDB 7 l.9\`\n\n> **Verbatim** (l.9) : « ${LDB7_LINE9} »\n`
+  const juste = `## S\n\n**Sources RAW :** \`LDB 7 l.9\`\n\n> **Verbatim** (l.9) : « ${PHRASE} »\n`
   withTempRawDir(juste, (dir) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
+    const r = scan(dir, { ...BANC })
     assert.equal(r.tally.OK, 1)
     assert.equal(r.tally.DRIFT, 0)
   })
   withTempRawDir(juste.replace('(l.9)', '(l.3)'), (dir, relatif) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
+    const r = scan(dir, { ...BANC })
     assert.equal(r.tally.DRIFT, 1, 'la citation n’est pas à la ligne annoncée')
-    scan(dir, { catalogues: AUCUN_CATALOGUE, apply: true })
+    scan(dir, { ...BANC, apply: true })
     assert.match(readFileSync(join(dir, relatif), 'utf8'), /\(l\.9\) : «/)
   })
-  withTempRawDir(`## S\n\n> **Verbatim** (l.9) : « ${LDB7_LINE9} »\n`, (dir) => {
-    assert.equal(scan(dir, { catalogues: AUCUN_CATALOGUE }).tally['NO-SOURCE'], 1)
+  withTempRawDir(`## S\n\n> **Verbatim** (l.9) : « ${PHRASE} »\n`, (dir) => {
+    assert.equal(scan(dir, { ...BANC }).tally['NO-SOURCE'], 1)
   })
 })
 
 // ---------- --remap : carte de lignes EXACTE (#1739), continuations nues comprises ----------
-// La carte est INJECTÉE (`carteDe`) : aucun diff git n'est lu. Le chapitre `CRB 075` réel ne sert
+// La carte est INJECTÉE (`carteDe`) : aucun diff git n'est lu. Le chapitre `CRB 075` forgé ne sert
 // qu'aux bornes (46 lignes) ; les réfs n'y portent aucune citation — ce sont des réfs de SYNTHÈSE.
 
 test('continuations : un `l.N` nu hérite de la réf qui le PRÉCÈDE sur sa ligne, jamais au-delà d’une cellule de table', () => {
@@ -268,7 +297,7 @@ test('continuations : une SOURCE nommée dans l’écart (sigle, dossier `Source
   assert.deepEqual(candidats('MDG 12 l.432-433 / VO l.315-317'), [[315, ['MDG 12']]], 'la VO : l’hôte seul pour candidat')
   assert.deepEqual(candidats('LDB 05 l.758-768 ; colonne gnome = NADJ (Nuits) « 15 - Le Peuple des Landes.md » l.99-104, puis l.105'),
     [[99, ['LDB 05', 'NADJ 15']], [105, ['LDB 05', 'NADJ 15']]], 'sigle suivi du numéro de son fichier, hérité par la suite de la ligne')
-  assert.deepEqual(candidats('LDB 18 l.30 ; Aux Armes (`Source/WH - V4 - Aux Armes/07 - MISES.md` l.12)'), [[12, ['LDB 18', 'AA 07']]])
+  assert.deepEqual(candidats(`LDB 18 l.30 ; Aux Armes (\`${livreDuSigle('AA').dir}/07 - MISES.md\` l.12)`), [[12, ['LDB 18', 'AA 07']]])
 })
 
 
@@ -291,7 +320,7 @@ const CARTE_FORGEE = (n) => n === 30 ? { supprimee: true } : n === 32 ? { ambigu
 test('--remap : réf directe ET continuation nue réécrites par la carte', () => {
   const md = '- `CRB 075 l.24`, `l.26` — synthèse\n'
   withTempRawDir(md, (dir, relatif) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE })
+    const r = scan(dir, { ...BANC, remap: true, carteDe: () => CARTE_FORGEE })
     assert.deepEqual(r.nonRemappees, [])
     assert.equal(r.remappedTotal, 2)
     assert.equal(readFileSync(join(dir, relatif), 'utf8'), '- `CRB 075 l.23`, `l.25` — synthèse\n')
@@ -300,7 +329,7 @@ test('--remap : réf directe ET continuation nue réécrites par la carte', () =
 
 test('--remap sur l’ATLAS : un suffixe mixte (plages et forme compacte) se porte numéro par numéro', () => {
   withTempRawDir('- CRB 075 l.24-26/28-29 — synthèse\n', (dir, relatif) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE })
+    const r = scan(dir, { ...BANC, remap: true, carteDe: () => CARTE_FORGEE })
     assert.deepEqual([r.nonRemappees, r.remappedTotal], [[], 1])
     assert.equal(readFileSync(join(dir, relatif), 'utf8'), '- CRB 075 l.23-25/27-28 — synthèse\n')
   })
@@ -376,7 +405,7 @@ test('--remap rejoué : une réf RAPPORTÉE se rapporte de nouveau tant qu’ell
   const page = voisines.replace(/\/\/ /g, '- ')
   withTempRawDir(page, (dir, relatif) => {
     const fichier = join(dir, relatif)
-    const passer = (citantDe) => scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
+    const passer = (citantDe) => scan(dir, { ...BANC, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
     const resume = (p) => [p.remappedTotal, p.nonRemappees.map((n) => [n.ligne, n.full])]
     assert.deepEqual(resume(passer(() => null)), [1, [[2, 'CRB 075 l.30'], [3, 'CRB 075 l.32']]])
     const porte = '- CRB 075 l.23\n- CRB 075 l.30\n- CRB 075 l.32\n'
@@ -420,7 +449,7 @@ test('--remap rejoué sur un BLOC de lignes retouchées : seule une réf sans am
     const page = head.replace(/\/\/ /g, '- ')
     withTempRawDir(page, (dir, relatif) => {
       const fichier = join(dir, relatif)
-      const passer = (citantDe) => scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
+      const passer = (citantDe) => scan(dir, { ...BANC, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
       assert.deepEqual(passer(() => null).nonRemappees.map((n) => [n.ligne, n.full]), passe1)
       const arbre = geste(readFileSync(fichier, 'utf8').replace(/^- /gm, '// ')).replace(/^\/\/ /gm, '- ')
       writeFileSync(fichier, arbre)
@@ -497,7 +526,7 @@ test('--remap rejoué sur l’ATLAS : premier passage porté, rejeu sans réécr
   const porte = '- `CRB 075 l.23`, `l.25` — synthèse\n'
   withTempRawDir(head, (dir, relatif) => {
     const fichier = join(dir, relatif)
-    const passer = (citantDe) => scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
+    const passer = (citantDe) => scan(dir, { ...BANC, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
     assert.deepEqual([passer(() => null).remappedTotal, readFileSync(fichier, 'utf8')], [2, porte])
     const rejeu = () => passer(() => citantDeHead(head))
     const r = rejeu()
@@ -510,17 +539,17 @@ test('--remap rejoué sur l’ATLAS : premier passage porté, rejeu sans réécr
 })
 
 test('--apply et --remap modifient les fiches et signalent les références périmées du catalogue', () => {
-  const md = `## S\n\n- CC : LDB 05 l.300 — « ${CC} »\n\n- CRB 075 l.24 — synthèse\n`
+  const md = `## S\n\n- CC : LDB 05 l.5 — « ${CC} »\n\n- CRB 075 l.24 — synthèse\n`
   const nomCatalogue = 'catalogue-fixture.md'
   avecAtlasFixture({ 'fixture.md': md, [nomCatalogue]: md }, (dir, coeur) => {
     const catalogue = `${coeur}/${nomCatalogue}`
     const catalogues = () => new Map([[catalogue, md]])
-    const r = scan(dir, { catalogues, apply: true, remap: true, carteDe: () => CARTE_FORGEE })
+    const r = scan(dir, { catalogues, lecteur: LECTEUR_DU_CORPUS, apply: true, remap: true, carteDe: () => CARTE_FORGEE })
     assert.deepEqual([r.tally.DRIFT, r.appliedTotal, r.remappedTotal], [2, 1, 1])
     assert.deepEqual(r.nonRemappees.map(({ doc, full }) => [basename(doc), full]), [[nomCatalogue, 'CRB 075 l.24']])
-    assert.equal(readFileSync(join(dir, coeur, 'fixture.md'), 'utf8'), md.replace('l.300', 'l.345').replace('l.24', 'l.23'))
+    assert.equal(readFileSync(join(dir, coeur, 'fixture.md'), 'utf8'), md.replace('l.5 ', 'l.12 ').replace('l.24', 'l.23'))
     assert.equal(readFileSync(join(dir, catalogue), 'utf8'), md)
-    const apres = scan(dir, { catalogues })
+    const apres = scan(dir, { catalogues, lecteur: LECTEUR_DU_CORPUS })
     assert.equal(apres.tally.DRIFT, 1)
     const [rapport] = rendre(apres).values()
     assert.match(rapport, /DRIFT .*corriger les références de catalogue dans leur source/)
@@ -531,7 +560,7 @@ test('--apply et --remap modifient les fiches et signalent les références pér
 test('--remap : une réf vers une ligne SUPPRIMÉE ou AMBIGUË est RAPPORTÉE avec son site, jamais réécrite', () => {
   const md = '- `CRB 075 l.30`, `l.32` — synthèse\n'
   withTempRawDir(md, (dir, relatif) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE })
+    const r = scan(dir, { ...BANC, remap: true, carteDe: () => CARTE_FORGEE })
     assert.deepEqual(r.nonRemappees.map((n) => [basename(n.doc), n.ligne, n.full, n.detail]), [
       ['fixture.md', 1, 'CRB 075 l.30', 'l.30 : ligne supprimée'],
       ['fixture.md', 1, 'l.32', 'l.32 : hunk ambigu, candidates l.30/31'],
@@ -544,7 +573,7 @@ test('--remap : une réf vers une ligne SUPPRIMÉE ou AMBIGUË est RAPPORTÉE av
 test('--remap : une réf dont le chapitre n’a PAS de carte (absent de HEAD) est RAPPORTÉE, jamais passée sous silence', () => {
   const md = '- `CRB 075 l.24`, `l.26` — synthèse\n'
   withTempRawDir(md, (dir, relatif) => {
-    const r = scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => null })
+    const r = scan(dir, { ...BANC, remap: true, carteDe: () => null })
     assert.deepEqual(r.nonRemappees.map((n) => [n.full, n.detail]), [
       ['CRB 075 l.24', 'chapitre absent de HEAD'],
       ['l.26', 'chapitre absent de HEAD'],

@@ -22,6 +22,9 @@ export const cheminDuDepot = (chemin) => resolve(RACINE_DEPOT, chemin)
 /** Racines de documents authorés, relatives à la racine du dépôt, en chemins POSIX. */
 export const RACINES_PAR_DEFAUT = ['src/data', 'src/scenes']
 
+/** Clé qui porte l'adresse d'un nœud dans les documents authorés. */
+export const CLE_PAR_DEFAUT = 'descRef'
+
 /**
  * Chemins POSIX — relatifs à la racine du dépôt — des `.json` d'UNE racine, à toute profondeur.
  * Une racine absente LÈVE (défaut de `listerArbre`) : un chemin qui a bougé doit être bruyant, une
@@ -44,16 +47,16 @@ export function fichiersJson(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT
 /** @typedef {{ fichier: string, chemin: string, id: string, ref: object, noeud: object }} Adresse */
 
 /**
- * Nœuds porteurs d'une `descRef`, à toute profondeur des racines données.
+ * Nœuds porteurs d'une adresse sous la clé `cle` (`descRef` par défaut), à toute profondeur des racines données.
  *
  * `fichier` = chemin POSIX relatif à la racine du dépôt ; `chemin` = chemin de clés jusqu'au nœud
  * (`[3].effects[0]`) ; `id` = l'`id` STABLE de l'entrée porteuse quand elle en a un, sinon le
  * `chemin` — jamais un libellé (doctrine 2026-07-09) ; `noeud` = le nœud lui-même, que la porte
  * FAIL-CLOSED `resoudreProse` juge ENTIER (la paire `desc` + `descRef` est un refus).
  * LÈVE, nommément, sur un `.json` qui ne parse plus : un document perdu est un rouge, pas un vide.
- * @param {string[]} [racines] @param {string} [racine] @returns {Adresse[]}
+ * @param {string[]} [racines] @param {string} [racine] @param {string} [cle] @returns {Adresse[]}
  */
-export function adressesDuDepot(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT) {
+export function adressesDuDepot(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT, cle = CLE_PAR_DEFAUT) {
   /** @type {Adresse[]} */
   const out = []
   for (const fichier of fichiersJson(racines, racine)) {
@@ -72,9 +75,9 @@ export function adressesDuDepot(racines = RACINES_PAR_DEFAUT, racine = RACINE_DE
         node.forEach((x, i) => walk(x, `${chemin}[${i}]`))
         return
       }
-      if (node.descRef !== undefined) {
+      if (node[cle] !== undefined) {
         const id = typeof node.id === 'string' ? node.id : chemin || '?'
-        out.push({ fichier, chemin, id, ref: node.descRef, noeud: node })
+        out.push({ fichier, chemin, id, ref: node[cle], noeud: node })
       }
       for (const [k, v] of Object.entries(node)) walk(v, chemin ? `${chemin}.${k}` : k)
     }

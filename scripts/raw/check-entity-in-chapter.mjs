@@ -6,7 +6,7 @@
 // jamais le CONTENU. Ici : pour chaque entrée de la fiche `<coeur>/talents.md` de forme
 //   ### <Nom>
 //   **Source :** <ABBR> <N> ...
-// on résout le fichier-chapitre (`chapterFile`, _lib.mjs) et on vérifie que `<Nom>` (normalisé :
+// on lit le chapitre au lecteur reçu (`texteDuChapitre`, _lib.mjs) et on vérifie que `<Nom>` (normalisé :
 // markdown/casse/accents dépouillés) apparaît dans le texte du chapitre cité. Absence = violation.
 // Tolérances documentées : parenthèse finale du titre (« Artilleur (mise à jour AA) ») retirée avant
 // comparaison — c'est une annotation d'édition, pas le nom RAW ; articles/prépositions français
@@ -22,7 +22,8 @@
 // Re-run : node scripts/raw/check-entity-in-chapter.mjs (npm run raw:check-entity-in-chapter).
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chapterFile, allAbbrAlternation, pagesDeLAtlas, readText } from './_lib.mjs'
+import { texteDuChapitre, allAbbrAlternation, pagesDeLAtlas, readText } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -78,16 +79,18 @@ export function entityNameFromHeader(header) {
   return header.replace(/\s*\([^)]*\)\s*$/, '').trim()
 }
 
-const chapterTextCache = new Map()
-function chapterTextOf(cf) {
-  if (!chapterTextCache.has(cf.path)) chapterTextCache.set(cf.path, stripArticles(normalizeLoose(readText(cf.path))))
-  return chapterTextCache.get(cf.path)
+/** Texte normalisé par chapitre lu (`texteDuChapitre` rend le même objet pour le même lecteur). */
+const _textesNormalises = new WeakMap()
+function chapterTextOf(lu) {
+  if (!_textesNormalises.has(lu)) _textesNormalises.set(lu, stripArticles(normalizeLoose(lu.texte)))
+  return _textesNormalises.get(lu)
 }
 
 /** Parcourt un doc Atlas (cible RÉSOLUE par `ciblesDeLAtlas`, jamais écrite) et retourne les entrées `### <Nom>` /
- *  `**Source :** <ABBR> <N>…` dont `<Nom>` (normalisé) est ABSENT du texte du chapitre cité —
- *  `{ fichier, row, name, ref, chapterFile }`. Réf sans chapitre numérique résoluble = ignorée. */
-export function scanMissingEntities(docPath) {
+ *  `**Source :** <ABBR> <N>…` dont `<Nom>` (normalisé) est ABSENT du texte du chapitre cité, lu au lecteur `lecteur`
+ *  (celui du disque par défaut, celui de la porte sous test) — `{ fichier, row, name, ref, chapterFile }`. Réf sans
+ *  chapitre numérique résoluble = ignorée. */
+export function scanMissingEntities(docPath, lecteur = LECTEUR_DU_DISQUE) {
   const lines = readText(docPath).split('\n')
   const abbrRe = SOURCE_ABBR_RE()
   const violations = []
@@ -106,20 +109,20 @@ export function scanMissingEntities(docPath) {
     abbrRe.lastIndex = 0
     if (!m) continue // pas de chapitre numérique résoluble : hors sujet
     const [, abbr, nn] = m
-    const cf = chapterFile(abbr, nn)
-    if (!cf) continue // chapitre introuvable : périmètre de check-refs/check-code-refs, pas ici
+    const lu = texteDuChapitre(abbr, nn, lecteur)
+    if (!lu) continue // chapitre introuvable : périmètre de check-refs/check-code-refs, pas ici
     const name = entityNameFromHeader(h[1])
     if (!name) continue
     const needle = stripArticles(normalizeLoose(name))
-    if (!needle || !chapterTextOf(cf).includes(needle)) {
-      violations.push({ fichier: docPath, row: i + 1, name, ref: `${abbr} ${Number(nn)}`, chapterFile: cf.file })
+    if (!needle || !chapterTextOf(lu).includes(needle)) {
+      violations.push({ fichier: docPath, row: i + 1, name, ref: `${abbr} ${Number(nn)}`, chapterFile: lu.fichier })
     }
   }
   return violations
 }
 
-export function scanAll(targets = ciblesDeLAtlas()) {
-  return targets.flatMap((t) => scanMissingEntities(t))
+export function scanAll(targets = ciblesDeLAtlas(), lecteur = LECTEUR_DU_DISQUE) {
+  return targets.flatMap((t) => scanMissingEntities(t, lecteur))
 }
 
 const QUOI =

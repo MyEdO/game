@@ -37,13 +37,17 @@ import {
   orphelinsDeDette,
   rendre as rendreImplementation,
   RAPPORT as RAPPORT_IMPLEMENTATION,
-  buildContext,
   indexCode,
 } from './build-implemente.mjs'
 import { coeurDeBanc } from './atlasFixture.mjs'
+import { rendreDesarme } from './lib/rendreDesarme.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 
-const rapportReel = rendreImplementation(buildContext()).get(RAPPORT_IMPLEMENTATION)
-const computeReconciliation = (options = {}) => calculerReconciliation({ rapportImplementation: rapportReel, ...options })
+// Le rapport RÉEL se rend dans un enfant désarmé (`rendreDesarme`) ; chaque réconciliation lit le VRAI Source dans la
+// porte (`violationsDuLecteur`, `porteDuSource.mjs`), son lecteur passé à la couture.
+const rapportReel = rendreDesarme('scripts/raw/build-implemente.mjs').get(RAPPORT_IMPLEMENTATION)
+const computeReconciliation = (options = {}) =>
+  violationsDuLecteur((lecteur) => [calculerReconciliation({ rapportImplementation: rapportReel, lecteur, ...options })])[0]
 
 // Registre de FIXTURE à DEUX cœurs (#1825 lot C) : le régime se juge sur le PRÉDICAT, jamais sur
 // l'identité d'un livre réel — ces sigles n'existent nulle part ailleurs, et leurs dossiers non plus.

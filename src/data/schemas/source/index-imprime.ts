@@ -23,8 +23,8 @@ export interface MotifsDIndexImprime {
 }
 
 /**
- * Motifs par LANGUE (`books.json#language`). VO : `121 - Index.md` du CRB, seul index imprimé des
- * livres autorisés (mesure du 2026-10-01) — parenthèses finales en minuscule (`Dwarfs (as Characters) 28`,
+ * Motifs par LANGUE (`books.json#language`), jugés sur tout index imprimé de leur langue par les
+ * invariants d'`index-imprime.test.ts`. VO — parenthèses finales en minuscule (`Dwarfs (as Characters) 28`,
  * `Armour Repels the Winds (of Magic) 237`), `Skill` nu (`Art Skill 111`), aucune plage de pages.
  */
 export const MOTIFS_D_INDEX_IMPRIME: Readonly<Partial<Record<string, MotifsDIndexImprime>>> = {
