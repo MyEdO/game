@@ -62,7 +62,7 @@ import { itemLabel, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { battleSceneById, herosQuiSePostent, postesDeBataille, refusDAlea, refusDeMelee, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
 import { formatDice } from '../engine/dice';
-import { deDeLaTableTiree } from '../engine/tables';
+import { deDAleaDeBataille } from '../engine/massBattle';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -501,9 +501,15 @@ export const OUVERTS_DU_CHOIX = {
     rallier: reglage('batailleDeMasse', 'rallier', (s) => (s.massBattle ? [ouverte(true, libelleDuChoix('batailleDeMasse', 'rallier'), refusDeRassemblement(s))] : [])),
     ajouterAuPoste: reglage('batailleDeMasse', 'ajouterAuPoste', (s, pid, cat) => postesDuHeros(s, pid, (postes, h) => !postes.includes(h), cat)),
     retirerDuPoste: reglage('batailleDeMasse', 'retirerDuPoste', (s, pid, cat) => postesDuHeros(s, pid, (postes, h) => postes.includes(h), cat)),
-    alea: reglage('batailleDeMasse', 'alea', (s, _pid, cat) => (s.massBattle
-      ? [ouverte(null, t('mbf.tirerAlea', { die: formatDice(deDeLaTableTiree(cat['mass-battle.json'].hazards)) }), refusDAlea(s)), ...collectionDuCatalogue('massBattleHazards', cat).map((h) => ouverte(h.id, h.label, refusDAlea(s)))]
-      : [])),
+    alea: reglage('batailleDeMasse', 'alea', (s, _pid, cat) => {
+      const de = deDAleaDeBataille(cat);
+      if (!s.massBattle || !de) return [];
+      const refus = refusDAlea(s);
+      return [
+        ouverte(null, t('mbf.tirerAlea', { die: formatDice(de) }), refus),
+        ...collectionDuCatalogue('massBattleHazards', cat).map((h) => ouverte(h.id, h.label, refus)),
+      ];
+    }),
   },
   // MDG 15 l.319-399, MSRC 13 l.129-160
   port: choixDuMarche('port'),

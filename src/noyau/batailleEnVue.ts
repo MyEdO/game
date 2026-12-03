@@ -8,16 +8,15 @@
  */
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
   armyMight, armyStartMight, battleSceneById, battleSceneEffectLabel, herosLibres, massBattleThreatPenalty, type MassBattleState,
 } from './massBattleFlow';
-import { BATTLE_HAZARDS, MIGHT_MAX } from '../engine/massBattle';
+import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
 import { formatDice } from '../engine/dice';
-import { massBattleHazardsDie } from '../data';
 import { fenetreDuJeu } from './combatAuto';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -35,8 +34,10 @@ type GesteDeLaFenetre =
   | { verbe: 'fenetreValider'; args: ['batailleDeMasse'] };
 
 /** Le geste de la fenêtre et son refus, lu là où le verbe le lit (`refusDuChoix`, `refusDeLaValidation`). */
-function gesteDeBataille(s: Jeu, libelle: string, geste: GesteDeLaFenetre): GesteDeBataille {
-  const refus = geste.verbe === 'fenetreValider' ? refusDeLaValidationNommee(s, geste.args[0]) : refusDuChoixNomme(s, ...geste.args);
+function gesteDeBataille(s: Jeu & Partial<CatalogueDeLaPartie>, libelle: string, geste: GesteDeLaFenetre): GesteDeBataille {
+  const refus = geste.verbe === 'fenetreValider'
+    ? refusDeLaValidationNommee(s, geste.args[0])
+    : refusDuChoixNomme(s, ...geste.args, undefined, catalogueDu(s));
   return { libelle, geste, refus };
 }
 
@@ -75,7 +76,7 @@ function positionDe(mb: MassBattleState, id: string, rupture: number): string {
 }
 
 /** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 8 l.114-118 */
-function scenesDuRound(s: Jeu, mb: MassBattleState, cat: Catalogue): SceneEnVue[] {
+function scenesDuRound(s: Jeu & Partial<CatalogueDeLaPartie>, mb: MassBattleState, cat: Catalogue): SceneEnVue[] {
   const libres = herosLibres(mb, s.party);
   return mb.situation.map((id): SceneEnVue => {
     const sc = garanti(battleSceneById(id, cat), id, 'Scène de bataille');
@@ -104,7 +105,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     const a = camp === 'allie' ? mb.allie : mb.ennemi;
     return { camp, nom: a.label, puissance: armyMight(a), depart: armyStartMight(a), max: MIGHT_MAX, bonus };
   };
-  const aleaOuvert = enRound && !mb.hazard && !mb.awaitingNext;
+  const deAlea = enRound && !mb.hazard && !mb.awaitingNext ? deDAleaDeBataille(cat) : undefined;
   return {
     round: mb.phase === 'over' ? null : t('mbf.round', { n: mb.round, total: mb.plannedRounds }),
     armees: [armee('allie', enRound ? mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0) : 0), armee('ennemi', 0)],
@@ -112,8 +113,8 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
     alea: mb.hazard ? { libelle: mb.hazard.label, texte: mb.hazard.text } : null,
-    tirerAlea: aleaOuvert ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(massBattleHazardsDie()) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
-    choisirAlea: aleaOuvert ? BATTLE_HAZARDS.map((h) => gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] })) : [],
+    tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
+    choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] })) : [],
     gestes: !enRound ? [] : mb.awaitingNext
       ? [
           gesteDeBataille(s, t('mbf.rallyLabel'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'rallier', true] }),
