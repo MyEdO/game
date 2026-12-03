@@ -415,18 +415,18 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine?: string)
 
 /** Ops `offTerrainMod` PASSIVES du combattant (traits INHÉRENTS `c.traits`, lus PAR ID comme
  *  `skillDRBonus` — Créature marine MDG 16 l.17 / Aquatique MSRC 15 l.139). PUR. */
-function offTerrainOps(c: Combatant): Extract<GameOp, { op: 'offTerrainMod' }>[] {
+function offTerrainOps(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<GameOp, { op: 'offTerrainMod' }>[] {
   const out: Extract<GameOp, { op: 'offTerrainMod' }>[] = [];
   for (const t of c.traits ?? []) {
-    for (const op of findTraitById(t.id)?.passive ?? []) if (op.op === 'offTerrainMod') out.push(op);
+    for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'offTerrainMod') out.push(op);
   }
   return out;
 }
 
 /** Terrains d'ÉLECTION requis par les passifs `offTerrainMod` (`eau` pour Créature marine/Aquatique) —
  *  vide = aucune contrainte. Lu par le state (`placeCombatant`) pour poser le drapeau `offTerrain`. PUR. */
-export function requiredTerrains(c: Combatant): string[] {
-  return [...new Set(offTerrainOps(c).map((o) => o.terrain.id))];
+export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return [...new Set(offTerrainOps(c, cat).map((o) => o.terrain.id))];
 }
 
 /** Mouvement IMPOSÉ hors de son terrain (op `offTerrainMod.mSet` — Créature marine : « son M tombe à 1 »,

@@ -793,7 +793,7 @@ export function essaiDeLaScene(s: SessionDEdition) {
   const doc = documentEdite(s);
   return aLaPorte('test', (): ((idNeuf: FabriqueDId) => LancementDeScenario) => {
     const projet = parseProject(doc, s.catalogue);
-    return (idNeuf) => lancementDuProjet(projet, groupeVitrine(idNeuf), idDeLaSceneEditee(s), null);
+    return (idNeuf) => lancementDuProjet(projet, groupeVitrine(idNeuf, s.catalogue), idDeLaSceneEditee(s), null);
   });
 }
 
