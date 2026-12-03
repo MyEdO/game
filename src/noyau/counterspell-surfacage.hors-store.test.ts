@@ -143,7 +143,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     const h2 = { ...w2, id: 'h2', pos: { x: 10, y: 11 }, kind: 'heros' } as unknown as Combatant;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, h2], order: [...b.order, h2.id] } });
     net({ mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [h2.id]: 1 }, slots: [0, 1, 0, 0] } as Partial<Jeu['net']>);
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, E, H).map((c) => c.id))
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, E, H, banc.getState().catalogue).map((c) => c.id))
       .toEqual(expect.arrayContaining([H.id, h2.id]));
     castSpell(banc.getState, banc.setState, E, H, 'carreau'); // lanceur IA : jet figé + aiguillage
     const pcs = banc.getState().pendingCounterspell;

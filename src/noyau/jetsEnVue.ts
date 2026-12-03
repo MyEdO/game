@@ -646,13 +646,13 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>) => JetLu
     const csp = s.pendingCounterspell;
     const pc = s.pendingCast;
     if (!csp) return null;
-    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc)) ? castTestOf(pc.result) : null;
+    const cat = catalogueDu(s);
+    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc)) ? castTestOf(pc.result, cat) : null;
     const reponses = rangees(csp.participants, (p) => ligneFixe(p.id, 'langue-magick', p.result?.counter));
     const attente = vue('contreSort', reponses, null, undefined, 'oppose');
     if (!pc || !cast) return attente;
     const tranche = csp.participants.length === 1 && csp.participants[0].result;
     if (tranche) {
-      const cat = catalogueDu(s);
       const lanceur = ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), cast, undefined, referencesDIncantation(pc.spellId, cat));
       return vue('contreSort', [lanceur, ...reponses], oppositionEnVue(resolveOpposed(cast, tranche.counter)), undefined, 'oppose');
     }

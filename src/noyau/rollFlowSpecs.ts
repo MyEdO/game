@@ -72,6 +72,7 @@ import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
+import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -1378,11 +1379,12 @@ export const FLOWS = paresseux({
     actor: (s, part) => actorIn(s, part.id),
     // Le jet d'incantation ENNEMI vit dans `pendingCast` (figé) ; le participant oppose son Langue
     // (Magick). Jet NORMAL (RNG) ou Résilience (`forced`).
-    resolve: (s, part, actor, _get, forced) => {
+    resolve: (s, part, actor, get, forced) => {
       const pcCast = s.pendingCast?.result;
       if (!actor || !pcCast) return null;
+      const { catalogue } = get();
       counterspellEngage(s, part, actor);
-      const castT = castTestOf(pcCast);
+      const castT = castTestOf(pcCast, catalogue);
       // Test SOUTENU du groupe uni (`LDB 12 l.189`) : le meneur lance, +10 par uni éligible, plafonné
       // (`counterspellSoutienFor` — 0 pour un lanceur seul, le pipeline aval est le MÊME).
       const soutien = counterspellSoutienFor(s, s.pendingCounterspell, part.id);
@@ -1390,18 +1392,19 @@ export const FLOWS = paresseux({
         // Résilience « Je ne faillirai pas ! » : le Contre-sort l'emporte (dissipe). Rien à forcer si déjà dissipé.
         const cur = part.result;
         if (cur?.dispelled) return null;
-        const value = counterspellValue(actor) + soutien;
+        const value = counterspellValue(actor, catalogue) + soutien;
         const roll = cur ? cur.counter.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
         // Le dé passé par la MÊME source de modificateurs que les deux autres voies (`castTestDRMods`),
         // puis planché : Test opposé → l'emporter d'au moins DR +1, minimum 1 (LDB 17 l.68).
-        const nat = withCastTestDRMods(actor, 'dissipation', evaluateTest(roll, value));
+        const policy = getTestPolicy(catalogue);
+        const nat = withCastTestDRMods(actor, 'dissipation', evaluateTest(roll, value, undefined, policy), undefined, catalogue);
         const sl = Math.max(nat.sl, cur?.counter.sl ?? 1, castT.sl + 1, 1);
         // `base` non fourni : la valeur NUE du chanteur est RELUE par `counterspellOutcomeFrom` — `value`
         // porte le Soutien du groupe uni (LDB 12 l.189), qui n'est pas un Niveau de Compétence.
-        const counterT = forcedTR({ porteur: actor.id, teste: TEST_DU_CONTRE_SORT }, roll, value, sl);
-        return { result: counterspellOutcomeFrom(actor, counterT, castT) };
+        const counterT = forcedTR({ porteur: actor.id, teste: TEST_DU_CONTRE_SORT }, roll, value, sl, undefined, policy);
+        return { result: counterspellOutcomeFrom(actor, counterT, castT, catalogue) };
       }
-      return { result: resolveCounterspell(actor, castT, battleRng(), {}, soutien) };
+      return { result: resolveCounterspell(actor, castT, battleRng(), {}, soutien, catalogue) };
     },
     // Issue CANONIQUE : le Contre-sort du contre-lanceur RÉUSSIT (son jet propre passe) → sinon Chance (LDB 12).
     outcome: (part) => testOutcome(part.result?.counter),
@@ -1413,20 +1416,24 @@ export const FLOWS = paresseux({
     // du Contre-sort compris (`castTestDRMods`, la même source que le jet RNG et que la Résilience).
     die: {
       read: (part) => part.result ? deDuJet(part.result.counter) : null,
-      write: (s, part, actor, _get, tr) => {
+      policy: (s) => getTestPolicy(catalogueDu(s)),
+      write: (s, part, actor, get, tr) => {
         const pcCast = s.pendingCast?.result;
         if (!actor || !pcCast) return null;
+        const { catalogue } = get();
         counterspellEngage(s, part, actor);
-        return { result: counterspellOutcomeFrom(actor, withCastTestDRMods(actor, 'dissipation', tr), castTestOf(pcCast)) };
+        const counterT = withCastTestDRMods(actor, 'dissipation', tr, undefined, catalogue);
+        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast, catalogue), catalogue) };
       },
       // `tr` est la réussite achetée par le socle (`forcedTR`) : seul son DR se planche ici.
-      resilience: (s, part, actor, _get, tr) => {
+      resilience: (s, part, actor, get, tr) => {
         const pcCast = s.pendingCast?.result;
         if (!actor || !pcCast) return null;
+        const { catalogue } = get();
         counterspellEngage(s, part, actor);
-        const castT = castTestOf(pcCast);
-        const adj = withCastTestDRMods(actor, 'dissipation', tr);
-        return { result: counterspellOutcomeFrom(actor, { ...tr, sl: Math.max(adj.sl, castT.sl + 1, 1) }, castT) };
+        const castT = castTestOf(pcCast, catalogue);
+        const adj = withCastTestDRMods(actor, 'dissipation', tr, undefined, catalogue);
+        return { result: counterspellOutcomeFrom(actor, { ...tr, sl: Math.max(adj.sl, castT.sl + 1, 1) }, castT, catalogue) };
       },
       teste: () => TEST_DU_CONTRE_SORT,
     },
@@ -1436,8 +1443,9 @@ export const FLOWS = paresseux({
         const pcCast = s.pendingCast?.result;
         const cur = part.result;
         if (!cur || !pcCast) return null;
+        const cat = catalogueDu(s);
         const counterT = bumpSL(cur.counter);
-        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast)) };
+        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast, cat), cat) };
       },
     },
   }),

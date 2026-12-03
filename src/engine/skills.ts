@@ -514,9 +514,10 @@ export function soutienBonus(
   party: Combatant[],
   leader: Combatant,
   sujet: SujetDuJet,
-  eligible?: (c: Combatant) => boolean,
+  eligible: ((c: Combatant) => boolean) | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return soutienDetail(party, leader, sujet, eligible).bonus;
+  return soutienDetail(party, leader, sujet, eligible, cat).bonus;
 }
 
 /** Meilleur résultat SOUTENU d'un groupe pour une Scène à Tests AU CHOIX (ADE II 8) : pour chaque

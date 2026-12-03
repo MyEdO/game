@@ -295,7 +295,7 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
       { id: E.id, interactive: false, result: null },
       { id: heroes[1].id, interactive: false, result: null },
     ];
-    const out = autoDeclareWitnessRows(parts, [live(heroes[0].id), live(E.id), live(heroes[1].id)]);
+    const out = autoDeclareWitnessRows(parts, [live(heroes[0].id), live(E.id), live(heroes[1].id)], banc.getState().catalogue);
     expect(out[0].declared, 'la rangée surfacée déclare depuis son siège').toBeUndefined();
     const witnesses = out.slice(1);
     expect(witnesses.every((p) => !!p.declared), 'les témoins sont déclarés').toBe(true);
