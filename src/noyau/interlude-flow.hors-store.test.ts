@@ -8,9 +8,16 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
-import { evenementDuJet } from './verdictsDInterlude';
-import { toBrass, fromBrass } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { devisDeCloture, evenementDuJet } from './verdictsDInterlude';
+import { placeDuHeros, reserveDuGroupe } from './compagnies';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { gagesHebdo, semaineCourante } from '../engine/gages';
+import { faitsDe } from '../engine/faits';
+import { engage } from './creation/engagement.testkit';
+import { carriereDeLEngagement } from './creation/engagement';
+import { t } from '../i18n';
+import { toBrass, fromBrass, formatMoney } from '../engine/money';
+import { partyMoneyTotal, creditBourse, drainGroup } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { setRule, resetRule } from '../engine/policy';
@@ -196,5 +203,79 @@ describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CR
     const [cinq, quatre] = banc.getState().party;
     expect(cinq.wounds.current).toBe(cinq.wounds.max);
     expect(quatre.wounds.current).toBe(1);
+  });
+
+  it('la réserve de la compagnie du groupe repart pleine en 5e, blessée en 4e ; l’ouverture règle ses gages de la semaine (CRB 101 l.17 ; LDB 75 l.5)', () => {
+    const blesse = (label: string, seed: number) => {
+      const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed });
+      return { ...h, wounds: { ...h.wounds, current: 1 } };
+    };
+    const chef = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Chef', seed: 3 }), progression: '5e' as const };
+    const cinq = withBourseMoney({ ...blesse('Réserve cinq', 4), progression: '5e' as const }, { gold: 20, silver: 0, brass: 0 }, idsDeTest);
+    const quatre = blesse('Réserve quatre', 5);
+    banc.setState({ party: [chef] });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().ensemencerLeTirage(11);
+    const main = { ...blesse('Homme de main', 6), progression: '5e' as const, gages: { payeeJusqua: semaineCourante(banc.getState()) } };
+    const [c] = banc.getState().compagnies;
+    banc.setState({ compagnies: [{ ...c, reserve: [cinq, quatre, main].map((heros) => ({ heros, lieu: null })) }] });
+    const reserve = () => reserveDuGroupe(banc.getState()).map((m) => m.heros);
+
+    banc.getState().ouvrirLInterlude(1);
+    expect(reserve().map((h) => h.wounds.current)).toEqual([cinq.wounds.max, 1, main.wounds.max]);
+    expect(reserve().find((h) => h.id === main.id)?.gages, 'les gages de la semaine réglés dès l’ouverture').toEqual({ payeeJusqua: main.gages.payeeJusqua + 1 });
+
+    draineCascade(banc.getState);
+    const devis = devisDeCloture(banc.getState())!;
+    expect(devis.jours, 'une semaine d’interlude, huit jours (CRB 038 l.214)').toBe(8);
+    banc.getState().fenetreValider('interlude');
+    draineCascade(banc.getState);
+    const s = banc.getState();
+    expect(s.interlude).toBeNull();
+    expect(s.gameTime, 'la semaine passée jusqu’à la reprise du devis').toBe(devis.reprise);
+    expect(semaineCourante(s), 'une semaine franchie').toBeGreaterThan(main.gages.payeeJusqua);
+    expect(reserve().find((h) => h.id === main.id)?.gages, 'les gages de la semaine réglés').toEqual({ payeeJusqua: semaineCourante(s) });
+  });
+});
+
+describe('Intermède — les gages des semaines de l’interlude réglés à son ouverture, avant le gaspillage (CRB 044 l.25 ; CRB 101 l.13)', () => {
+  /** Le chef et son homme de main à gages `m`, embauché au geste du noyau, le chef gardant `reste` après l'embauche ;
+   *  l'interlude d'une semaine ouvert. Rend la semaine de l'embauche et les faits de gages depuis l'ouverture. */
+  function interludeAvecUnHommeDeMain(reste: number) {
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().recruterLeHeros(engage('chef'));
+    drainGroup(banc.getState, banc.setState, fromBrass(toBrass(bourseOf(placeDuHeros(banc.getState(), 'chef')!.heros))));
+    creditBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(carriereDeLEngagement(engage('m')))) + reste));
+    banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
+    banc.getState().ensemencerLeTirage(11);
+    const semaine = semaineCourante(banc.getState());
+    const faits = faitsDe(banc.getState().journal).length;
+    banc.getState().ouvrirLInterlude(1);
+    draineCascade(banc.getState);
+    return { semaine, gages: () => faitsDe(banc.getState().journal).slice(faits).filter((f) => f.genre === 'gages') };
+  }
+
+  it('le chef a l’argent : la semaine payée à l’ouverture, une fois ; le gaspillage du devis lu avant la validation est celui appliqué', () => {
+    const { semaine, gages } = interludeAvecUnHommeDeMain(10_000);
+    const hebdo = toBrass(gagesHebdo(placeDuHeros(banc.getState(), 'm')!.heros));
+    expect(placeDuHeros(banc.getState(), 'm')?.heros.gages, 'réglé dès l’ouverture jusqu’à la semaine de la reprise').toEqual({ payeeJusqua: semaine + 1 });
+    expect(gages(), 'la paie à l’ouverture').toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo })]);
+    const devis = devisDeCloture(banc.getState())!;
+    banc.getState().fenetreValider('interlude');
+    draineCascade(banc.getState);
+    const s = banc.getState();
+    expect(s.interlude).toBeNull();
+    expect(semaineCourante(s), 'une semaine franchie').toBe(semaine + 1);
+    expect(placeDuHeros(s, 'm')?.heros.gages, 'l’homme de main reste').toEqual({ payeeJusqua: semaineCourante(s) });
+    expect(gages(), 'une seule paie').toHaveLength(1);
+    expect(s.journal.map((e) => texteDe(e)), 'le gaspillage annoncé est le gaspillage appliqué').toContain(t('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) }));
+    expect(s.party.reduce((n, h) => n + toBrass(bourseOf(h)), 0), 'les bourses brûlées').toBe(0);
+  });
+
+  it('le chef n’a plus rien après l’embauche : l’homme de main part impayé dès l’ouverture', () => {
+    const { gages } = interludeAvecUnHommeDeMain(0);
+    expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
+    expect(gages()).toEqual([expect.objectContaining({ cible: 'm', valeur: 0, depart: true })]);
+    expect(banc.getState().interlude?.perHero.m, 'l’homme de main parti ne participe pas').toBeUndefined();
   });
 });
