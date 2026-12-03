@@ -1331,10 +1331,6 @@ export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule sem
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
 export const factionSemee = () => premierOffert(factions, 'Faction semée par une Condition neuve');
-/** La Taille que porte un Talent du catalogue (`TalentData.size`) : la lecture que les primitives de Taille
- *  de `engine/size.ts` (`sizeFromTalents`, `sizeFromProfile`) reçoivent injectée. */
-export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined =>
-  porteursSousCatalogue.tailleDuTalent(talentId, catalogueDuProcessus());
 
 /** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
  *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */

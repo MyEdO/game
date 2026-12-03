@@ -19,21 +19,12 @@
  */
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus } from './characteristics';
-import {
-  levelsForCareer,
-  firstLevel,
-  findTalentById,
-  findDomainById,
-  findSpeciesById,
-  advancementLabel,
-  refLabel,
-  CareerLevelData,
-  type AdvancementRef,
-} from '../data';
+import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, refusDeSpec } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
@@ -110,25 +101,27 @@ export function parseRefKey(key: string): { id: string; spec?: string } {
 
 /** `AdvancementRef` STRUCTURÉ → `SlotOption[]` — lecture DIRECTE de la donnée (id→libellé via `refLabel`,
  *  jamais de re-parse de prose). `label` reste un LIBELLÉ d'affichage. */
-export function slotOptionsFromRef(category: string, a: AdvancementRef): SlotOption[] {
+export function slotOptionsFromRef(category: string, a: AdvancementRef, cat: Catalogue = catalogueDuProcessus()): SlotOption[] {
   if ('id' in a) {
-    const label = refLabel(category, { id: a.id });
+    const label = refLabel(category, { id: a.id }, undefined, cat);
     if (a.choix == null) return [{ label, optionId: a.id, ...(a.spec ? { spec: a.spec } : {}), wildcard: false }];
     return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}), ...(a.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
-  if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x));
-  return [{ label: advancementLabel(category, a), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
+  if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat));
+  return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences et ses Talents. */
+type CareerLevelData = EntreeDuDataset<'careerLevels'>;
+
 export type EmplacementsDuNiveau = Pick<CareerLevelData, 'level' | 'skills' | 'talents'>;
 
-function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent'): CareerSlot[] {
+function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
-  const cat = kind === 'skill' ? 'skills' : 'talents';
+  const category = kind === 'skill' ? 'skills' : 'talents';
   return refs.map((ref, i) => {
-    const options = slotOptionsFromRef(cat, ref); // DIRECT depuis la structure (zéro re-parse)
-    const entry = advancementLabel(cat, ref); // libellé d'AFFICHAGE seulement (formateur)
+    const options = slotOptionsFromRef(category, ref, cat); // DIRECT depuis la structure (zéro re-parse)
+    const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
     const needsChoice = options.length > 1 || options.some((o) => o.wildcard && !o.toutes);
     return { key: `${positionDeSlot(level.level, kind, i)}:${resumeDesOptions(options)}`, level: level.level, kind, entry, options, needsChoice };
   });
@@ -145,25 +138,25 @@ function resumeDesOptions(options: SlotOption[]): string {
 }
 
 /** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.76). */
-export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
-  return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill'));
+export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
+  return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat));
 }
 
 /** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du Niveau 1 de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
-export function competenceDeGain(hero: Pick<Combatant, 'career'>): CareerSlot | undefined {
-  const niveau = hero.career ? firstLevel(hero.career) : undefined;
-  return niveau?.gain ? slotsOfLevel(niveau, 'skill')[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
+export function competenceDeGain(hero: Pick<Combatant, 'career'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
+  const niveau = hero.career ? levelsForCareer(hero.career, cat).find((l) => l.level === 1) : undefined;
+  return niveau?.gain ? slotsOfLevel(niveau, 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
 /** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.103). */
-export function talentSlots(levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
+export function talentSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
   const cur = levels.find((l) => l.level === level);
-  return cur ? slotsOfLevel(cur, 'talent') : [];
+  return cur ? slotsOfLevel(cur, 'talent', cat) : [];
 }
 
 /** TOUS les slots de talents des niveaux ≤ courant (pour l'unicité des désignations). */
-export function talentSlotsUpTo(levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
-  return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'talent'));
+export function talentSlotsUpTo(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
+  return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'talent', cat));
 }
 
 /** Caractéristiques de carrière disponibles : cumul des niveaux ≤ courant (LDB 07 l.43). */
@@ -175,7 +168,7 @@ export function availableChars(levels: readonly Pick<CareerLevelData, 'level' | 
  *  `optionId` STABLE — jamais par libellé (i18n-safe). Un joker exige une spec : Compétence `LDB 09 l.40`, Talent `LDB 10 l.17`.
  *  La spec d'un joker doit être ADMISE par l'entrée (`refusDeSpec`, le prédicat du schéma) et, pour un
  *  joker restreint ou une entrée FERMÉE (`entreeOuverte`), appartenir au pool du joker (`wildcardSpecs`). */
-export function slotCovers(slot: CareerSlot, optionId: string, spec?: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function slotCovers(slot: CareerSlot, optionId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return slot.options.some((o) => {
     if (o.optionId !== optionId) return false;
     if (!o.wildcard) return memeSpecialisation(o.spec, spec);
@@ -186,15 +179,15 @@ export function slotCovers(slot: CareerSlot, optionId: string, spec?: string, ca
 
 /** Les Compétences ou Talents concrets (`refKey`) qu'un emplacement peut désigner : chaque option à id, chaque
  *  spécialisation de son pool pour un joker (`wildcardSpecs`). */
-export function candidatsDuSlot(slot: CareerSlot): string[] {
-  return slot.options.flatMap((o) => (o.optionId === undefined ? [] : (o.wildcard ? wildcardSpecs(o, slot.kind) : [o.spec]).map((spec) => refKey(o.optionId!, spec))));
+export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return slot.options.flatMap((o) => (o.optionId === undefined ? [] : (o.wildcard ? wildcardSpecs(o, slot.kind, cat) : [o.spec]).map((spec) => refKey(o.optionId!, spec))));
 }
 
 /** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un dont le Maxi n'est pas atteint pour `porteur`
  *  (`talentMaxReached`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
-export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec))).filter((l) => l.length);
+export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec, cat))).filter((l) => l.length);
   return tirerUn(tirerUn(offerts, rng) ?? [], rng);
 }
 
@@ -202,16 +195,16 @@ export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajout
  *  (OPAQUE — jamais un libellé concret ; l'affichage se fait via `refLabel`/`specLabel`). Une
  *  désignation persistée que son emplacement ne couvre pas (`slotCovers`) n'est pas lue : l'emplacement
  *  redevient à désigner. */
-export function designationsFor(hero: Combatant, career: string): Record<string, string> {
+export function designationsFor(hero: Combatant, career: string, cat: Catalogue = catalogueDuProcessus()): Record<string, string> {
   const stored = hero.careerSlotChoices?.[career] ?? {};
-  const levels = levelsForCareer(career);
+  const levels = levelsForCareer(career, cat);
   const top = Math.max(0, ...levels.map((l) => l.level));
-  const slots = new Map([...skillSlots(levels, top), ...talentSlotsUpTo(levels, top)].map((s) => [s.key, s]));
+  const slots = new Map([...skillSlots(levels, top, cat), ...talentSlotsUpTo(levels, top, cat)].map((s) => [s.key, s]));
   return Object.fromEntries(Object.entries(stored).filter(([slotKey, key]) => {
     const slot = slots.get(slotKey);
     if (!slot) return true;
     const { id, spec } = parseRefKey(key);
-    return slotCovers(slot, id, spec);
+    return slotCovers(slot, id, spec, cat);
   }));
 }
 
@@ -250,17 +243,18 @@ export function inCareerStatus(
   slots: CareerSlot[],
   designations: Record<string, string>,
   optionId: string,
-  spec?: string,
+  spec: string | undefined = undefined,
   allSlotsForUniqueness: CareerSlot[] = slots,
+  cat: Catalogue = catalogueDuProcessus(),
 ): InCareerStatus {
   const key = refKey(optionId, spec);
   for (const s of slots) {
-    if (!s.needsChoice && slotCovers(s, optionId, spec)) return 'explicit';
+    if (!s.needsChoice && slotCovers(s, optionId, spec, cat)) return 'explicit';
   }
   for (const s of slots) {
     if (s.needsChoice && designations[s.key] === key) return 'designated';
   }
-  return freeSlotFor(slots, designations, optionId, spec, allSlotsForUniqueness) ? 'free' : null;
+  return freeSlotFor(slots, designations, optionId, spec, allSlotsForUniqueness, cat) ? 'free' : null;
 }
 
 /** Motif pour lequel (optionId, spec) n'entre dans aucun emplacement : `absent` (aucune option de
@@ -273,10 +267,11 @@ export function statutOuRefus(
   slots: CareerSlot[],
   designations: Record<string, string>,
   optionId: string,
-  spec?: string,
+  spec: string | undefined = undefined,
   allSlotsForUniqueness: CareerSlot[] = slots,
+  cat: Catalogue = catalogueDuProcessus(),
 ): Exclude<InCareerStatus, null> | RefusDEmplacement {
-  const status = inCareerStatus(slots, designations, optionId, spec, allSlotsForUniqueness);
+  const status = inCareerStatus(slots, designations, optionId, spec, allSlotsForUniqueness, cat);
   if (status) return status;
   const options = slots.flatMap((s) => s.options).filter((o) => o.optionId === optionId);
   if (!options.length) return 'absent';
@@ -290,11 +285,12 @@ export function freeSlotFor(
   slots: CareerSlot[],
   designations: Record<string, string>,
   optionId: string,
-  spec?: string,
+  spec: string | undefined = undefined,
   allSlots: CareerSlot[] = slots,
+  cat: Catalogue = catalogueDuProcessus(),
 ): CareerSlot | undefined {
   const key = refKey(optionId, spec);
-  return slots.find((s) => s.needsChoice && !designations[s.key] && slotCovers(s, optionId, spec) && !prisParLesAutres(s, allSlots, designations).has(key));
+  return slots.find((s) => s.needsChoice && !designations[s.key] && slotCovers(s, optionId, spec, cat) && !prisParLesAutres(s, allSlots, designations).has(key));
 }
 
 /**
@@ -310,10 +306,11 @@ export function designateSlot(
   optionId: string,
   spec: string | undefined,
   allSlots: CareerSlot[],
+  cat: Catalogue = catalogueDuProcessus(),
 ): { ok: boolean; reason?: string } {
-  if (!slotCovers(slot, optionId, spec)) return { ok: false, reason: t('slot.notCovered') };
+  if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: t('slot.notCovered') };
   const key = refKey(optionId, spec);
-  const designations = designationsFor(hero, career);
+  const designations = designationsFor(hero, career, cat);
   if (designations[slot.key] && designations[slot.key] !== key) {
     return { ok: false, reason: t('slot.alreadyDesignated') };
   }
@@ -339,44 +336,44 @@ export interface ArcaneDomains { normal: string[]; dark: string[] }
 
 /** Domaines déjà TENUS par le héros — spec de tout Talent dont l'entrée déclare `grantsArcaneDomain`
  *  —, séparés Domaine(s) sombre(s) (`DomainData.dark`) / non sombres. */
-export function heldArcaneDomains(hero: Combatant): ArcaneDomains {
+export function heldArcaneDomains(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): ArcaneDomains {
   const out: ArcaneDomains = { normal: [], dark: [] };
   for (const t of hero.talents) {
     // « Tenir un Domaine » se lit sur l'entrée du Talent, jamais sur son id. Champ DÉDIÉ (et non le
     // `specsSource` du pool) : `LDB 46 l.177` plafonne l'APPRENTISSAGE de Domaines par ce Talent — un
     // futur Talent qui NOMMERAIT un Domaine sans en octroyer la pratique ne doit pas peser au plafond.
-    if (!findTalentById(t.talentId)?.grantsArcaneDomain || !t.spec) continue;
-    (findDomainById(t.spec)?.dark ? out.dark : out.normal).push(t.spec);
+    if (!entreeDe('talents', t.talentId, cat)?.grantsArcaneDomain || !t.spec) continue;
+    (entreeDe('domains', t.spec, cat)?.dark ? out.dark : out.normal).push(t.spec);
   }
   return out;
 }
 
 /** Plafond de Domaines NON sombres — Bonus de la Caractéristique du lanceur (elfe) désignée par
  *  `SpeciesData.arcaneDomainsBonusOf`, 1 pour les autres espèces (`LDB 46 l.177`, repris `VDM 02 l.190`). */
-export function arcaneDomainCap(hero: Combatant): number {
-  const bonusOf = findSpeciesById(hero.species)?.arcaneDomainsBonusOf;
+export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const bonusOf = entreeDe('species', hero.species, cat)?.arcaneDomainsBonusOf;
   return bonusOf ? Math.max(1, bonus(hero.characteristics[bonusOf])) : 1;
 }
 
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
  *  (relève de `talentMaxReached`, pas de ce gate). */
-export function arcaneDomainGate(hero: Combatant, domainId: string): { ok: boolean; reason?: string } {
-  const held = heldArcaneDomains(hero);
+export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: boolean; reason?: string } {
+  const held = heldArcaneDomains(hero, cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };
-  if (findDomainById(domainId)?.dark) {
+  if (entreeDe('domains', domainId, cat)?.dark) {
     if (held.dark.length > 0) return { ok: false, reason: t('slot.darkOnlyOne') };
     if (held.normal.length === 0) return { ok: false, reason: t('slot.darkNeedsNormal') };
     return { ok: true };
   }
-  const cap = arcaneDomainCap(hero);
+  const cap = arcaneDomainCap(hero, cat);
   if (held.normal.length >= cap) return { ok: false, reason: t('slot.domainCap', { cap }) };
   if (held.normal.length > 0) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
-    const known = domainSpellsKnown(hero, prev);
+    const known = domainSpellsKnown(hero, prev, cat);
     if (advances < 20 || known < 8) {
-      const prevLabel = findDomainById(prev)?.label ?? prev;
+      const prevLabel = entreeDe('domains', prev, cat)?.label ?? prev;
       return { ok: false, reason: t('slot.prevDomain', { domain: prevLabel, advances, known }) };
     }
   }

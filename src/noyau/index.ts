@@ -108,7 +108,6 @@ export {
   bandeDe,
   byId,
   careerLabelFor,
-  careers,
   characteristics,
   conditionLabel,
   diseaseLabel,
@@ -127,7 +126,6 @@ export {
   trappingsInstanciables,
   weaponGroups,
   type PorteurDeSexe,
-  findCareerById,
   findSpellById,
   levelsForCareer,
   libelleDAuteur,
@@ -140,7 +138,6 @@ export {
   seasonLabel,
   siegeEngines,
   structureAppearances,
-  trappingRefLabel,
 } from '../data';
 export {
   ammoFamily,

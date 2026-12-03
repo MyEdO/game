@@ -10,7 +10,8 @@ import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { CountSpec, PregenDef } from './index';
 import type { EntreeVivante } from './schemas/datasets';
-import { pregens } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 
 /** La dotation à quantité tirée aux dés (`count.roll`) : elle se tire à l'engagement, jamais sur la fiche. */
 const estTiree = (t: PregenDef['trappings'][number]): t is Extract<PregenDef['trappings'][number], { id: string }> & { count: { roll: DiceSpec } } => !!t.count && 'roll' in t.count;
@@ -40,23 +41,23 @@ export function ficheDuPretire(d: EntreeVivante<PregenDef>): FicheDeHeros {
   };
 }
 
-const heroDuPretire = (d: EntreeVivante<PregenDef>, idNeuf: FabriqueDId): Combatant => heroDeFiche(ficheDuPretire(d), idNeuf);
+const heroDuPretire = (d: EntreeVivante<PregenDef>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeFiche(ficheDuPretire(d), idNeuf, cat);
 
 /** Le héros du prétiré `id` ; lève si `pregens.json` ne le porte pas. */
-export function pretire(idNeuf: FabriqueDId, id: string): Combatant {
-  const d = pregens.find((p) => p.id === id);
+export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const d = entreeDe('pregens', id, cat);
   if (!d) throw new Error(`Prétiré « ${id} » introuvable (pregens.json).`);
-  return heroDuPretire(d, idNeuf);
+  return heroDuPretire(d, idNeuf, cat);
 }
 
 /** Les héros de tous les prétirés, dans l'ordre de `pregens.json`. */
-export function pretires(idNeuf: FabriqueDId): Combatant[] {
-  return pregens.map((d) => heroDuPretire(d, idNeuf));
+export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return collectionDuCatalogue('pregens', cat).map((d) => heroDuPretire(d, idNeuf, cat));
 }
 
 /** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`). */
-export function possessionsTireesDuPretire(d: EntreeVivante<PregenDef>, rng: RNG, idNeuf: FabriqueDId): ItemInstance[] {
-  return buildInventory(d.trappings.filter(estTiree), rng, idNeuf);
+export function possessionsTireesDuPretire(d: EntreeVivante<PregenDef>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  return buildInventory(d.trappings.filter(estTiree), rng, idNeuf, undefined, undefined, cat);
 }
 
 /** La Richesse de départ imprimée du prétiré `d`, tirée sur `rng`. */

@@ -18,14 +18,13 @@ import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
-import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
@@ -80,11 +79,11 @@ const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
  *  `refusDeDecisionDeGroupe`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+  const cat = catalogueDu(s);
   if ('pretire' in h) {
-    const def = pregens.find((p) => p.id === h.pretire);
+    const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
   }
-  const cat = catalogueDu(s);
   const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
   if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) {
@@ -106,8 +105,8 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
  *  (`armuresRapides`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
-    const hero = pretire(idNeuf, h.pretire);
-    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng, idNeuf)], cat);
+    const hero = pretire(idNeuf, h.pretire, cat);
+    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), rng, idNeuf, cat)], cat);
     recomputeLoadout(hero, cat);
     return hero;
   }
@@ -139,7 +138,7 @@ export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = c
  *  brouillon au Niveau où il entre (`niveauDeLEngagement`). MyEdO/game#5222 ; MyEdO/game#5601 */
 export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): PorteurDeStatut {
   if ('pretire' in h) {
-    const actuelle = carriereActuelle(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'));
+    const actuelle = carriereActuelle(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'));
     return { career: actuelle?.id, careerLevel: actuelle?.niveau };
   }
   return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
@@ -149,7 +148,7 @@ export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogue
  *  `rng`, ou celle du brouillon au Statut du niveau où il entre (`niveauDeLEngagement`, `draftWealth`). LDB 05 l.574 ;
  *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 */
 export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Money {
-  if ('pretire' in h) return richesseDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng);
+  if ('pretire' in h) return richesseDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), rng);
   return draftWealth(h.brouillon, niveauDeLEngagement(h, cat), cat).montant;
 }
 
@@ -166,11 +165,12 @@ export interface PretireOffert {
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
 export function pretiresOfferts(s: EtatDeLEntree): PretireOffert[] {
-  return pregens.map((d) => ({
+  const cat = catalogueDu(s);
+  return collectionDuCatalogue('pregens', cat).map((d) => ({
     id: d.id,
     nom: d.label,
-    espece: findSpeciesById(d.species.id)?.label ?? null,
-    carriere: careerLabelFor({ career: carriereActuelle(d)?.id, appearance: { sex: d.sex } }),
+    espece: entreeDe('species', d.species.id, cat)?.label ?? null,
+    carriere: carriereDansLeCatalogue({ career: carriereActuelle(d)?.id, appearance: { sex: d.sex } }, cat),
     recrutement: { type: 'recruterLeHeros', args: [{ pretire: d.id }] },
     refus: refusDeRecruter(s, { pretire: d.id }),
   }));
@@ -190,13 +190,14 @@ export interface HerosDuRosterOffert {
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
  *  de son héros, que le roster garde. */
 export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
+  const cat = catalogueDu(s);
   return roster.map((e) => {
     const engage: HerosEngage = { brouillon: e.draft, id: e.hero.id };
     return {
       id: e.hero.id,
       nom: e.hero.label,
-      espece: findSpeciesById(e.hero.species)?.label ?? null,
-      carriere: e.hero.career ? careerLabelFor(e.hero) : null,
+      espece: entreeDe('species', e.hero.species, cat)?.label ?? null,
+      carriere: e.hero.career ? carriereDansLeCatalogue(e.hero, cat) : null,
       recrutement: { type: 'recruterLeHeros', args: [engage] },
       refus: refusDeRecruter(s, engage),
     };
