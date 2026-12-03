@@ -9,6 +9,7 @@ import { rollSansPilote, surfaceOf, monoStep, choiceStep, pushMono, pousseSi, ty
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { rollTest } from '../../engine/tests';
+import { getTestPolicy } from '../../engine/testPolicy';
 import { testValue, type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
@@ -40,13 +41,14 @@ import { rule } from '../../engine/policy';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { avantageApresPerte } from '../../engine/advantage';
-import { combatStakeRef } from '../../data';
+import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
-import { dataLabel, testSkillLabel } from '../../data';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
@@ -113,7 +115,8 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // Étapes de cascade SEULEMENT pour un porteur SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient,
   // cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
   // ses Tests se résolvent silencieusement dans les hooks ci-dessus, qui portent le prédicat MIROIR.
-  if (!surfaceOf(get, c.id) || isOutOfAction(c)) return [];
+  const { catalogue } = get();
+  if (!surfaceOf(get, c.id) || isOutOfAction(c, catalogue)) return [];
   const steps: BuiltCascadeStep[] = [];
   // 0) Récupération d'États en DONNÉES (Empoisonné Résistance LDB 16 l.70-72 ; plus tard En Flammes/Sonné) —
   //    chaque État porté dont la donnée déclare un `effects: onRoundEnd` à nœud `test` devient une étape
@@ -131,8 +134,8 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
       actor: c, ligne: { test: { skill: { id: 'resistance' } } }, difficulty: 'intermediaire',
-      stake: combatStakeRef('combat-fatigue'),
-    });
+      stake: combatStakeRef('combat-fatigue', undefined, catalogue),
+    }, catalogue);
     pousseSi(steps, step);
   }
   // 4) Durée « + » (LDB 47 l.311) : effets GELÉS (spell source marqué) — « vous POUVEZ effectuer un Test
@@ -144,7 +147,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
     const choix = choiceStep({
       id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
       icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
-      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
+      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
       meta: { sourceSpellId, casterId },
     });
@@ -197,6 +200,7 @@ export const TABLES = {
       const offre = findAwaitingExtension(hero, step);
       if (!offre) return;
       const { sourceSpellId: spellId, casterId } = offre;
+      const { catalogue } = get();
       if (step.chosen === 'oui') {
         // Ligne montée par le MONTEUR CANONIQUE, canal HORS combat (`testValue`) comme son jumeau inline
         // (hook `end-of-round`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat
@@ -206,11 +210,11 @@ export const TABLES = {
           id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}`, kind: 'sortProlongeTest',
           actor: hero, ligne: { test: TEST_PROLONGATION }, difficulty: 'intermediaire',
           icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
-          meta: { sourceSpellId: spellId, casterId }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }),
-        });
+          meta: { sourceSpellId: spellId, casterId }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }, catalogue),
+        }, catalogue);
         return;
       }
-      const lines = resolvePlusExtension(hero, offre, false);
+      const lines = resolvePlusExtension(hero, offre, false, catalogue);
       set(touchActors(get()));
       return { applique: lines };
     },
@@ -221,7 +225,7 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const offre = findAwaitingExtension(hero, step);
       if (!offre) return;
-      const lines = resolvePlusExtension(hero, offre, step.result.success);
+      const lines = resolvePlusExtension(hero, offre, step.result.success, get().catalogue);
       set(touchActors(get()));
       return { applique: lines };
     },
@@ -236,10 +240,10 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 10,
       run: ({ get, set, battle, sink }) => {
-        const { forgerUnId, campaignNarratif } = get();
-        const resolveTrapping = objetDuNarratif(campaignNarratif);
+        const { forgerUnId, campaignNarratif, catalogue } = get();
+        const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          endOfRound(c, battleRng(), forgerUnId, resolveTrapping).forEach((e) => sink(e, c)); // machinerie : ops récurrentes + décrément des durées
+          endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue).forEach((e) => sink(e, c)); // machinerie : ops récurrentes + décrément des durées
           // Dispatch UNIQUE des effets `onRoundEnd` (États : dégâts/dissipation ; Traits/Talents : réactions) —
           // fireTriggers réunit toutes les sources, aucun chemin par-kind. Inerte sans donnée. Pas de réaction
           // de fin de Round pour un combattant HORS COMBAT (un cadavre ne brûle/saigne plus — le dispatcher
@@ -250,7 +254,7 @@ export const TABLES = {
           // pour un porteur SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) n'est
           // PAS poussé ici (la cascade de fin de Round n'est pas encore ouverte) — il est COLLECTÉ par
           // `collectHeroRoundEndUpkeep`. Ce que personne ne tient (IA, cadence auto) : résolu inline par le dispatcher.
-          if (!isOutOfAction(c)) fireTriggers(get, c, 'onRoundEnd', { rng: battleRng(), set, deferInteractiveTest: true }).forEach((e) => sink(e, c));
+          if (!isOutOfAction(c, catalogue)) fireTriggers(get, c, 'onRoundEnd', { rng: battleRng(), set, deferInteractiveTest: true }).forEach((e) => sink(e, c));
           // Durée « + » (LDB 47 l.311) : effets GELÉS par `tickDurations` (spell source marqué). PNJ/auto —
           // arbitrage d'implémentation : l'IA prolonge SYSTÉMATIQUEMENT ses propres buffs (elle tente le Test
           // de Force Mentale à chaque offre) — résolu INLINE ici. Porteur SURFACÉ (`surfaceOf` : un siège humain
@@ -258,8 +262,9 @@ export const TABLES = {
           // Résilience), collectée par `collectHeroRoundEndUpkeep` — MIROIR strict de son prédicat.
           if (!surfaceOf(get, c.id)) {
             for (const offre of pendingPlusExtensions(c)) {
-              const res = rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION), 'intermediaire', battleRng());
-              resolvePlusExtension(c, offre, res.success).forEach((l) => sink(l, c));
+              const cible = testValue(c, TEST_PROLONGATION, undefined, catalogue);
+              const res = rollSansPilote(get, c, TEST_PROLONGATION, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
+              resolvePlusExtension(c, offre, res.success, catalogue).forEach((l) => sink(l, c));
             }
           }
         }
@@ -358,8 +363,9 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 79,
       run: ({ get, battle, sink }) => {
-        const { forgerUnId, campaignNarratif } = get();
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif))
+        const { forgerUnId, campaignNarratif, catalogue } = get();
+        const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
+        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue)
           .forEach((t) => sink(t.entree, t.combatant));
       },
     },

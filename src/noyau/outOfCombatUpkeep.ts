@@ -121,8 +121,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       if (neuf) {
         roundActif = true;
         const avant = comptePorteursDeSuite(get());
-        const { forgerUnId, campaignNarratif } = get();
-        direLEntretien(get, set, c, endOfRound(c, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif)));
+        const { forgerUnId, campaignNarratif, catalogue } = get();
+        const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
+        direLEntretien(get, set, c, endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue));
         if (comptePorteursDeSuite(get()) > avant) {
           set(touchActors(get()));
           confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise: { rounds, porteurs, index, roundActif, entretien } }]);
