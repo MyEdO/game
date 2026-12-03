@@ -129,9 +129,12 @@ const saisies = (fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fo
     piece('bourse({ icone, parts, total })', large(300, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage() }, { nom: 'Mira', part: '5/-', avoir: '9/-', reglage: reglage(true, false) }], total: '15/-' }))),
     piece('parts sans reglage', large(260, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }], total: '10/-' })))),
   suite(piece('rangeeDeBourses({ icone, parts, total })', scene(64, rangeeDeBourses({ icone: D.bourse, parts: [{ portrait: portrait(B.bjorn, 'heros', { taille: 'menu' }), nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage() }, { portrait: portrait(B.mira, 'heros', { taille: 'menu' }), nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }), 340)),
-    piece("champ('Nom', attrs, { valeur })", large(200, champ('Nom', '', { valeur: 'Bjorn' }))), piece("champ('', attrs, { attente })", large(200, champ('', '', { attente: 'Un nom…' })))),
+    piece("champ('Nom', attrs, { valeur })", large(200, champ('Nom', '', { valeur: 'Bjorn' }))), piece("champ('', attrs, { attente })", large(200, champ('', '', { attente: 'Un nom…' }))),
+    piece("{ nature: 'nombre' }", large(120, champ('Dé', 'min="1" max="100"', { valeur: '42', nature: 'nombre' }))),
+    piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
   suite(piece("segments(options, 'bois', attrs)", segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', 'data-a="matiere"')),
-    piece('{ egaux }', segments([['non', 'Non'], ['oui', 'Oui']], 'oui', 'data-a="oui-non"', { egaux: true }))));
+    piece('{ egaux }', segments([['non', 'Non'], ['oui', 'Oui']], 'oui', 'data-a="oui-non"', { egaux: true })),
+    piece('valeur refusée', segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir', 'Aucun cuir en réserve']], 'fer', 'data-a="matiere"'))));
 
 const portraits = () => feuille('Portraits et figures', 'bois',
   suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(B.bjorn, 'heros', { taille: t })))),

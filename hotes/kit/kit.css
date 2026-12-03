@@ -453,12 +453,13 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 /* saisir un texte : le champ, sur parchemin ou sur bois */
 .champ{display:block}
 .champ>span{display:block;font-size:13px;color:var(--rouille);margin-bottom:4px}
-.champ>input{display:block;width:100%;height:38px;margin:0;padding:0 12px;border:0;outline:0;font-family:"Spectral",serif;font-weight:400;font-size:17px;color:var(--encre);caret-color:var(--encre);background:var(--voile-fort);border-radius:2px;box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--trait-encre)}
-.champ>input:focus{box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--laiton),0 0 6px var(--halo)}
-.champ>input::placeholder{font-style:italic;color:var(--encre-2);opacity:1}
+.champ>input,.champ>textarea{display:block;width:100%;height:38px;margin:0;padding:0 12px;border:0;outline:0;font-family:"Spectral",serif;font-weight:400;font-size:17px;color:var(--encre);caret-color:var(--encre);background:var(--voile-fort);border-radius:2px;box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--trait-encre)}
+.champ>textarea{height:auto;min-height:76px;padding:8px 12px;resize:vertical}
+.champ>input:focus,.champ>textarea:focus{box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--laiton),0 0 6px var(--halo)}
+.champ>input::placeholder,.champ>textarea::placeholder{font-style:italic;color:var(--encre-2);opacity:1}
 .fond.bois .champ>span{color:var(--creme-2)}
-.fond.bois .champ>input{color:var(--ivoire);caret-color:var(--ivoire);background:var(--lit);box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
-.fond.bois .champ>input::placeholder{color:var(--eteint)}
+.fond.bois .champ>input,.fond.bois .champ>textarea{color:var(--ivoire);caret-color:var(--ivoire);background:var(--lit);box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
+.fond.bois .champ>input::placeholder,.fond.bois .champ>textarea::placeholder{color:var(--eteint)}
 
 /* le bouton rond, après les pièces qui le placent : menu, petit, moyen, grand, maitre ; repos, survol, armé, fermé */
 .bouton-rond{flex:none;border-radius:50%;padding:3px;color:var(--or);box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour)}
