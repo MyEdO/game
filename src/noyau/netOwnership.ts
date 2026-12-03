@@ -443,8 +443,9 @@ export function seatSlotsRemaining(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroup
 export interface Route {
   rule: (s: Jeu, seat: number, args: unknown[]) => boolean | null;
   /** Les ids que le geste touche (héros, objet porté, possession, compagnie de destination), que la tenue par l'IA
-   *  refuse à tout siège (`compagnieTenueDeLIntention`). MyEdO/game#5214 */
-  sujets?: (s: Jeu, args: unknown[]) => readonly (string | undefined)[];
+   *  refuse à tout siège (`compagnieTenueDeLIntention`) ; `null` : le geste ne touche aucun héros, objet, possession ni
+   *  compagnie. MyEdO/game#5214 */
+  sujets: ((s: Jeu, args: unknown[]) => readonly (string | undefined)[]) | null;
 }
 
 /** L'entrée d'une route, par nom de verbe (#3371 §3.5) : un verbe que l'invité joue. */
@@ -473,10 +474,10 @@ const idArg = (a: unknown): string | undefined => (typeof a === 'string' ? a : u
 /** Aucune possession en jeu, tout siège agit en tout temps : le geste marque le SIEN (siège lu au
  *  transport, `decidingSeat`, jamais dans les arguments) ou annote un état de GROUPE sans porteur ni
  *  effet de règle (épingle du carnet, #670). */
-const TOUJOURS: Route = { rule: () => true };
+const TOUJOURS: Route = { rule: () => true, sujets: null };
 /** La décision de groupe, au siège du monde (`worldSeat`) : la route de la classe `monde` et des gestes que leur
  *  déclaration donne au monde. Elle dit QUI ; QUAND (combat, lieu, option) est au corps du geste. */
-const ROUTE_DU_MONDE: Route = { rule: (s, seat) => seat === worldSeat(s) };
+const ROUTE_DU_MONDE: Route = { rule: (s, seat) => seat === worldSeat(s), sujets: null };
 /** Possession du combattant désigné par le 1ᵉʳ argument. */
 const PAR_ARG0: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[0])), sujets: (_s, args) => [idArg(args[0])] };
 /** Le geste de composition sur le héros du 1ᵉʳ argument, tranché par son corps (`TOUJOURS`). */
@@ -514,6 +515,7 @@ const CLIC_CARTE: Route = {
     const owner = def.owner(s);
     return owner === '*' || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
   },
+  sujets: null,
 };
 
 /**
@@ -525,6 +527,7 @@ const CLIC_CARTE: Route = {
  */
 const CLIC_ENTITE: Route = {
   rule: (s, seat, args) => (s.preemptAiming ? seatOwns(s, seat, s.preemptAiming) : CLIC_CARTE.rule(s, seat, args)),
+  sujets: null,
 };
 
 /** LE CLIC DU CHAMP (`cliquerLaCase(pt, entite?)`), par ce qu'il désigne : hors combat, la marche du groupe est une
@@ -532,6 +535,7 @@ const CLIC_ENTITE: Route = {
  *  une case libre `CLIC_CARTE`. */
 const CLIC_DU_CHAMP: Route = {
   rule: (s, seat, args) => (!s.battle ? ROUTE_DU_MONDE.rule(s, seat, args) : args[1] ? CLIC_ENTITE.rule(s, seat, args) : CLIC_CARTE.rule(s, seat, args)),
+  sujets: null,
 };
 
 /**
@@ -566,6 +570,7 @@ const routeJet = (jet: JetOwnerRef, depense: boolean): Route => ({
     if (ownerId !== WORLD_STEP_OWNER && !porteurParId(s, ownerId)) return depense ? false : null;
     return seatInfluences(s, seat, ownerId);
   },
+  sujets: null,
 });
 
 /** Le geste de jet `verbe` dépense-t-il une ressource du porteur ? Tous, sauf le lancer et les verbes de fenêtre
@@ -599,6 +604,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
     return seatOwns(s, seat, rangee);
   },
+  sujets: null,
 });
 
 /**
@@ -629,6 +635,7 @@ const ROUTE_DU_REGLAGE: Route = {
     }
     return w.kind === 'mono' ? routeJet(w.jetOwner, false).rule(s, seat, args) : null;
   },
+  sujets: null,
 };
 
 /**
@@ -646,6 +653,7 @@ const routeDuGesteDeFenetre = (declaration: (args: unknown[]) => GesteDeFenetreD
     const owner = geste.proprietaire(s);
     return owner === '*' || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
   },
+  sujets: null,
 });
 
 const ROUTE_DU_GESTE_DE_CHOIX = routeDuGesteDeFenetre(([fenetre, axe, , pid]) => {
@@ -661,15 +669,50 @@ const ROUTE_DU_CHOIX: Route = {
     const porteur = declarationDuChoix(args[0], args[1])?.porteurDeLaValeur;
     return porteur ? ouvert === true && seatInfluences(s, seat, porteur(s, args[2])) : ouvert;
   },
+  sujets: null,
 };
 
-/** Les sujets des verbes de la classe `monde` qui touchent un héros placé ou une compagnie de destination. MyEdO/game#5214 */
-const SUJETS_DU_MONDE: Partial<Record<ActionDeClasse<'monde'>, Route['sujets']>> = {
+/** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
+const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
+  ouvrirLaCarte: null,
+  ouvrirLeLieu: null,
+  partirEnVoyage: null,
+  marchanderLeBillet: null,
+  reprendreLeVoyage: null,
+  fixerLaCadence: null,
+  fouillerLaPiece: null,
+  jouerAction: null,
+  tenterLeTest: (_s, args) => [idArg(args[2])],
+  actionnerLaPorte: null,
+  avancerDUnPas: null,
+  pivoterLeGroupe: null,
+  designerLeMeneur: PAR_ARG0.sujets,
+  fixerLaDestinee: PAR_ARG0.sujets,
+  entrerAuSite: null,
+  creerLaCompagnie: null,
   changerDeCompagnie: (_s, args) => [idArg(args[0]), idArg(args[1])],
   installerLeMembre: PAR_ARG0.sujets,
-  fixerLaDestinee: PAR_ARG0.sujets,
-  ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
   ouvrirLeMedecin: PAR_ARG0.sujets,
+  ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
+  ouvrirLeMarche: null,
+  evaluerLeVin: null,
+  deplacerLaCargaison: (_s, args) => [idArg(args[1])],
+  ouvrirLePort: null,
+  ouvrirEntretienDuNavire: null,
+  reparerLeNavire: null,
+  reparerParLeGroupe: null,
+  carenerLeNavire: null,
+  installerLAmelioration: null,
+  recruterLEquipage: null,
+  renvoyerLEquipage: null,
+  avitaillerLeNavire: null,
+  recueillirLesRumeurs: null,
+  affecterAuRoleABord: PAR_ARG0.sujets,
+  affecterALaStation: PAR_ARG0.sujets,
+  ouvrirLesJeux: null,
+  ouvrirLeRepos: null,
+  laisserPasserLeTemps: null,
+  restaurerLaFortune: null,
 };
 
 /**

@@ -89,6 +89,11 @@ const gestes = (s: Jeu, m: string, bande: string): [string, unknown[]][] => [
   ['ouvrirLaBoutique', ['echoppe-de-test', bande]],
   ['ouvrirLeMedecin', [m]],
   ['embarquer', [CHARRETTE, NAVIRE]],
+  ['affecterAuRoleABord', [m, 'capitaine']],
+  ['affecterALaStation', [m, 'pont']],
+  ['designerLeMeneur', [m]],
+  ['tenterLeTest', ['athletisme', 'intermediaire', m]],
+  ['deplacerLaCargaison', ['lot-de-test', NAVIRE, 1]],
 ];
 const endurance = (h: Combatant | undefined): number => h?.charAdvances?.endurance ?? 0;
 
