@@ -87,12 +87,15 @@ export interface Designe { id: string; nom: string }
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée et ses deux
- *  camps, la clôture du tour. */
+ *  camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
+ *  qui le tient après la prise), la clôture du tour. */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; arrivee: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
   | { genre: 'rencontre'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]] }
+  | { genre: 'issue'; lieu: Designe; vainqueurs: readonly Designe[] | null }
+  | { genre: 'prise'; lieu: Designe; tenant: Designe }
   | { genre: 'cloture' }
 );
 

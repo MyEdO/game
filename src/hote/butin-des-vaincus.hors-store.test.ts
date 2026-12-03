@@ -80,7 +80,7 @@ interface VictoireOuverte { lignes: LootGear[]; vaincus: Combatant[]; save: stri
 function jouer(o: PartieOuverte & { candidats: string }, rencontre: string, pendant: (v: VictoireOuverte) => void = () => {}): VictoireOuverte {
   const { partie } = o;
   let ouverte: VictoireOuverte | null = null;
-  const entree = partie.entrer({ scene: lisiere(), combat: { rencontre, adversaire: { compagnie: o.candidats, membres: ADVERSES } } });
+  const entree = partie.entrer({ scene: lisiere(), combat: { rencontre, camps: { adverses: [{ compagnie: o.candidats, membres: ADVERSES }] } } });
   const issue = jouerLaRencontre(o, [o.lancement, entree], { surVidage: () => {
     const e = partie.etat();
     if (ouverte || !e.pendingVictory) return;

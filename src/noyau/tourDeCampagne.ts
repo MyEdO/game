@@ -13,13 +13,16 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { Designe, FaitDuTour } from '../engine/journal';
+import type { Designe, EntreeDuJournal, FaitDuTour } from '../engine/journal';
+import type { Possession } from '../engine/possession';
+import type { SaveGame } from './persistance/save';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { condCtx } from './bourseFlow';
-import { devisDeTrajet } from './travelFlow';
+import { AUCUNE_MARCHE, devisDeTrajet } from './travelFlow';
+import { garanti } from '../lib/garanti';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
@@ -28,8 +31,10 @@ import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
 import { t } from '../i18n';
-import { makeRNG } from '../engine/dice';
+import { fluxDerive, makeRNG } from '../engine/dice';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou marcher par la route `route` vers le lieu `vers`. */
@@ -86,11 +91,27 @@ const aUnMembreVivant = (s: Jeu, id: IdDeCompagnie): boolean => effectifDeLaComp
 const routesAPied = (s: Jeu, lieu: IdDeLieu): MapRoute[] =>
   (s.worldMap ? routesFrom(s.worldMap, lieu, condCtx(() => s)) : []).filter((r) => r.modes.includes('pied') && !r.sea);
 
-/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, et marcher par chaque route à pied de son lieu. */
+/** Le plan de la marche à pied de la compagnie `id` par la route `route` depuis `lieu` : le devis de son effectif vivant
+ *  (`devisDeTrajet`), parti au début de son tour, sans marche faite le jour ; `null` quand elle ne peut pas marcher. */
+const planDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu) =>
+  devisDeTrajet(s, effectifDeLaCompagnie(s, id).filter((h) => !h.dead), AUCUNE_MARCHE, route, lieu, 'pied').plan;
+
+/** La marche que l'ordre `ordre` fait faire à la compagnie `id` : sa route, son départ et son plan (`planDeMarche`,
+ *  `null` : elle ne peut pas marcher) ; `undefined` quand l'ordre ne la fait pas marcher (tenir, route absente de la
+ *  carte, compagnie hors de tout lieu). */
+function marcheOrdonnee(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne) {
+  const depuis = compagnieParId(s, id)?.position;
+  const route = ordre.verbe === 'deplacer' ? s.worldMap?.routes.find((r) => r.id === ordre.route) : undefined;
+  return route && depuis ? { route, depuis, plan: planDeMarche(s, id, route, depuis.lieu) } : undefined;
+}
+
+/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, et marcher par chaque route à pied de son lieu dont la
+ *  marche a un plan (`planDeMarche`). */
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu === undefined) return [TENIR];
-  return [TENIR, ...routesAPied(s, lieu).map((r): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) } }))];
+  return [TENIR, ...routesAPied(s, lieu).filter((r) => planDeMarche(s, compagnie, r, lieu))
+    .map((r): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) } }))];
 }
 
 const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
@@ -100,18 +121,23 @@ const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
 const refusSansTour = (s: Jeu): string | null => (s.reglageDuTour && s.tourDeCampagne ? null : t('tour.refus.aucunTour'));
 
-/** Refus du verbe `ordonner` : aucun tour déclaré, tour révélé, compagnie inconnue, en route (son trajet la mène), sans
- *  membre vivant, hors carte, ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. Verdict UNIQUE du
- *  verbe et de son offre (`ordresOfferts`). PUR. */
+/** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre qui tient la main (`surfaceTientLaMain`), tour
+ *  révélé, compagnie inconnue, en route (son trajet la mène), sans membre vivant, hors carte, marche sans plan par une route
+ *  à pied de son lieu (`planDeMarche`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. Verdict
+ *  UNIQUE du verbe et de son offre (`ordresOfferts`). PUR. */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
+  if (surfaceTientLaMain(s)) return t('tour.refus.mainTenue');
   if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
   const c = compagnieParId(s, compagnie);
   if (!c) return t('tour.refus.compagnieInconnue', { compagnie });
   if (s.tourDeCampagne!.trajets[compagnie]) return t('tour.refus.enRoute', { compagnie: c.label });
   if (!aUnMembreVivant(s, compagnie)) return t('tour.refus.sansMembre', { compagnie: c.label });
   if (!c.position || !noeudDe(s.worldMap, c.position)) return t('tour.refus.horsCarte', { compagnie: c.label });
+  const lieu = c.position.lieu;
+  const route = ordre.verbe === 'deplacer' ? routesAPied(s, lieu).find((r) => r.id === ordre.route) : undefined;
+  if (route && !planDeMarche(s, compagnie, route, lieu)) return t('tour.refus.sansPlan', { compagnie: c.label });
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');
 }
 
@@ -121,8 +147,8 @@ export const ordresOfferts = (s: Jeu, compagnie: IdDeCompagnie): GesteFermable[]
   ordresPossibles(s, compagnie).map((ordre) => ({ geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre) }));
 
 /** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre qui tient la main
- *  (`surfaceTientLaMain`), tour déjà révélé, ou la compagnie du groupe sur la carte avec un membre vivant (garde du lot A,
- *  plan § 3.4) ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
+ *  (`surfaceTientLaMain`), tour déjà révélé, la compagnie du groupe sur la carte avec un membre vivant (garde du lot A,
+ *  plan § 3.4), ou une compagnie dont l'ordre de marche n'a plus de plan (`marcheOrdonnee`) ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
 function refusDeResoudreLeTour(s: Jeu): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -130,7 +156,13 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
   if (surfaceTientLaMain(s)) return t('tour.refus.mainTenue');
   if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
-  return groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe) ? t('tour.refus.groupeSurLaCarte') : null;
+  if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe)) return t('tour.refus.groupeSurLaCarte');
+  const { ordres } = s.tourDeCampagne!;
+  const sansPlan = s.compagnies.find((c) => {
+    const ordre = ordres[c.id];
+    return ordre && marcheOrdonnee(s, c.id, ordre)?.plan === null;
+  });
+  return sansPlan ? t('tour.refus.ordreSansPlan', { compagnie: sansPlan.label }) : null;
 }
 
 /** L'offre de résoudre le tour (`resoudreLeTour`) : son refus, `refusDeResoudreLeTour`. PUR. */
@@ -188,8 +220,8 @@ export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Rencon
   });
 }
 
-const designeLaCompagnie = (s: Jeu, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
-const designeLeLieu = (s: Jeu, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
+const designeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
+const designeLeLieu = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
 const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
@@ -215,7 +247,8 @@ function donnerLesOrdresDeLIA(get: Get): void {
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui marche pose son trajet, son arrivée lue sur le
- *  devis de sa marche à pied (`devisDeTrajet`, son effectif vivant, chaque jour entamé comptant 24 h), et prend la route. */
+ *  plan de sa marche (`marcheOrdonnee`, que `refusDeResoudreLeTour` et `refusDOrdonner` garantissent, chaque jour entamé
+ *  comptant 24 h), et prend la route. */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -223,11 +256,10 @@ function revelerEtPartir(get: Get, set: Set): void {
     const ordre = ordres[id];
     if (!ordre) continue;
     journaliser(get, { genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers) });
-    const depuis = compagnieParId(s, id)?.position;
-    const route = ordre.verbe === 'deplacer' ? s.worldMap?.routes.find((r) => r.id === ordre.route) : undefined;
-    if (ordre.verbe !== 'deplacer' || !route || !depuis) continue;
-    const plan = devisDeTrajet(s, effectifDeLaCompagnie(s, id).filter((h) => !h.dead), route, depuis.lieu, 'pied').plan;
-    if (!plan) continue;
+    const marche = marcheOrdonnee(s, id, ordre);
+    if (ordre.verbe !== 'deplacer' || !marche) continue;
+    const { route, depuis } = marche;
+    const plan = garanti(marche.plan, id, 'plan de la marche ordonnée');
     const arrivee = debut + (plan.days - 1) * MINUTES_PER_DAY + Math.round(plan.hoursLastDay * 60);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, arrivee } } }));
     deplacer(get, set, id, null);
@@ -252,8 +284,138 @@ function reprendreLeTour(get: Get, set: Set): void {
     journaliser(get, { genre: 'rencontre', numero, lieu: designeLeLieu(s, r.lieu), camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] });
   }
   if (rencontres.length) return avecLeTour(set, (tour) => ({ ...tour, rencontres }));
+  cloreLeTour(get, set);
+}
+
+/** Étape 6, la clôture du tour : numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage. */
+function cloreLeTour(get: Get, set: Set): void {
+  const numero = get().tourDeCampagne!.numero;
   avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
   journaliser(get, { genre: 'cloture', numero });
+}
+
+/** Ce qu'une rencontre jouée dans sa partie dérivée rend au monde (`rendreLaRencontre`) : son lieu et son tour, son issue
+ *  lue au camp du groupe, les compagnies de ses deux camps telles qu'elle les laisse, les possessions de leurs membres et
+ *  son journal. */
+export interface RapportDeRencontre {
+  lieu: RefDeLieu;
+  numero: number;
+  issue: 'victoire' | 'defaite' | 'impasse';
+  compagnies: Compagnie[];
+  possessions: Possession[];
+  journal: EntreeDuJournal[];
+}
+
+const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => [...r.camps[0], ...r.camps[1]];
+const idsDesMembres = (c: Compagnie): string[] => c.reserve.map((m) => m.heros.id);
+const membresDe = (compagnies: readonly Compagnie[]): ReadonlySet<string> => new Set(compagnies.flatMap(idsDesMembres));
+
+/** La partie dérivée de la première rencontre en attente de la sauvegarde du monde `monde` : sans scène ni journal, sa
+ *  compagnie du groupe vide et hors carte, ses seules compagnies de la rencontre et les possessions de leurs membres, son
+ *  tour réduit à cette rencontre, et le tirage du flux dérivé du tour à son lieu (`fluxDerive`). PUR. */
+export function partieDeLaRencontre(monde: SaveGame): SaveGame {
+  const { data } = monde;
+  const tour = garanti(data.tourDeCampagne, 'tourDeCampagne', 'tour de la partie du monde');
+  const rencontre = garanti(tour.rencontres[0], tour.numero, 'rencontre en attente du tour');
+  const ids = new Set(compagniesDe(rencontre));
+  const compagnies = data.compagnies.flatMap((c) => (c.id === data.compagnieDuGroupe ? [{ ...c, reserve: [], position: null }] : ids.has(c.id) ? [c] : []));
+  const membres = membresDe(compagnies);
+  const deLaRencontre = <T>(par: Partial<Record<IdDeCompagnie, T>>) => Object.fromEntries(Object.entries(par).filter(([id]) => ids.has(id)));
+  return {
+    ...monde,
+    sceneLabel: designeLeLieu(data, rencontre.lieu).nom,
+    data: {
+      ...data, scene: null, party: [], journal: [], compagnies,
+      possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
+      tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
+    },
+    tirage: fluxDerive(tour.graine, tour.numero, cleDuNoeud(rencontre.lieu)).graine(),
+  };
+}
+
+/** Le rapport de la rencontre jouée dans la partie dérivée `partie` (`partieDeLaRencontre`), d'issue `issue` : son lieu
+ *  et son tour, les compagnies de ses camps, les possessions de leurs membres et son journal. PUR. */
+export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'possessions' | 'journal'>, issue: RapportDeRencontre['issue']): RapportDeRencontre {
+  const tour = garanti(partie.tourDeCampagne, 'tourDeCampagne', 'tour de la partie dérivée');
+  const rencontre = garanti(tour.rencontres[0], tour.numero, 'rencontre de la partie dérivée');
+  const compagnies = compagniesDe(rencontre).map((id) => garanti(compagnieParId(partie, id), id, 'compagnie de la rencontre'));
+  const membres = membresDe(compagnies);
+  return {
+    lieu: rencontre.lieu, numero: tour.numero, issue, compagnies,
+    possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
+  };
+}
+
+const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
+/** `a` et `b` portent les mêmes ids, chacun autant de fois (multiensembles). */
+const memesIds = (a: readonly string[], b: readonly string[]): boolean => {
+  const [x, y] = [[...a].sort(), [...b].sort()];
+  return x.length === y.length && x.every((id, i) => id === y[i]);
+};
+
+/** Refus de `rendreLaRencontre`, appel de l'hôte (`Partie.rendreLaRencontre`) : aucun tour déclaré, en combat, sous une
+ *  fenêtre qui tient la main, aucune rencontre en attente, un rapport d'un autre lieu ou d'un autre tour que la première,
+ *  d'autres compagnies que les siennes, une compagnie dont la réserve rendue ne porte pas exactement ses membres (un membre
+ *  passé d'une compagnie à l'autre ou en double compris), ou une possession d'un autre propriétaire ; `null` : le rapport
+ *  est rendu. PUR. */
+function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): string | null {
+  const sansTour = refusSansTour(s);
+  if (sansTour) return sansTour;
+  if (s.battle) return t('tour.refus.enCombat');
+  if (surfaceTientLaMain(s)) return t('tour.refus.mainTenue');
+  const rencontre = s.tourDeCampagne!.rencontres[0];
+  if (!rencontre) return t('tour.refus.sansRencontre');
+  if (rapport.numero !== s.tourDeCampagne!.numero || !memeLieu(rapport.lieu, rencontre.lieu)) return t('tour.refus.autreRencontre');
+  const ids = compagniesDe(rencontre);
+  if (!memesIds(rapport.compagnies.map((c) => c.id), ids)) return t('tour.refus.autresCompagnies');
+  if (rapport.compagnies.some((c) => !memesIds(idsDesMembres(c), idsDesMembres(compagnieParId(s, c.id)!)))) return t('tour.refus.autresMembres');
+  const membres = membresDe(rapport.compagnies);
+  return rapport.possessions.every((p) => membres.has(p.ownerId)) ? null : t('tour.refus.autrePossession');
+}
+
+/** La prise du lieu de la rencontre `r` à l'issue `issue` : si son tenant est une faction du camp vaincu, ou personne, la
+ *  faction de la première compagnie du camp vainqueur devient son tenant (op `changerDeTenant`), fait `prise` au journal ;
+ *  une impasse ne prend rien. Valeur maison du tour, plan § 3.8. */
+function prendreLeLieu(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeRencontre['issue']): void {
+  if (issue === 'impasse') return;
+  const [vainqueur, vaincu] = issue === 'victoire' ? r.camps : [r.camps[1], r.camps[0]];
+  const s = get();
+  const faction = compagnieParId(s, vainqueur[0])?.faction;
+  const tenant = tenantDe(s, r.lieu);
+  const tenuParLeVaincu = tenant === null || vaincu.some((id) => {
+    const f = compagnieParId(s, id)?.faction;
+    return f !== undefined && memeTenant(tenant, { faction: { id: f } });
+  });
+  if (faction === undefined || !tenuParLeVaincu) return;
+  const lieu = { lieu: { id: r.lieu.lieu }, ...(r.lieu.etablissement ? { etablissement: { id: r.lieu.etablissement } } : {}) };
+  jouerLesOpsDuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }], { rng: battleRng(), referent: () => undefined, heros: () => [] });
+  const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
+  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get(), r.lieu), tenant: { id: faction, nom } });
+}
+
+/** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la
+ *  réserve de ses compagnies (jamais leur position ni leur faction) et les possessions de leurs membres remplacées, le
+ *  compteur d'ids avancé au-delà des ids portés (`marquerLesIdsPortes`), son journal ajouté, son issue journalisée, la
+ *  rencontre retirée, la prise du lieu (`prendreLeLieu`), puis la clôture du tour quand aucune n'attend plus. Rend le
+ *  refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu. */
+export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): string | null {
+  const refus = refusDeRendreLaRencontre(get(), rapport);
+  if (refus) return refus;
+  const { numero, rencontres: [rencontre] } = get().tourDeCampagne!;
+  const rendues = new Map(rapport.compagnies.map((c) => [c.id, c.reserve]));
+  const membres = membresDe(rapport.compagnies);
+  set((s: Jeu) => ({
+    compagnies: s.compagnies.map((c) => (rendues.has(c.id) ? { ...c, reserve: rendues.get(c.id)! } : c)),
+    possessions: [...s.possessions.filter((p) => !membres.has(p.ownerId)), ...rapport.possessions],
+  }));
+  get().marquerLesIdsPortes(rapport);
+  if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
+  const vainqueurs = rapport.issue === 'impasse' ? null : rencontre.camps[rapport.issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
+  journaliser(get, { genre: 'issue', numero, lieu: designeLeLieu(get(), rencontre.lieu), vainqueurs });
+  avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
+  prendreLeLieu(get, set, rencontre, rapport.issue);
+  if (!get().tourDeCampagne!.rencontres.length) cloreLeTour(get, set);
+  return null;
 }
 
 export function creerActionsDuTourDeCampagne(get: Get, set: Set) {

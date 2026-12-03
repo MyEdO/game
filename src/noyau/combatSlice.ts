@@ -314,7 +314,7 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { compagnieParId, membreParId } from './compagnies';
+import { compagnieParId, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -1801,22 +1801,19 @@ export function createCombatSlice(get: Get, set: Set) {
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
       const { scene, party, partyPos } = get();
-      if (!scene || refusDeLancerLeCombat(get(), encounterId, opts?.adversaire)) return;
+      const camps = opts?.camps;
+      if (!scene || refusDeLancerLeCombat(get(), encounterId, camps)) return;
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une
       // cascade active (ex. un abordage déclenché par l'applier d'une étape de voyage) la PARQUE au
       // lieu de la perdre au `resetFields('combatStart')` ci-dessous — jamais un cas spécial « mer ».
       suspendActiveCascade(get, set);
-      // Placer les héros près de leur position de groupe, les ennemis selon l'encounter.
-      // Couture d'ENTRÉE (`entreeEnRencontre`, #2312) ; on n'instancie pas les morts/éjectés.
-      const livingParty = party.filter((h) => !h.dead && !h.outOfRencontre);
       // Les cases des membres de la rencontre ne reçoivent aucun héros (`formationDeCombat`).
       const prises = new Set((enc.members ?? []).flatMap((m) => {
         const ent = scene.entities.find((e) => e.id === m.entityId.id);
         return ent?.pos ? [tileKey(ent.pos.x, ent.pos.y, ent.z ?? 0)] : [];
       }));
-      const formation = formationDeCombat(scene, partyPos, livingParty.length, prises);
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif);
       const sortieALEntree: Applique = [];
@@ -1830,16 +1827,25 @@ export function createCombatSlice(get: Get, set: Set) {
         for (const rw of c.weapons.filter((w) => w.type === 'distance')) loadWeapon(resolveTrapping, c, rw);
         return c;
       };
-      const heroes = livingParty.map((h, i) => entree(h, { pos: formation[i] }));
-      // La compagnie adverse (#5252, D3 de #5199) : ses membres en camp ennemi, formés à l'ancre de la rencontre.
-      const adverse = opts?.adversaire;
-      const reserveAdverse = adverse ? garanti(compagnieParId(get(), adverse.compagnie), adverse.compagnie, 'compagnie adverse').reserve.map((m) => m.heros) : [];
-      const casesAdverses = adverse
-        ? formationDeCombat(scene, garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'), adverse.membres.length,
-          new Set([...prises, ...formation.map((p) => tileKey(p.x, p.y, p.z ?? 0))]))
+      // Les héros engagés des compagnies `liste`, pris à leur réserve (#5252, D3 de #5199 ; MyEdO/game#5753).
+      const engages = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie, membres }) => {
+        const reserve = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie engagée').reserve;
+        return membres.map((id) => garanti(reserve.find((m) => m.heros.id === id)?.heros, id, 'membre engagé'));
+      });
+      // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
+      // depuis `depart` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
+      const former = (heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt): Combatant[] => {
+        const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
+        const cases = formationDeCombat(scene, depart, vivants.length, prises);
+        for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
+        return vivants.map((h, i) => entree(h, { kind, pos: cases[i] }));
+      };
+      // Le camp du groupe, au départ de la scène : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
+      // l'ancre de la rencontre.
+      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', partyPos);
+      const adverses = camps
+        ? former(engages(camps.adverses), 'ennemi', garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'))
         : [];
-      const adverses = (adverse?.membres ?? []).map((id, i) =>
-        entree(garanti(reserveAdverse.find((h) => h.id === id), id, 'membre adverse'), { kind: 'ennemi', pos: casesAdverses[i] }));
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),

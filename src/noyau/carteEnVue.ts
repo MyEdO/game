@@ -29,7 +29,7 @@ import {
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { decorDuPlan, symboleDuMotif, type DecorDuPlan } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
-import { devisDeTrajet, refusDeDepart } from './travelFlow';
+import { devisDeTrajet, hoursTravelledToday, refusDeDepart } from './travelFlow';
 import { condCtx } from './bourseFlow';
 import { partyFullyMounted } from '../engine/mountTravel';
 import { distanceDeRoute, travelModeLabels, type Distance, type TravelMode } from '../engine/travel';
@@ -174,7 +174,7 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
       mode: modeEnVue(mode),
       geste: { verbe: 'partirEnVoyage', args: [route.id, mode] },
       refus: refusDeDepart(s, route.id, mode),
-      jours: devisDeTrajet(s, s.party, route, ici.id, mode).plan?.days ?? null,
+      jours: devisDeTrajet(s, s.party, hoursTravelledToday(s), route, ici.id, mode).plan?.days ?? null,
     })),
   }));
 }

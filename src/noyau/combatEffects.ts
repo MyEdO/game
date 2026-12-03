@@ -226,7 +226,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, refusAutreLieu, refusEnRoute, type AdversaireDuCombat } from './compagnies';
+import { compagnieParId, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
@@ -1868,34 +1868,46 @@ export function refusDOuvrirLeFlow(s: Jeu, flow: Flow): string | null {
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
 
-/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous l'adversaire nommé `adversaire` : la scène n'a
- *  pas cette rencontre ; la rencontre à `adversaire` sans adversaire nommé, ou l'inverse ; une compagnie inconnue, ou
- *  celle du groupe ; la compagnie du groupe en route, une compagnie qui ne se tient pas au même lieu que celle du groupe ;
- *  un membre hors de sa réserve, en double ou mort ; aucun membre, ou plus que `tailleDuGroupe`.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 */
+/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
+ *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
+ *  nommé avec un groupe engagé (`party`) ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
+ *  compagnie inconnue ou nommée deux fois ; sans camp du groupe, la compagnie du groupe nommée, en route, ou une compagnie
+ *  qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au lieu de la première nommée ; une compagnie
+ *  qui n'engage aucun membre ; un membre hors de sa réserve, en double ou mort.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 */
 export function refusDeLancerLeCombat(
-  s: Pick<Jeu, 'scene' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan'>,
+  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan'>,
   encounterId: string,
-  adversaire?: AdversaireDuCombat,
+  camps?: CampsDeLaRencontre,
 ): string | null {
   const rencontre = rencontreDeLaScene(s, encounterId);
   if (!rencontre) return t('combat.refus.rencontreInconnue', { id: encounterId });
-  if (!adversaire) return rencontre.adversaire ? t('combat.refus.adversaireAttendu', { id: encounterId }) : null;
+  if (!camps) return rencontre.adversaire ? t('combat.refus.adversaireAttendu', { id: encounterId }) : null;
   if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
-  const compagnie = compagnieParId(s, adversaire.compagnie);
-  if (!compagnie) return t('combat.refus.compagnieInconnue', { id: adversaire.compagnie });
-  if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
-  const ailleurs = refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
-  if (ailleurs) return ailleurs;
-  if (!adversaire.membres.length) return t('combat.refus.adversaireVide');
-  if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
+  const { groupe, adverses } = camps;
+  if (!adverses.length || groupe?.length === 0) return t('combat.refus.campSansCompagnie');
+  if (groupe && s.party.length) return t('combat.refus.groupeEngage');
+  const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
+  if (!groupe && nombre > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: nombre, max: s.tailleDuGroupe });
+  const nommees = [...(groupe ?? []), ...adverses];
+  const vues = new Set<string>();
   const vus = new Set<string>();
-  for (const id of adversaire.membres) {
-    const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
-    if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
-    if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
-    if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
-    vus.add(id);
+  for (const engagee of nommees) {
+    const compagnie = compagnieParId(s, engagee.compagnie);
+    if (!compagnie) return t('combat.refus.compagnieInconnue', { id: engagee.compagnie });
+    if (vues.has(compagnie.id)) return t('combat.refus.compagnieEnDouble', { nom: compagnie.label });
+    vues.add(compagnie.id);
+    if (!groupe && compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
+    const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
+    if (ailleurs) return ailleurs;
+    if (!engagee.membres.length) return t('combat.refus.compagnieSansMembre', { nom: compagnie.label });
+    for (const id of engagee.membres) {
+      const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
+      if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
+      if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
+      if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
+      vus.add(id);
+    }
   }
   return null;
 }

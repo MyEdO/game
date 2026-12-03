@@ -20,11 +20,18 @@ export const ID_DE_LA_COMPAGNIE_DU_GROUPE: IdDeCompagnie = 'compagnie-du-groupe'
 /** Ce qu'une lecture des compagnies lit de l'état. */
 export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
 
-/** La compagnie qui tient le camp adverse d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
+/** Une compagnie engagée dans un camp d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
  *  engage. #5252, D3 de #5199 */
 export interface AdversaireDuCombat {
   compagnie: IdDeCompagnie;
   membres: readonly IdDeHerosPlace[];
+}
+
+/** Les camps de compagnies d'une rencontre à `adversaire` (`lancerLeCombat`) : `groupe`, les compagnies du camp du groupe,
+ *  absent quand ce camp est le groupe engagé (`party`) ; `adverses`, celles du camp adverse. MyEdO/game#5753 */
+export interface CampsDeLaRencontre {
+  groupe?: readonly AdversaireDuCombat[];
+  adverses: readonly AdversaireDuCombat[];
 }
 
 /** La compagnie d'id `id` de `s`. */

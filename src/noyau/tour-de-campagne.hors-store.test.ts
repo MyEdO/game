@@ -216,6 +216,17 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
+  it('`resoudreLeTour` est refusé quand la marche ordonnée par un siège n’a plus de plan, en nommant la compagnie', () => {
+    const { o, h } = partieDuTour();
+    try {
+      expect(ordonnerAuSiege(o, h, marche(2, C)).issue).toBe('appliquee');
+      o.partie.etat().renvoyerLeHeros('h1');
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.ordreSansPlan', { compagnie: 'Errants' }));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('l’ouverture refuse un réglage d’une durée nulle, ou dont la scène d’un lieu ne porte pas la rencontre', () => {
     const ouvrir = (reglage: ReglageDuTour, scenes: Scene[]) => ouvrirAuGroupe(ENTREES, jeu(reglage), () => {}, 0, {
       campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carte(), screen: 'campaign',
