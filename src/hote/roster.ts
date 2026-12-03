@@ -102,7 +102,7 @@ export function engagerLeHeros(
   const refus = refusDEngagement(etat, d, heroId);
   if (refus) return { refus };
   const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
-  const entree = engagement(d, idDuRoster, edite && idDeRosterDuHeros(chargerLeRoster(stockage), edite));
+  const entree = engagement(d, idDuRoster, edite && idDeRosterDuHeros(chargerLeRoster(stockage), edite), etat.catalogue);
   ajouterAuRoster(stockage, entree);
   return { intention: intentionDEngagement(d, { idDeLEntree: entree.hero.id, heroId }) };
 }

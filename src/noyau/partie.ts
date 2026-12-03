@@ -316,9 +316,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     },
     tirerUnBrouillon: () => {
       brancheePour('tirerUnBrouillon');
-      const { graine, rang } = get().suiteDesBrouillons;
+      const { suiteDesBrouillons: { graine, rang }, catalogue } = get();
       set({ suiteDesBrouillons: { graine, rang: rang + 1 } });
-      return brouillonDeLaPartie(graine, rang);
+      return brouillonDeLaPartie(graine, rang, catalogue);
     },
     recomposer: (catalogue) => {
       brancheePour('recomposer');
