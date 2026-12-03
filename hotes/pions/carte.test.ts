@@ -5,7 +5,7 @@ import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type 
 
 type Lieu = MondeAMontrer['lieux'][number];
 /** Un lieu du plan mis en page, sans symbole, cartouche, nom posé ni ligne sauf `marque`. */
-const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, trajets: [], etiquette: null, apparition: null, lignes: [], ...marque });
+const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, lignes: [], ...marque });
 /** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
  *  gué jamais nommé ; la tour sous son symbole, nommée dessous en cartouche de ville au deuxième ; le fort sous le même
  *  symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de capitale dès le

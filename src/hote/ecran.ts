@@ -14,6 +14,7 @@ import {
   CADRE,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
+  EMPRISE_ENTIERE,
   testSkillLabel,
   DESSINS_DES_PARTS,
   findSpellById,
@@ -74,7 +75,9 @@ import {
   type IconId,
   type IdDeCouche,
   type LieuDuPlan,
+  type LieuMisEnPage,
   type PlanDeLaCarte,
+  type PlanMisEnPage,
   type FicheDuPorteur,
   type GesteAChoix,
   type GesteDuNoyau,
@@ -96,7 +99,7 @@ import {
 } from '../noyau/index';
 import { elision, estUneCle, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { ordreEnVue, type Projection } from './projection';
+import { etiquetteAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
 import { libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
@@ -525,43 +528,53 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
 }
 
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes avec ses jours de
- *  route, fermé avec sa raison. Le même élément part du lieu (`ecranDuLieu`) et de la carte (`trajetsDeLaCarte`). */
+ *  route, fermé avec sa raison (`trajetEnEntite`). */
 const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
   valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), m.geste, m.refus)),
 });
 
 /** Le lieu `l` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui : sa position,
- *  son symbole, et le rang du cartouche de son nom quand il porte un nom. */
-const pointDuLieu = (l: LieuDuPlan, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
+ *  son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, son nom posé au premier niveau
+ *  (`etiquetteAuNiveau`) et ses lignes quand il porte un nom, aucun sinon. */
+const pointDuLieu = (l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
   type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
   ...(l.symbole && { symbole: l.symbole }),
   ...(l.bandeau && nom && { bandeau: l.bandeau }),
+  ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null, lignes: nom ? l.lignes : [] }),
 });
 
-/** La largeur sur la hauteur du cadre d'un plan de la carte du monde (`CADRE`). */
-const RAPPORT_DE_LA_CARTE = CADRE.w / CADRE.h;
+/** Le cadre d'un plan de la carte du monde (`CADRE`), ce qu'il en montre et la typographie de ses noms : ceux que le
+ *  noyau met en page (`PlanMisEnPage`), sinon le cadre entier, chaque nom sous son point. */
+const miseEnPageDeLaCarte = (plan: PlanDeLaCarte | PlanMisEnPage): Pick<Plan, 'cadre' | 'emprise' | 'noms'> => ('emprise' in plan
+  ? { cadre: plan.cadre, emprise: plan.emprise, noms: { corps: plan.corps, interligne: plan.interligne, halo: plan.halo } }
+  : { cadre: { w: CADRE.w, h: CADRE.h }, emprise: EMPRISE_ENTIERE, noms: null });
 
 /** Le plan de la carte en élément : chaque lieu à sa place (`pointDuLieu`), celui du groupe en `alerte`, chaque route
- *  qui part d'ici en `reussite`, et son décor ; sous chaque lieu, `sous`. */
-export const planDeLaCarte = (id: string, plan: PlanDeLaCarte, sous: (l: LieuDuPlan) => Element[]): Plan => ({
+ *  qui part d'ici en `reussite`, et son décor, à sa mise en page (`miseEnPageDeLaCarte`). */
+export const planDeLaCarte = (id: string, plan: PlanDeLaCarte | PlanMisEnPage): Plan => ({
   type: 'plan', id,
-  points: plan.lieux.map((l) => pointDuLieu(l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', sous(l))),
+  points: plan.lieux.map((l) => pointDuLieu(l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', [])),
   traits: plan.routes.map((r) => ({ id: r.route, de: r.de, vers: r.vers, ton: r.depuisIci ? 'reussite' : 'neutre' })),
-  rapport: RAPPORT_DE_LA_CARTE,
+  ...miseEnPageDeLaCarte(plan),
   symbole: plan.symbole,
   decor: plan.decor,
   esquisse: null,
   surligne: null,
 });
 
-/** La carte du monde ouverte (`Projection.carte`) : son plan (`planDeLaCarte`), sous chaque lieu le départ de chaque trajet
- *  qui y mène (`departDuTrajet`) ; puis la reprise d'un voyage interrompu. */
+/** Un trajet qui part d'ici en entité `trajet/<route>` : sa destination et son départ (`departDuTrajet`). Le même
+ *  élément part du lieu (`ecranDuLieu`) et de la carte (`trajetsDeLaCarte`). */
+const trajetEnEntite = (tr: TrajetEnVue): Entite => ({ type: 'entite', id: `trajet/${tr.route}`, ton: 'neutre', nom: tr.vers, elements: [departDuTrajet(tr)] });
+
+/** La carte du monde ouverte (`Projection.carte`) : son plan (`planDeLaCarte`), hors de lui chaque trajet qui part
+ *  d'ici (`trajetEnEntite`) ; puis la reprise d'un voyage interrompu. */
 function trajetsDeLaCarte(p: Projection): Element[] {
   const c = p.carte;
   if (!c) return [];
   return [
-    planDeLaCarte('carte/plan', c.plan, (l) => l.trajets.map(departDuTrajet)),
+    planDeLaCarte('carte/plan', c.plan),
+    ...c.trajets.map(trajetEnEntite),
     ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre, null)] : []),
   ];
 }
@@ -578,7 +591,7 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
   return [
     ligne('lieu/date', jourImperial(p.temps.date)),
     ...(l.prose ? [ligne('lieu/description', l.prose)] : []),
-    planDeLaCarte('lieu/plan', l.plan, () => []),
+    planDeLaCarte('lieu/plan', l.plan),
     boutonDeGeste('lieu/carte', l.carte.libelle, l.carte.geste, l.carte.refus),
     ...(l.services.length || l.pointsDInteret.length ? [ligne('lieu/services', t('ecran.lieu.services'))] : []),
     ...l.services.map((svc): Entite => ({
@@ -594,7 +607,7 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
       type: 'entite', id: `poi/${id}`, ton: 'neutre', nom, elements: [boutonDeGeste(g.id, g.libelle, g.geste, g.refus)],
     })),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
-    ...l.trajets.map((tr): Entite => ({ type: 'entite', id: `trajet/${tr.route}`, ton: 'neutre', nom: tr.vers, elements: [departDuTrajet(tr)] })),
+    ...l.trajets.map(trajetEnEntite),
   ];
 }
 
@@ -904,11 +917,11 @@ function friseDuVoyage(v: Voyage): Plan {
   const nuit: Icone = { type: 'icone', id: 'nuit', icone: 'voyage/nuit-passee' };
   const faits = [point('depart', v.de, 0, 'neutre'), ...v.journees.map((j, i) => point(`nuit/${i}`, '', j.jusqua, 'neutre', [nuit])), point('ici', '', v.fait, 'reussite')];
   const points = [...faits, point('arrivee', v.vers, v.km, 'neutre')];
-  return { type: 'plan', id: 'voyage/frise', rapport: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
+  return { type: 'plan', id: 'voyage/frise', cadre: null, emprise: EMPRISE_ENTIERE, noms: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
 }
 
-/** La carte du trajet, en plan : chaque lieu que la carte montre, nommé s'il est le départ ou l'arrivée du trajet,
- *  l'arrivée en `reussite`, chaque route
+/** La carte du trajet, en plan mis en page sur ses deux bouts : chaque lieu que la carte montre, nommé s'il est le
+ *  départ ou l'arrivée du trajet, l'arrivée en `reussite`, chaque route
  *  en `neutre` ; quand elle montre les deux bouts du trajet, là où est le groupe sur sa route (`ici`, en `alerte`) et
  *  la part faite de cette route en `alerte` ; le décor de la carte. */
 function carteDuVoyage(v: Voyage): Plan {
@@ -918,12 +931,12 @@ function carteDuVoyage(v: Voyage): Plan {
   const nom = (id: string) => (id === v.depart ? v.de : id === v.arrivee ? v.vers : '');
   const lieux = v.carte.lieux.map((l) => pointDuLieu(l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
   const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, ton: 'neutre' as const }));
-  if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, rapport: RAPPORT_DE_LA_CARTE, symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
+  if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, ...miseEnPageDeLaCarte(v.carte), symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
   return {
     type: 'plan', id: 'voyage/carte',
     points: [...lieux, { type: 'point', id: 'ici', nom: '', x: de.x + (vers.x - de.x) * part, y: de.y + (vers.y - de.y) * part, ton: 'alerte', elements: [] }],
     traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', ton: 'alerte' }],
-    rapport: RAPPORT_DE_LA_CARTE,
+    ...miseEnPageDeLaCarte(v.carte),
     symbole: v.carte.symbole,
     decor: v.carte.decor,
     esquisse: null,

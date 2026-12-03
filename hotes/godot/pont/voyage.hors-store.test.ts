@@ -1,6 +1,6 @@
 /**
  * LE VOYAGE PAR LE PONT (#3328) : « Voyage & temps long » joué comme Godot le joue. La carte du monde s'ouvre depuis
- * l'exploration ; son plan pose chaque lieu, et sous chaque destination le départ de son trajet, sa longueur et ses
+ * l'exploration ; son plan pose chaque lieu, et hors de lui chaque trajet qui part d'ici, sa longueur et ses
  * modes de voyage avec leurs jours de route (`carteEnVue`) ; un mode part, les journées et les haltes passent, et le récit dit l'issue du trajet (`recitEnVue`). À
  * l'arrivée, l'écran du lieu tient la main (`lieuEnVue`) : ses services et ses trajets ; « Explorer » entre dans sa scène.
  */
@@ -9,6 +9,7 @@ import { departDeLaCarte, drainer, suiteDe, table, gestesDessines } from './pont
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
+import { etiquetteAuNiveau } from '../../../src/hote/projection';
 import type { Bouton, Choix, Element, Entite, Ligne, Plan } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
 
@@ -16,8 +17,8 @@ import type { Pont, Suite } from './pont';
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
 
-/** Une partie neuve du scénario `voyage`, son entrée passée. */
-function partie() {
+/** Une partie neuve du scénario `scenario`, son entrée passée. */
+function partie(scenario = 'voyage') {
   const { pont, appel, stockage } = table();
   ouvert = pont;
   /** Joue le geste que l'Entrée jouerait, ou le premier bouton ouvert, tant qu'une fenêtre autre que `jusqua` tient la
@@ -32,7 +33,7 @@ function partie() {
     return suite;
   };
   const jouer = (b: Bouton, jusqua?: string): Suite => avancer(drainer(appel, appel('jouer', b.jeu)).suite, jusqua);
-  return { jouer, appel, stockage, suite: avancer(drainer(appel, appel('demarrer', { scenario: 'voyage', graine: 7 })).suite) };
+  return { jouer, appel, stockage, suite: avancer(drainer(appel, appel('demarrer', { scenario, graine: 7 })).suite) };
 }
 
 const parId = (elements: readonly Element[]) => Object.fromEntries(elements.map((e) => [e.id, e]));
@@ -41,20 +42,20 @@ const carte = (suite: Suite): Bouton => suite.vue.zones['exploration.gestes'].fi
 const mode = (suite: Suite, route: string, m: string): Bouton => departDeLaCarte(suite.vue, route).valeurs.find((b) => b.id === m)!;
 
 describe('le voyage par le pont', () => {
-  it('la carte du monde : chaque lieu au plan, et sous chaque destination son trajet, sa longueur et ses modes avec leurs jours de route', () => {
+  it('la carte du monde : chaque lieu au plan, et hors de lui chaque trajet, sa longueur et ses modes avec leurs jours de route', () => {
     const p = partie();
     expect(carte(p.suite), 'la carte s’ouvre depuis l’exploration').toMatchObject({ refus: null });
     const suite = p.jouer(carte(p.suite), 'carteDuMonde');
     const corps = parId(suite.vue.zones['fenetre.corps']);
-    expect(Object.keys(corps), 'le plan seul : aucun trajet en liste à côté').toEqual(['carte/plan']);
     const plan = corps['carte/plan'] as Plan;
     expect(plan.points.filter((pt) => pt.bandeau).map((pt) => [pt.id, pt.nom, pt.bandeau]), 'la ville porte le cartouche de ville, la capitale le sien').toEqual([['p-bourg', 'Steinbruck', 'ville'], ['altdorf', 'Altdorf', 'capitale']]);
-    const departs = plan.points.map((pt) => [pt.nom, pt.ton, pt.elements.map((x) => [(x as Choix).libelle, (x as Choix).valeurs.map((b) => [b.libelle, b.refus])])]);
-    expect(departs, 'chaque lieu au plan, celui du groupe distingué, sous chaque destination un seul départ, sa distance et ses moyens ; la longue route ne part pas de Weiler').toEqual([
-      ['Weiler', 'alerte', []],
-      ['Federholz', 'neutre', [['24 km', [['À pied · 1 j', null]]]]],
-      ['Steinbruck', 'neutre', [['30 km', [['À pied · 2 j', null], ['Diligence · 1 j', null]]]]],
-      ['Altdorf', 'neutre', []],
+    expect(plan.points.map((pt) => [pt.nom, pt.ton, pt.elements]), 'chaque lieu au plan, celui du groupe distingué, rien sous lui').toEqual([
+      ['Weiler', 'alerte', []], ['Federholz', 'neutre', []], ['Steinbruck', 'neutre', []], ['Altdorf', 'neutre', []],
+    ]);
+    const departs = Object.values(corps).filter((e): e is Entite => e.id.startsWith('trajet/')).map((e) => [e.id, e.nom, e.elements.map((x) => [(x as Choix).libelle, (x as Choix).valeurs.map((b) => [b.libelle, b.refus])])]);
+    expect(departs, 'hors du plan, chaque trajet qui part d’ici, sa destination, sa distance et ses moyens ; la longue route ne part pas de Weiler').toEqual([
+      ['trajet/r-piste', 'Federholz', [['24 km', [['À pied · 1 j', null]]]]],
+      ['trajet/r-grandroute', 'Steinbruck', [['30 km', [['À pied · 2 j', null], ['Diligence · 1 j', null]]]]],
     ]);
     expect(departDeLaCarte(suite.vue, 'r-grandroute').valeurs.map((b) => b.jeu), 'chaque mode part sans cadence : la traversée prend les ordres par défaut, réglés en route').toEqual([
       { type: 'partirEnVoyage', args: ['r-grandroute', 'pied'] },
@@ -62,6 +63,27 @@ describe('le voyage par le pont', () => {
     ]);
     expect(plan.points.every((pt) => pt.x >= 0 && pt.x <= 1 && pt.y >= 0 && pt.y <= 1), 'chaque lieu dans le cadre du plan').toBe(true);
     expect(plan.traits.map((tr) => [tr.id, tr.ton]), 'chaque route, celles qui partent d’ici distinguées').toEqual([['r-piste', 'reussite'], ['r-grandroute', 'reussite'], ['r-longue', 'neutre']]);
+  });
+
+  it('la carte du monde de commerce-fluvial : pour le même état, le plan du pont et la page des pions reçoivent la même emprise, le même cadre, les mêmes corps et le même nom posé de chaque lieu au premier niveau', () => {
+    const p = partie('commerce-fluvial');
+    const suite = p.jouer(carte(p.suite), 'carteDuMonde');
+    const plan = parId(suite.vue.zones['fenetre.corps'])['carte/plan'] as Plan;
+    const monde = suite.vue.projection.monde!;
+    expect({ cadre: plan.cadre, emprise: plan.emprise, noms: plan.noms }).toEqual({ cadre: monde.cadre, emprise: monde.emprise, noms: { corps: monde.corps, interligne: monde.interligne, halo: monde.halo } });
+    expect(plan.points.map((pt) => [pt.id, pt.etiquette, pt.lignes])).toEqual(monde.lieux.map((l) => [l.id, etiquetteAuNiveau(l, 0), l.lignes]));
+    expect(plan.points.filter((pt) => pt.etiquette).length, 'des noms posés').toBeGreaterThan(0);
+  });
+
+  it('la carte du voyage de commerce-fluvial, de Grünburg à Altdorf : mise en page sur les deux bouts du trajet, chacun nommé', () => {
+    const p = partie('commerce-fluvial');
+    const ouverte = p.jouer(carte(p.suite), 'carteDuMonde');
+    const depart = departDeLaCarte(ouverte.vue, 'r-grunburg-altdorf').valeurs.find((b) => !b.refus)!;
+    const suite = drainer(p.appel, p.appel('jouer', depart.jeu)).suite;
+    const plan = (Object.values(suite.vue.zones).flat() as Element[]).find((e): e is Plan => e.id === 'voyage/carte')!;
+    const nommes = plan.points.filter((pt) => pt.nom);
+    expect(nommes.map((pt) => [pt.id, pt.nom, pt.etiquette !== null])).toEqual([['lieu/p-grunburg', 'Grünburg', true], ['lieu/p-altdorf', 'Altdorf', true]]);
+    expect(plan.emprise.largeur, 'l’emprise serrée sur les deux bouts, plus proche que celle de la carte du monde').toBeLessThan(suite.vue.projection.monde!.emprise.largeur / 1.5);
   });
 
   it('arriver : le récit dit l’arrivée, la route faite et la durée du voyage', () => {

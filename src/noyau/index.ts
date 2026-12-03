@@ -556,13 +556,17 @@ export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
+  EMPRISE_ENTIERE,
   carteEnVue,
   lieuDuPlan,
   mondeEnVue,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
+  type Etiquette,
   type LieuDuPlan,
+  type LieuMisEnPage,
+  type LigneSousLeNom,
   type PlanDeLaCarte,
   type PlanMisEnPage,
   type TenantEnVue,

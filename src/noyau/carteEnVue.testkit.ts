@@ -52,7 +52,7 @@ export function boitesAuNiveau(p: PlanMisEnPage, n: number) {
   return { symboles, textes };
 }
 
-/** Chaque faute du plan `p`, à chacun de ses niveaux : un texte hors du cadre, qui coupe un autre texte ou un symbole
+/** Chaque faute du plan `p`, à chacun de ses niveaux : un texte hors du cadre à un niveau qui rapproche la carte, qui coupe un autre texte ou un symbole
  *  (celui de son lieu compris), hors de l'emprise, un nom en cartouche hors de son ruban ou plus large à sa chasse que
  *  sa largeur, ou un symbole hors de l'emprise ; un lieu sans nom au niveau le plus fort. Un lieu porte son étiquette et
  *  son niveau d'apparition ensemble. */
@@ -70,7 +70,7 @@ export function fautesDuPlan(p: PlanMisEnPage): string[] {
           ...(t.cartouche && !contient(t.cartouche.ruban, t.cartouche.nom) ? [`z=${z} ${t.id} hors de son ruban`] : []),
           ...(t.cartouche && t.cartouche.naturelle > t.cartouche.nom.l ? [`z=${z} ${t.id} plus large que sa largeur dans son ruban`] : []),
           ...t.boites.flatMap((b) => [
-            ...(contient(cadre, b) ? [] : [`z=${z} ${t.id} hors du cadre`]),
+            ...(n === 0 || contient(cadre, b) ? [] : [`z=${z} ${t.id} hors du cadre`]),
             ...(contient(e, b) ? [] : [`z=${z} ${t.id} hors de l'emprise`]),
             ...textes.slice(i + 1).filter((o) => o.boites.some((ob) => coupe(ob, b))).map((o) => `z=${z} ${t.id} coupe le nom de ${o.id}`),
             ...p.lieux.filter((_, j) => coupe(symboles[j], b)).map((l) => `z=${z} ${t.id} coupe le symbole de ${l.id}`),

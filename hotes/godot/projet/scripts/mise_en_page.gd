@@ -102,7 +102,7 @@ const MONTEE_DU_FLOTTANT := 0.8
 const HAUTEUR_DES_MARQUES := 1.85
 const ECART_DES_MARQUES := 0.3
 const HAUTEUR_DU_VISUEL_DE_MARQUE := 0.9
-## La marge, en pixels, entre le bord d'un plan et ses points.
+## La marge, en pixels, entre le bord d'un plan et ses points, quand le noyau n'en donne pas l'emprise (`Plan.noms` nul).
 const MARGE_DU_PLAN := 28.0
 ## La marge (cases) dont le sol du hors-carte déborde le plateau de chaque côté, au-delà de toute brume.
 const MARGE_DU_HORS_CARTE := 400.0
@@ -110,9 +110,6 @@ const MARGE_DU_HORS_CARTE := 400.0
 const ENFOUISSEMENT_DU_HORS_CARTE := 0.02
 ## Les pixels de la texture d'un dessin par pixel d'écran : l'écran étire l'interface (`window/stretch`).
 const FINESSE_DE_DESSIN := 2.0
-## La largeur, en pixels, sous laquelle un symbole de plan ne descend pas : celle où le volume d'un motif (toits, tours,
-## rempart) se lit encore ; la fraction du plan la donne au-dessus.
-const SYMBOLE_LISIBLE := 28.0
 ## L'écart, en pixels, entre un point du plan et ce qui se pose sous lui.
 const ECART_SOUS_LE_POINT := 2.0
 ## Ce que la coupe d'un navire ôte (m) sous le plus bas des sols qu'un regard lui retire (`hauteur_de_coupe`) : le
@@ -1022,33 +1019,64 @@ static func echelle_de_motif_etire(etirement: Vector3, metres_par_case: float) -
 	return echelle_de_motif() * etirement * metres_par_case
 
 
-## Le point d'un plan de `taille` pixels où se pose un point placé en (`x`, `y`) de son cadre (0..1 sur chaque axe),
-## le cadre de `rapport` posé dans le plan (`coin_du_cadre_du_plan`).
-static func point_du_plan(taille: Vector2, x: float, y: float, rapport: float) -> Vector2:
-	return coin_du_cadre_du_plan(taille, rapport) + Vector2(x, y) * taille_du_cadre_du_plan(taille, rapport)
+## La largeur sur la hauteur, à l'écran, de l'emprise d'un plan (`Plan.emprise`), large de `largeur` et haute de
+## `hauteur` fractions de son cadre de `largeur_du_cadre` sur `hauteur_du_cadre` unités (`Plan.cadre`).
+static func rapport_de_l_emprise(largeur_du_cadre: float, hauteur_du_cadre: float, largeur: float, hauteur: float) -> float:
+	return largeur * largeur_du_cadre / (hauteur * hauteur_du_cadre)
 
 
-## La taille du cadre 0..1 d'un plan de `taille` pixels : le plan sans sa marge, et, de `rapport` non nul (la largeur
-## sur la hauteur du cadre, champ `rapport` du `Plan`), le plus grand cadre de ce rapport qui y tient.
-static func taille_du_cadre_du_plan(taille: Vector2, rapport: float) -> Vector2:
-	var libre := taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0
+## Le point d'un plan de `taille` pixels où se pose un point placé en (`x`, `y`) de son cadre (0..1 sur chaque axe) :
+## l'emprise de `rapport` (`rapport_de_l_emprise`, `0` : elle remplit le plan), de coin (`emprise_x`, `emprise_y`), large
+## de `emprise_l` et haute de `emprise_h` fractions du cadre, posée dans le plan à `marge` pixels de son bord au moins
+## (`coin_du_cadre_du_plan`).
+static func point_du_plan(taille: Vector2, x: float, y: float, rapport: float, marge: float, emprise_x: float, emprise_y: float, emprise_l: float, emprise_h: float) -> Vector2:
+	return coin_du_cadre_du_plan(taille, rapport, marge) + Vector2((x - emprise_x) / emprise_l, (y - emprise_y) / emprise_h) * taille_du_cadre_du_plan(taille, rapport, marge)
+
+
+## Les pixels d'une fraction de la largeur (`x`) et de la hauteur (`y`) du cadre d'un plan de `taille` pixels, son
+## emprise de `rapport` à `marge`, large de `emprise_l` et haute de `emprise_h` fractions (`point_du_plan`) : la taille à
+## l'écran du cadre 0..1 entier.
+static func echelle_du_plan(taille: Vector2, rapport: float, marge: float, emprise_l: float, emprise_h: float) -> Vector2:
+	return taille_du_cadre_du_plan(taille, rapport, marge) / Vector2(emprise_l, emprise_h)
+
+
+## La taille de l'emprise d'un plan de `taille` pixels : le plan sans sa `marge` de chaque côté, et, de `rapport` non
+## nul (la largeur sur la hauteur de l'emprise à l'écran, `rapport_de_l_emprise`), la plus grande de ce rapport qui y
+## tient.
+static func taille_du_cadre_du_plan(taille: Vector2, rapport: float, marge: float) -> Vector2:
+	var libre := taille - Vector2(marge, marge) * 2.0
 	if rapport == 0.0:
 		return libre
 	return Vector2(minf(libre.x, libre.y * rapport), minf(libre.y, libre.x / rapport))
 
 
-## Le coin haut-gauche du cadre 0..1 d'un plan de `taille` pixels, de `rapport` (`taille_du_cadre_du_plan`) : centré
-## dans le plan, à la marge du plan au moins.
-static func coin_du_cadre_du_plan(taille: Vector2, rapport: float) -> Vector2:
-	return (taille - taille_du_cadre_du_plan(taille, rapport)) / 2.0
+## Le coin haut-gauche de l'emprise d'un plan de `taille` pixels, de `rapport` à `marge` (`taille_du_cadre_du_plan`) :
+## centrée dans le plan, à sa marge au moins.
+static func coin_du_cadre_du_plan(taille: Vector2, rapport: float, marge: float) -> Vector2:
+	return (taille - taille_du_cadre_du_plan(taille, rapport, marge)) / 2.0
 
 
-## Le côté du symbole d'un point d'un plan dont le cadre (`taille_du_cadre_du_plan`) est large de `largeur_du_cadre_du_plan`
-## pixels : large de la fraction `symbole` de cette largeur, jamais moins que `SYMBOLE_LISIBLE`, haut à la proportion du
-## cadre de son dessin, de `largeur_du_cadre` sur `hauteur_du_cadre` unités.
+## L'écart du point `point` d'un plan de `largeur` sur `hauteur` pixels à son coin bas-droit.
+static func ecart_au_coin_oppose(largeur: float, hauteur: float, point: Vector2) -> Vector2:
+	return Vector2(largeur, hauteur) - point
+
+
+## Le rectangle `rect` rentré de `coin` pixels depuis son coin haut-gauche et de `fin` pixels depuis son coin bas-droit.
+static func rentre(rect: Rect2, coin: Vector2, fin: Vector2) -> Rect2:
+	return rect.grow_individual(-coin.x, -coin.y, -fin.x, -fin.y)
+
+
+## Le côté du symbole d'un point d'un plan dont le cadre 0..1 est large de `largeur_du_cadre_du_plan` pixels
+## (`echelle_du_plan`) : large de la fraction `symbole` de cette largeur, haut à la proportion du cadre de son dessin,
+## de `largeur_du_cadre` sur `hauteur_du_cadre` unités.
 static func cote_du_symbole(largeur_du_cadre_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> Vector2:
-	var largeur := maxf(SYMBOLE_LISIBLE, symbole * largeur_du_cadre_du_plan)
+	var largeur := symbole * largeur_du_cadre_du_plan
 	return Vector2(largeur, largeur * hauteur_du_cadre / largeur_du_cadre)
+
+
+## Le côté du carré qui tient le rond d'un point de plan de rayon `rayon`.
+static func cote_du_rond(rayon: float) -> Vector2:
+	return Vector2(rayon, rayon) * 2.0
 
 
 ## La demi-hauteur du symbole (`cote_du_symbole`) : ce que le composant posé sous le point laisse au-dessus de lui.
@@ -1061,16 +1089,16 @@ static func coin_du_centre(centre: Vector2, largeur: float, hauteur: float) -> V
 	return centre - Vector2(largeur, hauteur) / 2.0
 
 
-## La taille d'une pose du décor d'un plan : le côté `cote` de son symbole (`cote_du_symbole`) à son `echelle`.
+## La taille d'une pose du décor d'un plan : le côté `cote` de son symbole (`cote_du_symbole`) à son échelle.
 static func taille_de_la_pose(cote: Vector2, echelle: float) -> Vector2:
 	return cote * echelle
 
 
-## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan` au
-## même `rapport`, en `unites` par côté du cadre.
-static func point_sous_le_plan(largeur: float, hauteur: float, ou: Vector2, unites: float, rapport: float) -> Vector2:
+## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan` à la
+## même emprise, en `unites` par côté du cadre.
+static func point_sous_le_plan(largeur: float, hauteur: float, ou: Vector2, unites: float, rapport: float, marge: float, emprise_x: float, emprise_y: float, emprise_l: float, emprise_h: float) -> Vector2:
 	var taille := Vector2(largeur, hauteur)
-	return (ou - coin_du_cadre_du_plan(taille, rapport)) / taille_du_cadre_du_plan(taille, rapport) * unites
+	return (Vector2(emprise_x, emprise_y) + (ou - coin_du_cadre_du_plan(taille, rapport, marge)) / taille_du_cadre_du_plan(taille, rapport, marge) * Vector2(emprise_l, emprise_h)) * unites
 
 
 ## La case entière qui contient le point `f`.
@@ -1079,11 +1107,63 @@ static func case_du_point(f: Vector2) -> Vector2i:
 
 
 ## Le coin d'un contrôle de `largeur` sur `hauteur` centré sous le point du plan `centre`, de rayon `rayon`, gardé dans
-## le plan de `largeur_du_plan` sur `hauteur_du_plan`.
+## le plan de `largeur_du_plan` sur `hauteur_du_plan` : un nom que le noyau ne pose pas (`Plan.noms` nul).
 static func sous_le_point(centre: Vector2, rayon: float, largeur: float, hauteur: float, largeur_du_plan: float, hauteur_du_plan: float) -> Vector2:
 	return Vector2(
 		clampf(centre.x - largeur / 2.0, 0.0, maxf(0.0, largeur_du_plan - largeur)),
 		clampf(centre.y + rayon + ECART_SOUS_LE_POINT, 0.0, maxf(0.0, hauteur_du_plan - hauteur)))
+
+
+## Le point en décalage (`dx`, `dy`) du point `centre` d'un plan, en fractions de son cadre de `echelle_x` sur
+## `echelle_y` pixels (`echelle_du_plan`) : le coin, l'ancre ou la taille d'un nom que le noyau pose (`etiquette`).
+static func decalage_au_plan(centre: Vector2, dx: float, dy: float, echelle_x: float, echelle_y: float) -> Vector2:
+	return centre + Vector2(dx * echelle_x, dy * echelle_y)
+
+
+## Le corps en pixels d'un texte de `corps` fractions de la largeur d'un plan dont le cadre est large de
+## `largeur_du_cadre_du_plan` pixels (`echelle_du_plan`), arrondi au pixel, d'un pixel au moins : le serveur de texte
+## ne mesure aucun corps nul.
+static func corps_au_plan(corps: float, largeur_du_cadre_du_plan: float) -> float:
+	return maxf(1.0, roundf(corps * largeur_du_cadre_du_plan))
+
+
+## Le coin haut-gauche d'un texte large de `largeur` pixels dont le haut passe par le point `ancre` qu'il touche à la
+## part `part_de_l_ancre` de sa largeur (0 au début, 0,5 au milieu, 1 à la fin).
+static func coin_du_texte(ancre: Vector2, largeur: float, part_de_l_ancre: float) -> Vector2:
+	return ancre - Vector2(largeur * part_de_l_ancre, 0.0)
+
+
+## L'ancre d'un nom centré dans son ruban `ruban`, son haut à `haut` : au milieu de la largeur du ruban.
+static func ancre_dans_le_ruban(ruban: Rect2, haut: float) -> Vector2:
+	return Vector2(ruban.get_center().x, haut)
+
+
+## Le rectangle qui tient le bloc `bloc` d'un nom et une ligne de `taille` pixels, son coin haut-gauche à `coin`.
+static func bloc_et_ligne(bloc: Rect2, coin: Vector2, taille: Vector2) -> Rect2:
+	return bloc.merge(Rect2(coin, taille))
+
+
+## L'origine d'écriture (sur sa ligne de base) d'un texte dont le coin haut-gauche est `coin`, d'ascendante `ascendante`
+## pixels.
+static func origine_du_texte(coin: Vector2, ascendante: float) -> Vector2:
+	return coin + Vector2(0.0, ascendante)
+
+
+## Le haut de la ligne de rang `rang` sous un nom dont le haut est à `haut_du_nom` : la première à `sous_le_nom` pixels
+## de lui, chacune des suivantes une interligne `interligne` (en corps) de `corps` pixels plus bas.
+static func haut_de_la_ligne(haut_du_nom: float, sous_le_nom: float, rang: float, corps: float, interligne: float) -> float:
+	return haut_du_nom + sous_le_nom + rang * corps * interligne
+
+
+## L'écart, en pixels, du haut d'un nom à sa première ligne : sous son ruban (haut à `haut_du_ruban`, haut de
+## `hauteur_du_ruban` fractions de la hauteur du cadre, le nom à `haut_du_nom`) d'un cadre haut de `echelle_y` pixels.
+static func sous_le_ruban(haut_du_ruban: float, hauteur_du_ruban: float, haut_du_nom: float, echelle_y: float) -> float:
+	return (haut_du_ruban + hauteur_du_ruban - haut_du_nom) * echelle_y
+
+
+## L'interligne `interligne` (en corps) d'un texte de `corps` pixels.
+static func interligne_au_corps(interligne: float, corps: float) -> float:
+	return interligne * corps
 
 
 ## Le lieu, au sol, de la cible de la vitrine des effets de l'atelier, à `distance_m` mètres de l'auteur posé à l'origine

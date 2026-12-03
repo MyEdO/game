@@ -1756,7 +1756,8 @@ async function parcoursVoyage() {
   await attendreLaVue("v.projection.fenetre?.cle === 'carteDuMonde'")
   let v = await vue()
   const points = zone(v, 'fenetre.corps').find((e) => e.type === 'plan').points
-  noter(`carte : ${points.map((p) => `${p.nom} [${p.ton}] (${p.elements.map((x) => `${x.libelle} : ${x.valeurs.map((b) => b.libelle).join(', ')}`).join(' ; ')})`).join(' | ')}`)
+  const trajets = zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('trajet/'))
+  noter(`carte : ${points.map((p) => `${p.nom} [${p.ton}]`).join(' | ')} ; trajets : ${trajets.map((tr) => `${tr.nom} (${tr.elements.map((x) => `${x.libelle} : ${x.valeurs.map((b) => b.libelle).join(', ')}`).join(' ; ')})`).join(' | ')}`)
   await capturer('3328-l1-1-carte')
   await cliquerBouton('À pied · 2 j')
   await attendreLaVue("v.disposition === 'voyage'")
