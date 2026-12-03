@@ -21,7 +21,7 @@ describe('scénario « PNJ façon PJ et mutations choisies » (#5704)', () => {
     expect(validateScene([scene]).filter((w) => w.level === 'error')).toEqual([]);
   });
 
-  it('la sorcière montre par la porte la fiche de son prétiré : Caractéristiques, Compétences, Talents, sorts et carrière', () => {
+  it('le sorcier montre par la porte la fiche de son prétiré : Caractéristiques, Compétences, Talents, sorts et carrière', () => {
     const ent = entite('sorciere-facon-pj');
     const c = ficheDEntite(ent, sansPreset, undefined, CAT);
     let n = 0;

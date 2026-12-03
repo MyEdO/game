@@ -7,7 +7,7 @@ import { ficheDeHerosDuPretire } from '../../data/valeursNeuves';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 
 /**
- * « PNJ façon PJ et mutations choisies » (#5704) : une sorcière posée par sa fiche de héros (`heros`), celle du prétiré
+ * « PNJ façon PJ et mutations choisies » (#5704) : un sorcier posé par sa fiche de héros (`heros`), celle du prétiré
  * `PRETIRE`, sans être un héros ; un chien sans objet à qui l'auteur choisit des griffes (`mutations`). Leur fiche se
  * lit par la porte de l'entité (`ficheDEntite`).
  */
@@ -26,7 +26,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   desc: 'Arène de test.',
   size: [12, 7],
   heroStart: [2, 3],
-  startMessage: { texte: 'Une sorcière et son chien mutant vous barrent la route.' },
+  startMessage: { texte: 'Un sorcier et son chien mutant vous barrent la route.' },
   entities: [
     { id: 'sorciere-facon-pj', kind: 'personnage', heros: ficheDuPretire(PRETIRE, cat), pos: { x: 9, y: 3 }, facing: 'O' },
     { id: 'chien-mutant', kind: 'personnage', creature: { id: 'chien' }, mutations: ['griffes'], pos: { x: 8, y: 4 }, facing: 'O' },
