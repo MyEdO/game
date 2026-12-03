@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { idDeFixture } from '../../../data/idDeFixture.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { DIR4_ORDER, type Dir4, type Dir8 } from '../../../geometry/dir8';
-import { findPropById } from '../../../data';
 import { CAP_IDENTITE_PROP, capVolumique, type PropData } from '../../../data/schemas/props.types';
 import { polyNormal } from './worldTris';
-import { buildPropVolumes, type AncrageVolume } from './propVolumes';
+import { buildPropVolumes, facesDuDecor, type AncrageVolume } from './propVolumes';
 import type { Face } from './types';
 
 /**
@@ -14,7 +13,7 @@ import type { Face } from './types';
  * matériau, l'orientation vers le dehors et l'absence de face dégénérée.
  */
 const PROP_TROIS_PRIMITIVES: PropData = {
-  id: idDeFixture('prop', 'banc-d-epreuve'),
+  id: idDeFixtureSousCatalogue('prop', 'banc-d-epreuve', undefined, catalogueDeTest({})),
   type: 'props',
   label: 'Banc d’épreuve',
   solid: true,
@@ -129,25 +128,28 @@ describe('buildPropVolumes — la recette locale devient de la géométrie monde
     expect(emprise('N', 'pierre-atre')).toEqual({ x: [0.05, 0.35], y: [-0.2, 0] });
   });
 
-  /**
-   * LE CONTRAT SUR UNE RECETTE RÉELLE ET ASYMÉTRIQUE — le `coffre` du catalogue, dont la SERRURE est
-   * la seule primitive de `laiton-dore` et n'est centrée sur aucun axe. Sans cap, le monde la pose
-   * exactement là où la donnée l'écrit : c'est la formulation mesurable de « une recette s'authore
-   * telle qu'elle se voit ». Une recette restée sous l'ancien repère la poserait à l'opposé.
-   */
-  it('coffre : SANS cap, la serrure sort du côté que la DONNÉE déclare', () => {
-    const coffre = findPropById('coffre')!;
-    const serrure = coffre.volume!.primitives.find((p) => p.material === 'laiton-dore')!;
-    const faces = cuire(coffre, ancrageDe({ id: 'coffre-1', ancre: { x: 5, y: 7 } }))
-      .filter((f) => f.material.id === 'laiton-dore');
-    expect(faces.length).toBeGreaterThan(0);
-    const pts = faces.flatMap((f) => f.poly);
-    const centre = {
-      x: r3((Math.min(...pts.map((p) => p.x)) + Math.max(...pts.map((p) => p.x))) / 2 - 5),
-      y: r3((Math.min(...pts.map((p) => p.y)) + Math.max(...pts.map((p) => p.y))) / 2 - 7),
+  it('sans cap, cuit la recette asymétrique du catalogue reçu pour un même id', () => {
+    const decor = PROP_TROIS_PRIMITIVES;
+    const catA = catalogueDeTest({ 'props.json': [decor] });
+    const plusLoin = {
+      ...decor,
+      volume: {
+        ...decor.volume,
+        primitives: decor.volume.primitives.map((p) => p.material === 'fer-noirci'
+          ? { ...p, center: { ...p.center, xM: 1.2 } }
+          : p),
+      },
     };
-    expect(centre).toEqual({ x: r3(serrure.center.xM / MPT_TERRESTRE), y: r3(serrure.center.yM / MPT_TERRESTRE) });
-    expect(Math.sign(centre.y), 'la serrure n’est pas sur l’axe : le côté est mesurable').not.toBe(0);
+    const catB = catalogueDeTest({ 'props.json': [plusLoin] });
+    const ancrage = { ancre: { x: 5, y: 7 }, baseHeightM: 0 };
+    const centreDuPied = (cat: typeof catA) => {
+      const faces = facesDuDecor(decor.id, ancrage, MPT_TERRESTRE, cat)!;
+      const xs = faces.filter((f) => f.material.id === 'fer-noirci').flatMap((f) => f.poly.map((p) => p.x));
+      return r3((Math.min(...xs) + Math.max(...xs)) / 2 - ancrage.ancre.x);
+    };
+    expect(centreDuPied(catA)).toBe(0.2);
+    expect(centreDuPied(catB)).toBe(0.6);
+    expect(facesDuDecor(decor.id, ancrage, MPT_TERRESTRE, catalogueDeTest({}))).toBeNull();
   });
 
   /**

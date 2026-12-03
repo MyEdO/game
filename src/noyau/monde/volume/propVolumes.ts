@@ -22,7 +22,8 @@
  * et le DÉCLARE par `Face.oriented` — la cuisson (`backends/webgl/sceneMeshes`) propage ce sens tel quel
  * pour la carte d'ombre au lieu de le re-dériver du centre de la carte.
  */
-import { findPropById } from '../../../data';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { capVolumique, polygonesDePrimitive, rotatePropLocal, type PropData } from '../../../data/schemas/props.types';
 import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import type { Face, GP } from './types';
@@ -71,15 +72,24 @@ export function buildPropVolumes(prop: PropData, ancrage: AncrageVolume, mpt: nu
  *  `capVolumique`) ; `null` quand il ne se dessine pas en volume : un type que le catalogue ne résout pas (#877), ou un cap
  *  que la recette refuse. La SEULE décision volume ou non d'un décor, que lisent le volume du monde des hôtes et
  *  l'émetteur de décor du rendu web. */
-export function facesDuDecor(ref: string | undefined, ancrage: Omit<AncrageVolume, 'facing'> & { facing?: Dir8 }, mpt: number): Face[] | null {
-  const resolu = decorEnVolume(ref, ancrage.facing);
+export function facesDuDecor(
+  ref: string | undefined,
+  ancrage: Omit<AncrageVolume, 'facing'> & { facing?: Dir8 },
+  mpt: number,
+  cat: Catalogue = catalogueDuProcessus(),
+): Face[] | null {
+  const resolu = decorEnVolume(ref, ancrage.facing, cat);
   return resolu && buildPropVolumes(resolu.prop, { ...ancrage, facing: resolu.cap }, mpt);
 }
 
 /** Le type de décor `ref` et son cap cardinal résolu (`capVolumique`) depuis `facing`, quand il se dessine en volume ;
  *  `null` sinon (`facesDuDecor`). PUR. */
-export function decorEnVolume(ref: string | undefined, facing: Dir8 | undefined): { prop: PropData; cap: Dir4 } | null {
-  const prop = findPropById(ref);
+export function decorEnVolume(
+  ref: string | undefined,
+  facing: Dir8 | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): { prop: PropData; cap: Dir4 } | null {
+  const prop = entreeDe('props', ref, cat);
   const cap = capVolumique(facing);
   return prop && cap ? { prop, cap } : null;
 }
