@@ -76,6 +76,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel as testSkillLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { rollTest, clampTarget, cibleDuTest, ligneSansJet, refusSansJet, type CeQueTeste, type EchecSansJet } from '../engine/tests';
+import type { TestPolicy } from '../engine/testPolicy';
 import { type RNG, type DiceSpec } from '../engine/dice';
 import type { TestResult } from '../engine/tests';
 import { battleRng } from './battleRng';
@@ -1619,7 +1620,7 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
- * Une borne de fin de Round ou de combat exige un slot pour son dénouement. Seule une séquence
+ * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
  * sans borne peut se résoudre sur place. Les bornes de repos passent par `openRestNight` → `startCascade`.
  *
  * La cadence DÉFÉRÉE (`cadenceAuto`) n'entre PAS ici : elle est portée par le pilote d'auto-cadence
@@ -1631,9 +1632,10 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'roundBoundary' | 'combatEndBoundary';
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary';
   travelHalt?: never;
   restNights?: never;
+  turnBoundary?: never;
   roundBoundary?: never;
   combatEndBoundary?: never;
 }): CascadeStep[] | undefined {
@@ -1724,11 +1726,12 @@ export function rollSansPilote(
   difficulty: Difficulty,
   rng: RNG,
   modifier = 0,
+  policy?: TestPolicy,
 ): TestResult {
   if (actor && surfaceOf(get, actor.id)) {
     const msg = `[seam] jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`;
     console.error(msg);
     if (import.meta.env?.DEV) throw new Error(msg);
   }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier);
+  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy);
 }

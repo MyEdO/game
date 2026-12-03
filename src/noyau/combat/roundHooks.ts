@@ -17,13 +17,10 @@ import {
   COND,
   tickDeath,
   bleedDeathRoll,
-  poserInconscientDeSaignement,
-  stacks,
   endOfRound,
   pendingPlusExtensions,
   resolvePlusExtension,
   type ProlongationEnAttente,
-  sourceDeLEtat,
 } from '../../engine/conditions';
 import { suffocationTick } from '../../engine/suffocation';
 import { tickTraumaEscalation } from '../../engine/trauma';
@@ -78,20 +75,6 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
   }
 }
 
-/** Aux Armes (AA 07 l.5) : un combattant à 0 PB porteur de l'État Hémorragique (et pas déjà Inconscient / hors
- *  d'action) doit tester sa Résistance chaque Round sous peine de tomber Inconscient. Prédicat PARTAGÉ par le
- *  hook (ENNEMIS/auto) et le collecteur de cascade (HÉROS). `isOutOfAction` exclut déjà mort/Inconscient/
- *  figurant en Mort Subite. PUR. */
-function aaBleedUnconsciousDue(c: Combatant): boolean {
-  return !isOutOfAction(c) && c.wounds.current <= 0 && stacks(c, COND.hemorragique) > 0;
-}
-/** Conséquence du Test de Résistance AA « perte de sang » (AA 07 l.5) : échec → Inconscient ; succès → tient bon.
- *  Partagée par le hook (ENNEMIS/auto) et l'applier de cascade (HÉROS). Renvoie la ligne d'échec, ou `null`. */
-function aaBleedUnconsciousApply(c: Combatant, success: boolean): EntreeDuJournal | null {
-  if (success) return null; // reste conscient (À Terre)
-  poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique));
-  return ligneDeTexte(t('cond.hemorragieInconscient', { name: nomDe(c) }));
-}
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
  *  inactive (aucun tirage RNG consommé → franchissement de Round iso-comportement). */
 function fatigueThreshold(c: Combatant): number {
@@ -124,10 +107,7 @@ function fatigueApply(c: Combatant, success: boolean, sl: number): EntreeDuJourn
  * hook `end-of-round` ; seuls les Tests réellement dus deviennent ici des étapes influençables.
  *
  * Étapes MINTÉES par la porte (#1262) : `monoStep`/`choiceStep` posent la possession (`actorId`), la
- * surface (`interactive`) et la ligne (`rollStep`). Les deux Tests montés ici passent par le canal
- * HORS combat (`testValue`), comme leurs jumeaux inline (hooks `aa-bleed-unconscious` et
- * `se-fatiguer`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat qui
- * engagent la perception (`LDB 16 l.45`), ce qu'un Test de Résistance d'entretien n'est pas.
+ * surface (`interactive`) et la ligne (`rollStep`).
  */
 export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeStep[] {
   // Étapes de cascade SEULEMENT pour un porteur SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient,
@@ -141,17 +121,6 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   //    (`simpleTriggeredTestStep`). Les DÉGÂTS périodiques ont DÉJÀ été appliqués par le dispatcher (hook
   //    `end-of-round`) ; seul le TEST passe en cascade. En TÊTE (physiologique).
   steps.push(...collectRoundEndTestSteps(get, c));
-  // 0bis) Perte de sang AA (AA 07 l.5) : en mode Aux Armes, à 0 PB avec l'État Hémorragique, Test de Résistance
-  //    Intermédiaire chaque Round ou Inconscience — étape INFLUENÇABLE (le hook `aa-bleed-unconscious` saute
-  //    le héros manuel). Le résolveur générique de cascade tire le Test sur `target` ; l'applier applique.
-  if (rule('combat-aa-blessures') === 'aa' && aaBleedUnconsciousDue(c)) {
-    const step = monoStep({
-      id: `aaBleed-${c.id}`, kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label: t('step.perteDeSang'),
-      actor: c, ligne: { test: { skill: { id: 'resistance' } } }, difficulty: 'intermediaire',
-      stake: combatStakeRef('combat-aa-hemorragie'),
-    });
-    pousseSi(steps, step);
-  }
   // (Mâchoires d'acier n'est PLUS un Test de fin de Round : c'est un effet `onGainCondition` data-driven,
   //  déclenché à l'acquisition du Sonné — cf. talents.json + brique `combat/triggeredTest`.)
   // (Récupération du Brisé : MIGRÉE en DONNÉES — son retrait « caché » + Exténué SANS-Test sont appliqués
@@ -207,7 +176,7 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['fatigue', 'hemorragieInconscient', 'sortProlongeChoix', 'sortProlongeTest'] as const;
+export const GENRES_D_ETAPE = ['fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -217,12 +186,6 @@ export const TABLES = {
       const line = fatigueApply(hero, step.result.success, step.result.sl);
       set(touchActors(get()));
       return { applique: [line ?? ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))] };
-    },
-    hemorragieInconscient: (get, set, step, hero) => {
-      if (!hero || !step.result) return;
-      const line = aaBleedUnconsciousApply(hero, step.result.success);
-      set(touchActors(get()));
-      return { applique: [line ?? ligneDeTexte(t('cond.aaBleedHold', { name: nomDe(hero) }))] };
     },
     /** Étape de CHOIX « Durée + » (LDB 47 l.311, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
      *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
@@ -349,41 +312,21 @@ export const TABLES = {
       id: 'tick-death', // LDB 18 l.15, dans les deux modes : #1595 c.6219559935
       phase: 'onRoundEnd',
       order: 76,
-      run: ({ battle, sink }) => { for (const c of battle.combatants) tickDeath(c).forEach((e) => sink(e, c)); },
-    },
-    {
-      // AA 07 l.5, en plus du décompte de `tick-death` (LDB 18 l.15 ; #1595 c.6219559935), qui passe avant (76).
-      // RÈGLE DE MORT/machinerie (comme `tick-death`/`bleed-death`) gatée par le mode ; NOMME Hémorragique tout
-      // comme `bleed-death`. Résolu AVANT `bleed-death` (77) : un combattant qui tombe Inconscient ICI devient
-      // éligible au jet de mort par hémorragie le même Round. Porteur SURFACÉ → différé à la cascade d'entretien
-      // (collectHeroRoundEndUpkeep) pour rester influençable (Chance/Résilience) ; personne au pilotage / auto → jet inline.
-      id: 'aa-bleed-unconscious',
-      phase: 'onRoundEnd',
-      order: 76.5,
       run: ({ get, battle, sink }) => {
-        if (rule('combat-aa-blessures') !== 'aa') return; // inerte en LDB (aucun RNG consommé → golden préservé)
-        for (const c of battle.combatants) {
-          if (!aaBleedUnconsciousDue(c) || surfaceOf(get, c.id)) continue; // porteur surfacé → étape de cascade (MIROIR du collecteur)
-          const res = rollSansPilote(get, c, RESISTANCE, testValue(c, RESISTANCE), 'intermediaire', battleRng());
-          const line = aaBleedUnconsciousApply(c, res.success);
-          if (line) sink(line, c);
-        }
+        const { catalogue } = get();
+        for (const c of battle.combatants) tickDeath(c, catalogue).forEach((e) => sink(e, c));
       },
     },
     {
-      // Mort par Hémorragique (LDB 16 l.105) : à la fin du Round, 10 %/pion de mourir (jet d100 ≤ 10×pions) ;
-      // un double = coagulation (retire 1 pion + Exténué si vidé). RÈGLE DE MORT (comme `tick-death`) : RNG,
-      // jouée UNE fois. La coagulation s'applique + se journalise ICI ; la MORT est DIFFÉRÉE (marquée dans
-      // `battle.bleedDoomed`) car `resolveRoundBoundary` doit pouvoir SUSPENDRE pour le Destin d'un héros
-      // (LDB 17) — on n'annonce donc pas la mort avant la décision de Destin.
       id: 'bleed-death',
       phase: 'onRoundEnd',
       order: 77,
-      run: ({ battle, sink }) => {
+      run: ({ get, battle, sink }) => {
         // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
+        const { catalogue } = get();
         const doomed: { id: string; annonce: EntreeDuJournal }[] = [];
         for (const c of battle.combatants) {
-          const bd = bleedDeathRoll(c, battleRng());
+          const bd = bleedDeathRoll(c, battleRng(), catalogue);
           if (bd.died) doomed.push({ id: c.id, annonce: bd.log[0] }); // annonce différée (après le jet de Destin)
           else bd.log.forEach((e) => sink(e, c)); // survie ou coagulation (double : retrait + éventuel Exténué), visible de suite
         }
