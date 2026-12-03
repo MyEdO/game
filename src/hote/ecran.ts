@@ -99,7 +99,7 @@ import {
 } from '../noyau/index';
 import { elision, estUneCle, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { etiquetteAuNiveau, ordreEnVue, type Projection } from './projection';
+import { etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
 import { libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
@@ -534,15 +534,20 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), m.geste, m.refus)),
 });
 
-/** Le lieu `l` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui : sa position,
- *  son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, son nom posé au premier niveau
- *  (`etiquetteAuNiveau`) et ses lignes quand il porte un nom, aucun sinon. */
-const pointDuLieu = (l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
-  type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
-  ...(l.symbole && { symbole: l.symbole }),
-  ...(l.bandeau && nom && { bandeau: l.bandeau }),
-  ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null, lignes: nom ? l.lignes : [] }),
-});
+/** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
+ *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, son symbole à son
+ *  échelle au premier niveau (`marqueAuNiveau`), son nom posé à ce niveau (`etiquetteAuNiveau`) et ses lignes quand il
+ *  porte un nom, aucun sinon. */
+const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => {
+  const marque = 'echelleSansNom' in plan && 'apparition' in l ? marqueAuNiveau(plan, l, 0) : l.symbole ? { symbole: l.symbole, echelle: 1 } : null;
+  return {
+    type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
+    ...(marque && { symbole: marque.symbole }),
+    ...(marque && marque.echelle !== 1 && { echelle: marque.echelle }),
+    ...(l.bandeau && nom && { bandeau: l.bandeau }),
+    ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null, lignes: nom ? l.lignes : [] }),
+  };
+};
 
 /** Le cadre d'un plan de la carte du monde (`CADRE`), ce qu'il en montre, la typographie de ses noms et la boîte où
  *  il se montre : ceux que le noyau met en page (`PlanMisEnPage`), sinon le cadre entier, chaque nom sous son point,
@@ -555,7 +560,7 @@ const miseEnPageDeLaCarte = (plan: PlanDeLaCarte | PlanMisEnPage): Pick<Plan, 'c
  *  qui part d'ici en `reussite`, et son décor, à sa mise en page (`miseEnPageDeLaCarte`). */
 export const planDeLaCarte = (id: string, plan: PlanDeLaCarte | PlanMisEnPage): Plan => ({
   type: 'plan', id,
-  points: plan.lieux.map((l) => pointDuLieu(l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', [])),
+  points: plan.lieux.map((l) => pointDuLieu(plan, l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', [])),
   traits: plan.routes.map((r) => ({ id: r.route, de: r.de, vers: r.vers, ton: r.depuisIci ? 'reussite' : 'neutre' })),
   ...miseEnPageDeLaCarte(plan),
   symbole: plan.symbole,
@@ -930,7 +935,7 @@ function carteDuVoyage(v: Voyage): Plan {
   const [de, vers] = [lieu(v.depart), lieu(v.arrivee)];
   const part = v.km > 0 ? v.fait / v.km : 1;
   const nom = (id: string) => (id === v.depart ? v.de : id === v.arrivee ? v.vers : '');
-  const lieux = v.carte.lieux.map((l) => pointDuLieu(l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
+  const lieux = v.carte.lieux.map((l) => pointDuLieu(v.carte, l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
   const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, ton: 'neutre' as const }));
   if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, ...miseEnPageDeLaCarte(v.carte), symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
   return {

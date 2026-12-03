@@ -1,14 +1,15 @@
 /**
  * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
  * `src/hote/projection.ts`) dessiné en `<svg>` à l'un de ses niveaux de zoom, cadré sur une fenêtre de son emprise :
- * chaque lieu du plan à sa position, son nom au coin que le plan pose, montré à partir de son niveau d'apparition et
- * suivi de ses lignes, chaque route en segment d'un lieu à l'autre, sur le décor du plan (`DecorDuPlan`) : ses fragments
- * tels que le noyau les compose, son sol d'abord, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite
+ * chaque lieu du plan à sa position, son symbole entier et son nom au coin que le plan pose à partir de son niveau
+ * d'apparition, son symbole réduit avant lui, le nom suivi de ses lignes et dessiné après toutes les marques des lieux,
+ * chaque route en segment d'un lieu à l'autre,
+ * sur le décor du plan (`DecorDuPlan`) : ses fragments tels que le noyau les compose, son sol d'abord, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite
  * son dessin, que le projet donne (`MotifsDuProjet`), posé une fois. Un nom en cartouche s'écrit sur le ruban que le plan
  * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
- * MyEdO/game#5652
+ * MyEdO/game#5652, MyEdO/game#5728
  */
-import { etiquetteAuNiveau, type Projection } from '../../src/hote/projection';
+import { etiquetteAuNiveau, marqueAuNiveau, type Projection } from '../../src/hote/projection';
 import { esc } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -83,16 +84,24 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     const [x2, y2] = point.get(r.vers)!;
     return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
-  const lieux = monde.lieux.map((l) => {
+  /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
+  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}">${contenu}</g>`;
+  /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
+   *  sans symbole. */
+  const marques = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
-    const marque = l.symbole
-      ? `<use class="symbole" href="#${ref.get(l.symbole)}" x="${x - cote / 2}" y="${y - haut / 2}" width="${cote}" height="${haut}"/>`
+    const m = marqueAuNiveau(monde, l, niveau);
+    const marque = m
+      ? `<use class="symbole" href="#${ref.get(m.symbole)}" x="${x - (cote * m.echelle) / 2}" y="${y - (haut * m.echelle) / 2}" width="${cote * m.echelle}" height="${haut * m.echelle}"/>`
       : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
+    return noeud(l, `<title>${esc(l.nom)}</title>${marque}`);
+  });
+  /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
+  const noms = monde.lieux.flatMap((l) => {
     const e = etiquetteAuNiveau(l, niveau);
-    const nom = e ? nomPose(l, x, y, e) : '';
-    return `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}"><title>${esc(l.nom)}</title>${marque}${nom}</g>`;
+    return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
   const defs = symboles.map((cle) => `<symbol id="${ref.get(cle)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`);
   return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
-    + `<defs>${defs.join('')}</defs><g class="decor">${monde.decor.fragments.join('')}${poses.join('')}</g><g class="routes">${routes.join('')}</g><g class="lieux">${lieux.join('')}</g></svg>`;
+    + `<defs>${defs.join('')}</defs><g class="decor">${monde.decor.fragments.join('')}${poses.join('')}</g><g class="routes">${routes.join('')}</g><g class="lieux">${marques.join('')}</g><g class="noms">${noms.join('')}</g></svg>`;
 }

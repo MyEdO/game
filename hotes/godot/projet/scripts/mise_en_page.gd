@@ -1079,9 +1079,10 @@ static func cote_du_rond(rayon: float) -> Vector2:
 	return Vector2(rayon, rayon) * 2.0
 
 
-## La demi-hauteur du symbole (`cote_du_symbole`) : ce que le composant posé sous le point laisse au-dessus de lui.
-static func rayon_du_symbole(largeur_du_cadre_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> float:
-	return cote_du_symbole(largeur_du_cadre_du_plan, symbole, largeur_du_cadre, hauteur_du_cadre).y / 2.0
+## La demi-hauteur de la marque d'un point de plan haute de `hauteur` (son symbole à son échelle, ou son rond) : ce
+## que le composant posé sous le point laisse au-dessus de lui.
+static func rayon_de_la_marque(hauteur: float) -> float:
+	return hauteur / 2.0
 
 
 ## Le coin du rectangle de `largeur` sur `hauteur` pixels centré en `centre`.
@@ -1089,8 +1090,9 @@ static func coin_du_centre(centre: Vector2, largeur: float, hauteur: float) -> V
 	return centre - Vector2(largeur, hauteur) / 2.0
 
 
-## La taille d'une pose du décor d'un plan : le côté `cote` de son symbole (`cote_du_symbole`) à son échelle.
-static func taille_de_la_pose(cote: Vector2, echelle: float) -> Vector2:
+## La taille d'un symbole de plan, celui d'un point ou d'une pose du décor : le côté `cote` d'un symbole
+## (`cote_du_symbole`) à son `echelle`.
+static func taille_du_symbole(cote: Vector2, echelle: float) -> Vector2:
 	return cote * echelle
 
 

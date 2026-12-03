@@ -561,6 +561,8 @@ export {
   carteEnVue,
   lieuDuPlan,
   mondeEnVue,
+  montreAuNiveau,
+  ECHELLE_DU_LIEU_SANS_NOM,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
