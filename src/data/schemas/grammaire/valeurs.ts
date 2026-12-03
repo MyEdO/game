@@ -9,7 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { Formula, FormuleSansTirage } from '../../../engine/ops';
 import type { Equipe } from '../../../engine/relations';
-import { recompenseDuPoste, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
+import { refusDuTermeDeBareme, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
 import { z } from 'zod';
 import { ECHELONS_DE_STATUT, libelleDEchelon, type Money, type Status } from '../../../engine/money';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
@@ -1383,14 +1383,10 @@ export const posteDeRecompenseSchema = enumNomme({
   serieDAventures: "Achever une série d'aventures liées",
 } satisfies Record<PosteDeRecompense, string>);
 
-/** Le terme « poste du barème » : `valeur` exigée dans la fourchette d'un poste qui en a une, refusée sur un poste fixe. */
-const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().int().optional() }).superRefine((t, ctx) => {
-  const r = recompenseDuPoste(t.bareme);
-  if (typeof r === 'number') {
-    if (t.valeur !== undefined) ctx.addIssue({ code: 'custom', path: ['valeur'], message: `le poste « ${t.bareme} » vaut ${r} PX : aucune valeur à choisir.` });
-  } else if (t.valeur === undefined || t.valeur < r[0] || t.valeur > r[1]) {
-    ctx.addIssue({ code: 'custom', path: ['valeur'], message: `le poste « ${t.bareme} » exige une valeur entre ${r[0]} et ${r[1]} PX.` });
-  }
+/** Le terme « poste du barème », jugé par `refusDuTermeDeBareme`. */
+const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().optional() }).superRefine((t, ctx) => {
+  const refus = refusDuTermeDeBareme(t);
+  if (refus) ctx.addIssue({ code: 'custom', path: ['valeur'], message: refus });
 }), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });
 
 /** Les options de la grammaire d'une quantité, dans l'ordre du sélecteur ; `soi` est le schéma

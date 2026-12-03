@@ -1,18 +1,18 @@
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMiscast } from './combatFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { makeRNG, d100 } from '../engine/dice';
+import { rollDice } from '../engine/dice';
 import { createHero } from '../engine/character';
 import { stepInteraction, tableStepDef } from './cascade';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { canFixDie } from './netOwnership';
 import {
-  rollMiscast, miscastTableId, miscastRowAt, miscastTableRows, miscastTables, type MiscastSeverity,
+  miscastDie, miscastTableId, miscastRowAt, miscastTableRows, miscastTables, type MiscastSeverity,
 } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { hasBookMarker } from '../data/bookMarker';
 import { hasCondition } from '../engine/conditions';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -22,8 +22,7 @@ import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { brancherLeCatalogue } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
-import { desEnSuite } from '../engine/dice.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
@@ -81,9 +80,13 @@ const stepAt = (i: number) => steps()[i];
 const poser = (id: string, roll: number) => banc.getState().jetImposerLeResultat('cascadeTirage', roll, id);
 const suivant = () => banc.getState().jetValider('cascade');
 
-/** RNG scripté (dés imposés dans l'ordre) — même utilitaire que `noyau/mutation-step.hors-store.test.ts`. */
-function scripted(values: number[]) {
-  return desEnSuite(values, { ensuite: 1 });
+/** La rangée de tête que la graine `seed` tire sur la table Mineure en vigueur : le dé authoré de la table, sur
+ *  `battleRng`, comme l'étape le tire. */
+function rangeeDeTete(seed: number) {
+  seedBattleRng(seed);
+  const cat = banc.getState().catalogue;
+  const table = miscastTableId('mineure', cat);
+  return miscastRowAt(table, rollDice(miscastDie(table, cat), battleRng()), cat);
 }
 
 describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => {
@@ -152,54 +155,46 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       poser(stepAt(0).id, 2);
       expect(stepAt(0).table?.result).toMatchObject({ id: rowId, lines: [label] });
       suivant();
-      expect(banc.getState().journal.map(texteDe).join('\n')).toContain(label);
+      expect(banc.getState().journal, 'le journal désigne la rangée de la table du jet').toContainEqual(expect.objectContaining({ sorte: 'fiasco', tirage: expect.objectContaining({ rangee: { category: 'imparfaiteMineureVdm', id: rowId } }) }));
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
       resetDesFixes();
     }
   });
 
-  it('`rollMiscast` : le dé INJECTÉ résout la ligne et s’ARRÊTE avant la relance (aucun dé consommé)', () => {
-    const premier = makeRNG(9).int(1, 100); // le flux reste INTACT : un dé posé n'en consomme aucun
-    const rng = makeRNG(9);
-    const casc = rollMiscast('mineure', rng, 0, undefined, 96, catalogueDuProcessus());
+  it('`rollMiscast` : le dé POSÉ résout la ligne et s’ARRÊTE avant la relance', () => {
+    const casc = tirerAuDe('mineure', 96);
     expect(casc.reroll, 'la relance a été jouée d’office au lieu d’être rendue').toBe('majeure');
-    expect(casc.label).toBe('Chaos en cascade');
+    expect(casc.tirage, 'le tirage arrêté ne porte que sa rangée').toEqual({ gravite: 'mineure', jet: 96, rangee: { category: 'imparfaiteMineure', id: 'mineure-chaos-en-cascade' } });
     expect(casc.ops, 'une ligne à relance n’applique RIEN').toEqual([]);
-    expect(casc.rolls).toEqual([96]);
-    expect(d100(rng), 'un dé a été consommé malgré le dé posé').toBe(premier);
     // 91-95 : la MULTIPLICATION est rendue de la même façon (deux lancers à piloter).
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, 91, catalogueDuProcessus()).reroll).toBe('mineure-x2');
+    expect(tirerAuDe('mineure', 91).reroll).toBe('mineure-x2');
     // Ligne TERMINALE : le dé posé donne son contrecoup, sans relance.
-    const feu = rollMiscast('majeure', makeRNG(1), 0, undefined, 26, catalogueDuProcessus());
-    expect(feu.label).toBe('Feu de l’âme'.replace('’', "'"));
+    const feu = tirerAuDe('majeure', 26);
+    expect(feu.tirage.rangee.id).toBe('majeure-feu-de-l-ame');
     expect(feu.reroll).toBeUndefined();
     expect(feu.ops.length).toBeGreaterThan(0);
-    // SANS dé posé, la descente automatique reste celle d'avant (relance jouée dans la foulée).
-    const auto = rollMiscast('mineure', scripted([96, 26]), 0, undefined, undefined, catalogueDuProcessus());
-    expect(auto.reroll, 'un tirage NATUREL ne rend pas de relance à piloter').toBeUndefined();
-    expect(auto.label).toBe(`Chaos en cascade → ${feu.label}`);
   });
 
-  it('SONDE DIFFÉRENTIELLE (option ÉTEINTE) : le dé de TÊTE et sa ligne sont ceux du moteur — le tirage n’est pas décalé', () => {
-    // Ce qui se compare AU MOTEUR est le dé d'ENTRÉE : les relances, elles, sont des étapes, et une
-    // étape résolue APPLIQUE avant que la suivante ne tire (la descente auto de `rollMiscast` tire
-    // tout d'abord). Le nombre de jets, lui, reste celui que la ligne prescrit — chaque relance a SON
-    // étape, aucune n'est jouée d'office (vérifié ligne à ligne ci-dessous).
+  it('SONDE DIFFÉRENTIELLE (option ÉTEINTE) : le dé de TÊTE et sa ligne sont ceux du dé authoré de la table — le tirage n’est pas décalé', () => {
+    // Ce qui se compare est le dé d'ENTRÉE, tiré au `die` de la table sur `battleRng` : les relances,
+    // elles, sont des étapes — chaque relance a SON étape, aucune n'est jouée d'office (vérifié ligne à
+    // ligne ci-dessous).
     for (const sev of ['mineure', 'majeure', 'colere'] as MiscastSeverity[]) {
       for (let seed = 1; seed <= 12; seed++) {
         const hero = mageSolo(seed);
         seedBattleRng(seed);
-        const ref = rollMiscast(sev, battleRng(), 0, undefined, undefined, catalogueDuProcessus()); // le moteur, qui descend seul ses relances
+        const table = miscastTableId(sev, banc.getState().catalogue);
+        const ref = rollDice(miscastDie(table, banc.getState().catalogue), battleRng());
         seedBattleRng(seed);
         applyMiscast(banc.getState, banc.setState, hero, sev);
         const { des, lignes } = joueEnRetenant();
-        expect(des[0], `${sev}/${seed} : le dé de tête du flux a été décalé`).toBe(ref.rolls[0]);
+        expect(des[0], `${sev}/${seed} : le dé de tête du flux a été décalé`).toBe(ref);
         expect(lignes[0], `${sev}/${seed} : la ligne du dé de tête n’est pas celle du moteur`)
           .toBe(miscastRowAt(miscastTableId(sev, banc.getState().catalogue), des[0], banc.getState().catalogue).id);
         // Une ligne de tête qui PRESCRIT une relance a bien reçu une étape de plus — et une ligne
         // terminale n'en a pas reçu : les relances se pilotent, elles ne se jouent pas d'office.
-        const prescrit = !!rollMiscast(sev, makeRNG(1), 0, undefined, des[0], catalogueDuProcessus()).reroll;
+        const prescrit = !!tirerAuDe(sev, des[0]).reroll;
         expect(lignes.length > 1, `${sev}/${seed} : la relance de la ligne de tête`).toBe(prescrit);
       }
     }
@@ -268,10 +263,10 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     suivant();
     const revelation = steps().find((s) => s.kind === 'incantationImparfaite')!;
     expect(revelation, 'le lanceur héros voit la révélation').toBeDefined();
-    const journal = banc.getState().journal.map((e) => texteDe(e));
+    const journal = banc.getState().journal.map((e) => texteRedige(e));
     const faits = faitsDe(banc.getState().journal);
     expect(faits.filter((f) => f.genre === 'etat' && f.id === 'en-flammes'), 'l’État posé par la rangée est au journal, une fois').toHaveLength(1);
-    expect(journal.filter((l) => l.includes(texteDe(revelation.reveal!.lines[0]))), 'la ligne de table du dénouement, une fois').toHaveLength(1);
+    expect(journal.filter((l) => l.includes(texteRedige(revelation.reveal!.lines[0]))), 'la ligne de table du dénouement, une fois').toHaveLength(1);
     expect(faits.filter((f) => f.genre === 'corruption' && f.valeur === 1), 'le Point de la relance ET celui du dénouement').toHaveLength(2);
     expect(hero.corruption).toBe(2);
   });
@@ -416,8 +411,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     // ce qu'on mesure : autant de Points que d'étapes jouées, et jamais un gain groupé « +2 ».
     resetDesFixes();
     banc.setState({ pendingCascade: null, suspendedCascades: [] });
-    const graine = [...Array(80)].map((_, i) => i + 1)
-      .find((s) => { seedBattleRng(s); return rollMiscast('mineure', battleRng(), 0, undefined, undefined, catalogueDuProcessus()).tableRolls === 2; })!;
+    const graine = [...Array(80)].map((_, i) => i + 1).find((s) => !!rangeeDeTete(s).reroll)!;
     expect(graine, 'aucune graine à DEUX jets : le cas multi-jets n’est pas exercé').toBeDefined();
     const inline = mageSolo();
     inline.resilience = 0;
@@ -478,20 +472,15 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       return hero.corruption ?? 0;
     };
     expect(poseSonPoint(), 'le jet de la relance ne compte pas').toBe(2);
-    // Le COMPTE de jets du moteur, sur les trois formes de cascade (c'est lui que les deux modes lisent).
-    expect(rollMiscast('mineure', scripted([40]), 0, undefined, undefined, catalogueDuProcessus()).tableRolls).toBe(1);
-    expect(rollMiscast('mineure', scripted([96, 26]), 0, undefined, undefined, catalogueDuProcessus()).tableRolls, 'un 96-00 compte SES DEUX jets').toBe(2);
-    expect(rollMiscast('mineure', scripted([91, 95, 40, 30]), 0, undefined, undefined, catalogueDuProcessus()).tableRolls, 'les résultats 91-00 relancés sont des jets eux aussi').toBe(4);
     // OPTION ÉTEINTE (les dés tombent à leur étape) : sur la MÊME graine, l'écart avec/sans
     // Sorcellerie vaut exactement le nombre d'ÉTAPES jouées — une valeur mécanique ne dépend pas de
     // l'option de confort, et le compte de jets se lit sur la séquence RÉELLE, pas sur un second chemin.
     resetDesFixes();
     // Graines RETENUES : celles dont le flux CASCADE réellement (sinon la sonde ne mesurerait que le
     // cas à un seul jet et laisserait passer un agrégat) + une graine mono comme témoin.
-    const compte = (seed: number) => { seedBattleRng(seed); return rollMiscast('mineure', battleRng(), 0, undefined, undefined, catalogueDuProcessus()).tableRolls; };
     const toutes = [...Array(80)].map((_, i) => i + 1);
-    const multi = toutes.filter((s) => compte(s) > 1).slice(0, 3);
-    const mono = toutes.find((s) => compte(s) === 1)!;
+    const multi = toutes.filter((s) => !!rangeeDeTete(s).reroll).slice(0, 3);
+    const mono = toutes.find((s) => !rangeeDeTete(s).reroll)!;
     expect(multi.length, 'aucune graine ne cascade : le cas multi-jets n’est pas exercé').toBeGreaterThan(0);
     for (const seed of [...multi, mono]) {
       const sans = mageSolo(); sans.corruption = 0; sans.resilience = 0;

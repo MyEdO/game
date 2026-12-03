@@ -66,7 +66,7 @@ describe('la richesse de départ d’une compagnie', () => {
     const { banc, bande: groupe } = bande(RICHESSE);
     banc.getState().recruterLeHeros(engage('a'));
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-02T00:00:00Z')), null) as SaveGame;
-    const jeu = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: RICHESSE, composition: { regles: {} } };
+    const jeu = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: RICHESSE, profilsDeCompagnie: {}, composition: { regles: {} } };
     const { partie } = ouvrirAuGroupe(ENTREES, jeu, () => {}, 0, chargerLaSave(lue).etat);
     try {
       expect(versee(partie.etat(), groupe)).toBe(true);

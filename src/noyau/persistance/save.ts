@@ -64,6 +64,7 @@ const HORS_SAVE = {
   successionDuPatron: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   tientUneReserve: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   richesseDeDepartDeCompagnie: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  profilsDeCompagnie: 'déclarés par le jeu, posés par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;

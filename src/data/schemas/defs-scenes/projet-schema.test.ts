@@ -503,19 +503,23 @@ describe('références de campagne dans la scène, les dotations et les objets e
       flow: feuille(ops(don(id), ...(gratuite ? [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] : []))),
     });
 
-    it.each([
-      ['onTurnStart', true, false, 'n’ouvre pas de choix'],
-      ['onHit', true, false, 'n’ouvre pas de choix'],
-      ['onTurnStart', false, true, 'n’ouvre pas d’attaque gratuite'],
-      ['onCrit', false, true, 'n’ouvre pas d’attaque gratuite'],
-    ] as const)('%s refuse la référence sans chemin de jeu (facultatif=%s, gratuite=%s)', (trigger, optional, gratuite, motif) => {
-      const r = parserSousCatalogue(projetSchema, documentPorteur(avecDon(trigger, objet.id, optional, gratuite)), catalogueDuProcessus());
+    it.each(['onTurnStart', 'onHit'] as const)('%s refuse la référence facultative sans chemin de jeu', (trigger) => {
+      const r = parserSousCatalogue(projetSchema, documentPorteur(avecDon(trigger, objet.id, true, false)), catalogueDuProcessus());
       expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
-        ['narratif.objets.1.effects.0.flow.effet.ops.0.objet.id', expect.stringContaining(motif)],
+        ['narratif.objets.1.effects.0.flow.effet.ops.0.objet.id', expect.stringContaining('n’ouvre pas de choix')],
       ]);
-      const global = avecDon(trigger, 'arme-simple', optional, gratuite);
+      const global = avecDon(trigger, 'arme-simple', true, false);
       expect(parserSousCatalogue(projetSchema, documentPorteur(global), catalogueDuProcessus()).success).toBe(true);
       expect(parserSousCatalogue(catalogueDesObjets, [{ ...arme, effects: [global] }], catalogueDuProcessus()).success).toBe(true);
+    });
+
+    it.each(['onTurnStart', 'onCrit'] as const)('%s refuse la réaction gratuite à son déclencheur, référence locale ou globale', (trigger) => {
+      for (const id of [objet.id, 'arme-simple']) {
+        const r = parserSousCatalogue(projetSchema, documentPorteur(avecDon(trigger, id, false, true)), catalogueDuProcessus());
+        expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
+          ['narratif.objets.1.effects.0.trigger', expect.stringContaining('« grantFreeAttack » ne se joue qu’à')],
+        ]);
+      }
     });
 
     it.each(['onHit', 'onCharged'] as const)('%s admet le don local et la réaction gratuite', (trigger) => {

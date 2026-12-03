@@ -165,6 +165,24 @@ describe('porteeDeComposition', () => {
     expect(porteeDeComposition({ ...composition, rangementsObjets: {} }, cat).portees.find((p) => p.par?.id === DAGUE)?.point).toBe(FLANC);
   });
 
+  it('parse, projette et range la variante d’un objet sous le catalogue qui la déclare', () => {
+    const variante = { id: 'composition-dague-damas', type: 'apparences', label: 'Dague damassée', forme: { id: FORME } } as const;
+    const porteur: Composition = { ...composition, apparencesObjets: { [DAGUE]: { id: variante.id } } };
+    const prive = catalogueDeTest({
+      ...livreDe(cat),
+      'apparences.json': [...cat['apparences.json'], variante],
+      'presets-de-personnage.json': [{ ...preset, ...porteur }],
+    });
+    const lue = lireComposition(porteur, prive);
+    expect(lue).toEqual({ ok: true, valeur: porteur });
+    expect(lireComposition(porteur, cat)).toMatchObject({ ok: false });
+    expect(porteeDeComposition(porteur, prive).portees.find((p) => p.par?.id === DAGUE)).toMatchObject({
+      cle: { champ: 'apparence', id: variante.id, racine: FORME }, label: variante.label, point: DOS,
+    });
+    expect(emplacementsDeRangement(variante.id, prive)).toEqual([DOS]);
+    expect(emplacementsDeRangement(FORME, prive)).toEqual([FLANC]);
+  });
+
   it('un objet porté sans ensemble, ni prise, ni rangement va au rapport sous son id, sans portée', () => {
     const lue = porteeDeComposition({ ...composition, prises: {}, objets: [LAME] }, cat);
     expect(lue.rapport).toEqual([`objet « ${LAME} » : ni prise, ni ensemble, ni rangement`]);

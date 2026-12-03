@@ -54,7 +54,7 @@ describe('#5663 — une op de navire n’est exprimable que là où `appliquerAu
     { conteneur: '`consequence` d’une rangée de `tables.json` (jouée une fois par héros)', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [JOUEE], consequence: effet([o], 'navire') }) },
     { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
     { conteneur: '`rollTable` en ligne d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([enLigne(o)])) },
-    { conteneur: '`delayed` d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([differee(o)])) },
+    { conteneur: '`delayed` d’un consommable', parse: (o) => parse(mecaniqueDe({ opsDifferees: 'admis' }).flow, effet([differee(o)])) },
     { conteneur: 'feuille de scène sans cible (le groupe)', parse: (o) => parse(effectSchema, feuille([o])) },
     { conteneur: 'feuille de scène d’un héros', parse: (o) => parse(effectSchema, feuille([o], 'heros')) },
     { conteneur: 'feuille de scène d’un membre du bord au hasard', parse: (o) => parse(effectSchema, feuille([o], 'membreAuHasard')) },

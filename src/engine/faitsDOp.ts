@@ -37,8 +37,35 @@ export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (
   });
 }
 
-/** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. LDB 22 */
-const OPS_D_INTERMEDE = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'activitesDuGroupe', 'argentParEchelon', 'faveurAcquise', 'incidentDeBete', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+/** Une table à rangées en ligne qui joue en place une op de NAVIRE (`opsJoueesEnPlace`) : `appliquerAuNavire`
+ *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
+ *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.213-218, l.258 ; #5663 #5676 */
+export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
+  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ op }) => estNomDOpDuNavire(op));
+
+/** Le chemin de chaque `delayed` d'une rangée en ligne qu'aucun exécuteur ne programme : seul `appliquerAuNavire` en
+ *  programme un, dans une table du navire (`estTableDuNavire`) que déplie une feuille `on: 'navire'` (`auNavire`). #5676 */
+export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: boolean, chemin: readonly (string | number)[] = []): (string | number)[][] {
+  return ops.flatMap((o, i) => {
+    if (o.op === 'delayed') return differeesDeRangeeInertes(o.ops ?? [], auNavire, [...chemin, i, 'ops']);
+    if (o.op !== 'rollTable') return [];
+    const depliee = auNavire && estTableDuNavire(o);
+    return (o.entries ?? []).flatMap((r, j) => {
+      const rangee = [...chemin, i, 'entries', j, 'ops'];
+      return [
+        ...r.ops.flatMap((x, k) => (x.op === 'delayed' && !depliee ? [[...rangee, k]] : [])),
+        ...differeesDeRangeeInertes(r.ops, depliee, rangee),
+      ];
+    });
+  });
+}
+
+/** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
+ *  `noyau/opsDIntermede.ts`). */
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'incidentDeBete', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+/** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
+ *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
+const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
 export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
 
@@ -69,11 +96,21 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
-/** Les ops du MONDE nommées (`money` à `groupe` mis à part, champ réservé du payload) : jouées par `jouerLesOpsDuMonde`
- *  (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ; seule une famille mécanique au régime `opsDuMonde` les admet
- *  (`data/schemas/grammaire/mecanique.ts`). #5650 */
-const OPS_DU_MONDE = [...OPS_D_INTERMEDE, ...OPS_DE_LA_TENUE, 'px', 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie'] as const satisfies readonly GameOp['op'][];
-export type NomDOpDuMonde = (typeof OPS_DU_MONDE)[number];
+/** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
+ *  de l'intermède et des PX. Une liste jouée une fois par héros (conséquence d'une rangée de table régionale, `delayed`
+ *  d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime `opsDesHerosVises`. #5676 */
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, 'px'] as const satisfies readonly GameOp['op'][];
+export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
+export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
+export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
+/** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
+ *  le déplacement, le marché, le paiement en objets, le dieu tiré et la dépense d'Activités du groupe ; rejouées par héros, elles le seraient N fois :
+ *  régime `opsDuGroupe`. #5676 */
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
+export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
+export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
+/** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
+const OPS_DU_MONDE = [...OPS_DES_HEROS_VISES, ...OPS_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readonly string[]).includes(op);
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
  *  dieu tiré, de la tenue ou du déplacement. */
@@ -82,6 +119,23 @@ export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || es
  *  la laisse inerte ; seule une famille mécanique au régime `attaquesSubies` l'admet. #5663 */
 export const estNomDAttaquesSubies = (op: string): boolean => op === 'attaquesSubies';
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => estNomDAttaquesSubies(o.op);
+
+/** Les ops À CROCHET, inertes dans `applyOps` et jouées par un seul site chacune ; seule une famille mécanique au régime de
+ *  leur classe les admet (`data/schemas/grammaire/mecanique.ts`). #5676
+ *  - `delayed` : programmée par `applyLeafOps` (`noyau/combatEffects.ts`) au premier niveau d'une feuille ;
+ *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
+ *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
+ *    (passif) ;
+ *  - `interruptFocus`, `breakBlade` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
+export const estNomDOpDifferee = (op: string): boolean => op === 'delayed';
+export const estNomDeZone = (op: string): boolean => op === 'zone';
+export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFreeAttack';
+const MARQUEURS_DE_COMBAT = ['interruptFocus', 'breakBlade'] as const satisfies readonly GameOp['op'][];
+export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
+export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
+/** Op À CROCHET (cf. ci-dessus) : un Flow qui en porte une ne passe jamais par `runPureFlowLines`. */
+export const estNomDOpACrochet = (op: string): boolean =>
+  estNomDOpDifferee(op) || estNomDeZone(op) || estNomDAttaqueGratuite(op) || estNomDeMarqueurDeCombat(op);
 
 /**
  * CLÉ d'un dé d'op (#1508) — rang de l'op dans SON tableau + champ qui le porte (`#3.hauteur`).

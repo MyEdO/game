@@ -4,7 +4,7 @@
  * `resolveFormula` et crashe en plein combat. GÉNÉRIQUE : balaie TOUS les `.json` (aucune liste codée
  * en dur), messages d'échec ACTIONNABLES (fichier + chemin JSON + valeur fautive).
  *
- * Cinq familles de checks :
+ * Quatre familles de checks :
  *  1. SYNTAXE        — chaque fichier `JSON.parse` (échec → rouge avec le fichier).
  *  2. OPS CONNUES    — toute `{op:'…'}` (hors Condition `kind`) a un `op` du vocabulaire `GameOp` réel
  *                      (les noms des schémas déclarés dans `OP_DEFS`).
@@ -12,18 +12,6 @@
  *                      (number fini OU objet à clé connue). Une string qui fuit → rouge.
  *  4. PLACEHOLDERS   — une string `$…` n'est tolérée QUE si elle vaut `'$arg'`/`'$indice'` ET vit dans
  *                      les `effects` de `traits.json` (substituée par `withArg`, noyau/triggeredEffects).
- *  6. FLOW PUR       — chaque `TriggeredEffect.flow` (champs `TriggeredEffect[]` du catalogue, extraits
- *                      par regex de `data/schemas/trappings.types.ts` — JAMAIS une liste de fichiers à la main) ne porte pas
- *                      une op IMPURE errante (`interruptFocus`/`breakBlade`/`delayed`) HORS branche
- *                      `reussite`/`echec` d'un `test` (`flowHasImpureOpOutsideTest`, engine/flowCore) : ces
- *                      ops n'ont de hook que dans le do-loop de `runCombatFlow` avec son contexte de
- *                      branche — ailleurs, le walker pur `runPureFlowLines` (noyau/combat/flowEval) les
- *                      avalerait en silence. `grantFreeAttack` top-level reste légitime (résolu par
- *                      `resolveFreeAttacks`).
- *  6ter. GRATUITE HORS RÉSOLVEUR — les `effects` des fichiers de `HORS_SOURCES_DE_GRATUITES` (manœuvres,
- *                      Domaines) sont joués par `applyTriggeredEffects` hors `effectSourcesOf` : le bus y
- *                      saute un Flow à `grantFreeAttack` (`flowHasFreeAttack`) et `resolveFreeAttacks` ne
- *                      l'énumère pas — il y serait perdu en silence (LDB 10 l.500).
  *
  * EXCLUSION `miscast.json` (famille 3) : ses Formules portent le terme de Péché (`opsAuPecheSchema`,
  * `grammaire/mecanique.ts`), lié à l'expansion par `engine/miscast.ts::lierLesOps`. Ses `op` restent
@@ -31,14 +19,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isValidFormula } from '../engine/ops';
 import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique';
 import { ACTIVITIES } from './index';
-import { ARG_TEMPLATE, INDICE_TEMPLATE, flowHasImpureOpOutsideTest, flowHasFreeAttack } from '../engine/flowCore';
-import type { Flow } from '../engine/flowCore';
+import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../engine/flowCore';
 import { ruleDef } from '../engine/policy';
 import { listerArbre, listerDossier } from '../../scripts/guards/lib/lister.mjs';
 
@@ -50,18 +37,6 @@ const KNOWN_OPS = new Set(Object.keys(OP_DEFS));
 // Opérateurs de comparaison d'une Condition `compare`/`slThreshold`/… (engine/flowCore.ts `CompareOp`) :
 // un AUTRE espace de noms pour la clé `op`, TOUJOURS porté par un objet à `kind` → exclu du dispatch GameOp.
 const COMPARE_OPS = new Set(['>=', '<=', '==', '<', '>', '!=']);
-
-// Champs `TriggeredEffect[]` du catalogue — EXTRAITS par regex de `data/schemas/trappings.types.ts` (jamais une liste de
-// familles à la main) : `effects`/`onHitEffects`… Distincts par TYPE des `Flow` simples (`SpellData.effects`,
-// `TrappingData.consumable`) qui ne matchent pas ce motif → naturellement hors périmètre du verrou.
-const OBJETS_SRC = readFileSync(resolve(__dirname, 'schemas/trappings.types.ts'), 'utf8');
-const TRIGGERED_EFFECT_FIELDS = new Set(
-  [...OBJETS_SRC.matchAll(/(\w+)\?:\s*(?:import\('(?:\.\.\/)+engine\/flowCore'\)\.)?TriggeredEffect(?:<\w+>)?\[\]/g)].map((m) => m[1]),
-);
-
-/** Fichiers dont les `effects` sont joués par `applyTriggeredEffects` HORS `effectSourcesOf` — profil de
- *  manœuvre (`maneuverEffects`) et Domaine (`domainOnHitEffects`) : famille 6ter. */
-const HORS_SOURCES_DE_GRATUITES = new Set(['maneuvers.json', 'domains.json']);
 
 // Formules au dialecte du Péché (cf. en-tête) : exclu de la famille Formule.
 const MISCAST = 'miscast.json';
@@ -96,7 +71,7 @@ const isTemplate = (v: unknown, file: string, path: string): boolean =>
 const isGameOp = (o: Record<string, unknown>): boolean => typeof o.op === 'string' && !('kind' in o);
 
 interface Issue { file: string; path: string; detail: string }
-interface Scan { parseErrors: Issue[]; unknownOps: Issue[]; badFormulas: Issue[]; badPlaceholders: Issue[]; strayImpureOps: Issue[]; strayFreeAttacks: Issue[] }
+interface Scan { parseErrors: Issue[]; unknownOps: Issue[]; badFormulas: Issue[]; badPlaceholders: Issue[] }
 
 function walk(node: unknown, file: string, path: string, scan: Scan): void {
   if (Array.isArray(node)) { node.forEach((v, i) => walk(v, file, `${path}[${i}]`, scan)); return; }
@@ -120,23 +95,11 @@ function walk(node: unknown, file: string, path: string, scan: Scan): void {
   for (const [k, v] of Object.entries(o)) {
     if (typeof v === 'string' && v.startsWith('$') && !isTemplate(v, file, `${path}.${k}`))
       scan.badPlaceholders.push({ file, path: `${path}.${k}`, detail: `placeholder $… non substitué : ${JSON.stringify(v)}` });
-    // (6) flow pur — un champ `TriggeredEffect[]` du catalogue (effects/onHitEffects…) ne porte pas de
-    // op IMPURE errante hors branche reussite/echec de test (cf. en-tête).
-    if (TRIGGERED_EFFECT_FIELDS.has(k) && Array.isArray(v)) {
-      v.forEach((te, i) => {
-        if (te && typeof te === 'object' && 'flow' in te) {
-          if (flowHasImpureOpOutsideTest(te.flow as Flow))
-            scan.strayImpureOps.push({ file, path: `${path}.${k}[${i}].flow`, detail: `op impure (interruptFocus/breakBlade/delayed) HORS branche success/fail d'un test — avalée en silence par runPureFlowLines` });
-          if (HORS_SOURCES_DE_GRATUITES.has(file) && flowHasFreeAttack(te.flow as Flow))
-            scan.strayFreeAttacks.push({ file, path: `${path}.${k}[${i}].flow`, detail: `grantFreeAttack hors des sources de resolveFreeAttacks — sauté par le bus, jamais joué` });
-        }
-      });
-    }
     walk(v, file, `${path}.${k}`, scan);
   }
 }
 
-const scan: Scan = { parseErrors: [], unknownOps: [], badFormulas: [], badPlaceholders: [], strayImpureOps: [], strayFreeAttacks: [] };
+const scan: Scan = { parseErrors: [], unknownOps: [], badFormulas: [], badPlaceholders: [] };
 for (const f of files) {
   let data: unknown;
   try { data = JSON.parse(readFileSync(join(DIR, f), 'utf8')); }
@@ -164,7 +127,7 @@ describe('Intégrité des données src/data/*.json', () => {
   });
   it("4bis — le périmètre de template est PAR FICHIER : `$arg` dans une qualité est un placeholder (contre-épreuve)", () => {
     const probe = (file: string, gabarit: string) => {
-      const s: Scan = { parseErrors: [], unknownOps: [], badFormulas: [], badPlaceholders: [], strayImpureOps: [], strayFreeAttacks: [] };
+      const s: Scan = { parseErrors: [], unknownOps: [], badFormulas: [], badPlaceholders: [] };
       walk({ effects: [{ trigger: 'onCrit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, durationRounds: gabarit }] } } }] }, file, '', s);
       return s.badPlaceholders;
     };
@@ -176,26 +139,6 @@ describe('Intégrité des données src/data/*.json', () => {
       '`$arg` toléré dans une qualité : la branche QUALITÉ passe `arg: undefined`, il serait DROPPÉ en silence.',
     ).toHaveLength(1);
     expect(probe('spells.json', '$indice'), 'un template hors des deux fichiers porteurs doit rester un placeholder.').toHaveLength(1);
-  });
-  it("6 — extraction des champs TriggeredEffect[] depuis data/schemas/trappings.types.ts (méta — non vide, effects/onHitEffects présents)", () => {
-    expect(TRIGGERED_EFFECT_FIELDS.size).toBeGreaterThan(0);
-    for (const field of ['effects', 'onHitEffects']) expect(TRIGGERED_EFFECT_FIELDS.has(field)).toBe(true);
-  });
-  it("6bis — aucun flow d'effet DÉCLENCHÉ ne porte d'op impure hors branche success/fail d'un test", () => {
-    expect(scan.strayImpureOps, `Op(s) impure(s) inexprimable(s) hors test :\n${fmt(scan.strayImpureOps)}`).toEqual([]);
-  });
-  it("6ter — aucun grantFreeAttack dans les effects d'une manœuvre ou d'un Domaine (hors sources de resolveFreeAttacks)", () => {
-    expect(scan.strayFreeAttacks, `Attaque(s) gratuite(s) jamais jouée(s) :\n${fmt(scan.strayFreeAttacks)}`).toEqual([]);
-  });
-  it("6ter bis — la porte lit le FICHIER : un grantFreeAttack dans une manœuvre est refusé, dans un talent non (contre-épreuve)", () => {
-    const probe = (file: string) => {
-      const s: Scan = { parseErrors: [], unknownOps: [], badFormulas: [], badPlaceholders: [], strayImpureOps: [], strayFreeAttacks: [] };
-      walk({ effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', when: 'immediate' }] } } }] }, file, '', s);
-      return s.strayFreeAttacks;
-    };
-    expect(probe('maneuvers.json')).toHaveLength(1);
-    expect(probe('domains.json')).toHaveLength(1);
-    expect(probe('talents.json'), 'un talent est une source de resolveFreeAttacks.').toEqual([]);
   });
   it('7 — species.json : family non vide sur chaque espèce (groupage du rail créateur — remplace la regex sur label)', () => {
     const species = JSON.parse(readFileSync(join(DIR, 'species.json'), 'utf8')) as { id: string; family?: string }[];

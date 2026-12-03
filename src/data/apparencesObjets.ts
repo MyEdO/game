@@ -23,10 +23,6 @@ export const findApparenceById = (id: string | null | undefined, cat: Catalogue 
   entreeDe('apparences', id, cat);
 
 // Admission d'apparence (`schemas/catalogue/apparences`) sous `catalogueDuProcessus()` : fossile 3 (#5070).
-export function candidatsDApparenceDObjet(trappingId?: string, id?: string, resolveTrapping: TrappingResolver = findTrappingById): string[] {
-  return coeur.candidatsDApparenceDObjet(trappingId, id, resolveTrapping, catalogueDuProcessus());
-}
-
 export function apparencesAdmissiblesDObjet(objet: { trappingId?: string }, resolveTrapping: TrappingResolver = findTrappingById): ApparenceData[] {
   return coeur.apparencesAdmissiblesDObjet(objet, resolveTrapping, catalogueDuProcessus());
 }

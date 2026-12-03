@@ -213,6 +213,7 @@ import structureAppearanceJson from './structureAppearance.json';
 import type * as structureAppearanceDef from './schemas/defs/structureAppearance';
 import materialsJson from './materials.json';
 import type { MaterialDomain, MatiereDe, PropMaterialData, RoofMaterialDef, TeinteDObjet, CouleurNommee } from './schemas/materials.types';
+import { couleurDe } from './schemas/catalogue/apparences';
 import type * as materialsDef from './schemas/defs/materials';
 import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/terrains';
@@ -855,12 +856,7 @@ export type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
 /** Les familles de kit 3D de toit, une par modèle `toit--<famille>` (`kitDeToitSchema`, `kit` d'une couverture). */
 export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
-/** LES types de bâtiment (#1715) — empreinte et couverture par défaut à la pose, ornements d'identité
- *  émis en billboard. Binding muté EN PLACE par `setDataset` (`data/overrides.ts`) : la façade
- *  `src/noyau/monde/buildings` le lit VIVANT. */
-/** L'ENTRÉE de `buildings.json` et l'ornement d'identité qu'elle porte (`features`). */
-export type BuildingDef = EntreeDe<typeof buildingsDef>;
-export type BuildingFeature = NonNullable<BuildingDef['features']>[number];
+/** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
 
 /**
@@ -1045,7 +1041,7 @@ export const findPropMaterialById = (id: string): PropMaterialData | undefined =
 export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined => matieresDe('objet').find((m) => m.id === id);
 /** Couleur nommée du nuancier, par id, sous `cat` ; absente si l'id n'en nomme aucune. */
 export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
-  collectionDuCatalogue('materials', cat).find((m): m is CouleurNommee => m.domain === 'couleur' && m.id === id);
+  couleurDe(id, cat);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */

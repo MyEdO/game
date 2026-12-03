@@ -31,11 +31,12 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
  *  possession au registre n'est pas re-semé (défensif — `lancerLaScene` vide déjà le registre avant
  *  d'appeler ce seam, mais protège tout appelant futur). */
 export function seedStartingPossessions(get: Get, set: Set): void {
-  for (const hero of get().party) {
+  const { party, catalogue } = get();
+  for (const hero of party) {
     if (!hero.career) continue;
     if (get().possessions.some((p) => p.ownerId === hero.id)) continue;
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const refs = resolveTrappingChoices(dotationsDuHeros(hero.career, hero.careerLevel ?? 1), {});
+    const refs = resolveTrappingChoices(dotationsDuHeros(hero.career, hero.careerLevel ?? 1, catalogue), {}, catalogue);
     // RNG dédié au semis (déterministe par héros, `hashSeed`, patron `spawn.ts` mutations) — JAMAIS
     // `battleRng()` : le semis n'est pas du combat (#370 exclusivité seam ; #663, duel-naval — un
     // tirage de semis ne doit PAS consommer le RNG de combat partagé).
@@ -47,12 +48,13 @@ export function seedStartingPossessions(get: Get, set: Set): void {
 /** Ajoute `p` au registre sous un `uid` neuf (`forgerUnId`, #2907) et coche la dotation de carrière de son
  *  propriétaire (`cocherLaDotation`) ; renvoie l'uid. CRB 018 l.25 */
 export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): string {
-  const uid = get().forgerUnId('pos');
+  const etat = get();
+  const uid = etat.forgerUnId('pos');
   const full = { ...p, uid } as Possession;
   set((s) => {
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
-    const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(p)) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(p), etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;

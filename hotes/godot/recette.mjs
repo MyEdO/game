@@ -1759,7 +1759,8 @@ async function parcoursVoyage() {
   await attendreLaVue("v.projection.fenetre?.cle === 'carteDuMonde'")
   let v = await vue()
   const points = zone(v, 'fenetre.corps').find((e) => e.type === 'plan').points
-  noter(`carte : ${points.map((p) => `${p.nom} [${p.ton}] (${p.elements.map((x) => `${x.libelle} : ${x.valeurs.map((b) => b.libelle).join(', ')}`).join(' ; ')})`).join(' | ')}`)
+  const trajets = zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('trajet/'))
+  noter(`carte : ${points.map((p) => `${p.nom} [${p.ton}]`).join(' | ')} ; trajets : ${trajets.map((tr) => `${tr.nom} (${tr.elements.map((x) => `${x.libelle} : ${x.valeurs.map((b) => b.libelle).join(', ')}`).join(' ; ')})`).join(' | ')}`)
   await capturer('3328-l1-1-carte')
   await cliquerBouton('À pied · 2 j')
   await attendreLaVue("v.disposition === 'voyage'")
@@ -2793,7 +2794,7 @@ async function parcoursEditeur() {
     const planPublie = async () => planDeLaCarte(await editeur())
     let ed = await ouvrirLaCarte()
     assert.equal(carteLue().decor, undefined, 'la carte du dépôt est servie sans décor')
-    assert.deepEqual(planDeLaCarte(ed).decor, { fragments: [], poses: [] }, 'son plan, sans décor')
+    assert.deepEqual([planDeLaCarte(ed).decor.fragments.length, planDeLaCarte(ed).decor.poses], [1, []], 'son plan, sans décor : son sol seul')
     /** Les sommets `sommets` (`u`, `v` du cadre du plan) cliqués à l'outil `outil`, au motif `motif` choisi à sa liste,
      *  puis le clic qui clôt : sur le premier sommet d'une étendue, sur le dernier point d'un tracé ; `avantDeClore`
      *  joué l'esquisse entière au plan. */

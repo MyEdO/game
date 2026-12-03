@@ -340,7 +340,7 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Péché et Colère Divine (dé unités ≤ sinPoints) | `src/engine/magic.ts` | `prayerWrathTriggered(roll, sinPoints)` |
 | « Pensez à vos actes » (0 DR plafonné) | `src/engine/magic.ts` | `prayerMaxZeroDR(c)` |
 | Talent Prière (+1 DR / acquisition) | `src/engine/magic.ts` | `castTestTalentDR(c, 'Prière')` |
-| Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', rng, sinPoints)` |
+| Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', sinPoints, domainId, pose, cat)` |
 | Expiation Péché (−1 après jet Colère) | `src/noyau/combatFlow.ts` | `finishMiscast()` |
 | Déclenchement Colère (Maladresse + Péché) | `src/noyau/combatFlow.ts` | `applyCast()` : `contrecoup('colere')` |
 | Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combatFlow.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |

@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { charKeySchema, couleurHexSchema, enumNomme, sourceRefSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { executeesDe, flowTestSchema, triggeredEffectSchema } from '../grammaire/mecanique';
+import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -70,7 +70,7 @@ const doc = document(
     /** VDM 02 l.238. */
     tables: z.partialRecord(cleDeTableDuDomaineSchema, idDe('table')).optional(),
 
-    effects: z.array(triggeredEffectSchema).optional(),
+    effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
 
     missile: nommerChamps(z.strictObject({ bypass: missileBypassSchema, bonusFromBypass: z.boolean().optional() }), { bypass: { label: 'armure ignorée' }, bonusFromBypass: { label: 'bonus tiré de l’armure ignorée' } }).optional(),
     /** Ops appliquées AU LANCEUR après une incantation réussie. */

@@ -1682,7 +1682,7 @@ describe('l’éditeur de carte par le pont, le calque de référence', () => {
     const { ouverte, jouer, presser } = ouvrirLaCarte();
     const carte = presser(boutonDe(ouverte, 'document/carte'));
     expect([carte.calque, lignes(carte)]).toEqual([null, { calque: 'Calque de référence · carte du monde', 'calque/aucun': 'Décalquer une carte (image locale) sur la carte du monde.' }]);
-    expect((carte.vue.zones['editeur.carte'][0] as Plan).rapport, 'le cadre du plan de la carte, 100 × 64').toBe(100 / 64);
+    expect((({ cadre, emprise }) => ({ cadre, emprise }))(carte.vue.zones['editeur.carte'][0] as Plan), 'le cadre du plan de la carte, 100 × 64, montré entier').toEqual({ cadre: { w: 100, h: 64 }, emprise: { x: 0, y: 0, largeur: 1, hauteur: 1 } });
     const demande = presser(boutonDe(carte, 'calque/charger'));
     expect(demande.planche).toEqual({ image: `calques/${CAMPAGNE}/carte` });
     const charge = jouer({ geste: 'chargement', image: { largeur: 100, hauteur: 100 } });

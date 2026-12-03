@@ -164,6 +164,13 @@ export {
   demandesDeDes,
   demandesDeDesDuMonde,
   estNomDAttaquesSubies,
+  estNomDAttaqueGratuite,
+  estNomDeMarqueurDeCombat,
+  estNomDeZone,
+  estNomDOpACrochet,
+  estNomDOpDesHerosVises,
+  estNomDOpDifferee,
+  estNomDOpDuGroupe,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   estOpDAttaquesSubies,
@@ -177,12 +184,17 @@ export {
   estOpDuMonde,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
+  differeesDeRangeeInertes,
+  estTableDuNavire,
   opsJoueesEnPlace,
+  seJoueSurLesHerosVises,
   type DemandeDe,
   type OpDeDeplacement,
   type OpDeLaTenue,
   type OpDIntermede,
-  type NomDOpDuMonde,
+  type NomDeMarqueurDeCombat,
+  type NomDOpDesHerosVises,
+  type NomDOpDuGroupe,
   type NomDOpDuNavire,
   type OpDuNavire,
 } from './faitsDOp';
@@ -1105,7 +1117,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
   const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
     const consequences: Applique = [];
-    const perdues = loseWounds(cible, n, auteur, consequences);
+    const perdues = loseWounds(cible, n, auteur, consequences, cat);
     if (perdues > 0) emettre(cible, { genre: 'blessures', ...sur(cible), valeur: -perdues, ...(mitigation ? { mitigation } : {}) });
     absorber(consequences);
     return perdues;
@@ -1768,7 +1780,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'reduceToZero': {
         // PB à 0 SEUL ; l'Inconscient ou l'Enflammé est posé par une op `condition` séparée
         // dans l'entrée appelante (ex. Châtiment ajoute inconscient, Tonnerre ajoute en-flammes).
-        basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; });
+        basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
         lines.push(ligneDeTexte(t('op.reduitAZero', { name: nomDe(target) })));
         break;
       }
@@ -1777,7 +1789,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Retrait du jeu — pas de corps/Inconscient/Critique. Émet TOUJOURS la narration (la cible peut être
         // déjà `dead` d'un Critique létal : le retrait est l'issue NARRÉE de SA mort). L'unicité est garantie
         // en amont (déclencheur `onSlain` pour le Démoniaque, `if woundsCurrent<=0` pour l'Instable).
-        basculerHorsDeCombat(target, auteur, () => { target.dead = true; });
+        basculerHorsDeCombat(target, auteur, () => { target.dead = true; }, cat);
         lines.push(ligneDeTexte(t(o.narration === 'unravel' ? 'op.bannissement.dissolution' : 'op.bannissement', { name: nomDe(target) })));
         break;
       }

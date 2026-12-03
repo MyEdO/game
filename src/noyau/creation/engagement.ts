@@ -3,8 +3,9 @@
  * désigné par son id), le héros que le noyau en bâtit, son verdict, lu par le geste ET par l'écran, et ce que
  * l'engagement d'un brouillon écrit au roster. La procédure sur le roster d'un hôte : `engagerLeHeros` (`hote/roster.ts`).
  */
-import type { FabriqueDId, FabriqueDuRoster } from '../../engine/fabriqueDId';
+import { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
 import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import type { Money } from '../../engine/money';
 import type { PorteurDeStatut } from '../../engine/social';
@@ -16,13 +17,17 @@ import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree, type OptionsDeRecrutement } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
-import { porterAuNiveau } from '../monde/planDuNiveau';
+import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
-import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
+import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
@@ -33,72 +38,119 @@ export type InitialisationDuRecrute = {
   dotations: DotationResolue[];
 };
 
-/** Ce qu'un siège engage au groupe : un brouillon de création, l'id du héros qu'il bâtit posé quand le roster du siège le
- *  garde (absent : un id neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`) et le
- *  niveau de sa carrière où il entre (absent : le premier) ; ou un pré-tiré par son id. Le noyau en bâtit le héros
+/** Le budget d'une recrue : les PX qu'elle dépense depuis sa création et l'argent qu'elle dépense dans l'ordre de son
+ *  plan (`porterParLeBudget`). MyEdO/game#5601 */
+export interface BudgetDEngagement { px: number; argent: Money }
+
+/** Ce qui refuse le budget `b` : des PX ou des pièces non entiers ou négatifs ; `null` s'il est admis. MyEdO/game#5214 */
+export function refusDuBudget(b: BudgetDEngagement): string | null {
+  const { px, argent } = b;
+  return [px, argent.gold, argent.silver, argent.brass].every((v) => Number.isInteger(v) && v >= 0)
+    ? null
+    : t('party.budgetInvalide', { px, or: argent.gold, argent: argent.silver, cuivre: argent.brass });
+}
+
+/** Un brouillon de création engagé : l'id du héros qu'il bâtit posé quand le roster du siège le garde (absent : un id
+ *  neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`), le plan de carrière qu'il
+ *  suit (`Combatant.planDeCarriere`), l'initialisation de sa fiche de recrutement, et le niveau de sa carrière où il
+ *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`). */
+interface EngagementDuBrouillon {
+  brouillon: HorsDesignation<CreatorDraft>;
+  id?: HorsDesignation<string>;
+  idDeRoster?: HorsDesignation<IdDeHerosDuRoster>;
+  plan?: Id<'planDeCarriere'>;
+  initialisation?: HorsDesignation<InitialisationDuRecrute>;
+  niveau?: number;
+  budget?: BudgetDEngagement;
+}
+
+/** Ce qu'un siège engage au groupe : un brouillon de création ou un pré-tiré par son id. Le noyau en bâtit le héros
  *  (`herosDeLEngagement`). */
-export type HerosEngage =
-  | { brouillon: HorsDesignation<CreatorDraft>; id?: HorsDesignation<string>; idDeRoster?: HorsDesignation<IdDeHerosDuRoster>; niveau?: number; initialisation?: HorsDesignation<InitialisationDuRecrute> }
-  | { pretire: IdDePretire };
+export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire };
 
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
-const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id) => validateStep(d, id)).find((e) => e !== null) ?? null;
+const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
+  stepIds(d).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
  *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
- *  niveau absent de sa carrière, ou niveau au-delà du premier posé par un siège qui ne tient pas les décisions de groupe,
- *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+ *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
+ *  inconnu ou d'une autre carrière, ou
+ *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
+ *  `refusDeDecisionDeGroupe`).
+ *  MyEdO/game#5303 ; MyEdO/game#5601 */
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = pregens.find((p) => p.id === h.pretire);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
   }
-  const refus = refusDuBrouillon(h.brouillon);
+  const cat = catalogueDu(s);
+  const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
-  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau)) {
-    return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
+  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) {
+    return { refus: t('party.niveauHorsCarriere', { carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat), niveau: h.niveau }) };
   }
-  const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation) ? refusDeDecisionDeGroupe(s) : null;
+  if (h.niveau !== undefined && h.budget) return { refus: t('party.niveauEtBudget') };
+  const refusB = h.budget ? refusDuBudget(h.budget) : null;
+  if (refusB) return { refus: refusB };
+  if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, cat)?.carriere.id !== h.brouillon.careerId) {
+    return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
+  }
+  const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
   return { id: h.id };
 }
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), ou le brouillon, aux ids de `idNeuf`, ses dotations d'initialisation remises et portées
- *  (`remettreEtPorter`), puis porté au niveau de son engagement (`porterAuNiveau`). #4208 ; MyEdO/game#5303 ;
- *  MyEdO/game#5601 */
-export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG): Combatant {
+ *  (`armuresRapides`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 */
+export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire);
-    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng, idNeuf)]);
-    recomputeLoadout(hero);
+    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng, idNeuf)], cat);
+    recomputeLoadout(hero, cat);
     return hero;
   }
-  let hero = buildHero(h.brouillon, idNeuf, h.id);
+  return herosDuBrouillon(h, idNeuf, cat);
+}
+
+/** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
+ *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
+ *  niveau de son engagement (`porterAuNiveau`). MyEdO/game#5303 ; MyEdO/game#5601 */
+function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
+  let hero = buildHero(h.brouillon, idNeuf, h.id, cat);
+  if (h.plan !== undefined) hero = { ...hero, planDeCarriere: h.plan };
   for (const { niveau, ref } of h.initialisation?.designations ?? []) {
     const verdict = designationDeCompetence(hero, niveau, ref);
     if ('heros' in verdict) hero = verdict.heros;
   }
-  hero = porterAuNiveau(remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf), h.niveau ?? 1, idNeuf);
+  hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
+  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, cat);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
+/** Le Niveau de carrière où entre le brouillon engagé `h` : celui que son budget atteint, lu d'un essai de son héros
+ *  sur une fabrique jetable (#2907), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
+export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): number {
+  return h.budget ? (herosDuBrouillon(h, fabriqueLocale('essai'), cat).careerLevel ?? 1) : h.niveau ?? 1;
+}
+
 /** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré, ou celle du
- *  brouillon au Niveau de son engagement. MyEdO/game#5222 */
-export function carriereDeLEngagement(h: HerosEngage): PorteurDeStatut {
+ *  brouillon au Niveau où il entre (`niveauDeLEngagement`). MyEdO/game#5222 ; MyEdO/game#5601 */
+export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): PorteurDeStatut {
   if ('pretire' in h) {
     const actuelle = carriereActuelle(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'));
     return { career: actuelle?.id, careerLevel: actuelle?.niveau };
   }
-  return { career: h.brouillon.careerId, careerLevel: h.niveau ?? 1 };
+  return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
- *  `rng`, ou celle du brouillon au Statut du niveau de son engagement (`draftWealth`). ZI 14 l.57-62 ; MyEdO/game#5303 */
-export function richesseDeLEngagement(h: HerosEngage, rng: RNG): Money {
+ *  `rng`, ou celle du brouillon au Statut du niveau où il entre (`niveauDeLEngagement`, `draftWealth`). LDB 05 l.574 ;
+ *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 */
+export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Money {
   if ('pretire' in h) return richesseDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng);
-  return draftWealth(h.brouillon, h.niveau).montant;
+  return draftWealth(h.brouillon, niveauDeLEngagement(h, cat), cat).montant;
 }
 
 /** Un pré-tiré tel que le groupe le recrute : son nom, son espèce, sa carrière en cours, l'intention qui le recrute,
@@ -158,8 +210,8 @@ export const refusDUnNouveauHeros = (s: EtatDeLEntree): string | null => refusDE
 /** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
  *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: EtatDeLEntree & Pick<Jeu, 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
-  return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d);
+export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, heroId?: string): string | null {
+  return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d, catalogueDu(s));
 }
 
 /** Ce que l'engagement de `d` écrit au roster : le héros (l'id `heroId` conservé en édition, sinon un id neuf de

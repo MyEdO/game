@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { OP_DEFS, REGIMES_DE_SCENE, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique';
+import { OP_DEFS, flowSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
@@ -18,7 +19,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve parse son schéma, hors sentinelle vide', () => {
   it('newOp : chaque op du vocabulaire (`OP_DEFS`) naît conforme à la famille qui admet tout le vocabulaire', () => {
     for (const op of Object.keys(OP_DEFS)) {
-      expect(refusHorsSentinelle(mecaniqueDe(REGIMES_DE_SCENE).gameOp, newOp(op)), op).toEqual([]);
+      expect(refusHorsSentinelle(TOUTES_LES_OPS.gameOp, newOp(op)), op).toEqual([]);
     }
   });
 

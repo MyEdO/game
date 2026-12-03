@@ -51,6 +51,7 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
+export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';
@@ -557,13 +558,17 @@ export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
+  EMPRISE_ENTIERE,
   carteEnVue,
   lieuDuPlan,
   mondeEnVue,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
+  type Etiquette,
   type LieuDuPlan,
+  type LieuMisEnPage,
+  type LigneSousLeNom,
   type PlanDeLaCarte,
   type PlanMisEnPage,
   type TenantEnVue,
@@ -657,7 +662,16 @@ export {
 export { tirerUneEspeceOfferte } from './creation/brouillon';
 export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
-export { elaguerLePersiste, lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, rienDElague, type RetraitsDElagage } from './persistance/elagage';
+export {
+  elaguerLePersiste,
+  lireLesRetraits,
+  cumulerLesRetraits,
+  nommerLesRetraits,
+  rienDElague,
+  sansPilotageInconnu,
+  type RetraitsDElagage,
+} from './persistance/elagage';
+export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,

@@ -1,9 +1,10 @@
-import { findPropById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propFootTiles } from './footprint';
 import type { Pt } from './path';
 import { METRES_PER_LEVEL } from './relief';
 import { heightAt, sceneMetresPerTile, tileAt, type Scene } from './scene';
-import { memoByRef } from './sceneMemo';
+import { memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';
 
 /** Sommet des masses opaques de chaque colonne, lu en O(1) par la vision et le tir. */
@@ -18,23 +19,23 @@ export function caseDansGrille({ w, h }: Scene['dimensions'], x: number, y: numb
   return x >= 0 && y >= 0 && x < w && y < h;
 }
 
-export const grilleDesMasses = memoByRef((scene: Scene): GrilleDesMasses => {
+function calculerGrilleDesMasses(scene: Scene, cat: Catalogue): GrilleDesMasses {
   const { w, h } = scene.dimensions;
   const g = new Uint8Array(w * h);
   const topH = new Float64Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const terrain = tileAt(scene, x, y);
-      if (!terrainOpaque(terrain)) continue;
+      if (!terrainOpaque(terrain, cat)) continue;
       const i = y * w + x;
       g[i] = 1;
-      topH[i] = heightAt(scene, x, y) + (terrainSolidHeightM(terrain) || METRES_PER_LEVEL);
+      topH[i] = heightAt(scene, x, y) + (terrainSolidHeightM(terrain, cat) || METRES_PER_LEVEL);
     }
   }
   const mpt = sceneMetresPerTile(scene);
   for (const e of scene.entities) {
-    if (e.kind !== 'prop' || !e.decor || !findPropById(e.decor.id)?.opaque) continue;
-    for (const { x, y } of propFootTiles(e.decor.id, e.pos, e.facing, mpt)) {
+    if (e.kind !== 'prop' || !e.decor || !entreeDe('props', e.decor.id, cat)?.opaque) continue;
+    for (const { x, y } of propFootTiles(e.decor.id, e.pos, e.facing, mpt, cat)) {
       if (!caseDansGrille(scene.dimensions, x, y)) continue;
       const i = y * w + x;
       const sommet = heightAt(scene, x, y) + METRES_PER_LEVEL;
@@ -43,7 +44,13 @@ export const grilleDesMasses = memoByRef((scene: Scene): GrilleDesMasses => {
     }
   }
   return { g, topH, w, h };
-});
+}
+
+const grilleRetenue = memoByRefDeps<Scene, GrilleDesMasses>();
+
+export function grilleDesMasses(scene: Scene, cat: Catalogue = catalogueDuProcessus()): GrilleDesMasses {
+  return grilleRetenue(scene, [cat], () => calculerGrilleDesMasses(scene, cat));
+}
 
 export function masseOcculte(grille: GrilleDesMasses, index: number, hauteur: number): boolean {
   return !!grille.g[index] && hauteur < grille.topH[index];

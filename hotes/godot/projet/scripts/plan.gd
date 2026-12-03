@@ -1,13 +1,19 @@
 ## Le plan d'un élément `plan` (#3534, `src/hote/elements.ts`) : chaque trait d'un point à l'autre et chaque point à sa
-## position dans le contrôle (`MiseEnPage.point_du_plan`), sur un cadre 0..1 qui garde son `rapport` (centré dans le
-## contrôle, `MiseEnPage.taille_du_cadre_du_plan`) ou, sans lui, remplit le contrôle hors de sa marge ; chacun à la
+## position dans le contrôle (`MiseEnPage.point_du_plan`), sur l'emprise du plan (`emprise`, une part de son cadre 0..1)
+## centrée dans le contrôle à l'échelle uniforme de son `cadre` (`MiseEnPage.rapport_de_l_emprise`) ou, sans lui,
+## remplissant le contrôle hors de sa marge ; chacun à la
 ## couleur de son ton (`font_color` de la variation du thème qui porte ce nom), à l'épaisseur du thème (`epaisseur` de `Plan`) et au rayon de son ton (`rayon` de la
 ## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
-## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du plan, bornée par le bas
-## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Sous chaque point, sous son symbole s'il en a un, son composant
-## (`point`), que la zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point` ; celui d'un point à `bandeau`
-## (le rang du cartouche de son nom, `ville` ou `capitale`) se nomme sur le ruban du thème de portée
-## `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui, quand il est lui-même le nom). Sous les traits et les
+## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du cadre
+## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Un point dont le noyau pose le nom (`etiquette`, sur un plan à
+## `noms`, #5644) le montre au coin et au corps qu'il donne (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), réduit
+## pour tenir dans la largeur qu'il lui mesure (`corps_dans_la_place`), ses lignes sous lui, ou ne le montre pas
+## (`etiquette` nulle) : le nom à la police de carte du thème de portée
+## `art/noms_de_carte.tres` (`NomDeCarte`), sous son halo (`halo`, au `font_outline_color` de `Label`), les lignes à celle
+## de leur genre (`tenant`, `compagnie`) ; celui d'un point à `bandeau` (le rang du cartouche de son nom, `ville` ou
+## `capitale`) en capitales, centré sur le ruban de son rang (`ruban` de sa variation). Sous tout autre point, sous son
+## symbole s'il en a un, son composant (`point`), que la zone imbriquée du plan dessine, posé par
+## `MiseEnPage.sous_le_point`. Sous les traits et les
 ## points, le `decor` de la carte (`DecorDuPlan`, `src/noyau/decorDeCarte.ts`, #5630), tel que le noyau le compose : ses
 ## fragments (aplats puis tracés) tracés ensemble au cadre de la famille `decor` (`Dessin.tracer`) sur le cadre 0..1 du
 ## plan, puis chaque pose, du haut vers le bas, au dessin de son `symbole` de la famille `motif` (`Dessin.trace`), centrée
@@ -17,7 +23,8 @@
 ## jeton `or_eclat` de `Dessin`, sauf celui où l'appui la clôt (le premier d'une étendue, le dernier d'un tracé), au ton
 ## `alerte`. À l'éditeur, le calque de référence de la carte (`poser_le_calque`) : sa planche tendue sur ses quatre
 ## coins du cadre, à son opacité, sous le décor s'il passe dessous, par-dessus tout, composants compris, s'il passe dessus.
-## `points`, `traits`, `symbole`, `decor`, `esquisse`, `surligne`, `unites` et `rapport` se posent par une `Liaison`.
+## `points`, `traits`, `symbole`, `decor`, `esquisse`, `surligne`, `unites`, `cadre` (en `cotes_du_cadre`), `emprise`,
+## `noms` et `ecran` se posent par une `Liaison`.
 class_name Plan
 extends Container
 
@@ -59,12 +66,32 @@ var esquisse: Variant = null:
 @export var pointeur: StringName = &""
 ## Ce que vaut le côté du cadre au pointeur (champ `unites` du `Plan`, `src/hote/elements.ts`).
 @export var unites := 0.0
-## La largeur sur la hauteur du cadre (champ `rapport` du `Plan`) ; `0`, son `null` : le cadre remplit le contrôle.
-@export var rapport := 0.0:
+## Les côtés du cadre (champ `cadre` du `Plan`, `{ w, h }`), gardés à l'échelle uniforme ; `null` : l'emprise remplit
+## le contrôle.
+var cotes_du_cadre: Variant = null:
 	set(valeur):
-		rapport = valeur
+		cotes_du_cadre = valeur
 		queue_redraw()
 		queue_sort()
+## La part du cadre que le plan montre (champ `emprise` du `Plan`) : `x`, `y`, `largeur`, `hauteur`, en fractions.
+var emprise := {x = 0.0, y = 0.0, largeur = 1.0, hauteur = 1.0}:
+	set(valeur):
+		emprise = valeur
+		queue_redraw()
+		queue_sort()
+## La typographie des noms que le noyau pose (champ `noms` du `Plan`) : `corps`, `interligne`, `halo` ; `null` sans eux.
+var noms: Variant = null:
+	set(valeur):
+		noms = valeur
+		queue_redraw()
+		queue_sort()
+## La boîte en pixels où le noyau mesure le corps des noms (champ `ecran` du `Plan`) : `largeur`, `hauteur`, la taille
+## minimale du plan (`MiseEnPage.taille_de_l_ecran_du_plan`) ; `null` : celle de sa scène.
+var ecran: Variant = null:
+	set(valeur):
+		ecran = valeur
+		if valeur != null:
+			custom_minimum_size = MiseEnPage.taille_de_l_ecran_du_plan(float(valeur.largeur), float(valeur.hauteur))
 ## La largeur d'un symbole, en fraction de la largeur du cadre du plan (champ `symbole` du `Plan`).
 @export var symbole := 0.0:
 	set(valeur):
@@ -74,7 +101,9 @@ var esquisse: Variant = null:
 
 const FAMILLE_DES_SYMBOLES := "motif"
 const FAMILLE_DU_DECOR := "decor"
-const BANDEAU := preload("res://art/bandeau_du_lieu.tres")
+const NOMS := preload("res://art/noms_de_carte.tres")
+## La part de la largeur d'un nom où le noyau l'ancre (`Etiquette.ancre`).
+const PART_DE_L_ANCRE := {debut = 0.0, milieu = 0.5, fin = 1.0}
 ## Le rang de dessin du calque passé dessus, après celui de tout composant du plan.
 const APRES_LES_COMPOSANTS := 1048576
 
@@ -100,18 +129,19 @@ func _notification(quoi: int) -> void:
 				composants[enfant.get_meta(Zone.META)] = enfant
 		for p in points:
 			var composant: Control = composants[Zone.cle(p)]
-			if p.get("bandeau", "") != "":
-				(composant if composant is Label else composant.find_child("Nom", true, false) as Control).theme = BANDEAU
+			composant.visible = not p.has("etiquette")
+			if not composant.visible:
+				continue
 			var taille := composant.get_combined_minimum_size()
-			var centre := MiseEnPage.point_du_plan(size, float(p.x), float(p.y), rapport)
-			var rayon := MiseEnPage.rayon_du_symbole(_cadre_du_plan().size.x, symbole, _famille().largeur, _famille().hauteur) if p.has("symbole") else float(_rayon(p.ton))
+			var centre := _place(p)
+			var rayon := MiseEnPage.rayon_du_symbole(_echelle().x, symbole, _famille().largeur, _famille().hauteur) if p.has("symbole") else float(_rayon(p.ton))
 			fit_child_in_rect(composant, Rect2(MiseEnPage.sous_le_point(centre, rayon, taille.x, taille.y, size.x, size.y), taille))
 
 
 func _draw() -> void:
 	var places := {}
 	for p in points:
-		places[p.id] = MiseEnPage.point_du_plan(size, float(p.x), float(p.y), rapport)
+		places[p.id] = _place(p)
 	_dessiner_le_calque()
 	_dessiner_le_decor()
 	if surligne != "":
@@ -121,20 +151,119 @@ func _draw() -> void:
 	for p in points:
 		if p.has("symbole"):
 			var famille := _famille()
-			var cote := MiseEnPage.cote_du_symbole(_cadre_du_plan().size.x, symbole, famille.largeur, famille.hauteur)
-			var rect := Rect2(MiseEnPage.coin_du_centre(places[p.id], cote.x, cote.y), cote)
-			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(cote.x, cote.y, famille.largeur, famille.hauteur)), rect, false)
+			var rect := _marque(p)
+			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(rect.size.x, rect.size.y, famille.largeur, famille.hauteur)), rect, false)
 		else:
 			draw_circle(places[p.id], _rayon(p.ton), _couleur(p.ton), true, -1.0, true)
+	for nom in _noms_poses():
+		if nom.ruban != null:
+			draw_style_box(nom.style, nom.ruban)
+		for texte in nom.textes:
+			if texte.halo != 0:
+				draw_string_outline(texte.police, texte.origine, texte.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.corps, texte.halo, texte.contour)
+			draw_string(texte.police, texte.origine, texte.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.corps, texte.couleur)
 	if esquisse != null:
 		_dessiner_l_esquisse()
+
+
+## La marque du point `p` dans le contrôle : son symbole (`MiseEnPage.cote_du_symbole`), sinon le carré de son rond.
+func _marque(p: Dictionary) -> Rect2:
+	var cote := MiseEnPage.cote_du_rond(float(_rayon(p.ton))) if not p.has("symbole") else MiseEnPage.cote_du_symbole(_echelle().x, symbole, _famille().largeur, _famille().hauteur)
+	return Rect2(MiseEnPage.coin_du_centre(_place(p), cote.x, cote.y), cote)
+
+
+## Au survol de la marque d'un point dont le noyau pose le nom (`etiquette`), ce nom, qu'il soit montré ou masqué.
+func _get_tooltip(ou: Vector2) -> String:
+	for p in points:
+		if p.has("etiquette") and p.nom != "" and _marque(p).has_point(ou):
+			return p.nom
+	return ""
+
+
+## Les noms que le plan montre ou dit au survol de leur marque (`_get_tooltip`) : ceux des points dont le noyau pose le
+## nom.
+func noms_lisibles() -> Array:
+	var lisibles := []
+	for p in points:
+		if p.has("etiquette") and p.nom != "":
+			lisibles.append(p.nom)
+	return lisibles
+
+
+## Le rectangle de chaque nom que le plan pose au coin que le noyau donne (`_noms_poses`) : son ruban ou son texte, et
+## ses lignes.
+func rectangles_des_noms() -> Array[Rect2]:
+	var rectangles: Array[Rect2] = []
+	for nom in _noms_poses():
+		rectangles.append(nom.bloc)
+	return rectangles
+
+
+## Chaque nom posé par le noyau (`etiquette` non nulle d'un point) : son ruban (`ruban`, `null` sans cartouche) et le
+## style de son rang (`style`), chacun de ses textes (le nom, puis ses lignes : `texte`, `police`, `corps`, `origine`,
+## `couleur`, `halo`, `contour`) et le rectangle qui les tient (`bloc`).
+func _noms_poses() -> Array:
+	var poses := []
+	if noms == null:
+		return poses
+	var echelle := _echelle()
+	for p in points:
+		var e: Variant = p.get("etiquette")
+		if e == null:
+			continue
+		var centre := _place(p)
+		var rang: String = p.get("bandeau", "")
+		var corps_du_nom := int(MiseEnPage.corps_au_plan(float(e.corps), echelle.x))
+		var corps := int(MiseEnPage.corps_au_plan(float(noms.corps), echelle.x))
+		var police := NOMS.get_font(&"font", StringName(rang) if rang != "" else &"NomDeCarte")
+		var texte: String = p.nom.to_upper() if rang != "" else p.nom
+		var largeur := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_du_nom).x
+		corps_du_nom = int(MiseEnPage.corps_dans_la_place(float(corps_du_nom), largeur, float(e.largeur), echelle.x))
+		largeur = police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_du_nom).x
+		var haut_du_nom := MiseEnPage.decalage_au_plan(centre, float(e.dx), float(e.dy), echelle.x, echelle.y)
+		var pose := {ruban = null, style = null, textes = []}
+		var sous := MiseEnPage.interligne_au_corps(float(noms.interligne), float(corps_du_nom))
+		var coin: Vector2
+		if rang != "":
+			var c: Dictionary = e.cartouche
+			pose.ruban = Rect2(MiseEnPage.decalage_au_plan(centre, float(c.dx), float(c.dy), echelle.x, echelle.y), MiseEnPage.decalage_au_plan(Vector2.ZERO, float(c.largeur), float(c.hauteur), echelle.x, echelle.y))
+			pose.style = NOMS.get_stylebox(&"ruban", StringName(rang))
+			coin = MiseEnPage.coin_du_texte(MiseEnPage.ancre_dans_le_ruban(pose.ruban.position.x, pose.ruban.size.x, haut_du_nom.y), largeur, PART_DE_L_ANCRE.milieu)
+			sous = MiseEnPage.sous_le_ruban(float(c.dy), float(c.hauteur), float(e.dy), echelle.y)
+			pose.textes.append(_texte(texte, police, corps_du_nom, coin, NOMS.get_color(&"font_color", StringName(rang)), 0.0))
+			pose.bloc = pose.ruban
+		else:
+			coin = MiseEnPage.coin_du_texte(haut_du_nom, largeur, PART_DE_L_ANCRE[e.ancre])
+			pose.textes.append(_texte(texte, police, corps_du_nom, coin, _couleur(p.ton), float(noms.halo)))
+			pose.bloc = Rect2(coin, Vector2(largeur, police.get_height(corps_du_nom)))
+		var lignes: Array = p.get("lignes", [])
+		for rang_de_ligne in lignes.size():
+			var ligne: Dictionary = lignes[rang_de_ligne]
+			var police_de_ligne := NOMS.get_font(&"font", StringName(ligne.genre))
+			var largeur_de_ligne := police_de_ligne.get_string_size(ligne.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+			var haut := MiseEnPage.haut_de_la_ligne(haut_du_nom.y, sous, float(rang_de_ligne), float(corps), float(noms.interligne))
+			var coin_de_ligne := MiseEnPage.coin_du_texte(Vector2(haut_du_nom.x, haut), largeur_de_ligne, PART_DE_L_ANCRE[e.ancre])
+			pose.textes.append(_texte(ligne.nom, police_de_ligne, corps, coin_de_ligne, _couleur(p.ton), float(noms.halo)))
+			pose.bloc = pose.bloc.merge(Rect2(coin_de_ligne, Vector2(largeur_de_ligne, police_de_ligne.get_height(corps))))
+		poses.append(pose)
+	return poses
+
+
+## Un texte posé de `police` au `corps`, son coin haut-gauche à `coin`, à la `couleur`, sous un halo de `halo` corps.
+func _texte(texte: String, police: Font, corps: int, coin: Vector2, couleur: Color, halo: float) -> Dictionary:
+	return {
+		texte = texte, police = police, corps = corps, couleur = couleur,
+		origine = MiseEnPage.origine_du_texte(coin, police.get_ascent(corps)),
+		halo = int(MiseEnPage.corps_au_plan(halo, float(corps))) if halo != 0.0 else 0,
+		contour = get_theme_color(&"font_outline_color", &"Label"),
+	}
 
 
 ## L'esquisse en cours : ses points reliés dans l'ordre, puis chacun en rond, celui qui la clôt au ton `alerte`.
 func _dessiner_l_esquisse() -> void:
 	var les_points := PackedVector2Array()
 	for p in esquisse.points:
-		les_points.append(MiseEnPage.point_du_plan(size, float(p.x), float(p.y), rapport))
+		les_points.append(_au_plan(float(p.x), float(p.y)))
 	var couleur := get_theme_color(&"or_eclat", Dessin.TYPE)
 	var precedent: Variant = null
 	for point in les_points:
@@ -154,19 +283,46 @@ func _dessiner_le_decor() -> void:
 	if not fragments.is_empty():
 		draw_texture_rect(_au_cadre("fragments", "".join(fragments)), _cadre_du_plan(), false)
 	var symboles := _famille()
-	var cote := MiseEnPage.cote_du_symbole(_cadre_du_plan().size.x, symbole, symboles.largeur, symboles.hauteur)
+	var cote := MiseEnPage.cote_du_symbole(_echelle().x, symbole, symboles.largeur, symboles.hauteur)
 	var echelle := MiseEnPage.echelle_de_dessin(cote.x, cote.y, symboles.largeur, symboles.hauteur)
 	for pose in decor.poses:
 		var taille := MiseEnPage.taille_de_la_pose(cote, float(pose.echelle))
-		var rect := Rect2(MiseEnPage.coin_du_centre(MiseEnPage.point_du_plan(size, float(pose.x), float(pose.y), rapport), taille.x, taille.y), taille)
+		var rect := Rect2(MiseEnPage.coin_du_centre(_au_plan(float(pose.x), float(pose.y)), taille.x, taille.y), taille)
 		if pose.miroir:
 			rect = Rect2(rect.end.x, rect.position.y, -rect.size.x, rect.size.y)
 		draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [pose.symbole], echelle), rect, false)
 
 
-## Le cadre 0..1 du plan dans le contrôle.
+## La largeur sur la hauteur de l'emprise à l'écran (`MiseEnPage.rapport_de_l_emprise`) ; `0` sans `cadre` : elle
+## remplit le contrôle.
+func _rapport() -> float:
+	return 0.0 if cotes_du_cadre == null else MiseEnPage.rapport_de_l_emprise(float(cotes_du_cadre.w), float(cotes_du_cadre.h), float(emprise.largeur), float(emprise.hauteur))
+
+
+## La marge de l'emprise au bord du contrôle : aucune quand le noyau la mesure (`noms`), qui la borde de la sienne,
+## `MiseEnPage.MARGE_DU_PLAN` sinon.
+func _marge() -> float:
+	return MiseEnPage.MARGE_DU_PLAN if noms == null else 0.0
+
+
+## Le point du contrôle où se pose le point (`x`, `y`) du cadre 0..1 (`MiseEnPage.point_du_plan`).
+func _au_plan(x: float, y: float) -> Vector2:
+	return MiseEnPage.point_du_plan(size, x, y, _rapport(), _marge(), float(emprise.x), float(emprise.y), float(emprise.largeur), float(emprise.hauteur))
+
+
+## La place du point `p` dans le contrôle.
+func _place(p: Dictionary) -> Vector2:
+	return _au_plan(float(p.x), float(p.y))
+
+
+## Les pixels d'une fraction de la largeur et de la hauteur du cadre (`MiseEnPage.echelle_du_plan`).
+func _echelle() -> Vector2:
+	return MiseEnPage.echelle_du_plan(size, _rapport(), _marge(), float(emprise.largeur), float(emprise.hauteur))
+
+
+## Le cadre 0..1 du plan dans le contrôle, qui déborde l'emprise montrée.
 func _cadre_du_plan() -> Rect2:
-	return Rect2(MiseEnPage.coin_du_cadre_du_plan(size, rapport), MiseEnPage.taille_du_cadre_du_plan(size, rapport))
+	return Rect2(_au_plan(0.0, 0.0), _echelle())
 
 
 ## Le fragment `svg` de la famille `decor` tracé (`Dessin.tracer`) à la taille du cadre du plan, retracé seulement quand
@@ -227,16 +383,15 @@ func _jouer(geste: String, ou: Vector2) -> void:
 ## Le point du cadre sous le point `ou` du contrôle (`MiseEnPage.point_sous_le_plan`), en `unites` : `f`, et `case`,
 ## sa partie entière (`MiseEnPage.case_du_point`).
 func point_sous(ou: Vector2) -> Dictionary:
-	var f := MiseEnPage.point_sous_le_plan(size.x, size.y, ou, unites, rapport)
+	var f := MiseEnPage.point_sous_le_plan(size.x, size.y, ou, unites, _rapport(), _marge(), float(emprise.x), float(emprise.y), float(emprise.largeur), float(emprise.hauteur))
 	var c := MiseEnPage.case_du_point(f)
 	return {case = {x = c.x, y = c.y}, f = {x = f.x, y = f.y}}
 
 
-## Le cadre 0..1 du plan à l'écran : centré dans le contrôle (`MiseEnPage.coin_du_cadre_du_plan`), autant de place de
-## chaque côté.
+## Le cadre 0..1 du plan à l'écran, de son coin (0, 0) à son coin (1, 1) (`_au_plan`).
 func cadre() -> Rect2:
-	var coin := MiseEnPage.coin_du_cadre_du_plan(size, rapport)
-	return get_global_rect().grow_individual(-coin.x, -coin.y, -coin.x, -coin.y)
+	var coin := _au_plan(0.0, 0.0)
+	return Rect2(MiseEnPage.au_global(get_global_rect().position, coin.x, coin.y), _echelle())
 
 
 ## Le calque de référence `calque` (`CalqueAffiche` de sorte `carte`, `CONTRAT.md`, section « Éditeur ») sous la texture
@@ -267,7 +422,7 @@ func _dessiner_le_calque() -> void:
 		return
 	var sommets := PackedVector2Array()
 	for c in _calque.coins:
-		sommets.append(MiseEnPage.point_du_plan(size, float(c.x), float(c.y), rapport))
+		sommets.append(_au_plan(float(c.x), float(c.y)))
 	RenderingServer.canvas_item_set_draw_behind_parent(_dessin_du_calque, not _calque.dessus)
 	RenderingServer.canvas_item_add_polygon(_dessin_du_calque, sommets, PackedColorArray([Color(1, 1, 1, _calque.opacite)]), PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), _planche.get_rid())
 

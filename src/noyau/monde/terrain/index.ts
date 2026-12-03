@@ -5,37 +5,21 @@
  * C'est le SEAM unique : la walkability, le raccord d'arêtes, la Ligne de Vue, les builders de rendu
  * et l'éditeur passent tous par les accesseurs ci-dessous, jamais par le tableau brut.
  *
- * LECTURE VIVANTE, index O(1). Le tableau exporté par `src/data/index.ts` est le binding que
- * `setDataset` mute EN PLACE (`data/overrides.ts` : `arr.splice(0, arr.length, …)`) — son IDENTITÉ ne
- * change donc jamais, et `memoByRef` (`noyau/monde/sceneMemo.ts`, mémo par identité de référence) y serait
- * un cache qui ne s'invalide pas : ce patron-là suppose qu'une mutation rende une NOUVELLE réf, ce
- * que la couche donnée ne fait pas. Le témoin est la VERSION du dataset, posée par le seam d'écriture
- * lui-même (`memoParVersion`, `data/versionDataset.ts`, #1692) : une lecture y coûte seulement une
- * comparaison d'entiers, là où le témoin de CONTENU rebalayait les 25 entrées à chaque accès — et
- * `tileBlocksSight` en pose un par PAS DE RAYON.
  */
-import { terrains } from '../../../data/index';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import { memoParVersion } from '../../../data/versionDataset';
-import type { KitDEscalier, TerrainDef } from '../../../data';
 import type { Terrain } from '../../../data/schemas/defs-scenes/scene';
 import { hash32, seedStream } from '../../../lib/hash';
 import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
 
 
-const indexVivant = memoParVersion('terrains', () =>
-  Object.fromEntries(terrains.map((t) => [t.id, t])) as Readonly<Record<string, TerrainDef>>,
-);
-
-/** Le dataset indexé par id — reconstruit à la première lecture qui suit une écriture au seam. */
-export function indexDesTerrains(): Readonly<Record<string, TerrainDef>> {
-  return indexVivant();
-}
+type TerrainDef = EntreeDuDataset<'terrains'>;
+type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
 
 /** Les entrées du dataset, dans l'ordre authoré (palette de l'éditeur, audits de plan). */
-export function tousLesTerrains(): readonly TerrainDef[] {
-  return terrains;
+export function tousLesTerrains(cat: Catalogue = catalogueDuProcessus()): readonly TerrainDef[] {
+  return collectionDuCatalogue('terrains', cat);
 }
 
 /**
@@ -49,35 +33,35 @@ export const terrainStopsOrdonnes = (stops: TerrainDef['stops']): [string, strin
   Object.entries(stops).sort((a, b) => Number.parseInt(a[0], 10) - Number.parseInt(b[0], 10));
 
 /** Ids du dataset, dans l'ordre authoré. */
-export function terrainIds(): string[] {
-  return terrains.map((t) => t.id);
+export function terrainIds(cat: Catalogue = catalogueDuProcessus()): string[] {
+  return tousLesTerrains(cat).map((t) => t.id);
 }
 
 /** L'entrée d'un id, ou `undefined` — le seul accès brut, pour un appelant qui porte son propre repli. */
-export function terrainEntree(id: string): TerrainDef | undefined {
-  return indexDesTerrains()[id];
+export function terrainEntree(id: string, cat: Catalogue = catalogueDuProcessus()): TerrainDef | undefined {
+  return entreeDe('terrains', id, cat);
 }
 
 /** Nom d'auteur d'un terrain, id garanti au parse (`idDe('terrain')`) : un id inconnu LÈVE (#3031). */
-export function terrainLabel(id: string): string {
-  const entree = indexDesTerrains()[id];
+export function terrainLabel(id: string, cat: Catalogue = catalogueDuProcessus()): string {
+  const entree = terrainEntree(id, cat);
   if (!entree) throw new Error(`terrainLabel : terrain inconnu « ${id} »`);
   return entree.label;
 }
 
-export function terrainWalkable(id: string): boolean {
-  return indexDesTerrains()[id]?.walkable ?? false;
+export function terrainWalkable(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return terrainEntree(id, cat)?.walkable ?? false;
 }
-export function terrainPriority(id: string): number {
-  return indexDesTerrains()[id]?.priority ?? 0;
+export function terrainPriority(id: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return terrainEntree(id, cat)?.priority ?? 0;
 }
 /** Le terrain coupe la Ligne de Vue (`lineOfSightCover`, brouillard de vision). */
-export function terrainOpaque(id: string): boolean {
-  return indexDesTerrains()[id]?.opaque === true;
+export function terrainOpaque(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return terrainEntree(id, cat)?.opaque === true;
 }
 /** Surface BÂTIE : construction qui PORTE l'étage posé dessus. */
-export function terrainBuilt(id: string): boolean {
-  return indexDesTerrains()[id]?.built === true;
+export function terrainBuilt(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return terrainEntree(id, cat)?.built === true;
 }
 /**
  * LES DEUX RÔLES ADRESSÉS (#1789) — le moteur ne récite aucun id : il demande au dataset QUI tient le
@@ -95,25 +79,23 @@ function porteurDuRole(lesTerrains: readonly TerrainDef[], role: 'absence' | 'bo
   return porteurs[0].id;
 }
 
-const absenceVivante = memoParVersion('terrains', () => porteurDuRole(terrains, 'absence'));
-const absenceDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(collectionDuCatalogue('terrains', cat), 'absence'));
-const horsGrilleVivant = memoParVersion('terrains', () => porteurDuRole(terrains, 'bordDuMonde'));
+const absenceDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(tousLesTerrains(cat), 'absence'));
+const bordDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(tousLesTerrains(cat), 'bordDuMonde'));
 
 /** Le terrain qui EST l'absence de tuile — ce qu'une couche porte là où rien n'est bâti. */
-export function terrainAbsent(cat?: Catalogue): Terrain {
-  return cat ? absenceDuCatalogue(cat) : absenceVivante();
+export function terrainAbsent(cat: Catalogue = catalogueDuProcessus()): Terrain {
+  return absenceDuCatalogue(cat);
 }
 
 /** Ce terrain est-il l'absence de tuile ? Un id INCONNU n'est pas une absence : c'est un id inconnu. */
-export function estAbsent(id: string, cat?: Catalogue): boolean {
-  const terrain = cat ? entreeDe('terrains', id, cat) : indexDesTerrains()[id];
-  return terrain?.absence === true;
+export function estAbsent(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return terrainEntree(id, cat)?.absence === true;
 }
 
 /** Le terrain que la grille rend AU-DELÀ de ses bornes (`tileAt` hors grille) — ses propriétés font
  *  la Ligne de Vue et les piliers au bord du monde ; aucun raccord d'arêtes n'y déborde (`edgeBlends`). */
-export function terrainHorsGrille(): Terrain {
-  return horsGrilleVivant();
+export function terrainHorsGrille(cat: Catalogue = catalogueDuProcessus()): Terrain {
+  return bordDuCatalogue(cat);
 }
 
 /**
@@ -123,13 +105,13 @@ export function terrainHorsGrille(): Terrain {
  * n'est pas un lieu. Le filtre se dérive des DRAPEAUX du dataset, jamais d'une liste d'ids récitée :
  * un rôle déposé demain sur une autre entrée la retire de la palette le jour même.
  */
-const electifsVivants = memoParVersion('terrains', () =>
-  terrains.filter((t) => t.absence !== true && t.bordDuMonde !== true),
+const electifsDuCatalogue = memoParIdentite((cat: Catalogue) =>
+  tousLesTerrains(cat).filter((t) => t.absence !== true && t.bordDuMonde !== true),
 );
 
 /** Les terrains ÉLECTIBLES par un auteur — le dataset MOINS les porteurs de rôle, ordre authoré. */
-export function terrainsElectifs(): readonly TerrainDef[] {
-  return electifsVivants();
+export function terrainsElectifs(cat: Catalogue = catalogueDuProcessus()): readonly TerrainDef[] {
+  return electifsDuCatalogue(cat);
 }
 
 /**
@@ -140,42 +122,41 @@ export function terrainsElectifs(): readonly TerrainDef[] {
  */
 const glyphesDesTerrains = (lesTerrains: readonly TerrainDef[]): Readonly<Record<string, Terrain>> =>
   Object.fromEntries(lesTerrains.filter((t) => typeof t.ascii === 'string').map((t) => [t.ascii as string, t.id]));
-const glyphesVivants = memoParVersion('terrains', () => glyphesDesTerrains(terrains));
-const glyphesDuCatalogue = memoParIdentite((cat: Catalogue) => glyphesDesTerrains(collectionDuCatalogue('terrains', cat)));
+const glyphesDuCatalogue = memoParIdentite((cat: Catalogue) => glyphesDesTerrains(tousLesTerrains(cat)));
 
 /** Le glyphe d'authoring d'un terrain, ou `undefined` — tous n'en portent pas. */
-export function glypheDe(id: string): string | undefined {
-  return indexDesTerrains()[id]?.ascii;
+export function glypheDe(id: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return terrainEntree(id, cat)?.ascii;
 }
 
 /** La LÉGENDE DE BASE de toute carte ASCII : glyphe déclaré → id de terrain, index vivant. Une `legend`
  *  de scène se pose PAR-DESSUS (elle surcharge, elle ne remplace pas). */
-export function terrainsAvecGlyphe(cat?: Catalogue): Readonly<Record<string, Terrain>> {
-  return cat ? glyphesDuCatalogue(cat) : glyphesVivants();
+export function terrainsAvecGlyphe(cat: Catalogue = catalogueDuProcessus()): Readonly<Record<string, Terrain>> {
+  return glyphesDuCatalogue(cat);
 }
 
 /** Le décor que le terrain `terrain` pose sur la case MONDE (x, y, z) : l'un de ses `overlayProps` (id de
  *  `props.json`) et son cap cardinal, tous deux tirés du flux `seedStream(hash32('decor', x, y, z))` — la même case rend le même
  *  décor dans tous les rendus, sans état. `undefined` pour un terrain qui ne pose aucun décor. */
-export function decorDuTerrain(terrain: string, x: number, y: number, z: number): { prop: string; cap: Dir4 } | undefined {
-  const essences = indexDesTerrains()[terrain]?.overlayProps;
+export function decorDuTerrain(terrain: string, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): { prop: string; cap: Dir4 } | undefined {
+  const essences = terrainEntree(terrain, cat)?.overlayProps;
   if (!essences) return undefined;
   const r = seedStream(hash32('decor', x, y, z));
   return { prop: essences[Math.floor(r() * essences.length)], cap: DIR4_ORDER[Math.floor(r() * DIR4_ORDER.length)] };
 }
 /** Hauteur (m) du BLOC PLEIN d'un terrain (rendu seulement — s'ajoute à `heightAt` pour l'AFFICHAGE), 0 sinon. */
-export function terrainSolidHeightM(id: string): number {
-  return indexDesTerrains()[id]?.solidHeightM ?? 0;
+export function terrainSolidHeightM(id: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return terrainEntree(id, cat)?.solidHeightM ?? 0;
 }
 /** MATIÈRE des faces verticales du BLOC PLEIN d'un terrain (#1691) — id de `materials.json` domaine
  *  `relief`, lu par `noyau/monde/volume/floors.ts`. `undefined` sur un terrain sans bloc plein : le
  *  schéma exige le champ si et seulement si `solidHeightM` est posée, l'appelant n'a donc à le
  *  demander que pour un bloc. */
-export function terrainMatiere(id: string): string | undefined {
-  return indexDesTerrains()[id]?.matiere?.id;
+export function terrainMatiere(id: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return terrainEntree(id, cat)?.matiere?.id;
 }
 /** Famille du kit 3D d'escalier d'un terrain (#4471), lue par `noyau/monde/cotesDeMarches.ts`. `undefined` hors d'un
  *  terrain bâti sans bloc plein : le schéma l'exige sur chacun, seuls à porter des marches. */
-export function terrainKitDEscalier(id: string): KitDEscalier | undefined {
-  return indexDesTerrains()[id]?.kitDEscalier;
+export function terrainKitDEscalier(id: string, cat: Catalogue = catalogueDuProcessus()): KitDEscalier | undefined {
+  return terrainEntree(id, cat)?.kitDEscalier;
 }

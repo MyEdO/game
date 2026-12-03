@@ -25,7 +25,7 @@ import {
 const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
   tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, tientUneReserve: true,
-  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, composition: { regles: { 'creation-5e': true } },
+  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, composition: { regles: { 'creation-5e': true } },
 };
 /** La V1 se joue en cadence automatique, sans dés fixés : « pions en automatique. Le combat manuel sera géré plus
  *  tard » (MyEdO/game#5197, point 8). */

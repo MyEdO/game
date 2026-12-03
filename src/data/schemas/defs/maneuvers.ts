@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { attackKindSchema, charKeySchema, enumNomme, stakeFormSchema, weaponDamageSpecSchema } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
-import { triggeredEffectSchema } from '../grammaire/mecanique';
+import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique';
 
 export const file = 'maneuvers.json';
 export const famille = 'entite';
@@ -36,7 +36,7 @@ const doc = document(
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
     damage: weaponDamageSpecSchema.optional(),
-    effects: z.array(triggeredEffectSchema),
+    effects: z.array(effetDeclencheHorsSourcesSchema),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au
      *  Codex). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
     stake: z.string().optional(),

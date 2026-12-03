@@ -8,8 +8,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDObjet } from '../data';
 import { datasetArray, setDataset } from '../data/overrides';
-import { rollMiscast } from '../engine/miscast';
-import { makeRNG } from '../engine/dice';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { opsDeRetourDEquipage } from './navireOps';
 import type { CampaignVessel } from './etat';
 
@@ -44,7 +43,7 @@ describe('parses du moteur — chaque id jugé sous le catalogue passé', () => 
     const de = premiere.min;
     if (de === null) throw new Error('miscast-mineure : la première rangée a une borne basse ouverte');
     setDataset('imparfaiteMineure', [{ ...premiere, ops: [{ op: 'condition', id: { id: ETAT }, value: 1 }] }, ...suite]);
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, CAT).ops).toEqual([{ op: 'condition', id: { id: ETAT }, value: 1 }]);
-    expect(() => rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus())).toThrow(ETAT);
+    expect(tirerAuDe('mineure', de, CAT).ops).toEqual([{ op: 'condition', id: { id: ETAT }, value: 1 }]);
+    expect(() => tirerAuDe('mineure', de)).toThrow(ETAT);
   });
 });
