@@ -7,6 +7,12 @@ import { makeRNG } from './dice';
 import { ligneDe } from './modLine.testkit';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+
+const documents = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(documents);
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 function mk(over: Partial<Combatant> = {}): Combatant {
@@ -22,20 +28,20 @@ function mk(over: Partial<Combatant> = {}): Combatant {
 describe('Applications de combat — cumuler l’Avantage (LDB 09 l.305-308)', () => {
   it('Intuition (base) : plafond = Bonus d’Intelligence (Int 45 → 4)', () => {
     const c = mk();
-    expect(skillAdvantageCap(c, 'intuition')).toBe(4); // Base : possédée sans Augmentation
+    expect(skillAdvantageCap(c, 'intuition', cat)).toBe(4); // Base : possédée sans Augmentation
   });
   it('Prière (avancée) : plafond = Bonus de Sociabilité, mais SEULEMENT si possédée', () => {
     const sansPriere = mk();
-    expect(skillAdvantageCap(sansPriere, 'priere')).toBe(0); // avancée non prise → 0
+    expect(skillAdvantageCap(sansPriere, 'priere', cat)).toBe(0); // avancée non prise → 0
     const avecPriere = mk({ skills: [{ id: 'priere', advances: 5 } as never] });
-    expect(skillAdvantageCap(avecPriere, 'priere')).toBe(3); // Bonus Soc 38 → 3
+    expect(skillAdvantageCap(avecPriere, 'priere', cat)).toBe(3); // Bonus Soc 38 → 3
   });
   it('une Compétence sans application « Avantage » → 0', () => {
-    expect(skillAdvantageCap(mk(), 'corps-a-corps')).toBe(0);
+    expect(skillAdvantageCap(mk(), 'corps-a-corps', cat)).toBe(0);
   });
   it('combatAdvantageSkills liste les Compétences possédées éligibles, Compétences de base non inscrites comprises', () => {
     const c = mk({ skills: [{ id: 'savoir', advances: 2 } as never] });
-    const ids = combatAdvantageSkills(c).map((s) => s.skillId).sort();
+    const ids = combatAdvantageSkills(c, cat).map((s) => s.skillId).sort();
     expect(ids).toEqual(['intuition', 'savoir', 'survie-en-exterieur']);
   });
 });
@@ -52,24 +58,24 @@ describe('Applications de combat — substitution sociale (LDB 09 l.207/287)', (
     expect(fearsBy(attacker(false), defender())).toBe(false);
   });
   it('Intimidation substitue Corps à corps en DÉFENSE quand l’attaquant a peur du défenseur', () => {
-    const sub = combatSubstitute(defender(), attacker(true), 'defense');
+    const sub = combatSubstitute(defender(), attacker(true), 'defense', cat);
     expect(sub?.skillId).toBe('intimidation');
     expect(sub?.value).toBe(44); // F 40 + 4 Augmentations
   });
   it('pas de peur → pas de substitution', () => {
-    expect(combatSubstitute(defender(), attacker(false), 'defense')).toBeNull();
+    expect(combatSubstitute(defender(), attacker(false), 'defense', cat)).toBeNull();
   });
   it('substitution aussi en ATTAQUE (role both) contre une cible effrayée', () => {
-    const sub = combatSubstitute(defender(), attacker(true), 'attaque');
+    const sub = combatSubstitute(defender(), attacker(true), 'attaque', cat);
     expect(sub?.skillId).toBe('intimidation');
   });
   it('sans la Compétence sociale → pas de substitution', () => {
     const plainDef = mk({ id: 'def' });
-    expect(combatSubstitute(plainDef, attacker(true), 'defense')).toBeNull();
+    expect(combatSubstitute(plainDef, attacker(true), 'defense', cat)).toBeNull();
   });
   it('la valeur de substitution == skillBaseValue (source UNIQUE offre==résolution)', () => {
     const d = defender();
-    expect(combatSubstitute(d, attacker(true), 'defense')!.value).toBe(skillBaseValue(d, { skill: { id: 'intimidation' } }));
+    expect(combatSubstitute(d, attacker(true), 'defense', cat)!.value).toBe(skillBaseValue(d, { skill: { id: 'intimidation' } }, cat));
   });
 });
 
@@ -91,7 +97,7 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
   });
   it('finishMelee(social) : le breakdown défenseur porte le libellé + la base de la Compétence', () => {
     const def = defender(); const atk = attacker();
-    const sub = combatSubstitute(def, atk, 'defense')!;
+    const sub = combatSubstitute(def, atk, 'defense', cat)!;
     const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' });
     const aRoll = { roll: 55, target: 40, success: false, sl: -1, isDouble: false };
     const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' });
@@ -99,4 +105,16 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     expect(res.defenderDetail?.label).toBe('Intimidation');
     expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation
   });
+});
+
+it('recalcule le plafond de la même compétence sous deux catalogues privés', () => {
+  const intuition = entreeDe('skills', 'intuition', cat)!;
+  const selon = (cap: 'intelligence' | 'sociabilite') => catalogueDeTest({
+    'skills.json': [{ ...intuition, combatAdvantage: { ...intuition.combatAdvantage!, cap } }],
+  });
+  const a = selon('intelligence');
+  const b = selon('sociabilite');
+  const c = mk();
+
+  expect([a, b, a].map((sous) => combatAdvantageSkills(c, sous)[0]?.cap)).toEqual([4, 3, 4]);
 });

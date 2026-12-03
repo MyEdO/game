@@ -9,6 +9,10 @@ import { PIECES_DU_RELAIS, relaisAEtage } from '../../scenes/fixtures/plans.test
 import { scenario as fenetreEcuries } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { cheminsDuGroupe, exploreMovePlan } from './exploreNav';
+import { aretesUtilisables } from '../aretes';
 
 const CAT = catalogueDuBanc();
 
@@ -61,6 +65,32 @@ function sceneWithExteriorDoors(closed = false): Scene {
   ];
   return scene;
 }
+
+it('le portail et le trajet mis en cache changent avec la solidité privée du même décor', () => {
+  const sc = sceneWithExteriorDoors();
+  const dehors = { x: 0, y: 1 };
+  const dedans = { x: 1, y: 1 };
+  const caisse = { ...entreeDe('props', 'tonneau', CAT)!, id: 'caisse-devant-la-porte' };
+  sc.entities.push({ id: 'obstacle', kind: 'prop', decor: { id: caisse.id }, pos: dehors });
+  const livre = livreDe(CAT);
+  const passage = catalogueDeTest({ ...livre, 'props.json': [{ ...caisse, solid: false }] });
+  const obstacle = catalogueDeTest({ ...livre, 'props.json': [{ ...caisse, solid: true }] });
+
+  const depuisLaSalle = (cat: typeof passage) => portalsForParty(sc, dedans, cat).map((portail) => portail.to);
+  const tracer = (cat: typeof passage) => cheminsDuGroupe(sc, dedans, [], cat).vers(dehors);
+  const afficher = (catalogue: typeof passage) => aretesUtilisables({
+    scene: sc, visible: new Set(['0,1,0', '1,1,0']), controleur: dedans, activeZ: 0, catalogue,
+  }, ['porte']);
+  expect(depuisLaSalle(passage)).toContainEqual(dehors);
+  expect(afficher(passage)).toHaveLength(1);
+  expect(tracer(passage)).toEqual([dedans, dehors]);
+  expect(exploreMovePlan(sc, dehors, cheminsDuGroupe(sc, dedans, [], passage), passage)).toMatchObject({ dest: dehors, portalId: expect.any(String) });
+  expect(depuisLaSalle(obstacle)).not.toContainEqual(dehors);
+  expect(afficher(obstacle)).toEqual([]);
+  expect(tracer(obstacle)).toBeNull();
+  expect(depuisLaSalle(passage)).toContainEqual(dehors);
+  expect(tracer(passage)).toEqual([dedans, dehors]);
+});
 
 describe('roomPortals — graphe dérivé des pièces', () => {
   it('produit les deux orientations d’un passage entre deux pièces', () => {

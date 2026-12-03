@@ -1,6 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { fenetreDeDefense } from './fenetreDeDefense';
+
 import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { emptyScene } from './monde/scene';
@@ -10,11 +13,14 @@ import { combatValue } from '../engine/combat';
 import { skillBaseValue } from '../engine/skills';
 import { skillAdvantageCap } from '../engine/skillCombatApps';
 
+const documents = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(documents);
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 function combat(heroOver: Partial<Combatant> = {}) {
-  const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
+  const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 }, banc.getState().catalogue);
   H.fortune = 0; H.resolve = 0; H.resilience = 0; H.advantage = 0;
   Object.assign(H, heroOver);
   const E: Combatant = JSON.parse(JSON.stringify(H));
@@ -51,7 +57,25 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
     const dd = banc.getState().pendingDefense!.result!.defenderDetail!;
     expect(dd.mode).toBe('social');
     expect(dd.label).toBe('Intimidation');
-    expect(dd.base).toBe(skillBaseValue(H, { skill: { id: 'intimidation' } }));
+    expect(dd.base).toBe(skillBaseValue(H, { skill: { id: 'intimidation' } }, cat));
+  });
+
+  it('l’offre et le jet de substitution lisent la même caractéristique sous le catalogue privé', () => {
+    const catalogue = catalogueDeTest({ ...documents, regles: { 'test-intimidation-carac': 'FM' } });
+    banc.recomposer(catalogue);
+    const { H, E } = combat();
+    H.characteristics.force = 30;
+    H.characteristics['force-mentale'] = 60;
+    H.skills = [{ id: 'intimidation', characteristic: 'force', advances: 6 }];
+    E.psychState = [{ type: 'peur', sourceId: H.id, indice: 2, calmeDR: 0 } as never];
+    seedBattleRng(1);
+    setDefense(H, E);
+
+    const fenetre = fenetreDeDefense(banc.getState())!;
+    expect(fenetre.reaction?.options.find((option) => option.valeur === 'social')?.cible).toBe(66);
+    banc.getState().jetRegler('defense', 'reaction', 'social');
+    banc.getState().jetLancer('defense');
+    expect(banc.getState().pendingDefense?.result?.defenderDetail?.base).toBe(66);
   });
 
   it('la substitution NE casse PAS la Parade (Corps à corps intact)', () => {
@@ -73,7 +97,7 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
 
   it('Intuition réussie → +1 Avantage (plafonné au Bonus d’Int) et Action consommée', () => {
     const { H } = combat();
-    const cap = skillAdvantageCap(H, 'intuition'); // = Bonus d'Intelligence, > 0 (Intuition possédée)
+    const cap = skillAdvantageCap(H, 'intuition', cat); // = Bonus d'Intelligence, > 0 (Intuition possédée)
     expect(cap).toBeGreaterThan(0);
     banc.getState().gagnerLAvantage('intuition');
     const pt = banc.getState().pendingTest!;
@@ -98,7 +122,7 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
 
   it('déjà au plafond de la méthode → l’action ne s’ouvre pas', () => {
     const { H } = combat();
-    H.advantage = skillAdvantageCap(H, 'intuition'); // = Bonus d'Int (plafond de la méthode)
+    H.advantage = skillAdvantageCap(H, 'intuition', cat); // = Bonus d'Int (plafond de la méthode)
     banc.getState().gagnerLAvantage('intuition');
     expect(banc.getState().pendingTest).toBeNull();
   });

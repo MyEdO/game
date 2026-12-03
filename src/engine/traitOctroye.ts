@@ -9,9 +9,10 @@ import type { GameOp } from './ops';
 import { indiceSurLeProfil, slBonus } from './formule';
 import { traitsDuPorteur, type TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { TIRAGE_DE_CIBLE } from '../data/schemas/catalogue/obsessions';
-import { dataLabel, findDomainById, findTraitById, gods, specPoolOf } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import { groupMatch, groupesDe } from './groups';
 
@@ -23,17 +24,17 @@ export interface ChoixDuTrait {
 }
 
 /** EDOC 13 l.245 ; LDB 85 l.207 ; LDB 47 l.5-11 ; LDB 51 l.5 ; ADE II 02 l.776. */
-export function choixDuTrait(id: string, porteur: Combatant): ChoixDuTrait[] {
-  const trait = findTraitById(id);
+export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): ChoixDuTrait[] {
+  const trait = entreeDe('traits', id, cat);
   if (!trait?.capabilities?.spellcaster) return [];
-  const groupes = groupesDe(porteur);
-  const arcanes = specPoolOf(trait).flatMap((key) => {
-    const domaine = findDomainById(key);
-    return domaine && (!domaine.onlyGroups || domaine.onlyGroups.some((g) => groupMatch(g, groupes)))
+  const groupes = groupesDe(porteur, cat);
+  const arcanes = poolDeSpecs(trait, cat).flatMap((key) => {
+    const domaine = entreeDe('domains', key, cat);
+    return domaine && (!domaine.onlyGroups || domaine.onlyGroups.some((g) => groupMatch(g, groupes, cat)))
       ? [{ key, label: dataLabel(domaine.label) }]
       : [];
   });
-  const chaos = gods.filter((dieu) => dieu.chaosSpells?.length)
+  const chaos = collectionDuCatalogue('gods', cat).filter((dieu) => dieu.chaosSpells?.length)
     .map((dieu) => ({ key: dieu.id, label: dataLabel(dieu.label) }));
   return [...arcanes, ...chaos];
 }
@@ -56,7 +57,7 @@ export function traitsOctroyes(
 ): TraitInstance[] {
   const { value, ...pose } = o.trait;
   if (o.choix) {
-    const premier = choixDuTrait(o.trait.id, porteur)[0];
+    const premier = choixDuTrait(o.trait.id, porteur, cat)[0];
     if (!premier) throw new Error(`Aucun choix pour le Trait « ${o.trait.id} ».`);
     pose.arg = premier.key;
   }

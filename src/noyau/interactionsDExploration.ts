@@ -198,7 +198,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   const sc = s.scene;
   if (!sc || s.mode !== 'exploration' || s.dialogue) return null;
   const cat = catalogueDu(s);
-  const chemins = cheminsDuGroupe(sc, s.partyPos, s.party);
+  const chemins = cheminsDuGroupe(sc, s.partyPos, s.party, cat);
   const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId);
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
@@ -230,7 +230,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   }
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
-  if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0)) {
+  if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
     return marcherOu({ kind: 'dire', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
   }
   return marcherOu(sansChemin);

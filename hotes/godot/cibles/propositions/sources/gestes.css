@@ -191,42 +191,9 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
 .pas.clous>i:nth-child(5){margin-right:4px}
 
-/* la carte : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand la carte est
-   étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée à parts égales ; sous 200 de large, ou à
-   partir de quatre, la rangée se lit en liste (`ranger`), une ligne par carte, ou ses deux lignes quand elles n'y tiennent
-   pas en une */
-.plaque.carte{flex:1 1 0;min-width:200px;max-width:262px;height:92px;min-height:0}
-/* la carte courte, à la hauteur d'une bande : son nom et la valeur qui décide sur une ligne */
-.plaque.carte.courte{height:26px}
-.plaque.carte>div{justify-content:flex-start;gap:13px;padding:0 13px;text-align:left}
-.plaque.carte .qui{flex:1 1 0;min-width:0}
-/* la marque, sur sa ligne sous le portrait et le texte, de toute la largeur intérieure ; en liste, à la suite du texte */
-.plaque.carte>div{flex-wrap:wrap;align-content:center;row-gap:6px}
-.plaque.carte .marque-de-carte{flex:0 0 100%;display:flex}
-.cartes.liste>.carte>div{flex-wrap:nowrap}
-.cartes.liste>.carte .marque-de-carte{flex:none}
-.cartes.liste>.carte:has(.marque-de-carte) .qui{flex:0 1 auto}
-.plaque.carte :is(.n,.c){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
-.plaque.carte .c{-webkit-line-clamp:3}
-.plaque.carte .n{font-size:16px;line-height:19px;letter-spacing:.3px;color:var(--ivoire)}
-.plaque.carte .c{font-family:"Spectral";font-size:13px;letter-spacing:0;line-height:16px;color:var(--creme-2)}
-.cartes{flex:1 1 0;display:flex;justify-content:center;gap:9px;min-width:0}
-.cartes.liste{flex-direction:column;gap:5px}
-.cartes.liste>.carte{flex:none;max-width:none;height:36px}
-.cartes.liste>.carte .portrait{display:none}
-.cartes.liste>.carte .qui{flex:1;display:flex;align-items:baseline;gap:12px}
-.cartes.liste>.carte .c{flex:1;min-width:0}
-.plaque.carte .c .separateur:has(+br),.cartes.liste>.carte:not(.deux-lignes) .c br{display:none}
-.cartes.liste>.carte:not(.deux-lignes) .c .separateur:has(+br){display:contents}
-.cartes.liste>.carte :is(.n,.c){-webkit-line-clamp:1}
-.cartes.liste>.carte.deux-lignes{height:44px}
-.cartes.liste>.carte.deux-lignes .c{-webkit-line-clamp:2}
-/* la page d'une liste paginée : son rang et ses flèches, au pied à droite */
+/* la page d'une liste paginée de cartes : son rang et ses flèches, au pied à droite */
 .cartes.liste>.page-de-liste{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4a3420}
 .cartes.liste>.page-de-liste b{font-weight:400;white-space:nowrap}
-.plaque.carte.armee .n{color:var(--encre)}
-.plaque.carte.armee .c{color:var(--encre-2)}
-.plaque.carte.fermee :is(.n,.c){color:var(--eteint)}
 
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
 .filet{display:flex;align-items:center;color:var(--creme-2)}

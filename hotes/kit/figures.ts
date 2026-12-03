@@ -26,14 +26,16 @@ export const rang = ({ portrait, nom: nomme, gothique = '', sous = '', corps = '
 
 /** La carte de choix : une plaque haute, son `portrait` (rendu), son nom, son sous-titre, son `corps` dessous (une
  *  mesure, une ligne d'état), son étiquette (`marque`) sur sa ligne. États : `armee` (l'appel principal), `fermee`
- *  (désactivée, au fer ; `refus` se dit au survol), `choisie` (celle que l'écran sert, distincte de l'armée), `hors`
- *  (portrait éteint), `retrait` ; `apercu`, son détail au survol. */
+ *  (désactivée, au fer), `choisie` (celle que l'écran sert, distincte de l'armée), `hors` (portrait éteint), `retrait`,
+ *  `courte` (à la hauteur d'une bande : son nom et la valeur qui décide sur une ligne), `funeste` (son nom au sang) ;
+ *  `titre` : la bulle de son survol ; `bulle` : sa bulle montrée ouverte (HTML de l'hôte), qui prend la place du
+ *  sous-titre (`data-secondaire`) quand elle ne se pose nulle part ; `apercu`, son détail au survol. */
 export interface Carte {
-  nom: string; sous: string; attrs: string; portrait?: string; corps?: string; marque?: string; refus?: string; apercu?: Apercu;
-  armee?: boolean; fermee?: boolean; choisie?: boolean; hors?: boolean; retrait?: boolean;
+  nom: string; sous: string; attrs: string; portrait?: string; corps?: string; marque?: string; titre?: string; bulle?: string; apercu?: Apercu;
+  armee?: boolean; fermee?: boolean; choisie?: boolean; hors?: boolean; retrait?: boolean; courte?: boolean; funeste?: boolean;
 }
-export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', refus = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false }: Carte) =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${refus ? ` data-bulle="${refus}"` : ''}${apercu ? apercuDe(apercu) : ''} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c">${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}</div></button>`;
+export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', titre = '', bulle = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false, courte = false, funeste = false }: Carte) =>
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercu ? apercuDe(apercu) : ''} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
 
 /** « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe »). */
 const de = (n: string) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? `d’${n}` : `de ${n}`);

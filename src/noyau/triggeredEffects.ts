@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { catalogueDu } from '../engine/catalogueDu';
 import { type Combatant, type Weapon, type HitLocation, type EffectSource } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -361,11 +362,12 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
   // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).
-  const decision = resoudreFlowTest(ft, { cc: combatConditionCtx(c, ctx), sujet: c });
+  const cat = catalogueDu(ctx);
+  const decision = resoudreFlowTest(ft, { cc: combatConditionCtx(c, ctx), sujet: c, catalogue: cat });
   if (!decision.joue) return [];
   // `base` BRUT (sans pénalité d'État) + `combatTestPenalty` une SEULE fois (RAW : −10 d'Empoisonné/Sonné/
   // Brisé compté une fois, LDB 16) — MÊME convention que `simpleTriggeredTestStep` (héros) → récupération identique.
-  const base = rawCombatTestBase(c, ft);
+  const base = rawCombatTestBase(c, ft, undefined, cat);
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft) ?? 'Test';
   const rng = ctx.rng;

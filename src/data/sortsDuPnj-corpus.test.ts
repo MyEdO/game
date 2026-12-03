@@ -12,6 +12,9 @@ import { findEffectTableById } from './index';
 import { rangee } from './schemas/defs/tables';
 import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique';
 import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from './schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const pnj = () => combattantDeTest({ id: 'pnj', porteurDeFiche: { ref: 'humain' } });
 
@@ -44,6 +47,25 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
     expect(clefs).not.toContain('arcane');
     expect(clefs).not.toContain('mineure');
     expect(choixDuTrait(choix.trait.id, combattantDeTest({ groups: ['ogre'] }))).toContainEqual({ key: 'gueule', label: 'Gueule' });
+  });
+
+  it('transmet au choix et à l’octroi le catalogue du contexte', () => {
+    const base = catalogueDuBanc();
+    const selon = (cle: 'feu' | 'bete') => catalogueDeTest({
+      ...livreDe(base),
+      'domains.json': [entreeDe('domains', cle, base)!],
+      'gods.json': [],
+    });
+    const lire = (catalogue: ReturnType<typeof selon>) => {
+      const porteur = pnj();
+      const offres = choixDuTrait(choix.trait.id, porteur, catalogue).map((offre) => offre.key);
+      applyOps(porteur, [choix], { auteurId: null, rng: makeRNG(73), idNeuf: idsDeTest, defaultDurationRounds: 2, catalogue });
+      return [offres, porteur.traits?.[0]?.arg];
+    };
+    const a = selon('feu');
+    const b = selon('bete');
+
+    expect([lire(a), lire(b), lire(a)]).toEqual([[['feu'], 'feu'], [['bete'], 'bete'], [['feu'], 'feu']]);
   });
 
   it('le moteur seul choisit de façon stable sans consommer de dé', () => {
