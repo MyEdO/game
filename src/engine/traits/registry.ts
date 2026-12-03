@@ -11,10 +11,10 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 
 export type { TraitDef } from './types';
 
-/** Table des traits. Clé = `id` STABLE (slug du libellé canonique) — indépendant de la langue.
- *  Le `key`/libellé reste pour l'affichage. Dérivée 1:1 de `traits.json`. */
 const registreDesTraits = memoParIdentite((cat: Catalogue): Record<string, TraitDef> =>
   Object.fromEntries(collectionDuCatalogue('traits', cat).map((t) => [t.id, { key: t.label }])),
 );
 
+/** Table des traits. Clé = `id` STABLE (slug du libellé canonique) — indépendant de la langue.
+ *  Le `key`/libellé reste pour l'affichage. Dérivée 1:1 de `traits.json`. */
 export const TRAITS = (cat: Catalogue = catalogueDuProcessus()): Record<string, TraitDef> => registreDesTraits(cat);
