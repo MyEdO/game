@@ -519,7 +519,7 @@ export function incomingDamageNullified(defender: Combatant, attacker: Combatant
 export type PairedSense = z.output<typeof senseSchema>;
 
 /** Mot RÉSERVÉ de `scheduleRespawn.ref` : la créature DÉFUNTE elle-même, lue par son `creatureId` à la
- *  programmation (`noyau/combatFlow › scheduleRespawnFromOp`). */
+ *  programmation (`noyau/combatFlow › programmerLaReconstitution`). */
 export const SELF_REF = 'self';
 
 export type { GameOp } from '../data/schemas/grammaire/mecanique';
@@ -729,6 +729,11 @@ export interface OpsCtx {
    *  (`durationRounds`, déjà tirée en `rounds`) sur `cible`, ou au point `centreDeZone`. Sans crochet (moteur pur), l'op
    *  reste inerte. */
   onZone?: (op: Extract<GameOp, { op: 'zone' }>, rounds: number, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branchés par la couche state (`noyau/combatFlow.crochetsDInvocation`) : JOUENT l'op `summon`, ou programment l'op
+   *  `scheduleRespawn` à son délai (déjà tiré en `jours`) et à son nombre, pour l'invocateur, `caster` sinon `cible`. Sans
+   *  crochet (moteur pur), l'op reste inerte. #5698 */
+  onInvocation?: (op: Extract<GameOp, { op: 'summon' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  onReconstitution?: (op: Extract<GameOp, { op: 'scheduleRespawn' }>, tirage: { jours: number; nombre: number }, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
    *  lancée qui manque (LDB 14 l.142 ; #4202). */
   centreDeZone?: { x: number; y: number; z?: number };
@@ -891,7 +896,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onChoixDeTrait', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onChoixDeTrait', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2196,7 +2201,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'summon':
-      case 'scheduleRespawn':
+        if (ctx.onInvocation) lines.push(...ctx.onInvocation(o, target, ctx));
+        break;
+      case 'scheduleRespawn': {
+        if (!ctx.onReconstitution) break;
+        const declares = desDeclaresDe(o, target, ctx);
+        const de = lecteurDe(iOp, declares);
+        const tire = (champ: 'delai' | 'nombre', f: Formula) => (declares.some((d) => d.champ === champ) ? de(champ) : formuleDuCtx(f, ref, ctx));
+        lines.push(...ctx.onReconstitution(o, { jours: tire('delai', o.delayDays), nombre: Math.max(1, tire('nombre', o.count ?? 1)) }, target, ctx));
+        break;
+      }
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':

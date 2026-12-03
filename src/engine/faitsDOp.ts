@@ -133,9 +133,14 @@ export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFree
 const MARQUEURS_DE_COMBAT = ['interruptFocus', 'breakBlade'] as const satisfies readonly GameOp['op'][];
 export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
+/** - `summon` : jouée par le crochet `onInvocation` du walker de combat (`crochetsDInvocation`) ;
+ *  - `scheduleRespawn` : programmée par le crochet `onReconstitution` du même walker. #5698 */
+export const estNomDInvocation = (op: string): boolean => op === 'summon';
+export const estNomDeReconstitution = (op: string): boolean => op === 'scheduleRespawn';
 /** Op À CROCHET (cf. ci-dessus) : un Flow qui en porte une ne passe jamais par `runPureFlowLines`. */
 export const estNomDOpACrochet = (op: string): boolean =>
-  estNomDOpDifferee(op) || estNomDeZone(op) || estNomDAttaqueGratuite(op) || estNomDeMarqueurDeCombat(op);
+  estNomDOpDifferee(op) || estNomDeZone(op) || estNomDAttaqueGratuite(op) || estNomDeMarqueurDeCombat(op)
+  || estNomDInvocation(op) || estNomDeReconstitution(op);
 
 /**
  * CLÉ d'un dé d'op (#1508) — rang de l'op dans SON tableau + champ qui le porte (`#3.hauteur`).
@@ -179,6 +184,7 @@ export interface DemandeDe {
 interface ChampsDOp {
   fall: 'hauteur' | 'degats';
   zone: 'duree';
+  scheduleRespawn: 'delai' | 'nombre';
   rollTable: `tirage${number}`;
 }
 
@@ -262,6 +268,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   zone: (o): DeDeclare<ChampsDOp['zone']>[] => (typeof o.durationRounds === 'object' && 'dice' in o.durationRounds
     ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds' }]
     : []),
+  // Middenheim 04 p.115
+  scheduleRespawn: (o): DeDeclare<ChampsDOp['scheduleRespawn']>[] => [
+    ...(typeof o.delayDays === 'object' && 'dice' in o.delayDays ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours' }] : []),
+    ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre') }] : []),
+  ],
   rollTable: (o, _target, ctx) => {
     const cat = ctx.catalogue ?? catalogueDuProcessus();
     const table = tableAvecIssue(o, cat);

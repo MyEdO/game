@@ -110,7 +110,7 @@ import { memoParVersion } from '../data/versionDataset';
 import { HEAL_SKILL } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
-import { contagionsDues, crochetDeZone, ouvrirLeNombreDAttaquesSubies, ouvrirLesContagions, refusDuLancer } from './combatFlow';
+import { contagionsDues, crochetDeZone, crochetsDInvocation, ouvrirLeNombreDAttaquesSubies, ouvrirLesContagions, refusDuLancer } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
@@ -673,7 +673,7 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
 
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
  *  scène `ops`, `runCombatFlow`, runner de consommable) : les `delayed` sont PROGRAMMÉES
- *  (`scheduleDelayedOps`), les `zone` qui portent leur durée posées (`crochetDeZone`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
+ *  (`scheduleDelayedOps`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
  *  untilTime/label bakés priment, sinon le contexte appelant). Renvoie le journal, ou `MAIN_RENDUE`
  *  si les dés de la feuille sont partis à la porte (l'appelant confie alors SA SUITE à l'étape ouverte,
  *  cf. `confierLaSuite`).
@@ -689,7 +689,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   const now = base.now ?? etat.gameTime;
   const ctx = leafOpsCtx({
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
-    ...crochetsDeCorruption(get, set), ...crochetDeZone(get),
+    ...crochetsDeCorruption(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
   for (const o of e.ops) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, untilTime: ctx.defaultUntilTime, label: ctx.label });
@@ -905,6 +905,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...campAdvantageHooks(get),
     ...crochetDuSol(get, set),
     ...crochetDeZone(get),
+    ...crochetsDInvocation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),

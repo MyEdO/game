@@ -1633,6 +1633,8 @@ export const fr = {
   'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.zone.deDuree': 'Durée de la zone',
+  'op.reconstitution.deDelai': 'Délai de la reconstitution',
+  'op.reconstitution.deNombre': 'Nombre de créatures reconstituées',
   'op.gainDAvantage': '{name} gagne {n} Avantage{s}.',
   'op.chanceInterdite': '{name} ne peut dépenser aucun Point de Chance aux Tests de {what} ({src}).',
   'op.maladresseIgnoree': '{name} ignorera sa prochaine Maladresse ou Incantation imparfaite mineure ({src}).',

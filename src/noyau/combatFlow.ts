@@ -178,7 +178,6 @@ import {
   maneuverEffectsOf,
   maneuverEffects,
   freeAttackSourcesOf,
-  triggerEffectOps,
   fireOwnTestFailed,
   ciblesDeLEffet,
   flowOffert,
@@ -291,7 +290,6 @@ import {
   EMPTY_FLOW,
   testFlow,
   type FlowTest,
-  type EffectTrigger,
 } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { applyOps, estOpDAttaquesSubies, reussiteSansObjet, resolveFormula, SELF_REF, skillDRBonus, type GameOp, type OpsCtx } from '../engine/ops';
@@ -2302,16 +2300,12 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     releaseSeatsOfDowned(get, set); // un corps mis hors d'action ne tient plus sa chaise
     crediterLAuteur(get, set, c, c.misHorsDeCombatPar, parActeur);
     emitCombatEvent('onSlain', { get, set, battle: get().battle, self: c, sink, triggerCtx: { rng: battleRng() } });
-    lines.push(...resolveTriggerImpureOps(get, set, c, 'onSlain'));
   }
   if (c.dead && !c.mortNotifiee) {
     c.mortNotifiee = true;
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { rng: battleRng() } });
-    // Ops IMPURES « à la mort » (Gardien éternel : reconstitution ; toute zone laissée en mourant) — inertes dans
-    // applyOps, résolues ici (grille/initiative) comme au lancement d'un sort d'invocation/zone.
-    lines.push(...resolveTriggerImpureOps(get, set, c, 'onDeath'));
   }
   return parActeur;
 }
@@ -7463,15 +7457,6 @@ export function applyCast(
     //  op `wounds bypassArmour:'metal'` — dispatché par le `domainOnHitEffects` ci-dessus, plus de code dédié.)
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
     logLines.push(...domainCasterOps(caster, spell, battleRng(), get().forgerUnId));
-    // INVOCATION (op `summon` du Flow éditable — Nécromancie, Hurlement du loup, Manifestation de démon,
-    // Roi de la Nature…) : la/les créature(s) entrent en combat près du lanceur et se dissipent à
-    // l'expiration (noyau/summonFlow). Effet IMPUR du Flow résolu ici (grille/initiative) ; les feuilles
-    // `on:'caster'` sont par ailleurs jouées par runCastFlow (où `summon` reste inerte → pas de doublon).
-    for (const sOp of spellOps(spell.effects, 'caster')) {
-      if (sOp.op !== 'summon') continue;
-      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? null;
-      logLines.push(...applySummon(get, set, caster, sOp, { sl: slFor(caster), rounds, label: spell.label, rng: battleRng(), spellId: spell.id }));
-    }
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     if (spellOps(spell.effects, 'caster').length) {
@@ -7606,42 +7591,37 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
   };
 }
 
-/** Résout les ops IMPURES (grille/initiative) d'un déclencheur — GÉNÉRIQUE, pas limité à summon : un
- *  effet de DONNÉE déclenché (Trait/Talent/Atout) qui invoque ou programme une reconstitution est résolu
- *  ICI, comme au lancement d'un sort. `summon`/`scheduleRespawn` sont inertes dans `applyOps` (moteur pur) ;
- *  on les moissonne (`triggerEffectOps`) et on les dispatche vers leur résolveur state (applySummon /
- *  scheduleRespawnFromOp). Les autres impures fonctionnent dans leur propre contexte : la zone par le crochet
- *  `crochetDeZone` du walker de combat, la frappe gratuite, les réactions de combat. */
-export function resolveTriggerImpureOps(get: Get, set: SetFn, actor: Combatant, trigger: EffectTrigger): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
-  for (const { op } of triggerEffectOps(actor, trigger, objetDuNarratif(get().campaignNarratif))) {
-    if (op.op === 'summon') lines.push(...applySummon(get, set, actor, op, { rng: battleRng() }));
-    else if (op.op === 'scheduleRespawn') lines.push(...scheduleRespawnFromOp(get, set, actor, op));
-  }
-  return lines;
+/** Les crochets d'`applyOps` qui JOUENT l'op `summon` et PROGRAMMENT l'op `scheduleRespawn` (`OpsCtx.onInvocation`,
+ *  `onReconstitution`) : l'invocateur est le porteur de l'effet, ou le lanceur du sort, dont le contexte porte la durée, les
+ *  DR et l'identité. #5698 */
+export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
+  return {
+    onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
+      sl: ctx.sl ?? 0, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
+      ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
+    }),
+    onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),
+  };
 }
 
-/** RECONSTITUTION DIFFÉRÉE (op `scheduleRespawn`, Gardien éternel — Bestiaire de Middenheim) : à la mort du
- *  porteur, PROGRAMME (file `scheduledEffects`, horloge) la ré-invocation de la créature à `gameTime + d10
- *  jours`. Le délai `delayDays` est ROULÉ ici (`battleRng`, donc déterministe en test) ; `SELF_REF` se
+/** RECONSTITUTION DIFFÉRÉE (op `scheduleRespawn`, Gardien éternel) : PROGRAMME (file `scheduledEffects`, horloge) la
+ *  ré-invocation de la créature à `gameTime + jours`, délai et nombre tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
  *  résout au porteur de fiche du défunt (`Combatant.porteurDeFiche`, #1882). Un INSTANTANÉ minimal du défunt (id/name/kind/pos)
- *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un
- *  Effet de scène. Sans position (hors grille) : pas de point de reconstitution → no-op. */
-function scheduleRespawnFromOp(
-  _get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>,
+ *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un Effet de
+ *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 */
+function programmerLaReconstitution(
+  set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { jours, nombre }: { jours: number; nombre: number },
 ): EntreeDuJournal[] {
   if (!actor.pos) return [];
-  // `SELF_REF` : la fiche du défunt, quel qu'en soit le porteur (Middenheim 04 p.115, LDB 76 l.11, #1882).
+  // LDB 76 l.11 ; #1882
   const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
-  const days = resolveFormula(op.delayDays, actor, battleRng());
-  const count = Math.max(1, resolveFormula(op.count ?? 1, actor, battleRng()));
   const respawn: ScheduledRespawn = {
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count, allyOfCaster: op.allyOfCaster },
+    summon: { porteur, count: nombre, allyOfCaster: op.allyOfCaster },
   };
-  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + days * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
-  return [ligneDeTexte(tr('cf.sourceReconstruite', { name: nomDe(actor), days, s: days > 1 ? 's' : '' }))];
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
+  return [ligneDeTexte(tr('cf.sourceReconstruite', { name: nomDe(actor), days: jours, s: jours > 1 ? 's' : '' }))];
 }
 
 /** Type de Souffle du Domaine des Arcanes du lanceur (`DomainData.arcane`). LDB 47 l.509 */
