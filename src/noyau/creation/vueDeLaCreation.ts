@@ -22,10 +22,18 @@ import {
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
-  advancementLabel, careerLabelFor, classes, dataLabel, libelleDeCouleur,
-  findBookById, findCareerById, findQualityById, findSpellById, findStarById, findTalentById, libelleDeClasse, offreDuJet, refLabel, specLabel, starDie, stars, tableDeCarrieres, tableDeTalents, varianteDe,
-  trappingRefLabel, type AdvancementRef, type SpeciesData,
-} from '../../data';
+  advancementLabel,
+  careerLabelFor,
+  libelleOuAbsence,
+  refLabel,
+  specLabel,
+  trappingRefLabel,
+  type AdvancementRef,
+} from '../../data/schemas/catalogue/libelles';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { libelleDeCouleur, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
 import { cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
 import { randomSpeciesTable, XP_STAR_ROLLED } from '../../engine/creation';
@@ -56,46 +64,48 @@ import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 
+type SpeciesData = EntreeDuDataset<'species'>;
+
 /** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON. */
 const GESTES_DU_BROUILLON = {
-  tirerLEspece: (d: CreatorDraft) => rollDraftSpecies(d),
-  espece: (d: CreatorDraft, id: string) => withSpecies(d, id),
-  tirerLaCarriere: (d: CreatorDraft) => rollDraftCareer(d),
-  tirerLaVariante: (d: CreatorDraft, jet: number) => tirerLaVariante(d, jet),
-  carriere: (d: CreatorDraft, id: string) => withCareer(d, id),
-  dotationDuNiveauSuivant: (d: CreatorDraft, rang: number) => withDotationDuNiveauSuivant(d, rang),
-  restrictions: (d: CreatorDraft, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
-  cotiers: (d: CreatorDraft, cotiers: boolean) => withCoastalSwap(d, cotiers),
-  methode: (d: CreatorDraft, mode: CharMode) => withCharMode(d, mode),
-  tirerLesCaracteristiques: (d: CreatorDraft) => rollDraftChars(d),
-  relancerLesCaracteristiques: (d: CreatorDraft) => rerollDraftChars(d),
-  assigner: (d: CreatorDraft, k: CharKey, jet: number) => withAssignment(d, k, jet),
-  compteur: (d: CreatorDraft, c: Compteur, v: number) => withCompteur(d, c, v),
-  tirerLeSigne: (d: CreatorDraft) => rollDraftStar(d),
-  signe: (d: CreatorDraft, id: string) => withStar(d, id),
-  competencesDEspece: (d: CreatorDraft) => withSpeciesSkillDefaults(d),
-  palier: (d: CreatorDraft, ref: RefASpecialisation, palier: 0 | 3 | 5) => withSpeciesSkillTier(d, ref, palier),
-  specialiteDEspece: (d: CreatorDraft, ref: RefASpecialisation, spec: string) => withSpeciesSkillSpec(d, ref, spec),
-  competencesDeCarriere: (d: CreatorDraft) => withEvenCareerSkillAdvances(d),
-  specialiteDeCarriere: (d: CreatorDraft, adresse: AdresseDeCreation, spec: string) => withCareerSkillSpec(d, careerSkillEntries(d).find((c) => c.adresse === adresse)!, spec),
-  talentDEspece: (d: CreatorDraft, adresse: AdresseDeCreation, option: AdvancementRef) => withSpeciesTalentChoice(d, adresse, option),
-  tirerLesTalents: (d: CreatorDraft) => rollDraftTalents(d),
-  relancerLeTalent: (d: CreatorDraft, adresse: AdresseDeCreation) => rerollDraftTalent(d, adresse),
-  utilisation: (d: CreatorDraft, adresse: AdresseDeCreation, spec: string) => withRandomTalentSpec(d, adresse, spec),
-  talentDeCarriere: (d: CreatorDraft, talent: RefDesignee) => withCareerTalent(d, talent),
-  sortMineur: (d: CreatorDraft, id: string) => withPettySpellToggled(d, id),
-  tirerLaBourse: (d: CreatorDraft) => rollDraftWealth(d),
-  dotation: (d: CreatorDraft, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v),
-  sexe: (d: CreatorDraft, sexe: Sexe) => withSexe(d, sexe),
-  tirerUnNom: rollDraftName,
-  tirerLePhysique: (d: CreatorDraft) => rollDraftDetails(d),
-  couleurDesYeux: (d: CreatorDraft, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id),
-} satisfies Record<string, (d: CreatorDraft, ...args: never[]) => CreatorDraft>;
+  tirerLEspece: (d: CreatorDraft, cat: Catalogue) => rollDraftSpecies(d, cat),
+  espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
+  tirerLaCarriere: (d: CreatorDraft, cat: Catalogue) => rollDraftCareer(d, cat),
+  tirerLaVariante: (d: CreatorDraft, cat: Catalogue, jet: number) => tirerLaVariante(d, jet, cat),
+  carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
+  dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
+  restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
+  cotiers: (d: CreatorDraft, _cat: Catalogue, cotiers: boolean) => withCoastalSwap(d, cotiers),
+  methode: (d: CreatorDraft, _cat: Catalogue, mode: CharMode) => withCharMode(d, mode),
+  tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rollDraftChars(d),
+  relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rerollDraftChars(d),
+  assigner: (d: CreatorDraft, _cat: Catalogue, k: CharKey, jet: number) => withAssignment(d, k, jet),
+  compteur: (d: CreatorDraft, cat: Catalogue, c: Compteur, v: number) => withCompteur(d, c, v, cat),
+  tirerLeSigne: (d: CreatorDraft, cat: Catalogue) => rollDraftStar(d, cat),
+  signe: (d: CreatorDraft, _cat: Catalogue, id: string) => withStar(d, id),
+  competencesDEspece: (d: CreatorDraft, cat: Catalogue) => withSpeciesSkillDefaults(d, cat),
+  palier: (d: CreatorDraft, cat: Catalogue, ref: RefASpecialisation, palier: 0 | 3 | 5) => withSpeciesSkillTier(d, ref, palier, cat),
+  specialiteDEspece: (d: CreatorDraft, cat: Catalogue, ref: RefASpecialisation, spec: string) => withSpeciesSkillSpec(d, ref, spec, cat),
+  competencesDeCarriere: (d: CreatorDraft, cat: Catalogue) => withEvenCareerSkillAdvances(d, cat),
+  specialiteDeCarriere: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withCareerSkillSpec(d, careerSkillEntries(d, cat).find((c) => c.adresse === adresse)!, spec, cat),
+  talentDEspece: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, option: AdvancementRef) => withSpeciesTalentChoice(d, adresse, option),
+  tirerLesTalents: (d: CreatorDraft, _cat: Catalogue) => rollDraftTalents(d),
+  relancerLeTalent: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation) => rerollDraftTalent(d, adresse, cat),
+  utilisation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withRandomTalentSpec(d, adresse, spec),
+  talentDeCarriere: (d: CreatorDraft, _cat: Catalogue, talent: RefDesignee) => withCareerTalent(d, talent),
+  sortMineur: (d: CreatorDraft, cat: Catalogue, id: string) => withPettySpellToggled(d, id, cat),
+  tirerLaBourse: (d: CreatorDraft, _cat: Catalogue) => rollDraftWealth(d),
+  dotation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v),
+  sexe: (d: CreatorDraft, _cat: Catalogue, sexe: Sexe) => withSexe(d, sexe),
+  tirerUnNom: (d: CreatorDraft, cat: Catalogue, graine: number, style?: 'humain') => rollDraftName(d, graine, style, cat),
+  tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => rollDraftDetails(d, cat),
+  couleurDesYeux: (d: CreatorDraft, cat: Catalogue, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id, cat),
+} satisfies Record<string, (d: CreatorDraft, cat: Catalogue, ...args: never[]) => CreatorDraft>;
 
 export const nomsDesGestesDuBrouillon: readonly string[] = Object.keys(GESTES_DU_BROUILLON);
 
 type Gestes = typeof GESTES_DU_BROUILLON;
-type ArgumentsDu<N extends keyof Gestes> = Gestes[N] extends (d: CreatorDraft, ...args: infer A) => CreatorDraft ? A : never;
+type ArgumentsDu<N extends keyof Gestes> = Gestes[N] extends (d: CreatorDraft, cat: Catalogue, ...args: infer A) => CreatorDraft ? A : never;
 declare class MarqueDeGesteOffert {
   private readonly marqueDeGesteOffert: never;
 }
@@ -108,12 +118,12 @@ export type GesteDuBrouillon = {
 const geste = <N extends keyof Gestes>(nom: N, ...args: ArgumentsDu<N>): GesteDuBrouillon => ({ geste: nom, args }) as unknown as GesteDuBrouillon;
 
 /** Le brouillon `d` après le geste `g`. */
-export const apresLeGeste = (d: CreatorDraft, g: GesteDuBrouillon): CreatorDraft =>
-  (GESTES_DU_BROUILLON[g.geste] as (d: CreatorDraft, ...args: readonly unknown[]) => CreatorDraft)(d, ...g.args);
+export const apresLeGeste = (d: CreatorDraft, g: GesteDuBrouillon, cat: Catalogue = catalogueDuProcessus()): CreatorDraft =>
+  (GESTES_DU_BROUILLON[g.geste] as (d: CreatorDraft, cat: Catalogue, ...args: readonly unknown[]) => CreatorDraft)(d, cat, ...g.args);
 
 /** Le brouillon neuf de rang `rang` qu'ouvre un hôte sans entropie dans la partie de graine `graine` : sa graine se
  *  dérive des deux (`hashSeed`). */
-export const brouillonDeLaPartie = (graine: number, rang: number): CreatorDraft => newDraft(hashSeed(`creation/${graine}/${rang}`));
+export const brouillonDeLaPartie = (graine: number, rang: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft => newDraft(hashSeed(`creation/${graine}/${rang}`), cat);
 
 /** Une page de l'assistant : une étape (`StepId`), l'étape des Compétences en ses trois sous-écrans (`SkillsSub`). */
 export type PageDeCreation = Exclude<StepId, 'skills'> | `skills.${SkillsSub}`;
@@ -129,16 +139,16 @@ const SOUS_ECRANS: Partial<Record<StepId, readonly PageDeCreation[]>> = {
 };
 
 /** Les pages de l'assistant du brouillon `d`, dans l'ordre de ses étapes (`stepIds`). */
-export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure'>): PageDeCreation[] => stepIds(d).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
+export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
 
 const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills.') ? (p.slice('skills.'.length) as SkillsSub) : null);
 
 /** Le refus de quitter la page `p` vers la suivante : son étape invalide (`validateStep`), son sous-écran non soldé
  *  (`skillsSubMessage`) ; `null` sinon. */
-export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation): string | null {
+export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): string | null {
   const sous = sousEcran(p);
-  if (sous === null) return validateStep(d, p as StepId);
-  return skillsSubDone(d, sous) ? null : skillsSubMessage(d, sous);
+  if (sous === null) return validateStep(d, p as StepId, cat);
+  return skillsSubDone(d, sous, cat) ? null : skillsSubMessage(d, sous, cat);
 }
 
 /** Une entité nommée : son id, son nom résolu. */
@@ -230,28 +240,28 @@ const gains = (g: Gain): RubriqueDeCreation[] => PARTS_DU_GAIN.flatMap((part) =>
 /** Les races des espèces que le brouillon `d` offre (`especesOffertes`), groupées par `refChar`, dans l'ordre de la
  *  donnée, celles d'un livre de cœur (`coeur`) d'abord ; chacune ses espèces, sa première la canonique, dont la `family`
  *  se lit (LDB 04 l.91). */
-function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>): { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] {
+function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] {
   const familles: { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] = [];
-  for (const s of especesOffertes(d)) {
+  for (const s of especesOffertes(d, cat)) {
     const f = familles.find((x) => x.race === s.refChar);
     if (f) f.especes.push(s);
     else familles.push({ race: s.refChar, famille: s.family, especes: [s] });
   }
-  const duLivreDeBase = (f: (typeof familles)[number]) => Number(f.especes.some((s) => !!findBookById(s.source.book)?.coeur));
+  const duLivreDeBase = (f: (typeof familles)[number]) => Number(f.especes.some((s) => !!entreeDe('books', s.source.book, cat)?.coeur));
   return familles.sort((a, b) => duLivreDeBase(b) - duLivreDeBase(a));
 }
 
-const libelleDeCarriere = (d: CreatorDraft, id: string) => careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } });
+const libelleDeCarriere = (d: CreatorDraft, id: string, cat: Catalogue) => careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } }, cat);
 
 /** 1) La race (LDB 04 l.87-101) : le tirage, puis la famille et sa lignée. */
-function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation): RubriqueDeCreation[] {
-  const sp = draftSpecies(d);
-  const offertes = especesOffertes(d);
-  const familles = famillesDEspeces(d);
+function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
+  const sp = draftSpecies(d, cat);
+  const offertes = especesOffertes(d, cat);
+  const familles = famillesDEspeces(d, cat);
   const famille = sp && familles.find((f) => f.race === sp.refChar);
   const lignees = contexte.choixComplets ? offertes : famille?.especes ?? [];
   const ligneeChoisie = contexte.choixComplets ? lignees.find((s) => s.id === sp?.id) : sp;
-  const de: DiceSpec = randomSpeciesTable(offertes).die;
+  const de: DiceSpec = randomSpeciesTable(offertes, cat).die;
   return [
     d.speciesRoll
       ? jet('tirage', { tirage: 'espece', de, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
@@ -266,50 +276,50 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation): RubriqueD
 /** 2) La carrière (LDB 05 l.204-212) : le tirage et ses relances, le second lancer offert à chaque jet dont la carrière
  *  a une variante (AA 02 l.109-111 ; VDM 03 l.17-19), les carrières tirées, la classe puis la carrière, les
  *  restrictions de race et les Côtiers (MDG 09 l.9). */
-function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation): RubriqueDeCreation[] {
-  const offertes = carrieresOffertes(d);
+function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
+  const offertes = carrieresOffertes(d, cat);
   const carriere = offertes.find((c) => c.id === d.careerId);
   const classe = carriere?.class.id;
   const choixDeCarriere = contexte.choixComplets ? offertes : offertes.filter((c) => c.class.id === classe);
-  const sp = draftSpecies(d);
-  const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r)))] : [];
-  const quotaDeDotations = gainDeCarriere(d).dotations ?? 0;
-  const de: DiceSpec | null = sp ? tableDeCarrieres(sp.refCareer, d.coastalSwap).die : null;
+  const sp = draftSpecies(d, cat);
+  const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r, cat)))] : [];
+  const quotaDeDotations = gainDeCarriere(d, cat).dotations ?? 0;
+  const de: DiceSpec | null = sp ? tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die : null;
   return [
     ...(!de ? [] : d.careerRolls.length
       ? [
           jet('tirage', { tirage: 'carriere', de, jets: d.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) }),
           gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: gainDuProchainJet(d) }),
-          ...d.careerRolls.flatMap((r, i) => (sp && !r.second && varianteDe(r.id, sp)
-            ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id) } })]
+          ...d.careerRolls.flatMap((r, i) => (sp && !r.second && varianteDe(r.id, sp, cat)
+            ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
-          choix('tirees', null, tirees.map((id) => nomme(libelleDeCarriere(d, id), geste('carriere', id), id === d.careerId))),
+          choix('tirees', null, tirees.map((id) => nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId))),
         ]
       : [gesteDe('tirage', geste('tirerLaCarriere'), { genre: 'tirage', de, gain: procedureDe(d).carriere.premier })]),
-    choix('classe', null, classes.flatMap((cl) => {
+    choix('classe', null, collectionDuCatalogue('classes', cat).flatMap((cl) => {
       const premiere = offertes.find((c) => c.class.id === cl.id);
-      return premiere ? [nomme(libelleDeClasse(cl.id), geste('carriere', cl.id === classe ? d.careerId : premiere.id), cl.id === classe)] : [];
+      return premiere ? [nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('carriere', cl.id === classe ? d.careerId : premiere.id), cl.id === classe)] : [];
     })),
-    ...(contexte.choixComplets || classe ? [choix('carriere', null, choixDeCarriere.map((c) => nomme(libelleDeCarriere(d, c.id), geste('carriere', c.id), c.id === d.careerId)))] : []),
+    ...(contexte.choixComplets || classe ? [choix('carriere', null, choixDeCarriere.map((c) => nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId)))] : []),
     gesteDe('restrictions', geste('restrictions', !d.ignoreRestrictions), null, null, d.ignoreRestrictions),
-    ...(coastalSwapAvailable(d) ? [gesteDe('cotiers', geste('cotiers', !d.coastalSwap), null, d.careerRolls.length ? t('crea.vue.cotiersAvantLeJet') : null, d.coastalSwap)] : []),
-    ...(carriere ? [valeur('carriereChoisie', { genre: 'entite', id: carriere.id, nom: libelleDeCarriere(d, carriere.id) }, findCareerById(carriere.id)?.desc ?? null)] : []),
+    ...(coastalSwapAvailable(d, cat) ? [gesteDe('cotiers', geste('cotiers', !d.coastalSwap), null, d.careerRolls.length ? t('crea.vue.cotiersAvantLeJet') : null, d.coastalSwap)] : []),
+    ...(carriere ? [valeur('carriereChoisie', { genre: 'entite', id: carriere.id, nom: libelleDeCarriere(d, carriere.id, cat) }, entreeDe('careers', carriere.id, cat)?.desc ?? null)] : []),
     ...(quotaDeDotations
-      ? [choix('dotationsDuNiveauSuivant', { genre: 'dotationsDuNiveauSuivant', quota: quotaDeDotations }, dotationsDuNiveauSuivantOffertes(d).map((ref, i) => {
+      ? [choix('dotationsDuNiveauSuivant', { genre: 'dotationsDuNiveauSuivant', quota: quotaDeDotations }, dotationsDuNiveauSuivantOffertes(d, cat).map((ref, i) => {
           const retenue = d.dotationsDuNiveauSuivant.includes(i);
-          return nomme(trappingRefLabel(ref), geste('dotationDuNiveauSuivant', i), retenue, !retenue && d.dotationsDuNiveauSuivant.length >= quotaDeDotations ? t('crea.vue.rienAREpartir') : null);
+          return nomme(trappingRefLabel(ref, cat), geste('dotationDuNiveauSuivant', i), retenue, !retenue && d.dotationsDuNiveauSuivant.length >= quotaDeDotations ? t('crea.vue.rienAREpartir') : null);
         }))]
       : []),
-    ...gains(gainDeCarriere(d)),
+    ...gains(gainDeCarriere(d, cat)),
   ];
 }
 
 /** Le compteur `c` en choix de ses valeurs, de son plancher à son plafond (`bornesDuCompteur`) : une valeur au-delà de
  *  ce qui reste à répartir se refuse. */
-function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix | null): RubriqueDeCreation {
-  const { min, max } = bornesDuCompteur(d, c);
+function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix | null, cat: Catalogue): RubriqueDeCreation {
+  const { min, max } = bornesDuCompteur(d, c, cat);
   const courante = valeurDuCompteur(d, c);
-  const plafond = c.genre === 'points' ? max : c.genre === 'competence' ? plafondDeLaCompetence(d, c.cle) : repartition(d, c.genre).quota;
+  const plafond = c.genre === 'points' ? max : c.genre === 'competence' ? plafondDeLaCompetence(d, c.cle) : repartition(d, c.genre, cat).quota;
   const pas = pasDuCompteur(d, c);
   return choix(id, sujet, Array.from({ length: Math.floor((plafond - min) / pas) + 1 }, (_, i) => min + i * pas).map((v) =>
     nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? t('crea.vue.rienAREpartir') : null)));
@@ -319,37 +329,37 @@ const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
 
 /** 3) Les Caractéristiques (LDB 05 l.319-464) : la méthode, les dix 2d10 tirés puis relancés, chaque Caractéristique
  *  (tirée, réassignée à un jet, ou achetée), les 5 Augmentations de carrière, Destin et Résilience. */
-function pageDesCaracteristiques(d: CreatorDraft): RubriqueDeCreation[] {
-  const valeurs = draftChars(d);
+function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const valeurs = draftChars(d, cat);
   const jets = charRolls(d);
   const carac = (cle: CharKey): RubriqueDeCreation => {
-    if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle });
+    if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle }, cat);
     if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, { genre: 'carac', cle }, jets.map((j, i) => nombre(j, geste('assigner', cle, i), d.assignment[cle] === i)));
     return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: d.charsRolled ? valeurs[cle] : null });
   };
   return [
-    choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
+    choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
       : [gesteDe('tirage', d.charsRolled ? geste('relancerLesCaracteristiques') : geste('tirerLesCaracteristiques'))]),
     ...CHAR_KEYS.map(carac),
-    ...careerCharKeys(d).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`, { genre: 'augmentation', cle })),
-    ...(repartition(d, 'destin').quota
-      ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', null), compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', null)]
+    ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`, { genre: 'augmentation', cle }, cat)),
+    ...(repartition(d, 'destin', cat).quota
+      ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', null, cat), compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', null, cat)]
       : []),
-    ...gains(gainDesCaracteristiques(d)),
+    ...gains(gainDesCaracteristiques(d, cat)),
   ];
 }
 
 /** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe. */
-function pageDuSigne(d: CreatorDraft): RubriqueDeCreation[] {
-  const signe = findStarById(d.star);
-  const de: DiceSpec = starDie();
-  const tire = findStarById(d.starRoll);
+function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const signe = entreeDe('stars', d.star, cat);
+  const de: DiceSpec = starDie(cat);
+  const tire = entreeDe('stars', d.starRoll, cat);
   return [
     d.starRollValue === undefined
       ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain: { px: XP_STAR_ROLLED } })
       : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null }),
-    choix('signe', null, stars.map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
+    choix('signe', null, collectionDuCatalogue('stars', cat).map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
     ...(signe ? [valeur('signeChoisi', { genre: 'entite', id: signe.id, nom: dataLabel(signe.label) }, signe.desc ?? null)] : []),
     ...gains({ px: starXp(d) }),
   ];
@@ -359,26 +369,26 @@ const PALIERS = [0, 3, 5] as const;
 
 /** 4a) Les Compétences de race (LDB 05 l.484 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste
  *  à un palier que la procédure ouvre, la spécialisation d'un joker. */
-function pageDesCompetencesDeRace(d: CreatorDraft): RubriqueDeCreation[] {
-  const sp = draftSpecies(d)!;
+function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const sp = draftSpecies(d, cat)!;
   const quotas = procedureDe(d).competencesDEspece;
   const paliers = PALIERS.filter((p) => p === 0 || (p === 5 ? quotas.plus5 : quotas.plus3) > 0);
-  const langues = languesDEspece(d);
+  const langues = languesDEspece(d, cat);
   return [
-    ...langues.refs.map((r, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r), points: langues.points })),
+    ...langues.refs.map((r, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r, undefined, cat), points: langues.points })),
     gesteDe('defaut', geste('competencesDEspece')),
-    ...speciesSkillRefs(d).flatMap((ref, i) => {
-      const retenue = speciesSkillPick(d, ref);
-      const palier = speciesSkillTier(d, ref);
+    ...speciesSkillRefs(d, cat).flatMap((ref, i) => {
+      const retenue = speciesSkillPick(d, ref, cat);
+      const palier = speciesSkillTier(d, ref, cat);
       const designee = retenue?.spec ? retenue : ref;
-      const nom = retenue?.spec ? refLabel('skills', retenue) : advancementLabel('skills', ref);
+      const nom = retenue?.spec ? refLabel('skills', retenue, undefined, cat) : advancementLabel('skills', ref, cat);
       const autres = [...d.speciesPlus5, ...d.speciesPlus3].filter((r) => r !== retenue);
       return [
         choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom },
-          paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p) === d ? t('crea.vue.rienAREpartir') : null }))),
+          paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? t('crea.vue.rienAREpartir') : null }))),
         ...(ref.choix != null && retenue
-          ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }) } },
-              poolDuJoker('skill', ref).filter(libreDEspece(sp, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
+          ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }, undefined, cat) } },
+              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
           : []),
       ];
     }),
@@ -387,61 +397,61 @@ function pageDesCompetencesDeRace(d: CreatorDraft): RubriqueDeCreation[] {
 
 /** 4b) Les Compétences de carrière (LDB 05 l.535) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
-function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation): RubriqueDeCreation[] {
+function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   return [
     gesteDe('defaut', geste('competencesDeCarriere')),
-    ...careerSkillEntries(d).flatMap((c) => {
+    ...careerSkillEntries(d, cat).flatMap((c) => {
       const designee = c.designee ?? c.ref;
-      const nom = c.designee ? refLabel('skills', c.designee) : advancementLabel('skills', c.ref);
+      const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
       return [
-        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom }),
+        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom }, cat),
         ...(c.ref.choix != null && (contexte.choixComplets || (d.skillAdvances[c.cle] ?? 0) > 0)
-          ? [choix(`specialite/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }) } },
-              poolDuJoker('skill', c.ref).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s), geste('specialiteDeCarriere', c.adresse, s), d.specChoices[c.adresse] === s)))]
+          ? [choix(`specialite/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
+              poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteDeCarriere', c.adresse, s), d.specChoices[c.adresse] === s)))]
           : []),
       ];
     }),
   ];
 }
 
-const descDuTalent = (id: string): string | null => findTalentById(id)?.desc ?? null;
+const descDuTalent = (id: string, cat: Catalogue): string | null => entreeDe('talents', id, cat)?.desc ?? null;
 const memeRef = (a: RefDesignee | undefined, b: RefDesignee): boolean => !!a && refKey(a.id, a.spec) === refKey(b.id, b.spec);
 
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.714) : ceux de race (acquis, « A ou B », tirés, leur
  *  relance et leur utilisation), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
-function pageDesTalents(d: CreatorDraft): RubriqueDeCreation[] {
-  const tirages = speciesTalentRandomTables(d);
-  const probe = probeHero(d, false);
-  const quota = pettySpellQuota(d);
+function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const tirages = speciesTalentRandomTables(d, cat);
+  const probe = probeHero(d, false, undefined, cat);
+  const quota = pettySpellQuota(d, cat);
   return [
-    ...speciesTalentFixedEntries(d).map((r, i) => valeur(`acquis/${i}`, { genre: 'talent', id: r.id, ...specDe(r.spec), nom: refLabel('talents', r), etat: null }, descDuTalent(r.id))),
-    ...speciesTalentChoiceEntries(d).map((e) => {
+    ...speciesTalentFixedEntries(d, cat).map((r, i) => valeur(`acquis/${i}`, { genre: 'talent', id: r.id, ...specDe(r.spec), nom: refLabel('talents', r, undefined, cat), etat: null }, descDuTalent(r.id, cat))),
+    ...speciesTalentChoiceEntries(d, cat).map((e) => {
       const retenue = d.speciesTalentChoices[e.adresse];
-      return choix(`option/${e.adresse}`, { genre: 'talent', nom: advancementLabel('talents', e.ref) },
-        e.options.map((o) => nomme(advancementLabel('talents', o), geste('talentDEspece', e.adresse, o), !!retenue && cleDOption(retenue) === cleDOption(o))));
+      return choix(`option/${e.adresse}`, { genre: 'talent', nom: advancementLabel('talents', e.ref, cat) },
+        e.options.map((o) => nomme(advancementLabel('talents', o, cat), geste('talentDEspece', e.adresse, o), !!retenue && cleDOption(retenue) === cleDOption(o))));
     }),
     ...(tirages.length && !d.talentsRolled
-      ? [gesteDe('tirage', geste('tirerLesTalents'), { genre: 'talents', n: tirages.reduce((n, a) => n + a.pick, 0), des: tirages.map((a): DiceSpec => tableDeTalents(a.table).die) })]
+      ? [gesteDe('tirage', geste('tirerLesTalents'), { genre: 'talents', n: tirages.reduce((n, a) => n + a.pick, 0), des: tirages.map((a): DiceSpec => tableDeTalents(a.table, cat).die) })]
       : []),
-    ...speciesTalentRandomDrawn(d).flatMap((x) => {
-      const talent = { id: x.ref.id, nom: refLabel('talents', { id: x.ref.id }) };
+    ...speciesTalentRandomDrawn(d, cat).flatMap((x) => {
+      const talent = { id: x.ref.id, nom: refLabel('talents', { id: x.ref.id }, undefined, cat) };
       const utilise = x.utilisationChoisie == null ? { id: x.ref.id } : x.ref;
       return [
-        valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(utilise.spec), nom: refLabel('talents', utilise), etat: !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede' }, descDuTalent(x.ref.id)),
+        valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(utilise.spec), nom: refLabel('talents', utilise, undefined, cat), etat: !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede' }, descDuTalent(x.ref.id, cat)),
         ...(x.doublon ? [gesteDe(`relance/${x.adresse}`, geste('relancerLeTalent', x.adresse), { genre: 'relanceDeTalent', talent })] : []),
         ...(x.utilisations.length
-          ? [choix(`utilisation/${x.adresse}`, { genre: 'utilisation', talent }, x.utilisations.map((u) => nomme(specLabel('talents', x.ref.id, u), geste('utilisation', x.adresse, u), x.utilisationChoisie === u)))]
+          ? [choix(`utilisation/${x.adresse}`, { genre: 'utilisation', talent }, x.utilisations.map((u) => nomme(specLabel('talents', x.ref.id, u, cat), geste('utilisation', x.adresse, u), x.utilisationChoisie === u)))]
           : []),
       ];
     }),
-    choix('talentDeCarriere', null, careerTalentOptions(d).flatMap((o) => o.choices ?? [o.selected!]).map((r) => {
-      const nom = refLabel('talents', r);
-      return nomme(nom, geste('talentDeCarriere', r), memeRef(d.careerTalent, r), talentMaxReached(probe, r.id, r.spec) ? t('crea.maxiAtteint', { nom }) : null);
+    choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r) => {
+      const nom = refLabel('talents', r, undefined, cat);
+      return nomme(nom, geste('talentDeCarriere', r), memeRef(d.careerTalent, r), talentMaxReached(probe, r.id, r.spec, cat) ? t('crea.maxiAtteint', { nom }) : null);
     })),
     ...(quota
-      ? [choix('sorts', { genre: 'sorts', quota }, idsDeLaSousListe('spell', 'mineure', catalogueDuProcessus()).map((id) => {
+      ? [choix('sorts', { genre: 'sorts', quota }, idsDeLaSousListe('spell', 'mineure', cat).map((id) => {
           const retenu = d.pettySpells.includes(id);
-          return nomme(dataLabel(findSpellById(id)!.label), geste('sortMineur', id), retenu, !retenu && d.pettySpells.length >= quota ? t('crea.vue.rienAREpartir') : null);
+          return nomme(dataLabel(entreeDe('spells', id, cat)!.label), geste('sortMineur', id), retenu, !retenu && d.pettySpells.length >= quota ? t('crea.vue.rienAREpartir') : null);
         }))]
       : []),
   ];
@@ -450,52 +460,52 @@ function pageDesTalents(d: CreatorDraft): RubriqueDeCreation[] {
 /** Un emplacement de dotation en choix (LDB 05 l.542-583) : une branche, une arme au choix offerte au porteur du brouillon
  *  (`draftPorteur`), une combinaison d'Atouts de Fabrication (LDB 60 l.7-32, `valeurParDefaut` à défaut), puis
  *  l'emplacement qui le suit (`sousEmplacementActif`). */
-function dotation(d: CreatorDraft, e: EmplacementDeDotation): RubriqueDeCreation[] {
+function dotation(d: CreatorDraft, e: EmplacementDeDotation, cat: Catalogue): RubriqueDeCreation[] {
   const choisis = d.trappingChoices ?? {};
   const sous = sousEmplacementActif(e, choisis);
-  return [rubriqueDeDotation(e, choisis, draftPorteur(d)), ...(sous ? dotation(d, sous) : [])];
+  return [rubriqueDeDotation(e, choisis, draftPorteur(d, cat), cat), ...(sous ? dotation(d, sous, cat) : [])];
 }
 
-function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, porteur: PorteurDArme): RubriqueDeCreation {
+function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, porteur: PorteurDArme, cat: Catalogue): RubriqueDeCreation {
   switch (e.sorte) {
     case 'branches': {
       const j = brancheChoisie(e, choisis);
-      return choix(e.adresse, { genre: 'branche' }, valeursDeLEmplacement(e, porteur).map((k) => nomme(nomDeLaValeur(e, k), geste('dotation', e.adresse, k), k === j)));
+      return choix(e.adresse, { genre: 'branche' }, valeursDeLEmplacement(e, porteur, cat).map((k) => nomme(nomDeLaValeur(e, k, cat), geste('dotation', e.adresse, k), k === j)));
     }
-    case 'joker': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref) }, valeursDeLEmplacement(e, porteur).map((id) => nomme(nomDeLaValeur(e, id), geste('dotation', e.adresse, id), idChoisi(e, choisis) === id)));
+    case 'joker': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((id) => nomme(nomDeLaValeur(e, id, cat), geste('dotation', e.adresse, id), idChoisi(e, choisis) === id)));
     case 'atout': {
-      const atouts = atoutChoisi(e, choisis);
-      return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref) }, valeursDeLEmplacement(e, porteur).map((v): OptionDeCreation => ({
-        genre: 'atouts', atouts: atoutsDeLaValeur(e, v).map((id) => ({ id, nom: dataLabel(findQualityById(id)!.label) })), geste: geste('dotation', e.adresse, v), choisie: v === atouts, refus: null,
+      const atouts = atoutChoisi(e, choisis, cat);
+      return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((v): OptionDeCreation => ({
+        genre: 'atouts', atouts: atoutsDeLaValeur(e, v, cat).map((id) => ({ id, nom: dataLabel(entreeDe('qualities', id, cat)!.label) })), geste: geste('dotation', e.adresse, v), choisie: v === atouts, refus: null,
       })));
     }
   }
 }
 
 /** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, puis chaque emplacement de dotation à trancher. */
-function pageDesPossessions(d: CreatorDraft): RubriqueDeCreation[] {
-  const bourse = draftWealth(d);
+function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const bourse = draftWealth(d, undefined, cat);
   return [
     d.wealthRoll
       ? jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces })
       : gesteDe('bourse', geste('tirerLaBourse')),
-    ...(draftLevel(d) ? emplacementsDeDotation(dotationsDuBrouillon(d)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e)) : []),
+    ...(draftLevel(d, undefined, cat) ? emplacementsDeDotation(dotationsDuBrouillon(d, cat)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)) : []),
   ];
 }
 
 /** La couleur `c` du tableau `table` en vue : sa cellule quand elle en a une, son nom ; `null` sans nom. */
-function couleurEnVue(table: 'eyes' | 'hairs', c: CouleurDePersonnage | undefined): CouleurEnVue | null {
-  const nom = libelleDeCouleur(table, c);
+function couleurEnVue(table: 'eyes' | 'hairs', c: CouleurDePersonnage | undefined, cat: Catalogue): CouleurEnVue | null {
+  const nom = libelleDeCouleur(table, c, cat);
   return c && nom ? { ref: 'id' in c ? c : null, nom } : null;
 }
 
-function choixDeCouleurDesYeux(d: CreatorDraft): RubriqueDeCreation[] {
-  const { couleurs, premierePourUnePaire } = choixDesYeux(d);
+function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
   if (!couleurs.length) return [];
   const optionsDeCouleur = (rang: 0 | 1): OptionDeCreation[] => {
     const actuelle = d.eyes?.[rang];
     return couleurs.map((c) => nomme(
-      libelleDeCouleur('eyes', c)!,
+      libelleDeCouleur('eyes', c, cat)!,
       geste('couleurDesYeux', rang, c.id),
       !!actuelle && 'id' in actuelle && actuelle.id === c.id && actuelle.colonne === c.colonne,
     ));
@@ -510,8 +520,8 @@ function choixDeCouleurDesYeux(d: CreatorDraft): RubriqueDeCreation[] {
 }
 
 /** 6) L'identité. LDB 05 l.701-768 */
-function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation): RubriqueDeCreation[] {
-  const ogre = draftSpecies(d)?.refChar === 'ogre';
+function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
+  const ogre = draftSpecies(d, cat)?.refChar === 'ogre';
   const graineDuNom = contexte.graineDuNom ?? hashSeed(`nom/${d.seed}/${d.label}`);
   return [
     choix('sexe', null, sexeSchema.options.map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),
@@ -524,39 +534,39 @@ function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation): Rubriqu
           valeur('age', { genre: 'age', ans: d.age }),
           ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height })]),
         ]),
-    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c) ?? []) ?? [] })] : []),
-    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair) })]),
-    ...choixDeCouleurDesYeux(d),
+    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [] })] : []),
+    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat) })]),
+    ...choixDeCouleurDesYeux(d, cat),
   ];
 }
 
 /** 7) La présentation : le héros que le brouillon construit (`apercuDuHeros`), son espèce, sa carrière, ses PX de création
  *  et ses Caractéristiques. */
-function pageDeLaPresentation(d: CreatorDraft): RubriqueDeCreation[] {
-  const h = apercuDuHeros(d);
-  const sp = draftSpecies(d)!;
+function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const h = apercuDuHeros(d, cat);
+  const sp = draftSpecies(d, cat)!;
   return [
     valeur('nom', { genre: 'nom', nom: h.label }),
     valeur('espece', { genre: 'entite', id: sp.id, nom: dataLabel(sp.label) }),
-    valeur('carriere', { genre: 'entite', id: d.careerId, nom: libelleDeCarriere(d, d.careerId) }),
-    valeur('px', { genre: 'pxTotal', px: xpTotal(d) }),
-    ...(ohFickleFate(d) ? [valeur('ohFickleFate', { genre: 'ohFickleFate', destin: ohFickleFate(d) })] : []),
-    ...CHAR_KEYS.map((cle) => valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: effectiveChar(h, cle) })),
+    valeur('carriere', { genre: 'entite', id: d.careerId, nom: libelleDeCarriere(d, d.careerId, cat) }),
+    valeur('px', { genre: 'pxTotal', px: xpTotal(d, cat) }),
+    ...(ohFickleFate(d, cat) ? [valeur('ohFickleFate', { genre: 'ohFickleFate', destin: ohFickleFate(d, cat) })] : []),
+    ...CHAR_KEYS.map((cle) => valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: effectiveChar(h, cle, cat) })),
   ];
 }
 
-const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreation) => RubriqueDeCreation[]> = {
+const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue) => RubriqueDeCreation[]> = {
   species: pageDeLEspece,
   career: pageDeLaCarriere,
-  chars: pageDesCaracteristiques,
-  star: pageDuSigne,
-  'skills.race': pageDesCompetencesDeRace,
+  chars: (d, _contexte, cat) => pageDesCaracteristiques(d, cat),
+  star: (d, _contexte, cat) => pageDuSigne(d, cat),
+  'skills.race': (d, _contexte, cat) => pageDesCompetencesDeRace(d, cat),
   'skills.career': pageDesCompetencesDeCarriere,
-  'skills.talents': pageDesTalents,
-  trappings: pageDesPossessions,
+  'skills.talents': (d, _contexte, cat) => pageDesTalents(d, cat),
+  trappings: (d, _contexte, cat) => pageDesPossessions(d, cat),
   details: pageDeLIdentite,
-  presentation: pageDeLaPresentation,
+  presentation: (d, _contexte, cat) => pageDeLaPresentation(d, cat),
 };
 
 /** Les rubriques de la page `p` du brouillon `d`, avec les choix directs et le tirage du nom déterminés par le contexte. */
-export const rubriquesDeLaPage = (d: CreatorDraft, p: PageDeCreation, contexte: ContexteDeCreation = {}): RubriqueDeCreation[] => PAGES[p](d, contexte);
+export const rubriquesDeLaPage = (d: CreatorDraft, p: PageDeCreation, contexte: ContexteDeCreation = {}, cat: Catalogue = catalogueDuProcessus()): RubriqueDeCreation[] => PAGES[p](d, contexte, cat);

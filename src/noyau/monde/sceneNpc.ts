@@ -72,7 +72,7 @@ export function nomDEntite(
   if (ent.label) return ent.label;
   if (ent.kind !== 'personnage') return undefined;
   const anonyme = individuAnonyme(ent, cat);
-  const tire = anonyme && generateName(anonyme.race, anonyme.sexe, makeRNG(hashSeed(`nom:${ent.id}`)));
+  const tire = anonyme && generateName(anonyme.race, anonyme.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), undefined, cat);
   if (tire) return tire;
   if (ent.presetId) {
     const preset = presetDe(ent.presetId);
@@ -116,7 +116,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   const anonyme = individuAnonyme(ent, cat);
-  if (anonyme) c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)));
+  if (anonyme) c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
   return c;
 }
 
@@ -134,7 +134,7 @@ export class FicheAbsente extends Error {
 
 /** LA fiche d'une entité `personnage` ; lève `FicheAbsente` si elle n'en porte aucune de résoluble. */
 export function ficheDEntite(
-  ent: SceneEntity, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver,
+  ent: SceneEntity, presetDe: ResolveurDePreset, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const p = porteurDeFiche(ent, presetDe, cat);
@@ -152,7 +152,7 @@ export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalog
  *  marchandé (`billetFlow`) : sa fiche est celle du preset, sous son libellé. `undefined` si le preset
  *  ne se résout pas. */
 export function pnjAuPreset(
-  presetId: string, id: string, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver,
+  presetId: string, id: string, presetDe: ResolveurDePreset, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
   const preset = resolvePresetCreature(presetId, presetDe, cat);
@@ -164,7 +164,7 @@ export function pnjAuPreset(
  *  un personnage sans fiche. */
 export function sceneNpc(
   scene: Pick<Scene, 'entities'> | null | undefined, id: string, presetDe: ResolveurDePreset,
-  resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
+  resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
   const ent = scene?.entities.find((e) => e.id === id);
   return ent && ficheDuPersonnage(ent, presetDe, resolveTrapping, cat);
@@ -244,7 +244,7 @@ export function veilleursDeLaScene(s: EtatDesFichesDePnj): Combatant[] {
 /** La fiche du `personnage` `ent`, la MÊME que `ficheDEntite` ; `undefined` hors d'un personnage, ou d'un personnage sans
  *  fiche. */
 export function ficheDuPersonnage(
-  ent: SceneEntity, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver,
+  ent: SceneEntity, presetDe: ResolveurDePreset, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
   const p = ent.kind === 'personnage' ? porteurDeFiche(ent, presetDe, cat) : undefined;
