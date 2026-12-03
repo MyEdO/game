@@ -87,7 +87,7 @@ export interface ScheduledEffect {
 /** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
 export interface PendingVictory {
-  /** PX gagnés, par id de héros : seuls ceux qui en ont gagné. */
+  /** PX gagnés, par id de héros placé (`herosPlaces`) : seuls ceux qui en ont gagné. */
   xp: Readonly<Record<string, number>>;
   gold: Money;
   /** Équipement (giveTrapping) du butin — ATTRIBUABLE par portrait sur l'écran (qualités/teinte

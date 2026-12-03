@@ -64,11 +64,14 @@ Un Homme de main est un membre permanent du groupe (Mercenaire, compagnon, ami, 
 > « Les Hommes de main sont des Mercenaires, des compagnons, des amis, des animaux familiers ou d'autres PNJ qui sont effectivement des membres permanents de votre groupe. Contrairement aux PNJ, les Hommes de main peuvent avoir des fiches de Personnages complètes, comme les PJ, et sont généralement liés à un Joueur, que ce soit comme employé, ami, proche ou autre. Les Hommes de main gagnent la moitié des PX de ce Joueur, arrondie à l'inférieur, que le Joueur peut dépenser pour le compte de l'Homme de main. »
 > — LDB 75 l.11
 
-**Lecture retenue (ingénierie, révisable, #4907 du 2026-11-30)** :
-- La moitié des PX du Joueur est le **seul** revenu en PX de l'Homme de main. Il n'est la cible d'aucun gain direct : ni récompense de séance, ni Ambition de groupe.
-- L'arrondi à l'inférieur s'applique à **chaque gain** du Joueur, au moment où il le reçoit.
+**Lecture retenue (ingénierie, révisable, #4907 du 2026-11-30, complétée le 2026-12-02)** :
+- La moitié des PX du Joueur est le **seul** revenu en PX de l'Homme de main. Il n'est la cible d'aucun gain direct : ni récompense de séance, ni Ambition de groupe, ni ses propres Ambitions personnelles, ni son propre Événement d'intermède à PX.
+- L'Homme de main reçoit ⌊N/2⌋ de chaque gain de N PX de son patron, où que chacun soit placé, au groupe ou en réserve. Après le report d'une victoire, la cible `groupe` d'une récompense inclut la réserve : défaut préexistant, suivi en #5649.
+- L'arrondi à l'inférieur s'applique à **chaque gain** du Joueur, au moment où il le reçoit : deux gains de 25 PX rapportent 24 PX, pas 25.
+- Un gain négatif (perte de PX) du patron ne touche pas l'Homme de main : le livre ne dit que « gagnent ».
 - Le lien se pose sur une fiche complète. Le Mercenaire au profil rapide de `LDB 75 l.7` n'en est pas un.
-- Ce qu'un animal familier achète avec ces PX est laissé au MJ (`LDB 76 l.9`), comme le choix des bêtes qui sont des Hommes de main. Les deux questions sont à trancher en cérémonie d'arbitrage, au ticket #4907.
+- Seules les bêtes-compagnons qui combattent avec le groupe sont des Hommes de main (tranché par Clément le 2026-12-02, #4907).
+- Une bête-compagnon est un Homme de main sans PX : sans carrière, elle ne peut rien acheter (`LDB 76 l.9` ; arbitrage de Clément du 2026-12-02, #4907 : « Sans carrière ils ne peuvent rien acheter. D'ailleurs peut etre pas besoin de leur donner de l'xp dans ces conditions »).
 
 **Sources RAW** : `LDB 75 l.11`. En 5e, le même texte : [`../5e/avancement.md`](../5e/avancement.md#hommes-de-main-henchmen).
 

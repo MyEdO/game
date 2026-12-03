@@ -44,7 +44,7 @@ import { groupMatch, groupesDe } from './groups';
 import { findTableEntry } from './tables';
 import { applyFall } from './movement';
 import { ALL_MAGIC, type CastPenalty, type Difficulty, type Main } from './types';
-import { crediterLesPx, type TermeDeBareme } from './modeleDeProgression';
+import type { TermeDeBareme } from './modeleDeProgression';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { contexteDeTestSchema, exposureLevelSchema, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -166,6 +166,7 @@ export {
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBourseDuGroupe,
+  estOpDePx,
   estOpDIntermede,
   estOpDeTirageDeDivinite,
   estOpDeLaTenue,
@@ -1524,14 +1525,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(ligneDeTexte(t('op.penaliteDIncantation', { name: nomDe(target), what: effetDePenaliteDIncantation(cp), duree: dureeTxt ? t('op.frag.pendant', { dureeTxt }) : '', label: cp.label })));
         break;
       }
-      case 'px': {
-        // Le barème se lit sur le modèle du héros qui reçoit. CRB 076 l.127
-        const px = Math.round(formuleDuCtx(o.amount, target, ctx));
-        if (px === 0) break;
-        crediterLesPx(target, px);
-        emettre(target, { genre: 'px', ...sur(target), valeur: px });
-        break;
-      }
       case 'objetPerdu': {
         const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
@@ -2225,13 +2218,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'faveurAcquise':
       case 'incidentDeBete':
       case 'modificateurDuMarche':
+      case 'px':
         // Effets IMPURS (grille + initiative / reconstitution programmée / ouverture
         // d'une frappe / interruption de Focalisation / désarmement-bris de Piège-lame / poussée /
         // téléportation / rebond de Projectile / ops différées à échéance d'horloge) — résolus par la
         // couche state (combatFlow : applySummon / scheduleRespawn → file horloge ; les
         // hooks `freeAttack`/`focusInterrupt`/`piegeALame` appelés par `runCombatFlow` ; `applyCast` scanne
         // push/teleport/chain ; `delayed` → `scheduleDelayedOps` aux points d'application d'un EffectOp ;
-        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède → `noyau/opsDuMonde.ts` ; les
+        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède et les PX → `noyau/opsDuMonde.ts` ; les
         // attaques subies → l'effet de scène `ops`),
         // qui détient get/set et le combattant. `applyOps` (moteur pur) les laisse INERTES.
         break;

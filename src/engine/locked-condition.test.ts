@@ -166,7 +166,7 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
 
   it('Imparfaite « Tenue indisciplinée » (LDB 46) : Empêtré avec Force d’évasion 1d10×5', () => {
     // Adressée PAR ID stable (le libellé est de l'affichage — et il est HOMONYME entre les jeux LDB et VDM).
-    const ligne = miscastTableRows('miscast-mineure').find((e) => e.id === 'mineure-tenue-indisciplinee');
+    const ligne = miscastTableRows('miscast-mineure', catalogueDuProcessus()).find((e) => e.id === 'mineure-tenue-indisciplinee');
     if (!ligne) throw new Error('ligne « mineure-tenue-indisciplinee » absente de miscast-mineure');
     const { ops } = rollMiscast('mineure', desDuTest, 0, undefined, ligne.min, catalogueDuProcessus());
     expect(ops.find((o) => o.op === 'condition')).toMatchObject({ id: { id: 'empetre' } });

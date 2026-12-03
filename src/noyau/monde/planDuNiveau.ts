@@ -12,7 +12,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { equipConflicts, gabaritDObjet } from '../../engine/items';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
-import { crediterLesPx, modeleDe } from '../../engine/modeleDeProgression';
+import { modeleDe } from '../../engine/modeleDeProgression';
 import type { CharKey, Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { bandeDe, findTrappingById, type PlanDeCarriere } from '../../data/index';
@@ -457,8 +457,8 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
  *  restants, ou jusqu'au plan vide ou sans niveau suivant. Lève si le noyau refuse une étape payée. MyEdO/game#5600 ;
  *  MyEdO/game#5601 */
 export function porterParLeBudget(c: Combatant, { px, argent }: { px: number; argent: Money }, idNeuf: FabriqueDId): Combatant {
-  let porte = withBourseMoney(c, add(bourseOf(c), argent), idNeuf);
-  crediterLesPx(porte, px);
+  let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };
+  porte = withBourseMoney(porte, add(bourseOf(c), argent), idNeuf);
   let argentTari = false;
   for (;;) {
     for (const ref of argentTari ? [] : objetsManquants(() => porte)) {
