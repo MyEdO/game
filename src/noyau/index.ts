@@ -490,6 +490,7 @@ export { fenetreDeDefense } from './fenetreDeDefense';
 export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFiche, type FicheDuPorteur, type Renvoyable } from './ficheDuPorteur';
 export { weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
+export { planEnVue, type EtapeEnVue, type ObjetEnVue, type PlanEnVue, type RefusAuLieu } from './planEnVue';
 export { gesteDeSoins } from './medicFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { buildAdvancementView, type TalentDesigne } from './monde/advancement';

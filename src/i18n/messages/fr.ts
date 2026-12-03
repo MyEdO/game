@@ -656,6 +656,10 @@ export const fr = {
   'ecran.objet.poser': 'Poser au sol',
   'ecran.objet.evaluer': 'Évaluer',
   'ecran.objet.detecter': 'Détecter',
+  // Le plan conseillé de la fiche (`planEnVue`) : le coût d'une étape, ses points, l'objet qu'aucune échoppe du lieu ne vend.
+  'ecran.plan.px': '{px} PX',
+  'ecran.plan.points': '+{points}',
+  'ecran.plan.horsDuLieu': 'Introuvable ici',
   // La création d'un héros (`src/hote/creation.ts`) : son bouton, la page ouverte et ses gestes.
   'ecran.creation.creer': 'Nouveau héros',
   'ecran.creation.page': '{page} · {rang}/{total}',
@@ -6124,4 +6128,5 @@ export const fr = {
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',
   'plan.refus.premiereEtape': 'Il faut {px} PX pour sa première étape.',
+  'plan.refus.horsDuLieu': 'Aucune échoppe du lieu ne vend ses objets.',
 } as const;

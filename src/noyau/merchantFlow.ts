@@ -441,7 +441,9 @@ interface DemandeALaGuilde {
   heroId: string;
 }
 
-interface LigneDAchat extends LigneDeStock {
+/** Une ligne de l'étal ouverte au geste d'achat : l'article, son nom, son prix, ce que le panier en tient, ce qui refuse
+ *  de l'y ajouter (`null` : rien) et son recours de Guilde. */
+export interface LigneDAchat extends LigneDeStock {
   nom: string;
   prix: Money | null;
   auPanier: number;
@@ -768,22 +770,27 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
   openMerchantByArchetype(get, set, placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id }), compagnie, svc.merchantArchetype, ici, undefined, svc.backdrop);
 }
 
-/** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie (`placeDuHeros`) : tout achat qui n'est pas
- *  un objet, et chaque objet qu'une échoppe ouverte du lieu lui offre sans refus (`lignesDAchat` de la visite de sa
- *  compagnie, au stock en vigueur, persisté s'il n'est pas échu, sinon le tirage pur `computeFreshStockLines`, le héros
- *  payeur). PUR. MyEdO/game#5214 ; MyEdO/game#5601 */
-export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJeu {
+/** Les lignes d'achat (`lignesDAchat`) de chaque échoppe ouverte du lieu où se tient la compagnie du héros `heroId`
+ *  (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est pas échu, sinon le tirage
+ *  pur `computeFreshStockLines`, le héros payeur ; aucune hors de tout lieu. PUR. MyEdO/game#5214 ; MyEdO/game#5601 */
+export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
   const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, heroId), heroId, 'héros placé'));
   const ici = lieuDuGroupe(s, compagnie);
-  const offres = ici ? echoppesDuLieu(s, compagnie).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
+  return ici ? echoppesDuLieu(s, compagnie).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
     const arch = entreeDe('merchants', svc.merchantArchetype, s.catalogue);
     if (!arch) return [];
     const entityId = placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id });
     const { settlement, resaleRate, buyMarkup, restockPeriod, now, prev } = stockDeLEchoppe(s, entityId, arch, ici, undefined);
     const stock = prev?.stock ?? computeFreshStockLines(s, undefined, arch, entityId, settlement, now, restockPeriod, false, compagnie).stock;
     const visite = { ...visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup }, stock), payeur: heroId };
-    return lignesDAchat(s, visite, s.catalogue).filter((l) => l.refus === null).map((l) => l.id);
+    return lignesDAchat(s, visite, s.catalogue);
   }) : [];
+}
+
+/** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
+ *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`). PUR. MyEdO/game#5214 ; MyEdO/game#5601 */
+export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJeu {
+  const offres = lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id);
   return (achat) => achat.genre !== 'objet' || offres.includes(achat.ref.id);
 }
 
