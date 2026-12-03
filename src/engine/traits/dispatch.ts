@@ -14,13 +14,13 @@ import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeT
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
+import type { TraitCapabilities } from '../../data/schemas/defs/traits';
 import type { PassiveMod } from '../ops';
 import { t, type MsgKey } from '../../i18n';
 import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage';
 
 type TraitData = EntreeDuDataset<'traits'>;
 type SpecsSource = NonNullable<TraitData['specsSource']>;
-type TraitCapabilities = NonNullable<TraitData['capabilities']>;
 
 export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => entreeDe('traits', id, cat)?.label ?? id;
 
