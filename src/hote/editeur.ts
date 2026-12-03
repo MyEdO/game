@@ -1252,7 +1252,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
   const fiche = porte && ficheDuCombattant(porte, (id) => {
     const e = scene.entities.find((x) => x.id === id);
     return e && nomALEcran(s, e);
-  });
+  }, s.catalogue);
   if (!fiche) return [];
   const actuelle = carriereActuelle(ent.heros ?? parcoursDe(ent) ?? { carrieres: {} });
   const niveau = actuelle && levelsForCareer(actuelle.id, s.catalogue).find((l) => l.level === actuelle.niveau);

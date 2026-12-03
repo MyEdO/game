@@ -82,6 +82,7 @@ import {
   advancementLabel as advancementLabelSousCatalogue,
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr as charAbrSousCatalogue,
+  sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
   libelleDAuteur as libelleDAuteurSousCatalogue,
@@ -1153,7 +1154,7 @@ export function findBookById(id: string | null | undefined): BookData | undefine
 /** Libellé d'AFFICHAGE d'une réf de source (« Archives de l'Empire II p. 41 ») : titre du livre résolu
  *  par son `id` (l'id si inconnu), puis la page. */
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
-  return t('ref.sourcePage', { livre: dataLabel(livreParId(ref.book)?.label, ref.book), page: ref.page });
+  return sourceRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
 /** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
  *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
@@ -1542,7 +1543,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
-export { estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
+export { estDotationDObjet, estMention } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son
  *  chemin dans la racine vivante de son fichier (`DATASET_DE_LA_CATEGORIE`, `RACINES_VIVANTES`) — par
@@ -1643,7 +1644,7 @@ export function specLabel(category: string, refId: string, specId: string): Play
 }
 
 export { dataLabel } from './schemas/dataLabel';
-export { libelleOuAbsence, specEntryLabel, type AdvancementRef, type NatureAbsente } from './schemas/catalogue/libelles';
+export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */

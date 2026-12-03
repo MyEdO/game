@@ -3,7 +3,9 @@
  * portés en vue. Lecture pure de la scène et du combat, sans store. #1463 #3045
  */
 import type { Combatant } from '../../engine/types';
-import { libelleOuAbsence } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { libelleOuAbsence } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import { estIdDEtiquetteDObjet, idDEtiquetteDObjet } from '../../lib/entityId';
@@ -31,24 +33,25 @@ export function* sourcesEnVue(battle: BattleState, scene: Scene, porteur: Combat
  *  l'étiquette de la scène et celles des objets qu'ils portent. #3045 */
 export function sourcesPsyEnVue(
   battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean, resolveTrapping: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
 ): SourceEnVue[] {
   const combattants = [...sourcesEnVue(battle, scene, porteur, retenu)];
   return [
     ...combattants.map(sourceCombattant),
     ...etiquetteDeScene(scene),
-    ...combattants.flatMap((c) => etiquettesDesObjetsPortes(c, resolveTrapping)),
+    ...combattants.flatMap((c) => etiquettesDesObjetsPortes(c, resolveTrapping, cat)),
   ];
 }
 
 /** #3045 Q4 ; EDOC 12 l.170-197 */
-export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: TrappingResolver): Extract<SourceEnVue, { genre: 'etiquette' }>[] {
+export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Extract<SourceEnVue, { genre: 'etiquette' }>[] {
   if (porteur.dead || porteur.outOfRencontre) return [];
   return (porteur.items ?? []).flatMap((objet) => {
     if (objet.inside || objet.destroyed) return [];
     const expose = isWeaponActive(porteur, objet.uid) || (!!objet.equipped && isWearable(objet));
     if (!expose) return [];
     const groups = ficheDObjetPorte(objet, resolveTrapping)?.groups;
-    return groups?.length ? [{ genre: 'etiquette', id: idDEtiquetteDObjet(porteur.id, objet.uid), label: itemLabel(objet), groups }] : [];
+    return groups?.length ? [{ genre: 'etiquette', id: idDEtiquetteDObjet(porteur.id, objet.uid), label: itemLabel(objet, cat), groups }] : [];
   });
 }
 
@@ -60,11 +63,11 @@ interface SourcePsyAuCombat {
 }
 
 /** #3045 Q4 ; LDB 21 l.27 */
-export function sourcePsyAuCombat(battle: BattleState, id: string): SourcePsyAuCombat {
+export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogue = catalogueDuProcessus()): SourcePsyAuCombat {
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {
       const objet = porteur.items?.find((item) => idDEtiquetteDObjet(porteur.id, item.uid) === id);
-      if (objet) return { id, genre: 'objet', nom: libelleOuAbsence({ label: itemLabel(objet) }, 'objet', id), ancre: porteur };
+      if (objet) return { id, genre: 'objet', nom: libelleOuAbsence({ label: itemLabel(objet, cat) }, 'objet', id), ancre: porteur };
     }
     return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id) };
   }

@@ -8,19 +8,22 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createHero } from '../../engine/character';
 import { emptyNarratif } from './campaignNarratif';
-import { identitesDe, identitesResolues, nommer } from './identites';
+import { coupleDIdentite, identitesDe, identitesResolues, nommer } from './identites';
 import { narratifSchema, type NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { emptyScene } from './scene';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runFlow } from '../combatEffects';
 import { newDraft, withSpecies } from '../creation/brouillon';
 import { fillDraftDefaults } from '../creation/defauts';
 import type { HerosEngage } from '../creation/engagement';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const P27 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.114-125' } as const;
 const L127 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.127' } as const;
@@ -44,10 +47,10 @@ const narratif = (): NarratifBlock => ({
 });
 
 const heros = (id: string, speciesId: string, sex?: 'M' | 'F') =>
-  ({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: id, seed: 7, ...(sex ? { apparence: { sex } } : {}) }), id });
+  ({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: id, seed: 7, ...(sex ? { apparence: { sex } } : {}) }, cat), id });
 /** L'engagement d'un brouillon complet de l'espèce `speciesId` et du sexe `sex`, sous l'id `id`. */
 const engageDe = (id: string, speciesId: string, sex: 'M' | 'F'): HerosEngage => {
-  const d = fillDraftDefaults(withSpecies(newDraft(7), speciesId), 'presentation');
+  const d = fillDraftDefaults(withSpecies(newDraft(7, cat), speciesId), 'presentation', cat);
   return { brouillon: { ...d, label: id, apparence: { ...d.apparence, sex } }, id };
 };
 
@@ -69,7 +72,7 @@ const LETTRE = '*Cher Herr Lieberung,*\n\nKastor Lieberung, dernier des Lieberun
 
 describe('identitesResolues + nommer — le paquet suit le héros désigné', () => {
   it('le narratif de ce test PARSE', () => {
-    expect(parserSousCatalogue(narratifSchema, narratif(), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, narratif(), cat).success).toBe(true);
   });
 
   it('naine désignée : « Kastor Lieberung » devient « Kallar Linkassniz », le reste de la lettre suit', () => {
@@ -140,4 +143,14 @@ describe('nommer — le motif', () => {
     const ids = identitesDe(new Map([['Kastor Lieberung', 'Kastelle Lieberung'], ['Lieberung', 'Lieberung de Middenheim']]));
     expect(nommer('Kastor Lieberung', ids)).toBe('Kastelle Lieberung');
   });
+});
+
+it('lit la race de la même identité dans chaque catalogue privé', () => {
+  const espece = entreeDe('species', 'humains-reiklander', cat)!;
+  const humain = catalogueDeTest({ 'species.json': [{ ...espece, refChar: 'humain' }] });
+  const nain = catalogueDeTest({ 'species.json': [{ ...espece, refChar: 'nain' }] });
+  const porteur = { species: espece.id, appearance: { sex: 'F' } } as const;
+  expect(coupleDIdentite(porteur, humain)).toEqual({ espece: 'humain', sexe: 'F' });
+  expect(coupleDIdentite(porteur, nain)).toEqual({ espece: 'nain', sexe: 'F' });
+  expect(coupleDIdentite(porteur, humain)).toEqual({ espece: 'humain', sexe: 'F' });
 });
