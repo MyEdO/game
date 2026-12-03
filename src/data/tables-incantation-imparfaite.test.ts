@@ -1,8 +1,7 @@
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { deFixe } from '../engine/dice.testkit';
-import type { RNG } from '../engine/dice';
-import { miscastTableRows, rollMiscast } from '../engine/miscast';
+import { miscastTableRows } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -24,22 +23,20 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     }
   });
 
-  /** Jet figé sur 88 : la rangée 86-90 de la table Mineure VDM (« Marqué par la Magie »). */
-  const rngOn88 = (): RNG => (deFixe(88));
-
+  /** Dé posé sur 88 : la rangée 86-90 de la table Mineure VDM (« Marqué par la Magie »). */
   it('option OFF : 88 tire « Double problème » (table du Livre de base)', () => {
-    expect(rollMiscast('mineure', rngOn88(), 0, undefined, undefined, cataloguePour(false)).label).toBe('Double problème');
+    expect(tirerAuDe('mineure', 88, cataloguePour(false)).tirage.rangee).toEqual({ category: 'imparfaiteMineure', id: 'mineure-double-probleme' });
   });
 
   it('option ON : 88 tire « Marqué par la Magie »', () => {
-    expect(rollMiscast('mineure', rngOn88(), 0, 'feu', undefined, cataloguePour(true)).label).toBe('Marqué par la Magie');
+    expect(tirerAuDe('mineure', 88, cataloguePour(true), { domaine: 'feu' }).tirage.rangee).toEqual({ category: 'imparfaiteMineureVdm', id: 'mineure-vdm-marque-par-la-magie' });
   });
 
   it('option ON, lanceur d’un Domaine de Couleur : la rangée tire sur la table de MARQUES de SON Vent (VDM 02 l.238)', () => {
     const cat = cataloguePour(true);
     const domains = collectionDuCatalogue('domains', cat);
     for (const [d, arcaneMark] of domains.flatMap((x) => (x.tables?.arcaneMark ? [[x, x.tables.arcaneMark] as const] : []))) {
-      const ops = rollMiscast('mineure', rngOn88(), 0, d.id, undefined, cat).ops;
+      const ops = tirerAuDe('mineure', 88, cat, { domaine: d.id }).ops;
       expect(ops, `${d.id} : aucune op de tirage`).toContainEqual({ op: 'rollTable', table: { id: arcaneMark } });
       const marques = entreeDe('effectTables', arcaneMark, cat)!;
       expect(marques.entries).toHaveLength(facesDuDe(deDeLaTableTiree(marques)));
@@ -50,11 +47,13 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     const vdm = cataloguePour(true);
     const domains = collectionDuCatalogue('domains', vdm).map((d) => d.id === 'feu' ? { ...d, tables: undefined } : d);
     const cat = catalogueDeTest({ ...livreDe(vdm), 'domains.json': domains });
-    // Jet figé sur 88 : la rangée « Marqué par la Magie », puis 88 sur le Majeur (« Puanteur infernale »).
-    const sansTable = rollMiscast('mineure', rngOn88(), 0, 'feu', undefined, cat);
-    expect(sansTable.label).toBe('Marqué par la Magie → Puanteur infernale');
-    expect(sansTable.rolls).toEqual([88, 88]);
-    expect(rollMiscast('mineure', rngOn88(), 0, undefined, undefined, cat).label).toBe('Marqué par la Magie → Puanteur infernale');
+    // Dé posé sur 88 : la rangée « Marqué par la Magie » n'applique rien et prescrit le lancer Majeur.
+    const relance = {
+      tirage: { gravite: 'mineure', jet: 88, rangee: { category: 'imparfaiteMineureVdm', id: 'mineure-vdm-marque-par-la-magie' } },
+      ops: [], targetOps: [], reroll: 'majeure',
+    };
+    expect(tirerAuDe('mineure', 88, cat, { domaine: 'feu' })).toEqual(relance);
+    expect(tirerAuDe('mineure', 88, cat)).toEqual(relance);
   });
 
   it('option ON : AUCUN Domaine sans table de Marques ne reste sans conséquence', () => {
@@ -62,7 +61,9 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     const sansMarque = collectionDuCatalogue('domains', cat).filter((d) => !d.tables?.arcaneMark);
     expect(sansMarque.length).toBeGreaterThan(0);
     for (const d of sansMarque) {
-      expect(rollMiscast('mineure', rngOn88(), 0, d.id, undefined, cat).label, d.id).toMatch(/^Marqué par la Magie → /);
+      const { tirage, reroll } = tirerAuDe('mineure', 88, cat, { domaine: d.id });
+      expect(tirage.rangee.id, d.id).toBe('mineure-vdm-marque-par-la-magie');
+      expect(reroll, d.id).toBe('majeure');
     }
   });
 });

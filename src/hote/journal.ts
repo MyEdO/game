@@ -3,10 +3,10 @@ import { deElide, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, libelleDuStatut, locationLabel, nomDeSource, refLabel,
+  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type FaitDEtat, type RecapTone, type SujetDuCamp,
+  type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -39,6 +39,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'coup': return texteDuCoup(e);
     case 'incantation': return texteDeLIncantation(e);
     case 'focalisation': return texteDeLaFocalisation(e);
+    case 'fiasco': return texteDuTirage(e.tirage);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -248,6 +249,11 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
   }
 }
 
+/** La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux : sa table, son jet, sa rangée. LDB 46 l.34-80 ;
+ *  LDB 40 l.52-89 */
+const texteDuTirage = (f: TirageDeFiasco): string =>
+  t('fiasco.tirage', { gravite: t(LIBELLE_DE_GRAVITE[f.gravite]), jet: f.jet, rangee: refLabel(f.rangee.category, { id: f.rangee.id }) });
+
 /** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
@@ -312,13 +318,13 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   return libelle;
 }
 
-/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée
- *  et pour un dé. */
+/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
+ *  pour un dé et pour un tirage. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': return 'neutre';
   }
 }
 

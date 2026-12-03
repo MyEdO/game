@@ -647,7 +647,7 @@ export interface Scene { id: string; walls: (typeof murSchema)['sortie'][]; voc:
     const mecanique = programme.program.getSourceFile(path.resolve(ROOT, 'src/data/schemas/grammaire/mecanique.ts'));
     if (!mecanique) throw new Error('grammaire mécanique absente du programme');
     const temoins = new Map([
-      ['GameOp', 'afterHours: formulaSchema.optional()'],
+      ['GameOp', 'suppressEnchants: z.boolean().optional()'],
       ['Condition', "kind: z.literal('has')"],
       ['Flow', 'etapes: z.array(renvoi)'],
     ]);

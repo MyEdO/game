@@ -20,7 +20,7 @@ import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
 import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
 import { t } from '../i18n';
-import { planDepuis, trajetsDepuis } from './carteEnVue';
+import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis, trajetsDepuis } from './carteEnVue';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
 import { placeById } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -419,7 +419,7 @@ describe('le trajet hors-piste (`MapRoute.horsPiste`), MyEdO/game#5702', () => {
     const st = banc.getState();
     const ici = placeById(st.worldMap!, lieuDeTest('pa'))!;
     const trajets = trajetsDepuis(st, st.worldMap!, ici);
-    return { dessinees: planDepuis(st, st.worldMap!, ici, trajets).routes.map((r) => r.route), offerts: trajets.map((tr) => tr.route) };
+    return { dessinees: planDepuis(st, st.worldMap!, ici, ECRAN_DE_LA_CARTE_DU_MONDE).routes.map((r) => r.route), offerts: trajets.map((tr) => tr.route) };
   };
   /** La durée en minutes du trajet `r1` à pied depuis `pa`, sur la carte `carte`. */
   const duree = (carte: WorldMap) => {

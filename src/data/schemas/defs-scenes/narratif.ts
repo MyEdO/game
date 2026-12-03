@@ -19,7 +19,7 @@ import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../gramm
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/trappings';
-import { flowSchema } from '../grammaire/mecanique';
+import { flowDeConsommableSchema } from '../grammaire/mecanique';
 import { enjeuParle } from '../catalogue/enjeux';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { carriedFlows, walkFlow } from '../../../engine/flowCore';
@@ -178,13 +178,13 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
       }
     });
 
-    const verifierEnjeux = (flow: z.output<typeof flowSchema>, chemin: (string | number)[]): void => {
+    const verifierEnjeux = (flow: z.output<typeof flowDeConsommableSchema>, chemin: (string | number)[]): void => {
       walkFlow(flow, (noeud, relatif) => {
         if (noeud.kind === 'test' && !enjeuParle(noeud.test.stake))
           faute([...chemin, ...relatif, 'test', 'stake'], 'Le Test d’un objet de campagne doit déclarer son enjeu.');
         if (noeud.kind === 'effet') {
           for (const porte of carriedFlows(noeud.effet))
-            verifierEnjeux(porte.flow as z.output<typeof flowSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // mecanique.ts:1215, mecanique.ts:1240
+            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // mecanique.ts:1472, mecanique.ts:1513
         }
       });
     };

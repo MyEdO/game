@@ -349,9 +349,9 @@ import {
   type SortNomme,
   incantationArcane,
 } from './magic';
-import { rollMiscast } from './miscast';
+import { miscastTableId, miscastTableRows } from './miscast';
+import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDuTest } from './dice.testkit';
-import { texteDe } from './journal.testkit';
 
 describe('Tests & DR', () => {
   it('réussite si jet ≤ cible, DR = différence des dizaines', () => {
@@ -863,21 +863,23 @@ describe('Magie — compétences Avancées (gating)', () => {
 });
 
 describe('Magie — Incantations Imparfaites & Colère des dieux', () => {
-  it('chaque jet d’une table tombe sur une entrée nommée', () => {
+  it('chaque jet d’une table tombe sur une rangée de la table de sa gravité', () => {
+    const cat = catalogueDuProcessus();
     for (const sev of ['mineure', 'majeure', 'colere'] as const) {
-      for (let seed = 0; seed < 30; seed++) {
-        const r = rollMiscast(sev, makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
-        expect(r.label.length).toBeGreaterThan(0);
-        expect(texteDe(r.log)).toContain(sev === 'colere' ? 'Colère des dieux' : 'Incantation Imparfaite');
+      const rangees = new Set(miscastTableRows(miscastTableId(sev, cat), cat).map((r) => r.id));
+      for (let de = 1; de <= 100; de++) {
+        const { tirage } = tirerAuDe(sev, de, cat);
+        expect(tirage.gravite).toBe(sev);
+        expect(rangees.has(tirage.rangee.id), tirage.rangee.id).toBe(true);
       }
     }
   });
   it('les effets mécaniques (États / Blessures) sont structurés en GameOps', () => {
-    // Balaye assez de graines pour observer au moins une entrée à effet.
+    // Balaye les dés de la table pour observer au moins une entrée à effet.
     let sawCondition = false;
     let sawWounds = false;
-    for (let seed = 0; seed < 200 && !(sawCondition && sawWounds); seed++) {
-      const r = rollMiscast('majeure', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
+    for (let de = 1; de <= 100 && !(sawCondition && sawWounds); de++) {
+      const r = tirerAuDe('majeure', de);
       for (const op of r.ops) {
         if (op.op === 'condition') sawCondition = true;
         if (op.op === 'wounds') sawWounds = true;
@@ -889,8 +891,8 @@ describe('Magie — Incantations Imparfaites & Colère des dieux', () => {
   it('la Colère ajoute +10 par Point de Péché au jet', () => {
     // Avec assez de Péché, on peut atteindre les entrées >100 (Châtiment → reduceToZero).
     let sawReduce = false;
-    for (let seed = 0; seed < 50 && !sawReduce; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 10, undefined, undefined, catalogueDuProcessus()); // +100 → jet 101-200
+    for (let de = 1; de <= 100 && !sawReduce; de++) {
+      const r = tirerAuDe('colere', de, undefined, { peche: 10 }); // +100 → jet 101-200
       if (r.ops.some((o) => o.op === 'reduceToZero')) sawReduce = true;
     }
     expect(sawReduce).toBe(true);

@@ -5,7 +5,7 @@ import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type 
 
 type Lieu = MondeAMontrer['lieux'][number];
 /** Un lieu du plan mis en page, sans symbole, cartouche, nom posé ni ligne sauf `marque`. */
-const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, trajets: [], etiquette: null, apparition: null, lignes: [], ...marque });
+const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, lignes: [], ...marque });
 /** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
  *  gué jamais nommé ; la tour sous son symbole, nommée dessous en cartouche de ville au deuxième ; le fort sous le même
  *  symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de capitale dès le
@@ -13,18 +13,18 @@ const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lie
 const MONDE: MondeAMontrer = {
   lieux: [
     lieu('bourg', 'Le Bourg', 0.2, 0.3, {
-      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014 }, apparition: 0,
+      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014, largeur: 0.05 }, apparition: 0,
       lignes: [{ genre: 'tenant', nom: 'La Guilde du Sel' }, { genre: 'compagnie', nom: 'Les Lanciers Gris' }],
     }),
     lieu('gue', 'Le Gué', 0.5, 0.5),
     lieu('tour', 'La Tour', 0.8, 0.2, {
       symbole: 'fixture/tour/1', bandeau: 'ville', apparition: 1,
-      etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 }, largeur: 0.06 },
+      etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, largeur: 0.06, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 } },
     }),
-    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014 }, apparition: 2 }),
+    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014, largeur: 0.04 }, apparition: 2 }),
     lieu('cite', 'La Cité', 0.4, 0.8, {
       symbole: 'fixture/cite/1', bandeau: 'capitale', apparition: 0, lignes: [{ genre: 'compagnie', nom: 'La Garde' }],
-      etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 }, largeur: 0.06 },
+      etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, largeur: 0.06, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 } },
     }),
   ],
   routes: [
@@ -42,6 +42,7 @@ const MONDE: MondeAMontrer = {
   interligne: 1.3,
   halo: 0.2,
   emprise: { x: 0.1, y: 0.05, largeur: 0.8, hauteur: 0.8 },
+  ecran: { largeur: 800, hauteur: 512, corps: 14 },
 };
 
 /** Des dessins de fixture, dans un cadre de 50 sur 40. */

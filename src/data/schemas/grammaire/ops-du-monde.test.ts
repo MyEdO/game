@@ -1,24 +1,36 @@
 /**
  * #5650 — une op du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) n'est exprimable que dans un conteneur qu'un chemin qui
  * la joue (`jouerLesOpsDuMonde`, `noyau/opsDuMonde.ts`) parcourt : la feuille `ops` du Flow de scène, les conteneurs
- * imbriqués que cette feuille joue (`delayed`, `tirageDeDivinite`, `combatEnMer`, `infestation`) et la rangée de table
- * d'intermède, ouverts par `REGIMES_DU_MONDE`. Tout autre conteneur la refuse au parse. Un témoin par conteneur.
+ * imbriqués que cette feuille joue (`combatEnMer`, `infestation`) et la rangée de table d'intermède (ses `ops` et sa
+ * `consequence`), ouverts par `REGIMES_DU_MONDE`. Une liste jouée une fois par héros visé (`delayed`,
+ * `tirageDeDivinite.ops`, conséquence d'une rangée régionale) n'admet que les ops des héros visés (#5676) : l'op du
+ * groupe y serait payée N fois. Tout autre conteneur refuse l'op du monde au parse. Un témoin par conteneur.
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
-import { rangee } from '../defs/tables';
+import { rangee, schema as tablesSchema } from '../defs/tables';
+import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
 
-/** Une op du monde nommée, une de l'intermède, et la bourse du groupe (champ réservé `money.groupe`). */
-const OPS_DU_MONDE = [
+/** Les ops jouées sur les héros visés : les PX et une op d'intermède. */
+const OPS_DES_HEROS_VISES = [
   { op: 'px', amount: 10 },
   { op: 'perteDeBourse', pct: 10 },
+] as const;
+
+/** Les ops jouées une fois pour le groupe : une op nommée, la dépense d'Activités du groupe et la bourse du groupe
+ *  (champ réservé `money.groupe`). */
+const OPS_DU_GROUPE = [
+  { op: 'marcheDuPort', colonnes: 'penurie' },
+  { op: 'activitesDuGroupe', n: 1 },
   { op: 'money', montant: { brass: 10 }, groupe: true },
 ] as const;
+
+const OPS_DU_MONDE = [...OPS_DES_HEROS_VISES, ...OPS_DU_GROUPE];
 
 /** Une op que tout conteneur admet : le témoin que le conteneur est bien formé hors de l'op du monde. */
 const OP_JOUEE = { op: 'heal', amount: 1 };
@@ -32,6 +44,7 @@ const reussite = (ops: readonly unknown[]) => ({ kind: 'test', test: { skill: { 
 const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
 
 const CAT = catalogueAvec({
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }],
   'skills.json': [{ id: COMPETENCE, type: 'skills', label: 'Compétence de la fixture', characteristic: 'dexterite', acces: 'base', source: SOURCE }],
   'tables.json': [
     table('fixture-table-jouee', [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }]),
@@ -45,7 +58,7 @@ const parse = (schema: Parameters<typeof parserSousCatalogue>[0], valeur: unknow
   parserSousCatalogue(schema, valeur, CAT).success;
 
 /** Le champ `cle` du payload de l'op `op`, dans la famille FERMÉE : un lien récursif, le même dans toute famille. */
-const champ = (op: 'delayed' | 'tirageDeDivinite' | 'combatEnMer' | 'infestation', cle: string) =>
+const champ = (op: 'tirageDeDivinite' | 'combatEnMer' | 'infestation', cle: string) =>
   (OP_DEFS[op] as unknown as z.ZodObject).shape[cle] as Parameters<typeof parserSousCatalogue>[0];
 
 const CONTENEURS_FERMES: { conteneur: string; parse: (o: unknown) => boolean }[] = [
@@ -61,12 +74,23 @@ const CONTENEURS_OUVERTS: { conteneur: string; parse: (o: unknown) => boolean }[
   { conteneur: 'branche de Test d’un Flow de scène', parse: (o) => parse(sceneFlowSchema, reussite([o])) },
   { conteneur: 'rangée de table (`ops`)', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [o] }) },
   { conteneur: 'rangée de table (`consequence`)', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [], consequence: effet([o]) }) },
-  { conteneur: '`delayed` d’un Flow de catalogue (programmé en feuille de scène)', parse: (o) => parse(flowSchema, effet([{ op: 'delayed', afterMinutes: 10, ops: [o] }])) },
-  { conteneur: '`delayed` d’une feuille de scène', parse: (o) => parse(effectSchema, feuille([{ op: 'delayed', afterMinutes: 10, ops: [o] }])) },
-  { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
   { conteneur: '`combatEnMer.victoire`', parse: (o) => parse(champ('combatEnMer', 'victoire'), effet([o])) },
   { conteneur: '`infestation.chaqueNuit`', parse: (o) => parse(champ('infestation', 'chaqueNuit'), effet([o])) },
   { conteneur: '`infestation.surDRNegatif`', parse: (o) => parse(champ('infestation', 'surDRNegatif'), effet([o])) },
+];
+
+const differee = (o: unknown) => ({ op: 'delayed', afterMinutes: 10, ops: [o] });
+
+/** Le parse d'une table `id` à une rangée de conséquence `consequence`, sous le catalogue de la suite. */
+const tableAConsequence = (id: string, o: unknown) => parse(tablesSchema, [table(id, [{ min: 1, max: 10, ops: [], consequence: effet([o]) }])]);
+const TABLE_REGIONALE = MODELES_DE_PROGRESSION['5e'].intermede.tableRegionale!;
+const TABLE_DU_PERSONNAGE = MODELES_DE_PROGRESSION['5e'].intermede.tableDuPersonnage;
+
+const CONTENEURS_DES_HEROS_VISES: { conteneur: string; parse: (o: unknown) => boolean }[] = [
+  { conteneur: 'conséquence d’une rangée de table régionale', parse: (o) => tableAConsequence(TABLE_REGIONALE, o) },
+  { conteneur: '`delayed` d’un consommable (programmé en feuille de scène)', parse: (o) => parse(mecaniqueDe({ opsDifferees: 'admis' }).flow, effet([differee(o)])) },
+  { conteneur: '`delayed` d’une feuille de scène', parse: (o) => parse(effectSchema, feuille([differee(o)])) },
+  { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
 ];
 
 describe('#5650 — une op du monde n’est exprimable que là où un chemin la joue', () => {
@@ -77,6 +101,23 @@ describe('#5650 — une op du monde n’est exprimable que là où un chemin la 
 
   it.each(CONTENEURS_OUVERTS)('$conteneur : admet chaque op du monde', ({ parse }) => {
     expect(OPS_DU_MONDE.filter((o) => !parse(o))).toEqual([]);
+  });
+
+  it.each(CONTENEURS_DES_HEROS_VISES)('$conteneur : admet chaque op des héros visés, refuse chaque op du groupe (#5676)', ({ parse }) => {
+    expect(OPS_DES_HEROS_VISES.filter((o) => !parse(o))).toEqual([]);
+    expect(OPS_DU_GROUPE.filter((o) => parse(o))).toEqual([]);
+  });
+
+  it('la conséquence d’une rangée de la table du personnage, jouée pour lui seul, admet chaque op du monde', () => {
+    expect(OPS_DU_MONDE.filter((o) => !tableAConsequence(TABLE_DU_PERSONNAGE, o))).toEqual([]);
+  });
+
+  it('le refus de l’op du groupe d’une rangée régionale se dit à sa conséquence', () => {
+    const r = parserSousCatalogue(tablesSchema, [table(TABLE_REGIONALE, [{ min: 1, max: 10, ops: [], consequence: effet([{ op: 'activitesDuGroupe', n: 1 }]) }])], CAT);
+    expect(r.error?.issues).toContainEqual(expect.objectContaining({
+      path: [0, 'entries', 0, 'consequence'],
+      message: 'La conséquence d’une rangée régionale se joue pour chaque héros : elle ne porte aucune op jouée pour le groupe.',
+    }));
   });
 
   it('le refus d’une op du monde nommée se dit à son `op`', () => {

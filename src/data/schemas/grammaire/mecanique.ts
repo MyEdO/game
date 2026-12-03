@@ -28,22 +28,33 @@ import { categorieAPool, trousDeLEnjeu } from '../catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { issueDeTable } from '../catalogue/effectTables';
 import {
+  differeesDeRangeeInertes,
   estNomDAttaquesSubies,
-  estNomDOpDuMonde,
+  estNomDAttaqueGratuite,
+  estNomDeMarqueurDeCombat,
+  estNomDeZone,
+  estNomDOpDesHerosVises,
+  estNomDOpDifferee,
+  estNomDOpDuGroupe,
   estNomDOpDuNavire,
   estOpDuMonde,
   messageRecurrenceHorloge,
   opsJoueesEnPlace,
   SELF_REF,
   type Formula,
-  type NomDOpDuMonde,
+  type NomDeMarqueurDeCombat,
+  type NomDOpDesHerosVises,
+  type NomDOpDuGroupe,
   type NomDOpDuNavire,
 } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
   ARG_TEMPLATE,
+  DECLENCHEURS_D_ATTAQUE_GRATUITE,
+  DECLENCHEURS_SANS_STORE,
   INDICE_TEMPLATE,
   flowHasFreeAttack,
+  flowHasOpADe,
   isEffectOp,
   isFlowNode,
   walkFlow,
@@ -432,9 +443,10 @@ const posePsyExecutee = nommerChamps(z.strictObject({
 
 type LiensChampsDOps<O, P, F, D, FS = F> = {
   op: () => z.ZodType<O>;
-  /** Les ops d'un conteneur imbriqué que joue la feuille de scène `ops` (`applyEffects`, `runFlow`) : ouvert aux ops du
-   *  monde (`REGIMES_DU_MONDE`), quelle que soit la famille qui le porte. #5650 */
-  opJoueeEnScene: () => z.ZodType<O>;
+  /** Les ops d'un conteneur imbriqué joué une fois par héros visé (`delayed.ops`, programmées en feuille de scène par
+   *  cible ; ops des dévots d'un `tirageDeDivinite`) : ouvert aux ops du monde jouées sur les héros visés
+   *  (`REGIMES_DES_HEROS_VISES`), quelle que soit la famille qui le porte. #5650 #5676 */
+  opDesHerosVises: () => z.ZodType<O>;
   passifs: () => z.ZodType<P>;
   flow: () => z.ZodType<F>;
   /** Le Flow d'un conteneur imbriqué joué par `runFlow` : celui de la famille de scène (`REGIMES_DE_SCENE`). #5650 #5663 */
@@ -574,7 +586,6 @@ const DECLARATIONS_D_OPS = {
     when: enumNomme({ available: 'proposée', immediate: 'immédiate' }),
     coutEnAvantage: z.number().optional(),
     avantageOuMouvement: z.boolean().optional(),
-    activeIf: enumNomme({ frenzied: 'en Frénésie' }).optional(),
     perChargerOncePerRound: z.boolean().optional(),
     label: z.string().optional(),
   }), {
@@ -583,7 +594,6 @@ const DECLARATIONS_D_OPS = {
     when: { label: "moment" },
     coutEnAvantage: { label: "coût en Avantage" },
     avantageOuMouvement: { label: "Avantage ou Mouvement" },
-    activeIf: { label: "condition d’activation" },
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     label: { label: "libellé", texte: { regime: "designation" } },
   }),
@@ -1361,8 +1371,8 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`), puis `ops` jouées sur chaque héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
-  tirageDeDivinite: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('tirageDeDivinite'), dieux: refs('god', { min: 1 }), ops: executeesDe(liens.opJoueeEnScene()) }), { op: { label: "opération"  }, dieux: { label: "dieux tirables", texte: { regime: "technique" } }, ops: { label: "opérations des dévots" } }), 'declarationsDOpsRecursives', 'tirageDeDivinite'),
-  delayed: delayedDe(liens.opJoueeEnScene()),
+  tirageDeDivinite: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('tirageDeDivinite'), dieux: refs('god', { min: 1 }), ops: executeesDe(liens.opDesHerosVises()) }), { op: { label: "opération"  }, dieux: { label: "dieux tirables", texte: { regime: "technique" } }, ops: { label: "opérations des dévots" } }), 'declarationsDOpsRecursives', 'tirageDeDivinite'),
+  delayed: delayedDe(liens.opDesHerosVises()),
   zone: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('zone'),
     shape: zoneShapeSchema,
@@ -1482,18 +1492,28 @@ type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'];
 /** Les charges que seule une feuille de scène joue : aucun passif (`gameOpPassif`) ni aucune liste d'auteur hors des
  *  familles de scène (`GameOpAuteur`) ne les porte. #5663 */
 type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
-export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesDeScene>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif;
+/** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
+ *  zone. #5663 #5676 */
+type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones'] };
+export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
- *  place : toutes les charges. Hors d'elles (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 */
-type GameOpDeToutesLesCharges = FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>;
+ *  place : toutes les charges, hors des marqueurs de combat qu'aucune famille d'auteur n'admet. Hors d'elles
+ *  (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 #5676 */
+type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomsDesClasses['marqueursDeCombat'] }>;
 type ListesDuNavire = FermerOp<{ [K in keyof DeclarationsDuNavire]: AlternativesStrictes<z.output<DeclarationsDuNavire[K]>> }[keyof DeclarationsDuNavire], true>;
 type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire }> | ListesDuNavire;
-type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene>;
-type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission> | ChargePassiveDesBlessures | ModDeMouvementPassif;
+/** L'op d'auteur hors des familles de scène : ni charge de scène, ni op du groupe, ni op différée, qu'aucune liste
+ *  d'auteur hors d'elles ne joue (la différée d'un consommable : `FlowDeConsommableAuteur`). #5663 #5676 */
+type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees'] }>;
+/** La liste passive de la famille fermée (`passifsDe()`) : aucune classe à chemin restreint. */
+type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
 type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
 type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
+type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
+type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur | OpDiffereeAuteur>>>>;
+type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
 type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDeSceneAuteur>>>>;
 type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
 type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
@@ -1504,7 +1524,7 @@ const CATALOGUE_DES_DECLARATIONS_D_OPS = {
   ...DECLARATIONS_D_OPS,
   ...declarationsDOpsRecursives({
     op: () => z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema),
-    opJoueeEnScene: () => z.lazy((): z.ZodType<GameOpAuteur> => DU_MONDE.gameOp),
+    opDesHerosVises: () => z.lazy((): z.ZodType<GameOpAuteur> => DES_HEROS_VISES.gameOp),
     passifs: () => passifsDe(undefined, OBJETS_DU_PROJET),
     flow: () => z.lazy((): z.ZodType<FlowAuteur> => flowSchema),
     flowJoueEnScene: () => z.lazy((): z.ZodType<FlowDeSceneAuteur> => DE_SCENE.flow),
@@ -1560,14 +1580,25 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
 type RegimeDeFormule = { formule: 'peche' };
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
- *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 */
+ *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 */
 const OPS_A_CHEMIN_RESTREINT = {
-  /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) : feuille de scène `ops`, rangée de table d'intermède. */
-  opsDuMonde: { estNom: estNomDOpDuMonde, genre: 'une op du monde' },
+  /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
+  opsDesHerosVises: { estNom: estNomDOpDesHerosVises, genre: 'une op du monde' },
+  /** Jouées par `jouerLesOpsDuMonde` une fois pour le groupe : une liste rejouée par héros ne les porte pas. */
+  opsDuGroupe: { estNom: estNomDOpDuGroupe, genre: 'une op du monde jouée pour le groupe' },
   /** Jouées par `appliquerAuNavire` (`noyau/navireOps.ts`) : feuille de scène à `on: 'navire'`. */
   opsDuNavire: { estNom: estNomDOpDuNavire, genre: 'une op de navire' },
   /** Jouée par la feuille de scène `ops`, seule, sur une cible unique (`noyau/combatEffects.ts`). */
   attaquesSubies: { estNom: estNomDAttaquesSubies, genre: 'une op de feuille de scène' },
+  /** Programmée par `applyLeafOps` (`noyau/combatEffects.ts`) au premier niveau d'une feuille. */
+  opsDifferees: { estNom: estNomDOpDifferee, genre: 'une op différée' },
+  /** Posée à sa durée par le crochet `onZone` du walker de combat (`crochetDeZone`), ou par le sort qui la porte
+   *  (`placeSpellZone`). */
+  zones: { estNom: estNomDeZone, genre: 'une zone' },
+  /** Jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites (passif). */
+  attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
+  /** Marqueurs des Flows que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne les admet. */
+  marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
 } as const;
 type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;
 const CLASSES_RESTREINTES = Object.keys(OPS_A_CHEMIN_RESTREINT) as ClasseRestreinte[];
@@ -1575,7 +1606,16 @@ const CLASSES_RESTREINTES = Object.keys(OPS_A_CHEMIN_RESTREINT) as ClasseRestrei
 type OpsRefusees<R> = {
   [C in ClasseRestreinte]: 'admis' extends RegimeDuChamp<R, C> ? never : NomsDesClasses[C];
 }[ClasseRestreinte];
-type NomsDesClasses = { opsDuMonde: NomDOpDuMonde; opsDuNavire: NomDOpDuNavire; attaquesSubies: 'attaquesSubies' };
+type NomsDesClasses = {
+  opsDesHerosVises: NomDOpDesHerosVises;
+  opsDuGroupe: NomDOpDuGroupe;
+  opsDuNavire: NomDOpDuNavire;
+  attaquesSubies: 'attaquesSubies';
+  opsDifferees: 'delayed';
+  zones: 'zone';
+  attaquesGratuites: 'grantFreeAttack';
+  marqueursDeCombat: NomDeMarqueurDeCombat;
+};
 /** La sortie de l'union des ops `D` au régime `R` : sans les ops qu'il refuse. */
 type SortieDesOps<D extends Readonly<Record<string, z.ZodType>>, R> = Exclude<z.output<D[keyof D]>, { op: OpsRefusees<R> }>;
 
@@ -1583,14 +1623,26 @@ type SortieDesOps<D extends Readonly<Record<string, z.ZodType>>, R> = Exclude<z.
  *  ou une classe d'ops à chemin restreint absents sont REFUSÉS, une formule absente est générale. */
 export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte, 'admis'> & RegimeDeFormule>>;
 
-/** Les régimes d'une liste que joue un chemin des ops du monde sur des héros visés (`noyau/opsDuMonde.ts`) : les ops du
- *  monde nommées et la bourse du groupe (`money.groupe`). #5650 */
-export const REGIMES_DU_MONDE = { opsDuMonde: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
+/** Les régimes d'une liste jouée une fois par héros visé (`noyau/opsDuMonde.ts`) : les seules ops du monde jouées sur
+ *  les héros visés. #5676 */
+export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis' } as const satisfies Regimes;
+
+/** Les régimes d'une liste que joue un chemin des ops du monde une fois, sur les héros qu'elle vise (`noyau/opsDuMonde.ts`) :
+ *  les ops du monde nommées et la bourse du groupe (`money.groupe`). #5650 */
+export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
 
 /** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/combatEffects.ts`) :
- *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, et les attaques subies, seules dans leur
- *  feuille et sur une cible unique (`controlerLaCibleDeLaFeuille`). #5663 */
-export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', attaquesSubies: 'admis' } as const satisfies Regimes;
+ *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
+ *  feuille et sur une cible unique (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
+ *  #5676 */
+export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
+
+/** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
+ *  zone, posée à sa durée par le walker de combat (`crochetDeZone`) hors des déclencheurs tirés sans store
+ *  (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux déclencheurs
+ *  `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette énumération, restent
+ *  à la famille fermée. #5676 */
+export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
 
@@ -2559,15 +2611,16 @@ function payloadStrict(
 }
 
 /** Les listes qu'une feuille à `on: 'navire'` joue EN PLACE (`opsJoueesEnPlace`, `engine/faitsDOp.ts`) : les rangées en
- *  ligne d'un `rollTable` et les ops d'un `delayed`. Une famille au régime `opsDuNavire` les ouvre aux ops de navire ;
- *  toute autre les garde fermées. #5663 */
+ *  ligne d'un `rollTable` et les ops d'un `delayed`. Une famille au régime `opsDuNavire` les ouvre aux ops de navire, et
+ *  la rangée au `delayed` qu'une table du navire programme (`differeesDeRangeeInertes`, refusé ailleurs par
+ *  `controlerLaCibleDeLaFeuille`) ; toute autre les garde fermées. #5663 #5676 */
 const listesDuNavire = <O,>(liens: { rangee: () => z.ZodType<O>; differee: () => z.ZodType<O> }) => ({
   rollTable: rollTableDe(liens.rangee()),
   delayed: delayedDe(liens.differee()),
 });
 const RECURSIFS_DU_NAVIRE = listesDuNavire({
-  rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis' }).gameOp),
-  differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DU_MONDE, opsDuNavire: 'admis' }).gameOp),
+  rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis', opsDifferees: 'admis' }).gameOp),
+  differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis' }).gameOp),
 });
 
 function payloadsDe<R extends Regimes>(regimes: R): CatalogueDePayloads<typeof CATALOGUE_DES_DECLARATIONS_D_OPS, R> {
@@ -2696,15 +2749,16 @@ function refuserLaGratuiteNonTerminale(flow: Flow<unknown>, ctx: z.RefinementCtx
   });
 }
 
-/** Une zone posée hors sort porte sa durée (`durationRounds`, #4202) : refuse une op `zone` qui n'en a pas
- *  dans un Flow d'effet déclenché. */
-function refuserLaZoneSansDuree(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+/** Hors sort, la zone porte sa durée et, en disque, son rayon (`crochetDeZone`, `noyau/combatFlow.ts`). #4202 #5676 */
+function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     noeud.effet.ops.forEach((o, i) => {
-      if (o.op === 'zone' && o.durationRounds === undefined) {
+      if (o.op !== 'zone') return;
+      if (o.durationRounds === undefined)
         ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'op « zone » hors sort sans « durationRounds » : la zone porte sa durée.' });
-      }
+      if (o.shape === 'disc' && o.radiusMeters === undefined)
+        ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'op « zone » hors sort en disque sans « radiusMeters » : aucune Zone d’Effet ne le donne.' });
     });
   });
 }
@@ -2767,7 +2821,7 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
   const enchainement = flow.superRefine((v, ctx) => {
     if (!isFlowNode(v)) return;
     refuserLaGratuiteNonTerminale(v, ctx);
-    refuserLaZoneSansDuree(v, ctx);
+    refuserLaZoneIncomplete(v, ctx);
   });
   return marquerProduit(nommerChamps(z.strictObject({
     trigger: effectTriggerSchema,
@@ -2786,6 +2840,15 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
      *  silencieuse ni jet caché). */
     optional: z.boolean().optional(),
+  }).superRefine((v, ctx) => {
+    const { trigger } = v;
+    const arbre: unknown = (v as { flow?: unknown }).flow;
+    if (!isFlowNode(arbre)) return;
+    if (flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
+    // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
+    if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
   }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" } }), 'construire', 'triggeredEffect');
 }
 
@@ -2801,6 +2864,9 @@ function controlerLaCibleDeLaFeuille(regimes: Regimes) {
       for (const { op, chemin } of opsJoueesEnPlace(ops)) if (estNomDOpDuNavire(op))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${op} » ne se joue que sur le navire : sa feuille vise « on: navire ».` });
     }
+    if (regimes.opsDuNavire === 'admis')
+      for (const chemin of differeesDeRangeeInertes(ops, feuille.on === 'navire'))
+        ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».' });
     if (regimes.attaquesSubies !== 'admis' || !ops.some((o) => estNomDAttaquesSubies(o.op))) return;
     if (ops.length > 1) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.' });
     if (!CIBLES_UNIQUES.includes(feuille.on)) ctx.addIssue({ code: 'custom', path: ['on'], message: '« attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».' });
@@ -2831,8 +2897,9 @@ function construire<R extends Regimes>(regimes: R) {
   const attrModPassif = regimes.formule === 'peche' ? payloadAuPeche(modDAttributPassifSchema, 'attrMod') : modDAttributPassifSchema;
   nommerNoeud(attrModPassif, { label: OP_LABEL.attrMod }).register(diagnosticsDeCharge, { cleRefusee: cleRefuseeDuModPassif });
   const moveModPassif = nommerNoeud(modDeMouvementPassifSchema, { label: OP_LABEL.moveMod });
-  // Un passif ne se joue jamais en feuille de scène : ni op de navire ni attaques subies, quel que soit le régime. #5663
-  const { opsDuNavire: _navire, attaquesSubies: _attaques, ...regimesDuPassif } = regimes;
+  // Un passif ne se joue jamais en feuille : ni op de navire, ni attaques subies, ni op différée, ni zone, quel que soit le
+  // régime. #5663 #5676
+  const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, ...regimesDuPassif } = regimes;
   const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, regimesDuPassif, commun);
   const effectOp = effetDOperations(gameOp, regimes);
 
@@ -2972,8 +3039,8 @@ export function famillesConstruites(): readonly FamilleMecanique[] {
 }
 
 const FERMEE = mecaniqueDe({});
-/** La famille des listes que joue un chemin des ops du monde sur des héros visés (`REGIMES_DU_MONDE`). #5650 */
-const DU_MONDE = mecaniqueDe(REGIMES_DU_MONDE);
+/** La famille des listes jouées une fois par héros visé (`REGIMES_DES_HEROS_VISES`). #5676 */
+const DES_HEROS_VISES = mecaniqueDe(REGIMES_DES_HEROS_VISES);
 /** La famille de la feuille de scène `ops` et des Flows que `runFlow` joue (`REGIMES_DE_SCENE`). #5663 */
 const DE_SCENE = mecaniqueDe(REGIMES_DE_SCENE);
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;
@@ -2999,7 +3066,7 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
 /** Liste passive d'un porteur, lue par un collecteur de passifs (`passiveMods`, `weaponPassiveOps`, `navalPassiveOps`,
  *  passifs de maladie) : le marquage `auTotal` d'un `attrMod` de Blessures ne vit que sur le canal exécuté (`applyOps`,
  *  #3060), il est donc refusé ici. */
-type FormePassive<O> = O extends ChargesDeScene ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O;
+type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O;
 
 export function passifsDe(op?: undefined, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<PassifAuteur[]>;
 export function passifsDe<O extends { op: string }>(op: z.ZodType<O>, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<FormePassive<O>[]>;
@@ -3036,9 +3103,16 @@ type AuPeche<O> = O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } :
  *  moteur la lit par `gameOpSchema` après avoir lié le Péché (`engine/miscast.ts`). LDB 40 l.46 */
 export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche' }).gameOp);
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;
+/** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
+ *  feuille (`applyLeafOps`), en combat comme en scène. #2967 #5676 */
+export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ opsDifferees: 'admis' }).flow;
 /** La feuille `ops` de scène : les GameOp ciblées, ops du monde, de navire et attaques subies comprises. #5650 #5663 */
 export const effectOpDeSceneSchema = DE_SCENE.effectOp;
-export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
+/** L'effet déclenché d'une source énumérée par `effectSourcesOf` (`REGIMES_DES_EFFETS_DECLENCHES`). #5676 */
+export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).triggeredEffect;
+/** L'effet déclenché d'une manœuvre ou d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
+ *  ni attaque gratuite. #5676 */
+export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
 export const travelTableEntrySchema = FERMEE.travelTableEntry;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;

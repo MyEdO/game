@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { GameOp } from '../../engine/ops';
 import { newOp } from '../valeursNeuves';
 import { coDescendre } from '../../data/schemas/grammaire/descente';
-import { mecaniqueDe, REGIMES_DE_SCENE } from '../../data/schemas/grammaire/mecanique';
+import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
 import { estFeuilleDId } from '../../data/schemas/grammaire/ref';
 import { avecLaValeur } from '../edition/formulaire';
 import { choixDuNoeud } from './editFields';
@@ -30,8 +30,7 @@ const maladies = collectionDuCatalogue('maladies', CAT);
 const symptoms = collectionDuCatalogue('symptoms', CAT);
 const creatures = collectionDuCatalogue('creatures', CAT);
 
-/** La famille qui admet tout le vocabulaire : celle de la feuille de scène. */
-const { opDefs: OP_DEFS, gameOp } = mecaniqueDe(REGIMES_DE_SCENE);
+const { opDefs: OP_DEFS, gameOp } = TOUTES_LES_OPS;
 const ALL_KINDS = Object.keys(OP_DEFS);
 
 /** Ancres attendues (minimum imposé par le brief #495) — kind → catégorie Codex. */

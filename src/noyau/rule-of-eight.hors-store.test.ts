@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit } from './cascade.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { CastResult } from '../engine/magic';
@@ -31,20 +32,20 @@ describe('Règle du 8 — câblage store (LDB 46 l.89)', () => {
     const mage = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [mage] });
     castFrozen(mage.id, 'flechette', 38, true); // réussite, unités 8, lieu corrompu
-    expect(draineEtLit(banc.getState).join('\n')).toMatch(/Imparfaite/);
+    expect(draineEtLit(banc.getState, texteRedige).join('\n')).toMatch(/Imparfaite/);
   });
 
   it('même dé, mais AUCUNE Corruption à proximité → pas d’Imparfaite', () => {
     const mage = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [mage] });
     castFrozen(mage.id, 'flechette', 38, false);
-    expect(draineEtLit(banc.getState).join('\n')).not.toMatch(/Imparfaite/);
+    expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Imparfaite/);
   });
 
   it('Corruption à proximité mais dé des unités ≠ 8 → pas d’Imparfaite', () => {
     const mage = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [mage] });
     castFrozen(mage.id, 'flechette', 37, true);
-    expect(draineEtLit(banc.getState).join('\n')).not.toMatch(/Imparfaite/);
+    expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Imparfaite/);
   });
 });

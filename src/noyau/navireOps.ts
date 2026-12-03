@@ -12,9 +12,8 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { tirerSigne, type RNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import {
-  estNomDOpDuNavire,
   estOpDuNavire,
-  opsJoueesEnPlace,
+  estTableDuNavire,
   resolveFormula,
   tirerLaTable,
   type Formula,
@@ -418,11 +417,6 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   });
   return true;
 }
-
-/** Une table à rangées en ligne qui joue en place une op de NAVIRE (`opsJoueesEnPlace`) : elle se tire à la portée du
- *  navire, où ses ops se résolvent ; `applyOps` les laisserait inertes. MDG 15 l.213-218, l.258 ; #5663 */
-const estTableDuNavire = (o: GameOp): o is Extract<GameOp, { op: 'rollTable' }> =>
-  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ op }) => estNomDOpDuNavire(op));
 
 /** Applique la feuille `e` (`on: 'navire'`) au navire de campagne, ops dans l'ordre authoré ; rend les
  *  lignes du journal (aussi posées au recap du jour en mer). */
