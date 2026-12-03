@@ -34,11 +34,12 @@
  * c'est là qu'il se relève) ; seul le RENDU applique l'ancre fractionnaire. Pour un PNJ authored,
  * `SceneEntity.pos === approche résolue` est un invariant du document, gardé par `validateScene`.
  */
-import { findPropById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { caseDe, cransDepuisCapIdentite, placesLocalesDuProp } from '../../data/schemas/props.types';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
 import { solPraticable, sceneMetresPerTile, wallBetween, type Scene, type SceneEntity } from './scene';
-import { memoByRef } from './sceneMemo';
+import { memoByRefDeps } from './sceneMemo';
 import type { Pt } from './path';
 import { piedDuDecor } from './poseDuDecor';
 
@@ -123,7 +124,7 @@ interface PlacePartielle {
 
 /** Les places de TOUS les meubles posés, avant arbitrage : ordre des entités de la scène, puis ordre
  *  du catalogue — c'est cet ordre qui rend l'arbitrage ci-dessous déterministe. */
-function placesPartielles(scene: Scene): PlacePartielle[] {
+function placesPartielles(scene: Scene, cat: Catalogue): PlacePartielle[] {
   const out: PlacePartielle[] = [];
   // L'ÉCHELLE de la scène, passée à la règle des places : l'ancre d'une place est MÉTRIQUE au
   // catalogue, le plan de la scène est en CASES — la division vit avec la règle
@@ -131,7 +132,7 @@ function placesPartielles(scene: Scene): PlacePartielle[] {
   const mpt = sceneMetresPerTile(scene);
   for (const ent of scene.entities) {
     if (ent.kind !== 'prop') continue;
-    const prop = findPropById(ent.decor?.id);
+    const prop = entreeDe('props', ent.decor?.id, cat);
     const facing = ent.facing ?? 'S';
     const crans = cransDepuisCapIdentite(facing);
     const z = ent.z ?? 0;
@@ -139,7 +140,7 @@ function placesPartielles(scene: Scene): PlacePartielle[] {
     // recette. C'est ce qui colle l'assise au tabouret DESSINÉ : la lire à la case du siège l'en
     // décollerait dès qu'une marche traverse l'empreinte. Le PLAN, lui, part de l'ancre du décor —
     // les deux ne répondent pas à la même question.
-    const sol = piedDuDecor(scene, ent);
+    const sol = piedDuDecor(scene, ent, cat);
     // PLAN : ancre, siège et abord viennent de la règle UNIQUE `placesLocalesDuProp`
     // (`data/schemas/props.types.ts`), en offsets depuis `ent.pos`, et le validateur de catalogue lit la
     // MÊME. Elle part de l'ancre du DÉCOR (`offsetAncre` décalé par son `calage`, celle d'`ancreDuDecor`),
@@ -214,8 +215,8 @@ function abordsDuSiege(scene: Scene, siege: { x: number; y: number }, z: number)
  *     N, NE, E, SE, S, SO, O, NO) qui soit ATTEIGNABLE depuis lui ET non encore réservée.
  * Aucune candidate → l'abord déclaré est rendu tel quel, et `assignSeat` refuse `approche-invalide`.
  */
-function placesResolues(scene: Scene): Map<string, ResolvedSeatSlot[]> {
-  const partiels = placesPartielles(scene);
+function placesResolues(scene: Scene, cat: Catalogue): Map<string, ResolvedSeatSlot[]> {
+  const partiels = placesPartielles(scene, cat);
   const joignables = partiels.map((p) => abordsDuSiege(scene, p.siege, p.z));
   const reservees = new Set<string>();
   const declareeGagnee = new Set<number>();
@@ -247,11 +248,11 @@ function placesResolues(scene: Scene): Map<string, ResolvedSeatSlot[]> {
   return out;
 }
 
-/** Arbitrage de la scène, MÉMOÏSÉ par référence (patron canonique `noyau/monde/sceneMemo`) : il porte sur la
+/** Arbitrage mémoïsé par référence de la scène et du catalogue (patron canonique `noyau/monde/sceneMemo`) : il porte sur la
  *  scène ENTIÈRE, et `interactHalos`/`placesOccupees` l'interrogent meuble par meuble — sans mémo, une
  *  frame de halos re-résolvait toute la salle une fois par décor. Aucune invalidation manuelle : toute
  *  mutation de scène rend une référence neuve. */
-const placesResoluesMemo = memoByRef(placesResolues);
+const placesResoluesMemo = memoByRefDeps<Scene, Map<string, ResolvedSeatSlot[]>>();
 
 /**
  * Les places du meuble `propId`, résolues dans le monde : ancre tournée au cap de l'instance
@@ -259,8 +260,8 @@ const placesResoluesMemo = memoByRef(placesResolues);
  * crans, case d'abord EFFECTIVE (arbitrée à l'échelle de la SCÈNE, cf. `placesResolues`). ORDRE DU
  * CATALOGUE conservé. `[]` si le meuble ou son type est absent, ou si le type n'offre aucune place.
  */
-export function seatSlotsOf(scene: Scene, propId: string): ResolvedSeatSlot[] {
-  return placesResoluesMemo(scene).get(propId) ?? [];
+export function seatSlotsOf(scene: Scene, propId: string, cat: Catalogue = catalogueDuProcessus()): ResolvedSeatSlot[] {
+  return placesResoluesMemo(scene, [cat], () => placesResolues(scene, cat)).get(propId) ?? [];
 }
 
 /**
@@ -276,19 +277,19 @@ export function seatSlotsOf(scene: Scene, propId: string): ResolvedSeatSlot[] {
  * opt-in d'instance ait à ouvrir (verbatim utilisateur 2026-09-09 : « on doit pouvoir s'assoire sur
  * une chaise si dans l'éditeur on l'active »).
  */
-export function placesJouables(scene: Scene, propId: string): ResolvedSeatSlot[] {
-  return propEntity(scene, propId)?.usable?.assise ? seatSlotsOf(scene, propId) : [];
+export function placesJouables(scene: Scene, propId: string, cat: Catalogue = catalogueDuProcessus()): ResolvedSeatSlot[] {
+  return propEntity(scene, propId)?.usable?.assise ? seatSlotsOf(scene, propId, cat) : [];
 }
 
 /** Parcours DÉTERMINISTE de l'occupation : entités de la scène dans leur ordre, puis places du
  *  catalogue dans leur ordre. Base commune de `seatPoseOf` et de `pruneSeatAssignments`. */
-function* placesOccupees(scene: Scene): Generator<{ slot: ResolvedSeatSlot; occupant: SeatOccupant }> {
+function* placesOccupees(scene: Scene, cat: Catalogue): Generator<{ slot: ResolvedSeatSlot; occupant: SeatOccupant }> {
   const assignments = scene.seatAssignments;
   if (!assignments) return;
   for (const ent of scene.entities) {
     const parMeuble = ent.kind === 'prop' ? assignments[ent.id] : undefined;
     if (!parMeuble) continue;
-    for (const slot of seatSlotsOf(scene, ent.id)) {
+    for (const slot of seatSlotsOf(scene, ent.id, cat)) {
       const occupant = parMeuble[slot.slotId];
       if (occupant) yield { slot, occupant };
     }
@@ -296,8 +297,8 @@ function* placesOccupees(scene: Scene): Generator<{ slot: ResolvedSeatSlot; occu
 }
 
 /** La place que tient cet occupant, résolue dans le monde — `null` s'il est debout. */
-export function seatPoseOf(scene: Scene, occupant: SeatOccupant): SeatPose | null {
-  for (const { slot, occupant: assis } of placesOccupees(scene)) {
+export function seatPoseOf(scene: Scene, occupant: SeatOccupant, cat: Catalogue = catalogueDuProcessus()): SeatPose | null {
+  for (const { slot, occupant: assis } of placesOccupees(scene, cat)) {
     if (sameOccupant(assis, occupant)) return { ...slot, occupant: assis };
   }
   return null;
@@ -343,12 +344,13 @@ export function assignSeat(
   slotId: string,
   occupant: SeatOccupant,
   partySize: number,
+  cat: Catalogue = catalogueDuProcessus(),
 ): SeatAssignmentResult {
   if (!propEntity(scene, propId)) return { ok: false, scene, reason: 'prop-absent' };
-  const slot = seatSlotsOf(scene, propId).find((s) => s.slotId === slotId);
+  const slot = seatSlotsOf(scene, propId, cat).find((s) => s.slotId === slotId);
   if (!slot) return { ok: false, scene, reason: 'slot-absent' };
   if (!occupantExiste(scene, occupant, partySize)) return { ok: false, scene, reason: 'occupant-absent' };
-  if (seatPoseOf(scene, occupant)) return { ok: false, scene, reason: 'occupant-assis' };
+  if (seatPoseOf(scene, occupant, cat)) return { ok: false, scene, reason: 'occupant-assis' };
   if (scene.seatAssignments?.[propId]?.[slotId]) return { ok: false, scene, reason: 'slot-occupe' };
   if (!seatIsOccupiable(scene, slot)) return { ok: false, scene, reason: 'approche-invalide' };
   const seatAssignments: SeatAssignments = { ...scene.seatAssignments };
@@ -433,10 +435,10 @@ export interface SeatAssignmentDefect { at: string; message: string }
  * n'est que du rendu). Le groupe n'appartient pas au document : une place `kind:'party'` ne se
  * vérifie que jusqu'au meuble, au slot et à l'occupabilité.
  */
-export function seatAssignmentDefects(scene: Scene): SeatAssignmentDefect[] {
+export function seatAssignmentDefects(scene: Scene, cat: Catalogue = catalogueDuProcessus()): SeatAssignmentDefect[] {
   const out: SeatAssignmentDefect[] = [];
   for (const [propId, parMeuble] of Object.entries(scene.seatAssignments ?? {})) {
-    const places = seatSlotsOf(scene, propId);
+    const places = seatSlotsOf(scene, propId, cat);
     const propPose = !!propEntity(scene, propId);
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
       const occupantId = occupant.kind === 'groupe' ? labelEmplacement(occupant.rang) : occupant.entityId.id;
@@ -471,10 +473,10 @@ export function seatAssignmentDefects(scene: Scene): SeatAssignmentDefect[] {
  * héros PRÉSENT à ce rang dans le groupe fourni). Parcours déterministe (entités, puis places déclarées) ; un occupant apparu
  * deux fois garde son PREMIER siège. Rend toujours une valeur — `{}` = plus personne d'assis.
  */
-export function pruneSeatAssignments(scene: Scene, partySize: number): SeatAssignments {
+export function pruneSeatAssignments(scene: Scene, partySize: number, cat: Catalogue = catalogueDuProcessus()): SeatAssignments {
   const out: SeatAssignments = {};
   const vus: SeatOccupant[] = [];
-  for (const { slot, occupant } of placesOccupees(scene)) {
+  for (const { slot, occupant } of placesOccupees(scene, cat)) {
     if (!occupantExiste(scene, occupant, partySize)) continue;
     if (vus.some((v) => sameOccupant(v, occupant))) continue;
     vus.push(occupant);

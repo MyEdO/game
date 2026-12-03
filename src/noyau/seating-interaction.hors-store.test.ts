@@ -7,12 +7,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
-import { seatPoseOf, seatSlotsOf, type SeatOccupant } from './monde/seating';
+import { assignSeat, seatPoseOf, seatSlotsOf, type SeatOccupant } from './monde/seating';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { intentionDuClicDExploration, offresDExploration } from './interactionsDExploration';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,6 +53,38 @@ const poseDuMeneur = () => seatPoseOf(banc.getState().scene!, MENEUR);
 const dernierJournal = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]) ?? ''; };
 const journalEntier = () => banc.getState().journal.map((e) => texteDe(e)).join(' | ');
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
+
+it('l’offre, le plan et le geste d’assise lisent les places du catalogue de la partie', () => {
+  poser(ABORD_NORD);
+  const base = banc.getState().catalogue;
+  const meuble = entreeDe('props', TABLE, base)!;
+  const id = 'table-du-catalogue-prive';
+  const table = { ...meuble, id };
+  const scene = banc.getState().scene!;
+  banc.setState({ scene: { ...scene, entities: scene.entities.map((ent) => ent.id === PROP ? { ...ent, decor: { id } } : ent) } });
+  const livre = livreDe(base);
+  const avecPlace = catalogueDeTest({ ...livre, 'props.json': [table] });
+  const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, seatSlots: [] }] });
+  const offres = () => offresDExploration(banc.getState()).find((porteur) => porteur.porteurId === PROP)?.offres;
+  const clic = () => intentionDuClicDExploration(banc.getState(), { x: 5, y: 5 }, PROP);
+
+  banc.recomposer(sansPlace);
+  expect(offres()).toBeUndefined();
+  expect(clic()).not.toEqual({ kind: 'interagir', id: PROP });
+  banc.getState().interagirAvecLEntite(PROP);
+  expect(banc.getState().scene?.seatAssignments?.[PROP]).toBeUndefined();
+
+  banc.recomposer(avecPlace);
+  expect(offres()).toEqual([expect.objectContaining({ id: 'sasseoir', gate: { ok: true } })]);
+  expect(clic()).toEqual({ kind: 'interagir', id: PROP });
+  const sceneAvant = banc.getState().scene!;
+  expect(seatSlotsOf(sceneAvant, PROP, avecPlace)[0].approach).toEqual(ABORD_NORD);
+  const essai = assignSeat(sceneAvant, PROP, 'place-1', MENEUR, banc.getState().party.length, avecPlace);
+  expect(essai.ok, essai.ok ? undefined : essai.reason).toBe(true);
+  banc.getState().interagirAvecLEntite(PROP);
+  expect(banc.getState().scene?.seatAssignments, dernierJournal()).toMatchObject({ [PROP]: { 'place-1': MENEUR } });
+  expect(seatPoseOf(banc.getState().scene!, MENEUR, avecPlace)).toMatchObject({ propId: PROP, slotId: 'place-1' });
+});
 
 describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir / se relever', () => {
   beforeEach(() => poser(ABORD_NORD));
