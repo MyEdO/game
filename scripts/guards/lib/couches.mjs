@@ -151,6 +151,10 @@ export const COUCHES = Object.freeze({
     affichages: ['pions', 'kit', 'godot'],
     outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
+  'atelier-pnj': ligneDeProjet('projets/atelier-pnj', {
+    affichages: ['kit'],
+    outillage: { 'projets/atelier-pnj/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+  }),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,
