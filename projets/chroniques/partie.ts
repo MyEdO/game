@@ -10,7 +10,7 @@ import { reikland } from './reikland';
 export { jourImperial } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse de départ de compagnie, et sa composition, sans règle maison ni modification. */
-const JEU: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, composition: { regles: {} } };
+const JEU: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 

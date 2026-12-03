@@ -130,7 +130,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDeCompagnie, IdDeHeros } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeProfil } from './designations';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
@@ -1236,13 +1236,17 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
-/** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`) ; refusé
- *  par `refusEnRoute`. MyEdO/game#5251 ; MyEdO/game#5474 */
-export function creerLaCompagnie(get: Get, set: Set, label: string): void {
-  if (compositionRefusee(get, set, refusEnRoute(get()))) return;
+/** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`), pilotée
+ *  par le profil `profil` depuis le moment présent ; refusé par `refusEnRoute` ou un profil que le jeu ne déclare pas
+ *  (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ; MyEdO/game#5214 */
+export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil): void {
+  const avant = get();
+  const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
+  if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
-  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s) }] });
+  const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
+  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage }] });
 }
 
 /** Raison du refus d'ENGAGER au groupe le héros `heroId` de la réserve de la compagnie du groupe, pour le siège qui
@@ -1469,7 +1473,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
-    creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
+    creerLaCompagnie: (label, profil) => creerLaCompagnie(get, set, label, profil),
     changerDeCompagnie: (herosPlaceId, compagnie) => changerDeCompagnie(get, set, herosPlaceId, compagnie),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),

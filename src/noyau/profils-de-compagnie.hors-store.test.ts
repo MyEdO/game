@@ -1,0 +1,104 @@
+/**
+ * Le profil de campagne d'une compagnie de l'IA (MyEdO/game#5214, design v3 D4) : le jeu déclare ses profils par id, la
+ * frontière de l'ouverture les juge (`refusDuProfil`), une compagnie créée sous un profil en porte le pilotage daté du
+ * moment de jeu, et la sauvegarde rouverte perd le pilotage d'un profil que le jeu ne déclare plus.
+ *
+ * Catalogue et profils DÉCLARÉS par la suite.
+ */
+import { describe, expect, it } from 'vitest';
+import { ouvrirLeBanc } from './banc.testkit';
+import { compagnieParId } from './compagnies';
+import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { sansPilotageInconnu } from './persistance/elagage';
+import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
+import { ouvrirAuGroupe, type JeuOuvert } from '../hote/partie';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
+import { t } from '../i18n';
+import type { EtatDeJeu } from './etat';
+
+const SOURCE = { book: 'livre-de-base' as const, page: 1 };
+const CATALOGUE = catalogueDeTest({
+  'careers.json': (['chasseur', 'alchimiste'] as const).map((id) => ({ id, type: 'careers' as const, label: id, class: { id: 'citadins' as const }, source: SOURCE })),
+  'species.json': [{
+    id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, family: 'Humains', refChar: 'humain', refCareer: 'humain',
+    movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
+    baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
+      dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
+  }],
+  'plans-de-carriere.json': (['chasseur', 'alchimiste'] as const).map((id) => ({
+    id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id }, talents: {}, competences: {}, caracteristiques: {}, equipement: {},
+  })),
+});
+
+const RECRUE: RecrueDuProfil = { carriere: 'chasseur', espece: 'humains-reiklander', plan: 'chasseur', budget: { px: 300, argent: { gold: 1, silver: 0, brass: 0 } } };
+const PROFIL: ProfilDeCompagnie = { effectif: 4, recrues: [RECRUE], periode: 7 * 24 * 60, recompense: { bareme: 'bonus', valeur: 30 } };
+/** La dernière compagnie créée. */
+const derniere = (s: Pick<EtatDeJeu, 'compagnies'>) => s.compagnies[s.compagnies.length - 1];
+const avec = (recrue: Partial<RecrueDuProfil>): ProfilDeCompagnie => ({ ...PROFIL, recrues: [{ ...RECRUE, ...recrue }] });
+
+describe('la frontière du profil de compagnie', () => {
+  it('admet un profil dont recrues, période et récompense tiennent', () => {
+    expect(refusDuProfil(PROFIL, CATALOGUE)).toBeNull();
+  });
+
+  it.each([
+    ['carrière inconnue', avec({ carriere: 'agitateur', plan: undefined }), 'carrière inconnue : agitateur'],
+    ['espèce inconnue', avec({ espece: 'humains-tileens' }), 'espèce inconnue : humains-tileens'],
+    ['plan inconnu', avec({ plan: 'chamane' }), 'plan de carrière inconnu : chamane'],
+    ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), 'le plan « alchimiste » ne vise pas la carrière « chasseur »'],
+    ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), 'budget négatif pour la carrière « chasseur »'],
+    ['argent négatif', avec({ budget: { px: 0, argent: { gold: 0, silver: 0, brass: -1 } } }), 'budget négatif pour la carrière « chasseur »'],
+    ['période nulle', { ...PROFIL, periode: 0 }, 'période nulle ou négative : 0'],
+    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 60 } }, 'le poste « bonus » exige une valeur entre 25 et 50 PX.'],
+    ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, 'le poste « survie » vaut 50 PX : aucune valeur à choisir.'],
+  ] as const)('refuse %s', (_cas, profil, refus) => {
+    expect(refusDuProfil(profil, CATALOGUE)).toBe(refus);
+  });
+
+  it('l’ouverture de la partie refuse le jeu qui déclare un profil refusé', () => {
+    const jeu: JeuOuvert = {
+      tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
+      profilsDeCompagnie: { errants: { effectif: 2, recrues: [], periode: -60, recompense: { bareme: 'survie' } } }, composition: { regles: {} },
+    };
+    expect(() => ouvrirAuGroupe({ graine: 1, regles: {}, cadence: 'manuel', desFixes: false }, jeu, () => {}))
+      .toThrow('profil de compagnie « errants » refusé : période nulle ou négative : -60');
+  });
+});
+
+describe('le pilotage d’une compagnie', () => {
+  const bancPilote = () => ouvrirLeBanc({ etat: { tailleDuGroupe: 4, tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+
+  it('une compagnie créée sous un profil le désigne, son dernier tour au moment de jeu de sa création', () => {
+    const banc = bancPilote();
+    banc.setState({ gameTime: banc.getState().gameTime + 90 });
+    banc.getState().creerLaCompagnie('Bande', 'pillards');
+    const creee = derniere(banc.getState());
+    expect(creee.pilotage).toEqual({ profil: 'pillards', dernierTour: banc.getState().gameTime });
+  });
+
+  it('un profil que le jeu ne déclare pas est refusé, aucune compagnie créée', () => {
+    const banc = bancPilote();
+    const avant = banc.getState().compagnies;
+    banc.getState().creerLaCompagnie('Bande', 'inconnu');
+    const s = banc.getState();
+    expect([s.compagnies, texteDe(s.journal[s.journal.length - 1])]).toEqual([avant, t('compagnie.profilInconnu', { profil: 'inconnu' })]);
+  });
+
+  it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact', () => {
+    const banc = bancPilote();
+    banc.getState().creerLaCompagnie('Bande', 'pillards');
+    const { pilotage: _pilotage, ...bande } = derniere(banc.getState());
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-03T00:00:00Z')), null) as SaveGame;
+    const { etat } = chargerLaSave(lue);
+    expect(compagnieParId(etat, bande.id)?.pilotage?.profil, 'la sauvegarde garde le pilotage').toBe('pillards');
+    expect(sansPilotageInconnu(etat.compagnies, { pillards: PROFIL })).toEqual(etat.compagnies);
+    const jeu: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } };
+    const { partie } = ouvrirAuGroupe({ graine: 1, regles: {}, cadence: 'manuel', desFixes: false }, jeu, () => {}, 0, etat);
+    try {
+      expect(compagnieParId(partie.etat(), bande.id)).toEqual(bande);
+    } finally {
+      partie.fermer();
+    }
+  });
+});

@@ -4313,6 +4313,7 @@ export const fr = {
   'pf.compagnieHorsDesLieux': 'La compagnie « {nom} » ne se tient à aucun lieu de la carte.',
   'pf.autreLieu': 'La compagnie « {nom} » ne se tient pas au même lieu.',
   'compagnie.duGroupe': 'Le groupe',
+  'compagnie.profilInconnu': 'Aucun profil de compagnie « {profil} » n’est déclaré par le jeu.',
   'reserve.lieuPayant': '{lieu} fait payer ce qu’il sert, et personne n’y règle la note d’un membre de la réserve.',
   'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
   'pf.horsDuGroupe': 'Ce héros n’est pas engagé au groupe.',

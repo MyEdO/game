@@ -19,6 +19,13 @@ import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generat
 import { TYPES } from '../../data/schemas/grammaire/ref';
 import { t } from '../../i18n';
 import { lesChaines } from '../../lib/stockage';
+import type { Compagnie } from '../etat';
+import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
+
+/** Les compagnies persistées `compagnies`, chacune sans le pilotage dont le profil est absent de `profils`, la
+ *  configuration du jeu qui ouvre la partie. MyEdO/game#5214 */
+export const sansPilotageInconnu = (compagnies: readonly Compagnie[], profils: ProfilsDeCompagnie): Compagnie[] =>
+  compagnies.map(({ pilotage, ...c }) => (pilotage && Object.keys(profils).includes(pilotage.profil) ? { ...c, pilotage } : c));
 
 /** Les ids retirés d'un document : surcharges de règles refusées, États portés inconnus, Cibles inconnues de Traits
  *  psychologiques retirés, entrées de dataset inconnues par dataset (sans doublon). */

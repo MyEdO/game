@@ -8,7 +8,8 @@
  */
 import {
   campaignStart, chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
-  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type Money, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
+  refusDuProfil, sansPilotageInconnu,
+  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type Money, type PrefValue, type ProfilsDeCompagnie, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -18,13 +19,14 @@ import type { CompositionDeclaree } from '../data/schemas/catalogue/composition'
  *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, le critère de
  *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession, s'il tient une réserve
  *  (`EtatDeJeu.tientUneReserve`), la richesse de départ d'une compagnie (`EtatDeJeu.richesseDeDepartDeCompagnie`),
- *  `null` sans richesse, et sa composition (`CompositionDeclaree`), dont la partie compose ses modifications. */
+ *  `null` sans richesse, ses profils de compagnie (`EtatDeJeu.profilsDeCompagnie`), `{}` sans profil, et sa composition (`CompositionDeclaree`), dont la partie compose ses modifications. */
 export interface JeuOuvert {
   readonly tailleDuGroupe: number;
   readonly formatDuContenu: string | null;
   readonly successionDuPatron: SujetDuJet | null;
   readonly tientUneReserve: boolean;
   readonly richesseDeDepartDeCompagnie: Money | null;
+  readonly profilsDeCompagnie: ProfilsDeCompagnie;
   readonly composition: CompositionDeclaree;
 }
 
@@ -127,15 +129,22 @@ export interface PartieOuverte extends PartieAuGroupe {
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
  *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
- *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve et la richesse de départ d'une compagnie. Son catalogue est la bibliothèque sous les règles
+ *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
+ *  et ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie ; une compagnie de l'état
+ *  `etat` perd le pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). Son catalogue est la bibliothèque sous les règles
  *  des entrées et les modifications de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
-  const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie } = jeu;
+  const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const catalogue = composerLeJeu({ regles: entrees.regles, modifications: jeu.composition.modifications });
+  for (const [id, profil] of Object.entries(profilsDeCompagnie)) {
+    const refus = refusDuProfil(profil, catalogue);
+    valider(refus === null, `profil de compagnie « ${id} » refusé : ${refus}`);
+  }
   const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
-  const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie }, {
+  const compagnies = sansPilotageInconnu(etat?.compagnies ?? initial.compagnies, profilsDeCompagnie);
+  const partie = creerPartie({ ...initial, ...etat, compagnies, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie }, {
     graine: entrees.graine,
     catalogue,
     cadence: entrees.cadence,

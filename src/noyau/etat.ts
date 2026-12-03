@@ -14,7 +14,8 @@ import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
-import type { IdDeCompagnie, IdDeHeros, IdDIntention } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeProfil, IdDIntention } from './designations';
+import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
@@ -519,6 +520,9 @@ export interface Compagnie {
   faction?: Id<'faction'>;
   /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
   richesseVersee?: true;
+  /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
+   *  dernier tour, posés par `creerLaCompagnie`. MyEdO/game#5214 */
+  pilotage?: { profil: IdDeProfil; dernierTour: number };
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -563,6 +567,9 @@ export interface EtatDeJeu {
    *  (`ouvrirAuGroupe`) : le premier membre recruté dans une compagnie la reçoit, une fois par compagnie
    *  (`Compagnie.richesseVersee`) ; `null` : aucune. MyEdO/game#5202 */
   richesseDeDepartDeCompagnie: Money | null;
+  /** Les profils de compagnie que le jeu déclare, par id, posés par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) ; `{}` : aucun. MyEdO/game#5214 */
+  profilsDeCompagnie: ProfilsDeCompagnie;
   /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
@@ -1008,6 +1015,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
     tientUneReserve: false,
     richesseDeDepartDeCompagnie: null,
+    profilsDeCompagnie: {},
     site: null,
     meneurChoisi: null,
     scene: null,

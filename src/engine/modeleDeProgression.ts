@@ -136,8 +136,16 @@ export const modeleDe = (hero: Pick<Combatant, 'progression'>): ModeleDeProgress
 export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];
 
 /** Le poste `bareme` du barème : sa valeur fixe, ou sa fourchette. */
-export const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
+const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
   garanti(Object.values(MODELES_DE_PROGRESSION).map((m) => m.recompenses[bareme]).find((r) => r !== undefined), bareme, 'poste du barème');
+
+/** Ce qui refuse le terme de barème `t` : une `valeur` posée sur un poste fixe, ou absente ou hors de la fourchette du
+ *  poste ; `null` s'il est admis. */
+export function refusDuTermeDeBareme(t: TermeDeBareme): string | null {
+  const r = recompenseDuPoste(t.bareme);
+  if (typeof r === 'number') return t.valeur === undefined ? null : `le poste « ${t.bareme} » vaut ${r} PX : aucune valeur à choisir.`;
+  return t.valeur !== undefined && t.valeur >= r[0] && t.valeur <= r[1] ? null : `le poste « ${t.bareme} » exige une valeur entre ${r[0]} et ${r[1]} PX.`;
+}
 
 /** Les PX du terme de barème `t` pour `hero` : le poste lu sur son modèle, sa `valeur` choisie s'il est une fourchette ; un
  *  poste de l'autre édition vaut 0. */
