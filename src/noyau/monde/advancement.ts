@@ -31,7 +31,10 @@ import {
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
-import { levelsForCareer, findCareerById, refLabel, displayLabelForSex, sexeDuPorteur } from '../../data';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
   refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation,
@@ -181,43 +184,44 @@ export interface AdvancementView {
 export type EtatDAvancement = Pick<Jeu, 'flags'> & EtatDeChangement;
 
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
+  const cat = catalogueDu(s);
   const xp = hero.xp ?? 0;
   const refus = refusDepensePx(s);
   const refusPx = (cost: number): string | null => refus ?? refusDePx(hero, cost);
   /** Prochaine Augmentation de `cible` : son coût, et son refus (`refusDAugmentation`). */
   const augmentation = (cible: CibleDAugmentation, inCareer: boolean, what: string, discount = 0) => {
-    const c = coutDeLAugmentation(hero, cible, inCareer, discount);
+    const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
     return { nextCost: c.ok ? c.cout : null, refus: refusDAugmentation(s, hero, cible, inCareer, what, discount) };
   };
   const talentRef = (id: string, spec: string | undefined): GesteDAchatDeProgression<'acheterLeTalent'> =>
     ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
   /** Refus d'acquérir un Talent : combat, puis Maxi et Domaine (`refusDAcquerirLeTalent`), puis PX. */
   const refusDeTalent = (id: string, spec: string | undefined, cost: number): string | null =>
-    refus ?? refusDAcquerirLeTalent(hero, id, spec) ?? refusPx(cost);
+    refus ?? refusDAcquerirLeTalent(hero, id, spec, cat) ?? refusPx(cost);
   const career = hero.career ?? '';
   const careerLevel = hero.careerLevel ?? 1;
-  const levels = levelsForCareer(career);
+  const levels = levelsForCareer(career, cat);
   const cur = levels.find((l) => l.level === careerLevel);
-  const sSlots = skillSlots(levels, careerLevel); // cumul niveaux ≤ courant (LDB 07 l.76)
-  const tSlots = talentSlotsAchetables(hero, levels, careerLevel);
+  const sSlots = skillSlots(levels, careerLevel, cat); // cumul niveaux ≤ courant (LDB 07 l.76)
+  const tSlots = talentSlotsAchetables(hero, levels, careerLevel, cat);
   const careerChars = availableChars(levels, careerLevel); // cumul (l.43)
-  const designations = designationsFor(hero, career);
-  const sex = sexeDuPorteur(hero);
+  const designations = designationsFor(hero, career, cat);
+  const sex = sexeDuPorteur(hero, cat);
 
   const chars: CharAdvanceRow[] = CHAR_KEYS.map((key) => {
     const advances = hero.charAdvances?.[key] ?? 0;
     const inCareer = inCareerChar(careerChars, key);
     return {
-      key, label: CHAR_LABELS[key], value: baseWithTalents(hero, key), advances, inCareer,
+      key, label: CHAR_LABELS[key], value: baseWithTalents(hero, key, cat), advances, inCareer,
       geste: { verbe: 'acheterLaCaracteristique', args: [hero.id, key] },
       ...augmentation({ kind: 'caracteristique', char: key }, inCareer, CHAR_LABELS[key]),
     };
   });
 
   const rangDeCompetence = (skill: RefDesignee, characteristic: CharKey, advances: number, known: boolean): SkillAdvanceRow => {
-    const { statut, remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec);
+    const { statut, remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec, cat);
     const inCareer = statut != null;
-    const label = refLabel('skills', skill);
+    const label = refLabel('skills', skill, undefined, cat);
     return {
       skill, label, characteristic, advances, known, inCareer,
       dansUnEmplacement: inCareer && statut !== 'ajout',
@@ -232,30 +236,30 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const competencesDeCarriere = sSlots.flatMap((slot) => {
     const designee = slot.needsChoice ? designations[slot.key] : undefined;
     if (designee) return [parseRefKey(designee)];
-    return slot.needsChoice ? [] : candidatsDuSlot(slot).map(parseRefKey);
+    return slot.needsChoice ? [] : candidatsDuSlot(slot, cat).map(parseRefKey);
   });
   const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
-  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero)]) {
+  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat)]) {
     const cle = refKey(skill.id, skill.spec);
     if (refsProjetees.has(cle)) continue;
     refsProjetees.add(cle);
-    skills.push(rangDeCompetence(skill, skillCharacteristicById(skill.id), 0, false));
+    skills.push(rangDeCompetence(skill, skillCharacteristicById(skill.id, cat), 0, false));
   }
   // Emplacements de Compétence à désigner, non désignés → leurs Compétences (`candidatsDuSlot`), chacune achetable.
   const skillSlotsOpen: SkillSlotRow[] = [];
   for (const slot of sSlots) {
     if (!slot.needsChoice || designations[slot.key]) continue;
     const pris = prisParLesAutres(slot, [...sSlots, ...tSlots], designations);
-    const options = candidatsDuSlot(slot)
+    const options = candidatsDuSlot(slot, cat)
       .filter((k) => !pris.has(k))
       .map(parseRefKey)
       .map((skill): OptionDeCompetence => {
-        const display = refLabel('skills', skill);
-        const { remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec);
+        const display = refLabel('skills', skill, undefined, cat);
+        const { remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec, cat);
         return {
           skill,
           display,
-          characteristic: skillCharacteristicById(skill.id),
+          characteristic: skillCharacteristicById(skill.id, cat),
           ownedAdvances: hero.skills.find((s) => s.id === skill.id && memeSpecialisation(s.spec, skill.spec))?.advances ?? 0,
           geste: { verbe: 'acheterLaCompetence', args: [hero.id, skill] },
           ...augmentation({ kind: 'competence', competence: skill }, true, display, remise),
@@ -276,23 +280,23 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     }
     if (ref) {
       // Match de l'entité possédée par id+spec — le libellé (`refLabel`) reste l'AFFICHAGE seul.
-      const label = refLabel('talents', ref);
+      const label = refLabel('talents', ref, undefined, cat);
       const times = hero.talents.find((t) => t.talentId === ref!.id && memeSpecialisation(t.spec, ref!.spec))?.times ?? 0;
-      const nextCost = coutDuTalent(hero, ref.id, ref.spec);
-      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
+      const nextCost = coutDuTalent(hero, ref.id, ref.spec, cat);
+      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec, cat), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
     }
     const pris = slot.needsChoice ? prisParLesAutres(slot, [...sSlots, ...tSlots], designations) : undefined;
-    const options = candidatsDuSlot(slot).filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
+    const options = candidatsDuSlot(slot, cat).filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
       const { id, spec } = parseRefKey(rk);
-      const nextCost = coutDuTalent(hero, id, spec);
+      const nextCost = coutDuTalent(hero, id, spec, cat);
       const times = hero.talents.find((t) => t.talentId === id && memeSpecialisation(t.spec, spec))?.times ?? 0;
       return {
         refKey: rk,
-        display: refLabel('talents', { id, spec }),
+        display: refLabel('talents', { id, spec }, undefined, cat),
         owned: times > 0,
         times,
         nextCost,
-        maxReached: talentMaxReached(hero, id, spec),
+        maxReached: talentMaxReached(hero, id, spec, cat),
         geste: talentRef(id, spec),
         refus: refusDeTalent(id, spec, nextCost),
       };
@@ -306,27 +310,27 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   });
   // Talents AJOUTÉS à la carrière (`talentsAjoutesALaCarriere`, la définition que lit l'achat) : apprenables
   // en carrière même hors emplacement de niveau. Dédupe contre les slots déjà projetés (par id+spec).
-  for (const add of talentsAjoutesALaCarriere(hero)) {
+  for (const add of talentsAjoutesALaCarriere(hero, cat)) {
     const rk = refKey(add.id, add.spec);
     if (talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
-    const label = refLabel('talents', add);
+    const label = refLabel('talents', add, undefined, cat);
     const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
-    const nextCost = coutDuTalent(hero, add.id, add.spec);
-    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
+    const nextCost = coutDuTalent(hero, add.id, add.spec, cat);
+    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
   const completed = cur
-    ? niveauValide(hero, careerLevel, { skillSlots: sSlots, talentSlots: tSlots, careerChars, designations })
+    ? niveauValide(hero, careerLevel, { skillSlots: sSlots, talentSlots: tSlots, careerChars, designations }, cat)
     : false;
   const changeCost = coutDuChangement(hero, completed);
 
   // Cibles de progression : Niveau suivant, Niveaux inférieurs, sauts sur règle optionnelle. LDB 07 l.137, l.140
-  const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau');
+  const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
   for (const l of levels) {
     if (l.level === careerLevel) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
-    const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed));
+    const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat));
     targets.push({
       career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.reason,
       geste: { verbe: 'changerDeCarriere', args: [hero.id, career, l.level] },
@@ -334,8 +338,8 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     });
   }
 
-  const curClass = findCareerById(career)?.class.id;
-  const changeCostFor = (careerId: string) => coutDuChangement(hero, completed, findCareerById(careerId)?.class.id === curClass);
+  const curClass = entreeDe('careers', career, cat)?.class.id;
+  const changeCostFor = (careerId: string) => coutDuChangement(hero, completed, entreeDe('careers', careerId, cat)?.class.id === curClass);
 
   return {
     xp,
@@ -344,8 +348,8 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     levelLabel: cur ? displayLabelForSex(sex, cur.label, cur.labelF) : career,
     status: cur ? libelleDuStatut(cur.status) : '',
     completed,
-    talentDuNiveauAcquis: tientUnTalentDuNiveau(hero, tSlots.filter((slot) => slot.level === careerLevel), designations),
-    competencesDeCompletionValidees: competencesDeCompletionValidees(hero, careerLevel, { skillSlots: sSlots, designations }),
+    talentDuNiveauAcquis: tientUnTalentDuNiveau(hero, tSlots.filter((slot) => slot.level === careerLevel), designations, cat),
+    competencesDeCompletionValidees: competencesDeCompletionValidees(hero, careerLevel, { skillSlots: sSlots, designations }, cat),
     changeCost,
     chars,
     skills,

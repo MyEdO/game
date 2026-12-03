@@ -28,7 +28,6 @@ import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentIn
 import {
   SpeciesData,
   CareerLevelData,
-  byId,
   specPoolOf,
   findTalentById,
   tableDeTalents,
@@ -74,17 +73,17 @@ import { cocherLaDotationDeRang } from './casesDeCarriere';
 
 /** Caractéristique d'une Compétence (skills.json) par `id` STABLE — LDB 09 : valeur de Test =
  *  Caractéristique + avances. (≠ re-lookup par libellé — multilangue-safe.) */
-export function skillCharacteristicById(id: string): CharKey {
-  const data = byId('skill', id);
+export function skillCharacteristicById(id: string, cat: Catalogue = catalogueDuProcessus()): CharKey {
+  const data = entreeDe('skills', id, cat);
   return data?.characteristic ?? 'dexterite'; // CharKey stable portée par la donnée (repli prudent)
 }
 
 /** `adv` Augmentations à la Compétence `ref` de `skills` : l'instance de même (id, spec) les gagne, sinon une instance
  *  neuve les porte. LDB 09 l.42 */
-export function augmenterLaCompetence(skills: SkillInstance[], { id, spec }: RefDesignee, adv: number): void {
+export function augmenterLaCompetence(skills: SkillInstance[], { id, spec }: RefDesignee, adv: number, cat: Catalogue = catalogueDuProcessus()): void {
   const existing = skills.find((s) => s.id === id && memeSpecialisation(s.spec, spec));
   if (existing) existing.advances += adv;
-  else skills.push({ id, spec, characteristic: skillCharacteristicById(id), advances: adv });
+  else skills.push({ id, spec, characteristic: skillCharacteristicById(id, cat), advances: adv });
 }
 
 /** « Répartissez 40 Points d'Augmentations entre vos huit Compétences de départ » (LDB 05 l.535). */

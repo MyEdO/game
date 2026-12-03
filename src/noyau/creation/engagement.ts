@@ -120,7 +120,7 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Ca
   let hero = buildHero(h.brouillon, idNeuf, h.id, cat);
   if (h.plan !== undefined) hero = { ...hero, planDeCarriere: h.plan };
   for (const { niveau, ref } of h.initialisation?.designations ?? []) {
-    const verdict = designationDeCompetence(hero, niveau, ref);
+    const verdict = designationDeCompetence(hero, niveau, ref, cat);
     if ('heros' in verdict) hero = verdict.heros;
   }
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
