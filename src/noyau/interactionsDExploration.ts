@@ -378,7 +378,10 @@ export function creerActionsDInteraction(get: Get, set: Set) {
         if (!seLeverDe(get, set, entityId)) sasseoirA(get, set, entityId);
         return;
       }
-      if (offre.origine === 'objet-pose') return ramasserHorsCombat(get, set, entityId, objetDuSol(ent, get().objetsAuSol)[0].key);
+      if (offre.origine === 'objet-pose') {
+        const { catalogue, objetsAuSol } = get();
+        return ramasserHorsCombat(get, set, entityId, objetDuSol(ent, objetsAuSol, catalogue)[0].key);
+      }
       const action = garanti((ent.usable?.actions ?? []).find((a) => a.id === actionId), actionId, 'action authorée jouée');
       const nom = nomDEntite(ent, presetDuNarratif(get().campaignNarratif));
       get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: offre.label })));
