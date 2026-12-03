@@ -4667,11 +4667,11 @@ export const fr = {
   'social.statusMod': 'Statut ({beg}{side}) {sign}{mod}',
   'social.fragBegging': 'mendicité ',
 
-  // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 10 l.112-127).
-  'structCrit.line': 'Critique de Structure : {label}{suite}{collapse}.',
-  'structCrit.fragTrivial': ' (Triviale)',
-  'structCrit.fragWounds': ' — {n} Blessure(s)',
-  'structCrit.fragCollapse': ' — Effondrement !',
+  // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 10 l.112-127). La ligne
+  // d'un Critique de Structure (entrée `critiqueDeStructure`, `redigerLEntree`, `hote/journal.ts`) dit sa rangée.
+  'structCrit.line': 'Critique de Structure : {label}',
+  'structCrit.triviale': '{phrase} (Triviale)',
+  'structCrit.effondree': '{phrase} — Effondrement !',
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
 
   // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
