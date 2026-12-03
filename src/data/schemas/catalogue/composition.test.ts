@@ -1,11 +1,11 @@
 /**
- * La composition d'un jeu et son contrôle (#5232, `docs/plans/2026-11-25-composition-d-un-jeu.md` P3 et P4) : une
- * modification remplace des champs d'une entrée sur son id, en gardant sa provenance ; une composition incohérente est
- * refusée, la chaîne cassée nommée.
+ * La composition d'un jeu et son contrôle (#5232, #5218, `docs/plans/2026-11-25-composition-d-un-jeu.md` P3 et P4) :
+ * une modification remplace des champs d'une entrée sur son id, en gardant sa provenance ; le livre d'un jeu ajoute ses
+ * entrées, sous sa source ; une composition incohérente est refusée, la chaîne cassée nommée.
  */
 import { describe, expect, it } from 'vitest';
-import { composer, entreeBruteDe, entreeDe, type Catalogue } from './catalogue';
-import { composerLaComposition, type CompositionDeclaree, type ModificationDe, type Modifications } from './composition';
+import { composer, entreeBruteDe, entreeDe, offertASonEdition, type Catalogue } from './catalogue';
+import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
 import { catalogueDeTest } from './catalogueDeTest.testkit';
 import { gabaritDObjet } from '../../../engine/items';
@@ -123,5 +123,104 @@ describe('les types de la composition ferment ce que le contrôle ne juge pas', 
     // @ts-expect-error — `composer` n'applique que des modifications jugées par `composerLaComposition`.
     const catalogue = composer(BIB, { regles: {}, modifications: nonJugees });
     expect([regleInconnue, identite, catalogue, null as AChemin | null]).toHaveLength(4);
+  });
+});
+
+const LIVRE_DU_PROJET = 'livre-du-projet-de-la-composition';
+const SOURCE_DU_PROJET = { book: idDeFixture('book', LIVRE_DU_PROJET), page: 1 };
+const ESPECE_DU_LIVRE = 'espece-du-livre-de-la-composition';
+const ESPECE_DE_BASE = idDeFixture('species', 'espece-de-base-de-la-composition');
+const CREATURE = 'creature-de-la-composition';
+const CLASSE = idDeFixture('classe', 'classe-de-la-composition');
+const CARRIERE = 'carriere-de-la-composition';
+const CARACTERISTIQUES = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
+  dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };
+
+/** Une espèce sans compétence ni talent, sous la source `source`. */
+const espece = (id: string, source: typeof SOURCE) => ({
+  id, type: 'species' as const, label: `Espèce ${id}`, source, family: 'Test', refChar: 'humain' as const, refCareer: 'humain' as const,
+  movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar: CARACTERISTIQUES,
+});
+
+/** La bibliothèque d'un jeu à livre : celle du livre de test, une colonne de carrières, une espèce, une créature de cette
+ *  espèce et une carrière. */
+const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
+  'carrieres-aleatoires.json': [{
+    id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,
+    tableauDuLdb: true, die: { n: 1, sides: 10 }, entries: [{ id: CARRIERE, min: 1, max: 10 }],
+  }],
+  'creatures.json': [{
+    id: CREATURE, type: 'creatures', label: 'Créature de la composition', source: SOURCE, title: null, folder: null,
+    char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_BASE },
+  }],
+  'species.json': [espece(ESPECE_DE_BASE, SOURCE)],
+  'classes.json': [{ id: CLASSE, type: 'classes', label: 'Classe de la composition', desc: 'Classe de test.', source: SOURCE, trappings: [] }],
+  'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de la composition', desc: 'Carrière de test.', source: SOURCE, class: { id: CLASSE } }],
+})) };
+
+/** Le livre d'un projet : son entrée `books`, et une espèce jouable sous les deux procédures, tirée du bestiaire. */
+const LIVRE_DU_JEU: Livre = {
+  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet de la composition', abbr: 'LPC', language: null, folder: null }],
+  'species.json': [{ ...espece(ESPECE_DU_LIVRE, SOURCE_DU_PROJET), profilStandard: { id: CREATURE } }],
+  'especesCrb.json': [{
+    id: ESPECE_DU_LIVRE, type: 'especesCrb', label: 'Espèce du livre', source: SOURCE_DU_PROJET,
+    movement: 4, fate: 0, fortune: 0, baseChar: CARACTERISTIQUES, langues: [], skills: [], talents: [],
+  }],
+};
+
+/** Le catalogue du livre `livre` sur la bibliothèque du jeu à livre, qui doit être accepté. */
+function avecLivre(livre: Livre, regles: Catalogue['composition']['regles'] = {}): Catalogue {
+  const r = composerLaComposition(BASE_DU_PROJET, { regles, livre });
+  if (!r.ok) throw new Error(r.refus.map(texteDuRefus).join('\n'));
+  return r.catalogue;
+}
+
+describe('composerLaComposition — le livre d’un jeu ajoute ses entrées à la bibliothèque, sous sa source', () => {
+  it('une espèce du livre se lit au catalogue composé, avec son entrée du CRB, offerte aux deux éditions', () => {
+    const cat = avecLivre(LIVRE_DU_JEU);
+    const espece = entreeDe('species', ESPECE_DU_LIVRE, cat);
+    expect(espece).toMatchObject({ source: SOURCE_DU_PROJET, profilStandard: { id: CREATURE } });
+    expect(entreeDe('especesCrb', ESPECE_DU_LIVRE, cat)).toMatchObject({ source: SOURCE_DU_PROJET });
+    expect(entreeDe('books', LIVRE_DU_PROJET, cat)).toMatchObject({ abbr: 'LPC' });
+    expect(entreeDe('books', ID_DU_LIVRE, cat)).toBeDefined();
+    expect([offertASonEdition(espece!, '4e', cat), offertASonEdition(espece!, '5e', cat)]).toEqual([true, true]);
+  });
+
+  it('deux catalogues, avec et sans livre : l’entrée du livre est invisible au second', () => {
+    const avec = avecLivre(LIVRE_DU_JEU);
+    const sans = composer(BASE_DU_PROJET, { regles: {} });
+    expect(entreeDe('species', ESPECE_DU_LIVRE, avec)).toBeDefined();
+    expect(entreeDe('species', ESPECE_DU_LIVRE, sans)).toBeUndefined();
+  });
+
+  it('une recomposition sur `Catalogue.composition` garde le livre', () => {
+    const cat = avecLivre(LIVRE_DU_JEU);
+    const r = composerLaComposition(BASE_DU_PROJET, { ...cat.composition, regles: { [REGLE]: true } });
+    expect(r.ok && entreeDe('species', ESPECE_DU_LIVRE, r.catalogue)).toMatchObject({ id: ESPECE_DU_LIVRE });
+    expect(entreeDe('species', ESPECE_DU_LIVRE, composer(BASE_DU_PROJET, cat.composition))).toMatchObject({ id: ESPECE_DU_LIVRE });
+  });
+});
+
+describe('composerLaComposition — un livre incohérent est refusé, la chaîne cassée nommée', () => {
+  it('une carrière du livre qui exige une espèce absente est `ajout-invalide`', () => {
+    const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'careers.json': [{
+      id: 'carriere-du-livre', type: 'careers', label: 'Carrière du livre', desc: 'Carrière du livre.', source: SOURCE, class: { id: CLASSE },
+      aLaPlaceDe: { id: CARRIERE }, especesALaPlaceDe: ['espece-absente'],
+    }] } });
+    expect(r).toMatchObject({ ok: false, refus: [{ kind: 'ajout-invalide', fichier: 'careers.json' }] });
+    expect(!r.ok && texteDuRefus(r.refus[0]!)).toMatch(/^ajout invalide : .*carriere-du-livre.*espece-absente/s);
+  });
+
+  it('une entrée du livre qui reprend un id de la bibliothèque est `id-pris`', () => {
+    const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Doublon', abbr: 'DBL', language: null, folder: null }] } });
+    expect(r).toEqual({ ok: false, refus: [{ kind: 'id-pris', fichier: 'books.json', id: ID_DU_LIVRE }] });
+    expect(!r.ok && texteDuRefus(r.refus[0]!)).toBe(`id pris : « ${ID_DU_LIVRE} » est déjà une entrée de books.json`);
+  });
+
+  it('un document du livre hors d’une liste de racine est `ajout-invalide`', () => {
+    expect(composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'weather.json': [] } })).toEqual({ ok: false, refus: [{
+      kind: 'ajout-invalide', fichier: 'weather.json',
+      message: 'weather.json n\'est pas une liste d\'entrées à la racine de son document : un livre n\'y ajoute rien',
+    }] });
   });
 });

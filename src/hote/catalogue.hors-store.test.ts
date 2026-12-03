@@ -1,6 +1,6 @@
 /**
- * LE CATALOGUE QUE L'HÔTE COMPOSE sous la composition d'un jeu (#5232) : mémoïsé par l'identité de ses modifications et
- * l'empreinte de ses règles, et une composition refusée lève en nommant ses refus.
+ * LE CATALOGUE QUE L'HÔTE COMPOSE sous la composition d'un jeu (#5232, #5218) : mémoïsé par l'identité de ses
+ * modifications, celle de son livre et l'empreinte de ses règles, et une composition refusée lève en nommant ses refus.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { composerLeJeu } from './catalogue';
@@ -22,6 +22,15 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
     const autre = composerLeJeu({ regles: {}, modifications: renommerLeGroupe('Groupe autrement renommé') });
     expect(autre).not.toBe(cat);
     expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, autre)?.label).toBe('Groupe autrement renommé');
+  });
+
+  it('le même livre rend le même catalogue ; sans livre, son entrée est absente', () => {
+    const groupe = 'groupe-du-livre-de-la-composition';
+    const livre = { 'weaponGroups.json': [{ id: groupe, type: 'weaponGroups', label: 'Groupe du livre', kind: 'inventory', source: { book: 'livre-de-base', page: 1 } }] };
+    const cat = composerLeJeu({ regles: {}, livre });
+    expect(entreeDe('weaponGroups', groupe, cat)?.label).toBe('Groupe du livre');
+    expect(composerLeJeu({ regles: {}, livre })).toBe(cat);
+    expect(entreeDe('weaponGroups', groupe, composerLeJeu({ regles: {} }))).toBeUndefined();
   });
 
   it('une composition refusée lève en nommant son refus', () => {
