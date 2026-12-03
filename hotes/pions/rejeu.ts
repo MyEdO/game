@@ -11,7 +11,7 @@ import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait } from '../kit/kit';
-import { calqueDEffets, entaille, PROJECTILES, secouer, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
+import { calqueDEffets, mouvementReduit, PROJECTILES, secouer, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion, type Habillage, type Plateau } from './plateau';
 import { buste, figurine } from './figures';
@@ -89,8 +89,8 @@ export interface RejeuDuProjet {
 }
 
 /** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, ceux des effets du
- *  pas posé, et le calque qui les peint sur le plateau. */
-let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: number[]; calque: CalqueDEffets | null }) | null = null;
+ *  pas posé, le calque qui les peint sur le plateau, et les animations des pions arrêtées sur image. */
+let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: number[]; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -158,7 +158,7 @@ export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: [], calque: null };
+  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: [], calque: null, figees: [] };
   poserLePasDuRejeu(o.issue.pas[0]);
   mettreALEchelle();
   planifier();
@@ -186,8 +186,8 @@ function planifier() {
 }
 
 /** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
-function animer(el: HTMLElement, classe: 'fente' | 'tire' | 'frappe' | 'esquive') {
-  el.classList.remove('fente', 'tire', 'frappe', 'esquive');
+function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
+  el.classList.remove('tire', 'frappe', 'esquive');
   void el.offsetWidth;
   el.classList.add(classe);
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
@@ -195,14 +195,31 @@ function animer(el: HTMLElement, classe: 'fente' | 'tire' | 'frappe' | 'esquive'
 
 const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
 
-function flotter(el: HTMLElement | null, texte: string, genre: string, couleur = '') {
-  if (!el) return;
+/** La vie d'un texte flottant. */
+const VIE_DU_FLOTTANT_MS = 1500;
+
+/** Un repère sans figure à la place d'un pion sur la case `c`, d'où monte un flottant porté par une case. */
+function repere(c: CaseDEffet): HTMLElement {
+  const place = placeDuPion(plateau!, c.x, c.y, 1);
+  const el = document.createElement('div');
+  el.className = 'repere';
+  el.style.left = `${place.gauche}px`;
+  el.style.top = `${place.haut}px`;
+  el.style.setProperty('--s', String(place.echelle));
+  $('.pions').append(el);
+  return el;
+}
+
+/** Fait monter `texte` du pion `sur`, ou de la case `sur` par un repère retiré avec lui. */
+function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: string, couleur = '') {
+  if (!sur) return;
+  const el = sur instanceof HTMLElement ? sur : repere(sur);
   const f = document.createElement('span');
   f.className = `flottant ${genre}`;
   f.textContent = texte;
   if (couleur) f.style.color = couleur;
   el.append(f);
-  setTimeout(() => f.remove(), 1500);
+  setTimeout(() => (el === sur ? f : el).remove(), VIE_DU_FLOTTANT_MS);
 }
 
 // ─── Les effets d'un pas ──────────────────────────────────────────────────────────────────────────────────────
@@ -210,14 +227,30 @@ function flotter(el: HTMLElement | null, texte: string, genre: string, couleur =
 /** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
 type Effet = Pas['effets'][number];
 type DuCoup = Extract<Effet, { quoi: 'coup' }>;
+/** La case d'un effet. */
+type CaseDEffet = NonNullable<Extract<Effet, { quoi: 'flottant' }>['case']>;
+/** Le trajet d'un coup ou d'une zone. */
+type Trajet = NonNullable<DuCoup['trajet']>;
 /** Le visuel d'une phase, tel que le noyau le nomme (`rendus.json`) : le kit en peint chacun (`VISUELS`), comme chaque
  *  projectile d'un trajet (`PROJECTILES`). */
 type VisuelDuRendu = NonNullable<NonNullable<DuCoup['arrivee']>['visuel']>;
 
 /** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
 const CRENEAU_MS = 720;
-/** L'arrivée d'un coup sans trajet : au plus fort de la fente. */
+/** L'arrivée d'un coup sans trajet : le contact, au plus fort de la fente. */
 const CONTACT_MS = 300;
+/** L'élan d'une fente, à rebours du coup, avant sa détente vers le contact. */
+const ELAN_MS = 130;
+/** Le retour d'une fente en garde, après le contact. */
+const RETOUR_MS = 260;
+/** L'arrêt sur image au contact d'une touche. */
+const ARRET_D_UNE_TOUCHE_MS = 60;
+/** L'arrêt sur image au contact d'un Critique. */
+const ARRET_D_UN_CRITIQUE_MS = 180;
+/** L'arrêt sur image au contact, selon l'issue du coup : aucun sans touche. */
+const ARRET_MS: Record<DuCoup['issue'], number> = { touche: ARRET_D_UNE_TOUCHE_MS, critique: ARRET_D_UN_CRITIQUE_MS, pare: 0, manque: 0 };
+/** Le déplacement de la cible au contact, à l'opposé de l'attaquant : repoussée par une touche, dérobée sinon. */
+const REACTION_PX: Record<DuCoup['issue'], number> = { touche: 6, critique: 12, pare: 9, manque: 9 };
 /** La hauteur d'un mètre sur le plateau, celle de la cloche d'un vol. */
 const PIXELS_PAR_METRE = 30;
 /** Le temps entre deux flottants d'un même effet. */
@@ -227,10 +260,14 @@ const ECART_DES_FLOTTANTS_MS = 150;
  *  longs compris, et le battement des flottants seuls. */
 export const dureeDesEffets = (effets: readonly Effet[]): number => effets.reduce((t, e) => t + creneauDe(e), 0);
 
-/** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'une incantation, le
- *  battement d'un flottant seul ; rien pour un son ou un déplacement, que le plateau montre déjà. */
+/** Les millisecondes du vol d'un trajet, telles que le noyau les donne. */
+const dureeDuVol = (t: Trajet) => t.dureeS * 1000;
+
+/** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'un coup de son arrêt
+ *  sur image, celui d'une incantation, le battement d'un flottant seul ; rien pour un déplacement, que le plateau montre
+ *  en posant le pas, ni pour un son, que l'hôte 2D ne joue pas (#5792). */
 function creneauDe(e: Effet): number {
-  if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet?.dureeS ?? 0) * 1000 - CONTACT_MS);
+  if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
   if (e.quoi === 'incantation') return CRENEAU_MS;
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
 }
@@ -254,7 +291,7 @@ function calque(): CalqueDEffets {
 }
 
 /** Pose `dessin` sur le calque dans `ms` millisecondes du rejeu. */
-const peindre = (dessin: Dessin, ms: number) => calque().poser(dessin, ms);
+const peindre = (dessin: Dessin, ms: number) => plusTard(ms, () => calque().poser(dessin));
 
 /** Joue `faire` dans `ms` millisecondes du rejeu (à la vitesse 1) ; « Passer » et la fermeture l'annulent. */
 function plusTard(ms: number, faire: () => void) {
@@ -262,51 +299,86 @@ function plusTard(ms: number, faire: () => void) {
   r.minuteurs.push(window.setTimeout(faire, ms / r.vitesse));
 }
 
+/** Arrête sur image, `ms` millisecondes du rejeu, le calque et les animations des pions du plateau. */
+function arreterSurImage(ms: number) {
+  const r = rejeu!;
+  calque().figer(ms / r.vitesse);
+  const prises = $('.plateau').getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+  prises.forEach((a) => a.pause());
+  r.figees.push(...prises);
+  plusTard(ms, relancer);
+}
+
+/** Relance les animations des pions arrêtées sur image. */
+function relancer() {
+  const r = rejeu!;
+  for (const a of r.figees) if (a.playState === 'paused') a.play();
+  r.figees = [];
+}
+
+/** Le sens du coup de la figure `de` sur la figure `vers` (unitaire, nul sans attaquant en vue), que la cible reçoit
+ *  pour réagir à l'opposé de l'attaquant, de `reactionPx` pixels. */
+function orienterLeCoup(de: HTMLElement | null, vers: HTMLElement, reactionPx: number): Point {
+  const [[x0, y0], [x1, y1]] = [de ? piedDe(de) : piedDe(vers), piedDe(vers)];
+  const n = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const sens: Point = [(x1 - x0) / n, (y1 - y0) / n];
+  vers.style.setProperty('--ux', String(sens[0]));
+  vers.style.setProperty('--uy', String(sens[1]));
+  vers.style.setProperty('--reaction', `${reactionPx}px`);
+  return sens;
+}
+
+/** La fente du pion `el` dans le sens `[ux, uy]` : l'élan à rebours, la détente jusqu'au plus fort de la pose au
+ *  contact, le retour en garde ; aucune sous mouvement réduit. */
+function fendre(el: HTMLElement, [ux, uy]: Point) {
+  if (mouvementReduit()) return;
+  const duree = CONTACT_MS + RETOUR_MS;
+  const pose = (d: number, s: number) => `translate(${ux * d}px, ${uy * d}px) scale(${s})`;
+  el.querySelector('.figurine')!.animate([
+    { offset: 0, transform: 'none', easing: 'ease-out' },
+    { offset: ELAN_MS / duree, transform: pose(-8, 0.97), easing: 'cubic-bezier(.6, 0, .9, .5)' },
+    { offset: CONTACT_MS / duree, transform: pose(26, 1.06), easing: 'ease-out' },
+    { offset: 1, transform: 'none' },
+  ], { duration: duree / rejeu!.vitesse });
+}
+
 /** Le visuel `nom` du rendu, peint au pied `p`, teint de `couleur`, à l'échelle `k`, dans `ms`. */
 const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number) =>
   peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine }), ms);
 
-/** Les flottants d'un effet sur la figure `el`, l'un après l'autre, dans `ms`. */
-function flottants(el: HTMLElement | null, fs: Extract<Effet, { flottants: unknown }>['flottants'], ms: number) {
-  fs.forEach((f, i) => plusTard(ms + i * ECART_DES_FLOTTANTS_MS, () => flotter(el, f.texte, `${f.genre}${f.critique ? ' critique' : ''}`, f.couleur)));
+/** Les flottants d'un effet sur la figure ou la case `sur`, l'un après l'autre, dans `ms`. */
+function flottants(sur: HTMLElement | CaseDEffet | null, fs: Extract<Effet, { flottants: unknown }>['flottants'], ms: number) {
+  fs.forEach((f, i) => plusTard(ms + i * ECART_DES_FLOTTANTS_MS, () => flotter(sur, f.texte, `${f.genre}${f.critique ? ' critique' : ''}`, f.couleur)));
 }
 
-/** Un coup : le départ et la fente ou le tir de l'attaquant, le vol, puis l'arrivée sur la cible (son visuel, à défaut
- *  l'entaille d'une touche), la cible frappée ou qui se dérobe, ses flottants ; un Critique fige et ébranle le plateau. */
+/** Un coup : le départ et la fente ou le tir de l'attaquant, le vol, puis l'arrivée sur la cible (son visuel), la cible
+ *  frappée ou qui se dérobe à l'opposé de l'attaquant, ses flottants ; une touche arrête le plateau sur image, un
+ *  Critique plus longtemps, et l'ébranle. */
 function jouerLeCoup(e: DuCoup, t0: number, graine: number) {
   const vers = figureDe(e.vers);
   if (!vers) return;
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(echelleDe(vers));
   const cible = piedDe(vers);
-  const vol = e.trajet && de ? Math.max(CONTACT_MS, e.trajet.dureeS * 1000) : CONTACT_MS;
+  const vol = e.trajet && de ? dureeDuVol(e.trajet) : CONTACT_MS;
+  const sens = orienterLeCoup(de, vers, REACTION_PX[e.issue]);
   if (de) {
     const pied = piedDe(de);
     if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
     if (e.trajet) {
       peindre(PROJECTILES[e.trajet.projectile](pied, cible, { couleur: e.couleur, echelle: k, graine, dureeMs: vol, cloche: e.trajet.hauteurM * PIXELS_PAR_METRE }), t0);
     }
-    plusTard(t0, () => {
-      if (e.trajet) return animer(de, 'tire');
-      const n = Math.hypot(cible[0] - pied[0], cible[1] - pied[1]) || 1;
-      de.style.setProperty('--fx', `${((cible[0] - pied[0]) / n) * 26}px`);
-      de.style.setProperty('--fy', `${((cible[1] - pied[1]) / n) * 26}px`);
-      de.style.setProperty('--duree', `${560 / rejeu!.vitesse}ms`);
-      animer(de, 'fente');
-    });
+    plusTard(t0, () => (e.trajet ? animer(de, 'tire') : fendre(de, sens)));
   }
   const impact = t0 + vol;
   plusTard(t0, () => vers.classList.add('cible'));
   plusTard(impact + 500, () => vers.classList.remove('cible'));
   const touche = e.issue === 'touche' || e.issue === 'critique';
   if (e.arrivee?.visuel) visuel(e.arrivee.visuel, cible, e.couleur, k, impact, graine + 1);
-  else if (touche) peindre(entaille(cible[0], cible[1], { couleur: '#b3261a', echelle: k, graine: graine + 1 }, e.issue === 'critique'), impact);
   plusTard(impact, () => {
     animer(vers, touche ? 'frappe' : 'esquive');
-    if (e.issue !== 'critique') return;
-    calque().figer(110);
-    secouer($('.plateau-cadre'), 7);
-    flotter(vers, 'Critique !', 'critique-mot');
+    if (touche) arreterSurImage(ARRET_MS[e.issue]);
+    if (e.issue === 'critique') secouer($('.plateau-cadre'), 7);
   });
   flottants(vers, e.flottants, impact);
 }
@@ -335,7 +407,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
     if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
     plusTard(t0, () => animer(de, 'tire'));
     if (e.trajet) {
-      const vol = Math.max(CONTACT_MS, e.trajet.dureeS * 1000);
+      const vol = dureeDuVol(e.trajet);
       peindre(PROJECTILES[e.trajet.projectile](pied, centre, { couleur: e.couleur, echelle: k, graine, dureeMs: vol, cloche: e.trajet.hauteurM * PIXELS_PAR_METRE }), t0);
       arrivee += vol;
     }
@@ -352,7 +424,7 @@ function jouerLesEffets(effets: readonly Effet[]) {
     if (e.quoi === 'coup') jouerLeCoup(e, t, graine);
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
-    else if (e.quoi === 'flottant' && e.sur !== null) flottants(figureDe(e.sur), [e.flottant], t);
+    else if (e.quoi === 'flottant') flottants(e.sur === null ? e.case : figureDe(e.sur), [e.flottant], t);
     t += creneauDe(e);
   });
 }
@@ -425,11 +497,14 @@ function terminerLeRejeu() {
   $('#combat-fin').focus();
 }
 
-/** Annule les effets à venir du rejeu ouvert et retire leur calque. */
+/** Annule les effets à venir du rejeu ouvert, relance ce qu'il arrêtait sur image, retire la marque de ses cibles et son
+ *  calque. */
 function arreterLesEffets() {
   const r = rejeu!;
   r.minuteurs.forEach(clearTimeout);
   r.minuteurs = [];
+  relancer();
+  r.scene.querySelectorAll('.pion.cible').forEach((el) => el.classList.remove('cible'));
   r.calque?.toile.remove();
   r.calque = null;
 }

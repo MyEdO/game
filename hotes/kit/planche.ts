@@ -28,7 +28,7 @@ import {
   apercuDe,
   type Reglage,
 } from './kit';
-import { calqueDEffets, entaille, PROJECTILES, secouer, VISUELS, type Dessin, type NomDeProjectile, type NomDeVisuel } from './effets';
+import { calqueDEffets, PROJECTILES, secouer, VISUELS, type Dessin, type NomDeProjectile, type NomDeVisuel } from './effets';
 import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
@@ -201,19 +201,19 @@ const pages = () => feuille('Pages et survols', 'bois',
 /** La teinte de chaque visuel et de chaque projectile sur la planche, celle d'un rendu qui le porte (`rendus.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
-  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20',
+  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0',
   fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f',
 };
 /** La scène d'un effet de la planche, qui le rejoue en boucle (`jouerLesEffets`) ; `secoue` l'ébranle à chaque fois. */
-const effet = (genre: 'visuel' | 'projectile' | 'entaille', nom: string, largeur: number, { secoue = false, primitive = '' } = {}) =>
+const effet = (genre: 'visuel' | 'projectile', nom: string, largeur: number, { secoue = false, primitive = '' } = {}) =>
   `<div class="scene-d-effet" data-effet="${genre}" data-nom="${nom}"${secoue ? ' data-secoue' : ''}${primitive ? ` data-primitive="${primitive}"` : ''} style="position:relative;width:${largeur}px;height:170px"></div>`;
 
 const effets = () => feuille('Effets', 'parchemin',
   `<div data-primitive="calqueDEffets">`,
   suite(...(Object.keys(VISUELS) as NomDeVisuel[]).map((n) => piece(`VISUELS['${n}']`, effet('visuel', n, 130)))),
   suite(...(Object.keys(PROJECTILES) as NomDeProjectile[]).map((n) => piece(`PROJECTILES['${n}']`, effet('projectile', n, 250)))),
-  suite(piece('entaille(…, false)', effet('entaille', 'touche', 130, { primitive: 'entaille' })), piece('entaille(…, true) · secouer(el, 7)', effet('entaille', 'critique', 130, { secoue: true, primitive: 'secouer' }))),
+  suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
   '</div>');
 
 /** La planche entière, ses feuilles l'une sous l'autre. */
@@ -224,8 +224,7 @@ function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   const nom = el.dataset.nom!;
   const l = el.clientWidth;
   if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine });
-  if (el.dataset.effet === 'projectile') return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });
-  return entaille(l / 2, 150, { couleur: '#b3261a', echelle: k, graine }, nom === 'critique');
+  return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });
 }
 
 /** Rejoue en boucle chaque effet de la planche posée dans `racine`, chacun sur son calque. */

@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="1_e7k2a"]
+
+[sub_resource type="Gradient" id="Gradient_t4r1c"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.5411765, 0.03529412, 0.03529412, 1, 0.4, 0.02352941, 0.02352941, 0.85, 0.3019608, 0.01568628, 0.01568628, 0)
+
+[sub_resource type="Gradient" id="Gradient_g8q5d"]
+colors = PackedColorArray(0.4705882, 0.02745098, 0.02745098, 0.9, 0.3019608, 0.01568628, 0.01568628, 0)
+
+[sub_resource type="Animation" id="Animation_n3c6e"]
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Trait:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gouttes:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.45),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_p5w8m"]
+_data = {
+&"eclat": SubResource("Animation_n3c6e")
+}
+
+[node name="entaille" type="Node3D" unique_id=1873402916]
+
+[node name="Trait" type="CPUParticles3D" parent="." unique_id=640219387]
+transform = Transform3D(0.8191521, 0.5735765, 0, -0.5735765, 0.8191521, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_e7k2a")
+emission_shape = 3
+emission_box_extents = Vector3(0.35, 0.01, 0.01)
+direction = Vector3(0, 1, 0)
+spread = 10.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.1
+scale_amount_min = 0.05
+scale_amount_max = 0.08
+color_ramp = SubResource("Gradient_t4r1c")
+
+[node name="Gouttes" type="CPUParticles3D" parent="." unique_id=1395570822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+amount = 8
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_e7k2a")
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+scale_amount_min = 0.03
+scale_amount_max = 0.05
+color_ramp = SubResource("Gradient_g8q5d")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=978341205]
+libraries/ = SubResource("AnimationLibrary_p5w8m")
+autoplay = &"eclat"

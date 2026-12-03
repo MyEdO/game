@@ -16,7 +16,7 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
  *  cible (tir dévié…). */
-export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; critique: boolean; defense: 'parade' | 'esquive' | 'aucune'; sort?: string; coup?: EntreeDuCoup }
+export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
 /** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, le terrain connu (`terrainEnVue`, l'objet du
@@ -42,14 +42,14 @@ export interface IssueDuCombat {
 /** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
  *  (`MissileResult.hit`) ; un autre sort porte s'il est lancé et non dissipé (`CastResult.cast`). */
 function coupDe(a: ChargeDAttaque): Coup {
-  const base = { de: a.from, vers: a.to, genre: a.kind, defense: a.defense };
+  const base = { de: a.from, vers: a.to, genre: a.kind };
   if (a.kind === 'spell') {
     const r = a.result;
     const touche = a.projectile ? !!a.result.hit : r.cast && !r.dispelled;
-    return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, critique: r.isCritical, sort: a.spell };
+    return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, sort: a.spell };
   }
-  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0, critique: false };
-  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, critique: !!a.result.critical, coup: coupApplique(a.result) };
+  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0 };
+  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: coupApplique(a.result) };
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son

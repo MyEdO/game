@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { partieDuScenario } from './partie.testkit';
-import { dureeDesEffets, gisant, pionsDu, poserLePas } from './rejeu';
-
+import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7);
@@ -15,12 +14,11 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect(['victoire', 'defaite']).toContain(issue.issue);
   });
 
-  it('chaque pas relève ce que ses coups donnent à voir (`effetsDeLAppel`) : chaque coup rendu est un coup relevé du même pas, et prend son temps', () => {
+  it('chaque pas relève ce que ses coups donnent à voir (`effetsDeLAppel`) : chaque coup rendu est un coup relevé du même pas', () => {
     const rendus = issue.pas.flatMap((p) => p.effets.filter((e) => e.quoi === 'coup').map((e) => ({ p, e })));
     expect(rendus.length, 'le combat donne des coups à voir').toBeGreaterThan(0);
     for (const { p, e } of rendus) {
       expect(p.coups.some((c) => c.vers === e.vers && (e.de === null || c.de === e.de)), `${e.de} → ${e.vers}`).toBe(true);
-      expect(dureeDesEffets(p.effets)).toBeGreaterThan(0);
     }
   });
 
@@ -88,5 +86,85 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       const pion = conteneur.querySelector(`.pion[data-id="${c.id}"]`)!;
       expect([gisant(c) !== c.sorti, pion.classList.contains('gisant'), pion.classList.contains('sorti')], c.id).toEqual([true, gisant(c), c.sorti]);
     }
+  });
+});
+
+describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effetsDeLAppel`, #5784)', () => {
+  const o = partieDuScenario('salle-et-reduit', 7);
+  const issue = jouerLeCombat(o, [o.lancement]);
+  o.partie.fermer();
+  const base = issue.pas[0];
+  const [a, b] = pionsDu(base);
+  type Effet = Pas['effets'][number];
+  type DuCoup = Extract<Effet, { quoi: 'coup' }>;
+  const pasAvec = (effets: Effet[]): Pas => ({ ...base, effets, coups: [], journal: [] });
+  const blessures = { genre: 'blessures', texte: '-4', couleur: '#ff5a5a', critique: false } as const;
+  const coup = (o: Partial<DuCoup> = {}): DuCoup => ({ quoi: 'coup', de: a.id, vers: b.id, issue: 'touche', couleur: '#d8d8e0', depart: null, trajet: null, arrivee: null, flottants: [blessures], ...o });
+  let ecran: HTMLElement;
+  const ouvrir = (effets: Effet[]) => {
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+  };
+  const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
+  const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
+
+  /** jsdom ne connaît ni l'écran (`matchMedia`), ni la toile, ni les animations du DOM : le mouvement réduit, une toile
+   *  sans contexte, des animations vides. */
+  const proto = Element.prototype as unknown as Record<string, unknown>;
+  beforeAll(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    proto.getAnimations = () => [];
+    proto.animate = () => ({});
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    delete proto.getAnimations;
+    delete proto.animate;
+  });
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    fermerLeRejeu();
+    fermerLeRejeu();
+    ecran.remove();
+    vi.useRealTimers();
+  });
+
+  it('un flottant porté par une case monte de la place d’un pion sur cette case, et s’en va avec son repère', () => {
+    ouvrir([{ quoi: 'flottant', sur: null, case: { x: b.pos![0], y: b.pos![1], z: 0 }, flottant: { genre: 'rate', texte: 'Dévie', couleur: '#b8b8c0', critique: false } }]);
+    vi.advanceTimersByTime(10);
+    const repere = ecran.querySelector<HTMLElement>('.repere')!;
+    expect([textes(repere), repere.style.left, repere.style.top]).toEqual([['Dévie'], pion(b.id).style.left, pion(b.id).style.top]);
+    vi.advanceTimersByTime(2000);
+    expect(ecran.querySelector('.repere')).toBeNull();
+  });
+
+  it('« Passer » pendant un coup ne laisse aucune cible marquée', () => {
+    ouvrir([coup()]);
+    vi.advanceTimersByTime(20);
+    expect(pion(b.id).classList.contains('cible'), 'la cible est marquée pendant le coup').toBe(true);
+    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
+  });
+
+  it('un coup dont l’attaquant est hors de vue (`de: null`) joue son arrivée sur la cible, qui réagit sans direction', () => {
+    ouvrir([coup({ de: null, flottants: [{ ...blessures, critique: true }] })]);
+    vi.advanceTimersByTime(1000);
+    const cible = pion(b.id);
+    expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(cible)]).toEqual([true, '0', '0', ['-4']]);
+    expect(cible.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
+  });
+
+  it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {
+    const tir = coup({ trajet: { projectile: 'fleche', dureeS, hauteurM: 0 } });
+    ouvrir([tir]);
+    vi.advanceTimersByTime(dureeS * 1000 - 1);
+    expect(textes(pion(b.id))).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(textes(pion(b.id))).toEqual(['-4']);
+    expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
   });
 });

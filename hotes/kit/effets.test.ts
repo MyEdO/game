@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { entaille, PROJECTILES, VISUELS, type Dessin } from './effets';
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { calqueDEffets, PROJECTILES, VISUELS, type Dessin } from './effets';
 
 /** Un contexte de toile qui relève chaque appel de peinture, sans rien peindre. */
 function toileEnregistree() {
@@ -27,8 +28,6 @@ const encre = { couleur: '#ff6a2a', echelle: 1.5, graine: 11 };
 const effets: [string, (graine: number) => Dessin][] = [
   ...Object.entries(VISUELS).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f(200, 300, { ...encre, graine })]),
   ...Object.entries(PROJECTILES).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f([100, 300], [400, 260], { ...encre, graine, dureeMs: 500, cloche: 40 })]),
-  ['entaille', (graine) => entaille(200, 300, { ...encre, graine }, false)],
-  ['entaille critique', (graine) => entaille(200, 300, { ...encre, graine }, true)],
 ];
 
 describe('les effets du kit, peints à l’encre', () => {
@@ -42,13 +41,35 @@ describe('les effets du kit, peints à l’encre', () => {
     expect(peinture(faire(5), d.dureeMs * 0.4)).toEqual(milieu);
   });
 
-  it('deux graines tirent deux gerbes', () => {
-    const autres = effets.filter(([, faire]) => JSON.stringify(peinture(faire(5), 200)) !== JSON.stringify(peinture(faire(6), 200)));
-    expect(autres.map(([nom]) => nom)).toEqual(expect.arrayContaining(['etincelles', 'explosion', 'gerbe-de-flammes', 'nuage', 'trait-magique']));
+  it.each(Object.entries(VISUELS))('%s tire sa gerbe de sa graine : deux graines, deux peintures', (_nom, f) => {
+    const a = f(200, 300, { ...encre, graine: 5 });
+    const b = f(200, 300, { ...encre, graine: 6 });
+    expect(peinture(a, a.dureeMs * 0.4)).not.toEqual(peinture(b, b.dureeMs * 0.4));
+  });
+});
+
+describe('le calque d’effets', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  it('l’entaille d’un Critique est croisée d’une seconde coupe', () => {
-    const coupes = (critique: boolean) => peinture(entaille(0, 0, encre, critique), 200).filter((a) => a.startsWith('fill(')).length;
-    expect(coupes(true)).toBeGreaterThan(coupes(false));
+  it('un arrêt sur image demandé quand rien ne se peint ne fige pas l’effet posé plus tard', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
+    let maintenant = 0;
+    const images: FrameRequestCallback[] = [];
+    vi.spyOn(performance, 'now').mockImplementation(() => maintenant);
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
+    const hote = document.createElement('div');
+    document.body.append(hote);
+    const calque = calqueDEffets(hote, { x: 0, y: 0, largeur: 10, hauteur: 10 }, 1);
+    calque.figer(60);
+    maintenant = 5000;
+    const ages: number[] = [];
+    calque.poser({ dureeMs: 500, peindre: (_ctx, ms) => void ages.push(ms) });
+    for (let i = 0; i < 4; i++) images.shift()!((maintenant += 16));
+    hote.remove();
+    expect(ages).toEqual([16, 32, 48, 64]);
   });
 });

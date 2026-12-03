@@ -2,7 +2,7 @@
  * LES EFFETS DU KIT (#5784) : ce qui jaillit d'un coup, d'un sort ou d'une zone, peint à l'encre et au lavis, à la manière
  * des gravures du kit, jamais en pixels. Un effet est un `Dessin` : sa durée, et ce qu'il peint à chaque instant, tiré
  * d'avance d'une graine (le même effet se rejoue à l'identique). `VISUELS` dessine chaque visuel d'une phase à son point,
- * `PROJECTILES` chaque chose qui vole d'un point à un autre, `entaille` la marque d'une touche ; un `CalqueDEffets` les
+ * `PROJECTILES` chaque chose qui vole d'un point à un autre ; un `CalqueDEffets` les
  * peint par-dessus ce qu'il couvre, `secouer` ébranle une scène. Les noms de `VISUELS` et de `PROJECTILES` sont ceux du
  * catalogue des rendus du noyau (`src/data/schemas/defs/rendus.ts`), que l'affichage qui les joue confronte.
  * Méthode inspirée de pixelfx (https://github.com/patch-gg/pixelfx, MIT) : l'effet en code, la palette en paramètre,
@@ -37,6 +37,8 @@ const ENCRE = '#1b120a';
 const CORPS = 50;
 /** La terre que soulève un coup. */
 const TERRE = '#9c8462';
+/** Le rouge d'une coupure, celui du dégradé de l'entaille sous Godot. */
+const SANG = '#8a0909';
 /** Le blanc chaud des cœurs lumineux. */
 const LUMIERE = '#fff4cf';
 
@@ -242,35 +244,43 @@ export const VISUELS = {
   canalisation: (x, y, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const fils = gerbe(r, 10, { v: [40, 64], t: [3, 5] });
+    const b = bosses(r, 7, 0.3);
     return {
       dureeMs: 700,
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 700);
-        const rayon = 48 * k * (1 - sortie(u) * 0.75);
+        const vie = Math.min(1, 0.7 + ms / 80) * (1 - fenetre(ms, 560, 700));
+        const cy = y - 24 * k;
+        const rayon = 52 * k * (1 - sortie(u) * 0.7);
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(1, 0.5);
         ctx.rotate(u * 2.4);
-        ctx.lineWidth = 1.6 * k;
-        ctx.strokeStyle = melange(couleur, ENCRE, 0.15, cloche(u));
-        ctx.setLineDash([7 * k, 5 * k]);
+        ctx.setLineDash([8 * k, 5 * k]);
         ctx.beginPath();
         ctx.arc(0, 0, rayon, 0, Math.PI * 2);
+        ctx.lineWidth = 3.4 * k;
+        ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.7 * vie);
+        ctx.stroke();
+        ctx.lineWidth = 2 * k;
+        ctx.strokeStyle = melange(couleur, LUMIERE, 0.2, vie);
         ctx.stroke();
         ctx.restore();
         for (const f of fils) {
-          const tour = f.a + u * 3.2;
-          const dist = (f.v * k) * (1 - sortie(u));
-          const px = x + Math.cos(tour) * dist;
-          const py = y - 18 * k + Math.sin(tour) * dist * 0.55;
-          const queue = Array.from({ length: 5 }, (_, i): Point => {
-            const t2 = tour - i * 0.18;
+          const tour = f.a + u * 3.6;
+          const dist = f.v * k * (1 - u * 0.85);
+          const queue = Array.from({ length: 7 }, (_, i): Point => {
+            const t2 = tour - i * 0.2;
             const d2 = dist + i * 3 * k;
-            return [x + Math.cos(t2) * d2, y - 18 * k + Math.sin(t2) * d2 * 0.55];
+            return [x + Math.cos(t2) * d2, cy + Math.sin(t2) * d2 * 0.55];
           }).reverse();
-          pinceau(ctx, queue, f.t * k * 1.6, melange(couleur, LUMIERE, 0.2, cloche(u)), true);
-          tache(ctx, px, py, f.t * k * cloche(u), f.b, melange(couleur, LUMIERE, 0.6));
+          pinceau(ctx, queue, f.t * k * 2.6 + 2, melange(ENCRE, ENCRE, 0, 0.65 * vie), true);
+          pinceau(ctx, queue, f.t * k * 2.6, melange(couleur, LUMIERE, 0.25, vie), true);
+          tache(ctx, ...queue[queue.length - 1], f.t * k * 0.9 * vie, f.b, melange(couleur, LUMIERE, 0.65));
         }
+        const coeur = sortie(u) * (1 - fenetre(ms, 600, 700));
+        tache(ctx, x, cy, 13 * k * coeur, b, melange(couleur, LUMIERE, 0.35), ENCRE, u * 4);
+        tache(ctx, x, cy, 6 * k * coeur, [1, 1, 1, 1, 1, 1], LUMIERE);
       },
     };
   },
@@ -283,15 +293,15 @@ export const VISUELS = {
       dureeMs: 560,
       peindre(ctx, ms) {
         const s = ms / 1000;
-        const vie = 1 - fenetre(ms, 150, 560);
+        const vie = 1 - fenetre(ms, 220, 560) ** 2;
         for (const e of eclats) {
           const p = placeDeLEclat(e, x, y, s, 260);
           const q = placeDeLEclat(e, x, y, Math.max(0, s - 0.03), 260);
           const lg = e.t * k * vie;
           const l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
           const bout: Point = [p[0] - ((p[0] - q[0]) / l) * lg, p[1] - ((p[1] - q[1]) / l) * lg];
-          pinceau(ctx, [bout, p], 5 * k * vie, ENCRE, true);
-          pinceau(ctx, [bout, p], 3 * k * vie, melange(couleur, '#ffd27a', 0.55), true);
+          pinceau(ctx, [bout, p], 6.5 * k * vie, ENCRE, true);
+          pinceau(ctx, [bout, p], 4 * k * vie, melange(couleur, '#ffd27a', 0.7), true);
         }
         etoile(ctx, x, y, 20 * k * (1 - fenetre(ms, 0, 140)), [1, 0.7, 1, 0.8, 1], '#ffd27a');
       },
@@ -390,9 +400,10 @@ export const VISUELS = {
           const a = e.v * k * (0.25 + pousse * 0.75) + 8 * k;
           if (a <= de) continue;
           const pts: Point[] = [[x + Math.cos(e.a) * de, cy + Math.sin(e.a) * de * 0.7], [x + Math.cos(e.a) * a, cy + Math.sin(e.a) * a * 0.7]];
-          pinceau(ctx, pts, e.t * k + 2, ENCRE);
-          pinceau(ctx, pts, e.t * k, melange(couleur, LUMIERE, 0.35));
+          pinceau(ctx, pts, e.t * k * 1.3 + 2.4, ENCRE);
+          pinceau(ctx, pts, e.t * k * 1.3, melange(couleur, LUMIERE, 0.35));
         }
+        etoile(ctx, x, cy, 26 * k * (1 - fenetre(ms, 0, 140)), [1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7], couleur, graine);
         for (const p of poussieres) {
           const [px, py] = placeDeLEclat(p, x, cy, u * 0.8, -30);
           tache(ctx, px, py, p.t * k * (1 - u), p.b, melange(couleur, LUMIERE, 0.6));
@@ -406,31 +417,38 @@ export const VISUELS = {
     const r = hasard(graine);
     const rais = gerbe(r, 7, { v: [0, 0], t: [2, 4], ouverture: 1, axe: 0 });
     const lueurs = gerbe(r, 10, { v: [10, 30], t: [1.2, 2.6] });
+    const aura = bosses(r, 9, 0.15);
     return {
       dureeMs: 1100,
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 1100);
+        const vie = Math.min(1, 0.6 + ms / 90) * (1 - fenetre(ms, 750, 1100));
+        const cy = y - CORPS * k * 0.8;
+        tache(ctx, x, cy, 34 * k * sortie(fenetre(ms, -60, 260)), aura, melange(couleur, LUMIERE, 0.3, 0.55 * vie), melange(couleur, ENCRE, 0.6, 0.5 * vie));
+        rais.forEach((ra, i) => {
+          const dx = (i - 3) * 7 * k;
+          const h = 90 * k * sortie(fenetre(ms, -60, 300));
+          const pts: Point[] = [[x + dx, y], [x + dx * 0.6, y - h]];
+          pinceau(ctx, pts, ra.t * 2.2 * k + 2.4, melange(couleur, ENCRE, 0.55, 0.8 * vie));
+          pinceau(ctx, pts, ra.t * 2.2 * k, melange(couleur, LUMIERE, 0.2, vie));
+        });
         for (let i = 0; i < 3; i++) {
           const v = fenetre(ms, i * 160, 700 + i * 160);
           if (v <= 0 || v >= 1) continue;
           ctx.save();
           ctx.translate(x, y - v * 70 * k);
           ctx.scale(1, 0.4);
-          ctx.lineWidth = 3.4 * k * (1 - v);
-          ctx.strokeStyle = melange(couleur, LUMIERE, 0.3, 1 - v);
           ctx.beginPath();
           ctx.arc(0, 0, 26 * k * (1 - v * 0.35), 0, Math.PI * 2);
+          ctx.lineWidth = 5.4 * k * (1 - v) + 1.8;
+          ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.85 * (1 - v));
           ctx.stroke();
-          ctx.lineWidth = 0.9;
-          ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.7 * (1 - v));
+          ctx.lineWidth = 5.4 * k * (1 - v);
+          ctx.strokeStyle = melange(couleur, LUMIERE, 0.2, 1 - v);
           ctx.stroke();
           ctx.restore();
         }
-        rais.forEach((ra, i) => {
-          const dx = (i - 3) * 7 * k;
-          const h = 90 * k * cloche(u);
-          pinceau(ctx, [[x + dx, y], [x + dx * 0.6, y - h]], ra.t * 2.2 * k, melange(couleur, LUMIERE, 0.5, 0.5 * cloche(u)));
-        });
+        etoile(ctx, x, cy, 15 * k * (0.55 + 0.45 * cloche(fenetre(ms, 0, 500))) * vie, [1, 0.75, 1, 0.75, 1, 0.75, 1, 0.75], couleur, u * 0.8);
         for (const l of lueurs) tache(ctx, x + Math.cos(l.a) * l.v * k, y - u * 80 * k * (0.5 + l.t / 3), l.t * k * cloche(u), l.b, LUMIERE, ENCRE);
       },
     };
@@ -438,7 +456,8 @@ export const VISUELS = {
   /** Des langues de feu qui jaillissent et retombent en braises. */
   'gerbe-de-flammes': (x, y, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
-    const langues = gerbe(r, 8, { v: [0, 22], t: [26, 46], d: [0, 220] });
+    const langues = gerbe(r, 8, { v: [0, 22], t: [26, 46], d: [0, 160] });
+    const branches = bosses(r, 7, 0.8);
     const braises = gerbe(r, 10, { v: [40, 90], t: [1.2, 2.2], ouverture: Math.PI, axe: -Math.PI / 2 });
     return {
       dureeMs: 950,
@@ -449,8 +468,10 @@ export const VISUELS = {
           const bx = x + Math.cos(l.a) * l.v * k;
           const by = y + Math.sin(l.a) * l.v * k * 0.5;
           const ondule = Math.sin(ms / 60 + l.a * 3) * 4 * k;
-          flamme(ctx, bx, by - v * 12 * k, l.t * k * cloche(v), l.t * k * 0.32 * cloche(v), ondule, couleur);
+          const taille = Math.min(1, v * 5) * cloche(0.5 + v / 2);
+          flamme(ctx, bx, by - v * 12 * k, l.t * k * taille, l.t * k * 0.32 * taille, ondule, couleur);
         }
+        etoile(ctx, x, y - 10 * k, 20 * k * (1 - fenetre(ms, 0, 130)), branches, couleur, graine);
         for (const b of braises) {
           const [px, py] = placeDeLEclat(b, x, y - 20 * k, ms / 1000, -20);
           tache(ctx, px, py, b.t * k * (1 - fenetre(ms, 300, 950)), b.b, melange(couleur, LUMIERE, 0.5), ENCRE);
@@ -466,7 +487,7 @@ export const VISUELS = {
       dureeMs: 1500,
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 1500);
-        const alpha = Math.min(1, u * 6) * (1 - fenetre(ms, 800, 1500));
+        const alpha = Math.min(1, 0.4 + u * 6) * (1 - fenetre(ms, 800, 1500));
         for (const n of nuees) {
           const d = n.v * k * sortie(u * 1.3);
           const [px, py] = [x + Math.cos(n.a) * d, y - 10 * k + Math.sin(n.a) * d * 0.55 - u * 10 * k];
@@ -477,30 +498,48 @@ export const VISUELS = {
     };
   },
   /** Des ondes qui s'élargissent au sol, comme des cercles dans l'eau. */
-  onde: (x, y, { couleur, echelle: k }) => ({
-    dureeMs: 1000,
-    peindre(ctx, ms) {
-      for (let i = 0; i < 3; i++) {
-        const v = fenetre(ms, i * 150, 700 + i * 150);
-        if (v <= 0 || v >= 1) continue;
-        const rx = (12 + sortie(v) * 70) * k;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(1, 0.5);
-        ctx.lineWidth = 5 * k * (1 - v);
-        ctx.strokeStyle = melange(couleur, LUMIERE, 0.25, 1 - v);
-        ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.8 * (1 - v));
-        ctx.beginPath();
-        ctx.arc(0, 0, rx + 3 * k * (1 - v), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-    },
-  }),
+  onde: (x, y, { couleur, echelle: k, graine }) => {
+    const r = hasard(graine);
+    const nuees = gerbe(r, 14, { v: [0, 0], t: [4, 8] });
+    return {
+      dureeMs: 1000,
+      peindre(ctx, ms) {
+        const front = fenetre(ms, 0, 700);
+        tache(ctx, x, y, 22 * k * (1 - fenetre(ms, 0, 140)), [1, 1.1, 0.9, 1, 1.1, 0.9], LUMIERE, ENCRE, 0, 0.5);
+        if (front < 1) {
+          const rx = (12 + sortie(front) * 70) * k;
+          for (const n of nuees) {
+            const v = sortie(front);
+            const px = x + Math.cos(n.a) * rx * (0.9 + n.t / 40);
+            const py = y + Math.sin(n.a) * rx * 0.5 - v * n.t * 1.6 * k;
+            volute(ctx, px, py, n.t * k * (0.5 + v), n.b, TERRE, 1 - front);
+          }
+        }
+        for (let i = 0; i < 3; i++) {
+          const v = fenetre(ms, i * 150, 700 + i * 150);
+          if (v <= 0 || v >= 1) continue;
+          const rx = (12 + sortie(v) * 70) * k;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1, 0.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.lineWidth = 6 * k * (1 - v) + 2.4;
+          ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.8 * (1 - v));
+          ctx.stroke();
+          ctx.lineWidth = 6 * k * (1 - v);
+          ctx.strokeStyle = melange(couleur, ENCRE, 0.3, 1 - v);
+          ctx.stroke();
+          ctx.lineWidth = 1.6 * k * (1 - v);
+          ctx.strokeStyle = melange(LUMIERE, LUMIERE, 0, 1 - v);
+          ctx.beginPath();
+          ctx.arc(0, -1.5 * k, rx, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.stroke();
+          ctx.restore();
+        }
+      },
+    };
+  },
   /** Une nappe de flammes qui brûle sur une case : le sol roussi, des langues qui naissent et meurent. */
   'nappe-de-flammes': (x, y, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
@@ -517,6 +556,32 @@ export const VISUELS = {
           const bx = x + Math.cos(l.a) * l.v * k;
           const by = y + Math.sin(l.a) * l.v * k * 0.5;
           flamme(ctx, bx, by, l.t * k * cloche(v), l.t * k * 0.36 * cloche(v), Math.sin(ms / 70 + l.a * 5) * 3 * k, couleur);
+        }
+      },
+    };
+  },
+  /** La marque d'une touche à l'arme : une coupe d'encre rouge sang, son éclair blanc et ses gouttes. */
+  entaille: (x, pied, { echelle: k, graine }) => {
+    const y = pied - CORPS * k;
+    const r = hasard(graine);
+    const sens = r() < 0.5 ? 1 : -1;
+    const gouttes = gerbe(r, 9, { v: [50, 120], t: [1.4, 3], ouverture: Math.PI * 1.2, axe: -Math.PI / 2 });
+    return {
+      dureeMs: 620,
+      peindre(ctx, ms) {
+        const trace = sortie(fenetre(ms, -60, 70));
+        const vie = 1 - fenetre(ms, 260, 620);
+        const eclair = 1 - fenetre(ms, 0, 90);
+        etoile(ctx, x, y, 22 * k * eclair, [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, sens);
+        const l = 26 * k;
+        const a: Point = [x - sens * l, y - l * 0.8];
+        const b: Point = [x + sens * l * (trace * 2 - 1), y - l * 0.8 + l * 1.6 * trace];
+        const pts = Array.from({ length: 6 }, (_, i): Point => [a[0] + (b[0] - a[0]) * (i / 5), a[1] + (b[1] - a[1]) * (i / 5) + Math.sin((i / 5) * Math.PI) * 4 * k * sens]);
+        pinceau(ctx, pts, 8 * k * vie, ENCRE);
+        pinceau(ctx, pts, 5 * k * vie, eclair > 0 ? LUMIERE : melange(SANG, SANG, 0, vie));
+        for (const g of gouttes) {
+          const [px, py] = placeDeLEclat(g, x, y, ms / 1000, 380);
+          tache(ctx, px, py, g.t * k * vie, g.b, melange(SANG, '#3a0802', 0.35));
         }
       },
     };
@@ -601,27 +666,32 @@ const corps = (peindre: (ctx: CanvasRenderingContext2D, x: number, y: number, an
           const [px, py] = enVol(de, vers, v, h);
           volute(ctx, px, py - i * 1.5 * k, (3 + i * 1.3) * k, nb, '#6a645a', 1 - i / 6);
         });
-        else pinceau(ctx, traine(de, vers, u, h, 0.16), 3 * k, melange(LUMIERE, LUMIERE, 0, 0.3), true);
+        else pinceau(ctx, traine(de, vers, u, h, 0.16), 3 * k, melange(ENCRE, ENCRE, 0, 0.3), true);
         const [x, y] = enVol(de, vers, u, h);
         peindre(ctx, x, y, u * tours * Math.PI * 2, k, couleur, b);
       },
     };
   };
 
-/** Une traînée de matière (flammes, souffle) qui coule de `de` à `vers`, puis s'éteint : `goutte` peint chaque bouffée. */
-const jet = (goutte: (ctx: CanvasRenderingContext2D, x: number, y: number, taille: number, vie: number, couleur: string, b: readonly number[]) => void): FaiseurDeProjectile =>
+/** Une bouffée d'un jet, peinte en sa `passe` (toutes les bouffées d'une passe avant celles de la suivante). */
+type Goutte = (ctx: CanvasRenderingContext2D, x: number, y: number, taille: number, vie: number, couleur: string, b: readonly number[], passe: number) => void;
+/** Une traînée de matière (flammes, souffle) qui coule de `de` à `vers`, puis s'éteint : `goutte` peint chaque bouffée,
+ *  en `passes` couches, `n` bouffées en tout. */
+const jet = (goutte: Goutte, passes: number, n: number): FaiseurDeProjectile =>
   (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
     const r = hasard(graine);
-    const bouffees = Array.from({ length: 18 }, (_, i) => ({ depart: (i / 18) * dureeMs * 0.8, ecart: (r() - 0.5) * 10, b: bosses(r, 7, 0.5) }));
+    const bouffees = Array.from({ length: n }, (_, i) => ({ depart: (i / n) * dureeMs * 0.8, ecart: (r() - 0.5) * 10, b: bosses(r, 7, 0.5) }));
     const course = dureeMs * 0.55;
     return {
       dureeMs: dureeMs + course * 0.5,
       peindre(ctx, ms) {
-        for (const bf of bouffees) {
-          const u = (ms - bf.depart) / course;
-          if (u < 0 || u > 1) continue;
-          const [x, y] = enVol(de, vers, u, h * 0.4);
-          goutte(ctx, x, y + bf.ecart * u * k, (5 + 13 * u) * k, 1 - u * u, couleur, bf.b);
+        for (let passe = 0; passe < passes; passe++) {
+          for (const bf of bouffees) {
+            const u = (ms - bf.depart) / course;
+            if (u < 0 || u > 1) continue;
+            const [x, y] = enVol(de, vers, u, h * 0.4);
+            goutte(ctx, x, y + bf.ecart * u * k, (5 + 13 * u) * k, 1 - u * u, couleur, bf.b, passe);
+          }
         }
       },
     };
@@ -634,15 +704,28 @@ const auCorps = (f: FaiseurDeProjectile): FaiseurDeProjectile => (de, vers, v) =
 const VOLS = {
   fleche: trait(34, 2.2),
   carreau: trait(22, 3.2),
-  balle: (de, vers, { echelle: k, dureeMs, cloche: h }) => ({
-    dureeMs,
-    peindre(ctx, ms) {
-      const u = ms / dureeMs;
-      const [x, y] = enVol(de, vers, u, h);
-      pinceau(ctx, traine(de, vers, u, h, 0.3), 5 * k, melange('#c9c0ae', '#c9c0ae', 0, 0.6), true);
-      tache(ctx, x, y, 3.4 * k, [1, 1, 1, 1, 1], ENCRE);
-    },
-  }),
+  balle: (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
+    const r = hasard(graine);
+    const fumee = gerbe(r, 4, { v: [14, 34], t: [4, 7], ouverture: 1.4, axe: Math.atan2(vers[1] - de[1], vers[0] - de[0]) });
+    return {
+      dureeMs,
+      peindre(ctx, ms) {
+        const u = ms / dureeMs;
+        const v = fenetre(ms, 0, dureeMs);
+        for (const f of fumee) {
+          const [px, py] = placeDeLEclat(f, de[0], de[1], v * 0.8, -30);
+          volute(ctx, px, py, f.t * k * (0.6 + v), f.b, '#7a746a', 1 - v);
+        }
+        const q = traine(de, vers, u, h, 0.24);
+        pinceau(ctx, q, 10 * k, melange(ENCRE, ENCRE, 0, 0.75), true);
+        pinceau(ctx, q, 6 * k, melange(couleur, LUMIERE, 0.3), true);
+        pinceau(ctx, q.slice(2), 2.4 * k, LUMIERE, true);
+        const [x, y] = enVol(de, vers, u, h);
+        tache(ctx, x, y, 5.4 * k, [1, 1, 1, 1, 1], '#4a4650', ENCRE);
+        tache(ctx, x - 1.6 * k, y - 1.6 * k, 1.8 * k, [1, 1, 1, 1], LUMIERE);
+      },
+    };
+  },
   boulet: corps((ctx, x, y, _a, k) => {
     tache(ctx, x, y, 8 * k, [1, 1, 1, 1, 1, 1], ENCRE);
     tache(ctx, x - 2.5 * k, y - 2.5 * k, 2.4 * k, [1, 1, 1, 1], 'rgba(255,244,207,.6)');
@@ -655,9 +738,28 @@ const VOLS = {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(a);
-    pinceau(ctx, [[-9 * k, 0], [9 * k, 0]], 4 * k, ENCRE);
-    pinceau(ctx, [[-8 * k, 0], [8 * k, 0]], 2.2 * k, melange(couleur, '#8a6a40', 0.4));
-    tache(ctx, 8 * k, 0, 3.6 * k, [1, 0.7, 1, 0.8], couleur, ENCRE);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = ENCRE;
+    ctx.lineWidth = 5.6 * k;
+    ctx.beginPath();
+    ctx.moveTo(-13 * k, 0);
+    ctx.lineTo(9 * k, 0);
+    ctx.stroke();
+    ctx.strokeStyle = '#8a6438';
+    ctx.lineWidth = 3.2 * k;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(4 * k, -3 * k);
+    ctx.lineTo(10 * k, -10 * k);
+    ctx.quadraticCurveTo(18 * k, -1 * k, 13 * k, 9 * k);
+    ctx.lineTo(4 * k, 3 * k);
+    ctx.closePath();
+    ctx.fillStyle = couleur;
+    ctx.fill();
+    ctx.lineWidth = 1.4 * k;
+    ctx.strokeStyle = ENCRE;
+    ctx.stroke();
+    pinceau(ctx, [[11 * k, -7 * k], [15 * k, 0], [12.5 * k, 6.5 * k]], 2 * k, LUMIERE);
     ctx.restore();
   }, 3, false),
   /** Une comète de pinceau, sa tête lumineuse et sa queue teinte. */
@@ -678,48 +780,38 @@ const VOLS = {
       },
     };
   },
-  'jet-de-flammes': jet((ctx, x, y, taille, vie, couleur) => flamme(ctx, x, y + taille * 0.6, taille * 1.7 * vie, taille * 0.7 * vie, 0, couleur)),
-  'jet-de-souffle': jet((ctx, x, y, taille, vie, couleur, b) => {
-    tache(ctx, x, y, taille, b, melange(couleur, couleur, 0, 0.5 * vie), melange(ENCRE, ENCRE, 0, 0.5 * vie));
-    hachures(ctx, x, y, taille * 0.7, 4, 0.3 * vie);
-  }),
+  'jet-de-flammes': jet((ctx, x, y, taille, vie, couleur, b, passe) => {
+    const t = taille * 1.6 * vie ** 0.35;
+    const cy = y - taille * 0.6 * (1 - vie);
+    const [bx, by, br] = [x + (b[1] - 1) * t * 2, cy - t * 0.65, t * 0.75 * b[0]];
+    const langue: Point[] | null = b[2] > 1.15 ? [[bx + (b[4] - 1) * t * 3, by - t * 1.9 * vie], [bx, by - br * 0.6], [bx, by + br * 0.4]] : null;
+    const corps = (bord: number, fond: string) => {
+      tache(ctx, x, cy, t + bord, b, fond);
+      tache(ctx, bx, by, br + bord, b, fond, '', b[5]);
+      if (langue) pinceau(ctx, langue, br * 1.6 + bord * 2, fond, true);
+    };
+    if (passe === 0 && b[3] > 1) volute(ctx, x, y - taille * (1.6 - vie), taille * (1.4 - vie * 0.6), b, '#4a443c', Math.min(1, (1 - vie) * 2.2) * 0.8);
+    else if (passe === 1) corps(1.8, ENCRE);
+    else if (passe === 2) corps(0, melange(couleur, '#5a0c04', 0.3));
+    else if (passe === 3) tache(ctx, x, cy - t * 0.1, t * 0.66, b, melange(couleur, LUMIERE, 0.45));
+  }, 4, 50),
+  'jet-de-souffle': jet((ctx, x, y, taille, vie, couleur, b, passe) => {
+    const t = taille * 1.25;
+    const fond = vie ** 0.5;
+    if (passe === 0) tache(ctx, x, y, t + 1.8, b, melange(ENCRE, ENCRE, 0, 0.75 * fond));
+    else if (passe === 1) tache(ctx, x, y, t, b, melange(couleur, '#d8d0c0', 0.3 + 0.4 * (1 - vie), fond));
+    else hachures(ctx, x, y - t * 0.2, t * 0.7, 4, 0.3 * fond);
+  }, 3, 30),
 } satisfies Record<string, FaiseurDeProjectile>;
 export const PROJECTILES = Object.fromEntries(Object.entries(VOLS).map(([nom, f]) => [nom, auCorps(f)])) as Record<keyof typeof VOLS, FaiseurDeProjectile>;
 
 /** Le nom d'un projectile du kit. */
 export type NomDeProjectile = keyof typeof PROJECTILES;
 
-/** La marque d'une touche à l'arme : une entaille d'encre teinte de `couleur` et ses gouttes ; `critique`, plus large,
- *  croisée d'une seconde. */
-export function entaille(x: number, pied: number, { couleur, echelle: k = 1, graine = 1 }: Encre, critique: boolean): Dessin {
-  const y = pied - CORPS * k;
-  const r = hasard(graine);
-  const sens = r() < 0.5 ? 1 : -1;
-  const gouttes = gerbe(r, critique ? 12 : 7, { v: [50, 120], t: [1.4, 3], ouverture: Math.PI * 1.2, axe: -Math.PI / 2 });
-  const coupes = critique ? [0, 1] : [0];
-  return {
-    dureeMs: 620,
-    peindre(ctx, ms) {
-      const trace = sortie(fenetre(ms, 0, 110));
-      const vie = 1 - fenetre(ms, 260, 620);
-      for (const c of coupes) {
-        const s = c ? -sens : sens;
-        const l = (critique ? 30 : 22) * k;
-        const a: Point = [x - s * l, y - l * 0.8];
-        const b: Point = [x + s * l * (trace * 2 - 1), y - l * 0.8 + l * 1.6 * trace];
-        const pts = Array.from({ length: 6 }, (_, i): Point => [a[0] + (b[0] - a[0]) * (i / 5), a[1] + (b[1] - a[1]) * (i / 5) + Math.sin((i / 5) * Math.PI) * 4 * k * s]);
-        pinceau(ctx, pts, (critique ? 9 : 6.5) * k * vie, ENCRE);
-        pinceau(ctx, pts, (critique ? 5.5 : 4) * k * vie, melange(couleur, LUMIERE, 0.15, vie));
-      }
-      for (const g of gouttes) {
-        const [px, py] = placeDeLEclat(g, x, y, ms / 1000, 380);
-        tache(ctx, px, py, g.t * k * vie, g.b, melange(couleur, '#3a0802', 0.35));
-      }
-    },
-  };
-}
-
 // ─── Le calque ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Vrai quand l'écran demande à réduire le mouvement (`prefers-reduced-motion`). */
+export const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** La boîte que couvre un calque, dans le repère de ce qu'il couvre. */
 export interface Boite { x: number; y: number; largeur: number; hauteur: number }
@@ -727,9 +819,9 @@ export interface Boite { x: number; y: number; largeur: number; hauteur: number 
 /** Un calque d'effets : une toile posée sur ce qu'elle couvre, qui peint ses effets tant qu'ils durent. */
 export interface CalqueDEffets {
   toile: HTMLCanvasElement;
-  /** Peint `dessin` à partir de maintenant, ou dans `retardMs` millisecondes du temps des effets. */
-  poser(dessin: Dessin, retardMs?: number): void;
-  /** Fige tous les effets `ms` millisecondes : l'arrêt sur image d'un contact. */
+  /** Peint `dessin` à partir de maintenant ; rien quand l'écran demande à réduire le mouvement. */
+  poser(dessin: Dessin): void;
+  /** Fige `ms` millisecondes les effets en cours : l'arrêt sur image d'un contact. */
   figer(ms: number): void;
   /** Le temps des effets va `vitesse` fois plus vite. */
   vitesse: number;
@@ -767,10 +859,8 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       if (age > dessin.dureeMs) actifs.splice(i, 1);
     }
     for (const { dessin, debut } of actifs) {
-      const age = horloge - debut;
-      if (age < 0) continue;
       ctx.save();
-      dessin.peindre(ctx, age);
+      dessin.peindre(ctx, horloge - debut);
       ctx.restore();
     }
     boucle = actifs.length && toile.isConnected ? requestAnimationFrame(peindre) : 0;
@@ -779,22 +869,25 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
   const calque: CalqueDEffets = {
     toile,
     vitesse: 1,
-    poser(dessin, retardMs = 0) {
-      actifs.push({ dessin, debut: horloge + retardMs });
+    poser(dessin) {
+      if (mouvementReduit()) return;
+      actifs.push({ dessin, debut: horloge });
       if (!boucle) {
         avant = performance.now();
         boucle = requestAnimationFrame(peindre);
       }
     },
     figer(ms) {
-      fige = Math.max(fige, ms);
+      if (boucle) fige = Math.max(fige, ms);
     },
   };
   return calque;
 }
 
-/** Ébranle `el` d'une secousse de `force` pixels qui s'amortit en `dureeMs`. */
+/** Ébranle `el` d'une secousse de `force` pixels qui s'amortit en `dureeMs` ; immobile quand l'écran demande à réduire
+ *  le mouvement. */
 export function secouer(el: HTMLElement, force: number, dureeMs = 320): void {
+  if (mouvementReduit()) return;
   const r = hasard(Math.round(force * 977 + dureeMs));
   const pas = 7;
   el.animate(Array.from({ length: pas + 1 }, (_, i) => {
