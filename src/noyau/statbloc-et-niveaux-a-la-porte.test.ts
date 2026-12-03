@@ -1,19 +1,27 @@
 /**
- * La porte rend le statbloc copié d'un profil du bestiaire, qui rend sa fiche (MyEdO/game#5762), et les niveaux d'une
- * carrière, sous un catalogue passé (MyEdO/game#5756).
+ * La porte rend le statbloc copié d'un profil du bestiaire, qui rend la fiche du personnage de ce profil (MyEdO/game#5762,
+ * MyEdO/game#5766), et les niveaux d'une carrière, sous un catalogue passé (MyEdO/game#5756).
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe, ficheDuCombattant, levelsForCareer, statblockDeLaCreature } from './index';
-import { spawnEnemy } from './monde/spawn';
+import { ficheDuPersonnage } from './monde/sceneNpc';
+import type { SceneEntity } from './monde/scene';
+import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import type { PorteurDeFiche } from '../engine/statblock';
+import { SPECIES_BODY_SHAPE } from '../engine/bodyForm';
+import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
+import { locationLabel } from '../engine/types';
+import { raceKeySchema } from '../data/schemas/grammaire/valeurs';
 import type { CreatureData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base' as const, page: 1 };
-const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-statbloc', undefined, catalogueDeTest({}));
+const espece = (id: string) => idDeFixtureSousCatalogue('species', id, undefined, catalogueDeTest({}));
+const RACE = espece(raceKeySchema.options[0]);
+const QUADRUPEDE = espece(Object.keys(SPECIES_BODY_SHAPE).find((k) => SPECIES_BODY_SHAPE[k] === 'quadrupede')!);
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-niveaux', undefined, catalogueDeTest({}));
 
 const niveau = (level: number) => ({
@@ -26,18 +34,25 @@ const livre = catalogueDeTest({
   'careerLevels.json': [niveau(2), niveau(1)],
 });
 
-describe('le statbloc copié d’un profil du bestiaire rend la fiche du profil (#5762)', () => {
-  const profil = (id: string, traits: CreatureData['traits'], B: number): EntreeVivante<CreatureData> => ({
+describe('le statbloc copié d’un profil du bestiaire rend la fiche du personnage de ce profil (#5762, #5766)', () => {
+  const ARME = idDeFixtureSousCatalogue('trapping', 'arme-de-la-fixture-statbloc', undefined, catalogueDeTest({}));
+  const profil = (id: string, traits: CreatureData['traits'], B: number, species: typeof RACE): EntreeVivante<CreatureData> => ({
     id, type: 'creatures', label: `Profil ${id}`, source, title: null, folder: null,
     char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force: 45, endurance: 30, initiative: 30, agilite: 30, dexterite: null, intelligence: 20, 'force-mentale': 20, sociabilite: null, B },
-    traits, optionals: [], skills: [{ id: 'competence-de-force-de-la-fixture', value: 60 }], talents: [{ id: 'talent-de-blessures-de-la-fixture' }],
-    trappings: [], spells: [], appearance: { species: ESPECE },
+    traits, optionals: [],
+    skills: [{ id: 'competence-de-force-de-la-fixture', value: 60 }, { id: 'competence-a-specialites-de-la-fixture', choix: true, value: 50 }],
+    talents: [{ id: 'talent-de-blessures-de-la-fixture' }], trappings: [{ id: ARME }], spells: [], appearance: { species },
   });
-  const traitsImprimes = [{ id: 'trait-de-profil-de-la-fixture' }, { id: 'trait-de-mutation-de-la-fixture', arg: 'mutation-de-la-fixture' }];
+  const traitsImprimes = [
+    { id: 'trait-de-profil-de-la-fixture' }, { id: 'trait-de-mutation-de-la-fixture', arg: 'mutation-de-la-fixture' },
+    { id: 'trait-d-arme-de-la-fixture', value: 8, arg: ARME }, { id: 'trait-d-armure-de-la-fixture', value: 1 },
+  ];
   poserLeDataset('traits', (livre) => [...livre,
     { id: 'trait-de-profil-de-la-fixture', type: 'traits', label: 'Trait de profil', desc: '', source,
       passive: [{ op: 'charMod', characteristic: 'force', mod: 10 }, { op: 'charMod', characteristic: 'capacite-de-tir', mod: 20 }, { op: 'moveMod', mod: 1 }] },
     { id: 'trait-de-mutation-de-la-fixture', type: 'traits', label: 'Trait de mutation', desc: '', source, capabilities: { mutationAtSpawn: 'physique' } },
+    { id: 'trait-d-arme-de-la-fixture', type: 'traits', label: 'Trait d’arme', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true },
+    { id: 'trait-d-armure-de-la-fixture', type: 'traits', label: 'Trait d’armure', desc: '', source, indice: { label: 'Indice' }, parLocalisation: true },
     { id: 'nuee-de-la-fixture', type: 'traits', label: 'Nuée de la fixture', desc: '', source, capabilities: { swarm: true } }]);
   poserLeDataset('mutations', (livre) => [...livre,
     { id: 'mutation-de-la-fixture', type: 'mutations', label: 'Mutation de la fixture', desc: '', kind: 'physique', source,
@@ -46,23 +61,37 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du profil 
     { id: 'talent-de-blessures-de-la-fixture', type: 'talents', label: 'Talent de blessures', max: 1, test: null, desc: '', specs: [], source,
       passive: [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'endurance' } }] }]);
   poserLeDataset('skills', (livre) => [...livre,
-    { id: 'competence-de-force-de-la-fixture', type: 'skills', label: 'Compétence de Force', characteristic: 'force', acces: 'base', specs: [], desc: '', source }]);
-  poserLeDataset('creatures', (livre) => [...livre, profil('profil-de-la-fixture', traitsImprimes, 14), profil('nuee-de-la-fixture', [...traitsImprimes, { id: 'nuee-de-la-fixture' }], 70)]);
-  /** La fiche du porteur, hors de ce qui nomme sa créature du Bestiaire. */
-  const fiche = (porteur: PorteurDeFiche) => {
-    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(spawnEnemy(porteur, 'porteur', undefined), () => undefined)!;
+    { id: 'competence-de-force-de-la-fixture', type: 'skills', label: 'Compétence de Force', characteristic: 'force', acces: 'base', specs: [], desc: '', source },
+    { id: 'competence-a-specialites-de-la-fixture', type: 'skills', label: 'Compétence à spécialités', characteristic: 'agilite', acces: 'base', desc: '', source,
+      specs: [{ id: 'specialite-a', label: 'Spécialité A' }, { id: 'specialite-b', label: 'Spécialité B' }, { id: 'specialite-c', label: 'Spécialité C' }] }]);
+  poserLeDataset('trappings', (livre) => [...livre,
+    { id: ARME, type: 'trappings', label: 'Arme de la fixture', categorie: 'melee', subType: null, availability: null, price: null, source, damage: { plusBF: true, flat: 3 }, reach: null, qualities: [] }]);
+  poserLeDataset('creatures', (livre) => [...livre,
+    profil('profil-de-la-fixture', traitsImprimes, 14, RACE),
+    profil('nuee-de-la-fixture', [...traitsImprimes, { id: 'nuee-de-la-fixture' }], 70, RACE),
+    profil('bete-de-la-fixture', traitsImprimes, 14, QUADRUPEDE)]);
+  /** La fiche du personnage, hors de ce qui nomme sa créature du Bestiaire. */
+  const fiche = (ent: SceneEntity) => {
+    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined)!, () => undefined)!;
     return reste;
   };
+  const personnage = (creature: string): SceneEntity => ({ kind: 'personnage', id: `pnj-${creature}`, pos: { x: 1, y: 1 }, creature: { id: creature } });
 
-  it.each(['profil-de-la-fixture', 'nuee-de-la-fixture'])('%s : Trait à modificateur de profil, case « – », mutation imprimée', (id) => {
-    const copie = statblockDeLaCreature(entreeDe('creatures', id, catalogueDuProcessus())!);
-    expect(fiche({ statblock: copie })).toEqual(fiche({ ref: id }));
+  it.each(['profil-de-la-fixture', 'nuee-de-la-fixture', 'bete-de-la-fixture'])('%s : Trait à modificateur de profil, case « – », mutation imprimée, dotation, espèce, Compétence au choix', (id) => {
+    const ent = personnage(id);
+    const copie = statblockDeLaCreature(entreeDe('creatures', id, catalogueDuProcessus())!, ent.id);
+    expect(parserSousCatalogue(customStatblockSchema, copie, catalogueDuProcessus()).error?.issues).toBeUndefined();
+    expect(fiche({ ...ent, statblock: copie })).toEqual(fiche(ent));
   });
 
-  it('la fiche du profil garde son imprimé : « – » vaut 0, le Trait imprimé ne s’y ajoute pas, la mutation si', () => {
-    const { caracteristiques, mouvement, blessures, competences } = fiche({ ref: 'profil-de-la-fixture' });
+  it('la fiche du profil garde son imprimé : « – » vaut 0, le Trait imprimé ne s’y ajoute pas, la mutation si ; son arme est l’objet de sa dotation', () => {
+    const { caracteristiques, mouvement, blessures, competences, armes, armure } = fiche(personnage('bete-de-la-fixture'));
     const valeur = (cle: string) => caracteristiques.find((c) => c.cle === cle)?.valeur;
-    expect([valeur('capacite-de-tir'), valeur('force'), valeur('endurance'), mouvement, blessures[1], competences.map((c) => c.valeur)]).toEqual([0, 45, 35, 3, 14, [60]]);
+    expect([valeur('capacite-de-tir'), valeur('force'), valeur('endurance'), mouvement, blessures[1]]).toEqual([0, 45, 35, 3, 14]);
+    expect(competences.map((c) => [c.id, c.valeur])).toEqual([['competence-de-force-de-la-fixture', 60], ['competence-a-specialites-de-la-fixture', 50]]);
+    expect(competences[1].spec).toMatch(/^specialite-[abc]$/);
+    expect(armes.map((a) => [a.renvoi, a.profil.degats?.total])).toEqual([[{ categorie: 'trappings', id: ARME }, 8]]);
+    expect(armure.map((a) => [a.localisation.nom, a.pa])).toEqual(LOCALISATIONS_DE_COUP.map((l) => [locationLabel(l, 'quadrupede'), 1]));
   });
 });
 

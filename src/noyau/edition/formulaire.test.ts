@@ -563,7 +563,7 @@ describe('une union sans discriminant se lit à la forme de ses branches : la Bo
 
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
-    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!) };
+    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };
     const parStatbloc = { ...effet, ref: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
     const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'ref').noeud;
@@ -935,8 +935,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       'route/speed/pied': 'nombre',
       'presetsPnj/profil/appearance/apparencesObjets': 'aucune',
       'presetsPnj/profil/trappings': 'ajouter',
-      'presetsPnj/profil/trappings/0': 'variantes',
-      'presetsPnj/profil/trappings/0<forme=0>/of/0': 'variantes',
+      'declencheur/flow<kind=effet>/effet<type=givePossession>/ref<forme=1>/custom/trappings/0': 'variantes',
+      'declencheur/flow<kind=effet>/effet<type=givePossession>/ref<forme=1>/custom/trappings/0<forme=0>/of/0': 'variantes',
       'presetsPnj/profil/skills/0/choix': 'variantes',
       'presetsPnj/profil/skills/0/choix<forme=1>': 'ajouter',
     };
