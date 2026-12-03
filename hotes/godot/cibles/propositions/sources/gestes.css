@@ -1,8 +1,9 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) et sa plaque (`hotes/kit/plaques.css`), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) et ses titres (`hotes/kit/titres.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
 @import url(../../../../kit/ronds.css);
 @import url(../../../../kit/plaques.css);
+@import url(../../../../kit/titres.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
@@ -27,11 +28,8 @@
 #titre .fond{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;column-gap:10px;padding:0 12px 0 14px}
 #titre .fond>:first-child{justify-self:center}
 #titre .fond>div:last-child{height:70px}
-#titre .n,.titre.ecran{font-size:31px;line-height:44px;margin:-6px 0 -5px;color:var(--ivoire);text-shadow:0 2px 3px var(--noir);white-space:nowrap}
+#titre .n{font-size:31px;line-height:44px;margin:-6px 0 -5px;color:var(--ivoire);text-shadow:0 2px 3px var(--noir);white-space:nowrap}
 #titre .sous-titre{white-space:nowrap;margin-top:1px;display:flex;align-items:center;gap:6px}
-
-/* le ruban : le titre d'un cadre, centré sur son `left` */
-.ruban{position:absolute;z-index:1;left:50%;top:-9px;transform:translateX(-50%);padding:1px 34px 4px;font-size:18px;letter-spacing:.6px;color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre));box-shadow:0 2px 5px var(--ombre),inset 0 0 0 1px var(--filet-or);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);white-space:nowrap}
 
 /* le portrait : camp, taille, choisi */
 .portrait{position:relative;flex:none;border-radius:3px;box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour)}
@@ -66,25 +64,6 @@
 .rang.ennemi .nom{color:#f0a48e}
 .rang .sous-titre{white-space:nowrap}
 .parchemin .rang .nom{color:var(--sepia);text-shadow:none}
-/* le titre d'un panneau ; sur parchemin, à l'encre */
-.titre{font-size:28px;line-height:40px;margin:-7px 0 -5px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
-.parchemin .titre:not(.ecran){color:var(--sepia);text-shadow:none}
-/* le nom : trois tailles ; sur la scène, à l'ivoire ombré ; sur bois, à l'ivoire, ombre courte ; sur parchemin, à la sépia */
-.nom-propre{margin:0;color:var(--ivoire);text-shadow:0 1px 2px var(--noir),0 0 10px var(--ombre-forte),0 0 22px var(--ombre-forte)}
-.nom-propre.grand{font-size:22px;line-height:30px}
-.nom-propre.moyen{font-size:18px;line-height:24px}
-.nom-propre.petit{font-size:16px;line-height:22px}
-.bois .nom-propre{text-shadow:0 1px 2px var(--noir)}
-.parchemin .nom-propre{color:var(--sepia);text-shadow:none}
-.parchemin .bois .nom-propre{color:var(--ivoire);text-shadow:0 1px 2px var(--noir)}
-/* le sous-titre ; sur parchemin, à l'encre brune */
-.sous-titre{font-family:"Fell SC",serif;font-size:12.5px;line-height:14px;letter-spacing:1.1px;color:var(--creme-2)}
-.parchemin .sous-titre{color:var(--encre-2)}
-/* l'intertitre d'un bloc et sa note ; sur un fond de bois, à la crème ; sur parchemin, à la rouille ; sur la scène, à l'ivoire ombré */
-.rub{font-family:"Fell SC",serif;font-size:13px;line-height:16px;letter-spacing:1.1px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
-.bois .rub{color:var(--creme-2);text-shadow:none}
-.parchemin .rub{color:var(--rouille);text-shadow:none}
-.rub .glose{display:inline}
 /* la ligne libellé-valeur : le libellé en rubrique, la valeur sur la ligne du libellé, en Fell 15 ou en chiffres 14 ;
    empilée, la valeur dessous ; la jauge d'une mesure sous les deux ; tabulaire, une entrée en Spectral 13,5 et sa
    valeur à droite, sur 24 */
