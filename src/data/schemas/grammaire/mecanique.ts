@@ -1521,10 +1521,11 @@ export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHo
  *  (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 #5676 */
 type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomsDesClasses['marqueursDeCombat'] }>;
 type ListesDuNavire = FermerOp<{ [K in keyof DeclarationsDuNavire]: AlternativesStrictes<z.output<DeclarationsDuNavire[K]>> }[keyof DeclarationsDuNavire], true>;
-type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire }> | ListesDuNavire;
+type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire;
 /** L'op d'auteur hors des familles de scène : ni charge de scène, ni op du groupe, ni op différée, qu'aucune liste
- *  d'auteur hors d'elles ne joue (la différée d'un consommable : `FlowDeConsommableAuteur`). #5663 #5676 */
-type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees'] }>;
+ *  d'auteur hors d'elles ne joue (la différée d'un consommable : `FlowDeConsommableAuteur`), ni téléportation ni rebond,
+ *  que seul le sort joue (sa famille, `mecaniqueDe`). #5663 #5676 #5698 */
+type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds'] }>;
 /** La liste passive de la famille fermée (`passifsDe()`) : aucune classe à chemin restreint. */
 type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
@@ -2751,7 +2752,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
     }
     const res = charge.safeParse(v);
     if (res.success) {
-      if (estObjet(v) && v.op === 'rollTable' && estObjet(v.table)) for (const issue of tablesJouees.safeParse(v).error?.issues ?? []) ctx.addIssue(issue);
+      if (estObjet(v) && v.op === 'rollTable' && estObjet(v.table)) for (const { path, message } of tablesJouees.safeParse(v).error?.issues ?? []) ctx.addIssue({ code: 'custom', path, message });
       return res.data as SortieDesOps<D, R>;
     }
     const relue = relireChargeSansReperes(charge, v, res.error.issues);
