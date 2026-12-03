@@ -8,7 +8,6 @@
 
 [node name="PlanDuLieu" type="PanelContainer"]
 clip_children = 2
-custom_minimum_size = Vector2(380, 264)
 theme_type_variation = &"Parchemin"
 
 [node name="Patine" type="TextureRect" parent="."]
@@ -50,6 +49,11 @@ propriete = &"emprise"
 script = ExtResource("2_liaison")
 champ = "noms"
 propriete = &"noms"
+
+[node name="ecran" type="Node" parent="Plan"]
+script = ExtResource("2_liaison")
+champ = "ecran"
+propriete = &"ecran"
 
 [node name="Zone" type="Node" parent="Plan"]
 script = ExtResource("3_zone")

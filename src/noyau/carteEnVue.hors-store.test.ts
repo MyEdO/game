@@ -183,13 +183,13 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
     expect(fautesDuPlan(p)).toEqual([]);
   });
 
-  it('chaque niveau nomme au moins les lieux du précédent ; le premier, ceux que leurs rubans laissent (#5652) : Stockhausen et Rottefach au deuxième', () => {
+  it('chaque niveau nomme au moins les lieux du précédent ; le premier, ceux que leurs rubans laissent au corps de la carte du monde (#5652, #5644) : Auerswald, Bogenhafen, Dunkelburg et Rottefach au deuxième', () => {
     const p = plan();
-    expect(p.niveaux.map((_, n) => nommesAuNiveau(p, n).length)).toEqual([25, 27, 27]);
+    expect(p.niveaux.map((_, n) => nommesAuNiveau(p, n).length)).toEqual([23, 27, 27]);
     expect(nommesAuNiveau(p, 0).sort()).toEqual([
-      'p-altdorf', 'p-ardlich', 'p-auerswald', 'p-autler', 'p-bogenhafen', 'p-brandenburg', 'p-buchedorf', 'p-diesdorf', 'p-dunkelburg',
-      'p-eilhart', 'p-finsterbad', 'p-grunburg', 'p-hahnbrandt', 'p-herzhald', 'p-hornlach', 'p-hugeldal', 'p-jungbach', 'p-kemperbad', 'p-koch', 'p-messingen',
-      'p-silberwurt', 'p-ubersreik', 'p-walfen', 'p-weissbruck', 'p-worlitz',
+      'p-altdorf', 'p-ardlich', 'p-autler', 'p-brandenburg', 'p-buchedorf', 'p-diesdorf', 'p-eilhart', 'p-finsterbad', 'p-grunburg', 'p-hahnbrandt',
+      'p-herzhald', 'p-hornlach', 'p-hugeldal', 'p-jungbach', 'p-kemperbad', 'p-koch', 'p-messingen', 'p-silberwurt', 'p-stockhausen', 'p-ubersreik', 'p-walfen',
+      'p-weissbruck', 'p-worlitz',
     ]);
   });
 

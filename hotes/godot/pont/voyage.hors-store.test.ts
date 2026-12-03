@@ -36,6 +36,10 @@ function partie(scenario = 'voyage') {
   return { jouer, appel, stockage, suite: avancer(drainer(appel, appel('demarrer', { scenario, graine: 7 })).suite) };
 }
 
+/** Le corps d'une ligne sous un nom du plan `plan` en pixels, son emprise montrée entière à l'échelle uniforme dans la
+ *  boîte qu'il porte (`Plan.ecran`, `MiseEnPage.echelle_du_plan`). */
+const corpsALEcran = ({ noms, cadre, emprise, ecran }: Plan) =>
+  noms!.corps * cadre!.w * Math.min(ecran!.largeur / (emprise.largeur * cadre!.w), ecran!.hauteur / (emprise.hauteur * cadre!.h));
 const parId = (elements: readonly Element[]) => Object.fromEntries(elements.map((e) => [e.id, e]));
 const carte = (suite: Suite): Bouton => suite.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!;
 /** Le mode `mode` du trajet `route` de la carte ouverte. */
@@ -75,15 +79,31 @@ describe('le voyage par le pont', () => {
     expect(plan.points.filter((pt) => pt.etiquette).length, 'des noms posés').toBeGreaterThan(0);
   });
 
-  it('la carte du voyage de commerce-fluvial, de Grünburg à Altdorf : mise en page sur les deux bouts du trajet, chacun nommé', () => {
+  it('la carte du voyage de commerce-fluvial, de Grünburg à Altdorf : ses seuls points sont les deux bouts du trajet et le groupe, la mise en page sur eux, chacun nommé', () => {
     const p = partie('commerce-fluvial');
     const ouverte = p.jouer(carte(p.suite), 'carteDuMonde');
     const depart = departDeLaCarte(ouverte.vue, 'r-grunburg-altdorf').valeurs.find((b) => !b.refus)!;
     const suite = drainer(p.appel, p.appel('jouer', depart.jeu)).suite;
     const plan = (Object.values(suite.vue.zones).flat() as Element[]).find((e): e is Plan => e.id === 'voyage/carte')!;
+    expect(plan.points.map((pt) => pt.id).sort()).toEqual(['ici', 'lieu/p-altdorf', 'lieu/p-grunburg']);
     const nommes = plan.points.filter((pt) => pt.nom);
     expect(nommes.map((pt) => [pt.id, pt.nom, pt.etiquette !== null])).toEqual([['lieu/p-grunburg', 'Grünburg', true], ['lieu/p-altdorf', 'Altdorf', true]]);
     expect(plan.emprise.largeur, 'l’emprise serrée sur les deux bouts, plus proche que celle de la carte du monde').toBeLessThan(suite.vue.projection.monde!.emprise.largeur / 1.5);
+  });
+
+  it('chaque plan à noms les pose à l’écran au corps que porte sa boîte : la carte du monde, la carte du voyage et le plan du lieu, chacun dans la boîte qu’il porte', () => {
+    const p = partie('commerce-fluvial');
+    const ouverte = p.jouer(carte(p.suite), 'carteDuMonde');
+    const monde = parId(ouverte.vue.zones['fenetre.corps'])['carte/plan'] as Plan;
+    const depart = departDeLaCarte(ouverte.vue, 'r-grunburg-altdorf').valeurs.find((b) => !b.refus)!;
+    const route = drainer(p.appel, p.appel('jouer', depart.jeu)).suite;
+    const voyage = (Object.values(route.vue.zones).flat() as Element[]).find((e): e is Plan => e.id === 'voyage/carte')!;
+    ouvert!.appeler('quitter');
+    const q = partie();
+    const arrivee = q.jouer(mode(q.jouer(carte(q.suite), 'carteDuMonde'), 'r-grandroute', 'pied'), 'ecranDuLieu');
+    const lieu = parId(arrivee.vue.zones['fenetre.corps'])['lieu/plan'] as Plan;
+    const corps = { monde: corpsALEcran(monde), voyage: corpsALEcran(voyage), lieu: corpsALEcran(lieu) };
+    expect([monde, voyage, lieu].every((plan, i) => Object.values(corps)[i] >= plan.ecran!.corps), `le corps de chaque plan à l’écran : ${JSON.stringify(corps)}`).toBe(true);
   });
 
   it('arriver : le récit dit l’arrivée, la route faite et la durée du voyage', () => {

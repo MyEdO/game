@@ -1056,14 +1056,14 @@ static func coin_du_cadre_du_plan(taille: Vector2, rapport: float, marge: float)
 	return (taille - taille_du_cadre_du_plan(taille, rapport, marge)) / 2.0
 
 
-## L'écart du point `point` d'un plan de `largeur` sur `hauteur` pixels à son coin bas-droit.
-static func ecart_au_coin_oppose(largeur: float, hauteur: float, point: Vector2) -> Vector2:
-	return Vector2(largeur, hauteur) - point
+## La taille en pixels de la boîte d'un plan large de `largeur` et haute de `hauteur` pixels (`EcranDuPlan`).
+static func taille_de_l_ecran_du_plan(largeur: float, hauteur: float) -> Vector2:
+	return Vector2(largeur, hauteur)
 
 
-## Le rectangle `rect` rentré de `coin` pixels depuis son coin haut-gauche et de `fin` pixels depuis son coin bas-droit.
-static func rentre(rect: Rect2, coin: Vector2, fin: Vector2) -> Rect2:
-	return rect.grow_individual(-coin.x, -coin.y, -fin.x, -fin.y)
+## Le point (`x`, `y`) d'un contrôle à l'écran, le coin haut-gauche du contrôle à `origine`.
+static func au_global(origine: Vector2, x: float, y: float) -> Vector2:
+	return origine + Vector2(x, y)
 
 
 ## Le côté du symbole d'un point d'un plan dont le cadre 0..1 est large de `largeur_du_cadre_du_plan` pixels
@@ -1121,10 +1121,18 @@ static func decalage_au_plan(centre: Vector2, dx: float, dy: float, echelle_x: f
 
 
 ## Le corps en pixels d'un texte de `corps` fractions de la largeur d'un plan dont le cadre est large de
-## `largeur_du_cadre_du_plan` pixels (`echelle_du_plan`), arrondi au pixel, d'un pixel au moins : le serveur de texte
-## ne mesure aucun corps nul.
+## `largeur_du_cadre_du_plan` pixels (`echelle_du_plan`), arrondi au pixel inférieur (le texte ne déborde pas la place
+## que le noyau lui mesure à ce corps), d'un pixel au moins : le serveur de texte ne mesure aucun corps nul.
 static func corps_au_plan(corps: float, largeur_du_cadre_du_plan: float) -> float:
-	return maxf(1.0, roundf(corps * largeur_du_cadre_du_plan))
+	return maxf(1.0, floorf(corps * largeur_du_cadre_du_plan))
+
+
+## Le corps en pixels d'un texte large de `largeur` pixels au corps `corps`, réduit pour tenir dans la place que le
+## noyau lui mesure (`part` fractions de la largeur d'un plan dont le cadre est large de `largeur_du_cadre_du_plan`
+## pixels), d'un pixel au moins ; `corps` s'il y tient.
+static func corps_dans_la_place(corps: float, largeur: float, part: float, largeur_du_cadre_du_plan: float) -> float:
+	var place := part * largeur_du_cadre_du_plan
+	return corps if largeur <= place else maxf(1.0, floorf(corps * place / largeur))
 
 
 ## Le coin haut-gauche d'un texte large de `largeur` pixels dont le haut passe par le point `ancre` qu'il touche à la
@@ -1133,14 +1141,10 @@ static func coin_du_texte(ancre: Vector2, largeur: float, part_de_l_ancre: float
 	return ancre - Vector2(largeur * part_de_l_ancre, 0.0)
 
 
-## L'ancre d'un nom centré dans son ruban `ruban`, son haut à `haut` : au milieu de la largeur du ruban.
-static func ancre_dans_le_ruban(ruban: Rect2, haut: float) -> Vector2:
-	return Vector2(ruban.get_center().x, haut)
-
-
-## Le rectangle qui tient le bloc `bloc` d'un nom et une ligne de `taille` pixels, son coin haut-gauche à `coin`.
-static func bloc_et_ligne(bloc: Rect2, coin: Vector2, taille: Vector2) -> Rect2:
-	return bloc.merge(Rect2(coin, taille))
+## L'ancre d'un nom centré dans son ruban, de gauche `gauche` et large de `largeur` pixels, son haut à `haut` : au
+## milieu de la largeur du ruban.
+static func ancre_dans_le_ruban(gauche: float, largeur: float, haut: float) -> Vector2:
+	return Vector2(gauche + largeur / 2.0, haut)
 
 
 ## L'origine d'écriture (sur sa ligne de base) d'un texte dont le coin haut-gauche est `coin`, d'ascendante `ascendante`

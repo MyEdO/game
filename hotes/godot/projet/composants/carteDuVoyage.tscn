@@ -6,7 +6,6 @@
 [ext_resource type="Theme" path="res://art/carte_du_voyage.tres" id="t_carte_du_voyage"]
 
 [node name="CarteDuVoyage" type="PanelContainer"]
-custom_minimum_size = Vector2(260, 72)
 theme_type_variation = &"CarteDuVoyage"
 
 [node name="Plan" type="Container" parent="."]
@@ -43,6 +42,11 @@ propriete = &"emprise"
 script = ExtResource("2_liaison")
 champ = "noms"
 propriete = &"noms"
+
+[node name="ecran" type="Node" parent="Plan"]
+script = ExtResource("2_liaison")
+champ = "ecran"
+propriete = &"ecran"
 
 [node name="Zone" type="Node" parent="Plan"]
 script = ExtResource("3_zone")

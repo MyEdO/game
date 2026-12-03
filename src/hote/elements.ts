@@ -258,6 +258,9 @@ export interface Plan {
   /** Le corps d'une ligne sous un nom (fraction de la largeur du plan), l'interligne (en corps) et le halo du texte
    *  (fraction du corps) des noms que le noyau pose (`PlanMisEnPage`) ; `null` : chaque nom se pose sous son point. */
   noms: Pick<PlanMisEnPage, 'corps' | 'interligne' | 'halo'> | null;
+  /** La boîte, en pixels, que l'hôte lui donne au moins (`PlanMisEnPage.ecran`), celle où le noyau mesure le corps de
+   *  ses noms ; `null` : la place que son panneau lui donne. */
+  ecran: PlanMisEnPage['ecran'] | null;
   symbole: number;
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;

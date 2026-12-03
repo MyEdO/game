@@ -6,8 +6,9 @@
 ## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
 ## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du cadre
 ## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Un point dont le noyau pose le nom (`etiquette`, sur un plan à
-## `noms`, #5644) le montre au coin et au corps qu'il donne (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), ses
-## lignes sous lui, ou ne le montre pas (`etiquette` nulle) : le nom à la police de carte du thème de portée
+## `noms`, #5644) le montre au coin et au corps qu'il donne (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), réduit
+## pour tenir dans la largeur qu'il lui mesure (`corps_dans_la_place`), ses lignes sous lui, ou ne le montre pas
+## (`etiquette` nulle) : le nom à la police de carte du thème de portée
 ## `art/noms_de_carte.tres` (`NomDeCarte`), sous son halo (`halo`, au `font_outline_color` de `Label`), les lignes à celle
 ## de leur genre (`tenant`, `compagnie`) ; celui d'un point à `bandeau` (le rang du cartouche de son nom, `ville` ou
 ## `capitale`) en capitales, centré sur le ruban de son rang (`ruban` de sa variation). Sous tout autre point, sous son
@@ -22,8 +23,8 @@
 ## jeton `or_eclat` de `Dessin`, sauf celui où l'appui la clôt (le premier d'une étendue, le dernier d'un tracé), au ton
 ## `alerte`. À l'éditeur, le calque de référence de la carte (`poser_le_calque`) : sa planche tendue sur ses quatre
 ## coins du cadre, à son opacité, sous le décor s'il passe dessous, par-dessus tout, composants compris, s'il passe dessus.
-## `points`, `traits`, `symbole`, `decor`, `esquisse`, `surligne`, `unites`, `cadre` (en `cotes_du_cadre`), `emprise` et
-## `noms` se posent par une `Liaison`.
+## `points`, `traits`, `symbole`, `decor`, `esquisse`, `surligne`, `unites`, `cadre` (en `cotes_du_cadre`), `emprise`,
+## `noms` et `ecran` se posent par une `Liaison`.
 class_name Plan
 extends Container
 
@@ -84,6 +85,13 @@ var noms: Variant = null:
 		noms = valeur
 		queue_redraw()
 		queue_sort()
+## La boîte en pixels où le noyau mesure le corps des noms (champ `ecran` du `Plan`) : `largeur`, `hauteur`, la taille
+## minimale du plan (`MiseEnPage.taille_de_l_ecran_du_plan`) ; `null` : celle de sa scène.
+var ecran: Variant = null:
+	set(valeur):
+		ecran = valeur
+		if valeur != null:
+			custom_minimum_size = MiseEnPage.taille_de_l_ecran_du_plan(float(valeur.largeur), float(valeur.hauteur))
 ## La largeur d'un symbole, en fraction de la largeur du cadre du plan (champ `symbole` du `Plan`).
 @export var symbole := 0.0:
 	set(valeur):
@@ -210,6 +218,8 @@ func _noms_poses() -> Array:
 		var police := NOMS.get_font(&"font", StringName(rang) if rang != "" else &"NomDeCarte")
 		var texte: String = p.nom.to_upper() if rang != "" else p.nom
 		var largeur := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_du_nom).x
+		corps_du_nom = int(MiseEnPage.corps_dans_la_place(float(corps_du_nom), largeur, float(e.largeur), echelle.x))
+		largeur = police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_du_nom).x
 		var haut_du_nom := MiseEnPage.decalage_au_plan(centre, float(e.dx), float(e.dy), echelle.x, echelle.y)
 		var pose := {ruban = null, style = null, textes = []}
 		var sous := MiseEnPage.interligne_au_corps(float(noms.interligne), float(corps_du_nom))
@@ -218,7 +228,7 @@ func _noms_poses() -> Array:
 			var c: Dictionary = e.cartouche
 			pose.ruban = Rect2(MiseEnPage.decalage_au_plan(centre, float(c.dx), float(c.dy), echelle.x, echelle.y), MiseEnPage.decalage_au_plan(Vector2.ZERO, float(c.largeur), float(c.hauteur), echelle.x, echelle.y))
 			pose.style = NOMS.get_stylebox(&"ruban", StringName(rang))
-			coin = MiseEnPage.coin_du_texte(MiseEnPage.ancre_dans_le_ruban(pose.ruban, haut_du_nom.y), largeur, PART_DE_L_ANCRE.milieu)
+			coin = MiseEnPage.coin_du_texte(MiseEnPage.ancre_dans_le_ruban(pose.ruban.position.x, pose.ruban.size.x, haut_du_nom.y), largeur, PART_DE_L_ANCRE.milieu)
 			sous = MiseEnPage.sous_le_ruban(float(c.dy), float(c.hauteur), float(e.dy), echelle.y)
 			pose.textes.append(_texte(texte, police, corps_du_nom, coin, NOMS.get_color(&"font_color", StringName(rang)), 0.0))
 			pose.bloc = pose.ruban
@@ -234,7 +244,7 @@ func _noms_poses() -> Array:
 			var haut := MiseEnPage.haut_de_la_ligne(haut_du_nom.y, sous, float(rang_de_ligne), float(corps), float(noms.interligne))
 			var coin_de_ligne := MiseEnPage.coin_du_texte(Vector2(haut_du_nom.x, haut), largeur_de_ligne, PART_DE_L_ANCRE[e.ancre])
 			pose.textes.append(_texte(ligne.nom, police_de_ligne, corps, coin_de_ligne, _couleur(p.ton), float(noms.halo)))
-			pose.bloc = MiseEnPage.bloc_et_ligne(pose.bloc, coin_de_ligne, Vector2(largeur_de_ligne, police_de_ligne.get_height(corps)))
+			pose.bloc = pose.bloc.merge(Rect2(coin_de_ligne, Vector2(largeur_de_ligne, police_de_ligne.get_height(corps))))
 		poses.append(pose)
 	return poses
 
@@ -381,8 +391,7 @@ func point_sous(ou: Vector2) -> Dictionary:
 ## Le cadre 0..1 du plan à l'écran, de son coin (0, 0) à son coin (1, 1) (`_au_plan`).
 func cadre() -> Rect2:
 	var coin := _au_plan(0.0, 0.0)
-	var fin := MiseEnPage.ecart_au_coin_oppose(size.x, size.y, _au_plan(1.0, 1.0))
-	return MiseEnPage.rentre(get_global_rect(), coin, fin)
+	return Rect2(MiseEnPage.au_global(get_global_rect().position, coin.x, coin.y), _echelle())
 
 
 ## Le calque de référence `calque` (`CalqueAffiche` de sorte `carte`, `CONTRAT.md`, section « Éditeur ») sous la texture

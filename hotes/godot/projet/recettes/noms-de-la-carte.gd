@@ -2,15 +2,17 @@
 ## fige (`hotes/godot/recettes/ecran.ts`, sa vue `TITRE` sous `VUES`), posé par `Plan` (`projet/scripts/plan.gd`) à
 ## chaque taille de `TAILLES`, sa zone montrant les points : chaque nom au coin que le noyau donne, et aucun rectangle
 ## de nom posé (`Plan.rectangles_des_noms`, son ruban ou son texte et ses lignes, mesurés sur la police rendue) n'en
-## coupe un autre ni la marque d'un lieu (`Plan._marque`, son symbole ou son rond).
+## coupe un autre ni la marque d'un lieu (`Plan._marque`, son symbole ou son rond), et aucun nom en cartouche ne
+## dépasse son ruban (`Plan._noms_poses`, le texte mesuré à son corps) ; la boîte que le plan porte (`ecran`) posée, elle
+## est sa taille minimale.
 extends SceneTree
 
 const RECETTE_AUTONOME := true
 const VUES := "res://recettes/vues/ecran.json"
 const TITRE := "carte du monde de commerce-fluvial, chaque nom au coin que le noyau pose"
 const PLAN := "res://composants/plan.tscn"
-## Les tailles du plan essayées : petite fenêtre, le corps de la fenêtre de référence, grand écran.
-const TAILLES := [Vector2(800, 500), Vector2(1230, 520), Vector2(1900, 1000)]
+## Les tailles du plan essayées : un panneau, le panneau de la carte à la vue `bureau`, petite fenêtre, grand écran.
+const TAILLES := [Vector2(380, 264), Vector2(793, 463), Vector2(800, 500), Vector2(1900, 1000)]
 ## Les champs du `Plan` que ses liaisons posent, par propriété du contrôle.
 const CHAMPS := {points = "points", traits = "traits", symbole = "symbole", decor = "decor", cotes_du_cadre = "cadre", emprise = "emprise", noms = "noms"}
 
@@ -62,7 +64,19 @@ func _recetter() -> void:
 				if rectangle.intersects(marque):
 					sur_une_marque += 1
 					_fautes.append("%s : un nom %s coupe la marque de %s %s" % [taille, rectangle, p.id, marque])
-		print("[noms-de-la-carte] %s : %d noms, %d paires qui se coupent, %d sur une marque" % [taille, rectangles.size(), coupes, sur_une_marque])
+		var hors_du_ruban := 0
+		for pose in plan._noms_poses():
+			if pose.ruban == null:
+				continue
+			var nom: Dictionary = pose.textes[0]
+			var debut: float = nom.origine.x
+			var fin: float = debut + nom.police.get_string_size(nom.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.corps).x
+			if debut < pose.ruban.position.x or fin > pose.ruban.end.x:
+				hors_du_ruban += 1
+				_fautes.append("%s : « %s » (%.1f à %.1f) dépasse son ruban %s" % [taille, nom.texte, debut, fin, pose.ruban])
+		print("[noms-de-la-carte] %s : %d noms, %d paires qui se coupent, %d sur une marque, %d hors de son ruban" % [taille, rectangles.size(), coupes, sur_une_marque, hors_du_ruban])
+	plan.ecran = element.ecran
+	_verifier(plan.custom_minimum_size == Vector2(element.ecran.largeur, element.ecran.hauteur), "la taille minimale du plan %s n'est pas sa boîte %s" % [plan.custom_minimum_size, element.ecran])
 	plan.queue_free()
 	await process_frame
 	for faute in _fautes:

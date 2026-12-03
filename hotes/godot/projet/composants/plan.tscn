@@ -46,6 +46,11 @@ script = ExtResource("2_liaison")
 champ = "noms"
 propriete = &"noms"
 
+[node name="ecran" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "ecran"
+propriete = &"ecran"
+
 [node name="Zone" type="Node" parent="."]
 script = ExtResource("3_zone")
 source = "points"

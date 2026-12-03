@@ -81,21 +81,22 @@ export interface LigneSousLeNom { genre: 'tenant' | 'compagnie'; nom: string }
 interface Ruban { dx: number; dy: number; largeur: number; hauteur: number }
 
 /** Le nom posé d'un lieu, en décalage de sa position au premier niveau, en fractions du plan : `dx` son ancre, côté
- *  symbole (`ancre`), `dy` le haut du nom, `corps` son corps (fraction de la largeur) ; en cartouche, son ruban
- *  (`cartouche`) et la largeur du nom dans le ruban (`largeur`, fraction de la largeur). Au niveau de zoom `z`, chaque
- *  longueur vaut la sienne divisée par `z`. */
-interface NomPose { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin'; corps: number }
-export type Etiquette = NomPose | (NomPose & { cartouche: Ruban; largeur: number });
+ *  symbole (`ancre`), `dy` le haut du nom, `corps` son corps et `largeur` la largeur qu'il occupe au plus (fractions de
+ *  la largeur) ; en cartouche, son ruban (`cartouche`). Au niveau de zoom `z`, chaque longueur vaut la sienne divisée
+ *  par `z`. */
+interface NomPose { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin'; corps: number; largeur: number }
+export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré à partir du niveau d'indice `apparition` de
- *  `PlanMisEnPage.niveaux` (`null` tous deux : masqué à tous les niveaux, ou hors de ce que le plan montre), et les
+ *  `PlanMisEnPage.niveaux` (`null` tous deux : masqué à tous les niveaux), et les
  *  lignes sous lui. */
 export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; lignes: LigneSousLeNom[] }
 
 /** Le plan de la carte mis en page (`planDepuis`), en fractions de sa largeur et de sa hauteur : son cadre (`CADRE`), ses
- *  niveaux de zoom (`NIVEAUX_DE_ZOOM`), le corps d'une ligne sous un nom au premier niveau (fraction de la largeur ; au
+ *  niveaux de zoom (`NIVEAUX_DE_ZOOM`, `SANS_ZOOM`), le corps d'une ligne sous un nom au premier niveau (fraction de la largeur ; au
  *  niveau `z`, divisé par `z` comme le symbole), l'interligne (en corps), le halo du texte (fraction du corps), et
- *  l'emprise de ce qu'il montre à tous ses niveaux, aux proportions du cadre quand il montre chaque lieu. */
+ *  l'emprise de ce qu'il montre à tous ses niveaux, aux proportions du cadre quand il montre chaque lieu ; la boîte où
+ *  un hôte le montre au moins (`ecran`), sur laquelle il mesure ce corps. */
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
   cadre: { w: number; h: number };
@@ -104,6 +105,7 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
   interligne: number;
   halo: number;
   emprise: { x: number; y: number; largeur: number; hauteur: number };
+  ecran: EcranDuPlan;
 }
 
 /** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
@@ -167,28 +169,46 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
   }));
 }
 
-/** Le corps d'une ligne sous un nom, en fraction de la largeur du plan. */
-const CORPS = 0.014;
+/** La boîte, en pixels, où un hôte montre un plan au moins : la taille la plus petite de son panneau, que l'hôte lui
+ *  donne (`Plan.ecran`), et le corps d'une ligne sous un nom à l'écran, en pixels, au moins (`corps`). */
+export interface EcranDuPlan { largeur: number; hauteur: number; corps: number }
+/** Le corps d'une ligne sous un nom à l'écran, celui du thème. */
+const CORPS_A_L_ECRAN = 14;
+/** La boîte de chaque plan de la carte : la carte du monde, au panneau qu'elle remplit à la vue `bureau` de
+ *  `scripts/recette/vues-recette.json` ; le plan du lieu ; la carte du voyage, la plus large que sa colonne
+ *  (`ecrans/voyage.tscn`) lui laisse, à un corps sous celui du thème pour que l'emprise reste serrée sur ses deux bouts.
+ *  #5644 */
+export const ECRAN_DE_LA_CARTE_DU_MONDE: EcranDuPlan = { largeur: 793, hauteur: 463, corps: CORPS_A_L_ECRAN };
+export const ECRAN_DU_PLAN_DU_LIEU: EcranDuPlan = { largeur: 380, hauteur: 264, corps: CORPS_A_L_ECRAN };
+export const ECRAN_DE_LA_CARTE_DU_VOYAGE: EcranDuPlan = { largeur: 460, hauteur: 110, corps: 13 };
+/** Les essais au plus de la mise en page d'un plan au corps qui tient à l'écran (`planDepuis`), et le surplus de corps
+ *  de chacun sur le précédent manquant. */
+const ESSAIS_DU_CORPS = 8;
+const SURPLUS_DU_CORPS = 1.05;
 /** L'interligne, en corps ; le halo du texte, et le rembourrage du ruban d'un cartouche autour de son nom, en fraction
  *  du corps. */
 const INTERLIGNE = 1.3;
 const HALO = 0.2;
 const RUBAN = 0.3;
-/** Le corps (en fraction de la largeur du plan) et la chasse d'un caractère (en corps) d'un nom à chaque rang : sans
- *  cartouche en Fell, en cartouche en capitales Fell SC, celui d'une capitale plus grand. */
+/** Le corps (en corps d'une ligne) et la chasse moyenne d'un caractère (en corps du nom) d'un nom à chaque rang : sans
+ *  cartouche à la police de carte (`NomDeCarte`), en cartouche en capitales à celle des rubriques, celui d'une capitale
+ *  plus grand. La chasse est celle que la police rendue (`art/noms_de_carte.tres`) donne à 95 % des noms des cartes du
+ *  paquet Chroniques et de `commerce-fluvial` au moins. #5644 */
 const MESURE_DU_NOM: Readonly<Record<RangDuCartouche | 'sans', { corps: number; chasse: number }>> = {
-  sans: { corps: CORPS, chasse: 0.6 },
-  ville: { corps: CORPS, chasse: 0.85 },
-  capitale: { corps: (CORPS * 18) / 14, chasse: 0.85 },
+  sans: { corps: 1, chasse: 0.52 },
+  ville: { corps: 1, chasse: 0.86 },
+  capitale: { corps: 18 / 14, chasse: 0.86 },
 };
 /** L'ordre de chaque rang de cartouche au placement, avant le nom sans cartouche. */
 const ORDRE_DU_RANG: Readonly<Record<RangDuCartouche, number>> = { capitale: 0, ville: 1 };
 /** La chasse d'un caractère de chaque ligne sous le nom, en corps. */
-const CHASSE_DES_LIGNES: Readonly<Record<LigneSousLeNom['genre'], number>> = { tenant: 0.85, compagnie: 0.6 };
+export const CHASSE_DES_LIGNES: Readonly<Record<LigneSousLeNom['genre'], number>> = { tenant: 0.85, compagnie: 0.6 };
 /** La marge de l'emprise autour de ce qu'elle montre, en unités du cadre. */
 const MARGE_DE_L_EMPRISE = 2;
-/** Les zooms de la carte : le premier la cadre sur son emprise, chaque autre la rapproche de son facteur. */
+/** Les zooms de la carte : le premier la cadre sur son emprise, chaque autre la rapproche de son facteur ; un plan des
+ *  seuls bouts d'un trajet n'a que le premier. */
 const NIVEAUX_DE_ZOOM: readonly number[] = [1, 2, 4];
+const SANS_ZOOM: readonly number[] = [1];
 
 /** Une boîte en unités du cadre (`CADRE`). */
 interface Boite { x: number; y: number; l: number; h: number }
@@ -207,39 +227,38 @@ function lignesDuLieu(s: Jeu, lieu: IdDeLieu): LigneSousLeNom[] {
   ];
 }
 
-/** Le nom de chaque lieu montré (`montre`) des `lieux` de la carte `map` posé sous, à droite, à gauche puis au-dessus de
- *  son symbole, au plus petit niveau de zoom (`NIVEAUX_DE_ZOOM`) et au premier coin qui, à ce niveau et à chaque niveau
+/** Le nom de chaque lieu des `lieux` de la carte `map` posé sous, à droite, à gauche puis au-dessus de
+ *  son symbole, puis sous et au-dessus calé à droite puis à gauche de son centre, au plus petit des `niveaux` de zoom et au premier coin qui, à ce niveau et à chaque niveau
  *  plus fort, ne coupe ni un nom déjà posé à ce niveau ni un symbole, et reste dans le cadre à chaque niveau qui
  *  rapproche la carte (le premier montre l'emprise, qui s'étend à ce qu'elle montre) ; symboles et noms gardent leur taille à l'écran,
  *  leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
  *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
  *  lieu se lit de l'état : le lieu du groupe (`lieuDuGroupe`), les bouts des routes ouvertes depuis lui, le rang du
  *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor n'arrête aucun nom.
- *  Un lieu non montré garde son symbole, qui arrête les noms, sans nom. Rend aussi l'emprise des symboles des lieux
- *  montrés, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du cadre quand il montre chaque
- *  lieu, aux siennes sinon. PUR. */
-function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[]; montre: boolean }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[]) {
+ *  Rend aussi l'emprise des symboles, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du
+ *  cadre quand `auxProportions`, aux siennes sinon. PUR. */
+function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[] }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
   const demiL = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
   const demiH = (demiL * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
   const centres = lieux.map(({ p }) => auCadre(p.pos));
   const symbole: Boite = { x: -demiL, y: -demiH, l: 2 * demiL, h: 2 * demiH };
-  const symboles = NIVEAUX_DE_ZOOM.map((z) => centres.map((c) => aLEchelle(c, symbole, z)));
+  const symboles = niveaux.map((z) => centres.map((c) => aLEchelle(c, symbole, z)));
   const rang = ({ p, l }: (typeof lieux)[number]) => {
     const taille = tailleDuLieu(p);
     return [p.id === groupe?.id ? 0 : 1, bouts.has(p.id) ? 0 : 1, l.bandeau ? ORDRE_DU_RANG[l.bandeau] : 2, taille === undefined ? 1 : 0, -(taille ?? 0)];
   };
   const rangs = lieux.map(rang);
   const ordre = lieux.map((_, i) => i).sort((a, b) => rangs[a].reduce((d, v, k) => d || v - rangs[b][k], 0) || a - b);
-  const posees: Boite[][] = NIVEAUX_DE_ZOOM.map(() => []);
+  const posees: Boite[][] = niveaux.map(() => []);
   const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
-  for (const i of ordre.filter((j) => lieux[j].montre)) {
+  for (const i of ordre) {
     const { l, lignes } = lieux[i];
     const c = centres[i];
     const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
-    const corpsDuNom = mesure.corps * CADRE.w;
-    const corps = CORPS * CADRE.w;
+    const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
+    const corps = corpsDesLignes * CADRE.w;
     const lNom = l.nom.length * mesure.chasse * corpsDuNom;
     const r = l.bandeau ? RUBAN * corpsDuNom : 0;
     const hNom = corpsDuNom * INTERLIGNE + 2 * r;
@@ -251,24 +270,24 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
       { gauche: demiL + m, haut: -hNom / 2, ancre: 'debut', x: demiL + m + r, ruban: demiL + m },
       { gauche: -demiL - m - larg, haut: -hNom / 2, ancre: 'fin', x: -demiL - m - r, ruban: -demiL - m - lNom - 2 * r },
       { gauche: -larg / 2, haut: -demiH - m - haut, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
+      ...[demiH + m, -demiH - m - haut].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f, ruban: -(lNom + 2 * r) / 2 + f }))),
     ];
     const tient = (b: Boite, n: number) => {
-      const ici = aLEchelle(c, b, NIVEAUX_DE_ZOOM[n]);
+      const ici = aLEchelle(c, b, niveaux[n]);
       return (n === 0 || dansLeCadre(ici)) && !posees[n].some((o) => coupe(o, ici)) && !symboles[n].some((o, j) => j !== i && coupe(o, ici));
     };
-    const pris = NIVEAUX_DE_ZOOM.flatMap((_, k) => coins.map((coin) => ({ k, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: haut + 2 * m } })))
-      .find(({ k, b }) => NIVEAUX_DE_ZOOM.every((_, n) => n < k || tient(b, n)));
+    const pris = niveaux.flatMap((_, k) => coins.map((coin) => ({ k, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: haut + 2 * m } })))
+      .find(({ k, b }) => niveaux.every((_, n) => n < k || tient(b, n)));
     if (!pris) continue;
-    NIVEAUX_DE_ZOOM.forEach((z, n) => { if (n >= pris.k) posees[n].push(aLEchelle(c, pris.b, z)); });
+    niveaux.forEach((z, n) => { if (n >= pris.k) posees[n].push(aLEchelle(c, pris.b, z)); });
     const { coin } = pris;
-    const nom: NomPose = { dx: coin.x / CADRE.w, dy: (coin.haut + r) / CADRE.h, ancre: coin.ancre, corps: mesure.corps };
+    const nom: NomPose = { dx: coin.x / CADRE.w, dy: (coin.haut + r) / CADRE.h, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w };
     const etiquette: Etiquette = l.bandeau
-      ? { ...nom, cartouche: { dx: coin.ruban / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h }, largeur: lNom / CADRE.w }
+      ? { ...nom, cartouche: { dx: coin.ruban / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
       : nom;
     places[i] = { etiquette, apparition: pris.k };
   }
-  const tous = lieux.every((l) => l.montre);
-  return { places, emprise: emprise([...symboles.flatMap((niveau) => niveau.filter((_, i) => lieux[i].montre)), ...posees.flat(), ...decor], tous) };
+  return { places, emprise: emprise([...symboles.flat(), ...posees.flat(), ...decor], auxProportions) };
 }
 
 /** Les boîtes du décor de la carte `map` au cadre : chaque pose (`decor`) à la largeur d'un symbole à son échelle,
@@ -308,23 +327,41 @@ function emprise(boites: readonly Boite[], auxProportions: boolean): PlanMisEnPa
   return { x: (cx - (echelle * CADRE.w) / 2) / CADRE.w, y: (cy - (echelle * CADRE.h) / 2) / CADRE.h, largeur: echelle, hauteur: echelle };
 }
 
+/** Les pixels d'une unité du cadre (`CADRE`) quand l'emprise `e` se montre entière dans la boîte `ecran` à l'échelle
+ *  uniforme. PUR. */
+const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Math.min(ecran.largeur / (e.largeur * CADRE.w), ecran.hauteur / (e.hauteur * CADRE.h));
+
 /** Le plan de la carte `map` vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), son décor
- *  (`decorDuPlan`), mis en page sur ce qu'il montre : chaque lieu visible, ou les seuls lieux `montres` et sans le décor ;
- *  les lignes sous chaque nom (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. PUR. */
-export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, montres?: readonly IdDeLieu[]): PlanMisEnPage {
+ *  (`decorDuPlan`), mis en page sur ce qu'il montre : chaque lieu visible aux proportions du cadre, ou les seuls lieux
+ *  `montres` et les routes qui les relient, sans le décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres
+ *  proportions ;
+ *  les lignes sous chaque nom (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
+ *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
+ *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. PUR. */
+export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: EcranDuPlan, montres?: readonly IdDeLieu[]): PlanMisEnPage {
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
-  const existe = new Set(visibles.map((p) => p.id));
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
-  const lieux = visibles.map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), lignes: lignesDuLieu(s, p.id), montre: !montres || montres.includes(p.id) }));
+  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), lignes: lignesDuLieu(s, p.id) }));
+  const existe = new Set(lieux.map(({ p }) => p.id));
   const decor = decorDuPlan(map);
-  const { places, emprise } = placerLesEtiquettes(s, map, lieux, ctx, montres ? [] : boitesDuDecor(map, decor));
+  const boites = montres ? [] : boitesDuDecor(map, decor);
+  const niveaux = montres ? SANS_ZOOM : NIVEAUX_DE_ZOOM;
+  const auCorps = (c: number) => ({ corps: c, ...placerLesEtiquettes(s, map, lieux, ctx, boites, !montres, niveaux, c) });
+  let mise = auCorps(0);
+  for (let essai = 0; essai < ESSAIS_DU_CORPS; essai++) {
+    const tenu = ecran.corps / (CADRE.w * pixelsDUneUnite(ecran, mise.emprise));
+    if (tenu <= mise.corps) break;
+    mise = auCorps(tenu * SURPLUS_DU_CORPS);
+  }
+  const { places, emprise, corps } = mise;
   return {
     lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
     routes: map.routes.filter((r) => existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
-    cadre: { w: CADRE.w, h: CADRE.h }, niveaux: NIVEAUX_DE_ZOOM, corps: CORPS, interligne: INTERLIGNE, halo: HALO, emprise,
+    cadre: { w: CADRE.w, h: CADRE.h }, niveaux, corps, interligne: INTERLIGNE, halo: HALO, emprise, ecran,
   };
 }
 
@@ -346,7 +383,7 @@ export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> 
 /** Le plan mis en page de la carte de la partie, vu du lieu du groupe ; `null` : la partie n'a pas de carte. PUR. */
 export function mondeEnVue(s: Jeu): PlanMisEnPage | null {
   if (!s.worldMap) return null;
-  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null);
+  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE);
 }
 
 /** La carte du monde qui tient la main (`fenetreDuJeu`), vue du lieu du groupe quand il se tient à l'un d'eux, et les
@@ -355,5 +392,5 @@ export function mondeEnVue(s: Jeu): PlanMisEnPage | null {
 export function carteEnVue(s: Jeu): CarteEnVue | null {
   if (fenetreDuJeu(s)?.cle !== 'carteDuMonde' || !s.worldMap) return null;
   const ici = lieuDuGroupe(s) ?? null;
-  return { plan: planDepuis(s, s.worldMap, ici), trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
+  return { plan: planDepuis(s, s.worldMap, ici, ECRAN_DE_LA_CARTE_DU_MONDE), trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
 }
