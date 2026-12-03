@@ -8,7 +8,7 @@
  */
 import {
   campaignStart, chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
-  refusDuProfil, sansPilotageInconnu,
+  cumulerLesRetraits, refusDuProfil, sansPilotageInconnu,
   type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type Money, type PrefValue, type ProfilsDeCompagnie, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
@@ -130,8 +130,7 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
  *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
- *  et ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie ; une compagnie de l'état
- *  `etat` perd le pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). Son catalogue est la bibliothèque sous les règles
+ *  et ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie. Son catalogue est la bibliothèque sous les règles
  *  des entrées et les modifications de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
@@ -143,8 +142,7 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
     valider(refus === null, `profil de compagnie « ${id} » refusé : ${refus}`);
   }
   const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
-  const compagnies = sansPilotageInconnu(etat?.compagnies ?? initial.compagnies, profilsDeCompagnie);
-  const partie = creerPartie({ ...initial, ...etat, compagnies, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie }, {
+  const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie }, {
     graine: entrees.graine,
     catalogue,
     cadence: entrees.cadence,
@@ -155,8 +153,9 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
 }
 
 /** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; `retraits` : ce que cette version du
- *  jeu ne connaît plus et que le chargement a retiré. */
+ *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; une compagnie sauvegardée y perd le
+ *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). `retraits` : ce que cette version du jeu ne
+ *  connaît plus et que le chargement a retiré, ces profils compris. MyEdO/game#5214 */
 export function rouvrirLaSauvegarde(
   save: SaveGame,
   jeu: JeuOuvert,
@@ -165,8 +164,12 @@ export function rouvrirLaSauvegarde(
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
   const { etat, regles, graine, retraits } = chargerLaSave(save);
+  const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
-  return { ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, etat), graine, retraits };
+  return {
+    ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, { ...etat, compagnies }), graine,
+    retraits: profils.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils }) : retraits,
+  };
 }
 
 /** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que

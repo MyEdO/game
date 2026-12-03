@@ -148,6 +148,19 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.niveauEtBudget'));
   });
 
+  it.each([
+    ['PX fractionnaires', { px: 300.5, argent: { gold: 0, silver: 0, brass: 0 } }],
+    ['PX négatifs', { px: -1, argent: { gold: 0, silver: 0, brass: 0 } }],
+    ['or fractionnaire', { px: 0, argent: { gold: 0.5, silver: 0, brass: 0 } }],
+    ['cuivre négatif', { px: 0, argent: { gold: 0, silver: 0, brass: -2 } }],
+  ])('un budget aux %s se refuse sans consommer d’id', (_cas, b) => {
+    const avant = banc.getState().prochainId;
+    banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), budget: b });
+    const s = banc.getState();
+    expect([s.party, s.prochainId, texteDe(s.journal[s.journal.length - 1])])
+      .toEqual([[], avant, t('party.budgetInvalide', { px: b.px, or: b.argent.gold, argent: b.argent.silver, cuivre: b.argent.brass })]);
+  });
+
   it('une recrue au budget paie ses gages au Statut du niveau atteint, lu sans consommer d’id ; elle reçoit la Richesse de ce niveau plus le reliquat de son argent (LDB 05 l.574-580)', () => {
     const d = brouillon('4e', 'chasseur');
     const engage: HerosEngage = { brouillon: d, id: 'n3', plan: PLAN, budget: budget(5) };

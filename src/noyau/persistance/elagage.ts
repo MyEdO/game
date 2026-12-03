@@ -23,17 +23,25 @@ import type { Compagnie } from '../etat';
 import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
 
 /** Les compagnies persistées `compagnies`, chacune sans le pilotage dont le profil est absent de `profils`, la
- *  configuration du jeu qui ouvre la partie. MyEdO/game#5214 */
-export const sansPilotageInconnu = (compagnies: readonly Compagnie[], profils: ProfilsDeCompagnie): Compagnie[] =>
-  compagnies.map(({ pilotage, ...c }) => (pilotage && Object.keys(profils).includes(pilotage.profil) ? { ...c, pilotage } : c));
+ *  configuration du jeu qui ouvre la partie, et les ids de ces profils retirés (`profils`, sans doublon).
+ *  MyEdO/game#5214 */
+export function sansPilotageInconnu(compagnies: readonly Compagnie[], profils: ProfilsDeCompagnie): { compagnies: Compagnie[]; profils: string[] } {
+  const connu = (profil: string) => Object.keys(profils).includes(profil);
+  return {
+    compagnies: compagnies.map(({ pilotage, ...c }) => (pilotage && connu(pilotage.profil) ? { ...c, pilotage } : c)),
+    profils: [...new Set(compagnies.flatMap((c) => (c.pilotage && !connu(c.pilotage.profil) ? [c.pilotage.profil] : [])))],
+  };
+}
 
 /** Les ids retirés d'un document : surcharges de règles refusées, États portés inconnus, Cibles inconnues de Traits
- *  psychologiques retirés, entrées de dataset inconnues par dataset (sans doublon). */
+ *  psychologiques retirés, entrées de dataset inconnues par dataset, profils de compagnie inconnus dont le pilotage est
+ *  retiré (`sansPilotageInconnu`), chaque liste sans doublon. */
 export interface RetraitsDElagage {
   regles: string[];
   etats: string[];
   groupes: string[];
   entrees: Partial<Record<DatasetAEntree, string[]>>;
+  profils: string[];
 }
 
 /** Les champs du combattant qui portent l'id d'une entrée de dataset, et ce dataset. */
@@ -75,7 +83,7 @@ export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly
   const porteurs = (entree.porteurs ?? []).map((p, i) =>
     sansLesChamps(sansCiblesPsyInconnues(etatsPortesInconnus([p]).length ? { ...p, conditions: (p.conditions ?? []).filter((x) => !etats.includes(x.id)) } : p), inconnus[i]),
   );
-  return { regles, porteurs, retraits: { regles: reglesRefusees, etats, groupes, entrees } };
+  return { regles, porteurs, retraits: { regles: reglesRefusees, etats, groupes, entrees, profils: [] } };
 }
 
 /** Les retraits relus de `v`, un témoin venu d'un stockage : chaque liste réduite à ses chaînes ; `null` si `v` n'est
@@ -86,7 +94,7 @@ export function lireLesRetraits(v: unknown): RetraitsDElagage | null {
   const entrees = (r.entrees !== null && typeof r.entrees === 'object' ? r.entrees : {}) as Partial<Record<DatasetAEntree, unknown>>;
   return {
     regles: lesChaines(r.regles), etats: lesChaines(r.etats), groupes: lesChaines(r.groupes),
-    entrees: tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, lesChaines(entrees[cle])])),
+    entrees: tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, lesChaines(entrees[cle])])), profils: lesChaines(r.profils),
   };
 }
 
@@ -97,11 +105,13 @@ export function cumulerLesRetraits(a: RetraitsDElagage | null, b: RetraitsDElaga
   return {
     regles: union(a.regles, b.regles), etats: union(a.etats, b.etats), groupes: union(a.groupes, b.groupes),
     entrees: tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, [...(a.entrees[cle] ?? []), ...(b.entrees[cle] ?? [])]])),
+    profils: union(a.profils, b.profils),
   };
 }
 
 /** Rien n'a été retiré. */
-export const rienDElague = (r: RetraitsDElagage): boolean => r.regles.length === 0 && r.etats.length === 0 && r.groupes.length === 0 && Object.keys(r.entrees).length === 0;
+export const rienDElague = (r: RetraitsDElagage): boolean =>
+  r.regles.length === 0 && r.etats.length === 0 && r.groupes.length === 0 && Object.keys(r.entrees).length === 0 && r.profils.length === 0;
 
 /** Le nom au joueur du catalogue `cle`, celui du type d'entité dont l'espace est porté par ce dataset (`TYPES`, `DATASET_DE_L_ESPACE`). */
 const nomDuCatalogue = (cle: DatasetAEntree): string =>
@@ -114,5 +124,6 @@ export function nommerLesRetraits(r: RetraitsDElagage): string {
     ...(r.etats.length ? [t('elagage.etats', { ids: r.etats.join(', ') })] : []),
     ...(r.groupes.length ? [t('elagage.groupes', { ids: r.groupes.join(', ') })] : []),
     ...DATASETS_A_ENTREE.flatMap((cle) => (r.entrees[cle]?.length ? [t('elagage.entrees', { catalogues: nomDuCatalogue(cle), ids: r.entrees[cle].join(', ') })] : [])),
+    ...(r.profils.length ? [t('elagage.profils', { ids: r.profils.join(', ') })] : []),
   ].join(' ; ');
 }

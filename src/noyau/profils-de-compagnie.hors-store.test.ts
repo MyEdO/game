@@ -9,9 +9,10 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { compagnieParId } from './compagnies';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { sansPilotageInconnu } from './persistance/elagage';
+import { nommerLesRetraits } from './persistance/elagage';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-import { ouvrirAuGroupe, type JeuOuvert } from '../hote/partie';
+import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
+import { formulaSchema } from '../data/schemas/grammaire/valeurs';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
@@ -32,10 +33,13 @@ const CATALOGUE = catalogueDeTest({
 });
 
 const RECRUE: RecrueDuProfil = { carriere: 'chasseur', espece: 'humains-reiklander', plan: 'chasseur', budget: { px: 300, argent: { gold: 1, silver: 0, brass: 0 } } };
-const PROFIL: ProfilDeCompagnie = { effectif: 4, recrues: [RECRUE], periode: 7 * 24 * 60, recompense: { bareme: 'bonus', valeur: 30 } };
+const PROFIL: ProfilDeCompagnie = { effectif: 1, recrues: [RECRUE], periode: 7 * 24 * 60, recompense: { bareme: 'bonus', valeur: 30 } };
 /** La dernière compagnie créée. */
 const derniere = (s: Pick<EtatDeJeu, 'compagnies'>) => s.compagnies[s.compagnies.length - 1];
 const avec = (recrue: Partial<RecrueDuProfil>): ProfilDeCompagnie => ({ ...PROFIL, recrues: [{ ...RECRUE, ...recrue }] });
+/** Le refus du budget `px`, `or`, `argent`, `cuivre` de la recrue chasseur. */
+const budgetRefuse = (px: number, or: number, argent: number, cuivre: number) =>
+  `carrière « chasseur » : ${t('party.budgetInvalide', { px, or, argent, cuivre })}`;
 
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
@@ -47,22 +51,38 @@ describe('la frontière du profil de compagnie', () => {
     ['espèce inconnue', avec({ espece: 'humains-tileens' }), 'espèce inconnue : humains-tileens'],
     ['plan inconnu', avec({ plan: 'chamane' }), 'plan de carrière inconnu : chamane'],
     ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), 'le plan « alchimiste » ne vise pas la carrière « chasseur »'],
-    ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), 'budget négatif pour la carrière « chasseur »'],
-    ['argent négatif', avec({ budget: { px: 0, argent: { gold: 0, silver: 0, brass: -1 } } }), 'budget négatif pour la carrière « chasseur »'],
-    ['période nulle', { ...PROFIL, periode: 0 }, 'période nulle ou négative : 0'],
-    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 60 } }, 'le poste « bonus » exige une valeur entre 25 et 50 PX.'],
+    ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(-1, 0, 0, 0)],
+    ['argent négatif', avec({ budget: { px: 0, argent: { gold: 0, silver: 0, brass: -1 } } }), budgetRefuse(0, 0, 0, -1)],
+    ['PX fractionnaires', avec({ budget: { px: 300.5, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(300.5, 0, 0, 0)],
+    ['or fractionnaire', avec({ budget: { px: 0, argent: { gold: 0.5, silver: 0, brass: 0 } } }), budgetRefuse(0, 0.5, 0, 0)],
+    ['PX non numériques', avec({ budget: { px: NaN, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(NaN, 0, 0, 0)],
+    ['effectif non entier', { ...PROFIL, effectif: 0.5 }, 'effectif hors de 1 à 1 recrues ou non entier : 0.5'],
+    ['effectif nul', { ...PROFIL, effectif: 0 }, 'effectif hors de 1 à 1 recrues ou non entier : 0'],
+    ['effectif négatif', { ...PROFIL, effectif: -3 }, 'effectif hors de 1 à 1 recrues ou non entier : -3'],
+    ['effectif infini', { ...PROFIL, effectif: Infinity }, 'effectif hors de 1 à 1 recrues ou non entier : Infinity'],
+    ['effectif au-delà des recrues', { ...PROFIL, effectif: 2 }, 'effectif hors de 1 à 1 recrues ou non entier : 2'],
+    ['période nulle', { ...PROFIL, periode: 0 }, 'période non entière ou non positive : 0'],
+    ['période non entière', { ...PROFIL, periode: 0.5 }, 'période non entière ou non positive : 0.5'],
+    ['période infinie', { ...PROFIL, periode: Infinity }, 'période non entière ou non positive : Infinity'],
+    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 60 } }, 'le poste « bonus » exige une valeur entière entre 25 et 50 PX.'],
+    ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 30.5 } }, 'le poste « bonus » exige une valeur entière entre 25 et 50 PX.'],
     ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, 'le poste « survie » vaut 50 PX : aucune valeur à choisir.'],
   ] as const)('refuse %s', (_cas, profil, refus) => {
     expect(refusDuProfil(profil, CATALOGUE)).toBe(refus);
   });
 
+  it('le schéma du terme de barème refuse une valeur non entière par le refus du barème', () => {
+    const lu = formulaSchema.safeParse({ bareme: 'bonus', valeur: 30.5 });
+    expect([lu.success, JSON.stringify(lu.error?.issues).includes('le poste « bonus » exige une valeur entière entre 25 et 50 PX.')]).toEqual([false, true]);
+  });
+
   it('l’ouverture de la partie refuse le jeu qui déclare un profil refusé', () => {
     const jeu: JeuOuvert = {
       tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
-      profilsDeCompagnie: { errants: { effectif: 2, recrues: [], periode: -60, recompense: { bareme: 'survie' } } }, composition: { regles: {} },
+      profilsDeCompagnie: { errants: { ...PROFIL, periode: -60 } }, composition: { regles: {} },
     };
     expect(() => ouvrirAuGroupe({ graine: 1, regles: {}, cadence: 'manuel', desFixes: false }, jeu, () => {}))
-      .toThrow('profil de compagnie « errants » refusé : période nulle ou négative : -60');
+      .toThrow('profil de compagnie « errants » refusé : période non entière ou non positive : -60');
   });
 });
 
@@ -85,20 +105,23 @@ describe('le pilotage d’une compagnie', () => {
     expect([s.compagnies, texteDe(s.journal[s.journal.length - 1])]).toEqual([avant, t('compagnie.profilInconnu', { profil: 'inconnu' })]);
   });
 
-  it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact', () => {
+  it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact, et le nomme dans ses retraits', () => {
     const banc = bancPilote();
     banc.getState().creerLaCompagnie('Bande', 'pillards');
-    const { pilotage: _pilotage, ...bande } = derniere(banc.getState());
+    const pilotee = derniere(banc.getState());
+    const { pilotage: _pilotage, ...bande } = pilotee;
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-03T00:00:00Z')), null) as SaveGame;
-    const { etat } = chargerLaSave(lue);
-    expect(compagnieParId(etat, bande.id)?.pilotage?.profil, 'la sauvegarde garde le pilotage').toBe('pillards');
-    expect(sansPilotageInconnu(etat.compagnies, { pillards: PROFIL })).toEqual(etat.compagnies);
-    const jeu: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } };
-    const { partie } = ouvrirAuGroupe({ graine: 1, regles: {}, cadence: 'manuel', desFixes: false }, jeu, () => {}, 0, etat);
-    try {
-      expect(compagnieParId(partie.etat(), bande.id)).toEqual(bande);
-    } finally {
-      partie.fermer();
-    }
+    expect(compagnieParId(chargerLaSave(lue).etat, bande.id)?.pilotage?.profil, 'la sauvegarde garde le pilotage').toBe('pillards');
+    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, composition: { regles: {} } });
+    const lire = (profils: JeuOuvert['profilsDeCompagnie']) => {
+      const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu(profils), () => {});
+      try {
+        return [compagnieParId(partie.etat(), bande.id), retraits && nommerLesRetraits(retraits)];
+      } finally {
+        partie.fermer();
+      }
+    };
+    expect(lire({ pillards: PROFIL }), 'profil déclaré : pilotage gardé, rien de retiré').toEqual([pilotee, null]);
+    expect(lire({})).toEqual([bande, t('elagage.profils', { ids: 'pillards' })]);
   });
 });

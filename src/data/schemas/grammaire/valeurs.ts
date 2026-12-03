@@ -1374,8 +1374,8 @@ export const posteDeRecompenseSchema = enumNomme({
   serieDAventures: "Achever une série d'aventures liées",
 } satisfies Record<PosteDeRecompense, string>);
 
-/** Le terme « poste du barème » : `valeur` exigée dans la fourchette d'un poste qui en a une, refusée sur un poste fixe. */
-const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().int().optional() }).superRefine((t, ctx) => {
+/** Le terme « poste du barème », jugé par `refusDuTermeDeBareme`. */
+const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().optional() }).superRefine((t, ctx) => {
   const refus = refusDuTermeDeBareme(t);
   if (refus) ctx.addIssue({ code: 'custom', path: ['valeur'], message: refus });
 }), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });

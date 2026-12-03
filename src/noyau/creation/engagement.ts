@@ -39,6 +39,14 @@ export type InitialisationDuRecrute = {
  *  plan (`porterParLeBudget`). MyEdO/game#5601 */
 export interface BudgetDEngagement { px: number; argent: Money }
 
+/** Ce qui refuse le budget `b` : des PX ou des pièces non entiers ou négatifs ; `null` s'il est admis. MyEdO/game#5214 */
+export function refusDuBudget(b: BudgetDEngagement): string | null {
+  const { px, argent } = b;
+  return [px, argent.gold, argent.silver, argent.brass].every((v) => Number.isInteger(v) && v >= 0)
+    ? null
+    : t('party.budgetInvalide', { px, or: argent.gold, argent: argent.silver, cuivre: argent.brass });
+}
+
 /** Un brouillon de création engagé : l'id du héros qu'il bâtit posé quand le roster du siège le garde (absent : un id
  *  neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`), le plan de carrière qu'il
  *  suit (`Combatant.planDeCarriere`), l'initialisation de sa fiche de recrutement, et le niveau de sa carrière où il
@@ -62,7 +70,8 @@ const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id)
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
  *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
- *  niveau absent de sa carrière, niveau et budget posés ensemble, plan de carrière inconnu ou d'une autre carrière, ou
+ *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
+ *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 */
@@ -77,6 +86,8 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
     return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
   }
   if (h.niveau !== undefined && h.budget) return { refus: t('party.niveauEtBudget') };
+  const refusB = h.budget ? refusDuBudget(h.budget) : null;
+  if (refusB) return { refus: refusB };
   if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, catalogueDuProcessus())?.carriere.id !== h.brouillon.careerId) {
     return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: careerLabelFor({ career: h.brouillon.careerId }) }) };
   }

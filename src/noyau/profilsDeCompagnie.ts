@@ -6,7 +6,7 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
-import type { BudgetDEngagement } from './creation/engagement';
+import { refusDuBudget, type BudgetDEngagement } from './creation/engagement';
 import type { IdDeProfil } from './designations';
 
 /** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
@@ -30,8 +30,8 @@ export interface ProfilDeCompagnie {
 /** Les profils de compagnie que le jeu déclare, par id. */
 export type ProfilsDeCompagnie = Readonly<Record<IdDeProfil, ProfilDeCompagnie>>;
 
-/** Ce qui refuse la recrue `r` sous `cat` : carrière, espèce ou plan inconnus, plan d'une autre carrière, budget négatif ;
- *  `null` si elle est admise. */
+/** Ce qui refuse la recrue `r` sous `cat` : carrière, espèce ou plan inconnus, plan d'une autre carrière, budget refusé
+ *  (`refusDuBudget`) ; `null` si elle est admise. */
 function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
   if (!entreeDe('careers', r.carriere, cat)) return `carrière inconnue : ${r.carriere}`;
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return `espèce inconnue : ${r.espece}`;
@@ -40,14 +40,16 @@ function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
     if (!plan) return `plan de carrière inconnu : ${r.plan}`;
     if (plan.carriere.id !== r.carriere) return `le plan « ${r.plan} » ne vise pas la carrière « ${r.carriere} »`;
   }
-  const { px, argent } = r.budget;
-  return [px, argent.gold, argent.silver, argent.brass].some((v) => v < 0) ? `budget négatif pour la carrière « ${r.carriere} »` : null;
+  const refus = refusDuBudget(r.budget);
+  return refus === null ? null : `carrière « ${r.carriere} » : ${refus}`;
 }
 
-/** Ce qui refuse le profil `p` sous `cat` : une recrue refusée (`refusDeLaRecrue`), une période nulle ou négative, ou un
- *  terme de récompense refusé (`refusDuTermeDeBareme`) ; `null` s'il est admis. */
+/** Ce qui refuse le profil `p` sous `cat` : une recrue refusée (`refusDeLaRecrue`), un effectif non entier, nul ou
+ *  au-delà de ses recrues, chacune une place, une période non entière ou non positive, ou un terme de récompense refusé
+ *  (`refusDuTermeDeBareme`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie, cat: Catalogue): string | null {
   return p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null)
-    ?? (p.periode > 0 ? null : `période nulle ou négative : ${p.periode}`)
+    ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : `effectif hors de 1 à ${p.recrues.length} recrues ou non entier : ${p.effectif}`)
+    ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : `période non entière ou non positive : ${p.periode}`)
     ?? refusDuTermeDeBareme(p.recompense);
 }

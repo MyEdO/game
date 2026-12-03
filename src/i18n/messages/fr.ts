@@ -1342,6 +1342,7 @@ export const fr = {
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
   'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
   'party.niveauEtBudget': 'Un héros s’engage à un niveau ou par un budget, pas les deux.',
+  'party.budgetInvalide': 'Un budget se compte en PX et en pièces entiers et positifs : {px} PX, {or} CO, {argent} pistoles, {cuivre} sous.',
   'party.planHorsCarriere': 'Aucun plan de carrière « {plan} » ne vise la carrière « {carriere} ».',
   'party.back.menu': '← Menu',
   'party.back.quit': '← Quitter',
@@ -1479,6 +1480,7 @@ export const fr = {
   'elagage.etats': 'États {ids}',
   'elagage.groupes': 'Traits psychologiques envers {ids}',
   'elagage.entrees': '{catalogues} {ids}',
+  'elagage.profils': 'profils de compagnie {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
