@@ -42,15 +42,17 @@ import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { sceneDuRegistre } from './monde/registreDesScenes';
+import type { Scene } from './monde/scene';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou marcher par la route `route` vers le lieu `vers`. */
 export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu) : sa minute de départ
  *  (`depart`), ses heures de marche pour la route entière (`heures`) et ses heures de route par jour (`H`), lues au devis
- *  du départ (plan § 3.13) ; sa position reste `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour { route: IdDeRoute; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number }
+ *  du départ, et la minute d'où ses croisements restent à confronter (`aConfronterDepuis`) : son départ, la fin du tour
+ *  d'une rencontre en chemin qui l'a confrontée, la minute de cette rencontre quand il rebrousse chemin (plan § 3.13) ; sa
+ *  position reste `Compagnie.position`, `null` en route. */
+export interface TrajetDuTour { route: IdDeRoute; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number }
 
 /** Où se tient une rencontre du tour : à un lieu, ou sur une route (plan § 3.13). */
 export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
@@ -82,18 +84,19 @@ const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCampagne =>
   ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, trajets: {}, rencontres: [] });
 
-/** Ce qui refuse le réglage `r` sur la carte de `s` : une durée non entière ou nulle, la scène d'un lieu ou, sur une carte
- *  qui a des routes, la scène de route, qui manque au registre des scènes (`sceneDuRegistre`) ou ne porte pas la rencontre
- *  du réglage à ancre `adversaire` ; `null` s'il est admis. */
-export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap'>): string | null {
+/** Ce qui refuse le réglage `r` sur la carte de `s` et les scènes de la partie (`sceneDe`) : une durée non entière ou
+ *  nulle, la scène d'un lieu ou, sur une carte qui a des routes, la scène de route, qui manque aux scènes de la partie ou
+ *  ne porte pas la rencontre du réglage à ancre `adversaire` ; `null` s'il est admis. Jugé à l'ouverture d'une partie
+ *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
+export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap'>, sceneDe: (id: string) => Scene | undefined): string | null {
   if (!Number.isInteger(r.duree) || r.duree <= 0) return t('tour.reglage.duree', { duree: r.duree });
-  const deRoute = s.worldMap?.routes.length ? sceneDuRegistre(r.sceneDeRoute) : null;
+  const deRoute = s.worldMap?.routes.length ? sceneDe(r.sceneDeRoute) : null;
   if (deRoute === undefined) return t('tour.reglage.sceneDeRouteAbsente', { scene: r.sceneDeRoute });
   if (deRoute && !deRoute.encounters?.some((e) => e.id === r.rencontre && e.adversaire !== undefined)) {
     return t('tour.reglage.routeSansRencontre', { scene: r.sceneDeRoute, rencontre: r.rencontre });
   }
   for (const lieu of s.worldMap?.places ?? []) {
-    const doc = sceneDuRegistre(lieu.scene.id);
+    const doc = sceneDe(lieu.scene.id);
     if (!doc) return t('tour.reglage.sceneAbsente', { lieu: lieu.label, scene: lieu.scene.id });
     if (!doc.encounters?.some((e) => e.id === r.rencontre && e.adversaire !== undefined)) {
       return t('tour.reglage.sansRencontre', { lieu: lieu.label, scene: lieu.scene.id, rencontre: r.rencontre });
@@ -306,13 +309,14 @@ function minuteDeMarche(heures: number, H: number): number {
 const partFaite = (tr: TrajetDuTour, t: number): number =>
   1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
 
-/** La minute où les trajets `a` et `b`, sur la même route en sens inverse, se croisent dans le tour de `debut` à `fin` :
- *  la première minute après `debut`, au plus `fin` et avant chacune des deux arrivées, où leurs parts faites
- *  (`partFaite`) font la route entière ; `null` sans croisement dans le tour. PUR. */
-function croisement(a: TrajetDuTour, b: TrajetDuTour, debut: number, fin: number): number | null {
-  if (a.route !== b.route || memeLieu(a.depuis, b.depuis)) return null;
+/** La minute où les trajets `a` et `b`, sur la même route en sens inverse (lieux de départ distincts, l'établissement
+ *  ignoré), se croisent avant la fin du tour `fin` : la première minute après celle d'où tous deux restent à confronter
+ *  (`aConfronterDepuis`, la plus tardive des deux), au plus `fin` et avant chacune des deux arrivées, où leurs parts
+ *  faites (`partFaite`) font la route entière ; `null` sans croisement à confronter. PUR. */
+function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | null {
+  if (a.route !== b.route || a.depuis.lieu === b.depuis.lieu) return null;
   const croises = (t: number) => partFaite(a, t) + partFaite(b, t) >= 1 - 1e-9;
-  let [bas, haut] = [debut, Math.min(fin, a.arrivee - 1, b.arrivee - 1)];
+  let [bas, haut] = [Math.max(a.aConfronterDepuis, b.aConfronterDepuis), Math.min(fin, a.arrivee - 1, b.arrivee - 1)];
   if (haut <= bas || croises(bas) || !croises(haut)) return null;
   while (haut - bas > 1) {
     const milieu = Math.floor((bas + haut) / 2);
@@ -322,14 +326,18 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, debut: number, fin: number
   return haut;
 }
 
-/** Les croisements du tour de `s` entre les compagnies `ids`, hostiles deux à deux (`hostilite`) : leurs minutes. PUR. */
+/** La fin du tour de `s` : son début et la durée du réglage. */
+const finDuTour = (s: Jeu): number => s.tourDeCampagne!.debut + s.reglageDuTour!.duree;
+
+/** Les croisements à confronter au tour de `s` entre les compagnies `ids`, hostiles deux à deux (`hostilite`) : leurs
+ *  minutes. PUR. */
 function croisementsEntre(s: Jeu, ids: readonly IdDeCompagnie[]): number[] {
-  const { trajets, debut } = s.tourDeCampagne!;
-  const fin = debut + s.reglageDuTour!.duree;
+  const { trajets } = s.tourDeCampagne!;
+  const fin = finDuTour(s);
   const hostiles = hostilite(s);
   return ids.flatMap((a, i) => ids.slice(i + 1).flatMap((b) => {
     const [ta, tb] = [trajets[a], trajets[b]];
-    const m = ta && tb && hostiles(compagnieParId(s, a)!, compagnieParId(s, b)!) ? croisement(ta, tb, debut, fin) : null;
+    const m = ta && tb && hostiles(compagnieParId(s, a)!, compagnieParId(s, b)!) ? croisement(ta, tb, fin) : null;
     return m === null ? [] : [m];
   }));
 }
@@ -361,8 +369,8 @@ function nomDuLieuDe(s: Pick<Jeu, 'worldMap'>, r: OuDeLaRencontre): string {
   const ou = designeOu(s, r);
   return 'lieu' in ou ? ou.lieu.nom : t('rf.lieuRoute', { from: ou.route[0].nom, to: ou.route[1].nom });
 }
-/** Où se tient la rencontre `r`, sans ses camps. */
-const ouDe = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' in r ? { lieu: r.lieu } : { route: r.route });
+/** Où se tient la rencontre `r`, sans ses camps ni rien d'autre : la rencontre du tour, son rapport (`RapportDeRencontre`). */
+export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' in r ? { lieu: r.lieu } : { route: r.route });
 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
 const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
@@ -403,7 +411,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const { kmh, hours: H } = garanti(marche.devis, id, 'devis de la marche ordonnée');
     const heures = route.km / kmh;
     const arrivee = debut + minuteDeMarche(heures, H);
-    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee } } }));
+    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut } } }));
     deplacer(get, set, id, null);
     journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), arrivee });
   }
@@ -487,7 +495,7 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
   const compagnies = compagniesDe(rencontre).map((id) => garanti(compagnieParId(partie, id), id, 'compagnie de la rencontre'));
   const membres = membresDe(compagnies);
   return {
-    ...ouDe(rencontre), numero: tour.numero, issue, compagnies,
+    ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies,
     possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
   };
 }
@@ -563,30 +571,32 @@ function prendreLeLieu(get: Get, set: Set, r: RencontreDuTour & { lieu: RefDeLie
   if (faction !== undefined && tenuParLeVaincu) passerALaFaction(get, set, r.lieu, faction);
 }
 
-/** Les survivants du camp vaincu de la rencontre en chemin `r` à l'issue `issue` rebroussent chemin, valeur maison du
- *  tour, plan § 3.13 : chaque trajet vaincu d'une compagnie à membre vivant garde `depart` et `heures`, échange `depuis` et
- *  `vers`, et arrive à la minute où ses heures marchées atteignent le double de celles marchées jusqu'à la minute de la
- *  rencontre (`minuteDeMarche`), le premier croisement de ses compagnies (`croisementsEntre`) ; le vainqueur poursuit sa
- *  marche, une impasse aussi. */
-function rebrousserChemin(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeRencontre['issue']): void {
-  const camps = vainqueurEtVaincu(r, issue);
-  if (!camps) return;
+/** L'après de la rencontre en chemin `r` à l'issue `issue`, plan § 3.13 : chaque trajet de ses compagnies reste à
+ *  confronter depuis la fin du tour (`aConfronterDepuis`) ; les survivants du camp vaincu rebroussent chemin, valeur maison
+ *  du tour : chaque trajet vaincu d'une compagnie à membre vivant garde `depart` et `heures`, échange `depuis` et `vers`,
+ *  arrive à la minute où ses heures marchées atteignent le double de celles marchées jusqu'à la minute `m` de la rencontre
+ *  (`minuteDeMarche`), le premier croisement de ses compagnies (`croisementsEntre`), et reste à confronter depuis `m` ; le
+ *  vainqueur poursuit sa marche, une impasse aussi. */
+function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeRencontre['issue']): void {
   const s = get();
   const m = Math.min(...croisementsEntre(s, compagniesDe(r)));
   const { trajets } = s.tourDeCampagne!;
-  const rebroussent = camps[1].flatMap((id): [IdDeCompagnie, TrajetDuTour][] => {
+  const fin = finDuTour(s);
+  const vaincus = vainqueurEtVaincu(r, issue)?.[1] ?? [];
+  const apres = compagniesDe(r).flatMap((id): [IdDeCompagnie, TrajetDuTour][] => {
     const tr = trajets[id];
-    if (!tr || !aUnMembreVivant(s, id)) return [];
+    if (!tr) return [];
+    if (!vaincus.includes(id) || !aUnMembreVivant(s, id)) return [[id, { ...tr, aConfronterDepuis: fin }]];
     const w = heuresMarchees(m - tr.depart, tr.H);
-    return [[id, { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H) }]];
+    return [[id, { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
   });
-  avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(rebroussent) } }));
+  avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }
 
 /** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la
  *  réserve de ses compagnies (jamais leur position ni leur faction) et les possessions de leurs membres remplacées, le
  *  compteur d'ids avancé au-delà des ids portés (`marquerLesIdsPortes`), son journal ajouté, son issue journalisée, la
- *  retraite du vaincu d'une rencontre en chemin (`rebrousserChemin`), la rencontre retirée, la prise du lieu d'une
+ *  après d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une
  *  rencontre de lieu (`prendreLeLieu` ; aucune prise sur une route), puis la clôture du tour quand aucune n'attend plus.
  *  Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu. */
 export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): string | null {
@@ -603,7 +613,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
   const vainqueurs = rapport.issue === 'impasse' ? null : rencontre.camps[rapport.issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
   journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs });
-  if ('route' in rencontre) rebrousserChemin(get, set, rencontre, rapport.issue);
+  if ('route' in rencontre) apresLaRencontreEnChemin(get, set, rencontre, rapport.issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) prendreLeLieu(get, set, rencontre, rapport.issue);
   if (!get().tourDeCampagne!.rencontres.length) cloreLeTour(get, set);

@@ -689,6 +689,7 @@ export {
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export {
   gesteDeResoudreLeTour,
+  ouDeLaRencontre,
   partieDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,

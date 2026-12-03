@@ -376,7 +376,7 @@ export interface DevisDeTrajet {
 /** Devis d'un départ des `voyageurs` sur `route` depuis `fromId` en `mode` : le groupe (`'groupe'`), son effectif
  *  `party`, la marche déjà faite du jour (`hoursTravelledToday`) et sa coque de descente (`coqueDeDescente`) ; ou
  *  l'effectif d'une compagnie du tour de campagne, partie au début de son jour, passagère : la coque du groupe ne lui sert
- *  jamais (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.14). SOURCE UNIQUE de `partirEnVoyage`, de
+ *  jamais, aucun passage ne lui est payant (`passage` à `null`) (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.14). SOURCE UNIQUE de `partirEnVoyage`, de
  *  `refusDeDepart`, de l'estimation de la carte du monde (#3059) et du départ d'une compagnie au tour de campagne
  *  (`tourDeCampagne.ts`, MyEdO/game#5753, #5585). PUR. */
 export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 'groupe' | Combatant[], route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
@@ -400,7 +400,7 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const enRoute = marcheurs.filter((h) => !h.dead && !h.outOfRencontre);
-  const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
+  const passagePayant = groupe && mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';

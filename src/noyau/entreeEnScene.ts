@@ -24,7 +24,7 @@ import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
-import { refusDesCompagniesDeDepart } from './tourDeCampagne';
+import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { avecLaPosition } from './compagnies';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -107,6 +107,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
       const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${refusDesCompagnies}`);
+      const { reglageDuTour } = get();
+      const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null }, (id) => scenes.find((s) => s.id === id));
+      if (refusDuReglage) throw new Error(`chargerLeProjet : ${refusDuReglage}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);

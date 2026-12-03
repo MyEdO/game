@@ -270,8 +270,9 @@ inverse échangent leurs lieux sans se voir.
   (`attitudeEnvers`) sur la même route en sens inverse se croisent à la première minute où leurs deux parts font la
   route entière. Il compte s'il tombe après la minute d'où les deux trajets restent à confronter, au plus à
   `debut + duree`, et avant chacune des deux arrivées. Chaque trajet porte cette minute (`aConfronterDepuis`) : son
-  départ, puis la fin du tour à chaque clôture qui l'a confronté ; la retraite d'un vaincu la pose à la minute de la
-  rencontre. Un croisement qui naît d'une retraite (le vaincu qui rebrousse croise une compagnie hostile qui le suivait)
+  départ, puis, au rendu d'une rencontre en chemin où il est engagé, la fin du tour (une impasse ne rejoue pas le même
+  croisement) ; la retraite d'un vaincu la pose à la minute de la rencontre. Un trajet qu'aucune rencontre n'a engagé
+  garde son départ. Un croisement qui naît d'une retraite (le vaincu qui rebrousse croise une compagnie hostile qui le suivait)
   se lit donc à la clôture suivante, à sa minute ; aucun n'est perdu. Deux trajets vont en sens inverse quand leurs
   lieux de départ (`depuis.lieu`, l'établissement ignoré) diffèrent. Tout trajet présent à la clôture a `depart ≤ debut < arrivee` (départs au seul `debut`, arrivées échues
   effacées à chaque clôture) : un croisement ne tombe que pendant que les deux marchent.
@@ -319,6 +320,50 @@ laisse la moitié de la carte hors d'atteinte.
 - **La marche du § 3.13** vaut pour la barge : `H` est les heures de route du devis (`DevisDeTrajet.hours`, la cadence
   standard pour un véhicule), portées par le trajet avec ses `heures` ; une rencontre en chemin sur une route fluviale
   se joue sur la même scène de route.
+
+### 3.15 Le temps passe sur les compagnies au monde (lot P2, #5585)
+
+Mesure du 2026-12-03 (dix tours de Chroniques à la graine 1, sonde du lecteur) : un membre d'une compagnie de l'IA ne
+regagne jamais une Blessure ni ne perd un État entre deux tours. `reserveSoumiseALEntretien`
+(`src/noyau/compagnies.ts:99`) n'en retient que les membres logés (`lieu`, `sejoursPasses`), et rien ne loge une
+compagnie de l'IA. Au tour 5, les trois membres de `compagnie-3` entrent Inconscients à Tahme et perdent en un round ;
+le même combat se rejoue ensuite à chaque tour.
+
+- **La classe** : un membre vivant d'une compagnie au monde, c'est-à-dire posée (`position`) ou en route (un trajet du
+  tour, `position` nulle), hors compagnie du groupe. Il est soumis à l'entretien (`reserveSoumiseALEntretien`), logé ou
+  non : la source s'étend, et chacun de ses lecteurs le voit, `porteurParId` compris (porteur d'un Test différé ou d'un
+  jet). Un membre non logé d'une compagnie au monde n'est jamais écarté de la journée (filtre de `upkeep.ts:384-386`).
+- **Les Rounds écoulés hors combat** (`jouerLEntretienDesRoundsEcoules`) jouent, avec le groupe et les fiches gardées,
+  toute la réserve soumise à l'entretien : l'Hémorragique, l'agonie et la mort (AA 07 l.5-7 ; LDB 18 l.15, l.34) ne
+  sautent plus un réserviste, logé ou en compagnie au monde. `porteurDesRounds` le lit par `porteurParId`.
+- **Le jour** est celui d'un réserviste (`journeeDuHeros`) : son sac, l'eau du pays, maladies et convalescence ; ses
+  Tests différés sont ceux d'un héros de réserve, joués d'office dans l'appel (`estReservisteHorsGroupe`,
+  `src/noyau/sieges.ts:287`).
+- **Le garde-manger d'une compagnie au monde**, règle optionnelle maison `compagnies-vivent-sur-le-pays` (activée par
+  défaut, révisable) : un membre d'une compagnie au monde hors du groupe a, chaque jour, le repas que le pays fournit à
+  une compagnie (au même titre que `eauDuPays`). Le RAW définit la Faim (LDB 18 l.336-342) et la cueillette (LDB 09
+  l.558-560), mais le monde ne porte encore ni provisions ni cueillette de compagnie : cette lacune tombe avec la
+  logistique des compagnies (allure, fatigue de voyage et vivres, suite de #5585), et la règle avec elle. Désactivée,
+  la compagnie mange son sac.
+- **La nuit** : une compagnie au monde dort où elle est. Chaque aube franchie, un membre non logé d'une compagnie au
+  monde passe la nuit d'un dormeur à la belle étoile (`nuitDuDormeur`, LDB 18 l.296), comme le groupe qui campe ; le
+  membre logé garde la nuit de son logement (`couchage`). Le réserviste non logé de la compagnie du groupe, hors carte,
+  reste sans nuit.
+- **Le déclencheur `onDayStart`** se tire pour toute la réserve du jour, donc pour ces membres.
+
+### 3.16 Le rejeu et la chronique d'un tour joué par l'hôte (lot P2, #5585)
+
+- **Sans héros au groupe, la vision ne cache rien** : la loi de vision du noyau (`combattantEnVue`,
+  `src/noyau/visionDuGroupe.ts`), que lisent la projection, le pont et l'ASCII, montre tous les combattants quand
+  `party` est vide (la compagnie du groupe vide et hors carte du § 3.11, donc la partie dérivée d'une rencontre, § 3.8).
+  Sans cela, au tour 5, le camp `groupe` entier hors d'action (`visibleFrom`, `src/noyau/visionState.ts:100`) n'a plus
+  d'observateur : les pas du rejeu ne montrent plus les adversaires. Une partie solo a toujours un héros au groupe : son
+  brouillard ne change pas.
+- **La chronique lit les lignes des appels** : `jouerLeTourDeCampagne` rend, avec les rencontres jouées, les lignes de
+  journal de chaque appel du monde (`ResultatDeLAppel.journal`), dans l'ordre : l'appel du tour, chaque
+  `rendreLaRencontre`, et les gestes attendus que `jouerJusquAuRepos` joue, recueillis par son écoute. Les faits du tour
+  (`sorte: 'tour'`) y sont tous, écrits par le monde ; la page les garde. Le journal de l'état, plafonné à 40 lignes
+  (`src/noyau/journal.ts:15`) et rempli par les pilotes, n'est pas une source de chronique.
 
 ## 4. Lots (un chantier, `chantier/5753`)
 
@@ -384,3 +429,9 @@ Ronde 1 du diff de P2b (juge neuf, 2026-12-03) : CORRIGER. Un trou du § 3.13 (u
 perdu), corrigé au design par la minute `aConfronterDepuis` de chaque trajet ; deux à corriger (deux compagnies parties
 du même lieu, l'une d'un établissement, prises pour un croisement ; le réglage jamais jugé au lancement d'un projet) et
 trois mineurs (trajets incohérents admis par la save, affirmations non testées, duplication de `ouDe`).
+
+Ronde 1 des § 3.15 et § 3.16 (juge neuf, 2026-12-03) : CORRIGER. La classe oubliait `porteurParId` (un Test différé
+d'un membre non logé perdu en silence) et les compagnies en route (`position` nulle tout le temps du tour) ; les Rounds
+écoulés sautaient tout réserviste, logé compris ; l'exemption de vivres, présentée en lacune, contournait la Faim du
+RAW sans règle taguée ; « partie sans siège » n'avait aucun prédicat (`net` d'une partie solo identique), d'où
+`party` vide dans la loi de vision ; la chronique devait recueillir les gestes attendus. Réécrits ci-dessus.

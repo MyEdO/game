@@ -8,7 +8,7 @@
  */
 import {
   campaignStart, chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
-  cumulerLesRetraits, premierTour, refusDesCompagniesDeDepart, refusDuProfil, refusDuReglageDuTour, sansPilotageInconnu,
+  cumulerLesRetraits, premierTour, refusDesCompagniesDeDepart, refusDuProfil, refusDuReglageDuTour, sansPilotageInconnu, sceneDuRegistre,
   type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type Money, type PrefValue, type ProfilsDeCompagnie, type ReglageDuTour, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
@@ -163,7 +163,7 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
     partie.fermer();
     throw new ErreurDeGeste('validation', `profil de compagnie « ${id} » refusé : ${refus}`);
   }
-  const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, partie.etat());
+  const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, partie.etat(), sceneDuRegistre);
   if (refusDuReglage) {
     partie.fermer();
     throw new ErreurDeGeste('validation', `réglage du tour refusé : ${refusDuReglage}`);

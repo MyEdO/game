@@ -6,7 +6,7 @@
  * branchée à la sortie.
  */
 import {
-  desFixes, effectifDeLaCompagnie, gesteDeResoudreLeTour, partieDeLaRencontre, placeById, rapportDeLaRencontre, sceneDuRegistre, snapshotSave,
+  desFixes, effectifDeLaCompagnie, gesteDeResoudreLeTour, ouDeLaRencontre, partieDeLaRencontre, placeById, rapportDeLaRencontre, sceneDuRegistre, snapshotSave,
   type AdversaireDuCombat, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type ResultatDeLAppel,
 } from '../noyau/index';
 import { jouerLeCombat, type IssueDuCombat } from './combat';
@@ -59,7 +59,7 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
   const rendu = o.partie.rendreLaRencontre(rapport);
   if (rendu.issue === 'refusee') throw new ErreurDeGeste('regle', `rapport refusé : ${rendu.refus}`);
   jouerJusquAuRepos(o, [rendu]);
-  return { ...('lieu' in rapport ? { lieu: rapport.lieu } : { route: rapport.route }), combat, rapport };
+  return { ...ouDeLaRencontre(rapport), combat, rapport };
 }
 
 /**
