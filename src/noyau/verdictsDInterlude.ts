@@ -877,6 +877,13 @@ export interface DevisDeCloture {
   reprise: number;
 }
 
+/** La période d'un interlude de `weeks` semaines ouvert à `gameTime` : son repos en jours, et l'heure de la reprise.
+ *  PUR. CRB 038 l.214 */
+export const periodeDeLInterlude = (gameTime: number, weeks: number): { jours: number; reprise: number } => {
+  const jours = weeks * joursParSemaine();
+  return { jours, reprise: aubeApresNuits(gameTime, jours) };
+};
+
 /** Le devis de clôture de l'interlude ouvert, ou `null` hors interlude. Devoirs du rang (`devoirsDuPouvoir` du modèle),
  *  sommes remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; le gaspillage, toutes les
  *  bourses du groupe. LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 */
@@ -892,7 +899,6 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
     const piece = !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h).tier, 1).unite, 1)) : 0;
     return { heroId: h.id, brass: st.revenueBrass + (st.retraitsBrass ?? 0) + piece };
   }).filter((r) => r.brass > 0);
-  const jours = itl.weeks * joursParSemaine();
   return {
     gaspillages,
     gaspille: gaspillages.reduce((n, g) => n + g.brass, 0),
@@ -911,8 +917,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
     lots: participants
       .filter((h) => (itl.perHero[h.id].closeOps ?? []).length > 0)
       .map((h) => ({ heroId: h.id, lots: itl.perHero[h.id].closeOps! })),
-    jours,
-    reprise: aubeApresNuits(s.gameTime, jours),
+    ...periodeDeLInterlude(s.gameTime, itl.weeks),
   };
 }
 

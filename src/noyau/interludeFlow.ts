@@ -4,7 +4,8 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
-import { positionDuGroupe } from './compagnies';
+import { membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
@@ -27,6 +28,8 @@ import { payWithAllocation, soloPayer, creditBourse, debitBourse, refusDeBourse 
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
+import { reglerLesGages } from './gages';
+import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -36,7 +39,7 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -260,14 +263,17 @@ export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude' | 'party'>
 export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const motif = motifDeLInterludeClos(get());
   if (motif) return void (motif === 'if.inCombat' && get().ecrireAuJournal(ligneDeTexte(msg(motif))));
-  const party = get().party.filter((h) => !h.dead);
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.openBanner', { n: w, s: w > 1 ? 's' : '' }))];
+  lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(get().gameTime, w).reprise))); // CRB 044 l.25 ; CRB 101 l.13
+  const party = get().party.filter((h) => !h.dead);
   // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure »
   // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
-  for (const h of party) if (modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max) lines.push(...applyHealWounds(h, h.wounds.max - h.wounds.current)); // CRB 044 l.19
+  const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
+  for (const h of blesses) lines.push(...applyHealWounds(h, h.wounds.max - h.wounds.current)); // CRB 044 l.19 ; CRB 101 l.17
+  set({ compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   for (const o of get().pendingOrders ?? []) {
