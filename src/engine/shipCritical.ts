@@ -35,6 +35,8 @@ import {
   type ShipCritSet, type ShipCritKey, type ShipCrewHit, type CrewTarget, type ShipCritEntry,
 } from '../data/schemas/catalogue/shipCriticals';
 import { t, type MsgKey } from '../i18n';
+import { garanti } from '../lib/garanti';
+import type { CodexTarget } from './ruleRefs';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 
@@ -69,23 +71,27 @@ export function optsDeCritiqueDeCoque(
 
 /** Catégorie Codex EXACTE d'une rangée de Critique de coque, par jeu × Localisation : celle de la niche
  *  `tables.<Localisation>` du fichier du jeu (`categorieDeLaNiche`) — jumelle de `critEntryCodexCategory`
- *  (`critical.ts`). Une Localisation absente du jeu n'a pas de fiche (`undefined`), et l'enjeu replie alors
- *  sur le foyer du `kind` (jamais un nom inventé). */
-export function shipCritEntryCodexCategory(set: ShipCritSet, location: ShipCritKey): string | undefined {
-  return categorieDeLaNiche(set.fichier, suiteAvecPas('tables', { champ: location }));
+ *  (`critical.ts`). Une Localisation sans fiche au Codex est une anomalie levée (`garanti`), jamais un nom
+ *  inventé ni un repli. */
+export function shipCritEntryCodexCategory(set: ShipCritSet, location: ShipCritKey): string {
+  return garanti(categorieDeLaNiche(set.fichier, suiteAvecPas('tables', { champ: location })), `${set.id}.${location}`, 'catégorie Codex des rangées de la table de Critique de coque');
 }
 
 /** MDG 13 l.763 ; MSRC 07 l.78/82/86/94 */
-function coupDeRangee(hit: ShipCrewHit | undefined, set: ShipCritSet, location: ShipCritKey, entryId: string, cat: Catalogue): ShipCrewHit | undefined {
+function coupDeRangee(hit: ShipCrewHit | undefined, rangee: CodexTarget, cat: Catalogue): ShipCrewHit | undefined {
   if (!hit?.test) return hit;
-  const enjeu = combatStakeRef('bateau-coup-equipage', { entryId, entryCategory: shipCritEntryCodexCategory(set, location) }, cat);
+  const enjeu = combatStakeRef('bateau-coup-equipage', { entryId: rangee.id, entryCategory: rangee.category }, cat);
   return { ...hit, test: { ...hit.test, test: poserEnjeu(hit.test.test, enjeu) } };
 }
 
+/** Un Critique de coque tel que le journal le dit : sa Localisation et sa rangée désignée au Codex dans la table du
+ *  jeu qui l'a tiré (#4574). `eclats` : l'Indice d'Éclats, posé sur le seul Critique dont les Éclats s'appliquent
+ *  (`appliquerCritiqueDeNavire`). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+export interface CritiqueDuNavire { localisation: ShipCritKey; rangee: CodexTarget; eclats?: number }
+
 export interface ShipCriticalResolved {
-  location: ShipCritKey;
-  /** id STABLE du Critique (slug) — pour toute logique/réf ; `label` reste l'affichage. */
-  id: string;
+  /** Sans `eclats` : l'Indice ne se dit que sur l'entrée du Critique dont les Éclats s'appliquent (`appliquerCritiqueDeNavire`). */
+  critique: Omit<CritiqueDuNavire, 'eclats'>;
   label: string;
   /** MDG 13 l.696 ; MSRC 07 l.72-94 */
   roll: number | null;
@@ -100,7 +106,6 @@ export interface ShipCriticalResolved {
   crewHit?: ShipCrewHit;
   /** Effets LONG TERME / narratifs verbatim (réductions de Man/Mouvement, réparations, chutes du gréement). */
   note: string;
-  log: string;
 }
 
 const PREFIXE_CRITIQUE_NAVAL = 'critique-navire';
@@ -110,7 +115,7 @@ export function cleDuCritiqueDeNavire(
   crit: ShipCriticalResolved, set: ShipCritSet | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const jeu = set ?? jeuDesCritiquesMaritimes(cat);
-  return [PREFIXE_CRITIQUE_NAVAL, jeu.id, crit.location, crit.id].join('/');
+  return [PREFIXE_CRITIQUE_NAVAL, jeu.id, crit.critique.localisation, crit.critique.rangee.id].join('/');
 }
 
 function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; improvisee: boolean } | undefined {
@@ -205,28 +210,23 @@ export function rollShipCritical(
   jeu: ShipCritSet | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): ShipCriticalResolved {
   const set: ShipCritSet = jeu ?? jeuDesCritiquesMaritimes(cat);
-  const table = set.tables[location];
+  const table = garanti(set.tables[location], `${set.id}.${location}`, 'table de Critique de coque de la Localisation');
   const roll = set.die ? forcedRoll ?? rollDice(set.die, rng) : null;
-  if (!table) {
-    // La table de Localisation appariée à ce jeu ne produit jamais une Localisation absente du jeu ; garde-fou.
-    return { location, id: 'aucun', label: '—', roll, ops: [], shrapnel: 0, extraHullCrits: 0, note: '', log: t('shipCrit.noTable', { loc: shipLocationLabel(location) }) };
-  }
   if (set.die === null && table.length !== 1) throw new Error(`${set.id}.${location} : un effet certain exige une seule rangée`);
   const entry = structuredClone(roll === null ? table[0] : findTableEntry(table, roll)); // #2097
   // Effets « État » : AUTHORÉS en donnée (`entry.ops`, GameOp) — le résolveur n'a plus aucun couplage nom-d'État.
   const ops: GameOp[] = entry.ops ?? [];
   const extraHullCrits = entry.hullCrits ? tirer(entry.hullCrits, rng) : 0;
+  const rangee: CodexTarget = { category: shipCritEntryCodexCategory(set, location), id: entry.id };
   return {
-    location,
-    id: entry.id,
+    critique: { localisation: location, rangee },
     label: entry.label,
     roll,
     ops,
     shrapnel: entry.shrapnel ?? 0,
     extraHullCrits,
-    crewHit: coupDeRangee(entry.crewHit, set, location, entry.id, cat),
+    crewHit: coupDeRangee(entry.crewHit, rangee, cat),
     note: entry.note,
-    log: t('shipCrit.line', { loc: shipLocationLabel(location), label: entry.label, eclats: entry.shrapnel ? t('shipCrit.fragShrapnel', { n: entry.shrapnel }) : '', extra: extraHullCrits ? t('shipCrit.fragExtraHull', { n: extraHullCrits }) : '' }),
   };
 }
 
@@ -422,7 +422,7 @@ export function appliquerCritiqueDeNavire(
   const exposed = equipageEpargne ? [] : exposedCrew(crew);
   const memoriser = (rangee: ShipCriticalResolved): void => {
     if (set.fichier !== 'ship-criticals.json') return;
-    const entree = set.tables[rangee.location]?.find((candidate) => candidate.id === rangee.id);
+    const entree = set.tables[rangee.critique.localisation]?.find((candidate) => candidate.id === rangee.critique.rangee.id);
     if (!entree) return;
     const cles = hull.critEntriesSuffered ?? [];
     const cle = cleDuCritiqueDeNavire(rangee, set, cat);
@@ -430,7 +430,7 @@ export function appliquerCritiqueDeNavire(
     hull.critEntriesSuffered = [...cles, avecVoileDeSecours ? marquerLaVoileImprovisee(cle) : cle];
   };
   memoriser(crit);
-  lines.push(ligneDeTexte(crit.log));
+  lines.push({ sorte: 'critiqueDeNavire', critique: { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}) } });
   // Effets de coque en `GameOp` : États navals (Voie d'eau / En flammes) ET « Canon perdu » (op
   // `removeShipPoste`, qui démancipe le chef via `crew`). On capte leurs lignes de journal.
   lines.push(...applyOps(hull, crit.ops, { rng, idNeuf, crew, auteurId: auteur, catalogue: cat }));
@@ -466,15 +466,16 @@ export function appliquerCritiqueDeNavire(
     lines.push(...shrapnelLines);
   }
 
-  // Critiques de Coque supplémentaires (1d10…) — résolus sur la Coque (ops seulement, pas de récursion d'Éclats).
+  // Critiques de Coque supplémentaires (1d10…) — résolus sur la Coque (ops seulement, pas de récursion d'Éclats) ;
+  // chacun se dit par sa rangée, suivi de ses États, comme le Critique principal.
   const extraHullCrits: ShipCriticalResolved[] = [];
   for (let i = 0; i < crit.extraHullCrits; i++) {
     const extra = rollShipCritical('coque', rng, undefined, set, cat);
     memoriser(extra);
+    lines.push({ sorte: 'critiqueDeNavire', critique: extra.critique });
     lines.push(...applyOps(hull, extra.ops, { rng, idNeuf, auteurId: auteur, catalogue: cat }));
     extraHullCrits.push(extra);
   }
-  if (extraHullCrits.length) lines.push(ligneDeTexte(t('shipCrit.extraHull', { n: extraHullCrits.length })));
 
-  return { location: crit.location, hullOps: crit.ops, shrapnel, extraHullCrits, ...(crewHitOut ? { crewHit: crewHitOut } : {}), lines };
+  return { location: crit.critique.localisation, hullOps: crit.ops, shrapnel, extraHullCrits, ...(crewHitOut ? { crewHit: crewHitOut } : {}), lines };
 }

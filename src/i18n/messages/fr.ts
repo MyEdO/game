@@ -4048,13 +4048,11 @@ export const fr = {
   'shipLoc.gouvernail': 'gouvernail',
   'shipLoc.superstructure': 'superstructure',
 
-  // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). Les deux
-  // premières lignes rendaient l'ID de Localisation à l'écran (« Critique navire (greement) ») :
-  // elles passent par `shipLocationLabel`.
-  'shipCrit.noTable': 'Aucune table de Critique pour la Localisation « {loc} ».',
-  'shipCrit.line': 'Critique navire ({loc}) : {label}{eclats}{extra}.',
-  'shipCrit.fragShrapnel': ' — Éclats {n}',
-  'shipCrit.fragExtraHull': ' — {n} Critique(s) de Coque',
+  // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). La ligne d'un
+  // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa Localisation
+  // par `shipLocationLabel`.
+  'shipCrit.line': 'Critique navire ({loc}) : {label}',
+  'shipCrit.eclats': '{phrase} — Éclats {n}',
   'shipCrit.crewNoneExposed': "Coup à l'Équipage, aucun marin exposé : le coup porte sur {loc}.",
   'shipCrit.stationFermee': "Coup à l'Équipage sur {loc}, que ce bateau n'a pas : personne n'est touché.",
   'shipCrit.crewExpose': 'Équipage touché : {name} encaisse le coup.',
@@ -4074,7 +4072,6 @@ export const fr = {
   'cascade.attend.choix': 'un choix',
   'cascade.attend.affichage': 'd’être validée',
   'shipCrit.shrapnelHits': 'Éclats {indice} : {n} marin(s) touché(s).',
-  'shipCrit.extraHull': '{n} Critique(s) de Coque supplémentaire(s).',
 
   // ── #1318 V8c₄ — PORTÉE / CIBLE / DURÉE d'un sort (`engine/spellRangeFormat.ts`, `spellFmt.*`,
   // LDB 47). Ce module EST la source unique de cette prose (`spells.json` ne la stocke pas) : elle

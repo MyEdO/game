@@ -23,7 +23,7 @@ const RESTANT: Record<string, number> = {
   'src/engine/ops.ts': 91,
   'src/engine/provisions.ts': 10,
   'src/engine/rest.ts': 5,
-  'src/engine/shipCritical.ts': 7,
+  'src/engine/shipCritical.ts': 5,
   'src/engine/suffocation.ts': 5,
   'src/engine/trauma.ts': 5,
   'src/engine/vehicle.ts': 1,
