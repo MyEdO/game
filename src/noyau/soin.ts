@@ -1,7 +1,7 @@
 /**
  * LE SOIN DÉCLARÉ (`pendingHeal`) : le soigneur, le Test qu'il jette et les Bandages qu'il engage (LDB 09 l.255-261 ;
  * LDB 74 l.41 ; LDB 12), lus à l'identique par l'ouverture, les réglages `soins.soigneur`/`soins.test`/`soins.bandages`, le résolveur
- * (`FLOWS.soins`, `jetValider('soins')`), l'annonce (`describeHeal`) et la fenêtre (`fenetreDuSoin`). PUR.
+ * (`FLOWS.soins`, `jetValider('soins')`) et la fenêtre (`fenetreDuSoin`). PUR.
  */
 import type { Combatant } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
@@ -25,7 +25,7 @@ import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 
 /** Les paramètres déclarés du soin `ph`, que l'annonce et le résolveur lisent tous deux. */
-export const parametresDuSoin = (ph: Pick<PendingHeal, 'test' | 'bandagesDe'>): ParametresDeSoin => ({ test: ph.test, bandages: ph.bandagesDe != null });
+const parametresDuSoin = (ph: Pick<PendingHeal, 'test' | 'bandagesDe'>): ParametresDeSoin => ({ test: ph.test, bandages: ph.bandagesDe != null });
 
 /** Valeur, Difficulté et ligne du Test de soin `test` d'un soigneur combattant ; Guérison : Soutien `support` fondu
  *  (LDB 12). Lu par l'ouverture en combat et par les réglages `soins.test`/`soins.mode`. */
