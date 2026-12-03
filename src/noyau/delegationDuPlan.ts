@@ -35,8 +35,10 @@ function fermerLEtal(actions: ActionsDuNoyau, get: Get): void {
 }
 
 /** L'objet `id` à l'étal ouvert, payé de la bourse du héros `heroId`, rangé chez lui, l'étal fermé, puis porté s'il se porte
- *  (`gestesDeLObjet`). Le héros que le choix du payeur refuse (`refusDuChoixNomme`) rend ce refus, rien de payé. */
+ *  (`gestesDeLObjet`). L'article ou le héros que son choix refuse (`refusDuChoixNomme`) rend ce refus, rien de payé. */
 function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): string | null {
+  const article = refusDuChoixNomme(get(), 'marchand', 'ajouterAuPanier', id);
+  if (article) return article;
   actions.fenetreChoisir('marchand', 'ajouterAuPanier', id);
   const payeur = refusDuChoixNomme(get(), 'marchand', 'payeur', heroId);
   if (payeur) return payeur;
@@ -102,16 +104,16 @@ export function refusDeSuivreLePlan(s: Jeu, membreId: string): string | null {
 }
 
 /** Le verbe de la délégation : le membre `membreId` suit son plan (`suivreLePlan`) par le canal du noyau, sous la
- *  sélection du lieu relue à chaque achat (`selectionDuLieu`). Rien d'acheté, le refus qui arrête le plan se dit.
- *  MyEdO/game#5601 */
+ *  sélection du lieu relue à chaque achat (`selectionDuLieu`). Le refus de l'objet (`refusDObjet`) se dit
+ *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 */
 export function creerActionsDuPlan(get: Get, set: Set) {
   return {
     suivreLePlanDuHeros: (membreId: IdDeMembre) => {
       const refusDuVerbe = refusDeSuivreLePlan(get(), membreId);
       if (refusDuVerbe) return void refuserGeste(get, set, refusDuVerbe);
       const r = suivreLePlan(canalDuNoyau(get(), get, membreId), membreId, (a) => selectionDuLieu(get(), membreId)(a));
-      const refus = r.refus ?? r.refusDObjet;
-      if (!r.achats.length && refus) refuserGeste(get, set, refus);
+      const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
+      if (refus) refuserGeste(get, set, refus);
     },
   } satisfies FabriqueDuNoyau;
 }

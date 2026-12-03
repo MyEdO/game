@@ -93,6 +93,18 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     expect(texteDe(g().journal.slice(-1)[0])).toBe(t('plan.refus.mainTenue'));
   });
 
+  it('en combat, la délégation est refusée et rien n’est acheté', () => {
+    ouvrir(1000, false);
+    stockTire();
+    banc.setState((s) => ({ scene: s.scene && { ...s.scene, encounters: [{ id: 'escarmouche' }] } }));
+    g().lancerLeCombat('escarmouche', undefined, { noSurprise: true });
+    expect(g().battle, 'le combat est lancé').not.toBeNull();
+    const [bourseAvant, stock] = [bourse('a1'), enStock()];
+    g().suivreLePlanDuHeros('a1');
+    expect(g().refus?.texte).toBe(t('plan.refus.enCombat'));
+    expect([heros('a1').xp, bourse('a1'), unites('a1'), enStock()]).toEqual([1000, bourseAvant, 0, stock]);
+  });
+
   it('l’invité qui délègue n’ouvre pas l’étal du monde, et achète ses PX', () => {
     ouvrir(1000, false);
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Invité' }, connection: 'connecte', ownership: { a1: 1 }, slots: [1, 1, 0, 0] } });
@@ -102,6 +114,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     const issue = appliquerLIntentionDUnSiege(g, 1, 'suivreLePlanDuHeros', ['a1'], (x) => refus.push(x));
     stop();
     expect(issue).toBe('appliquee');
+    expect(refus, 'les PX achetés, le refus de l’objet se dit au siège').toEqual([t('groupe.refus.siege', { siege: 'Hôte' })]);
     expect(ouvertures, 'l’étal ne s’ouvre jamais').toEqual([]);
     expect(g().merchantStocks[ETAL], 'aucun stock tiré ni persisté').toBeUndefined();
     expect(unites('a1')).toBe(0);
@@ -142,6 +155,17 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     expect(refus).toBe(t('plan.achatSansEffet', { name: nomDe(heros('a1')) }));
     expect([bourse('a1'), heros('a1').xp, unites('a1')]).toEqual([bourseAvant, xp, 0]);
     expect(g().merchant).toBeNull();
+  });
+
+  it('l’article que la bourse ne paie pas rend son refus, sans rien dire au journal ni payer', () => {
+    ouvrir(1000, false);
+    stockTire();
+    banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
+    const journal = g().journal.length;
+    const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
+    expect(refus).toBe(t('mf.bourseInsuffisante', { label: 'Article de test' }));
+    expect(g().journal.length, 'le refus revient au canal, rien au journal').toBe(journal);
+    expect([unites('a1'), g().merchant]).toEqual([0, null]);
   });
 });
 

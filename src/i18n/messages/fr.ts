@@ -2761,7 +2761,7 @@ export const fr = {
   'mf.bourseInsuffisantePourLaReparation': 'Bourse insuffisante pour réparer {label}.',
   'mf.reparationFaite': 'Réparation : {label}.',
   'mf.rechercheSansDisponibilite': 'Ce marché ne tient pas de Disponibilité : rien à chercher.',
-  'mf.rechercheHorsDuGroupe': 'Seul le groupe peut passer une journée à chercher aux étals : la compagnie qui visite ne lance pas la recherche.',
+  'mf.rechercheHorsDuGroupe': 'La recherche active n’est pas proposée à une compagnie hors du groupe.',
   'mf.rienARefuser': 'Aucun marché négocié de ce côté à refuser.',
   'mf.marchandageOte': 'Ce marché ne se marchande pas.',
   'mf.marchandMefiant': 'Le marchand se méfie de vous : il ne marchande plus.',
