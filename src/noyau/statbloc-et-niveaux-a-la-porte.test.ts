@@ -62,6 +62,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
       passive: [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'endurance' } }] }]);
   poserLeDataset('skills', (livre) => [...livre,
     { id: 'competence-de-force-de-la-fixture', type: 'skills', label: 'Compétence de Force', characteristic: 'force', acces: 'base', specs: [], desc: '', source },
+    { id: 'competence-d-auteur-de-la-fixture', type: 'skills', label: 'Compétence d’auteur', characteristic: 'force', acces: 'base', specs: [], desc: '', source },
     { id: 'competence-a-specialites-de-la-fixture', type: 'skills', label: 'Compétence à spécialités', characteristic: 'agilite', acces: 'base', desc: '', source,
       specs: [{ id: 'specialite-a', label: 'Spécialité A' }, { id: 'specialite-b', label: 'Spécialité B' }, { id: 'specialite-c', label: 'Spécialité C' }] }]);
   poserLeDataset('trappings', (livre) => [...livre,
@@ -92,6 +93,20 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     expect(competences[1].spec).toMatch(/^specialite-[abc]$/);
     expect(armes.map((a) => [a.renvoi, a.profil.degats?.total])).toEqual([[{ categorie: 'trappings', id: ARME }, 8]]);
     expect(armure.map((a) => [a.localisation.nom, a.pa])).toEqual(LOCALISATIONS_DE_COUP.map((l) => [locationLabel(l, 'quadrupede'), 1]));
+  });
+
+  it('les Compétences et les options d’auteur de l’entité valent sur le statbloc comme sur le profil (#5774)', () => {
+    const combat = {
+      skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 70 }],
+      optionals: [{ id: 'trait-de-profil-de-la-fixture' }, { id: 'nuee-de-la-fixture' },
+        { note: 'swap' as const, label: 'Octroi de la fixture', remove: [], grant: [{ characteristic: 'agilite' as const, value: 10 }, { id: 'competence-a-specialites-de-la-fixture', spec: 'specialite-b', value: 5 }] }],
+    };
+    const ent: SceneEntity = { ...personnage('bete-de-la-fixture'), combat };
+    const copie = statblockDeLaCreature(entreeDe('creatures', 'bete-de-la-fixture', catalogueDuProcessus())!, ent.id);
+    const duProfil = fiche(ent);
+    expect(fiche({ ...ent, statblock: copie })).toEqual(duProfil);
+    expect(duProfil.competences.map((c) => [c.id, c.valeur])).toContainEqual(['competence-d-auteur-de-la-fixture', 80]);
+    expect(duProfil.armure.map((a) => a.localisation.nom)).toEqual(LOCALISATIONS_DE_COUP.map((l) => locationLabel(l, 'humanoide')));
   });
 });
 
