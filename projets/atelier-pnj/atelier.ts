@@ -363,8 +363,7 @@ export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 't
   return sorte === 'talents' ? { ...sb, talents: [...(sb.talents ?? []), { id }] } : { ...sb, traits: [...(sb.traits ?? []), { id }] };
 }
 
-export type { IssueDuCombat, Pas } from '../../src/hote/combat';
-export type { CombattantProjete } from '../../src/hote/projection';
+export type { IssueDuCombat } from '../../src/hote/combat';
 
 /** Les deux camps d'une rencontre de l'atelier : ses PNJ alliés et ses PNJ ennemis, chacun une entité personnage. */
 export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: readonly SceneEntity[] }
