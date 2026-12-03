@@ -5,6 +5,7 @@
  * (`statblockDeLaCreature`), la fiche de héros copiée d'un prétiré (`ficheDeHerosDuPretire`). Le défaut d'une union fermée est son PREMIER membre, lu au
  * schéma. Les fabriques qui lisent le moteur ou le monde vivent au noyau (`noyau/valeursNeuves.ts`).
  */
+import { tableTotale } from '../lib/tableTotale';
 import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
 import { factionSemee, objetSeme, semencesDeScene, type CreatureData, type PregenDef } from './index';
@@ -93,7 +94,7 @@ export function statblockDeLaCreature(c: CreatureData): CustomStatblock {
 
 /** Fiche de héros COPIÉE du prétiré `p` : chacun des champs de `ficheDeHerosSchema`, sans son identité. #5704 */
 export function ficheDeHerosDuPretire(p: PregenDef): FicheDeHerosEcrite {
-  return Object.fromEntries(Object.keys(ficheDeHerosSchema.shape).map((k) => [k, p[k as keyof FicheDeHerosEcrite]])) as FicheDeHerosEcrite;
+  return tableTotale(Object.keys(ficheDeHerosSchema.shape) as (keyof FicheDeHerosEcrite)[], (k) => p[k]) as FicheDeHerosEcrite;
 }
 
 /** Nœud `test` NEUF : la compétence est la seule saisie laissée à l'auteur (sentinelle vide). Un nœud de
