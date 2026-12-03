@@ -91,8 +91,8 @@ const etatDuMonde = (o: PartieAuGroupe) => {
   const { compagnies, possessions, tenants, tourDeCampagne, scene, prochainId } = o.partie.etat();
   return structuredClone({ compagnies, possessions, tenants, tourDeCampagne, scene: scene?.id, prochainId });
 };
-/** La rencontre jouée sans ses pas (`RencontreJouee`) : ce qui se compare d'un rejeu à l'autre. */
-const sansPas = ({ pas: _, ...r }: RencontreJouee) => r;
+/** La rencontre jouée sans les pas de son combat (`RencontreJouee`) : ce qui se compare d'un rejeu à l'autre. */
+const sansPas = ({ combat: { pas: _, ...combat }, ...r }: RencontreJouee) => ({ ...r, combat });
 
 describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#5753)', () => {
   it('deux tours : la ligue prend E sans combat, puis sa rencontre avec la guilde en D se joue dans sa partie dérivée et revient au monde', () => {
@@ -106,7 +106,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       const avant = structuredClone(reserves([g1, l1]));
       const jouees = jouerLeTourDeCampagne(o, JEU);
       expect(jouees.map((r) => ['lieu' in r && r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
-      const [{ issue, rapport, pas }] = jouees;
+      const [{ combat: { issue, pas }, rapport }] = jouees;
       expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
       const apres = reserves([g1, l1]);
@@ -188,7 +188,7 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
       expect(autres).toEqual([]);
       expect(jouee.rapport.compagnies.map((c) => c.id)).toEqual([g, l]);
       expect('route' in jouee && jouee.route, 'la rencontre en chemin').toBe('route-xy');
-      expect(jouee.pas[0].terrain.w, 'jouée sur la scène de route').toBe(14);
+      expect(jouee.combat.pas[0].terrain.w, 'jouée sur la scène de route').toBe(14);
       const faits = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
       expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);

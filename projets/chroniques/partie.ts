@@ -1,9 +1,11 @@
 /** Le point d'entrée du projet chroniques : sa partie du noyau, dont la sauvegarde (`SaveGame`) est le seul état durable,
- *  ouverte sur la carte du Reikland de son paquet (`contenu.ts`), et sa projection ; la façade du noyau de sa page (`construire.mjs`). */
+ *  ouverte sur la carte du Reikland de son paquet (`contenu.ts`), où le temps ne passe que par le tour de campagne
+ *  (`jouerLeTourDeCampagne`) ; sa projection ; la façade du noyau de sa page (`construire.mjs`).
+ *  MyEdO/game#5585 */
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type PartieAuGroupe } from '../../src/hote/partie';
-import { intentionDuGeste } from '../../src/hote/geste';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from '../../src/hote/projection';
-import { gesteDeLaisserPasserLeTemps, paquetDuJeu, snapshotSave, type ResultatDeLAppel, type SaveGame } from '../../src/noyau';
+import { jouerLeTourDeCampagne, type RencontreJouee } from '../../src/hote/tour';
+import { paquetDuJeu, snapshotSave, type SaveGame } from '../../src/noyau';
 import { chroniques, contenu } from './contenu';
 
 export { jourImperial } from '../../src/noyau';
@@ -11,8 +13,8 @@ export { jourImperial } from '../../src/noyau';
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 
-/** Une partie neuve aux dés de la graine `graine`, sur la carte du Reikland et ses scènes, ouverte à l'écran de campagne,
- *  où le temps passe (`laisserPasserLeTemps`) sans que le groupe soit en scène. */
+/** Une partie neuve aux dés de la graine `graine`, sur la carte du Reikland, ses scènes et ses compagnies de départ,
+ *  ouverte à l'écran de campagne au tour 1. */
 export function ouvrir(graine: number): PartieAuGroupe {
   const { id, scenes, worldMap, narratif } = paquetDuJeu(chroniques);
   const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
@@ -28,9 +30,6 @@ export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde
 /** La projection de la partie `o`, sans borne. */
 export const projeterLaPartie = (o: PartieAuGroupe): Projection => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE);
 
-/** Laisse passer `minutes` minutes dans la partie `o`, par l'offre du noyau (`gesteDeLaisserPasserLeTemps`). */
-export function laisserPasser(o: PartieAuGroupe, minutes: number): ResultatDeLAppel {
-  const etat = o.partie.etat();
-  const { geste } = gesteDeLaisserPasserLeTemps(etat, minutes);
-  return o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }));
-}
+/** Joue le tour de campagne de la partie `o` (`jouerLeTourDeCampagne`) ; rend les rencontres jouées, dans l'ordre. */
+export const jouerLeTour = (o: PartieAuGroupe): RencontreJouee[] => jouerLeTourDeCampagne(o, contenu);
+

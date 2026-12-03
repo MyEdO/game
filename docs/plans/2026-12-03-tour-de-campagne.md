@@ -268,8 +268,12 @@ inverse échangent leurs lieux sans se voir.
   depuis `depuis` à la minute `t` : `1 − (h(arrivee − depart) − h(t − depart)) / heures`.
 - **Le croisement** : à la clôture `reprendreLeTour`, avant les arrivées, deux trajets de compagnies hostiles
   (`attitudeEnvers`) sur la même route en sens inverse se croisent à la première minute où leurs deux parts font la
-  route entière. Il compte s'il tombe dans le tour (après `debut`, au plus à `debut + duree`) et avant chacune des deux
-  arrivées. Tout trajet présent à la clôture a `depart ≤ debut < arrivee` (départs au seul `debut`, arrivées échues
+  route entière. Il compte s'il tombe après la minute d'où les deux trajets restent à confronter, au plus à
+  `debut + duree`, et avant chacune des deux arrivées. Chaque trajet porte cette minute (`aConfronterDepuis`) : son
+  départ, puis la fin du tour à chaque clôture qui l'a confronté ; la retraite d'un vaincu la pose à la minute de la
+  rencontre. Un croisement qui naît d'une retraite (le vaincu qui rebrousse croise une compagnie hostile qui le suivait)
+  se lit donc à la clôture suivante, à sa minute ; aucun n'est perdu. Deux trajets vont en sens inverse quand leurs
+  lieux de départ (`depuis.lieu`, l'établissement ignoré) diffèrent. Tout trajet présent à la clôture a `depart ≤ debut < arrivee` (départs au seul `debut`, arrivées échues
   effacées à chaque clôture) : un croisement ne tombe que pendant que les deux marchent.
 - **Une rencontre par route et par tour** : les compagnies d'une route qui croisent ce tour au moins une compagnie
   hostile se partagent en deux camps comme à un lieu (§ 3.7, `rencontresDuMonde`) ; aucun croisement n'est sauté. Une
@@ -375,3 +379,8 @@ Ronde 1 du § 3.13 (juge neuf, 2026-12-03) : CORRIGER, trois bloquants (marche l
 sauté perdu, pistes écartées démenties) et trois mineurs (lecteurs de l'union, porteur de la scène de route, ordre des
 rencontres), intégrés par la correction que le juge préférait (une rencontre par route et par tour) sans nouvelle
 ronde.
+
+Ronde 1 du diff de P2b (juge neuf, 2026-12-03) : CORRIGER. Un trou du § 3.13 (un croisement né d'une retraite était
+perdu), corrigé au design par la minute `aConfronterDepuis` de chaque trajet ; deux à corriger (deux compagnies parties
+du même lieu, l'une d'un établissement, prises pour un croisement ; le réglage jamais jugé au lancement d'un projet) et
+trois mineurs (trajets incohérents admis par la save, affirmations non testées, duplication de `ouDe`).

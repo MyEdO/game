@@ -9,16 +9,15 @@ import {
   desFixes, effectifDeLaCompagnie, gesteDeResoudreLeTour, partieDeLaRencontre, placeById, rapportDeLaRencontre, sceneDuRegistre, snapshotSave,
   type AdversaireDuCombat, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type ResultatDeLAppel,
 } from '../noyau/index';
-import { jouerLeCombat, type Pas } from './combat';
+import { jouerLeCombat, type IssueDuCombat } from './combat';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
 
-/** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, son issue au camp du groupe, ses pas (rejeu
- *  `pions`) et le rapport rendu au monde. */
+/** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, le combat tel que `jouerLeCombat` l'a rendu
+ *  (son issue au camp du groupe, ses pas pour le rejeu `pions`) et le rapport rendu au monde. */
 export type RencontreJouee = OuDeLaRencontre & {
-  issue: RapportDeRencontre['issue'];
-  pas: Pas[];
+  combat: IssueDuCombat;
   rapport: RapportDeRencontre;
 };
 
@@ -43,7 +42,7 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
   const pilotage = { cadence: 'auto', desFixes: desFixes() } as const;
   const derivee = rouvrirLaSauvegarde(partieDeLaRencontre(snapshotSave(monde, new Date(0).toISOString())), jeu, () => {}, o.jetons.suivant(), pilotage);
   let rapport: RapportDeRencontre;
-  let pas: Pas[];
+  let combat: IssueDuCombat;
   try {
     const s = derivee.partie.etat();
     const rencontre = s.tourDeCampagne!.rencontres[0];
@@ -52,8 +51,7 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
     const scene = idDeScene ? sceneDuRegistre(idDeScene) : undefined;
     valider(scene, `aucune scène ${'route' in rencontre ? `de route ${idDeScene}` : `au lieu ${rencontre.lieu.lieu}`}`);
     const entree = derivee.partie.entrer({ scene: scene!, combat: { rencontre: reglage!.rencontre, camps: { groupe: engagees(s, camps[0]), adverses: engagees(s, camps[1]) } } });
-    const combat = jouerLeCombat(derivee, [entree], ecoute);
-    pas = combat.pas;
+    combat = jouerLeCombat(derivee, [entree], ecoute);
     rapport = rapportDeLaRencontre(derivee.partie.etat(), combat.issue);
   } finally {
     derivee.partie.fermer();
@@ -61,7 +59,7 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
   const rendu = o.partie.rendreLaRencontre(rapport);
   if (rendu.issue === 'refusee') throw new ErreurDeGeste('regle', `rapport refusé : ${rendu.refus}`);
   jouerJusquAuRepos(o, [rendu]);
-  return { ...('lieu' in rapport ? { lieu: rapport.lieu } : { route: rapport.route }), issue: rapport.issue, pas, rapport };
+  return { ...('lieu' in rapport ? { lieu: rapport.lieu } : { route: rapport.route }), combat, rapport };
 }
 
 /**
