@@ -15,9 +15,10 @@ import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
-import { ouvrir, recharger, sauver } from '../partie';
+import { brouillonMene, leverLeMembre, ouvrir, recharger, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
-import { brouillonMene, deuxBandes } from './bandes.testkit';
+import { deuxBandes } from './bandes.testkit';
+import { bourg, MARCHAND } from '../bourg';
 import { livrerBataille, solderLaBataille } from '../bataille';
 import { ruines } from '../ruines';
 
@@ -28,20 +29,6 @@ function relue(save: SaveGame): SaveGame {
   const lue = lireSave(exporterLaSauvegarde(save), null);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
   return lue;
-}
-
-/** Le marchand du bourg. */
-const MARCHAND = 'marchand';
-
-/** Le bourg où la bande vend son butin : le départ du groupe, et à côté un armurier de ville (MyEdO/game#5219) ; valeurs
- *  d'adaptation (MyEdO/game#5201 § 7). */
-function bourg(): Scene {
-  const scene = buildScene({ id: 'bourg', label: 'Bourg', size: [6, 6], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', encounters: [] });
-  const marchand = {
-    id: MARCHAND, kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' },
-  } satisfies Scene['entities'][number];
-  scene.entities.push(marchand);
-  return scene;
 }
 
 /** Ce que la graine `graine` doit montrer de l'après-bataille : le chef adverse tombé sous le groupe et les PX du solde,
@@ -253,9 +240,8 @@ describe('recette du projet malepierre', () => {
         envoyer({ type: 'fenetreFermer', args: ['marchand'] }, 'sortie de l’échoppe');
 
         const membres = o.partie.etat().party.map((h) => h.id);
-        envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(attendu.graine, attendu.effectifs[0] + attendu.effectifs[1])) }, undefined, { aGages: true }] }, 'recrue');
+        leverLeMembre(o, brouillonMene(brouillonDeLaPartie(attendu.graine, o.brouillons++)));
         const recrue = o.partie.etat().party.find((h) => !membres.includes(h.id))!;
-        envoyer({ type: 'affecterAuPatron', args: [recrue.id, premier] }, 'lien de la recrue');
         expect(o.partie.etat().party.find((h) => h.id === recrue.id), 'la recrue à gages, liée au chef').toMatchObject({ gages: { payeeJusqua: semaineCourante(o.partie.etat()) }, patron: premier });
 
         expect(o.partie.etat().party.some((h) => h.wounds.current < h.wounds.max), 'aucun blessé avant l’interlude : la graine ne prouve rien').toBe(true);
