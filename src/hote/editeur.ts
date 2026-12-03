@@ -160,10 +160,20 @@ import {
   typesDeNavire,
   vueDeLaScene,
   OUTILS_DE_LA_CARTE,
+  MOTIFS_DES_OUTILS,
+  outilDuDecor,
+  estOutilDuDecor,
+  estDeNature,
+  type OutilDuDecor,
+  choixDuNoeud,
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
   LARGEUR_DU_SYMBOLE,
   lieuDuPlan,
+  DECOR_DU_PLAN_VIDE,
+  decorDuPlan,
+  surligneDuDecor,
+  type DecorDeCarte,
   orienterRoute,
   refusDeForme,
   FORMES_D_ETAT,
@@ -186,7 +196,7 @@ import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
-import { bouton, choix, ligne, type Bouton, type Choix, type Formulaire, type Ligne, type Plan } from './elements';
+import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
 import { planDeLaCarte } from './ecran';
 import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 import { tableTotale } from '../lib/tableTotale';
@@ -307,7 +317,14 @@ export interface ZonesDeLEditeur {
    * son plan (`OUTILS_DE_LA_CARTE`) : `outil/select`, l'appui sur un lieu le sélectionne et son glissé le déplace
    * (`majLieu`, borné, un cran pour le glissé), sur une route la sélectionne ; `outil/lieu`, l'appui sur le fond pose
    * un lieu neuf au point (`ajouterLieu`), sélectionné ; `outil/chemin`, l'appui sur un lieu tire une route que le
-   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée. Le plan d'un lieu ouvert (`lieu/plan` de l'inspecteur),
+   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée ; à la sélection encore, l'appui sur une pose du décor,
+   * un sommet du contour d'une zone ou un point d'un tracé le sélectionne et son glissé le déplace (`deplacerPose`,
+   * `deplacerSommet`, `deplacerPoint`, un cran pour le glissé), sur un tracé ou dans une zone la sélectionne ;
+   * `outil/motif`, l'appui pose une pose neuve du motif de l'outil (`ajouterPose`), sélectionnée ; `outil/etendue`,
+   * chaque appui ajoute un sommet au contour esquissé, l'appui sur son premier sommet le ferme en zone neuve
+   * (`ajouterZone`) dès trois sommets ; `outil/trace`, chaque appui ajoute un point au tracé esquissé, l'appui sur son
+   * dernier point le finit en tracé neuf (`ajouterTrace`) dès deux points ; l'élément neuf sélectionné, et changer
+   * d'outil abandonne l'esquisse. Le plan d'un lieu ouvert (`lieu/plan` de l'inspecteur),
    * ceux de ce plan (`OUTILS_DU_PLAN_DU_LIEU`) : `outil/select`, l'appui sur un point d'intérêt le désigne et son glissé
    * le déplace (`deplacerPoi`, borné, un cran pour le glissé) ; `outil/epingler`, l'appui sur le fond pose un point
    * d'intérêt neuf au point (`poiNeuf`), menant à la première scène du projet dont il prend le nom, désigné
@@ -339,7 +356,8 @@ export interface ZonesDeLEditeur {
    * jouable (`validerRectangle`) ; à la zone jouable, le rectangle posé, plafonné à la grille (`setZoneJouable`), puis
    * « Toute la carte », pressé sans zone, qui la retire : `{ geste: 'scene', patch: { zoneJouable: null } }` ; à
    * l'emprise d'une zone d'effet, armée de son inspecteur, ajouter ou retirer les cases que le pinceau couvre
-   * (`paintEffectZone`), et la terminer
+   * (`paintEffectZone`), et la terminer ; à un outil du décor de la carte (`OUTILS_DU_DECOR`), chaque motif qu'il pose
+   * (`MOTIFS_DES_OUTILS`) en liste, le sien pressé
    */
   'editeur.options': (Choix | Ligne | Bouton)[];
   /**
@@ -379,8 +397,8 @@ export interface ZonesDeLEditeur {
   'editeur.pointee': Ligne[];
   /**
    * la logique du document ouvert : pour chaque sorte de porteur qui s'y liste (`FORMULAIRES`, `logique`) et vit
-   * dans ce document (le déclencheur, le dialogue, la rencontre de la scène ; le lieu et la route de la carte du
-   * monde ; une entrée de chaque registre créable du narratif, sous la clé du registre (`RegistreCreable`), et l'écart,
+   * dans ce document (le déclencheur, le dialogue, la rencontre de la scène ; le lieu, la route, la pose, la zone et le
+   * tracé du décor de la carte du monde ; une entrée de chaque registre créable du narratif, sous la clé du registre (`RegistreCreable`), et l'écart,
    * `ecart`), la ligne `logique/<sorte>` qui compte ses porteurs, puis,
    * s'il en a, chacun en liste par son identifiant (l'entrée de fiche d'un écart), pressé s'il est sélectionné, qui joue
    * `{ geste: 'selectionner', porteur: { sorte, id } }` ; puis, quand sa sorte se crée (`creer`,
@@ -687,7 +705,8 @@ export interface ZonesDeLEditeur {
    * chaque point est un lieu à sa position exacte (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`, dans le cadre 0..1),
    * le lieu sélectionné en `alerte`, et chaque trait une route, la sélectionnée en `reussite` ; pendant qu'une route
    * se tire à l'outil Chemin, le point `brouillon/route`, sans nom, au bout du pointeur et le trait `brouillon/route`
-   * qui l'y mène depuis son lieu de départ, en `reussite`. Les gestes du pointeur sur ce plan
+   * qui l'y mène depuis son lieu de départ, en `reussite` ; son `decor` (`decorDuPlan`) ; pendant qu'un contour ou un
+   * tracé s'esquisse à un outil du décor, son `esquisse` (`EsquisseDuPlan`). Les gestes du pointeur sur ce plan
    * (`{ geste: appui | glisse | relache, point }`) portent `point.f`, le point du cadre multiplié par
    * les `unites` du `Plan` (`UNITES_DU_PLAN_DE_CARTE`), et `point.case`, sa partie entière (`PointDeCarte`) ; vide sur
    * un autre document.
@@ -784,10 +803,14 @@ function optionsDeLaZoneJouable(scene: Scene): (Ligne | Bouton)[] {
 /** Les options de l'outil actif : la taille du pinceau (et le rectangle du terrain), puis les terrains, les hauteurs ou
  *  la structure du parapet, ou la gomme de sa marque ; la sorte et le matériau d'une arête ; la volée ; la sorte de
  *  zone à tracer, et pour la zone jouable ses options (`optionsDeLaZoneJouable`) ; le sens du pinceau d'emprise et sa
- *  fin ; le type et le cap du navire à poser. La gomme n'en a aucune : elle efface la chose de la case. */
+ *  fin ; le type et le cap du navire à poser ; le motif d'un outil du décor de la carte (`MOTIFS_DES_OUTILS`). La gomme n'en a aucune : elle efface la chose de la case. */
 function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   const outil = s.outil;
   if (outil.mode === 'selection' || outil.mode === 'gomme' || outil.mode === 'entree' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || (outil.mode === 'entite' && outil.kind === 'heroStart')) return [];
+  if (estOutilDuDecor(outil)) {
+    return [choix('motifs', t('ecran.editeur.motifs'), choixDuNoeud(MOTIFS_DES_OUTILS[outil.mode])!.map(({ valeur, libelle }) =>
+      boutonDEdition(`motif/${String(valeur)}`, libelle, { geste: 'outil', outil: { mode: outil.mode, motif: valeur } as OutilDuDecor }, outil.motif === valeur)), 'liste')];
+  }
   if (outil.mode === 'escalier') return optionsDeLaVolee(s, outil.toZ);
   if (outil.mode === 'zone') {
     const zones = choix('zones', t('ecran.editeur.zones'),
@@ -1859,9 +1882,11 @@ function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Ch
 /** Les éléments propres de l'inspecteur d'un porteur qui se liste à la zone Logique (`FORMULAIRES`, `logique`), par
  *  sorte : les nœuds d'un dialogue (`noeudsDuDialogue`), les membres d'une rencontre (`membresDeLaRencontre`), le sens
  *  d'une route (`sensDeLaRoute`), le plan et les établissements d'un lieu (`propresDuLieu`), les sous-entrées d'une entrée du narratif
- *  qui en déclare (`sousEntreesDuRegistre`), la forme d'un état et ses sous-entrées (`propresDeLEtat`) ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
+ *  qui en déclare (`sousEntreesDuRegistre`), la forme d'un état et ses sous-entrées (`propresDeLEtat`), la graine d'une
+ *  zone semée du décor, en lecture ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
  *  elle (`inspecteurDeZone`). */
 const PROPRES_DE_LA_LOGIQUE: { readonly [S in SorteDePorteur]?: (s: SessionDEdition, donnee: DonneeDuPorteur[S]) => (Choix | Ligne | Bouton | Formulaire)[] } = {
+  etendue: (_s, zone) => (estDeNature(zone.motif, 'seme') ? [ligne('etendue/graine', t('ecran.editeur.decor.graine', { graine: zone.graine }))] : []),
   dialogue: noeudsDuDialogue,
   rencontre: membresDeLaRencontre,
   route: sensDeLaRoute,
@@ -2231,14 +2256,42 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
 
 /** Les libellés des outils de la carte du monde (`OUTILS_DE_LA_CARTE`) et du plan d'un lieu (`OUTILS_DU_PLAN_DU_LIEU`),
  *  sous `ecran.editeur.outil.`. */
-const LIBELLES_DES_OUTILS_DE_LA_CARTE: { readonly [O in OutilDeLaCarte | OutilDuPlanDuLieu]: string } = { selection: 'select', lieu: 'lieu', chemin: 'chemin', epingler: 'epingler' };
+const LIBELLES_DES_OUTILS_DE_LA_CARTE: { readonly [O in OutilDeLaCarte | OutilDuPlanDuLieu]: string } = {
+  selection: 'select', lieu: 'lieu', chemin: 'chemin', motif: 'motif', etendue: 'etendue', trace: 'trace', epingler: 'epingler',
+};
+
+/** L'outil de mode `mode` de la carte du monde ou du plan d'un lieu que pose son bouton : un outil du décor garde le
+ *  motif de l'outil actif s'il est le même, sinon prend son premier (`outilDuDecor`). */
+const outilDuBouton = (s: SessionDEdition, mode: OutilDeLaCarte | OutilDuPlanDuLieu): SessionDEdition['outil'] => {
+  const outil = { mode };
+  if (!estOutilDuDecor(outil)) return outil as Exclude<SessionDEdition['outil'], OutilDuDecor>;
+  return s.outil.mode === outil.mode ? s.outil : outilDuDecor(outil.mode);
+};
+
+/** L'esquisse de l'outil du décor de la session `s` (`EsquisseDuPlan`) : son outil, son motif et ses points, en
+ *  fractions du plan ; `null` sans esquisse. */
+function esquisseDeLaSession(s: SessionDEdition): EsquisseDuPlan | null {
+  const { geste, outil } = s;
+  if (geste?.sorte !== 'esquisse' || (outil.mode !== 'etendue' && outil.mode !== 'trace')) return null;
+  return { outil: outil.mode, motif: outil.motif, points: geste.points.map((p) => ({ x: p.x / UNITES_DU_PLAN_DE_CARTE, y: p.y / UNITES_DU_PLAN_DE_CARTE })) };
+}
+
+/** Le surlignage de l'élément du décor de la carte ouverte de la session `s` que sa sélection désigne
+ *  (`surligneDuDecor`), celui dont le porteur vit sous `decor.` de la carte (`porteurDeLaSel`, `accesDe`) ; `null`
+ *  sans lui. */
+function surligneDeLaSession(s: SessionDEdition): string | null {
+  const porteur = s.sel ? porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s)) : undefined;
+  const chemin = porteur && (accesDe(porteur.sorte).collection as string | undefined);
+  if (!porteur || !chemin?.startsWith('decor.')) return null;
+  return surligneDuDecor(projetEdite(s).worldMap!, chemin.slice('decor.'.length) as keyof DecorDeCarte, porteur.id) ?? null;
+}
 
 /** Le brouillon de la route tirée sur le plan de la carte : l'id de son bout et de son trait. */
 const BROUILLON_DE_ROUTE = 'brouillon/route';
 
 /** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu (`lieuDuPlan`), le
- *  sélectionné « ici », chaque route, la sélectionnée « depuis ici », et la route
- *  tirée en cours, de son lieu de départ à son bout. */
+ *  sélectionné « ici », chaque route, la sélectionnée « depuis ici », la route tirée en cours, de son lieu de départ à
+ *  son bout, et le décor (`decorDuPlan`). */
 export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const carte = projetEdite(s).worldMap!;
   const route = s.geste?.sorte === 'liaison' ? s.geste : null;
@@ -2253,32 +2306,35 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
       ...(route ? [{ route: BROUILLON_DE_ROUTE, de: route.depuis, vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
     ],
     symbole: LARGEUR_DU_SYMBOLE,
+    decor: decorDuPlan(carte),
   };
 }
 
 /** Le plan du lieu ouvert `plan` (`planDuLieuOuvert`) en élément `lieu/plan` : chaque point d'intérêt du lieu, nommé
  *  (`nomDuPoi`), à sa position dans le cadre (`PlacePoi.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, aux
- *  unités du pointeur. */
+ *  unités du pointeur, sans décor (`DECOR_DU_PLAN_VIDE`). */
 const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>): Plan => {
   const services = placeServices(lieu);
   return {
-    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, symbole: LARGEUR_DU_SYMBOLE,
+    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
     points: (lieu.poi ?? []).map((p) => ({ type: 'point', id: p.id, nom: nomDuPoi(p, services), x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ton: p.id === poi ? 'alerte' : 'neutre', elements: [] })),
   };
 };
 
 /** Les zones propres à la carte du monde ouverte de la session `s` : son nom, puis, le plan d'un lieu ouvert
  *  (`planDuLieuOuvert`), ses outils (`OUTILS_DU_PLAN_DU_LIEU`) et ce plan (`planDuLieu`), sinon ceux de la carte
- *  (`OUTILS_DE_LA_CARTE`) et son plan (`planDeLEdition`, `planDeLaCarte`), l'outil actif pressé ; le plan, aux unités du
- *  pointeur (`UNITES_DU_PLAN_DE_CARTE`). */
+ *  (`OUTILS_DE_LA_CARTE`, `outilDuBouton`) et son plan (`planDeLEdition`, `planDeLaCarte`), avec l'esquisse en cours
+ *  (`esquisseDeLaSession`) et le surlignage de l'élément du décor sélectionné (`surligneDeLaSession`), l'outil actif pressé ; les options de l'outil (`options`) ; le plan, aux unités du pointeur
+ *  (`UNITES_DU_PLAN_DE_CARTE`). */
 function zonesDeLaCarte(s: SessionDEdition): Partial<ZonesDeLEditeur> {
   const carte = projetEdite(s).worldMap!;
   const plan = planDuLieuOuvert(s);
-  const outils = (plan ? OUTILS_DU_PLAN_DU_LIEU : OUTILS_DE_LA_CARTE).map((mode) => boutonDEdition(`outil/${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}`, t(`ecran.editeur.outil.${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}` as MsgKey), { geste: 'outil', outil: { mode } }, s.outil.mode === mode));
+  const outils = (plan ? OUTILS_DU_PLAN_DU_LIEU : OUTILS_DE_LA_CARTE).map((mode) => boutonDEdition(`outil/${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}`, t(`ecran.editeur.outil.${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}` as MsgKey), { geste: 'outil', outil: outilDuBouton(s, mode) }, s.outil.mode === mode));
   return {
     'editeur.titre': [ligne('carte', carte.label || carte.id)],
     'editeur.outils': [choix('outils', t('ecran.editeur.outils'), outils)],
-    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s), () => []), unites: UNITES_DU_PLAN_DE_CARTE }],
+    'editeur.options': options(s),
+    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s), () => []), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
   };
 }
 

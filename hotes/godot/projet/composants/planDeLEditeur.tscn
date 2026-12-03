@@ -12,3 +12,13 @@ pointeur = &"edition"
 script = ExtResource("2_liaison")
 champ = "unites"
 propriete = &"unites"
+
+[node name="esquisse" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "esquisse"
+propriete = &"esquisse"
+
+[node name="surligne" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "surligne"
+propriete = &"surligne"

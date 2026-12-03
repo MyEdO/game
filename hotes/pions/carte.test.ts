@@ -6,7 +6,7 @@ import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type 
 type Lieu = MondeAMontrer['lieux'][number];
 /** Un lieu du plan mis en page, sans symbole, cartouche, nom posé ni ligne sauf `marque`. */
 const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, trajets: [], etiquette: null, apparition: null, lignes: [], ...marque });
-/** Cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
+/** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
  *  gué jamais nommé ; la tour sous son symbole, nommée dessous en cartouche de ville au deuxième ; le fort sous le même
  *  symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de capitale dès le
  *  premier, sa garde sous le ruban. */
@@ -32,6 +32,10 @@ const MONDE: MondeAMontrer = {
     { route: 'gue-tour', de: 'gue', vers: 'tour', depuisIci: false },
   ],
   symbole: LARGEUR_DU_SYMBOLE,
+  decor: {
+    fragments: ['<path class="fixture-lac" d="M10 10L20 10L15 20Z"/>'],
+    poses: [{ x: 0.3, y: 0.4, symbole: 'fixture/tour/1', echelle: 1, miroir: false }, { x: 0.6, y: 0.5, symbole: 'fixture/tour/1', echelle: 0.5, miroir: true }],
+  },
   cadre: { w: 100, h: 64 },
   niveaux: [1, 2, 4],
   corps: 0.014,
@@ -141,6 +145,17 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   it('écrit la première ligne sous un nom en cartouche au bas de son ruban', () => {
     const garde = lieuDe(carteA({ ...VUE_D_ENSEMBLE, niveau: 2 }), 'cite').querySelector('.compagnie')!;
     expect(Number(garde.getAttribute('dy'))).toBeCloseTo(((-0.025 + 0.04 + 0.02) * 64) / 4, 9);
+  });
+
+  it('dessine le décor sous les routes : ses fragments tels quels, puis chaque pose à la largeur d’un symbole à son échelle sur la carte, quel que soit le niveau, retournée en miroir autour de son axe (#5630)', () => {
+    const racine = carteA({ niveau: 2, centre: { x: 0.5, y: 0.5 } });
+    const decor = racine.querySelector('g.decor')!;
+    expect([decor.nextElementSibling?.getAttribute('class'), decor.querySelector('path.fixture-lac')?.getAttribute('d')]).toEqual(['routes', 'M10 10L20 10L15 20Z']);
+    const cote = LARGEUR_DU_SYMBOLE * 100;
+    const [une, miroir] = [...decor.querySelectorAll('use')];
+    expect([une.getAttribute('href'), ...nombres(une, ['x', 'y', 'width', 'height']), une.getAttribute('transform')])
+      .toEqual([lieuDe(racine, 'tour').querySelector('use.symbole')!.getAttribute('href'), ...proches([30 - cote / 2, 25.6 - (cote * 0.8) / 2, cote, cote * 0.8]), null]);
+    expect([...nombres(miroir, ['x', 'width']), miroir.getAttribute('transform')]).toEqual([...proches([60 - cote / 4, cote / 2]), 'matrix(-1 0 0 1 120 0)']);
   });
 
   it('dessine un segment par route, d’un lieu à l’autre', () => {

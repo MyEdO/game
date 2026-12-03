@@ -2,15 +2,17 @@
  * LE CATALOGUE DES DESSINS (#3935, `dessins.ts`) : chaque icône, chaque fond, chaque couche de paysage, chaque cadre de
  * panneau et chaque motif de carte de son registre y est, au cadre de son type, et chaque jeton `var(--…)` d'un dessin a
  * sa couleur aux teintes de sa famille ou au thème de l'hôte (`Dessin`, `projet/art/theme.tres`), que
- * `projet/scripts/dessin.gd` lit pour le tracer ; les teintes des motifs sont les jetons `--carte-*` du kit
- * (`hotes/kit/kit.css`, #5626), chacun lu par un motif ; chaque cadre qu'un style de `projet/art` nomme y est.
+ * `projet/scripts/dessin.gd` lit pour le tracer ; les teintes des motifs et du décor de la carte (`decor`, au cadre de la
+ * carte, #5630) sont les jetons `--carte-*` du kit (`hotes/kit/kit.css`, #5626), chacun lu par un motif, et chaque jeton
+ * d'un aplat ou d'un tracé du décor (`STYLES_DES_MOTIFS`) y a sa teinte ; chaque cadre qu'un style de `projet/art` nomme y est.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
-import { CADRES, COUCHES_DE_PAYSAGE, DESSINS_DES_MOTIFS, FONDS, ICON_DEFS } from '../../../src/noyau/index';
+import { CADRE, CADRES, COUCHES_DE_PAYSAGE, DESSINS_DES_MOTIFS, FONDS, ICON_DEFS } from '../../../src/noyau/index';
+import { STYLES_DES_MOTIFS } from '../../../src/data/schemas/motifs';
 import { figerLesDessins, KIT_CSS, teintesDuKit } from './dessins';
 
 const ART = fileURLToPath(new URL('../projet/art/', import.meta.url));
@@ -29,6 +31,7 @@ describe('le catalogue des dessins de l’hôte Godot', () => {
     expect(Object.keys(catalogue.cadre.tranches)).toEqual(Object.keys(CADRES));
     expect(Object.keys(catalogue.motif.dessins)).toEqual(Object.keys(DESSINS_DES_MOTIFS));
     expect([catalogue.icone, catalogue.fond, catalogue.paysage, catalogue.cadre, catalogue.motif].map((type) => [type.largeur, type.hauteur])).toEqual([[24, 24], [320, 96], [1600, 900], [128, 128], [100, 100]]);
+    expect([catalogue.decor.largeur, catalogue.decor.hauteur], 'le décor au cadre de la carte').toEqual([CADRE.w, CADRE.h]);
   });
 
   it('chaque jeton d’un dessin a sa couleur aux teintes de sa famille ou au thème', () => {
@@ -36,7 +39,7 @@ describe('le catalogue des dessins de l’hôte Godot', () => {
     expect(couleurs.has('encre'), 'la couleur de `currentColor`').toBe(true);
     const sansCouleur = Object.entries(catalogue).flatMap(([famille, type]) => {
       const teintes: Record<string, string> = 'teintes' in type ? type.teintes : {};
-      return Object.values(type.dessins).flatMap(jetonsDe).filter((j) => !(j in teintes) && !couleurs.has(j.replace(/-/g, '_'))).map((j) => `${famille} : ${j}`);
+      return Object.values('dessins' in type ? type.dessins : STYLES_DES_MOTIFS).flatMap(jetonsDe).filter((j) => !(j in teintes) && !couleurs.has(j.replace(/-/g, '_'))).map((j) => `${famille} : ${j}`);
     });
     expect([...new Set(sansCouleur)], 'un jeton sans teinte de sa famille ni couleur au thème `Dessin`').toEqual([]);
   });
@@ -45,7 +48,8 @@ describe('le catalogue des dessins de l’hôte Godot', () => {
     const duKit = Object.keys(teintesDuKit(KIT));
     expect(duKit.length).toBeGreaterThan(0);
     expect(catalogue.motif.teintes).toEqual(teintesDuKit(KIT));
-    const lus = new Set(Object.values(catalogue.motif.dessins).flatMap(jetonsDe));
+    expect(catalogue.decor.teintes).toEqual(teintesDuKit(KIT));
+    const lus = new Set([...Object.values(catalogue.motif.dessins), ...Object.values(STYLES_DES_MOTIFS)].flatMap(jetonsDe));
     expect([...lus].filter((j) => !duKit.includes(j)), 'un jeton de motif hors des `--carte-*` du kit').toEqual([]);
     expect(duKit.filter((j) => !lus.has(j)), 'un `--carte-*` du kit qu’aucun motif ne lit').toEqual([]);
   });

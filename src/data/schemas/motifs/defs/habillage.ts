@@ -22,6 +22,7 @@ function roseDesVents(): string {
 export const motifs: FamilleDeMotifs = [
   {
     id: 'habillage/rose-des-vents',
+    nature: 'symbole',
     label: 'Rose des vents',
     variantes: variantes(501, 1, roseDesVents),
   },
