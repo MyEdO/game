@@ -408,7 +408,7 @@ function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
 }
 
 /** La scène `scene` où `patch` s'écrit. */
-function scenePatchee(scene: Scene, patch: PatchDeScene): Scene {
+function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene {
   let sc = scene;
   if (patch.scalaires) sc = setSceneScalaires(sc, Object.fromEntries(Object.entries(patch.scalaires).map(([k, v]) => [k, v ?? undefined])));
   if (patch.dimensions) sc = resizeGrid(sc, patch.dimensions.w, patch.dimensions.h, patch.dimensions.decalage);
@@ -420,7 +420,7 @@ function scenePatchee(scene: Scene, patch: PatchDeScene): Scene {
   if (patch.toiture) sc = patchSceneRoofDefaults(sc, patch.toiture);
   if (patch.repos) {
     const { lieux, qualite, offre } = patch.repos;
-    const h = offre && offresDeLaScene(sc);
+    const h = offre && offresDeLaScene(sc, cat);
     const offres = offre && h && offresChangees(h, offre);
     if (lieux || qualite || offres) sc = setSceneRest(sc, { ...lieux, ...(qualite && { quality: qualite }), ...(offres && { offres }) });
     if (patch.repos.offres === null && sc.rest?.offres) sc = { ...sc, rest: champ(sc.rest, 'offres', undefined) };
@@ -984,8 +984,8 @@ export function planDuLieuOuvert(s: SessionDEdition): { lieu: MapPlace; poi: str
 
 /** La cible `cible` d'un point d'intérêt du lieu `lieu` : la scène du projet parmi `scenes`, dont il prend le nom
  *  (`poiNeuf`), ou un service résolu du lieu (`placeServices`) ; `undefined` hors d'eux. #4277 */
-function cibleDuPoi(scenes: readonly Pick<Scene, 'id' | 'label'>[], lieu: MapPlace, cible: { scene: string } | { service: string }): CibleDuPoi | undefined {
-  if ('service' in cible) return placeServices(lieu).some((sv) => sv.id === cible.service) ? { service: { id: cible.service } } : undefined;
+function cibleDuPoi(scenes: readonly Pick<Scene, 'id' | 'label'>[], lieu: MapPlace, cible: { scene: string } | { service: string }, cat: Catalogue): CibleDuPoi | undefined {
+  if ('service' in cible) return placeServices(lieu, undefined, cat).some((sv) => sv.id === cible.service) ? { service: { id: cible.service } } : undefined;
   const scene = scenes.find((sc) => sc.id === cible.scene);
   return scene && { label: scene.label, sceneId: { id: scene.id } };
 }
@@ -1335,20 +1335,20 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'ciblerPoi': {
       const plan = planDuLieuOuvert(s);
-      const cible = plan?.poi ? cibleDuPoi(projetEdite(s).scenes, plan.lieu, g.cible) : undefined;
+      const cible = plan?.poi ? cibleDuPoi(projetEdite(s).scenes, plan.lieu, g.cible, s.catalogue) : undefined;
       if (!plan?.poi || !cible) return s;
       const carte = carteEditee(s);
       const ecrite = ciblerPoi(carte, plan.lieu.id, plan.poi, cible);
       return jsonCanonique(ecrite) === jsonCanonique(carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
     }
     case 'ajouterEtablissement': {
-      const type = typesDEtablissement().find((sv) => sv.id === g.kind);
-      return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, type.id)) : s;
+      const type = typesDEtablissement(s.catalogue).find((sv) => sv.id === g.kind);
+      return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, type.id, s.catalogue)) : s;
     }
     case 'ajouterOffre':
-      return avecLeLieuPatche(s, (lieu) => offreAjoutee(lieu, g.etablissement, g.offre));
+      return avecLeLieuPatche(s, (lieu) => offreAjoutee(lieu, g.etablissement, g.offre, s.catalogue));
     case 'retirerOffre':
-      return avecLeLieuPatche(s, (lieu) => offreRetiree(lieu, g.etablissement, g.offre));
+      return avecLeLieuPatche(s, (lieu) => offreRetiree(lieu, g.etablissement, g.offre, s.catalogue));
     case 'sens': {
       const carte = projetEdite(s).worldMap;
       const route = s.sel && 'id' in s.sel && s.sel.type === FORMULAIRES.route.sel ? s.sel.id : undefined;
@@ -1381,7 +1381,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return w && versLaFautive(s, w) ? versLAvertissement(s, scene, w) : s;
     }
     case 'scene': {
-      const patchee = scenePatchee(scene, g.patch);
+      const patchee = scenePatchee(scene, g.patch, s.catalogue);
       if (patchee === scene) return s;
       const ecrite = ecrire(s, patchee, s.sel);
       const decalage = g.patch.dimensions?.decalage;

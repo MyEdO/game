@@ -29,8 +29,9 @@ import { choixDuChamp, entiteDeLaSelection, fichesDePersonnage, type ProjetDEdit
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { buildScene } from '../mapSpec';
 import type { Scene, SceneEntity } from '../monde/scene';
-import { boutonDeLEdition, inspecteurDeLaSession, zonesDeLEditeur } from '../../hote/editeur';
+import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur } from '../../hote/editeur';
 import { t } from '../../i18n';
+import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../../data/overrides';
@@ -58,17 +59,79 @@ const fiche = (id: string): NonNullable<LivreDeTest['creatures.json']>[number] =
 /** Le bassin 24 × 24 à l'échelle du plan, aux entités `entites`. */
 const bassin = (...entites: SceneEntity[]): Scene => ({ ...buildScene({ id: 'bassin', label: 'Bassin', size: [24, 24], terrain: 'eau', metresPerTile: 2 }), entities: entites });
 /** Le projet du dépôt qui porte la seule scène `scene`. */
-const projetDe = (scene: Scene) => ({ id: 'p', type: 'projet', label: 'P', versionContenu: 1, maison: 'catalogue', scenes: [scene], narratif: emptyNarratif() });
+const projetDe = (scene: Scene): ProjetDEdition => ({ id: 'p', type: 'projet', label: 'P', versionContenu: 1, maison: 'catalogue', scenes: [scene], narratif: emptyNarratif() });
 /** La session ouverte du dépôt sous `cat` (le catalogue du processus à défaut) sur la scène `scene`, son entité `id`
  *  sélectionnée. */
 const ouverteSous = (cat: Catalogue | undefined, scene: Scene, id?: string): SessionDEdition => {
-  const s = ouvrirLEdition(projetDe(scene) as ProjetDEdition, { duDepot: true }, cat);
+  const s = ouvrirLEdition(projetDe(scene), { duDepot: true }, cat);
   return id ? editer(s, { geste: 'selectionner', porteur: { sorte: 'entite', id } }) : s;
 };
 const valeur = (id: string, chemin: (string | number)[], v: unknown): Extract<GesteDEdition, { geste: 'valeur' }> => ({ geste: 'valeur', porteur: { sorte: 'entite', id }, chemin, valeur: v });
 const entite = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel)!;
 /** Les ids des éléments de l'inspecteur de l'hôte, et de leurs valeurs. */
 const idsDeLInspecteur = (s: SessionDEdition) => inspecteurDeLaSession(s).flatMap((el) => [el.id, ...('valeurs' in el ? el.valeurs.map((v) => v.id) : [])]);
+
+it('l’inspecteur offre un véhicule du catalogue de la session et le geste valeur l’écrit', () => {
+  const id = 'vehicule-du-quai';
+  const base = vehiculeDuLivreDeTest(CHARRETTE);
+  const a = catalogueDeTest({ 'vehicles.json': [base, { ...vehiculeDuLivreDeTest(id), label: 'Véhicule du quai' }] });
+  const b = catalogueDeTest({ 'vehicles.json': [base] });
+  const ent = navire('NE', { vehicule: { id: CHARRETTE }, pos: { x: 12, y: 12 } });
+  const scene = bassin(ent);
+  const geste = valeur('n', ['vehicule', 'id'], id);
+  const jeu = { type: 'valeur', args: [geste.porteur, geste.chemin, id] };
+  const affichage = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+
+  const sousA = ouverteSous(a, scene, 'n');
+  const vueA = affichage(sousA);
+  const choix = vueA['editeur.inspecteur'].find((e) => e.id === 'valeur/vehicule/id');
+  expect(choix?.type).toBe('liste');
+  if (choix?.type !== 'liste') throw new Error('Choix du véhicule absent');
+  expect(choix.valeurs.find((v) => v.libelle === 'Véhicule du quai')?.jeu).toEqual(jeu);
+  expect(gesteDuFormulaire(vueA, jeu)).toEqual(geste);
+  expect(refusDeLaValeur(sousA, geste)).toBeNull();
+  expect(entite(editer(sousA, geste)).vehicule).toEqual({ id });
+
+  const sousB = ouverteSous(b, scene, 'n');
+  expect(gesteDuFormulaire(affichage(sousB), jeu)).toBeUndefined();
+  expect(refusDeLaValeur(sousB, geste)).not.toBeNull();
+  expect(editer(sousB, geste)).toBe(sousB);
+});
+
+it('le catalogue de session nomme l’établissement et autorise ses offres sur la carte', () => {
+  const etablissement = etablissementDeTest('auberge-du-quai');
+  const lieu = lieuDeTest('quai');
+  const repas = { id: 'repas' as const, source: { book: 'livre-de-base', page: 66 } };
+  const a = catalogueDeTest({ 'lieux-services.json': [
+    { type: 'lieux-services', id: 'auberge', label: 'Auberge du quai', hebergement: true, offres: [repas] },
+  ] });
+  const b = catalogueDeTest({ 'lieux-services.json': [
+    { type: 'lieux-services', id: 'auberge', label: 'Auberge de la rive', hebergement: true, offres: [] },
+  ] });
+  const projet: ProjetDEdition = {
+    ...projetDe(bassin()),
+    worldMap: {
+      id: 'carte-du-quai', label: 'Carte du quai', routes: [],
+      places: [{
+        id: lieu, label: 'Quai', pos: { x: 50, y: 50 }, scene: { id: 'bassin' },
+        services: [{ id: etablissement, kind: { id: 'auberge' }, rest: { offres: [] } }],
+      }],
+    },
+  };
+  const ouvrir = (cat: Catalogue) => editer(ouvrirLEdition(projet, { duDepot: true }, cat), { geste: 'selectionner', porteur: { sorte: 'lieu', id: lieu } });
+  const geste = { geste: 'ajouterOffre', etablissement, offre: 'repas' } as const;
+  const inspecteur = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+
+  const sousA = ouvrir(a);
+  expect(JSON.stringify(inspecteur(sousA))).toContain('Auberge du quai');
+  expect(boutonDeLEdition(inspecteur(sousA), geste)?.libelle).toBe('Repas');
+  expect(projetEdite(editer(sousA, geste)).worldMap?.places[0].services?.[0].rest?.offres).toEqual([repas]);
+
+  const sousB = ouvrir(b);
+  expect(JSON.stringify(inspecteur(sousB))).toContain('Auberge de la rive');
+  expect(boutonDeLEdition(inspecteur(sousB), geste)).toBeUndefined();
+  expect(editer(sousB, geste)).toBe(sousB);
+});
 
 it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalogue qui la contient', () => {
   const id = 'chemise-de-mailles-de-la-suite';

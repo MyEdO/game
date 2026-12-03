@@ -298,8 +298,9 @@ const lesAttaques = (s: Jeu) => {
   return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
-  const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
-  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol));
+  const cat = catalogueDu(s);
+  const objetDe = objetDuNarratif(s.campaignNarratif, cat);
+  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol, cat));
 };
 const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? null;
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);

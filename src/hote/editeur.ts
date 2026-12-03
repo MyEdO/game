@@ -1838,10 +1838,11 @@ function boutonsDesOffres(prefixe: string, offres: ReturnType<typeof offresAuCho
 function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton)[] {
   const plan = planDuLieuOuvert(s);
   const ouvert = plan?.lieu.id === lieu.id;
-  const services = placeServices(lieu);
+  const services = placeServices(lieu, undefined, s.catalogue);
   const poi = ouvert && plan.poi ? lieu.poi?.find((p) => p.id === plan.poi) : undefined;
   const etablissements = lieu.services ?? [];
-  const nomDuType = (kind: string) => typesDEtablissement().find((sv) => sv.id === kind)?.label ?? kind;
+  const types = typesDEtablissement(s.catalogue);
+  const nomDuType = (kind: string) => types.find((sv) => sv.id === kind)?.label ?? kind;
   return [
     boutonDEdition('lieu/plan', t('ecran.editeur.lieu.plan'), { geste: 'planDuLieu', lieu: ouvert ? null : lieu.id }, ouvert),
     ...(ouvert ? [boutonDEdition('lieu/poi/retirer', t('ecran.editeur.lieu.poi.retirer'), { geste: 'retirerPoi' }, false, plan.poi ? null : t('ecran.editeur.lieu.poi.aucun'))] : []),
@@ -1855,10 +1856,10 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
       return [
         ligne(`lieu/etablissement/${e.id}`, t('ecran.editeur.lieu.etablissement', { nom, type: nomDuType(e.kind.id) })),
         boutonDEdition(`lieu/etablissement/${e.id}/retirer`, t('ecran.editeur.lieu.etablissement.retirer', { nom }), { geste: 'supprimer', element: e.id }, false, refusDeRetrait(s, e.id)),
-        ...boutonsDesOffres(`lieu/etablissement/${e.id}`, offresDeLEtablissement(lieu, e.id) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterOffre', etablissement: e.id, offre: c.ajouter } : { geste: 'retirerOffre', etablissement: e.id, offre: c.retirer })),
+        ...boutonsDesOffres(`lieu/etablissement/${e.id}`, offresDeLEtablissement(lieu, e.id, s.catalogue) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterOffre', etablissement: e.id, offre: c.ajouter } : { geste: 'retirerOffre', etablissement: e.id, offre: c.retirer })),
       ];
     }),
-    choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), typesDEtablissement().map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
+    choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), types.map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
   ];
 }
 
@@ -2024,7 +2025,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
   const echelle = sceneMetresPerTile(scene);
   const toit = scene.roofDefaults;
   const repos = reposDeScene(scene);
-  const aubergeDeScene = offresDeLaScene(scene);
+  const aubergeDeScene = offresDeLaScene(scene, s.catalogue);
   const nonDit = t('ecran.editeur.scene.nonDit');
   return [
     formulaireDuNom(scene.label, false),
@@ -2062,7 +2063,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
     ...reglette('scene/toiture/comble', t('ecran.editeur.toiture.comble', { v: toit.riseMaxStoreys }), toit.riseMaxStoreys, PAS_D_ETAGE, (v) => sur({ toiture: { riseMaxStoreys: v } })),
     choix('scene/repos', t('ecran.editeur.scene.repos'), LIEUX.map((l) => boutonDEdition(`scene/repos/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ repos: { lieux: { [l]: !repos[l] } } }), !!repos[l]))),
     choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.quality ?? 'normale') === q))),
-    ...(aubergeDeScene ? boutonsDesOffres('scene/repos', offresAuChoix(aubergeDeScene), (offre) => sur({ repos: { offre } })) : []),
+    ...(aubergeDeScene ? boutonsDesOffres('scene/repos', offresAuChoix(aubergeDeScene, s.catalogue), (offre) => sur({ repos: { offre } })) : []),
     ...(scene.rest?.offres === undefined ? [] : [boutonDEdition('scene/repos/offres/retirer', t('ecran.editeur.offre.retirerDeclarees'), sur({ repos: { offres: null } }))]),
     ...(Object.keys(scene.flags).length ? [
       choix('scene/drapeau', t('ecran.editeur.scene.drapeaux'), Object.entries(scene.flags).map(([cle, valeur]) => boutonDEdition(`scene/drapeau/${cle}`, cle, sur({ drapeaux: { [cle]: !valeur } }), valeur))),
@@ -2372,8 +2373,8 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
 /** Le plan du lieu ouvert `plan` (`planDuLieuOuvert`) en élément `lieu/plan` : chaque point d'intérêt du lieu, nommé
  *  (`nomDuPoi`), à sa position dans le cadre (`PlacePoi.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, aux
  *  unités du pointeur, sans décor (`DECOR_DU_PLAN_VIDE`). */
-const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>): Plan => {
-  const services = placeServices(lieu);
+const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>, cat: SessionDEdition['catalogue']): Plan => {
+  const services = placeServices(lieu, undefined, cat);
   return {
     type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
     points: (lieu.poi ?? []).map((p) => ({ type: 'point', id: p.id, nom: nomDuPoi(p, services), x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ton: p.id === poi ? 'alerte' : 'neutre', elements: [] })),
@@ -2393,7 +2394,7 @@ function zonesDeLaCarte(s: SessionDEdition): Partial<ZonesDeLEditeur> {
     'editeur.titre': [ligne('carte', carte.label || carte.id)],
     'editeur.outils': [choix('outils', t('ecran.editeur.outils'), outils)],
     'editeur.options': options(s),
-    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s)), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
+    'editeur.carte': [plan ? planDuLieu(plan, s.catalogue) : { ...planDeLaCarte('carte/plan', planDeLEdition(s)), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
     'editeur.calque': zoneDuCalque(s),
   };
 }
