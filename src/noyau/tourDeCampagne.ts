@@ -123,8 +123,8 @@ const refusSansTour = (s: Jeu): string | null => (s.reglageDuTour && s.tourDeCam
 
 /** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre qui tient la main (`surfaceTientLaMain`), tour
  *  révélé, compagnie inconnue, en route (son trajet la mène), sans membre vivant, hors carte, marche sans plan par une route
- *  à pied de son lieu (`planDeMarche`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. Verdict
- *  UNIQUE du verbe et de son offre (`ordresOfferts`). PUR. */
+ *  à pied de son lieu (`planDeMarche`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné.
+ *  PUR. */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -140,11 +140,6 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
   if (route && !planDeMarche(s, compagnie, route, lieu)) return t('tour.refus.sansPlan', { compagnie: c.label });
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');
 }
-
-/** L'offre des ordres de la compagnie `compagnie` (`ordonner`) : chaque ordre possible et son refus, `refusDOrdonner`.
- *  PUR. */
-export const ordresOfferts = (s: Jeu, compagnie: IdDeCompagnie): GesteFermable[] =>
-  ordresPossibles(s, compagnie).map((ordre) => ({ geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre) }));
 
 /** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre qui tient la main
  *  (`surfaceTientLaMain`), tour déjà révélé, la compagnie du groupe sur la carte avec un membre vivant (garde du lot A,

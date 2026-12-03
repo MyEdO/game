@@ -109,7 +109,7 @@ Chroniques, n'a pas de groupe.
 ### 3.5 Les ordres (phase 1)
 
 - `OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: Id; vers: RefDeLieu }`.
-- Verbe `ordonner(compagnie, ordre)`, classe `monde`. Offre `ordresOfferts(s, compagnie)` : `tenir`, et `deplacer`
+- Verbe `ordonner(compagnie, ordre)`, classe `monde`. Ordres possibles (`ordresPossibles`) : `tenir`, et `deplacer`
   par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé : aucun tour déclaré, compagnie en route
   (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre se change jusqu'à la révélation.
 - **Le voyage du groupe** (`partirEnVoyage`) est refusé dans une partie à tour : se déplacer est un ordre du tour
