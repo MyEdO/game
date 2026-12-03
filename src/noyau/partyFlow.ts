@@ -986,7 +986,7 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
 /** Ce que lit l'entrée d'un héros dans une compagnie. */
 export type EtatDeLEntree = Pick<Jeu,
   'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'compagnieDuGroupe' | 'tientUneReserve' | 'successionDeDestinee'
->;
+> & Partial<CatalogueDeLaPartie>;
 
 /** Où entre un recruté : au groupe, ou à la réserve d'une compagnie. */
 type EntreeDuRecrute = { ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie };
@@ -1072,7 +1072,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     return;
   }
   const { entree, seat } = recrue;
-  const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng()), s.forgerUnId, s.catalogue);
+  const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
   const { heros: recrute, successionDeDestinee } = reprendrePourLaDestinee(s.successionDeDestinee, bati);
   const wealth = richesseDeLEngagement(heros, battleRng());
   const ownership = { ...s.net.ownership, [recrute.id]: seat };
@@ -1371,7 +1371,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   const memeHeros = verdict.id === heroId;
   const refus = memeHeros ? (sortant.deces ? t('pf.herosDecede') : null) : refusDejaPlace(s, verdict.id);
   if (compositionRefusee(get, set, refus)) return;
-  const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng());
+  const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue);
   const bati = withBourseMoney(engage, memeHeros ? bourseOf(sortant) : add(bourseOf(sortant), bourseOf(engage)), s.forgerUnId, s.catalogue);
   const patron = memeHeros ? sortant.patron : undefined;
   const { heros: remplace, successionDeDestinee } = memeHeros ? {
