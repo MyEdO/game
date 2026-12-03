@@ -129,6 +129,10 @@ export interface ExecCtx {
 /** Le `ConditionCtx` d'un Flow d'acteur (`ExecCtx`) : le porteur de l'`ExecCtx` prime sur celui de son `OpsCtx`. */
 const conditionsDuFlow = (ctx: ExecCtx): ConditionCtx => combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster });
 
+/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
+ *  imbriqué ou une op qui demande un dé à la porte (#1508), que le chemin pur ne joue pas. */
+export const brancheDuWalkerDeCombat = (branch: Flow): boolean => flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch);
+
 /** Conséquence PARTAGÉE des deux branches (héros cascade ⇄ ennemi/auto inline) : exécute la branche
  *  `onSuccess`/`onFail` sur `c` (référent = lui-même), `ctx.sl = t.sl` alimentant les échelles `valuePerSL`
  *  (« chaque DR supprime un État Sonné supplémentaire »). Renvoie le journal de la BRANCHE (string[] tissé
@@ -164,7 +168,7 @@ export function applyTriggeredTestBranch(
   // le walker passe par `applyLeafOps`, qui les ANNONCE et défère. C'est ici, et nulle part ailleurs,
   // que la branche d'un Test déclenché choisit son chemin : les quatre appelants (bande d'équipage,
   // mono déclenché, traversée de zone, fin de Round) y convergent déjà.
-  if (flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch)) {
+  if (brancheDuWalkerDeCombat(branch)) {
     // L'ENTITÉ PORTEUSE (`source`) voyage dans la branche : un SECOND Test qui y est enfoui dérive son
     // enjeu de la même entité que le premier (#1262 V2 L6d).
     runCombatFlow({ get: exec.get, set: exec.set, target: c, caster, label: nomDeSource(oc), opsCtx: oc, ...(exec.freeAttack ? { freeAttack: exec.freeAttack } : {}), ...(exec.piegeALame ? { piegeALame: exec.piegeALame } : {}) }, branch);
@@ -467,7 +471,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // alors SA continuation, et le nœud re-entre PRIVÉ de l'op déjà jouée (jamais deux bris).
       if (ctx.piegeALame && node.effet.ops.some((op) => op.op === 'breakBlade')
         && applyBladeTrap(ctx.get, ctx.set, unit, ctx.piegeALame, ctx.opsCtx?.sl ?? 0) === MAIN_RENDUE) {
-        const prive = { ...node, effect: { ...node.effet, ops: node.effet.ops.filter((op) => op.op !== 'breakBlade') } };
+        const prive = { ...node, effet: { ...node.effet, ops: node.effet.ops.filter((op) => op.op !== 'breakBlade') } };
         confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: [prive, ...reste().etapes] })]);
         return FIN_DU_FLOW;
       }

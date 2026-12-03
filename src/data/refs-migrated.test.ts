@@ -17,7 +17,7 @@ import {
   findWeaponGroupById, findGroupById,
   specLabel, refLabel, specEntryId, specEntryLabel, SPEC_SOURCES, type SpecsSource, type SpecEntry, books,
 } from './index';
-import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from './schemas/grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DE_SCENE } from './schemas/grammaire/mecanique';
 import type { SchemaDef } from './schemas/types';
 import { mesureDuParse } from './schemas/grammaire/ref';
 import { refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
@@ -523,8 +523,9 @@ describe('GameOp — les références de la donnée sont jugées au parse (#847,
 
   it('une op sous un conteneur d’ops est atteinte et juge sa référence imbriquée', () => {
     const delayed = (id: string) => ({ op: 'delayed', afterDays: 1, ops: [{ op: 'testMod', amount: -10, exceptSkills: [{ id }] }] });
-    expect(jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(gameOpSchema, delayed('athletisme'))).ops).toEqual([[], ['ops', 0]]);
-    const refus = parserSousCatalogue(gameOpSchema, delayed('competence-fantome'), catalogueDuProcessus());
+    const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(opDeScene, delayed('athletisme'))).ops).toEqual([[], ['ops', 0]]);
+    const refus = parserSousCatalogue(opDeScene, delayed('competence-fantome'), catalogueDuProcessus());
     expect(refus.success).toBe(false);
     expect(refus.error?.issues.map((i) => i.path)).toEqual([['ops', 0, 'exceptSkills', 0, 'id']]);
   });

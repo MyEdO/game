@@ -410,6 +410,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   const effet = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effet, EFFET_DU_DECOR, out);
   out.push(...jouerLesChargesDuNavire(effet));
+  out.push(...jouerLesChargesDeLaFeuille(effet, EFFET_DU_DECOR.slice(0, -'type'.length)));
   composerLAdresse(jouerLInspecteur(jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === PROSE_DU_DECOR.effet)), out, [PROSE_DU_DECOR.adresse]), PROSE_DU_DECOR.adresse, out);
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
@@ -554,6 +555,21 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJou
   return [...out, ...ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`)];
 }
 
+/** Les charges que seule une feuille de scène `ops` joue à ses champs (#5676) : l'op différée, que `applyLeafOps`
+ *  programme, et le dieu tiré, op jouée pour le groupe ; chacune jouée à son inspecteur dans la feuille de préfixe
+ *  d'id `feuille` (`…/effet/`, ou l'Effet d'une péripétie). */
+function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string): EcritureJouee[] {
+  const out: EcritureJouee[] = [];
+  const ops = jouer(effet, gesteDuChoix(effet, `${feuille}type`, (v) => estObjet(v) && v.type === 'ops'));
+  const avecOp = presser(ops, premierBouton(ops, `${feuille}ops/ajouter`));
+  const op = `${feuille}ops/0/`;
+  for (const charge of ['delayed', 'tirageDeDivinite']) {
+    const choisie = ecrire(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === charge), 'saisieChoix', out, 'op');
+    jouerLInspecteur(choisie, out, [op]);
+  }
+  return out;
+}
+
 /** Les charges qu'une feuille de scène n'admet qu'à `on: 'navire'` (#5663), jouées dans la branche `effet` du flux de
  *  l'action du décor (`EFFET_DU_DECOR`) : l'adversaire d'un combat en mer. */
 function jouerLesChargesDuNavire(effet: SessionDEdition): EcritureJouee[] {
@@ -585,7 +601,7 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string):
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
  *  la carte renommée (`identifierChaque`) ; l'inspecteur de la carte ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
  *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
- *  ses types (`jouerLesVariantes`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal
+ *  ses types (`jouerLesVariantes`) et les charges de sa feuille `ops` (`jouerLesChargesDeLaFeuille`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal
  *  (`composerLAdresse`) ; une embuscade sur une scène à points d'entrée, chaque sens de la route ; une route que la
  *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte ; son décor (`ecrituresDuDecor`). Chacun joué à son
  *  inspecteur (`jouerLInspecteur`). */
@@ -642,6 +658,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   jouerLInspecteur(souffle, out, [`${PERIL.effet}ops/`]);
   out.push(...jouerLesChargesEnContexte(souffle, `${PERIL.effet}ops/`));
   jouerLesVariantes(effet, `${PERIL.effet}type`, out);
+  out.push(...jouerLesChargesDeLaFeuille(effet, PERIL.effet));
   const etendu = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'extendedTest'));
   jouerLesVariantes(etendu, `${PERIL.effet}stake/forme`, out);
   const journal = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'journal'));

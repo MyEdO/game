@@ -1,0 +1,225 @@
+/**
+ * #5676 — une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) n'est exprimable que dans un conteneur dont
+ * l'exécuteur la joue :
+ *  - `delayed` (`opsDifferees`) : feuille de scène, sort, consommable, que `applyLeafOps` programme, et rangée d'une
+ *    table du navire, que `appliquerAuNavire` programme ;
+ *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
+ *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`) ;
+ *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
+ *    de Psychologie (`plafondsDesGratuitesDArme`) ;
+ *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur.
+ * Tout autre conteneur la refuse au parse, nommément. Un témoin par conteneur, avec son contrôle positif.
+ */
+import { describe, expect, it } from 'vitest';
+import { executeesDe, flowSchema, passifsDe } from './mecanique';
+import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
+import { rangee } from '../defs/tables';
+import { schema as psychologiesSchema } from '../defs/psychology';
+import { noeudDuChamp } from '../validate';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
+import { idDeFixture } from '../../idDeFixture.testkit';
+
+type Schema = Parameters<typeof parserSousCatalogue>[0];
+
+/** Les fautes du parse de `valeur` par `schema`, chacune `chemin message`. */
+const fautes = (schema: Schema, valeur: unknown): string[] => {
+  const r = parserSousCatalogue(schema, valeur, catalogueDuProcessus());
+  return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+};
+const parse = (schema: Schema, valeur: unknown): boolean => fautes(schema, valeur).length === 0;
+
+/** Le nœud que déclare le def de `fichier` pour son champ `champ` : le conteneur réel d'une entrée de dataset. */
+const champ = (fichier: string, cle: string): Schema => {
+  const noeud = noeudDuChamp(fichier, cle);
+  if (!noeud) throw new Error(`${fichier} : aucun champ « ${cle} »`);
+  return noeud as Schema;
+};
+
+const JOUEE = { op: 'heal', amount: 1 };
+const DIFFEREE = { op: 'delayed', afterMinutes: 10, ops: [JOUEE] };
+const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, durationRounds: 3 };
+const ZONE_DU_SORT = { op: 'zone', shape: 'disc', perRound: [JOUEE] };
+const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
+const MARQUEURS = [{ op: 'interruptFocus' }, { op: 'breakBlade' }];
+
+const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
+const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
+const declenche = (ops: readonly unknown[], trigger = 'onHit') => [{ trigger, on: 'soi', flow: effet(ops) }];
+
+/** Les conteneurs d'auteur, chacun avec l'enveloppe qui pose une liste d'ops là où son exécuteur la lit. */
+const CONTENEURS = {
+  'feuille de scène': (o: unknown) => parse(effectSchema, feuille([o], 'groupe')),
+  'Flow de scène': (o: unknown) => parse(sceneFlowSchema, effet([o], 'groupe')),
+  'sort (`spells.json` effects)': (o: unknown) => parse(champ('spells.json', 'effects'), effet([o])),
+  'consommable (`trappings.json` consumable)': (o: unknown) => parse(champ('trappings.json', 'consumable'), effet([o])),
+  'effet déclenché d’un Trait': (o: unknown) => parse(champ('traits.json', 'effects'), declenche([o])),
+  'effet déclenché d’un Talent': (o: unknown) => parse(champ('talents.json', 'effects'), declenche([o])),
+  'effet déclenché d’un État psychologique': (o: unknown) => parse(champ('psychology.json', 'effects'), declenche([o])),
+  'effet à la touche d’un objet (`onHitEffects`)': (o: unknown) => parse(champ('trappings.json', 'onHitEffects'), declenche([o])),
+  'effet déclenché d’une Manœuvre': (o: unknown) => parse(champ('maneuvers.json', 'effects'), declenche([o])),
+  'effet déclenché d’un Domaine': (o: unknown) => parse(champ('domains.json', 'effects'), declenche([o])),
+  'passif d’un État psychologique': (o: unknown) => parse(champ('psychology.json', 'passive'), [o]),
+  'passif d’un Talent': (o: unknown) => parse(champ('talents.json', 'passive'), [o]),
+  'passif d’un Trait': (o: unknown) => parse(champ('traits.json', 'passive'), [o]),
+  'passif de la famille fermée': (o: unknown) => parse(passifsDe(), [o]),
+  'Flow de catalogue (critique, maladie)': (o: unknown) => parse(flowSchema, effet([o])),
+  'liste exécutée (`executeesDe`)': (o: unknown) => parse(executeesDe(), [o]),
+  'rangée `ops` de `tables.json`': (o: unknown) => parse(rangee, { min: 1, max: 10, ops: [o] }),
+  'conséquence d’une rangée de `tables.json`': (o: unknown) => parse(rangee, { min: 1, max: 10, ops: [], consequence: effet([o], 'heros') }),
+  'souffle de zone d’une scène': (o: unknown) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }),
+};
+type Conteneur = keyof typeof CONTENEURS;
+const TOUS = Object.keys(CONTENEURS) as Conteneur[];
+
+/** Pour chaque op à crochet, son témoin et, parmi les `CONTENEURS`, ceux qui la jouent. */
+const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Conteneur[] }[] = [
+  {
+    op: 'delayed', temoin: () => DIFFEREE,
+    ouverts: ['feuille de scène', 'Flow de scène', 'sort (`spells.json` effects)', 'consommable (`trappings.json` consumable)'],
+  },
+  {
+    op: 'zone', temoin: (c) => (c === 'sort (`spells.json` effects)' ? ZONE_DU_SORT : ZONE),
+    ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)'],
+  },
+  {
+    op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
+    ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
+  },
+];
+
+describe('#5676 — une op à crochet n’est exprimable que là où son exécuteur la joue', () => {
+  it.each(TOUS)('%s : bien formé hors de l’op à crochet', (conteneur) => {
+    expect(CONTENEURS[conteneur](JOUEE)).toBe(true);
+  });
+
+  it.each(OUVERTS)('$op : parmi les conteneurs, admise par ceux qui la jouent et eux seuls', ({ temoin, ouverts }) => {
+    expect(TOUS.filter((c) => CONTENEURS[c](temoin(c)))).toEqual(ouverts);
+  });
+
+  it.each(MARQUEURS)('$op : admise par aucun conteneur d’auteur', (marqueur) => {
+    expect(TOUS.filter((c) => CONTENEURS[c](marqueur))).toEqual([]);
+  });
+
+  it('hors de son régime, le refus se dit à son `op`', () => {
+    expect(fautes(flowSchema, effet([DIFFEREE]))).toContain('effet.ops.0.op « delayed » est une op différée : ce conteneur ne la joue pas.');
+    expect(fautes(effectSchema, feuille([ZONE], 'groupe'))).toContain('ops.0.op « zone » est une zone : ce conteneur ne la joue pas.');
+    expect(fautes(passifsDe(), [GRATUITE])).toContain('0.op « grantFreeAttack » est une attaque gratuite : ce conteneur ne la joue pas.');
+    expect(fautes(effectSchema, feuille([{ op: 'breakBlade' }], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
+  });
+});
+
+describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que dans une table du navire', () => {
+  const NAVIRE = { op: 'equipage', delta: 1 };
+  const table = (...rangees: unknown[][]) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: rangees.map((ops, i) => ({ min: i + 1, max: i + 1, ops })) });
+  const MESSAGE = '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».';
+
+  it('table du navire, sous une feuille du navire : admis', () => {
+    expect(fautes(effectSchema, feuille([table([NAVIRE], [DIFFEREE])], 'navire'))).toEqual([]);
+  });
+
+  it('table sans op de navire, sous une feuille du navire : refusé à son op', () => {
+    expect(fautes(effectSchema, feuille([table([JOUEE], [DIFFEREE])], 'navire'))).toEqual([`ops.0.entries.1.ops.0.op ${MESSAGE}`]);
+  });
+
+  it('table imbriquée sans op de navire, sous une table du navire : refusé à son op', () => {
+    expect(fautes(effectSchema, feuille([table([NAVIRE], [table([DIFFEREE])])], 'navire'))).toEqual([`ops.0.entries.1.ops.0.entries.0.ops.0.op ${MESSAGE}`]);
+  });
+
+  it('sous une feuille du groupe : refusé à son op', () => {
+    expect(fautes(effectSchema, feuille([table([JOUEE], [DIFFEREE])], 'groupe'))).toEqual([`ops.0.entries.1.ops.0.op ${MESSAGE}`]);
+  });
+
+  it('dans un Flow de catalogue : refusé comme op différée', () => {
+    expect(fautes(flowSchema, effet([table([DIFFEREE])]))).toEqual(['effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « delayed » est une op différée : ce conteneur ne la joue pas.']);
+  });
+});
+
+describe('#5676 — l’attaque gratuite passive d’un État psychologique ne se joue que « proposée »', () => {
+  const livre = idDeFixture('book', 'livre-de-la-fixture-5676');
+  const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }] } as never);
+  const etat = (when: string) => [{ id: 'etat-de-la-fixture-5676', type: 'psychology', label: 'État', desc: 'Texte.', source: { book: livre, page: 1 }, passive: [{ ...GRATUITE, when }] }];
+  const refus = (when: string) => {
+    const r = parserSousCatalogue(psychologiesSchema, etat(when), CAT);
+    return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+  };
+
+  it('« proposée » : admise', () => {
+    expect(refus('available')).toEqual([]);
+  });
+
+  it('« immédiate » : refusée à son `when`', () => {
+    expect(refus('immediate')).toEqual(['0.passive.0.when L’attaque gratuite passive d’un État psychologique ne se joue que « proposée ».']);
+  });
+});
+
+describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit` ou `onCharged`', () => {
+  const effets = champ('traits.json', 'effects');
+
+  it.each(['onHit', 'onCharged'])('%s : admise', (trigger) => {
+    expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([]);
+  });
+
+  it.each(['onTurnStart', 'onCrit', 'onRoundStart'])('%s : refusée à son déclencheur', (trigger) => {
+    expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([
+      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged ».`,
+    ]);
+  });
+});
+
+describe('#5676 — la zone d’un effet déclenché ne se tire pas d’un déclencheur sans store', () => {
+  const effets = champ('traits.json', 'effects');
+
+  it.each(['onRoundStart', 'onHit', 'onSlain'])('%s : admise', (trigger) => {
+    expect(fautes(effets, declenche([ZONE], trigger))).toEqual([]);
+  });
+
+  it.each(['onDayStart', 'onWake', 'onOwnTestFailed'])('%s : refusée à son déclencheur', (trigger) => {
+    expect(fautes(effets, declenche([ZONE], trigger))).toEqual([
+      `0.trigger zone au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucune zone ne se pose.`,
+    ]);
+  });
+});
+
+describe('#4202 #5676 — hors sort, la zone porte sa durée et, en disque, son rayon (`crochetDeZone`)', () => {
+  const effets = champ('traits.json', 'effects');
+  const sans = (cle: string) => Object.fromEntries(Object.entries(ZONE).filter(([k]) => k !== cle));
+
+  it('durée et rayon : admise ; un mur sans rayon : admis', () => {
+    expect(fautes(effets, declenche([ZONE]))).toEqual([]);
+    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall' }]))).toEqual([]);
+  });
+
+  it('sans « durationRounds » : refusée', () => {
+    expect(fautes(effets, declenche([sans('durationRounds')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort sans « durationRounds » : la zone porte sa durée.']);
+  });
+
+  it('en disque sans « radiusMeters » : refusée', () => {
+    expect(fautes(effets, declenche([sans('radiusMeters')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort en disque sans « radiusMeters » : aucune Zone d’Effet ne le donne.']);
+  });
+});
+
+describe('#5676 — la zone d’un sort est celle que `placeSpellZone` pose', () => {
+  const effets = champ('spells.json', 'effects');
+  const sequence = (...etapes: unknown[]) => ({ kind: 'sequence', etapes });
+
+  it('une zone sans durée, dans une feuille `on: caster` de premier niveau : admise', () => {
+    expect(fautes(effets, sequence(effet([JOUEE], 'target'), effet([ZONE_DU_SORT])))).toEqual([]);
+  });
+
+  it('une zone à durée propre : refusée à sa durée', () => {
+    expect(fautes(effets, effet([ZONE]))).toEqual(['effet.ops.0.durationRounds la zone d’un sort dure ce que dure le sort : sans « durationRounds ».']);
+  });
+
+  it('une seconde zone : refusée', () => {
+    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual(['effet.ops.1 un sort pose une seule zone.']);
+  });
+
+  it('une zone hors d’une feuille `on: caster` de premier niveau : refusée', () => {
+    const message = 'la zone d’un sort se pose depuis une feuille « on: caster » de premier niveau.';
+    expect(fautes(effets, effet([ZONE_DU_SORT], 'target'))).toEqual([`effet.ops.0 ${message}`]);
+    const test = { kind: 'test', test: { characteristic: 'force-mentale' }, reussite: effet([ZONE_DU_SORT]), echec: effet([]) };
+    expect(fautes(effets, test)).toEqual([`reussite.effet.ops.0 ${message}`]);
+  });
+});

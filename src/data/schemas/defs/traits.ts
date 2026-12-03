@@ -6,7 +6,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { document } from '../grammaire/document';
-import { champsDAura, mecaniqueDe, metaDAura, passifsDe, porteLaCondition } from '../grammaire/mecanique';
+import { champsDAura, mecaniqueDe, metaDAura, passifsDe, porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -180,7 +180,7 @@ const doc = document(
     /** LDB 48 l.23 */
     nonTransferable: z.boolean().optional(),
     /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round (`affinerEntree`). */
-    effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis' }).triggeredEffect).optional(),
+    effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
     passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),

@@ -10,6 +10,9 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { catalogStakeSchema, executeesDe, mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../engine/ops';
+import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
+import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 
@@ -31,6 +34,25 @@ export const rangee = nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length
   message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
 }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, maison: { label: 'Arbitrage maison' } });
 
+/** Les tables régionales, dont la rangée tirée une fois se joue pour chaque héros que vise la table
+ *  (`finishRegionalEvent`, `noyau/interludeFlow.ts`). CRB 046 l.5 */
+const TABLES_REGIONALES: ReadonlySet<string> = new Set(Object.values(MODELES_DE_PROGRESSION).flatMap((m) => m.intermede.tableRegionale ?? []));
+
+/** La conséquence d'une rangée régionale, rejouée par héros (`jouerLaRangee`), ne porte aucune op du monde jouée pour
+ *  le groupe : elle le serait une fois par héros. #5676 */
+const sansOpDuGroupeAuxTablesRegionales = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
+  const table = valeur as { id: string; entries: readonly { consequence?: Flow }[] };
+  if (!TABLES_REGIONALES.has(table.id)) return;
+  table.entries.forEach(({ consequence }, i) => {
+    if (consequence && flowPorteUneOp(consequence, (o) => estNomDOpDuGroupe(o.op) || estOpDeLaBourseDuGroupe(o)))
+      ctx.addIssue({ code: 'custom', path: ['entries', i, 'consequence'], message: 'La conséquence d’une rangée régionale se joue pour chaque héros : elle ne porte aucune op jouée pour le groupe.' });
+  });
+});
+
+const couverture = couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean }>(
+  file, (table) => table.borneHauteOuverte ? 'ouverte' : 'fermee',
+);
+
 const doc = document(
   'tables',
   famille,
@@ -46,9 +68,7 @@ const doc = document(
     rangee,
     deDeTirage: true,
     // VDM 12 l.435.
-    affinerEntree: couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean }>(
-      file, (table) => table.borneHauteOuverte ? 'ouverte' : 'fermee',
-    ),
+    affinerEntree: (entree) => sansOpDuGroupeAuxTablesRegionales(couverture(entree)),
   },
 );
 

@@ -7,7 +7,17 @@ import type { z } from 'zod';
 import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
-import { applyOps, estNomDAttaquesSubies, estNomDOpDuMonde, estNomDOpDuNavire, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
+import {
+  applyOps,
+  estNomDAttaquesSubies,
+  estNomDOpACrochet,
+  estNomDOpDifferee,
+  estNomDOpDuMonde,
+  estNomDOpDuNavire,
+  messageRecurrenceHorloge,
+  SELF_REF,
+  type GameOp,
+} from '../../../engine/ops';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
@@ -305,9 +315,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it.each([
-    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpDuMonde(op) && !deScene(op) },
-    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !deScene(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: () => true },
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpACrochet(op) && !deScene(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || !estNomDOpACrochet(op) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);
