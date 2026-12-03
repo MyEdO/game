@@ -11,7 +11,7 @@ import {
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
 import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
-import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
+import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
@@ -131,7 +131,12 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
-  const r = jouerLaRencontre(o, recus, { ...ecoute, ecouter: relever });
+  return issueDuCombat(jouerLaRencontre(o, recus, { ...ecoute, ecouter: relever }), pas, groupe);
+}
+
+/** L'issue du combat de la rencontre `r` relevée en `pas` : close, ce qu'elle rend, ses morts comptés au groupe qu'elle
+ *  rend ; en impasse, le groupe `groupe` tel qu'il est parti. */
+export function issueDuCombat(r: IssueDeRencontre, pas: Pas[], groupe: Combatant[]): IssueDuCombat {
   if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {} };
   return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties };
 }

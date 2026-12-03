@@ -6,7 +6,7 @@ import { gisant, pionsDu, poserLePas } from './rejeu';
 
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
-  const o = partieDuScenario('salle-et-reduit', 7);
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
   const conteneur = document.createElement('div');

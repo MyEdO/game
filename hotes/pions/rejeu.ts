@@ -35,8 +35,8 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
 }
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`), habillé de `habillage` : son plateau, redessiné si
- *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus ; rend le plateau posé. */
+ *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-case` : `x,y`, `data-px`/`data-py` : son centre au
+ *  sol), créé à sa première pose, retiré quand le pas ne le montre plus ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habillage): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
@@ -60,6 +60,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     poserLaFigurine(el, c);
     const [x, y] = c.pos!;
     const place = placeDuPion(plateau, x, y, c.empreinte);
+    el.dataset.case = `${x},${y}`;
     el.dataset.px = String(place.px);
     el.dataset.py = String(place.py);
     el.style.left = `${place.gauche}px`;
@@ -126,10 +127,15 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
-/** L'échelle du plateau : il tient dans l'écran sur un bureau ; sur un écran étroit, il garde une taille lisible et défile. */
+/** L'échelle du plateau du rejeu (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
-  if (!cadrePlateau || !plateau) return;
+  if (cadrePlateau && plateau) cadrerLePlateau(cadrePlateau, plateau);
+}
+
+/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : il tient dans l'écran sur un bureau ; sur un écran
+ *  étroit, il garde une taille lisible et défile. */
+export function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   const { x, y, largeur, hauteur } = plateau.cadrage;
   const dispo = Math.max(240, window.innerHeight - 290);
   const k = Math.max(0.62 / ECHELLE_DES_FIGURINES, Math.min(1.25 / ECHELLE_DES_FIGURINES, (window.innerWidth - 32) / largeur, dispo / hauteur));

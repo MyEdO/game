@@ -4,11 +4,11 @@
  */
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import type { JeuOuvert, PartieOuverte } from '../../src/hote/partie';
-import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
+import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 const JEU: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } };
 
-/** La partie du scénario `scenario` à la graine `graine`, en cadence automatique. */
-export const partieDuScenario = (scenario: string, graine: number): PartieOuverte =>
-  ouvrirLaPartie(CATALOGUE, JEU, nouvelEntete(CATALOGUE, scenario, { graine, cadence: 'auto' }), () => {});
+/** La partie du scénario `scenario` à la graine `graine`, à la cadence de combat `cadence`. */
+export const partieDuScenario = (scenario: string, graine: number, cadence: Entete['cadence']): PartieOuverte =>
+  ouvrirLaPartie(CATALOGUE, JEU, nouvelEntete(CATALOGUE, scenario, { graine, cadence }), () => {});

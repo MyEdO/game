@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis le combat tenu (`ouvrirLeCombatTenu`) : ses cases jouables et ses pions désignés ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -38,6 +38,9 @@
 .pion.gisant .pv-fig { opacity: 0; }
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }
+.combat-tenu .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-tenu .pion[data-jeu] { cursor: pointer; }
+.combat-tenu .pion.visable .halo { fill: rgba(224,85,58,.6); }
 .pion.sorti .pv-fig { opacity: 0; }
 .pion.fente .figurine { animation: fente var(--duree, 560ms) ease-in-out; }
 @keyframes fente { 40% { transform: translate(var(--fx), var(--fy)) scale(1.05); } 100% { transform: none; } }

@@ -67,6 +67,34 @@ export interface EcouteDeLaRencontre {
   surVidage?: (reprises: number) => void;
 }
 
+/** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient son issue et les
+ *  héros qu'elle a mis hors d'elle dès que le combat est fini (`battle.over`), et rend la rencontre close
+ *  (`RencontreClose`) à la sortie de l'écran de fin, `null` avant. */
+export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | null {
+  const groupe = structuredClone(avant.party);
+  const solAvant = { ...avant.objetsAuSol };
+  let issue: RencontreClose['issue'] | null = null;
+  let sorties: RencontreClose['sorties'] = {};
+  return (e) => {
+    if (issue && !e.battle?.over) {
+      return {
+        issue,
+        groupe: structuredClone(e.party),
+        auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
+        destinDepense: Object.fromEntries(groupe.flatMap((h) => {
+          const apres = e.party.find((x) => x.id === h.id);
+          return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
+        })),
+        sorties,
+      };
+    }
+    if (!e.battle?.over) return null;
+    issue = e.battle.over;
+    sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
+    return null;
+  };
+}
+
 /**
  * Joue la rencontre ouverte de `o` jusqu'à son issue : reprend les jetons de `recus`, les résultats reçus dont les jetons
  * ne sont pas repris, dans l'ordre de leur réception (le lancement, puis l'entrée en scène qui ouvre le combat ; aucun à
@@ -81,38 +109,23 @@ export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLA
   const { ecouter, choisir, surVidage } = ecoute;
   const avant = partie.etat();
   valider(avant.battle, 'aucune rencontre ouverte');
-  const groupe = structuredClone(avant.party);
-  const solAvant = { ...avant.objetsAuSol };
+  const clore = temoinDeLaRencontre(avant);
   const recevoir = (r: ResultatDeLAppel) => {
     ecouter?.(r);
     return jetons.programmes(r);
   };
   const horloge = horlogeVirtuelle((id) => recevoir(jetons.reprendre(id)), recus.flatMap(recevoir));
-  let issue: RencontreClose['issue'] | null = null;
-  let sorties: RencontreClose['sorties'] = {};
   for (let n = 0; ; n++) {
     const reprises = horloge.vider();
     surVidage?.(reprises);
     const e = partie.etat();
-    if (issue && !e.battle?.over) {
-      return {
-        issue,
-        groupe: structuredClone(e.party),
-        auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
-        destinDepense: Object.fromEntries(groupe.flatMap((h) => {
-          const apres = e.party.find((x) => x.id === h.id);
-          return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
-        })),
-        sorties,
-      };
-    }
+    const close = clore(e);
+    if (close) return close;
     const fenetre = fenetreADessiner(e);
     const attendu = fenetre?.gestes.find((g) => g.attendu);
     const tenue = e.battle ? fenetreDuJeu(e) : null;
     const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
     if (!e.battle || !(attendu || choix) || n === PLAFOND_DE_GESTES) return { issue: 'impasse', fenetre: tenue?.cle ?? null };
-    issue = e.battle.over;
-    if (issue) sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
     horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
   }
 }
