@@ -37,6 +37,14 @@ export const VARIANTES_PAR_MOTIF = Object.fromEntries(
   MOTIFS.flatMap((m) => ('variantes' in m ? [[m.id, m.variantes.length]] : [])),
 ) as Readonly<Record<IdDeMotifDe<'seme' | 'symbole'>, number>>;
 
+/** La taille et le fond de chaque motif semé du registre, par id (`MotifDeCarte.taille`, `MotifDeCarte.fond`). */
+export const SEMIS_DES_MOTIFS = Object.fromEntries(
+  MOTIFS.flatMap((m) => (m.nature === 'seme' ? [[m.id, { taille: m.taille, fond: m.fond }]] : [])),
+) as Readonly<Record<IdDeMotifDe<'seme'>, { readonly taille: number; readonly fond: string }>>;
+
+/** Les attributs SVG du sol d'une carte, sous tout son décor, au cadre de la carte (`CADRE`). */
+export const STYLE_DU_SOL = 'fill="var(--carte-terre)"';
+
 /** Les attributs SVG de chaque motif d'aplat ou de tracé du registre, par id (`MotifDeCarte.style`). */
 export const STYLES_DES_MOTIFS = Object.fromEntries(
   MOTIFS.flatMap((m) => ('style' in m ? [[m.id, m.style]] : [])),

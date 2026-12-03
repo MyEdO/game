@@ -4,13 +4,26 @@
 export type NatureDeMotif = MotifDeCarte['nature'];
 
 /** Motif de carte : `famille/nom` en kebab-case (`vegetation/sapin`, `eau/lac`) et son libellé ; un symbole, semé ou
- *  posé, en variantes figées que l'hôte trace aux teintes du thème ; un aplat ou un tracé, en attributs SVG. Jetons
+ *  posé, en variantes figées que l'hôte trace aux teintes du thème, un motif semé avec sa taille et le fond de sa zone ;
+ *  un aplat ou un tracé, en attributs SVG. Jetons
  *  `var(--carte-…)` seuls, jamais de couleur en dur. */
 export type MotifDeCarte =
   | {
     id: string;
     label: string;
-    nature: 'seme' | 'symbole';
+    nature: 'seme';
+    /** Contenus INTERNES d'un viewBox `CADRE_DES_MOTIFS`, tirés d'une graine. */
+    variantes: string[];
+    /** La largeur d'une pose semée, en largeurs du symbole d'un lieu (`LARGEUR_DU_SYMBOLE`). */
+    taille: number;
+    /** Les attributs SVG du `<path>` de l'aplat qu'une zone de ce motif peint sous son semis, au cadre de la carte
+     *  (`CADRE`). */
+    fond: string;
+  }
+  | {
+    id: string;
+    label: string;
+    nature: 'symbole';
     /** Contenus INTERNES d'un viewBox `CADRE_DES_MOTIFS`, tirés d'une graine. */
     variantes: string[];
   }
