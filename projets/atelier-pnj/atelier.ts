@@ -17,6 +17,7 @@ import {
   entreeDe,
   especesOffertes,
   fautesDeLEntite,
+  isOutOfAction,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
@@ -381,4 +382,16 @@ export function jouerLaRencontre(camps: CampsDeLaRencontre, graine: number): Iss
   } finally {
     o.partie.fermer();
   }
+}
+
+/** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */
+export interface Survivant { nom: string; blessures: [restantes: number, max: number]; etats: { id: string; valeur: number }[] }
+
+/** Les survivants de chaque camp de la rencontre `issue`, lus sur l'état de chaque combattant de la bataille à sa fin
+ *  (`IssueDuCombat.combattants`) : ceux qui ne sont pas hors de combat (`isOutOfAction`), les alliés du camp du groupe.
+ *  MyEdO/game#5706 */
+export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<keyof CampsDeLaRencontre, Survivant[]> {
+  const debout = (kind: 'heros' | 'ennemi'): Survivant[] => issue.combattants.filter((c) => c.kind === kind && !isOutOfAction(c, CATALOGUE))
+    .map((c) => ({ nom: c.label, blessures: [c.wounds.current, c.wounds.max], etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })) }));
+  return { allies: debout('heros'), ennemis: debout('ennemi') };
 }

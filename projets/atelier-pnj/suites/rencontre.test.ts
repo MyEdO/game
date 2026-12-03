@@ -12,11 +12,13 @@ import {
   jouerLaRencontre,
   personnageDuProfil,
   profilsDuBestiaire,
+  survivantsDeLaRencontre,
   type CampsDeLaRencontre,
   type SceneEntity,
 } from '../atelier';
+import { isOutOfAction } from '../../../src/noyau';
 import { ecrireLeDocument } from '../mesPnj';
-import { GRAINE, page } from './page.testkit';
+import { cat, GRAINE, page } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -33,9 +35,9 @@ const CARRIERE = auProfil(personnageDuProfil(humanoide, 'pnj-carriere'), humanoi
 const CAMPS: CampsDeLaRencontre = { allies: [CARRIERE, STATBLOC], ennemis: [PROFIL, PROFIL] };
 
 describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée dans les pions', () => {
-  it('jouée jusqu’à son issue ; chaque pas posé ; au premier, les deux camps présents, chaque PNJ dans son camp ; au dernier, les vaincus gisants ou sortis', () => {
+  it('jouée jusqu’à son issue ; chaque pas posé ; au premier, les deux camps présents, chaque PNJ dans son camp ; au dernier, les vaincus gisants ou sortis ; les survivants des deux camps lus hors de la vue', () => {
     const issue = jouerLaRencontre(CAMPS, GRAINE);
-    expect(['victoire', 'defaite'], 'la rencontre ne va pas à son issue').toContain(issue.issue);
+    expect(issue.issue, 'à cette graine, le camp allié tombe').toBe('defaite');
     const conteneur = document.createElement('div');
     for (const pas of issue.pas) {
       poserLePas(conteneur, pas);
@@ -52,6 +54,14 @@ describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée 
       expect(c.horsCombat || gisant(c), `${c.nom} reste dans la rencontre`).toBe(true);
       expect([dessin(c.id).contains('gisant'), dessin(c.id).contains('sorti')], c.nom).toEqual([!c.sorti, c.sorti]);
     }
+    const survivants = survivantsDeLaRencontre(issue);
+    expect(survivants.allies, 'un allié debout après la défaite').toEqual([]);
+    expect(survivants.ennemis.length, 'aucun ennemi debout après la défaite').toBeGreaterThan(0);
+    for (const s of survivants.ennemis) {
+      const c = issue.combattants.find((x) => x.kind === 'ennemi' && x.label === s.nom);
+      expect(c && [c.wounds.current, c.wounds.max], s.nom).toEqual(s.blessures);
+    }
+    expect(dernier.plateau.filter((c) => c.camp === 'ennemi'), 'le dernier pas montre les ennemis : les survivants ne prouvent rien hors de la vue').toEqual([]);
   }, 60_000);
 });
 
@@ -88,8 +98,11 @@ describe('la rencontre composée et lancée depuis la page', () => {
     const combat = racine.querySelector<HTMLElement>('.combat')!;
     expect([rejeuOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden]).toEqual([true, false, true]);
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
-    const { issue } = jouerLaRencontre(CAMPS, GRAINE);
-    expect(combat.querySelector('.suite-issue')!.textContent).toMatch(issue === 'victoire' ? /^Le camp allié l’emporte\. Survivants alliés : .+\. Survivants ennemis : .+\.$/ : /^Le camp allié est vaincu\. Survivants alliés : .+\. Survivants ennemis : .+\.$/);
+    const debout = jouerLaRencontre(CAMPS, GRAINE).combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
+    expect(debout.length, 'aucun ennemi debout à cette graine').toBeGreaterThan(0);
+    const suite = combat.querySelector('.suite-issue')!.textContent!;
+    expect(suite.startsWith('Le camp allié est vaincu. Survivants alliés : aucun. Survivants ennemis : '), suite).toBe(true);
+    for (const c of debout) expect(suite, c.label).toContain(`${c.label} (${Math.max(0, c.wounds.current)}/${c.wounds.max} Blessures`);
     combat.querySelector<HTMLElement>('#combat-fin')!.click();
     expect([rejeuOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, engages(racine, 'allies'), engages(racine, 'ennemis')]).toEqual([false, true, false, 2, 2]);
   }, 60_000);

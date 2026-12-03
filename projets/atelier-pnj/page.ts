@@ -51,6 +51,7 @@ import {
   traitsDuCatalogue,
   varie,
   statblocDe,
+  survivantsDeLaRencontre,
   type AidesChoisies,
   type CampsDeLaRencontre,
   type CleDuProfil,
@@ -112,17 +113,13 @@ interface Etat {
 /** Les camps d'une rencontre et leur titre. */
 const CAMPS: [keyof CampsDeLaRencontre, string][] = [['allies', 'Alliés'], ['ennemis', 'Ennemis']];
 
-/** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp lus au dernier pas : nom,
- *  Blessures restantes sur leur maximum, États ; un camp absent de ce pas est hors de vue. */
+/** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
+ *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
 function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, valeur: number) => string): string {
-  const { plateau } = issue.pas[issue.pas.length - 1];
-  const survivants = (camp: 'heros' | 'ennemi') => {
-    const duCamp = plateau.filter((c) => c.camp === camp);
-    if (!duCamp.length) return 'hors de vue';
-    return duCamp.filter((c) => !c.horsCombat)
-      .map((c) => `${c.nom} (${Math.max(0, c.pb[0])}/${c.pb[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => libelleDEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
-  };
-  return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${survivants('heros')}. Survivants ennemis : ${survivants('ennemi')}.`;
+  const survivants = survivantsDeLaRencontre(issue);
+  const liste = (camp: keyof CampsDeLaRencontre) => survivants[camp]
+    .map((c) => `${c.nom} (${Math.max(0, c.blessures[0])}/${c.blessures[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => libelleDEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
+  return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${liste('allies')}. Survivants ennemis : ${liste('ennemis')}.`;
 }
 
 /** La capacité de téléchargement d'un artefact claude.ai. */
