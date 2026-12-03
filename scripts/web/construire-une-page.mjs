@@ -60,7 +60,8 @@ export async function construireLePaquetDuKit(entree, fichier) {
   try {
     await build({
       ...options(dirname(entree)),
-      build: { lib: { entry: entree, formats: ['iife'], name: 'Kit', fileName: () => 'kit.js' }, outDir: atelier, ...SORTIE },
+      // Le paquet ne garde de la façade du noyau que ce que son entrée réexporte (`ICON_DEFS`). #5236
+      build: { lib: { entry: entree, formats: ['iife'], name: 'Kit', fileName: () => 'kit.js' }, outDir: atelier, ...SORTIE, rollupOptions: { treeshake: { moduleSideEffects: false } } },
     });
     renameSync(join(atelier, 'kit.js'), fichier);
   } finally {

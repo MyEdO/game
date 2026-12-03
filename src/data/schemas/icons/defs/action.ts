@@ -199,4 +199,19 @@ export const icons: IconFamily = [
       `<path ${K} d="M12.7 10.1 L4.6 18.2"/>` +
       `<path ${KF} d="M6.3 15.4 L8.4 17.5 M8.1 13.6 L10.2 15.7"/>`,
   },
+  {
+    id: 'action/tester',
+    label: 'Tester une compétence',
+    svg: `<g ${K}><path d="M12 2.500l8 8-3.500 10.500h-9L4 10.500zM12 2.500l4 9.500-4 4-4-4zM4 10.500L8 12M20 10.500L16 12M12 16v5"/></g>`,
+  },
+  {
+    id: 'action/poser',
+    label: 'Poser',
+    svg: `<g ${K}><path d="M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4.500 20h15"/></g>`,
+  },
+  {
+    id: 'action/changer-d-arme',
+    label: 'Changer d’arme',
+    svg: `<g ${K}><path d="M4.500 8.500h13l-3.500-3.500M19.500 15.500h-13l3.500 3.500"/></g>`,
+  },
 ];

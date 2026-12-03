@@ -65,4 +65,29 @@ export const icons: IconFamily = [
     // Dossier fermé, onglet supérieur.
     svg: `<path ${F} d="M3.6 6.9 C3.6 6.1 4.3 5.4 5.1 5.4 H9.9 L11.6 7.4 H18.9 C19.7 7.4 20.4 8.1 20.4 8.9 V17.1 C20.4 17.9 19.7 18.6 18.9 18.6 H5.1 C4.3 18.6 3.6 17.9 3.6 17.1 Z"/>`,
   },
+  {
+    id: 'fichier/note',
+    label: 'Note',
+    svg: `<g ${K}><path d="M12 3v12.500M12 3l6 2v4l-6-2"/><ellipse cx="9" cy="16.500" rx="3.200" ry="2.500"/></g>`,
+  },
+  {
+    id: 'fichier/lettre',
+    label: 'Lettre',
+    svg: `<g ${K}><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></g>`,
+  },
+  {
+    id: 'fichier/copier',
+    label: 'Copier',
+    svg: `<g ${K}><rect x="8" y="8" width="12" height="12" rx="1.500"/><path d="M16 8V4H4v12h4"/></g>`,
+  },
+  {
+    id: 'fichier/coller',
+    label: 'Coller',
+    svg: `<g ${K}><rect x="5" y="5" width="14" height="16" rx="1.500"/><path d="M9 5V3h6v2M8.500 11h7M8.500 15h5"/></g>`,
+  },
+  {
+    id: 'fichier/dupliquer',
+    label: 'Dupliquer',
+    svg: `<g ${K}><rect x="4" y="4" width="12" height="12" rx="1.500"/><path d="M20 8v12H8M10 7v6M7 10h6"/></g>`,
+  },
 ];

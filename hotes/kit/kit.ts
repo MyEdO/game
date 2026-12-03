@@ -9,9 +9,9 @@
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Un pictogramme : un dessin du catalogue d'icônes (`IconDef.svg`, `src/data/schemas/icons`), intérieur d'un `viewBox`
- *  0 0 24 24 qui porte sa propre peinture, passé par l'appelant. */
-export const picto = (trace: string, taille = 22): string =>
-  `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true" data-primitive="picto">${trace}</svg>`;
+ *  0 0 24 24 qui porte sa propre peinture, passé par l'appelant ; `couleur` : sa teinte hors de la pièce qui le porte. */
+export const picto = (trace: string, taille = 22, couleur = ''): string =>
+  `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true"${couleur ? ` style="color:${couleur}"` : ''} data-primitive="picto">${trace}</svg>`;
 
 /** Ce que montre un portrait : un `heros` ou une `esquisse` en laiton, un `ennemi` ou un `pnj` en fer, une place `libre`. */
 export type Camp = 'heros' | 'ennemi' | 'pnj' | 'esquisse' | 'libre';
