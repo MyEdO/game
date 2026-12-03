@@ -6,7 +6,9 @@ import type { Combatant, Characteristics, CharKey, HeroDetails, ItemInstance, Sk
 import { CHAR_KEYS } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
-import { findSpeciesById, levelsForCareer } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import { assemblerLeHeros, augmenterLaCompetence, type CreateHeroOptions } from './character';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
@@ -44,18 +46,18 @@ export interface FicheDeHeros {
 
 /** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, Niveaux 1 à N : ses
  *  Compétences (`designationsDeCarriere`), et ses Talents au premier Niveau qui les offre (`talentsDuParcours`). */
-function designationsDeLaFiche(fiche: FicheDeHeros): Combatant['careerSlotChoices'] {
+function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['careerSlotChoices'] {
   const { carrieres } = fiche.parcours;
   const talents = fiche.talents.map(({ id, spec }) => ({ id, spec }));
-  const { niveaux } = talentsDuParcours({ carrieres, talentsDeCarriere: tableTotale(Object.keys(carrieres), () => talents) });
+  const { niveaux } = talentsDuParcours({ carrieres, talentsDeCarriere: tableTotale(Object.keys(carrieres), () => talents) }, cat);
   const out: NonNullable<Combatant['careerSlotChoices']> = {};
   for (const [carriere, niveau] of Object.entries(carrieres)) {
-    const levels = levelsForCareer(carriere);
-    const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills);
-    const tous = [...skillSlots(levels, niveau), ...talentSlotsUpTo(levels, niveau)];
+    const levels = levelsForCareer(carriere, cat);
+    const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills, cat);
+    const tous = [...skillSlots(levels, niveau, cat), ...talentSlotsUpTo(levels, niveau, cat)];
     niveaux[carriere].forEach(({ choisis }, i) => {
       for (const r of choisis) {
-        const slot = freeSlotFor(talentSlots(levels, i + 1), designations, r.id, r.spec, tous);
+        const slot = freeSlotFor(talentSlots(levels, i + 1, cat), designations, r.id, r.spec, tous, cat);
         if (slot) designations[slot.key] = refKey(r.id, r.spec);
       }
     });
@@ -66,7 +68,7 @@ function designationsDeLaFiche(fiche: FicheDeHeros): Combatant['careerSlotChoice
 
 /** Les objets des possessions de `fiche` : ceux du catalogue par `inventaireDesDotations`, chaque ligne hors
  *  catalogue en objet sans stats (`customTrapping`), autant de fois que sa quantité. */
-function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: FabriqueDId): ItemInstance[] {
+function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance[] {
   const catalogue: DotationResolue[] = [];
   const horsCatalogue: string[] = [];
   for (const { qte, ...p } of fiche.trappings) {
@@ -74,7 +76,7 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: Fabr
     else catalogue.push({ ref: p, n: qte });
   }
   return [
-    ...inventaireDesDotations(catalogue, idNeuf, contexteDeNaissanceDObjet({ species: fiche.speciesId, career: carriere })),
+    ...inventaireDesDotations(catalogue, idNeuf, contexteDeNaissanceDObjet({ species: fiche.speciesId, career: carriere }, cat), undefined, cat),
     ...horsCatalogue.map((texte) => customTrapping(texte, idNeuf)),
   ];
 }
@@ -82,10 +84,10 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: Fabr
 /** Le héros de la fiche imprimée `fiche`, sans aucun tirage ; `idNeuf` forge les uids de ses objets. Les
  *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`baseWithTalents`), Augmentations
  *  comprises (LDB 05 l.463). */
-export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId): Combatant {
-  const espece = findSpeciesById(fiche.speciesId);
+export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const espece = entreeDe('species', fiche.speciesId, cat);
   if (!espece) throw new Error(`Espèce inconnue : ${fiche.speciesId}`);
-  const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece));
+  const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece, cat), cat);
   if (refus) throw new Error(`Fiche « ${fiche.id} » : ${refus}`);
   const actuelle = carriereActuelle(fiche.parcours)!;
 
@@ -94,12 +96,12 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId): Combatant
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
   const imprimes = { characteristics: { ...characteristics }, talents: fiche.talents.map((t) => ({ talentId: t.id, ...(t.spec ? { spec: t.spec } : {}), times: t.times })) };
-  for (const k of CHAR_KEYS) characteristics[k] -= baseWithTalents(imprimes, k) - imprimes.characteristics[k];
+  for (const k of CHAR_KEYS) characteristics[k] -= baseWithTalents(imprimes, k, cat) - imprimes.characteristics[k];
   const porteur: PorteurDeTalents = { characteristics, talents: [] };
-  const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id) !== null) - Number(talentCharBonusById(a.id) !== null));
+  const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
-    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t)) throw new Error(`Fiche « ${fiche.id} » : Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi (LDB 10 l.18).`);
+    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) throw new Error(`Fiche « ${fiche.id} » : Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi (LDB 10 l.18).`);
   }
   const talents = [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec));
 
@@ -117,13 +119,13 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId): Combatant
     charAdvances: { ...fiche.charAdvances },
     talents,
     skills,
-    items: inventaireDeLaFiche(fiche, actuelle.id, idNeuf),
-    careerSlotChoices: designationsDeLaFiche(fiche),
+    items: inventaireDeLaFiche(fiche, actuelle.id, idNeuf, cat),
+    careerSlotChoices: designationsDeLaFiche(fiche, cat),
     reserves: { fate: fiche.fate, resilience: fiche.resilience },
     spells: fiche.spells,
     xp: fiche.xp,
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,
-  });
+  }, cat);
 }

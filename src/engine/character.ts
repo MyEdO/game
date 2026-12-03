@@ -29,7 +29,6 @@ import {
   SpeciesData,
   CareerLevelData,
   byId,
-  tailleDuTalent,
   specPoolOf,
   findTalentById,
   tableDeTalents,
@@ -38,7 +37,7 @@ import {
 } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, tailleDuTalent } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -644,7 +643,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k]) });
 
   // Taille (LDB 85 l.344-354) — portée par `TalentData.size` (#572) : `sizeFromTalents` sur les talents, sinon Moyenne.
-  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), tailleDuTalent) ?? 'moyenne';
+  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
 
   const { fate: _destin, ...horsDestin } = r.reserves;
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -653,7 +652,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     kind: 'heros',
     species: sp.id,
     career: r.career,
-    groups: groupsFor({ speciesId: sp.id }), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ speciesId: sp.id }, cat), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
     size,
     characteristics: r.characteristics,
     advantage: 0,
@@ -683,10 +682,10 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
 
   // Blessures du profil (LDB 05 l.1001), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
   // Chance et Détermination.
-  const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures) };
-  appliquerAcquisitions(hero);
-  hero.fortune = fortuneMax(hero);
-  hero[modeleDe(hero).reserves.determination] = resolveMax(hero);
+  const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
+  appliquerAcquisitions(hero, cat);
+  hero.fortune = fortuneMax(hero, cat);
+  hero[modeleDe(hero).reserves.determination] = resolveMax(hero, cat);
 
   // Sorts appris, après les Bénédictions déjà octroyées par `applyTalentAcquisition`.
   const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));

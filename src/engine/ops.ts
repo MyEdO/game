@@ -2307,7 +2307,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'deitySkillMod': {
-        const associees = deitySkills(target);
+        const associees = deitySkills(target, cat);
         if (!associees.length) {
           lines.push(ligneDeTexte(t('op.modificateurDeCompetenceDivine.sansListe', { name: nomDe(target), src: nomDeSource(ctx) })));
           break;
