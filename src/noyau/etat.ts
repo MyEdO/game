@@ -207,6 +207,8 @@ export interface BattleState {
    *  implicite + le mode manœuvre/tentacule armé. */
   selectedAttack?: string;
   reachable: Map<string, number>;
+  /** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`) : la cible du sort, ou son lanceur. */
+  teleporte?: string;
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →

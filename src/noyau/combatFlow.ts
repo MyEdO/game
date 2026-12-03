@@ -5783,7 +5783,7 @@ export function finishPlayerAction(get: Get, set: SetFn, lines: EntreeDuJournal[
     // au routage unique, qui les écrit dans le MÊME `log` que `lines`. File vide (heal/focus) → no-op.
     const b = markActed(get, set); // scellé AVANT la copie du journal : les lignes du Test d'approche en font partie
     const extra = drainPendingLog(get, set);
-    set({ battle: { ...b, action: null, selectedSpellId: null } });
+    set({ battle: { ...b, action: b.teleporte ? 'teleportation' : null, selectedSpellId: null } });
     journaliser(get, set, lines, kind, { extra });
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
@@ -7184,7 +7184,6 @@ export function applyCast(
   // réévaluation ci-dessous (et à chaque recalcul de Projectile) est le SEUL point qui verse ce DR.
   const overcastDamageSteps = Math.max(0, extras?.overcastDamageSteps ?? 0);
   const chosenTableRolls = extras?.chosenTableRolls;
-  let teleportReach: Map<string, number> | null = null; // Téléportation (Jalon 2.6) : posé APRÈS finishPlayerAction
   const [ancre, ...autres] = targets;
   // Résistance à la Magie (LDB 85 l.302 / LDB 10 l.1026) : le modificateur du TALENT est celui de la
   // ZONE des cibles de ce lancement (un seul pour tout le Sort) ; celui du TRAIT reste per-cible. Une
@@ -7403,24 +7402,6 @@ export function applyCast(
         }
       }
       poserLaZone();
-      // TÉLÉPORTATION (Jalon 2.6 — « vous vous téléportez de BFM mètres (+BFM par +2 DR) »,
-      // LDB 47 l.517-519) : le choix de la case d'arrivée suit l'Appliquer (mode 'teleportation',
-      // cases = survol des obstacles, atterrissage libre — cliquerLaCaseDuCombat).
-      const tpOp = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'teleport' }> => o.op === 'teleport');
-      if (tpOp && res.cast) {
-        let meters = Math.max(0, resolveFormula(tpOp.meters, caster, battleRng()));
-        if (tpOp.perSL) {
-          meters += Math.floor(slFor(caster) / Math.max(1, tpOp.perSL.every))
-            * Math.max(0, resolveFormula(tpOp.perSL.metersFormula, caster, battleRng()));
-        }
-        if (battle && caster.pos) {
-          const tpTiles = casesDansLaPortee(meters, sceneMetresPerTile(get().scene));
-          teleportReach = flyReachable(get().scene!, caster.pos, tpTiles, moveEnv(battle, caster));
-          logLines.push(ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(caster), m: meters })));
-        } else {
-          logLines.push(ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(caster), m: meters })));
-        }
-      }
     } else if (res.isFumble) {
       // Prière → Colère des dieux ; Sort → Incantation Imparfaite Mineure (subsumée par la Règle du 8 sur « 88 »).
       if (castInfoIsPrayer(spell)) logLines.push(...contrecoup('colere', { componentDowngrade: componentUsed }));
@@ -7485,11 +7466,6 @@ export function applyCast(
   // battle absent, runCombatHooks('onCastResolved') est un no-op (aucune machinerie abonnée).
   emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, targets: res.cast && !res.dispelled ? ciblesDuLancer : undefined, sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), rng: battleRng() } });
   finishPlayerAction(get, set, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
-  // Téléportation (Jalon 2.6) : le choix de case suit la clôture du cast (qui remet action: null).
-  if (teleportReach && get().battle) {
-    set({ battle: { ...get().battle!, action: 'teleportation', reachable: teleportReach } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
 }
 
 /** Le centre de la ZdE d'un sort sans placeur, relevé AVANT que son Flow ne joue : le lanceur ou la cible qui l'ancre ; un
@@ -7626,6 +7602,24 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       }
       if (r.heurte) lignes.push(ligneDeTexte(tr(r.heurte === 'obstacle' ? 'cf.percuteUnObstacle' : 'cf.percuteUnOccupant', { name: nomDe(cible) })));
       return { lignes, parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
+    },
+  };
+}
+
+/** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : la case d'arrivée se choisit au mode `teleportation`,
+ *  parmi les cases que la distance survole (`flyReachable`), et `battle.teleporte` nomme qui s'y rend.
+ *  LDB 47 l.517-519 ; VDM 08 l.247 */
+export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTeleportation'>> {
+  return {
+    onTeleportation: (_op, metres, cible) => {
+      const battle = get().battle;
+      const scene = get().scene;
+      if (!battle || !scene || !cible.pos) return [ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(cible), m: metres }))];
+      if (isOutOfAction(cible)) return [];
+      const reachable = flyReachable(scene, cible.pos, casesDansLaPortee(metres, sceneMetresPerTile(scene)), moveEnv(battle, cible));
+      set({ battle: { ...battle, action: 'teleportation', reachable, teleporte: cible.id } });
+      bus.emit(EVT.SCENE_DIRTY);
+      return [ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(cible), m: metres }))];
     },
   };
 }
@@ -8543,10 +8537,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  (`advanceTurn`), la pause de début de Round (`enterRoundStartPause`), le premier Tour du Round après les
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
-export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
+export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleporte' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
   | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
   return {
-    action: null, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
+    action: null, teleporte: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null,
   };
 }

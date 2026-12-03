@@ -21085,37 +21085,17 @@
     },
     "desc": "Vous transportez un groupe de cibles volontaires par voie aérienne sur une bande d'ombre. Les cibles volent jusqu'à une destination de votre choix située dans votre Ligne de Vue et à une distance maximale égale à votre Force Mentale en mètres. Cette distance est mesurée à partir du point de départ.\n\nVous pouvez voler avec le groupe si vous êtes dans la Zone d'Effet. Les cibles ne peuvent pas passer au travers d'objets solides, mais survoler des obstacles situés à une hauteur maximale égale à votre Force Mentale en mètres. Le groupe arrive à destination lorsque le Sort prend fin.",
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "teleport",
-                "meters": {
-                  "charOf": "force-mentale"
-                }
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Pont des ombres : les cibles volontaires volent sur une bande d'ombre jusqu'à une destination dans votre Ligne de Vue, sans traverser les solides mais en survolant les obstacles jusqu'à (Force Mentale) mètres de haut, et arrivent lorsque le Sort prend fin — vol de groupe non modélisé, arbitrage MJ."
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Pont des ombres : les cibles volontaires volent sur une bande d'ombre jusqu'à une destination dans votre Ligne de Vue, sans traverser les solides mais en survolant les obstacles jusqu'à (Force Mentale) mètres de haut, et arrivent lorsque le Sort prend fin — vol de groupe non modélisé, arbitrage MJ."
-              }
-            ]
-          }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",

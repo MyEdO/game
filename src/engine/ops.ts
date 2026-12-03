@@ -739,6 +739,9 @@ export interface OpsCtx {
   onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
     lignes: EntreeDuJournal[]; parcourus: number; heurte: 'obstacle' | 'occupant' | null;
   };
+  /** Branché par la couche state (`noyau/combatFlow.crochetDeTeleportation`) : OUVRE le choix de la case où `cible` se
+   *  téléporte, à `metres` au plus (DR compris). Sans crochet (moteur pur), l'op reste inerte. #5698 */
+  onTeleportation?: (op: Extract<GameOp, { op: 'teleport' }>, metres: number, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
    *  lancée qui manque (LDB 14 l.142 ; #4202). */
   centreDeZone?: { x: number; y: number; z?: number };
@@ -790,6 +793,12 @@ function minutesDHorloge(o: OpDuree, ref: Combatant, ctx: OpsCtx): number | unde
  *  `stacks`, `engagedAdvantageGap`, `woundsDealt`, `sl`) y valent leur valeur courante — un terme qu'un
  *  site omettrait vaudrait 0 en silence. `ctx` est lu à l'appel : `woundsDealt` est vivant pendant la
  *  boucle d'`applyOps`. */
+/** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
+function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, ref: Combatant, ctx: OpsCtx): number {
+  const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, ref, ctx)) : 0;
+  return Math.max(0, formuleDuCtx(o.meters, ref, ctx)) + parDR;
+}
+
 function formuleDuCtx(f: Formula, ref: Combatant, ctx: OpsCtx): number {
   return resolveFormula(f, ref, ctx.rng, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx.sl);
 }
@@ -901,7 +910,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onChoixDeTrait', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2218,8 +2227,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'push': {
         if (!ctx.onPoussee) break;
-        const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, ref, ctx)) : 0;
-        const poussee = ctx.onPoussee(o, Math.max(0, formuleDuCtx(o.meters, ref, ctx)) + parDR, target, ctx);
+        const poussee = ctx.onPoussee(o, distanceDuCtx(o, ref, ctx), target, ctx);
         lines.push(...poussee.lignes);
         // LDB 47 l.479 ; VDM 07 l.465 ; LDB 13 l.159
         if (o.impact && (poussee.heurte === 'obstacle' || (poussee.heurte === 'occupant' && o.impact.personnages))) {
@@ -2228,10 +2236,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         break;
       }
+      case 'teleport':
+        if (ctx.onTeleportation) lines.push(...ctx.onTeleportation(o, distanceDuCtx(o, ref, ctx), target, ctx));
+        break;
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':
-      case 'teleport':
       case 'chain':
       case 'delayed':
       case 'shipMorale':

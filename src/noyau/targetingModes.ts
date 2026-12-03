@@ -739,22 +739,27 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 // Commit CASE (clic-sol)
 // ───────────────────────────────────────────────────────────────────────────
 
-/** TÉLÉPORTATION (Jalon 2.6 — sort « Téléportation », LDB 47) : le lanceur choisit sa case d'arrivée
- *  parmi les cases en surbrillance (survol des obstacles). */
-function teleportCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
+/** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`). */
+export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleporte);
+
+/** TÉLÉPORTATION (op `teleport`, LDB 47 l.517-519) : le combattant téléporté arrive sur l'une des cases en
+ *  surbrillance (survol des obstacles). */
+function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): void {
   const battle = get().battle;
-  if (!battle) return;
+  const teleporte = teleporteDe(get());
+  if (!battle || !teleporte?.pos) return;
   const k = tileKey(pt.x, pt.y, pt.z);
   if (!battle.reachable.has(k)) return;
-  const from = { ...active.pos! };
-  const mount = mountOf(battle, active);
-  placeCombatant(active, get().scene, pt);
+  const from = { ...teleporte.pos };
+  const mount = mountOf(battle, teleporte);
+  placeCombatant(teleporte, get().scene, pt);
   if (mount) placeCombatant(mount, get().scene, pt); // couple cavalier↔monture solidaire (comme le déplacement)
-  displaceSmaller(get, mount ?? active); // un grand qui se téléporte dégage aussi les plus petits sous son empreinte (LDB 85 l.373-374)
-  get().orienterSelonLeChemin(active.id, [from, pt]);
-  bus.emit(EVT.ANIM_MOVE, { id: active.id, path: [{ ...pt }] });
+  displaceSmaller(get, mount ?? teleporte); // LDB 85 l.373-374
+  get().orienterSelonLeChemin(teleporte.id, [from, pt]);
+  bus.emit(EVT.ANIM_MOVE, { id: teleporte.id, path: [{ ...pt }] });
   if (mount) bus.emit(EVT.ANIM_MOVE, { id: mount.id, path: [{ ...pt }] });
-  set({ battle: { ...battle, action: null, reachable: new Map(), preview: null, log: [...battle.log, ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(active) })), active.id)] } });
+  const ligne = ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(teleporte) })), teleporte.id);
+  set({ battle: { ...battle, action: null, teleporte: undefined, reachable: new Map(), preview: null, log: [...battle.log, ligne] } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -854,7 +859,10 @@ const TELEPORT_MODE = {
   id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
   tileValidAt: (get, _active, pt) => !!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z)),
   commitTile: teleportCommitTile,
-  tilePreview: (_get, active, pt) => (active.pos ? { target: pt, path: [active.pos, pt], label: 'Téléporter' } : null),
+  tilePreview: (get, _active, pt) => {
+    const depart = teleporteDe(get())?.pos;
+    return depart ? { target: pt, path: [depart, pt], label: 'Téléporter' } : null;
+  },
 } satisfies TileTargetingMode;
 /** POUSSÉE d'un engin de siège (ADE II 8 l.258, Lot 2 #156) : case-cible parmi `battle.reachable`
  *  (posé par `pousserLEngin`), MÊME gabarit que TELEPORT_MODE. */

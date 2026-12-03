@@ -135,14 +135,16 @@ export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
 /** - `summon` : jouée par le crochet `onInvocation` du walker de combat (`crochetsDInvocation`) ;
  *  - `scheduleRespawn` : programmée par le crochet `onReconstitution` du même walker ;
- *  - `push` : jouée par le crochet `onPoussee` du même walker (`crochetDePoussee`). #5698 */
+ *  - `push` : jouée par le crochet `onPoussee` du même walker (`crochetDePoussee`) ;
+ *  - `teleport` : ouverte au choix de la case d'arrivée par le crochet `onTeleportation` (`crochetDeTeleportation`). #5698 */
 export const estNomDInvocation = (op: string): boolean => op === 'summon';
 export const estNomDeReconstitution = (op: string): boolean => op === 'scheduleRespawn';
 export const estNomDePoussee = (op: string): boolean => op === 'push';
+export const estNomDeTeleportation = (op: string): boolean => op === 'teleport';
 /** Op À CROCHET (cf. ci-dessus) : un Flow qui en porte une ne passe jamais par `runPureFlowLines`. */
 export const estNomDOpACrochet = (op: string): boolean =>
   estNomDOpDifferee(op) || estNomDeZone(op) || estNomDAttaqueGratuite(op) || estNomDeMarqueurDeCombat(op)
-  || estNomDInvocation(op) || estNomDeReconstitution(op) || estNomDePoussee(op);
+  || estNomDInvocation(op) || estNomDeReconstitution(op) || estNomDePoussee(op) || estNomDeTeleportation(op);
 
 /**
  * CLÉ d'un dé d'op (#1508) — rang de l'op dans SON tableau + champ qui le porte (`#3.hauteur`).

@@ -181,8 +181,8 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
     }
   });
 
-  it('teleport : tilePreview non-vide (target + chemin depuis l’actif) sur une tuile de battle.reachable', () => {
-    const { hero } = combat({ action: 'teleportation', reachable: new Map([['9,6', 0]]) });
+  it('teleport : tilePreview non-vide (target + chemin depuis le téléporté) sur une tuile de battle.reachable', () => {
+    const { hero } = combat({ action: 'teleportation', teleporte: 'h1', reachable: new Map([['9,6', 0]]) });
     const mode = TILE_MODES.find((m) => m.id === 'teleportation')!;
     const pt = { x: 9, y: 6 };
     expect(mode.tileValidAt(banc.getState, hero, pt)).toBe(true);
@@ -266,7 +266,7 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
     hero.pos = { x: 6, y: 6, ...(z ? { z } : {}) };
     const scene = etage();
     const reachable = flyReachable(scene, hero.pos, 3, { blocked: new Set<string>() });
-    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', reachable } as never });
+    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleporte: hero.id, reachable } as never });
     return { hero, reachable };
   }
 

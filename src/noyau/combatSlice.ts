@@ -329,7 +329,14 @@ import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { declarationDuReglageNomme, type CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
-import { refusDeLaForme, refusDeLaPose, refusDuCapDePoussee, refusDuChoixCritique, refusDuChoixDeCibles, refusDuPasDeSurincantation } from './fenetreDIncantation';
+import {
+  refusDeLaForme,
+  refusDeLaPose,
+  refusDuCapDePoussee,
+  refusDuChoixCritique,
+  refusDuChoixDeCibles,
+  refusDuPasDeSurincantation,
+} from './fenetreDIncantation';
 import { estCapDePoussee } from './reglagesDIncantation';
 import { findSpellById, type SpellData } from '../data/index';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
