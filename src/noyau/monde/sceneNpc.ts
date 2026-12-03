@@ -32,7 +32,7 @@ import { tirerLesDetails } from '../../engine/creation';
 import { hashSeed, makeRNG } from '../../engine/dice';
 
 /** Le porteur de fiche d'une entité et l'apparence qui l'accompagne — preset de PNJ nommé (#671),
- *  statbloc, puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
+ *  statbloc, fiche de héros (#5704), puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
  *  coque ou son engin, dans cet ordre ; `undefined` si elle n'en porte aucun, ou si son preset ou son corps ne se
  *  résout pas (#1882). `presetDe` résout un preset (`nomDEntite`). */
 function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): { porteur: PorteurDeFiche; appearance?: EntityAppearance } | undefined {
@@ -41,6 +41,7 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
     return preset && { porteur: { presetCreature: preset.creature, presetId: ent.presetId }, appearance: { ...preset.apparence, ...ent.appearance } };
   }
   if (ent.statblock) return { porteur: { statblock: ent.statblock }, appearance: ent.appearance };
+  if (ent.heros) return { porteur: { heros: ent.heros }, appearance: ent.appearance };
   if (ent.creature) return entreeDe('creatures', ent.creature.id, cat) ? { porteur: { ref: ent.creature.id, parcours: parcoursDe(ent) }, appearance: ent.appearance } : undefined;
   if (ent.vehicule) return entreeDe('vehicles', ent.vehicule.id, cat)?.hull ? { porteur: { vehicule: ent.vehicule.id }, appearance: ent.appearance } : undefined;
   if (ent.engin) return entreeDe('siegeEngines', ent.engin.id, cat) ? { porteur: { engin: ent.engin.id }, appearance: ent.appearance } : undefined;
@@ -48,15 +49,15 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
 }
 
 /** L'individu ANONYME qu'est l'entité `ent` (#3712) : un personnage sans nom d'auteur, ni preset ni statbloc, d'une fiche
- *  du bestiaire qui n'est pas un individu nommé (`isNamed`) et dont l'espèce, celle de l'auteur sinon celle de la fiche,
- *  est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). */
+ *  du bestiaire qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
+ *  l'auteur sinon celle de la fiche, est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). */
 function individuAnonyme(ent: SceneEntity, cat: Catalogue): { race: RaceKey; sexe: Sexe } | undefined {
-  if (ent.kind !== 'personnage' || ent.label || ent.presetId || ent.statblock || ent.creature === undefined) return undefined;
-  const creature = entreeDe('creatures', ent.creature.id, cat);
-  if (!creature || isNamed(creature)) return undefined;
-  const espece = ent.appearance?.species ?? creature.appearance?.species;
+  if (ent.kind !== 'personnage' || ent.label || ent.presetId || ent.statblock) return undefined;
+  const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
+  if (!ent.heros && (!creature || isNamed(creature))) return undefined;
+  const espece = ent.appearance?.species ?? ent.heros?.species.id ?? creature?.appearance?.species;
   const race = entreeDe('species', espece, cat)?.refChar ?? raceKeySchema.safeParse(espece).data;
-  return race && { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature.id }, cat) ?? 'M' };
+  return race && { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature?.id }, cat) ?? 'M' };
 }
 
 /**
@@ -109,6 +110,7 @@ function fiche(
     crewIds: ent.crewIds, // MDG 14
     postes: ent.postes, // MDG 12-13
     upgrades: ent.upgrades, // MDG 12
+    mutations: ent.mutations, // #5704
   }, cat);
   const nom = nomDEntite(ent, presetDe, cat);
   if (nom) c.label = nom;

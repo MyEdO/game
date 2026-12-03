@@ -2906,7 +2906,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const npc = ctx.npcSheet(e.casterId);
       if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
       const imprimes = sortsImprimes(npc.porteurDeFiche);
-      const refus = !imprimes.length
+      const refus = !imprimes
         ? refusDesSortsChoisis(npc, [e.sort.id])
         : imprimes.includes(e.sort.id)
           ? undefined

@@ -964,7 +964,7 @@ describe('editEntity — un patch ne retire jamais le dernier porteur du type (#
   it('retirer la SEULE fiche d’un personnage est refusé, en nommant l’entité', () => {
     const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } });
     expect(() => editEntity(s, 'pnj', { creature: undefined })).toThrow(TypeNonNomme);
-    expect(() => editEntity(s, 'pnj', { creature: undefined })).toThrow(/personnage « pnj » : « creature », « vehicule », « engin », « statblock », « presetId » absents/);
+    expect(() => editEntity(s, 'pnj', { creature: undefined })).toThrow(/personnage « pnj » : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents/);
   });
 
   it('retirer un porteur quand un autre DEMEURE passe', () => {

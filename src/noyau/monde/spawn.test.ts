@@ -28,6 +28,10 @@ import { tableTotale } from '../../lib/tableTotale';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
+import { heroDeLaFiche } from '../../data/pregens';
+import { estUnHeros } from '../../engine/relations';
+import { listesDeSorts } from '../../engine/sortsDuPnj';
 
 const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc));
 
@@ -795,5 +799,55 @@ describe('les sorts d’un PNJ au spawn : choisis par l’auteur, complétés au
 
   it('une liste imprimée fait foi : ni complétée, ni remplacée par un choix d’auteur (Eusapia)', () => {
     expect(spawnEnemy({ ref: 'eusapia-balacanon' }, 'eusapia', at, { spells: ['choc'] }).spells).toEqual(findCreatureById('eusapia-balacanon')!.spells);
+  });
+});
+
+describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choisies (#5704)', () => {
+  const sansPreset = () => undefined;
+  const entite = (ent: object): SceneEntity => {
+    const lu = parserSousCatalogue(sceneEntitySchema, ent, catalogueDuProcessus());
+    if (!lu.success) throw lu.error;
+    return lu.data as SceneEntity;
+  };
+  const herboriste = (extra: object = {}) => entite({ id: 'herboriste', kind: 'personnage', pos: { x: 0, y: 0 }, heros: FICHE_DE_HEROS_DE_TEST, ...extra });
+  const mutations = (c: Combatant) => (c.mutations ?? []).map((m) => m.id);
+
+  it('sa fiche, par la porte de l’entité : celle de sa fiche de héros, sans en être un, sous le nom tiré d’un anonyme', () => {
+    const ent = herboriste();
+    const c = ficheDEntite(ent, sansPreset);
+    let n = 0;
+    const fiche = heroDeLaFiche(ent.heros!, { id: c.id, label: c.label, xp: 0 }, () => `temoin-${n++}`);
+    expect(estUnHeros(c)).toBe(false);
+    expect(c.kind).toBe('ennemi');
+    expect(c.characteristics).toEqual(fiche.characteristics);
+    expect(c.skills).toEqual(fiche.skills);
+    expect(c.talents).toEqual(fiche.talents);
+    expect([c.career, c.careerLevel]).toEqual(['herboriste', 1]);
+    expect(listesDeSorts(c).length, 'Magie mineure ouvre une liste à quota').toBeGreaterThan(0);
+    expect(c.spells ?? [], 'sa fiche fige ses sorts, même aucun').toEqual([]);
+    expect(c.label).toBe(nomDEntite(ent, sansPreset));
+    expect(c.details?.age).toBeGreaterThan(0);
+  });
+
+  it('ses possessions : celles de sa fiche, la quantité aux dés tirée à la graine de son id', () => {
+    const objets = (c: Combatant, id: string) => (c.items ?? []).filter((i) => i.trappingId === id).length;
+    const c = ficheDEntite(herboriste(), sansPreset);
+    expect([objets(c, 'dague'), objets(c, 'fronde')]).toEqual([1, 1]);
+    expect((c.items ?? []).filter((i) => i.label === 'Herbes séchées')).toHaveLength(2);
+    expect(objets(c, 'bougie')).toBeGreaterThanOrEqual(1);
+    expect(objets(c, 'bougie')).toBeLessThanOrEqual(3);
+    expect(objets(ficheDEntite(herboriste(), sansPreset), 'bougie')).toBe(objets(c, 'bougie'));
+  });
+
+  it('les mutations choisies se posent sur tout porteur, après celles du statbloc, et arment sa fiche', () => {
+    const at = { x: 0, y: 0 };
+    const gobelin = ficheDEntite(entite({ id: 'gob', kind: 'personnage', pos: at, creature: { id: 'gobelin' }, mutations: ['cornes-asymetriques'] }), sansPreset);
+    expect(mutations(gobelin)).toEqual(['cornes-asymetriques']);
+    const sb: CustomStatblock = { type: 'statblock', label: 'Mutant', char: { B: 12 }, traits: [{ id: 'mutation', arg: 'emacie' }] };
+    expect(mutations(spawnEnemy({ statblock: sb }, 'mutant', at, { mutations: ['cornes-asymetriques'] }))).toEqual(['emacie', 'cornes-asymetriques']);
+    const heros = ficheDEntite(herboriste({ mutations: ['cornes-asymetriques'] }), sansPreset);
+    expect(mutations(heros)).toEqual(['cornes-asymetriques']);
+    expect(heros.weapons.map((w) => w.label)).toContain('Cornes');
+    expect(armourPhysiqueAt(heros, 'tete')).toBe(1);
   });
 });
