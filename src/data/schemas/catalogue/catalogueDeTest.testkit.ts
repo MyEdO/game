@@ -37,6 +37,10 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
   { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 07 l.1-185',
     group: 'Combat', kind: 'mode', default: 'ldb', options: ['ldb', 'aa'] },
+  { type: 'reglesOptionnelles', id: 'combat-mort-subite', label: 'Mort Subite', ref: 'LDB 18 l.46 / AA 07 l.65',
+    group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },
+  { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
+    group: 'Combat', kind: 'flag', default: false },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

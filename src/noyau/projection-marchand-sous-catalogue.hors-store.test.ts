@@ -6,6 +6,7 @@ import { projeter } from '../hote/projection';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { familleDeLArticle, rangDeRarete } from './marchandEnVue';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const ARTICLE = 'article-prive-de-projection';
 const source = { book: 'livre-de-base', page: 291 };
@@ -45,7 +46,7 @@ describe('classement et choix du marchand sous le catalogue reçu', () => {
     const { getState } = ouvrirLeBanc({
       etat: {
         merchant: {
-          entityId: 'marchand-du-banc', archetype: 'marchand-du-banc', settlement: 'ville', resaleRate: 0.5,
+          entityId: 'marchand-du-banc', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'marchand-du-banc', settlement: 'ville', resaleRate: 0.5,
           stock: [], cart: [{ id: ARTICLE, qty: 1 }], bargainLocked: false,
         },
       },
@@ -63,7 +64,7 @@ describe('classement et choix du marchand sous le catalogue reçu', () => {
       catalogue: a,
       etat: {
         merchant: {
-          entityId: 'marchand-du-banc', archetype: 'marchand-du-banc', settlement: 'ville', resaleRate: 0.5,
+          entityId: 'marchand-du-banc', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'marchand-du-banc', settlement: 'ville', resaleRate: 0.5,
           stock: [], cart: [{ id: ARTICLE, qty: 1 }], bargainLocked: false,
         },
       },

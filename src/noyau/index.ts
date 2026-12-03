@@ -658,7 +658,16 @@ export {
 export { tirerUneEspeceOfferte } from './creation/brouillon';
 export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
-export { elaguerLePersiste, lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, rienDElague, type RetraitsDElagage } from './persistance/elagage';
+export {
+  elaguerLePersiste,
+  lireLesRetraits,
+  cumulerLesRetraits,
+  nommerLesRetraits,
+  rienDElague,
+  sansPilotageInconnu,
+  type RetraitsDElagage,
+} from './persistance/elagage';
+export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,

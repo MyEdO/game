@@ -256,7 +256,7 @@ describe('Doctrines — élagage d’une doctrine inconnue au chargement', () =>
     const { porteurs, retraits } = elaguerLePersiste({ porteurs: [inconnue, connue] });
     expect(porteurs.map((p) => p.aiDoctrine)).toEqual([undefined, NEUTRE.id]);
     expect('aiDoctrine' in porteurs[0]).toBe(false);
-    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { doctrines: ['doctrine-hors-catalogue'] } });
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { doctrines: ['doctrine-hors-catalogue'] }, profils: [] });
     expect(nommerLesRetraits(retraits)).toBe(t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }));
   });
 

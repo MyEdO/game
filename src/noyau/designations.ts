@@ -63,6 +63,8 @@ export type IdDeMembre = string;
 export type IdDeHerosPlace = string;
 /** Une compagnie de la partie (`EtatDeJeu.compagnies`). MyEdO/game#5251 */
 export type IdDeCompagnie = string;
+/** Un profil de compagnie que le jeu déclare (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5214 */
+export type IdDeProfil = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
@@ -160,7 +162,7 @@ export type IdDeCompetenceOuDeTalent = string;
 export type IdDEntrainement = string;
 /** Une offre nommée d'une entité de la scène courante (`ActionOfferte.id`, `actionsDe`). */
 export type IdDActionDEntite = string;
-/** Une échoppe du lieu où se tient le groupe (`echoppesDuLieu`), par son `id`. */
+/** Une échoppe du lieu où se tient une compagnie (`echoppesDuLieu`), par son `id`. MyEdO/game#5214 */
 export type IdDEchoppeDuLieu = string;
 /** Un établissement d'hébergement du lieu où se tient le groupe (`hebergementsDuLieu`), par son `id`. */
 export type IdDHebergementDuLieu = string;
@@ -238,6 +240,8 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
     return x === undefined ? null : nommer(x);
   };
 };
+/** Les échoppes des lieux où se tient chaque compagnie (`echoppesDuLieu`). MyEdO/game#5214 */
+const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'skills' |
@@ -311,6 +315,7 @@ export const DESIGNATIONS = {
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
+  IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
   IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
   IdDEtablissement: { mot: 'id d’établissement', lire: (s) => sansDoublon(ids(lesEtablissements(s))), nom: (s) => parLabel(lesEtablissements(s)) },
   IdDePorteur: {
@@ -444,7 +449,7 @@ export const DESIGNATIONS = {
   },
   IdDEntrainement: { mot: 'id d’Entraînement', lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)), nom: (_s) => (cle) => libelleDEntrainement(parseRefKey(cle)) },
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },
-  IdDEchoppeDuLieu: { mot: 'id d’échoppe du lieu', lire: (s) => ids(echoppesDuLieu(s)), nom: (s) => parLabel(echoppesDuLieu(s)) },
+  IdDEchoppeDuLieu: { mot: 'id d’échoppe du lieu', lire: (s) => sansDoublon(ids(echoppesDesCompagnies(s))), nom: (s) => parLabel(echoppesDesCompagnies(s)) },
   IdDHebergementDuLieu: { mot: 'id d’hébergement du lieu', lire: (s) => ids(hebergementsDuLieu(s)), nom: (s) => parLabel(hebergementsDuLieu(s)) },
   IdDeCouchage: {
     mot: 'id de couchage',

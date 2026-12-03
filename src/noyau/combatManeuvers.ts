@@ -127,7 +127,7 @@ export function applyManeuverEffects(
   const wl = before - tgt.wounds.current;
   if (wl > 0) floatDamage(tgt, wl);
   const consequences: Applique = [];
-  if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences);
+  if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, get().catalogue);
   lines.push(...consequences);
   const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
   if (pull && pull.length) lines.push(...pull);

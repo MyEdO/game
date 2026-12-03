@@ -59,7 +59,7 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'richesseDeDepartDeCompagnie', 'campaignNarratif']);
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'campaignNarratif']);
     expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
@@ -314,7 +314,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, regles, retraits } = chargerLaSave(save);
     expect(regles).toEqual({});
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
-    expect(retraits).toEqual({ regles: ['regle-hors-registre'], etats: ['etat-hors-registre'], groupes: [], entrees: {} });
+    expect(retraits).toEqual({ regles: ['regle-hors-registre'], etats: ['etat-hors-registre'], groupes: [], entrees: {}, profils: [] });
   });
 
   it('retire ENTIER le Trait psychologique dont la Cible est hors de `groups.json`, la nomme, garde le reste (LDB 21 l.17-21)', () => {
@@ -326,7 +326,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, retraits } = chargerLaSave(save);
     expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'trauma' }]);
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
-    expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'], entrees: {} });
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'], entrees: {}, profils: [] });
     const intacte = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     intacte.data = { ...intacte.data, party: [{ ...heros('h', connu), psychTraits: [animosite] }] as unknown as SaveGame['data']['party'] };
     expect(chargerLaSave(intacte).retraits, 'une Cible connue ne retire rien').toBeNull();
@@ -339,7 +339,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, retraits } = chargerLaSave(save);
     expect(etat.party.map((h) => h.planDeCarriere)).toEqual([undefined, connu]);
     expect('planDeCarriere' in etat.party[0]).toBe(false);
-    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { plansDeCarriere: ['plan-hors-catalogue'] } });
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { plansDeCarriere: ['plan-hors-catalogue'] }, profils: [] });
   });
 
   it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 09 l.9)', () => {

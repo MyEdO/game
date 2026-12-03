@@ -26,6 +26,8 @@ export const motifs: FamilleDeMotifs = [
     nature: 'seme',
     label: 'Marais',
     variantes: variantes(301, 4, marais),
+    taille: 0.45,
+    fond: 'fill="var(--carte-eau-clair)" fill-opacity="0.6"',
   },
   {
     id: 'eau/lac',

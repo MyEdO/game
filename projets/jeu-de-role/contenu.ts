@@ -19,6 +19,7 @@ export const contenu: ContenuDUnJeu = {
   successionDuPatron: null,
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
+  profilsDeCompagnie: {},
   composition: { regles: {} },
   tailleDuGroupe: 4,
   campagnes,

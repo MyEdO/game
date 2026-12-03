@@ -2794,7 +2794,7 @@ async function parcoursEditeur() {
     const planPublie = async () => planDeLaCarte(await editeur())
     let ed = await ouvrirLaCarte()
     assert.equal(carteLue().decor, undefined, 'la carte du dépôt est servie sans décor')
-    assert.deepEqual(planDeLaCarte(ed).decor, { fragments: [], poses: [] }, 'son plan, sans décor')
+    assert.deepEqual([planDeLaCarte(ed).decor.fragments.length, planDeLaCarte(ed).decor.poses], [1, []], 'son plan, sans décor : son sol seul')
     /** Les sommets `sommets` (`u`, `v` du cadre du plan) cliqués à l'outil `outil`, au motif `motif` choisi à sa liste,
      *  puis le clic qui clôt : sur le premier sommet d'une étendue, sur le dernier point d'un tracé ; `avantDeClore`
      *  joué l'esquisse entière au plan. */

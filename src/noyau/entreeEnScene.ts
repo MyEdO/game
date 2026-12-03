@@ -55,7 +55,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // réglages du projet, les registres de participants et de Destinée, les compteurs du monde et la session coop.
       // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
       const {
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, compagnieDuGroupe,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
@@ -67,7 +67,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
         ...groupe,
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, compagnies, compagnieDuGroupe,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, compagnies, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, combatsOuverts,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),

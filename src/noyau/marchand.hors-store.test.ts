@@ -236,7 +236,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     const briseEpee = { ...itemFromTrappingById('brise-epee', idsDeTest)!, damageTaken: 1 };
     const { partie } = ouvrir(false, [briseEpee]);
     try {
-      const ligne = () => objetsAReparer(partie.etat(), findTrappingById).find(({ item }) => item.uid === briseEpee.uid)!;
+      const ligne = () => objetsAReparer(partie.etat(), partie.etat().merchant!, findTrappingById).find(({ item }) => item.uid === briseEpee.uid)!;
       expect(ligne().refus).toBeNull();
       const cout = toBrass(coutDeReparation(ligne().item, findTrappingById));
       expect(cout).toBeGreaterThan(0);

@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fillDraftDefaults } from './defauts';
-import { carrieresOffertes, newDraft, validateStep, stepIds, withCareer, withCoastalSwap, withSpecies } from './brouillon';
+import { carrieresOffertes, especesQuiOffrent, newDraft, validateStep, stepIds, withCareer, withCoastalSwap, withSpecies } from './brouillon';
 import { setRule, resetRule } from '../../engine/policy';
 import { carrieresAleatoires, careers } from '../../data';
 import { setDataset } from '../../data/overrides';
@@ -8,6 +8,8 @@ import { rangee } from '../../data/schemas/defs/carrieres-aleatoires';
 import { t } from '../../i18n';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { verdictDEngagement } from './engagement';
+import { ouvrirLeBanc } from '../banc.testkit';
 
 describe('fillDraftDefaults (#518 — recette DEV)', () => {
   afterEach(() => resetRule('creation-signes-astraux'));
@@ -70,5 +72,19 @@ describe('la carrière du brouillon : celles qu’il offre, au remplacement prè
     } finally {
       setDataset('carrieresAleatoires', imprimes);
     }
+  });
+});
+
+describe('le brouillon complété par les défauts s’engage, pour chaque carrière offerte (MyEdO/game#5214)', () => {
+  it.each(['4e', '5e'] as const)('procédure %s : toute carrière qu’une espèce offre, brouillon admis par `verdictDEngagement`', (procedure) => {
+    const s = ouvrirLeBanc({}).getState();
+    const refus = careers.flatMap((c) => {
+      const d = { ...newDraft(4242), procedure };
+      const [espece] = especesQuiOffrent(d, c.id);
+      if (!espece) return [];
+      const verdict = verdictDEngagement(s, { brouillon: fillDraftDefaults(withCareer(withSpecies(d, espece.id), c.id), 'presentation') });
+      return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${verdict.refus}`] : [];
+    });
+    expect(refus).toEqual([]);
   });
 });

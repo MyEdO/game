@@ -23,6 +23,8 @@
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
 import { toucheAvecPrise, type AttackResult } from '../../engine/combat';
@@ -186,7 +188,8 @@ export type TypeDAttaque = 'melee' | 'distance' | 'magique';
 
 /** Ce qu'un modifier lit d'une touche, sans rien écrire : l'état, les protagonistes, l'arme, la nature de l'attaque et
  *  le `res` COURANT. */
-export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res'> & { etat: Jeu };
+export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res'>
+  & { etat: Jeu & Partial<CatalogueDeLaPartie> };
 
 /** Ce qu'un modifier fait d'une touche : le `res` réécrit ; les seuils d'une sauvegarde à DÉCLARER (la chaîne s'arrête
  *  là) ; le tiers qui encaisse à la place de la cible (Martyr) ; l'écriture que l'application joue, et ses lignes. */
@@ -234,7 +237,9 @@ export interface ToucheApresModifiers {
 
 /** Enchaîne les modifiers dans l'ordre `order`, chacun lisant le `res` laissé par le précédent ; `surIssue` reçoit
  *  chaque issue sans seuils et rend le `res` que lit le suivant. Un seuil rendu ARRÊTE la chaîne et la rend suspendue. */
-function enchainer(lire: () => Jeu, l: Omit<LectureDeTouche, 'etat'>, surIssue: (issue: IssueDuModifier) => AttackResult): { res: AttackResult; suspendu: boolean; seuils?: SeuilDeSauvegarde[] } {
+function enchainer(
+  lire: () => LectureDeTouche['etat'], l: Omit<LectureDeTouche, 'etat'>, surIssue: (issue: IssueDuModifier) => AttackResult,
+): { res: AttackResult; suspendu: boolean; seuils?: SeuilDeSauvegarde[] } {
   let res = l.res;
   for (const h of modifiersPoses()) {
     const issue = h.toucher({ ...l, etat: lire(), res });
@@ -264,7 +269,9 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
 
 /** LA PRÉVISION de la chaîne (#4574) : la touche que l'application rendra, et les tiers qui encaisseront, lus de l'état
  *  `etat` sans rien écrire ; `suspendu` quand un dé de sauvegarde reste à tirer. PUR. */
-export function toucheAuJet(etat: Jeu, l: Omit<LectureDeTouche, 'etat'>): { res: AttackResult; suspendu: boolean; encaisses: { porteur: Combatant; pb: number }[] } {
+export function toucheAuJet(
+  etat: LectureDeTouche['etat'], l: Omit<LectureDeTouche, 'etat'>,
+): { res: AttackResult; suspendu: boolean; encaisses: { porteur: Combatant; pb: number }[] } {
   const encaisses: { porteur: Combatant; pb: number }[] = [];
   const fin = enchainer(() => etat, l, (issue) => {
     if (issue.encaisse) encaisses.push(issue.encaisse);
@@ -349,7 +356,7 @@ export const TABLES = {
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences);
+            loseWounds(priest, taken, attacker.id, consequences, catalogueDu(etat));
             return consequences;
           },
         };

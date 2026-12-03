@@ -2,11 +2,12 @@
  * LE DÉCOR DE LA CARTE SUR SON PLAN (MyEdO/game#5630, plan de l'épique #5625 § Projection unique) : le décor d'une carte
  * (`WorldMap.decor`) composé une fois au noyau, que chaque hôte dessine tel quel. Chaque pose, posée ou semée, à sa
  * position en fractions du plan, au symbole d'une variante de son motif (`DESSINS_DES_MOTIFS`), à son échelle et en
- * miroir ou non ; chaque aplat et chaque tracé, en fragment SVG `<path>` au cadre de la carte (`CADRE`), aux attributs de
- * son motif (`STYLES_DES_MOTIFS`). PUR.
+ * miroir ou non ; le sol de la carte (`STYLE_DU_SOL`), le fond de chaque zone semée, chaque aplat et chaque tracé, en
+ * fragment SVG au cadre de la carte (`CADRE`), aux attributs de son motif (`SEMIS_DES_MOTIFS`, `STYLES_DES_MOTIFS`).
+ * MyEdO/game#5696. PUR.
  */
 import type { IdDeMotifDe } from '../data/schemas/motifs';
-import { STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';
+import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';
 import type { DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { n } from '../data/schemas/paysages/formes';
 import { hash32, seedStream } from '../lib/hash';
@@ -17,11 +18,12 @@ import { CADRE, RAYON_DU_LIEU, auCadre, type WorldMap } from './worldMap';
  *  `DESSINS_DES_MOTIFS`), son échelle (en largeurs de symbole, `LARGEUR_DU_SYMBOLE`) et si elle se dessine en miroir. */
 export interface PoseDuPlan { x: number; y: number; symbole: string; echelle: number; miroir: boolean }
 
-/** Le décor d'une carte sur son plan : ses aplats puis ses tracés en fragments SVG au cadre de la carte (`CADRE`), sous
+/** Le décor d'une carte sur son plan : son sol, les fonds de ses zones semées, ses aplats puis ses tracés en fragments SVG au cadre de la carte (`CADRE`), sous
  *  ses poses, rangées du haut vers le bas du plan. */
 export interface DecorDuPlan { fragments: string[]; poses: PoseDuPlan[] }
 
-/** Le décor sur le plan d'un plan sans décor : ni fragment ni pose. */
+/** Le décor sur le plan d'un plan qui n'est pas une carte (le plan des lieux d'une scène, la frise d'un voyage) : ni
+ *  sol, ni fragment, ni pose. */
 export const DECOR_DU_PLAN_VIDE: DecorDuPlan = { fragments: [], poses: [] };
 
 /** La densité d'un semis sans la sienne (`Zone.densite`), en poses par carré de `COTE_DE_LA_DENSITE` unités du cadre. */
@@ -29,7 +31,8 @@ const DENSITE_DU_SEMIS = 10;
 const COTE_DE_LA_DENSITE = 10;
 /** La largeur d'un tracé sans la sienne (`Trace.largeur`), en unités du cadre. */
 export const LARGEUR_DU_TRACE = 0.5;
-/** L'échelle d'une pose semée : de `ECHELLE_MIN` à `ECHELLE_MIN + ECHELLE_ETENDUE`. */
+/** L'échelle d'une pose semée, en tailles de son motif (`SEMIS_DES_MOTIFS`) : de `ECHELLE_MIN` à
+ *  `ECHELLE_MIN + ECHELLE_ETENDUE`. */
 const ECHELLE_MIN = 0.85;
 const ECHELLE_ETENDUE = 0.3;
 
@@ -55,8 +58,9 @@ export type ZoneSemee = ZoneDeCarte & { motif: IdDeMotifDe<'seme'> };
 
 /** Les poses que la zone semée `zone` sème dans son contour : une grille au pas de sa densité, chaque point décalé
  *  dans sa case par le flux de sa `graine` (`seedStream`) et gardé dans le contour ; puis, par pose gardée, trois
- *  tirages d'un second flux de la graine pour sa variante, son échelle et son miroir. Le motif n'entre dans aucun
- *  flux : changer de motif garde chaque pose. Mémoïsé par zone (`memoByRef`). PUR. */
+ *  tirages d'un second flux de la graine pour sa variante, son échelle (en tailles du motif, `SEMIS_DES_MOTIFS`) et son
+ *  miroir. Le motif n'entre dans aucun flux : changer de motif garde la position, le miroir et le rang de la variante de
+ *  chaque pose. Mémoïsé par zone (`memoByRef`). PUR. */
 export const semerLaZone = memoByRef((zone: ZoneSemee): readonly PoseDuPlan[] => {
   const sommets = zone.contour.map(auCadre);
   const pas = COTE_DE_LA_DENSITE / Math.sqrt(zone.densite ?? DENSITE_DU_SEMIS);
@@ -64,6 +68,7 @@ export const semerLaZone = memoByRef((zone: ZoneSemee): readonly PoseDuPlan[] =>
   const ys = sommets.map((s) => s.y);
   const position = seedStream(zone.graine);
   const apparence = seedStream(hash32(zone.graine, 'apparence'));
+  const { taille } = SEMIS_DES_MOTIFS[zone.motif];
   const poses: PoseDuPlan[] = [];
   for (let j = Math.floor(Math.min(...ys) / pas); j * pas <= Math.max(...ys); j++) {
     for (let i = Math.floor(Math.min(...xs) / pas); i * pas <= Math.max(...xs); i++) {
@@ -72,7 +77,7 @@ export const semerLaZone = memoByRef((zone: ZoneSemee): readonly PoseDuPlan[] =>
       const [variante, echelle, miroir] = [apparence(), apparence(), apparence()];
       poses.push({
         x: p.x / CADRE.w, y: p.y / CADRE.h, symbole: symboleDuMotif(zone.motif, Math.floor(variante * 0x100000000)),
-        echelle: ECHELLE_MIN + echelle * ECHELLE_ETENDUE, miroir: miroir < 0.5,
+        echelle: (ECHELLE_MIN + echelle * ECHELLE_ETENDUE) * taille, miroir: miroir < 0.5,
       });
     }
   }
@@ -100,17 +105,23 @@ function cheminLisse(points: readonly Point[], ferme: boolean): string {
 /** La zone `zone` est-elle d'un motif de la nature `nature` (`estDeNature`) ? */
 const deNature = <N extends 'seme' | 'aplat'>(nature: N) => (zone: ZoneDeCarte): zone is ZoneDeCarte & { motif: IdDeMotifDe<N> } => estDeNature(zone.motif, nature);
 
-/** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : les aplats de ses zones, ses tracés, ses poses et
- *  celles que ses zones sèment (`semerLaZone`). PUR. */
+/** Le sol d'une carte : le cadre entier (`CADRE`) aux attributs du sol (`STYLE_DU_SOL`). */
+const SOL = `<rect x="0" y="0" width="${CADRE.w}" height="${CADRE.h}" ${STYLE_DU_SOL}/>`;
+
+/** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : son sol, le fond de ses zones semées, les aplats de ses
+ *  zones, ses tracés, ses poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol seul. PUR. */
 export function decorDuPlan(carte: Pick<WorldMap, 'decor'>): DecorDuPlan {
   const decor = carte.decor;
-  if (!decor) return DECOR_DU_PLAN_VIDE;
+  if (!decor) return { fragments: [SOL], poses: [] };
+  const semees = decor.zones.filter(deNature('seme'));
   return {
     fragments: [
+      SOL,
+      ...semees.map((z) => `<path d="${cheminLisse(z.contour, true)}" ${SEMIS_DES_MOTIFS[z.motif].fond}/>`),
       ...decor.zones.filter(deNature('aplat')).map((z) => `<path d="${cheminLisse(z.contour, true)}" ${STYLES_DES_MOTIFS[z.motif]}/>`),
       ...decor.traces.map((t) => `<path d="${cheminLisse(t.points, false)}" ${STYLES_DES_MOTIFS[t.motif]} stroke-width="${n(t.largeur ?? LARGEUR_DU_TRACE)}"/>`),
     ],
-    poses: [...decor.poses.map(poseDuPlan), ...decor.zones.filter(deNature('seme')).flatMap(semerLaZone)].sort((a, b) => a.y - b.y || a.x - b.x),
+    poses: [...decor.poses.map(poseDuPlan), ...semees.flatMap(semerLaZone)].sort((a, b) => a.y - b.y || a.x - b.x),
   };
 }
 

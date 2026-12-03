@@ -349,8 +349,7 @@ export function critiqueTriviale(jeu: JeuDeCritique, location: HitLocation, roll
   return !entry.lethal && !(entry.ops ?? []).some((o) => o.op === 'wounds');
 }
 
-/** Mort par accumulation de Blessures Critiques (AA 07 l.73) : un combattant Inconscient à 0 PB dont
- *  le nombre de Blessures Critiques dépasse son Bonus d'Endurance succombe en fin de Round. PUR. */
+/** LDB 18 l.34 ; AA 07 l.73. */
 export function aaDeathByCriticalCount(inconscient: boolean, wounds: number, criticalWounds: number, be: number): boolean {
   return inconscient && wounds <= 0 && criticalWounds > be;
 }

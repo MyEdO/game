@@ -1,7 +1,8 @@
 /**
- * Défauts de recette du créateur (DEV, #518) — PUR : applique étape par étape des choix VALIDES
+ * Défauts de la création (#518) — PUR : applique étape par étape des choix VALIDES
  * jusqu'à `upto` incluse, en réutilisant les gestes/dérivations de `brouillon.ts` (jamais un chemin
- * parallèle). Consommé par `__wfrp.fillCreatorDefaults` de l'hôte — jamais appelé au flux joueur réel.
+ * parallèle). Consommé par le pilote des compagnies de l'IA, qui complète ainsi le brouillon de ses recrues
+ * (`piloteDesCompagnies.ts`), et par les bancs de test.
  */
 import {
   type CreatorDraft,
@@ -37,6 +38,9 @@ import {
   probeHero,
   especesOffertes,
   repartition,
+  dotationsDuBrouillon,
+  draftPorteur,
+  withTrappingChoice,
 } from './brouillon';
 import { procedureDe } from './procedure';
 import { levelsForCareer } from '../../data';
@@ -45,6 +49,14 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { talentMaxReached } from '../../engine/careerSlots';
 import { designer, libreDEspece } from '../../engine/character';
+import {
+  emplacementsDeDotation,
+  emplacementTranche,
+  estEmplacementRacine,
+  sousEmplacementActif,
+  valeursDeLEmplacement,
+  type EmplacementDeDotation,
+} from '../../engine/trappingChoices';
 
 function fillSpecies(d: CreatorDraft): CreatorDraft {
   if (draftSpecies(d)) return d;
@@ -134,8 +146,22 @@ function fillSkills(d: CreatorDraft): CreatorDraft {
   return cur;
 }
 
+/** Le premier emplacement de dotation sans valeur du brouillon `d` : une racine non tranchée (`emplacementTranche`),
+ *  ou l'emplacement qui la suit (`sousEmplacementActif`) dont la valeur manque. */
+function emplacementOuvert(d: CreatorDraft): EmplacementDeDotation | undefined {
+  const choix = d.trappingChoices ?? {};
+  let e = emplacementsDeDotation(dotationsDuBrouillon(d)).find((r) => estEmplacementRacine(r) && !emplacementTranche(r, choix));
+  while (e && choix[e.adresse] !== undefined) e = sousEmplacementActif(e, choix);
+  return e;
+}
+
+/** La bourse tirée, puis chaque emplacement de dotation ouvert (`emplacementOuvert`) à la première de ses valeurs pour
+ *  le porteur du brouillon (`valeursDeLEmplacement`). */
 function fillTrappings(d: CreatorDraft): CreatorDraft {
-  return d.wealthRoll ? d : rollDraftWealth(d);
+  const cur = rollDraftWealth(d);
+  const e = emplacementOuvert(cur);
+  const v = e && valeursDeLEmplacement(e, draftPorteur(cur))[0];
+  return e && v !== undefined ? fillTrappings(withTrappingChoice(cur, e.adresse, v)) : cur;
 }
 
 function fillDetails(d: CreatorDraft): CreatorDraft {

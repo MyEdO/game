@@ -23,6 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -59,7 +60,7 @@ import { libelleDeLaFermeture } from './libelles';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
 import { surfaceDesEtapes, surfaceOf } from './rollSeam';
-import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor } from './netOwnership';
+import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
@@ -83,7 +84,7 @@ import { clotureHorsCombat } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import { tenuParUnHumain } from './sieges';
+import { siegeDe, tenuParUnHumain } from './sieges';
 import { jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal } from './voyageCadence';
@@ -1036,15 +1037,17 @@ let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]
  * dénouement. SOURCE UNIQUE des règles de fusion : les bornes booléennes
  * s'ADDITIONNENT (`||`), le `restNights` déjà en place l'emporte (`??`).
  */
-type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'roundBoundary' | 'combatEndBoundary' | 'restNights'>;
+type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | 'restNights'>;
 
 function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>): BornesDuFragment {
   const travelHalt = cur.travelHalt || f.travelHalt;
+  const turnBoundary = cur.turnBoundary || f.turnBoundary;
   const roundBoundary = cur.roundBoundary || f.roundBoundary;
   const combatEndBoundary = cur.combatEndBoundary || f.combatEndBoundary;
   const restNights = cur.restNights ?? f.restNights;
   return {
     ...(travelHalt !== undefined ? { travelHalt } : {}),
+    ...(turnBoundary !== undefined ? { turnBoundary } : {}),
     ...(roundBoundary !== undefined ? { roundBoundary } : {}),
     ...(combatEndBoundary !== undefined ? { combatEndBoundary } : {}),
     ...(restNights !== undefined ? { restNights } : {}),
@@ -1278,26 +1281,26 @@ function assertIdsUniques(steps: readonly CascadeStep[], dejaLa: readonly Cascad
 export function startCascade(
   get: Get,
   set: Set,
-  opts: { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: CascadeStep[]; travelHalt?: boolean; roundBoundary?: boolean; combatEndBoundary?: boolean; restNights?: PendingCascade['restNights'] },
+  opts: BornesDuFragment & { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: CascadeStep[] },
 ): void {
-  if (!opts.steps.length) return;
-  assertBandeDeclarePossession(opts.steps);
+  const { title, icon, purpose, steps, ...bornes } = opts;
+  if (!steps.length) return;
+  assertBandeDeclarePossession(steps);
   const cur = get().pendingCascade;
-  const same = cur && cur.purpose === opts.purpose ? cur : null;
-  assertIdsUniques(opts.steps, same?.participants ?? []);
-  const { travelHalt, roundBoundary, combatEndBoundary, restNights } = opts;
+  const same = cur && cur.purpose === purpose ? cur : null;
+  assertIdsUniques(steps, same?.participants ?? []);
   // PENDANT une application : même fenêtre, même compteur que `pushStep` — collectées, pas écrites.
-  const fenetre = fenetrePour(same, opts.purpose);
-  if (fenetre) { collecterSousFenetre(fenetre, opts.steps, { travelHalt, roundBoundary, combatEndBoundary, restNights }); return; }
+  const fenetre = fenetrePour(same, purpose);
+  if (fenetre) { collecterSousFenetre(fenetre, steps, bornes); return; }
   if (same) {
     // APPEND au fragment en place : le curseur en BILAN (`cursor === participants.length`) se retrouve
     // POSÉ sur la première étape appendue — même porte que l'ouverture (`poserLeCurseur`).
     set({
       pendingCascade: poserLeCurseur(get, {
         ...same,
-        ...fusionnerLesBornes(same, { travelHalt, roundBoundary, combatEndBoundary, restNights }),
-        participants: [...same.participants, ...opts.steps],
-        seq: same.seq + opts.steps.length,
+        ...fusionnerLesBornes(same, bornes),
+        participants: [...same.participants, ...steps],
+        seq: same.seq + steps.length,
       }, same.cursor >= same.participants.length),
     });
     return;
@@ -1305,8 +1308,7 @@ export function startCascade(
   if (cur) suspendActiveCascade(get, set);
   set({
     pendingCascade: poserLeCurseur(get, {
-      title: opts.title, icon: opts.icon, purpose: opts.purpose,
-      participants: opts.steps, seq: opts.steps.length, cursor: 0, travelHalt: opts.travelHalt, roundBoundary: opts.roundBoundary, combatEndBoundary: opts.combatEndBoundary, restNights: opts.restNights,
+      title, icon, purpose, participants: steps, seq: steps.length, cursor: 0, ...bornes,
     }),
   });
 }
@@ -2285,6 +2287,18 @@ export function jouerLesFenetresDuPiloteIA(get: Get): void {
   });
 }
 
+/** Joue `geste` au nom de l'IA qui conduit `acteurId` (#5042), en combat comme hors combat : au siège qui le tient
+ *  (`siegeDe`), sous le PILOTE IA, puis les fenêtres que ce geste ouvre à son porteur (`jouerLesFenetresDuPiloteIA`). Le
+ *  geste ne tient que les verbes du joueur (`ActionsDuNoyau`). Rend le premier refus dit au pilote, sinon `null`. */
+export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: ActionsDuNoyau) => void): string | null {
+  let refus: string | null = null;
+  withActingSeat(siegeDe(get(), acteurId), () => {
+    geste(get());
+    jouerLesFenetresDuPiloteIA(get);
+  }, { get, refuser: (texte) => { refus ??= texte; }, pilote: 'ia' });
+  return refus;
+}
+
 /** Rejoue `manche` tant qu'elle le demande, au plus `SEQUENCE_HARD_MAX_ROUNDS` fois : la boucle du jeu d'office. */
 function jouerTantQueCaBouge(manche: () => boolean): void {
   for (let i = 0; i < SEQUENCE_HARD_MAX_ROUNDS && manche(); i++);
@@ -2297,7 +2311,7 @@ function jouerTantQueCaBouge(manche: () => boolean): void {
  * MÊME POLITIQUE que `assertDejaDitesPorteSesLignes` : DEV throw, PROD journalise et poursuit.
  */
 function assertBornesPortees(bornes: BornesDuFragment): void {
-  const perdues = (['roundBoundary', 'combatEndBoundary', 'travelHalt', 'restNights'] as const).filter((k) => !!bornes[k]);
+  const perdues = (Object.keys(bornes) as (keyof BornesDuFragment)[]).filter((k) => !!bornes[k]);
   if (!perdues.length) return;
   const msg = `[cascade] pilote immédiat allé au bout avec des bornes collectées (${perdues.join(', ')}) — `
     + 'aucun slot ne les porte, leur dénouement serait perdu (ouvrir ce fragment hors application, ou '
