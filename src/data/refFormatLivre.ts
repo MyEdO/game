@@ -28,11 +28,11 @@ function specIdOf(label: string, ds: 'skills' | 'talents', refId: string, cat: C
   return specDeRefByLabel(label, ds, refId, cat);
 }
 
-export function parseSkillRef(text: string, cat: Catalogue = catalogueDuProcessus()): SkillRef {
+export function parseSkillRef(text: string, cat: Catalogue): SkillRef {
   return lireCompetence(text, (label, catalogue) => skillIdByLabel(label, catalogue), specIdOf, cat);
 }
 
-export function parseTalentRef(text: string, cat: Catalogue = catalogueDuProcessus()): TalentRef {
+export function parseTalentRef(text: string, cat: Catalogue): TalentRef {
   return lireTalent(text, (label, catalogue) => talentIdByLabel(label, catalogue), specIdOf, cat);
 }
 
@@ -51,7 +51,7 @@ const lecturesDeTrait: LecturesDeTrait = {
   emplacementsDesPieces: emplacementsDesPiecesDuCatalogue,
 };
 
-export function parseTraitInstance(text: string, cat: Catalogue = catalogueDuProcessus()): TraitPose {
+export function parseTraitInstance(text: string, cat: Catalogue): TraitPose {
   return lireInstanceDeTrait(text, lecturesDeTrait, cat);
 }
 
