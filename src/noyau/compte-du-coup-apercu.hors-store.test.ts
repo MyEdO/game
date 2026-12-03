@@ -23,7 +23,7 @@ import {
 import { reverseRoll } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
 import { armureUtilisable, recomputeLoadout } from '../engine/items';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -96,7 +96,7 @@ function apercuPuisApplication(jet: Jet, lieu: HitLocation) {
 }
 
 describe('aperçu au jet = application, par `compteDuCoup`', () => {
-  beforeEach(() => { setRule('combat-deviation-critique', false); });
+  beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
   it("T1 'ldb' : un double, PA différents à la touche et au lieu relancé", () => {
     const { seed, lieu } = jetRelanceHorsDuCorps(44);
@@ -272,7 +272,7 @@ describe('aperçu au jet = application, Déviation au défaut (LDB 63 l.30)', ()
 });
 
 describe("aperçu au jet = application : la touche déviée se compte sur celui qui l'encaisse", () => {
-  beforeEach(() => { setRule('combat-deviation-critique', false); });
+  beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
   it.each([
     { cas: 'tas', genre: 'degats', attendu: { blessures: 9, perdues: 9, critiques: 0 } },

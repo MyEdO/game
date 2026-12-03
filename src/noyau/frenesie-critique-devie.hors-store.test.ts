@@ -11,6 +11,7 @@ import { makeRNG } from '../engine/dice';
 import { openAttackCascade } from './combatFlow';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { resetRule, setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 
 // LDB 21 l.33 — la Frénésie avec un Coup Critique dévié au jet 1, puis le balayage (Frappe mortelle).
@@ -37,7 +38,7 @@ const defenseEchoue = (id: string) => {
 function monte() {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest, banc.getState().catalogue));
   setRule('combat-frappe-mortelle', true);
-  setRule('combat-deviation-critique', true);
+  reglerLaPartie('combat-deviation-critique', true);
   g().lancerLeCombat('enc-entrainement');
   expect(g().battle).toBeTruthy();
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
@@ -78,7 +79,7 @@ function monte() {
 }
 
 describe('Frénésie + Coup Critique dévié + balayage (LDB 21 l.33)', () => {
-  afterEach(() => { resetRule('combat-frappe-mortelle'); resetRule('combat-deviation-critique'); });
+  afterEach(() => resetRule('combat-frappe-mortelle'));
 
   it('la restitution traverse l’étape critique, puis le maillon suivant rend `acted:false`', () => {
     const { man } = monte();

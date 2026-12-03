@@ -11,6 +11,8 @@ import { qualitySum, qualityArmourBypasses, hasQuality } from './qualities/dispa
 import { talentDamageReduction } from './combatFeatures/dispatch';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import type { SizeCategory } from './size';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Blessures infligées par un coup : `totalDamage` (Dégâts d'arme + DR + qualités) moins le Bonus
@@ -27,33 +29,38 @@ import type { SizeCategory } from './size';
  * (`structureEnduranceMult`, `AA 10 l.98`). REQUIS (jamais omis à l'appel) : `undefined` est une valeur
  * qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.128`), le standard jouable.
  */
-export function woundsFromHit(weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, totalDamage: number, extraAP = 0, minWounds = 1, attackerSize: SizeCategory | undefined): number {
+export function woundsFromHit(
+  weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, totalDamage: number,
+  extraAP = 0, minWounds = 1, attackerSize: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus(),
+): number {
   // Engin de siège INERTE (AA 10 l.136-193) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
   // On le neutralise en tuant son équipage, jamais en le frappant. (≠ structure/véhicule, qui NE sont PAS `inert`.)
   if (target.inert) return 0;
   if (isStructure(target)) {
     if (weapon && structureImmune(weapon, target)) return 0;
-    if (weapon) totalDamage *= siegeMultiplier(weapon, target);
+    if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);
     minWounds = 0;
   }
   // Inoffensive (LDB 62 l.327) : « Tous les PA sont doublés contre les armes Inoffensives. De plus, vous
   // n'infligez pas automatiquement le minimum de 1 Blessure sur une touche réussie en combat. »
-  const inoffensive = !!weapon && hasQuality(weapon, 'inoffensive');
+  const inoffensive = !!weapon && hasQuality(weapon, 'inoffensive', cat);
   if (inoffensive) minWounds = 0;
   // Robuste (LDB 10) : « Vous réduisez tous les Dégâts subis de 1 par niveau […] toujours un minimum de 1 Blessure ».
-  totalDamage -= talentDamageReduction(target);
+  totalDamage -= talentDamageReduction(target, cat);
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
-  const tb = bonus(effectiveChar(target, 'endurance')) * structureEnduranceMult(weapon, target, attackerSize);
+  const tb = bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attackerSize);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
-  const rawAP = (location ? effectiveArmourAt(target, location) : 0) + extraAP;
+  const rawAP = (location ? effectiveArmourAt(target, location, cat) : 0) + extraAP;
   // ORDRE (LDB 62 l.270) : bypass (`weapon.bypass` — Épée de justice → 'all', etc. — et les bypass de
   // qualité, ex. Perforante) sur le reliquat AVANT le retrait plat (`armourReduction`) — jamais l'inverse.
   let ap = rawAP;
-  if (location && weapon) for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap));
-  if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction'));
+  if (location && weapon) {
+    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat));
+  }
+  if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
   const effAP = inoffensive ? ap * 2 : ap; // LDB 62 l.327 — PA doublés contre cette arme
   return Math.max(minWounds, totalDamage - (tb + effAP));
 }

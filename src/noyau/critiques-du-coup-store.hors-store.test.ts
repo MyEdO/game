@@ -8,7 +8,7 @@ import type { CritChoice } from '../engine/magic';
 import { avanceEtapeCascade, draineCascade, type ChoisitCle } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, type AttackResult } from '../engine/combat';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateMissile, type CastResult, type MissileResult } from '../engine/magic';
 import { bus, EVT } from './bus';
 import { type SpellData, findSpellById } from '../data';
@@ -439,7 +439,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
 
   /** Le Critique d'un Test opposé au double `roll` sur la cible sous Bâclée et Impénétrable, Déviation coupée. */
   function oppose(roll: number) {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const { H, cible } = coup({ roll: 45, double: false, current: 20, pieces: [bacle, impenetrable()] });
     const log: EntreeDuJournal[] = [];
     applyCoupCritiqueSec(banc.getState, banc.setState, cible, roll, 'double', { attackerId: H.id, weapon: epee.label, weaponObj: epee }, log, H, instantaneAvantLeCoup(cible));

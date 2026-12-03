@@ -63,16 +63,16 @@ describe('#80 Projectile magique — Dégâts recalculés à la Localisation fou
 
 describe('#80 Critique de défense opposée — Localisation = 1d100 frais, décorrélée du jet (LDB 18 l.53)', () => {
   it('même seed, jet opposé différent → MÊME Critique (la loc vient du seed, pas de l’inversion du jet)', () => {
-    const get = (() => ({ battle: { combatants: [] } })) as never;
-    const set = (() => {}) as never;
     seedBattleRng(7);
     const v1 = mkTarget();
     const log1: EntreeDuJournal[] = [];
-    applyCoupCritiqueSec(get, set, v1, 11, 'double', {}, log1, undefined, instantaneAvantLeCoup(v1));
+    applyCoupCritiqueSec(banc.getState, banc.setState, v1, 11, 'double', {}, log1, undefined, instantaneAvantLeCoup(v1));
+
+    const autreBanc = ouvrirLeBanc({ catalogue: banc.getState().catalogue });
     seedBattleRng(7);
     const v2 = mkTarget();
     const log2: EntreeDuJournal[] = [];
-    applyCoupCritiqueSec(get, set, v2, 99, 'double', {}, log2, undefined, instantaneAvantLeCoup(v2));
+    applyCoupCritiqueSec(autreBanc.getState, autreBanc.setState, v2, 99, 'double', {}, log2, undefined, instantaneAvantLeCoup(v2));
     expect(v1.criticalWounds).toBe(1); // un Critique a bien été appliqué
     expect(v1.traumas).toEqual(v2.traumas); // jet 11 ≠ 99 → Critique IDENTIQUE : la loc ne dérive plus de l’inversion
     expect(log1).toEqual(log2);
