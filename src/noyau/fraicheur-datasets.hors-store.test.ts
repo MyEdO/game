@@ -100,9 +100,9 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     expect(traitLabelById('venin')).toBe(nouveau);
     // L'`id` est STABLE : un renommage ne le déplace pas — c'est le LIBELLÉ reconnu qui change (le
     // nouveau libellé saisi résout l'id `venin`, l'ancien résout le Trait qui le porte à son tour).
-    expect(parseTraitInstance(nouveau).id).toBe('venin');
-    expect(parseTraitInstance(nouveau.toLowerCase()).id).toBe('venin');
-    expect(parseTraitInstance(ancien).id).toBe('morsure');
+    expect(parseTraitInstance(nouveau, catalogueDuProcessus()).id).toBe('venin');
+    expect(parseTraitInstance(nouveau.toLowerCase(), catalogueDuProcessus()).id).toBe('venin');
+    expect(parseTraitInstance(ancien, catalogueDuProcessus()).id).toBe('morsure');
   });
 
   it('une Possession NEUVE est résolue par `findTrappingById` dès son ajout', () => {

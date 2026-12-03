@@ -4,7 +4,8 @@
  * au choix du héros (`coupleDIdentite`, EDO 02 l.114) ; les textes restent dans `identite.lignes`.
  * Fonctions PURES ; le rendu les lit par `useIdentites`.
  */
-import { findSpeciesById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { motifEnMot } from '../../data/schemas/grammaire/campagne';
 import type { RaceKey, Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -23,8 +24,8 @@ export function identitesDe(table: ReadonlyMap<string, string>): Identites {
 export const AUCUNE_IDENTITE: Identites = identitesDe(new Map());
 
 /** Le couple à figer pour un héros : `undefined` sans espèce connue ou sans sexe d'apparence. */
-export function coupleDIdentite(heros: { readonly species?: string; readonly appearance?: { readonly sex: Sexe } } | undefined): CoupleDIdentite | undefined {
-  const espece = findSpeciesById(heros?.species)?.refChar;
+export function coupleDIdentite(heros: { readonly species?: string; readonly appearance?: { readonly sex: Sexe } } | undefined, cat: Catalogue = catalogueDuProcessus()): CoupleDIdentite | undefined {
+  const espece = entreeDe('species', heros?.species, cat)?.refChar;
   const sexe = heros?.appearance?.sex;
   return espece && sexe ? { espece, sexe } : undefined;
 }

@@ -1274,7 +1274,7 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     const bonus = presser(valeursDeLInspecteur(presser(forme(somme, `${V}/sum/0`, 'bonus de caractéristique')), `${V}/sum/0/bonusOf`).find((b) => (b.jeu as { args: unknown[] }).args[2] === 'force')!);
     const arme = ecrire(presser(boutonDe(bonus, `${V}/sum/ajouter`)), `${V}/sum/1`, 4);
     expect(valeursDeLInspecteur(arme, `${V}/forme`).find((b) => b.presse)?.libelle).toBe('somme');
-    expect((valeursDeLInspecteur(arme, `${V}/forme`).find((b) => b.presse)!.jeu as { args: unknown[] }).args[2], 'la valeur écrite est celle de « Arme (BF +4) »').toEqual(parseTraitInstance('Arme (BF +4)').value);
+    expect((valeursDeLInspecteur(arme, `${V}/forme`).find((b) => b.presse)!.jeu as { args: unknown[] }).args[2], 'la valeur écrite est celle de « Arme (BF +4) »').toEqual(parseTraitInstance('Arme (BF +4)', catalogueDuProcessus()).value);
   });
 
   it('une durée en formule d’une op de zone s’écrit de même : nombre, dés, somme (#3606 M1a)', () => {

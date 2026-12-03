@@ -2,12 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { isPersistentCondition, carryOverState, entreeEnRencontre, sortieDeRencontre } from './persistence';
 import { releaseConditionLocks } from './conditions';
 import type { Condition } from './flowCore';
-import { etats, findConditionById } from '../data';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { traumaById, dechirureFractureFicheId, avecSequelles } from './trauma';
 import type { HitLocation } from './types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, s, loc), opts, loc);
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 function baseCombatant(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -23,22 +27,22 @@ function baseCombatant(over: Partial<Combatant> = {}): Combatant {
 describe('persistence — classement RAW des États', () => {
   it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.250)', () => {
     for (const id of ['hemorragique', 'empoisonne', 'en-flammes', 'extenue', 'brise', 'inconscient', 'munition-logee']) {
-      expect(isPersistentCondition(id), id).toBe(true);
+      expect(isPersistentCondition(id, cat), id).toBe(true);
     }
   });
   it('exclut les États transitoires', () => {
     for (const n of ['surpris', 'a-terre', 'sonne', 'aveugle', 'assourdi', 'empetre']) {
-      expect(isPersistentCondition(n), n).toBe(false);
+      expect(isPersistentCondition(n, cat), n).toBe(false);
     }
   });
   it('un marqueur SANS entrée au catalogue est transitoire (aucun repli implicite)', () => {
-    expect(findConditionById('petrifie')).toBeUndefined();
-    expect(isPersistentCondition('petrifie')).toBe(false);
+    expect(entreeDe('etats', 'petrifie', cat)).toBeUndefined();
+    expect(isPersistentCondition('petrifie', cat)).toBe(false);
   });
   it('PARITÉ : les 7 États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
     // Le classement ne vit QUE sur les entrées : si une 8ᵉ entrée porte le drapeau (ou si l'une des 7 le
     // perd), c'est ici que ça se voit — le moteur, lui, ne connaît plus aucun id.
-    const declares = etats.filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
+    const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual(['brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee']);
   });
 });
@@ -50,7 +54,7 @@ describe('persistence — carryOverState', () => {
       conditions: [{ id: 'hemorragique', value: 2 }, { id: 'surpris', value: 1 }, { id: 'extenue', value: 1 }],
       criticalWounds: 1, roundsAtZero: 0, dead: false, outOfRencontre: false,
     });
-    const s = carryOverState(c, []);
+    const s = carryOverState(c, [], cat);
     expect(s.wounds!.current).toBe(4);
     expect(s.criticalWounds).toBe(1);
     expect(s.conditions!.find((x) => x.id === 'hemorragique')?.value).toBe(2);
@@ -58,29 +62,29 @@ describe('persistence — carryOverState', () => {
     expect(s.conditions!.some((x) => x.id === 'surpris')).toBe(false);
   });
   it('reporte la mort ; l’éjection de la RENCONTRE n’en fait pas partie (LDB 17 l.31/l.35)', () => {
-    expect(carryOverState(baseCombatant({ dead: true }), []).dead).toBe(true);
-    expect('outOfRencontre' in carryOverState(baseCombatant({ outOfRencontre: true }), [])).toBe(false);
+    expect(carryOverState(baseCombatant({ dead: true }), [], cat).dead).toBe(true);
+    expect('outOfRencontre' in carryOverState(baseCombatant({ outOfRencontre: true }), [], cat)).toBe(false);
   });
   it('ne partage pas les références de conditions (copie défensive)', () => {
     const c = baseCombatant({ conditions: [{ id: 'hemorragique', value: 1 }] });
-    const s = carryOverState(c, []);
+    const s = carryOverState(c, [], cat);
     s.conditions![0].value = 99;
     expect(c.conditions[0].value).toBe(1);
   });
   it('reporte soinRencontreUtilise (limite 1 soin/rencontre survit au combat)', () => {
-    expect(carryOverState(baseCombatant({ soinRencontreUtilise: true }), []).soinRencontreUtilise).toBe(true);
-    expect(carryOverState(baseCombatant({}), []).soinRencontreUtilise).toBeUndefined();
+    expect(carryOverState(baseCombatant({ soinRencontreUtilise: true }), [], cat).soinRencontreUtilise).toBe(true);
+    expect(carryOverState(baseCombatant({}), [], cat).soinRencontreUtilise).toBeUndefined();
   });
   it('persiste la munition Empaleuse logée combat → hors-combat (LDB 62 l.250, #473)', () => {
     const c = baseCombatant({
       conditions: [{ id: 'munition-logee', value: 2 }, { id: 'surpris', value: 1 }],
     });
-    const s = carryOverState(c, []);
+    const s = carryOverState(c, [], cat);
     expect(s.conditions!.find((x) => x.id === 'munition-logee')?.value).toBe(2);
   });
   it('persiste les traumatismes', () => {
     const c = baseCombatant({ traumas: avecSequelles([], [tk('fracture', 'mineur', 'jambeG')]) });
-    const s = carryOverState(c, []);
+    const s = carryOverState(c, [], cat);
     expect(s.traumas!.length).toBe(1);
     expect(s.traumas![0].ops?.some((o) => o.op === 'moveScale')).toBe(true);
   });
@@ -88,8 +92,8 @@ describe('persistence — carryOverState', () => {
 
 describe('persistence — un État dont le verrou tient sort de la rencontre (LDB 18 l.15, l.53)', () => {
   const sansHemorragie: Condition = { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 };
-  const sortie = (c: Combatant) => carryOverState(c, []).conditions!.map((x) => x.id);
-  const entree = (c: Combatant) => entreeEnRencontre(c, []).conditions.map((x) => x.id);
+  const sortie = (c: Combatant) => carryOverState(c, [], cat).conditions!.map((x) => x.id);
+  const entree = (c: Combatant) => entreeEnRencontre(c, [], cat).conditions.map((x) => x.id);
   const auxDeuxCoutures = (c: Combatant, id: string, garde: boolean) => {
     expect(sortie(c).includes(id), `retour : ${id}`).toBe(garde);
     expect(entree(c).includes(id), `entrée : ${id}`).toBe(garde);
@@ -123,8 +127,21 @@ describe('persistence — un État dont le verrou tient sort de la rencontre (LD
 describe('persistence — le camp est un état de la rencontre (#5252, D3 de #5199)', () => {
   it('un héros entré en camp ennemi en sort héros, ses Blessures reportées', () => {
     const h = baseCombatant();
-    const adverse: Combatant = { ...entreeEnRencontre(h, []), kind: 'ennemi', wounds: blessuresDeBase(12, 5) };
-    const sorti = sortieDeRencontre(h, adverse, []);
+    const adverse: Combatant = { ...entreeEnRencontre(h, [], cat), kind: 'ennemi', wounds: blessuresDeBase(12, 5) };
+    const sorti = sortieDeRencontre(h, adverse, [], cat);
     expect([sorti.kind, sorti.wounds.current]).toEqual(['heros', 5]);
   });
+});
+
+it('conserve le même état à l’entrée et au retour selon le catalogue de la rencontre', () => {
+  const etat = entreeDe('etats', 'hemorragique', cat)!;
+  const avec = catalogueDeTest({ 'etats.json': [{ ...etat, persistsAfterCombat: true }] });
+  const sans = catalogueDeTest({ 'etats.json': [{ ...etat, persistsAfterCombat: false }] });
+  const avant = baseCombatant();
+  const enRencontre = baseCombatant({ conditions: [{ id: etat.id, value: 2 }] });
+  for (const [catalogue, conserve] of [[avec, true], [sans, false], [avec, true]] as const) {
+    expect(entreeEnRencontre(enRencontre, [], catalogue).conditions.some((e) => e.id === etat.id)).toBe(conserve);
+    expect(sortieDeRencontre(avant, enRencontre, [], catalogue).conditions.some((e) => e.id === etat.id)).toBe(conserve);
+  }
+  expect(enRencontre.conditions).toEqual([{ id: etat.id, value: 2 }]);
 });

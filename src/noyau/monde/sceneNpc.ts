@@ -215,7 +215,7 @@ export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string): Combatant 
   const cat = catalogueDu(s);
   const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat);
   const gardee = derivee && s.scene && ficheGardee(s, s.scene.id, id);
-  return gardee ? ficheSousLaGardee(derivee, gardee) : derivee;
+  return gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee;
 }
 
 /** La fiche du PNJ de scène `ent` (`ficheDuPnjDeScene`) ; lève `FicheAbsente` s'il n'en porte aucune de résoluble
