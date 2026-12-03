@@ -9,7 +9,7 @@ import { norm } from '../../src/lib/normalize.ts';
 import { tableTotale } from '../../src/lib/tableTotale.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { estDeContenu, estErreur, fragmentBlocs, resoudreAdresse, unitesDuTexte } from '../../src/data/schemas/source/decoupe.ts';
-import { lireChapitre } from '../source/lecteur-fs.mjs';
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 
 const dansData = (nom) => new URL(`../../src/data/${nom}.json`, import.meta.url);
 const lire = (nom) => {
@@ -66,7 +66,7 @@ function provenanceDeLaProse({ id, desc, source, alsoIn }) {
   const choix = ADRESSES[id];
   ok(choix && typeof desc === 'string', `${id} : ancienne prose sans adresse`);
   const ch = choix[0][0] === AA ? '10' : '08';
-  const chapitre = lireChapitre(book, ch);
+  const chapitre = LECTEUR_DU_DISQUE.lire(book, ch);
   ok(chapitre, `${id} : source ${book} ${ch} introuvable`);
   const ref = { book, ch, parts: choix.map(([sec, b0, b1 = b0]) => fragmentBlocs(chapitre, { sec, secOcc: 1, b0, b1 })) };
   const rendu = resoudreAdresse(chapitre, ref);

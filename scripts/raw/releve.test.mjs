@@ -2,9 +2,12 @@
 // compartiment. Sur le CRB RÉEL : `scripts/corpus/raw/releve.test.mjs`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ORIGINES, nomme, preparerLivre, releve } from './releve.mjs'
+import { ORIGINES, livreDuReleve, nomme, preparerLivre, releve } from './releve.mjs'
 import { ELISION, paquet, sectionsDuPaquet, taillesDuPaquet } from './paquet.mjs'
 import { parseChapitre } from '../../src/data/schemas/source/decoupe.ts'
+import { MOTIFS_DE_RENVOI } from '../../src/data/schemas/source/renvoi.ts'
+import { REGISTRE_LIVRES, estLivreExtrait } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 
 const chapitre = (fichier, lignes) => ({ fichier, parse: parseChapitre(lignes.join('\n')) })
 
@@ -126,3 +129,18 @@ test('#1887 : forme `tri` — `## Règle` seule, la section forte entière, la s
   const t = taillesDuPaquet(FIXTURE_TRI, ['poison'], { forme: 'tri' })
   assert.deepEqual([t.paquet, t.sections, t.parForme.fortes.sections, t.parForme.reduites.sections, t.parForme.reduites.passages], [md.length, 2, 1, 1, 4])
 })
+
+// Le livre au RELEVÉ se lit au lecteur reçu (`livreDuReleve`, #5573) : un livre du registre dont la langue a ses motifs
+// de renvoi prête son dossier, ses chapitres sont forgés sous une racine jetable (`avecLivresForges`).
+const LIVRE_FORGE = REGISTRE_LIVRES.find((b) => estLivreExtrait(b) && MOTIFS_DE_RENVOI[b.language])
+
+test('#5573 : `livreDuReleve` lit ses chapitres et son index imprimé au lecteur reçu', () => avecLivresForges({
+  [LIVRE_FORGE.dir]: {
+    '901 - Forge.md': [`# ${ancre(10)}**Poisons**`, '', 'A poison harms whoever drinks it.'].join('\n'),
+    '902 - Index.md': ['| P |', '|---|', '| Poisons 10 |'].join('\n'),
+  },
+}, (lecteur) => {
+  const livre = livreDuReleve(LIVRE_FORGE.id, lecteur)
+  assert.deepEqual([...livre.indexe.chapitres.keys()], ['901 - Forge.md', '902 - Index.md'])
+  assert.deepEqual(livre.index.map((e) => [e.terme, e.pages]), [['Poisons', [10]]])
+}))

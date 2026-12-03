@@ -80,6 +80,7 @@ import { creationMemorisee, estPidVivant } from '../guards/lib/pid.mjs'
 import { IDENTITE_MESUREE } from '../test/identiteMesuree.mjs'
 import { publicationDe } from './publicationIsolee.mjs'
 import { ligneDeLEtat, mesurerPrincipal } from './synchroniser.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 
 /** L'arbre où VIT ce script — jamais `process.cwd()` : le train publie SON worktree. */
 export const RACINE = fileURLToPath(new URL('../..', import.meta.url))
@@ -473,8 +474,9 @@ export function veillerLeTrain({
 
 /** Le dépôt du train dans `racine` : une panne de lecture y LÈVE `GitIndisponible`, et le train
  *  s'arrête ROUGE en la nommant (`main`) — lue `null`, elle passait pour un arbre propre ou pour
- *  l'absence d'un rebase entamé. */
-const depotDuTrain = (racine, dormir) => depotDe(racine, { attendre: dormir })
+ *  l'absence d'un rebase entamé. Il lit l'arbre ENTIER (`cheminsSales`, `cheminsEnConflit`) : il porte la passe de tous les
+ *  projets (`porteDesProjets.mjs`). */
+const depotDuTrain = (racine, dormir) => depotDe(racine, { attendre: dormir, porte: porteDeTousLesProjets })
 
 /** Chemins que l'état de l'arbre (`etatDeLArbre`) rend SALES, dédupliqués. @param {import('../guards/lib/gitPorte.mjs').Depot} depot */
 const cheminsSales = (depot) => [...new Set(etatDeLArbre(depot).flatMap((e) => e.chemins).filter(Boolean))]

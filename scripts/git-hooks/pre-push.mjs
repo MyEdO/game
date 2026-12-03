@@ -34,7 +34,8 @@
 // Porte de version de Node en PREMIER import (`scripts/node-requis.mjs`).
 import '../node-requis.mjs'
 import { readFileSync } from 'node:fs'
-import { enteteArbre } from '../guards/lib/enteteArbre.mjs'
+import { enteteArbre, lectureDeLArbre } from '../guards/lib/enteteArbre.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import {
   TRONC,
   depotDe,
@@ -174,7 +175,7 @@ if (import.meta.main) {
   for (const n of notes) process.stderr.write(`[pre-push] ${n}\n`)
   if (refus.length) {
     journal.refuser(...refus)
-    process.stderr.write(`[pre-push] ${enteteArbre(cwd)}\n`)
+    process.stderr.write(`[pre-push] ${enteteArbre(cwd, lectureDeLArbre(cwd, porteDeTousLesProjets))}\n`)
     process.stderr.write(`pre-push REFUSÉ :\n${refus.map((r) => (r.startsWith('  ') ? r : `  ${r}`)).join('\n')}\n`)
     process.exit(1)
   }

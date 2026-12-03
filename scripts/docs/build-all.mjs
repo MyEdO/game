@@ -32,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { binLocal, envIsole, resoudreOutilLocal } from '../lancer-local.mjs'
 import { correspondGlob, listerArbre, listerDossier } from '../guards/lib/lister.mjs'
 import { execFileResilient } from '../guards/lib/spawnResilient.mjs'
+import { envDeRendu } from '../guards/lib/serrureDesProjets.mjs'
 import { CODE_DIFFERE, CODE_SOURCE_MODIFIEE } from '../guards/lib/codesDeSortie.mjs'
 import { prendreVerrou, tenantEnUneLigne } from '../test/verrou.mjs'
 import { estGesteLourd, verrouGestesLourds } from '../test/verrouGestesLourds.mjs'
@@ -211,7 +212,7 @@ function commandeDe({ runner, script, targets }, { cwd, mode, tsxEsm, lectures, 
     ...(mode === 'rendre' ? [RENDRE_SEUL, script] : [JOUER_GENERATEUR, JSON.stringify({ runner, script, targets, lectures })]),
     ...(mode === 'verifier' ? ['--check'] : []),
   ]
-  const env = envIsole(environnement, binLocal(cwd))
+  const env = envIsole(envDeRendu(environnement), binLocal(cwd))
   if (lectures) env.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ''} --import ${ENREGISTREUR}`.trim()
   if (lectures) {
     env.WFRP_LECTURES_RACINE = cwd
@@ -664,7 +665,7 @@ function executerLesGenerateurs({
       try {
         etapeProfilee(`[docs:${check ? 'check' : 'build'}] ${script}`, () => execFileResilient(process.execPath, [script], {
           cwd,
-          env: envIsole(env, binLocal(cwd)),
+          env: envIsole(envDeRendu(env), binLocal(cwd)),
           ...sortiesDe(quiet),
         }, { site: `build-all/${script}` }), { mesurer: etapeHeritee(cwd) })
       } catch (e) {

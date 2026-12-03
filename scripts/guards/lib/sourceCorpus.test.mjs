@@ -3,7 +3,7 @@
 // l’arbre, et (k), sur des chemins. L’unicité du type (l) se vérifie sur l’arbre et des témoins.
 //  (a) MÉMO      : même clé = MÊME tableau (identité), et le disque n'est pas retouché — une écriture
 //      faite APRÈS la première lecture reste invisible jusqu'à `viderCorpus()`.
-//  (b) CLÉ       : dossiers, extensions et `tests` font partie de la clé — trois corpus distincts.
+//  (b) CLÉ       : dossiers, extensions, `tests` et zones exclues par la passe font partie de la clé.
 //  (c) IMMUABLE  : tableau et entrées gelés — un mémo partagé entre fichiers de test d'un worker
 //      (`isolate: false`, `vitest.config.ts`) ne peut être licite qu'à cette condition.
 //  (d) NORMALISÉE : la clé porte le dossier en chemin POSIX depuis la racine — absolu, relatif et
@@ -145,6 +145,15 @@ test('`viderCorpus()` relit le disque', () => {
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
+})
+
+test('la clé porte les zones EXCLUES : un corpus lu avec la passe ne répond pas à une lecture sans elle', () => {
+  viderCorpus()
+  const avec = readCorpus([ROOT], { exts: ['.html'], porte: porteDeTousLesProjets })
+  assert.ok(avec.some((f) => f.rel.startsWith('projets/')), 'témoin : la passe de tous les projets lit `projets/`')
+  const sans = readCorpus([ROOT], { exts: ['.html'] })
+  assert.ok(sans !== avec, 'le mémo de la passe a répondu à une lecture sans passe')
+  assert.deepEqual(sans.filter((f) => f.rel.startsWith('projets/')).map((f) => f.rel), [], 'sans passe, `projets/` est exclu')
 })
 
 test('la clé porte les dossiers, leur ORDRE, les extensions et `tests`', () => {

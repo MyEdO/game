@@ -5,8 +5,7 @@ import { campagnes, diligenceCampaign } from '../campagnes';
 import { campagneDuJeu, ouvrirLEdition, paquetDuJeu, texteAEnregistrer, type BuiltinCampaign } from '../../../src/noyau/index';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { campagnesLivrees as livrees } from './projetsLivres.testkit';
-// @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { materialiser } from '../../../scripts/source/resoudre.mjs';
+import { materialiserLeDocument } from '../../../scripts/source/porteDuSource.mjs';
 
 /**
  * Registre des campagnes du jeu (#211) : « Nouvelle partie → Changer » les liste toutes, au MÊME mécanisme que les
@@ -43,11 +42,12 @@ function texteEnregistre(c: BuiltinCampaign): string {
 describe('enregistrement d’une campagne livrée — forme dépôt et prose adressée (#680)', () => {
   type Preset = { id: string; profil?: { desc?: unknown; descRef?: unknown } };
 
-  it('enregistrement → `materialiser` → parseProject : chaque preset adressé revient AVEC son texte', () => {
-    const disque = readFileSync(join(__dirname, '../campagnes/diligence/diligence-projet.json'), 'utf8');
+  it('enregistrement → `materialiserLeDocument` → parseProject : chaque preset adressé revient AVEC son texte', () => {
+    const fichier = join(__dirname, '../campagnes/diligence/diligence-projet.json');
+    const disque = readFileSync(fichier, 'utf8');
     const adresses = (JSON.parse(disque).narratif.presetsPnj as Preset[]).filter((p) => p.profil?.descRef !== undefined);
     expect(adresses.length, 'aucun preset adressé — l’aller-retour ne mesurerait rien').toBeGreaterThan(0);
-    const relus = parseProject(materialiser(JSON.parse(texteEnregistre(diligenceCampaign))).racine).narratif.presetsPnj as Preset[];
+    const relus = parseProject(materialiserLeDocument(fichier, { attendu: texteEnregistre(diligenceCampaign) }).racine).narratif.presetsPnj as Preset[];
     const sansTexte = adresses
       .filter((a) => {
         const desc = relus.find((p) => p.id === a.id)?.profil?.desc;

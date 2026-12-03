@@ -7,6 +7,11 @@ import { proseSource } from './scripts/source/prose-source-plugin.mjs';
 import { EXCLUSIONS_DE_LA_SUITE, RACINES_DE_LA_SUITE } from './scripts/guards/lib/racinesDeLaSuite.mjs';
 import { argumentsDeGenerationCode, verdictDeGenerationCode } from './scripts/gates/generationCode.mjs';
 import { DELAI_DE_TEST_MS, TAS_WORKER_MO } from './scripts/test/partition.mjs';
+import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
+
+// La zone Source/ s'arme sous test (#5573) : ce processus, où joue `proseSource()`, et ses workers forks qui en héritent ;
+// la génération de `registry-gen` n'est pas un test.
+process.env[ARMEMENT_DU_SOURCE] = '1';
 
 const racine = fileURLToPath(new URL('.', import.meta.url));
 
@@ -17,6 +22,7 @@ export default defineConfig({
       buildStart() {
         const generation = spawnSync(process.execPath, ['scripts/docs/build-all.mjs', ...argumentsDeGenerationCode(true)], {
           cwd: racine,
+          env: envDeRendu(),
           stdio: 'inherit',
         });
         const verdict = verdictDeGenerationCode(generation.status);

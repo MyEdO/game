@@ -1,5 +1,6 @@
 import type { Echeance, EntreeDeSite, Site } from './stock.mjs';
 import type { RegenerationDeStock } from './stockDeSites.mjs';
+import type { LecteurDesFolios } from '../../source/lieux.mjs';
 
 export interface BlindRef extends Site {
   row: number;
@@ -9,12 +10,15 @@ export interface BlindRef extends Site {
   hi: number;
 }
 
-export interface EmptyLineRef {
-  ref: string;
-  sites: number;
-  blind: number;
-  files: Set<string>;
+/** Un site cité, collecté sans lire le Source : sa réf, le livre extrait qu'elle cite (`book`, id du registre) et son
+ *  contexte porteur. */
+export interface SiteCite extends BlindRef {
+  book: string;
+  contexte: string;
 }
+
+/** Le lecteur de lignes d'un chapitre cité (`<ABRÉV>`, `NN`) : ses lignes, ou `null` s'il est introuvable. */
+export type LignesDe = (abbr: string, nn: string) => string[] | null;
 
 export const WINDOW: number;
 export const MIN_WORD_LEN: number;
@@ -41,8 +45,9 @@ export function isBlindRef(
 ): boolean;
 export function refsInLine(ln: string): Generator<{ abbr: string; nn: string; lo: number; hi: number; ref: string }>;
 export function isExcludedSrc(rel: string): boolean;
-export function scanBlindRefs(racines?: string | readonly string[], chapitreDe?: typeof chapterFile): BlindRef[];
-export function scanEmptyLineRefs(racines?: string | readonly string[]): EmptyLineRef[];
+export function sitesCites(racines?: string | readonly string[]): SiteCite[];
+export function aveuglesParmi(sites: readonly SiteCite[], lignesDe: LignesDe): BlindRef[];
+export function scanBlindRefs(racines?: string | readonly string[], lecteur?: LecteurDesFolios): BlindRef[];
 export function sitesAveugles(blind: BlindRef[]): Site[];
 export function ecartDesRefsAveugles(
   blind: BlindRef[], stock: (EntreeDeSite & Partial<Echeance>)[],

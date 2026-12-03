@@ -519,7 +519,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',
-  'LocationData.taille': 'lu hors du corpus `src/` : la Taille du lieu de la carte du Reikland (`projets/chroniques/reikland.ts`)',
+  'LocationData.taille': 'lu hors du corpus `src/`, une fois : la Taille de chaque lieu de la carte du Reikland, posée à la production du paquet manuscrit `projets/chroniques/chroniques-projet.json` (MyEdO/game#5631)',
   'EntreeDeGardeRobe.svg': 'lu par l’hôte Godot, hors du corpus `src/` : l’emblème offert à l’atelier (`hotes/godot/pont/atelier.ts`)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',

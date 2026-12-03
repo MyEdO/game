@@ -93,7 +93,9 @@ export function schemasDuChapitre(
   chapitre: ChapitreParse,
   lieu: { book: string; fichier: string },
 ): SchemaDuSource[];
-export function schemasDuSource(): { livres: string[]; schemas: SchemaDuSource[] };
+export function schemasDuSource(
+  lecteur?: Parameters<typeof import('../../source/lieux.mjs').chapitresDuLecteur>[1],
+): { livres: string[]; schemas: SchemaDuSource[] };
 export function auditProgressionSchemas(sources?: {
   schemas?: SchemaDuSource[];
   careers?: unknown;

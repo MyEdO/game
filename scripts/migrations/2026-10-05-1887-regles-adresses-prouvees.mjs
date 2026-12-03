@@ -20,7 +20,7 @@
  * (`scripts/migrations/lib/adressesFigees.mjs`). Une preuve qui échoue : RIEN n'est écrit, sortie 1
  * nominative.
  *
- * `migrer(brut)` ne lit que le Source sur le disque : `src/data/regles-migration-fidelite.test.ts`
+ * `migrer(brut)` lit le Source sur le disque, `migrer(brut, adresses, lecteur)` au lecteur reçu : `src/data/regles-migration-fidelite.test.ts`
  * la rejoue sur la pré-image, `src/data/regles-adresses-prouvees.test.ts` prouve la table.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -57,8 +57,9 @@ export const ADRESSES = Object.freeze({
  * texte rendu est l'entrée intacte.
  * @param {string} brut
  * @param {Readonly<Record<string, { ch: string, sec: string, secOcc: number, b0: number, b1: number, ajoute?: object[] }>>} [adresses]
+ * @param {import('../source/lieux.mjs').LecteurDeLivres} [lecteur] le lecteur du Source des preuves : le disque par défaut
  */
-export const migrer = (brut, adresses = ADRESSES) => migrerParAdressesFigees(brut, adresses, FICHIER);
+export const migrer = (brut, adresses = ADRESSES, lecteur) => migrerParAdressesFigees(brut, adresses, FICHIER, lecteur);
 
 if (import.meta.main) {
   const cible = path.join(ROOT, FICHIER);

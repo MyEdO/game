@@ -45,7 +45,9 @@ test('CLÔTURE — aucun module atteint par une racine du registre, hors des glo
 })
 
 /** Les exemptions AU SITE du mur de l'ordre total, nommées : le crochet de l'enregistreur de lectures
- *  (il POSE le listing) et l'oracle naïf du banc de `sourceCorpus` (marche témoin indépendante de `listerArbre`). Une exemption est keyée par
+ *  (il POSE le listing), l'oracle naïf du banc de `sourceCorpus` (marche témoin indépendante de `listerArbre`) et le banc
+ *  de la serrure des lectures sous Vitest (il APPELLE le `globSync` public pour prouver que la serrure juge le module
+ *  appelant). Une exemption est keyée par
  *  le CONTENU de la ligne que la directive ÉTEINT (`fichier :: <ligne trimée>`, `cleDeContenu`, #2200) :
  *  la suivante pour `-next-line`, la sienne pour `-line` ; la forme bloc, qui n'éteint pas UNE ligne,
  *  est refusée par `directivesMurs.test.mjs`. Le texte de la directive se répète (le même crochet dans `enregistreur-lectures.mjs`),
@@ -65,6 +67,7 @@ const EXEMPTIONS_DU_MUR = [
   "scripts/docs/lib/enregistreur-lectures.test.mjs :: assert.deepEqual(await new Promise((fin, echec) => fs.glob('rappel/*.md', { cwd: racine }, (e, r) => (e ? echec(e) : fin(r)))), [])",
   "scripts/docs/lib/enregistreur-lectures.test.mjs :: assert.deepEqual(await Array.fromAsync(fs.promises.glob('promesse/*.md', { cwd: racine })), [])",
   "scripts/docs/lib/enregistreur-lectures.test.mjs :: const globSurPipe = (pipe) => fs.globSync('*', { cwd: pipe })",
+  "src/serrure-des-lectures.test.ts :: import { globSync, readFileSync } from 'node:fs';",
 ]
 
 /** Les fichiers de script qu'arme au moins une règle du mur de l'ordre total. */

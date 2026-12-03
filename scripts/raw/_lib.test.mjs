@@ -61,6 +61,7 @@ import {
   teneurDe,
   teneursDe,
 } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import booksData from '../../src/data/books.json' with { type: 'json' }
 import { GENERATORS, ciblesLitterales } from '../docs/lib/cibles-generees.mjs'
 
@@ -462,20 +463,42 @@ test('bookOf : texte inconnu résout à null', () => {
   assert.equal(bookOf('Inconnu'), null)
 })
 
-test('chapterFile : résout avec la graphie canonique "ADE II"', () => {
-  const cf = chapterFile(bookOf('ADE II'), '08')
-  assert.notEqual(cf, null)
-})
+// `chapterFile` au lecteur d'un CORPUS FORGÉ (`avecLivresForges`, `lib/livreForge.testkit.mjs`) : le dossier
+// du livre est celui que le registre déclare pour un sigle RÉEL pris par son régime, les chapitres sont inventés.
+const [SIGLE_FORGE] = SIGLES_COEUR
+const DIR_FORGE = livreDuSigle(SIGLE_FORGE).dir
+/** Pose `fichiers` (nom → texte) dans le dossier du livre forgé, joue `fn(lecteur)`, l'efface. */
+const avecCorpusForge = (fichiers, fn) => avecLivresForges({ [DIR_FORGE]: fichiers }, fn)
 
-test('chapterFile : résout avec la graphie canonique "ADE I"', () => {
-  const cf = chapterFile(bookOf('ADE I'), '6')
-  assert.notEqual(cf, null)
-})
+test('chapterFile : le numéro se résout par ENTIER, graphie complétée ou nue, au chapitre du lecteur', () => avecCorpusForge({
+  '00 - Index.md': '# Index\n',
+  '06 - Six.md': '# Six\n',
+  '08 - Huit.md': '# Huit\n',
+}, (lecteur) => {
+  const attendu = { path: join(DIR_FORGE, '08 - Huit.md'), file: '08 - Huit.md', dir: DIR_FORGE }
+  assert.deepEqual(chapterFile(SIGLE_FORGE, '08', undefined, lecteur), attendu)
+  assert.deepEqual(chapterFile(SIGLE_FORGE, '8', undefined, lecteur), attendu)
+  assert.equal(chapterFile(SIGLE_FORGE, '6', undefined, lecteur).file, '06 - Six.md')
+  assert.equal(chapterFile(SIGLE_FORGE, '7', undefined, lecteur), null)
+}))
 
-test('chapterFile : résout avec la graphie canonique "NADJ"', () => {
-  const cf = chapterFile(bookOf('NADJ'), '16')
-  assert.notEqual(cf, null)
-})
+test('chapterFile : une plage `{ from, to }` découpe le texte du lecteur entre ses ancres, `hi` exclusif', () => avecCorpusForge({
+  '03 - Trois.md': '# Trois\n<span data-folio="40"></span>\n## Alpha\nligne a\n## Beta\nligne b\n',
+}, (lecteur) => {
+  assert.deepEqual(chapterFile(SIGLE_FORGE, '3', { from: 'Alpha', to: 'Beta' }, lecteur),
+    { path: join(DIR_FORGE, '03 - Trois.md'), file: '03 - Trois.md', dir: DIR_FORGE, text: '## Alpha\nligne a', lo: 3, hi: 5 })
+  assert.equal(chapterFile(SIGLE_FORGE, '3', { from: 'folio:40' }, lecteur).lo, 2)
+  assert.throws(() => chapterFile(SIGLE_FORGE, '3', { from: 'Gamma' }, lecteur), /ancre de départ "Gamma" introuvable/)
+}))
+
+test('chapterFile : deux lecteurs au MÊME dossier de livre se lisent chacun à son texte', () => avecCorpusForge({
+  '01 - Un.md': '# Un\n## Corps\npremier lecteur\n',
+}, (premier) => avecCorpusForge({
+  '01 - Un.md': '# Un\n## Corps\nsecond lecteur\n',
+}, (second) => {
+  assert.equal(chapterFile(SIGLE_FORGE, '1', { from: 'Corps' }, premier).text, '## Corps\npremier lecteur')
+  assert.equal(chapterFile(SIGLE_FORGE, '1', { from: 'Corps' }, second).text, '## Corps\nsecond lecteur')
+})))
 
 test('chapterFile : une ANCIENNE variante (bookOf → null) résout à null', () => {
   const cf = chapterFile(bookOf('ADE2'), '03')

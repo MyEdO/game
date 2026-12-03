@@ -3,6 +3,7 @@ import { sitesNarratifs, sitesNarratifsParaphrases, FICHIER_DES_SORTS, regenerat
 import { SPELL_NARRATIF_PARAPHRASE_STOCK, SPELL_NARRATIF_STOCK } from '../../scripts/guards/lib/spellNarratifStock.mjs';
 import { cleDeSite, ecartDuVolet, remedeNomme } from '../../scripts/guards/lib/stock.mjs';
 import { ecartDeRegeneration, texteEnPlace } from '../../scripts/guards/lib/stockDeSites.mjs';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { spells } from './index';
 import { versDisque } from './schemas/grammaire/prose';
 
@@ -14,8 +15,12 @@ import { versDisque } from './schemas/grammaire/prose';
 const STOCK = 'scripts/guards/lib/spellNarratifStock.mjs';
 const REGENERATION = 'npx tsx scripts/guards/lib/regenStock.mts scripts/data/lib/sortsNarratifs.ts';
 
+/** Les paraphrases de `corpus`, sa prose adressée résolue au lecteur de la porte du Source (`violationsDuLecteur`). */
+const paraphrasesAuDepot = (corpus: Parameters<typeof sitesNarratifsParaphrases>[0]) =>
+  violationsDuLecteur((lecteur) => [sitesNarratifsParaphrases(corpus, lecteur.lire)])[0];
+
 it('le stock committé est un point fixe de sa régénération', () => {
-  for (const r of regenerations()) expect(ecartDeRegeneration(r, texteEnPlace(r.chemin))).toBeNull();
+  for (const r of regenerations(sitesNarratifs(), paraphrasesAuDepot(spells))) expect(ecartDeRegeneration(r, texteEnPlace(r.chemin))).toBeNull();
 });
 
 describe('cliquet — tout sort NARRATIF est au stock, toute entrée du stock est narrative', () => {
@@ -50,7 +55,7 @@ describe('cliquet — tout sort NARRATIF est au stock, toute entrée du stock es
 });
 
 describe('cliquet — une op `narrative` recopie sa `desc` VERBATIM (règle 5 d’`AGENTS.md`)', () => {
-  const sites = sitesNarratifsParaphrases();
+  const sites = paraphrasesAuDepot(spells);
   const { neuves, perimees } = ecartDuVolet({ sites, stock: SPELL_NARRATIF_PARAPHRASE_STOCK, ou: STOCK });
   console.info(`ops narrative paraphrasées mesurées : ${sites.length} · stock : ${SPELL_NARRATIF_PARAPHRASE_STOCK.length}`);
 
@@ -64,7 +69,7 @@ describe('cliquet — une op `narrative` recopie sa `desc` VERBATIM (règle 5 d�
   });
 
   it('la prose ADRESSÉE fait foi : la forme DISQUE (`versDisque`, celle que lit la régénération sous tsx) mesure comme la forme matérialisée', () => {
-    expect(sitesNarratifsParaphrases(versDisque(spells))).toEqual(sites);
+    expect(paraphrasesAuDepot(versDisque(spells))).toEqual(sites);
   });
 
   it('la mesure MORD : `putrefaction` (paraphrase) est vue, `bouclier-ceruleen` (verbatim) ne l’est pas', () => {

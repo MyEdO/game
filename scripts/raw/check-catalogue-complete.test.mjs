@@ -1,13 +1,16 @@
 // Test de `check-catalogue-complete.mjs` (#604, fragilité identifiée par un juge ciblé) : `catalogueBlocksOf`
 // (découpe pure des blocs `## [ABBR NN]` d'un catalogue) et `scanIncompleteChapters` (recoupement
-// section↔bloc, tolérance zéro) sont PURS (sauf accès disque via `chapterFile`, comme `classify` dans
-// coverage.mjs). Lancé par `npm run test:raw`.
+// section↔bloc, tolérance zéro, au lecteur du Source reçu). Un cas nommé lit un chapitre FORGÉ, absent du disque, sous
+// une racine jetable (`avecLivresForges`) ; la propriété des chapitres réellement crédités se juge dans la porte du
+// Source (`violationsDuLecteur`, `porteDuSource.mjs`). Lancé par `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { catalogueBlocksOf, scanIncompleteChapters } from './check-catalogue-complete.mjs'
-import { sectionsOf, cleanTitle, catalogChaptersOf, pagesLues } from './coverage.mjs'
-import { chapterFile, niveauDeSectionDe, readText } from './_lib.mjs'
+import { cleanTitle, catalogChaptersOf, pagesLues } from './coverage.mjs'
+import { livreDuSigle } from './_lib.mjs'
 import { normalizeLoose } from './check-entity-in-chapter.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 
 test('catalogueBlocksOf : un bloc `## [ABBR NN]` collecte tous ses headings jusqu\'au PROCHAIN bloc, jamais au-delà', () => {
   const docs = [{
@@ -40,67 +43,58 @@ test('catalogueBlocksOf : les headings sont NORMALISÉS (markdown/casse/accents 
   assert.ok(blocks.get('LDB 9').includes('empreint de la magie'))
 })
 
+/** Le chapitre forgé `NADJ 901` : un titre, une intro, puis trois sections H2 inventées. */
+const CLE = 'NADJ 901'
+const TITRES = ['Alpha forgée', 'Beta forgée', 'Gamma forgée']
+const LIVRES = {
+  [livreDuSigle('NADJ').dir]: {
+    '901 - Forge.md': ['# Chapitre forgé', '', 'Intro inventée.', ...TITRES.flatMap((t) => [`## ${t}`, '', `Texte de ${t}.`])].join('\n'),
+  },
+}
+const normalise = (titre) => normalizeLoose(cleanTitle(titre))
+/** Les violations de `blocs` pour le chapitre forgé, sous `plages` (aucune par défaut), au lecteur des livres forgés. */
+const violationsDe = (blocs, plages = new Map()) =>
+  avecLivresForges(LIVRES, (lecteur) => scanIncompleteChapters(new Set([CLE]), new Map(blocs ? [[CLE, blocs]] : []), plages, lecteur))
+
 test('scanIncompleteChapters : chapitre crédité SANS bloc résolu → TOUTES ses sections sont des violations (aucune preuve structurelle du 📖)', () => {
-  const catalogCh = new Set(['AA 9']) // AA 9 = LE COMBAT MONTÉ, chapitre réel du disque
-  const blocks = new Map() // aucun bloc trouvé pour AA 9
-  const violations = scanIncompleteChapters(catalogCh, blocks)
-  assert.ok(violations.length > 0, 'un chapitre crédité sans bloc catalogue résolu doit tout signaler comme violation')
-  assert.ok(violations.every((v) => v.ab === 'AA' && v.nn === 9))
+  assert.deepEqual(violationsDe(undefined).map((v) => [v.ab, v.nn, v.title]), TITRES.map((t) => ['NADJ', 901, t]))
 })
 
-test('scanIncompleteChapters : chapitre crédité ET transcrit EN ENTIER (fixture avec tous les titres réels) → 0 violation', () => {
-  const catalogCh = new Set(['NADJ 16']) // JEUX DE TAVERNE, disque réel — H3 adaptatif (#604)
-  const info = chapterFile('NADJ', '16')
-  const text = readText(info.path)
-  const sections = sectionsOf(text, niveauDeSectionDe('NADJ')).filter((s) => !s.isIntro)
-  // Reconstruit un bloc catalogue COMPLET à partir des vrais titres de section du chapitre (preuve
-  // positive : la garde ne signale rien quand la transcription est réellement intégrale).
-  const blocks = new Map([['NADJ 16', sections.map((s) => normalizeLoose(cleanTitle(s.title)))]])
-  const violations = scanIncompleteChapters(catalogCh, blocks)
-  assert.deepEqual(violations, [])
+test('scanIncompleteChapters : chapitre crédité ET transcrit EN ENTIER → 0 violation', () => {
+  assert.deepEqual(violationsDe(TITRES.map(normalise)), [])
 })
 
 test('scanIncompleteChapters : chapitre crédité mais UNE section absente du bloc catalogue → détectée (fragilité du juge ciblé)', () => {
-  const catalogCh = new Set(['NADJ 16'])
-  const info = chapterFile('NADJ', '16')
-  const text = readText(info.path)
-  const sections = sectionsOf(text, niveauDeSectionDe('NADJ')).filter((s) => !s.isIntro)
-  assert.ok(sections.length > 1, 'fixture invalide : le chapitre réel doit porter au moins 2 sections')
   // Omet délibérément la DERNIÈRE section (transcription partielle du catalogue — le scénario du ticket).
-  const partial = sections.slice(0, -1).map((s) => normalizeLoose(cleanTitle(s.title)))
-  const blocks = new Map([['NADJ 16', partial]])
-  const violations = scanIncompleteChapters(catalogCh, blocks)
-  assert.equal(violations.length, 1)
-  assert.equal(violations[0].title, sections[sections.length - 1].title)
+  const violations = violationsDe(TITRES.slice(0, -1).map(normalise))
+  assert.deepEqual(violations.map((v) => v.title), [TITRES[2]])
 })
 
-test('#604 stock réel (Disque RÉEL, tolérance zéro) : 0 violation sur les chapitres réellement crédités', () => {
+test('#604 stock réel (tolérance zéro) : 0 violation sur les chapitres réellement crédités', () => {
   // Les pages JUGÉES viennent de la couture de la garde (`pagesLues`) — jamais un listing recopié
   // ici : un banc qui compose son propre périmètre mesure autre chose que la garde.
-  const docs = pagesLues()
-  const catalogCh = catalogChaptersOf(docs)
-  const blocks = catalogueBlocksOf(docs)
-  const violations = scanIncompleteChapters(catalogCh, blocks)
+  const { violations, credites } = violationsDuLecteur((lecteur) => {
+    const docs = pagesLues(undefined, lecteur)
+    const catalogCh = catalogChaptersOf(docs)
+    return [{ violations: scanIncompleteChapters(catalogCh, catalogueBlocksOf(docs), undefined, lecteur), credites: catalogCh.size }]
+  })[0]
   assert.deepEqual(violations, [], `stock mesuré : ${violations.length} violation(s) — attendu 0 (tolérance zéro, pas de baseline)`)
-  assert.ok(catalogCh.size > 100, 'sanity check : le stock de chapitres catalogués doit rester substantiel')
+  assert.ok(credites > 0, 'aucun chapitre crédité : la garde serait muette')
 })
 
-// Plage `from`/`to` d'une entrée `enCatalogue` (seam `plages`, fixture) sur PDTC 76, chapitre réel du disque :
-// un sort encadré par une aventure. Le bloc ne porte que la plage, mesurée par la découpe de `build-catalogs`.
-const PLAGE_MOUCHARD = new Map([['PDTC 76', [{ from: 'NOUVEAU SORT : MOUCHARD', to: 'GROGNARD : OÙ EST PASSÉ KURT ?' }]]])
+// Plage `from`/`to` d'une entrée `enCatalogue` (seam `plages`, fixture) : la section Beta seule, bornée par la Gamma.
+// Le bloc ne porte que la plage, mesurée par la découpe de `build-catalogs`.
+const PLAGE_BETA = new Map([[CLE, [{ from: TITRES[1], to: TITRES[2] }]]])
 
 test('scanIncompleteChapters : entrée à PLAGE → seules les sections ouvertes dans la plage sont dues', () => {
-  const blocks = new Map([['PDTC 76', ['mouchard', normalizeLoose(cleanTitle('NOUVEAU SORT : MOUCHARD'))]]])
-  assert.deepEqual(scanIncompleteChapters(new Set(['PDTC 76']), blocks, PLAGE_MOUCHARD), [])
+  assert.deepEqual(violationsDe([normalise(TITRES[1])], PLAGE_BETA), [])
 })
 
 test('scanIncompleteChapters : entrée à PLAGE dont la section de plage manque au bloc → détectée', () => {
-  const violations = scanIncompleteChapters(new Set(['PDTC 76']), new Map([['PDTC 76', ['mouchard']]]), PLAGE_MOUCHARD)
-  assert.deepEqual(violations.map((v) => v.title), ['NOUVEAU SORT : MOUCHARD'])
+  assert.deepEqual(violationsDe([normalise(TITRES[0])], PLAGE_BETA).map((v) => v.title), [TITRES[1]])
 })
 
 test('scanIncompleteChapters : une entrée SANS plage à côté d\'une plage → le chapitre est dû EN ENTIER', () => {
-  const plages = new Map([['PDTC 76', [...PLAGE_MOUCHARD.get('PDTC 76'), {}]]])
-  const blocks = new Map([['PDTC 76', [normalizeLoose(cleanTitle('NOUVEAU SORT : MOUCHARD'))]]])
-  assert.ok(scanIncompleteChapters(new Set(['PDTC 76']), blocks, plages).length > 0)
+  const plages = new Map([[CLE, [...PLAGE_BETA.get(CLE), {}]]])
+  assert.deepEqual(violationsDe([normalise(TITRES[1])], plages).map((v) => v.title), [TITRES[0], TITRES[2]])
 })

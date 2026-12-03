@@ -15,10 +15,13 @@
 //
 // Module ESM pur (`node` nu), consommé par `folioLineAlignAudit.ts` (qui nourrit le cliquet
 // `src/data/folio-line-align.test.ts`), `src/data/criticals-folio.test.ts`, et prouvé par
-// `scripts/guards/lib/folioLineAlign.test.mjs`.
+// `scripts/guards/lib/folioLineAlign.test.mjs`. Le Source se lit par un LECTEUR reçu (`LecteurDesFolios`,
+// `lieux.mjs`) : celui du disque par défaut (`LECTEUR_DU_DISQUE`), celui que la porte bâtit sous
+// test (`violationsDuLecteur`, `scripts/source/porteDuSource.mjs`), ou un corpus forgé.
 import { readFileSync } from 'node:fs'
 import { listerDossier } from './lister.mjs'
 import { livreDuSigle, sigleDe } from '../../raw/_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 // Le NUMÉRO DE CHAPITRE (prédicat, motif, résolution) vient de sa maison PURE, jamais de la couche
 // `scripts/raw` — `guards/lib` n'en dépend pas.
 import { fichierDuChapitre } from '../../../src/data/schemas/source/decoupe.ts'
@@ -201,27 +204,33 @@ export function auditAlignment(entries, abbrOf, chapterLines) {
   return { scanned, violations, ignored }
 }
 
-/** Lecture disque des chapitres d'un livre (cache par (abbr, chapitre)). */
-export function makeChapterReader(books) {
+/** Les lignes des chapitres d'un livre, lues au `lecteur` (`textes`, cache par livre puis par (abbr, chapitre)).
+ *  @param {{ id: string, abbr: string }[]} books
+ *  @param {import('../../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function makeChapterReader(books, lecteur = LECTEUR_DU_DISQUE) {
+  const textesParLivre = new Map()
   const cache = new Map()
   return (abbr, ch) => {
     const key = `${abbr}|${ch}`
     if (cache.has(key)) return cache.get(key)
-    const dir = livreDuSigle(abbr, books)?.dir
+    const id = livreDuSigle(abbr, books)?.id
     let res = null
-    if (dir) {
-      const f = fichierDuChapitre(listerDossier(dir, { absent: 'vide' }), ch)
-      if (f) res = readFileSync(join(dir, f), 'utf8').split('\n')
+    if (id) {
+      if (!textesParLivre.has(id)) textesParLivre.set(id, lecteur.textes(id))
+      const textes = textesParLivre.get(id)
+      const f = fichierDuChapitre(textes.map((t) => t.fichier), ch)
+      if (f) res = textes.find((t) => t.fichier === f).texte.split('\n')
     }
     cache.set(key, res)
     return res
   }
 }
 
-/** Audit complet de `src/data/*.json` depuis le disque. @param {string} dataDir */
-export function auditDataDir(dataDir) {
+/** Audit complet de `src/data/*.json`, le Source lu au `lecteur`. @param {string} dataDir
+ *  @param {import('../../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function auditDataDir(dataDir, lecteur = LECTEUR_DU_DISQUE) {
   const books = JSON.parse(readFileSync(join(dataDir, 'books.json'), 'utf8'))
-  const chapterLines = makeChapterReader(books)
+  const chapterLines = makeChapterReader(books, lecteur)
   const entries = []
   for (const f of listerDossier(dataDir).filter((x) => x.endsWith('.json'))) {
     let data

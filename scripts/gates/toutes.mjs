@@ -44,7 +44,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
-import { enteteArbre } from '../guards/lib/enteteArbre.mjs'
+import { enteteArbre, lectureDeLArbre } from '../guards/lib/enteteArbre.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { LANE_LOCALE_DE_JOB, gatesDeCi } from './gatesDeCi.mjs'
 import {
   compterRejeux,
@@ -185,11 +186,9 @@ export const ECRIT_LU = {
       'LIT src/ massivement (3 888 chemins) — les gardes de la ' +
       'gate balaient l’arbre réel (stocks nominatifs, garde des nouveaux fichiers, budget de contexte) ; ' +
       'LIT docs/ pour le listing de docs/raw ; le banc de scripts/git-hooks/ injecte sa mesure par mesurerEnRendu ; ' +
-      'LIT Source/ parce que `idempotence-ordre-des-cles.test.mjs` copie le corpus (Source/ moins les ' +
-      '`.pdf`, écartés par extension : sans les extractions quatre migrations sortent 1 faute de livres) sous ' +
-      'os.tmpdir() avant de rejouer les 89 migrations — cette copie passe par `cpSync`, que l’enveloppe de la ' +
-      'sonde n’enregistre pas : la déclaration tient de la LECTURE du code, et une sur-déclaration ne peut ' +
-      'que RESSERRER les lanes ; LIT .codex/hooks.json et .claude/settings.json ' +
+      'LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) : scripts/gates/toutes.test.mjs (violationsDesDossiers), ' +
+      'et par la passe de la photo (photoArbre.mjs) : scripts/guards/lib/photoArbre.test.mjs ; le corpus copié des migrations n’en porte pas, il ' +
+      'forge le sien (`CHAPITRE_FORGE` de scripts/migrations/lib/joue.mjs) ; LIT .codex/hooks.json et .claude/settings.json ' +
       '(parité des canaux), .github/workflows/ci.yml, CLAUDE.md et AGENTS.md qu’il importe (budget de contexte), oxlint.config.mjs et package.json — ' +
       'sonde 2026-09-14 (#1759, après le départ d’`enregistreur-lectures.test.mjs` vers test:docs), ' +
       '4 425 chemins lus ; +4 chemins la même sonde (public/, server/, knip.json, package-lock.json) : ' +
@@ -285,7 +284,8 @@ export const ECRIT_LU = {
     raison: 'Les audits et rendus du dépôt réel lisent leurs corpus. `scripts/corpus/docs/manual-docs-ratchet.test.mjs` ' +
       'lit la table de routage d’AGENTS.md pour vérifier que les docs à plat sont atteignables. Les copies, mutations et rapports des bancs ' +
       'restent sous os.tmpdir(), retirés en finally. Les générateurs importés gardent leurs écritures derrière leur porte CLI ; ' +
-      'les rendus sont lus sans publication dans l’arbre.',
+      'les rendus sont lus sans publication dans l’arbre. Les bancs des workflows (scripts/test/lib/bancWorkflows.mjs) atteignent ' +
+      'livreForge.testkit.mjs (#5573) : avecLivresForges pose ses livres sous un mkdtempSync d’os.tmpdir(), retiré par rmSync en finally.',
   },
   'test:corpus-isole': {
     ecrit: [],
@@ -297,6 +297,7 @@ export const ECRIT_LU = {
     lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'oxlint.config.mjs', '.claude/workflows/', '.claude/agents/', '.claude/skills/harnais/', '.claude/settings.json', '.claude/credo.md', '.codex/hooks.json', '.github/workflows/', 'knip.json', 'knip-exports-baseline.json'],
     raison: RETRAIT_WORKTREE_FERME +
       'session-start.test.mjs copie les configurations réelles .claude/settings.json et .codex/hooks.json, le credo .claude/credo.md et les scripts des hooks dans ses fixtures mkdtempSync sous os.tmpdir(), retirées par t.after ; ses mutations de configuration, hooks, credo et reçus restent dans ces fixtures ; ' +
+      'les bancs des workflows (scripts/test/lib/bancWorkflows.mjs) atteignent livreForge.testkit.mjs (#5573) : avecLivresForges pose ses livres sous un mkdtempSync d’os.tmpdir(), retiré par rmSync en finally ; ' +
       'session-start.mjs importe compat-cli.mjs ; le préflight charge registre.mjs dynamiquement via chargerRegistres, jamais runCompat ni atomicWrite ; session-start.test.mjs importe directement bootstrap-conteneur.mjs ; ' +
       'les CLI réellement lancés par session-start.test.mjs sont inject-project-credo.mjs et bootstrap-conteneur.mjs, avec cwd, CLAUDE_PROJECT_DIR et chemin de reçu dans la fixture temporaire ; CLAUDE_CODE_REMOTE=false ferme bootstrap avant tout prérequis ; seul le reçu natif valide est écrit dans la fixture, son absence hors ops et après panne étant éprouvée ; ' +
       'session-runtime.mjs écrit cartes, bootstrap, demande d’arrêt et temporaires dans le registre machine .git/sessions ; session.test.mjs lui injecte uniquement des dossiers mkdtempSync sous os.tmpdir(), supprimés en after ; ' +
@@ -620,6 +621,21 @@ export const ECRIT_LU = {
       '(`hotes/godot/lot-de-recettes.mjs`, #3945) en natif sur son entrée (`projets/jeu-de-role/godot.ts`) ; mêmes ' +
       'écritures que `godot:recette`, ses journaux sous `dist/jeu-de-role-recettes/`, que git ignore et qu’aucune gate ne lit',
   },
+  'chroniques:recette': {
+    ecrit: [],
+    ecritFerme: {
+      'hotes/godot/projet/modeles/':
+        'le même dépôt que `godot:recette` (`deposerLesAssets` par `preparerLePilotage`) : un `<id>.glb` absent ou de ' +
+        'somme fausse, par temporaire exclusif puis renommage ; dans la lane `types` du rejeu local (`LANE_LOCALE_DE_JOB`), ' +
+        'une SÉRIE ; en CI, son job `chroniques-recette`, sur son runner (#5037)',
+    },
+    ...lectureDesZones(['chroniques'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    raison:
+      'Le lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`, #5631) joue ses jeux par `jouerLeLot` ' +
+      '(`hotes/godot/lot-de-recettes.mjs`, #3945) en natif sur son entrée (`projets/chroniques/godot.ts`) ; ' +
+      'mêmes écritures que `godot:recette`, ses journaux et captures sous `dist/chroniques-recettes/`, que git ignore et ' +
+      'qu’aucune gate ne lit',
+  },
   'roguelite:construire': {
     ecrit: [],
     ecritFerme: {
@@ -725,11 +741,9 @@ export const ECRIT_LU = {
       'SÉPARÉE des trois écrivains de docs/raw ; AUCUNE lecture sous .claude/ ni de CLAUDE.md ' +
       '(même sonde) : les deux gardes documentaires qui les balayaient vivent ' +
       'en node:test (scripts/guards/lib/memoryLinks.test.mjs dans test:hooks, ' +
-      'scripts/corpus/docs/manual-docs-ratchet.test.mjs dans test:corpus) ; LIT Source/ (verbatims ' +
-      'et résolution de prose : `CHAPITRE` de src/data/tavern-desc-verbatim.test.ts et de ' +
-      'vdm-objets-maudits.test.ts, `AA_ANNEXE_III` de variants-integrity.test.ts, le cas « A — chaque ' +
-      'adresse RÉSOUT » de prose-resolution.test.ts, `oversizeIn(\'Source\', …)` de ' +
-      'src/oversize-search-blindspot.test.ts) ; LIT .gitattributes parce que le verdict de `nonLf` ' +
+      'scripts/corpus/docs/manual-docs-ratchet.test.mjs dans test:corpus) ; LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) : ' +
+      'les bancs de verbatim, de folio et de résolution de prose de src/data/ y jugent les livres extraits ' +
+      'que cite books.json ; LIT .gitattributes parce que le verdict de `nonLf` ' +
       '(src/source-hygiene-guard.test.ts) tient à la colonne `-text` que `git ls-files --eol` en tire',
   },
   'docs:build': {
@@ -823,7 +837,9 @@ export const ECRIT_LU = {
       'factices ne naissent que sous la racine `source` INJECTÉE dans la couture (scripts/raw/_lib.mjs) ; +3 écrivains le ' +
       '2026-10-15 (#2603) : `ecritureJsonAtomique.mjs`, `renommageResilient.mjs` et `test/verrou.mjs`, ACQUIS par ' +
       '`ecriture-derives.mjs` → `ecrivain-derives.mjs` (l’écrivain unique des dérivés) — `ecrireDoc` n’est appelé que ' +
-      'sous la porte `import.meta.main` des scripts de scripts/raw/, que les bancs de la gate n’appellent pas',
+      'sous la porte `import.meta.main` des scripts de scripts/raw/, que les bancs de la gate n’appellent pas ; +1 écrivain (#5573) : ' +
+      '`livreForge.testkit.mjs`, la fabrique des livres forgés des bancs des gardes du Source, pose ses dossiers et fichiers sous un ' +
+      'mkdtempSync d’os.tmpdir(), retiré par rmSync en finally (`livresForges`, `avecLivresForges`)',
   },
   'raw:check-refs': {
     ecrit: [],
@@ -1143,7 +1159,7 @@ export async function principal({
   const iGates = argv.indexOf('--gates')
   const demandees = iGates === -1 ? null : String(argv[iGates + 1] ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 
-  journal(`[gates] ${enteteArbre(racine)}\n`)
+  journal(`[gates] ${enteteArbre(racine, lectureDeLArbre(racine, porteDeTousLesProjets))}\n`)
 
   const scripts = JSON.parse(readFileSync(join(racine, 'package.json'), 'utf8')).scripts ?? {}
   const toutesLesGates = gatesDeCi({ cwd: racine })

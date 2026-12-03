@@ -16,15 +16,20 @@
 // entre par `--lot <#N>`, et un solde total retire le fichier.
 //
 // Vocabulaire RÉUTILISÉ de `scripts/raw/_lib.mjs` (source unique) : `refRe`/`span`/
-// `bookOf`/`chapterFile`/`readText`. Périmètre : les CITANTS (`RACINES_CITANTES`,
+// `bookOf`/`livreDuSigle`/`texteDuChapitre`. Périmètre : les CITANTS (`RACINES_CITANTES`,
 // `scripts/raw/lib/fichiersCitants.mjs`), la même marche que `check-code-refs.mjs`.
+//
+// La COLLECTE des sites (`sitesCites`) ne lit pas le Source ; leur JUGEMENT (`aveuglesParmi`) lit les lignes des
+// chapitres cités par un LECTEUR de lignes reçu (`LignesDe`) : celui que `scanBlindRefs` tire du lecteur du Source
+// qu'il reçoit (le disque par défaut, celui de la porte sous test, `scripts/source/porteDuSource.mjs`, ou un corpus forgé).
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { RACINES_CITANTES, fichiersCitants } from '../../raw/lib/fichiersCitants.mjs'
 import {
-  refRe, ancresDuSuffixe, chapterFile, bookOf, readText, alternationDuRegistre, REGISTRE_LIVRES,
+  refRe, ancresDuSuffixe, chapterFile, bookOf, livreDuSigle, readText, texteDuChapitre, alternationDuRegistre, REGISTRE_LIVRES,
   estLivreExtrait, livreExtraitDe, sigleDe,
 } from '../../raw/_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { ecartDuVolet } from './stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from './stockDeSites.mjs'
 
@@ -138,59 +143,45 @@ export function* refsInLine(ln) {
 
 export const isExcludedSrc = (rel) => SELF_FILES.includes(rel)
 
-const _chapterLines = new Map() // path -> string[] (une lecture par chapitre)
-function chapterLinesOf(path) {
-  if (!_chapterLines.has(path)) _chapterLines.set(path, readText(path).split('\n'))
-  return _chapterLines.get(path)
-}
-
-/** Scanne `racines` et retourne les réfs AVEUGLES.
- * @returns {import('./rawRefIntegrity.mjs').BlindRef[]}
+/** Les SITES cités par `racines`, sans lire le Source : chaque ancre de réf d'une ligne citante, le livre extrait
+ *  qu'elle cite (`book`, id du registre) et son contexte porteur (la ligne citante ± `WINDOW`).
+ * @type {typeof import('./rawRefIntegrity.mjs').sitesCites}
  */
-export function scanBlindRefs(racines = RACINES_CITANTES, chapitreDe = chapterFile) {
-  const blind = []
+export function sitesCites(racines = RACINES_CITANTES) {
+  const sites = []
   for (const f of fichiersCitants(racines)) {
     const rel = f.split('\\').join('/')
     if (isExcludedSrc(rel)) continue
     const src = readFileSync(f, 'utf8').split('\n')
     src.forEach((ln, i) => {
       for (const { abbr, nn, lo, hi, ref } of refsInLine(ln)) {
-        const cf = chapitreDe(abbr, nn)
-        if (!cf) continue // chapitre introuvable = domaine de check-code-refs
-        const context = windowText(src, i + 1, i + 1)
-        if (!isBlindRef(chapterLinesOf(cf.path), lo, hi, context)) continue
-        blind.push({ fichier: rel, row: i + 1, ref, abbr, nn, lo, hi })
+        const book = /** @type {{ id: string }} */ (livreDuSigle(abbr)).id
+        sites.push({ fichier: rel, row: i + 1, ref, abbr, nn, lo, hi, book, contexte: windowText(src, i + 1, i + 1) })
       }
     })
   }
-  return blind
+  return sites
 }
 
-/** File d'AUDIT (non gatée) : réfs pointant une ligne vide, groupées par réf, comptées par sites. */
-export function scanEmptyLineRefs(racines = RACINES_CITANTES) {
-  const byRef = new Map()
-  for (const f of fichiersCitants(racines)) {
-    const rel = f.split('\\').join('/')
-    if (isExcludedSrc(rel)) continue
-    const src = readFileSync(f, 'utf8').split('\n')
-    src.forEach((ln, i) => {
-      for (const { abbr, nn, lo, hi, ref } of refsInLine(ln)) {
-        const cf = chapterFile(abbr, nn)
-        if (!cf) continue
-        const lines = chapterLinesOf(cf.path)
-        if (lo < 1 || hi > lines.length) continue
-        let allEmpty = true
-        for (let k = lo; k <= hi && allEmpty; k++) if (lines[k - 1].trim() !== '') allEmpty = false
-        if (!allEmpty) continue
-        const context = windowText(src, i + 1, i + 1)
-        const overlap = sharesSignificantWord(windowText(lines, lo, hi), context)
-        const cur = byRef.get(ref) || { ref, sites: 0, blind: 0, files: new Set() }
-        cur.sites += 1
-        if (!overlap) cur.blind += 1
-        cur.files.add(`${rel}:${i + 1}`)
-        byRef.set(ref, cur)
-      }
-    })
-  }
-  return [...byRef.values()].sort((a, b) => b.blind - a.blind || b.sites - a.sites)
+/** Les réfs AVEUGLES parmi `sites`, jugées sur les lignes que rend `lignesDe` ; un chapitre introuvable (`null`) est
+ *  le domaine de check-code-refs. @type {typeof import('./rawRefIntegrity.mjs').aveuglesParmi} */
+export function aveuglesParmi(sites, lignesDe) {
+  return sites.flatMap(({ fichier, row, ref, abbr, nn, lo, hi, contexte }) => {
+    const lines = lignesDe(abbr, nn)
+    return lines && isBlindRef(lines, lo, hi, contexte) ? [{ fichier, row, ref, abbr, nn, lo, hi }] : []
+  })
+}
+
+/** Scanne `racines` et retourne les réfs AVEUGLES, jugées sur les chapitres que rend le lecteur `lecteur`
+ *  (`texteDuChapitre`) : celui du disque par défaut, celui de la porte sous test.
+ * @type {typeof import('./rawRefIntegrity.mjs').scanBlindRefs}
+ */
+export function scanBlindRefs(racines = RACINES_CITANTES, lecteur = LECTEUR_DU_DISQUE) {
+  const coupes = new Map()
+  return aveuglesParmi(sitesCites(racines), (abbr, nn) => {
+    const lu = texteDuChapitre(abbr, nn, lecteur)
+    if (!lu) return null
+    if (!coupes.has(lu)) coupes.set(lu, lu.texte.split('\n'))
+    return coupes.get(lu)
+  })
 }

@@ -9,10 +9,12 @@
  * (discipline d'`anchor-fill.mjs` l.32-33).
  *
  * Usage :
- *   node scripts/source/reparer-adresses.mjs [--dataset <nom>] [--depuis <ref-git>] [--apply]
+ *   node scripts/source/reparer-adresses.mjs [--dataset <nom>] [--depuis <ref-git>] [--racine <dossier>] [--cle <nom>] [--apply]
  *   sans `--apply` : rapport seul, sortie 1 s'il reste une adresse cassée (garde humaine, comme
  *   `reanchor` sans `--apply`). `--depuis` vaut `HEAD` par défaut : la Source d'AVANT l'édition en
- *   cours. `--dataset` = nom de fichier sans `.json` (`psychology`).
+ *   cours. `--dataset` = nom de fichier sans `.json` (`psychology`). `--racine` = dossier
+ *   de documents, relatif au dépôt, à la place des racines par défaut (`scripts/raw`) ; `--cle` = clé qui
+ *   porte l'adresse, `descRef` par défaut (`adresse` du relevé `scripts/raw/releve-rappel.json`).
  *
  * Quatre verdicts, et quatre seulement :
  *   RECALÉE        un seul emplacement rend le texte d'origine, et l'adresse neuve le re-rend À
@@ -35,7 +37,7 @@ import {
   estErreur, findAllRuns, findCells, cellRefFor, normText, ouDe, ouDeLAdresse, parseChapitre,
   resoudreAdresse, resoudreFragment,
 } from '../../src/data/schemas/source/decoupe.ts'
-import { RACINES_PAR_DEFAUT, RACINE_DEPOT, adressesDuDepot } from './adresses.mjs'
+import { CLE_PAR_DEFAUT, RACINES_PAR_DEFAUT, RACINE_DEPOT, adressesDuDepot } from './adresses.mjs'
 import { cheminChapitre, lireChapitre } from './lecteur-fs.mjs'
 import { ancresDObjet, jsonIndente, remplacerAncre } from './reecriture-ancree.mjs'
 
@@ -140,7 +142,7 @@ function relocaliser(courant, origine, ref, depuis) {
 
 /**
  * Inventorie, juge et — sur `apply` — répare les adresses du dépôt.
- * @param {{ racine?: string, racines?: string[], dataset?: string|null, depuis?: string,
+ * @param {{ racine?: string, racines?: string[], cle?: string, dataset?: string|null, depuis?: string,
  *           apply?: boolean, lecteur?: Function, chemin?: Function }} [options]
  *   `racine` = racine du dépôt lu ET écrit (une fixture injecte la sienne) ; `lecteur`/`chemin`
  *   = accès au `Source/` de cette racine (`lireChapitre`/`cheminChapitre` par défaut).
@@ -148,6 +150,7 @@ function relocaliser(courant, origine, ref, depuis) {
 export function reparerAdresses({
   racine = RACINE_DEPOT,
   racines = RACINES_PAR_DEFAUT,
+  cle = CLE_PAR_DEFAUT,
   dataset = null,
   depuis = 'HEAD',
   apply = false,
@@ -155,7 +158,7 @@ export function reparerAdresses({
   chemin = cheminChapitre,
 } = {}) {
   const retenue = (a) => !dataset || a.fichier.endsWith(`/${dataset}.json`)
-  const inventaire = () => adressesDuDepot(racines, racine).filter(retenue)
+  const inventaire = () => adressesDuDepot(racines, racine, cle).filter(retenue)
 
   /** @type {Map<string, { chapitre: object|null, raison: string|null }>} */
   const memoOrigine = new Map()
@@ -218,9 +221,9 @@ export function reparerAdresses({
       const locaux = []
       for (const geste of gestes) {
         const attendu = JSON.stringify(geste.ref)
-        const ancres = ancresDObjet(texte, 'descRef', (v) => JSON.stringify(v) === attendu)
+        const ancres = ancresDObjet(texte, cle, (v) => JSON.stringify(v) === attendu)
         if (ancres.length !== 1) {
-          locaux.push(`${fichier} ${geste.id} : bloc \`"descRef"\` ${ancres.length === 0 ? 'introuvable' : `vu ${ancres.length} fois`} sur le disque`)
+          locaux.push(`${fichier} ${geste.id} : bloc \`"${cle}"\` ${ancres.length === 0 ? 'introuvable' : `vu ${ancres.length} fois`} sur le disque`)
           continue
         }
         const ancre = ancres[0]
@@ -291,7 +294,7 @@ export function rapport(bilan) {
 
 /**
  * Options de la ligne de commande — fonction PURE, donc éprouvable sans lancer de processus.
- * @param {string[]} argv @returns {{ dataset: string|null, depuis: string, apply: boolean }}
+ * @param {string[]} argv @returns {{ dataset: string|null, depuis: string, racines: string[], cle: string, apply: boolean }}
  */
 export function optionsDe(argv) {
   const valeur = (nom) => {
@@ -301,6 +304,8 @@ export function optionsDe(argv) {
   return {
     dataset: valeur('--dataset') ?? null,
     depuis: valeur('--depuis') ?? 'HEAD',
+    racines: valeur('--racine') ? [valeur('--racine')] : RACINES_PAR_DEFAUT,
+    cle: valeur('--cle') ?? CLE_PAR_DEFAUT,
     apply: argv.includes('--apply'),
   }
 }

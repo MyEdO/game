@@ -15,9 +15,8 @@
 // qu'`adresseDe` n'adresse pas va sous `introuvables`, avec son code d'erreur.
 //
 // Lancer : node scripts/raw/releve.mjs <id du livre> <terme>…   (JSON sur la sortie standard)
-import { estHorsRegle, livreExtraitDe, plagesDEntites, readText, sigleDe } from './_lib.mjs'
-import { cheminDuDepot } from '../source/adresses.mjs'
-import { chapitresParses, cheminChapitre } from '../source/lecteur-fs.mjs'
+import { estHorsRegle, livreExtraitDe, plagesDEntites, sigleDe } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../source/lieux.mjs'
 import {
   MOTIFS_DE_RENVOI, cle, indexerLivre, nommes, renvoisDuLivre, resoudreRenvoi, singulier,
 } from '../../src/data/schemas/source/renvoi.ts'
@@ -58,18 +57,18 @@ export function preparerLivre({ book, langue, chapitres, indexMd, horsRegle, pla
   return { book, langue, indexe, index, natures, renvois: renvoisDuLivre(indexe) }
 }
 
-/** Livre prêt au relevé, lu sur le disque (`chapitresParses`, `chapitres.json`). @param {string} bookId */
-export function livreDuReleve(bookId) {
+/** Livre prêt au relevé, lu au lecteur `lecteur` (`chapitresDuLecteur`, `lieux.mjs`) et à `chapitres.json`.
+ *  @param {string} bookId @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function livreDuReleve(bookId, lecteur = LECTEUR_DU_DISQUE) {
   const livre = livreExtraitDe(bookId)
   if (!livre) throw new Error(`releve : aucun livre extrait d'id « ${bookId} » au registre src/data/books.json`)
   const abbr = sigleDe(bookId)
-  const chapitres = chapitresParses(bookId)
-  const fichierDIndex = chapitres.find((c) => titreDuFichier(c.fichier) === TITRE_DE_L_INDEX)?.fichier ?? null
+  const chapitres = chapitresDuLecteur(bookId, lecteur)
   return preparerLivre({
     book: bookId,
     langue: livre.language,
     chapitres,
-    indexMd: fichierDIndex ? readText(cheminDuDepot(cheminChapitre(bookId, numeroDuFichier(fichierDIndex)))) : null,
+    indexMd: chapitres.find((c) => titreDuFichier(c.fichier) === TITRE_DE_L_INDEX)?.texte ?? null,
     horsRegle: (n) => estHorsRegle(abbr, n),
     plages: plagesDEntites(abbr),
   })

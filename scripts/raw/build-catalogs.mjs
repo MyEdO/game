@@ -8,10 +8,9 @@
 // mécanisme, pour un chapitre trop large pour son catalogue.
 // Re-run après toute ré-extraction.
 // node scripts/raw/build-catalogs.mjs [--check]   (`--check` : compare chaque catalogue au disque)
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { listerDossier } from '../guards/lib/lister.mjs'
-import { BOOKS, chapterFile as chapterFileLib, coeursDuRegistre, livresDeCatalogue, pagesDeLAtlas, readText, classeDePage } from './_lib.mjs'
+import { BOOKS, chapterFile, coeursDuRegistre, livreDuSigle, livresDeCatalogue, pagesDeLAtlas, readText, classeDePage, texteDuChapitre } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -41,24 +40,23 @@ export const CATALOGUES = [
 ]
 export const idsDeCatalogue = () => CATALOGUES.map((c) => c.id)
 
-function chapterFile(abbr, nn, range) {
-  const c = chapterFileLib(abbr, nn, range)
+/** Le titre et le texte du chapitre `abbr nn` (de sa plage `range`) au lecteur `lecteur` (`chapterFile`), ou `null`. */
+function chapitreDuCatalogue(abbr, nn, range, lecteur) {
+  const c = chapterFile(abbr, nn, range, lecteur)
   if (!c) return null
-  const title = titreDuFichier(c.file)
-  const text = c.text ?? readText(c.path).trim()
-  return { title, text }
+  return { title: titreDuFichier(c.file), text: c.text ?? texteDuChapitre(abbr, nn, lecteur).texte.trim() }
 }
 
-/** Les extractions Source/ absentes ou vides : sans elles, `chapterFile` rend null pour TOUT
+/** Les extractions Source/ sans chapitre au lecteur `lecteur` : sans elles, `chapterFile` rend null pour TOUT
  *  chapitre et chaque catalogue se rendrait VIDE. */
-const extractionsVides = () => BOOKS.filter(([, dir]) => !existsSync(dir) || !listerDossier(dir).some((f) => f.endsWith('.md')))
+const extractionsVides = (lecteur) => BOOKS.filter(([abbr]) => lecteur.chapitres(livreDuSigle(abbr).id).length === 0)
 
 /**
- * Chaque catalogue rendu, avec sa ligne de journal. LÈVE sur une extraction Source/ absente, avant
- * le moindre rendu.
+ * Chaque catalogue rendu au lecteur du Source `lecteur` (`LecteurDesFolios`, `lieux.mjs`), le disque par
+ * défaut, avec sa ligne de journal. LÈVE sur une extraction Source/ absente, avant le moindre rendu.
  */
-function rendu() {
-  const dirsVides = extractionsVides()
+function rendu(lecteur = LECTEUR_DU_DISQUE) {
+  const dirsVides = extractionsVides(lecteur)
   if (dirsVides.length)
     throw new Error([
       `build-catalogs — ${dirsVides.length} extraction(s) Source/ absente(s) ou vide(s) : aucun catalogue écrit.`,
@@ -68,7 +66,7 @@ function rendu() {
     const parts = [], refs = [], missing = []
     for (const [abbr, chaps] of livresDeCatalogue(dom.id)) for (const spec of chaps) {
       const { ch: nn, from, to, title } = spec
-      const c = chapterFile(abbr, nn, from ? { from, to } : undefined)
+      const c = chapitreDuCatalogue(abbr, nn, from ? { from, to } : undefined, lecteur)
       if (!c) { missing.push(`${abbr} ${nn}`); continue }
       refs.push(`\`${abbr} ${nn}\``)
       parts.push(`\n\n## [${abbr} ${nn}] ${title ?? c.title}\n\n${c.text}`)
@@ -84,14 +82,15 @@ function rendu() {
   })
 }
 
-/** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : chaque catalogue → son texte, sans écrire. */
-export function rendre() {
-  return new Map(rendu().map(({ path, body }) => [path, body]))
+/** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : chaque catalogue → son texte, sans écrire, au
+ *  lecteur du Source `lecteur` (`rendu`). */
+export function rendre(lecteur) {
+  return new Map(rendu(lecteur).map(({ path, body }) => [path, body]))
 }
 
-/** Les catalogues rendus, keyés par chemin RELATIF à l'Atlas (`<coeur>/catalogue-*.md`) : la source
- *  de catalogues par défaut de `pagesDeLAtlasRendues`. */
-export const cataloguesRendus = () => new Map([...rendre()].map(([chemin, texte]) => [chemin.slice(RAWDIR.length + 1), texte]))
+/** Les catalogues rendus au lecteur du Source `lecteur` (`rendu`), keyés par chemin RELATIF à l'Atlas
+ *  (`<coeur>/catalogue-*.md`) : la source de catalogues par défaut de `pagesDeLAtlasRendues`. */
+export const cataloguesRendus = (lecteur) => new Map([...rendre(lecteur)].map(([chemin, texte]) => [chemin.slice(RAWDIR.length + 1), texte]))
 
 /**
  * Les pages de l'Atlas `rawDir` que `options.classes` accepte, chacune avec son `texte` : les pages

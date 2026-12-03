@@ -1,16 +1,17 @@
 // INTÉGRITÉ du registre de chapitres de l'Atlas (`scripts/raw/chapitres.json`, #1825 lot E) : un
 // numéro de chapitre est une PROMESSE sur le disque, et un `book` une PROMESSE sur le registre des
 // livres — deux choses qu'un schéma ne peut pas tenir (zod ne voit ni `Source/` ni l'autre fichier).
-// La garde vit donc ICI, où vit le résolveur de fichier-chapitre (`_lib.mjs#chapterFile`), et tourne
-// sous `npm run test:raw` — la lane qui porte déjà toutes les gardes Atlas à accès disque.
+// La garde vit donc ICI, lit les chapitres par la porte du Source (`violationsDesLivres`) et les résout par
+// `fichierDuChapitre`, et tourne sous `npm run test:raw` — la lane des gardes Atlas à accès disque.
 // Le CONTRAT : tout `book` est l'id d'un livre COUVERT par l'Atlas (porteur d'un `dir`) ; tout `ch`
 // résout un fichier ; tout `catalogue` est produit par `build-catalogs.mjs` ; aucun motif ne porte
 // de réf citable ; aucun doublon ; et l'ORDRE du fichier est celui du rendu.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chapterFile, estLivreExtrait, refRe, REGISTRE_CHAPITRES, REGISTRE_LIVRES } from './_lib.mjs'
+import { estLivreExtrait, refRe, REGISTRE_CHAPITRES, REGISTRE_LIVRES } from './_lib.mjs'
 import { idsDeCatalogue } from './build-catalogs.mjs'
-import { lireChapitre } from '../source/lecteur-fs.mjs'
+import { violationsDesLivres } from '../source/porteDuSource.mjs'
+import { fichierDuChapitre } from '../../src/data/schemas/source/decoupe.ts'
 
 const { horsRegle, enCatalogue, entites } = REGISTRE_CHAPITRES
 const TOUTES = [
@@ -22,6 +23,11 @@ const TOUTES = [
 const MOTIVEES = [['horsRegle', horsRegle], ['entites', entites]]
 /** Les livres COUVERTS par l'Atlas : ceux dont le `dir` porte des chapitres sur disque. */
 const LIVRES_COUVERTS = new Map(REGISTRE_LIVRES.filter(estLivreExtrait).map((b) => [b.id, b]))
+/** Le chapitre n°`ch` parmi ceux d'un livre que la porte passe à l'invariant (`fichierDuChapitre`), ou `undefined`. */
+const chapitreN = (chapitres, ch) => {
+  const fichier = fichierDuChapitre(chapitres.map((c) => c.fichier), ch)
+  return chapitres.find((c) => c.fichier === fichier)
+}
 
 test('#1825 : tout `book` est l’id d’un livre du registre COUVERT par l’Atlas (porteur d’un `dir`)', () => {
   const inconnus = TOUTES.filter((e) => !LIVRES_COUVERTS.has(e.book)).map((e) => `${e.book} ${e.ch} (${e.ou})`)
@@ -34,13 +40,11 @@ test('#1825 : tout `book` est l’id d’un livre du registre COUVERT par l’At
 })
 
 test('#1825 : tout `ch` résout un fichier-chapitre sous le `dir` de son livre', () => {
-  const morts = []
-  for (const e of TOUTES) {
-    const livre = LIVRES_COUVERTS.get(e.book)
-    if (!livre) continue
-    if (!chapterFile(livre.abbr, e.ch)) morts.push(`${livre.abbr} ${e.ch} (${e.ou}) — aucun fichier-chapitre n°${e.ch} sous ${livre.dir}`)
-  }
-  assert.deepEqual(morts, [], `des chapitres déclarés ne résolvent AUCUN fichier :\n${morts.join('\n')}`)
+  const morts = violationsDesLivres(
+    (chapitres, cites) => cites.filter((e) => !chapitreN(chapitres, e.ch)).map((e) => `${e.ch} (${e.ou}) — aucun fichier-chapitre n°${e.ch}`),
+    { cites: TOUTES.filter((e) => LIVRES_COUVERTS.has(e.book)) },
+  )
+  assert.deepEqual(morts, [], 'des chapitres déclarés ne résolvent AUCUN fichier')
 })
 
 // JEU DE CLÉS FERMÉ. Sans lui, une faute de frappe est SILENCIEUSE : `de` au lieu de `from` sur la
@@ -85,17 +89,15 @@ test('#1825 : tout motif est une phrase, jamais un vide qui rendrait l’exclusi
 })
 
 test('#1887 : toute borne d’`entites` désigne une section de son chapitre, `from` avant `to`', () => {
-  const fautes = []
-  for (const e of entites) {
-    const livre = LIVRES_COUVERTS.get(e.book)
-    const chapitre = livre ? lireChapitre(e.book, e.ch) : null
-    if (!chapitre) continue
+  const fautes = violationsDesLivres((chapitres, cites) => cites.flatMap((e) => {
+    const chapitre = chapitreN(chapitres, e.ch)?.parse
+    if (!chapitre) return []
     const rang = (b) => chapitre.sections.findIndex((s) => s.slug === b.slug && s.occ === b.occ)
     const [de, a] = [e.from, e.to].map((b) => (b ? rang(b) : null))
-    for (const [k, r] of [['from', de], ['to', a]]) if (r === -1) fautes.push(`${livre.abbr} ${e.ch} — \`${k}\` ${JSON.stringify(e[k])} ne désigne aucune section`)
-    if (de != null && a != null && de >= 0 && a >= 0 && de > a) fautes.push(`${livre.abbr} ${e.ch} — \`from\` après \`to\``)
-  }
-  assert.deepEqual(fautes, [], `bornes d’entités mortes :\n${fautes.join('\n')}`)
+    const mortes = [['from', de], ['to', a]].filter(([, r]) => r === -1).map(([k]) => `${e.ch} — \`${k}\` ${JSON.stringify(e[k])} ne désigne aucune section`)
+    return de != null && a != null && de >= 0 && a >= 0 && de > a ? [...mortes, `${e.ch} — \`from\` après \`to\``] : mortes
+  }), { cites: entites.filter((e) => LIVRES_COUVERTS.has(e.book)) })
+  assert.deepEqual(fautes, [], 'bornes d’entités mortes')
 })
 
 // Un motif est NOTRE prose éditoriale sur la classification, pas de la prose de livre : il se

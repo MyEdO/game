@@ -30,15 +30,16 @@ import {
   type Main,
 } from './types';
 import { RNG } from './dice';
-import type { CritEscalation } from '../data/criticals';
+import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import type { FlowTestNode } from './flowCore';
 import { poserEnjeu } from './enjeuDuTest';
 import type { StakeRef } from '../data';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
-import { findById, findPsychologyById, refLabel } from '../data';
+import { findById, findPsychologyById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
 import { talentPassiveMods } from './talentsPossedes';
@@ -53,7 +54,6 @@ import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } 
 import traumasJson from '../data/traumas.json';
 import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/traumas';
-import { indexParId, memoParVersion } from '../data/versionDataset';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
 import { isHeld } from './weaponLoad';
 import { nomDe } from './nom';
@@ -87,14 +87,15 @@ export function avecSequelles(portees: readonly Trauma[] | undefined, neuves: re
 }
 
 /** Texte de la plaie chirurgicale d'une amputation (fiche `amputation-plaie`, LDB 18 l.239, DISPLAY-ONLY). */
-export function amputationWoundDesc(): string | undefined {
-  return traumaFicheById('amputation-plaie').desc;
+export function amputationWoundDesc(cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return traumaFicheById('amputation-plaie', cat).desc;
 }
 
 /** La PLAIE chirurgicale d'une amputation à `location` (fiche `amputation-plaie`, LDB 18 l.239) — SOURCE UNIQUE partagée
  *  par l'op `amputer` (ops.ts) et `stampCriticalEscalation` (« Pied écrasé »). */
-export function plaieDAmputation(location: HitLocation): SequelleNeuve {
-  return { label: traumaFicheById('amputation-plaie').label, location, needsSurgery: true, desc: amputationWoundDesc() };
+export function plaieDAmputation(location: HitLocation, cat: Catalogue = catalogueDuProcessus()): SequelleNeuve {
+  const { label, desc } = traumaFicheById('amputation-plaie', cat);
+  return { label, location, needsSurgery: true, desc };
 }
 
 /**
@@ -107,11 +108,10 @@ export type TraumaFiche = EntreeDe<typeof traumasDef>;
 
 /** Les fiches de `traumas.json`, lues ici seul : le seam (`data/overrides.ts`) les importe. */
 export const TRAUMA_FICHES = datasetDe<typeof traumasDef>(traumasJson);
-const ficheById = indexParId('traumas', TRAUMA_FICHES);
 
 /** Fiche de Traumatisme par id STABLE (`traumas.json`). Lève si l'id est inconnu (réf cassée = bug data). */
-export function traumaFicheById(id: string): TraumaFiche {
-  const f = ficheById(id);
+export function traumaFicheById(id: string, cat: Catalogue = catalogueDuProcessus()): TraumaFiche {
+  const f = entreeDe('traumas', id, cat);
   if (!f) throw new Error(`Trauma fiche inconnue : ${id}`);
   return f;
 }
@@ -180,8 +180,10 @@ export function setTraumaCount<T extends SequelleNeuve>(t: T, f: TraumaFiche, co
  *  → durée de convalescence `recoveryDays` COMPUTÉE par la formule (jamais stockée). La sévérité est
  *  portée par la fiche (déchirures ET fractures sont désormais des fiches par localisation+sévérité).
  *  Omis (tests/legacy) ⇒ pas de décompte (séquelle permanente jusqu'à traitement explicite). */
-export function traumaById(id: string, opts?: { be?: number; d10?: number }, location?: HitLocation): SequelleNeuve {
-  const f = structuredClone(traumaFicheById(id)); // #2097
+export function traumaById(
+  id: string, opts?: { be?: number; d10?: number }, location?: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+): SequelleNeuve {
+  const f = structuredClone(traumaFicheById(id, cat)); // #2097
   const out: SequelleNeuve = {
     label: f.label,
     traumaId: f.id,
@@ -404,13 +406,12 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
 }
 
 /** Fiches à règle de cumul déclarée (`TraumaFiche['cumul']`) — l'ordre du registre fixe l'ordre de consolidation. */
-const cumulFiches = memoParVersion('traumas', () => TRAUMA_FICHES.filter((f) => f.cumul));
-const IS_CUMUL = (t: Trauma): boolean => cumulFiches().some((f) => f.id === t.traumaId);
+const cumulFiches = memoParIdentite((cat: Catalogue) => collectionDuCatalogue('traumas', cat).filter((f) => f.cumul));
 
 /** Séquelle cumulative agrégée : `total` unités à `loc`, ops recalculées ; le libellé porte la
  *  Localisation quand le cumul est PAR LOCALISATION (LDB 18 l.251 « cette main »). */
-function aggregateCumul(c: Combatant, f: TraumaFiche, loc: HitLocation, total: number, uid: string): Trauma {
-  const t = { ...setTraumaCount(traumaById(f.id, undefined, loc), f, total), uid };
+function aggregateCumul(c: Combatant, f: TraumaFiche, loc: HitLocation, total: number, uid: string, cat: Catalogue): Trauma {
+  const t = { ...setTraumaCount(traumaById(f.id, undefined, loc, cat), f, total), uid };
   if (f.cumul!.portee === 'localisation') t.label = tr('tra.locSuffix', { label: f.label, loc: locationLabel(loc, c.bodyShape) });
   return t;
 }
@@ -419,12 +420,12 @@ function aggregateCumul(c: Combatant, f: TraumaFiche, loc: HitLocation, total: n
  *  pénalités chiffrées regroupées par valeur (« −30 en Capacité de Combat, Esquive »), puis les effets
  *  structurels (Mouvement, main, sens). Vide si la fiche ne déclare aucun effet. Sert le JOURNAL —
  *  l'affichage riche du Codex reste `opRows`/`GameOpChips` (couche UI). */
-function sequelleEffet(f: TraumaFiche): string {
+function sequelleEffet(f: TraumaFiche, cat: Catalogue): string {
   const parMod = new Map<number, string[]>();
   const autres: string[] = [];
   for (const o of f.ops ?? []) {
     if (o.op === 'charMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), CHAR_LABELS[o.characteristic]]);
-    else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), refLabel('skills', o.skill)]);
+    else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), libelleDeRef('skills', o.skill, undefined, cat)]);
     else if (o.op === 'moveScale') autres.push(tr('tra.effetMouvement'));
     else if (o.op === 'maxWeaponHands') autres.push(tr('tra.effetUneMain'));
     else if (o.op === 'senseLoss') autres.push(tr(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
@@ -442,12 +443,14 @@ function sequelleEffet(f: TraumaFiche): string {
  * principale = brasD). La pénalité −5/doigt (et −20/main) reste CONTEXTUELLE À L'ARME
  * (`amputationCombatPenalty`), jamais un charMod posé ici.
  */
-export function consolidateAmputations(c: Combatant): EntreeLigne[] {
+export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeLigne[] {
   const log: EntreeLigne[] = [];
   const traumas = c.traumas ?? [];
-  if (!traumas.some(IS_CUMUL)) return log;
-  const kept = traumas.filter((t) => !IS_CUMUL(t));
-  for (const f of cumulFiches()) {
+  const fiches = cumulFiches(cat);
+  const cumulable = (t: Trauma): boolean => fiches.some((f) => f.id === t.traumaId);
+  if (!traumas.some(cumulable)) return log;
+  const kept = traumas.filter((t) => !cumulable(t));
+  for (const f of fiches) {
     const grp = traumas.filter((t) => t.traumaId === f.id);
     if (!grp.length) continue;
     const cumul = f.cumul!;
@@ -457,15 +460,15 @@ export function consolidateAmputations(c: Combatant): EntreeLigne[] {
       const total = groupe.reduce((s, t) => s + (t.count ?? 1), 0);
       const esc = cumul.escalade;
       const atteint = !!esc && total >= esc.atLeast;
-      if (!atteint || esc!.mode === 'ajoute') kept.push(aggregateCumul(c, f, loc, total, groupe[0].uid));
+      if (!atteint || esc!.mode === 'ajoute') kept.push(aggregateCumul(c, f, loc, total, groupe[0].uid, cat));
       if (!atteint) continue;
-      const cible = traumaFicheById(esc!.versTraumaId);
+      const cible = traumaFicheById(esc!.versTraumaId, cat);
       const dejaLa = kept.some((t) => t.traumaId === cible.id && (cumul.portee === 'porteur' || t.location === loc));
       if (dejaLa) continue;
-      const [posee] = avecSequelles([...traumas, ...kept], [traumaById(cible.id, undefined, loc)]).slice(-1);
+      const [posee] = avecSequelles([...traumas, ...kept], [traumaById(cible.id, undefined, loc, cat)]).slice(-1);
       if (cumul.portee === 'localisation') posee.label = tr('tra.locSuffix', { label: cible.label, loc: locationLabel(loc, c.bodyShape) });
       kept.push(posee);
-      const effet = sequelleEffet(cible);
+      const effet = sequelleEffet(cible, cat);
       log.push(ligneDeTexte(tr(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name: nomDe(c), count: total, source: f.label, label: posee.label, effet })));
     }
   }
@@ -541,6 +544,7 @@ export function stampCriticalEscalation(
   /** ENJEU (#1117) POSÉ sur le nœud `critTrigger` à l'armement — la rangée qui arme EST le foyer, et
    *  seul ce point la connaît (la séquelle, elle, ne porte que son nœud). Il voyage avec le Trauma. */
   enjeu?: StakeRef,
+  cat: Catalogue = catalogueDuProcessus(),
 ): void {
   if (!esc) return;
   // La PLAIE chirurgicale est le PORTEUR de l'escalade — `perRound` (« Main ouverte », LDB 18 l.122) comme
@@ -549,13 +553,14 @@ export function stampCriticalEscalation(
   // escalades ; l'op `amputer` dédoublonne par membre (`estPlaieAmputation`), la plaie reste unique.
   let plaie = traumas.find(estPlaieAmputation);
   const plaieOuCreee = (): SequelleNeuve => {
-    if (!plaie) { plaie = plaieDAmputation(location); traumas.push(plaie); }
+    if (!plaie) { plaie = plaieDAmputation(location, cat); traumas.push(plaie); }
     return plaie;
   };
   if (esc.perRound) { const p = plaieOuCreee(); p.perRound = { ...esc.perRound }; p.awaitingMedicalAid = true; }
   if (esc.apresDelai) {
     const p = plaieOuCreee();
-    p.amputateAfterDays = resolveFormula(esc.apresDelai.jours, ref, rng); p.amputateSequel = esc.apresDelai.versTraumaId;
+    p.amputateAfterDays = resolveFormula(esc.apresDelai.jours, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+    p.amputateSequel = esc.apresDelai.versTraumaId;
   }
   if (esc.medicalAidGate) {
     const g = esc.medicalAidGate;
@@ -578,7 +583,8 @@ export function stampCriticalEscalation(
     // « Une fois que la blessure est guérie… » (LDB 18 l.61/72) : marqueur de la Blessure critique EN COURS de
     // guérison, porteur de la cicatrice à octroyer. La guérison (retrait des États `whenClear`) est détectée par
     // `settleHealedCriticals` au point unique de retrait d'État (`removeCondition`).
-    traumas.push({ label: tr('tra.healingScar', { label: traumaFicheById(esc.onHealGrant.scar).label }), location, onHealGrant: { scar: esc.onHealGrant.scar, whenClear: [...esc.onHealGrant.whenClear] } });
+    const label = tr('tra.healingScar', { label: traumaFicheById(esc.onHealGrant.scar, cat).label });
+    traumas.push({ label, location, onHealGrant: { scar: esc.onHealGrant.scar, whenClear: [...esc.onHealGrant.whenClear] } });
   }
   if (esc.onNextCritWhileCondition) {
     // « Commotion cérébrale » (LDB 18 l.74) : séquelle porteuse d'un `critTrigger` — tant que le personnage
@@ -844,15 +850,14 @@ export function prosthesisMoveRestore(c: Combatant): number {
 
 /** La séquelle `t` découle-t-elle d'une AMPUTATION/perte de membre-organe (LDB 18 l.239-285) ? Keyée
  *  par `traumaId` STABLE (`TraumaFiche.amputation` en donnée) — jamais par le `label` d'affichage. */
-function isAmputationTrauma(t: Trauma): boolean {
-  if (t.traumaId == null) return false;
-  return ficheById(t.traumaId)?.amputation === true;
+function isAmputationTrauma(t: Trauma, cat: Catalogue): boolean {
+  return entreeDe('traumas', t.traumaId, cat)?.amputation === true;
 }
 
 /** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
  *  d'amputations sont ignorées (les États restent subis). Pur — lit le trait sur `c.traits`. */
-function painlessIgnores(c: Combatant, t: Trauma): boolean {
-  return isPainless(c.traits) && !isAmputationTrauma(t);
+function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
+  return isPainless(c.traits, cat) && !isAmputationTrauma(t, cat);
 }
 
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée
@@ -896,10 +901,10 @@ function traumaOpKind(op: GameOp): PassiveKind {
 /** Un effet passif SURVIT-il à l'état du combattant (Détermination/Insensible/prothèse), selon son `kind` ?
  *  `t` (la séquelle porteuse) n'est requis que pour les annulateurs liés au porteur (Insensible/prothèse) ;
  *  les sources SANS séquelle (maladie/faim — gating par Détermination seule) l'omettent. */
-function modSurvives(c: Combatant, kind: PassiveKind, t?: Trauma): boolean {
+function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma): boolean {
   for (const canc of PASSIVE_CANCELLERS[kind]) {
     if (canc === 'determination' && (c.activeEffects ?? []).some((e) => e.ignoreCritMods)) return false;
-    if (canc === 'painless' && t && painlessIgnores(c, t)) return false;
+    if (canc === 'painless' && t && painlessIgnores(c, t, cat)) return false;
     if (canc === 'prosthesis-all' && t && prosthesisCancels(c, t, 'all')) return false;
     if (canc === 'prosthesis-move' && t && prosthesisCancels(c, t, 'movement')) return false;
   }
@@ -926,13 +931,13 @@ function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
  *  gating `modSurvives` appliqué. Source UNIQUE de la branche trauma de `passiveMods` ET de la source trauma
  *  du collecteur de DR `skillDRBonus` (engine/ops), qui lit les autres sources (traits/auras/effets/objets)
  *  et n'a pas de recouvrement avec celle-ci. */
-export function traumaPassiveMods(c: Combatant): PassiveMod[] {
+export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of c.traumas ?? []) {
     // `label` = LA séquelle porteuse (« Fracture à la jambe ») : elle porte son nom sur le Combattant,
     // donc une composante de jet issue d'elle n'a jamais à se replier sur sa famille. Aucun `src` : les
     // séquelles ne sont pas une catégorie du Codex — le NOM tient, le LIEN n'existe pas.
-    for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, t)) out.push({ op: o, kind, label: t.label }); }
+    for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, cat, t)) out.push({ op: o, kind, label: t.label }); }
   }
   return out;
 }
@@ -947,16 +952,16 @@ export function aPassifVisible(c: Combatant): boolean {
 
 export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
-  out.push(...traumaPassiveMods(c));
+  out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
-  if (c.diseases?.length && modSurvives(c, 'maladie')) {
+  if (c.diseases?.length && modSurvives(c, 'maladie', cat)) {
     out.push(...diseasePassiveOps(c, cat));
   }
   const faim = { kind: 'faim' as const, src: RULE_REF['faim-et-soif'] };
-  if (c.hunger && modSurvives(c, 'faim')) {
+  if (c.hunger && modSurvives(c, 'faim', cat)) {
     for (const key of CHAR_KEYS) for (const mod of hungerCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
-  if (c.thirst && modSurvives(c, 'faim')) { // Soif (LDB 18 l.340) : même privation (kind `faim` — « Plus besoin de manger/boire »)
+  if (c.thirst && modSurvives(c, 'faim', cat)) { // LDB 18 l.340.
     for (const key of CHAR_KEYS) for (const mod of thirstCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
   // Ivresse (LDB 09 l.475) : kind `ivresse`. Gaté à la
@@ -1104,8 +1109,7 @@ export function passiveGlobalTestMod(c: Combatant): number {
 /**
  * Un `PassiveMod` du collecteur rendu en composante NOMMÉE — CONVERTISSEUR UNIQUE `PassiveMod` →
  * composante, partagé par TOUS les canaux (`skillMod`/`testMod` → `skills.testValueParts` ;
- * `charMod` → `traumaCharPenaltiesLabeled` → modale d'attaque). Deux provenances DISTINCTES, jamais
- * mêlées (arbitrage utilisateur, #1153) :
+ * `charMod` → `traumaCharPenaltiesLabeled` → modale d'attaque). #1153.
  *  - le NOM vient de l'ENTITÉ ATTACHÉE, qui le porte toujours (`Combatant.mutations` stocke l'objet
  *    COMPLET, `ItemInstance` et `Trauma` portent leur `label`…) ; le catalogue n'est interrogé
  *    (`refLabel`) que lorsque l'émetteur n'a fourni QUE son id.

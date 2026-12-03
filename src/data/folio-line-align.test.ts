@@ -16,6 +16,7 @@ import {
   sitesDesViolations,
 } from '../../scripts/guards/lib/folioLineAlignAudit';
 import { ecartDuVolet } from '../../scripts/guards/lib/stock.mjs';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { ecartDeRegeneration, texteEnPlace } from '../../scripts/guards/lib/stockDeSites.mjs';
 import { estObjet } from '../lib/objet.mjs';
 
@@ -98,7 +99,7 @@ const STOCK = 'scripts/guards/lib/folioLineAlignStock.mjs';
 const REGEN = 'npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/folioLineAlignAudit.ts';
 
 describe('garde-fou « folio déclaré ↔ ligne citée » (cliquet, #1318)', () => {
-  const rapport = auditFolioLineAlign();
+  const [rapport] = violationsDuLecteur((lecteur) => [auditFolioLineAlign(DOSSIER_DATA, lecteur)]);
   const { scanned, violations, ignored } = rapport;
   const ecartDesalignes = ecartDuVolet({
     sites: sitesDesViolations(violations), stock: FOLIO_LINE_ALIGN_RATCHET, ou: STOCK,

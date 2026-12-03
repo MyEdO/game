@@ -175,7 +175,7 @@ import { estObjet } from '../lib/objet.mjs';
 export type MiscastRowEntry = RangeeDe<typeof imparfaites>;
 
 // Les 8 documents-tables de `criticals.json` (4 Localisations × 2 jeux) — rangées LIVE par id de
-// DOCUMENT (`critiqueEntries`, même référence que le moteur, patron `rangeesDe`).
+// Rangées des documents de base, pour les surcharges du processus.
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
 const criticalsBras = critiqueEntries('criticals-ldb-bras');
 const criticalsCorps = critiqueEntries('criticals-ldb-corps');

@@ -44,20 +44,24 @@ import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type 
 import { detenteur } from './lib/detenteur.testkit';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { CORPUS_DISQUE, manifesteDe, texteDuChapitre } from '../scripts/source/prose-source-plugin.mjs';
+import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
+import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 
-/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du `Source/` versionné, comme
- *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `texteDuChapitre`). */
+/** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
+const CORPUS = corpusForge();
+
+/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
+ *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `CORPUS.texte`). */
 function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
   const joue = editer(s, geste);
   const attendu = joue.source.chapitreEnAttente;
-  return attendu ? editer(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: texteDuChapitre(attendu.book, attendu.ch) }) : joue;
+  return attendu ? editer(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
 }
 
 /** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/pont.ts`, méthode
- *  `ouvrir`) : le manifeste du `Source/` versionné et les entrées des fiches du contenu de test servis. */
+ *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis. */
 const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>): SessionDEdition =>
-  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS_DISQUE), entreesDeFiche: entreesDesFiches(contenu.dossiers) });
+  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) });
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres. */
 type Inspecteur = Pick<ZonesDeLEditeur, 'editeur.inspecteur'>;

@@ -11,6 +11,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gitDe } from '../../test/gitDeBanc.mjs'
+import { livreDuSigle } from '../_lib.mjs'
+import { lecteurDuDisque } from '../../source/lieux.mjs'
 
 const CODE = 'EDOC'
 const DOSSIER = 'EDO'
@@ -36,20 +38,16 @@ const HORS_CITANTS = [
 const GITIGNORE = `${sousDocs('.cache')}/\n/${sousDocs('primitives.md')}\n`
 
 const depart = process.cwd()
-const chapitres = new Map()
-const chapitreDe = (abbr, nn) => nn === CH ? chapitres.get(abbr) ?? null : null
-let racine
+let racine, lecteur
 let scanDeadCodeRefs, scanEmptyLineCodeRefs, scanTout, scanBlindRefs, indexCode, rendreImplementation, RAPPORT_IMPLEMENTATION, validerDette, registresDeFiches, computeReconciliation
 before(async () => {
   racine = mkdtempSync(join(tmpdir(), 'citants-'))
   for (const abbr of [CODE, DOSSIER]) {
-    const dir = join(racine, 'Source', abbr)
-    const file = `${CH} - Fixture.md`
-    const path = join(dir, file)
+    const dir = join(racine, livreDuSigle(abbr).dir)
     mkdirSync(dir, { recursive: true })
-    writeFileSync(path, 'Quuxa bravissimo\n\nDelta foxtrots\n')
-    chapitres.set(abbr, { path, file, dir })
+    writeFileSync(join(dir, `${CH} - Fixture.md`), 'Quuxa bravissimo\n\nDelta foxtrots\n')
   }
+  lecteur = lecteurDuDisque(racine)
   for (const [rel, abbr] of [[FICHIER_CODE, CODE], [FICHIER_PROJET, CODE], [FICHIER_DOSSIER, DOSSIER], [FICHIER_HOTE, CODE], [FICHIER_OUTIL, CODE], ...[...AUTRES_CITANTS, ...HORS_CITANTS].map((f) => [f, CODE])]) {
     mkdirSync(join(racine, rel, '..'), { recursive: true })
     writeFileSync(join(racine, rel), citant(abbr))
@@ -74,22 +72,22 @@ const fichiers = (sites) => [...new Set(sites.map((s) => s.fichier))].sort()
 
 test('CITANTS : bornes, ligne vide, ligne aveugle et graphie lisent le code, celui des projets compris, l’hôte, l’outillage, les docs, les consignes et le lint hors archives, bancs et ignorés de git, ET les dossiers', () => {
   const attendu = [FICHIER_DOSSIER, FICHIER_CODE, FICHIER_PROJET, FICHIER_HOTE, FICHIER_OUTIL, ...AUTRES_CITANTS].sort()
-  const horsBornes = scanDeadCodeRefs(undefined, chapitreDe).map(({ fichier, kind }) => [fichier, kind]).sort()
+  const horsBornes = scanDeadCodeRefs(undefined, lecteur).map(({ fichier, kind }) => [fichier, kind]).sort()
   assert.deepEqual(horsBornes, attendu.map((file) => [file, 'out-of-bounds']), 'check-code-refs (bornes)')
-  assert.deepEqual(fichiers(scanEmptyLineCodeRefs(undefined, chapitreDe)), attendu, 'check-code-refs (ligne vide)')
-  assert.deepEqual(fichiers(scanBlindRefs(undefined, chapitreDe)), attendu, 'rawRefIntegrity')
-  assert.deepEqual(fichiers(scanTout().folioSrc), attendu, 'citation-graphy-guard')
+  assert.deepEqual(fichiers(scanEmptyLineCodeRefs(undefined, lecteur)), attendu, 'check-code-refs (ligne vide)')
+  assert.deepEqual(fichiers(scanBlindRefs(undefined, lecteur)), attendu, 'rawRefIntegrity')
+  assert.deepEqual(fichiers(scanTout(undefined, undefined, undefined, lecteur).folioSrc), attendu, 'citation-graphy-guard')
 })
 
 test('CODE : le champ `Implémente` lit le code du commun et des projets, et ignore les dossiers (build-implemente)', () => {
-  assert.deepEqual([...new Set(indexCode().impl.map((r) => r.file))].sort(), [FICHIER_PROJET, FICHIER_CODE].sort())
+  assert.deepEqual([...new Set(indexCode(undefined, null, lecteur).impl.map((r) => r.file))].sort(), [FICHIER_PROJET, FICHIER_CODE].sort())
 })
 
 test("CODE : la réconciliation à l'Atlas ignore les dossiers (reconcile)", () => {
   const fiches = []
   const rapportImplementation = rendreImplementation({
-    fiches, index: indexCode(), closure: new Set(), dette: validerDette([], registresDeFiches(fiches)),
+    fiches, index: indexCode(undefined, null, lecteur), closure: new Set(), dette: validerDette([], registresDeFiches(fiches)),
   }).get(RAPPORT_IMPLEMENTATION)
-  const { codeBooks } = computeReconciliation({ manifestPath: 'raw.manifest.json', catalogues: () => new Map(), rapportImplementation })
+  const { codeBooks } = computeReconciliation({ manifestPath: 'raw.manifest.json', lecteur, catalogues: () => new Map(), rapportImplementation })
   assert.deepEqual([...codeBooks], [CODE], 'reconcile')
 })

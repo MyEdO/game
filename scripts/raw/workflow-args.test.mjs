@@ -9,7 +9,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { REGISTRE_LIVRES } from './_lib.mjs'
+import { REGISTRE_LIVRES, livreDuSigle } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import {
   argsDeDossierDeChapitre,
   argsDeTableSimulee,
@@ -230,12 +231,19 @@ test('registre RÉEL : chaque cœur déclaré projette, sous les DEUX choix, un 
 
 // ── Dossier de chapitre (#2290) ─────────────────────────────────────────────────────────────────
 // Le sigle des fixtures est RÉEL (`EDO`) : la fiche passe les gardes du chargeur (`chargerDossiers`),
-// dont la graphie de réf (`refRe`) est celle du registre réel. Le `Source/` n'est jamais lu :
-// `fichierDe` est injecté.
+// dont la graphie de réf (`refRe`) est celle du registre réel. Le `Source/` lu est un corpus FORGÉ sous les
+// dossiers que le registre déclare pour EDO et EDOC (`avecLivresForges`), à des noms de fichier qu'aucun chapitre
+// réel ne porte : un lecteur ignoré rendrait le fichier du disque.
 
 const COMMIT = 'f6e343dc8abf36a9d34cc3fd13de60af3d9ac894'
-const fichierDe = (abbr, nn) => `Source/${abbr}-${nn}.md`
-const OPTIONS_DOSSIER = { worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT, fichierDe }
+const DIR_EDO = livreDuSigle('EDO').dir
+const DIR_EDOC = livreDuSigle('EDOC').dir
+/** `fn(lecteur)` au lecteur d'EDO 01 et d'EDOC 03 forgés. */
+const auxChapitresForges = (fn) => avecLivresForges({
+  [DIR_EDO]: { '01 - Chapitre forgé.md': '# Chapitre forgé\n' },
+  [DIR_EDOC]: { '03 - Compagnon forgé.md': '# Compagnon forgé\n' },
+}, fn)
+const OPTIONS_DOSSIER = { worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT }
 const vides = tableTotale(FAMILLES_DE_DOSSIER, () => [])
 /** Le rendu d'un run au verdict DOSSIER : la fiche, et ce qui juge le run. */
 const RUN = {
@@ -278,21 +286,25 @@ test('famillesDeLaFiche : chaque famille de `ficheDeDossier`, dans son ordre, av
   assert.equal(medias.safeParse(['dialogue', 'dialogue']).success, false, 'et zod refuse toujours le doublon')
 })
 
-test('argsDeDossierDeChapitre : les args du workflow — fichiers dérivés du chapitre, familles projetées ; toute entrée fautive LÈVE en se nommant', () => {
-  assert.deepEqual(argsDeDossierDeChapitre('EDO', '01', { ...OPTIONS_DOSSIER, compagnons: ['EDOC-03'] }), {
-    livre: 'EDO', chapitre: '01', fichiers: ['Source/EDO-01.md'], compagnons: ['Source/EDOC-03.md'],
-    worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT, familles: famillesDeLaFiche(),
+test('argsDeDossierDeChapitre : les args du workflow — fichiers du chapitre et des compagnons résolus au lecteur du Source reçu, familles projetées ; toute entrée fautive LÈVE en se nommant', () => {
+  auxChapitresForges((lecteur) => {
+    const options = { ...OPTIONS_DOSSIER, lecteur }
+    assert.deepEqual(argsDeDossierDeChapitre('EDO', '01', { ...options, compagnons: ['EDOC-03'] }), {
+      livre: 'EDO', chapitre: '01', fichiers: [`${DIR_EDO}/01 - Chapitre forgé.md`], compagnons: [`${DIR_EDOC}/03 - Compagnon forgé.md`],
+      worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT, familles: famillesDeLaFiche(),
+    })
+    const cas = [
+      [['XXX', '01', options], /« XXX » n'est le sigle d'aucun livre extrait/],
+      [['EDO', '1a', options], /chapitre « 1a » — un numéro de chapitre/],
+      [['EDO', '01', { ...options, worktree: 'arbre' }], /--worktree « arbre » — le chemin ABSOLU/],
+      [['EDO', '01', { ...options, date: '5 octobre' }], /--date « 5 octobre » — AAAA-MM-JJ/],
+      [['EDO', '01', { ...options, commit: 'abc' }], /commit « abc » — l'empreinte complète/],
+      [['EDO', '01', { ...options, compagnons: ['EDOC03'] }], /compagnon « EDOC03 » — attendu <ABBR>-<NN>/],
+      [['EDO', '02', options], /EDO 02 n'a aucun fichier chapitre \(chapterFile\)/],
+      [['EDO', '01', { ...options, compagnons: ['EDOC-04'] }], /EDOC 04 n'a aucun fichier chapitre \(chapterFile\)/],
+    ]
+    for (const [[livre, chapitre, opts], attendu] of cas) assert.throws(() => argsDeDossierDeChapitre(livre, chapitre, opts), attendu)
   })
-  const cas = [
-    [['XXX', '01', OPTIONS_DOSSIER], /« XXX » n'est le sigle d'aucun livre extrait/],
-    [['EDO', '1a', OPTIONS_DOSSIER], /chapitre « 1a » — un numéro de chapitre/],
-    [['EDO', '01', { ...OPTIONS_DOSSIER, worktree: 'arbre' }], /--worktree « arbre » — le chemin ABSOLU/],
-    [['EDO', '01', { ...OPTIONS_DOSSIER, date: '5 octobre' }], /--date « 5 octobre » — AAAA-MM-JJ/],
-    [['EDO', '01', { ...OPTIONS_DOSSIER, commit: 'abc' }], /commit « abc » — l'empreinte complète/],
-    [['EDO', '01', { ...OPTIONS_DOSSIER, compagnons: ['EDOC03'] }], /compagnon « EDOC03 » — attendu <ABBR>-<NN>/],
-    [['EDO', '01', { ...OPTIONS_DOSSIER, fichierDe: () => null }], /EDO 01 n'a aucun fichier chapitre \(chapterFile\)/],
-  ]
-  for (const [[livre, chapitre, options], attendu] of cas) assert.throws(() => argsDeDossierDeChapitre(livre, chapitre, options), attendu)
 })
 
 test('ecrireFiche : la fiche d’un run au verdict DOSSIER s’écrit à `<dir>/<livre>/<chapitre>.json`, sans rien de ce qui juge le run, et le chargeur la relit', () => {
@@ -302,8 +314,8 @@ test('ecrireFiche : la fiche d’un run au verdict DOSSIER s’écrit à `<dir>/
     const fiche = ficheDuRun(RUN)
     assert.equal(ecrit, `${JSON.stringify(fiche, null, 2)}\n`)
     assert.deepEqual(chargerDossiers(dir).map((d) => [d.chemin, d.ids]), [[`${dir}/EDO/01.json`, ['EDO-01#b1']]])
-    assert.deepEqual(argsDeTableSimulee('EDO', '01', { worktree: '/arbre-jete', date: '2026-10-05', seed: 'graine', dir, fichierDe }), {
-      livre: 'EDO', chapitre: '01', fichiers: ['Source/EDO-01.md'], dossier: fiche, typeDePointAuMJ: famillesDeLaFiche().pointsAuMJ.entree.properties.type,
+    assert.deepEqual(auxChapitresForges((lecteur) => argsDeTableSimulee('EDO', '01', { worktree: '/arbre-jete', date: '2026-10-05', seed: 'graine', dir, lecteur })), {
+      livre: 'EDO', chapitre: '01', fichiers: [`${DIR_EDO}/01 - Chapitre forgé.md`], dossier: fiche, typeDePointAuMJ: famillesDeLaFiche().pointsAuMJ.entree.properties.type,
       seed: 'graine', worktree: '/arbre-jete', date: '2026-10-05',
     }, '`args.dossier` de la table = l’OBJET de la fiche chargée ; ses catégories d’IMPRO, la forme projetée du type d’un point au MJ')
   })
@@ -323,6 +335,6 @@ test('ecrireFiche : un run hors verdict DOSSIER, une fiche hors schéma ou hors 
       assert.throws(() => ecrireFiche(rendu, { dir }), attendu)
       assert.deepEqual(chargerDossiers(dir), [], `${attendu} : rien n'est écrit`)
     }
-    assert.throws(() => argsDeTableSimulee('EDO', '01', { worktree: '/arbre-jete', date: '2026-10-05', seed: 'graine', dir, fichierDe }), /aucune fiche .*\/EDO\/01\.json — un dossier de chapitre se lit/)
+    assert.throws(() => argsDeTableSimulee('EDO', '01', { worktree: '/arbre-jete', date: '2026-10-05', seed: 'graine', dir }), /aucune fiche .*\/EDO\/01\.json — un dossier de chapitre se lit/)
   })
 })

@@ -4,7 +4,7 @@
 // clôture d'imports statique qui l'atteint. Chaque passe dit ce qu'elle lit : tous les projets, ou un projet.
 import { sceauDeLaPorte } from './serrureDesProjets.mjs';
 
-const sceller = sceauDeLaPorte(import.meta.url);
+const sceller = sceauDeLaPorte();
 
 /** La passe d'une lecture de TOUS les projets, et des racines qui contiennent `projets/`. */
 export const porteDeTousLesProjets = sceller({ lit: 'tous' });

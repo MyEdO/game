@@ -23,6 +23,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditDataDir } from './folioLineAlign.mjs';
 import type { AlignReport, AlignViolation, IgnoredEntry } from './folioLineAlign.mjs';
+import type { LecteurDesFolios } from '../../source/lieux.mjs';
 import type { Site } from './stock.mjs';
 import { DECROISSANT, type RegenerationDeStock } from './stockDeSites.mjs';
 
@@ -31,9 +32,10 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 /** Dossier des datasets, et le préfixe de chemin que portent les entrées des deux stocks. */
 export const DOSSIER_DATA = 'src/data';
 
-/** Audit du corpus réel — `dataDir` relatif à la racine du dépôt, ou absolu. */
-export const auditFolioLineAlign = (dataDir: string = DOSSIER_DATA): AlignReport =>
-  auditDataDir(resolve(RACINE, dataDir));
+/** Audit du corpus réel — `dataDir` relatif à la racine du dépôt, ou absolu ; le Source lu au `lecteur` (celui du
+ *  disque par défaut, `auditDataDir`). */
+export const auditFolioLineAlign = (dataDir: string = DOSSIER_DATA, lecteur?: LecteurDesFolios): AlignReport =>
+  auditDataDir(resolve(RACINE, dataDir), lecteur);
 
 /** Un SITE par entrée DÉSALIGNÉE : `{ fichier: 'src/data/<dataset>.json', ref: '<id>' }`. PUR. */
 export const sitesDesViolations = (violations: readonly AlignViolation[]): Site[] =>

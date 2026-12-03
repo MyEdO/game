@@ -1,25 +1,33 @@
 // Test du garde `check-refs` (node --test) : une réf plantée hors borne du chapitre résolu est
-// détectée, une réf valide reste silencieuse. Lancé par `npm run test:raw`.
+// détectée, une réf valide reste silencieuse. Lancé par `npm run test:raw`. Un cas nommé lit un chapitre FORGÉ de
+// 5 lignes, absent du disque, sous une racine jetable (`avecLivresForges`) ; la propriété de l'Atlas réel se juge
+// dans la porte du Source (`violationsDuLecteur`, `porteDuSource.mjs`).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { regenerations, scanDeadRefs, sitesMorts, STOCK_PATH } from './check-refs.mjs'
 import { avecAtlasFixture, coeurDeBanc } from './atlasFixture.mjs'
-import { RAWDOC_META_GENERATED } from './_lib.mjs'
+import { BOOKS, RAWDOC_META_GENERATED } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 import { cleDeSite, ecartDuVolet } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 
-// LDB 07 (Source/Warhammer v4 - Livre de base version corrigee/07 - Carrieres.md) fait moins de
-// 999 lignes — chapitre réel, court, stable : sert d'ancrage pour planter une réf hors
-// borne sans toucher au vrai docs/raw/. La fiche vit SOUS un cœur : l'Atlas est partitionné.
-const withTempRawDir = (content, fn) => avecAtlasFixture({ 'fixture.md': content }, fn, { prefixe: 'check-refs-' })
+/** Le chapitre forgé `901` des deux premiers livres extraits du registre (`BOOKS`) : 5 lignes inventées. La fiche vit
+ *  SOUS un cœur : l'Atlas est partitionné. */
+const CHAPITRE_FORGE = ['Ligne une.', '', 'Ligne trois.', '', 'Ligne cinq.'].join('\n')
+const [[LIVRE, DIR_LIVRE], [AUTRE, DIR_AUTRE]] = BOOKS
+const LIVRES = { [DIR_LIVRE]: { '901 - Forge.md': CHAPITRE_FORGE }, [DIR_AUTRE]: { '901 - Forge.md': CHAPITRE_FORGE } }
+/** Les réfs mortes de la fiche `content`, jugées au lecteur des livres forgés, sans catalogue rendu. */
+const mortesDe = (content, pages = { 'fixture.md': content }) => avecLivresForges(LIVRES, (lecteur) =>
+  avecAtlasFixture(pages, (dir) => scanDeadRefs(dir, undefined, () => new Map(), lecteur), { prefixe: 'check-refs-' }))
 
 test('clone sans catalogue : les références du rendu sont vérifiées en mémoire', () => {
-  avecAtlasFixture({ 'fixture.md': '# Fixture\n' }, (rawDir, coeur) => {
+  avecLivresForges(LIVRES, (lecteur) => avecAtlasFixture({ 'fixture.md': '# Fixture\n' }, (rawDir, coeur) => {
     const catalogue = `${coeur}/catalogue-fixture.md`
-    const dead = scanDeadRefs(rawDir, ['fiche', 'catalogue'], () => new Map([[catalogue, 'LDB 07 l.999999\n']]))
+    const dead = scanDeadRefs(rawDir, ['fiche', 'catalogue'], () => new Map([[catalogue, `${LIVRE} 901 l.6\n`]]), lecteur)
     assert.equal(dead.length, 1)
     assert.equal(dead[0].fichier, `${rawDir}/${catalogue}`)
-  })
+  }))
 })
 
 // Chemins RELATIFS à l'Atlas, cœur pris au registre — un site de cliquet PORTE son cœur.
@@ -27,54 +35,39 @@ const FICHE = `${coeurDeBanc()}/combat.md`
 const AUTRE_FICHE = `${coeurDeBanc()}/magie.md`
 const NOM_GENEREE = [...RAWDOC_META_GENERATED][0]
 
-test('réf morte (ligne hors borne du chapitre résolu) → détectée', () => {
-  withTempRawDir('Une citation LDB 7 l.999 hors borne.\n', (dir) => {
-    const dead = scanDeadRefs(dir)
-    assert.equal(dead.length, 1)
-    assert.equal(dead[0].ref, 'LDB 7')
-    assert.equal(dead[0].hi, 999)
-    assert.ok(dead[0].chapterLines < 999)
-  })
+test('réf morte (ligne hors borne du chapitre résolu) → détectée, au compte de lignes du chapitre lu', () => {
+  const dead = mortesDe(`Une citation ${LIVRE} 901 l.6 hors borne.\n`)
+  assert.deepEqual(dead.map(({ ref, hi, chapterLines, file }) => ({ ref, hi, chapterLines, file })), [
+    { ref: `${LIVRE} 901`, hi: 6, chapterLines: 5, file: '901 - Forge.md' },
+  ])
 })
 
-test('réf valide (ligne dans les bornes du chapitre résolu) → silence', () => {
-  withTempRawDir('Une citation LDB 7 l.2 dans les bornes.\n', (dir) => {
-    const dead = scanDeadRefs(dir)
-    assert.equal(dead.length, 0)
-  })
+test('réf valide (dernière ligne du chapitre résolu) → silence', () => {
+  assert.deepEqual(mortesDe(`Une citation ${LIVRE} 901 l.5 dans les bornes.\n`), [])
 })
 
 test('livre/chapitre introuvable → hors sujet, jamais compté (Sens A de reconcile.mjs)', () => {
-  withTempRawDir('Une citation LDB 9999 l.5 vers un chapitre qui n\'existe pas.\n', (dir) => {
-    const dead = scanDeadRefs(dir)
-    assert.equal(dead.length, 0)
-  })
+  assert.deepEqual(mortesDe(`Une citation ${LIVRE} 9999 l.5 vers un chapitre qui n'existe pas.\n`), [])
 })
 
 test('plage l.X-Y : la borne HAUTE est vérifiée', () => {
-  withTempRawDir('Plage LDB 7 l.1-999 qui déborde.\n', (dir) => {
-    const dead = scanDeadRefs(dir)
-    assert.equal(dead.length, 1)
-    assert.equal(dead[0].hi, 999)
-  })
+  const dead = mortesDe(`Plage ${LIVRE} 901 l.1-6 qui déborde.\n`)
+  assert.equal(dead.length, 1)
+  assert.equal(dead[0].hi, 6)
 })
 
-test('réf « autre livre » en PLAGE (AA 1 l.5-9999) : la borne HAUTE de la plage est vérifiée, pas juste la borne basse (#583 jumeau)', () => {
-  withTempRawDir('Plage AA 1 l.5-9999 qui déborde par le HAUT.\n', (dir) => {
-    const dead = scanDeadRefs(dir)
-    assert.equal(dead.length, 1)
-    assert.equal(dead[0].ref, 'AA 1')
-    assert.equal(dead[0].hi, 9999)
-  })
+test('réf « autre livre » en PLAGE (second livre, 901 l.5-6) : la borne HAUTE de la plage est vérifiée, pas juste la borne basse (#583 jumeau)', () => {
+  const dead = mortesDe(`Plage ${AUTRE} 901 l.5-6 qui déborde par le HAUT.\n`)
+  assert.equal(dead.length, 1)
+  assert.equal(dead[0].ref, `${AUTRE} 901`)
+  assert.equal(dead[0].hi, 6)
 })
 
 test('rapport GÉNÉRÉ de la racine de l’Atlas → jamais scanné (acceptation déclarée)', () => {
-  avecAtlasFixture({
+  assert.deepEqual(mortesDe(undefined, {
     'fixture.md': 'placeholder\n',
-    [`/${NOM_GENEREE}`]: 'LDB 6 l.999 hors borne, mais dans un rapport généré.\n',
-  }, (dir) => {
-    assert.equal(scanDeadRefs(dir).length, 0)
-  }, { prefixe: 'check-refs-' })
+    [`/${NOM_GENEREE}`]: `${LIVRE} 901 l.6 hors borne, mais dans un rapport généré.\n`,
+  }), [])
 })
 
 test('sitesMorts : un site NOMME sa fiche et la réf citée, borne HAUTE comprise — jamais sa ligne', () => {
@@ -100,7 +93,7 @@ test('écart : un site hors du stock est NEUF, une entrée sans site est SOLDÉE
 })
 
 test('stock ABSENT → tolérance ZÉRO : tout site mort est neuf, et l’Atlas réel n’en porte aucun', () => {
-  const dead = scanDeadRefs()
+  const dead = violationsDuLecteur((lecteur) => scanDeadRefs(undefined, undefined, undefined, lecteur))
   for (const r of regenerations(dead)) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
   const { neuves, perimees } = ecartDuVolet({
     sites: sitesMorts(dead), stock: lireEntreesDeSite(STOCK_PATH), ou: 'dead-refs-stock.json',
