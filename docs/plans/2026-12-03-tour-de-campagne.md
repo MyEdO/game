@@ -284,7 +284,7 @@ inverse échangent leurs lieux sans se voir.
 - **La rencontre en chemin** : `RencontreDuTour` dit où elle a lieu, `{ lieu }` ou `{ route }`, l'id de route jugé
   contre `worldMap.routes` au chargement. Elle se joue comme une rencontre de lieu (§ 3.8), dans sa partie dérivée, sur
   la scène de route que le jeu déclare : `ReglageDuTour.sceneDeRoute`, obligatoire, qui porte la même rencontre à
-  ancre `adversaire`, jugée par `refusDuReglageDuTour`. Graine : `fluxDerive(graine, numero, 'route', route)` (le lieu
+  ancre `adversaire`, jugée par `refusDuReglageDuTour`. Graine : `fluxDerive(graine, numero, 'en-chemin', route)` (le lieu
   garde la sienne, qu'un id de route ne peut plus rejoindre). Les rencontres de route précèdent celles de lieu dans
   `rencontres`, dans l'ordre de `worldMap.routes` : c'est l'ordre de jeu de l'hôte et du journal.
 - **Après**, valeur maison révisable : aucune prise. Le camp vainqueur poursuit sa marche, son arrivée inchangée. Les
@@ -330,26 +330,29 @@ compagnie de l'IA. Au tour 5, les trois membres de `compagnie-3` entrent Inconsc
 le même combat se rejoue ensuite à chaque tour.
 
 - **La classe** : un membre vivant d'une compagnie au monde, c'est-à-dire posée (`position`) ou en route (un trajet du
-  tour, `position` nulle), hors compagnie du groupe. Il est soumis à l'entretien (`reserveSoumiseALEntretien`), logé ou
+  tour, `position` nulle), celle du groupe comprise. Il est soumis à l'entretien (`reserveSoumiseALEntretien`), logé ou
   non : la source s'étend, et chacun de ses lecteurs le voit, `porteurParId` compris (porteur d'un Test différé ou d'un
-  jet). Un membre non logé d'une compagnie au monde n'est jamais écarté de la journée (filtre de `upkeep.ts:384-386`).
+  jet). Un membre non logé est à la position de sa compagnie (`MembreDeLaReserve.lieu`, `src/noyau/etat.ts:507`) : il
+  n'est jamais écarté de la journée (filtre de `upkeep.ts:384-386`). Seule une compagnie hors carte reste hors de la
+  classe, comme aujourd'hui.
 - **Les Rounds écoulés hors combat** (`jouerLEntretienDesRoundsEcoules`) jouent, avec le groupe et les fiches gardées,
   toute la réserve soumise à l'entretien : l'Hémorragique, l'agonie et la mort (AA 07 l.5-7 ; LDB 18 l.15, l.34) ne
-  sautent plus un réserviste, logé ou en compagnie au monde. `porteurDesRounds` le lit par `porteurParId`.
-- **Le jour** est celui d'un réserviste (`journeeDuHeros`) : son sac, l'eau du pays, maladies et convalescence ; ses
-  Tests différés sont ceux d'un héros de réserve, joués d'office dans l'appel (`estReservisteHorsGroupe`,
-  `src/noyau/sieges.ts:287`).
-- **Le garde-manger d'une compagnie au monde**, règle optionnelle maison `compagnies-vivent-sur-le-pays` (activée par
-  défaut, révisable) : un membre d'une compagnie au monde hors du groupe a, chaque jour, le repas que le pays fournit à
-  une compagnie (au même titre que `eauDuPays`). Le RAW définit la Faim (LDB 18 l.336-342) et la cueillette (LDB 09
-  l.558-560), mais le monde ne porte encore ni provisions ni cueillette de compagnie : cette lacune tombe avec la
-  logistique des compagnies (allure, fatigue de voyage et vivres, suite de #5585), et la règle avec elle. Désactivée,
-  la compagnie mange son sac.
+  sautent plus un réserviste. `porteurDesRounds` le lit par `porteurParId`.
+- **Le jour** est celui d'un réserviste (`journeeDuHeros`) : son garde-manger, l'eau du pays, maladies et
+  convalescence ; ses Tests différés sont ceux d'un héros de réserve, joués d'office dans l'appel
+  (`estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`). Le déclencheur `onDayStart` se tire pour toute la réserve du
+  jour, donc pour ces membres.
+- **Le garde-manger d'une compagnie tenue par l'IA**, règle optionnelle maison `compagnies-vivent-sur-le-pays`
+  (`src/data/reglesOptionnelles.json`, `kind: flag`, `default: true`, `maison`, lue par `regle(id, cat)` comme
+  `penurie-d-eau`) : le jour d'un membre non logé d'une compagnie au monde que tient l'IA (`compagnieTenante`,
+  `src/noyau/compagnies.ts:152`) lui donne un repas (`feedFromMeal`, comme la pitance d'un logement) au lieu de son sac
+  (`rationsDuSac`, `upkeep.ts:420`). L'axe est celui de qui ravitaille : la compagnie du groupe est ravitaillée par ses
+  joueurs, qui achètent ses rations ; une compagnie de l'IA n'a ni achat de vivres ni cueillette. Le RAW définit la Faim
+  (LDB 18 l.336-342) et la cueillette (LDB 09 l.558-560) : la règle tombe avec la logistique des compagnies (#5803).
+  Désactivée, la compagnie de l'IA mange son sac.
 - **La nuit** : une compagnie au monde dort où elle est. Chaque aube franchie, un membre non logé d'une compagnie au
-  monde passe la nuit d'un dormeur à la belle étoile (`nuitDuDormeur`, LDB 18 l.296), comme le groupe qui campe ; le
-  membre logé garde la nuit de son logement (`couchage`). Le réserviste non logé de la compagnie du groupe, hors carte,
-  reste sans nuit.
-- **Le déclencheur `onDayStart`** se tire pour toute la réserve du jour, donc pour ces membres.
+  monde, celle du groupe comprise, passe la nuit d'un dormeur (`nuitDuDormeur`, LDB 18 l.296), sans Exposition : le
+  monde ne porte pas de météo au lieu d'une compagnie. Le membre logé garde la nuit de son logement (`couchage`).
 
 ### 3.16 Le rejeu et la chronique d'un tour joué par l'hôte (lot P2, #5585)
 
@@ -357,8 +360,10 @@ le même combat se rejoue ensuite à chaque tour.
   `src/noyau/visionDuGroupe.ts`), que lisent la projection, le pont et l'ASCII, montre tous les combattants quand
   `party` est vide (la compagnie du groupe vide et hors carte du § 3.11, donc la partie dérivée d'une rencontre, § 3.8).
   Sans cela, au tour 5, le camp `groupe` entier hors d'action (`visibleFrom`, `src/noyau/visionState.ts:100`) n'a plus
-  d'observateur : les pas du rejeu ne montrent plus les adversaires. Une partie solo a toujours un héros au groupe : son
-  brouillard ne change pas.
+  d'observateur : les pas du rejeu ne montrent plus les adversaires. Un combat ne s'ouvre à `party` vide que sous un camp du
+  groupe nommé (`refusDeLancerLeCombat`, `src/noyau/combatEffects.ts:1902`), que seule la partie dérivée nomme
+  (`src/hote/tour.ts`) : aucun brouillard existant ne change. Le lot B (#5221), où un siège tient le camp nommé, reprend
+  cette loi.
 - **La chronique lit les lignes des appels** : `jouerLeTourDeCampagne` rend, avec les rencontres jouées, les lignes de
   journal de chaque appel du monde (`ResultatDeLAppel.journal`), dans l'ordre : l'appel du tour, chaque
   `rendreLaRencontre`, et les gestes attendus que `jouerJusquAuRepos` joue, recueillis par son écoute. Les faits du tour
@@ -435,3 +440,8 @@ d'un membre non logé perdu en silence) et les compagnies en route (`position` n
 écoulés sautaient tout réserviste, logé compris ; l'exemption de vivres, présentée en lacune, contournait la Faim du
 RAW sans règle taguée ; « partie sans siège » n'avait aucun prédicat (`net` d'une partie solo identique), d'où
 `party` vide dans la loi de vision ; la chronique devait recueillir les gestes attendus. Réécrits ci-dessus.
+
+Ronde 2 des § 3.15 et § 3.16 (juge neuf, 2026-12-03) : CORRIGER, griefs 1a, 1b, 1c, 2, 6, 7 soldés. Le 5 l'était à
+moitié : la nuit et les vivres changeaient selon que la compagnie posée était celle du groupe (même membre non logé,
+même lieu). Corrigé ci-dessus : la nuit vaut pour toute compagnie au monde, la règle des vivres suit qui ravitaille
+(l'IA) ; trois mineurs intégrés (Exposition, prédicat `party` vide, canal de la règle). Ticket de la logistique : #5803.

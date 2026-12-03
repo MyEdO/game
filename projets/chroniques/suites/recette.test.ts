@@ -26,7 +26,7 @@ afterAll(() => o.partie.fermer());
 describe('recette du projet chroniques (MyEdO/game#5585)', () => {
   it('dix tours à la graine 1 : des marches, des rencontres de lieu et de route jouées pas à pas, des prises', () => {
     const depart = positions(o);
-    const jouees = Array.from({ length: 10 }, () => jouerLeTour(o)).flat();
+    const jouees = Array.from({ length: 10 }, () => jouerLeTour(o).rencontres).flat();
     expect(o.partie.etat().tourDeCampagne?.numero, 'dix tours clos').toBe(11);
     const marchees = positions(o).filter((c, i) => JSON.stringify(c.position) !== JSON.stringify(depart[i].position));
     expect(marchees.length, 'des compagnies ont marché').toBeGreaterThan(0);
@@ -42,8 +42,8 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
     const rechargee = recharger(lue);
     try {
       expect(etatDuMonde(rechargee), 'le monde rechargé').toEqual(etatDuMonde(o));
-      const rejouees = jouerLeTour(rechargee).map(sansPas);
-      expect(rejouees, 'les mêmes rencontres').toEqual(jouerLeTour(o).map(sansPas));
+      const rejouees = jouerLeTour(rechargee).rencontres.map(sansPas);
+      expect(rejouees, 'les mêmes rencontres').toEqual(jouerLeTour(o).rencontres.map(sansPas));
       expect(etatDuMonde(rechargee), 'le même monde').toEqual(etatDuMonde(o));
     } finally {
       rechargee.partie.fermer();

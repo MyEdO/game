@@ -3,7 +3,8 @@
  * § 3.8, § 3.12) : trois compagnies de l'IA de cinq membres, de deux factions hostiles, jouent deux tours ; au premier, la
  * ligue seule prend E sans combat ; au second, la guilde et la ligue se rencontrent en D, rencontre jouée en `auto` dans
  * sa partie dérivée et rendue au monde : les morts et les Blessures reviennent aux réserves, le vainqueur prend le lieu, la
- * compagnie du groupe et la scène du monde ne bougent pas ; l'issue, la prise et la clôture s'écrivent au journal. Une sauvegarde prise rencontre en attente, rouverte,
+ * compagnie du groupe et la scène du monde ne bougent pas ; l'ordre, le départ, la rencontre, l'issue, la prise et la clôture
+ * s'écrivent au journal du tour, chaque ligne des appels du monde une fois (plan § 3.16). Une sauvegarde prise rencontre en attente, rouverte,
  * rejoue la rencontre à l'identique ; la même graine rejoue le même tour ; un rapport faux (autre lieu, membre ajouté,
  * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé. Deux compagnies qui se croisent en
  * chemin se battent sur la scène de route du réglage (plan § 3.13).
@@ -100,11 +101,16 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
     try {
       const groupeAvant = structuredClone(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe));
       const sceneAvant = o.partie.etat().scene?.id;
-      expect(jouerLeTourDeCampagne(o, JEU), 'tour 1').toEqual([]);
+      expect(jouerLeTourDeCampagne(o, JEU).rencontres, 'tour 1').toEqual([]);
       expect(tenantDe(o.partie.etat(), { lieu: E }), 'la ligue, seule en E, le prend').toEqual({ faction: { id: LIGUE } });
       const reserves = (ids: string[]) => ids.map((id) => compagnieParId(o.partie.etat(), id)!.reserve);
       const avant = structuredClone(reserves([g1, l1]));
-      const jouees = jouerLeTourDeCampagne(o, JEU);
+      const lignesAvant = o.partie.etat().lignesAuJournal;
+      const { rencontres: jouees, journal } = jouerLeTourDeCampagne(o, JEU);
+      expect(journal.length, 'chaque ligne écrite au monde pendant le tour, une fois').toBe(o.partie.etat().lignesAuJournal - lignesAvant);
+      const genres = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait.genre] : []));
+      for (const genre of ['ordre', 'depart', 'rencontre', 'issue', 'cloture']) expect(genres, `le fait ${genre} au journal du tour`).toContain(genre);
+      expect(genres[genres.length - 1], 'la clôture en dernier').toBe('cloture');
       expect(jouees.map((r) => ['lieu' in r && r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
       const [{ combat: { issue, pas }, rapport }] = jouees;
       expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
@@ -118,7 +124,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       expect(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe), 'la compagnie du groupe').toEqual(groupeAvant);
       expect([o.partie.etat().scene?.id, o.partie.etat().party], 'la scène et le groupe du monde').toEqual([sceneAvant, []]);
       expect(o.partie.etat().tourDeCampagne, 'le tour est clos').toMatchObject({ numero: 3, rencontres: [] });
-      const faits = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+      const faits = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.slice(-3).map((f) => f.genre), 'l’issue, la prise puis la clôture au journal').toEqual(['issue', 'prise', 'cloture']);
       expect(faits[faits.length - 2], 'la prise de D').toMatchObject({ genre: 'prise', numero: 2, lieu: { id: D }, tenant: { id: vainqueur } });
     } finally {
@@ -154,11 +160,11 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       refuse({ ...vrai, compagnies: [{ ...premiere, reserve: restants }, { ...seconde, reserve: [...seconde.reserve, passe] }, ...reste] }, 'un membre passé d’une compagnie à l’autre');
       refuse({ ...vrai, compagnies: [premiere, { ...seconde, reserve: [...seconde.reserve, passe] }, ...reste] }, 'un membre dans deux réserves');
 
-      const deO = jouerLeTourDeCampagne(o, JEU).map(sansPas);
-      expect(jouerLeTourDeCampagne(r, JEU).map(sansPas), 'la save rouverte rejoue le même rapport').toEqual(deO);
+      const deO = jouerLeTourDeCampagne(o, JEU).rencontres.map(sansPas);
+      expect(jouerLeTourDeCampagne(r, JEU).rencontres.map(sansPas), 'la save rouverte rejoue le même rapport').toEqual(deO);
       expect(etatDuMonde(r), 'et le même état').toEqual(etatDuMonde(o));
       jouerLeTourDeCampagne(autre.o, JEU);
-      expect(jouerLeTourDeCampagne(autre.o, JEU).map(sansPas), 'la même graine rejoue le même tour').toEqual(deO);
+      expect(jouerLeTourDeCampagne(autre.o, JEU).rencontres.map(sansPas), 'la même graine rejoue le même tour').toEqual(deO);
       expect(etatDuMonde(autre.o)).toEqual(etatDuMonde(o));
     } finally {
       o.partie.fermer();
@@ -184,12 +190,12 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
     try {
       const g = poser(o, 'Guilde', 'g', Y, GUILDE);
       const l = poser(o, 'Ligue', 'l', X, LIGUE);
-      const [jouee, ...autres] = jouerLeTourDeCampagne(o, JEU);
+      const { rencontres: [jouee, ...autres], journal } = jouerLeTourDeCampagne(o, JEU);
       expect(autres).toEqual([]);
       expect(jouee.rapport.compagnies.map((c) => c.id)).toEqual([g, l]);
       expect('route' in jouee && jouee.route, 'la rencontre en chemin').toBe('route-xy');
       expect(jouee.combat.pas[0].terrain.w, 'jouée sur la scène de route').toBe(14);
-      const faits = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+      const faits = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
       expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);
     } finally {

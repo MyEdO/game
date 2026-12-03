@@ -439,7 +439,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       const { graine, numero, rencontres } = r.partie.etat().tourDeCampagne!;
       expect(rencontres).toEqual([{ route: XY, camps: [[a], [b]] }]);
       const derivee = partieDeLaRencontre(snapshotSave(r.partie.etat(), '2026-12-03T00:00:00.000Z'));
-      expect(derivee.tirage, 'la graine de la route').toBe(fluxDerive(graine, numero, 'route', XY).graine());
+      expect(derivee.tirage, 'la graine de la route').toBe(fluxDerive(graine, numero, 'en-chemin', XY).graine());
       expect(derivee.tirage, 'distincte de celle d’un lieu de même id').not.toBe(fluxDerive(graine, numero, XY).graine());
       const tenants = [tenantDe(r.partie.etat(), { lieu: X }), tenantDe(r.partie.etat(), { lieu: Y })];
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');

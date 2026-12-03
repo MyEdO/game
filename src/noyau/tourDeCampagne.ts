@@ -483,7 +483,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
       tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },
-    tirage: ('lieu' in rencontre ? fluxDerive(tour.graine, tour.numero, cleDuNoeud(rencontre.lieu)) : fluxDerive(tour.graine, tour.numero, 'route', rencontre.route)).graine(),
+    tirage: ('lieu' in rencontre ? fluxDerive(tour.graine, tour.numero, cleDuNoeud(rencontre.lieu)) : fluxDerive(tour.graine, tour.numero, 'en-chemin', rencontre.route)).graine(),
   };
 }
 
@@ -502,7 +502,7 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
 
 /** `a` et `b` désignent-ils le même endroit : le même lieu, ou la même route. */
 const memeEndroit = (a: OuDeLaRencontre, b: OuDeLaRencontre): boolean =>
-  'lieu' in a ? 'lieu' in b && memeLieu(a.lieu, b.lieu) : 'route' in b && a.route === b.route;
+  'lieu' in a ? 'lieu' in b && memeLieu(a.lieu, b.lieu) : !('lieu' in b) && a.route === b.route;
 /** `a` et `b` portent les mêmes ids, chacun autant de fois (multiensembles). */
 const memesIds = (a: readonly string[], b: readonly string[]): boolean => {
   const [x, y] = [[...a].sort(), [...b].sort()];
@@ -613,7 +613,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
   const vainqueurs = rapport.issue === 'impasse' ? null : rencontre.camps[rapport.issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
   journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs });
-  if ('route' in rencontre) apresLaRencontreEnChemin(get, set, rencontre, rapport.issue);
+  if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, rapport.issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) prendreLeLieu(get, set, rencontre, rapport.issue);
   if (!get().tourDeCampagne!.rencontres.length) cloreLeTour(get, set);

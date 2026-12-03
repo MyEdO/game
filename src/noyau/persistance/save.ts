@@ -292,7 +292,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
   const routesNommees = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.route] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.route] : [])),
-    ...rencontres.flatMap((r) => ('route' in r ? [r.route] : [])),
+    ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route])),
   ];
   return !nommees.every((id) => compagnies.has(id)) || !lieux.every(resolu) || !routesNommees.every((id) => routes.has(id)) || trajetIncoherent;
 }

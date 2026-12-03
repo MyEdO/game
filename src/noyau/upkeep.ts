@@ -79,7 +79,7 @@ import { fireClockTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
-import { reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
+import { compagnieAuMonde, compagnieTenante, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, sceneDuLogement, sejourEnAttente, serviceDuLieu } from './lieuDeLaReserve';
 import { contagionsDesOffres } from './restFlow';
 import { ecrireActeur } from './monde/combatants';
@@ -315,7 +315,8 @@ function maladiesEtConvalescence(
  *  + nuits de la réserve et purge des effets d'horloge. Appelé par le pas
  *  d'horloge (`preparerLEntretienQuotidien`), la nuit (`buildNightCascade`) et le sommeil d'office (`sleepParty`).
  *  Le temps passe pour le groupe engagé ET pour les réservistes suivis (`reserveSoumiseALEntretien`), chaque membre
- *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302). Les Tests vont à `onDeferTest`, les
+ *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302) ; un membre non logé d'une
+ *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585). Les Tests vont à `onDeferTest`, les
  *  Contractions des offres prises à `onContagion`.
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). */
@@ -335,13 +336,15 @@ export function runDailyUpkeep(
   if (!entretienDu && today <= derniereAube) return [];
   const reserve = reserveSoumiseALEntretien(etat);
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
+  const idsAuMonde = new Set(etat.compagnies.flatMap((c) => (compagnieAuMonde(etat, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
   const servicesDeLaReserve = reserve.map((membre) => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat.worldMap, cat)] as const));
     return { membre, services };
   });
-  const aUnCouchage = servicesDeLaReserve.some(({ services }) => [...services.values()].some((service) => service.couchage !== null));
-  const minuteDAube = aUnCouchage ? dawnMinute(cat) : null;
+  const aUneNuit = servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
+    || [...services.values()].some((service) => service.couchage !== null));
+  const minuteDAube = aUneNuit ? dawnMinute(cat) : null;
   const jourDeLaDerniereAube = minuteDAube === null ? today - 1 : dayIndex(gameTime - minuteDAube);
   if (!entretienDu && jourDeLaDerniereAube <= derniereAube) return [];
   if (!entretienDu && minuteDAube === null) {
@@ -364,6 +367,9 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
+  // LDB 18 l.336-342 ; LDB 09 l.558-560 ; MyEdO/game#5803
+  const vitSurLePays = (h: Combatant, lieu: Logement | null) =>
+    lieu === null && idsAuMonde.has(h.id) && !!compagnieTenante(etat, h.id) && regle('compagnies-vivent-sur-le-pays', cat) === true;
   const hasWater = waterLitres != null ? waterLitres > 0 : eauDuPays;
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
@@ -375,7 +381,7 @@ export function runDailyUpkeep(
       const debut = minuit - MINUTES_PER_DAY;
       const reserveDuJour = servicesDeLaReserve.map(({ membre, services }) => ({
         heros: membre.heros, lieu: lieuALaBorne(membre, minuit), services,
-      })).filter(({ heros, lieu }) => lieu !== null || idsDeLaReserveDuGroupe.has(heros.id));
+      })).filter(({ heros, lieu }) => lieu !== null || idsDeLaReserveDuGroupe.has(heros.id) || idsAuMonde.has(heros.id));
       const groupeAuLieu = (id: string | undefined) => id !== undefined && scene?.id === id && enSceneDepuis !== null && enSceneDepuis <= debut;
       const logesDepuisLaVeille = (loge: (lieu: Logement) => boolean) => reserveDuJour
         .filter(({ lieu }) => lieu && loge(lieu) && lieu.depuis <= debut)
@@ -416,7 +422,7 @@ export function runDailyUpkeep(
         if (service?.pitance) {
           feedFromMeal(h);
           for (const c of contagionsDesOffres(service.nuit, { lodging: 'dehors', food: service.pitance }, h, rng, cat)) opts.onContagion(c);
-        }
+        } else if (vitSurLePays(h, lieu)) feedFromMeal(h);
         const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h), hasWater: eauDuPays, soigne: soigne(h, lieu) }, differe(h, d, opts.onDeferTest, cat), cat);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
@@ -429,9 +435,13 @@ export function runDailyUpkeep(
     for (const { membre, services } of servicesDeLaReserve) {
       const { heros } = membre;
       const lieu = lieuALaBorne(membre, aube);
-      const service = lieu ? services.get(lieu) : undefined;
-      if (heros.dead || !lieu || !service?.couchage || aubeApresNuits(lieu.depuis, 1, cat) > aube) continue;
-      for (const c of contagionsDesOffres(service.nuit, { lodging: service.couchage, food: 'rien' }, heros, rng, cat)) opts.onContagion(c);
+      if (heros.dead || (!lieu && !idsAuMonde.has(heros.id))) continue;
+      // LDB 18 l.296 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15
+      if (lieu) {
+        const service = services.get(lieu);
+        if (!service?.couchage || aubeApresNuits(lieu.depuis, 1, cat) > aube) continue;
+        for (const c of contagionsDesOffres(service.nuit, { lodging: service.couchage, food: 'rien' }, heros, rng, cat)) opts.onContagion(c);
+      }
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(heros, d, opts.onDeferTest, cat), cat), heros.id));
       dormeurs.push(heros);
     }

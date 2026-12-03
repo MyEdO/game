@@ -1,18 +1,22 @@
 /** La page d'observation du projet chroniques : une partie ouverte à la graine 1, sa carte du monde (`dessinerLaCarte`),
  *  ses symboles dessinés par le registre des motifs, que l'on rapproche, éloigne et déplace (boutons, molette, clavier,
- *  glisser), sa date impériale et son tour, que « Tour suivant » joue (`jouerLeTour`), et chaque rencontre jouée dans la
- *  session, que « Revoir le combat » rejoue (`ouvrirLeRejeu`). MyEdO/game#5651, MyEdO/game#5585 */
+ *  glisser), sa date impériale et son tour, que « Tour suivant » joue (`jouerLeTour`), chaque rencontre jouée dans la
+ *  session, que « Revoir le combat » rejoue (`ouvrirLeRejeu`), et la chronique de chaque tour joué dans la session, ses
+ *  faits du tour rédigés (`redigerLEntree`). MyEdO/game#5651, MyEdO/game#5585 */
 import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type VueDeLaCarte } from '../../hotes/pions/carte';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { cadre, esc, glose, plaque } from '../../hotes/kit/kit';
 import { ligneDeListe, puce } from '../../hotes/kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
+import { redigerLEntree } from '../../src/hote/journal';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, refLabel, texteDeLEtat } from '../../src/noyau';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, refLabel, texteDeLEtat, type EntreeDuJournal } from '../../src/noyau';
 import { jourImperial, jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
 interface RencontreDuTour { numero: number; jouee: RencontreJouee }
+/** Les faits du tour `numero` joué dans la session (`sorte: 'tour'`), pris au journal de ses appels au monde. */
+interface ChroniqueDuTour { numero: number; faits: EntreeDuJournal[] }
 
 /** Où se tient la rencontre `r` de la partie `o` : son lieu, ou les deux bouts de sa route. */
 function ouSeTient(o: PartieAuGroupe, r: RencontreJouee): string {
@@ -38,6 +42,17 @@ const listeDesRencontres = (o: PartieAuGroupe, rencontres: readonly RencontreDuT
     { ruban: 'Rencontres', classe: 'rencontres' },
   );
 
+/** La chronique des tours `tours`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`). */
+const chronique = (tours: readonly ChroniqueDuTour[]): string =>
+  cadre(
+    tours.length
+      ? tours.map(({ numero, faits }) => `<section class="tour-de-la-chronique"><p class="numero">Tour ${numero}</p><ol>${
+        faits.flatMap((e) => { const texte = redigerLEntree(e); return texte === null ? [] : [`<li>${esc(texte)}</li>`]; }).join('')
+      }</ol></section>`).reverse().join('')
+      : '<p class="aucune">Aucun tour joué.</p>',
+    { ruban: 'Chronique', classe: 'chronique' },
+  );
+
 /** Les dessins des symboles, du registre des motifs. */
 const MOTIFS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS };
 /** Le pas d'une flèche du clavier, en part de la fenêtre montrée. */
@@ -51,13 +66,14 @@ const boutonsDuZoom = (monde: MondeAMontrer, vue: VueDeLaCarte): string =>
   + plaque('−', 'data-zoom="-1" aria-label="Éloigner"', { taille: 'petite', fermee: vue.niveau === 0 });
 
 /** Ouvre la partie et la dessine sous `page`, redessinée à chaque tour ; la vue de la carte survit au tour, et se perd au
- *  rechargement, comme les rencontres jouées. */
+ *  rechargement, comme les rencontres jouées et la chronique. */
 export function demarrer(page: HTMLElement): void {
   page.innerHTML = '<div class="observation-place"></div><div class="combat" hidden></div>';
   const racine = page.querySelector<HTMLElement>('.observation-place')!;
   const combat = page.querySelector<HTMLElement>('.combat')!;
   const o = ouvrir(1);
   const rencontres: RencontreDuTour[] = [];
+  const tours: ChroniqueDuTour[] = [];
   let refus: string | null = null;
   let monde: MondeAMontrer | null = null;
   let vue: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
@@ -105,16 +121,19 @@ export function demarrer(page: HTMLElement): void {
       `<p class="date">${esc(jourImperial(date))} · ${heure} · Tour ${numero}</p>`
       + `<div class="gestes-du-tour">${plaque('Tour suivant', 'data-tour', { taille: 'petite' })}</div>`
       + (refus ? `<div class="refus">${glose(esc(refus), 'avertissement')}</div>` : '')
-      + `${laCarte}${listeDesRencontres(o, rencontres)}`,
+      + `${laCarte}${listeDesRencontres(o, rencontres)}${chronique(tours)}`,
       { ruban: 'Chroniques du Reikland', classe: 'observation' },
     );
   };
-  /** Joue le tour, garde ses rencontres jouées, puis redessine ; un tour refusé se dit en tête de la page. */
+  /** Joue le tour, garde ses rencontres jouées et ses faits du tour, puis redessine ; un tour refusé se dit en tête de la
+   *  page. */
   const tourSuivant = (): void => {
     const numero = o.partie.etat().tourDeCampagne!.numero;
     refus = null;
     try {
-      for (const jouee of jouerLeTour(o)) rencontres.push({ numero, jouee });
+      const { rencontres: jouees, journal } = jouerLeTour(o);
+      for (const jouee of jouees) rencontres.push({ numero, jouee });
+      tours.push({ numero, faits: journal.filter((e) => e.sorte === 'tour') });
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }

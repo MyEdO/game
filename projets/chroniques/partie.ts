@@ -4,7 +4,7 @@
  *  MyEdO/game#5585 */
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type PartieAuGroupe } from '../../src/hote/partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from '../../src/hote/projection';
-import { jouerLeTourDeCampagne, type RencontreJouee } from '../../src/hote/tour';
+import { jouerLeTourDeCampagne, type TourJoue } from '../../src/hote/tour';
 import { paquetDuJeu, snapshotSave, type SaveGame } from '../../src/noyau';
 import { chroniques, contenu } from './contenu';
 
@@ -30,6 +30,7 @@ export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde
 /** La projection de la partie `o`, sans borne. */
 export const projeterLaPartie = (o: PartieAuGroupe): Projection => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE);
 
-/** Joue le tour de campagne de la partie `o` (`jouerLeTourDeCampagne`) ; rend les rencontres jouées, dans l'ordre. */
-export const jouerLeTour = (o: PartieAuGroupe): RencontreJouee[] => jouerLeTourDeCampagne(o, contenu);
+/** Joue le tour de campagne de la partie `o` (`jouerLeTourDeCampagne`) ; rend ses rencontres jouées et le journal de ses
+ *  appels au monde (`TourJoue`). */
+export const jouerLeTour = (o: PartieAuGroupe): TourJoue => jouerLeTourDeCampagne(o, contenu);
 
