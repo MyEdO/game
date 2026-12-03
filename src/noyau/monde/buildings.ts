@@ -10,40 +10,29 @@
  * que le rendu dépend de l'état et jamais l'inverse (AGENTS.md règle 3, mur
  * `murs/purete-imports`, `scripts/guards/lib/couches.mjs`).
  *
- * LECTURE VIVANTE, index O(1). Le tableau exporté par `src/data/index.ts` est le binding que `setDataset`
- * mute EN PLACE (`data/overrides.ts`) : son IDENTITÉ ne change jamais, et le témoin est la VERSION du
- * dataset posée par le seam d'écriture (`memoParVersion`, `data/versionDataset.ts`, #1692). Des
- * accesseurs, jamais une const de module : une entrée éditée au Codex se voit dans l'éditeur et au
- * rendu sans rechargement.
- *
  * Le CUTAWAY, plus bas, est l'autre moitié du domaine : la structure réelle d'un bâtiment est faite de
  * murs d'arête (`WallSeg`, destructibles via `structure`) sur un sol de terrain — la walkability et la
  * vue passent par le terrain + `wallBetween` (plus aucune empreinte de bâtiment). Ne subsiste que le
  * RENDU du toit (masses de `ArchitectureBody`, `noyau/monde/volume/toits.ts`), qui se lève en cutaway
  * quand un allié entre dans l'empreinte.
  */
-import { buildings } from '../../data/index';
-import { memoParVersion } from '../../data/versionDataset';
-import type { BuildingDef, BuildingFeature } from '../../data/index';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
-import type { } from './scene';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 
+type BuildingDef = EntreeDuDataset<'buildings'>;
+type BuildingFeature = NonNullable<BuildingDef['features']>[number];
 
 /** Ce qu'un porteur de type de bâtiment NOMME à l'écran : l'id qu'il référence et son libellé FR. */
 export type BuildingMeta = Pick<BuildingDef, 'id' | 'label'>;
 
-/** UN mémo pour le dataset : les deux vues (entrée complète, méta d'écran) se reconstruisent au MÊME
- *  témoin de version — deux cellules sur la même clé recalculeraient deux fois le même balayage. */
-const vues = memoParVersion('buildings', () => ({
-  parId: Object.fromEntries(buildings.map((b) => [b.id, b])) as Readonly<Record<string, BuildingDef>>,
-  metas: Object.fromEntries(
-    buildings.map((b) => [b.id, { id: b.id, label: b.label }]),
-  ) as Readonly<Record<string, BuildingMeta>>,
-}));
+const metasDuCatalogue = memoParIdentite((cat: Catalogue): Readonly<Record<string, BuildingMeta>> =>
+  Object.fromEntries(collectionDuCatalogue('buildings', cat).map(({ id, label }) => [id, { id, label }])),
+);
 
-/** Les métas indexées par id — reconstruites à la première lecture qui suit une écriture. */
-export function buildingsMeta(): Readonly<Record<string, BuildingMeta>> {
-  return vues().metas;
+export function buildingsMeta(cat: Catalogue = catalogueDuProcessus()): Readonly<Record<string, BuildingMeta>> {
+  return metasDuCatalogue(cat);
 }
 
 /** COUVERTURE de référence d'un TYPE de bâtiment (`buildings.json › roofMaterial`) : une forge est
@@ -51,16 +40,16 @@ export function buildingsMeta(): Readonly<Record<string, BuildingMeta>> {
  *  entre la surcharge du corps et la toiture de la scène. Corps SANS type, ou type inconnu du dataset
  *  (un id hors dataset est refusé au parse) : `undefined` — l'étage suivant tranche. Une référence NEUVE : la
  *  masse qui la reçoit ne partage pas l'objet du dataset (#2097). */
-export function buildingRoofMaterial(style: { id: string } | undefined): { id: string } | undefined {
-  const couverture = style === undefined ? undefined : vues().parId[style.id]?.roofMaterial;
+export function buildingRoofMaterial(style: { id: string } | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string } | undefined {
+  const couverture = entreeDe('buildings', style?.id, cat)?.roofMaterial;
   return couverture && { id: couverture.id };
 }
 
 /** Ornements d'identité d'un type de bâtiment (clocheton/cheminée/enseigne/étal), repli `[]` — lus par
  *  `builders/props` pour émettre un billboard par ornement. SÉPARÉ des métas d'éditeur.
  *  Un corps SANS type de bâtiment (`ArchitectureBody.style` absent : bourg, hameau) n'en porte aucun. */
-export function buildingFeatures(style: { id: string } | undefined): BuildingFeature[] {
-  return style === undefined ? [] : vues().parId[style.id]?.features ?? [];
+export function buildingFeatures(style: { id: string } | undefined, cat: Catalogue = catalogueDuProcessus()): BuildingFeature[] {
+  return entreeDe('buildings', style?.id, cat)?.features ?? [];
 }
 
 /** Union des rectangles d'une emprise (`BuildingMass.footprint`, plusieurs rectangles) en un ensemble de
