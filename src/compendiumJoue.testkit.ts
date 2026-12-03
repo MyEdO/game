@@ -74,7 +74,7 @@ import { campagneDeTest } from './scenes/fixtures/contenuDuCommun';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { cheminsCreditesJoues, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { manifesteDe, texteDuChapitre } from '../scripts/source/prose-source-plugin.mjs';
+import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
 import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { parserSousCatalogue } from './data/schemas/catalogue/references';
@@ -85,7 +85,7 @@ import type { z } from 'zod';
 let pannes: string[] = [];
 
 /** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
- *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `texteDuChapitre`) ; `s` elle-même si le geste, ou l'atelier qu'il
+ *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `CORPUS.texte`) ; `s` elle-même si le geste, ou l'atelier qu'il
  *  laisse (`atelierDe`), lève, sa panne consignée (`pannes`). */
 function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompendium {
   let joue: SessionDuCompendium;
@@ -95,7 +95,7 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
     return s;
   }
   const attendu = joue.source.chapitreEnAttente;
-  return attendu ? compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: texteDuChapitre(attendu.book, attendu.ch, CORPUS) }) : joue;
+  return attendu ? compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
 }
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */

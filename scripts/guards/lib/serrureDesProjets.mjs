@@ -20,7 +20,8 @@
 // enfant à environnement vidé, enfant à la zone `Source/` désarmée (`envDeRendu`, de destination le rendu d'un générateur de `GENERATORS` ou un vérificateur
 // `NON_GENERATOR_CHECKS` de `scripts/docs/build-all.mjs`, lancé par build-all, par `registry-gen` (`vitest.config.ts`) ou par
 // un banc de rendu (`manual-docs-ratchet.test.mjs`, `rendre-cible.test.mjs`, dont l'enfant joue un corps écrit par le banc,
-// `scripts/raw/lib/rendreDesarme.testkit.mjs`)), binaire hors node, `Worker` à `eval: true`. Résidus déclarés : une lecture faite dans une
+// `scripts/raw/lib/rendreDesarme.testkit.mjs`), ou une migration datée jouée dans un dépôt jetable au `Source/` forgé,
+// `joue`, `scripts/migrations/lib/joue.mjs`), binaire hors node, `Worker` à `eval: true`. Résidus déclarés : une lecture faite dans une
 // ressource asynchrone de longue vie (minuterie, file, émetteur) se juge pour le module qui l'a CRÉÉE ; une copie native
 // récursive à `dereference` à travers un alias posé hors zone (`fs.cpSync`) copie sans jugement.
 import { realpathSync, statSync } from 'node:fs';

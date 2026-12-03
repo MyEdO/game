@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { clotureDImports } from '../../guards/lib/importGraph.mjs';
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs';
-import { exigerLaPorte } from '../../guards/lib/serrureDesProjets.mjs';
+import { envDeRendu, exigerLaPorte } from '../../guards/lib/serrureDesProjets.mjs';
 
 const MIGRATIONS = fileURLToPath(new URL('../', import.meta.url));
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url));
@@ -120,7 +120,9 @@ export function crees(racine, avant, dossier) {
 }
 
 /** La migration jouée dans le dépôt jetable `racine`, copiée s'il ne la porte pas déjà.
- *  Ses dépendances statiques sont lues depuis l'arbre réel ; les fichiers déjà posés sont conservés.
+ *  Ses dépendances statiques sont lues depuis l'arbre réel ; les fichiers déjà posés sont conservés. L'enfant est l'OUTIL
+ *  joué, jamais un test : il lit le `Source/` forgé de sa copie au lecteur du disque, la zone `Source/` désarmée
+ *  (`envDeRendu`, `serrureDesProjets.mjs`).
  *  REND `{ code, stdout, stderr, sortie }` — `sortie` : les deux flux mis bout à bout. */
 export function joue(racine, migration) {
   const cible = path.join(racine, 'scripts/migrations', migration);
@@ -136,7 +138,7 @@ export function joue(racine, migration) {
     if (!dependancesPosees.has(racine)) dependancesPosees.set(racine, new Set());
     dependancesPosees.get(racine).add(rel.split(path.sep).join('/'));
   }
-  const r = spawnSync(process.execPath, [cible], { cwd: racine, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [cible], { cwd: racine, env: envDeRendu(), encoding: 'utf8' });
   const stdout = r.stdout ?? '';
   const stderr = r.stderr ?? '';
   return { code: r.status, stdout, stderr, sortie: `${stdout}${stderr}` };

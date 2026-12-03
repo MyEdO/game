@@ -12,6 +12,7 @@ import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { pageCrb } from './lib/fixtures/page-crb.mjs'
 
 const GABARIT = {
@@ -751,7 +752,7 @@ test('#1739 : titre SUIVI d’un titre — les lignes SANS LETTRE se sautent des
 const [LIVRE_SONDE] = livresATitres()
 const NOMS_SONDE = nomsDeLaListe(decoupeDe(LIVRE_SONDE))
 const DIR_SONDE = livreExtraitDe(LIVRE_SONDE).dir
-const forges = (noms) => Object.fromEntries(noms.map((nom, i) => [nom, `### **Forge ${i}**\n\ncorps ${i}`]))
+const forges = (noms) => tableTotale(noms, (_nom, i) => `### **Forge ${i}**\n\ncorps ${i}`)
 
 test('#5573 : `sondeDuLivre` lit chaque fichier de la liste de découpe au lecteur reçu', () => avecLivresForges({ [DIR_SONDE]: forges(NOMS_SONDE) }, (lecteur) => {
   const sonde = sondeDuLivre(LIVRE_SONDE, [], lecteur)

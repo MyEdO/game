@@ -12,6 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { schema } from './schemas/defs/domains';
 import { findDomainById } from './index';
 import { auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
+import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -158,7 +159,7 @@ describe('windModifiers — le champ accueille les HUIT Vents sans modification 
     }
   });
 
-  for (const [nom, page, desc] of [
+  const RUBRIQUES = ([
     ['Chamon — équateur', 67, CHAMON_EQUATEUR],
     ['Chamon — métaux', 67, CHAMON_METAUX],
     ['Ghyran — eau', 79, GHYRAN_EAU],
@@ -169,9 +170,18 @@ describe('windModifiers — le champ accueille les HUIT Vents sans modification 
     ['Aqshy — feu', 127, AQSHY_FEU],
     ['Ghur — sauvage', 139, GHUR_SAUVAGE],
     ['Ghur — Middenheim', 139, GHUR_MIDDENHEIM],
-  ] as [string, number, string][]) {
+  ] as [string, number, string][]).map(([nom, page, desc]) => ({ nom, book: BOOK, page, desc }));
+  let verdicts: Map<string, string> | undefined;
+  /** Le verdict d'`auditFolio` de chaque rubrique, joué DANS la porte du Source (`violationsDesLivres`, patron de
+   *  `book-source-integrity.test.ts`). Mémoïsé : un seul passage pour toutes les rubriques. */
+  const verdictDe = (nom: string) => (verdicts ??= new Map(violationsDesLivres(
+    (_, deLivre, lecteur) => deLivre.map((r) => [r.nom, auditFolio(r, lecteur).verdict] as const),
+    { cites: RUBRIQUES },
+  ).map(({ violation }) => violation))).get(nom);
+
+  for (const { nom, page } of RUBRIQUES) {
     it(`${nom} : desc verbatim retrouvée dans le span du folio ${page}`, () => {
-      expect(auditFolio({ book: BOOK, page, desc }).verdict).toBe('folio-ok');
+      expect(verdictDe(nom)).toBe('folio-ok');
     });
   }
 });

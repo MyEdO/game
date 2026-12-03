@@ -337,8 +337,7 @@ describe('réparation d’adresse — un document HORS des racines par défaut, 
 
 describe('réparation d’adresse — le dépôt RÉEL et le filtre de document (#1389)', () => {
   it('sur le dépôt RÉEL, toute adresse résout dans le livre qu’elle cite, lu par la porte', () => {
-    const adresses = (adressesDuDepot() as { fichier: string; chemin: string; ref: { book?: string } }[])
-      .map((a) => ({ fichier: a.fichier, chemin: a.chemin, book: String(a.ref?.book) }));
+    const adresses = adressesDuDepot().map((a) => ({ fichier: a.fichier, chemin: a.chemin, book: String((a.ref as DescRef | undefined)?.book) }));
     expect(
       violationsDesLivres((_, duLivre, lecteur) => {
         const siennes = new Set(duLivre.map((a) => `${a.fichier}|${a.chemin}`));
