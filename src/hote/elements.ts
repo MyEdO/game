@@ -4,7 +4,8 @@
  * zone, ses textes déjà traduits et son ton ; un hôte range chaque type dans un composant à lui et n'écrit aucun
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
-import type { CreatorDraft, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, LieuDuPlan, PageDeCreation } from '../noyau/index';
+import type { IdDeMotif } from '../data/schemas/motifs';
+import type { CreatorDraft, DecorDuPlan, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, LieuDuPlan, PageDeCreation } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -219,8 +220,16 @@ export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }
 
 /** Un plan : des points nommés posés dans un cadre, et les traits qui les relient ; `unites`, ce que vaut le côté du
  *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue ; `symbole`, la largeur d'un symbole en fraction de
- *  la largeur du plan (`LARGEUR_DU_SYMBOLE`). */
-export interface Plan { type: 'plan'; id: string; points: PointDuPlan[]; traits: TraitDuPlan[]; unites?: number; symbole: number }
+ *  la largeur du plan (`LARGEUR_DU_SYMBOLE`) ; `decor`, le décor de la carte (`DecorDuPlan`), vide sur un plan qui n'en montre aucun ;
+ *  `esquisse`, à l'éditeur, le contour ou le tracé du décor en cours (`EsquisseDuPlan`) ; `surligne`, à l'éditeur,
+ *  l'élément du décor sélectionné cerné, en fragment SVG `<path>` au cadre de la carte (`CADRE`, `surligneDuDecor`) ;
+ *  chacun `null` sans lui. */
+export interface Plan { type: 'plan'; id: string; points: PointDuPlan[]; traits: TraitDuPlan[]; unites?: number; symbole: number; decor: DecorDuPlan; esquisse: EsquisseDuPlan | null; surligne: string | null }
+
+/** Le contour d'une zone ou le tracé du décor qui s'esquisse à l'outil de l'éditeur `outil` (`etendue`, `trace`), pas
+ *  encore posé sur la carte : le motif de l'outil (`IdDeMotif`) et les points appuyés jusqu'ici, dans le cadre du plan
+ *  (0..1 sur chaque axe). */
+export interface EsquisseDuPlan { outil: 'etendue' | 'trace'; motif: IdDeMotif; points: { x: number; y: number }[] }
 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
 export interface Portrait { type: 'portrait'; id: string; combattant: string }

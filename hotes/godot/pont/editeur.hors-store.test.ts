@@ -16,10 +16,13 @@ import { describe, expect, it } from 'vitest';
 import { avecLeSaisonnier, avecLesSeulsDecors, enSaison, erreurDe, modelesCommites, morceauxDe, servirLesModeles, table, type Reponse } from './pont.testkit';
 import type { CoqueServie, DecorServi, MondeDuPont, MorceauxDuPont } from './pont';
 import {
+  MOTIFS_DES_OUTILS,
+  NATURE_DES_MOTIFS,
   UNITES_DU_PLAN_DE_CARTE,
   cotesDeMarchesDeLaCouche,
   type AreteDessinee,
   type CoteDeMarches,
+  type IdDeMotif,
   type RetraitDuMonde,
   type Scene,
 } from '../../../src/noyau/index';
@@ -636,8 +639,8 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const carte = presser(boutonDe(e, 'document/carte'));
     const z = carte.vue.zones;
     expect([z['editeur.scenes'], z['editeur.options'], z['editeur.couches'], z['editeur.presse'], z['editeur.pointee'], z['editeur.calque']]).toEqual([[], [], [], [], [], []]);
-    expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false]]);
-    expect(logique(carte).filter((id) => !/^logique\/(lieu|route)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
+    expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false], ['outil/motif', false], ['outil/etendue', false], ['outil/trace', false]]);
+    expect(logique(carte).filter((id) => !/^logique\/(lieu|route|pose|etendue|trace)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
     const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.libelle);
     const plan = planDe(carte);
     expect([plan.id, plan.unites], 'le plan publie les unités de son pointeur').toEqual(['carte/plan', UNITES_DU_PLAN_DE_CARTE]);
@@ -707,6 +710,65 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     expect(valeursDeLInspecteur(posee, 'route/sens').map((b) => b.id)).toEqual(['route/sens/deux', `route/sens/${premier.id}`, `route/sens/${second.id}`]);
   });
 
+  it('à l’outil Étendue, ses options sont les motifs d’une zone, son esquisse se montre au plan jusqu’à sa fermeture sur le premier sommet, puis la zone au décor du plan (#5630)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const cliquer = (u: number, v: number) => { editionDe(appel('editer', surLePlan('appui', u, v))); return editionDe(appel('editer', surLePlan('relache', u, v))); };
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    const etendue = presser(boutonDe(carte, 'outil/etendue'));
+    const motifs = (etendue.vue.zones['editeur.options'][0] as Choix).valeurs;
+    expect(motifs.map((b) => b.id)).toEqual(MOTIFS_DES_OUTILS.etendue.options.map((m) => `motif/${m}`));
+    const lac = motifs.find((b) => NATURE_DES_MOTIFS[b.id.slice('motif/'.length) as IdDeMotif] === 'aplat')!;
+    presser(lac);
+    cliquer(0.2, 0.6);
+    const esquissee = cliquer(0.5, 0.6);
+    expect(planDe(esquissee).esquisse).toEqual({ outil: 'etendue', motif: lac.id.slice('motif/'.length), points: [{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.6 }] });
+    cliquer(0.35, 0.9);
+    const fermee = cliquer(0.2, 0.6);
+    expect([planDe(fermee).esquisse, planDe(fermee).decor.fragments.length - planDe(carte).decor.fragments.length]).toEqual([null, 1]);
+  });
+
+  it('l’élément du décor sélectionné se surligne au plan, en fragment `<path>` au cadre ; désélectionné, plus rien (#5630)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const cliquer = (u: number, v: number) => { editionDe(appel('editer', surLePlan('appui', u, v))); return editionDe(appel('editer', surLePlan('relache', u, v))); };
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    expect(planDe(carte).surligne).toBeNull();
+    presser(boutonDe(carte, 'outil/etendue'));
+    for (const [u, v] of [[0.2, 0.6], [0.5, 0.6], [0.35, 0.9]]) cliquer(u, v);
+    const fermee = cliquer(0.2, 0.6);
+    expect(planDe(fermee).surligne).toMatch(/^<path d="M[^"]+Z" fill="none" stroke="var\(--or-eclat\)"/);
+    presser(boutonDe(fermee, 'outil/select'));
+    const deselectionnee = cliquer(0.97, 0.05);
+    expect([planDe(deselectionnee).surligne, planDe(deselectionnee).points.some((p) => p.ton !== 'neutre')]).toEqual([null, false]);
+    expect(planDe(cliquer(0.35, 0.7)).surligne).toBe(planDe(fermee).surligne);
+  });
+
+  it('une pose qu’un lieu glissé recouvre, que l’appui au plan ne désigne plus, se choisit à la zone Logique, s’inspecte et se supprime (#5630)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const pointer = (geste: 'appui' | 'glisse' | 'relache', u: number, v: number) => editionDe(appel('editer', surLePlan(geste, u, v)));
+    const poses = (x: Edition) => (x.vue.zones['editeur.logique'].find((el) => el.id === 'logique/pose/liste') as Choix | undefined)?.valeurs ?? [];
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    const lieu = planDe(carte).points[0];
+    presser(valeursDe(presser(boutonDe(carte, 'outil/motif')), 'motifs')[0]);
+    pointer('appui', 0.9, 0.9);
+    const posee = pointer('relache', 0.9, 0.9);
+    const [pose] = poses(posee).filter((b) => b.presse);
+    expect(posee.vue.zones['editeur.logique'].find((el) => el.id === 'logique/pose')).toMatchObject({ texte: 'Poses (1)' });
+    presser(boutonDe(posee, 'outil/select'));
+    pointer('appui', lieu.x, lieu.y);
+    pointer('glisse', 0.9, 0.9);
+    pointer('relache', 0.9, 0.9);
+    pointer('appui', 0.9, 0.9);
+    const recouverte = pointer('relache', 0.9, 0.9);
+    expect([choisi(recouverte), poses(recouverte).some((b) => b.presse)], 'l’appui sur la pose désigne le lieu qui la recouvre').toEqual([lieu.id, false]);
+    const choisie = presser(boutonDe(recouverte, pose.id));
+    expect([boutonDe(choisie, pose.id).presse, choisie.vue.zones['editeur.inspecteur'].map((el) => el.id)]).toEqual([true, expect.arrayContaining(['valeur/motif', 'pose/supprimer'])]);
+    const supprimee = presser(boutonDe(choisie, 'pose/supprimer'));
+    expect([poses(supprimee), planDe(supprimee).decor.poses.length - planDe(carte).decor.poses.length]).toEqual([[], 0]);
+  });
+
   it('« Plan du lieu » montre au plan les points d’intérêt du lieu, aux outils du plan : Épingler en pose un au point, le glissé le déplace, « Retirer le point d’intérêt » l’ôte ; le refermer rend la carte', () => {
     const { appel } = table(undefined, null, contenuDeLEditeur);
     const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
@@ -716,7 +778,8 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const choisi = presser(boutonDe(carte, `logique/lieu/${lieu}`));
     expect([boutonDe(choisi, 'lieu/plan').presse, choisi.vue.zones['editeur.inspecteur'].some((el) => el.id === 'lieu/poi/retirer')]).toEqual([false, false]);
     const ouvert = presser(boutonDe(choisi, 'lieu/plan'));
-    expect([planDe(ouvert).id, planDe(ouvert).unites, boutonDe(ouvert, 'lieu/plan').presse, boutonDe(ouvert, 'lieu/poi/retirer').refus !== null]).toEqual(['lieu/plan', UNITES_DU_PLAN_DE_CARTE, true, true]);
+    expect([planDe(ouvert).id, planDe(ouvert).unites, planDe(ouvert).decor, boutonDe(ouvert, 'lieu/plan').presse, boutonDe(ouvert, 'lieu/poi/retirer').refus !== null])
+      .toEqual(['lieu/plan', UNITES_DU_PLAN_DE_CARTE, { fragments: [], poses: [] }, true, true]);
     expect((ouvert.vue.zones['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/epingler', false]]);
     const avant = planDe(ouvert).points.length;
     presser(boutonDe(ouvert, 'outil/epingler'));

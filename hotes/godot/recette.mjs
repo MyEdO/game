@@ -2762,6 +2762,72 @@ async function parcoursEditeur() {
     await revenirALaSceneEditee()
     noter(`menu Fichier, « ${boutonDeLEditeur(await editeur(), 'document/scene').libelle} » : ${titre}`)
   }
+  /** Le décor de la carte du monde (#5630), sur la carte du paquet de test, servie sans décor : une forêt, une chaîne et un
+   *  lac tracés à l'outil Étendue, sommet par sommet au clic, fermés d'un clic sur leur premier sommet, l'esquisse au plan
+   *  pendant le tracé ; une rivière à l'outil Tracé, finie d'un second clic sur son dernier point ; le lac sélectionné d'un
+   *  clic, cerné ; « Enregistrer », le jeu rechargé, l'éditeur rouvert sur le dépôt : la carte porte le décor posé, son
+   *  plan le même. */
+  const etapeDuDecor = async () => {
+    await recharger()
+    await cliquerBouton('Éditeur')
+    await waitFor(session, '!!globalThis.wfrpEcran?.editeur && !!wfrpEcran.cases', { timeoutMs: 120000 })
+    const fichier = join(dossierDesProjetsLivres(depot), MANUSCRITS[0])
+    const carteLue = () => JSON.parse(readFileSync(fichier, 'utf8')).worldMap
+    const planPublie = async () => planDeLaCarte(await editeur())
+    let ed = await ouvrirLaCarte()
+    assert.equal(carteLue().decor, undefined, 'la carte du dépôt est servie sans décor')
+    assert.deepEqual(planDeLaCarte(ed).decor, { fragments: [], poses: [] }, 'son plan, sans décor')
+    /** Les sommets `sommets` (`u`, `v` du cadre du plan) cliqués à l'outil `outil`, au motif `motif` choisi à sa liste,
+     *  puis le clic qui clôt : sur le premier sommet d'une étendue, sur le dernier point d'un tracé ; `avantDeClore`
+     *  joué l'esquisse entière au plan. */
+    const tracer = async (outil, motif, sommets, avantDeClore = async () => {}) => {
+      await cliquerAuPanneau({ element: `bouton/outil/${outil}` })
+      await waitFor(session, `(globalThis.wfrpEcran?.editeur?.zones['editeur.options'] ?? []).some((el) => el.id === 'motifs')`)
+      const valeurs = (await editeur()).zones['editeur.options'].find((el) => el.id === 'motifs').valeurs
+      if (!valeurs.find((b) => b.id === `motif/${motif}`).presse) await choisirALaListe('motifs', `motif/${motif}`)
+      const elements = (d) => d.fragments.length + d.poses.length
+      const avant = elements((await planPublie()).decor)
+      for (const [n, s] of sommets.entries()) {
+        await cliquerPoint(...auPlan(ed, s))
+        await waitFor(session, `globalThis.wfrpEcran?.editeur?.zones['editeur.carte'][0]?.esquisse?.points.length === ${n + 1}`)
+      }
+      const esquisse = (await planPublie()).esquisse
+      assert.deepEqual([esquisse.outil, esquisse.motif, esquisse.points.length], [outil, motif, sommets.length], `l’esquisse de ${motif} au plan`)
+      await avantDeClore()
+      await cliquerPoint(...auPlan(ed, outil === 'etendue' ? sommets[0] : sommets.at(-1)))
+      await waitFor(session, `globalThis.wfrpEcran?.editeur?.zones['editeur.carte'][0]?.esquisse === null && ((d) => d.fragments.length + d.poses.length)(wfrpEcran.editeur.zones['editeur.carte'][0].decor) > ${avant}`)
+      noter(`outil ${outil}, « ${valeurs.find((b) => b.id === `motif/${motif}`).libelle} » : ${sommets.length} clics, puis un sur ${outil === 'etendue' ? 'le premier sommet' : 'le dernier point'} ; au plan, ${(await planPublie()).decor.fragments.length} fragments et ${(await planPublie()).decor.poses.length} poses du décor`)
+    }
+    const foret = [[0.08, 0.66], [0.3, 0.62], [0.33, 0.9], [0.1, 0.93]]
+    const chaine = [[0.06, 0.08], [0.36, 0.06], [0.3, 0.24], [0.1, 0.3]]
+    const lac = [[0.6, 0.66], [0.86, 0.69], [0.82, 0.9], [0.62, 0.88]]
+    const riviere = [[0.96, 0.08], [0.88, 0.3], [0.94, 0.5], [0.86, 0.62]]
+    await tracer('etendue', 'vegetation/sapin', foret)
+    await tracer('etendue', 'relief/montagne', chaine)
+    await tracer('etendue', 'eau/lac', lac, () => capturer('5630-decor-1-esquisse'))
+    await tracer('trace', 'eau/riviere', riviere)
+    await cliquerAuPanneau({ element: 'bouton/outil/select' })
+    await cliquerPoint(...auPlan(ed, [0.73, 0.78]))
+    await waitFor(session, `typeof globalThis.wfrpEcran?.editeur?.zones['editeur.carte'][0]?.surligne === 'string'`)
+    noter(`outil Sélection, un clic dans le lac : cerné au plan (${(await planPublie()).surligne.slice(0, 40)}…)`)
+    await capturer('5630-decor-2-surligne')
+    const pose = (await planPublie()).decor
+    await cliquerAuPanneau({ element: 'bouton/enregistrer' })
+    await waitFor(session, `Object.values(globalThis.wfrpEcran?.editeur?.zones ?? {}).flat().some((el) => el.id === 'enregistrer' && el.refus === 'Rien à enregistrer')`)
+    const { decor } = carteLue()
+    const proche = (points, cliques) => points.length === cliques.length && points.every((p, i) => Math.abs(p.x - 100 * cliques[i][0]) < 1 && Math.abs(p.y - 100 * cliques[i][1]) < 1)
+    assert.deepEqual(decor.zones.map((z) => z.motif), ['vegetation/sapin', 'relief/montagne', 'eau/lac'], 'trois zones enregistrées, à leur motif')
+    assert.ok([foret, chaine, lac].every((s, i) => proche(decor.zones[i].contour, s)), `chaque contour enregistré aux sommets cliqués : ${JSON.stringify(decor.zones.map((z) => z.contour))}`)
+    assert.deepEqual([decor.traces.map((t) => t.motif), proche(decor.traces[0].points, riviere), decor.poses], [['eau/riviere'], true, []], `la rivière enregistrée à ses points : ${JSON.stringify(decor.traces)}`)
+    noter(`« Enregistrer » : ${MANUSCRITS[0]} porte ${decor.zones.length} zones (${decor.zones.map((z) => z.motif).join(', ')}) et ${decor.traces.length} tracé (${decor.traces[0].motif})`)
+    await recharger()
+    await cliquerBouton('Éditeur')
+    await waitFor(session, '!!globalThis.wfrpEcran?.editeur && !!wfrpEcran.cases', { timeoutMs: 120000 })
+    ed = await ouvrirLaCarte()
+    assert.deepEqual(planDeLaCarte(ed).decor, pose, 'rouverte, la carte montre le décor posé')
+    noter(`le jeu rechargé, l’éditeur rouvert, « Carte du monde » : ${planDeLaCarte(ed).decor.fragments.length} fragments et ${planDeLaCarte(ed).decor.poses.length} poses, le décor identique`)
+    await capturer('5630-decor-3-rouverte')
+  }
   let e = await editeur()
   assert.equal(boutonDeLEditeur(e, 'couche/0')?.presse, true, 'la carte s’ouvre sur sa couche 0')
   assert.equal(boutonDeLEditeur(e, 'enregistrer')?.refus, 'Rien à enregistrer', 'la carte s’ouvre telle que le dépôt la sert')
@@ -3573,6 +3639,7 @@ async function parcoursEditeur() {
   assert.equal(v.projection.scene?.nom, 'Nouvelle scène', '« Tester la scène » ouvre le combat sur la scène bâtie')
   noter(`« Tester la scène » : partie ouverte sur ${v.projection.scene.nom}, ${Object.keys((await ecran()).cases).length} cases`)
   await capturer('3508-l7-2-essai')
+  await etapeDuDecor()
 }
 
 /** La page ouverte de la création : son titre. */

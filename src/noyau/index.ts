@@ -219,7 +219,13 @@ export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons'
 export { CADRE_DES_CADRES, CADRES } from '../data/schemas/cadres';
 export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
 export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
-export { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS } from '../data/schemas/motifs';
+export {
+  CADRE_DES_MOTIFS,
+  DESSINS_DES_MOTIFS,
+  NATURE_DES_MOTIFS,
+  estDeNature,
+  type IdDeMotif,
+} from '../data/schemas/motifs';
 export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
@@ -373,7 +379,16 @@ export {
   type PatchDeScene,
   type SessionDEdition,
 } from './edition/session';
-export { OUTILS_DE_LA_CARTE, OUTILS_DU_PLAN_DU_LIEU, type OutilDeLaCarte, type OutilDuPlanDuLieu } from './edition/pointeur';
+export {
+  MOTIFS_DES_OUTILS,
+  OUTILS_DE_LA_CARTE,
+  OUTILS_DU_PLAN_DU_LIEU,
+  estOutilDuDecor,
+  outilDuDecor,
+  type OutilDeLaCarte,
+  type OutilDuDecor,
+  type OutilDuPlanDuLieu,
+} from './edition/pointeur';
 export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
@@ -538,6 +553,8 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
+export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
+export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
@@ -650,6 +667,7 @@ export {
   type SavedProject,
 } from './persistance/bibliotheque';
 export {
+  CADRE,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,

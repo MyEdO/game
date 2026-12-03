@@ -58,7 +58,7 @@ import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
 import { LIBELLES_DES_ICONES } from '../icons';
-import { LIBELLES_DES_MOTIFS } from '../motifs';
+import { libellesDesMotifs } from '../motifs';
 import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../source/decoupe';
 
 export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string(), raison: z.string() }), {
@@ -107,8 +107,17 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
 
-/** Id de motif de carte du registre `src/data/schemas/motifs/` (`npm run gen`) : un id hors registre se refuse au parse. */
-export const idDeMotifSchema = enumNomme(LIBELLES_DES_MOTIFS);
+/** Id d'un motif de carte du registre `src/data/schemas/motifs/` (`npm run gen`) qui se POSE seul, semé ou symbole :
+ *  celui d'un lieu (`MapPlace.motif`) ou d'une pose du décor (`Pose.motif`) ; un id hors registre ou d'une autre
+ *  nature se refuse au parse. */
+export const idDeMotifPoseSchema = enumNomme(libellesDesMotifs('seme', 'symbole'));
+
+/** Id d'un motif de carte qui couvre une ZONE du décor (`Zone.motif`) : semé dans son contour, ou aplat découpé par
+ *  lui. */
+export const idDeMotifDeZoneSchema = enumNomme(libellesDesMotifs('seme', 'aplat'));
+
+/** Id d'un motif de carte TRACÉ le long des points d'un tracé du décor (`Trace.motif`). */
+export const idDeMotifDeTraceSchema = enumNomme(libellesDesMotifs('trace'));
 
 /** Équipe d'un combattant ou d'une armée (`Equipe`, `engine/relations.ts`). */
 export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } satisfies Record<Equipe, string>);

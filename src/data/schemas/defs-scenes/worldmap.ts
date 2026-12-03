@@ -13,7 +13,8 @@ import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { effectSchema, refuserLeTesteurHorsDuTest, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
-import { enumNomme, idDeMotifSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
+import { enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
+import { decorSchema } from '../grammaire/decor';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { tenantDeFactionSchema } from '../grammaire/faction';
 import { LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, routeBilletSchema, provenancesDeRouteSchema, travelModeSchema } from '../grammaire/route';
@@ -151,7 +152,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   scene: ref(SCENES_DU_PROJET),
   entry: z.string().optional(),
   /** Symbole du lieu (id du registre `src/data/schemas/motifs`), surcharge celui de sa Taille (`motifDuLieu`). */
-  motif: idDeMotifSchema.optional(),
+  motif: idDeMotifPoseSchema.optional(),
   /** Taille d'un lieu SANS port ; absente : le lieu n'est pas une agglomération. */
   taille: tailleDuLieuSchema.optional(),
   /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 13 l.52-60 et l.150-156. */
@@ -331,6 +332,7 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
     params: worldMapParamsSchema.optional(),
     places: listeCle(mapPlaceSchema, 'id'),
     routes: listeCle(mapRouteSchema, 'id'),
+    decor: decorSchema.optional(),
   })
   .superRefine((carte, ctx) => {
     // Un tronçon (route, sens) n'est vendu que par UN billet d'un même véhicule.
@@ -359,4 +361,4 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
         else lieuDuPoi.set(poi.id, lieu.id);
       });
     });
-  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" } });
+  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, decor: { label: "décor" } });

@@ -36,6 +36,10 @@ describe('structures du domaine (`structureDuDomaine`)', () => {
     return composes.filter((c) => c.has(n)).length !== 1 || raison.trim().length === 0 || !(Number.isInteger(ticket) && ticket > 0);
   });
 
+  it('la grammaire en porte', () => {
+    expect(marques.length).toBeGreaterThan(0);
+  });
+
   it('chaque nœud marqué est composé par exactement un schéma de def, et porte sa raison et son ticket', () => {
     expect(marquesFausses(marques)).toEqual([]);
   });

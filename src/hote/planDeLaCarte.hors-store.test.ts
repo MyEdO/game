@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
-import { DESSINS_DES_MOTIFS, LARGEUR_DU_SYMBOLE, editer, emptyNarratif, mondeEnVue, ouvrirLEdition, type LieuDuPlan, type WorldMap } from '../noyau/index';
+import {
+  DESSINS_DES_MOTIFS,
+  LARGEUR_DU_SYMBOLE,
+  decorDuPlan,
+  editer,
+  emptyNarratif,
+  mondeEnVue,
+  ouvrirLEdition,
+  type LieuDuPlan,
+  type WorldMap,
+} from '../noyau/index';
 import { emptyScene } from '../noyau/monde/scene';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planDeLEdition } from './editeur';
 
 /** Une carte dont chaque lieu tient son symbole d'une source : sa Taille (un village, une ville), le sien (une capitale,
- *  un motif à variantes), aucune. */
+ *  un motif à variantes), aucune ; son décor : une pose, une forêt semée, un lac, une rivière. */
 const CARTE: WorldMap = {
   id: 'carte', label: 'Carte',
   places: [
@@ -17,6 +27,14 @@ const CARTE: WorldMap = {
     { id: lieuDeTest('gue'), label: 'Gué', pos: { x: 90, y: 64 }, scene: { id: 'gue' } },
   ],
   routes: [],
+  decor: {
+    poses: [{ id: 'chene', motif: 'vegetation/feuillu', pos: { x: 10, y: 10 } }],
+    zones: [
+      { id: 'foret', motif: 'vegetation/sapin', contour: [{ x: 30, y: 60 }, { x: 50, y: 60 }, { x: 40, y: 80 }], graine: 7 },
+      { id: 'lac', motif: 'eau/lac', contour: [{ x: 70, y: 70 }, { x: 80, y: 70 }, { x: 75, y: 80 }], graine: 8 },
+    ],
+    traces: [{ id: 'riviere', motif: 'eau/riviere', points: [{ x: 5, y: 90 }, { x: 30, y: 85 }, { x: 60, y: 95 }] }],
+  },
 };
 
 /** La position, le symbole et le rang du cartouche de chaque lieu d'un plan. */
@@ -44,5 +62,11 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
       { id: 'gue', x: 0.9, y: 0.64, symbole: undefined, bandeau: undefined },
     ]);
     expect(futaie.symbole && futaie.symbole in DESSINS_DES_MOTIFS && futaie.symbole.startsWith('vegetation/feuillu/'), futaie.symbole).toBe(true);
+  });
+
+  it('le décor de la carte, composé une fois (`decorDuPlan`), le même en partie et à l’éditeur (#5630)', () => {
+    const { jeu, edition } = plans();
+    expect(jeu.decor.poses.length).toBeGreaterThan(1);
+    expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE), decorDuPlan(CARTE)]);
   });
 });

@@ -3,13 +3,15 @@
  * cadre de ses dessins et chaque dessin de son registre par son id (`src/data/schemas/icons`, `src/data/schemas/fonds`,
  * `src/data/schemas/paysages`) ; les cadres de panneau (`src/data/schemas/cadres`), avec les tranches de chacun ; et les
  * motifs de carte (`src/data/schemas/motifs`, #5627), avec leurs teintes, les jetons `--carte-*` du kit
- * (`hotes/kit/kit.css`, #5626). La construction le dépose une fois dans le projet (`construire.mjs`,
+ * (`hotes/kit/kit.css`, #5626) ; et le décor de la carte (`decor`, #5630), au cadre de la carte (`CADRE`) et aux mêmes
+ * teintes, sans dessin à lui : ses aplats et ses tracés sont les fragments que le noyau compose (`decorDuPlan`). La construction le dépose une fois dans le projet (`construire.mjs`,
  * `res://art/dessins.json`) : une vue ne nomme un dessin que par son id, `projet/scripts/dessin.gd` le trace ; un style
  * du thème nomme son cadre, `projet/scripts/cadre.gd` le trace.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  CADRE,
   CADRE_DES_CADRES,
   CADRE_DES_FONDS,
   CADRE_DES_ICONES,
@@ -37,10 +39,14 @@ export function teintesDuKit(css: string): Record<string, string> {
   }));
 }
 
-export const figerLesDessins = () => ({
-  icone: { ...CADRE_DES_ICONES, dessins: dessinsDe(ICON_DEFS) },
-  fond: { ...CADRE_DES_FONDS, dessins: dessinsDe(FONDS) },
-  paysage: { ...CADRE_DES_PAYSAGES, dessins: dessinsDe(COUCHES_DE_PAYSAGE) },
-  cadre: { ...CADRE_DES_CADRES, dessins: dessinsDe(CADRES), tranches: Object.fromEntries(Object.values(CADRES).map((c) => [c.id, c.tranches])) },
-  motif: { ...CADRE_DES_MOTIFS, teintes: teintesDuKit(readFileSync(KIT_CSS, 'utf8')), dessins: DESSINS_DES_MOTIFS },
-});
+export const figerLesDessins = () => {
+  const teintes = teintesDuKit(readFileSync(KIT_CSS, 'utf8'));
+  return {
+    icone: { ...CADRE_DES_ICONES, dessins: dessinsDe(ICON_DEFS) },
+    fond: { ...CADRE_DES_FONDS, dessins: dessinsDe(FONDS) },
+    paysage: { ...CADRE_DES_PAYSAGES, dessins: dessinsDe(COUCHES_DE_PAYSAGE) },
+    cadre: { ...CADRE_DES_CADRES, dessins: dessinsDe(CADRES), tranches: Object.fromEntries(Object.values(CADRES).map((c) => [c.id, c.tranches])) },
+    motif: { ...CADRE_DES_MOTIFS, teintes, dessins: DESSINS_DES_MOTIFS },
+    decor: { largeur: CADRE.w, hauteur: CADRE.h, teintes },
+  };
+};

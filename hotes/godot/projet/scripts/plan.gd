@@ -6,7 +6,15 @@
 ## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Sous chaque point, sous son symbole s'il en a un, son composant
 ## (`point`), que la zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point` ; celui d'un point à `bandeau`
 ## (le rang du cartouche de son nom, `ville` ou `capitale`) se nomme sur le ruban du thème de portée
-## `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui, quand il est lui-même le nom). `points`, `traits`, `symbole` et `unites` se posent par une `Liaison`.
+## `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui, quand il est lui-même le nom). Sous les traits et les
+## points, le `decor` de la carte (`DecorDuPlan`, `src/noyau/decorDeCarte.ts`, #5630), tel que le noyau le compose : ses
+## fragments (aplats puis tracés) tracés ensemble au cadre de la famille `decor` (`Dessin.tracer`) sur le cadre 0..1 du
+## plan, puis chaque pose, du haut vers le bas, au dessin de son `symbole` de la famille `motif` (`Dessin.trace`), centrée
+## sur sa position, à la taille d'un symbole fois son `echelle`, en miroir à `miroir`. Sur le décor, à l'éditeur,
+## l'élément sélectionné cerné (`surligne`, un fragment au même cadre, `Dessin.tracer`), et au-dessus des traits et des
+## points, l'esquisse en cours (`esquisse`, `EsquisseDuPlan`) : ses points reliés dans l'ordre, chacun en rond, au
+## jeton `or_eclat` de `Dessin`, sauf celui où l'appui la clôt (le premier d'une étendue, le dernier d'un tracé), au ton
+## `alerte`. `points`, `traits`, `symbole`, `decor`, `esquisse`, `surligne` et `unites` se posent par une `Liaison`.
 class_name Plan
 extends Container
 
@@ -28,6 +36,22 @@ extends Container
 	set(valeur):
 		traits = valeur
 		queue_redraw()
+## Le décor de la carte (champ `decor` du `Plan`) : `fragments` et `poses`.
+@export var decor: Dictionary = {}:
+	set(valeur):
+		decor = valeur
+		queue_redraw()
+## L'esquisse du décor en cours (champ `esquisse` du `Plan`) : `outil`, `motif` et `points` ; `null` sans esquisse.
+var esquisse: Variant = null:
+	set(valeur):
+		esquisse = valeur
+		queue_redraw()
+## L'élément du décor sélectionné cerné (champ `surligne` du `Plan`), fragment au cadre de la famille `decor` ; vide sans
+## sélection.
+@export var surligne := "":
+	set(valeur):
+		surligne = valeur
+		queue_redraw()
 ## La clé de l'intention que joue le pointeur sur le plan ; vide, il n'en joue aucune.
 @export var pointeur: StringName = &""
 ## Ce que vaut le côté du cadre au pointeur (champ `unites` du `Plan`, `src/hote/elements.ts`).
@@ -40,10 +64,14 @@ extends Container
 		queue_sort()
 
 const FAMILLE_DES_SYMBOLES := "motif"
+const FAMILLE_DU_DECOR := "decor"
 const BANDEAU := preload("res://art/bandeau_du_lieu.tres")
 
 ## La case du cadre sous le bouton tenu, `null` relâché.
 var _tenu: Variant = null
+## Les tracés au cadre du plan (`_au_cadre`), par rôle (`fragments`, `surligne`) : la clé (fragment et taille du cadre)
+## et la texture de son dernier tracé.
+var _traces_au_cadre := {}
 
 
 func _notification(quoi: int) -> void:
@@ -66,6 +94,9 @@ func _draw() -> void:
 	var places := {}
 	for p in points:
 		places[p.id] = MiseEnPage.point_du_plan(size, float(p.x), float(p.y))
+	_dessiner_le_decor()
+	if surligne != "":
+		draw_texture_rect(_au_cadre("surligne", surligne), _cadre_du_plan(), false)
 	for t in traits:
 		draw_line(places[t.de], places[t.vers], _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
 	for p in points:
@@ -76,6 +107,58 @@ func _draw() -> void:
 			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(cote.x, cote.y, famille.largeur, famille.hauteur)), rect, false)
 		else:
 			draw_circle(places[p.id], _rayon(p.ton), _couleur(p.ton), true, -1.0, true)
+	if esquisse != null:
+		_dessiner_l_esquisse()
+
+
+## L'esquisse en cours : ses points reliés dans l'ordre, puis chacun en rond, celui qui la clôt au ton `alerte`.
+func _dessiner_l_esquisse() -> void:
+	var les_points := PackedVector2Array()
+	for p in esquisse.points:
+		les_points.append(MiseEnPage.point_du_plan(size, float(p.x), float(p.y)))
+	var couleur := get_theme_color(&"or_eclat", Dessin.TYPE)
+	if les_points.size() > 1:
+		draw_polyline(les_points, couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
+	var clot := 0 if esquisse.outil == "etendue" else les_points.size() - 1
+	for i in les_points.size():
+		draw_circle(les_points[i], _rayon("neutre"), _couleur("alerte") if i == clot else couleur, true, -1.0, true)
+
+
+## Le décor sous les traits : ses fragments sur le cadre 0..1 du plan, puis ses poses.
+func _dessiner_le_decor() -> void:
+	if decor.is_empty():
+		return
+	var fragments: Array = decor.fragments
+	if not fragments.is_empty():
+		draw_texture_rect(_au_cadre("fragments", "".join(fragments)), _cadre_du_plan(), false)
+	var symboles := _famille()
+	var cote := MiseEnPage.cote_du_symbole(size.x, symbole, symboles.largeur, symboles.hauteur)
+	var echelle := MiseEnPage.echelle_de_dessin(cote.x, cote.y, symboles.largeur, symboles.hauteur)
+	for pose in decor.poses:
+		var taille: Vector2 = cote * float(pose.echelle)
+		var rect := Rect2(MiseEnPage.coin_du_centre(MiseEnPage.point_du_plan(size, float(pose.x), float(pose.y)), taille.x, taille.y), taille)
+		if pose.miroir:
+			rect = Rect2(rect.end.x, rect.position.y, -rect.size.x, rect.size.y)
+		draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [pose.symbole], echelle), rect, false)
+
+
+## Le cadre 0..1 du plan dans le contrôle.
+func _cadre_du_plan() -> Rect2:
+	var coin := MiseEnPage.point_du_plan(size, 0.0, 0.0)
+	return Rect2(coin, MiseEnPage.point_du_plan(size, 1.0, 1.0) - coin)
+
+
+## Le fragment `svg` de la famille `decor` tracé (`Dessin.tracer`) à la taille du cadre du plan, retracé seulement quand
+## le fragment ou la taille du rôle `role` change.
+func _au_cadre(role: String, svg: String) -> ImageTexture:
+	var cadre_du_plan := _cadre_du_plan()
+	var cle := "%s@%s" % [hash(svg), cadre_du_plan.size]
+	var trace: Array = _traces_au_cadre.get(role, ["", null])
+	if trace[0] != cle:
+		var famille := Dessin.famille_du_catalogue(FAMILLE_DU_DECOR)
+		trace = [cle, Dessin.tracer(famille, svg, MiseEnPage.echelle_de_dessin(cadre_du_plan.size.x, cadre_du_plan.size.y, famille.largeur, famille.hauteur))]
+		_traces_au_cadre[role] = trace
+	return trace[1]
 
 
 ## La famille des dessins des symboles, au catalogue (`Dessin.famille_du_catalogue`).

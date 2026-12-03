@@ -17,7 +17,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majLieu, majRoute, offreAjoutee, offresAuChoix, offresChangees, offresDeLaScene, offresDeLEtablissement, offreRetiree, supprimerLieu, supprimerRoute, typesDEtablissement,
+  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, offreAjoutee, offresAuChoix, offresChangees, offresDeLaScene, offresDeLEtablissement, offreRetiree, supprimerLieu, supprimerRoute, typesDEtablissement,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -260,5 +260,16 @@ describe('offres d’auberge d’une scène (#5149)', () => {
     expect(offresChangees(h, { ajouter: 'repas' })).toEqual([NOTE_NULLE, { id: 'repas', source: offresDeLAubergeDeScene().find((o) => o.id === 'repas')!.source }]);
     expect(offresChangees(h, { retirer: 'chambre' })).toEqual([]);
     expect([offresChangees(h, { ajouter: 'chambre' }), offresChangees(h, { retirer: 'repas' })], 'déjà vendue, ou pas vendue : sans objet').toEqual([undefined, undefined]);
+  });
+});
+
+describe('décor de la carte (#5630)', () => {
+  it('une zone semée qui passe à un motif d’aplat perd sa densité et garde sa graine', () => {
+    const posee = ajouterZone(carte(), 'z', 'vegetation/sapin', [{ x: 10, y: 10 }, { x: 30, y: 10 }, { x: 20, y: 30 }]);
+    const dense = majDuDecor(posee, 'zones', 'z', { densite: 3 });
+    expect(dense.decor!.zones[0].densite).toBe(3);
+    const lac = majDuDecor(dense, 'zones', 'z', { motif: 'eau/lac' }).decor!.zones[0];
+    expect(lac).not.toHaveProperty('densite');
+    expect([lac.motif, lac.graine]).toEqual(['eau/lac', posee.decor!.zones[0].graine]);
   });
 });

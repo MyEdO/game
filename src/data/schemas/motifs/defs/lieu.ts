@@ -172,11 +172,13 @@ function port(): string {
 export const motifs: FamilleDeMotifs = [
   {
     id: 'lieu/hameau',
+    nature: 'symbole',
     label: 'Hameau',
     variantes: variantes(401, 1, (r) => bourg(iso(47, 62, 2.5), [[-9, -3, 1, 4, 5.2, 5, 'u'], [3, -8, 9, -2, 4.2, 4.6, 'v']]) + feuillu(22, 92, 32, W, r)),
   },
   {
     id: 'lieu/village',
+    nature: 'symbole',
     label: 'Village',
     variantes: variantes(402, 1, (r) => {
       const P = iso(50, 62, 2.05);
@@ -186,6 +188,7 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/ville',
+    nature: 'symbole',
     label: 'Ville',
     variantes: variantes(403, 1, () => {
       const P = iso(50, 62, 2);
@@ -196,6 +199,7 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/grande-ville',
+    nature: 'symbole',
     label: 'Grande ville',
     variantes: variantes(404, 1, () => {
       const P = iso(50, 63, 1.7);
@@ -208,11 +212,13 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/capitale',
+    nature: 'symbole',
     label: 'Capitale',
     variantes: variantes(414, 1, capitale),
   },
   {
     id: 'lieu/chateau',
+    nature: 'symbole',
     label: 'Château',
     variantes: variantes(405, 1, () => {
       const [x, y, k] = [50, 58, 2.4], P = iso(x, y, k);
@@ -222,6 +228,7 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/tour',
+    nature: 'symbole',
     label: 'Tour',
     variantes: variantes(406, 1, () => rocher(50, 84, 1.75, W) + ombre(60, 64, 16, 4.5)
       + tourRonde(47, 62, 9.5, 36, W, PIERRE, ARDOISE, 20)
@@ -229,6 +236,7 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/monastere',
+    nature: 'symbole',
     label: 'Monastère',
     variantes: variantes(407, 1, (r) => {
       const P = iso(52, 64, 2.3);
@@ -241,6 +249,7 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/ruine',
+    nature: 'symbole',
     label: 'Ruine',
     variantes: variantes(408, 1, () => {
       const P = iso(50, 62, 2.9);
@@ -254,11 +263,13 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/forteresse-naine',
+    nature: 'symbole',
     label: 'Forteresse naine',
     variantes: variantes(409, 1, karak),
   },
   {
     id: 'lieu/auberge',
+    nature: 'symbole',
     label: 'Auberge',
     variantes: variantes(410, 1, () => {
       const P = iso(50, 66, 2.7);
@@ -273,11 +284,13 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/port',
+    nature: 'symbole',
     label: 'Port',
     variantes: variantes(411, 1, port),
   },
   {
     id: 'lieu/tombe',
+    nature: 'symbole',
     label: 'Tombe',
     variantes: variantes(412, 1, () => butte(50, 82, 44, 46, 2)
       + p('M43.5 84V66h13v18Z', 'encre') + p('M45.5 84V72l4.5-4l4.5 4v12Z', 'feuillu-clair', 0, 0.22)
@@ -286,6 +299,7 @@ export const motifs: FamilleDeMotifs = [
   },
   {
     id: 'lieu/cercle',
+    nature: 'symbole',
     label: 'Cercle de pierres',
     variantes: variantes(413, 1, (r) => {
       const pierres = Array.from({ length: 9 }, (_, i): [number, number, number] => {
