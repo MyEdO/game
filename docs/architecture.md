@@ -705,7 +705,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
                             noyau), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du
-                            roguelite et de celui des maquettes. `kit.css` (polices, jetons de teinte, matières et
+                            roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
+                            polices, jetons de teinte, remise à zéro, matières), `kit.css` (qui l'importe, puis les
                             pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
                             `kit.css` : pièces en flux, plaque, rond, gestes et signets en boutons, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
@@ -718,9 +719,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin (`planche.html`, servie
                             par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
-                            `page.css` à sa page et sert `polices/` à côté. Les maquettes le chargent en paquet
-                            (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous `globalThis.Kit`, #5236)
-                            et lisent ses polices.
+                            `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
+                            en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
+                            `globalThis.Kit`, #5236) et leur `gestes.css` importe `jetons.css`.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

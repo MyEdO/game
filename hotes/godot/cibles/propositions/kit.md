@@ -16,7 +16,7 @@ Règle 1 du plan `docs/plans/2026-11-21-maquettes-en-donnees.md` (#4585). Cette 
 
 #### Ligne libellé-valeur : `ligne`
 
-Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, `S/gestes.js:366`, `S/gestes.css:131-147`. Le libellé est une `rubrique` 13 / 16 ; `format` : `texte` (Fell 15 / 20) ou `nombre` (Chiffres 600 14) ; `dessous` est un emplacement (la jauge d'une mesure) ; `etat` : `somme` (filet au-dessus, gras), `tombee` (au sang), `seuil`, `grise` ; `cle` nomme la valeur au relevé. La classe émise est `.libelle-valeur`, `.ligne` gardant d'autres sens.
+Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, `S/gestes.js:366`, `S/gestes.css:89-105`. Le libellé est une `rubrique` 13 / 16 ; `format` : `texte` (Fell 15 / 20) ou `nombre` (Chiffres 600 14) ; `dessous` est un emplacement (la jauge d'une mesure) ; `etat` : `somme` (filet au-dessus, gras), `tombee` (au sang), `seuil`, `grise` ; `cle` nomme la valeur au relevé. La classe émise est `.libelle-valeur`, `.ligne` gardant d'autres sens.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -29,7 +29,7 @@ Variantes : **4**, celles du kit. Restent hors de la ligne : la préférence des
 
 #### Rubrique : `rubrique`
 
-Signature : `rubrique({ texte, note, fin })`, `S/gestes.js:361`, `S/gestes.css:124-127`. `note` : une `glose` courante qui suit l'intertitre sur sa ligne ; `fin` est un emplacement (des chiffres, une plaque, une étiquette). Une forme : Fell SC 13 / 16, inter-lettre 1,1, sur une ligne. La classe émise est `.rub`.
+Signature : `rubrique({ texte, note, fin })`, `S/gestes.js:361`, `S/gestes.css:82-85`. `note` : une `glose` courante qui suit l'intertitre sur sa ligne ; `fin` est un emplacement (des chiffres, une plaque, une étiquette). Une forme : Fell SC 13 / 16, inter-lettre 1,1, sur une ligne. La classe émise est `.rub`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -41,13 +41,13 @@ Variantes : **3**, lues au fond, sans paramètre. Le libellé d'une ligne libell
 
 #### Sous-titre : `sousTitre`
 
-Signature : `sousTitre({ texte, cle })`, `S/gestes.js:359`, `S/gestes.css:121-122`. Une forme : Fell SC 12,5 / 14, inter-lettre 1,1, `--creme-2` sur bois, `--encre-2` sur parchemin ; il suit un nom ou un titre (rang, cartouche, place, aperçu, page). `cle` nomme le texte au relevé. La classe émise est `.sous-titre`.
+Signature : `sousTitre({ texte, cle })`, `S/gestes.js:359`, `S/gestes.css:79-80`. Une forme : Fell SC 12,5 / 14, inter-lettre 1,1, `--creme-2` sur bois, `--encre-2` sur parchemin ; il suit un nom ou un titre (rang, cartouche, place, aperçu, page). `cle` nomme le texte au relevé. La classe émise est `.sous-titre`.
 
 Variantes : **1**, celle du kit. Les sous-titres de `bataille-de-masse-issue` restent hors des natures (même émission que l'état sans issue).
 
 #### Note : `glose`
 
-Signature : `glose({ texte, variante, cle, secondaire })`, `S/gestes.js:374`, `S/gestes.css:149-152`. Spectral italique 12,5 / 16, `--creme-2` sur bois, `--encre-2` sur parchemin. `cle` nomme le texte au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`). La classe émise est `.glose`, `note` gardant d'autres sens.
+Signature : `glose({ texte, variante, cle, secondaire })`, `S/gestes.js:374`, `S/gestes.css:107-110`. Spectral italique 12,5 / 16, `--creme-2` sur bois, `--encre-2` sur parchemin. `cle` nomme le texte au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`). La classe émise est `.glose`, `note` gardant d'autres sens.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -59,7 +59,7 @@ Variantes : **3**, celles du kit. Restent hors de la note : la prose (`p.prose`,
 
 #### Étiquette : `etiquette`
 
-Signature : `etiquette({ texte, variante, teinte, valeur })`, `S/gestes.js:377`, `S/gestes.css:155-164`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
+Signature : `etiquette({ texte, variante, teinte, valeur })`, `S/gestes.js:377`, `S/gestes.css:113-122`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -71,7 +71,7 @@ Variantes : **3** et **3 teintes**, celles du kit ; les surcharges de famille de
 
 #### Puce et liste : `ligneDeListe`, `puce`, `separateur`
 
-Signature : `ligneDeListe({ puce, marque, nom, precision, fin, choisie, refusee, cle })`, `S/gestes.js:384`, `S/gestes.css:340-363`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `puce` : `losange` ou `coche` (`puce`, `S/gestes.js:379`) ; `marque` et `fin` sont des emplacements (pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier`, `S/gestes.js:424`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refusee` : pâlie. La classe émise est `.ligne-de-liste`.
+Signature : `ligneDeListe({ puce, marque, nom, precision, fin, choisie, refusee, cle })`, `S/gestes.js:384`, `S/gestes.css:298-321`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `puce` : `losange` ou `coche` (`puce`, `S/gestes.js:379`) ; `marque` et `fin` sont des emplacements (pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier`, `S/gestes.js:424`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refusee` : pâlie. La classe émise est `.ligne-de-liste`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -88,11 +88,11 @@ Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaqu
 
 | Primitive, signature | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|
-| `ruban(libelle, { style })` ; `S/gestes.js:235` | une forme : gothique 18, inter-lettre 0,6 (`S/gestes.css:74`) ; les onglets la gardent (`.onglets .ruban`) | C | 1 |
-| `cartouche({ icone, nom, sous, marque, taille })` ; `S/gestes.js:315` | `titre` 31 / 44, marge −6 0 −5 (`S/gestes.css:70`), seule taille variable : la réduction par script d'un nom long (`R:1816`) ; `ligne` : son nom au cran `grand` du `nom`, le cartouche ouvert de la fiche du héros compris | C, C | 2 |
-| `titre({ texte, cle, ecran })` ; `S/gestes.js:354` | le titre d'un panneau : gothique 28 / 40, marge −7 0 −5 (`S/gestes.css:111`), `--ivoire` ombré sur bois, `--sepia` sans ombre sur parchemin ; `ecran` : la forme du cartouche de titre, pour un titre de barre (Compendium, éditeurs) ; `cle` : le `data-texte` du relevé | C | 2 |
+| `ruban(libelle, { style })` ; `S/gestes.js:235` | une forme : gothique 18, inter-lettre 0,6 (`S/gestes.css:32`) ; les onglets la gardent (`.onglets .ruban`) | C | 1 |
+| `cartouche({ icone, nom, sous, marque, taille })` ; `S/gestes.js:315` | `titre` 31 / 44, marge −6 0 −5 (`S/gestes.css:28`), seule taille variable : la réduction par script d'un nom long (`R:1816`) ; `ligne` : son nom au cran `grand` du `nom`, le cartouche ouvert de la fiche du héros compris | C, C | 2 |
+| `titre({ texte, cle, ecran })` ; `S/gestes.js:354` | le titre d'un panneau : gothique 28 / 40, marge −7 0 −5 (`S/gestes.css:69`), `--ivoire` ombré sur bois, `--sepia` sans ombre sur parchemin ; `ecran` : la forme du cartouche de titre, pour un titre de barre (Compendium, éditeurs) ; `cle` : le `data-texte` du relevé | C | 2 |
 | `titreLibre` ; `R:621` | 80 px (`S/accueil-et-systeme/ouverture.css:5`) | C | 1 |
-| `nom({ texte, taille, cle })` ; `S/gestes.js:357`, `S/gestes.css:113-119` | le nom gothique d'un acteur, trois crans : `grand` 22 / 30, `moyen` 18 / 24, `petit` 16 / 22 ; `--ivoire` ombré, `--sepia` sans ombre sur parchemin ; la classe émise est `.nom-propre` | C | 3 |
+| `nom({ texte, taille, cle })` ; `S/gestes.js:357`, `S/gestes.css:71-77` | le nom gothique d'un acteur, trois crans : `grand` 22 / 30, `moyen` 18 / 24, `petit` 16 / 22 ; `--ivoire` ombré, `--sepia` sans ombre sur parchemin ; la classe émise est `.nom-propre` | C | 3 |
 
 Variantes : **9**, celles du kit. Aucune feuille de famille ne change la forme d'un titre de ces rôles ; la disposition seule place ses voisins.
 
@@ -102,7 +102,7 @@ Signature : `filet({ fondu, losange, or })`, `S/gestes.js:388`. `filet()` nu se 
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
-| `nu`, `fondu`, `losange`, `fondu-losange` | partout ; 15, 5, 8 et 18 appels hors du kit, `or` 2 (accueil, menu de la partie) ; `S/gestes.css:328` | C |
+| `nu`, `fondu`, `losange`, `fondu-losange` | partout ; 15, 5, 8 et 18 appels hors du kit, `or` 2 (accueil, menu de la partie) ; `S/gestes.css:286` | C |
 
 Variantes : **4**, celles du kit. Le trait de l'inspecteur, des options et de la nouvelle partie est un `filet()`, celui des entrées du menu un `filet({ fondu, or })`, la borne d'un round dans l'ordre du combat un `filet({ fondu })`. Les filets de bloc (bordure d'une rubrique ou d'une ligne) appartiennent à leur nature.
 
@@ -110,18 +110,18 @@ Variantes : **4**, celles du kit. Le trait de l'inspecteur, des options et de la
 
 | Primitive, signature | Forme | Portée |
 |---|---|---|
-| `raison(texte, { survolee })` ; `S/gestes.js:451`, `S/gestes.css:421` | une ligne jusqu'à 320 px, puis à la ligne ; Spectral italique 13 / 17 ; `survolee: false` : cachée, sans `data-dessus`. En ligne (`.raison-de-refus`, `S/gestes.css:428`), elle garde la taille de la ligne secondaire qu'elle remplace | C |
-| `apercu({ nom, sous, corps, vers, style })` ; `S/gestes.js:350`, `S/gestes.css:189` ; `corps` est un emplacement | le corps au kit : `tableDApercu`, des lignes `tabulaire` à hauteur fixe de 125 qui défile, `p` en italique 13 / 17, `.pied` | C |
+| `raison(texte, { survolee })` ; `S/gestes.js:451`, `S/gestes.css:379` | une ligne jusqu'à 320 px, puis à la ligne ; Spectral italique 13 / 17 ; `survolee: false` : cachée, sans `data-dessus`. En ligne (`.raison-de-refus`, `S/gestes.css:386`), elle garde la taille de la ligne secondaire qu'elle remplace | C |
+| `apercu({ nom, sous, corps, vers, style })` ; `S/gestes.js:350`, `S/gestes.css:147` ; `corps` est un emplacement | le corps au kit : `tableDApercu`, des lignes `tabulaire` à hauteur fixe de 125 qui défile, `p` en italique 13 / 17, `.pied` | C |
 
 Variantes : **2**, celles du kit. Toute infobulle native (`title`) est devenue une `raison` cachée tant que son élément n'est pas survolé (`carte({ detail })`, `bourse`, conséquences, cases du profil…) ; les surcharges de famille de la bulle ne gardent que leur position, celles de l'aperçu sont parties.
 
 #### Plaques et boutons : `plaque`, `rond`, `outil`, `medaillon`
 
-Signature : `plaque({ libelle, taille, armee, fermee, refus, survol, icone, iconeDeFin, numero, prix, vers })`, `S/gestes.js:212`. Elle perd `classe` et `style`, et pose elle-même sa bulle de refus. Libellé du kit à quatre tailles : `petite` 13, `moyenne` 15, `appel` 18, `geste` (la rangée des gestes de la fenêtre du bas, au centre, trois lignes au plus, 13 / 12) ; un nombre seul va dans `prix` (Chiffres 12,5, `.prix.seul` sans marge), `S/gestes.css:236-251`. Le médaillon a l'état `vise` (`S/gestes.css:295`), à la place des halos écrits à la main.
+Signature : `plaque({ libelle, taille, armee, fermee, refus, survol, icone, iconeDeFin, numero, prix, vers })`, `S/gestes.js:212`. Elle perd `classe` et `style`, et pose elle-même sa bulle de refus. Libellé du kit à quatre tailles : `petite` 13, `moyenne` 15, `appel` 18, `geste` (la rangée des gestes de la fenêtre du bas, au centre, trois lignes au plus, 13 / 12) ; un nombre seul va dans `prix` (Chiffres 12,5, `.prix.seul` sans marge), `S/gestes.css:194-209`. Le médaillon a l'état `vise` (`S/gestes.css:253`), à la place des halos écrits à la main.
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
-| `petite` 28, `moyenne` 40, `appel` 52 | partout ; `S/gestes.css:205`, `:180` | C |
+| `petite` 28, `moyenne` 40, `appel` 52 | partout ; `S/gestes.css:163`, `:138` | C |
 | `geste-de-scene` | exploration ; `R:1344` | P |
 | `geste-d-inspecteur` | éditeurs ; `R:815` | C |
 | `case-rapide` | combat ; `R:444` | P |
@@ -134,9 +134,9 @@ Signature : `carte({ nom, lignes, portrait, marque, armee, fermee, refus, survol
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
-| `carte` 92 px | fenêtre du bas ; `S/gestes.css:221` | C |
-| `courte` 26 px | réglage d'un jet ; `S/gestes.css:259` | C |
-| `liste` | choix en liste ; `S/gestes.css:239` | C |
+| `carte` 92 px | fenêtre du bas ; `S/gestes.css:179` | C |
+| `courte` 26 px | réglage d'un jet ; `S/gestes.css:217` | C |
+| `liste` | choix en liste ; `S/gestes.css:197` | C |
 | `evenement` 76 px | arrêt du voyage ; `S/voyage/voyage.css:31` | P |
 | `paie` | arrêt à parts ; `S/voyage/voyage.css:36` | P |
 | `navale` 70 px | dossier ; `S/voyage/navale.css:24` | P |
@@ -147,9 +147,9 @@ Variantes : **6 aujourd'hui** (3 propres). **Cible : 3.**
 
 | Primitive | Forme | Portée |
 |---|---|---|
-| `jauge(part, { teinte, taille, ajout })` | `fine` 6, `forte` 8 ; teintes `cire`, `or` ; `S/gestes.js:395`, `S/gestes.css:213` | C |
-| `reglette(part, largeur)` | options ; `S/gestes.js:393`, `S/gestes.css:378` | P |
-| `rangDePas({ pleins, total, taille, teinte, forme })` | `losanges` (défaut) : écart 8, `moyen` ou `petit` 11, teinte `cire` ; bois par défaut, parchemin sous `.parchemin` ; `clous` : ronds d'or de 9, écart 3, un écart de plus après le cinquième ; `S/gestes.js:399`, `S/gestes.css:223-233` | C |
+| `jauge(part, { teinte, taille, ajout })` | `fine` 6, `forte` 8 ; teintes `cire`, `or` ; `S/gestes.js:395`, `S/gestes.css:171` | C |
+| `reglette(part, largeur)` | options ; `S/gestes.js:393`, `S/gestes.css:336` | P |
+| `rangDePas({ pleins, total, taille, teinte, forme })` | `losanges` (défaut) : écart 8, `moyen` ou `petit` 11, teinte `cire` ; bois par défaut, parchemin sous `.parchemin` ; `clous` : ronds d'or de 9, écart 3, un écart de plus après le cinquième ; `S/gestes.js:399`, `S/gestes.css:181-191` | C |
 
 Variantes : **5**, celles du kit ; les deux `pas-petit` et les `clous` de la création n'ont plus de règle propre.
 
@@ -158,7 +158,7 @@ Variantes : **5**, celles du kit ; les deux `pas-petit` et les `clous` de la cr�
 | Nature, primitive | Signature cible | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|---|
 | Bourse : `bourse`, `rangeeDeBourses` ; `S/gestes.js:455`, `:461` | `bourse({ heros, avoir, parts, total, reglable })`, sans mot écrit | `seule`, `a-parts`, `rangee` | C | 3 |
-| Réserve : `reserves` ; `S/gestes.js:227`, `S/gestes.css:307` | `reserves(jetons, taille)`, au kit | `petit`, `grand` ; le compteur nommé est parti (fiche du combat en `grand`, nom au survol) | C | 2 |
+| Réserve : `reserves` ; `S/gestes.js:227`, `S/gestes.css:265` | `reserves(jetons, taille)`, au kit | `petit`, `grand` ; le compteur nommé est parti (fiche du combat en `grand`, nom au survol) | C | 2 |
 | Conséquence : `consequences` ; `S/combat/jet.js:40` | `consequences({ liste })` | `avec-icone`, `sans-icone` | C | 2 |
 | Issue : `issue`, `verdict` ; `S/gestes.js:353`, `S/combat/jet.js:29` | `issue({ titre, suite, action })`, `verdict({ … })` | `banniere`, `mot-du-jet`, `issue-de-camp` (`S/combat/jet.js:13`), `issue-subie` (`R:233`, `R:246`) | C | 3 |
 | Colonne : `colonne` ; `S/gestes.js:333` | `colonne({ tete, corps, pied, geste, note })`, cinq emplacements | `tete-et-corps`, `plein` | C | 2 |
@@ -230,7 +230,8 @@ pages ou qui s'accorde avec la pièce voisine, et la raison le dit.
 
 ## 1. Teintes : les jetons de `:root`
 
-Les dix jetons de `S/gestes.css:10-13` restent. Les couleurs en dur des deux socles se rangent sous les jetons
+Les jetons vivent dans `hotes/kit/jetons.css`, seule source de la tête du kit (polices, `:root`, matières), que
+`S/gestes.css` importe (#5236). Les couleurs en dur des deux socles se rangent sous les jetons
 ci-dessous ; aucune autre couleur n'est écrite hors de `:root`. Les textures SVG (`gestes.js:12-13`, grain) gardent
 leurs matrices telles quelles : ce sont des images, pas des teintes.
 
@@ -291,7 +292,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 
 | Pièce | Valeur retenue | Valeurs écartées (fichier:ligne) | Raison |
 |---|---|---|---|
-| **Cadre** (`.cadre`, `.fond`, ferrures, clou) | `S/gestes.css:25-34` tel quel ; liseré du fond = `--filet-or`, y compris sur `.fond.bois` | `commun.css:4` (liseré `.3`, ombre intérieure `30px` noire) | une seule règle de fond ; l'écart `.3`/`.35` ne se voit pas |
+| **Cadre** (`.cadre`, `.fond`, ferrures, clou) | `S/gestes.css:10-19` tel quel ; liseré du fond = `--filet-or`, y compris sur `.fond.bois` | `commun.css:4` (liseré `.3`, ombre intérieure `30px` noire) | une seule règle de fond ; l'écart `.3`/`.35` ne se voit pas |
 | **Cadre : fonction** | `cadre(id, x, y, w, h, matiere, contenu, { ruban, classe, tete })` de `S/heros/heros.js:46`, montée dans `gestes.js` | assemblages à la main de `titre`, `bandeau`, `rail` (`commun.js:120-135`), `meuble` (`socle.js:76`), `bandeauDuJet` (`jet.js:14`) | seule fonction existante, déjà la plus générale |
 | **Clous d'un meuble** | `clouer(cases)` : sans `cases`, le rythme du meuble (haut .0593 .2797 .7203 .9407, bas + .5 ; y = 3) ; avec `cases`, celui d'un bandeau de `cases` héros (.05, chaque séparation, .945, haut et bas : .05 .25 .5 .75 .945 pour quatre) | positions en pixels du bandeau (`commun.js:144`) ; `clouer` logé dans `jet.js:19` | les clous `quarts` tombent sur les séparations des quatre héros : deux rythmes réels, pas un. **Clous et ruban** : le ruban se dessine au-dessus de tout son cadre, clous compris, et aucun clou du haut ne reste à moins de 12 px d'un bord du ruban (queues comprises) : `cadre(…, { ruban })` retire ce clou, il ne le déplace pas. Les clous du bas ne sont jamais touchés |
 | **Grain** | opacité `.2`, posée par `#grain` en CSS ; `monter(pieces)` unique = pose des pièces + grain, sans clou | `.3` en ligne (`socle.js:100`) ; `monter` à clous (`socle.js:97-101`, `commun.js:141-146`) | `.2` sert 97 pages et laisse les petits corps italiques nets ; les clous relèvent du gabarit, qui appelle `clouer` |
@@ -309,7 +310,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Plaque : prix** | `.prix` à droite (`margin-left:auto`), `.chiffres` 12.5 px | `.lineale` (Inter) ; `font-family` écrite en ligne (`commun.css:35`) | police de chiffres unique (§ 1) |
 | **Plaque : carte** | hauteur fixe **92**, largeur de son emplacement (`PLACES`, `rendu.js`) dans la fenêtre du bas, élastique de **200 à 262** dans une rangée ailleurs, à parts égales, écart 9 ; contenu à gauche, écart 13, portrait `moyen`, nom gothique **16/19** sur deux lignes au plus et sous-titre Spectral **13/16** sur trois (sa plus longue ligne passe à la ligne quand la carte est étroite), avec ou sans portrait. Sous 200 de large, ou à partir de quatre cartes, la rangée n'existe plus : les choix se lisent en liste (lignes de 36 à l'écart 5 ; 44 quand le détail d'une carte ne tient pas sur sa ligne et passe en deux, `ranger`), paginée par trois à la page de la carte choisie, « 1-3 sur 5 » (`cartesDu`, `rendu.js`) | largeur fixe 262 et nom 20/23 sur une ligne (`jet.css:66-74`) ; portrait `54 × 66` (`jet.css:68`) → `moyen` 48 × 58 ; tailles de texte reposées par le rendu (`rendu.css:27-28`) | trois cartes de 262 ne tiennent pas entre les deux camps d'une fenêtre de 960 ; une seule taille de texte, lisible à 200 comme à 262. C'est la seule pièce du kit qui s'étire, et seulement en largeur |
 | **Plaque : variantes** | `.gauche` (contenu à gauche) gardée ; `plaque(libelle, { armee, fermee, survol, icone, numero, prix, taille, classe, style })`, `taille` `petite`, `moyenne`, `appel` ou `geste`, un nombre seul dans `prix` ; `numero` : la touche en tête, rond `--lit` de 19 px liseré `--filet-or-vif` (réponses du dialogue, sorts rapides) | signature sans `prix`/`style` (`socle.js:52`) | l'union des deux signatures, compatibles |
-| **Bouton rond : gabarit** | `gestes.css:79-83` tel quel ; pictogramme `--or` ; fermé = fer, pictogramme `--eteint` ; armé (outil ouvert) = laiton plein, pictogramme `--encre`, halo `0 0 14px var(--halo-vif)` ; survol = halo `0 0 8px var(--halo)` | fermé `#7d7668` (`socle.js:51`, `commun.js:113`, `gestes.js:27`) | une teinte d'éteint ; l'armé reprend `combat.css:112-114` |
+| **Bouton rond : gabarit** | `gestes.css:415-428` tel quel ; pictogramme `--or` ; fermé = fer, pictogramme `--eteint` ; armé (outil ouvert) = laiton plein, pictogramme `--encre`, halo `0 0 14px var(--halo-vif)` ; survol = halo `0 0 8px var(--halo)` | fermé `#7d7668` (`socle.js:51`, `commun.js:113`, `gestes.js:27`) | une teinte d'éteint ; l'armé reprend `combat.css:112-114` |
 | **Bouton rond : échelle** | `menu` **20** (marge 2, picto 11 trait 3) · `petit` **34** (marge 3, picto 18) · `moyen` **44** (marge 4, picto 20) · `grand` **52** (marge 4, picto 24) · `maitre` **92** (marge 5, picto 44) | 16 (`jet.css:59`), 24 → `menu` ; 30 (`combat.css:85`), 32, 36, 38 (`combat.css:77`) → `petit` ; 40 (`gestes.css:57`) → `moyen` ; 50 (`commun.css:63`) → `grand` | treize tailles pour cinq rôles : réglage, outil, coin de panneau, sortie de lieu, fin du tour |
 | **Croix** | `moyen` 44, droite 22, haut 18 (`gestes.css:46-47`) | `top:76px` (`combat.css:80`) reste une règle de l'écran de combat (la croix y passe sous `#systeme`) | inchangée |
 | **Retour** | `grand` 52, libellé rubrique 14.5 px `--ivoire`, écart 13 (`gestes.css:49-51`) | | inchangée |
@@ -334,11 +335,11 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Oui / Non** | `ouiNon(v)` = `segments(['Non', 'Oui'], …)` avec `.egaux` (cases de 46 px, marge horizontale 0) | règle `.oui-non` recopiée (`commun.css:144-149`), interlettrage 1 | même CSS, seule la largeur diffère (inventaire, doublon 5) |
 | **Curseur** | `.reglette` de `commun.css:150-156` : hauteur 18, piste 3 px, plein `--sang` (sur bois : `--cire-clair` → `--sang`), poignée losange 12 px `--or-eclat` → `--laiton` ; `reglette(part, largeur = 118)` | `curseur(v, min, max, texte, l)` (`rendu.js:308`) reste le gabarit d'options (réglette + valeur) et appelle `reglette` | une seule définition existait |
 | **Moins / plus** | `moinsPlus` de `gestes.js:27-28` ; ronds `menu` 20 | 16 px (`jet.css:59`) ; fermé `#7d7668` | 16 px est sous la taille d'un clic ; la colonne des dés gagne 8 px de haut |
-| **Champ** | `gestes.css:70-77` tel quel, en jetons : libellé `--rouille`, valeur `--encre`, fond `--voile-fort` ; sur bois `--lit`, valeur `--ivoire`, vide `--eteint` | vide sur bois `#8d7f66` | une teinte d'éteint |
+| **Champ** | `gestes.css:405-413` tel quel, en jetons : libellé `--rouille`, valeur `--encre`, fond `--voile-fort` ; sur bois `--lit`, valeur `--ivoire`, vide `--eteint` | vide sur bois `#8d7f66` | une teinte d'éteint |
 | **Bulle de refus** | `raison(texte, { survolee })`, `.bulle-refus` (`gestes.css`) ; une ligne jusqu'à 320 px ; pointe `--parchemin` ; mobile `survol`, `data-dessus` (cachée : `survolee: false`, sans `data-dessus`). `poserLesBulles` la pose sans couvrir aucun texte (règle : `dispositions.md`, « Bulle de refus ») ; faute de place, la raison remplace la ligne `data-secondaire` de l'élément refusé, en `.raison-de-refus`. Elle porte aussi les influences d'un jet au survol du seuil d'un camp (`camp`, `combat/jet.js`), une ligne par modificateur | pointe `#cdb88a` | inchangée |
 | **Défilement** | `defile(contenu, classe)` : `data-defile`, sans barre, le défilement vertical seul ; `suites` pose le fondu de pied (`.suite`) et de tête (`.avant`), haut de `--fondu` ; `au-pied` : il montre sa fin, sinon sa dernière action principale (plaque armée, `.en-cours`) vient au-dessus du fondu du pied ; `pages` : `paginer` règle sa hauteur sur un nombre entier de lignes et écrit « Page 1 sur N » au `.folio` de son cadre, caché sous deux pages | hauteur de contenu des panneaux | le cadre garde son rect (`dispositions.md`, « Débordement ») |
 | **Mobile** | `mobile(ancre)` : `data-mobile data-ancre="survol \| scene \| ancre"` sur ce qui suit ce qu'il désigne, hors de la table des cadres | liste de noms exemptés | une marque dans le DOM, jamais une liste |
-| **Portrait : gabarit** | `gestes.css:37-39` ; camps : `heros` (laiton, fond toile, buste `--buste`), `ennemi` (fer, contour `--noir`, fond ennemi, buste `--buste-ennemi`), `pnj` (fer, fond pnj, buste `--buste-pnj`) ; état `choisi` : halo `0 0 18px var(--halo-vif)` (ennemi : `--halo-ennemi`) | halo .55 (`combat.css:27`), .7 (`commun.css:17`), .8 (`combat.css:139`), .95 (`jet.css:46`) ; `.ennemi` seul côté combat (`combat.css:8-9`), `.pnj` / `.choisi` seuls côté commun (`commun.css:16-17`) | un portrait choisi, actif ou lu est le même état |
+| **Portrait : gabarit** | `gestes.css:34-58` ; camps : `heros` (laiton, fond toile, buste `--buste`), `ennemi` (fer, contour `--noir`, fond ennemi, buste `--buste-ennemi`), `pnj` (fer, fond pnj, buste `--buste-pnj`) ; état `choisi` : halo `0 0 18px var(--halo-vif)` (ennemi : `--halo-ennemi`) | halo .55 (`combat.css:27`), .7 (`commun.css:17`), .8 (`combat.css:139`), .95 (`jet.css:46`) ; `.ennemi` seul côté combat (`combat.css:8-9`), `.pnj` / `.choisi` seuls côté commun (`commun.css:16-17`) | un portrait choisi, actif ou lu est le même état |
 | **Portrait : échelle** | `menu` **26 × 32** (marge 2) · `petit` **38 × 46** (marge 3) · `moyen` **48 × 58** (marge 3) · `grand` **74 × 92** (marge 4) · `maitre` **96 × 118** (marge 4) · `affiche` **136 × 168** (marge 5) | 22×25, 26×26, 26×30, 28×34 → `menu` ; 32×38, 32×40, 34×40, 40×50, 42×50, 42×52 → `petit` ; 46×56, 50×62, 52×62, 54×66, 56×68 → `moyen` ; 62×76, 66×80, 74×90, 74×94, 78×96 → `grand` ; 88×108 → `maitre` ; 118×146 → `affiche` | 26 tailles pour six rôles : testeur, onglet, rang, bandeau, actif, fiche ; rapport constant ≈ .82 |
 | **Vie et jauge** | une classe `.jauge` : lit `--lit`, liseré `--filet-or` (sur parchemin `--trait-encre`), rayon 1 ; teintes `cire` (`--cire-clair` → `--sang`, la vie) et `or` (`--or-eclat` → `--laiton`) ; ajout prévu `<u>` hachuré (`commerce.css:23`) ; `jauge(part, { teinte = 'cire', taille, ajout })`, `vie(pv, max)` = `jauge(pv / max)` | `.vie` (`gestes.css:40-42`) et `.jauge` (`commun.css:139-141`) à mêmes valeurs ; `jauge()` de `commerce.js:32` et `voyage.js:211` ; `#b9412c` → `--cire-clair` ; or `#e2c06a` → `#8a6a26` (`commerce.css:22`) | une pièce, deux teintes |
 | **Jauge : échelle** | `fine` **6** (défaut) · `forte` **8** | 5 (`combat.css:24`) → `fine` ; 7 (`combat.css:97`, `commerce.css:21`) → `forte` | deux épaisseurs : dans un rang, en tête d'une mesure |

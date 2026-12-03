@@ -4,7 +4,9 @@
  * que le relevé `brut` de `rendre.mjs` lit. Le kit (`KIT`, #5236) : le kit commun `hotes/kit`, et les fichiers de
  * `cibles/propositions/sources/` qui écrivent une primitive. Toute écriture
  * de l'une de ces marques ailleurs sous `sources/` ou `hotes/kit` est refusée. `rendu.html` charge le paquet du kit
- * commun avant `gestes.js`.
+ * commun avant `gestes.js`. La tête du kit (polices, jetons `:root`, matières) n'a qu'une source, `hotes/kit/jetons.css`,
+ * que `kit.css` et `gestes.css` importent : aucune autre feuille de `sources/` ou `hotes/kit` ne déclare `:root` ni
+ * `@font-face`.
  */
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -52,5 +54,25 @@ describe('rendu.html', () => {
     const scripts = [...readFileSync(join(RACINE, SOURCES, 'rendu.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(([, src]) => src);
     expect(scripts.slice(1)).toEqual(['gestes.js', 'rendu.js']);
     expect(relative(RACINE, join(RACINE, SOURCES, scripts[0] ?? '')).split('\\').join('/')).toBe('dist/maquettes-kit/kit.js');
+  });
+});
+
+/** La source unique de la tête du kit, depuis la racine. */
+const JETONS = 'hotes/kit/jetons.css';
+/** Les lignes de `fichiers` hors de `JETONS` qui déclarent `:root` ou `@font-face`, `chemin:ligne`. PURE. */
+const tetesHorsDesJetons = (fichiers: { chemin: string; texte: string }[]) => fichiers
+  .filter(({ chemin }) => chemin !== JETONS)
+  .flatMap(({ chemin, texte }) => texte.split('\n').flatMap((l, k) => (/:root\b|@font-face/.test(l) ? [`${chemin}:${k + 1}`] : [])));
+
+describe('la tête du kit', () => {
+  it('ne vit que dans jetons.css, que kit.css et gestes.css importent', () => {
+    const feuilles = [...fichiersDe(SOURCES), ...fichiersDe('hotes/kit/')].filter((chemin) => chemin.endsWith('.css'))
+      .map((chemin) => ({ chemin, texte: readFileSync(join(RACINE, chemin), 'utf8') }));
+    expect(tetesHorsDesJetons(feuilles)).toEqual([]);
+    expect(feuilles.find(({ chemin }) => chemin === JETONS)?.texte).toMatch(/:root\{/);
+    const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
+      .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
+    expect(importe('hotes/kit/kit.css')).toEqual([JETONS]);
+    expect(importe(`${SOURCES}gestes.css`)).toEqual([JETONS]);
   });
 });
