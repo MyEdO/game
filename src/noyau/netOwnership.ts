@@ -161,11 +161,16 @@ export function withActingSeat<T>(seat: number, fn: () => T, retour?: RetourDuSi
   }
 }
 
+/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`) ? #5042 */
+export function piloteIAAgit(): boolean {
+  return actionDuSiege?.retour?.pilote === 'ia';
+}
+
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */
 export function refuserAuSiegeAgissant(etat: Jeu, texte: string): boolean {
   if (!actionDuSiege) return false;
   const { retour } = actionDuSiege;
-  if (actionDuSiege.siege === etat.net.mySeat && retour?.pilote !== 'ia') return false;
+  if (actionDuSiege.siege === etat.net.mySeat && !piloteIAAgit()) return false;
   if (retour && retour.get() !== etat) return false;
   retour?.refuser(texte);
   return true;
@@ -337,7 +342,7 @@ export function aiDriven(s: Jeu, c: Combatant): boolean {
  * (`RetourDuSiege.pilote`), le combattant que l'IA conduit (`aiDriven`) → vrai, tout autre → faux (#5042).
  */
 export function controlsCombatant(s: Jeu, c: Combatant): boolean {
-  if (actionDuSiege?.retour?.pilote === 'ia') return aiDriven(s, c);
+  if (piloteIAAgit()) return aiDriven(s, c);
   if (!pilotedByHuman(s, c) || aiDriven(s, c)) return false;
   if (c.kind === 'heros') return true; // `pilotedByHuman` encode déjà `ownsLocal` (siège-aware)
   // Ennemi/monde conduit par le MJ : seul le siège MJ le pilote — comparé au siège qui DÉCIDE

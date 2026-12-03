@@ -4,8 +4,9 @@
  * achète par les choix de l'échoppe : ses porteurs paient, reçoivent et font la Disponibilité de l'étal, dont le stock
  * s'épuise. Le lecteur des achats au lieu (`selectionDuLieu`) lit le stock en vigueur, celui d'un lieu jamais visité
  * compris. Pendant la visite, chaque acteur de l'étal (négociateur, vendeur, troqueur, réparé, titulaire du rabais),
- * l'accès du service et le marché de la région (prix des aliments, routes favorables) se lisent sur la compagnie qui
- * visite, jamais sur le groupe.
+ * l'accès du service, le marché de la région (prix des aliments, routes favorables) et la vue de la vente se lisent sur
+ * la compagnie qui visite, jamais sur le groupe. Une ouverture menée par le pilote IA tire le stock en ligne, même sous
+ * un siège MJ.
  *
  * Carte, scènes, échoppe et article DÉCLARÉS par la suite.
  */
@@ -14,7 +15,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
@@ -35,12 +36,16 @@ import { fromBrass } from '../engine/money';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
+import { marchandEnVue } from './marchandEnVue';
+import { jouerPourLIA } from './cascade';
 import { t } from '../i18n';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
 const ARTICLE = 'article-de-test';
 const PAIN = 'pain-de-test';
+const RARE = 'rare-de-test';
+const LICENCE = 'licence-guilde-des-medecins';
 const source = { book: 'livre-de-base', page: 291 };
 const CATALOGUE = catalogueAvec({
   'trappings.json': [{
@@ -49,8 +54,14 @@ const CATALOGUE = catalogueAvec({
   }, {
     type: 'trappings', id: PAIN, label: 'Pain de test', categorie: 'trapping', subType: null, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, aliment: true, source,
+  }, {
+    type: 'trappings', id: RARE, label: 'Rare de test', categorie: 'trapping', subType: null, qualities: [],
+    availability: 'rare', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, PAIN] }],
+  'merchants.json': [{
+    id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, PAIN],
+    licencesDeGuilde: [{ id: LICENCE }],
+  }],
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE } }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const X = lieuDeTest('bourg');
@@ -169,6 +180,20 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
     banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     expect(selectionDuLieu(g(), 'b1')(objet(ARTICLE))).toBe(false);
   });
+
+  it('`selectionDuLieu` écarte l’objet hors stock que seule la Guilde fournit', () => {
+    banc.recomposer(catalogueDeTest({ ...livreDe(CATALOGUE), regles: { ...CATALOGUE.composition.regles, 'marche-membres-de-guildes': true } }));
+    banc.setState((s) => avecLaPosition(s, { lieu: X }));
+    banc.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, items: [...(h.items ?? []), { ...itemFromTrappingById(LICENCE, idsDeTest, undefined, undefined, CATALOGUE)!, uid: 'licence-a1' }] })));
+    banc.setState((s) => ({ merchantStocks: { ...s.merchantStocks, [ETAL]: {
+      stock: [{ id: ARTICLE, label: 'Article de test', qty: 3 }], rolledAt: s.gameTime, echecs: [{ id: RARE, availability: 'rare', roll: 90, target: 25 }],
+    } } } as never));
+    g().ouvrirLaBoutique(ECHOPPE);
+    const ligne = lignesDAchat(g(), g().merchant!, g().catalogue).find((l) => l.id === RARE);
+    expect([ligne?.qty, ligne?.refus, !!ligne?.demandeALaGuilde], 'la ligne de Guilde de l’étal').toEqual([0, null, true]);
+    g().fenetreFermer('marchand');
+    expect(selectionDuLieu(g(), 'a1')(objet(RARE))).toBe(false);
+  });
 });
 
 /** Les porteurs des objets que le choix `axe` de l'échoppe ouverte propose. */
@@ -193,6 +218,22 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
   it('la vente, le Troc et la réparation proposent les objets des membres de la compagnie qui visite', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
     expect([porteursProposes('ajouterALaVente'), porteursProposes('trocCeder'), porteursProposes('reparer')]).toEqual([new Set(['b1']), new Set(['b1']), new Set(['b1'])]);
+  });
+
+  it('la vue de la vente liste les membres de la compagnie qui visite', () => {
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    expect(marchandEnVue(g(), CATALOGUE)?.vente.heros.map((h) => h.id)).toEqual(['b1']);
+  });
+
+  it('une ouverture menée par le pilote IA tire le stock en ligne sous un siège MJ ; hors pilote, elle ouvre la cascade', () => {
+    banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
+    jouerPourLIA(g, 'b1', (a) => a.ouvrirLaBoutique(ECHOPPE, B));
+    expect([g().merchant?.entityId, g().pendingCascade], 'pilote IA').toEqual([ETAL, null]);
+    B = ouvrir();
+    banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    const p = g().pendingCascade;
+    expect([g().merchant, p?.participants[p.cursor]?.kind], 'hors pilote').toEqual([null, 'stockDuMarchand']);
   });
 
   it('l’accès réservé du service se juge sur la compagnie qui visite', () => {

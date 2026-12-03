@@ -14,6 +14,9 @@ import { selectionDuLieu } from './merchantFlow';
 import { echoppesDuLieu, refusDuService } from './lieuFlow';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
+import { refusDuChoixNomme } from './choixDeFenetre';
+import { refusDeDecisionDeGroupe } from './netOwnership';
+import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { bourseOf } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
@@ -32,9 +35,11 @@ function fermerLEtal(actions: ActionsDuNoyau, get: Get): void {
 }
 
 /** L'objet `id` à l'étal ouvert, payé de la bourse du héros `heroId`, rangé chez lui, l'étal fermé, puis porté s'il se porte
- *  (`gestesDeLObjet`). */
-function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): void {
+ *  (`gestesDeLObjet`). Le héros que le choix du payeur refuse (`refusDuChoixNomme`) rend ce refus, rien de payé. */
+function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): string | null {
   actions.fenetreChoisir('marchand', 'ajouterAuPanier', id);
+  const payeur = refusDuChoixNomme(get(), 'marchand', 'payeur', heroId);
+  if (payeur) return payeur;
   actions.fenetreChoisir('marchand', 'payeur', heroId);
   actions.fenetreChoisir('marchand', 'payer', true);
   const lignes = get().merchant?.pendingDistribution ?? [];
@@ -45,16 +50,23 @@ function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: stri
     const porter = gestesDeLObjet(get(), heroId, d.item.uid)?.porter;
     if (porter && !porter.porte && porter.refus === null) actions.equiperLObjet(d.item.uid, true);
   }
+  return null;
 }
 
-/** L'achat de l'objet `a` par le héros `heroId`, à la première échoppe ouverte du lieu de sa compagnie dont l'étal le porte. */
-function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): void {
+/** L'achat de l'objet `a` par le héros `heroId`, à la première échoppe ouverte du lieu de sa compagnie dont l'étal le porte.
+ *  L'étal est une décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; l'étal dont le tirage pose
+ *  son jet au lieu de s'ouvrir (#273) rend `plan.refus.tirageEnAttente`. */
+function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): string | null {
+  const duGroupe = refusDeDecisionDeGroupe(get());
+  if (duGroupe) return duGroupe;
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
   for (const svc of echoppesDuLieu(get(), compagnie).filter((x) => refusDuService(get(), x, compagnie) === null)) {
     actions.ouvrirLaBoutique(svc.id, compagnie);
+    if (!get().merchant && get().pendingCascade) return t('plan.refus.tirageEnAttente');
     if (get().merchant?.stock.some((l) => l.id === a.ref.id && l.qty > 0)) return payerALEtal(actions, get, heroId, a.ref.id);
     fermerLEtal(actions, get);
   }
+  return null;
 }
 
 /** Le canal d'achat du noyau (`CanalDAchat`) au héros `heroId` : l'achat de PX joue le geste de son offre (`offreDAchat`),
@@ -70,12 +82,23 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
       if (a.genre !== 'objet' && !offre) return t('plan.achatNonOffert', { name: nom });
       if (offre?.refus) return offre.refus;
       const avant = empreinteDAchat(get(), heroId);
+      let refus: string | null = null;
       if (offre) (actions[offre.geste.verbe] as (...x: unknown[]) => void)(...offre.geste.args);
-      else if (a.genre === 'objet') acheterLObjet(actions, get, heroId, a);
+      else if (a.genre === 'objet') refus = acheterLObjet(actions, get, heroId, a);
       fermerLEtal(actions, get);
+      if (refus) return refus;
       return empreinteDAchat(get(), heroId) === avant ? t('plan.achatSansEffet', { name: nom }) : null;
     },
   };
+}
+
+/** Refus du verbe `suivreLePlanDuHeros` au membre `membreId` : membre inconnu, en combat, ou sous une fenêtre qui tient la
+ *  main (`surfaceTientLaMain`, l'étal ouvert compris, son panier intact) ; `null` : il suit son plan. Verdict UNIQUE du
+ *  verbe et de son offre (`planEnVue`). PUR. MyEdO/game#5214 */
+export function refusDeSuivreLePlan(s: Jeu, membreId: string): string | null {
+  if (!membreParId(s, membreId)) return t('if.herosInconnu', { id: membreId });
+  if (s.battle) return t('plan.refus.enCombat');
+  return surfaceTientLaMain(s) ? t('plan.refus.mainTenue') : null;
 }
 
 /** Le verbe de la délégation : le membre `membreId` suit son plan (`suivreLePlan`) par le canal du noyau, sous la
@@ -84,7 +107,8 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
 export function creerActionsDuPlan(get: Get, set: Set) {
   return {
     suivreLePlanDuHeros: (membreId: IdDeMembre) => {
-      if (!membreParId(get(), membreId)) return void refuserGeste(get, set, t('if.herosInconnu', { id: membreId }));
+      const refusDuVerbe = refusDeSuivreLePlan(get(), membreId);
+      if (refusDuVerbe) return void refuserGeste(get, set, refusDuVerbe);
       const r = suivreLePlan(canalDuNoyau(get(), get, membreId), membreId, (a) => selectionDuLieu(get(), membreId)(a));
       const refus = r.refus ?? r.refusDObjet;
       if (!r.achats.length && refus) refuserGeste(get, set, refus);

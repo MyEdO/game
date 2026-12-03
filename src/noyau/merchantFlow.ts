@@ -74,6 +74,7 @@ import { FLOWS, type CloturesDuJet } from './rollFlowSpecs';
 import { startCascade } from './cascade';
 import { choiceStep, dieStep, monoStep, openPartyTest, stepDetail, worldStep } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
+import { piloteIAAgit } from './netOwnership';
 import { rollLine } from './ligneDeJet';
 import { actorIn, ecrireActeur } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -691,6 +692,11 @@ function openStockRevealCascade(
   startCascade(get, set, { title: t('mf.titreDeReassort'), purpose: 'test', steps: [step] });
 }
 
+/** Le tirage de stock se montre-t-il en cascade (`openStockRevealCascade`) plutôt que de se tirer en ligne
+ *  (`rollFreshStock`) ? Un siège MJ est présent et le pilote IA ne joue pas le geste (`piloteIAAgit`). #273 ;
+ *  MyEdO/game#5214 */
+const tirageVisible = (get: Get): boolean => get().net.gmSeat != null && !piloteIAAgit();
+
 /** Ouverture PARTAGÉE d'une visite marchande (#369) — `ent` est l'override d'ENTITÉ de scène (PNJ posé
  *  dans une scène) quand il existe ; un marchand de LIEU (`ouvrirLaBoutique`, catalogue `lieux-services.json`)
  *  n'en porte aucun et joue les défauts d'archétype nus. `lieu` est le lieu où il se tient, d'où se dérive sa
@@ -704,9 +710,7 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, compagnie
   if (!arch) { get().ecrireAuJournal(ligneDeTexte(t('mf.archetypeInconnu', { archetype }))); return; }
   const { settlement, resaleRate, buyMarkup, restockPeriod, now, prev } = stockDeLEchoppe(etat, entityId, arch, lieu, ent);
   if (!prev) {
-    // #273 dernier volet — porte : siège MJ présent → tirage VISIBLE-LANÇABLE (jamais silencieux) ;
-    // sinon → inline INCHANGÉ (zéro friction locale).
-    if (get().net.gmSeat != null) {
+    if (tirageVisible(get)) {
       openStockRevealCascade(get, set, entityId, compagnie, archetype, settlement, now, restockPeriod, false, resaleRate, buyMarkup, backdrop);
       return;
     }
@@ -770,9 +774,10 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
   openMerchantByArchetype(get, set, placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id }), compagnie, svc.merchantArchetype, ici, undefined, svc.backdrop);
 }
 
-/** Les lignes d'achat (`lignesDAchat`) de chaque échoppe ouverte du lieu où se tient la compagnie du héros `heroId`
- *  (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est pas échu, sinon le tirage
- *  pur `computeFreshStockLines`, le héros payeur ; aucune hors de tout lieu. PUR. MyEdO/game#5214 ; MyEdO/game#5601 */
+/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte du lieu où se tient la
+ *  compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
+ *  pas échu, sinon le tirage pur `computeFreshStockLines`, le héros payeur ; aucune hors de tout lieu. PUR.
+ *  MyEdO/game#5214 ; MyEdO/game#5601 */
 export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
   const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, heroId), heroId, 'héros placé'));
   const ici = lieuDuGroupe(s, compagnie);
@@ -783,7 +788,7 @@ export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
     const { settlement, resaleRate, buyMarkup, restockPeriod, now, prev } = stockDeLEchoppe(s, entityId, arch, ici, undefined);
     const stock = prev?.stock ?? computeFreshStockLines(s, undefined, arch, entityId, settlement, now, restockPeriod, false, compagnie).stock;
     const visite = { ...visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup }, stock), payeur: heroId };
-    return lignesDAchat(s, visite, s.catalogue);
+    return lignesDAchat(s, visite, s.catalogue).filter((l) => l.qty > 0);
   }) : [];
 }
 
@@ -811,7 +816,7 @@ function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restoc
   const ent = get().scene?.entities.find((e) => e.id === entityId);
   const arch = entreeDe('merchants', m.archetype, get().catalogue);
   if (!arch) return;
-  if (get().net.gmSeat != null) {
+  if (tirageVisible(get)) {
     openStockRevealCascade(get, set, entityId, m.compagnie, m.archetype, m.settlement, now, restockPeriod, gossipDay, m.resaleRate, m.buyMarkup ?? 1, m.backdrop);
     return;
   }

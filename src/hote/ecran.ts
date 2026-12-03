@@ -54,7 +54,6 @@ import {
   ficheDuPorteur,
   weaponStatParts,
   gestesDeLObjet,
-  planEnVue,
   libelleDuDepot,
   porteurParId,
   locationLabel,
@@ -301,13 +300,6 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
    * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter.
    */
   'fiche.objet': Entite[];
-  /**
-   * le plan conseillé du héros de la fiche (`planEnVue`, surface du noyau), en entité : chaque étape en puce, son nom, son
-   * coût en PX en valeur, les points qu'elle ajoute au détail ; chaque objet de son plan qui lui manque en puce, fermée
-   * avec ce qui le refuse au lieu, au détail ; puis « Suivre le plan », qui joue `suivreLePlanDuHeros`, refusé avec sa
-   * raison. Aucune hors d'un héros du groupe, ou sans rien à lui conseiller.
-   */
-  'fiche.plan': Entite[];
 }
 
 type Combat = NonNullable<Projection['combat']>;
@@ -1528,26 +1520,12 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
   return [{ type: 'entite', id: p.uid, ton: p.equipee ? 'reussite' : 'neutre', nom: p.libelle, elements: elements.filter((e): e is Element => e !== null) }];
 }
 
-/** Le plan conseillé du héros de la fiche `f` (`planEnVue`) en entité : chaque étape en puce, son coût en valeur, ses
- *  points au détail ; chaque objet manquant en puce, au ton `ferme` et son refus au lieu au détail quand il ne s'y achète
- *  pas ; puis le geste qui le fait suivre, refusé avec sa raison. */
-function planDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite[] {
-  const plan = planEnVue(etat, f.id);
-  if (!plan) return [];
-  const elements: Element[] = [
-    ...plan.etapes.map((e, i) => puce(`etape/${i}`, e.label, t('ecran.plan.px', { px: e.cout }), 'points' in e ? t('ecran.plan.points', { points: e.points }) : null)),
-    ...plan.objets.map((o, i) => puce(`objet/${i}`, o.nom, null, o.refus === null ? null : o.refus.genre === 'etal' ? o.refus.refus : t('ecran.plan.horsDuLieu'), o.refus === null ? 'neutre' : 'ferme')),
-    boutonDeGeste('suivre', t('plan.suivre'), plan.suivre.geste, plan.suivre.refus),
-  ];
-  return [{ type: 'entite', id: 'plan', ton: 'neutre', nom: t('plan.nom'), elements }];
-}
-
 /** Les zones de la fiche `ouverte`, le statbloc de son porteur : sa tête, sa fermeture, son profil, chaque section
- *  non vide en entité (son bandeau pour nom), la source de son profil, la possession choisie, le plan conseillé ; vides sans fiche, sans
+ *  non vide en entité (son bandeau pour nom), la source de son profil, la possession choisie ; vides sans fiche, sans
  *  son porteur, ou son porteur hors de vue (`porteurEnVue`). */
-function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLEcran, 'fiche.porteur' | 'fiche.gestes' | 'fiche.profil' | 'fiche.sections' | 'fiche.source' | 'fiche.objet' | 'fiche.plan'> {
+function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLEcran, 'fiche.porteur' | 'fiche.gestes' | 'fiche.profil' | 'fiche.sections' | 'fiche.source' | 'fiche.objet'> {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
-  if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [], 'fiche.plan': [] };
+  if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
   const sections = sectionsDeLaFiche(f, ouverte);
   return {
     'fiche.porteur': [porteurDeLaFiche(etat, f)],
@@ -1557,7 +1535,6 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
       sections[k].length ? [{ type: 'entite', id: `section/${k}`, ton: 'neutre', nom: t(SECTIONS_DU_STATBLOC[k]), elements: sections[k] }] : []),
     'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source)],
     'fiche.objet': objetDeLaFiche(etat, f, ouverte),
-    'fiche.plan': planDeLaFiche(etat, f),
   };
 }
 

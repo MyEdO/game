@@ -3,13 +3,14 @@
  * son niveau (`planDuNiveau`) sous la sélection du lieu (`selectionDuLieu`), chacune à son coût en PX ; l'équipement de son
  * plan qui lui manque (`equipementManquant`), chaque objet avec ce qui le refuse au lieu où se tient sa compagnie
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
- * gestes d'un objet (`gestesDeLObjet`), par l'écran de sa fiche (`hote/ecran.ts`).
+ * gestes d'un objet (`gestesDeLObjet`).
  */
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
 import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
 import { membreParId } from './compagnies';
+import { refusDeSuivreLePlan } from './delegationDuPlan';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { findTrappingById } from '../data/index';
@@ -40,8 +41,8 @@ function refusAuLieu(lignes: readonly LigneDAchat[], id: string): RefusAuLieu | 
 }
 
 /** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre, ou sans étape ni objet à lui conseiller.
- *  Le geste se ferme quand aucun objet ne s'achète au lieu et que ses PX ne paient pas la première étape
- *  (`plan.refus.premiereEtape`) ; sans étape, sur le refus du premier objet. PUR. */
+ *  Le geste se ferme sur le refus du verbe (`refusDeSuivreLePlan`), sinon quand aucun objet ne s'achète au lieu et que
+ *  ses PX ne paient pas la première étape (`plan.refus.premiereEtape`) ; sans étape, sur le refus du premier objet. PUR. */
 export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): PlanEnVue | null {
   const c = membreParId(s, heroId);
   if (!c) return null;
@@ -54,8 +55,8 @@ export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string)
   if (!objets.length && !etapes.length) return null;
   const premier = objets[0]?.refus;
   const refusDesObjets = !premier ? null : premier.genre === 'etal' ? premier.refus : t('plan.refus.horsDuLieu');
-  const refus = objets.some((o) => o.refus === null) ? null
+  const refus = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
     : etapes[0] ? ((c.xp ?? 0) < etapes[0].cout ? t('plan.refus.premiereEtape', { px: etapes[0].cout }) : null)
-    : refusDesObjets;
+    : refusDesObjets);
   return { heros: heroId, etapes, objets, suivre: { geste: { verbe: 'suivreLePlanDuHeros', args: [heroId] }, refus } };
 }

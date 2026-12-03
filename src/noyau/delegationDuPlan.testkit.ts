@@ -1,7 +1,8 @@
 /**
  * Le banc du plan conseillé au lieu (MyEdO/game#5214 D2, #5601) : une carte au Bourg, qui porte une échoppe, et au Hameau,
- * qui n'en porte pas ; l'échoppe vend l'article du plan de la suite, que le plan attend au niveau 1. Le groupe `a1` et la
- * compagnie `b1`, formée au Bourg, chacun soldat au plan de la suite. Carte, scènes, échoppe, article et plan DÉCLARÉS.
+ * qui n'en porte pas ; l'échoppe vend l'article du plan de la suite, un vêtement qui se porte, que le plan attend au
+ * niveau 1. Le groupe `a1` et la compagnie `b1`, formée au Bourg, chacun soldat au plan de la suite. Carte, scènes,
+ * échoppe, article et plan DÉCLARÉS.
  */
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -27,7 +28,7 @@ const PLAN = 'plan-de-test';
 const source = { book: 'livre-de-base', page: 291 };
 export const CATALOGUE = catalogueAvec({
   'trappings.json': [{
-    type: 'trappings', id: ARTICLE, label: 'Article de test', categorie: 'trapping', subType: null, qualities: [],
+    type: 'trappings', id: ARTICLE, label: 'Article de test', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
   'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],

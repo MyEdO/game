@@ -7,7 +7,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Banc } from './banc.testkit';
-import { ETAL, REF_DE_L_ARTICLE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
+import { ARTICLE, ECHOPPE, ETAL, REF_DE_L_ARTICLE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
+import { engage } from './creation/engagement.testkit';
+import { initialNet } from './etat';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { ecrireActeur } from './monde/combatants';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -65,6 +68,66 @@ describe('le joueur délègue le plan de son héros (MyEdO/game#5601)', () => {
     g().suivreLePlanDuHeros('a1');
     expect(unites('a1')).toBe(0);
     expect(heros('a1').xp).toBeLessThan(1000);
+    expect(g().merchant).toBeNull();
+  });
+});
+
+describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D2)', () => {
+  it('l’objet acheté se porte (`equiperLObjet`)', () => {
+    ouvrir(1000, false);
+    stockTire();
+    g().suivreLePlanDuHeros('a1');
+    expect((heros('a1').items ?? []).filter((i) => i.trappingId === ARTICLE).map((i) => !!i.equipped)).toEqual([true]);
+  });
+
+  it('sous un étal ouvert, la délégation est refusée et le panier reste intact', () => {
+    ouvrir(1000, false);
+    g().ouvrirLaBoutique(ECHOPPE);
+    g().fenetreChoisir('marchand', 'ajouterAuPanier', ARTICLE);
+    g().fenetreChoisir('marchand', 'ajouterAuPanier', ARTICLE);
+    const panier = g().merchant?.cart;
+    expect(panier?.length, 'deux articles au panier').toBeGreaterThan(0);
+    g().suivreLePlanDuHeros('a1');
+    expect(g().merchant?.cart).toEqual(panier);
+    expect(heros('a1').xp, 'aucun PX dépensé').toBe(1000);
+    expect(texteDe(g().journal.slice(-1)[0])).toBe(t('plan.refus.mainTenue'));
+  });
+
+  it('l’invité qui délègue n’ouvre pas l’étal du monde, et achète ses PX', () => {
+    ouvrir(1000, false);
+    banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Invité' }, connection: 'connecte', ownership: { a1: 1 }, slots: [1, 1, 0, 0] } });
+    const ouvertures: boolean[] = [];
+    const stop = banc.subscribe((s, p) => { if (!!s.merchant !== !!p.merchant) ouvertures.push(!!s.merchant); });
+    const refus: string[] = [];
+    const issue = appliquerLIntentionDUnSiege(g, 1, 'suivreLePlanDuHeros', ['a1'], (x) => refus.push(x));
+    stop();
+    expect(issue).toBe('appliquee');
+    expect(ouvertures, 'l’étal ne s’ouvre jamais').toEqual([]);
+    expect(g().merchantStocks[ETAL], 'aucun stock tiré ni persisté').toBeUndefined();
+    expect(unites('a1')).toBe(0);
+    expect(heros('a1').xp, 'ses PX se dépensent').toBeLessThan(1000);
+  });
+
+  it('un siège MJ présent : le tirage de l’étal pose son jet, le canal le dit, rien d’acheté', () => {
+    ouvrir(1000, false);
+    banc.setState((s) => ({ net: { ...s.net, gmSeat: 2 } }));
+    const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
+    expect(refus).toBe(t('plan.refus.tirageEnAttente'));
+    expect(g().pendingCascade, 'la cascade du tirage attend').not.toBeNull();
+    expect(unites('a1')).toBe(0);
+  });
+
+  it('le héros que le choix du payeur refuse ne fait payer personne d’autre', () => {
+    ouvrir(1000, false);
+    g().recruterLeHeros(engage('h0'));
+    stockTire();
+    banc.setState((s) => ecrireActeur(s, ['a1', 'h0'], (h) => withBourseMoney(h, { gold: h.id === 'h0' ? 100 : 0, silver: 0, brass: 0 }, idsDeTest)));
+    const bourseH0 = bourse('h0');
+    const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
+    expect(refus).toMatch(nomDe(heros('a1')));
+    expect(refus).not.toBe(t('plan.achatSansEffet', { name: nomDe(heros('a1')) }));
+    expect(bourse('h0'), 'la bourse de h0 est intacte').toBe(bourseH0);
+    expect([unites('a1'), unites('h0')]).toEqual([0, 0]);
     expect(g().merchant).toBeNull();
   });
 });
