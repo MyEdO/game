@@ -855,12 +855,7 @@ export type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
 /** Les familles de kit 3D de toit, une par modèle `toit--<famille>` (`kitDeToitSchema`, `kit` d'une couverture). */
 export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
-/** LES types de bâtiment (#1715) — empreinte et couverture par défaut à la pose, ornements d'identité
- *  émis en billboard. Binding muté EN PLACE par `setDataset` (`data/overrides.ts`) : la façade
- *  `src/noyau/monde/buildings` le lit VIVANT. */
-/** L'ENTRÉE de `buildings.json` et l'ornement d'identité qu'elle porte (`features`). */
-export type BuildingDef = EntreeDe<typeof buildingsDef>;
-export type BuildingFeature = NonNullable<BuildingDef['features']>[number];
+/** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
 
 /**
