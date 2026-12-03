@@ -132,5 +132,26 @@ export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?
   return place ? compagnieParId(s, compagnieDeLaPlace(s, place))?.faction : c.faction;
 }
 
+/** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon celle de la place
+ *  (`placeDuHeros`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 */
+export function compagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'possessions'>, id: string): Compagnie | undefined {
+  const tenante = (c: Compagnie | undefined) => (c?.pilotage ? c : undefined);
+  const place = placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+  return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeLaPlace(s, place))));
+}
+
+/** La première compagnie tenue par l'IA (`compagnieTenante`) qui tient l'un des `ids`. MyEdO/game#5214 */
+export function premiereCompagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'possessions'>, ids: readonly (string | undefined)[]): Compagnie | undefined {
+  for (const id of ids) {
+    const tenante = id === undefined ? undefined : compagnieTenante(s, id);
+    if (tenante) return tenante;
+  }
+  return undefined;
+}
+
+/** Le refus d'un geste humain sur ce que tient la compagnie `tenante` de l'IA ; `null` sans elle. MyEdO/game#5214 */
+export const refusDeLaTenue = (tenante: Compagnie | undefined): string | null =>
+  (tenante ? t('compagnie.tenueParLIA', { compagnie: tenante.label }) : null);
+
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
 export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;

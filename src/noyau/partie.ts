@@ -38,7 +38,7 @@ import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
-import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
@@ -378,13 +378,15 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return refus === undefined ? resultat : { ...resultat, refus };
     },
     installerLeReserviste: (id, logement) => agirSurUnLieuDeReserve('installerLeReserviste',
-      () => installerLeReserviste(get, set, id, logement, 'toutes')),
+      (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id])) ?? installerLeReserviste(get, set, id, logement, 'toutes')),
     transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
-      (s) => transfererLeReserviste(s, set, id, compagnie, true)),
+      (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id, compagnie])) ?? transfererLeReserviste(s, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {
       let refus: string | null = null;
       const resultat = appeler('renvoyerLesHeros', () => {
-        refus = detientLAutoriteDuJeu(get()) ? renvoyerLesHeros(get, set, ids, portee) : t('coop.intentRefused');
+        refus = detientLAutoriteDuJeu(get())
+          ? refusDeLaTenue(premiereCompagnieTenante(get(), ids)) ?? renvoyerLesHeros(get, set, ids, portee)
+          : t('coop.intentRefused');
         return refus ? 'refusee' : 'appliquee';
       });
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
