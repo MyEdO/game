@@ -20,7 +20,7 @@ import { conditionLockCtx } from './actorView';
 import { tickRound, type Duration } from './duration';
 import { conditionIds, conditionLabel, findConditionById, findPsychologyById, findSpellById, refLabel, skills } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { indexParId } from '../data/versionDataset';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -1189,13 +1189,13 @@ export function bleedDeathRoll(c: Combatant, rng: RNG): { died: boolean; log: En
  *  (`ldb`) ou hors PNJ à Talent Chanceux (`aa`) ; 'tous' = tout PNJ ; 'off' = personne. Jamais un objet
  *  inanimé : AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
  *  `isOutOfAction`, `endState` et la résolution de Blessure critique). */
-export function usesSuddenDeath(c: Combatant): boolean {
+export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
-  const mode = rule('combat-mort-subite');
+  const mode = regle('combat-mort-subite', cat);
   if (mode === 'off') return false;
   if (mode === 'tous') return true;
-  return rule('combat-aa-blessures') === 'aa' ? !hasTalent(c, 'chanceux') : !c.important; // AA 07 l.67 ; LDB 18 l.46
+  return regle('combat-aa-blessures', cat) === 'aa' ? !hasTalent(c, 'chanceux', cat) : !c.important; // AA 07 l.67 ; LDB 18 l.46
 }
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En

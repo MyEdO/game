@@ -1,11 +1,10 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { maybeOpenDefense, openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -44,7 +43,7 @@ function duel(seed: number, gmSeat?: number) {
 
 describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
   beforeEach(() => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     banc.setState({ battle: null, pendingAttack: null });
   });
 

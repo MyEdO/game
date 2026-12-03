@@ -1,8 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult, resolveCritSeverity, critSeverityDecl, critSeverityInSeam, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combatFlow';
-import { setRule } from '../engine/policy';
 import { stepInteraction, rollTableStep, tableSpec, tableStepDef } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -10,7 +9,7 @@ import { makeRNG, d100 } from '../engine/dice';
 import { resolveCritique, critTableRows } from '../engine/critical';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { critiqueTable, critTableKeyFor } from '../data/criticals';
-import { sousLeDe } from '../data/deDeLaTable.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { findTableEntry } from '../engine/tables';
 import { createHero } from '../engine/character';
 import { setDesFixes, desFixes } from '../engine/fixedDie';
@@ -107,12 +106,31 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(resolveCritique('ldb', H, 'corps', battleRng(), { overkill: petit, forcedRoll: 7 }).roll).toBe(1);
   });
 
-  it('déclaration : le dé de l’étape est le `die` du tableau de la Localisation, lu VIVANT (LDB 18 l.53 ; #1667)', () => {
-    const { H } = startFight();
-    expect(tableSpec(critSeverityDecl(H, 'corps', 0))).toEqual({ n: 1, sides: 100 });
-    sousLeDe('criticalsCorps', { n: 2, sides: 10 }, () => {
-      expect(tableSpec(critSeverityDecl(H, 'corps', 0)), 'le dé suit la donnée').toEqual({ n: 2, sides: 10 });
+  it('le dé, la ligne affichée et la blessure appliquée suivent le catalogue de la partie (LDB 18 l.53 ; #1667)', () => {
+    const { H, E } = startFight();
+    const base = banc.getState().catalogue;
+    const livre = livreDe(base);
+    const die = { n: 2, sides: 50 };
+    const corps = base['criticals.json']!.find((doc) => doc.jeu === 'ldb' && doc.localisation === 'corps')!;
+    const entree = { ...findTableEntry(critTableRows('ldb', 'corps', base), 5), id: 'critique-fixture', label: 'Blessure de fixture' };
+    const catalogue = catalogueDeTest({
+      ...livre,
+      'criticals.json': base['criticals.json']!.map((doc) => doc !== corps ? doc : {
+        ...doc, die, entries: doc.entries.map((row) => row.min === entree.min ? entree : row),
+      }),
     });
+    banc.recomposer(catalogue);
+    setDesFixes(true);
+    expect(applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'))).toBe(MAIN_RENDUE);
+    const step = banc.getState().pendingCascade!.participants[0];
+    expect(tableSpec(step.table!, catalogue)).toEqual(die);
+    expect(tableSpec(step.table!, base)).toEqual({ n: 1, sides: 100 });
+    banc.getState().jetImposerLeResultat('cascadeTirage', 5, step.id);
+    const posee = banc.getState().pendingCascade!.participants[0];
+    expect(posee.table!.result).toMatchObject({ roll: 5, id: entree.id, lines: [entree.label] });
+    banc.getState().jetValider('cascade');
+    const victime = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
+    expect(lastCrit(victime)).toBe(entree.id);
   });
 
   it('SONDE DIFFÉRENTIELLE (option ÉTEINTE) : même ligne ET même flux RNG que le tirage moteur d’avant', () => {
@@ -250,7 +268,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
   it('variante AUX ARMES : aucune fenêtre ni déclaration LDB — la sévérité reste au résolveur AA (#974)', () => {
     const { H, E } = startFight();
     setDesFixes(true);
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     // Le prédicat de seam est celui de la bifurcation moteur : AA seul hors Sauvagerie.
     expect(critSeverityInSeam(false)).toBe(false);
     expect(critSeverityInSeam(true)).toBe(true); // Sauvagerie → tables LDB (l'Atout ne coexiste pas avec AA)

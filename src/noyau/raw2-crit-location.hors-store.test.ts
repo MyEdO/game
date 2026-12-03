@@ -2,11 +2,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyCriticalToTarget } from './combatFlow';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { locationLabel, type Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
-import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -54,7 +53,7 @@ describe('applyCriticalToTarget — libellé de localisation adapté à la forme
 });
 describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! » sous (B) (LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1)", () => {
   beforeEach(() => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     banc.setState({ battle: null, pendingAttack: null });
   });
 

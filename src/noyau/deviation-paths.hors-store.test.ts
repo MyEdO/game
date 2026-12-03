@@ -7,7 +7,7 @@
  * lit sur la pièce, comme en mêlée (LDB 63 l.13 ; #1595 c.6232294713).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import type { CombatEventCtx } from './combatEvents';
 import { hasCondition, COND } from '../engine/conditions';
@@ -17,7 +17,7 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { critWoundLocation, critTableRows, critTableKeyFor } from '../engine/critical';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
-import { resetRule, setRule } from '../engine/policy';
+import { setRule } from '../engine/policy';
 import { locationLabel, type Combatant, type HitLocation, type Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
@@ -434,7 +434,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
 describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18 l.53, l.55 ; #1595 c.6226467544)", () => {
   const GRAINE = 5;
   const jet: CastResult = { cast: true, roll: 44, target: 60, sl: 2, isCritical: false, isFumble: false };
-  beforeEach(() => { setRule('combat-aa-blessures', 'aa'); seedBattleRng(GRAINE); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })); seedBattleRng(GRAINE); });
 
   /** Le Projectile sur une cible hors Mort subite (AA 07 l.67), un témoin garde le combat ouvert. */
   function projectile(over: Partial<Combatant>, critique: boolean): { touche: HitLocation; journal: string[] } {
@@ -465,7 +465,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
 
   for (const jeu of ['ldb', 'aa'] as const) {
     it(`'${jeu}', Personnage debout, Incantation critique : le Critique tombe à la Localisation relancée (LDB 46 l.30 ; #1595 c.6229735418)`, () => {
-      if (jeu === 'ldb') resetRule('combat-aa-blessures');
+      if (jeu === 'ldb') banc.recomposer(catalogueDuBanc());
       const relancee = critWoundLocation(makeRNG(GRAINE), 'humanoide');
       const { touche, journal } = projectile({}, true);
       expect(relancee, 'la graine sépare les deux Localisations').not.toBe(touche);
@@ -486,7 +486,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
 
   // LDB 18 l.53, l.55 ; LDB 63 l.30 ; #1595 c.6226467544.
   it('Déviation subie : la Localisation relancée est celle de la naissance, relue au recompte sans re-tirage', () => {
-    resetRule('combat-aa-blessures');
+    banc.recomposer(catalogueDuBanc());
     const graine = 4;
     seedBattleRng(graine);
     const des = makeRNG(graine);

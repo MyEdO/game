@@ -3,6 +3,7 @@ import { applyCriticalToTarget } from './combatFlow';
 import { resolveCritique } from '../engine/critical';
 import { inDeathCondition } from '../engine/conditions';
 import { setRule, resetRule } from '../engine/policy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cannotWieldTwoHanded } from '../engine/trauma';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
@@ -27,7 +28,8 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
 
 const noop = () => {};
 /** Lecture d'état minimale : hors bataille, horloge à 0 (les tests qui la sollicitent fournissent la leur). */
-const getStub = (() => ({ battle: undefined, party: [], gameTime: 0 })) as never;
+const etatStub = () => ({ battle: undefined, party: [], gameTime: 0, catalogue: catalogueDuProcessus() });
+const getStub = etatStub as never;
 
 describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)', () => {
   afterEach(() => resetRule('combat-aa-blessures'));
@@ -96,7 +98,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     const crit = resolveCritique('aa', target, 'tete', seq(78), { overkill: 0 }); // 76-80 → Commotion cérébrale
     expect(crit.label).toBe('Commotion cérébrale');
     const NOW = 5000; // horloge de jeu à un instant NON NUL (mid-partie) — le bug : ctx.now absent → 0
-    const get = (() => ({ gameTime: NOW })) as never;
+    const get = (() => ({ gameTime: NOW, catalogue: catalogueDuProcessus() })) as never;
     applyCriticalToTarget(target, 'tete', 0, [], noop, { prerolled: crit, get });
     const extenue = target.conditions.find((c) => c.id === 'extenue');
     expect(extenue).toBeTruthy();
@@ -120,7 +122,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     recomputeLoadout(target);
     const crit = resolveCritique('aa', target, 'brasD', seq(5), { overkill: 0 }); // 01-10 → Choc au poignet (trivial, op disarm)
     // L'Épée tombe au sol (`crochetDuSol`) : la lecture d'état fournit la fabrique d'ids du décor qui la montre.
-    const getAvecFabrique = (() => ({ battle: undefined, party: [], gameTime: 0, forgerUnId: () => 'depot-1' })) as never;
+    const getAvecFabrique = (() => ({ ...etatStub(), forgerUnId: () => 'depot-1' })) as never;
     applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getAvecFabrique });
     expect(target.loadouts![0].main).toBeUndefined(); // brasD → main → l'Épée est lâchée
   });
