@@ -64,7 +64,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
   const graine = prendreUneGraine(e);
   const brouillon = brouillonDeLaRecrue(graine, p.id, espece, identite, estUtile);
   const apercu = lireLaRecrue(brouillon, graine);
-  const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e));
+  const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e), e.etat.catalogue);
   const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));
   for (const id of munitions) if (!apercu.items?.some((i) => i.trappingId === id) && !dotations.some((d) => d.ref.id === id)) {
     const connu = idDObjet(id);
