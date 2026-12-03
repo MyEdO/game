@@ -1,8 +1,8 @@
 // Construit la page web d'un projet pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout
-// ce qu'elle tire du dépôt), `jeu.js` (l'entrée de la page), qui importe la façade par `./noyau.js`, la page
-// `index.html`, sa feuille `jeu.css` (les `feuilles` recollées dans l'ordre de la cascade), le kit commun (`hotes/kit` :
-// `kit.css` et ses polices, sous `polices/`) et la page de recette `recette.html`. Lu par l'exception `outillage` de la
-// ligne de `COUCHES` du projet. #5582
+// module du dépôt qu'elle tire, une seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe
+// la façade et ces modules par `./noyau.js`, la page `index.html`, sa feuille `jeu.css` (les `feuilles` recollées dans
+// l'ordre de la cascade), le kit commun (`hotes/kit` : `kit.css` et ses polices, sous `polices/`) et la page de recette
+// `recette.html`. Lu par l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
 import { build } from 'vite';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,33 +18,23 @@ const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
  */
 export async function construireUnePage({ racine, sortie, facade, entree, feuilles }) {
   mkdirSync(sortie, { recursive: true });
-  const laFacade = join(racine, facade);
-  /** Le paquet ESM `fichier` de l'entrée `module`, minifié pour le navigateur, sans configuration ni dossier public. */
-  const paquet = (module, fichier, options = {}) => build({
+  // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
+  await build({
     root: racine,
     configFile: false,
     publicDir: false,
     logLevel: 'warn',
-    ...options,
+    // La page est le point d'entrée de son module (`import.meta.main`).
+    define: { 'import.meta.main': 'true' },
     build: {
-      lib: { entry: module, formats: ['es'], fileName: () => fichier },
+      lib: { entry: { noyau: join(racine, facade), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
+      rolldownOptions: { preserveEntrySignatures: 'allow-extension' },
       outDir: sortie,
       emptyOutDir: false,
       target: 'es2022',
       minify: true,
       reportCompressedSize: false,
     },
-  });
-
-  await paquet(laFacade, 'noyau.js');
-  await paquet(join(racine, entree), 'jeu.js', {
-    // La page est le point d'entrée de son module (`import.meta.main`).
-    define: { 'import.meta.main': 'true' },
-    // La façade du noyau reste à `noyau.js`, que la page charge à côté.
-    plugins: [{ name: 'facade-du-noyau', enforce: 'pre', async resolveId(source, importeur) {
-      const vise = await this.resolve(source, importeur, { skipSelf: true });
-      return vise?.id === laFacade ? { id: './noyau.js', external: true } : null;
-    } }],
   });
   writeFileSync(join(sortie, 'jeu.css'), feuilles.map((f) => readFileSync(join(racine, f), 'utf8')).join('\n'));
   const html = readFileSync(join(racine, 'index.html'), 'utf8');
