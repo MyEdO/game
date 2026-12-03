@@ -1025,7 +1025,12 @@ static func echelle_de_motif_etire(etirement: Vector3, metres_par_case: float) -
 ## Le point d'un plan de `taille` pixels où se pose un point placé en (`x`, `y`) de son cadre (0..1 sur chaque axe),
 ## la marge du plan autour.
 static func point_du_plan(taille: Vector2, x: float, y: float) -> Vector2:
-	return Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) + Vector2(x, y) * (taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0)
+	return Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) + Vector2(x, y) * taille_du_cadre_du_plan(taille)
+
+
+## La taille du cadre 0..1 d'un plan de `taille` pixels : le plan sans sa marge.
+static func taille_du_cadre_du_plan(taille: Vector2) -> Vector2:
+	return taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0
 
 
 ## Le côté du symbole d'un point d'un plan large de `largeur_du_plan` pixels : large de la fraction `symbole` de la
@@ -1044,6 +1049,11 @@ static func rayon_du_symbole(largeur_du_plan: float, symbole: float, largeur_du_
 ## Le coin du rectangle de `largeur` sur `hauteur` pixels centré en `centre`.
 static func coin_du_centre(centre: Vector2, largeur: float, hauteur: float) -> Vector2:
 	return centre - Vector2(largeur, hauteur) / 2.0
+
+
+## La taille d'une pose du décor d'un plan : le côté `cote` de son symbole (`cote_du_symbole`) à son `echelle`.
+static func taille_de_la_pose(cote: Vector2, echelle: float) -> Vector2:
+	return cote * echelle
 
 
 ## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan`, en
