@@ -20,11 +20,18 @@ export const ID_DE_LA_COMPAGNIE_DU_GROUPE: IdDeCompagnie = 'compagnie-du-groupe'
 /** Ce qu'une lecture des compagnies lit de l'état. */
 export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
 
-/** La compagnie qui tient le camp adverse d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
+/** Une compagnie engagée dans un camp d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
  *  engage. #5252, D3 de #5199 */
 export interface AdversaireDuCombat {
   compagnie: IdDeCompagnie;
   membres: readonly IdDeHerosPlace[];
+}
+
+/** Les camps de compagnies d'une rencontre à `adversaire` (`lancerLeCombat`) : `groupe`, les compagnies du camp du groupe,
+ *  absent quand ce camp est le groupe engagé (`party`) ; `adverses`, celles du camp adverse. MyEdO/game#5753 */
+export interface CampsDeLaRencontre {
+  groupe?: readonly AdversaireDuCombat[];
+  adverses: readonly AdversaireDuCombat[];
 }
 
 /** La compagnie d'id `id` de `s`. */
@@ -65,10 +72,19 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
-/** Le patch qui pose `position` à la compagnie du groupe, seule changée : l'écriture unique de la position du groupe.
- *  MyEdO/game#5474 */
-export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, position })) });
+/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée : l'écriture unique
+ *  de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 */
+export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, position })) });
+
+/** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
+ *  MyEdO/game#5753 */
+export const compagnieDeLOp = (o: { compagnie?: { id: IdDeCompagnie } }, s: Pick<Jeu, 'compagnieDuGroupe'>): IdDeCompagnie =>
+  o.compagnie?.id ?? s.compagnieDuGroupe;
+
+/** Le refus d'une op du monde qui désigne la compagnie `id`, que la partie n'a pas ; `null` : elle l'a. MyEdO/game#5753 */
+export const refusDeLaCompagnieDeLOp = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): string | null =>
+  (compagnieParId(s, id) ? null : t('op.compagnieInconnue', { compagnie: id }));
 
 /** MyEdO/game#5251 */
 export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {

@@ -65,6 +65,7 @@ const HORS_SAVE = {
   tientUneReserve: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   richesseDeDepartDeCompagnie: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   profilsDeCompagnie: 'déclarés par le jeu, posés par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  reglageDuTour: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -246,12 +247,43 @@ const lieuxDuMembreSchema = z.object({
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
+/** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
+const tourDeCampagneSchema = z.strictObject({
+  numero: z.int().positive(),
+  debut: z.number(),
+  graine: z.int().nonnegative(),
+  ordres: z.record(z.string(), z.union([
+    z.strictObject({ verbe: z.literal('tenir') }),
+    z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema }),
+  ])),
+  trajets: z.record(z.string(), z.strictObject({ route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, arrivee: z.number() })),
+  rencontres: z.array(z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]) })),
+}).nullable();
+
+/** Le tour de campagne de `data` est-il refusé : sa forme (`tourDeCampagneSchema`), une compagnie qu'il nomme (ordre,
+ *  trajet, camp d'une rencontre) absente de la save, ou un lieu qu'il nomme qui ne désigne aucun nœud de la carte de l'état
+ *  (`resolu`) ? MyEdO/game#5753 */
+function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
+  const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
+  if (!lu.success) return true;
+  if (!lu.data) return false;
+  const { ordres, trajets, rencontres } = lu.data;
+  const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
+  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
+  const lieux = [
+    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : [])),
+    ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
+    ...rencontres.map((r) => r.lieu),
+  ];
+  return !nommees.every((id) => compagnies.has(id)) || !lieux.every(resolu);
+}
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), une faction d'une compagnie, d'un
- *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), ou une entité qu'une instance de scène
- *  réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), le tour de campagne (`tourRefuse`), ou une
+ *  entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -264,7 +296,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat))) return true;
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if (compagnie.position && !resolu(compagnie.position)) return true;
     for (const membre of compagnie.reserve) {

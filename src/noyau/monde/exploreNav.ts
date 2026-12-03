@@ -11,6 +11,8 @@ import { chebyshev } from '../../engine/grid';
 import { maxJumpTiles, slowestMovement } from '../../engine/movement';
 import { niMortNiATerre } from './combatants';
 import type { Combatant } from '../../engine/types';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 
 /** Case adjacente (8-voisins) libre et ATTEIGNABLE la plus proche d'une cible, pour le move-to-interact
@@ -54,7 +56,7 @@ export function aPorteeDe(pos: Pt, ent: SceneEntity): boolean {
  *  `null` = aucune marche : interaction sur place (on est déjà à côté), badaud déjà adjacent, ou aucune
  *  case adjacente atteignable. Pour un déplacement simple on renvoie la case telle quelle — le filtrage
  *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). */
-export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt): Pt | null {
+export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   const tz = tile.z ?? 0;
   // Plusieurs entités tiennent dans une case : celle qui arrête la marche (utilisable, personnage ou décor qui occupe).
   // On ne marche jamais SUR un personnage ni sur un décor qui OCCUPE sa case : on s'approche d'une case
@@ -66,7 +68,7 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt): Pt | null {
   // L'ABORD se décide sur l'OFFRE qui EXISTE, drapeaux non comptabilisés : on s'approche d'un coffre
   // qu'on a déjà vidé comme on s'en approchait avant — c'est le geste, arrivé, qui dit qu'il est vide.
   const occupe = entityBlockedAt(sc, tile.x, tile.y, tz);
-  const ent = entitesEnCaseEtage(sc, tile.x, tile.y, tz).find((e) => estUtilisable(sc, e) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
+  const ent = entitesEnCaseEtage(sc, tile.x, tile.y, tz).find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
   if (ent) {
     if (aPorteeDe(partyPos, ent)) return null; // déjà à portée → interaction/échange/badaud sur place
     return adjacentWalkable(sc, ent.pos, partyPos);
@@ -130,9 +132,10 @@ export function exploreSeatPlan(
   scene: Scene,
   propId: string,
   chemins: CheminsDepuis,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { slotId: string; approach: Pt; path: Pt[] } | null {
   const partyPos = chemins.depart;
-  const libres = seatSlotsOf(scene, propId).filter((s) => !scene.seatAssignments?.[propId]?.[s.slotId]);
+  const libres = seatSlotsOf(scene, propId, cat).filter((s) => !scene.seatAssignments?.[propId]?.[s.slotId]);
   // La place SOUS LES PIEDS prime sur l'ordre du catalogue — c'est celle que `interagirAvecLEntite` prendra
   // (il n'accepte que le slot dont l'abord est exactement `partyPos`) : diverger ici ferait planifier
   // une marche vers une place que le geste refuserait à l'arrivée.
@@ -149,6 +152,7 @@ export function exploreMovePlan(
   scene: Scene,
   tile: Pt,
   chemins: CheminsDepuis,
+  cat: Catalogue = catalogueDuProcessus(),
 ): ExploreMovePlan | null {
   const partyPos = chemins.depart;
   // MEUBLE À PLACES : on rejoint l'ABORD d'une place libre plutôt qu'une case « à côté ». Ici, et pas
@@ -159,12 +163,12 @@ export function exploreMovePlan(
   // porte une fouille se rejoint encore par une case adjacente.
   // ...et seulement si l'auteur a ACTIVÉ l'instance (`placesJouables`, #1687) : la destination du
   // clic est une lecture d'INTERACTION, comme le halo et le curseur.
-  const meuble = entitesEnCaseEtage(scene, tile.x, tile.y, tile.z ?? 0).find((e) => e.kind === 'prop' && placesJouables(scene, e.id).length);
+  const meuble = entitesEnCaseEtage(scene, tile.x, tile.y, tile.z ?? 0).find((e) => e.kind === 'prop' && placesJouables(scene, e.id, cat).length);
   if (meuble) {
-    const place = exploreSeatPlan(scene, meuble.id, chemins);
+    const place = exploreSeatPlan(scene, meuble.id, chemins, cat);
     if (place && place.path.length >= 2) return { dest: place.approach, path: place.path };
   }
-  const dest = exploreMoveDest(scene, partyPos, tile);
+  const dest = exploreMoveDest(scene, partyPos, tile, cat);
   if (!dest) return null;
   const path = chemins.vers(dest);
   if (!path || path.length < 2) return null;

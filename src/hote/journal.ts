@@ -6,7 +6,7 @@ import {
   CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -43,6 +43,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'critique': return texteDuCritique(e.critique);
     case 'critiqueDeNavire': return texteDuCritiqueDeNavire(e.critique);
     case 'critiqueDeStructure': return texteDuCritiqueDeStructure(e.critique);
+    case 'tour': return texteDuTour(e.fait);
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
     case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
@@ -51,6 +52,20 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       roll: e.roll,
       total: e.unite ? `${e.total} ${e.unite}` : e.total,
     });
+  }
+}
+
+/** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
+function texteDuTour(f: FaitDuTour): string {
+  const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
+  switch (f.genre) {
+    case 'ordre': return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
+    case 'depart': return t('tour.journal.depart', { compagnie: f.compagnie.nom, lieu: f.vers.nom });
+    case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
+    case 'rencontre': return t('tour.journal.rencontre', { lieu: f.lieu.nom, camp: noms(f.camps[0]), adverse: noms(f.camps[1]) });
+    case 'issue': return f.vainqueurs ? t('tour.journal.victoire', { lieu: f.lieu.nom, camp: noms(f.vainqueurs) }) : t('tour.journal.impasse', { lieu: f.lieu.nom });
+    case 'prise': return t('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
+    case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
   }
 }
 
@@ -350,7 +365,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': return 'neutre';
   }
 }
 

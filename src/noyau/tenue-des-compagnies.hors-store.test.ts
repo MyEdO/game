@@ -145,7 +145,7 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
   it('combat contre la compagnie pilotée, sous un MJ : le membre tenu est conduit par l’IA, son jet surfacé à personne', () => {
     const { banc, g, bande, membre } = bandeRecrutee();
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: 1 } });
-    entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', adversaire: { compagnie: bande, membres: [membre.id] } } });
+    entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', camps: { adverses: [{ compagnie: bande, membres: [membre.id] }] } } });
     const enCombat = g().battle?.combatants.find((c) => c.id === membre.id);
     expect([enCombat?.kind, compagnieParId(g(), bande)?.pilotage !== undefined]).toEqual(['ennemi', true]);
     expect([aiDriven(g(), enCombat!), jetSurfaced(g(), enCombat!)]).toEqual([true, false]);
