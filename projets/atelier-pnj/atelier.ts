@@ -106,7 +106,15 @@ export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string
 export const libelleDe = (cle: 'careers' | 'species' | 'spells' | 'mutations' | 'trappings' | 'skills' | 'talents' | 'traits' | 'creatures' | 'books', id: string): string => entreeDe(cle, id, CATALOGUE)?.label ?? id;
 
 /** L'entrée `id` est-elle au catalogue, dans la collection `cle` ? */
-export const auCatalogue = (cle: 'creatures' | 'skills' | 'talents' | 'traits' | 'spells' | 'mutations' | 'trappings', id: string): boolean => entreeDe(cle, id, CATALOGUE) !== undefined;
+export const auCatalogue = (cle: 'creatures' | 'skills' | 'talents' | 'traits' | 'spells' | 'mutations' | 'trappings' | 'species', id: string): boolean => entreeDe(cle, id, CATALOGUE) !== undefined;
+
+/** La spécialisation `texte` de l'entrée `id` (Compétence, Talent, ou argument d'un Trait) : l'id de la spécialisation
+ *  que son catalogue liste sous ce libellé, sinon `texte` tel quel. */
+export function specParLibelle(cle: 'skills' | 'talents' | 'traits', id: string, texte: string): string {
+  const specs = (entreeDe(cle, id, CATALOGUE) as { specs?: readonly { id: string; label?: string }[] } | undefined)?.specs ?? [];
+  const lisible = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  return specs.find((x) => x.id === texte || (x.label !== undefined && lisible(x.label) === lisible(texte)))?.id ?? texte;
+}
 
 /** Le prix de la possession `id`, tel que le catalogue l'imprime, `undefined` s'il n'en imprime aucun. */
 export function prixDeLaPossession(id: string): { gold?: number; silver?: number; brass?: number } | undefined {
@@ -220,6 +228,9 @@ export const auStatbloc = (ent: SceneEntity, statblock: Statbloc): SceneEntity =
 /** La valeur de la Caractéristique `k` au profil `char`, 0 si elle n'est pas chiffrée. */
 const valeur = (char: Statbloc['char'], k: CharKey): number => char[k] ?? 0;
 
+/** La valeur de test de la Compétence `id` au profil `char`, à `avances` avances sur sa Caractéristique. */
+export const valeurDeLaCompetence = (char: Statbloc['char'], id: string, avances: number): number => valeur(char, caracteristiqueDeLaCompetence(id)) + avances;
+
 /** Le profil `char` où chaque Caractéristique chiffrée gagne ce que `plus` lui donne. */
 function augmente(char: Statbloc['char'], plus: Readonly<Partial<Record<CharKey, number>>>): Statbloc['char'] {
   const neuf = { ...char };
@@ -242,7 +253,7 @@ function aLaCompetence(sb: Statbloc, c: CompetenceDAide, avances: (actuelles: nu
   const skills = [...(sb.skills ?? [])];
   const i = skills.findIndex((s) => s.id === c.id && s.spec === c.spec);
   const actuelles = i >= 0 ? skills[i].value - valeur(sb.char, k) : undefined;
-  const value = valeur(sb.char, k) + avances(actuelles);
+  const value = valeurDeLaCompetence(sb.char, c.id, avances(actuelles));
   if (i >= 0) skills[i] = { ...skills[i], value };
   else skills.push({ id: c.id, ...(c.spec ? { spec: c.spec } : {}), value });
   return { ...sb, skills };
@@ -289,32 +300,53 @@ export const refusDesAides = (ent: SceneEntity): string | undefined =>
   ent.statblock || (ent.creature && !ent.carrieres) ? undefined
     : 'Les aides de création écrivent un statbloc : un PNJ de carrière ou façon PJ tire sa fiche de son parcours, qu’aucune aide ne réécrit.';
 
-/** `ent` où l'aide `aide` est appliquée à son statbloc, celui de son profil du bestiaire s'il n'en a pas, au Niveau
- *  `niveau` pour un modèle de carrière (5 avances par Niveau) ; ce que l'aide nomme hors du catalogue est rendu à part. */
-export function appliquerLAide(ent: SceneEntity, aide: Aide, niveau = 1): { ent: SceneEntity; horsCatalogue: readonly string[] } {
-  const depart = ent.statblock ? ent : auStatblocDuProfil(ent, ent.creature!.id);
-  let sb = depart.statblock!;
+/** Le statbloc de `ent` : le sien, sinon celui de son profil du bestiaire. */
+export const statblocDe = (ent: SceneEntity): Statbloc => ent.statblock ?? auStatblocDuProfil(ent, ent.creature!.id).statblock!;
+
+/** Les aides choisies pour un statbloc : au plus une de chaque sorte, par son id, le modèle de carrière à son Niveau. */
+export type AidesChoisies = Partial<Record<Aide['sorte'], { id: string; niveau: number }>>;
+
+/** `ent` au statbloc `base` où les aides `choisies` sont appliquées dans l'ordre de l'atelier d'origine (modèle de
+ *  carrière, renfort, rôle de bête) : chacune une fois, le modèle au Niveau `niveau` valant 5 avances par Niveau. Ses
+ *  possessions du catalogue et ses Traits facultatifs (`combat.optionals`) s'ajoutent à ceux de `ent` ; le modèle
+ *  appliqué est rendu pour ce qu'il nomme hors du statbloc. */
+export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: AidesChoisies): { ent: SceneEntity; modele?: Extract<Aide, { sorte: 'modele' }> } {
+  const choisie = <S extends Aide['sorte']>(sorte: S) => AIDES.find((a): a is Extract<Aide, { sorte: S }> => a.sorte === sorte && a.id === choisies[sorte]?.id);
   const avecTalents = (talents: readonly string[], fois: (id: string) => number) => {
     for (const id of talents) sb = auTalent(sb, id, fois(id));
   };
-  if (aide.sorte === 'modele') {
+  let sb = base;
+  let neuf: SceneEntity = { ...sansCorps(ent), statblock: sb, label: ent.label ?? base.label };
+  const modele = choisie('modele');
+  if (modele) {
+    const niveau = choisies.modele!.niveau;
     const avances = 5 * niveau;
-    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(aide.caracteristiques, () => avances)));
-    for (const c of aide.competences) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
-    const ici = auStatbloc(depart, sb);
-    avecTalents(aide.talents, (id) => Math.max(1, Math.min(niveau, maxiDuTalent(ici, id) ?? niveau)));
-    const inventaire = { ...depart.inventaire, ...portees(aide.possessions) };
-    return { ent: { ...auStatbloc(depart, sb), inventaire }, horsCatalogue: aide.horsCatalogue };
+    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(modele.caracteristiques, () => avances)));
+    for (const c of modele.competences) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
+    const ici = auStatbloc(neuf, sb);
+    avecTalents(modele.talents, (id) => Math.max(1, Math.min(niveau, maxiDuTalent(ici, id) ?? niveau)));
+    const deja = new Set((ent.combat?.optionals ?? []).flatMap((o) => ('id' in o ? [o.id] : [])));
+    const optionals = [...(ent.combat?.optionals ?? []), ...modele.traitsFacultatifs.filter((id) => !deja.has(id)).map((id) => ({ id }))];
+    neuf = auCombat({ ...neuf, inventaire: { ...ent.inventaire, ...portees(modele.possessions) } }, 'optionals', optionals.length ? optionals : undefined);
   }
-  if (aide.sorte === 'renfort') {
-    sb = auProfilGardantLesAvances(sb, augmente(sb.char, aide.profil));
-    if (aide.arme) sb = auTrait(sb, 'arme', aide.arme, false);
-    if (aide.armure) sb = auTrait(sb, 'armure', aide.armure, true);
-    for (const id of aide.traits ?? []) sb = auTrait(sb, id, undefined, true);
-    avecTalents(aide.talents ?? [], () => 1);
-    return { ent: auStatbloc(depart, sb), horsCatalogue: [] };
+  const renfort = choisie('renfort');
+  if (renfort) {
+    sb = auProfilGardantLesAvances(sb, augmente(sb.char, renfort.profil));
+    if (renfort.arme) sb = auTrait(sb, 'arme', renfort.arme, false);
+    if (renfort.armure) sb = auTrait(sb, 'armure', renfort.armure, true);
+    for (const id of renfort.traits ?? []) sb = auTrait(sb, id, undefined, true);
+    avecTalents(renfort.talents ?? [], () => 1);
   }
-  sb = aLaCompetence(sb, aide.competence, (a) => (a ?? 0) + 20);
-  avecTalents([aide.talent], (id) => maxiDuTalent(auStatbloc(depart, sb), id) ?? 1);
-  return { ent: auStatbloc(depart, sb), horsCatalogue: [] };
+  const role = choisie('role');
+  if (role) {
+    sb = aLaCompetence(sb, role.competence, (a) => (a ?? 0) + 20);
+    avecTalents([role.talent], (id) => maxiDuTalent(auStatbloc(neuf, sb), id) ?? 1);
+  }
+  return { ent: auStatbloc(neuf, sb), ...(modele ? { modele } : {}) };
+}
+
+/** `sb` où l'auteur ajoute l'entrée `id` à sa liste `sorte` : une Compétence à 0 avance, un Talent ou un Trait. */
+export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 'traits', id: string): Statbloc {
+  if (sorte === 'skills') return aLaCompetence(sb, { id }, (a) => a ?? 0);
+  return sorte === 'talents' ? { ...sb, talents: [...(sb.talents ?? []), { id }] } : { ...sb, traits: [...(sb.traits ?? []), { id }] };
 }

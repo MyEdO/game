@@ -7,15 +7,16 @@ import { z } from 'zod';
 import { RENFORTS, MODELES_DE_CARRIERE } from './aides';
 import {
   auCatalogue,
-  caracteristiqueDeLaCompetence,
   CHAR_KEYS,
   cheminLisible,
   fautesDuPersonnage,
   formatMoney,
   libelleDe,
   portees,
+  specParLibelle,
   type SceneEntity,
   type Statbloc,
+  valeurDeLaCompetence,
 } from './atelier';
 import { FORMAT, type PnjGarde } from './mesPnj';
 
@@ -85,6 +86,50 @@ const SORTS_V1: Readonly<Record<string, string>> = {
   'guide-spirit-walk': 'forme-spectrale',
 };
 
+/** Les libellés que l'atelier d'origine montrait pour ses Traits et sorts du guide de Frenchy absents du catalogue
+ *  commun, nommés au rapport de conversion. */
+const LIBELLES_V1: Readonly<Record<string, string>> = {
+  'guide-aura-de-dhar-nurgle': 'Aura de Dhar (Nurgle)',
+  'guide-charnier': 'Charnier',
+  'guide-aura-de-dhar-slaanesh': 'Aura de Dhar (Slaanesh)',
+  'guide-buoyant-passage': 'Poids Plume',
+  'guide-crack-s-call': 'Crevasse',
+  'guide-mantle-of-contagion': 'Contamination',
+  'guide-mark-of-the-horned-rat': 'Marque du Rat Cornu',
+  'guide-poisonous-pustule': 'Furoncle Infecté',
+  'guide-putrefy': 'Putréfaction',
+  'guide-rat-thrall': 'Rat Esclave',
+  'guide-skitterleap': 'Bond Furtif',
+  'guide-toxic-rain': 'Brume Acide',
+  'guide-warp-star-infusion': 'Shurikens Enchantés',
+  'guide-chaos-spawn': 'Rejeton de Slaanesh',
+  'guide-crush-the-weak': 'Haine du Faible',
+  'guide-cursed-caress': 'Décharge Cérébrale',
+  'guide-leer': 'Regard Lubrique',
+  'guide-snitch': 'Mouchard',
+  'guide-soporific-lull': 'Berceuse Soporifique',
+  'guide-beast-tongue': 'Langue des Gors',
+  'guide-tremor': 'Secousse Tellurique',
+  'guide-zone-of-sanctuary': 'Sanctuaire',
+  'guide-rhya-s-abundance': 'Abondance de Rhya',
+  'guide-rhya-s-taming': 'Dressage de Rhya',
+  'guide-bonesetter': 'Ramanchage',
+  'guide-fertilise': 'Fertilisation',
+  'guide-trankraft': 'Bouillon Revigorant',
+  'guide-lose-the-loot': 'Bon Débarras !',
+  'guide-poor-man-s-face': 'Aux Innocents les Mains Pleines !',
+  'guide-nature-s-repast': 'Bénédicité de Taal',
+  'guide-pax-of-taal': 'Trêve de Taal',
+  'guide-wilderness-way': 'Les Voies de la Nature',
+  'guide-cunnin-words': 'Douces Paroles',
+  'guide-itchy-nuisance': 'Démangeaison Agaçante',
+  'guide-the-great-green-spite': 'Malveillance Absolue',
+  'guide-bash-em-lads': 'Cogne-Fort',
+  'guide-mystic-mist': 'Brume Mystique',
+  'guide-favour-of-the-horned-rat': 'Faveur du Rat Cornu',
+  'guide-bonesnapper': 'Pierre de Souffrance',
+};
+
 /** Un nombre du profil v1, ou sa case vide. */
 const caseV1 = z.number().nullable();
 /** Un PNJ v1, tel que `build()` de l'atelier d'origine le garde ; les champs que la conversion ne lit pas passent. */
@@ -104,7 +149,8 @@ const pnjV1Schema = z.looseObject({
   sk: z.array(z.looseObject({ id: z.string(), spec: z.string().nullish(), adv: z.number() })),
   ta: z.array(z.looseObject({ id: z.string(), spec: z.string().nullish(), n: z.number().nullish() })),
   tr: z.array(z.looseObject({ id: z.string(), v: z.unknown(), arg: z.string().nullish(), r: z.number().nullish(), n: z.number().nullish() })),
-  it: z.array(z.looseObject({ i: z.string().optional(), t: z.string().optional(), c: z.string().optional() })),
+  origin: z.string().optional(),
+  it: z.array(z.looseObject({ i: z.string().optional(), t: z.string().optional(), c: z.string().optional(), nb: z.number().optional() })),
   sp: z.array(z.string()).optional(),
   mu: z.array(z.string()).optional(),
   app: z.boolean().optional(),
@@ -141,8 +187,44 @@ function bourseV1(v: PnjV1['purseV']): [number, number, number] | undefined {
 /** Le libellé d'une carrière v1 : un modèle de carrière (`tpl:<id>`) ou une carrière du catalogue. */
 const carriereV1 = (id: string): string => MODELES_DE_CARRIERE.find((m) => `tpl:${m.id}` === id)?.label ?? libelleDe('careers', id);
 
-/** Le PNJ v1 `v1`, au rang `rang` de son document, en PNJ de l'atelier, et ce qu'il perd. */
-function convertirUnPnj(v1: PnjV1, rang: number): { pnj: PnjGarde; pertes: string[] } {
+/** Le libellé que l'atelier d'origine montrait pour l'id `id` hors du catalogue : le sien, sinon l'id rendu lisible
+ *  comme il le faisait. */
+const libelleV1 = (id: string): string => LIBELLES_V1[id] ?? (id.replace(/\b([dl])-/g, '$1’').replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+
+/** Les listes d'un statbloc qu'un PNJ v1 remplit, et le nom de leurs entrées au rapport. */
+const LISTES = { skills: 'Compétence', talents: 'Talent', traits: 'Trait' } as const;
+/** Les champs d'une entrée de liste qu'un PNJ v1 écrit en libellé, et leur nom au rapport. */
+const CHAMPS = { spec: 'spécialisation « {v} » hors du catalogue, retirée', arg: 'argument « {v} » hors du catalogue, retiré' } as const;
+
+/** `ent` sans les champs des Compétences, Talents et Traits que le schéma refuse : la spécialisation ou l'argument d'une
+ *  entrée refusée retiré seul, l'entrée entière si elle reste refusée, chacun nommé dans `pertes` ; `undefined` si une faute
+ *  tombe ailleurs. */
+function sansLesChampsRefuses(ent: SceneEntity, pertes: string[]): SceneEntity | undefined {
+  let ici = ent;
+  for (let fautes = fautesDuPersonnage(ici); fautes.length; fautes = fautesDuPersonnage(ici)) {
+    const [racine, liste, rang, champ] = fautes[0].chemin;
+    if (racine !== 'statblock' || !(typeof liste === 'string' && liste in LISTES) || typeof rang !== 'number') return undefined;
+    const cle = liste as keyof typeof LISTES;
+    const entrees = [...(ici.statblock![cle] ?? [])] as Record<string, unknown>[];
+    const entree = entrees[rang];
+    const nom = `${LISTES[cle]} ${libelleDe(cle, String(entree.id))}`;
+    const fautif = (typeof champ === 'string' && champ in CHAMPS ? [champ as keyof typeof CHAMPS] : (Object.keys(CHAMPS) as (keyof typeof CHAMPS)[]))
+      .find((c) => entree[c] !== undefined);
+    if (fautif) {
+      const { [fautif]: retire, ...reste } = entree;
+      entrees[rang] = reste;
+      pertes.push(`${nom} : ${CHAMPS[fautif].replace('{v}', String(retire))}`);
+    } else {
+      entrees.splice(rang, 1);
+      pertes.push(`${nom} retiré (${fautes[0].message})`);
+    }
+    ici = { ...ici, statblock: { ...ici.statblock!, [cle]: entrees } as Statbloc };
+  }
+  return ici;
+}
+
+/** Le PNJ v1 `v1` en PNJ de l'atelier d'identifiant `id`, et ce qu'il perd. */
+function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[] } {
   const pertes: string[] = [];
   const base = v1.base ?? v1.ch;
   const renfort = RENFORTS.find((r) => r.id === v1.hero)?.profil ?? {};
@@ -152,41 +234,51 @@ function convertirUnPnj(v1: PnjV1, rang: number): { pnj: PnjGarde; pertes: strin
     const v = base[i + 1];
     if (v != null) char[k] = v + (v1.cadv?.[i + 1] ?? 0) + (renfort[k] ?? 0);
   });
-  if (v1.bAuto === false && base[11] != null) char.B = base[11];
+  if (!v1.bAuto && base[11] != null) char.B = base[11];
 
-  const garde = <T>(sorte: string, cle: Parameters<typeof auCatalogue>[0], id: string, x: T): T[] => {
-    if (auCatalogue(cle, id)) return [x];
-    pertes.push(`${sorte} « ${id} » hors du catalogue, retiré`);
+  const garde = <T>(sorte: string, cle: Parameters<typeof auCatalogue>[0], idV1: string, x: T): T[] => {
+    if (auCatalogue(cle, idV1)) return [x];
+    pertes.push(`${sorte} « ${libelleV1(idV1)} » hors du catalogue, retiré`);
     return [];
   };
+  /** La spécialisation v1 `spec` de l'entrée `idDe` : son id au catalogue, retrouvé par son libellé s'il en est un. */
+  const specV1 = (cle: 'skills' | 'talents' | 'traits', idDe: string, spec: string | null | undefined) => (spec ? specParLibelle(cle, idDe, spec) : undefined);
   const skills = v1.sk.flatMap((s) => garde('Compétence', 'skills', s.id, s)).map((s) => {
-    return { id: s.id, ...(s.spec ? { spec: s.spec } : {}), value: (char[caracteristiqueDeLaCompetence(s.id)] ?? 0) + s.adv };
+    const spec = specV1('skills', s.id, s.spec);
+    return { id: s.id, ...(spec ? { spec } : {}), value: valeurDeLaCompetence(char, s.id, s.adv) };
   });
-  const talents = v1.ta.flatMap((t) => garde('Talent', 'talents', t.id, t)).map((t) => ({ id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.n && t.n > 1 ? { times: t.n } : {}) }));
+  const talents = v1.ta.flatMap((t) => garde('Talent', 'talents', t.id, t)).map((t) => {
+    const spec = specV1('talents', t.id, t.spec);
+    return { id: t.id, ...(spec ? { spec } : {}), ...(t.n && t.n > 1 ? { times: t.n } : {}) };
+  });
   const traits = v1.tr.flatMap((t) => {
-    const id = idCommun('traits', TRAITS_V1, t.id, /^bno-/);
-    if (!id) {
-      pertes.push(`Trait « ${t.id} » hors du catalogue, retiré`);
+    const idTrait = idCommun('traits', TRAITS_V1, t.id, /^bno-/);
+    if (!idTrait) {
+      pertes.push(`Trait « ${libelleV1(t.id)} » hors du catalogue, retiré`);
       return [];
     }
-    if (t.v != null && typeof t.v !== 'number') pertes.push(`Indice non chiffré du Trait « ${id} » perdu`);
+    if (t.v != null && typeof t.v !== 'number') pertes.push(`Trait ${libelleDe('traits', idTrait)} : Indice non chiffré perdu`);
+    const arg = specV1('traits', idTrait, t.arg);
     return [{
-      id, ...(typeof t.v === 'number' ? { value: t.v } : {}),
-      ...(t.arg ? { arg: t.arg } : {}), ...(t.r != null ? { range: t.r } : {}), ...(t.n != null ? { count: t.n } : {}),
+      id: idTrait, ...(typeof t.v === 'number' ? { value: t.v } : {}),
+      ...(arg ? { arg } : {}), ...(t.r != null ? { range: t.r } : {}), ...(t.n != null ? { count: t.n } : {}),
     }];
   });
-  const sorts = (v1.sp ?? []).flatMap((id) => {
-    const commun = idCommun('spells', SORTS_V1, id);
-    if (!commun) pertes.push(`Sort « ${id} » hors du catalogue, retiré`);
+  const sorts = (v1.sp ?? []).flatMap((idV1) => {
+    const commun = idCommun('spells', SORTS_V1, idV1);
+    if (!commun) pertes.push(`Sort « ${libelleV1(idV1)} » hors du catalogue, retiré`);
     return commun ? [commun] : [];
   });
-  const mutations = (v1.mu ?? []).flatMap((id) => garde('Mutation', 'mutations', id, id));
+  const mutations = (v1.mu ?? []).flatMap((idV1) => garde('Mutation', 'mutations', idV1, idV1));
   const inventaire = v1.it.flatMap((x) => (x.i ? garde('Possession', 'trappings', x.i, x.i) : []));
+  for (const x of v1.it) if (x.i && x.nb && x.nb > 1 && auCatalogue('trappings', x.i)) pertes.push(`Possession « ${libelleDe('trappings', x.i)} » : ${x.nb} exemplaires, l’inventaire n’en porte qu’un`);
   const texte = v1.it.flatMap((x) => (x.t ? [x.t] : x.c ? [libelleDe('creatures', x.c)] : []));
+  const espece = v1.origin && auCatalogue('species', v1.origin) ? v1.origin : undefined;
+  if (v1.origin && !espece) pertes.push(`espèce « ${libelleV1(v1.origin)} » hors du catalogue, perdue`);
 
   const profil = v1.model && v1.model !== 'aucun' ? idCommun('creatures', PROFILS_V1, v1.model, /^(guide|bno)-\d+-/) : undefined;
-  if (v1.model && v1.model !== 'aucun' && !profil) pertes.push(`profil « ${v1.model} » sans profil commun : le statbloc prend le nom du PNJ`);
-  const nom = v1.nom?.trim() || (profil ? libelleDe('creatures', profil) : `PNJ v1 ${rang + 1}`);
+  if (v1.model && v1.model !== 'aucun' && !profil) pertes.push(`profil « ${libelleV1(v1.model.replace(/^(guide|bno)-\d+-/, ''))} » sans profil commun : le statbloc prend le nom du PNJ`);
+  const nom = v1.nom?.trim() || (profil ? libelleDe('creatures', profil) : `PNJ v1 ${id}`);
   const parcours = [...(v1.career ? [`${carriereV1(v1.career)} ${v1.level ?? 1}`] : []), ...(v1.next ?? []).map((x) => `${carriereV1(x.id)} ${x.n}`)];
   if (parcours.length) pertes.push(`parcours de carrière perdu (${parcours.join(', ')}) : le statbloc garde ses valeurs`);
 
@@ -194,12 +286,13 @@ function convertirUnPnj(v1: PnjV1, rang: number): { pnj: PnjGarde; pertes: strin
     type: 'statblock', label: profil ? libelleDe('creatures', profil) : nom, char,
     ...(traits.length ? { traits } : {}), ...(skills.length ? { skills } : {}), ...(talents.length ? { talents } : {}),
   };
+  const apparence = { ...(espece ? { species: espece } : {}), ...(v1.genre ? { sex: v1.genre === 'f' ? 'F' as const : 'M' as const } : {}) };
   const entite: SceneEntity = {
-    id: `v1-${rang + 1}`, kind: 'personnage', pos: { x: 0, y: 0 }, label: nom, statblock,
+    id, kind: 'personnage', pos: { x: 0, y: 0 }, label: nom, statblock,
     ...(mutations.length ? { mutations } : {}),
     ...(sorts.length ? { combat: { spells: sorts } } : {}),
     ...(inventaire.length ? { inventaire: portees(inventaire) } : {}),
-    ...(v1.genre ? { appearance: { sex: v1.genre === 'f' ? 'F' : 'M' } } : {}),
+    ...(Object.keys(apparence).length ? { appearance: apparence } : {}),
   };
   const bourse = v1.purse ? bourseV1(v1.purseV) : undefined;
   const notes = [
@@ -212,9 +305,9 @@ function convertirUnPnj(v1: PnjV1, rang: number): { pnj: PnjGarde; pertes: strin
   return { pnj: { entite, ...(notes ? { notes } : {}), ...(v1.renc ? { rencontre: v1.renc } : {}) }, pertes };
 }
 
-/** L'export v1 `texte` converti : ses PNJ admis, chacun jugé comme à l'import, et le rapport de ce qui s'écarte ou se
- *  perd ; un texte qui n'est pas un export v1 est refusé entier. */
-export function convertirLExportV1(texte: string): Conversion | { erreur: string } {
+/** L'export v1 `texte` converti : ses PNJ admis, chacun jugé comme à l'import et d'un id hors de `pris`, et le rapport
+ *  de ce qui s'écarte ou se perd ; un texte qui n'est pas un export v1 est refusé entier. */
+export function convertirLExportV1(texte: string, pris: ReadonlySet<string> = new Set()): Conversion | { erreur: string } {
   let brut: unknown;
   try {
     brut = JSON.parse(texte);
@@ -224,14 +317,25 @@ export function convertirLExportV1(texte: string): Conversion | { erreur: string
   const doc = documentV1Schema.safeParse(brut);
   if (!doc.success) return { erreur: 'Ce fichier n’est pas un export de l’ancien atelier (version 1).' };
   const conversion: Conversion = { pnj: [], rapport: [] };
+  const ids = new Set(pris);
+  let rangLibre = 0;
+  /** Un id `v1-<n>` que ni `pris` ni la conversion ne tiennent. */
+  const idLibre = (): string => {
+    do rangLibre += 1; while (ids.has(`v1-${rangLibre}`));
+    ids.add(`v1-${rangLibre}`);
+    return `v1-${rangLibre}`;
+  };
   doc.data.pnj.forEach((x, i) => {
     const v1 = pnjV1Schema.safeParse(x);
     if (!v1.success) return void conversion.rapport.push(`PNJ ${i + 1} : illisible, écarté (${v1.error.issues[0].path.join(' › ')} : ${v1.error.issues[0].message})`);
-    const { pnj, pertes } = convertirUnPnj(v1.data, i);
+    const { pnj, pertes } = convertirUnPnj(v1.data, idLibre());
     const nom = pnj.entite.label!;
-    const fautes = fautesDuPersonnage(pnj.entite);
-    if (fautes.length) return void conversion.rapport.push(`${nom} : écarté, ${fautes.map((f) => `${cheminLisible(f.lieu)} : ${f.message}`).join(' ; ')}`);
-    conversion.pnj.push(pnj);
+    const entite = sansLesChampsRefuses(pnj.entite, pertes);
+    if (!entite) {
+      const fautes = fautesDuPersonnage(pnj.entite);
+      return void conversion.rapport.push(`${nom} : écarté, ${fautes.map((f) => `${cheminLisible(f.lieu)} : ${f.message}`).join(' ; ')}`);
+    }
+    conversion.pnj.push({ ...pnj, entite });
     if (pertes.length) conversion.rapport.push(`${nom} : ${pertes.join(' ; ')}`);
   });
   return conversion;

@@ -26,21 +26,17 @@ function maxi(ent: SceneEntity, id: string): number | undefined {
   const max = entreeDe('talents', id, cat)?.max;
   return typeof max === 'number' ? max : max && typeof max === 'object' ? bonus(ent, max.bonusOf) : undefined;
 }
-/** `sb` dont chaque Compétence garde ses avances quand son profil devient `char`. */
-const gardeLesAvances = (sb: Statbloc, char: Statbloc['char']): Statbloc => ({
-  ...sb, char, skills: sb.skills?.map((s) => ({ ...s, value: s.value - v(sb, caracteristiqueDeLaCompetence(s.id)) + (char[caracteristiqueDeLaCompetence(s.id)] ?? 0) })),
-});
-
-/** `sb` où le Talent `id` est pris `fois` fois au moins, à sa place s'il y est, ajouté sinon. */
-function auTalentAttendu(sb: Statbloc, id: string, fois: number): Statbloc {
-  const talents = [...(sb.talents ?? [])];
-  const i = talents.findIndex((x) => x.id === id && x.spec === undefined);
-  const times = Math.max(fois, i >= 0 ? talents[i].times ?? 1 : 1);
-  const talent = { id, ...(times > 1 ? { times } : {}) };
-  if (i >= 0) talents[i] = { ...talents[i], ...talent };
-  else talents.push(talent);
-  return { ...sb, talents };
-}
+/** Les avances de chaque Compétence de `sb` sur sa Caractéristique, par id et spécialisation. */
+const avances = (sb: Statbloc): Record<string, number> => {
+  const t: Record<string, number> = {};
+  for (const x of sb.skills ?? []) t[`${x.id}|${x.spec ?? ''}`] = x.value - v(sb, caracteristiqueDeLaCompetence(x.id));
+  return t;
+};
+/** Combien de fois `sb` prend le Talent `id` sans spécialisation, 0 s'il ne le prend pas. */
+const fois = (sb: Statbloc, id: string): number => {
+  const t = sb.talents?.find((x) => x.id === id && x.spec === undefined);
+  return t ? t.times ?? 1 : 0;
+};
 
 beforeEach(() => localStorage.clear());
 
@@ -71,76 +67,76 @@ describe('mode statbloc', () => {
     presser(racine, 'retirerDuStatbloc');
     sb = { ...sb, skills: sb.skills!.slice(1) };
     montreLaFiche(racine, auStatbloc(sb));
-    expect(ecrite(racine)).toEqual(auStatbloc(sb));
+    expect(ecrite(racine)).toEqual(auStatbloc(sb, 'pnj-1'));
   });
 });
 
 describe('aides de création', () => {
-  /** La page en statbloc du profil `arme`, l'aide `aide` appliquée au Niveau `niveau`. */
-  function applique(aide: Aide, niveau = 1): HTMLElement {
-    const racine = page();
-    choisir(racine, 'profil', arme.id);
+  /** L'aide `aide` choisie et appliquée sur la page `racine`, au Niveau `niveau` pour un modèle de carrière. */
+  function appliquer(racine: HTMLElement, aide: Aide, niveau = 1): void {
     choisir(racine, 'aide', `${aide.sorte}:${aide.id}`);
     if (aide.sorte === 'modele') choisir(racine, 'niveauDAide', String(niveau));
     presser(racine, 'appliquerAide');
+  }
+  /** La page sur le profil `arme`. */
+  function surLeProfil(): HTMLElement {
+    const racine = page();
+    choisir(racine, 'profil', arme.id);
     return racine;
   }
 
-  it('un modèle de carrière : 5 avances par Niveau à ses Caractéristiques et Compétences, ses Talents, ses possessions', () => {
+  it('un modèle de carrière au Niveau 2, appliqué après le Niveau 1 : +10 à ses 4 Caractéristiques, au moins 10 avances à ses Compétences, ses Talents à min(2, Maxi), ses Traits facultatifs, ses possessions, sa bourse aux notes', () => {
     const aide = aidesDeCreation().find((a) => a.sorte === 'modele')!;
     if (aide.sorte !== 'modele') throw new Error('modèle attendu');
-    const racine = applique(aide, 2);
-    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`${aide.label} appliqué.${aide.horsCatalogue.length ? ` Hors du catalogue, non écrit : ${aide.horsCatalogue.join(', ')}.` : ''}`);
-    const depart = copie(arme.id);
-    const char = { ...depart.char };
-    for (const k of aide.caracteristiques) if (char[k] !== undefined) char[k] = char[k]! + 10;
-    let sb = gardeLesAvances(depart, char);
-    for (const c of aide.competences) {
-      const k = caracteristiqueDeLaCompetence(c.id);
-      const i = sb.skills!.findIndex((s) => s.id === c.id && s.spec === c.spec);
-      const value = v(sb, k) + Math.max(i >= 0 ? sb.skills![i].value - v(sb, k) : 0, 10);
-      sb = { ...sb, skills: i >= 0 ? sb.skills!.map((s, j) => (j === i ? { ...s, value } : s)) : [...sb.skills!, { id: c.id, ...(c.spec ? { spec: c.spec } : {}), value }] };
-    }
-    const avant = auStatbloc(sb);
-    for (const id of aide.talents) sb = auTalentAttendu(sb, id, Math.max(1, Math.min(2, maxi(avant, id) ?? 2)));
-    const inventaire: Record<string, boolean> = {};
-    for (const id of aide.possessions) inventaire[id] = true;
+    const racine = surLeProfil();
+    appliquer(racine, aide, 1);
+    appliquer(racine, aide, 2);
+    const notes = racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value;
     const ent = ecrite(racine);
-    expect(ent).toEqual({ ...auStatbloc(sb), inventaire });
+    const depart = copie(arme.id);
+    const sb = ent.statblock!;
+    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(depart.char[k]! + (aide.caracteristiques.includes(k) ? 10 : 0));
+    const avant = avances(depart);
+    const apres = avances(sb);
+    for (const c of aide.competences) expect(apres[`${c.id}|${c.spec ?? ''}`], c.id).toBe(Math.max(avant[`${c.id}|${c.spec ?? ''}`] ?? 0, 10));
+    for (const id of aide.talents) expect(fois(sb, id), id).toBe(Math.max(fois(depart, id), Math.max(1, Math.min(2, maxi(ent, id) ?? 2))));
+    expect(ent.combat?.optionals).toEqual(aide.traitsFacultatifs.map((id) => ({ id })));
+    expect(Object.keys(ent.inventaire ?? {}).sort()).toEqual([...aide.possessions].sort());
+    expect(notes.split('\n').filter((l) => l.startsWith('Modèle de carrière'))).toHaveLength(1);
+    expect(notes).toContain(`${aide.bourse.des}d10`);
+    for (const x of aide.horsCatalogue) expect(notes).toContain(x);
     montreLaFiche(racine, ent);
   });
 
-  it('un renfort : son profil ajouté, Arme et Armure augmentées, ses Traits et Talents', () => {
+  it('un renfort, appliqué deux fois : son profil ajouté une fois, Arme et Armure augmentées, ses Traits et Talents, les avances gardées', () => {
     const aide = aidesDeCreation().filter((a) => a.sorte === 'renfort').reverse()[0];
     if (aide.sorte !== 'renfort') throw new Error('renfort attendu');
-    const racine = applique(aide);
-    const depart = copie(arme.id);
-    const char = { ...depart.char };
-    for (const [k, plus] of Object.entries(aide.profil) as [CharKey, number][]) if (char[k] !== undefined) char[k] = char[k]! + plus;
-    let sb = gardeLesAvances(depart, char);
-    const traits = sb.traits!.map((t) => (t.id === 'arme' && t.arg === undefined && typeof t.value === 'number' ? { ...t, value: t.value + aide.arme! } : t));
-    const armure = traits.findIndex((t) => t.id === 'armure' && t.arg === undefined);
-    if (armure >= 0) traits[armure] = { ...traits[armure], value: (traits[armure].value as number) + aide.armure! };
-    else traits.push({ id: 'armure', value: aide.armure! });
-    for (const id of aide.traits ?? []) if (!traits.some((t) => t.id === id && t.arg === undefined)) traits.push({ id });
-    sb = { ...sb, traits };
-    for (const id of aide.talents ?? []) sb = auTalentAttendu(sb, id, 1);
+    const racine = surLeProfil();
+    appliquer(racine, aide);
+    appliquer(racine, aide);
     const ent = ecrite(racine);
-    expect(ent).toEqual(auStatbloc(sb));
+    const depart = copie(arme.id);
+    const sb = ent.statblock!;
+    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(depart.char[k]! + ((aide.profil as Partial<Record<string, number>>)[k] ?? 0));
+    expect(avances(sb)).toEqual(avances(depart));
+    const indice = (x: Statbloc, id: string) => x.traits?.find((t) => t.id === id && t.arg === undefined)?.value as number | undefined;
+    expect(indice(sb, 'arme')).toBe(indice(depart, 'arme')! + aide.arme!);
+    expect(indice(sb, 'armure')).toBe((indice(depart, 'armure') ?? 0) + aide.armure!);
+    for (const id of aide.traits ?? []) expect(sb.traits!.some((t) => t.id === id), id).toBe(true);
+    for (const id of aide.talents ?? []) expect(fois(sb, id), id).toBe(Math.max(1, fois(depart, id)));
     montreLaFiche(racine, ent);
   });
 
-  it('un rôle de bête : sa Compétence à +20, son Talent à son Maxi', () => {
+  it('un rôle de bête : sa Compétence à 20 avances de plus, son Talent à son Maxi', () => {
     const aide = aidesDeCreation().find((a) => a.sorte === 'role')!;
     if (aide.sorte !== 'role') throw new Error('rôle attendu');
-    const racine = applique(aide);
-    let sb = copie(arme.id);
-    const k = caracteristiqueDeLaCompetence(aide.competence.id);
-    const i = sb.skills!.findIndex((s) => s.id === aide.competence.id && s.spec === aide.competence.spec);
-    sb = { ...sb, skills: i >= 0 ? sb.skills!.map((s, j) => (j === i ? { ...s, value: s.value + 20 } : s)) : [...sb.skills!, { ...aide.competence, value: v(sb, k) + 20 }] };
-    sb = auTalentAttendu(sb, aide.talent, maxi(auStatbloc(sb), aide.talent) ?? 1);
+    const racine = surLeProfil();
+    appliquer(racine, aide);
     const ent = ecrite(racine);
-    expect(ent).toEqual(auStatbloc(sb));
+    const depart = copie(arme.id);
+    const cle = `${aide.competence.id}|${aide.competence.spec ?? ''}`;
+    expect(avances(ent.statblock!)[cle]).toBe((avances(depart)[cle] ?? 0) + 20);
+    expect(fois(ent.statblock!, aide.talent)).toBe(Math.max(fois(depart, aide.talent), maxi(ent, aide.talent) ?? 1));
     montreLaFiche(racine, ent);
   });
 

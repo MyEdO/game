@@ -13,7 +13,7 @@ interface Entree { nom: string; valeur?: string | number; precision?: string }
 const fois = (n: number): string | undefined => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : undefined);
 
 /** Les sections de la fiche, dans l'ordre du statbloc, chacune sous le bandeau de sa clé du catalogue, et ses entrées. */
-export const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey, (f: FicheDuPorteur) => Entree[]])[] = [
+const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey, (f: FicheDuPorteur) => Entree[]])[] = [
   ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, valeur: a.valeur, precision: [...weaponStatParts(a.profil), ...a.qualites.map((q) => q.libelle)].join(', ') }))],
   ['armure', 'ecran.statbloc.armure', (f) => f.armure.map((a) => ({ nom: a.localisation.nom, valeur: a.pa }))],
   ['traits', 'ecran.statbloc.traits', (f) => f.traits.map((x) => ({ nom: x.libelle }))],

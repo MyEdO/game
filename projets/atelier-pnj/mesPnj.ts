@@ -20,7 +20,7 @@ const enveloppeSchema = z.strictObject({ entite: z.unknown(), notes: z.string().
 const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) });
 
 /** Ce qu'une lecture du document garde, et ce qu'elle écarte, chaque refus dit. */
-export interface Lecture { pnj: PnjGarde[]; refus: string[] }
+interface Lecture { pnj: PnjGarde[]; refus: string[] }
 
 /** Le refus d'un export de l'atelier d'origine. */
 export const REFUS_DE_LA_VERSION_1 = 'export de l’ancien atelier : passez-le d’abord par Convertir un export v1';

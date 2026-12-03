@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 /** Le convertisseur d'un export de l'atelier d'origine (version 1) : un PNJ v1 à talent à modificateur, à mutation et à
- *  renfort garde, en statbloc, les valeurs que l'ancien atelier affichait (recalculées ici depuis la fixture, au format
- *  de `build()` de l'atelier d'origine) ; un id hors du catalogue est retiré et nommé au rapport ; l'import refuse un
+ *  renfort majeur garde, en statbloc, les valeurs que l'ancien atelier affichait (recalculées ici depuis la fixture, au
+ *  format de `build()` de l'atelier d'origine) ; un id hors du catalogue est retiré et nommé au rapport par son libellé
+ *  v1 ; une spécialisation écrite en libellé prend son id, une « au choix » se retire seule ; les Blessures écrites à la
+ *  main, l'espèce et la quantité d'une possession passent ; deux conversions ne partagent aucun id ; l'import refuse un
  *  export v1, « Convertir un export v1 » l'accepte. MyEdO/game#5705 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bibliothequeDeLHote } from '../../../src/hote/catalogue';
@@ -24,29 +26,48 @@ const aModificateur = (cle: 'talents' | 'mutations'): string => ids(cle).find((i
   return p.some((x) => x.op === 'charMod') && p.every((x) => x.op === 'charMod' || x.op === 'moveMod');
 })!;
 const talent = aModificateur('talents');
+/** La Caractéristique que `talent` modifie. */
+const modifiee = passifs('talents', talent).find((x) => x.op === 'charMod')!.characteristic!;
 const mutation = aModificateur('mutations');
-const renfort = RENFORTS[RENFORTS.length - 1];
-/** Une Compétence sans spécialisation. */
-const competence = ids('skills').find((id) => !entreeDe('skills', id, cat)!.specsSource)!;
+const renfort = RENFORTS.find((r) => r.id === 'majeur')!;
+/** Une Compétence sans spécialisation, sur la Caractéristique que `talent` modifie. */
+const competence = ids('skills').find((id) => !entreeDe('skills', id, cat)!.specsSource && caracteristiqueDeLaCompetence(id) === modifiee)!;
 const profil = profilsDuBestiaire()[0].id;
+/** Une Compétence à spécialisations listées au catalogue, et la première dont le libellé n'est pas l'id. */
+const aSpecs = ids('skills').find((id) => !entreeDe('skills', id, cat)!.specsSource
+  && (entreeDe('skills', id, cat) as { specs?: { id: string; label?: string }[] }).specs?.some((x) => x.label && x.label !== x.id))!;
+const specEnLibelle = (entreeDe('skills', aSpecs, cat) as { specs: { id: string; label?: string }[] }).specs.find((x) => x.label && x.label !== x.id)!;
 
-/** Un PNJ v1 au format de l'atelier d'origine (`build()`, `template.html`), à talent à modificateur, à mutation et à
- *  renfort, un Trait et un sort hors du catalogue, une carrière. */
+/** Un PNJ v1 au format de l'atelier d'origine (`build()`, `template.html`) : talent à modificateur, mutation, renfort
+ *  majeur posé comme `build()` le pose (Arme et Armure, Traits et Talent du renfort), un Trait et un sort hors du
+ *  catalogue, une carrière ; `ch`, le profil affiché, est rempli par `profilV1`. */
 const PNJ_V1 = {
   nomAuto: false, nom: 'PNJ de test', genre: 'f', noms: 'humain', desc: 'Description de test', sous: '', model: profil, origin: '',
   career: ids('careers')[0], level: 2, next: [], talMode: 'un', hero: renfort.id, beast: '', src: null,
   base: [4, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, null], base0: [4, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, null],
-  cadv: [0, 5, 0, 5, 10, 0, 0, 5, 0, 0, 0, 0], ch: [], bAuto: true,
-  sk: [{ id: competence, spec: null, adv: 7 }], ta: [{ id: talent, spec: null, n: 1 }],
-  tr: [{ id: 'guide-trait-hors-du-catalogue', v: null, arg: null, r: null, n: null }],
+  cadv: [0, 5, 0, 5, 10, 0, 0, 5, 0, 0, 0, 0], ch: [] as (number | null)[], bAuto: true,
+  sk: [{ id: competence, spec: null, adv: 7 }],
+  ta: [{ id: talent, spec: null, n: 1 }, ...(renfort.talents ?? []).map((id) => ({ id, spec: null, n: 1 }))],
+  tr: [
+    { id: 'guide-trait-hors-du-catalogue', v: null, arg: null, r: null, n: null },
+    { id: 'armure', v: renfort.armure, arg: null, r: null },
+    ...(renfort.traits ?? []).map((id) => ({ id, v: null, arg: null, r: null })),
+  ],
   it: [{ i: ids('trappings')[0] }, { t: 'Objet de test' }], sp: ['guide-sort-hors-du-catalogue'], mu: [mutation],
   spSk: {}, spRnd: [], spPick: {}, spPickR: {}, app: true, appV: 'Apparence de test', purse: true, purseV: [1, 2, 3],
   notes: 'Note de test', notesOn: true, renc: 'Rencontre de test',
 };
-const EXPORT_V1 = JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj: [PNJ_V1] });
+/** L'export v1 des PNJ `pnj`. */
+const exportV1 = (...pnj: object[]): string => JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj });
+/** La conversion de l'export v1 des PNJ `pnj`, hors des ids `pris`. */
+function converti(pnj: object[], pris?: ReadonlySet<string>) {
+  const lu = convertirLExportV1(exportV1(...pnj), pris);
+  if ('erreur' in lu) throw new Error(lu.erreur);
+  return lu;
+}
 
 /** Le profil que l'ancien atelier affichait pour `PNJ_V1` (`recompute`, `profMods`, `calcB`) : M, les 10
- *  Caractéristiques, les Blessures. */
+ *  Caractéristiques, les Blessures, Dur à cuire compris. */
 function profilV1(): { M: number; ch: Record<CharKey, number>; B: number } {
   const ch = {} as Record<CharKey, number>;
   CHAR_KEYS.forEach((k, i) => { ch[k] = PNJ_V1.base[i + 1]! + PNJ_V1.cadv[i + 1]; });
@@ -57,38 +78,76 @@ function profilV1(): { M: number; ch: Record<CharKey, number>; B: number } {
     else if (x.characteristic) ch[x.characteristic] += x.min !== undefined && x.mod < 0 ? Math.min(0, Math.max(x.mod, x.min - ch[x.characteristic])) : x.mod;
   }
   const b = (v: number) => Math.floor(v / 10);
-  return { M, ch, B: b(ch.force) + 2 * b(ch.endurance) + b(ch['force-mentale']) };
+  const durACuire = PNJ_V1.ta.some((t) => t.id === 'dur-a-cuire') ? b(ch.endurance) : 0;
+  return { M, ch, B: b(ch.force) + 2 * b(ch.endurance) + b(ch['force-mentale']) + durACuire };
 }
+{
+  const v1 = profilV1();
+  PNJ_V1.ch = [v1.M, ...CHAR_KEYS.map((k) => v1.ch[k]), v1.B];
+}
+const EXPORT_V1 = exportV1(PNJ_V1);
+/** Un PNJ v1 minimal, sans profil ni carrière. */
+const NU = { nom: 'Nu', base: [4, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, null], cadv: Array(12).fill(0), ch: [], bAuto: true, sk: [], ta: [], tr: [], it: [] };
 
 beforeEach(() => localStorage.clear());
 
 describe('convertisseur v1', () => {
-  it('garde les valeurs affichées v1 : profil, Blessures et Compétence, talent à modificateur, mutation et renfort', () => {
-    const lu = convertirLExportV1(EXPORT_V1);
-    if ('erreur' in lu) throw new Error(lu.erreur);
+  it('garde les valeurs affichées v1 : profil, Blessures et Compétence sur la Caractéristique du talent, mutation et renfort majeur', () => {
+    const lu = converti([PNJ_V1]);
     expect(lu.pnj).toHaveLength(1);
     const f = ficheDuNoyau(lu.pnj[0].entite);
     const v1 = profilV1();
     expect(f.mouvement).toBe(v1.M);
     expect(Object.fromEntries(f.caracteristiques.map((c) => [c.cle, c.valeur]))).toEqual(v1.ch);
     expect(f.blessures[1]).toBe(v1.B);
-    expect(f.competences.map((c) => c.valeur)).toEqual([v1.ch[caracteristiqueDeLaCompetence(competence)] + 7]);
+    expect(f.competences.map((c) => c.valeur)).toEqual([v1.ch[modifiee] + 7]);
+    expect(lu.pnj[0].entite.statblock!.traits).toEqual([{ id: 'armure', value: renfort.armure }, ...(renfort.traits ?? []).map((id) => ({ id }))]);
+    expect(lu.pnj[0].entite.statblock!.talents).toEqual([{ id: talent }, ...(renfort.talents ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0]).toMatchObject({ entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true } }, rencontre: PNJ_V1.renc });
     for (const x of [PNJ_V1.notes, PNJ_V1.desc, PNJ_V1.appV, 'Objet de test']) expect(lu.pnj[0].notes).toContain(x);
   });
 
-  it('retire et nomme au rapport chaque id hors du catalogue, et le parcours de carrière perdu', () => {
-    const lu = convertirLExportV1(EXPORT_V1);
-    if ('erreur' in lu) throw new Error(lu.erreur);
+  it('retire et nomme au rapport, par son libellé v1, chaque id hors du catalogue, et le parcours de carrière perdu', () => {
+    const lu = converti([PNJ_V1]);
     expect(lu.rapport).toHaveLength(1);
-    expect(lu.rapport[0]).toContain('« guide-trait-hors-du-catalogue »');
-    expect(lu.rapport[0]).toContain('« guide-sort-hors-du-catalogue »');
+    expect(lu.rapport[0]).toContain('Trait « Guide trait hors du catalogue » hors du catalogue, retiré');
+    expect(lu.rapport[0]).toContain('Sort « Guide sort hors du catalogue » hors du catalogue, retiré');
     expect(lu.rapport[0]).toContain(`parcours de carrière perdu (${libelleDe('careers', PNJ_V1.career)} 2)`);
-    expect(lu.pnj[0].entite.statblock!.traits).toBeUndefined();
     expect(lu.pnj[0].entite.combat).toBeUndefined();
   });
 
-  it('l’import refuse un export v1 ; « Convertir un export v1 » l’accepte et affiche son rapport', async () => {
+  it('prend l’id d’une spécialisation écrite en libellé, et retire seule une spécialisation « au choix », le PNJ restant', () => {
+    const lu = converti([{ ...NU, sk: [{ id: aSpecs, spec: specEnLibelle.label, adv: 5 }, { id: aSpecs, spec: 'au choix', adv: 3 }] }]);
+    expect(lu.pnj).toHaveLength(1);
+    expect(lu.pnj[0].entite.statblock!.skills![0]).toEqual({ id: aSpecs, spec: specEnLibelle.id, value: NU.base[CHAR_KEYS.indexOf(caracteristiqueDeLaCompetence(aSpecs)) + 1]! + 5 });
+    expect(lu.rapport).toEqual([`Nu : Compétence ${libelleDe('skills', aSpecs)} : spécialisation « au choix » hors du catalogue, retirée`]);
+  });
+
+  it('écrit les Blessures d’un PNJ v1 qui ne les calcule pas, et calcule celles d’un PNJ qui les calcule', () => {
+    const ecrites = converti([{ nom: 'Ancien', ch: [4, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 99], sk: [], ta: [], tr: [], it: [] }]);
+    expect(ecrites.pnj[0].entite.statblock!.char.B).toBe(99);
+    expect(ficheDuNoyau(ecrites.pnj[0].entite).blessures[1]).toBe(99);
+    const calculees = converti([{ ...NU, base: [...NU.base.slice(0, 11), 99] }]);
+    expect(calculees.pnj[0].entite.statblock!.char.B).toBeUndefined();
+  });
+
+  it('porte l’espèce du catalogue et nomme au rapport l’espèce et la quantité perdues', () => {
+    const espece = 'humains-reiklander';
+    expect(entreeDe('species', espece, cat)).toBeDefined();
+    const possession = ids('trappings')[0];
+    const lu = converti([{ ...NU, origin: espece, it: [{ i: possession, nb: 3 }] }, { ...NU, nom: 'Autre', origin: 'espece-hors-du-catalogue' }]);
+    expect(lu.pnj.map((x) => x.entite.appearance?.species)).toEqual([espece, undefined]);
+    expect(lu.rapport).toEqual([
+      `Nu : Possession « ${libelleDe('trappings', possession)} » : 3 exemplaires, l’inventaire n’en porte qu’un`,
+      'Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue',
+    ]);
+  });
+
+  it('donne à chaque PNJ converti un id que ni les PNJ gardés ni la conversion ne tiennent', () => {
+    expect(converti([NU, NU], new Set(['v1-1', 'v1-3'])).pnj.map((x) => x.entite.id)).toEqual(['v1-2', 'v1-4']);
+  });
+
+  it('l’import refuse un export v1 ; « Convertir un export v1 » l’accepte, affiche son rapport, et deux conversions gardent deux PNJ', async () => {
     const racine = page();
     const envoyer = async (a: string, texte: string) => {
       const avant = racine.querySelector('.message[role="status"]')!.textContent;
@@ -99,9 +158,10 @@ describe('convertisseur v1', () => {
       return racine.querySelector('.message[role="status"]')!.textContent;
     };
     expect(await envoyer('importer', EXPORT_V1)).toBe(REFUS_DE_LA_VERSION_1);
-    const lu = convertirLExportV1(EXPORT_V1);
-    if ('erreur' in lu) throw new Error(lu.erreur);
+    const lu = converti([PNJ_V1]);
     expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 PNJ converti(s).', ...lu.rapport].join('\n'));
     expect(gardes()).toEqual(lu.pnj);
+    await envoyer('convertir', exportV1(NU));
+    expect(gardes().map((x) => x.entite.id)).toEqual(['v1-1', 'v1-2']);
   });
 });

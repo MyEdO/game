@@ -109,11 +109,36 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(ecrite(racine)).toEqual(anonyme);
     choisir(racine, 'nom', 'Nom de test');
     montreLaFiche(racine, { ...anonyme, label: 'Nom de test' });
-    expect(ecrite(racine)).toEqual({ ...anonyme, label: 'Nom de test' });
+    expect(ecrite(racine)).toEqual({ ...anonyme, id: 'pnj-2', label: 'Nom de test' });
   });
 });
 
 describe('Mes PNJ', () => {
+  it('garde chaque PNJ neuf à part, sous un id libre ; « Garder » ne remplace que le PNJ rouvert', () => {
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    presser(racine, 'garder');
+    choisir(racine, 'profil', profils[1].id);
+    presser(racine, 'garder');
+    expect(gardes().map((p) => p.entite.creature?.id)).toEqual([profils[0].id, profils[1].id]);
+    expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(2);
+    presser(racine, 'ouvrir');
+    choisir(racine, 'nom', 'Nom de test');
+    presser(racine, 'garder');
+    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test', undefined]);
+  });
+
+  it.each([['statbloc'], ['nom fixé']])('garde une troupe de N PNJ en %s', (cas) => {
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    if (cas === 'statbloc') presser(racine, 'mode', 'statbloc');
+    else choisir(racine, 'nom', 'Nom de test');
+    racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value = '4';
+    presser(racine, 'troupe');
+    expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(4);
+    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe('Troupe de 4 gardée.');
+  });
+
   it('garde, recharge du stockage, ouvre et supprime', () => {
     let racine = page();
     choisir(racine, 'profil', profils[1].id);
