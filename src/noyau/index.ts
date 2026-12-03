@@ -648,7 +648,7 @@ export { buildHero, especesOffertes, newDraft, withCareer, withSpecies, type Cre
 export { fillDraftDefaults } from './creation/defauts';
 export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
-export type { Faute } from '../data/schemas/validate';
+export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
