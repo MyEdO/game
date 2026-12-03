@@ -17,7 +17,7 @@ import {
   findWeaponGroupById, findGroupById,
   specLabel, refLabel, specEntryId, specEntryLabel, SPEC_SOURCES, type SpecsSource, type SpecEntry, books,
 } from './index';
-import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from './schemas/grammaire/mecanique';
 import type { SchemaDef } from './schemas/types';
 import { mesureDuParse } from './schemas/grammaire/ref';
 import { refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
@@ -532,8 +532,9 @@ describe('GameOp — les références de la donnée sont jugées au parse (#847,
   it('une op Manann juge son facteur dans son catalogue', () => {
     const manann = (id: string) => ({ op: 'manann', facteur: { id } });
     const valide = manann('vaincre-stromfels');
-    expect(parserSousCatalogue(gameOpSchema, valide, catalogueDuProcessus())).toMatchObject({ success: true, data: valide });
-    const refus = parserSousCatalogue(gameOpSchema, manann('facteur-fantome'), catalogueDuProcessus());
+    const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
+    expect(parserSousCatalogue(opDeScene, valide, catalogueDuProcessus())).toMatchObject({ success: true, data: valide });
+    const refus = parserSousCatalogue(opDeScene, manann('facteur-fantome'), catalogueDuProcessus());
     expect(refus.success).toBe(false);
     expect(refus.error?.issues).toEqual([
       expect.objectContaining({ path: ['facteur', 'id'], message: expect.stringContaining('sea-events.json#manann.factors') }),

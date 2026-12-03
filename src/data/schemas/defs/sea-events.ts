@@ -6,13 +6,13 @@ import { deDuParse, ecartsDeCouverture, effetSigneSchema, maisonSchema, plageOuv
 import { listeCle } from '../grammaire/collection-cle';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { facesDuDe } from '../../../engine/tables';
-import { mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 
 export const file = 'sea-events.json';
 export const famille = 'config';
 
-/** La `consequence` d'une rangée, jouée par `runFlow` (`noyau/seaVoyageFlow.ts`) : ses ops du monde s'y jouent. #5650 */
-const consequenceDeRangee = mecaniqueDe(REGIMES_DU_MONDE).flow;
+/** La `consequence` d'une rangée, jouée par `runFlow` (`noyau/seaVoyageFlow.ts`) : un Flow de la famille de scène. #5650 #5663 */
+const consequenceDeRangee = mecaniqueDe(REGIMES_DE_SCENE).flow;
 
 /** `ManannFactor` (`src/engine/seaVoyage.ts`). */
 const manannFactor = nommerChamps(z.strictObject({
