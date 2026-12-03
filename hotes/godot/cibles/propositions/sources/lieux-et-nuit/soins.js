@@ -7,7 +7,7 @@ const acteDeSoin = (icone, nomme, competence, texte, { pris = false, prix = '', 
   fin: `${prix ? `<em class="chiffres">${prix}</em>` : ''}${raison(texte, { survolee: false })}` });
 const pageDesSoins = ({ ruban: intitule, patient, blessures, max, mal = '', actes, paie = '', geste, note = '' }) => `<div id="soins" class="page cadre bois" data-piece="page"><div class="fond parchemin">${colonne('page', {
   tete: `<div class="patient"><div class="etat"><div class="l">${titre({ texte: patient, cle: 'patient' })}${sousTitre({ texte: `Blessures <span class="chiffres">${blessures} / ${max}</span>` })}</div>${jauge(blessures / max, { taille: 'forte' })}</div></div>`,
-  corps: `${mal ? `<div class="mal">${sceau('goutte', 'menu')}<span>${mal}</span></div>` : ''}${filet()}${actes}`,
+  corps: `${mal ? `<div class="mal">${Kit.sceau(dessin('goutte'), 'menu')}<span>${mal}</span></div>` : ''}${filet()}${actes}`,
   pied: paie && `<div class="paie">${paie}</div>`, geste, note })}</div>${ruban(intitule)}${ferrures}</div>`;
 // Partagé avec les scripts de page chargés après celui-ci.
 Object.assign(globalThis, { acteDeSoin, pageDesSoins });

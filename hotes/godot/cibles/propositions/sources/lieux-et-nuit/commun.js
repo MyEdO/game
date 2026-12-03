@@ -58,7 +58,7 @@ const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = ''
     <div class="qui">${nom({ texte: h.nom, cle: `héros ${h.nom}` })}
       <div class="l2">${sousTitre({ texte: h.car })}${h.max ? `<span class="pv chiffres">${h.pv} / ${h.max}</span>` : ''}</div>
       ${h.max ? vie(h.pv, h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
-      ${d.texte ? `<div class="dit">${d.mal ? sceau(d.icone) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true }) : ''}<p>${d.texte}</p></div>` : ''}
+      ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true }) : ''}<p>${d.texte}</p></div>` : ''}
       ${d.html ?? ''}
     </div>
   </div>`]; }))), { piece: 'socle', tete: (titre ? ruban(titre) : '') + clouer(4) });
@@ -76,7 +76,7 @@ const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => ca
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
    `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */
 const poste = (cx, y, { nom: nomme, sous, icone, heros = [], ferme = false, vise = false, plus = false, piece = '', pointe = 0 }) => { const tenants = [heros].flat(); return `<div class="poste ${tenants.length ? 'occupe' : 'vide'} ${ferme ? 'ferme' : ''} ${vise ? 'vise' : ''}" data-primitive="poste"${piece ? ` data-piece="${piece}"${mobile('scene')}` : ''} style="left:${cx}px;top:${y}px${pointe ? `;--pointe:${pointe}px` : ''}">
-  ${tenants.length ? `<div class="tenants">${tenants.map((h) => portrait(h, { choisi: vise })).join('')}${plus ? medaillon('plus', { taille: 'petit', vise }) : ''}</div>` : medaillon(icone, { taille: 'moyen', ferme, vise })}
+  ${tenants.length ? `<div class="tenants">${tenants.map((h) => portrait(h, { choisi: vise })).join('')}${plus ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise }) : ''}</div>` : Kit.medaillon(dessin(icone), { taille: 'moyen', ferme, vise })}
   <div class="et bois">${nom({ texte: nomme, taille: 'petit' })}${sous ? `<span class="rubrique">${sous}</span>` : ''}</div></div>`; };
 // Partagé avec les scripts de page chargés après celui-ci.
 Object.assign(globalThis, { radial, rims, sapin, perso, flammes, toile, fermer, bandeau, hote, rail, poste });
