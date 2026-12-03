@@ -319,10 +319,10 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    */
   outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => TestOutcome;
   /**
-   * ISSUE JOURNALISÉE du flux — la MÊME donnée que la fenêtre montre (`describeX` de `flowOutcomes`),
-   * DÉCLARÉE ici et rendue par le verbe terminal `apply` : le site d'acquittement ne compose plus la
-   * ligne, il acquitte. `ctx` porte ce que seule l'APPLICATION connaît (le DR cumulé réalisé, le nom
-   * résolu de l'arme) — des données, jamais du texte. Chaîne vide / `null` = rien à journaliser.
+   * ISSUE JOURNALISÉE du flux (`describeX` de `flowOutcomes`), DÉCLARÉE ici et rendue par le verbe terminal
+   * `apply` : le site d'acquittement acquitte, sans composer la ligne. `ctx` porte ce que seule l'APPLICATION
+   * connaît (le DR cumulé réalisé, le nom résolu de l'arme) — des données, jamais du texte. Chaîne vide / `null` =
+   * rien à journaliser.
    */
   issue?: (p: P, s: Jeu, ctx: Ctx) => string | string[] | null | undefined;
   /**
