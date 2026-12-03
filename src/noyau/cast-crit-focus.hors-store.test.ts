@@ -47,7 +47,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     const armure = findSpellById('armure-aethyrique')!;
     applyCast(banc.getState, banc.setState, w, [w], armure, critRes(true, 4), false);
     // Le contrecoup est une ÉTAPE : il se dit quand elle se joue, sur elle autant qu'au journal.
-    expect(draineEtLit(banc.getState).join('\n')).toMatch(/Incantation Imparfaite/);
+    expect(draineEtLit(banc.getState, texteRedige).join('\n')).toMatch(/Incantation Imparfaite/);
     expect(spell).toBeTruthy();
   });
 
@@ -57,7 +57,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({ party: [w] as Combatant[] });
     const armure = findSpellById('armure-aethyrique')!;
     applyCast(banc.getState, banc.setState, w, [w], armure, critRes(true, 4), false);
-    const j = draineEtLit(banc.getState).join('\n');
+    const j = draineEtLit(banc.getState, texteRedige).join('\n');
     expect(j).toMatch(/Diction instinctive/);
     expect(j).not.toMatch(/Incantation Imparfaite Mineure \(/);
   });
@@ -76,7 +76,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({ party: [priest] as Combatant[] });
     const ben = findSpellById('benediction-de-guerison')!;
     applyCast(banc.getState, banc.setState, priest, [priest], ben, critRes(true, 2), false);
-    expect(draineEtLit(banc.getState).join('\n')).not.toMatch(/Incantation Imparfaite/);
+    expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Incantation Imparfaite/);
   });
 
   // FOLD : le Critique de Sort ET l'Imparfaite/Colère sont des ÉTAPES de la cascade d'incantation
@@ -133,7 +133,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     banc.setState({ party: [w] as Combatant[] });
     banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
-    const rendu = draineEtLit(banc.getState).join('\n');
+    const rendu = draineEtLit(banc.getState, texteRedige).join('\n');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.focus?.dr).toBeGreaterThanOrEqual(findSpellById('armure-aethyrique')!.cn ?? 0);
     expect(rendu).toMatch(/Focalisation CRITIQUE/);
@@ -167,7 +167,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     banc.setState({ party: [w] as Combatant[] });
     banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
-    const j = draineEtLit(banc.getState).join('\n');
+    const j = draineEtLit(banc.getState, texteRedige).join('\n');
     expect(j).toMatch(/Harmonisation aethyrique/);
     expect(j).not.toMatch(/Incantation Imparfaite Mineure \(/);
   });
@@ -184,7 +184,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     seedBattleRng(143);
     banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
-    const j = draineEtLit(banc.getState).join('\n');
+    const j = draineEtLit(banc.getState, texteRedige).join('\n');
     expect(j).toMatch(/Marqué par la Magie/);
     const marques = findEffectTableById('vdm-marques-arcaniques-feu').entries;
     const tiree = marques.filter((r) => j.includes((r.ops[0] as { text: string }).text));

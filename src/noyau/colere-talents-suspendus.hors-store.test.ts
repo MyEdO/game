@@ -11,12 +11,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { rollMiscast, miscastRowSource, miscastTableId } from '../engine/miscast';
+import { miscastRowSource, miscastTableId } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
 import { effectiveTalents } from '../engine/talentEffects';
 import { acquerirTalent } from '../engine/careerSlots';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { aucunDe, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
 
@@ -42,8 +43,8 @@ function pretre(): Combatant {
 /** Tire la rangée de Colère dont le dé NATUREL est `de` sous `PECHE` Points de Péché, puis l'applique
  *  au prêtre, les dés de durée étant `desDeDuree`. */
 function subirLaColere(p: Combatant, de: number, desDeDuree: number[]) {
-  const m = rollMiscast('colere', aucunDe, PECHE, undefined, de, catalogueDuProcessus());
-  const lignes = applyOps(p, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(desDeDuree), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), m.rowId) });
+  const m = tirerAuDe('colere', de, undefined, { peche: PECHE });
+  const lignes = applyOps(p, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(desDeDuree), now: MAINTENANT, source: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), m.tirage.rangee.id) });
   return { m, lignes };
 }
 
@@ -55,7 +56,7 @@ describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 
     const p = pretre();
     const acquis = structuredClone(p.talents);
     const { m } = subirLaColere(p, 76, [4]); // 76 + 10 × 3 = 106 ; 1d10 = 4
-    expect(m.rowId).toBe('colere-ne-prononcez-pas-mon-nom-en-vain');
+    expect(m.tirage.rangee.id).toBe('colere-ne-prononcez-pas-mon-nom-en-vain');
     expect(possede(p, 'beni')).toBe(false);
     expect(possede(p, 'invocation')).toBe(false);
     expect(echeances(p)).toEqual([MAINTENANT + (4 + PECHE) * MINUTES_PER_DAY, MAINTENANT + (4 + PECHE) * MINUTES_PER_DAY]);
@@ -65,7 +66,7 @@ describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 
   it('116-120 « Vous abusez de ma miséricorde » : les deux Talents perdus pour 2d10 + (Points de Péché) jours', () => {
     const p = pretre();
     const { m } = subirLaColere(p, 86, [5, 6]); // 86 + 10 × 3 = 116 ; 2d10 = 5 + 6
-    expect(m.rowId).toBe('colere-vous-abusez-de-ma-misericorde');
+    expect(m.tirage.rangee.id).toBe('colere-vous-abusez-de-ma-misericorde');
     expect(possede(p, 'beni')).toBe(false);
     expect(possede(p, 'invocation')).toBe(false);
     expect(echeances(p)).toEqual([MAINTENANT + (11 + PECHE) * MINUTES_PER_DAY, MAINTENANT + (11 + PECHE) * MINUTES_PER_DAY]);

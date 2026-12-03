@@ -4,8 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { humanizeCastBonus, humanizeCondition, humanizeFlowSentence, humanizeOp } from './humanize';
 import { t } from '../../i18n';
 import type { GameOp } from '../../engine/ops';
-import { makeRNG } from '../../engine/dice';
-import { miscastTableId, miscastTableRows, rollMiscast, type MiscastSeverity } from '../../engine/miscast';
+import { miscastTableId, miscastTableRows, type MiscastSeverity } from '../../engine/miscast';
+import { tirerAuDe } from '../../engine/miscast.testkit';
 import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';
 import { file as fichierDesMaladies } from '../../data/schemas/defs/maladies';
 import { CHAR_KEYS } from '../../engine/types';
@@ -48,7 +48,7 @@ function opsDe(noeud: unknown, out: GameOp[] = []): GameOp[] {
 function opsDesContrecoups(): GameOp[] {
   return (['mineure', 'majeure', 'colere'] as MiscastSeverity[]).flatMap((gravite) =>
     miscastTableRows(miscastTableId(gravite, catalogueDuProcessus()), catalogueDuProcessus()).flatMap((rangee) => {
-      const tire = rollMiscast(gravite, makeRNG(1), gravite === 'colere' ? 0 : 3, undefined, rangee.min, CAT);
+      const tire = tirerAuDe(gravite, rangee.min, CAT, { peche: gravite === 'colere' ? 0 : 3 });
       return opsDe([tire.ops, tire.targetOps]);
     }));
 }
