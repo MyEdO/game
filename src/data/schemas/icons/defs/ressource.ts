@@ -98,4 +98,9 @@ export const icons: IconFamily = [
       `<path ${K} d="M6 19.2 L12 13.2 L18 19.2"/>` +
       `<circle ${F} cx="12" cy="5.2" r="1.6"/>`,
   },
+  {
+    id: 'ressource/vivres',
+    label: 'Vivres',
+    svg: `<g ${K}><path d="M4 13c0-4 3.500-7 8-7s8 3 8 7v4H4zM8 10v3M12 9v4M16 10v3"/></g>`,
+  },
 ];

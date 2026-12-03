@@ -101,4 +101,24 @@ export const icons: IconFamily = [
     svg:
       `<path ${FE} d="M12 2.9 C15.6 2.9 18.4 5.7 18.4 9.2 C18.4 13.6 12 20.6 12 20.6 C12 20.6 5.6 13.6 5.6 9.2 C5.6 5.7 8.4 2.9 12 2.9 Z M12 6.7 C10.6 6.7 9.5 7.8 9.5 9.1 C9.5 10.5 10.6 11.6 12 11.6 C13.4 11.6 14.5 10.5 14.5 9.1 C14.5 7.8 13.4 6.7 12 6.7 Z"/>`,
   },
+  {
+    id: 'outil-de-carte/selection',
+    label: 'Sélection',
+    svg: `<g ${K}><path d="M6 3.500l12 9-5.500 1 3 6-2.500 1.200-3-6L6 18.500z"/></g>`,
+  },
+  {
+    id: 'outil-de-carte/volee',
+    label: 'Volée d’escalier',
+    svg: `<g ${K}><path d="M3 20h5v-4h5v-4h5V8h3"/></g>`,
+  },
+  {
+    id: 'outil-de-carte/chemin',
+    label: 'Chemin',
+    svg: `<g ${K}><circle cx="5.500" cy="18" r="2"/><circle cx="18.500" cy="6" r="2"/><path d="M7.500 18h6a3 3 0 0 0 0-6h-3a3 3 0 0 1 0-6h6"/></g>`,
+  },
+  {
+    id: 'outil-de-carte/couches',
+    label: 'Couches',
+    svg: `<g ${K}><path d="M12 4l9 4.500-9 4.500-9-4.500zM3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500"/></g>`,
+  },
 ];
