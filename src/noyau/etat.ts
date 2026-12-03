@@ -207,6 +207,9 @@ export interface BattleState {
    *  implicite + le mode manœuvre/tentacule armé. */
   selectedAttack?: string;
   reachable: Map<string, number>;
+  /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant et sa portée en cases : la
+   *  tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive (`teleportationEnTete`). */
+  teleportes?: { id: string; cases: number }[];
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →
@@ -601,6 +604,9 @@ export interface EtatDeJeu {
   refus: RefusIHM | null;
   /** Rang du prochain id du monde (`forgerUnId`, `idsDuMonde.ts`) : clé réservée, écrite par sa seule fabrique. #2907 */
   prochainId: number;
+  /** La suite des brouillons de création de la partie (`brouillonDeLaPartie`) : sa graine et le rang du prochain. Clé
+   *  réservée, écrite par `Partie.tirerUnBrouillon`. #5717 */
+  suiteDesBrouillons: { graine: number; rang: number };
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -1026,6 +1032,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     localIntent: null,
     dispelCarrierId: null,
     prochainId: 1,
+    suiteDesBrouillons: { graine: 0, rang: 0 },
     partyPos: { x: 0, y: 0 },
     lightLevel: null,
     flags: {},

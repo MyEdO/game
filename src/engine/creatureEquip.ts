@@ -5,7 +5,7 @@
  * (`scripts/guards/lib/couches.mjs`).
  */
 import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
-import type { TraitInstance, TraitList } from './statEntry';
+import type { TraitInstance, TraitList, TraitsDesignes } from './statEntry';
 import {
   appliquerProfilDuTrait,
   armeNaturelleAccordee,
@@ -213,15 +213,16 @@ export function traitsDevantLEquipement(
   });
 }
 
-/** LDB 85 l.31-39 ; #773 */
+/** LDB 85 l.31-39 ; #773. Seuls les Traits que le profil imprime (`traitsImprimes`) se lient à sa dotation (#5766). */
 export function ajusterTraitsDuProfil(
   c: Combatant,
   profil: readonly ItemInstance[],
   autres: readonly ItemInstance[],
-  { armureDecriteParLeTrait }: { armureDecriteParLeTrait: boolean },
+  { armureDecriteParLeTrait, traitsImprimes }: { armureDecriteParLeTrait: boolean; traitsImprimes: TraitsDesignes },
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const traits = c.traits ?? [];
+  const imprime = (t: TraitInstance): boolean => traitsImprimes.some((p) => p.id === t.id && p.arg === t.arg);
   const restent = new Set(autres.length ? traitsDevantLEquipement(traits, autres, undefined, cat) : traits);
   const couvertes = new Set(profil.flatMap(localisationsDeLArmure));
   if (couvertes.size) {
@@ -230,7 +231,7 @@ export function ajusterTraitsDuProfil(
   const armes = new Set<string>();
   const retenus = new Map<TraitInstance, TraitInstance>();
   for (const t of traits) {
-    const lie = !t.src && !c.liveTraits?.includes(t) ? lierArmeDuProfil(t, profil, armes, cat) : undefined;
+    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, profil, armes, cat) : undefined;
     let reste = lie ?? (restent.has(t) ? t : undefined);
     if (armureDuTrait([t], cat)) {
       if (t.matiere === 'peau' || armureDecriteParLeTrait) reste = t;

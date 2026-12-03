@@ -126,13 +126,16 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     const p = page(stockage);
     p.geste('recharger');
     const avant = p.gardee();
-    const bien = (etat: Partie) => toBrass(totalDesBourses(membresDeLaCompagnieDuGroupe(etat)));
     expect(toBrass(totalDesBourses(avant.party.filter((h) => h.id === mort))), 'le mort a une bourse à léguer').toBeGreaterThan(0);
     p.bataille();
     const apres = p.gardee();
     expect(membresDeLaCompagnieDuGroupe(apres).map((h) => h.id), 'le mort renvoyé de la compagnie').not.toContain(mort);
     expect(apres.party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
-    expect(bien(apres), 'sa bourse passée aux vivants de la compagnie').toBe(bien(avant));
+    const bourseDe = (etat: Partie, id: string) => toBrass(totalDesBourses(etat.party.filter((h) => h.id === id)));
+    const [preneur, ...autres] = apres.party;
+    const parts = autres.map((h) => bourseDe(apres, h.id) - bourseDe(avant, h.id));
+    expect(parts, `sa bourse partagée par tête aux vivants de la compagnie, le reste à ${preneur!.label} qui prend aussi le butin`)
+      .toEqual(autres.map(() => Math.floor(bourseDe(avant, mort) / apres.party.length)));
     const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
@@ -159,8 +162,9 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
 
     const groupe = new Set(p.gardee().party.map((h) => h.label));
-    const adverses = [...p.bataille(), ...p.bataille()].filter((n) => !groupe.has(n));
-    expect(adverses.length, 'des adverses hors des noms du groupe affrontés').toBeGreaterThan(0);
+    const adverses = [...p.bataille(), ...p.bataille()];
+    expect(adverses.length, 'des adverses affrontés').toBeGreaterThan(0);
+    expect(adverses.filter((n) => groupe.has(n)), 'aucun adverse ne porte le nom d’un membre du groupe (#5717)').toEqual([]);
     const etat = p.gardee();
     const lignes = () => [...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].map((l) => l.textContent ?? '');
     const deja = lignes().length;

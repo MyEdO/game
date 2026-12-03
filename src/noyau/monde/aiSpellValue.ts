@@ -234,13 +234,13 @@ function opIsBeneficial(op: GameOp): boolean {
 }
 
 /** Une op est-elle HOSTILE sans dégât direct ? (État négatif, `charMod`/`skillMod`/`testMod` négatif,
- *  corruption, suffocation, maladie…). Les dégâts (`wounds`/`reduceToZero`/`banish`) sont exclus ici. */
+ *  corruption, suffocation, maladie, poussée…). Les dégâts (`wounds`/`reduceToZero`/`banish`) sont exclus ici. */
 function opIsHostileControl(op: GameOp): boolean {
   switch (op.op) {
     case 'condition': return true;
     case 'corruption': return op.amount > 0;
     case 'suffocate': case 'exposeDisease': case 'contractDisease': case 'castPenalty':
-    case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction':
+    case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
       return true;
     case 'charMod': return op.mod < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;

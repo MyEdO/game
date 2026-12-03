@@ -396,31 +396,30 @@ export function moveReachFor(
   return (mouvementDeVol(mover) != null ? flyReachable : reachable)(scene, start, range, env);
 }
 
+/** Le sens d'une poussée : le pas de grille de `from` vers `target` (signe de dx/dy), nul quand ils se superposent. */
+export const sensDepuis = (from: Pt, target: Pt): { gx: number; gy: number } => ({ gx: Math.sign(target.x - from.x), gy: Math.sign(target.y - from.y) });
+
 /**
- * POUSSÉE en ligne (Jalon 2.6 — Poussée, LDB 47 : « repoussées de BFM mètres ») : la cible
- * recule de `tiles` cases dans la direction OPPOSÉE à `from` (pas de Tchebychev — signe de
- * dx/dy), en s'arrêtant devant la première case non franchissable/occupée. Renvoie la case
- * d'arrivée, le nombre de cases parcourues et s'il y a eu COLLISION (cases restantes > 0).
+ * POUSSÉE en ligne : la cible recule de `tiles` cases d'un pas de grille `sens` (`sensDepuis`, `DIR8_DELTA`), en
+ * s'arrêtant devant la première case infranchissable (`heurte: 'obstacle'`) ou occupée (`'occupant'`). Renvoie la case
+ * d'arrivée et le nombre de cases parcourues. LDB 47 l.479
  */
 export function pushAway(
-  scene: Scene, from: Pt, target: Pt, tiles: number, env: MoveEnv,
-): { dest: Pt; pushed: number; collided: boolean } {
+  scene: Scene, sens: { gx: number; gy: number }, target: Pt, tiles: number, env: MoveEnv,
+): { dest: Pt; pushed: number; heurte: 'obstacle' | 'occupant' | null } {
   const { blocked } = env;
-  const sx = Math.sign(target.x - from.x);
-  const sy = Math.sign(target.y - from.y);
   const tz = pz(target); // la poussée glisse au même étage que la cible
-  if ((!sx && !sy) || tiles <= 0) return { dest: { ...target }, pushed: 0, collided: false };
+  if ((!sens.gx && !sens.gy) || tiles <= 0) return { dest: { ...target }, pushed: 0, heurte: null };
   let cur = { x: target.x, y: target.y };
   let pushed = 0;
   for (let i = 0; i < tiles; i++) {
-    const next = { x: cur.x + sx, y: cur.y + sy };
-    if (!isWalkable(scene, next.x, next.y, tz) || blocked.has(key(next.x, next.y, tz))) {
-      return { dest: pointDeCase(cur.x, cur.y, tz), pushed, collided: true };
-    }
+    const next = { x: cur.x + sens.gx, y: cur.y + sens.gy };
+    const heurte = !isWalkable(scene, next.x, next.y, tz) ? 'obstacle' : blocked.has(key(next.x, next.y, tz)) ? 'occupant' : null;
+    if (heurte) return { dest: pointDeCase(cur.x, cur.y, tz), pushed, heurte };
     cur = next;
     pushed++;
   }
-  return { dest: pointDeCase(cur.x, cur.y, tz), pushed, collided: false };
+  return { dest: pointDeCase(cur.x, cur.y, tz), pushed, heurte: null };
 }
 
 /** Symétrique de `pushAway` : tire `target` VERS `anchor` (Langue préhensile, LDB 85 l.213 — la proie de

@@ -31,7 +31,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => { resetRule('interlude-actif'); resetRule('priere-petites'); });
+afterEach(() => { resetRule('priere-petites'); });
 
 const SOEUR = 'soeur';
 /** La sœur soignante : Guérison sur sa fiche, et le Talent Chirurgie s'il est demandé. */
@@ -146,7 +146,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => refusPersonneNePeutTenter({ skill: { id: 'crochetage' } })],
     ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => t('eff.porteSansHeros')],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), () => t('mf.marchandAbsent', { id: SOEUR })],
-    ['interlude', { type: 'interlude', weeks: 1 }, () => { setRule('interlude-actif', false); return {}; }, () => t('if.optionEteinte')],
+    ['interlude', { type: 'interlude', weeks: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, () => t('if.optionEteinte')],
     ['startPursuit', { type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [] }, () => ({}), () => t('pursuit.none')],
     ['petitePriere', { type: 'petitePriere', reward: { kind: 'sequence', etapes: [] } }, () => { setRule('priere-petites', false); return {}; }, () => t('eff.petitePriereOptionEteinte')],
     ['document', { type: 'document', documentId: 'lettre-perdue' }, () => ({}), () => t('eff.documentInconnu', { id: 'lettre-perdue' })],

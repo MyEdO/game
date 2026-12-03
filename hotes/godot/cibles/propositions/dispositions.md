@@ -447,7 +447,7 @@ Règle 4 du même plan.
 
 ### Où et sous quelle forme
 
-- **Un seul fichier**, à créer avec le pilote : `sources/maquettes/libelles.ts`, à côté de `maquette.ts`. `rendre.mjs` le pose sur la page avec l'état, comme il pose `globalThis.MAQUETTE` (`sources/rendre.mjs:369`).
+- **Un seul fichier**, à créer avec le pilote : `sources/maquettes/libelles.ts`, à côté de `maquette.ts`. `rendre.mjs` le pose sur la page avec l'état, comme il pose `globalThis.MAQUETTE` (`sources/rendre.mjs:368`).
 - **Forme** : id vers texte. L'id est en minuscules, par domaine puis par chose : `combat.fin-du-tour`. Le texte est un mot fixe, ou une phrase à trous nommés avec ses formes de nombre : `voyage.reste.km` vaut « {n} km avant {lieu} ». Le type de l'id est l'ensemble des clés du fichier : un id inconnu échoue au typage.
 - **Dans une donnée** : un champ de libellé porte l'id, plus un texte. `ouvrir: [{ id: 'dossier' }]` suffit, le mot vient de `ouvrir.dossier` (aujourd'hui l'état répète le mot : `libelle`, `M:678`).
 - **Dans une table** : `#id`, avec ses trous nourris par des champs : `#voyage.reste.{unite}(n ← frise.reste, lieu ← frise.vers)`.

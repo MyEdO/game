@@ -1,8 +1,11 @@
 import { expect, it } from 'vitest';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { formatTrait, formatWardSave, optionalLabels, traitLabelById, traitLisible } from '../traits/dispatch';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { formatTrait, formatWardSave, optionalLabels, traitCharMods, traitLabelById, traitLisible, wardSaves } from '../traits/dispatch';
 import { ciblePsy, libelleDeCible, libelleDePsy } from './ciblage';
 import { libelleDuTraitOctroye, opPsy } from './opsPsy';
+import { parsePsychTraits } from './registry';
+import { TRAITS } from '../traits/registry';
+import { creatureAttacks } from '../creatureAttacks';
 
 const GROUPE = 'groupe-du-temoin';
 const PSY = 'haine';
@@ -49,4 +52,70 @@ it('lit le Trait posé, son argument et chaque source de sauvegarde dans le cata
     expect(formatWardSave({ kind: 'trait', id: SAUVEGARDE }, 7, cat)).toBe(`Protection ${lettre} (7+)`);
     expect(formatWardSave({ kind: 'qualite', id: SAUVEGARDE }, 7, cat)).toBe(`Qualité ${lettre} (7+)`);
   }
+});
+
+it('résout le registre, le profil passif, la protection et la cible du Trait privé sous chaque catalogue', () => {
+  const catA = catalogueDeTest({
+    'traits.json': [{
+      id: TRAIT, type: 'traits', label: 'Trait actif', source, specsSource: 'ciblesPsy',
+      passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }],
+      capabilities: { wardSave: true, psychType: PSY },
+    }],
+    'psychology.json': [{ id: PSY, type: 'psychology', label: 'Haine', cibles: ['groupe'], source }],
+    'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe privé' }],
+  });
+  const catB = catalogueDeTest({
+    'traits.json': [{ id: TRAIT, type: 'traits', label: 'Trait inerte', source }],
+  });
+  const pose = [{ id: TRAIT, arg: GROUPE, value: 7 }];
+  const lire = (cat: typeof catA) => ({
+    registre: TRAITS(cat)[TRAIT],
+    profil: traitCharMods(pose, cat),
+    protections: wardSaves(pose, cat),
+    psychologie: parsePsychTraits(pose, cat),
+  });
+  const actif = {
+    registre: { key: 'Trait actif' },
+    profil: { force: 5 },
+    protections: [7],
+    psychologie: { psychTraits: [{ type: PSY, cible: ciblePsy.groupe(GROUPE) }] },
+  };
+  expect([lire(catA), lire(catB), lire(catA)]).toEqual([
+    actif,
+    { registre: { key: 'Trait inerte' }, profil: {}, protections: [], psychologie: {} },
+    actif,
+  ]);
+});
+
+it('résout l’octroi de manœuvre et la règle du Type de Souffle depuis le même catalogue', () => {
+  const base = catalogueDeTest({});
+  const octroi = idDeFixtureSousCatalogue('maneuver', 'souffle-du-temoin', undefined, base);
+  const rendu = idDeFixtureSousCatalogue('rendu', 'rendu-du-temoin', undefined, base);
+  const id = 'souffle-du-temoin';
+  const type = 'type-de-souffle-du-temoin';
+  const pose = [{ id: TRAIT, arg: type, value: 8 }];
+  const livreDuSouffle = (fumee: boolean) => catalogueDeTest({
+    'traits.json': [{
+      id: TRAIT, type: 'traits', label: 'Respiration privée', source,
+      attaque: true, specsSource: 'breathTypes', grantsManeuvers: [{ id: octroi }], bfInclus: true,
+    }],
+    'maneuvers.json': [{
+      id, type: 'maneuvers', label: 'Souffle privé', kind: 'souffle', activation: 'free',
+      coutEnAvantage: 2, ciblage: 'zone', effects: [], source,
+    }],
+    'breath-types.json': [{
+      id: type, type: 'breath-types', label: 'Brume privée', fumee, rendu: { id: rendu }, source,
+    }],
+  });
+  const catA = livreDuSouffle(true);
+  const catB = livreDuSouffle(false);
+  const lire = (cat: typeof catA) => creatureAttacks(pose, cat).map(({ cle, bfInclus, def, label }) => ({
+    cle, bfInclus, fumee: def.fumee ?? false, label, manoeuvre: def.label, rendu: def.rendu?.id,
+  }));
+  const attendu = {
+    cle: id, bfInclus: true, label: 'Respiration privée +8 (Brume privée)', manoeuvre: 'Souffle privé (Brume privée)', rendu,
+  };
+  expect([lire(catA), lire(catB), lire(catA)]).toEqual([
+    [{ ...attendu, fumee: true }], [{ ...attendu, fumee: false }], [{ ...attendu, fumee: true }],
+  ]);
 });

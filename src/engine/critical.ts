@@ -6,12 +6,12 @@
  * Le SOCLE résout la séquence, la même pour les deux jeux : lookup `findTableEntry` → jet de la
  * rangée → `onRepeat` → `traumas` → `amputation` → `stampCriticalEscalation` → `fireCritTriggers`.
  * Les FEUILLES n'adressent que ce qui diffère, déclaré une fois dans `REGIMES` : le modificateur de
- * SÉVÉRITÉ du jet du tableau (LDB 18 l.17 ; AA 07 l.36) et le libellé de journal.
+ * SÉVÉRITÉ du jet du tableau (LDB 18 l.17 ; AA 07 l.36).
  */
 import { d100, d10, rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
-import { hitLocationByShape, locationLabel } from './combat';
+import { hitLocationByShape } from './combat';
 import { BodyShape, Combatant, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -26,6 +26,8 @@ import {
 import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { garanti } from '../lib/garanti';
+import type { CodexTarget } from './ruleRefs';
 import { traumaById, traumaFicheById, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
@@ -42,9 +44,8 @@ export type { CritTableKey, JeuDeCritique };
  * LIGNE qui exige le jet, et sa catégorie Codex se choisit au tirage parmi les 8 tables (porte (b)
  * `entryCategory`, `src/data/index.ts`). PUR.
  */
-function enjeuDeRangee(jeu: JeuDeCritique, location: HitLocation, entryId: string, cat: Catalogue): CatalogStake {
-  const entryCategory = critEntryCodexCategory(critTableKeyFor(location), jeu, cat);
-  return combatStakeRef('critique-ligne-test', { entryId, entryCategory }, cat);
+function enjeuDeRangee(rangee: CodexTarget, cat: Catalogue): CatalogStake {
+  return combatStakeRef('critique-ligne-test', { entryId: rangee.id, entryCategory: rangee.category }, cat);
 }
 
 /**
@@ -84,11 +85,13 @@ export function prendreAmputationsDifferees(c: Combatant): { label: string; flow
   return pending.map((t) => ({ label: t.label, flow: t.pendingAmputation! }));
 }
 
+/** Une Blessure critique telle que le journal la dit : sa Localisation sur la `forme` du corps touché, sa rangée
+ *  désignée au Codex dans la table du tirage, et sa létalité, gelées au tirage (#4574). `rangee.id` est appendé à
+ *  `critEntriesSuffered` par `applyCriticalToTarget` (escalade `onRepeat`, LDB 18 l.71). */
+export interface CritiqueDuCombattant { localisation: HitLocation; forme?: BodyShape; rangee: CodexTarget; mortelle: boolean }
+
 export interface CriticalResolved {
-  location: HitLocation;
-  /** id STABLE de l'entrée de table (`criticals.json`) — appendé à `critEntriesSuffered`
-   *  par `applyCriticalToTarget` pour l'historique d'occurrence (escalade `onRepeat`). */
-  entryId: string;
+  critique: CritiqueDuCombattant;
   label: string;
   /** Effet IMMÉDIAT RÉSOLU (PB ignorant BE+PA + États immédiats), appliqué par `applyOps`
    *  chez l'appelant — valeurs littérales (RNG déjà consommé ici). */
@@ -99,7 +102,6 @@ export interface CriticalResolved {
    *  en séquence par l'exécuteur. L'appelant (`noyau`) l'ouvre (`routeTriggeredTest`), le moteur ne le
    *  roule jamais — patron `MiscastResult.testFlow` (`miscast.ts`). */
   testFlow?: Flow;
-  lethal: boolean;
   /** Traumatismes posés (LDB 18), à la localisation du critique ; leur `uid` leur vient du porteur (`avecSequelles`). */
   traumas: SequelleNeuve[];
   /** Texte canon (LONG TERME), DISPLAY-ONLY — jamais parsé pour de la mécanique. */
@@ -109,14 +111,14 @@ export interface CriticalResolved {
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
    *  #1595 c.6227274650 Q3. */
   naturel: number;
-  log: string;
 }
 
 /** Catégorie Codex EXACTE d'un Coup Critique, par table + jeu : celle de la niche `[id].entries` de son
- *  document (`critiqueDoc`, `categorieDeLaNiche`) ; `undefined` pour un document que le Codex n'expose pas
- *  (aucune fiche : l'enjeu replie sur le foyer du `kind`, jamais un nom inventé). */
-export function critEntryCodexCategory(table: CritTableKey, jeu: JeuDeCritique, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return categorieDeLaNiche('criticals.json' satisfies typeof criticalsDef.file, suiteDesEntrees(critiqueDoc(jeu, table, cat).id));
+ *  document (`critiqueDoc`, `categorieDeLaNiche`). Un document que le Codex n'expose pas est une anomalie levée
+ *  (`garanti`), jamais un nom inventé ni un repli. */
+export function critEntryCodexCategory(table: CritTableKey, jeu: JeuDeCritique, cat: Catalogue = catalogueDuProcessus()): string {
+  const { id } = critiqueDoc(jeu, table, cat);
+  return garanti(categorieDeLaNiche('criticals.json' satisfies typeof criticalsDef.file, suiteDesEntrees(id)), id, 'catégorie Codex des rangées de la table de Critique');
 }
 
 /** Retrouve l'entrée de Coup Critique portant cet id STABLE — un id de `critEntriesSuffered`
@@ -165,8 +167,6 @@ export function aaCriticalOffset(overkill: number): number {
 interface RegimeCritique {
   /** Modificateur appliqué au jet NATUREL du tableau avant le lookup (le plancher 01 est au socle). */
   severite(target: Combatant, overkill: number, cat: Catalogue): number;
-  /** En-tête de la ligne de journal. */
-  journal: string;
 }
 
 /**
@@ -175,8 +175,8 @@ interface RegimeCritique {
  * DONNÉE (les documents-tables de `criticals.json`).
  */
 export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>> = {
-  ldb: { severite: severiteLdb, journal: 'Blessure critique' },
-  aa: { severite: (_target, overkill) => aaCriticalOffset(overkill), journal: 'Blessure critique AA' },
+  ldb: { severite: severiteLdb },
+  aa: { severite: (_target, overkill) => aaCriticalOffset(overkill) },
 };
 
 /**
@@ -403,9 +403,11 @@ export function resolveCritique(
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const raw = forcedRoll ?? lancerDuTableau(jeu, location, rng, twice, cat);
   const roll = Math.max(1, raw + regime.severite(target, overkill, cat));
-  const entry = structuredClone(findTableEntry(critTableRows(jeu, critTableKeyFor(location), cat), roll)); // LDB 76 l.21 ; #2097
+  const table = critTableKeyFor(location);
+  const entry = structuredClone(findTableEntry(critTableRows(jeu, table, cat), roll)); // LDB 76 l.21 ; #2097
   const ops: GameOp[] = [...(entry.ops ?? [])];
-  const enjeu = enjeuDeRangee(jeu, location, entry.id, cat);
+  const designee: CodexTarget = { category: critEntryCodexCategory(table, jeu, cat), id: entry.id };
+  const enjeu = enjeuDeRangee(designee, cat);
   const rangee = noeudDeRangee(entry, enjeu);
   const tests: Flow[] = rangee ? [rangee] : [];
   // Occurrence-count PAR ID D'ENTRÉE (LDB 18 l.71 : « Si vous tombez une seconde fois sur cette blessure… » ;
@@ -438,17 +440,14 @@ export function resolveCritique(
   // feu). Leurs nœuds rejoignent le `testFlow` : même porte, même fenêtre, dans le geste du critique.
   tests.push(...fireCritTriggers(target, location));
   return {
-    location,
-    entryId: entry.id,
+    critique: { localisation: location, ...(target.bodyShape ? { forme: target.bodyShape } : {}), rangee: designee, mortelle: !!entry.lethal },
     label: entry.label,
     ops,
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
-    lethal: !!entry.lethal,
     traumas,
     desc: entry.desc,
     roll,
     naturel: raw,
-    log: `${regime.journal} (${locationLabel(location, target.bodyShape)}) — ${entry.label}${entry.lethal ? ' — MORT !' : ''}.`,
   };
 }
 

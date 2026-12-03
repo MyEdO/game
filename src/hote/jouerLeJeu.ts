@@ -7,7 +7,7 @@
  * résultat (ses jetons vidés ou programmés) et le stockage de son roster sont à lui (`HoteDuPanneau`). Un état de
  * l'hôte, jamais de la partie.
  */
-import { brouillonDeLaPartie, horlogeVirtuelle, pagesDeCreation, type ResultatDeLAppel } from '../noyau/index';
+import { horlogeVirtuelle, pagesDeCreation, type ResultatDeLAppel } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { apresLaCreation } from './creation';
@@ -19,11 +19,9 @@ import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
 import { engagerLeHeros } from './roster';
 
-/** La partie que tient un hôte : la partie au groupe, sa graine et le rang de la prochaine création
- *  (`brouillonDeLaPartie`), le rang de la prochaine ligne du journal et le jour de la dernière (`lignesDuJournal`). */
+/** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
+ *  dernière (`lignesDuJournal`). */
 export interface PartieDeLHote extends PartieAuGroupe {
-  graine: number;
-  brouillons: number;
   lignes: number;
   jour: number | null;
 }
@@ -44,9 +42,9 @@ export interface CoupJoue {
 /** L'événement du noyau qui demande la création d'un héros neuf (`EVT.HEROS_A_CREER`, `src/noyau/bus.ts`). */
 export const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boolean => e.type === 'emis' && e.evt === 'heros_a_creer';
 
-/** La création ouverte sur un brouillon neuf de `o`, à sa première page. */
+/** La création ouverte sur le prochain brouillon de la partie de `o` (`Partie.tirerUnBrouillon`), à sa première page. */
 function creationNeuve(o: PartieDeLHote): CreationOuverte {
-  const brouillon = brouillonDeLaPartie(o.graine, o.brouillons++);
+  const brouillon = o.partie.tirerUnBrouillon();
   return { brouillon, page: pagesDeCreation(brouillon)[0] };
 }
 

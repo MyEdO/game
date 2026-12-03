@@ -1,53 +1,12 @@
-/* Le kit des images d'intention (#3935, #4411) : polices, jetons de teinte, matières, puis chaque pièce de `gestes.js`.
-   Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
-@font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
-@font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
-@font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}
-@font-face{font-family:"Fell";src:url(polices/IMFeENit28P.ttf);font-style:italic}
-@font-face{font-family:"Spectral";src:url(polices/Spectral-Regular.ttf)}
-@font-face{font-family:"Spectral";src:url(polices/Spectral-Italic.ttf);font-style:italic}
-@font-face{font-family:"Spectral";src:url(polices/Spectral-SemiBold.ttf);font-weight:600}
-@font-face{font-family:"Chiffres";src:url(../../../projet/polices/OpenSans-SemiBold.ttf);font-weight:600}
-:root{
-  --creme:#e9dcc0; --creme-2:#c9b995; --encre:#2a1d12; --encre-2:#5a4530;
-  --or:#e2c06a; --or-sombre:#8a6a26; --cire:#9c2a1a; --cire-clair:#c8452c;
-  --bois:#2a1a10; --fer:#1a1917;
-  --ivoire:#f3e6c6; --or-eclat:#f3dc93; --or-moyen:#c39c44; --laiton:#a8842f; --laiton-ombre:#4a3410;
-  --sepia:#3a1a10; --rouille:#5a2a12; --chene:#3b2718; --chene-nuit:#1b100a; --lit:#0d0806;
-  --fer-clair:#3a3833; --fer-eclat:#4a4740; --fer-mat:#26231f; --fer-sombre:#131210; --eteint:#8d8474;
-  --cire-sombre:#5a130b; --sang:#7c1f14; --encre-cire:#3a0c06; --lie:#5b1d14; --lie-sombre:#3c110b;
-  --cire-creux:rgba(60,10,5,.45); --cire-reflet:rgba(255,170,140,.35);
-  --vert-clair:#86a35a; --vert:#4c6a30; --vert-sombre:#22361a; --vert-creux:rgba(15,35,8,.45); --vert-reflet:rgba(210,240,170,.35);
-  --empreinte-clair:#bfa97a; --empreinte:#a08a5c; --empreinte-sombre:#7a6540;
-  --parchemin-clair:#e6d5ad; --parchemin:#d6c196; --parchemin-sombre:#b89f6e;
-  --toile-clair:#d9c69b; --toile:#a58d62; --toile-sombre:#6d5a3c;
-  --ennemi-clair:#9a4030; --ennemi:#6a2015; --ennemi-sombre:#2e0c08;
-  --pnj-clair:#8f8672; --pnj:#5f5747; --pnj-sombre:#37322a;
-  --buste:#2a1f17; --buste-ennemi:#170a08; --buste-pnj:#14100c; --chevelure:#1c1410; --sanguine:#8f2a1a; --sanguine-voile:rgba(143,42,26,.25);
-  --clou-clair:#a39c8c; --clou:#33302a; --clou-sombre:#0a0908;
-  --contour:#150d04; --filet-or:rgba(226,192,106,.35); --filet-or-vif:rgba(226,192,106,.8);
-  --filet-encre:rgba(60,40,20,.45); --trait-encre:rgba(60,40,20,.7); --filet-creme:rgba(201,185,149,.45);
-  --halo:rgba(255,214,140,.5); --halo-vif:rgba(255,214,140,.75); --halo-ennemi:rgba(224,85,58,.6);
-  --reflet:rgba(255,220,160,.12); --reflet-vif:rgba(255,245,200,.7); --voile:rgba(255,245,215,.25); --voile-fort:rgba(255,248,222,.55);
-  --brou:rgba(70,40,10,.5); --ombre:rgba(0,0,0,.6); --ombre-forte:rgba(0,0,0,.8); --noir:#000;
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--noir)}
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) et ses ronds (`hotes/kit/ronds.css`), le décor de
+   l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
+@import url(../../../../kit/jetons.css);
+@import url(../../../../kit/ronds.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
 .calque{position:absolute;inset:0;pointer-events:none}
 #grain{mix-blend-mode:overlay;opacity:.2}
-
-/* matières */
-.bois{background-color:var(--bois);background-image:var(--tex-bois),linear-gradient(180deg,var(--chene) 0%,var(--bois) 55%,var(--chene-nuit) 100%);background-blend-mode:multiply,normal}
-.parchemin{background-color:var(--parchemin);background-image:var(--tex-parchemin),radial-gradient(120% 90% at 50% 40%,var(--parchemin-clair) 0%,var(--parchemin) 55%,var(--parchemin-sombre) 100%);background-blend-mode:multiply,normal;color:var(--encre)}
-.laiton{background:linear-gradient(135deg,var(--laiton-ombre) 0%,var(--laiton) 22%,var(--or-eclat) 45%,var(--or-moyen) 62%,var(--laiton-ombre) 100%)}
-.fer{background:linear-gradient(135deg,var(--fer-clair) 0%,var(--fer-sombre) 40%,var(--fer-eclat) 55%,var(--fer-sombre) 100%)}
-.gothique{font-family:"Grenze Gotisch",serif;font-weight:600;letter-spacing:.3px}
-.rubrique{font-family:"Fell SC",serif;letter-spacing:1.1px}
-.chiffres{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px}
-.ombre{text-shadow:0 1px 2px var(--noir),0 0 10px var(--ombre-forte),0 0 22px var(--ombre-forte)}
 
 /* le cadre de chêne ferré, ses ferrures, ses clous */
 .cadre{position:absolute;border-radius:5px;padding:9px;box-shadow:0 14px 34px var(--ombre),0 2px 0 var(--reflet) inset,0 -2px 0 var(--ombre) inset,0 0 0 1px var(--contour)}
@@ -297,13 +256,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .medaillon.moyen{width:40px;height:40px;padding:3px}
 .medaillon.petit{width:30px;height:30px;padding:3px}
 
-/* le disque numéroté ; les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
-.disque{flex:none;border-radius:50%;box-shadow:0 2px 5px var(--ombre-forte)}
-.disque>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte);font-family:"Grenze Gotisch";font-weight:600;color:var(--ivoire)}
-.disque.vide>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%);color:var(--eteint)}
-.disque.grand{width:42px;height:42px;padding:3px;font-size:20px}
-.disque.moyen{width:32px;height:32px;padding:3px;font-size:16px}
-.disque.petit{width:28px;height:28px;padding:2px;font-size:16px}
+/* les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
 .en-reserve{display:flex;gap:10px;align-items:center}
 .en-reserve .res{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;width:50px}
 .en-reserve.grand .res{width:66px}
@@ -395,28 +348,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .defile.suite{mask-image:linear-gradient(#000 calc(100% - var(--fondu)),transparent)}
 .defile.avant{mask-image:linear-gradient(transparent,#000 var(--fondu))}
 .defile.avant.suite{mask-image:linear-gradient(transparent,#000 var(--fondu),#000 calc(100% - var(--fondu)),transparent)}
-/* fermer un panneau : la croix, en haut à droite */
-.croix{position:absolute;right:22px;top:18px}
-/* quitter un lieu : la pastille de retour, 30 / 34 du coin bas-gauche, son libellé au-dessus d'elle */
-.retour{position:absolute;left:30px;bottom:34px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px}
-/* le libellé d'une sortie ou d'un écran à ouvrir a sa boîte, quelle que soit sa longueur : deux lignes posées sur le rond */
-.retour>span{width:124px;height:36px;display:flex;align-items:flex-end;font-size:14.5px;line-height:18px;color:var(--ivoire)}
-/* hors combat : le journal et le système, 30 / 23 du coin bas-droit */
-#coins{position:absolute;right:30px;bottom:23px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
-/* ouvrir un écran posé sur celui-ci : la pastille du bord droit, à 24 */
-.ouvrir{position:absolute;right:24px;display:flex;align-items:center;justify-content:flex-end;gap:11px}
-.ouvrir span{flex:none;width:124px;text-align:right;font-size:13.5px;color:var(--ivoire);white-space:nowrap}
 /* l'action de coin, qui concerne tout l'écran : une pile de plaques moyennes, 24 / 28 du coin bas-droit, la principale
    au-dessus */
 .action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
 .action-de-coin .plaque{flex:none}
-/* l'outil à libellé */
-.outil{width:88px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.outil span{font-size:11.5px;color:var(--creme-2);white-space:nowrap;letter-spacing:.7px}
-.outil.ouvert span{color:var(--ivoire)}
-/* régler une quantité */
-.moins-plus{display:flex;align-items:center;gap:6px}
-.moins-plus .bouton-rond{box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
 /* la raison d'un refus, ou le détail de ce que le curseur survole : sur une ligne jusqu'à 320, puis à la ligne */
 .bulle-refus{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);width:max-content;max-width:320px;padding:4px 11px 5px;font-family:"Spectral";font-style:italic;font-weight:400;font-size:13px;line-height:17px;letter-spacing:0;white-space:normal;color:var(--encre);box-shadow:0 6px 14px var(--ombre),0 0 0 1px var(--contour),inset 0 0 14px var(--brou);border-radius:2px;z-index:4}
 .bulle-refus::before{content:"";position:absolute;left:calc(50% - 5px);bottom:-5px;width:9px;height:9px;background:var(--parchemin);transform:rotate(45deg);translate:var(--pointe,0) 0;box-shadow:2px 2px 0 var(--contour)}
@@ -454,17 +389,3 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .fond.bois .champ>b.vide{color:var(--eteint)}
 .fond.bois .curseur-texte{background:var(--ivoire)}
 
-/* le bouton rond, après les pièces qui le placent : menu, petit, moyen, grand, maitre ; repos, survol, armé, fermé */
-.bouton-rond{flex:none;border-radius:50%;padding:3px;color:var(--or);box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour)}
-.bouton-rond>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 2px 5px var(--ombre-forte)}
-.bouton-rond.menu{width:20px;height:20px;padding:2px}
-.bouton-rond.petit{width:34px;height:34px;padding:3px}
-.bouton-rond.moyen{width:44px;height:44px;padding:4px}
-.bouton-rond.grand{width:52px;height:52px;padding:4px}
-.bouton-rond.maitre{width:92px;height:92px;padding:5px}
-.bouton-rond b{font-family:"Grenze Gotisch";font-weight:600;font-size:18px;color:var(--ivoire)}
-.bouton-rond.survol{box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour),0 0 8px var(--halo)}
-.bouton-rond.arme{color:var(--encre);box-shadow:0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
-.bouton-rond.arme>div{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre))}
-.bouton-rond.ferme{color:var(--eteint);box-shadow:0 3px 6px var(--ombre),0 0 0 1px var(--noir)}
-.bouton-rond.ferme>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%)}

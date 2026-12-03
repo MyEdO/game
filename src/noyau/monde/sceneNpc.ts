@@ -32,7 +32,7 @@ import { tirerLesDetails } from '../../engine/creation';
 import { hashSeed, makeRNG } from '../../engine/dice';
 
 /** Le porteur de fiche d'une entité et l'apparence qui l'accompagne — preset de PNJ nommé (#671),
- *  statbloc, fiche de héros (#5704), puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
+ *  statbloc, sous l'espèce de sa créature s'il en porte une (#5766), fiche de héros (#5704), puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
  *  coque ou son engin, dans cet ordre ; `undefined` si elle n'en porte aucun, ou si son preset ou son corps ne se
  *  résout pas (#1882). `presetDe` résout un preset (`nomDEntite`). */
 function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): { porteur: PorteurDeFiche; appearance?: EntityAppearance } | undefined {
@@ -40,7 +40,10 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
     const preset = resolvePresetCreature(ent.presetId, presetDe, cat);
     return preset && { porteur: { presetCreature: preset.creature, presetId: ent.presetId }, appearance: { ...preset.apparence, ...ent.appearance } };
   }
-  if (ent.statblock) return { porteur: { statblock: ent.statblock }, appearance: ent.appearance };
+  if (ent.statblock) {
+    const espece = entreeDe('creatures', ent.creature?.id, cat)?.appearance?.species;
+    return { porteur: { statblock: ent.statblock }, appearance: { ...(espece ? { species: espece } : {}), ...ent.appearance } };
+  }
   if (ent.heros) return { porteur: { heros: ent.heros }, appearance: ent.appearance };
   if (ent.creature) return entreeDe('creatures', ent.creature.id, cat) ? { porteur: { ref: ent.creature.id, parcours: parcoursDe(ent) }, appearance: ent.appearance } : undefined;
   if (ent.vehicule) return entreeDe('vehicles', ent.vehicule.id, cat)?.hull ? { porteur: { vehicule: ent.vehicule.id }, appearance: ent.appearance } : undefined;
@@ -48,11 +51,11 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   return undefined;
 }
 
-/** L'individu ANONYME qu'est l'entité `ent` (#3712) : un personnage sans nom d'auteur, ni preset ni statbloc, d'une fiche
- *  du bestiaire qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
+/** L'individu ANONYME qu'est l'entité `ent` (#3712) : un personnage sans nom d'auteur ni preset, d'une fiche du bestiaire,
+ *  sous un statbloc comme sans (#5766), qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
  *  l'auteur sinon celle de la fiche, est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). */
 function individuAnonyme(ent: SceneEntity, cat: Catalogue): { race: RaceKey; sexe: Sexe } | undefined {
-  if (ent.kind !== 'personnage' || ent.label || ent.presetId || ent.statblock) return undefined;
+  if (ent.kind !== 'personnage' || ent.label || ent.presetId) return undefined;
   const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
   if (!ent.heros && (!creature || isNamed(creature))) return undefined;
   const espece = ent.appearance?.species ?? ent.heros?.species.id ?? creature?.appearance?.species;

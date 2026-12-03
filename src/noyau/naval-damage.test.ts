@@ -32,7 +32,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
 
     // 2) Critique de Coque, d10=10 → « Voie d'eau en dessous de la ligne de flottaison » : Voie d'eau 4.
     const crit = rollShipCritical('coque', makeRNG(1), 10);
-    expect(crit.id).toBe('voie-d-eau-en-dessous-de-la-ligne-de-flottaison');
+    expect(crit.critique.rangee.id).toBe('voie-d-eau-en-dessous-de-la-ligne-de-flottaison');
     expect(crit.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 4 }]);
 
     // 3) L'appelant applique l'effet (langue unique) → l'État NAVAL data-driven se pose sur le navire.
@@ -57,7 +57,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     expect(shipHitLocation(rigDuNavire(langskip.ship!)!, 15)).toBe('greement');
     // Critique de Gréement d10=2 « Voiles trouées » : narratif (−1 M Voile), aucun État posé.
     const crit = rollShipCritical('greement', makeRNG(1), 2);
-    expect(crit.id).toBe('voiles-trouees');
+    expect(crit.critique.rangee.id).toBe('voiles-trouees');
     expect(crit.ops).toEqual([]);
   });
 });

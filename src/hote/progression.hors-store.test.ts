@@ -25,7 +25,7 @@ const heros = (xp: number): Combatant => combattantDeTest({ id: ID, label: 'Hér
 function partie(h: Combatant): PartieDeLHote {
   const scene = { ...emptyScene('salle', 4, 4), id: 'salle' };
   const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [h], partyPos: { x: 1, y: 1 }, scene }, { graine: 7, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
-  return { partie: p, jetons: tenueDesJetons(p), graine: 7, brouillons: 0, lignes: 0, jour: null };
+  return { partie: p, jetons: tenueDesJetons(p), lignes: 0, jour: null };
 }
 
 const FICHE = { fiche: { porteur: ID } };

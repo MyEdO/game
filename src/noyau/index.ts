@@ -52,6 +52,9 @@ export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
+export type { CritiqueDuCombattant } from '../engine/critical';
+export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
+export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';
@@ -175,6 +178,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   candidatsDuSlot,
   parseRefKey,
@@ -721,4 +725,4 @@ export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-export { statblockDeLaCreature } from '../data/valeursNeuves';
+export { statblockDeLaCreature } from './monde/spawn';

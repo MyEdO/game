@@ -16,6 +16,12 @@ import type { Combatant, Jeton, ResultatDeLAppel } from '../noyau/index';
 import { jetonNeuf } from '../noyau/plateforme';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
+import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
+import { brouillonDeLaPartie } from '../noyau/creation/vueDeLaCreation';
+import { battleRng } from '../noyau/battleRng';
+import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
+import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
+import type { CreatorDraft } from '../noyau/creation/brouillon';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -118,5 +124,64 @@ describe('l’ouverture d’une partie sous la composition de son jeu (#5232)', 
     const rouverte = rouvrirLaSauvegarde(lue, jeu, () => {}).partie;
     expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, rouverte.etat().catalogue)?.label).toBe('Groupe renommé');
     rouverte.fermer();
+  });
+});
+
+describe('la suite des brouillons de la partie, état durable du noyau (#5717)', () => {
+  const G = 7;
+  const N = 3;
+  const tenue = (o: ReturnType<typeof ouvrirAuGroupe>): PartieDeLHote => ({ ...o, lignes: 0, jour: null });
+  /** Le brouillon de la création que l'hôte ouvre sur `o` (`creationNeuve`). */
+  const creer = (o: PartieDeLHote): CreatorDraft => {
+    const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
+    if (!panneau || !('creation' in panneau)) throw new Error('création non ouverte');
+    return panneau.creation.brouillon;
+  };
+
+  it('rechargée après N créations et des dés tirés, la partie crée le brouillon de rang N de sa graine, aucun des N premiers', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: G }), JEU_DE_TEST, () => {}));
+    const premiers = Array.from({ length: N }, () => creer(o));
+    expect(premiers, 'les N premiers, ceux de la graine de la partie').toEqual(Array.from({ length: N }, (_, i) => brouillonDeLaPartie(G, i)));
+    o.partie.etat();
+    battleRng().int(1, 100);
+    const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
+    expect(save.tirage, 'témoin : les dés ont bougé depuis la graine').not.toBe(G);
+    o.partie.fermer();
+    const lue = lireSave(exporterLaSauvegarde(save), null);
+    if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+    const rouverte = tenue(rouvrirLaSauvegarde(lue, JEU_DE_TEST, () => {}));
+    try {
+      const suivant = creer(rouverte);
+      expect(suivant, 'celui de la partie jamais sauvée').toEqual(brouillonDeLaPartie(G, N));
+      expect(premiers.map((d) => d.seed), 'aucun des N premiers').not.toContain(suivant.seed);
+    } finally {
+      rouverte.partie.fermer();
+    }
+  });
+
+  it('un scénario lancé après N tirages tire le rang N', () => {
+    const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: G }), contenuDuCommun, () => {});
+    try {
+      for (let i = 0; i < N; i++) partie.tirerUnBrouillon();
+      const scenario = scenarioDeTest(CATALOGUE, 'entrainement');
+      partie.lancer(lancementDuScenario(scenario, partie.etat().forgerUnId, partie.etat().catalogue));
+      expect(partie.etat().scene, 'témoin : la scène lancée').not.toBeNull();
+      expect(partie.tirerUnBrouillon()).toEqual(brouillonDeLaPartie(G, N));
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('l’instantané de l’hôte laisse à l’invité sa suite', () => {
+    const hote = ouvrirAuGroupe(nouvellesEntrees({ graine: G }), JEU_DE_TEST, () => {}).partie;
+    const invite = ouvrirAuGroupe(nouvellesEntrees({ graine: G + 1 }), JEU_DE_TEST, () => {}).partie;
+    try {
+      hote.tirerUnBrouillon();
+      const instantane = instantaneDeLaCoop(hote.etat());
+      expect(appliquerLInstantane(instantane, invite.etat()).etat.suiteDesBrouillons).toEqual({ graine: G + 1, rang: 0 });
+    } finally {
+      hote.fermer();
+      invite.fermer();
+    }
   });
 });

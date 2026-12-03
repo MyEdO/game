@@ -1,7 +1,7 @@
 /**
  * Attaques d'une créature DÉRIVÉES DE SES TRAITS (data, RAW — Livre de base, « Traits » p.338+).
  * Un trait d'attaque OCTROIE une/des MANŒUVRE(S) de 1ʳᵉ classe (`TraitData.grantsManeuvers` → dataset
- * `maneuvers`). `creatureAttacks` résout ces octrois par id (`findManeuverById`) et porte sur chaque
+ * `maneuvers`). `creatureAttacks` résout ces octrois par id sous le catalogue et porte sur chaque
  * `CreatureAttack` la `ManeuverDef` ENTIÈRE (résolue ENSUITE par `noyau/combatManeuvers.resolveManeuver`)
  * + l'`indice` (le `+N` de l'instance de trait). On ne modélise QUE ce que la donnée écrit ; rien d'inventé.
  *
@@ -9,11 +9,16 @@
  * Type (`breath-types.json`).
  */
 import { traitLisible } from './traits/dispatch';
-import { findTraitById, findManeuverById, findBreathTypeById, findConditionById, maneuvers, type BreathTypeData, type ManeuverDef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { reecrireFlow } from './flowCore';
 import type { TraitInstance, TraitList } from './statEntry';
 import { DIFFICULTY_LABELS, type Combatant, type Difficulty, type Weapon } from './types';
+
+type BreathTypeData = EntreeDuDataset<'breathTypes'>;
+type ManeuverDef = EntreeDuDataset<'maneuvers'>;
+type TraitData = EntreeDuDataset<'traits'>;
 
 type FluxDeManoeuvre = NonNullable<ManeuverDef['effects']>[number]['flow'];
 type NoeudDOpsDeManoeuvre = Extract<FluxDeManoeuvre, { kind: 'effet' }>;
@@ -74,8 +79,8 @@ export interface CreatureAttack {
 }
 
 /** Les Types dont un Type de Souffle applique les règles : lui-même, ou ceux qu'il nomme. EDOC 13 l.237 */
-const typesAppliques = (t: BreathTypeData): BreathTypeData[] =>
-  t.types?.length ? t.types.flatMap((r) => findBreathTypeById(r.id) ?? []) : [t];
+const typesAppliques = (t: BreathTypeData, cat: Catalogue): BreathTypeData[] =>
+  t.types?.length ? t.types.flatMap((r) => entreeDe('breathTypes', r.id, cat) ?? []) : [t];
 
 /** Ce que la règle d'un Type fait aux cibles touchées. La Difficulté du Trait est celle des États posés.
  *  LDB 85 l.324-328 ; MDG 16 l.226 ; LDB 16 l.70 */
@@ -89,9 +94,9 @@ function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): Op
 
 /** Ce que les règles du Type font au défenseur, en clair : le trou `regleDuType` de l'enjeu du Souffle.
  *  LDB 85 l.322-329 ; MDG 16 l.226 */
-function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefined): string {
+function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefined, cat: Catalogue): string {
   const suites = regles.flatMap((r) => [
-    ...(r.etat ? [t('souffle.enjeu.etat', { etat: findConditionById(r.etat)?.label ?? r.etat })
+    ...(r.etat ? [t('souffle.enjeu.etat', { etat: entreeDe('etats', r.etat, cat)?.label ?? r.etat })
       + (r.trancheDeBlessures ? t('souffle.enjeu.parTranche', { n: r.trancheDeBlessures }) : '')
       + (difficulte ? t('souffle.enjeu.difficulte', { difficulte: DIFFICULTY_LABELS[difficulte] }) : '')] : []),
     ...(r.endommageLEquipement ? [t('souffle.enjeu.equipement')] : []),
@@ -128,9 +133,14 @@ function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxD
 /** Le Souffle `base` composé avec les règles et le rendu de son Type ; sans Type, le Souffle seul. Les
  *  règles suivent les Dégâts dans leur liste d'ops : elles lisent les Blessures subies (`woundsDealt`).
  *  LDB 85 l.320-329 ; EDOC 13 l.237 */
-export function souffleDuType(base: ManeuverDef, typeId: string | undefined, difficulte?: Difficulty): ManoeuvreComposee {
-  const type = findBreathTypeById(typeId);
-  const regles = type ? typesAppliques(type) : [];
+export function souffleDuType(
+  base: ManeuverDef,
+  typeId: string | undefined,
+  difficulte: Difficulty | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): ManoeuvreComposee {
+  const type = entreeDe('breathTypes', typeId, cat);
+  const regles = type ? typesAppliques(type, cat) : [];
   const ignoreAP = regles.some((r) => r.ignoreAP);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? feuilleTypee({ ...n, effet: n.effet }, [
@@ -144,30 +154,32 @@ export function souffleDuType(base: ManeuverDef, typeId: string | undefined, dif
     effects: effets,
     ...(regles.some((r) => r.fumee) ? { fumee: true } : {}),
     ...(type ? { rendu: type.rendu } : {}),
-    enjeu: { regleDuType: regleDuType(regles, difficulte) },
+    enjeu: { regleDuType: regleDuType(regles, difficulte, cat) },
   };
 }
 
 /** La manœuvre que l'instance tire d'un octroi : composée avec son Type quand le Trait prend un Type de
  *  Souffle pour argument. LDB 85 l.322 */
-function manoeuvreDeLInstance(id: string, inst: TraitInstance): ManoeuvreComposee | undefined {
-  const def = findManeuverById(id);
-  return def && findTraitById(inst.id)?.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte) : def;
+function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
+  const def = entreeDe('maneuvers', id, cat);
+  return def && trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
 }
 
 /** Attaques naturelles d'une créature à partir de ses traits : chaque trait d'attaque OCTROIE sa/ses
  *  manœuvre(s) (`grantsManeuvers`) ; on résout chaque octroi en `CreatureAttack` portant la `ManeuverDef`
  *  + l'Indice/compte/type lus de l'INSTANCE. Le libellé est reconstruit par `traitLisible`. Ajouter une
  *  attaque naturelle = un dataset `maneuvers` + un `grantsManeuvers` dans `traits.json` (jamais une table). */
-export function creatureAttacks(traits: TraitList): CreatureAttack[] {
+export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): CreatureAttack[] {
   const out: CreatureAttack[] = [];
   for (const inst of traits) {
-    for (const g of findTraitById(inst.id)?.grantsManeuvers ?? []) {
-      const def = manoeuvreDeLInstance(g.id, inst);
+    const trait = entreeDe('traits', inst.id, cat);
+    if (!trait) continue;
+    for (const g of trait.grantsManeuvers ?? []) {
+      const def = manoeuvreDeLInstance(g.id, inst, trait, cat);
       if (!def || def.ecartDeTailleMin != null || def.ciblage === 'soi') continue;
       const indice = inst.value ?? 0;
       out.push({
-        cle: def.id, kind: def.kind, label: traitLisible(inst), bonus: indice, indice, type: inst.arg, def,
+        cle: def.id, kind: def.kind, label: traitLisible(inst, undefined, cat), bonus: indice, indice, type: inst.arg, def,
         trigger: def.activation, avantage: def.coutEnAvantage,
         ...(inst.uid != null ? { traitUid: inst.uid } : {}),
         ...(def.stat ? { stat: def.stat } : {}), ...(def.modeDAvantage ? { modeDAvantage: def.modeDAvantage } : {}),
@@ -175,7 +187,7 @@ export function creatureAttacks(traits: TraitList): CreatureAttack[] {
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
         ...(inst.confere?.length ? { confere: inst.confere } : {}),
-        ...(inst.value != null && findTraitById(inst.id)?.bfInclus ? { bfInclus: true as const } : {}),
+        ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
       });
     }
   }
@@ -194,8 +206,8 @@ function clesDesAttaques(attaques: CreatureAttack[]): CreatureAttack[] {
 }
 
 /** L'attaque naturelle de clé `cle` parmi celles que les Traits octroient. */
-export const attaqueDeCle = (traits: TraitList, cle: string): CreatureAttack | undefined =>
-  creatureAttacks(traits).find((a) => a.cle === cle);
+export const attaqueDeCle = (traits: TraitList, cle: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
+  creatureAttacks(traits, cat).find((a) => a.cle === cle);
 
 /** Attaque d'une manœuvre ouverte par l'écart de Taille (`ecartDeTailleMin`) : aucun trait ne la porte,
  *  aucune instance n'en module l'Indice. LDB 85 l.387 ; LDB 85 l.344 */
@@ -209,13 +221,13 @@ function attaqueDEcart(def: ManeuverDef): CreatureAttack {
 /** LISTE UNIQUE des attaques naturelles d'un combattant : celles de ses traits (`creatureAttacks`), puis
  *  chaque manœuvre d'écart de Taille, une fois par DÉFINITION — tout combattant y a droit, héros compris.
  *  Lue par la barre d'attaques, la file de l'IA, le coût, l'arme et les effets d'une gratuite. LDB 85 l.387 */
-export function attaquesNaturelles(traits: TraitList): CreatureAttack[] {
-  return [...creatureAttacks(traits), ...maneuvers.filter((d) => d.ecartDeTailleMin != null).map(attaqueDEcart)];
+export function attaquesNaturelles(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): CreatureAttack[] {
+  return [...creatureAttacks(traits, cat), ...collectionDuCatalogue('maneuvers', cat).filter((d) => d.ecartDeTailleMin != null).map(attaqueDEcart)];
 }
 
 /** L'attaque naturelle `kind` de la liste unique (`attaquesNaturelles`). */
-export const attaqueNaturelle = (traits: TraitList, kind: string): CreatureAttack | undefined =>
-  attaquesNaturelles(traits).find((a) => a.kind === kind);
+export const attaqueNaturelle = (traits: TraitList, kind: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
+  attaquesNaturelles(traits, cat).find((a) => a.kind === kind);
 
 /** LDB 85 l.405 ; #1765 */
 export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAttack): Weapon | undefined {
@@ -230,11 +242,11 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 
 /** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les traits de `c` (Métamorphose humain↔hybride de
  *  l'Enfant d'Ulric…). SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
-export function selfManeuversOf(c: Combatant): ManeuverDef[] {
+export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
   const out: ManeuverDef[] = [];
   for (const tr of c.traits ?? [])
-    for (const r of findTraitById(tr.id)?.grantsManeuvers ?? []) {
-      const def = findManeuverById(r.id);
+    for (const r of entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []) {
+      const def = entreeDe('maneuvers', r.id, cat);
       if (def?.ciblage === 'soi') out.push(def);
     }
   return out;

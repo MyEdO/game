@@ -262,7 +262,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
   /** Le Critique de bras droit tiré au `jet` (table du Livre de base), appliqué au héros. */
   function critiqueAuBras(H: Combatant, jet: number, id: string): void {
     const crit = resolveCritique('ldb', H, 'brasD', desEnSuite([jet], { boucle: true, borne: true }), { overkill: 0 });
-    expect(crit.entryId).toBe(id);
+    expect(crit.critique.rangee.id).toBe(id);
     applyCriticalToTarget(H, 'brasD', 0, [], banc.setState, { prerolled: crit, get: banc.getState });
   }
 

@@ -77,7 +77,7 @@ function poserLaLigne(fenetre: CascadeStep, entryId: string): CascadeStep {
   const ligne = critTableRows('ldb', critTableKeyFor(fenetre.critSeverity!.location)).find((e) => e.id === entryId)!;
   banc.getState().jetImposerLeResultat('cascadeTirage', ligne.max - mod, fenetre.id);
   const posee = etape(fenetre.id);
-  expect(posee.deviation?.crit.entryId, 'le dé posé atteint la ligne choisie').toBe(entryId);
+  expect(posee.deviation?.crit.critique.rangee.id, 'le dé posé atteint la ligne choisie').toBe(entryId);
   return posee;
 }
 
@@ -110,7 +110,7 @@ function fenetreDeHilda(): CascadeStep {
   expect(blessuresDeLaLigne(ligne.ops), 'la ligne retire des PB').toBeGreaterThan(0);
   g().jetImposerLeResultat('cascadeTirage', ligne.max - mod, fenetre.id);
   const posee = etape(fenetre.id);
-  expect(posee.deviation?.crit.entryId, 'le dé posé atteint la ligne choisie').toBe(ligne.id);
+  expect(posee.deviation?.crit.critique.rangee.id, 'le dé posé atteint la ligne choisie').toBe(ligne.id);
   return posee;
 }
 

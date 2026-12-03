@@ -105,7 +105,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     const get = banc.getState;
     const h = porteur(banc, c);
     const prerolled = resolveCritique('ldb', h, 'brasG', battleRng(), { forcedRoll: 77 });
-    expect(prerolled.entryId).toBe('epaule-luxee');
+    expect(prerolled.critique.rangee.id).toBe('epaule-luxee');
     applyCriticalToTarget(h, 'brasG', 0, [], banc.setState, { get, prerolled, suppressReveal: true });
     get().jetLancer('test');
     get().jetImposerLeResultat('test', 1);

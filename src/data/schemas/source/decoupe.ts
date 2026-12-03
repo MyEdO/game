@@ -1182,13 +1182,13 @@ export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleT
  * (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la table pas d'en-têtes.
  */
 export function cellRefFor(chapitre: ChapitreParse, hit: CelluleTrouvee): FragmentCellule | null {
-  const col = hit.headers[hit.col];
+  const col = sansBr(hit.headers[hit.col] ?? '');
   if (!col || !normText(col)) return null;
   const section = chapitre.sections.find((s) => s.slug === hit.sec && s.occ === hit.secOcc);
   if (!section) return null;
   const vise = hit.row[hit.col] ?? '';
   const candidates = hit.row
-    .map((c, i) => ({ c: c.trim(), i }))
+    .map((c, i) => ({ c: sansBr(c).trim(), i }))
     .filter(({ c, i }) => c && i !== hit.col)
     .sort((a, b) => Number(estCleDePlage(a.c)) - Number(estCleDePlage(b.c)));
   for (const table of hit.table == null ? [undefined] : [undefined, hit.table]) {

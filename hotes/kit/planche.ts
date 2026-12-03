@@ -21,7 +21,7 @@ import {
   plaque,
   portrait,
   retour,
-  rondMuet,
+  rond,
   ruban,
   signets,
   apercuDe,
@@ -96,16 +96,16 @@ const reglage = (moins = true, plus = true): Reglage => ({ dessins: { moins: D.p
 const mesure = (libelle: string, valeur: string, part: number) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(part, { taille: 'forte' }) });
 
 const boutons = () => feuille('Boutons', 'bois',
-  suite(...TAILLES.map((t) => piece(`rondMuet(arme, …, '${t}')`, rondMuet(D.arme, 'Attaquer', '', t))),
-    piece('{ survol }', rondMuet(D.arme, 'Attaquer', '', 'moyen', { survol: true })), piece('{ arme }', rondMuet(D.arme, 'Attaquer', '', 'moyen', { arme: true })),
-    piece('{ ferme }', rondMuet(D.arme, 'Attaquer', '', 'moyen', { ferme: true })), piece("rondMuet(2, …, 'petit')", rondMuet(2, 'Deux', '', 'petit'))),
+  suite(...TAILLES.map((t) => piece(`rond(arme, …, '${t}')`, rond(D.arme, 'Attaquer', '', t))),
+    piece('{ survol }', rond(D.arme, 'Attaquer', '', 'moyen', { survol: true })), piece('{ arme }', rond(D.arme, 'Attaquer', '', 'moyen', { arme: true })),
+    piece('{ ferme }', rond(D.arme, 'Attaquer', '', 'moyen', { ferme: true })), piece("rond(2, …, 'petit')", rond(2, 'Deux', '', 'petit'))),
   suite(piece('outil(carte, …)', outil(D.carte, 'Carte', '')), piece('{ ouvert }', outil(D.carte, 'Carte', '', { ouvert: true })), piece('{ ferme }', outil(D.carte, 'Carte', '', { ferme: true })),
     piece("{ taille: 'grand' }", outil(D.carte, 'Carte', '', { taille: 'grand' })),
     piece('moinsPlus(entre, reglage)', moinsPlus('<b class="chiffres">3</b>', reglage())), piece('{ moins: false }', moinsPlus('<b class="chiffres">0</b>', reglage(false)))),
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`medaillon(carte, { taille: '${t}' })`, medaillon(D.carte, { taille: t }))),
     piece('{ vise }', medaillon(D.carte, { taille: 'grand', vise: true })), piece('{ ferme }', medaillon(D.carte, { taille: 'grand', ferme: true })), piece('{ inerte }', medaillon(D.carte, { taille: 'grand', inerte: true }))),
   suite(piece('croix(fermer, attrs) · coins(ronds) · retour(…) · ouvrir(…)', scene(300, croix(D.fermer, 'data-a="fermer"')
-    + coins(rondMuet(D.compendium, 'Journal', 'data-a="journal"') + rondMuet(D.reglages, 'Réglages', 'data-a="reglages"'))
+    + coins(rond(D.compendium, 'Journal', 'data-a="journal"') + rond(D.reglages, 'Réglages', 'data-a="reglages"'))
     + retour('Quitter la planche', D.revenir, 'data-a="retour"') + `<div style="position:absolute;top:84px;right:0;left:0">${ouvrir('La carte', D.carte, 'data-a="carte"')}</div>`, 1180))));
 
 const plaques = () => feuille('Plaques et cartes', 'bois',
@@ -193,7 +193,7 @@ const pages = () => feuille('Pages et survols', 'bois',
     piece('data-bulle : la bulle (survols)', `<span class="glose" data-bulle="Bonus de Force">BF, au survol</span>`),
     piece('apercuDe(apercu) : l’aperçu (survols)', `<span class="glose"${apercuDe({ nom: 'Jocelin Brandenstadter', nature: 'Pyromancien · Feu · Lanceur de sorts · Humain', texte: 'Le texte du livre, en romain, sur plusieurs lignes.', pied: 'Hors de combat' })}>un aperçu, au survol</span>`),
 ),
-  suite(piece('rondMuet au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rondMuet(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
+  suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
   suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(B.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton', balise: 'div' }), 960), 960)));
 
 /** La planche entière, ses feuilles l'une sous l'autre. */
