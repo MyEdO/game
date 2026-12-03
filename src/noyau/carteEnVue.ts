@@ -174,7 +174,7 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
       mode: modeEnVue(mode),
       geste: { verbe: 'partirEnVoyage', args: [route.id, mode] },
       refus: refusDeDepart(s, route.id, mode),
-      jours: devisDeTrajet(s, route, ici.id, mode).plan?.days ?? null,
+      jours: devisDeTrajet(s, s.party, route, ici.id, mode).plan?.days ?? null,
     })),
   }));
 }

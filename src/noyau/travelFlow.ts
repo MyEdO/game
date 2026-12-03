@@ -346,8 +346,9 @@ export interface OptionsDeDepart {
   cadence?: import('./voyageCadence').VoyageCadence;
 }
 
-/** Devis d'un départ sur `route` depuis `fromId` en `mode` : SOURCE UNIQUE de `partirEnVoyage`, de
- *  `refusDeDepart` et de l'estimation de la carte du monde (#3059). PUR. */
+/** Devis d'un départ de l'effectif `marcheurs` sur `route` depuis `fromId` en `mode` : SOURCE UNIQUE de `partirEnVoyage`,
+ *  de `refusDeDepart`, de l'estimation de la carte du monde (#3059) et du départ d'une compagnie au tour de campagne
+ *  (`tourDeCampagne.ts`, MyEdO/game#5753). PUR. */
 export interface DevisDeTrajet {
   /** Heures de route par jour (LDB 51 l.195 ; en selle, EDOC 07 l.142). */
   hours: number;
@@ -368,7 +369,7 @@ export interface DevisDeTrajet {
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
 }
 
-export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
+export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, marcheurs: Combatant[], route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
   const base = baseHoursPerDay(map);
   const hours = mode === 'pied'
@@ -382,11 +383,11 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapR
     : opts.allure === 'galop' && regle('voyage-allures', cat) && vehicleTravel(mode, cat)?.draft ? 'galop' : undefined;
   const coqueFluviale = coqueDeDescente(s, route, mode, cat);
   const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, route, s.party, s.possessions, mode, allure, cat);
+    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat);
   const prior = hoursTravelledToday(s);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
-  const enRoute = s.party.filter((h) => !h.dead && !h.outOfRencontre);
+  const enRoute = marcheurs.filter((h) => !h.dead && !h.outOfRencontre);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
@@ -394,7 +395,7 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapR
   const cost = achat ? transportCost(achat.tarif, classeId, enRoute.length, achat.issue) : null;
   return {
     hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: enRoute.length,
-    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || canAfford(totalDesBourses(s.party), cost) },
+    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || canAfford(totalDesBourses(marcheurs), cost) },
   };
 }
 
@@ -414,6 +415,7 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
 export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
   if (s.battle) return t('tf.refusEnCombat');
+  if (s.tourDeCampagne) return t('tour.refus.voyage');
   const trajet = trajetDIci(s, routeId);
   if (typeof trajet === 'string') return trajet;
   const { from, route } = trajet;
@@ -432,7 +434,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
     if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, cat)) return t('port.pasAQuai');
     return refusDuDepartEnMer(() => s);
   }
-  const devis = devisDeTrajet(s, route, from.id, mode, opts);
+  const devis = devisDeTrajet(s, s.party, route, from.id, mode, opts);
   if (!devis.coqueFluviale && devis.kmh <= 0) return t('wm.refusSurcharge');
   if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
   if (devis.passage?.cost && !devis.passage.abordable) {
@@ -446,7 +448,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   if (refuseSi(get, set, (s) => refusDeDepart(s, routeId, mode, opts))) return;
   const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, string>;
   const { party, catalogue } = get();
-  const devis = devisDeTrajet(get(), route, from.id, mode, opts);
+  const devis = devisDeTrajet(get(), party, route, from.id, mode, opts);
 
   // Porte d'heure de départ (maison `voyage-heure-de-depart`, #340) : terre (pied/monture) et fleuve
   // JOUÉ ne s'ébranlent que de l'aube au crépuscule. La MER est exemptée (voguer de nuit = équipage +

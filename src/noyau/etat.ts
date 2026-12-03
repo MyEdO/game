@@ -16,6 +16,7 @@ import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
@@ -571,6 +572,12 @@ export interface EtatDeJeu {
   /** Les profils de compagnie que le jeu déclare, par id, posés par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `{}` : aucun. MyEdO/game#5214 */
   profilsDeCompagnie: ProfilsDeCompagnie;
+  /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
+  reglageDuTour: ReglageDuTour | null;
+  /** Le tour de campagne en cours (`noyau/tourDeCampagne.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
+   *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
+  tourDeCampagne: TourDeCampagne | null;
   /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
@@ -1017,6 +1024,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tientUneReserve: false,
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
+    reglageDuTour: null,
+    tourDeCampagne: null,
     site: null,
     meneurChoisi: null,
     scene: null,

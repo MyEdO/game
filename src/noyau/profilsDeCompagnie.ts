@@ -27,6 +27,9 @@ export interface ProfilDeCompagnie {
   recrues: readonly RecrueDuProfil[];
   periode: number;
   recompense: TermeDeBareme;
+  /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
+   *  `noyau/tourDeCampagne.ts`). MyEdO/game#5695 */
+  ordres?: { cible: 'conquerir' };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id. */

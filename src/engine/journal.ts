@@ -82,13 +82,27 @@ type Coup =
   | ({ sorte: 'coup'; issue: Exclude<IssueDuCoup, ToucheDuCoup> } & Incidents)
   | ({ sorte: 'coup'; issue: ToucheDuCoup; chiffres: ChiffresDuCoup; sansPrise?: SansPrise } & Incidents);
 
+/** Une compagnie ou un lieu d'un fait du tour : son id, et son nom tel que le groupe le connaît à la naissance de l'entrée. */
+export interface Designe { id: string; nom: string }
+
+/** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
+ *  marche, `null` : elle tient), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée et ses deux
+ *  camps, la clôture du tour. */
+export type FaitDuTour = { numero: number } & (
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null }
+  | { genre: 'depart'; compagnie: Designe; vers: Designe; arrivee: number }
+  | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
+  | { genre: 'rencontre'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]] }
+  | { genre: 'cloture' }
+);
+
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, le libellé du lot
  *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
- *  d'Incantation Imparfaite ou de Colère des dieux. */
+ *  d'Incantation Imparfaite ou de Colère des dieux. `tour` : un fait du tour de campagne. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
@@ -100,6 +114,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
   | { sorte: 'fiasco'; tirage: TirageDeFiasco }
+  | { sorte: 'tour'; fait: FaitDuTour }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

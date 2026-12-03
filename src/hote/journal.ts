@@ -6,7 +6,7 @@ import {
   CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -40,12 +40,25 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'incantation': return texteDeLIncantation(e);
     case 'focalisation': return texteDeLaFocalisation(e);
     case 'fiasco': return texteDuTirage(e.tirage);
+    case 'tour': return texteDuTour(e.fait);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
       roll: e.roll,
       total: e.unite ? `${e.total} ${e.unite}` : e.total,
     });
+  }
+}
+
+/** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
+function texteDuTour(f: FaitDuTour): string {
+  const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
+  switch (f.genre) {
+    case 'ordre': return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
+    case 'depart': return t('tour.journal.depart', { compagnie: f.compagnie.nom, lieu: f.vers.nom });
+    case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
+    case 'rencontre': return t('tour.journal.rencontre', { lieu: f.lieu.nom, camp: noms(f.camps[0]), adverse: noms(f.camps[1]) });
+    case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
   }
 }
 
@@ -324,7 +337,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'tour': return 'neutre';
   }
 }
 
