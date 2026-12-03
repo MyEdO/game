@@ -2,24 +2,33 @@
  *  les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
  *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`, `livrerBataille`), rejouée par les pions
- *  (`ouvrirLeRejeu`), soldée et ses morts renvoyés à la fin du rejeu ; la nuit, le bourg, l'interlude ; la sauvegarde
- *  gardée dans le stockage du navigateur et reprise. */
+ *  (`ouvrirLeRejeu`), soldée à la fin du rejeu, ses morts et la bande adverse renvoyés ; la nuit, le bourg, l'interlude ;
+ *  la sauvegarde gardée dans le stockage du navigateur et reprise. */
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { libelleDEtat, nomDeSort } from '../../src/hote/journal';
+import { graineDEntropie } from '../../src/hote/entropie';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Stockage } from '../../src/lib/stockage';
-import { DESSINS_DES_MOTIFS, formatMoney, gesteDuRepos, ICON_DEFS, membresDeLaCompagnieDuGroupe, totalDesBourses } from '../../src/noyau';
-import { esc, glose, plaque } from '../../hotes/kit/kit';
+import { t, type MsgKey } from '../../src/i18n';
+import {
+  DESSINS_DES_MOTIFS,
+  formatMoney,
+  gesteDuRepos,
+  ICON_DEFS,
+  membresDeLaCompagnieDuGroupe,
+  refLabel,
+  texteDeLEtat,
+  totalDesBourses,
+  type AdversaireDuCombat,
+  type ResultatDeLAppel,
+} from '../../src/noyau';
+import { esc, glose, onglets, plaque } from '../../hotes/kit/kit';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from '../../hotes/pions/elements';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
-import { ecranDe, garder, leverLaBandeAdverse, leverLeMembre, ouvrir, ouvrirLInterlude, reprendre } from './partie';
-
-/** La graine de la partie neuve. */
-const GRAINE = 1;
+import { ecranDe, garder, leverLaBandeAdverse, leverLeMembre, ouvrir, ouvrirLInterlude, renvoyerLaBandeAdverse, reprendre } from './partie';
 
 /** Les dessins de la page : les icônes du registre, ses motifs ; ni fond, ni paysage, ni portrait. */
 const DESSINS: DessinsDeLHote = {
@@ -31,22 +40,21 @@ const DESSINS: DessinsDeLHote = {
   decor: { largeur: 100, hauteur: 64 },
 };
 
-/** Les onglets de la page, par leur titre. */
-const ONGLETS = { partie: 'La partie', bande: 'La bande' } as const;
+/** Les onglets de la page, par la clé de leur titre. */
+const ONGLETS = { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' } as const satisfies Record<string, MsgKey>;
 type Onglet = keyof typeof ONGLETS;
 
-/** Les gestes propres à la page, par leur libellé. */
+/** Les gestes propres à la page, par la clé de leur libellé. */
 const GESTES = {
-  bataille: 'Livrer la bataille', dormir: 'Dormir', bourg: 'Au bourg', interlude: 'Interlude', sauvegarder: 'Sauvegarder', recharger: 'Recharger',
-} as const;
+  bataille: 'malepierre.geste.bataille', dormir: 'lieu.dormir', bourg: 'malepierre.geste.bourg', interlude: 'malepierre.interlude',
+  sauvegarder: 'saveload.btn.save', recharger: 'malepierre.geste.recharger',
+} as const satisfies Record<string, MsgKey>;
 type Geste = keyof typeof GESTES;
 
-/** Le libellé du geste qui ouvre la création d'un membre. */
-const RECRUTER = 'Recruter';
-
-/** Ouvre une partie neuve sous `racine` et la joue au clic ; `stockage` garde sa sauvegarde. */
-export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
-  let o: PartieDeLHote = ouvrir(GRAINE);
+/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine` et la joue au clic ; `stockage` garde sa
+ *  sauvegarde. */
+export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine: number): void {
+  let o: PartieDeLHote = ouvrir(graine);
   let panneau: PanneauDeLHote = null;
   let onglet: Onglet = 'partie';
   let lignes: Ligne[] = [];
@@ -62,6 +70,12 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
     lignes = [...lignes, ...coup.journal];
   };
 
+  /** Le résultat `r` d'un appel que la page a joué posé (`poser`) ; son refus levé. */
+  const resoudre = (r: ResultatDeLAppel): void => {
+    if (r.refus) throw new Error(r.refus);
+    poser(jouerLeResultat(o, r, panneau));
+  };
+
   const rendre = (): void => {
     const etat = o.partie.etat();
     const membres = membresDeLaCompagnieDuGroupe(etat);
@@ -71,13 +85,13 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
       bataille: aucun, dormir: aucun || repos.refus !== null, bourg: aucun, interlude: aucun, sauvegarder: false, recharger: false,
     };
     const raisons: Partial<Record<Geste, string>> = { dormir: repos.refus ?? '' };
-    tete.innerHTML = `<nav class="onglets">${(Object.keys(ONGLETS) as Onglet[]).map((k) => plaque(esc(ONGLETS[k]), `data-onglet="${k}" aria-pressed="${k === onglet}"`, { taille: 'petite', armee: k === onglet })).join('')}</nav>`
-      + `<div class="gestes">${plaque(esc(RECRUTER), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
-      + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(GESTES[k]), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
+    tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
+      + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
       + (refus ? `<div class="refus">${glose(esc(refus), 'avertissement')}</div>` : '');
-    vue.innerHTML = onglet === 'bande'
-      ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
-      : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS);
+    vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
+      + (onglet === 'bande'
+        ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
+        : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS));
   };
 
   /** Joue `faire`, le refus qu'il lève dit en tête de la page ; puis redessine. */
@@ -91,11 +105,13 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
     rendre();
   };
 
-  /** Solde la bataille contre la bande de `chefAdverse` et renvoie les morts du groupe à sa compagnie. */
-  const apresLaBataille = (chefAdverse: string): void => tenter(() => {
-    poser(jouerLeResultat(o, solderLaBataille(o, chefAdverse), panneau));
+  /** Solde la bataille contre la bande `adversaire` de chef `chefAdverse`, renvoie les morts du groupe, leur bien à sa
+   *  compagnie, puis la bande adverse (`renvoyerLaBandeAdverse`). */
+  const apresLaBataille = (adversaire: AdversaireDuCombat, chefAdverse: string): void => tenter(() => {
+    resoudre(solderLaBataille(o, chefAdverse));
     const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
-    if (morts.length) poser(jouerLeResultat(o, o.partie.renvoyerLesHeros(morts, 'compagnie'), panneau));
+    if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+    resoudre(renvoyerLaBandeAdverse(o, adversaire));
   });
 
   /** Lève une bande adverse à l'effectif vivant du groupe et la combat ; le rejeu montre la bataille. */
@@ -105,9 +121,9 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
     lignes = [...lignes, ...journal];
     const issue = livrerBataille(o, adversaire);
     ouvrirLeRejeu(combat, {
-      issue, suite: '', fin: () => apresLaBataille(issue.chefAdverse), habillage: {},
+      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},
       icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      libelleDEtat, nomDeSort, gloser: () => {},
+      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
     });
   };
 
@@ -117,14 +133,14 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
       const { geste } = gesteDuRepos(o.partie.etat());
       poser(jouerLeJeu(o, { type: geste.verbe, args: geste.args }, panneau));
     },
-    bourg: () => poser(jouerLeResultat(o, o.partie.entrer({ scene: bourg() }), panneau)),
-    interlude: () => poser(jouerLeResultat(o, ouvrirLInterlude(o), panneau)),
+    bourg: () => resoudre(o.partie.entrer({ scene: bourg() })),
+    interlude: () => resoudre(ouvrirLInterlude(o)),
     sauvegarder: () => {
-      if (!garder(o, stockage, new Date().toISOString())) throw new Error('La sauvegarde n’a pas pu s’écrire.');
+      if (!garder(o, stockage, new Date().toISOString())) throw new Error(t('saveload.error.save'));
     },
     recharger: () => {
       const reprise = reprendre(stockage);
-      if (!reprise) throw new Error('Aucune sauvegarde à reprendre.');
+      if (!reprise) throw new Error(t('ecran.accueil.reprendre.aucune'));
       o.partie.fermer();
       o = reprise;
       panneau = null;
@@ -147,9 +163,9 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
       cliquerDansLeRejeu(cible);
       return;
     }
-    const ong = cible.closest<HTMLElement>('[data-onglet]');
+    const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
     if (ong) {
-      onglet = ong.dataset.onglet as Onglet;
+      onglet = ong.dataset.k as Onglet;
       return rendre();
     }
     const geste = cible.closest<HTMLButtonElement>('[data-geste]');
@@ -163,4 +179,4 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null): void {
   rendre();
 }
 
-if (import.meta.main) demarrer(document.getElementById('malepierre')!, stockageWeb('localStorage'));
+if (import.meta.main) demarrer(document.getElementById('malepierre')!, stockageWeb('localStorage'), graineDEntropie());

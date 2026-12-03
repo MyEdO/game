@@ -979,6 +979,7 @@ export const fr = {
   'ecran.compendium.description': 'Description',
   'ecran.compendium.enregistrer': 'Enregistrer',
   'ecran.compendium.familles': 'Familles',
+  'ecran.compendium.fermer': 'Fermer',
   'ecran.compendium.identifiant': 'Identifiant',
   'ecran.compendium.maison': 'Maison : {raison}',
   'ecran.compendium.modifier': 'Modifier',
@@ -6142,4 +6143,13 @@ export const fr = {
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',
   'plan.refus.premiereEtape': 'Il faut {px} PX pour sa première étape.',
+  // ── La page du projet malepierre (MyEdO/game#5205) ; la bande adverse, valeur d'adaptation (MyEdO/game#5203). ──
+  'malepierre.onglet.partie': 'La partie',
+  'malepierre.onglet.bande': 'La bande',
+  'malepierre.geste.bataille': 'Livrer la bataille',
+  'malepierre.geste.bourg': 'Au bourg',
+  'malepierre.geste.recharger': 'Recharger',
+  'malepierre.interlude': 'Interlude',
+  'malepierre.solde': 'Solde de la bataille',
+  'malepierre.bandeAdverse': 'Bande adverse',
 } as const;

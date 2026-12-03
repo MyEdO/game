@@ -10,10 +10,11 @@ import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { SANS_ROSTER } from '../../src/hote/roster';
 import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
+import { t } from '../../src/i18n';
 import {
-  apresLeGeste, brouillonDeLaPartie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
+  apresLeGeste, brouillonDeLaPartie, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type CreatorDraft, type GesteDuBrouillon, type Jeu, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  type AdversaireDuCombat, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -30,8 +31,6 @@ const JEU: JeuOuvert & JeuQuiSauvegarde = {
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
-/** Le nom de la compagnie de chaque bande adverse ; valeur d'adaptation (MyEdO/game#5203). */
-const BANDE_ADVERSE = 'Bande adverse';
 
 /** La partie au groupe `o` tenue par l'hôte : aux brouillons de la graine `graine`, sans ligne de journal écrite. */
 const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>, graine: number): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, graine, brouillons: 0, lignes: 0, jour: null });
@@ -70,7 +69,7 @@ export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcra
 const INTERLUDE = flowFromEffects([{ type: 'interlude', weeks: 1 }]);
 
 /** Ouvre l'interlude de la bande de `o` ; ses fenêtres le mènent jusqu'à sa clôture. */
-export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel => o.partie.jouerLeFlowDeScene({ flow: INTERLUDE, label: 'Interlude' });
+export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel => o.partie.jouerLeFlowDeScene({ flow: INTERLUDE, label: t('malepierre.interlude') });
 
 /** Les gestes que la page `p` du brouillon `d` offre : ses boutons non refusés et non pressés, puis les options non
  *  refusées et non choisies de ses choix. */
@@ -83,7 +82,7 @@ function gestesOfferts(d: CreatorDraft, p: PageDeCreation): GesteDuBrouillon[] {
 }
 
 /** Le brouillon `d` mené page après page, chacune par le premier geste offert qu'elle n'a pas encore joué, jusqu'à ce
- *  qu'elle se quitte : la création d'un membre d'une bande adverse. */
+ *  qu'elle se quitte. */
 export function brouillonMene(d: CreatorDraft): CreatorDraft {
   let mene = d;
   for (const p of pagesDeCreation(mene)) {
@@ -98,31 +97,37 @@ export function brouillonMene(d: CreatorDraft): CreatorDraft {
   return mene;
 }
 
-/** Les membres de la compagnie `compagnie` de `etat` : le groupe et sa réserve pour la compagnie du groupe. */
-const membresDe = (etat: Jeu, compagnie: string) => [
-  ...(compagnie === etat.compagnieDuGroupe ? etat.party : []),
-  ...etat.compagnies.find((c) => c.id === compagnie)!.reserve.map((m) => m.heros),
-];
-
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier
  *  en chef, chaque suivant à gages lié à son chef, le membre vivant sans patron (`affecterAuPatron`). Rend les lignes
  *  que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
-  const avant = membresDe(o.partie.etat(), compagnie);
+  const avant = effectifDeLaCompagnie(o.partie.etat(), compagnie);
   const chef = avant.find((h) => h.patron === undefined && !h.dead);
   const connus = new Set(avant.map((h) => h.id));
   const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: chef ? { aGages: true } : {} }), null).journal;
   if (!chef) return recrue;
-  const id = membresDe(o.partie.etat(), compagnie).find((h) => !connus.has(h.id))!.id;
+  const id = effectifDeLaCompagnie(o.partie.etat(), compagnie).find((h) => !connus.has(h.id))!.id;
   return [...recrue, ...jouerLeJeu(o, intentionDAffectationAuPatron(id, chef.id), null).journal];
 }
 
-/** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o`, chacun créé par le brouillon suivant de la
- *  partie mené (`brouillonMene`) : la bande telle qu'une rencontre la nomme, et les lignes que le journal écrit. */
+/** Lève `taille` membres dans la compagnie `compagnie` de `o`, celle du groupe par défaut (`leverLeMembre`), chacun
+ *  créé par le brouillon suivant de la partie mené (`brouillonMene`) ; rend les lignes que le journal écrit. */
+export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
+  const journal: Ligne[] = [];
+  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonMene(brouillonDeLaPartie(o.graine, o.brouillons++)), compagnie));
+  return journal;
+}
+
+/** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o` (`leverLaBande`) : la bande telle qu'une
+ *  rencontre la nomme, et les lignes que le journal écrit. */
 export function leverLaBandeAdverse(o: PartieDeLHote, taille: number): { adversaire: AdversaireDuCombat; journal: Ligne[] } {
   const connues = new Set(o.partie.etat().compagnies.map((c) => c.id));
-  const journal = [...jouerLeJeu(o, intentionDeCreationDeCompagnie(BANDE_ADVERSE), null).journal];
+  const journal = [...jouerLeJeu(o, intentionDeCreationDeCompagnie(t('malepierre.bandeAdverse')), null).journal];
   const compagnie = o.partie.etat().compagnies.find((c) => !connues.has(c.id))!.id;
-  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonMene(brouillonDeLaPartie(o.graine, o.brouillons++)), compagnie));
-  return { adversaire: { compagnie, membres: membresDe(o.partie.etat(), compagnie).map((h) => h.id) }, journal };
+  journal.push(...leverLaBande(o, taille, compagnie));
+  return { adversaire: { compagnie, membres: effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => h.id) }, journal };
 }
+
+/** Renvoie de la partie `o` les membres de la bande `adversaire` (`renvoyerLesHeros`) : la bande quitte le monde. */
+export const renvoyerLaBandeAdverse = (o: PartieDeLHote, adversaire: AdversaireDuCombat): ResultatDeLAppel =>
+  o.partie.renvoyerLesHeros(adversaire.membres, 'compagnie');

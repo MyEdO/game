@@ -1,25 +1,29 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { brouillonDeLaPartie, gesteDuRepos, totalDesBourses, toBrass, type Jeu as Partie } from '../../../src/noyau';
+import { flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu } from '../../../src/hote/elements';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { brouillonMene, garder, leverLeMembre, ouvrir, reprendre } from '../partie';
+import { garder, leverLaBande, ouvrir, reprendre } from '../partie';
+import { bourg } from '../bourg';
 import { demarrer } from '../page';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
-/** Un stockage en mémoire, comme celui du navigateur. */
-function stockageEnMemoire(): Stockage {
+/** Un stockage en mémoire, comme celui du navigateur ; `contenu`, ce qu'il garde. */
+function stockageEnMemoire(): Stockage & { contenu: () => string } {
   const cles = new Map<string, string>();
-  return { getItem: (k) => cles.get(k) ?? null, setItem: (k, v) => void cles.set(k, v), removeItem: (k) => void cles.delete(k) };
+  return {
+    getItem: (k) => cles.get(k) ?? null, setItem: (k, v) => void cles.set(k, v), removeItem: (k) => void cles.delete(k),
+    contenu: () => JSON.stringify([...cles]),
+  };
 }
 
 /** La page démarrée sous un conteneur du document, sur `stockage`, et ses gestes au clic. */
 function page(stockage: Stockage) {
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
-  demarrer(racine, stockage);
+  demarrer(racine, stockage, 1);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
   const cliquer = (cible: HTMLElement | null) => {
@@ -28,6 +32,7 @@ function page(stockage: Stockage) {
     expect($('.refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
   };
   const geste = (k: string) => cliquer($(`[data-geste="${k}"]`));
+  const onglet = (k: string) => cliquer($(`[data-a="onglet"][data-k="${k}"]`));
   /** Les éléments rendus qui jouent un jeu que vérifie `quoi`. */
   const jouant = (quoi: (jeu: Jeu) => boolean) => [...racine.querySelectorAll<HTMLElement>('.vue [data-jeu]')].filter((e) => quoi(JSON.parse(e.dataset.jeu!) as Jeu));
   /** Les fenêtres menées par leur plaque armée jusqu'à ce qu'aucune ne tienne la main. */
@@ -47,13 +52,25 @@ function page(stockage: Stockage) {
     o.partie.fermer();
     return etat;
   };
-  return { racine, $, cliquer, geste, jouant, mener, gardee };
+  /** La bataille livrée et rejouée jusqu'à sa fin ; rend les noms des adverses posés sur le plateau. */
+  const bataille = (): string[] => {
+    geste('bataille');
+    const combat = $('.combat')!;
+    expect(combat.hidden, 'le rejeu posé').toBe(false);
+    const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
+    cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
+    cliquer(combat.querySelector<HTMLElement>('#combat-fin'));
+    expect(combat.hidden, 'le rejeu fermé').toBe(true);
+    return adverses;
+  };
+  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, bataille };
 }
 
-/** Une partie de `membres` membres levés par la façade, gardée dans un stockage neuf. */
-function stockageDUneBande(graine: number, membres: number): Stockage {
+/** Une partie de `membres` membres levés par la façade, `avant` jouée sur elle, gardée dans un stockage neuf. */
+function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeLHote) => void = () => {}) {
   const o: PartieDeLHote = ouvrir(graine);
-  for (let i = 0; i < membres; i++) leverLeMembre(o, brouillonMene(brouillonDeLaPartie(graine, o.brouillons++)));
+  leverLaBande(o, membres);
+  avant(o);
   const stockage = stockageEnMemoire();
   expect(garder(o, stockage, DATE)).toBe(true);
   o.partie.fermer();
@@ -90,26 +107,32 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     for (const h of membres) expect([!!h.gages, h.patron], `${h.label}, à gages et lié au chef`).toEqual([true, chef!.id]);
     expect([...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
 
-    p.cliquer(p.$('[data-onglet="bande"]'));
+    p.onglet('bande');
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id)).toEqual([chef!.id, ...membres.map((h) => h.id)]);
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
     expect(p.$('[data-zone="fiche.porteur"]')?.textContent).toContain(membres[0]!.label);
   }, 60_000);
 
-  it('la bataille contre une bande adverse levée se rejoue, se solde et renvoie ses morts ; puis une nuit', () => {
-    const stockage = stockageDUneBande(11, 5);
+  it('la bataille contre une bande adverse levée se rejoue et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
+    let mort = '';
+    const stockage = stockageDUneBande(11, 5, (o) => {
+      expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+      const h = o.partie.etat().party[1]!;
+      mort = h.id;
+      const coups = Array.from({ length: (h.fate ?? 0) + 1 }, () => ({ op: 'kill' as const }));
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: coups }]) });
+      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin brûlé').toBe(true);
+    });
     const p = page(stockage);
     p.geste('recharger');
     const avant = p.gardee();
-    p.geste('bataille');
-    const combat = p.$('.combat')!;
-    expect(combat.hidden, 'le rejeu posé').toBe(false);
-    expect(combat.querySelectorAll('.pion').length, 'les deux bandes sur le plateau').toBeGreaterThanOrEqual(avant.party.length + 1);
-    p.cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
-    p.cliquer(combat.querySelector<HTMLElement>('#combat-fin'));
-    expect(combat.hidden, 'le rejeu fermé').toBe(true);
+    const bien = (etat: Partie) => toBrass(totalDesBourses(membresDeLaCompagnieDuGroupe(etat)));
+    expect(toBrass(totalDesBourses(avant.party.filter((h) => h.id === mort))), 'le mort a une bourse à léguer').toBeGreaterThan(0);
+    p.bataille();
     const apres = p.gardee();
+    expect(membresDeLaCompagnieDuGroupe(apres).map((h) => h.id), 'le mort renvoyé de la compagnie').not.toContain(mort);
     expect(apres.party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
+    expect(bien(apres), 'sa bourse passée aux vivants de la compagnie').toBe(bien(avant));
     const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
@@ -123,9 +146,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(nuit.lastNightDay, 'la nuit dormie').toBe(Math.floor(nuit.gameTime / (24 * 60)));
   }, 60_000);
 
-  it('au bourg la bande vend, passe l’interlude jusqu’à sa clôture, se sauvegarde et se recharge égale, puis livre la bataille suivante', () => {
-    const stockage = stockageDUneBande(12, 5);
-    const p = page(stockage);
+  it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
+    const p = page(stockageDUneBande(12, 5));
     p.geste('recharger');
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -136,20 +158,49 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(bourse(), 'la vente paie la bande').toBeGreaterThan(avant);
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
 
+    const groupe = new Set(p.gardee().party.map((h) => h.label));
+    const adverses = [...p.bataille(), ...p.bataille()].filter((n) => !groupe.has(n));
+    expect(adverses.length, 'des adverses hors des noms du groupe affrontés').toBeGreaterThan(0);
+    const etat = p.gardee();
+    const lignes = () => [...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].map((l) => l.textContent ?? '');
+    const deja = lignes().length;
     p.geste('interlude');
     expect(p.gardee().interlude, 'l’interlude ouvert').not.toBeNull();
     p.mener();
     expect(p.gardee().interlude, 'l’interlude clos').toBeNull();
+    const interlude = lignes().slice(deja);
+    expect(interlude.length, 'l’interlude écrit au journal').toBeGreaterThan(0);
+    expect(interlude.filter((l) => adverses.some((n) => l.includes(n))), 'aucun adverse au journal de l’interlude').toEqual([]);
+    expect(etat.compagnies.flatMap((c) => c.reserve).map((m) => m.heros.label), 'aucun adverse gardé').toEqual([]);
+  }, 60_000);
 
-    p.geste('sauvegarder');
-    const s = p.gardee();
+  it('Recharger reprend la sauvegarde que la façade a posée ; Sauvegarder l’écrit, la bande rechargée égale à celle qu’on a quittée', () => {
+    let ids: string[] = [];
+    const stockage = stockageDUneBande(12, 5, (o) => void (ids = o.partie.etat().party.map((h) => h.id)));
+    const p = page(stockage);
+    const bande = () => {
+      p.onglet('bande');
+      const ecran = p.$('.vue')!.innerHTML;
+      p.onglet('partie');
+      return ecran;
+    };
+    const membres = () => [...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id);
+    p.onglet('bande');
+    expect(membres(), 'la partie neuve, sans bande').toEqual([]);
     p.geste('recharger');
-    const r = p.gardee();
-    expect([r.party, r.compagnies, r.gameTime], 'la partie rechargée égale').toEqual([s.party, s.compagnies, s.gameTime]);
+    expect(membres(), 'la bande de la sauvegarde posée par la façade').toEqual(ids);
+    p.onglet('partie');
+    const reprise = bande();
 
-    p.geste('bataille');
-    expect(p.$('.combat')!.hidden, 'la bataille suivante rejouée').toBe(false);
-    p.cliquer(p.$('.combat [data-v="0"]'));
-    p.cliquer(p.$('#combat-fin'));
+    p.geste('bourg');
+    p.geste('interlude');
+    p.mener();
+    const quittee = bande();
+    expect(quittee, 'l’interlude change la bande').not.toBe(reprise);
+    const ecrite = stockage.contenu();
+    p.geste('sauvegarder');
+    p.geste('recharger');
+    expect(bande(), 'la bande rechargée égale').toBe(quittee);
+    expect(stockage.contenu(), 'la sauvegarde écrite au stockage').not.toBe(ecrite);
   }, 60_000);
 });

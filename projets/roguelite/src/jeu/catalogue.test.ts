@@ -24,9 +24,8 @@ import {
   SORTS_MINEURS,
   VIVRES_DU_DEPART,
 } from './index';
-import { sortsDeLaVoie, porterAuNiveau, poserLesReglesDuRoguelite, JEU_DU_ROGUELITE } from '../noyau';
+import { sortsDeLaVoie, porterAuNiveau, poserLesReglesDuRoguelite, refLabel, JEU_DU_ROGUELITE } from '../noyau';
 import { entreeDe, type Catalogue } from '../../../../src/noyau';
-import { nomDeSort } from '../../../../src/hote/journal';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
@@ -70,7 +69,7 @@ describe('le catalogue', () => {
       if (v.talent === 'magie-des-arcanes') expect(sorts.length, v.spec).toBeLessThanOrEqual(6);
       expect(sorts.filter((id) => !sortsDeLaVoie(v.talent, v.spec).includes(id)), v.spec).toEqual([]);
     }
-    for (const id of SORTS_MINEURS) expect(nomDeSort(id)).not.toBe(id);
+    for (const id of SORTS_MINEURS) expect(refLabel('spells', { id })).not.toBe(id);
   });
 
   it('chaque offre de valeurs.ts résout sous la composition du roguelite', () => {

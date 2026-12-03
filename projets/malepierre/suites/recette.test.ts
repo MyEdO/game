@@ -15,7 +15,7 @@ import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
-import { brouillonMene, leverLeMembre, ouvrir, ouvrirLInterlude, recharger, sauver } from '../partie';
+import { brouillonMene, leverLaBande, ouvrir, ouvrirLInterlude, recharger, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { deuxBandes } from './bandes.testkit';
 import { bourg, MARCHAND } from '../bourg';
@@ -228,7 +228,7 @@ describe('recette du projet malepierre', () => {
         envoyer({ type: 'fenetreFermer', args: ['marchand'] }, 'sortie de l’échoppe');
 
         const membres = o.partie.etat().party.map((h) => h.id);
-        leverLeMembre(o, brouillonMene(brouillonDeLaPartie(attendu.graine, o.brouillons++)));
+        leverLaBande(o, 1);
         const recrue = o.partie.etat().party.find((h) => !membres.includes(h.id))!;
         expect(o.partie.etat().party.find((h) => h.id === recrue.id), 'la recrue à gages, liée au chef').toMatchObject({ gages: { payeeJusqua: semaineCourante(o.partie.etat()) }, patron: premier });
 

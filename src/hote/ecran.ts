@@ -113,6 +113,7 @@ import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
+  bouton,
   elementsDesGestes,
   ligne,
   resume,
@@ -136,6 +137,7 @@ import {
   type Touche,
   TOUCHES_RAPIDES,
 } from './elements';
+import { zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
 /**
  * @contrat Vue
@@ -143,7 +145,9 @@ import {
  *
  * Une zone vide n'a rien à montrer : hors combat, les zones `combat.*` ; en combat, `exploration.gestes` ; sans
  * fenêtre, les zones `fenetre.*` ; sans conversation, ou sous une fenêtre, les zones `dialogue.*` ; sans fiche, les
- * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`.
+ * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`. Le Compendium que
+ * l'hôte tient en panneau (`PanneauDeLHote`) ajoute ses zones (`ZonesDuCompendium`, sans atelier :
+ * `zonesDeConsultation`) et `compendium.gestes` ; sans lui, elles sont absentes.
  *
  * Chaque élément porte son `type` (sa forme de donnée, jamais une fenêtre), son `id`, stable dans sa zone, son `ton`
  * quand il dit un texte (`neutre`, `reussite`, `echec`, `alerte` : une variation du thème de l'hôte) et ses textes,
@@ -166,7 +170,7 @@ import {
  * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
  * le porte aussi.
  */
-export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
+export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDuCompendium> {
   /** le titre de la fenêtre qui tient la main. */
   'fenetre.titre': Ligne[];
   /** l'étape de séquence quand elle n'est pas le titre, et le nom de qui tient la main quand aucun jet du corps ne
@@ -313,6 +317,9 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
    * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter.
    */
   'fiche.objet': Entite[];
+  /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
+   *  ouvert. */
+  'compendium.gestes'?: Bouton[];
 }
 
 type Combat = NonNullable<Projection['combat']>;
@@ -1600,7 +1607,7 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
 }
 
 /** Les zones de l'écran de la partie `etat`, de sa projection `p`, de la fenêtre qui tient la main `fenetre`, du
- *  panneau que l'hôte tient ouvert `panneau` : la fiche ou la création (`zonesDeLaCreation`), du roster `roster` que
+ *  panneau que l'hôte tient ouvert `panneau` : la fiche, la création (`zonesDeLaCreation`) ou le Compendium, du roster `roster` que
  *  l'hôte montre au groupe à composer et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
  *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
 export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
@@ -1647,6 +1654,10 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
+    ...(panneau && 'compendium' in panneau ? {
+      ...zonesDeConsultation(panneau.compendium.session),
+      'compendium.gestes': [bouton('fermer', t('ecran.compendium.fermer'), { compendium: null })],
+    } : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };
 }

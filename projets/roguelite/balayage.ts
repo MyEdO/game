@@ -31,8 +31,7 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
-import { combattreEnAuto, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, suivreLePlan, type Combatant } from './src/noyau';
-import { nomDeSort } from '../../src/hote/journal';
+import { combattreEnAuto, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, refLabel, suivreLePlan, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   const v = voieDe(h.c.career, h.c);
@@ -155,7 +154,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   console.log('\n| Voie | Règle | Sort | Tentatives | Réussis | Avec effet |\n|---|---|---|---|---|---|');
   for (const [cle, par] of parSort) {
     const [spec, regle] = cle.split(' ');
-    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${nomDeSort(s)} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
+    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${refLabel('spells', { id: s })} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
   }
   poserLesReglesDuRoguelite();
 }

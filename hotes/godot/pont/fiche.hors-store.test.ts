@@ -33,7 +33,7 @@ const armes = (s: Suite): Entite[] => sectionDeLaFiche(s.vue, 'attaques') as Ent
 /** Le nom que la fiche du Compendium donne à l'entrée que renvoie le jeu `jeu` d'un terme, ouvert sur elle comme
  *  l'hôte l'ouvre (`{ ouvrir }`, sa cible) ; `null` pour un jeu qui ne renvoie pas au Compendium. */
 const ouvertSur = (jeu: Jeu | null): string | null => {
-  if (jeu === null || !('compendium' in jeu) || jeu.compendium.geste !== 'suivre') return null;
+  if (jeu === null || !('compendium' in jeu) || jeu.compendium?.geste !== 'suivre') return null;
   const { geste: _, ...cible } = jeu.compendium;
   const r = appel('compendium', { ouvrir: true, ...cible });
   expect(r.ok, JSON.stringify(r).slice(0, 300)).toBe(true);

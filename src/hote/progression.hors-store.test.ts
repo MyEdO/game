@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { buildAdvancementView, creerPartie, etatInitialDuJeu, offresDeCarac, offresDeCompetence, offresDeTalent, refKey, type Jeu } from '../noyau/index';
-import { careers } from '../data';
+import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -16,9 +16,10 @@ import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
 
 const ID = 'heros';
+const CARRIERE = poserLaCarriereDeTest('progression').carriere;
 
-/** Un héros au modèle 5e, au niveau 1 de la première carrière de la donnée, à `xp` PX. */
-const heros = (xp: number): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: careers[0].id, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 } });
+/** Un héros au modèle 5e, au niveau 1 de la carrière de fixture `CARRIERE`, à `xp` PX. */
+const heros = (xp: number): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 } });
 
 /** La partie du héros `h` seul dans une salle, hors combat. */
 function partie(h: Combatant): PartieDeLHote {

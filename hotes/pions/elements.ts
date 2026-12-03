@@ -146,6 +146,7 @@ const PANNEAUX: readonly (readonly (keyof ZonesDeLEcran | keyof ZonesDeLaSuite)[
   ['groupe.heros', 'groupe.gestes'],
   ['creation.corps', 'creation.gestes'],
   ['fiche.porteur', 'fiche.gestes', 'fiche.profil', 'fiche.sections', 'fiche.source', 'fiche.objet'],
+  ['compendium.gestes', 'compendium.familles', 'compendium.categories', 'compendium.recherche', 'compendium.liste', 'compendium.fiche'],
   ['journal.lignes'],
 ];
 

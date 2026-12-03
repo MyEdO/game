@@ -37,7 +37,6 @@ import {
   ficheDuPorteur,
   editer,
   compendium,
-  ouvrirLeCompendium,
   transactionDemandee,
   type SessionDuCompendium,
   type Catalogue,
@@ -196,10 +195,11 @@ import {
   zonesDeLEditeur,
 } from '../../../src/hote/editeur';
 import {
-  boutonDuCompendium,
+  compendiumOuvert,
   confirmerLaTransaction,
   estLIssueDUneTransaction,
-  gesteDuCompendium,
+  gesteDesZones,
+  jouerAuCompendium,
   jouerLaTransaction,
   refusDuCompendiumDit,
   zonesDuCompendium,
@@ -938,7 +938,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     pas: number;
     panneau: PanneauDeLHote;
     roster: RosterMontre;
-    brouillons: number;
     regard: Regard;
   };
   let ouverte: Tenue | null = null;
@@ -2218,36 +2217,28 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ ...contenu.composition, regles }));
-        valider(!cible || codex.refus === null, `compendium : ${codex.refus}`);
+        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ ...contenu.composition, regles }));
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
         const s = codex!;
         const z = zonesDuCompendium(s);
         let geste;
         let confirmee = false;
-        if ('type' in e) {
-          geste = gesteDuCompendium(z, s, e);
-          valider(geste, 'compendium : un formulaire des zones compendium.*, { type: recherche | identifier, args: [texte] }, { type: identifier, args: [chemin, texte] }, { type: enTete, args: [nombre, faces] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
-        } else if (estLIssueDUneTransaction(e.compendium)) {
+        if (!('type' in e) && estLIssueDUneTransaction(e.compendium)) {
           valider(enAttente, 'compendium : aucun enregistrement ni suppression en cours');
           if (e.compendium.reussi) confirmerLaTransaction(enAttente!);
           confirmee = e.compendium.reussi;
           enAttente = null;
           geste = e.compendium;
-        } else if (estLIssueDUnChapitre(e.compendium)) {
+        } else if (!('type' in e) && estLIssueDUnChapitre(e.compendium)) {
           const { book, ch } = e.compendium;
           valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `compendium : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
           geste = e.compendium;
         } else {
-          const b = boutonDuCompendium(z, e.compendium);
-          valider(b, 'compendium : le geste `{ compendium }` d’un bouton des zones compendium.*, l’issue d’une écriture ({ geste: enregistrement, reussi, refus? }) ou celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null })');
-          if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-          geste = e.compendium as Parameters<typeof compendium>[1];
+          geste = gesteDesZones(z, s, e as Appel | { compendium: unknown });
         }
-        const absorbee = geste!.geste === 'enregistrement' && !transactionDemandee(s);
-        let suite = absorbee ? s : compendium(s, geste!);
-        if (suite.refus !== null && geste!.geste !== 'enregistrement') throw new ErreurDeGeste('regle', refusDuCompendiumDit(suite.refus));
+        const absorbee = geste.geste === 'enregistrement' && !transactionDemandee(s);
+        let suite = absorbee ? s : jouerAuCompendium(s, geste);
         if (transactionDemandee(suite) && !transactionDemandee(s)) {
           valider(!enAttente, 'compendium : une écriture au dépôt attend son issue');
           const issue = jouerLaTransaction(suite);

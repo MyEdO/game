@@ -5,7 +5,7 @@ import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import type { CharKey } from '../../src/engine/types';
-import { careers } from '../../src/data';
+import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { CLIC_DU_CHAMP, creerPartie, etatInitialDuJeu, type EtatDeJeu } from '../../src/noyau/index';
@@ -14,7 +14,7 @@ import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import type { Formulaire, Jeu, PanneauDeLHote, Saisie } from '../../src/hote/elements';
+import type { CompendiumOuvert, Formulaire, Jeu, PanneauDeLHote, Saisie } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { tenueDesJetons } from '../../src/hote/partie';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -148,19 +148,53 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(geste('contenant')).not.toBeNull();
   });
 
-  it('la fiche d’un héros : sa progression montre ses offres, un clic achète', () => {
-    const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: careers[0].id, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
-    const o = auBourg({ lieuOuvert: false, party: [heros] });
-    const e = ecran(o);
-    e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
-    const section = () => e.racine.querySelector<HTMLElement>('[data-zone="fiche.sections"] [data-id="section/progression"]')!;
-    expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
-    const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
-    const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
-    e.cliquer(offre.querySelector<HTMLElement>('[data-id="acheter"]'));
-    const h = o.partie.etat().party[0];
-    expect(h.xp).toBeLessThan(10_000);
-    expect(h.charAdvances?.[carac] ?? 0).toBeGreaterThan(0);
+  describe('une carrière de fixture', () => {
+    const { carriere, talent } = poserLaCarriereDeTest('fiche-web');
+
+    it('la fiche d’un héros : sa progression montre ses offres, un clic achète', () => {
+      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
+      const o = auBourg({ lieuOuvert: false, party: [heros] });
+      const e = ecran(o);
+      e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
+      const section = () => e.racine.querySelector<HTMLElement>('[data-zone="fiche.sections"] [data-id="section/progression"]')!;
+      expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
+      const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
+      const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
+      e.cliquer(offre.querySelector<HTMLElement>('[data-id="acheter"]'));
+      const h = o.partie.etat().party[0];
+      expect(h.xp).toBeLessThan(10_000);
+      expect(h.charAdvances?.[carac] ?? 0).toBeGreaterThan(0);
+    });
+
+    it('la fiche d’un héros au Compendium : une puce du profil ouvre son entrée, un renvoi se suit, « Fermer » rend la fiche', () => {
+      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, pos: { x: 1, y: 1 } });
+      const e = ecran(auBourg({ lieuOuvert: false, party: [heros] }));
+      const fiche = { fiche: { porteur: heros.id } };
+      /** Le renvoi au Compendium que joue l'élément `el`. */
+      const renvoi = (el: HTMLElement) => (JSON.parse(el.dataset.jeu!) as { compendium: { geste: 'suivre'; categorie: string; id: string } }).compendium;
+      const suivant = (zone: string, id: string) => e.jouant((j) => 'compendium' in j && j.compendium?.geste === 'suivre' && j.compendium.id === id)
+        .find((el) => el.closest(`[data-zone="${zone}"]`));
+      const montree = () => (e.panneau() as { compendium: CompendiumOuvert }).compendium.session.montree?.id;
+      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="compendium.gestes"] [data-id="fermer"]'));
+      e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
+
+      const puce = e.racine.querySelector<HTMLElement>('[data-zone="fiche.profil"] [data-jeu]')!;
+      e.cliquer(puce);
+      expect(e.panneau()).toMatchObject({ compendium: { fiche: fiche.fiche } });
+      expect(montree(), 'l’entrée de la puce').toBe(renvoi(puce).id);
+      expect(e.racine.querySelector('[data-zone="fiche.profil"]'), 'la fiche cède la place').toBeNull();
+      expect(e.racine.querySelector('[data-zone="compendium.fiche"] [data-id="tete"]'), 'la fiche de l’entrée').not.toBeNull();
+      fermer();
+      expect(e.panneau()).toEqual(fiche);
+
+      e.cliquer(suivant('fiche.porteur', carriere));
+      expect(montree(), 'la carrière').toBe(carriere);
+      e.cliquer(suivant('compendium.fiche', talent));
+      expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
+      fermer();
+      expect(e.panneau()).toEqual(fiche);
+      expect(e.racine.querySelector('[data-zone="fiche.profil"]'), 'la fiche rouverte').not.toBeNull();
+    });
   });
 
   it('la création d’un héros, page après page, jusqu’à son engagement au groupe', () => {

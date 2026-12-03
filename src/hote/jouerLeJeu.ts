@@ -1,20 +1,22 @@
 /**
  * LE PANNEAU D'UN HÔTE ET LE JEU QUI LE CHANGE (#5205) : la transition commune aux hôtes du panneau qu'ils tiennent
- * par-dessus la partie (`PanneauDeLHote` : la fiche, la création d'un héros) sous un `Jeu` (`./elements`) : un appel ou
- * une suite d'appels joués par la porte (`jouerLAppel`), la fiche ouverte ou fermée, un geste de la création ; la
+ * par-dessus la partie (`PanneauDeLHote` : la fiche, la création d'un héros, le Compendium) sous un `Jeu` (`./elements`) : un
+ * appel ou une suite d'appels joués par la porte (`jouerLAppel`), la fiche ouverte ou fermée, un geste de la création,
+ * un geste du Compendium ; la
  * création qu'un appel demande (`demandeUnHeros`) ; les lignes que le journal ajoute. Ce que chaque hôte fait d'un
  * résultat (ses jetons vidés ou programmés) et le stockage de son roster sont à lui (`HoteDuPanneau`). Un état de
  * l'hôte, jamais de la partie.
  */
 import { brouillonDeLaPartie, horlogeVirtuelle, pagesDeCreation, type ResultatDeLAppel } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
+import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { apresLaCreation } from './creation';
 import { lignesDuJournal } from './ecran';
-import type { Appel, CreationOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
+import type { Appel, CompendiumOuvert, CreationOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
 import { idDEntropie } from './entropie';
 import { envoyerLIntention, jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
-import { ErreurDeGeste, type PartieAuGroupe } from './partie';
+import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
 import { engagerLeHeros } from './roster';
 
 /** La partie que tient un hôte : la partie au groupe, sa graine et le rang de la prochaine création
@@ -49,15 +51,39 @@ function creationNeuve(o: PartieDeLHote): CreationOuverte {
 }
 
 /** Le panneau `panneau` sans le panneau `cle` : sans panneau s'il est celui ouvert, l'autre laissé ouvert sinon. */
-const sansLePanneau = (panneau: PanneauDeLHote, cle: 'fiche' | 'creation'): PanneauDeLHote => (panneau && cle in panneau ? null : panneau);
+const sansLePanneau = (panneau: PanneauDeLHote, cle: 'fiche' | 'creation' | 'compendium'): PanneauDeLHote => (panneau && cle in panneau ? null : panneau);
+
+/** Le Compendium `ouvert` après le geste `g`, joué sur sa session (`jouerAuCompendium`). */
+const compendiumApres = (ouvert: CompendiumOuvert, g: Parameters<typeof jouerAuCompendium>[1]): PanneauDeLHote => ({ compendium: { ...ouvert, session: jouerAuCompendium(ouvert.session, g) } });
+
+/** Le panneau `panneau` après le jeu `jeu` du Compendium : fermé (`null`), la fiche d'où il s'est ouvert rouverte ; un
+ *  renvoi (`suivre`), que tout terme de l'écran qui désigne une entrée porte, joué sur le Compendium ouvert, ou qui
+ *  l'ouvre sur son entrée par-dessus la fiche ouverte (`compendiumOuvert`), sous le catalogue de la partie de `o` ; un
+ *  autre geste, celui d'un bouton de ses zones (`gesteDesZones`, `zonesDeConsultation`). */
+function panneauDuCompendium(o: PartieDeLHote, jeu: { compendium: Parameters<typeof jouerAuCompendium>[1] | null }, panneau: PanneauDeLHote): PanneauDeLHote {
+  const ouvert = panneau && 'compendium' in panneau ? panneau.compendium : null;
+  const g = jeu.compendium;
+  if (g === null) return ouvert?.fiche ? { fiche: ouvert.fiche } : sansLePanneau(panneau, 'compendium');
+  if (g.geste === 'suivre') {
+    if (ouvert) return compendiumApres(ouvert, g);
+    const { geste: _, ...cible } = g;
+    return { compendium: { session: compendiumOuvert(null, [], cible, o.partie.etat().catalogue), fiche: panneau && 'fiche' in panneau ? panneau.fiche : null } };
+  }
+  valider(ouvert, `compendium : ${g.geste}, sans Compendium ouvert`);
+  return compendiumApres(ouvert!, gesteDesZones(zonesDeConsultation(ouvert!.session), ouvert!.session, jeu));
+}
 
 /** Le panneau que tient l'hôte après le jeu `jeu` sous le panneau `panneau`, chaque appel joué sur `o` remis à
- *  `hote.apresLAppel` : un appel, ou une suite d'appels qui s'arrête dès qu'une fenêtre tient la main
- *  (`fenetreADessiner`) ; la fiche ouverte, ou fermée ; un geste de la création, dont l'engagement écrit l'entrée du
- *  héros au roster de `hote.stockage` et envoie l'intention qui l'engage au groupe, puis ferme la création. */
+ *  `hote.apresLAppel` : un appel, sauf un formulaire des zones du Compendium ouvert, qui s'y joue, ou une suite
+ *  d'appels qui s'arrête dès qu'une fenêtre tient la main (`fenetreADessiner`) ; la fiche ouverte, ou fermée ; un
+ *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création, dont l'engagement écrit l'entrée du héros au
+ *  roster de `hote.stockage` et envoie l'intention qui l'engage au groupe, puis ferme la création. */
 export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote {
   const jouer = (a: Appel) => hote.apresLAppel(jouerLAppel(o.partie, a));
   if ('type' in jeu) {
+    const ouvert = panneau && 'compendium' in panneau ? panneau.compendium : null;
+    const formulaire = ouvert && gesteDuCompendium(zonesDeConsultation(ouvert.session), ouvert.session, jeu);
+    if (formulaire) return compendiumApres(ouvert!, formulaire);
     jouer(jeu);
     return panneau;
   }
@@ -71,6 +97,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
     return panneau;
   }
   if ('fiche' in jeu) return jeu.fiche ? { fiche: jeu.fiche } : sansLePanneau(panneau, 'fiche');
+  if ('compendium' in jeu) return panneauDuCompendium(o, jeu, panneau);
   if ('creation' in jeu) {
     const g = jeu.creation;
     if (g === null) return sansLePanneau(panneau, 'creation');

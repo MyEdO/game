@@ -45,6 +45,8 @@ export {
   fromBrass,
   prixDAchat,
   refusDuMontant,
+  refLabel,
+  texteDeLEtat,
   toBrass,
   totalDesBourses,
   unitesDeLObjet,
