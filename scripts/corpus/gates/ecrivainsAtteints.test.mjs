@@ -666,6 +666,10 @@ const ATTENDU = {
     // +1 le 2026-10-17 (#2586) : `node-tests.mjs` tient le verrou des gestes lourds (`verrou.mjs`) sous le
     // répertoire git COMMUN. L'arbre n'est jamais écrit.
     'scripts/test/verrou.mjs',
+    // +2 le 2026-12-03 (#5547) : le banc du constructeur de pages bâtit son mini-projet et sa sortie sous un
+    // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
+    'scripts/web/construire-une-page.mjs',
+    'scripts/web/construire-une-page.test.mjs',
   ],
   typecheck: [],
   lint: [],
