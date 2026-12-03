@@ -1603,9 +1603,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'grantTrait': {
         if (!groupGate(o.onlyGroups)) break; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
-        if (o.choix && ctx.onChoixDeTrait?.(target, o, choixDuTrait(o.trait.id, target), ctx)) break;
+        if (o.choix && ctx.onChoixDeTrait?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) break;
         const duree = durationFromOp(o, ctx, ref);
-        for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, rng, sl: ctx.sl, src: source })) {
+        for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, rng, sl: ctx.sl, src: source }, cat)) {
           const accorde = grantTrait(target, inst, ctx.idNeuf);
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
