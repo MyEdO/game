@@ -2761,6 +2761,7 @@ export const fr = {
   'mf.bourseInsuffisantePourLaReparation': 'Bourse insuffisante pour réparer {label}.',
   'mf.reparationFaite': 'Réparation : {label}.',
   'mf.rechercheSansDisponibilite': 'Ce marché ne tient pas de Disponibilité : rien à chercher.',
+  'mf.rechercheHorsDuGroupe': 'Seul le groupe peut passer une journée à chercher aux étals : la compagnie qui visite ne lance pas la recherche.',
   'mf.rienARefuser': 'Aucun marché négocié de ce côté à refuser.',
   'mf.marchandageOte': 'Ce marché ne se marchande pas.',
   'mf.marchandMefiant': 'Le marchand se méfie de vous : il ne marchande plus.',
@@ -4306,6 +4307,9 @@ export const fr = {
   'pf.compagnieInconnue': 'Cette compagnie n’existe pas.',
   'pf.horsDeLaReserve': 'Ce héros n’est pas dans la réserve de la compagnie du groupe.',
   'pf.sansReserve': 'Ce jeu ne tient pas de réserve.',
+  // Le canal d'achat du plan (`noyau/delegationDuPlan.ts`, MyEdO/game#5214).
+  'plan.achatNonOffert': '{name} : cet achat du plan ne lui est pas offert.',
+  'plan.achatSansEffet': '{name} : l’achat du plan ne change rien.',
   'pf.compagnieHorsDesLieux': 'La compagnie « {nom} » ne se tient à aucun lieu de la carte.',
   'pf.autreLieu': 'La compagnie « {nom} » ne se tient pas au même lieu.',
   'compagnie.duGroupe': 'Le groupe',

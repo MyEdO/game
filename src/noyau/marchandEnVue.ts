@@ -134,7 +134,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       heros: herosHorsScene(s).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
         possessions: (h.items ?? []).map((it) => ({
-          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, s, cat), auLot: auLot.has(it.uid),
+          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat), auLot: auLot.has(it.uid),
           basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
         })),
       })),

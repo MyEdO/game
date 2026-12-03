@@ -387,6 +387,12 @@ export function regionDuGroupe(s: Pick<EtatDeJeu, 'campaignDoc' | 'enSceneDepuis
   return regionDeLaScene(regions, sceneId) ?? regionDeLaScene(regions, lieuDeLaScene(s.worldMap, sceneId)?.scene.id);
 }
 
+/** La région où se tient la compagnie `compagnie` : celle du groupe (`regionDuGroupe`), toute autre celle de son lieu
+ *  (`regionDuLieu`). CRB 046 l.5, l.89 ; MyEdO/game#5214 */
+export function regionDeLaCompagnie(s: Parameters<typeof regionDuGroupe>[0], compagnie: IdDeCompagnie): string | undefined {
+  return compagnie === s.compagnieDuGroupe ? regionDuGroupe(s) : regionDuLieu(s, compagnieParId(s, compagnie)?.position?.lieu);
+}
+
 /** MSRC 7 l.109-111 */
 export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;

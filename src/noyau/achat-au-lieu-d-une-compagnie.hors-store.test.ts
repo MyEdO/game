@@ -3,8 +3,9 @@
  * le groupe ailleurs, ouvre la boutique de ce lieu par le verbe du joueur (`ouvrirLaBoutique(echoppe, compagnie)`) et y
  * achète par les choix de l'échoppe : ses porteurs paient, reçoivent et font la Disponibilité de l'étal, dont le stock
  * s'épuise. Le lecteur des achats au lieu (`selectionDuLieu`) lit le stock en vigueur, celui d'un lieu jamais visité
- * compris. Pendant la visite, chaque acteur de l'étal (négociateur, vendeur, troqueur, réparé) et l'accès du service se
- * lisent sur la compagnie qui visite, jamais sur le groupe.
+ * compris. Pendant la visite, chaque acteur de l'étal (négociateur, vendeur, troqueur, réparé, titulaire du rabais),
+ * l'accès du service et le marché de la région (prix des aliments, routes favorables) se lisent sur la compagnie qui
+ * visite, jamais sur le groupe.
  *
  * Carte, scènes, échoppe et article DÉCLARÉS par la suite.
  */
@@ -25,22 +26,31 @@ import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { availabilitySearchBonus } from '../engine/disponibilite';
-import { lignesDAchat, selectionDuLieu } from './merchantFlow';
+import { contexteDAchat, devisDeVente, lignesDAchat, selectionDuLieu } from './merchantFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { porteurDeLObjet } from './monde/carrier';
 import { itemFromTrappingById } from '../engine/items';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
+import { fromBrass } from '../engine/money';
+import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
+import { t } from '../i18n';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
 const ARTICLE = 'article-de-test';
+const PAIN = 'pain-de-test';
 const source = { book: 'livre-de-base', page: 291 };
 const CATALOGUE = catalogueAvec({
   'trappings.json': [{
     type: 'trappings', id: ARTICLE, label: 'Article de test', categorie: 'trapping', subType: null, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
+  }, {
+    type: 'trappings', id: PAIN, label: 'Pain de test', categorie: 'trapping', subType: null, qualities: [],
+    availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, aliment: true, source,
   }],
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, PAIN] }],
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE } }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const X = lieuDeTest('bourg');
@@ -133,6 +143,7 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
     const selection = selectionDuLieu(g(), 'b1');
     expect(g().merchantStocks[ETAL], 'la lecture ne tire rien').toBeUndefined();
     g().ouvrirLaBoutique(ECHOPPE, B);
+    g().fenetreChoisir('marchand', 'payeur', 'b1');
     const lignes = lignesDAchat(g(), g().merchant!, g().catalogue);
     expect(lignes.length).toBeGreaterThan(0);
     for (const l of lignes) expect(selection(objet(l.id)), l.id).toBe(l.refus === null);
@@ -188,5 +199,83 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
     B = ouvrir({}, true);
     g().ouvrirLaBoutique(ECHOPPE, B);
     expect(g().merchant?.compagnie).toBe(B);
+  });
+});
+
+/** Le Bourg, où se tient `B`, est au Nord ; le Hameau, où se tient le groupe, au Sud. Le marché d'intermède porte
+ *  `effets`. */
+const marcheDesRegions = (...effets: ModificateurDuMarcheDIntermede[]) => banc.setState((s) => ({
+  lieuOuvert: true,
+  campaignDoc: { ...(s.campaignDoc ?? {}), regions: { nord: ['Nord', ['scene-bourg']], sud: ['Sud', ['scene-hameau']] } } as never,
+  modificateursDuMarcheDIntermede: effets,
+}));
+const hausse = (region: string): ModificateurDuMarcheDIntermede => ({ source: 'hausse', region, prixDesAlimentsPct: 100 });
+const routes = (region: string): ModificateurDuMarcheDIntermede => ({ source: 'routes', region, disponibiliteNonExotique: true });
+
+describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le marché de SA région (MyEdO/game#5214)', () => {
+  let B: IdDeCompagnie;
+  beforeEach(() => { B = ouvrir(); });
+
+  it('le prix des aliments suit la hausse de la région de la compagnie qui visite, non celle du groupe', () => {
+    marcheDesRegions(hausse('sud'));
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    const facteur = () => contexteDAchat(g(), g().merchant!, g().catalogue).facteurRegional?.(PAIN) ?? 1;
+    expect(facteur()).toBe(1);
+    marcheDesRegions(hausse('nord'));
+    expect(facteur()).toBe(2);
+  });
+
+  it('la Disponibilité de l’étal suit les routes favorables de la région de la compagnie qui visite', () => {
+    const tirage = (...effets: ModificateurDuMarcheDIntermede[]) => {
+      B = ouvrir();
+      marcheDesRegions(...effets);
+      g().ouvrirLaBoutique(ECHOPPE, B);
+      return g().merchantStocks[ETAL];
+    };
+    const sans = tirage();
+    expect(tirage(routes('sud')), 'les routes du groupe').toEqual(sans);
+    expect(tirage(routes('nord')), 'les routes de la compagnie qui visite').not.toEqual(sans);
+  });
+
+  it('la vente se cote à la région de la compagnie qui visite', () => {
+    banc.setState((s) => ecrireActeur(s, 'b1', (h) => ({
+      ...h, items: [...(h.items ?? []), { ...itemFromTrappingById(PAIN, idsDeTest, undefined, undefined, CATALOGUE)!, uid: 'pain-b1' }],
+    })));
+    const gain = (...effets: ModificateurDuMarcheDIntermede[]) => {
+      marcheDesRegions(...effets);
+      return toBrass(devisDeVente(g().merchant!, g(), objetDuNarratif(g().campaignNarratif, CATALOGUE), CATALOGUE).total);
+    };
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    g().fenetreChoisir('marchand', 'ajouterALaVente', 'pain-b1');
+    const sans = gain();
+    expect(sans).toBeGreaterThan(0);
+    expect([gain(hausse('sud')), gain(hausse('nord'))]).toEqual([sans, 2 * sans]);
+  });
+
+  it('`selectionDuLieu` écarte l’aliment que la hausse de la région de la compagnie rend trop cher', () => {
+    marcheDesRegions();
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    const prix = toBrass(garanti(lignesDAchat(g(), g().merchant!, CATALOGUE).find((l) => l.id === PAIN && l.qty > 0)?.prix, PAIN, 'pain en stock'));
+    banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, fromBrass(Math.ceil(prix * 1.5)), idsDeTest)));
+    const achetable = (...effets: ModificateurDuMarcheDIntermede[]) => { marcheDesRegions(...effets); return selectionDuLieu(g(), 'b1')(objet(PAIN)); };
+    expect([achetable(hausse('sud')), achetable(hausse('nord'))]).toEqual([true, false]);
+  });
+
+  it('la recherche active est refusée à la compagnie qui visite', () => {
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([t('mf.rechercheHorsDuGroupe')]);
+  });
+
+  it('le rabais d’intermède se propose aux seuls membres de la compagnie qui visite', () => {
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    banc.setState((s) => ({
+      interlude: { ...s.interlude, phase: 'achats' } as never,
+      ...ecrireActeur(s, ['a1', 'b1'], (h) => {
+        const heros = structuredClone(h);
+        applyActiveEffect(heros, { label: 'Rabais', effectId: EFFET_DU_RABAIS_D_INTERMEDE, bonus: 0, duration: { scale: 'permanent' } });
+        return heros;
+      }),
+    }));
+    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'beneficiaireDuRabais').valeurs?.map((v) => v.valeur)).toEqual([null, 'b1']);
   });
 });

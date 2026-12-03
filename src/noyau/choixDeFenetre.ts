@@ -152,14 +152,14 @@ const vider = (axe: 'viderLePanier' | 'viderLaVente', plein: (m: MerchantState) 
 const objetsALEchoppe = (
   axe: AxeDe<'marchand'>,
   retenu: (it: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue) => boolean,
-  refus: (it: ItemInstance, resolveTrapping: TrappingResolver, s: Jeu, cat: Catalogue) => string | null = () => null,
+  refus: (it: ItemInstance, resolveTrapping: TrappingResolver, visite: { s: Jeu; m: MerchantState }, cat: Catalogue) => string | null = () => null,
 ) => reglage('marchand', axe, (s, _pid, cat) => {
   const m = s.merchant;
   if (!m) return [];
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   return effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => (h.items ?? [])
     .filter((it) => retenu(it, m, resolveTrapping, cat))
-    .map((it) => ouverte(it.uid, itemLabel(it, cat), refus(it, resolveTrapping, s, cat))));
+    .map((it) => ouverte(it.uid, itemLabel(it, cat), refus(it, resolveTrapping, { s, m }, cat))));
 });
 /** Les valeurs du choix `axe` de l'échoppe ouverte `m` (`valeurs`), et sa valeur courante. */
 const aLEchoppe = (axe: AxeDe<'marchand'>, valeurs: (s: Jeu, m: MerchantState, cat: Catalogue) => readonly ValeurDuReglage[], courant?: (s: Jeu) => ValeurDuReglage['valeur']) =>
@@ -368,8 +368,8 @@ export const OUVERTS_DU_CHOIX = {
     oterDuPanier: reglage('marchand', 'oterDuPanier', (s, _pid, cat) => (s.merchant?.cart ?? []).map((c) => article(c.id, cat))),
     retirerDuPanier: reglage('marchand', 'retirerDuPanier', (s, _pid, cat) => (s.merchant?.cart ?? []).map((c) => article(c.id, cat))),
     viderLePanier: vider('viderLePanier', (m) => m.cart.length > 0),
-    ajouterALaVente: objetsALEchoppe('ajouterALaVente', (it, m) => !enVente(m, it), (it, resolveTrapping, s, cat) => {
-      const raison = sellRefusal(it, resolveTrapping, s, cat);
+    ajouterALaVente: objetsALEchoppe('ajouterALaVente', (it, m) => !enVente(m, it), (it, resolveTrapping, visite, cat) => {
+      const raison = sellRefusal(it, resolveTrapping, visite, cat);
       return raison === null ? null : t('trade.sellRefused', { reason: raison });
     }),
     retirerDeLaVente: objetsALEchoppe('retirerDeLaVente', (it, m) => enVente(m, it)),
@@ -413,7 +413,7 @@ export const OUVERTS_DU_CHOIX = {
       return hero && cede ? exemplaireCede(hero, cede.trappingId) : null;
     }),
     trocRecevoir: aLEchoppe('trocRecevoir', (s, m, cat) => m.stock.filter((l) => l.qty > 0)
-      .map((l) => ({ ...article(l.id, cat), refus: refusDuBienDeTroc(entreeDe('trappings', l.id, cat), s, cat) })), (s) => s.merchant?.troc?.recu ?? null),
+      .map((l) => ({ ...article(l.id, cat), refus: refusDuBienDeTroc(entreeDe('trappings', l.id, cat), { s, m }, cat) })), (s) => s.merchant?.troc?.recu ?? null),
     // Les exemplaires acquis : de 1 au stock de l'article choisi.
     trocQuantite: (s): Reglage => {
       const base = { geste: { verbe: VERBE_DE_CHOIX, fenetre: 'marchand' as const, axe: 'trocQuantite' as const }, libelle: libelleDuChoix('marchand', 'trocQuantite'), note: null };
