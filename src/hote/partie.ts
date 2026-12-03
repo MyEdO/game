@@ -128,7 +128,8 @@ export interface PartieOuverte extends PartieAuGroupe {
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
+ *  sauvegarde chargée (`chargerLaSave`). La suite des brouillons part de la graine des entrées, celle d'une sauvegarde
+ *  reprise telle qu'elle (#5717). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
  *  et ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie, branché par sa création :
  *  un profil refusé ferme la partie. Son catalogue est la bibliothèque sous les règles
@@ -138,7 +139,7 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const catalogue = composerLeJeu({ regles: entrees.regles, modifications: jeu.composition.modifications });
-  const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
+  const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
   const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie }, {
     graine: entrees.graine,
     catalogue,
@@ -165,12 +166,12 @@ export function rouvrirLaSauvegarde(
   persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'],
   premierJeton = 0,
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
-): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
+): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
   const { etat, regles, graine, retraits } = chargerLaSave(save);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
   return {
-    ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, { ...etat, compagnies }), graine,
+    ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, { ...etat, compagnies }),
     retraits: profils.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils }) : retraits,
   };
 }

@@ -47,7 +47,7 @@ function auBourg(etat: Partial<EtatDeJeu> = {}): PartieDeLHote {
     worldMap: { id: 'carte', label: 'Carte', routes: [], places: [{ id: LIEU, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 4, scene: { id: scene.id }, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, label: 'Auberge' }] }] },
     ...etat,
   }, { graine: 7, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
-  return { partie, jetons: tenueDesJetons(partie), graine: 7, brouillons: 0, lignes: 0, jour: null };
+  return { partie, jetons: tenueDesJetons(partie), lignes: 0, jour: null };
 }
 
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`). */
@@ -232,7 +232,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
   it('un appel qui demande un héros (`heros_a_creer`) ouvre la création, comme « Nouveau héros » ; rejoué, la laisse telle quelle', () => {
     const catalogue = catalogueDeLaPartie([]);
     const ouverte = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'effets-scriptes', { graine: 7 }), () => {});
-    const o: PartieDeLHote = { ...ouverte, graine: 7, brouillons: 0, lignes: 0, jour: null };
+    const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
     const e = ecran(o);
     for (let n = 0; fenetreADessiner(o.partie.etat()) && n < 20; n++) e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee'));
     jouerLeJeu(o, { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 6 }] }, null);
