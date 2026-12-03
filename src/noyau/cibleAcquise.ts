@@ -6,7 +6,16 @@
  */
 import type { Combatant } from '../engine/types';
 import { followsCharacterRules } from '../engine/relations';
-import { acquisitionPsychoActive, ciblesDePhobieDuNoir, PSY, traitAcquis, TRAITS_DE_TRAUMA, type CiblesAcquises, type PsychTrait, type TypeAcquis } from '../engine/psychology';
+import {
+  acquisitionPsychoActive,
+  ciblesDePhobieDuNoir,
+  PSY,
+  traitAcquis,
+  TRAITS_DE_TRAUMA,
+  type CiblesAcquises,
+  type PsychTrait,
+  type TypeAcquis,
+} from '../engine/psychology';
 import { libelleDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { desactiverLAfflictionSansTrait, grantPsychTrait } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
