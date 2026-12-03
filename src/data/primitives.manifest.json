@@ -207,6 +207,24 @@
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
   },
   {
+    "id": "referentAuGroupe",
+    "type": "primitives.manifest",
+    "label": "referentAuGroupe",
+    "fichier": "src/noyau/compagnies.ts",
+    "concept": "référent d'un crédit de PX : celui du membre, ses mises hors de combat comptées sur le groupe engagé (CRB 076 l.127)",
+    "perimetre": "montant de l'op du monde `px`, résolu par `crediterLesPx` sur chaque patron (#5204)",
+    "verrou": "hommes-de-main.hors-store.test.ts"
+  },
+  {
+    "id": "nombreDeMisHorsDeCombat",
+    "type": "primitives.manifest",
+    "label": "nombreDeMisHorsDeCombat",
+    "fichier": "src/engine/formule.ts",
+    "concept": "nombre de combattants distincts que des auteurs ont mis hors de combat dans leur dernière rencontre, une victime seule si elle est nommée",
+    "perimetre": "terme de formule `misHorsDeCombat`, d'un combattant (`caracDuCombattant`) ou du groupe engagé (`referentAuGroupe`) (#5347, #5204)",
+    "verrou": "hommes-de-main.hors-store.test.ts ; mises-hors-de-combat.hors-store.test.ts"
+  },
+  {
     "id": "simulerAchatsDeProgression",
     "type": "primitives.manifest",
     "label": "simulerAchatsDeProgression",

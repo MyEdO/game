@@ -32,8 +32,13 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude';
+import { applyOps } from '../engine/ops';
+import { COND, removeCondition } from '../engine/conditions';
+import { constaterDeces } from '../engine/fortune';
+import { battleRng } from './battleRng';
+import type { Combatant } from '../engine/types';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
@@ -344,5 +349,99 @@ describe('la moitié des PX du patron (lot C)', () => {
       for (const on of [undefined, 'groupe', 'heros', 'testeur'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
     }
     expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toBe(t('eff.aucuneCible'));
+  });
+});
+
+/** Le combat de `enCombat`, son premier ennemi `E` seul debout : `coups` le frappe, puis les autres tombent et la
+ *  victoire joue au groupe 15 PX par combattant `E` que le groupe engagé a mis hors de combat. CRB 076 l.127, l.132 */
+function victoireSurE(banc: Banc, coups: (E: Combatant) => void): Record<string, number> {
+  enCombat(banc);
+  const ennemis = () => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+  const E = ennemis()[0]!;
+  banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.kind === 'ennemi' && c.id !== E.id ? { ...c, dead: false } : c.id === E.id ? { ...c, dead: false, deces: undefined } : c)) } }) as never);
+  const quinze = flowFromEffects([pxA({ times: { of: 15, factor: { misHorsDeCombat: true, victime: E.id } } })]);
+  banc.setState((s) => ({ battle: { ...s.battle!, onVictory: quinze } }) as never);
+  return gains(banc, () => {
+    coups(ennemis()[0]!);
+    for (const c of ennemis().slice(1)) c.dead = true;
+    constater(banc);
+    expect(banc.getState().battle?.over).toBe('victoire');
+  });
+}
+/** Le balayage de la rencontre après la résolution, sa cascade drainée. */
+const constater = (banc: Banc) => {
+  draineCascade(banc.getState, 20);
+  checkBattleOver(banc.getState, banc.setState);
+};
+/** `auteur` met `E` Inconscient, puis le balayage le constate. */
+const assomme = (banc: Banc, auteur: string, E: Combatant) => {
+  applyOps(E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp], { rng: battleRng(), idNeuf: banc.getState().forgerUnId, auteurId: auteur });
+  constater(banc);
+};
+
+describe('l’antagoniste mis hors de combat par le groupe, crédité à chaque patron (MyEdO/game#5204)', () => {
+  it('le patron met E hors de combat : 15 à chaque patron, 7 à son Homme de main', () => {
+    const banc = lie();
+    expect(victoireSurE(banc, (E) => assomme(banc, 'a', E))).toEqual({ a: 15, b: 7, c: 15, r: 0 });
+  });
+
+  it('l’Homme de main met E hors de combat : le même crédit', () => {
+    const banc = lie();
+    expect(victoireSurE(banc, (E) => assomme(banc, 'b', E))).toEqual({ a: 15, b: 7, c: 15, r: 0 });
+  });
+
+  it('E relevé puis remis hors de combat par l’Homme de main, ou achevé par lui : une fois', () => {
+    const remis = lie();
+    expect(victoireSurE(remis, (E) => {
+      assomme(remis, 'a', E);
+      removeCondition(E, COND.inconscient, 1, []);
+      constater(remis);
+      assomme(remis, 'b', E);
+    })).toEqual({ a: 15, b: 7, c: 15, r: 0 });
+    const acheve = lie();
+    expect(victoireSurE(acheve, (E) => {
+      assomme(acheve, 'a', E);
+      constaterDeces(E, { genre: 'coup', assaillantId: 'b' }, 'b');
+      constater(acheve);
+    })).toEqual({ a: 15, b: 7, c: 15, r: 0 });
+  });
+
+  it('E mis hors de combat par un autre patron : 15 à chaque patron, 7 à l’Homme de main', () => {
+    const banc = lie();
+    expect(victoireSurE(banc, (E) => assomme(banc, 'c', E))).toEqual({ a: 15, b: 7, c: 15, r: 0 });
+  });
+
+  it('un Homme de main en réserve, sa liste portant E, ne rapporte rien : E mis hors de combat hors du groupe', () => {
+    const banc = enReserve();
+    expect(victoireSurE(banc, (E) => {
+      banc.setState((s) => ({ compagnies: s.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'b' ? { ...m, heros: { ...m.heros, misHorsDeCombat: [E.id] } } : m)) })) }));
+      assomme(banc, 'x', E);
+    })).toEqual({ a: 0, b: 0, c: 0, r: 0 });
+  });
+
+  /** La rencontre de `banc` fermée, sans solde. */
+  const clore = (banc: Banc) => banc.setState({ battle: null, pendingVictory: null, pendingCascade: null } as never);
+
+  it('c met E hors de combat, survit et entre dans la rencontre suivante, où un tiers met E hors de combat : rien', () => {
+    const banc = lie();
+    expect(victoireSurE(banc, (E) => assomme(banc, 'c', E))).toEqual({ a: 15, b: 7, c: 15, r: 0 });
+    clore(banc);
+    expect(victoireSurE(banc, (E) => {
+      expect(banc.getState().battle!.combatants.find((x) => x.id === 'c')!.misHorsDeCombat).toEqual([]);
+      assomme(banc, 'x', E);
+    })).toEqual({ a: 0, b: 0, c: 0, r: 0 });
+  });
+
+  it('c met E hors de combat puis meurt ; à la rencontre suivante, où il n’entre pas, un tiers met E hors de combat : rien', () => {
+    const banc = lie();
+    expect(victoireSurE(banc, (E) => {
+      assomme(banc, 'c', E);
+      banc.getState().battle!.combatants.find((x) => x.id === 'c')!.dead = true;
+    })).toEqual({ a: 15, b: 7, c: 0, r: 0 });
+    clore(banc);
+    expect(victoireSurE(banc, (E) => {
+      expect(banc.getState().battle!.combatants.some((x) => x.id === 'c')).toBe(false);
+      assomme(banc, 'x', E);
+    })).toEqual({ a: 0, b: 0, c: 0, r: 0 });
   });
 });

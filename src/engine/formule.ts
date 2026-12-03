@@ -21,14 +21,18 @@ export interface Referent {
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number;
 }
 
+/** Le nombre de combattants distincts que `auteurs` ont mis hors de combat, celui d'id `victime` seul s'il est posé. #5347 */
+export const nombreDeMisHorsDeCombat = (auteurs: readonly Pick<Combatant, 'misHorsDeCombat'>[], victime: string | undefined): number =>
+  new Set(auteurs.flatMap((a) => a.misHorsDeCombat ?? []).filter((v) => victime === undefined || v === victime)).size;
+
 /** Le référent d'un combattant : ses Caractéristiques effectives, leurs Bonus par `bonusDe`, ses Blessures
- *  maximales, le nombre de combattants qu'il a mis hors de combat, d'id `id` s'il est posé, le barème de son modèle de
+ *  maximales, le nombre de combattants qu'il a mis hors de combat (`nombreDeMisHorsDeCombat`), le barème de son modèle de
  *  progression. LDB 21 l.33 ; #5347 */
 export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
   carac: (k) => effectiveChar(ref, k, cat),
   bonusDe: (k) => bonusDe(ref, k, undefined, cat),
   blessuresMax: () => ref.wounds.max,
-  misHorsDeCombat: (victime) => (ref.misHorsDeCombat ?? []).filter((v) => victime === undefined || v === victime).length,
+  misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat([ref], victime),
   bareme: (t) => pxDuBareme(ref, t),
 });
 

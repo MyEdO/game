@@ -249,7 +249,7 @@ import { soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
-import { entreeEnRencontre } from '../engine/persistence';
+import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { testValue, actorHasSkill, soutienDetail, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
@@ -2004,7 +2004,9 @@ export function createCombatSlice(get: Get, set: Set) {
       // écriture de scène. `all` = tous les participants, groupe compris.
       const deboutScene = releaseSeatsOfCombatants(get().scene, all, get().party);
       get().marquerUnCombatOuvert();
-      set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene });
+      // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs de rencontre
+      // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
+      set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene, party: get().party.map(compteursDeRencontreRemis) });
       // Les lignes des effets d'ouverture partent au journal de combat.
       const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { battle.log.push(ev('detail', entree, c?.id)); };
       // Effets « début de combat » authorés de chaque combattant (inerte tant qu'aucune donnée ne porte
