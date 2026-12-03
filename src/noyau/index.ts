@@ -52,6 +52,7 @@ export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
+export type { CritiqueDuCombattant } from '../engine/critical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';

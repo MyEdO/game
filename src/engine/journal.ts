@@ -7,6 +7,7 @@ import type { VainqueurOppose } from './tests';
 import type { CauseDuDeces, Difficulty, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
+import type { CritiqueDuCombattant } from './critical';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -88,7 +89,7 @@ type Coup =
  *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
- *  d'Incantation Imparfaite ou de Colère des dieux. */
+ *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
@@ -100,6 +101,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
   | { sorte: 'fiasco'; tirage: TirageDeFiasco }
+  | { sorte: 'critique'; critique: CritiqueDuCombattant }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

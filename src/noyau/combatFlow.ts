@@ -2505,7 +2505,7 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   const ctx = { location: lieu, now: s.gameTime, catalogue: cat };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu! };
   for (const crit of avant) if (faitsSansDe(cible, crit.ops, ctx).borne) return [localisation];
-  return dev.crit.lethal ? [localisation] : [localisation, ...faitsSansDe(cible, dev.crit.ops, ctx).faits];
+  return dev.crit.critique.mortelle ? [localisation] : [localisation, ...faitsSansDe(cible, dev.crit.ops, ctx).faits];
 }
 
 /** Applique une Blessure critique (Coup Critique ou overkill) à `target` : PB (ignore BE+PA,
@@ -2557,13 +2557,13 @@ export function applyCriticalToTarget(
   // Variante Aux Armes (l.79) : un Coup Critique « T » (trivial) n'est PAS compté dans le nombre de
   // Blessures Critiques nécessaires pour tuer → il n'incrémente pas `criticalWounds` (le LDB n'a pas de
   // trivial : chaque Critique compte). `critTwice` (Sauvagerie) reste tables LDB même en mode AA (critical.ts).
-  const aaTrivial = jeuDeCritique(ctx?.critTwice, cat) === 'aa' && critiqueTriviale('aa', crit.location, crit.roll, cat);
+  const aaTrivial = jeuDeCritique(ctx?.critTwice, cat) === 'aa' && critiqueTriviale('aa', crit.critique.localisation, crit.roll, cat);
   if (!aaTrivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1;
   target.tookCriticalThisFight = true; // fin de combat : Résistance Très Facile (+60) ou Infection Mineure (LDB 20 l.90)
   // Historique d'occurrence PAR ID D'ENTRÉE (LDB 18 l.71) : appendé après résolution — persiste à vie (jamais
   // réinitialisé au combat). `resolveCritique` l'a LU avant (`onRepeat` sur une 2e occurrence).
-  target.critEntriesSuffered = [...(target.critEntriesSuffered ?? []), crit.entryId];
-  const ligneDuCritique = ligneDeTexte(crit.log);
+  target.critEntriesSuffered = [...(target.critEntriesSuffered ?? []), crit.critique.rangee.id];
+  const ligneDuCritique: EntreeDuJournal = { sorte: 'critique', critique: crit.critique };
   log.push(ligneDuCritique);
   const revealLines: EntreeDuJournal[] = [ligneDuCritique];
   // Effets DÉTAILLÉS pour la modale enrichie : chaque trauma (Amputation, Fracture…) AVEC son explication
@@ -2589,7 +2589,7 @@ export function applyCriticalToTarget(
     }
   }
   const faits: FaitApplique[] = [{ genre: 'localisation', cible: target.id, camp: campOf(target), valeur: loc }];
-  if (!crit.lethal) {
+  if (!crit.critique.mortelle) {
     // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
     // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
     // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -2633,8 +2633,8 @@ export function applyCriticalToTarget(
   // seul décide de la surface (porteur tenu → étape influençable ; sinon voie inline). Patron
   // `MiscastResult.testFlow` (`finishMiscast`). Létal : le RAW n'applique aucun effet supplémentaire (l'`applyOps`
   // ci-dessus est gaté pareillement) — le Test n'a plus d'objet.
-  if (crit.testFlow && !crit.lethal) routeTriggeredTest(get, set, target, target, crit.testFlow, { idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId: ctx?.attackerId ?? null });
-  return crit.lethal ? 'letale' : 'subie'; // « Mort » instantané → finalisé par le caller (sauvetage par Destin possible)
+  if (crit.testFlow && !crit.critique.mortelle) routeTriggeredTest(get, set, target, target, crit.testFlow, { idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId: ctx?.attackerId ?? null });
+  return crit.critique.mortelle ? 'letale' : 'subie'; // « Mort » instantané → finalisé par le caller (sauvetage par Destin possible)
 }
 
 /**
@@ -2800,14 +2800,14 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
  *  consolidation des amputations multiples, calculée seulement à l'application). Ses faits se prévoient à la
  *  lecture (`faitsPrevusDuCritique`). */
 export function previewCritEntry(target: Combatant, crit: CriticalResolved, origine: OrigineCritique, ctx?: { attackerId?: string; weapon?: string }): RevealEntry {
-  const lines = [ligneDeTexte(crit.log)];
+  const lines: EntreeDuJournal[] = [{ sorte: 'critique', critique: crit.critique }];
   const details: { text: string; note?: string }[] = [];
   for (const t of crit.traumas) {
     const text = `${t.label} (${locationLabel(t.location, target.bodyShape)})`;
     lines.push(ligneDeTexte(`${text}.`, { rattache: true }));
     details.push({ text, note: t.desc });
   }
-  if (!crit.lethal && crit.desc) {
+  if (!crit.critique.mortelle && crit.desc) {
     lines.push(ligneDeTexte(crit.desc, { rattache: true }));
     details.push({ text: crit.desc });
   }
@@ -3184,7 +3184,7 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
   const recompter = recompteurDuCoup(p.attacker, target, p.coup, cat);
   const plan: DecisionDeCritique[] = [...p.decides];
   const devies = (): number => plan.filter((d) => d.deviation === 'devier').length;
-  const subieLetale = (): boolean => plan.some((d) => d.deviation !== 'devier' && !!d.crit?.lethal); // LDB 18 l.53
+  const subieLetale = (): boolean => plan.some((d) => d.deviation !== 'devier' && !!d.crit?.critique.mortelle); // LDB 18 l.53
   let compte = recompter(devies());
   for (; compte.compte.critiques[plan.length] && !subieLetale(); compte = recompter(devies())) {
     const entree = compte.compte.critiques[plan.length];

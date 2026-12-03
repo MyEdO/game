@@ -37,13 +37,13 @@ describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => 
     const evenements = banc.getState().battle!.log;
     const lache = evenements.find((e) => e.entree.sorte === 'ligne' && e.entree.texte === 'Gobelin lâche Hachoir.');
     expect(lache, 'la ligne de l’arme lâchée est rattachée à la ligne du Critique').toMatchObject({ kind: 'detail', entree: { rattache: true } });
-    expect(evenements[0]).toMatchObject({ kind: 'critique', entree: { texte: crit.log } });
+    expect(evenements[0]).toMatchObject({ kind: 'critique', entree: { sorte: 'critique', critique: crit.critique } });
     expect(evenements[0].entree.rattache).toBeUndefined();
 
     expect(redigerLEntree(lache!.entree), 'l’hôte texte rédige le rattachement').toBe('  ↳ Gobelin lâche Hachoir.');
     const journal: LigneDuJournal[] = evenements.map((evenement) => ({ de: 'combat', evenement, heure: banc.getState().gameTime }));
     const { lignes } = lignesDuJournal(banc.getState(), 0, journal, null);
-    const duCritique = lignes.find((l) => l.texte === crit.log);
+    const duCritique = lignes.find((l) => l.texte === redigerLEntree(evenements[0].entree));
     expect(duCritique?.detail?.split('\n'), 'l’écran range la ligne rattachée sous celle du Critique, sans marque').toContain('Gobelin lâche Hachoir.');
     expect(lignes.some((l) => l.texte.includes('Gobelin lâche Hachoir.')), 'la ligne rattachée n’est pas une ligne à part').toBe(false);
   });

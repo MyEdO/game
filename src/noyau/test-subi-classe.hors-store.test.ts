@@ -218,7 +218,7 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
   if (!table || !rangee?.amputation || !loc) throw new Error(`Porteur d’amputation introuvable pour ${n.entryId}${n.chemin}`);
 
   const crit = resolveCritique(table.jeu, sujet, loc, makeRNG(1), { forcedRoll: rangee.min });
-  if (crit.entryId !== rangee.id) throw new Error(`Critique « ${crit.entryId} » produit pour la rangée « ${rangee.id} »`);
+  if (crit.critique.rangee.id !== rangee.id) throw new Error(`Critique « ${crit.critique.rangee.id} » produit pour la rangée « ${rangee.id} »`);
   const testFlow = crit.testFlow;
   const flow = rangee.amputation.timing === 'postEncounter'
     ? crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation
@@ -232,7 +232,7 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
       return 'stop';
     });
   }
-  if (!node) throw new Error(`Test d’amputation non produit par ${crit.entryId} pour ${n.chemin}`);
+  if (!node) throw new Error(`Test d’amputation non produit par ${crit.critique.rangee.id} pour ${n.chemin}`);
   return { ...n, node, ft: node.test };
 }
 

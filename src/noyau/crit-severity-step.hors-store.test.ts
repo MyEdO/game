@@ -106,6 +106,19 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(resolveCritique('ldb', H, 'corps', battleRng(), { overkill: petit, forcedRoll: 7 }).roll).toBe(1);
   });
 
+  it('une table de Critique que le Codex n’expose pas : la table à tirer et le tirage lèvent la même anomalie (#4574)', () => {
+    const base = banc.getState().catalogue;
+    const tete = base['criticals.json']!.find((doc) => doc.jeu === 'ldb' && doc.localisation === 'tete')!;
+    const renomme = `${tete.id}-renomme`;
+    const catalogue = catalogueDeTest({
+      ...livreDe(base),
+      'criticals.json': base['criticals.json']!.map((doc) => (doc === tete ? { ...doc, id: renomme } : doc)),
+    });
+    const anomalie = `[catégorie Codex des rangées de la table de Critique] « ${renomme} » introuvable`;
+    expect(() => tableStepDef(CRIT_TABLE_IDS.tete, catalogue)).toThrow(anomalie);
+    expect(() => resolveCritique('ldb', createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), 'tete', makeRNG(1), { forcedRoll: 10 }, catalogue)).toThrow(anomalie);
+  });
+
   it('le dé, la ligne affichée et la blessure appliquée suivent le catalogue de la partie (LDB 18 l.53 ; #1667)', () => {
     const { H, E } = startFight();
     const base = banc.getState().catalogue;
@@ -145,10 +158,10 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
       const seam = resolveCritSeverity(H, 'corps', 0);
       const apresSeam = d100(battleRng());
       expect(seam.crit.roll, `seed ${seed} : dé de sévérité décalé`).toBe(avant.roll);
-      expect(seam.crit.entryId, `seed ${seed} : ligne de Blessure différente`).toBe(avant.entryId);
+      expect(seam.crit.critique.rangee.id, `seed ${seed} : ligne de Blessure différente`).toBe(avant.critique.rangee.id);
       expect(apresSeam, `seed ${seed} : le flux RNG a été décalé`).toBe(apresRef);
       // La déclaration résolue rend le MÊME dé/ligne que le moteur (les deux lookups concordent).
-      expect(seam.table!.result).toMatchObject({ roll: avant.roll, die: avant.roll, id: avant.entryId });
+      expect(seam.table!.result).toMatchObject({ roll: avant.roll, die: avant.roll, id: avant.critique.rangee.id });
     }
   });
 
@@ -303,7 +316,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
       const { crit, table } = resolveCritSeverity(H, 'corps', 0, true);
       expect(table!.result!.roll).toBe(Math.max(a, b));
       expect(crit.roll).toBe(Math.max(a, b));
-      expect(crit.entryId).toBe(findTableEntry(critTableRows('ldb', 'corps'), Math.max(a, b)).id);
+      expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), Math.max(a, b)).id);
     }
   });
 
@@ -318,7 +331,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     seedBattleRng(5);
     const { crit } = resolveCritSeverity(H, 'corps', 0, true, 42);
     expect(crit.roll, 'le dé posé a été écrasé par le multiplicateur de lancers').toBe(42);
-    expect(crit.entryId).toBe(findTableEntry(critTableRows('ldb', 'corps'), 42).id);
+    expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), 42).id);
   });
 
   /**
