@@ -9,6 +9,7 @@ import { isWalkable, tileCollapsed, structureIsDown, type Scene } from './monde/
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { testScene } from '../scenes/test-fixture';
 import { draineCascade } from './cascade.testkit';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -135,6 +136,34 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === foes[0].id)!.pos?.z ?? 0).toBe(0);
-    expect(JSON.stringify(b.log)).toMatch(/rien de praticable dessous/);
+    expect(b.log.map((e) => e.entree)).toContainEqual({ sorte: 'chuteDeLaPasserelle', nom: expect.anything(), sansSurface: true });
+  });
+
+  it('la chute dit le nom que le groupe connaît du tombant quand la passerelle cède, gelé dans l’entrée (#4574)', () => {
+    const { S, foes } = start();
+    const tombant = foes[0];
+    tombant.pos = { x: EDGE.x, y: EDGE.y, z: 1 };
+    banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants] } });
+    const vu = nomDe(tombant);
+    expect(vu, 'sur la passerelle, le groupe ne le connaît pas sous son label').not.toBe(tombant.label);
+    seedBattleRng(7);
+    collapseStructure(banc.getState, banc.setState, S);
+    draineCascade(banc.getState);
+    const b = banc.getState().battle!;
+    expect(nomDe(b.combatants.find((c) => c.id === tombant.id)!), 'au sol, le groupe le connaît autrement').not.toBe(vu);
+    expect(b.log.filter((e) => e.entree.sorte === 'chuteDeLaPasserelle').map((e) => [e.kind, e.targetId ?? e.actorId, e.entree]))
+      .toEqual([['degats', tombant.id, { sorte: 'chuteDeLaPasserelle', nom: vu, sansSurface: false }]]);
+  });
+
+  it('l’Effondrement dit le nom que le groupe connaît de la Structure, hors de vue comprise, gelé dans l’entrée (#4574)', () => {
+    const loin = structuredClone(testScene());
+    loin.walls = [{ x: 18, y: 18, side: 'E', structure: 'porte-de-ville' }];
+    const { S } = start(loin);
+    const vu = nomDe(S);
+    expect(vu, 'hors de vue, le groupe ne la connaît pas sous son label').not.toBe(S.label);
+    collapseStructure(banc.getState, banc.setState, S);
+    const b = banc.getState().battle!;
+    expect(b.log.filter((e) => e.entree.sorte === 'effondrementDeStructure').map((e) => [e.kind, e.targetId ?? e.actorId, e.entree]))
+      .toEqual([['mort', S.id, { sorte: 'effondrementDeStructure', structure: vu }]]);
   });
 });

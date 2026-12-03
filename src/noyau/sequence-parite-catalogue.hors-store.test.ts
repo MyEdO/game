@@ -15,7 +15,6 @@
  * Ce test ne dit RIEN de la 2ᵉ langue : il verrouille la locale FR (la seule montée en v1). Une
  * locale ajoutée ne le fait pas mentir — elle ne passe simplement pas par lui.
  */
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
 import { stepDetail, stepFraction, stepPrecision } from './rollSeam';
@@ -29,7 +28,6 @@ import { diseaseLabel, refLabel, findCareerById, trappingRefLabel } from '../dat
 import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items';
 import { spellMoney } from '../engine/money';
-import { structureCollapseLog } from '../engine/structureCritical';
 import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange } from '../engine/advancement';
 import { talentMaxLabel } from '../engine/careerSlots';
@@ -160,11 +158,6 @@ const MARQUAGE: Site[] = [
 /* ── V8c₀ : la narration de combat rendue au catalogue (`noyau/combatFlow.ts`, invariant ZÉRO) ───*/
 
 const COMBAT: Site[] = [
-  {
-    site: 'combatFlow.ts — chute de passerelle',
-    avant: `Gustav chute de la passerelle qui s'effondre.`,
-    apres: t('cf.effondrementDeLaPasserelle', { name: 'Gustav' }),
-  },
   {
     site: 'combatFlow.ts — mise hors de combat',
     avant: `Gustav est mis hors de combat !`,
@@ -628,7 +621,7 @@ const V8C4: Site[] = [
 /* ── V8c₅ : la TRANCHE FINALE — les dix-huit derniers fichiers gelés, plus les deux nommés aux limites
  * du garde (`advancement`/`careerSlots`, dont les `reason` remontent à l'écran par `pf.refused`). Les
  * oracles montent la PRODUCTION partout où elle est appelable (`ammoFamilyLabel`, `spellMoney`,
- * `trappingRefLabel`, `structureCollapseLog`, `traitArgSkeleton`, `talentMaxLabel`, `keyLabel`,
+ * `trappingRefLabel`, `traitArgSkeleton`, `talentMaxLabel`, `keyLabel`,
  * `bindingLabel`, `keySectionLabel`), sinon le gabarit exact du site. UN oracle porte le texte CORRIGÉ :
  * `keyLabel('NumpadEnter')` rendait « Pavé Enter » (l'entrée nommée « Entrée (pavé) » était
  * inatteignable derrière le préfixe `Numpad`) — la parité avec un bug n'est pas un abri. */
@@ -665,11 +658,6 @@ const V8C5: Site[] = [
     site: 'social.ts — modificateur de Statut en mendicité (LDB 08 l.63)',
     avant: `Statut (${'mendicité '}${'Bronze<Argent'}) ${'+'}${10}`,
     apres: t('social.statusMod', { beg: t('social.fragBegging'), side: 'Bronze<Argent', sign: '+', mod: 10 }),
-  },
-  {
-    site: 'structureCritical.ts — Effondrement → brèche (fonction de PRODUCTION)',
-    avant: "La palissade s'effondre — une brèche s'ouvre.",
-    apres: structureCollapseLog(fixtureText('La palissade')),
   },
   {
     site: 'traits/dispatch.ts — squelette d’argument d’un Trait (fonction de PRODUCTION)',
@@ -764,13 +752,13 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
-    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(6 + 1);
+    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(6);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(15);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(18);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(21);
-    expect(TOUS.length).toBe(118);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(20);
+    expect(TOUS.length).toBe(116);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

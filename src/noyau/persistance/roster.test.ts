@@ -4,13 +4,20 @@
  * `FORMAT_EXPORT_HEROS`.
  */
 import { describe, it, expect } from 'vitest';
-import { ecrireLeRoster, lireLeRoster, rosterAvecLeHeros, rosterExport, rosterImport, type HerosDuRoster, type RosterEntry } from './roster';
+import { ecrireLeRoster, idDeRosterDuHeros, lireLeRoster, rosterAvecLeHeros, rosterExport, rosterImport, type HerosDuRoster, type RosterEntry } from './roster';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { nommerLesRetraits } from './elagage';
 import { t } from '../../i18n';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { buildHero, newDraft, rollDraftDetails, withCareer, withSpecies } from '../creation/brouillon';
+
+import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { idDuPretire } from '../../lib/idDeHerosDuRoster';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** Un État du registre courant, et un id qu'aucun registre ne porte. */
 const ETAT_CONNU = 'a-terre';
@@ -35,8 +42,8 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
 
   it('restitue les couleurs tirées dans le héros et dans le brouillon du roster et de l’export', () => {
     const original = entry('elfe');
-    const draft = rollDraftDetails(withCareer(withSpecies(newDraft(7), 'elfes-sylvains'), 'soldat'));
-    const personnage = buildHero(draft, idsDeTest, original.hero.id);
+    const draft = rollDraftDetails(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat);
+    const personnage = buildHero(draft, idsDeTest, original.hero.id, cat);
     const porteur: RosterEntry = { ...original, hero: { ...personnage, id: original.hero.id }, draft };
     const dansLeRoster = lireLeRoster(ecrireLeRoster([porteur]))?.heros[0];
     const dansLExport = rosterImport(rosterExport(porteur)).entry;
@@ -176,4 +183,13 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
       expect(res.error, brut).toBeTruthy();
     }
   });
+});
+
+it('reconnaît le pré-tiré du roster selon le catalogue de la partie', () => {
+  const [pretire] = collectionDuCatalogue('pregens', cat);
+  const id = idDuPretire(pretire.id);
+  const membre = hero(id);
+  const sansPretire = catalogueDeTest({});
+
+  expect([cat, sansPretire, cat].map((sous) => idDeRosterDuHeros([], membre, sous))).toEqual([id, undefined, id]);
 });
