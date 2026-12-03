@@ -13,23 +13,17 @@
  * d'interlude/voyage (bandes d'issue `outcomes` + `battle`). Aucune valeur inventée (règle 1).
  */
 import type { Equipe } from './relations';
-import {
-  massBattlePowerEstimate, massBattleMightModifiers, massBattleStructures, massBattleHazards,
-} from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { rollTest, difficultyFromModifier, type JetDeTest, type TestResult } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { type Difficulty } from './types';
 import { RNG } from './dice';
-import { findTableEntry } from './tables';
+import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 
-// ── Tables verbatim (`mass-battle.json`) ─────────────────────────────────────────────────────────
-
-// ADE II 08 l.26-33, l.36-47, l.282-288, l.311-322
-export const POWER_ESTIMATE = massBattlePowerEstimate;
-export const MIGHT_MODIFIERS = massBattleMightModifiers;
-export const STRUCTURES = massBattleStructures;
-export const BATTLE_HAZARDS = massBattleHazards;
-/** Un facteur environnemental d'aléa de bataille (l.311-322). */
-export type HazardRow = (typeof BATTLE_HAZARDS)[number];
+/** ADE II 08 l.311-322 */
+export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
 
 export const MIGHT_MIN = 0;
 export const MIGHT_MAX = 100;
@@ -43,8 +37,8 @@ export function clampMight(m: number): number {
 
 /** Puissance de départ par la table de FORCE RELATIVE (l.24-33) : « Estimez la force du camp des
  *  Personnages par rapport à celle de leurs adversaires » → couple {allié, ennemi}. */
-export function mightFromRelation(id: string): Record<Equipe, number> {
-  const row = POWER_ESTIMATE.find((r) => r.id === id) ?? POWER_ESTIMATE[2]; // repli « De force égale »
+export function mightFromRelation(id: string, cat: Catalogue = catalogueDuProcessus()): Record<Equipe, number> {
+  const row = garanti(entreeDe('massBattlePowerEstimate', id, cat) ?? entreeDe('massBattlePowerEstimate', 'egale', cat), id, 'estimation de Puissance');
   return { allie: row.allie, ennemi: row.ennemi };
 }
 
@@ -75,8 +69,9 @@ export function estimateMightFromAspects(
   modifierIds: string[],
   machines: MightMachine[] = [],
   opts: { siege?: boolean; offensive?: boolean } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const mods = modifierIds.reduce((sum, id) => sum + (MIGHT_MODIFIERS.find((m) => m.id === id)?.mod ?? 0), 0);
+  const mods = modifierIds.reduce((sum, id) => sum + (entreeDe('massBattleMightModifiers', id, cat)?.mod ?? 0), 0);
   return 30 + mods + warMachineMight(machines, opts);
 }
 
@@ -108,8 +103,8 @@ export function mightReduction(sl: number): number {
 
 /** Un Test spectaculaire de Puissance NON opposé (l.120) : d100 ≤ Puissance courante, modifié par les
  *  bonus/malus de bataille (Planification/Discours/aléas). `modifier` = somme des modificateurs. */
-export function rollMightTest(armee: string, might: number, modifier: number, rng: RNG): TestResult {
-  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier);
+export function rollMightTest(armee: string, might: number, modifier: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat));
 }
 
 /** Le jet de l'armée d'id `armee` : il teste sa Puissance (l.120). */
@@ -135,10 +130,11 @@ export function resolveClash(
   puissanceAlliee: number,
   puissanceEnnemie: number,
   opts: { modificateurAllie?: number; modificateurEnnemi?: number; rng: RNG },
+  cat: Catalogue = catalogueDuProcessus(),
 ): ClashResult {
   const rng = opts.rng;
-  const allyTest = rollMightTest(armees.allie, puissanceAlliee, opts.modificateurAllie ?? 0, rng);
-  const enemyTest = rollMightTest(armees.ennemi, puissanceEnnemie, opts.modificateurEnnemi ?? 0, rng);
+  const allyTest = rollMightTest(armees.allie, puissanceAlliee, opts.modificateurAllie ?? 0, rng, cat);
+  const enemyTest = rollMightTest(armees.ennemi, puissanceEnnemie, opts.modificateurEnnemi ?? 0, rng, cat);
   return {
     allyTest,
     enemyTest,
@@ -258,8 +254,14 @@ export function isDestroyed(might: number): boolean {
 
 /** Facteur environnemental tiré/choisi (l.309-311) — « vous pouvez faire un jet sur la table
  *  ci-dessous, ou simplement choisir l'un des résultats ». */
-export function battleHazard(roll: number): HazardRow {
-  return findTableEntry(BATTLE_HAZARDS, roll);
+export function battleHazard(roll: number, cat: Catalogue = catalogueDuProcessus()): HazardRow {
+  return findTableEntry(collectionDuCatalogue('massBattleHazards', cat), roll);
+}
+
+/** ADE II 08 l.311 */
+export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
+  const doc = cat['mass-battle.json'];
+  return doc && deDeLaTableTiree(doc.hazards);
 }
 
 /** Spec d'amorçage d'une bataille (scénario de test / recette `__wfrp`). */

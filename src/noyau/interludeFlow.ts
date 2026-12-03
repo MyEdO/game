@@ -39,7 +39,7 @@ import {
   refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
-import { confirmBattleActivity, engagerLaBataille, battlePrepEntries, soutienCouteUneActivite } from './massBattleFlow';
+import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
   craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncome, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout, apprenticeshipTutorCost,
   entrainementTutorCost,
@@ -77,7 +77,7 @@ import {
   offertSousSonEffet,
   ACTIVITIES,
 } from '../data';
-import { entreeDe, offertASonEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
@@ -1266,7 +1266,7 @@ function appliquerLActivite(get: Get, set: Set): void {
     if (pa.battle === 'prep') {
       depenserDesActivites(get, set, pa.heroId);
       // #257, LDB 23 l.5, ADE II 8 l.65/l.81 ; les assistants gardent une Activité (`budgetedParty`, massBattleFlow).
-      if (soutienCouteUneActivite()) {
+      if (regle('interlude-assister-coute-un-creneau', get().catalogue) === true) {
         for (const hid of pa.heroIds ?? []) if (hid !== pa.heroId) depenserDesActivites(get, set, hid);
       }
     }
