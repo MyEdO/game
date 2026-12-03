@@ -37,7 +37,7 @@ import {
   coupAApplique,
   penaliteDeMainSecondaire,
 } from '../engine/combat';
-import { rule } from '../engine/policy';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { isUnarmed } from '../engine/items';
 import { isInanimate } from '../engine/structures';
 import { peutEtreEmpoigne } from '../engine/grapple';
@@ -160,6 +160,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const cible = inBattleId(battle, pa.targetId);
   if (!attaquant || !cible) return null;
   const get = () => s;
+  const cat = catalogueDu(s);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
   const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa);
   const armeTenue = !pa.freeKind;
@@ -172,7 +173,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const penaliteSecondaire = penaliteDeMainSecondaire(attaquant);
   const victime = victimeDuCoup(battle, cible, pa);
   const auJet = res && coupAApplique(res, pa.grapple, victime);
-  const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant) : null;
+  const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
   // AA 10 l.169, l.171
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = attaquant.kind === 'heros';
@@ -193,14 +194,13 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const objetSource = objetSourceDeLArme(attaquant, arme);
   const corde = !res && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
   // LDB 18 l.30 ; AA 07 l.59, l.61
-  const retenir = !res && heros && peutRetenirSesCoups(arme);
+  const retenir = !res && heros && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.159
   const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege }) : null;
   // LDB 13 l.135
   const defenseAuTir = !res && tir ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme), true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible)) : undefined;
   const esquive = defenseDodgeMods(s, cible);
-  const cat = catalogueDu(s);
   const annonce = res
     ? undefined
     : tir
@@ -264,7 +264,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe).join(', ') })
       : null,
     retenirSesCoups: retenir
-      ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(rule('combat-aa-blessures') === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
+      ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(regle('combat-aa-blessures', cat) === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
       : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     bloque,

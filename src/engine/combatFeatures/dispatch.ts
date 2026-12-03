@@ -216,8 +216,8 @@ export function hasStealAdvantage(c: Combatant): boolean {
  *  capacité PERMANENTE « deux lancers, garde le préféré » sur le tableau de Blessures Critiques ? Même
  *  drapeau conceptuel que `hasActiveFlag(c, 'critRollTwice')` (Bénédiction de Sauvagerie, LDB 41,
  *  temporaire) — les deux sources s'ORent au point de résolution du Critique (`combatFlow.ts`). */
-export function hasCritRollTwiceTalent(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.critRollTwice);
+export function hasCritRollTwiceTalent(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.critRollTwice);
 }
 
 /** Maîtrise du combat (LDB 10) : compte pour 1+niveau personnes au calcul du surnombre. */
