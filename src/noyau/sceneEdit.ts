@@ -1378,9 +1378,9 @@ function embuscadesDeLaRencontre(projet: ProjetDEdition, sceneId: string, id: st
 
 /** Ce qui refuse de retirer l'établissement `element` du lieu `id` de la carte du projet `projet`
  *  (`refusDeRetirerLEtablissement`) ; `undefined` hors d'un établissement. #4277 */
-function refusDeRetirerLElement(projet: ProjetDEdition, _sceneId: string, id: string, element?: string): string | undefined {
+function refusDeRetirerLElement(projet: ProjetDEdition, _sceneId: string, id: string, element: string | undefined, cat: Catalogue): string | undefined {
   const lieu = projet.worldMap?.places.find((p) => p.id === id);
-  return lieu && element !== undefined ? refusDeRetirerLEtablissement(lieu, element) : undefined;
+  return lieu && element !== undefined ? refusDeRetirerLEtablissement(lieu, element, cat) : undefined;
 }
 
 /** Le projet `projet` où la rencontre `de` de la scène `sceneId` prend l'identifiant `vers` (`renameEncounter`), propagé

@@ -14,12 +14,13 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
+import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
 import type { Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
-import type { FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type { AttackKind } from '../engine/creatureAttacks';
 import type {
@@ -381,7 +382,7 @@ export function actionGate(actionId: string, ctx: ActionCtx): ActionGate {
 
 /** Contexte des sélecteurs : impurs par nature (ils lisent le combat, parfois la scène). */
 export interface ActionSelectorCtx extends ActionCtx {
-  state: Jeu;
+  state: Jeu & Partial<CatalogueDeLaPartie>;
   /** Arme visée quand le sélecteur dépend d'une arme précise (munitions compatibles). */
   weaponUid?: string;
 }
@@ -457,6 +458,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'objets-au-sol': ({ active, state }) => {
     if (!state || !active.pos) return [];
     const flags = state.flags ?? {};
+    const cat = catalogueDu(state);
+    const objetDe = objetDuNarratif(state.campaignNarratif, cat);
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
@@ -464,7 +467,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       // L'ÉPUISEMENT n'est plus une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
-      .flatMap((e) => entityPickables(e, flags, objetDuNarratif(state.campaignNarratif), state.objetsAuSol).map((p) => ({ entityId: e.id, ...p })));
+      .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
   },
 };
 

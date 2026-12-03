@@ -231,11 +231,11 @@ export interface Curseur {
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
  *  qui se posent sous lui ; son symbole (`symbole`, clé de `DESSINS_DES_MOTIFS`, absent : un cercle) et le rang du
  *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`.
- *  Sur un plan dont le noyau pose les noms (`Plan.noms`), son nom posé au premier niveau (`etiquette`,
- *  `etiquetteAuNiveau` : `null`, masqué) et les lignes sous lui (`lignes`), ceux de son `LieuMisEnPage` ; absents,
- *  son nom se pose sous lui. */
+ *  Sur un plan dont le noyau pose les noms (`Plan.noms`), son symbole et son échelle au premier niveau (`marqueAuNiveau` :
+ *  `echelle`, en largeurs de `Plan.symbole`, absente : 1), son nom posé à ce niveau (`etiquette`, `etiquetteAuNiveau` :
+ *  `null`, masqué) et les lignes sous lui (`lignes`), ceux de son `LieuMisEnPage` ; absents, son nom se pose sous lui. */
 export interface PointDuPlan {
-  type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; bandeau?: LieuDuPlan['bandeau'];
+  type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; echelle?: number; bandeau?: LieuDuPlan['bandeau'];
   etiquette?: Etiquette | null; lignes?: LigneSousLeNom[];
 }
 

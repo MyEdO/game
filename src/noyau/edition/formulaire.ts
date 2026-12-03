@@ -97,6 +97,7 @@ export function champsDuFormulaire({ noeud, champs }: FormeDuFormulaire, donnee:
   const decrits = inferFields([donnee as Record<string, unknown>], { noeud, niveau: 'profondeur' }, cat);
   const lire = lecteurDesPoints(noeud, donnee);
   const contexte: ContexteDuChamp = {
+    catalogue: cat,
     offert: (chemin) => cheminOffert(champs, chemin) && !estCheminDerive(noeud, donnee, chemin),
     ecrivable: (chemin, actuelle) => ecritureOfferte(champs, chemin, actuelle),
     exige: (chemin) => exigeParSonPorteur((j) => lire(chemin.slice(0, j)).noeuds, chemin.length) || cleExigeeParSonRecord(lire, chemin, cat),
@@ -123,7 +124,7 @@ const vidableANull = (noeud: unknown): boolean => { const r = retraitDuNoeud(noe
  *  le catalogue `cat`. */
 function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalogue): boolean {
   if (valeur === undefined) return retirable(noeud);
-  const choix = choixDuNoeud(noeud);
+  const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix.some((o) => o.valeur === valeur);
   if (champsDeclares(noeud)) return jsonCanonique(valeur) === jsonCanonique(valeurNeuveDe(noeud));
   const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;

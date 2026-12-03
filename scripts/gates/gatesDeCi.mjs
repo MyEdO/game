@@ -140,12 +140,6 @@ export const LANE_LOCALE_DE_JOB = {
       '`jeu-de-role:construire` et `jeu-de-role:recette` (#4936) ont leur job pour raccourcir le chemin critique de la ' +
       'CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
   },
-  'chroniques-recette': {
-    lane: 'types',
-    raison:
-      '`chroniques:recette` (#5631) a son job, sur son runner, comme chaque lot de recettes Godot qui dépose les modèles ' +
-      '(#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` le porte',
-  },
   'godot-recette': {
     lane: 'types',
     raison:

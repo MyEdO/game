@@ -9,7 +9,8 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { porterAuParcours } from '../../engine/pnjDeCarriere';
 import { itemFromTrappingById } from '../../engine/items';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { equiperDuPlan } from '../monde/planDuNiveau';
+import { buildAdvancementView } from '../monde/advancement';
+import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { dotationsDuBrouillon, newDraft } from './brouillon';
 import { herosDeLEngagement, verdictDEngagement } from './engagement';
@@ -203,5 +204,38 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
     const heros = herosDeLEngagement(engagement, fabriqueLocale('pretire'), makeRNG(1), cat);
     expect(heros).toMatchObject({ species: espece, career: CARRIERE });
     expect(heros.items).toContainEqual(expect.objectContaining({ trappingId: CUIRASSE }));
+  }
+});
+
+it('affiche, simule et débite la même augmentation sous le catalogue d’avancement transmis', () => {
+  const regles: LivreDeTest['reglesOptionnelles.json'] = [
+    { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', ref: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
+  ];
+  const catalogueDAchat = (enCarriere: boolean, coutCarac: number) => catalogueDeTest({
+    ...livre,
+    'reglesOptionnelles.json': regles,
+    'careerLevels.json': [{ ...niveau(1, []), characteristics: enCarriere ? ['force'] : [] }],
+    'advancementCosts.json': [{
+      id: 'bande-privee-dotation', type: 'advancementCosts', label: '0+',
+      min: 0, max: null, coutCarac, coutCompetence: 11,
+    }],
+  });
+  const a = catalogueDAchat(true, 17);
+  const b = catalogueDAchat(false, 23);
+  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, xp: 100 });
+  const force = heros.characteristics.force;
+  const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
+  for (const [cat, inCareer, cout] of [[a, true, 17], [b, false, 46], [a, true, 17]] as const) {
+    banc.recomposer(cat);
+    banc.setState({ party: [heros] });
+    const vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
+    const achat = vue.chars.find(({ key }) => key === 'force')!;
+    expect(achat).toMatchObject({ inCareer, nextCost: cout, refus: null });
+    const simule = simulerUnPas(heros, achat.geste, 0, 1, cat);
+    expect(simule).toMatchObject({ cout, fois: 1, refus: null, heros: { xp: 100 - cout } });
+    banc.actions.acheterLaCaracteristique(...achat.geste.args);
+    expect(banc.getState().party[0]).toMatchObject({ xp: 100 - cout, characteristics: { force: force + 1 } });
+    expect(heros).toMatchObject({ xp: 100, characteristics: { force } });
   }
 });

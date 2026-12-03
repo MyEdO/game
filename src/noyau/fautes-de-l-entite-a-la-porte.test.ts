@@ -3,7 +3,7 @@
  * (MyEdO/game#5745).
  */
 import { describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, fautesDeLEntite } from './index';
+import { careersForSpecies, cheminLisible, entreeDe, fautesDeLEntite } from './index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../data/schemas/grammaire/ficheDeHeros.testkit';
@@ -25,6 +25,11 @@ describe('fautes d’une entité de scène à la porte', () => {
   it('une carrière inconnue est dite à sa clé du parcours', () => {
     expect(fautes({ ...heros, heros: { ...FICHE_DE_HEROS_DE_TEST, carrieres: { 'carriere-inconnue': 1 } } }).map(([chemin]) => chemin))
       .toContain('heros.carrieres.carriere-inconnue');
+  });
+
+  it('le lieu d’une faute se lit par la porte (`cheminLisible`)', () => {
+    const [faute] = fautesDeLEntite({ ...heros, heros: { ...FICHE_DE_HEROS_DE_TEST, carrieres: { 'carriere-inconnue': 1 } } }, cat);
+    expect(cheminLisible(faute.lieu)).toMatch(/^fiche de héros › Parcours de carrière/);
   });
 });
 

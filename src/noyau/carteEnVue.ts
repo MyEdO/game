@@ -87,16 +87,25 @@ interface Ruban { dx: number; dy: number; largeur: number; hauteur: number }
 interface NomPose { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin'; corps: number; largeur: number }
 export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 
-/** Un lieu du plan mis en page : son nom posé (`etiquette`), montré à partir du niveau d'indice `apparition` de
- *  `PlanMisEnPage.niveaux` (`null` tous deux : masqué à tous les niveaux), et les
- *  lignes sous lui. */
+/** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
+ *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
+ *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), et les lignes sous lui. MyEdO/game#5728 */
 export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; lignes: LigneSousLeNom[] }
+
+/** L'échelle du symbole d'un lieu aux niveaux qui précèdent son apparition (`montreAuNiveau`), en symboles entiers.
+ *  MyEdO/game#5728 */
+export const ECHELLE_DU_LIEU_SANS_NOM = 0.5;
+
+/** Le lieu `l` se montre-t-il, son nom et son symbole entier, au niveau de zoom d'indice `niveau` : à partir de son
+ *  `apparition`. Lu par chaque hôte (`etiquetteAuNiveau`, `marqueAuNiveau`). MyEdO/game#5728 PUR. */
+export const montreAuNiveau = (l: Pick<LieuMisEnPage, 'apparition'>, niveau: number): boolean => l.apparition !== null && l.apparition <= niveau;
 
 /** Le plan de la carte mis en page (`planDepuis`), en fractions de sa largeur et de sa hauteur : son cadre (`CADRE`), ses
  *  niveaux de zoom (`NIVEAUX_DE_ZOOM`, `SANS_ZOOM`), le corps d'une ligne sous un nom au premier niveau (fraction de la largeur ; au
  *  niveau `z`, divisé par `z` comme le symbole), l'interligne (en corps), le halo du texte (fraction du corps), et
  *  l'emprise de ce qu'il montre à tous ses niveaux, aux proportions du cadre quand il montre chaque lieu ; la boîte où
- *  un hôte le montre au moins (`ecran`), sur laquelle il mesure ce corps. */
+ *  un hôte le montre au moins (`ecran`), sur laquelle il mesure ce corps ; l'échelle du symbole d'un lieu aux niveaux qui
+ *  précèdent son apparition (`echelleSansNom`, `ECHELLE_DU_LIEU_SANS_NOM`), celle de `symbole` à partir de là. */
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
   cadre: { w: number; h: number };
@@ -106,6 +115,7 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
   halo: number;
   emprise: { x: number; y: number; largeur: number; hauteur: number };
   ecran: EcranDuPlan;
+  echelleSansNom: number;
 }
 
 /** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
@@ -228,15 +238,19 @@ function lignesDuLieu(s: Jeu, lieu: IdDeLieu): LigneSousLeNom[] {
 }
 
 /** Le nom de chaque lieu des `lieux` de la carte `map` posé sous, à droite, à gauche puis au-dessus de
- *  son symbole, puis sous et au-dessus calé à droite puis à gauche de son centre, au plus petit des `niveaux` de zoom et au premier coin qui, à ce niveau et à chaque niveau
- *  plus fort, ne coupe ni un nom déjà posé à ce niveau ni un symbole, et reste dans le cadre à chaque niveau qui
- *  rapproche la carte (le premier montre l'emprise, qui s'étend à ce qu'elle montre) ; symboles et noms gardent leur taille à l'écran,
- *  leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
+ *  son symbole, puis sous et au-dessus calé à droite puis à gauche de son centre, au plus petit des `niveaux` de zoom et
+ *  au premier coin qui, à ce niveau et à chaque niveau plus fort, reste dans le cadre quand le niveau rapproche la carte
+ *  (le premier montre l'emprise, qui s'étend à ce qu'elle montre), ne coupe ni un nom déjà posé à ce niveau ni le
+ *  symbole d'un lieu déjà nommé à ce niveau (`marques`), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
+ *  quand le symbole du lieu lui-même ne coupe ni ces noms ni ces symboles ; à chaque niveau, un coin qui ne coupe aucun
+ *  autre symbole passe avant les autres. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
+ *  arrête rien.
+ *  Symboles et noms gardent leur taille à l'écran, leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
  *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
  *  lieu se lit de l'état : le lieu du groupe (`lieuDuGroupe`), les bouts des routes ouvertes depuis lui, le rang du
  *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor n'arrête aucun nom.
  *  Rend aussi l'emprise des symboles, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du
- *  cadre quand `auxProportions`, aux siennes sinon. PUR. */
+ *  cadre quand `auxProportions`, aux siennes sinon. MyEdO/game#5728 PUR. */
 function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[] }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
@@ -252,6 +266,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   const rangs = lieux.map(rang);
   const ordre = lieux.map((_, i) => i).sort((a, b) => rangs[a].reduce((d, v, k) => d || v - rangs[b][k], 0) || a - b);
   const posees: Boite[][] = niveaux.map(() => []);
+  const marques: Boite[][] = niveaux.map(() => []);
   const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
   for (const i of ordre) {
     const { l, lignes } = lieux[i];
@@ -272,14 +287,20 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
       { gauche: -larg / 2, haut: -demiH - m - haut, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
       ...[demiH + m, -demiH - m - haut].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f, ruban: -(lNom + 2 * r) / 2 + f }))),
     ];
-    const tient = (b: Boite, n: number) => {
+    const libre = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b)) && !marques[n].some((o) => coupe(o, b));
+    const tient = (b: Boite, n: number, egard: boolean) => {
       const ici = aLEchelle(c, b, niveaux[n]);
-      return (n === 0 || dansLeCadre(ici)) && !posees[n].some((o) => coupe(o, ici)) && !symboles[n].some((o, j) => j !== i && coupe(o, ici));
+      const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
+      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n);
     };
-    const pris = niveaux.flatMap((_, k) => coins.map((coin) => ({ k, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: haut + 2 * m } })))
-      .find(({ k, b }) => niveaux.every((_, n) => n < k || tient(b, n)));
+    const pris = niveaux.flatMap((_, k) => [true, false].flatMap((egard) => coins.map((coin) => ({ k, egard, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: haut + 2 * m } }))))
+      .find(({ k, egard, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard)));
     if (!pris) continue;
-    niveaux.forEach((z, n) => { if (n >= pris.k) posees[n].push(aLEchelle(c, pris.b, z)); });
+    niveaux.forEach((z, n) => {
+      if (n < pris.k) return;
+      posees[n].push(aLEchelle(c, pris.b, z));
+      marques[n].push(symboles[n][i]);
+    });
     const { coin } = pris;
     const nom: NomPose = { dx: coin.x / CADRE.w, dy: (coin.haut + r) / CADRE.h, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w };
     const etiquette: Etiquette = l.bandeau
@@ -363,6 +384,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: E
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux, corps, interligne: INTERLIGNE, halo: HALO, emprise, ecran,
+    echelleSansNom: ECHELLE_DU_LIEU_SANS_NOM,
   };
 }
 
