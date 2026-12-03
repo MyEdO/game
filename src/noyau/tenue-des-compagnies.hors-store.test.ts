@@ -2,7 +2,8 @@
  * LA TENUE DES COMPAGNIES DE L'IA (MyEdO/game#5214, design v4 de la tenue) : un sujet tenu par l'IA (un membre d'une
  * compagnie pilotée, ce qu'il porte, ce qu'il détient, la compagnie pilotée comme destination) ne se joue par aucun siège
  * humain, solo compris, et l'offre le dit par le même verdict (`refusDuSiege`) ; le pilote, lui, joue encore son plan. En
- * combat, un membre tenu est conduit par l'IA (`aiDriven`) et son jet n'est surfacé à personne (`jetSurfaced`).
+ * combat, un membre tenu est conduit par l'IA (`aiDriven`), son jet n'est surfacé à personne (`jetSurfaced`) et sa Détermination ne
+ * se dépense par aucun siège.
  *
  * Plan de carrière, profil et arène DÉCLARÉS par la suite ; le montage du pilote recopie le minimum de
  * `pilote-des-compagnies.hors-store.test.ts` (un plan, une recrue).
@@ -14,6 +15,10 @@ import { initialNet, type Jeu, type NetState } from './etat';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
 import { aiDriven, intentAllowedFor } from './netOwnership';
+import { refusDuChoix } from './choixDeFenetre';
+import { resetSceneRegistry } from './monde/registreDesScenes';
+import { emptyScene } from './monde/scene';
+import type { Possession } from '../engine/possession';
 import { jetSurfaced } from './sieges';
 import { entrerDansLaSceneConstruite } from './lancementDeScenario';
 import { buildScene } from './mapSpec';
@@ -40,15 +45,34 @@ const PROFIL: ProfilDeCompagnie = {
   recrues: [{ carriere: 'soldat' as Id<'career'>, espece: 'humains-reiklander', plan: PLAN as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
 };
 
-/** Le banc où « g1 » est au groupe et où la compagnie « Bande », pilotée par le profil `pillards`, a recruté son membre au premier tour. */
-function bandeRecrutee() {
+/** La charrette de « g1 », et le navire que détient `membre`. */
+const CHARRETTE = 'pos-charrette';
+const NAVIRE = 'pos-navire';
+const possessions = (membre: string): Possession[] => [
+  { uid: CHARRETTE, ownerId: 'g1', nature: 'vehicule', vehicleId: 'charrette-de-test', location: { kind: 'avec-son-proprietaire' }, items: [] },
+  { uid: NAVIRE, ownerId: membre, nature: 'navire', vehicleId: 'navire-de-test', naval: { morale: { score: 0, factors: [], lastMoraleWeek: 0 } }, location: { kind: 'avec-son-proprietaire' }, items: [] },
+];
+
+/** Le banc où « g1 » est au groupe avec sa charrette et où la compagnie « Bande », pilotée par le profil `pillards`, a
+ *  recruté au premier tour son membre, qui détient un navire. Sous `carte`, le groupe est à l'écran du seul lieu de la
+ *  carte, où la compagnie s'est formée. */
+function bandeRecrutee(carte = false) {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
   const g = banc.getState;
+  if (carte) {
+    resetSceneRegistry();
+    const scene = { ...emptyScene('scene-test', 6, 6), id: 'scene-bourg', label: 'Bourg' };
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    const worldMap = { id: 'carte', label: 'Carte', routes: [], places: [{ id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: scene.id } }] };
+    g().chargerLeProjet({ scenes: [scene], entryId: scene.id, worldMap, projet: null });
+  }
   g().recruterLeHeros(engage('g1'));
   g().creerLaCompagnie('Bande', 'pillards');
   const bande = g().compagnies[g().compagnies.length - 1].id;
   g().avancerLeTemps(PERIODE);
   const [membre] = effectifDeLaCompagnie(g(), bande);
+  banc.setState({ possessions: possessions(membre.id) });
+  if (carte) g().ouvrirLeLieu();
   return { banc, g, bande, membre };
 }
 
@@ -63,6 +87,8 @@ const gestes = (s: Jeu, m: string, bande: string): [string, unknown[]][] => [
   ['changerDeCompagnie', [m, s.compagnieDuGroupe]],
   ['recruterLeHeros', [engage('h-neuf'), bande]],
   ['ouvrirLaBoutique', ['echoppe-de-test', bande]],
+  ['ouvrirLeMedecin', [m]],
+  ['embarquer', [CHARRETTE, NAVIRE]],
 ];
 const endurance = (h: Combatant | undefined): number => h?.charAdvances?.endurance ?? 0;
 
@@ -96,6 +122,14 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
     }
   });
 
+  it('solo, à l’écran du lieu : jouer la compagnie pilotée est refusé à l’offre comme au geste, le groupe gardé', () => {
+    const { g, bande } = bandeRecrutee(true);
+    const groupe = g().compagnieDuGroupe;
+    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', bande), 'l’offre').toBe(REFUS);
+    g().fenetreChoisir('ecranDuLieu', 'jouer', bande);
+    expect([texteDe(g().journal.slice(-1)[0]), g().compagnieDuGroupe, g().party.map((h) => h.id)]).toEqual([REFUS, groupe, ['g1']]);
+  });
+
   it('invité : aucun siège ne se voit accorder un geste sur la compagnie pilotée', () => {
     const { g, bande, membre } = bandeRecrutee();
     const s = { ...g(), net: { ...initialNet(), mode: 'hote' as const, mySeat: 0, gmSeat: 1, ownership: { [membre.id]: 2 } } };
@@ -110,6 +144,7 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
     const enCombat = g().battle?.combatants.find((c) => c.id === membre.id);
     expect([enCombat?.kind, compagnieParId(g(), bande)?.pilotage !== undefined]).toEqual(['ennemi', true]);
     expect([aiDriven(g(), enCombat!), jetSurfaced(g(), enCombat!)]).toEqual([true, false]);
+    expect([0, 1].filter((siege) => intentAllowedFor(g(), siege, 'depenserLaDetermination', [membre.id, 'ignorerLesCritiques'])), 'sa Détermination').toEqual([]);
   });
 });
 

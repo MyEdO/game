@@ -59,13 +59,15 @@ function engagementDeLaRecrue(r: RecrueDuProfil, graine: number): HerosEngage | 
 
 /** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : il engage au siège du monde, la
  *  décision de groupe qu'est un engagement par budget, la première recrue manquante (`recruesManquantes`) que le
- *  recrutement admet, chacune sous la graine que la compagnie, le tour et son rang dérivent (`hashSeed`), puis fait
+ *  recrutement admet, chacune sous la graine que l'état du tirage de la partie, lu sans tirer (`RNGAGraine.graine`, celui
+ *  que la save garde), la compagnie, le tour et son rang dérivent (`hashSeed`), puis fait
  *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
  *  joueur (`jouer`) ; un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
 function jouerLePilote(lire: () => EtatDeJeu, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie, tour: number): void {
   const vivants = () => effectifDeLaCompagnie(lire(), compagnie).filter((h) => !h.dead);
+  const graine = battleRng().graine();
   recruesManquantes(p, vivants()).some((r) => {
-    const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${compagnie}/${tour}/${p.recrues.indexOf(r)}`));
+    const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${tour}/${p.recrues.indexOf(r)}`));
     return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
   });
   for (const { id } of vivants()) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));

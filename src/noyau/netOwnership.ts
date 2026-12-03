@@ -669,6 +669,7 @@ const SUJETS_DU_MONDE: Partial<Record<ActionDeClasse<'monde'>, Route['sujets']>>
   installerLeMembre: PAR_ARG0.sujets,
   fixerLaDestinee: PAR_ARG0.sujets,
   ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
+  ouvrirLeMedecin: PAR_ARG0.sujets,
 };
 
 /**
@@ -724,18 +725,19 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['dissiperLeSort', PAR_ARG0],
     // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
-    ['depenserLaDetermination', { rule: (s, seat, [id]) => typeof id === 'string' && seatInfluences(s, seat, id) }],
+    ['depenserLaDetermination', { rule: (s, seat, [id]) => typeof id === 'string' && seatInfluences(s, seat, id), sujets: PAR_ARG0.sujets }],
     // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
     ['utiliserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
-    // l'embarquée décide de son embarquement), au siège de son propriétaire.
+    // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
+    ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'acheterLaComposante',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
-      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession', 'embarquer',
+      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([

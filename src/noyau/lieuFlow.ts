@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLaPosition, compagnieParId, refusEnRoute } from './compagnies';
+import { avecLaPosition, compagnieParId, compagnieTenante, refusDeLaTenue, refusEnRoute } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
@@ -127,12 +127,13 @@ export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaParti
 const refusHorsDeLEcran = (s: Jeu): string | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : t('lieu.horsDeLEcran'));
 
 /** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
- *  (le groupe engagé y passe), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
- *  joue. MyEdO/game#5474 */
+ *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`), entretien dû (`refusDEntretienDu`), compagnie
+ *  à aucun lieu de la carte ; `null` si elle se joue. MyEdO/game#5474 ; MyEdO/game#5214 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): string | null {
   const c = compagnieParId(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
+    ?? refusDeLaTenue(compagnieTenante(s, compagnie))
     ?? refusDEntretienDu(s)
     ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
 }

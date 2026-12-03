@@ -36,9 +36,10 @@ const recrue = (carriere: string, plan: string): RecrueDuProfil => ({
 });
 const PROFIL: ProfilDeCompagnie = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
 
-/** Le banc sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du banc. */
-function ouvrir() {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+/** Le banc de graine `graine` sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
+ *  banc. */
+function ouvrir(graine = 1) {
+  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
   const g = banc.getState;
   g().creerLaCompagnie('Bande', 'pillards');
   const id = g().compagnies[g().compagnies.length - 1].id;
@@ -109,6 +110,15 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(refusDuProfil(profil, g().catalogue), 'la règle retirée en cours de partie').toBe(`aucune espèce n'offre la carrière « ${OUVERTE_PAR_SA_REGLE} »`);
     g().avancerLeTemps(PERIODE);
     expect(fiches(effectifDeLaCompagnie(g(), id))).toEqual([['chasseur', undefined]]);
+  });
+
+  it('deux parties de graines différentes engagent des recrues différentes pour la même compagnie au même tour', () => {
+    const recrues = (graine: number) => {
+      const { g, membres } = ouvrir(graine);
+      g().avancerLeTemps(2 * PERIODE);
+      return membres().map((h) => [h.label, h.characteristics]);
+    };
+    expect(recrues(1)).not.toEqual(recrues(987654));
   });
 
   it('un membre mort se remplace par une recrue de sa carrière', () => {
