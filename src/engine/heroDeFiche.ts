@@ -106,7 +106,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const talents = [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec));
 
   const skills: SkillInstance[] = [];
-  for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances);
+  for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097

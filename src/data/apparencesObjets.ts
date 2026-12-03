@@ -3,7 +3,6 @@ import { indexParId } from './versionDataset';
 import type { TrappingData, TrappingResolver } from './schemas/trappings.types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import * as coeur from './schemas/catalogue/apparences';
-import { entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import { datasetDe, type EntreeDe } from './schemas/datasets';
 import type * as apparencesDef from './schemas/defs/apparences';
 import type * as trappingsDef from './schemas/defs/trappings';
@@ -19,8 +18,6 @@ export const findSiegeEngineById = indexParId('siegeEngines', catalogueDesEngins
 export type ApparenceData = EntreeDe<typeof apparencesDef>;
 export const apparences = datasetDe<typeof apparencesDef>(BIBLIOTHEQUE['apparences.json'] as object);
 export const findTrappingById = indexParId('trappings', trappings);
-export const findApparenceById = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): ApparenceData | undefined =>
-  entreeDe('apparences', id, cat);
 
 // Admission d'apparence (`schemas/catalogue/apparences`) sous `catalogueDuProcessus()` : fossile 3 (#5070).
 export function apparencesAdmissiblesDObjet(objet: { trappingId?: string }, resolveTrapping: TrappingResolver = findTrappingById): ApparenceData[] {
