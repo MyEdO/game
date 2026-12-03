@@ -5,7 +5,7 @@
 Règle 1 du plan `docs/plans/2026-11-21-maquettes-en-donnees.md` (#4585). Cette section remplacera la table du § 2 quand elle sera validée ; d'ici là le § 2 fait foi pour les valeurs. Elle est construite depuis la carte mesurée `docs/plans/2026-11-21-carte-maquettes.md` (§ 9), le code et le relevé `brut` de la passe (`dist/maquettes-passe/contenus.txt` : 1 283 éléments hors primitive dans un emplacement, 206 dans une illustration). `R` = `S/rendu.js`.
 
 **Comment lire.**
-- Une **nature** est une sorte d'élément d'interface. Elle a une primitive, qui vit au kit seul (`S/gestes.js`, `S/gestes.css`).
+- Une **nature** est une sorte d'élément d'interface. Elle a une primitive, qui vit au kit seul : le kit commun `hotes/kit` (lu par les maquettes sous `globalThis.Kit`, feuilles importées par `S/gestes.css`), ou `S/gestes.js` et `S/gestes.css`.
 - Une **signature** ne prend que des paramètres sémantiques : une valeur typée, un texte de la donnée, un libellé déjà résolu depuis son id (`dispositions.md`, « Dictionnaire des libellés »), une variante nommée. Un paramètre marqué *emplacement* n'accepte que des sorties de primitive. Aucune signature ne garde `classe` ni `style`.
 - Une **variante d'aujourd'hui** est une construction distincte : une fonction ou une classe émise. La règle 7 (pixel constant) impose de garder chacune, sous un nom, pendant la migration. Une **surcharge** est une règle de feuille qui change l'identité d'une construction dans un contexte ; la règle 7 l'impose aussi. La largeur et la position sont du placement (A1) : elles ne comptent pas.
 - **Portée** : P = propre à un seul type d'état ; C = commune à plusieurs. Elle est lue aux fonctions appelantes et aux sélecteurs des feuilles, pas mesurée sur les 170 états : le relevé `brut` par gabarit la confirmera lot par lot.
@@ -158,7 +158,7 @@ Variantes : **5**, celles du kit ; les deux `pas-petit` et les `clous` de la cr�
 | Nature, primitive | Signature cible | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|---|
 | Bourse : `bourse`, `rangeeDeBourses` ; `S/gestes.js:455`, `:461` | `bourse({ heros, avoir, parts, total, reglable })`, sans mot écrit | `seule`, `a-parts`, `rangee` | C | 3 |
-| Réserve : `reserves` ; `S/gestes.js:227`, `S/gestes.css:265` | `reserves(jetons, taille)`, au kit | `petit`, `grand` ; le compteur nommé est parti (fiche du combat en `grand`, nom au survol) | C | 2 |
+| Réserve : `reserves` ; `S/gestes.js:225`, `S/gestes.css:260` | `reserves(jetons, taille)`, au kit | `petit`, `grand` ; le compteur nommé est parti (fiche du combat en `grand`, nom au survol) | C | 2 |
 | Conséquence : `consequences` ; `S/combat/jet.js:40` | `consequences({ liste })` | `avec-icone`, `sans-icone` | C | 2 |
 | Issue : `issue`, `verdict` ; `S/gestes.js:353`, `S/combat/jet.js:29` | `issue({ titre, suite, action })`, `verdict({ … })` | `banniere`, `mot-du-jet`, `issue-de-camp` (`S/combat/jet.js:13`), `issue-subie` (`R:233`, `R:246`) | C | 3 |
 | Colonne : `colonne` ; `S/gestes.js:333` | `colonne({ tete, corps, pied, geste, note })`, cinq emplacements | `tete-et-corps`, `plein` | C | 2 |
