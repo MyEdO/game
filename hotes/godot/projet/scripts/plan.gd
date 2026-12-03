@@ -69,8 +69,8 @@ const BANDEAU := preload("res://art/bandeau_du_lieu.tres")
 
 ## La case du cadre sous le bouton tenu, `null` relâché.
 var _tenu: Variant = null
-## Les tracés au cadre du plan (`_au_cadre`), par rôle (`fragments`, `surligne`) : la clé (fragment et taille du cadre)
-## et la texture de son dernier tracé.
+## Les tracés au cadre du plan (`_au_cadre`), par rôle (`fragments`, `surligne`) : le fragment, la taille du cadre et
+## la texture de son dernier tracé.
 var _traces_au_cadre := {}
 
 
@@ -117,11 +117,14 @@ func _dessiner_l_esquisse() -> void:
 	for p in esquisse.points:
 		les_points.append(MiseEnPage.point_du_plan(size, float(p.x), float(p.y)))
 	var couleur := get_theme_color(&"or_eclat", Dessin.TYPE)
-	if les_points.size() > 1:
-		draw_polyline(les_points, couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
-	var clot := 0 if esquisse.outil == "etendue" else les_points.size() - 1
-	for i in les_points.size():
-		draw_circle(les_points[i], _rayon("neutre"), _couleur("alerte") if i == clot else couleur, true, -1.0, true)
+	var precedent: Variant = null
+	for point in les_points:
+		if precedent != null:
+			draw_line(precedent, point, couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
+		precedent = point
+	var clot: Vector2 = les_points[0] if esquisse.outil == "etendue" else les_points[-1]
+	for point in les_points:
+		draw_circle(point, _rayon("neutre"), _couleur("alerte") if point == clot else couleur, true, -1.0, true)
 
 
 ## Le décor sous les traits : ses fragments sur le cadre 0..1 du plan, puis ses poses.
@@ -135,7 +138,7 @@ func _dessiner_le_decor() -> void:
 	var cote := MiseEnPage.cote_du_symbole(size.x, symbole, symboles.largeur, symboles.hauteur)
 	var echelle := MiseEnPage.echelle_de_dessin(cote.x, cote.y, symboles.largeur, symboles.hauteur)
 	for pose in decor.poses:
-		var taille: Vector2 = cote * float(pose.echelle)
+		var taille := MiseEnPage.taille_de_la_pose(cote, float(pose.echelle))
 		var rect := Rect2(MiseEnPage.coin_du_centre(MiseEnPage.point_du_plan(size, float(pose.x), float(pose.y)), taille.x, taille.y), taille)
 		if pose.miroir:
 			rect = Rect2(rect.end.x, rect.position.y, -rect.size.x, rect.size.y)
@@ -144,21 +147,19 @@ func _dessiner_le_decor() -> void:
 
 ## Le cadre 0..1 du plan dans le contrôle.
 func _cadre_du_plan() -> Rect2:
-	var coin := MiseEnPage.point_du_plan(size, 0.0, 0.0)
-	return Rect2(coin, MiseEnPage.point_du_plan(size, 1.0, 1.0) - coin)
+	return Rect2(MiseEnPage.point_du_plan(size, 0.0, 0.0), MiseEnPage.taille_du_cadre_du_plan(size))
 
 
 ## Le fragment `svg` de la famille `decor` tracé (`Dessin.tracer`) à la taille du cadre du plan, retracé seulement quand
 ## le fragment ou la taille du rôle `role` change.
 func _au_cadre(role: String, svg: String) -> ImageTexture:
 	var cadre_du_plan := _cadre_du_plan()
-	var cle := "%s@%s" % [hash(svg), cadre_du_plan.size]
-	var trace: Array = _traces_au_cadre.get(role, ["", null])
-	if trace[0] != cle:
+	var trace: Array = _traces_au_cadre.get(role, ["", Vector2.ZERO, null])
+	if trace[0] != svg or trace[1] != cadre_du_plan.size:
 		var famille := Dessin.famille_du_catalogue(FAMILLE_DU_DECOR)
-		trace = [cle, Dessin.tracer(famille, svg, MiseEnPage.echelle_de_dessin(cadre_du_plan.size.x, cadre_du_plan.size.y, famille.largeur, famille.hauteur))]
+		trace = [svg, cadre_du_plan.size, Dessin.tracer(famille, svg, MiseEnPage.echelle_de_dessin(cadre_du_plan.size.x, cadre_du_plan.size.y, famille.largeur, famille.hauteur))]
 		_traces_au_cadre[role] = trace
-	return trace[1]
+	return trace[2]
 
 
 ## La famille des dessins des symboles, au catalogue (`Dessin.famille_du_catalogue`).
