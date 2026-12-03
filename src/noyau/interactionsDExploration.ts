@@ -1,5 +1,7 @@
 /** Interactions d'exploration : offres d'un décor ou d'un PNJ (`actionsDe`), leur exécuteur unique,
  *  l'assise et la fouille de pièce (#1687). */
+import { catalogueDu } from '../engine/catalogueDu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ligneDeTexte } from '../engine/journal';
 import {
   actionsAuthorees,
@@ -40,15 +42,17 @@ import { porteurDExploration } from './gesteDArete';
 import { marcherLeChemin } from './marcheDuGroupe';
 import { roomFocusAt } from './monde/rooms';
 import { fouilleDeLaPiece } from './monde/decouvertePorteSecrete';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import type { ActionGate } from './actionRegistry';
 import type { Jeu, PendingInteract } from './etat';
 import type { RefusGeste } from './gesteDArete';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
+
+type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
 
 /**
  * EXÉCUTEURS des capacités d'instance (#1687) — table TOTALE keyée par le MÊME `CapaciteId` que
@@ -65,23 +69,23 @@ const JOUER_CAPACITE: Readonly<Record<CapaciteId, (get: Get, set: Set, ent: Scen
 
 /** Places JOUABLES d'une entité : la géométrie vit sur le TYPE de décor, donc seule une instance de
  *  décor en porte (`placesJouables`, `noyau/monde/seating.ts`). */
-function placesDe(scene: Scene, entityId: string) {
+function placesDe(scene: Scene, entityId: string, cat: Catalogue) {
   const ent = scene.entities.find((e) => e.id === entityId);
-  return ent?.kind === 'prop' ? placesJouables(scene, entityId) : [];
+  return ent?.kind === 'prop' ? placesJouables(scene, entityId, cat) : [];
 }
 
 /** Les places JOUABLES de CE meuble qu'aucun occupant ne tient : le verdict de l'offre d'assise (`porteDOffre`) et
  *  le geste d'assise (`sasseoirA`) les lisent. */
-function placesLibres(scene: Scene, entityId: string) {
-  return placesDe(scene, entityId).filter((p) => !scene.seatAssignments?.[entityId]?.[p.slotId]);
+function placesLibres(scene: Scene, entityId: string, cat: Catalogue) {
+  return placesDe(scene, entityId, cat).filter((p) => !scene.seatAssignments?.[entityId]?.[p.slotId]);
 }
 
 /** Verdict d'assise d'une offre d'exploration : le clic s'en sert pour choisir l'offre qu'il joue sans rien demander,
  *  dont le verbe dit ensuite le refus (`refusDeJouerAction`) ; la pastille le peint après ce refus. Ouverte par défaut
  *  (`actionsDe` a déjà retiré l'injouable) ; seule l'assise sans place libre se refuse, avec sa raison (arbitrage
  *  2026-08-24 : la raison au survol). */
-export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine']): ActionGate {
-  if (origine !== 'assise' || placesLibres(scene, ent.id).length) return { ok: true };
+export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine'], cat: Catalogue = catalogueDuProcessus()): ActionGate {
+  if (origine !== 'assise' || placesLibres(scene, ent.id, cat).length) return { ok: true };
   return { ok: false, reason: t('seating.occupied') };
 }
 
@@ -89,8 +93,8 @@ export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOffer
 type OffreAPrix = ActionOfferte & { prix?: PrixResolu };
 
 /** Les offres de `ent` (`actionsDe`) sur l'état `s`, chaque action authorée payante avec son prix résolu. */
-const offresDe = (s: Jeu, scene: Scene, ent: SceneEntity): OffreAPrix[] =>
-  actionsDe(scene, ent, s).map((o) => {
+const offresDe = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] =>
+  actionsDe(scene, ent, s, catalogueDu(s)).map((o) => {
     const prix = o.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === o.id)?.prix : undefined;
     return prix ? { ...o, prix: prixHorsChoix(s, prix) } : o;
   });
@@ -104,7 +108,7 @@ const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
-function refusDeJouerAction(s: Jeu, entityId: string, actionId: string): string | null {
+function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): string | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
@@ -136,7 +140,7 @@ interface OffresDExplorationParPorteur {
 }
 
 /** Les porteurs et offres à portée du groupe, hors embuscade et dialogue. */
-function decouverteDesOffres(s: Jeu) {
+function decouverteDesOffres(s: JeuDExploration) {
   const { scene } = s;
   if (!scene || s.dialogue) return [];
   return scene.entities.flatMap((ent) => {
@@ -144,25 +148,25 @@ function decouverteDesOffres(s: Jeu) {
     const offres = offresDe(s, scene, ent);
     if (!offres.length) return [];
     const connu = entiteConnue(s, ent);
-    const nom = connu ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif)) : t('vision.horsDeVue');
+    const nom = connu ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif), catalogueDu(s)) : t('vision.horsDeVue');
     return [{ scene, ent, offres, connu, nom }];
   });
 }
 
 /** Les offres d'exploration du champ et ce qui ferme leur jeu. */
-export function offresDExploration(s: Jeu): OffresDExplorationParPorteur[] {
+export function offresDExploration(s: JeuDExploration): OffresDExplorationParPorteur[] {
   return decouverteDesOffres(s).map(({ scene, ent, offres, nom }) => ({
     porteurId: ent.id,
     porteurLabel: nom,
     offres: offres.map((o) => {
       const refus = refusDeJouerAction(s, ent.id, o.id);
-      return { ...o, gate: refus ? { ok: false as const, reason: refus } : porteDOffre(scene, ent, o.origine) };
+      return { ...o, gate: refus ? { ok: false as const, reason: refus } : porteDOffre(scene, ent, o.origine, catalogueDu(s)) };
     }),
   }));
 }
 
 /** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires. */
-export function offresDeCommerceDeScene(s: Jeu): { id: string; libelle: string; actionId: string }[] {
+export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libelle: string; actionId: string }[] {
   if (s.battle || s.mode !== 'exploration' || s.travelPlan) return [];
   return decouverteDesOffres(s).flatMap(({ ent, offres, connu, nom }) => {
     const commerce = connu ? offres.find(estLoffreDeCommerce) : undefined;
@@ -190,14 +194,15 @@ export type IntentionDExploration =
   | { kind: 'injoignable'; message: string }
   | { kind: 'annuler' };
 
-export function intentionDuClicDExploration(s: Jeu, tuile: Pt, entiteId: string | null): IntentionDExploration | null {
+export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entiteId: string | null): IntentionDExploration | null {
   const sc = s.scene;
   if (!sc || s.mode !== 'exploration' || s.dialogue) return null;
+  const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(sc, s.partyPos, s.party);
   const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId);
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
-  const plan = exploreMovePlan(sc, tuile, chemins);
+  const plan = exploreMovePlan(sc, tuile, chemins, cat);
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
@@ -205,16 +210,16 @@ export function intentionDuClicDExploration(s: Jeu, tuile: Pt, entiteId: string 
   const presetDe = presetDuNarratif(s.campaignNarratif);
   // MEUBLE À PLACES : il AJOUTE l'assise sans retirer d'affordance ; sans place servable, la chaîne des offres reprend
   // (son offre d'assise, `actionsDe`, le garde utilisable).
-  if (ent?.kind === 'prop' && placesJouables(sc, ent.id).length) {
-    const assisIci = !!meneurDuMonde(s) && seatPoseOf(sc, { kind: 'groupe', rang: RANG_MENEUR })?.propId === ent.id;
+  if (ent?.kind === 'prop' && placesJouables(sc, ent.id, cat).length) {
+    const assisIci = !!meneurDuMonde(s) && seatPoseOf(sc, { kind: 'groupe', rang: RANG_MENEUR }, cat)?.propId === ent.id;
     // UNE source de « place LIBRE » : le plan d'assise, d'un seul point quand le groupe est déjà sur un abord libre.
-    const place = exploreSeatPlan(sc, ent.id, chemins);
+    const place = exploreSeatPlan(sc, ent.id, chemins, cat);
     if (assisIci || (place && place.path.length < 2)) return { kind: 'interagir', id: ent.id };
     if (plan && place) return { kind: 'rejoindre', plan, pending: { id: ent.id, at: plan.dest } };
   }
-  if (ent && estUtilisable(sc, ent, s)) {
+  if (ent && estUtilisable(sc, ent, s, cat)) {
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
-    const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine).ok);
+    const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
     const seule = offres.length === 1 ? offres[0] : null;
     if (aPorteeDe(s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
@@ -226,7 +231,7 @@ export function intentionDuClicDExploration(s: Jeu, tuile: Pt, entiteId: string 
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
   if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0)) {
-    return marcherOu({ kind: 'dire', message: t('store.propInerte', { what: nomDEntite(ent, presetDe) ?? t('store.propInerteFallback') }) });
+    return marcherOu({ kind: 'dire', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
   }
   return marcherOu(sansChemin);
 }
@@ -234,11 +239,11 @@ export function intentionDuClicDExploration(s: Jeu, tuile: Pt, entiteId: string 
 /** Le meneur occupe-t-il CE meuble ? Alors il s'en relève, et le dit. Rend `true` s'il s'est levé —
  *  c'est la bascule du même intent, prioritaire sur toute autre affordance du meuble. */
 function seLeverDe(get: Get, set: Set, entityId: string): boolean {
-  const { scene } = get();
+  const { scene, catalogue } = get();
   if (!scene || !meneurDuMonde(get())) return false;
   const occupant = { kind: 'groupe', rang: RANG_MENEUR } as const;
-  if (!placesDe(scene, entityId).length) return false;
-  if (seatPoseOf(scene, occupant)?.propId !== entityId) return false;
+  if (!placesDe(scene, entityId, catalogue).length) return false;
+  if (seatPoseOf(scene, occupant, catalogue)?.propId !== entityId) return false;
   set({ scene: releaseSeat(scene, occupant) });
   get().ecrireAuJournal(ligneDeTexte(t('seating.stood')));
   bus.emit(EVT.SCENE_DIRTY);
@@ -249,13 +254,13 @@ function seLeverDe(get: Get, set: Set, entityId: string): boolean {
  *  d'assise : `interagirAvecLEntite` l'ordonne parmi les autres affordances, `jouerAction` le joue NU
  *  quand le joueur a choisi l'offre `sasseoir`. */
 function sasseoirA(get: Get, set: Set, entityId: string): void {
-  const { scene, partyPos } = get();
+  const { scene, partyPos, catalogue } = get();
   const leaderId = meneurDuMonde(get())?.id;
   if (!scene || !leaderId) return;
-  const places = placesDe(scene, entityId);
+  const places = placesDe(scene, entityId, catalogue);
   if (!places.length) return;
   const occupant = { kind: 'groupe', rang: RANG_MENEUR } as const;
-  const cible = placesLibres(scene, entityId).find((p) => memeCase(p.approach, partyPos));
+  const cible = placesLibres(scene, entityId, catalogue).find((p) => memeCase(p.approach, partyPos));
   if (cible) {
     // REVALIDATION ATOMIQUE dans le callback `set` : entre le choix de la place ci-dessus et
     // l'écriture, un autre siège coop a pu prendre la dernière — un seul gagnant en sort. La place
@@ -264,9 +269,10 @@ function sasseoirA(get: Get, set: Set, entityId: string): void {
     const gagnee: { pose: SeatPose | null } = { pose: null };
     set((s) => {
       if (!s.scene || meneurDuMonde(s)?.id !== leaderId) return {};
-      const place = placesJouables(s.scene, entityId).find((p) => p.slotId === cible.slotId);
+      const cat = get().catalogue;
+      const place = placesJouables(s.scene, entityId, cat).find((p) => p.slotId === cible.slotId);
       if (!place || !memeCase(s.partyPos, place.approach)) return {};
-      const res = assignSeat(s.scene, entityId, place.slotId, occupant, s.party.length);
+      const res = assignSeat(s.scene, entityId, place.slotId, occupant, s.party.length, cat);
       if (!res.ok) return {};
       gagnee.pose = res.pose;
       return { scene: res.scene };
@@ -282,13 +288,13 @@ function sasseoirA(get: Get, set: Set, entityId: string): void {
   }
   // UN SEUL message par situation : la place visée est partie (course perdue) ou toutes sont
   // prises → « occupé » ; il en reste une, mais pas sous les pieds → « rejoindre la place ».
-  const apres = get().scene;
-  refuserGeste(get, set, t(apres && placesLibres(apres, entityId).length ? 'seating.mustReachApproach' : 'seating.occupied'));
+  const { scene: apres, catalogue: catApres } = get();
+  refuserGeste(get, set, t(apres && placesLibres(apres, entityId, catApres).length ? 'seating.mustReachApproach' : 'seating.occupied'));
 }
 
 /** La fouille de la pièce : la scène et la pièce où le groupe se tient, ou le refus nommé. Le verbe `fouillerLaPiece`,
  *  sa touche et son bouton la lisent. */
-export function fouilleOuverte(s: Jeu): { scene: Scene; piece: RoomFocus } | RefusGeste {
+export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomFocus } | RefusGeste {
   if (!s.scene) return { refus: 'geste.refus.aucuneScene', vars: {} };
   if (s.mode !== 'exploration') return { refus: 'fouille.refus.horsExploration', vars: {} };
   const porteur = porteurDExploration(s);
@@ -317,7 +323,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       }
     },
     interagirAvecLEntite: (entityId) => {
-      const { scene, partyPos } = get();
+      const { scene, partyPos, catalogue } = get();
       if (!scene) return;
       const ent = scene.entities.find((e) => e.id === entityId);
       if (!ent || enEmbuscade(ent)) return;
@@ -335,7 +341,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       const leaderId = meneurDuMonde(get())?.id;
       // Places JOUABLES, pas la géométrie : un décor que l'auteur n'a pas ACTIVÉ n'offre pas l'assise
       // (#1687, `placesJouables`) — le clic y reste inerte au lieu de servir une raison de refus.
-      const places = placesDe(scene, entityId);
+      const places = placesDe(scene, entityId, catalogue);
       if (seLeverDe(get, set, entityId)) return;
       const horsPortee = !aPorteeDe(partyPos, ent);
       // Trop loin ou autre étage : la portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, qui
@@ -352,7 +358,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // Actions authorées toutes ÉPUISÉES et rien d'autre à offrir : on le dit (le halo, lui, s'est
       // déjà éteint). Le décor en PORTE (l'auteur en a posé), aucune n'est plus jouable.
       if (!horsPortee && ent.usable?.actions?.length && !actionsAuthorees(ent, get().flags).length)
-        get().ecrireAuJournal(ligneDeTexte(t('store.searchedAlready', { what: nomDEntite(ent, presetDuNarratif(get().campaignNarratif)) ?? t('store.searchedFallback') })));
+        get().ecrireAuJournal(ligneDeTexte(t('store.searchedAlready', { what: nomDEntite(ent, presetDuNarratif(get().campaignNarratif), catalogue) ?? t('store.searchedFallback') })));
     },
     /**
      * EXÉCUTEUR UNIQUE d'une offre d'exploration (#1687) : `actionsDe` DIT ce qui est offert, `jouerAction`
@@ -383,7 +389,8 @@ export function creerActionsDInteraction(get: Get, set: Set) {
         return ramasserHorsCombat(get, set, entityId, objetDuSol(ent, objetsAuSol, catalogue)[0].key);
       }
       const action = garanti((ent.usable?.actions ?? []).find((a) => a.id === actionId), actionId, 'action authorée jouée');
-      const nom = nomDEntite(ent, presetDuNarratif(get().campaignNarratif));
+      const { campaignNarratif, catalogue } = get();
+      const nom = nomDEntite(ent, presetDuNarratif(campaignNarratif), catalogue);
       get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: offre.label })));
       if (offre.prix) payerLePrix(get, set, offre.prix);
       // Logique authorée (Flow) : butin → fenêtre d'attribution, test → geste à risque (modale).
@@ -403,7 +410,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       if (surfaceTientLaMain(etat)) return void refuserGeste(get, set, t('tenterLeTest.refus.mainTenue'));
       const heros = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
       if (heroId !== undefined && !heros) return void refuserGeste(get, set, t('tenterLeTest.refus.horsDuGroupe', { id: heroId }));
-      if (heros && !peutTenter(heros, { skill })) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }));
+      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }));
       if (!openSkillTest(get, set, { skill, difficulty }, condCtx(get), EMPTY_FLOW, EMPTY_FLOW, heros ? { actorId: heros.id } : undefined)) {
         refuserGeste(get, set, refusPersonneNePeutTenter({ skill }));
       }

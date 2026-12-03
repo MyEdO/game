@@ -51,13 +51,13 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const start = scene.entities.find((e) => e.kind === 'heroStart');
       const pos = startOf(scene) ?? findFreeTile(scene);
       // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
-      // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), les
-      // réglages du projet, les registres de participants et de Destinée, les compteurs du monde, la suite des
-      // brouillons et la session coop.
+      // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), le
+      // tour de campagne, les réglages du projet, les registres de participants et de Destinée, les compteurs du monde, la
+      // suite des brouillons et la session coop.
       // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
       const {
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, compagnieDuGroupe,
-        dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
+        compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
       const { compagnies } = avecLaPosition(s, null);
@@ -68,7 +68,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
         ...groupe,
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, compagnies, compagnieDuGroupe,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
+        compagnies, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),

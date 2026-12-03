@@ -89,7 +89,7 @@ const MODIFICATIONS_DU_ROGUELITE = {
  *  `interlude-avancement-par-endeavour` écartée : le roguelite n'a pas d'intermède, ses héros montent au retour.
  *  CRB 048 l.45, l.72. MyEdO/game#5277. */
 export const JEU_DU_ROGUELITE = {
-  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {},
+  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
     regles: {
       'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,

@@ -86,6 +86,33 @@ describe('#5474 — `changerDeFaction`', () => {
   });
 });
 
+describe('#5753 — `changerDeFaction` désigne une compagnie de la partie (`compagnie`)', () => {
+  beforeEach(ouvrir);
+  const changerLaFaction = (compagnie: string, faction: Id<'faction'> | null): GameOp =>
+    ({ op: 'changerDeFaction', compagnie: { id: compagnie }, faction: faction === null ? null : { id: faction } });
+
+  it('pose la faction de la compagnie désignée seule, et `null` la retire ; celle du groupe intacte', () => {
+    jouer(changerDeFaction(CONFRERIE));
+    const duGroupe = compagnieParId(g(), bande);
+    jouer(changerLaFaction(candidats, LIGUE));
+    expect(compagnieParId(g(), candidats)?.faction).toBe(LIGUE);
+    expect(factionDuMembre(g(), heros('c1'))).toBe(LIGUE);
+    expect(compagnieParId(g(), bande)).toEqual(duGroupe);
+    jouer(changerLaFaction(candidats, null));
+    expect(Object.keys(compagnieParId(g(), candidats)!)).not.toContain('faction');
+    expect(compagnieParId(g(), bande)).toEqual(duGroupe);
+  });
+
+  it('refuse une compagnie que la partie n’a pas ; jouée quand même, elle laisse les compagnies intactes', () => {
+    const op = changerLaFaction('fantome', LIGUE);
+    expect(refusDe(op)).toBe(t('op.compagnieInconnue', { compagnie: 'fantome' }));
+    expect(refusDe(changerLaFaction('fantome', null))).toBe(t('op.compagnieInconnue', { compagnie: 'fantome' }));
+    const { compagnies } = g();
+    jouer(op);
+    expect(g().compagnies).toEqual(compagnies);
+  });
+});
+
 describe('#5474 — un membre d’une compagnie porte les Groupes de sa faction', () => {
   beforeEach(ouvrir);
 

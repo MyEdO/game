@@ -66,8 +66,7 @@
 /* variantes : la liste ouverte d'une pastille, les emplacements rapides */
 #liste .fond{background:none;box-shadow:none;padding:6px 8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
 #liste .rub{padding:0 2px 1px}
-#liste .plaque.ligne-l{flex:none}
-#liste .plaque.ligne-l>div{justify-content:flex-start}
+#liste .plaque{flex:none}
 .case-r{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .case-r .plaque{flex:none;width:44px}
 .case-r .numero{position:absolute;left:-7px;top:-7px}

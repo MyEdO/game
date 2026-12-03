@@ -4,7 +4,8 @@ import { memoByDeps } from '../../lib/memoParIdentite';
 import { emptyScene, type Scene } from './scene';
 import { seatSlotsOf } from './seating';
 import { bumperDataset } from '../../data/versionDataset';
-import { datasetArray, setDataset } from '../../data/overrides';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { PropData } from '../../data/schemas/props.types';
 
 describe('memoByRef — le contrat d’identité, tenu par le gel en développement et en test', () => {
   it('une clé mémorisée est gelée en profondeur : une écriture en place LÈVE', () => {
@@ -70,23 +71,22 @@ describe('memoByRef et memoByRefDeps — datés par la version des datasets (#40
     expect(lire(a, [dep], bati)).toBe(apres);
     expect(appels).toBe(4);
   });
+});
 
-  it('les places d’un meuble (`seatSlotsOf`, mémo de `seating.ts`) suivent chaque écriture au catalogue des décors, sur la même scène', () => {
-    const avant = [...datasetArray('props')];
-    const tabouret = avant.find((p) => p.id === 'tabouret')!;
-    const siege = { ...tabouret, id: 'siege-de-fixture', seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.45 }, facing: 'S' as const, approach: { x: 0, y: -1 } }] };
-    const s: Scene = { ...emptyScene('places', 6, 6), entities: [{ id: 'siege', kind: 'prop', decor: { id: siege.id }, pos: { x: 2, y: 2 } }] };
-    const places = () => seatSlotsOf(s, 'siege').length;
-    expect(places(), 'décor absent du catalogue').toBe(0);
-    try {
-      setDataset('props', [...avant, siege]);
-      expect(places(), 'décor écrit au catalogue').toBe(1);
-      setDataset('props', [...avant, { ...siege, seatSlots: [] }]);
-      expect(places(), 'sa place retirée au catalogue').toBe(0);
-    } finally {
-      setDataset('props', avant);
-    }
-  });
+it('les places du même meuble suivent le catalogue reçu et sont retenues à catalogue identique', () => {
+  const siege: Omit<PropData, 'id'> & { id: string } = {
+    type: 'props', id: 'siege-de-fixture', label: 'Siège',
+    volume: { capIdentite: 'S', primitives: [] },
+    seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.45 }, facing: 'S', approach: { x: 0, y: -1 } }],
+  };
+  const scene: Scene = { ...emptyScene('places', 6, 6), entities: [{ id: 'siege', kind: 'prop', decor: { id: siege.id }, pos: { x: 2, y: 2 } }] };
+  const avecPlace = catalogueDeTest({ 'props.json': [siege] });
+  const sansPlace = catalogueDeTest({ 'props.json': [{ ...siege, seatSlots: [] }] });
+  const places = seatSlotsOf(scene, 'siege', avecPlace);
+  expect(places).toHaveLength(1);
+  expect(seatSlotsOf(scene, 'siege', avecPlace)).toBe(places);
+  expect(seatSlotsOf(scene, 'siege', sansPlace)).toEqual([]);
+  expect(seatSlotsOf(scene, 'siege', avecPlace)).toEqual(places);
 });
 
 describe('memoByDeps — une variante, par identité de ses dépendances', () => {
