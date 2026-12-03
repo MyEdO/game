@@ -378,8 +378,6 @@ export function narrationCount(raw: string): number {
  */
 const STOCK_FORMES_TARDIVES: EntreeDeSite[] = [
   { fichier: 'src/engine/character.ts', ref: 'affectation:`Talent de carrière « ${refKey(talentId, spec)} »`', occurrence: 1 },
-  { fichier: 'src/engine/miscast.ts', ref: 'return:\'Colère des dieux\'', occurrence: 1 },
-  { fichier: 'src/engine/miscast.ts', ref: 'affectation:` [appliqué]`', occurrence: 1 },
   { fichier: 'src/engine/tables.ts', ref: 'return:`${borne(bas)} à ${borne(haut)}`', occurrence: 1 },
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `', occurrence: 1 },
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape « ${step.id} » (${step.kind}) : « dejaDites » sans conclusion à désigner — `', occurrence: 1 },

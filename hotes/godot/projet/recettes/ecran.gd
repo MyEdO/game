@@ -216,6 +216,8 @@ func _textes(noeud: Node) -> Array:
 			continue
 		if n is Label or n is Button or n is LineEdit:
 			textes.append(n.text)
+		if n is Plan:
+			textes.append_array((n as Plan).noms_lisibles())
 		if (n as Control).tooltip_text != "":
 			textes.append((n as Control).tooltip_text)
 		if n is OptionButton:
@@ -248,8 +250,8 @@ static func _cache_par_derniers(c: Node) -> bool:
 
 
 ## Chaque texte que l'élément `e` et ses éléments imbriqués disent (`DITS`, le nom d'une entité, la valeur d'une
-## puce, le nom d'un point du plan). Une valeur de saisie ou de liste se dit par son libellé seul : son refus la
-## désactive. Les traits d'un plan se dessinent sans rien dire.
+## puce, le nom d'un point du plan, qu'un plan dit au survol quand le noyau le pose, `Plan.noms_lisibles`). Une valeur
+## de saisie ou de liste se dit par son libellé seul : son refus la désactive. Les traits d'un plan se dessinent sans rien dire.
 func _dits(e: Variant, valeur: bool = false) -> Array:
 	var dits := []
 	if e is Array:

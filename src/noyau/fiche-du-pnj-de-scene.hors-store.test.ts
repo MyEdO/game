@@ -43,7 +43,7 @@ import type { TavernGame } from '../engine/tavernGame';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EncounterMember, Scene } from './monde/scene';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -163,7 +163,7 @@ it('admet l’apparence privée de l’objet du PNJ sous le catalogue fourni', (
 
 const priere = () => ({ type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: s().party[0].id }) as const;
 const prier = (): void => { applyEffects(banc.getState, banc.setState, [priere()]); };
-const journal = (): string => s().journal.map((l) => texteDe(l)).join('\n');
+const journal = (): string => s().journal.map((l) => texteRedige(l)).join('\n');
 const etats = (c: Combatant): string[] => c.conditions.map((x) => x.id);
 
 describe('la prière de la sœur se garde sur sa fiche', () => {

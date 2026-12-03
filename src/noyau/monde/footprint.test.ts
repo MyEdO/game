@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   sizeFootprint,
   footprintN,
@@ -10,8 +10,8 @@ import {
   decorFootGeometry,
   propFootTiles,
 } from './footprint';
-import { datasetObject, setObjectDataset } from '../../data/overrides';
-import { findPropById } from '../../data';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { PropData } from '../../data/schemas/props.types';
 import { entityBlockedAt } from './sceneRules';
 import { emptyScene, sceneMetresPerTile, type Scene, type SceneEntity } from './scene';
 import { chebyshev } from '../../engine/grid';
@@ -20,46 +20,56 @@ import type { SizeCategory } from '../../engine/size';
 
 const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x, y }, size }) as unknown as Combatant;
 
+const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
+const catalogueDesEmpreintes = (footprintSide = cotes) => catalogueDeTest({
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du banc', rangedMod: cotes, shipboardEnc: cotes, footprintSide },
+});
+const catTailles = catalogueDesEmpreintes();
+
+const decorDeTest = (id: PropData['id'], xM: number, yM: number): PropData => ({
+  id,
+  type: 'props',
+  label: id,
+  volume: {
+    capIdentite: 'S',
+    primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.4 }, size: { xM, yM, hM: 0.8 }, material: 'bois-chene' }],
+  },
+});
+const catDecors = catalogueDeTest({
+  'props.json': [
+    decorDeTest('abreuvoir', 3, 1),
+    decorDeTest('tente', 3, 3),
+    decorDeTest('tonneau', 1, 1),
+    decorDeTest('table-2x1', 3, 1),
+  ],
+});
+
 // Empreinte de grille par Taille — LDB 15 l.12 (« 2, 4 ou même plus de cases ») ne donne AUCUN barème
 // par catégorie : les 7 valeurs sont MAISON, en donnée éditable (`sizes.json::footprintSide`).
 describe('footprint — empreinte N×N par Taille (donnée `sizes.json::footprintSide`)', () => {
   it('côté N (défaut de donnée) : Minuscule→Moyenne 1, Grande 2, Énorme 3, Monstrueuse 4', () => {
-    expect(sizeFootprint('minuscule')).toBe(1);
-    expect(sizeFootprint('moyenne')).toBe(1);
-    expect(sizeFootprint(undefined)).toBe(1); // défaut Moyenne
-    expect(sizeFootprint('grande')).toBe(2); // = les « 4 cases » du texte canon
-    expect(sizeFootprint('enorme')).toBe(3);
-    expect(sizeFootprint('monstrueuse')).toBe(4);
+    expect(sizeFootprint('minuscule', catTailles)).toBe(1);
+    expect(sizeFootprint('moyenne', catTailles)).toBe(1);
+    expect(sizeFootprint(undefined, catTailles)).toBe(1); // défaut Moyenne
+    expect(sizeFootprint('grande', catTailles)).toBe(2); // = les « 4 cases » du texte canon
+    expect(sizeFootprint('enorme', catTailles)).toBe(3);
+    expect(sizeFootprint('monstrueuse', catTailles)).toBe(4);
   });
 
   it('footprintN : empreinte autorée (NAVIRE) ⊥ Taille créature — `footprint` prime sur `size`', () => {
-    expect(footprintN({ size: 'grande' })).toBe(2); // dérivée de la Taille créature
-    expect(footprintN({})).toBe(1); // défaut Moyenne
-    expect(footprintN({ footprint: 3 })).toBe(3); // empreinte AUTORÉE (un navire) — SANS Taille créature
-    expect(footprintN({ size: 'monstrueuse', footprint: 2 })).toBe(2); // `footprint` explicite prime sur `size`
+    expect(footprintN({ size: 'grande' }, catTailles)).toBe(2); // dérivée de la Taille créature
+    expect(footprintN({}, catTailles)).toBe(1); // défaut Moyenne
+    expect(footprintN({ footprint: 3 }, catTailles)).toBe(3); // empreinte AUTORÉE (un navire) — SANS Taille créature
+    expect(footprintN({ size: 'monstrueuse', footprint: 2 }, catTailles)).toBe(2); // `footprint` explicite prime sur `size`
   });
 
-  // CÂBLAGE : la barre vit dans `sizes.json` (éditable au Codex, catégorie « Tailles ») — l'éditer
-  // change l'empreinte réellement occupée sur la grille (tuiles couvertes comprises).
-  describe('câblage donnée → géométrie', () => {
-    const seed = structuredClone(datasetObject('sizes'));
-    afterEach(() => setObjectDataset('sizes', structuredClone(seed)));
-
-    it('porter Grande à 5 dans sizes.json rend une créature Grande 5×5 (côté ET tuiles occupées)', () => {
-      const s = structuredClone(datasetObject('sizes'));
-      s.footprintSide.grande = 5;
-      setObjectDataset('sizes', s);
-      expect(sizeFootprint('grande')).toBe(5);
-      expect(footprintN({ size: 'grande' })).toBe(5);
-      expect(footprintTiles({ x: 0, y: 0 }, sizeFootprint('grande'))).toHaveLength(25);
-    });
-
-    it('ramener Monstrueuse à 1 la rend 1×1 (aucune valeur en dur dans le code)', () => {
-      const s = structuredClone(datasetObject('sizes'));
-      s.footprintSide.monstrueuse = 1;
-      setObjectDataset('sizes', s);
-      expect(sizeFootprint('monstrueuse')).toBe(1);
-    });
+  it('lit le côté déclaré par chaque catalogue pour la même Taille', () => {
+    const autre = catalogueDesEmpreintes({ ...cotes, grande: 5, monstrueuse: 1 });
+    expect(footprintN({ size: 'grande' }, catTailles)).toBe(2);
+    expect(footprintN({ size: 'grande' }, autre)).toBe(5);
+    expect(footprintTiles({ x: 0, y: 0 }, sizeFootprint('grande', autre))).toHaveLength(25);
+    expect(sizeFootprint('monstrueuse', autre)).toBe(1);
+    expect(sizeFootprint('monstrueuse', catTailles)).toBe(4);
   });
 
   it('footprintTiles : côté 1 = la tuile ; côté 2 = bloc 2×2 ancré au coin NO', () => {
@@ -97,10 +107,10 @@ describe('footprint — empreinte N×N par Taille (donnée `sizes.json::footprin
   });
 
   it('distanceDeCombat : coïncide avec chebyshev pour le 1×1, mais un grand est au contact par son bord', () => {
-    expect(distanceDeCombat(null, C(0, 0), C(3, 0))).toBe(3); // deux 1×1 → identique à chebyshev
-    expect(distanceDeCombat(null, C(5, 5, 'grande'), C(7, 6))).toBe(1); // 2×2 adjacent au bord est
-    expect(distanceDeCombat(null, C(5, 5, 'grande'), C(8, 6))).toBe(2); // une tuile de marge
-    expect(distanceDeCombat(null, C(0, 0), {} as Combatant)).toBe(Infinity); // cible non posée
+    expect(distanceDeCombat(null, C(0, 0), C(3, 0), catTailles)).toBe(3); // deux 1×1 → identique à chebyshev
+    expect(distanceDeCombat(null, C(5, 5, 'grande'), C(7, 6), catTailles)).toBe(1); // 2×2 adjacent au bord est
+    expect(distanceDeCombat(null, C(5, 5, 'grande'), C(8, 6), catTailles)).toBe(2); // une tuile de marge
+    expect(distanceDeCombat(null, C(0, 0), {} as Combatant, catTailles)).toBe(Infinity); // cible non posée
   });
 });
 
@@ -110,11 +120,11 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
   const MPT = sceneMetresPerTile(emptyScene('scene-test', 4, 4));
 
   it('cases couvertes : le rectangle du corps ancré au coin NO ; la seule case pour une ref hors catalogue', () => {
-    expect(propFootTiles('abreuvoir', { x: 3, y: 2 }, 'S', MPT)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
-    expect(propFootTiles('tente', { x: 0, y: 0 }, 'S', MPT)).toHaveLength(4);
-    expect(propFootTiles('tonneau', { x: 7, y: 1 }, 'S', MPT)).toEqual([{ x: 7, y: 1 }]);
-    expect(propFootTiles('decor-hors-catalogue', { x: 7, y: 1 }, 'S', MPT)).toEqual([{ x: 7, y: 1 }]);
-    expect(propFootTiles(undefined, { x: 7, y: 1 }, 'S', MPT)).toEqual([{ x: 7, y: 1 }]);
+    expect(propFootTiles('abreuvoir', { x: 3, y: 2 }, 'S', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
+    expect(propFootTiles('tente', { x: 0, y: 0 }, 'S', MPT, catDecors)).toHaveLength(4);
+    expect(propFootTiles('tonneau', { x: 7, y: 1 }, 'S', MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
+    expect(propFootTiles('decor-hors-catalogue', { x: 7, y: 1 }, 'S', MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
+    expect(propFootTiles(undefined, { x: 7, y: 1 }, 'S', MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
   });
 
   /**
@@ -123,10 +133,10 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
    * 1×2 aux caps E/O.
    */
   it('un décor à RECETTE couvre les cases de son corps tourné (table-2x1 : 2×1 en N/S, 1×2 en E/O)', () => {
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'S', MPT)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'N', MPT)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'E', MPT)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'O', MPT)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'S', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'N', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'E', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'O', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
   });
 
   /**
@@ -139,7 +149,6 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
   const TRAVERSABLES_A_RECETTE = ['cheminee', 'enseigne', 'clocheton', 'applique-murale'] as const;
 
   it.each(TRAVERSABLES_A_RECETTE)('%s : recette NON solide — sa case reste traversable', (ref) => {
-    expect(findPropById(ref)?.solid, `${ref} est solide : ce contrat mesurerait autre chose`).toBeFalsy();
     const scene: Scene = { ...emptyScene('scene-test', 8, 8), entities: [{ id: 'd-1', kind: 'prop', decor: { id: ref }, pos: { x: 3, y: 3 } }] as SceneEntity[] };
     expect(entityBlockedAt(scene, 3, 3, 0)).toBe(false);
   });

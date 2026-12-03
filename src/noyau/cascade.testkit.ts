@@ -7,6 +7,7 @@
  */
 import type { CascadeApplier } from './cascade';
 import type { Applique } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
@@ -182,21 +183,22 @@ export function draineCascade(get: () => Jeu, max = 200, poser?: PoseDe, choisir
  * porte SES lignes sur SON étape, et les lire au journal ne prouverait rien de ce que le joueur voit.
  *
  * Les étapes sont relues à CHAQUE pas (une étape apparaît en cours de route, une autre reçoit sa
- * conséquence à son commit) et indexées par id — jamais deux fois la même ligne.
+ * conséquence à son commit) et indexées par id — jamais deux fois la même ligne. `lire` : le lecteur d'une entrée,
+ * celui de l'hôte (`texteRedige`, `hote/journal.testkit.ts`) pour une entrée sans prose.
  */
-export function draineEtLit(get: () => Jeu, max = 200): string[] {
+export function draineEtLit(get: () => Jeu, lire: (e: EntreeDuJournal) => string = texteDe, max = 200): string[] {
   const parEtape = new Map<string, string[]>();
   const capte = () => {
     for (const s of get().pendingCascade?.participants ?? []) {
       // Une révélation porte SES lignes deux fois (charge `reveal` + conséquence rendue) : c'est UN
       // rendu, pas deux — sans quoi « combien de fois le joueur l'a-t-il lu ? » compterait faux.
-      const lignes = [...new Set([...(s.outcome ?? []).map((l) => texteDe(l.entree)), ...(s.reveal?.lines ?? []).map((l) => texteDe(l))])];
+      const lignes = [...new Set([...(s.outcome ?? []).map((l) => lire(l.entree)), ...(s.reveal?.lines ?? []).map((l) => lire(l))])];
       if (lignes.length) parEtape.set(s.id, lignes);
     }
   };
   capte();
   for (let i = 0; i < max && get().pendingCascade; i++) { avanceEtapeCascade(get); capte(); }
-  return [...get().journal.map((e) => texteDe(e)), ...(get().battle?.log ?? []).map((e) => texteDe(e.entree)), ...[...parEtape.values()].flat()];
+  return [...get().journal.map((e) => lire(e)), ...(get().battle?.log ?? []).map((e) => lire(e.entree)), ...[...parEtape.values()].flat()];
 }
 
 /**

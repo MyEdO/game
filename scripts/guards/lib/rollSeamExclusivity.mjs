@@ -297,7 +297,7 @@ function estAppelDeDe(node) {
 
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`, `scatter`,
- * `rollMiscast`, `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
+ * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
  * consommateur qui décide de la fenêtre.
  *
  * LA CLÔTURE SUIT TOUT APPEL DU MOTEUR, export compris. Une fonction compte si elle appelle une
@@ -317,8 +317,6 @@ function estAppelDeDe(node) {
  * `resolveFormula` et d'`applyOps`.
  *
  * L'index est À PLAT (un nom, une déclaration) : un homonyme non tireur d'un tireur y entrerait.
- * Mesuré : `pick` (`miscast.ts` lit un jet reçu, `names.ts` tire) n'aspire que `rollMiscast`, qui
- * tire déjà dans son corps.
  *
  * `applyOps` compte : il tire DANS SON CORPS (`rng.int` de ses désignations). Son canal a son propre
  * lot (#1508 T2, `OpsCtx.des`), qui le fera sortir d'ici en une ligne.

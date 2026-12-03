@@ -8,7 +8,7 @@
  * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652
  */
-import type { Projection } from '../../src/hote/projection';
+import { etiquetteAuNiveau, type Projection } from '../../src/hote/projection';
 import { esc } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -88,7 +88,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     const marque = l.symbole
       ? `<use class="symbole" href="#${ref.get(l.symbole)}" x="${x - cote / 2}" y="${y - haut / 2}" width="${cote}" height="${haut}"/>`
       : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
-    const e = l.apparition !== null && l.apparition <= niveau ? l.etiquette : null;
+    const e = etiquetteAuNiveau(l, niveau);
     const nom = e ? nomPose(l, x, y, e) : '';
     return `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}"><title>${esc(l.nom)}</title>${marque}${nom}</g>`;
   });

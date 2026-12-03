@@ -3,12 +3,12 @@
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
-import { rollMiscast } from './miscast';
+import type { MiscastResult, MiscastSeverity } from './miscast';
+import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
 import { applyOps } from './ops';
 import {
@@ -90,11 +90,11 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
 // d'échec, palier `onFailHard` via Condition `slThreshold ≤ −4`) ; la RÉSOLUTION cadence-aware (étape
 // influençable, onCorruption, Inconscient à −4 DR) est testée au niveau du noyau (`noyau/combat/miscast-test.hors-store.test`).
 describe('Tests imbriqués des tables → nœud Flow `test`', () => {
-  /** Premier `rollMiscast(sev, ...)` qui tire la rangée `rowId` (échantillonne les graines). */
-  function rowParId(sev: Parameters<typeof rollMiscast>[0], rowId: string, sin = 0) {
-    for (let seed = 0; seed < 600; seed++) {
-      const r = rollMiscast(sev, makeRNG(seed), sin, undefined, undefined, catalogueDuProcessus());
-      if (r.rowId === rowId) return r;
+  /** Premier dé posé de la table de `sev` qui tire la rangée `rowId`. */
+  function rowParId(sev: MiscastSeverity, rowId: string, sin = 0) {
+    for (let de = 1; de <= 100; de++) {
+      const r = tirerAuDe(sev, de, undefined, { peche: sin });
+      if (r.tirage.rangee.id === rowId) return r;
     }
     throw new Error(`rangée « ${rowId} » introuvable`);
   }
@@ -151,10 +151,10 @@ describe('Tests imbriqués des tables → nœud Flow `test`', () => {
 describe('tables migrées — sweep d\'application', () => {
   it('toutes les entrées atteignables s\'appliquent sans erreur sur un Combatant', () => {
     for (const sev of ['mineure', 'majeure', 'colere'] as const) {
-      for (let seed = 0; seed < 120; seed++) {
+      for (let de = 1; de <= 100; de++) {
         const c = hero();
-        const r = rollMiscast(sev, makeRNG(seed), sev === 'colere' ? seed % 6 : 0, undefined, undefined, catalogueDuProcessus());
-        const lines = applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed + 1), label: r.label, now: 0 });
+        const r = tirerAuDe(sev, de, undefined, { peche: sev === 'colere' ? de % 6 : 0 });
+        const lines = applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(de), now: 0 });
         expect(Array.isArray(lines)).toBe(true);
       }
     }
@@ -164,15 +164,15 @@ describe('tables migrées — sweep d\'application', () => {
     // Propagation de `escapeStrength` de la rangée au `GameOp` par `lierLesOps` (`engine/miscast.ts`) : sans elle, l'Empêtré de cette entrée perd sa Force d'évasion à la
     // résolution (silencieusement, un Test opposé simple au lieu du 1d10×5 RAW).
     let found = false;
-    for (let seed = 0; seed < 400 && !found; seed++) {
-      const r = rollMiscast('mineure', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
-      if (r.rowId !== 'mineure-tenue-indisciplinee') continue;
+    for (let de = 1; de <= 100 && !found; de++) {
+      const r = tirerAuDe('mineure', de);
+      if (r.tirage.rangee.id !== 'mineure-tenue-indisciplinee') continue;
       found = true;
       const op = r.ops.find((o) => o.op === 'condition' && o.id.id === 'empetre')!;
       expect(op).toBeTruthy();
       expect((op as { escapeStrength?: unknown }).escapeStrength).toBeTruthy();
       const c = hero();
-      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: r.label });
+      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       expect(inst.escapeStrength! % 5).toBe(0);
       expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
@@ -184,12 +184,12 @@ describe('tables migrées — sweep d\'application', () => {
   it('« Tenez compte de mes enseignements » porte la durée 1d10 + Péchés (formule plus)', () => {
     // Force l'entrée 11-15 : on échantillonne jusqu'à la trouver.
     let found = false;
-    for (let seed = 0; seed < 400 && !found; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
-      if (r.rowId !== 'colere-tenez-compte-de-mes-enseignements') continue;
+    for (let de = 1; de <= 100 && !found; de++) {
+      const r = tirerAuDe('colere', de);
+      if (r.tirage.rangee.id !== 'colere-tenez-compte-de-mes-enseignements') continue;
       found = true;
       const c = hero();
-      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: r.label });
+      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const p = c.castPenalties![0];
       expect(p.skill).toBe('priere');
       expect(p.mod).toBe(-10);
@@ -211,10 +211,10 @@ describe('tables migrées — sweep d\'application', () => {
     const dureesPour = (sin: number, deNaturel: number) => {
       const out: number[] = [];
       for (let seed = 0; seed < 60; seed++) {
-        const r = rollMiscast('colere', makeRNG(seed), sin, undefined, deNaturel, catalogueDuProcessus());
-        expect(r.rowId, 'la rangée visée n’est pas celle tirée').toBe('colere-je-trouve-inquietant-votre-manque-de-foi');
+        const r = tirerAuDe('colere', deNaturel, undefined, { peche: sin });
+        expect(r.tirage.rangee.id, 'la rangée visée n’est pas celle tirée').toBe('colere-je-trouve-inquietant-votre-manque-de-foi');
         const c = hero();
-        applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed + 1), label: r.label });
+        applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed + 1) });
         out.push(c.castPenalties![0].roundsLeft!);
       }
       return out;
@@ -235,11 +235,11 @@ describe('tables migrées — sweep d\'application', () => {
     // perte de Blessures est EXACTE (la mitigation déclarée ignore BE et PA, LDB 40 l.63). Dé naturel
     // injecté pour la même raison qu'au-dessus : le Péché décale le jet de +10 par point.
     const perdues = (sin: number, deNaturel: number) => {
-      const r = rollMiscast('colere', makeRNG(7), sin, undefined, deNaturel, catalogueDuProcessus());
-      expect(r.rowId).toBe('colere-partagez-ma-douleur');
+      const r = tirerAuDe('colere', deNaturel, undefined, { peche: sin });
+      expect(r.tirage.rangee.id).toBe('colere-partagez-ma-douleur');
       const c = hero();
       const avant = c.wounds.current;
-      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(8), label: r.label });
+      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(8) });
       return avant - c.wounds.current;
     };
     expect(perdues(0, 36), 'à 0 Point de Péché : 1 Blessure').toBe(1);
@@ -251,10 +251,10 @@ describe('tables migrées — sweep d\'application', () => {
 // (`miscast.ts`) la recopie sur le `GameOp` `wounds`, `applyOps` la déduit (`ops.ts`). Trois entrées
 // aux trois régimes du RAW — le câblage saute si l'un des trois étages perd les champs.
 describe('mitigation déclarée des Blessures — donnée → lierLesOps → applyOps', () => {
-  function woundsOf(sev: Parameters<typeof rollMiscast>[0], rowId: string) {
-    for (let seed = 0; seed < 600; seed++) {
-      const r = rollMiscast(sev, makeRNG(seed), 3, undefined, undefined, catalogueDuProcessus());
-      if (r.rowId !== rowId) continue;
+  function woundsOf(sev: MiscastSeverity, rowId: string) {
+    for (let de = 1; de <= 100; de++) {
+      const r = tirerAuDe(sev, de, undefined, { peche: 3 });
+      if (r.tirage.rangee.id !== rowId) continue;
       const w = r.ops.find((o) => o.op === 'wounds');
       if (!w) throw new Error(`« ${rowId} » n'émet pas de \`wounds\``);
       return w as Extract<typeof w, { op: 'wounds' }>;
@@ -293,10 +293,10 @@ describe('mitigation déclarée des Blessures — donnée → lierLesOps → app
 
 describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par sa Colère (LDB 40 l.75 + LDB 16 l.117)', () => {
   /** Les ops du palier `onFailHard` (« −4 DR ou moins ») de la rangée, telles que la donnée les déplie. */
-  function opsDuPalier(): ReturnType<typeof rollMiscast>['ops'] {
-    for (let seed = 0; seed < 600; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
-      if (r.rowId !== 'colere-purifier-la-chair') continue;
+  function opsDuPalier(): MiscastResult['ops'] {
+    for (let de = 1; de <= 100; de++) {
+      const r = tirerAuDe('colere', de);
+      if (r.tirage.rangee.id !== 'colere-purifier-la-chair') continue;
       const node: Flow = r.testFlow!;
       if (node.kind !== 'test' || node.echec.kind !== 'sequence') throw new Error('structure de la rangée inattendue');
       const hard = node.echec.etapes[1];
@@ -359,10 +359,10 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
 
 describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty\'].days: Formula`)', () => {
   it('LDB 40 l.57 — « Pensez à vos actes » dure la semaine suivante', () => {
-    let ops: ReturnType<typeof rollMiscast>['ops'] | null = null;
-    for (let seed = 0; seed < 600 && !ops; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
-      if (r.rowId === 'colere-pensez-a-vos-actes') ops = r.ops;
+    let ops: MiscastResult['ops'] | null = null;
+    for (let de = 1; de <= 100 && !ops; de++) {
+      const r = tirerAuDe('colere', de);
+      if (r.tirage.rangee.id === 'colere-pensez-a-vos-actes') ops = r.ops;
     }
     expect(ops, 'rangée « Pensez à vos actes » introuvable').toBeTruthy();
     const c = hero();
@@ -382,8 +382,8 @@ describe('enjeu du Test imbriqué d’une rangée tirée (#1667)', () => {
   it('sous le jeu VDM, l’enjeu vise la catégorie que déclare la table tirée', () => {
     setRule('magie-vdm-incantation', true);
     try {
-      const r = rollMiscast('mineure', makeRNG(1), 0, undefined, 53, catalogueDuProcessus());
-      expect(r.rowId).toBe('mineure-vdm-visions-impies');
+      const r = tirerAuDe('mineure', 53);
+      expect(r.tirage.rangee.id).toBe('mineure-vdm-visions-impies');
       const test = r.testFlow as Extract<Flow, { kind: 'test' }>;
       expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteMineureVdm' } });
     } finally {

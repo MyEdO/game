@@ -129,6 +129,8 @@ export const fr = {
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.forcee': '{name} force la focalisation (Résilience).',
+  // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
+  'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
   // Attente d'une Défense qui va s'interposer (#1004, libellé validé 2026-07-31) — la modale d'attaque
   // tait sa résolution `defense:'none'` tant que le défenseur surfacé n'a pas joué.
   'defense.awaiting': 'En attente de la Défense de {cible}.',
@@ -3010,6 +3012,9 @@ export const fr = {
   'step.incantationImparfaiteMajeure': 'Incantation Imparfaite Majeure',
   'step.incantationImparfaiteMineure': 'Incantation Imparfaite Mineure',
   'step.colereDesDieux': 'Colère des dieux',
+  // Le titre de la révélation d'une Incantation Imparfaite, et l'en-tête court de son étape.
+  'step.incantationImparfaite': 'Incantation Imparfaite',
+  'step.imparfaite': 'Imparfaite',
   'step.expoCorruption': 'Exposition à la Corruption',
   'step.fuite': 'Fuite',
   // Corruption / mutation

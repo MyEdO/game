@@ -1,186 +1,156 @@
-/**
- * Terrains — la façade sert le dataset `src/data/terrains.json` (#1690).
- *
- * Deux contrats : la RÈGLE (franchissabilité, précédence, repli bloquant d'un id inconnu) et la
- * FRAÎCHEUR (une entrée ajoutée à l'atelier est vue par la façade, alors que `setDataset` mute le
- * tableau EN PLACE et n'en change jamais l'identité).
- */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
+import type { EntreeVivante } from '../../../data/schemas/datasets';
+import type { PropData } from '../../../data/schemas/props.types';
+import { GLYPHES_RESERVES } from '../../../data/schemas/grammaire/carte-ascii';
+import { grilleDesMasses } from '../opacite';
+import { emptyScene, type Scene } from '../scene';
 import {
   tousLesTerrains, terrainIds, terrainEntree, terrainLabel, terrainWalkable, terrainPriority,
-  terrainOpaque, terrainBuilt, terrainSolidHeightM, decorDuTerrain,
+  terrainOpaque, terrainBuilt, terrainSolidHeightM, decorDuTerrain, terrainsElectifs,
   terrainAbsent, estAbsent, terrainHorsGrille, glypheDe, terrainsAvecGlyphe, terrainStopsOrdonnes,
 } from './index';
-import { GLYPHES_RESERVES } from '../../../data/schemas/grammaire/carte-ascii';
-import { setDataset } from '../../../data/overrides';
 
-const AVANT = tousLesTerrains().map((t) => ({ ...t }));
-afterEach(() => setDataset('terrains', AVANT as never));
+type TerrainDeTest = EntreeVivante<EntreeDuDataset<'terrains'>>;
 
-describe('terrains — la règle lue au dataset', () => {
-  it('le dataset porte les ids attendus, et la façade les sert', () => {
-    for (const id of ['herbe', 'sol', 'route', 'eau', 'plancher', 'bois', 'mur', 'porte', 'pave', 'terre', 'dalle'])
-      expect(terrainEntree(id), id).toBeDefined();
-    expect(terrainIds()).toHaveLength(tousLesTerrains().length);
+const terrain = (id: string, champs: Partial<TerrainDeTest> = {}): TerrainDeTest => ({
+  id,
+  type: 'terrains',
+  label: id,
+  maison: 'Terrain du banc',
+  swatch: '#446633',
+  stops: {},
+  walkable: false,
+  priority: 0,
+  ...champs,
+});
+const sansTerrain = catalogueDeTest({});
+const essences = ['ornement-a', 'ornement-b', 'ornement-c'].map((id) =>
+  idDeFixtureSousCatalogue('prop', id, undefined, sansTerrain),
+);
+const herbe = terrain('herbe', { label: 'Herbe', walkable: true, ascii: 'h' });
+const pave = terrain('pave', { label: 'Pavé', walkable: true, priority: 4, ascii: 'p' });
+const vide = terrain('vide', { absence: true });
+const mur = terrain('mur', { bordDuMonde: true, opaque: true, built: true, solidHeightM: 2 });
+const bois = terrain('bois', { overlayProps: essences });
+const eau = terrain('eau');
+const terrains = [herbe, pave, vide, mur, bois, eau];
+const cat = catalogueDeTest({ 'terrains.json': terrains });
+
+describe('lectures des terrains', () => {
+  it('énumère les entrées dans l’ordre du catalogue fourni', () => {
+    expect(tousLesTerrains(cat)).toEqual(terrains);
+    expect(terrainIds(cat)).toEqual(terrains.map((entree) => entree.id));
+    expect(terrainEntree('herbe', cat)).toEqual(herbe);
+    expect(terrainLabel('herbe', cat)).toBe('Herbe');
+    expect(terrainPriority('pave', cat)).toBeGreaterThan(terrainPriority('herbe', cat));
+    expect(terrainWalkable('herbe', cat)).toBe(true);
+    expect(terrainWalkable('eau', cat)).toBe(false);
   });
 
-  it('walkability : herbe/route/pave franchissables, eau/mur non', () => {
-    expect(terrainWalkable('herbe')).toBe(true);
-    expect(terrainWalkable('pave')).toBe(true);
-    expect(terrainWalkable('eau')).toBe(false);
-    expect(terrainWalkable('mur')).toBe(false);
+  it('un id inconnu est infranchissable, transparent, sans bloc ni décor', () => {
+    const id = 'terrain-inconnu';
+    expect(terrainEntree(id, cat)).toBeUndefined();
+    expect(() => terrainLabel(id, cat)).toThrow(id);
+    expect(terrainWalkable(id, cat)).toBe(false);
+    expect(terrainOpaque(id, cat)).toBe(false);
+    expect(terrainBuilt(id, cat)).toBe(false);
+    expect(terrainSolidHeightM(id, cat)).toBe(0);
+    expect(decorDuTerrain(id, 0, 0, 0, cat)).toBeUndefined();
   });
 
-  it('id inconnu → non franchissable, transparent, non bâti, sans bloc ni décor', () => {
-    expect(terrainWalkable('zzz-inconnu')).toBe(false);
-    expect(terrainOpaque('zzz-inconnu')).toBe(false);
-    expect(terrainBuilt('zzz-inconnu')).toBe(false);
-    expect(terrainSolidHeightM('zzz-inconnu')).toBe(0);
-    expect(decorDuTerrain('zzz-inconnu', 0, 0, 0)).toBeUndefined();
+  it('le bord est opaque, bâti et plein', () => {
+    const bord = terrainHorsGrille(cat);
+    expect(terrainOpaque(bord, cat)).toBe(true);
+    expect(terrainBuilt(bord, cat)).toBe(true);
+    expect(terrainSolidHeightM(bord, cat)).toBe(2);
   });
 
-  it('`terrainLabel` (id garanti au parse) : le nom d’auteur, et un id inconnu LÈVE (#3031)', () => {
-    const premier = tousLesTerrains()[0];
-    expect(terrainLabel(premier.id)).toBe(premier.label);
-    expect(() => terrainLabel('zzz-inconnu')).toThrow('zzz-inconnu');
+  it('recalcule les rôles, les terrains électifs et la légende pour un autre catalogue', () => {
+    const autre = catalogueDeTest({ 'terrains.json': [
+      { ...herbe, ascii: '§' }, pave, terrain('vide'), terrain('mur'), bois,
+      { ...eau, absence: true }, terrain('roche', { bordDuMonde: true }),
+    ] });
+    expect(terrainAbsent(cat)).toBe('vide');
+    expect(terrainHorsGrille(cat)).toBe('mur');
+    expect(terrainAbsent(autre)).toBe('eau');
+    expect(terrainHorsGrille(autre)).toBe('roche');
+    expect(terrainAbsent(cat)).toBe('vide');
+    expect(terrainHorsGrille(cat)).toBe('mur');
+    expect(estAbsent('eau', autre)).toBe(true);
+    expect(estAbsent('vide', autre)).toBe(false);
+    expect(estAbsent('', autre)).toBe(false);
+    expect(terrainsElectifs(cat).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'bois', 'eau']);
+    expect(terrainsElectifs(autre).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'vide', 'mur', 'bois']);
+    expect(glypheDe('herbe', autre)).toBe('§');
+    expect(glypheDe('eau', autre)).toBeUndefined();
+    expect(terrainsAvecGlyphe(autre)).toEqual({ '§': 'herbe', p: 'pave' });
+    expect(terrainsAvecGlyphe(cat)).toEqual({ h: 'herbe', p: 'pave' });
+    for (const ch of Object.keys(terrainsAvecGlyphe(autre))) expect(GLYPHES_RESERVES.has(ch)).toBe(false);
   });
 
-  it('précédence : pave déborde sur herbe (priorité plus haute)', () => {
-    expect(terrainPriority('pave')).toBeGreaterThan(terrainPriority('herbe'));
-  });
-
-  it('mur : opaque, bâti, bloc plein', () => {
-    expect(terrainOpaque('mur')).toBe(true);
-    expect(terrainBuilt('mur')).toBe(true);
-    expect(terrainSolidHeightM('mur')).toBeGreaterThan(0);
+  it('un catalogue sans porteur d’un rôle lève en nommant ce rôle', () => {
+    expect(() => terrainAbsent(sansTerrain)).toThrow(/absence.*0 entrée/s);
+    expect(() => terrainHorsGrille(sansTerrain)).toThrow(/bordDuMonde.*0 entrée/s);
   });
 });
 
-describe('terrains — `decorDuTerrain` : le décor et le cap de la case, par son hachage', () => {
-  const ESSENCES = ['e1', 'e2', 'e3'];
-  const poserLeMelange = () => {
-    const fixture = { ...AVANT.find((t) => t.overlayProps === undefined)!, id: 'terrain-melange', overlayProps: ESSENCES };
-    setDataset('terrains', [...AVANT, fixture] as never);
-  };
+describe('décor posé par le terrain', () => {
   const cases = Array.from({ length: 20 * 20 }, (_, i) => [i % 20, Math.floor(i / 20), i % 2] as const);
 
-  it('chaque case pose l’une des essences du terrain, à un cap cardinal, et TOUTES sortent sur une étendue', () => {
-    poserLeMelange();
-    const decors = cases.map(([x, y, z]) => decorDuTerrain('terrain-melange', x, y, z)!);
-    expect(new Set(decors.map((d) => d.prop))).toEqual(new Set(ESSENCES));
+  it('chaque case pose une essence du terrain, à un cap cardinal, de façon stable', () => {
+    const lire = () => cases.map(([x, y, z]) => decorDuTerrain('bois', x, y, z, cat)!);
+    const decors = lire();
+    expect(new Set(decors.map((d) => d.prop))).toEqual(new Set(essences));
     expect(new Set(decors.map((d) => d.cap))).toEqual(new Set(['N', 'E', 'S', 'O']));
+    expect(lire()).toEqual(decors);
   });
 
-  it('la même case rend le même décor (aucun état, aucune RNG), et deux cases ne se copient pas toutes', () => {
-    poserLeMelange();
-    const lire = () => cases.map(([x, y, z]) => decorDuTerrain('terrain-melange', x, y, z));
-    expect(lire()).toEqual(lire());
-    expect(new Set(lire().map((d) => `${d!.prop}/${d!.cap}`)).size).toBeGreaterThan(ESSENCES.length);
-  });
-
-  it('sur le vrai `bois`, l’essence ne se répète pas à la période 4 le long d’une rangée', () => {
+  it('l’essence ne se répète pas à la période quatre le long d’une rangée', () => {
     const paires = Array.from({ length: 40 * 6 }, (_, i) => [i % 6, Math.floor(i / 6)] as const);
-    const egales = paires.filter(([x, y]) => decorDuTerrain('bois', x, y, 0)!.prop === decorDuTerrain('bois', x + 4, y, 0)!.prop);
-    expect(egales.length / paires.length, `${egales.length}/${paires.length} cases copient l’essence de x+4`).toBeLessThan(0.5);
-  });
-
-  it('un terrain sans `overlayProps` ne pose aucun décor', () => {
-    const sans = AVANT.find((t) => t.overlayProps === undefined)!;
-    expect(decorDuTerrain(sans.id, 3, 4, 0)).toBeUndefined();
+    const egales = paires.filter(([x, y]) =>
+      decorDuTerrain('bois', x, y, 0, cat)!.prop === decorDuTerrain('bois', x + 4, y, 0, cat)!.prop,
+    );
+    expect(egales.length / paires.length).toBeLessThan(0.5);
+    expect(decorDuTerrain('herbe', 3, 4, 0, cat)).toBeUndefined();
   });
 });
 
-describe('terrains — les deux RÔLES ADRESSÉS, jamais un id récité (#1789)', () => {
-  it('`terrainAbsent()` rend le terrain qui PORTE le rôle d’absence, `terrainHorsGrille()` celui du bord du monde', () => {
-    const absent = terrainAbsent();
-    expect(terrainEntree(absent)?.absence, 'le terrain rendu ne porte pas le rôle d’absence.').toBe(true);
-    const bord = terrainHorsGrille();
-    expect(terrainEntree(bord)?.bordDuMonde, 'le terrain rendu ne porte pas le rôle de bord du monde.').toBe(true);
-    expect(bord, 'le bord du monde et la non-tuile ont fusionné.').not.toBe(absent);
-  });
-
-  it('le bord du monde porte ce qui FAIT la Ligne de Vue au bord : opaque, bâti, bloc plein', () => {
-    const bord = terrainHorsGrille();
-    expect(terrainOpaque(bord)).toBe(true);
-    expect(terrainBuilt(bord)).toBe(true);
-    expect(terrainSolidHeightM(bord)).toBeGreaterThan(0);
-  });
-
-  it('`estAbsent` : vrai sur le porteur du rôle, faux partout ailleurs — un id INCONNU n’est pas une absence', () => {
-    expect(estAbsent(terrainAbsent())).toBe(true);
-    expect(estAbsent(terrainHorsGrille())).toBe(false);
-    expect(estAbsent('herbe')).toBe(false);
-    expect(estAbsent('zzz-inconnu'), 'un id inconnu a été pris pour la non-tuile.').toBe(false);
-    expect(estAbsent('')).toBe(false);
-  });
-
-  it('une entrée ÉDITÉE qui reçoit le rôle est vue sans rechargement (les deux rôles)', () => {
-    const absentAvant = terrainAbsent();
-    const bordAvant = terrainHorsGrille();
-    const editees = AVANT.map((t) => {
-      if (t.id === absentAvant) { const { absence: _a, ...reste } = t; return reste; }
-      if (t.id === bordAvant) { const { bordDuMonde: _b, ...reste } = t; return reste; }
-      if (t.id === 'eau') return { ...t, absence: true };
-      if (t.id === 'roche') return { ...t, bordDuMonde: true };
-      return t;
+describe('masses opaques', () => {
+  it('une même scène change de masses quand le sol et le décor changent de catalogue', () => {
+    const base = emptyScene('opacite-banc', 2, 1);
+    const scene: Scene = {
+      ...base,
+      layers: [{ ...base.layers[0], tiles: ['herbe', 'pave'] }],
+      entities: [{ id: 'paravent-du-banc', kind: 'prop', pos: { x: 1, y: 0 }, decor: { id: 'paravent' } }],
+    };
+    const paravent: PropData = {
+      id: 'paravent',
+      type: 'props',
+      label: 'Paravent du banc',
+      opaque: true,
+      volume: { capIdentite: 'S', primitives: [] },
+    };
+    const a = catalogueDeTest({ 'terrains.json': [herbe, pave], 'props.json': [paravent] });
+    const b = catalogueDeTest({
+      'terrains.json': [{ ...herbe, opaque: true, solidHeightM: 3 }, pave],
+      'props.json': [{ ...paravent, opaque: false }],
     });
-    setDataset('terrains', editees as never);
-    expect(terrainAbsent(), 'la façade a servi un porteur de rôle PÉRIMÉ').toBe('eau');
-    expect(estAbsent('eau'), 'le rôle édité n’est pas vu par `estAbsent`').toBe(true);
-    expect(estAbsent(absentAvant), 'l’ancien porteur passe encore pour la non-tuile').toBe(false);
-    expect(terrainHorsGrille(), 'le bord du monde a servi un porteur PÉRIMÉ').toBe('roche');
-  });
-
-  it('un dataset SANS porteur d’un rôle lève, nommément — aucun repli silencieux', () => {
-    setDataset('terrains', AVANT.map((t) => { const { absence: _a, ...reste } = t; return reste; }) as never);
-    expect(() => terrainAbsent()).toThrow(/absence.*0 entrée/s);
+    const grilleA = grilleDesMasses(scene, a);
+    expect(grilleDesMasses(scene, a)).toBe(grilleA);
+    expect([...grilleA.g]).toEqual([0, 1]);
+    const grilleB = grilleDesMasses(scene, b);
+    expect([...grilleB.g]).toEqual([1, 0]);
+    expect([...grilleB.topH]).toEqual([3, 0]);
+    expect([...grilleDesMasses(scene, a).g]).toEqual([0, 1]);
   });
 });
 
-describe('terrains — le GLYPHE d’authoring est une donnée (#1789)', () => {
-  it('`glypheDe` rend le glyphe DÉCLARÉ, `undefined` sur un terrain qui n’en porte pas, sur un id inconnu', () => {
-    const declare = tousLesTerrains().find((t) => typeof t.ascii === 'string');
-    expect(declare, 'aucun terrain ne déclare de glyphe : la façade servirait un vocabulaire vide.').toBeDefined();
-    expect(glypheDe(declare!.id)).toBe(declare!.ascii);
-    const sans = tousLesTerrains().find((t) => t.ascii === undefined)!;
-    expect(glypheDe(sans.id), `« ${sans.id} » n’a pas de glyphe au dataset`).toBeUndefined();
-    expect(glypheDe('zzz-inconnu')).toBeUndefined();
-  });
-
-  it('`terrainsAvecGlyphe` EST la légende de base : un glyphe par terrain déclarant, hors grammaire du plan', () => {
-    const legende = terrainsAvecGlyphe();
-    const declarants = tousLesTerrains().filter((t) => typeof t.ascii === 'string');
-    expect(Object.keys(legende)).toHaveLength(declarants.length);
-    for (const t of declarants) expect(legende[t.ascii!], t.id).toBe(t.id);
-    for (const ch of Object.keys(legende))
-      expect(GLYPHES_RESERVES.has(ch), `le glyphe « ${ch} » est un mot de la grammaire du plan`).toBe(false);
-  });
-
-  it('un glyphe ÉDITÉ au dataset est vu sans rechargement (lecture VIVANTE)', () => {
-    const declare = tousLesTerrains().find((t) => typeof t.ascii === 'string')!;
-    expect(terrainsAvecGlyphe()['§']).toBeUndefined();
-    setDataset('terrains', AVANT.map((t) => (t.id === declare.id ? { ...t, ascii: '§' } : t)) as never);
-    expect(glypheDe(declare.id), 'la façade a servi un glyphe PÉRIMÉ').toBe('§');
-    expect(terrainsAvecGlyphe()['§']).toBe(declare.id);
-    expect(terrainsAvecGlyphe()[declare.ascii!], 'l’ancien glyphe désigne encore son terrain').toBeUndefined();
-  });
-});
-
-describe('terrains — la façade et le catalogue de rendu lisent VIVANT', () => {
-  it('une entrée AJOUTÉE est référençable aussitôt', () => {
-    const neuf = { ...AVANT[0], id: 'terrain-neuf', label: 'Terrain neuf', walkable: true };
-    setDataset('terrains', [...AVANT, neuf] as never);
-    expect(terrainEntree('terrain-neuf')).toBeDefined();
-    expect(terrainWalkable('terrain-neuf')).toBe(true);
-  });
-});
-
-describe('rampe d’un terrain — l’ordre des arrêts', () => {
-  it('les arrêts se trient par offset croissant, quel que soit l’ordre des clés du Record', () => {
+describe('rampe d’un terrain', () => {
+  it('trie les arrêts par offset croissant', () => {
     expect(terrainStopsOrdonnes({ '100%': '#ffffff', '0%': '#000000', '45%': '#808080' })).toEqual([
-      ['0%', '#000000'],
-      ['45%', '#808080'],
-      ['100%', '#ffffff'],
+      ['0%', '#000000'], ['45%', '#808080'], ['100%', '#ffffff'],
     ]);
   });
 });

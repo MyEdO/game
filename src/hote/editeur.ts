@@ -175,6 +175,7 @@ import {
   LARGEUR_DU_SYMBOLE,
   lieuDuPlan,
   DECOR_DU_PLAN_VIDE,
+  EMPRISE_ENTIERE,
   decorDuPlan,
   surligneDuDecor,
   type DecorDeCarte,
@@ -711,15 +712,15 @@ export interface ZonesDeLEditeur {
    * chaque point est un lieu à sa position exacte (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`, dans le cadre 0..1),
    * le lieu sélectionné en `alerte`, et chaque trait une route, la sélectionnée en `reussite` ; pendant qu'une route
    * se tire à l'outil Chemin, le point `brouillon/route`, sans nom, au bout du pointeur et le trait `brouillon/route`
-   * qui l'y mène depuis son lieu de départ, en `reussite` ; son `rapport`, celui du cadre de la carte (`CADRE`) que l'hôte
-   * garde à l'écran ; son `decor` (`decorDuPlan`) ; pendant qu'un contour ou un
+   * qui l'y mène depuis son lieu de départ, en `reussite` ; son `cadre`, celui de la carte (`CADRE`) que l'hôte
+   * garde à l'échelle uniforme, montré entier (`EMPRISE_ENTIERE`), chaque nom sous son lieu ; son `decor` (`decorDuPlan`) ; pendant qu'un contour ou un
    * tracé s'esquisse à un outil du décor, son `esquisse` (`EsquisseDuPlan`). Les gestes du pointeur sur ce plan
    * (`{ geste: appui | glisse | relache, point }`) portent `point.f`, le point du cadre multiplié par
    * les `unites` du `Plan` (`UNITES_DU_PLAN_DE_CARTE`), et `point.case`, sa partie entière (`PointDeCarte`) ; vide sur
    * un autre document.
    * Le plan d'un lieu ouvert (`{ geste: 'planDuLieu', lieu }`) le remplace et reçoit le pointeur, aux mêmes `unites` :
    * `lieu/plan`, un `Plan` sans trait dont chaque point est un point d'intérêt du lieu à sa position (`PlacePoi.pos` ÷
-   * `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, de `rapport` nul : il remplit sa place
+   * `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, de `cadre` nul : il remplit sa place
    */
   'editeur.carte': Plan[];
 }
@@ -2355,8 +2356,8 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
   return {
     lieux: [
-      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), [])),
-      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false, trajets: [] }] : []),
+      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id))),
+      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false }] : []),
     ],
     routes: [
       ...carte.routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: choisi('route', r.id) })),
@@ -2373,7 +2374,7 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
 const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>): Plan => {
   const services = placeServices(lieu);
   return {
-    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, rapport: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
+    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
     points: (lieu.poi ?? []).map((p) => ({ type: 'point', id: p.id, nom: nomDuPoi(p, services), x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ton: p.id === poi ? 'alerte' : 'neutre', elements: [] })),
   };
 };
@@ -2391,7 +2392,7 @@ function zonesDeLaCarte(s: SessionDEdition): Partial<ZonesDeLEditeur> {
     'editeur.titre': [ligne('carte', carte.label || carte.id)],
     'editeur.outils': [choix('outils', t('ecran.editeur.outils'), outils)],
     'editeur.options': options(s),
-    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s), () => []), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
+    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s)), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
     'editeur.calque': zoneDuCalque(s),
   };
 }
