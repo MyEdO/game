@@ -120,6 +120,7 @@ import {
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
 import { ficheDuPersonnage, nomDEntite } from './monde/sceneNpc';
+import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
 import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from './codex/libellesNarratifs';
@@ -128,7 +129,7 @@ import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-s
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
 import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type ProjectDoc, type WorldMap } from './worldMap';
 import type { Warning } from './validateScene';
-import { emptyStatblock, ficheDeHerosDuPretire, statblockDeLaCreature } from '../data/valeursNeuves';
+import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
 import { partDeLaFiche } from '../data/schemas/grammaire/ficheDeHeros';
 import { refusDeLaFiche } from '../engine/heroDeFiche';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';

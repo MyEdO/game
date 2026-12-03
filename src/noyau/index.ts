@@ -176,6 +176,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   candidatsDuSlot,
   parseRefKey,
@@ -722,4 +723,4 @@ export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-export { statblockDeLaCreature } from '../data/valeursNeuves';
+export { statblockDeLaCreature } from './monde/spawn';

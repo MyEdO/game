@@ -6,6 +6,7 @@ import {
   Combatant,
   Characteristics,
   CHAR_KEYS,
+  type CharKey,
   BodyShape,
   SkillInstance,
   TalentInstance,
@@ -75,12 +76,12 @@ import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { lierLesComposants } from '../../engine/magic';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
-import { blessuresReconciliees, blessuresPosees } from '../../engine/characteristics';
+import { blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
-import { traitCharMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
+import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
 import type { Mutation } from '../../engine/corruption';
@@ -151,8 +152,10 @@ function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): 
 
 
 /** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 02 l.138-140 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
+const CONSTRUCTION_DE_NUEE: Partial<Characteristics> = { 'capacite-de-combat': 10 };
+
 function applySwarmBuild(chars: Characteristics): Characteristics {
-  chars['capacite-de-combat'] += 10;
+  for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) chars[k as keyof Characteristics] += v;
   return chars;
 }
 
@@ -419,6 +422,29 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   attacherMutationsDeSpawn(combattant, traits);
   appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
+}
+
+/** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire, que `statblockToCombatant` rend comme
+ *  `creatureToCombatant` rend `c` (#5762) : son profil imprimé (« – » → 0, #2304) ramené au profil de base, ôté de ce
+ *  que le spawn du statbloc réapplique (`traitPassiveMods` de ses Traits, `CONSTRUCTION_DE_NUEE`), les Blessures d'une
+ *  Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences à leur valeur sur ce profil ; ses
+ *  Traits, Talents et sorts, par id. */
+export function statblockDeLaCreature(c: CreatureData): CustomStatblock {
+  const retire = traitCharMods(c.traits);
+  const nuee = isSwarm(c.traits);
+  if (nuee) for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) retire[k as CharKey] = (retire[k as CharKey] ?? 0) + v;
+  const char: CustomStatblock['char'] = {};
+  for (const k of CHAR_KEYS) char[k] = (c.char[k] ?? 0) - (retire[k] ?? 0);
+  const mouvement = traitPassiveMods(c.traits).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
+  if (typeof c.char.M === 'number') char.M = c.char.M - mouvement;
+  if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, c.id)) : c.char.B;
+  return {
+    type: 'statblock', label: c.label, char, traits: c.traits,
+    ...(c.skills.length ? { skills: c.skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id)] ?? 0) })) } : {}),
+    ...(c.talents.length ? { talents: c.talents } : {}),
+    ...(c.spells.length ? { spells: c.spells } : {}),
+    ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
+  };
 }
 
 export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x: number; y: number; z?: number }, appearance?: EntityAppearance, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {

@@ -26,7 +26,7 @@ import {
   type RetraitDuMonde,
   type Scene,
 } from '../../../src/noyau/index';
-import { campagneDuPaquet, paquetDuJeu } from '../../../src/noyau/index';
+import { campagneDuPaquet, paquetDuJeu, statblockDeLaCreature } from '../../../src/noyau/index';
 import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
 import { file } from '../../../src/data/schemas/defs-scenes/paquet-de-test';
 import { contenu as contenuDuCommun } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -39,7 +39,6 @@ import { fileURLToPath } from 'node:url';
 import { choixDeLaFeuilleDId, fabricationAtouts, findCreatureById, traits, vehicles } from '../../../src/data';
 import { dotationsDuPnj, emplacementsDeDotation } from '../../../src/engine/trappingChoices';
 import { adresseDeCreation } from '../../../src/engine/adresseDeCreation';
-import { statblockDeLaCreature } from '../../../src/data/valeursNeuves';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { parseTraitInstance } from '../../../src/data/refFormatLivre';
 import { idsDeLaSousListe } from '../../../src/data/schemas/catalogue/ids';
