@@ -7,13 +7,12 @@
  * `presetDeComposition` rend son entrée JSON, l'enveloppe d'un preset reprise, et les fautes de son schéma.
  */
 import { z } from 'zod';
-import { findCouleurById, type TrappingData } from '../../data/index';
 import type { Slot } from '../../lib/palette';
 import type { HitLocation } from '../../engine/types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { entityAppearanceSchema, type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs';
 import { serializeDataset } from '../../data/schemas/serialize';
-import { candidatsDApparenceDObjet } from '../../data/apparencesObjets';
+import { candidatsDApparenceDObjet, couleurDe } from '../../data/schemas/catalogue/apparences';
 import { racineDesCandidats } from '../../engine/items';
 import type { TenueId } from '../../data/schemas/defs/garde-robe';
 import type { GabaritId } from '../../data/schemas/defs/gabarits';
@@ -30,6 +29,7 @@ import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { declarationDeFeuilleDId, dansLaSousListe, espaceDe, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import type { CouleurNommee } from '../../data/schemas/materials.types';
+import type { TrappingData } from '../../data/schemas/trappings.types';
 import { noeudDuChamp, validateDocument } from '../../data/schemas/validate';
 import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -117,10 +117,10 @@ export interface Portee {
 /** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
 export type Palette = Partial<Record<Slot, string>>;
 
-/** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`findCouleurById`), à étaler : absente sans couleur. */
+/** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`couleurDe`), à étaler : absente sans couleur. */
 export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): Pick<PorteeDeComposition, 'palette'> {
   const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
-  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, findCouleurById(c.id, cat)!.color]] : [])));
+  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.color]] : [])));
   return Object.keys(palette).length ? { palette } : {};
 }
 
@@ -141,7 +141,7 @@ export interface PorteeDeComposition extends Pick<Composition, 'sex' | 'build'> 
 /** Les apparences candidates de l'objet `id` porté par `composition` (`candidatsDApparenceDObjet`) : son `apparencesObjets`,
  *  à défaut la forme du trapping, en tête. */
 const candidatsDeLObjet = (composition: Pick<Composition, 'apparencesObjets'>, id: string, cat: Catalogue): string[] =>
-  candidatsDApparenceDObjet(id, composition.apparencesObjets?.[id]?.id, (trappingId) => entreeDe('trappings', trappingId, cat));
+  candidatsDApparenceDObjet(id, composition.apparencesObjets?.[id]?.id, (trappingId) => entreeDe('trappings', trappingId, cat), cat);
 
 /** Ce qui apporte une chose portée : la tenue ou l'objet `habille`, au libellé de son ensemble, à défaut, pour un objet,
  *  de l'objet. */

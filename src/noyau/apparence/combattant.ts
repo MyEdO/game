@@ -81,7 +81,7 @@ const saTeinte = (o: { teinte?: string; subType?: string }, cat: Catalogue): Pic
 
 /** Le rangement d'une arme rangée sans trapping : le premier de sa forme (`emplacementsDeRangement`). #5409 */
 function rangementDerive(w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement'> {
-  const forme = w.trappingId === undefined ? formeResolue(w) : undefined;
+  const forme = w.trappingId === undefined ? formeResolue(w, cat) : undefined;
   const rangement = forme === undefined ? undefined : emplacementsDeRangement(forme, cat)[0];
   return rangement ? { rangement } : {};
 }
@@ -103,8 +103,8 @@ function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
   if (!(c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee)) return [];
   const parGroupe = new Map<GroupeDArmure, HitLocation[]>();
   for (const loc of LOCALISATIONS_DE_COUP) {
-    const trait = sourceDuTraitA(c, loc);
-    const pa = trait ? (trait.matiere === 'peau' ? 0 : trait.pa) : armourPhysiqueAt(c, loc);
+    const trait = sourceDuTraitA(c, loc, cat);
+    const pa = trait ? (trait.matiere === 'peau' ? 0 : trait.pa) : armourPhysiqueAt(c, loc, cat);
     if (pa <= 0) continue;
     const groupe = groupeDuPalier(pa, cat);
     parGroupe.set(groupe, [...(parGroupe.get(groupe) ?? []), loc]);
@@ -168,12 +168,12 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const race = raceDeRendu(c.species, cat);
   if (!race) return null;
   const tete = ligneDeGardeRobe('tete', race.id, cat);
-  const { tenues, rangees } = armesDuCombattant(c);
+  const { tenues, rangees } = armesDuCombattant(c, cat);
   const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
   const armures = armuresDuCombattant(c, armes, cat);
   const objets: ObjetPorte[] = [
-    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
+    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
@@ -184,7 +184,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
   const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
-  const embleme = emblemeDe(c.appearanceOverride, c.creatureId);
+  const embleme = emblemeDe(c.appearanceOverride, c.creatureId, cat);
   return {
     portees: uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
@@ -235,7 +235,7 @@ export function vehiculeDuCombattant(c: Combatant, cap: Dir8 | undefined, cat: C
   if (!fiche) return null;
   const postes = (c.postes ?? []).flatMap(({ item, side }) => (side && item.trappingId ? [{ definition: item.trappingId, bord: side, ...saTeinte(item, cat) }] : []));
   const taille = 'hull' in fiche && fiche.hull ? 'empreinte' : 'reelle';
-  const ameliorations = hullNavalTraits(c).flatMap(({ id }) => (entreeDe('navalTraits', id, cat)?.kind === 'amelioration' ? [id] : []));
-  const embleme = emblemeDe(c.appearanceOverride, c.creatureId);
+  const ameliorations = hullNavalTraits(c, cat).flatMap(({ id }) => (entreeDe('navalTraits', id, cat)?.kind === 'amelioration' ? [id] : []));
+  const embleme = emblemeDe(c.appearanceOverride, c.creatureId, cat);
   return { definition: c.creatureId, empreinte: footprintN(c), taille, cap: cap ?? 'N', ...paletteDuCombattant(c, undefined, undefined, cat), postes, ameliorations, ...(embleme ? { embleme } : {}) };
 }

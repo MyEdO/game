@@ -9,6 +9,7 @@ import { deFixe, desDuTest } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 import { faitsDe, type Applique } from './faits';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const fixed = deFixe;
 /** Porteur à 0 PB et Inconscient (LDB 16 l.105), ou à `pb` PB conscient. */
@@ -27,6 +28,14 @@ describe('bleedDeathRoll — mort par Hémorragique (LDB 16 l.105)', () => {
     const r = bleedDeathRoll(c, fixed(22)); // 22 = double, et ≤ 30 → coagule au lieu de tuer
     expect(r.died).toBe(false);
     expect(c.conditions.find((x) => x.id === 'hemorragique')!.value).toBe(2);
+  });
+
+  it('Aux Armes : un double au seuil de mortalité ne coagule pas (AA 07 l.7)', () => {
+    const catalogue = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa' } });
+    const c = mk(3);
+
+    expect(bleedDeathRoll(c, fixed(22), catalogue).died).toBe(true);
+    expect(c.conditions.find((x) => x.id === 'hemorragique')?.value).toBe(3);
   });
 
   it('jet non-double ≤ 10×pions → mort', () => {
