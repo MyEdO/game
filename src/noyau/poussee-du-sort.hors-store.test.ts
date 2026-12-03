@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { Combatant } from '../engine/types';
+import { fenetreADessiner } from '../hote/gestes';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { withPreRollFixedDie } from './combatFlow';
+import type { BattleState } from './etat';
+import { parseAsciiRows } from './monde/asciiMap';
+import { emptyScene, type Scene } from './monde/scene';
+
+type Sort = NonNullable<LivreDeTest['spells.json']>[number];
+type Push = Extract<NonNullable<Sort['effects']>, { kind: 'effet' }>['effet'];
+
+const SOURCE = { book: 'livre-de-base', page: 1 } as const;
+const BFM = { bonusOf: 'force-mentale' } as const;
+const CAP = 'jetRegler@incantation#directionDePoussee';
+
+/** Un Sort de fixture : sa Zone d'Effet de rayon BFM autour du lanceur, qui l'exclut, pousse chacune de ses cibles. */
+const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = false): Sort => ({
+  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: BFM, excludesCaster: true }, duration: { kind: 'instant' },
+  desc: 'Sort de test.', source: SOURCE, ...(missile ? { missile: true, damage: 0 } : {}),
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: BFM, ...push }] } as Push },
+});
+
+const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, metersFormula: BFM }, impact: { degats: 'distance' } });
+const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
+const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { degats: 7, personnages: true } });
+
+/** Lanceur en (2,4), cible en (4,4) dans la zone (rayon 2 cases à 2 m), mur en (8,4). */
+const PLAN = [
+  '..........',
+  '..........',
+  '..........',
+  '..........',
+  '........#.',
+  '..........',
+  '..........',
+  '..........',
+  '..........',
+];
+
+function ouvrirLeCombat(...autres: Combatant[]) {
+  const lanceur = combattantDeTest({
+    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 },
+    characteristics: { intelligence: 50, 'force-mentale': 40 },
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }],
+    spells: [REPOUSSE.id, PROJETTE.id, BOUSCULE.id],
+  });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 4 }, characteristics: { endurance: 20 } });
+  const participants = [lanceur, cible, ...autres];
+  const order = participants.map((c) => c.id);
+  const battle: BattleState = {
+    combatants: participants, order, baseOrder: order, turn: 0, round: 1,
+    action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,
+    acted: false, log: [], over: null,
+  };
+  const { w, h, tiles } = parseAsciiRows(PLAN, 'herbe' as never, { '#': 'mur' as never });
+  const scene = { ...emptyScene('poussee', w, h), metresPerTile: 2, layers: [{ z: 0, tiles }] } as unknown as Scene;
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
+  banc.setState({ mode: 'battle', scene, battle, party: [lanceur], net: { ...banc.getState().net, gmSeat: 0 } });
+  return { banc, lanceur, cible: () => banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
+}
+
+/** Lance `sortId` à 7 DR (13 sous 85), après `regler`. */
+function lancer(banc: Banc, lanceurId: string, sortId: string, regler: () => void = () => {}): void {
+  const { getState: jeu, setState } = banc;
+  jeu().incanterLeSort(lanceurId, sortId);
+  regler();
+  withPreRollFixedDie(jeu, setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', 13));
+  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
+  jeu().jetValider('incantation');
+  expect(jeu().pendingCast).toBeNull();
+}
+
+describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
+  poserLeDataset('spells', (livre) => [...livre, REPOUSSE, PROJETTE, BOUSCULE]);
+
+  it('repousse à l’opposé du lanceur de BFM + BFM par +2 DR, et le mur inflige la distance parcourue (LDB 47 l.479)', () => {
+    const { banc, lanceur, cible } = ouvrirLeCombat();
+    const avant = cible().wounds.current;
+    lancer(banc, lanceur.id, REPOUSSE.id);
+    expect(cible().pos).toMatchObject({ x: 7, y: 4 });
+    // 3 cases à 2 m = 6 Dégâts, moins le Bonus d'Endurance 2.
+    expect(avant - cible().wounds.current).toBe(4);
+  });
+
+  it('projette un Projectile au cap que le lanceur règle avant le jet (VDM 06 l.427)', () => {
+    const { banc, lanceur, cible } = ouvrirLeCombat();
+    lancer(banc, lanceur.id, PROJETTE.id, () => {
+      expect(fenetreADessiner(banc.getState())?.gestes.find((g) => g.cle === CAP)).toMatchObject({ ouvert: true, rendu: 'liste' });
+      banc.getState().jetRegler('incantation', 'directionDePoussee', 'N');
+    });
+    expect(cible().pos).toMatchObject({ x: 4, y: 2 });
+  });
+
+  it('un personnage sur le chemin arrête la poussée et inflige les Dégâts d’impact (VDM 07 l.465)', () => {
+    const obstacle = combattantDeTest({ id: 'obstacle', label: 'Obstacle', kind: 'ennemi', pos: { x: 6, y: 4 } });
+    const { banc, lanceur, cible } = ouvrirLeCombat(obstacle);
+    const avant = cible().wounds.current;
+    lancer(banc, lanceur.id, BOUSCULE.id);
+    expect(cible().pos).toMatchObject({ x: 5, y: 4 });
+    // 7 Dégâts, moins le Bonus d'Endurance 2.
+    expect(avant - cible().wounds.current).toBe(5);
+  });
+});

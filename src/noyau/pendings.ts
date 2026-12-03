@@ -26,6 +26,7 @@ import type { Pt } from './monde/path';
 import type { EscaladeEnAttente } from './monde/climbMove';
 import type { ModeDEvaluation, ModeDeMarche } from './merchantFlow';
 import type { Dir8 } from '../geometry/dir8';
+import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
@@ -1423,6 +1424,8 @@ export interface PendingCast {
   choixDeCibles?: IdDeChoixDeCibles;
   /** La branche de l'effet racine `choix` du Sort retenue pour tout le lancer (`effectiveSpellOf`) ; absente : `oui`. */
   effetAuChoix?: boolean;
+  /** Le cap des poussées au choix du Sort (`effectiveSpellOf`) ; absent ou `loin` : à l'opposé du lanceur. VDM 06 l.427 */
+  directionDePoussee?: CapDePoussee;
   /** Surincantation : nombre de PAS alloués à chaque axe (chaque pas = +2 DR du surplus). L'effet
    *  d'UN pas est SOURCE-AWARE (`engine/overcast.ts`) — Sort/Miracle : +valeur initiale (×initial,
    *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE,

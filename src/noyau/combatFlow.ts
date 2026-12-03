@@ -71,7 +71,7 @@ import {
 import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
-import { facingToward, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
+import { facingToward, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { rollWindsOfMagic, hasSecondeVue } from '../engine/windsOfMagic';
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
@@ -611,7 +611,7 @@ import {
 import { weatherExposure, type ExposureSeverity } from '../engine/exposure';
 import type { TravelRecapDay } from './travelFlow';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
-import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, tileKey, tileFromKey, Pt } from './monde/path';
+import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, Pt } from './monde/path';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import {
   adversairesDe,
@@ -4311,7 +4311,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
   const log = [...battle.log];
     if (defender.pos && attacker.pos && !isOutOfAction(attacker)) {
       const tiles = Math.max(1, Math.round(2 / sceneMetresPerTile(get().scene))); // 2 m RAW → cases
-      const r = pushAway(get().scene!, defender.pos, attacker.pos, tiles, { blocked: occupied(battle, attacker) });
+      const r = pushAway(get().scene!, sensDepuis(defender.pos, attacker.pos), attacker.pos, tiles, { blocked: occupied(battle, attacker) });
       if (r.pushed > 0) {
         const from = { ...attacker.pos };
         placeCombatant(attacker, get().scene, r.dest);
@@ -6714,19 +6714,25 @@ export function overcastTargetCandidates(
   });
 }
 
-/** Le Sort `spell` réduit à la branche de son effet racine `choix` que le lanceur retient (`effetAuChoix`, `oui` par
- *  défaut), jouée une fois pour tout le lancer. VDM 09 l.311 */
-function effetRetenu<S extends Pick<SortJoue, 'effects'>>(spell: S, effetAuChoix?: boolean): S {
+/** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : la branche de son effet racine `choix`
+ *  qu'il retient (`effetAuChoix`, `oui` par défaut ; VDM 09 l.311), le cap de ses poussées au choix (`directionDePoussee`,
+ *  à l'opposé du lanceur par défaut ; VDM 06 l.427). */
+function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'> = {}): S {
   const e = spell.effects;
-  return e?.kind === 'choix' ? { ...spell, effects: effetAuChoix === false ? e.non : e.oui } : spell;
+  const retenu = e?.kind === 'choix' ? (choix.effetAuChoix === false ? e.non : e.oui) : e;
+  const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
+  const effects = retenu && cap ? reecrireLesOps(retenu, (o) => (o.op === 'push' && o.direction === 'auChoix' ? { ...o, direction: cap } : o)) : retenu;
+  return effects === e ? spell : { ...spell, effects };
 }
 
-/** Sort effectif d'un pendingCast : son effet retenu (`effetRetenu`), NI DOUBLÉ pour une lecture au grimoire
+/** Sort effectif d'un pendingCast : sous les choix du lanceur (`choixDuLanceur`), NI DOUBLÉ pour une lecture au grimoire
  *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
-export function effectiveSpellOf(pc: { spellId: string; grimoire?: boolean; effetAuChoix?: boolean }, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof findSpell> {
+export function effectiveSpellOf(
+  pc: { spellId: string; grimoire?: boolean } & Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'>, cat: Catalogue = catalogueDuProcessus(),
+): ReturnType<typeof findSpell> {
   const lu = entreeDe('spells', pc.spellId, cat);
   if (!lu) return lu;
-  const spell = effetRetenu(lu, pc.effetAuChoix);
+  const spell = choixDuLanceur(lu, pc);
   if (!pc.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   return { ...spell, cn: effectiveCastingNumber(spell.cn, subject, GRIMOIRE_NI_MODS) };
@@ -6872,7 +6878,7 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
   const lu = findSpellById(spellId);
   if (!lu) return [];
-  const spell = effetRetenu(lu);
+  const spell = choixDuLanceur(lu);
   const sl = spell.cn ?? 0;
   const sourceSpell = sourceDissipableDe(spell, caster);
   const affects = filtreHorsPoseDuSort(spell);
@@ -7376,25 +7382,6 @@ export function applyCast(
         // ci-dessus par runCastFlow → applyOps (expansion charMod différentiel + grantTrait via
         // engine/polymorph, auto-restitués à l'expiration). Plus de site dédié.
       }
-      // POUSSÉE (Jalon 2.6 — « Toutes les créatures à BFM mètres sont repoussées de BFM
-      // mètres », LDB 47 l.479) : recul en ligne (direction lanceur→cible) jusqu'à
-      // l'obstacle ; la collision est journalisée (Dégâts = distance restante, MJ).
-      for (const op of spellOps(spell.effects, 'caster')) {
-        if (op.op !== 'push' || !battle || !caster.pos) continue;
-        const pushTiles = casesDansLaPortee(resolveFormula(op.meters, caster, battleRng()), sceneMetresPerTile(get().scene));
-        for (const t of targets) {
-          if (t.id === caster.id || !t.pos || isOutOfAction(t)) continue;
-          const r = pushAway(get().scene!, caster.pos, t.pos, pushTiles, { blocked: occupied(battle, t) });
-          if (r.pushed > 0) {
-            const fromPos = { ...t.pos };
-            if (!placeCombatant(t, get().scene, r.dest)) continue;
-            bus.emit(EVT.ANIM_MOVE, { id: t.id, path: [{ ...r.dest }] });
-            logLines.push(ligneDeTexte(tr('cf.pousse', { name: nomDe(t), m: r.pushed * sceneMetresPerTile(get().scene) })));
-            applyZoneCrossings(get, set, t, [...tilesBetween(fromPos, r.dest), { ...r.dest }]); // une poussée TRAVERSE (Mur de feu, L11)
-          }
-          if (r.collided) logLines.push(ligneDeTexte(tr('cf.percuteUnObstacle', { name: nomDe(t) })));
-        }
-      }
       // Sort « Souffle » (LDB 47 l.509) : « comme si vous aviez dépensé 2 Avantages pour activer
       // le Trait Souffle » — délégué à l'attaque de ZONE du Trait, centrée sur la CIBLE du sort,
       // Dégâts = Bonus d'Endurance du lanceur, Type mappé du Domaine. Sans coût d'Avantage (le
@@ -7611,6 +7598,35 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
     }),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),
+  };
+}
+
+/** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, ou
+ *  vers le cap que l'op fixe, jusqu'au premier obstacle ou occupant, et traverse les zones de son chemin. Hors grille, rien
+ *  ne bouge. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 */
+export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
+  return {
+    onPoussee: (op, metres, cible, ctx) => {
+      const battle = get().battle;
+      const scene = get().scene;
+      const immobile = { lignes: [], parcourus: 0, heurte: null };
+      if (!battle || !scene || !cible.pos || isOutOfAction(cible)) return immobile;
+      const sens = op.direction && op.direction !== 'auChoix' ? DIR8_DELTA[op.direction]
+        : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, cible.pos) : null;
+      if (!sens) return immobile;
+      const mpt = sceneMetresPerTile(scene);
+      const r = pushAway(scene, sens, cible.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, cible) });
+      const depart = { ...cible.pos };
+      const bouge = r.pushed > 0 && placeCombatant(cible, scene, r.dest);
+      const lignes: EntreeDuJournal[] = [];
+      if (bouge) {
+        bus.emit(EVT.ANIM_MOVE, { id: cible.id, path: [{ ...r.dest }] });
+        lignes.push(ligneDeTexte(tr('cf.pousse', { name: nomDe(cible), m: r.pushed * mpt })));
+        applyZoneCrossings(get, set, cible, [...tilesBetween(depart, r.dest), { ...r.dest }]); // une poussée TRAVERSE (Mur de feu, L11)
+      }
+      if (r.heurte) lignes.push(ligneDeTexte(tr(r.heurte === 'obstacle' ? 'cf.percuteUnObstacle' : 'cf.percuteUnOccupant', { name: nomDe(cible) })));
+      return { lignes, parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
+    },
   };
 }
 
