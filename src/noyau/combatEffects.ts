@@ -39,6 +39,7 @@ import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { valeurAuxDes } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
+import { entreeDeFait, faitDAcquisition } from '../engine/faits';
 import { rule } from '../engine/policy';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
@@ -434,7 +435,9 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
       ...Object.fromEntries(transferts.map((u) => [u.porteur, (items: ItemInstance[]) => sansLeLot(items, lotsDe(u.porteur))])),
       [receveur.id]: (items) => transferts.reduce((acc, u) => avecLeLot(acc, u.lot, true), items),
     }));
-    for (const { lot } of transferts) get().ecrireAuJournal(ligneDeTexte(t('eff.recuperation', { name: nomDe(receveur), item: lot[0].label })));
+    for (const [objet] of transferts.map((u) => u.lot)) {
+      get().ecrireAuJournal(entreeDeFait(receveur, faitDAcquisition(receveur, objet.trappingId ? { trapping: objet.trappingId, nom: objet.label } : { custom: objet.label }, 1)));
+    }
   }
   const effets = lignes.flatMap((g) => (g.effect ? [heroId ? { ...g.effect, heroId } : g.effect] : []));
   return effets.length ? applyEffects(get, set, effets) : undefined;

@@ -1310,7 +1310,7 @@ export type TableDoneSpec = TableSpec & {
  * elle, une étape poussée déjà tirée garderait un enjeu qui ne parle que du `kind`. Un `kind` qui
  * déclare un PLI post-dé est REFUSÉ ici : son tirage doit se jouer dans une fenêtre (`tableStep`).
  */
-export function tableStepDone(spec: TableDoneSpec): BuiltCascadeStep | undefined {
+export function tableStepDone(spec: TableDoneSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   const base: CascadeStep = {
     id: spec.id,
     kind: spec.kind,
@@ -1331,7 +1331,7 @@ export function tableStepDone(spec: TableDoneSpec): BuiltCascadeStep | undefined
     return undefined;
   }
   // eslint-disable-next-line murs/marques -- #1262 : porte `tableStepDone` du seam — l'étape posée par `tableStepPosee` sort mintée par cette porte.
-  return tableStepPosee(base, spec.table, spec.result) as BuiltCascadeStep;
+  return tableStepPosee(base, spec.table, spec.result, cat) as BuiltCascadeStep;
 }
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
@@ -1684,8 +1684,8 @@ export function pushTable(set: Set, spec: Declaree<TableSpec>): void {
 }
 
 /** APPEND d'un tirage DÉJÀ RÉSOLU à la séquence de combat. */
-export function pushTableDone(set: Set, spec: Declaree<TableDoneSpec>): void {
-  pushStep(set, (index) => tableStepDone(declare(spec, index)), 'combat');
+export function pushTableDone(set: Set, spec: Declaree<TableDoneSpec>, cat: Catalogue = catalogueDuProcessus()): void {
+  pushStep(set, (index) => tableStepDone(declare(spec, index), cat), 'combat');
 }
 
 /** APPEND d'un AFFICHAGE à la séquence de combat. */

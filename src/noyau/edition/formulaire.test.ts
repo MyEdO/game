@@ -684,7 +684,7 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
   it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
-    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'couvre', 'adversaire', 'members']);
+    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'butinDesVaincus', 'couvre', 'adversaire', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
     const sousLeMembre = (rang: number) => ['entityId', 'side', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
     expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);

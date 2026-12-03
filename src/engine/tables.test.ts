@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, findTableEntry, findTableEntryIndex, findTierEntry, fourchette, tableOuverte } from './tables';
-import { tableDesCritiquesDeStructure } from './structureCritical';
 
 describe('findTableEntry — lookup d100 par fourchette [min,max] (source unique)', () => {
   const table = [
@@ -52,7 +51,7 @@ describe('findTierEntry — lookup d’une table à paliers (source unique)', ()
 
 describe('fourchette — graphie d’une bande de table', () => {
   it('bande ouverte (« 96 ou plus », AA 10 l.127) : « 96+ » ; bande fermée : « 01–35 »', () => {
-    const t = tableDesCritiquesDeStructure();
+    const t = tableOuverte([{ min: 1, max: 35 }, { min: 96, max: null }]);
     expect(fourchette(t[t.length - 1].min, t[t.length - 1].max, 100)).toBe('96+');
     expect(fourchette(t[0].min, t[0].max, 100)).toBe('01–35');
   });

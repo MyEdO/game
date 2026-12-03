@@ -34,6 +34,7 @@ import { texteRedige } from './journal.testkit';
 import { t } from '../i18n';
 import { fromBrass, toBrass } from '../engine/money';
 import type { LootGear } from '../noyau/pendings';
+import { tableTotale } from '../lib/tableTotale';
 
 const ENTREES = { graine: 2, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
@@ -135,7 +136,7 @@ describe('#5204 — le butin des vaincus', () => {
       const e = partie.etat();
       const gain = (hs: readonly Combatant[]) => Object.fromEntries(Object.entries(px(hs)).map(([id, xp]) => [id, xp - avant[id]]));
       expect(gain(e.party.filter((h) => !h.dead))).toEqual(Object.fromEntries(e.party.filter((h) => !h.dead).map((h) => [h.id, 10])));
-      expect(gain(effectifDeLaCompagnie(e, o.candidats))).toEqual(Object.fromEntries([...ADVERSES, RESERVISTE].map((id) => [id, 0])));
+      expect(gain(effectifDeLaCompagnie(e, o.candidats))).toEqual(tableTotale([...ADVERSES, RESERVISTE], () => 0));
     } finally {
       partie.fermer();
     }
