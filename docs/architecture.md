@@ -708,7 +708,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
-                            `plaques.css` (la plaque et la carte, en bouton),
+                            `plaques.css` (la plaque et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
                             `kit.css` : pièces en flux, signets en boutons, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
