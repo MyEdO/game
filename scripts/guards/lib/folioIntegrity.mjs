@@ -13,7 +13,9 @@
 // (même import `7924eb20`).
 //
 // Module ESM pur, exécutable par `node` nu — consommé par `src/data/book-source-integrity.test.ts`
-// (verrou cliquet) ET par `scripts/data/audit-folios.mjs` (rapport).
+// (verrou cliquet) ET par `scripts/data/audit-folios.mjs` (rapport). Le Source se lit par un LECTEUR reçu
+// (`LecteurDesFolios`) : celui du disque par défaut (`LECTEUR_DU_DISQUE`, `lieux.mjs`), celui que la porte bâtit sous test
+// (`violationsDesLivres`, `scripts/source/porteDuSource.mjs`), ou un corpus forgé.
 //
 // DEUX voies de réfutation, indépendantes :
 //   A. PAGE IMPOSSIBLE — le folio déclaré dépasse le dernier folio ATTESTÉ du livre (`bookMaxFolio` :
@@ -56,14 +58,11 @@
 
 import { readFileSync } from 'node:fs'
 import { parUnitesDeCode, listerDossier } from './lister.mjs'
-import { join, dirname, basename } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join, basename } from 'node:path'
 import { livreDuSigle, sigleDe } from '../../raw/_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { resoudreProse } from '../../source/resoudre.mjs'
 import { estObjet } from '../../../src/lib/objet.mjs'
-
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
 /** Longueur normalisée minimale d'une `desc` pour servir de localisateur : sous ce seuil, une
  *  chaîne courte se retrouve un peu partout dans un livre et l'encadrement ne prouve rien. */
@@ -114,36 +113,53 @@ export function marqueursDeFolio(raw) {
   return folios.sort((a, b) => a[0] - b[0])
 }
 
-const CACHE = new Map()
+/** Le sommaire d'un livre : un `.md` de son dossier qui n'est pas un chapitre, et qui borne ses folios (`bookMaxFolio`). */
+const SOMMAIRE = '00 - Index.md'
+
+/** @import { LecteurDesFolios } from '../../source/lieux.mjs' */
+
+
+/** Mémo par lecteur PUIS par abréviation : un livre lu par un lecteur ne se sert jamais à un autre. */
+const CACHE = new WeakMap()
+
+/** Un livre lu par `lecteur` : ses documents (`bookDocs`) et son dernier folio attesté (`bookMaxFolio`).
+ *  @param {string} abbr @param {LecteurDesFolios} lecteur */
+function livreLu(abbr, lecteur) {
+  if (!CACHE.has(lecteur)) CACHE.set(lecteur, new Map())
+  const memo = CACHE.get(lecteur)
+  if (memo.has(abbr)) return memo.get(abbr)
+  const id = livreDuSigle(abbr)?.id
+  const docs = []
+  let max = 0
+  for (const { fichier, texte } of id ? lecteur.textes(id) : []) {
+    const { text, idx } = normMap(texte)
+    const folios = marqueursDeFolio(texte)
+    /** @type {[number, string][]} */
+    const heads = []
+    for (const m of texte.matchAll(/^#{1,6}[ \t]+(.+)$/gm)) heads.push([m.index ?? 0, m[1]])
+    docs.push({ file: fichier, text, idx, folios, heads })
+    for (const [, f] of folios) if (f > max) max = f
+    if (fichier !== SOMMAIRE) continue
+    for (const m of texte.matchAll(/—\s*(?:p\.\s*(\d+)(?:\s*[-–]\s*(\d+))?|folio\s+(\d+))/g)) {
+      const n = Number(m[2] ?? m[1] ?? m[3])
+      if (n > max) max = n
+    }
+  }
+  const lu = { docs, max }
+  memo.set(abbr, lu)
+  return lu
+}
 
 /** Chapitres d'un livre (par abréviation `books.json`), normalisés + marqueurs de folio positionnés
  *  (`marqueursDeFolio`) + TITRES de section positionnés (localisateur de secours, voie C).
- *  @param {string} abbr @returns {{ file: string, text: string, idx: number[], folios: [number, number][], heads: [number, string][] }[]} */
-export function bookDocs(abbr) {
-  const hit = CACHE.get(abbr)
-  if (hit) return hit
-  const rel = livreDuSigle(abbr)?.dir
-  const docs = []
-  if (rel) {
-    const dir = join(ROOT, rel)
-    for (const name of listerDossier(dir, { absent: 'vide' }).filter((f) => f.endsWith('.md'))) {
-      const raw = readFileSync(join(dir, name), 'utf8')
-      const { text, idx } = normMap(raw)
-      const folios = marqueursDeFolio(raw)
-      /** @type {[number, string][]} */
-      const heads = []
-      for (const m of raw.matchAll(/^#{1,6}[ \t]+(.+)$/gm)) heads.push([m.index ?? 0, m[1]])
-      docs.push({ file: name, text, idx, folios, heads })
-    }
-  }
-  CACHE.set(abbr, docs)
-  return docs
+ *  @param {string} abbr @param {LecteurDesFolios} [lecteur]
+ *  @returns {{ file: string, text: string, idx: number[], folios: [number, number][], heads: [number, string][] }[]} */
+export function bookDocs(abbr, lecteur = LECTEUR_DU_DISQUE) {
+  return livreLu(abbr, lecteur).docs
 }
 
 /** Sentinelle de borne haute INCONNUE (extraction creuse : aucun marqueur ne suit dans le chapitre). */
 export const OPEN = null
-
-const MAX_CACHE = new Map()
 
 /**
  * Dernier folio ATTESTÉ d'un livre — borne DURE de la voie A : un `source.page` au-delà ne désigne
@@ -156,27 +172,11 @@ const MAX_CACHE = new Map()
  * livre sans marqueur — cette borne est alors un MINORANT du vrai dernier folio, jamais un majorant.
  * Elle ne réfute donc que ce qu'aucune des deux attestations ne couvre. Mesure à la pose : 0 entrée
  * légitime n'en est victime, les 15 réfutées le sont de 2 à 125 folios au-delà (ADE II, 98 pages).
- * @param {string} abbr @returns {number} 0 = livre sans attestation (aucune réfutation par cette voie)
+ * @param {string} abbr @param {LecteurDesFolios} [lecteur]
+ * @returns {number} 0 = livre sans attestation (aucune réfutation par cette voie)
  */
-export function bookMaxFolio(abbr) {
-  const hit = MAX_CACHE.get(abbr)
-  if (hit !== undefined) return hit
-  let max = 0
-  for (const doc of bookDocs(abbr)) for (const [, f] of doc.folios) if (f > max) max = f
-  const rel = livreDuSigle(abbr)?.dir
-  if (rel) {
-    try {
-      const t = readFileSync(join(ROOT, rel, '00 - Index.md'), 'utf8')
-      for (const m of t.matchAll(/—\s*(?:p\.\s*(\d+)(?:\s*[-–]\s*(\d+))?|folio\s+(\d+))/g)) {
-        const n = Number(m[2] ?? m[1] ?? m[3])
-        if (n > max) max = n
-      }
-    } catch {
-      /* pas d'index : les marqueurs seuls font la borne */
-    }
-  }
-  MAX_CACHE.set(abbr, max)
-  return max
+export function bookMaxFolio(abbr, lecteur = LECTEUR_DU_DISQUE) {
+  return livreLu(abbr, lecteur).max
 }
 
 /**
@@ -207,17 +207,17 @@ export function folioRange(folios, a, b) {
 
 /**
  * Verdict d'une entrée portant `source: {book, page}` + `desc`.
- * @param {{ book: string, page: number, desc: string }} entry
+ * @param {{ book: string, page: number, desc: string }} entry @param {LecteurDesFolios} [lecteur]
  * @returns {{ verdict: 'folio-ok'|'folio-ment'|'folio-impossible'|'desc-introuvable'|'livre-hors-atlas'|'desc-trop-courte'|'sans-marqueur', ranges?: {lo:number,hi:number|null,file:string}[], max?: number }}
  */
-export function auditFolio({ book, page, desc }) {
+export function auditFolio({ book, page, desc }, lecteur = LECTEUR_DU_DISQUE) {
   const abbr = sigleDe(book)
   if (!abbr) return { verdict: 'livre-hors-atlas' }
-  const docs = bookDocs(abbr)
+  const docs = bookDocs(abbr, lecteur)
   if (docs.length === 0) return { verdict: 'livre-hors-atlas' }
   // Voie A AVANT la desc : une page hors du livre se réfute sans localisateur, ce qui couvre aussi
   // les entrées à desc trop courte ou introuvable.
-  const max = bookMaxFolio(abbr)
+  const max = bookMaxFolio(abbr, lecteur)
   if (max > 0 && page > max) return { verdict: 'folio-impossible', max }
   const nd = normMap(desc).text
   if (nd.length < MIN_DESC) return { verdict: 'desc-trop-courte' }
@@ -343,10 +343,10 @@ function lowerBound(arr, v) {
  * TRANCHES de texte normalisé qui composent un folio donné d'un livre : entre son marqueur et le
  * suivant, dans chaque chapitre qui le porte — plus la TÊTE d'un chapitre quand la continuité l'y
  * situe (`preMarkerRange`). Un folio peut avoir plusieurs tranches (chapitre qui s'ouvre en cours de
- * page). @param {string} abbr @param {number} page @returns {{ file: string, text: string }[]}
+ * page). @param {string} abbr @param {number} page @param {LecteurDesFolios} [lecteur] @returns {{ file: string, text: string }[]}
  */
-export function pageSlices(abbr, page) {
-  const docs = bookDocs(abbr)
+export function pageSlices(abbr, page, lecteur = LECTEUR_DU_DISQUE) {
+  const docs = bookDocs(abbr, lecteur)
   const out = []
   docs.forEach((doc, i) => {
     const f = doc.folios
@@ -372,15 +372,15 @@ export function pageSlices(abbr, page) {
  * homonyme trouvé ailleurs ne peut la contredire. Mesuré à la pose : 10 des 25 accusations lointaines
  * portaient sur une page ainsi attestée (`naval-ports` ×8 au folio 138 de `15 - Longs voyages.md`,
  * `sea-events:debris-marins` au 132, `spells:enchevetrement` au 244).
- * @param {string} book @param {number} page @param {string | undefined} label
+ * @param {string} book @param {number} page @param {string | undefined} label @param {LecteurDesFolios} [lecteur]
  * @returns {string | null} `<chapitre> folio N` si attesté, `null` sinon
  */
-export function labelSurLaPage(book, page, label) {
+export function labelSurLaPage(book, page, label, lecteur = LECTEUR_DU_DISQUE) {
   const abbr = sigleDe(book)
   if (!abbr) return null
   const nl = typeof label === 'string' ? normHeading(label) : ''
   if (nl.length < MIN_TITLE) return null
-  for (const s of pageSlices(abbr, page)) if (s.text.includes(nl)) return `${s.file} folio ${page}`
+  for (const s of pageSlices(abbr, page, lecteur)) if (s.text.includes(nl)) return `${s.file} folio ${page}`
   return null
 }
 
@@ -395,13 +395,13 @@ export function labelSurLaPage(book, page, label) {
  * personne et rejoignent les irrésolues. `ecart` = distance en folios au titre le plus proche,
  * `proche` = ce titre (diagnostic : ce qui est prouvé est « un homonyme est là », jamais « l'entrée
  * est là »).
- * @param {{ book: string, page: number, label: string | undefined }} entry
+ * @param {{ book: string, page: number, label: string | undefined }} entry @param {LecteurDesFolios} [lecteur]
  * @returns {{ verdict: 'titre-ok'|'titre-ment'|'titre-page-attestee'|'titre-homonyme-lointain'|'titre-introuvable'|'titre-sans-marqueur'|'titre-trop-court'|'livre-hors-atlas', ranges?: {lo:number,hi:number|null,file:string}[], ecart?: number, proche?: {lo:number,hi:number|null,file:string}, atteste?: string }}
  */
-export function auditFolioByTitle({ book, page, label }) {
+export function auditFolioByTitle({ book, page, label }, lecteur = LECTEUR_DU_DISQUE) {
   const abbr = sigleDe(book)
   if (!abbr) return { verdict: 'livre-hors-atlas' }
-  const docs = bookDocs(abbr)
+  const docs = bookDocs(abbr, lecteur)
   if (docs.length === 0) return { verdict: 'livre-hors-atlas' }
   const nl = typeof label === 'string' ? normHeading(label) : ''
   if (nl.length < MIN_TITLE) return { verdict: 'titre-trop-court' }
@@ -423,7 +423,7 @@ export function auditFolioByTitle({ book, page, label }) {
   const dist = (r) => Math.min(Math.abs(page - r.lo), Math.abs(page - (r.hi ?? r.lo)))
   const proche = ranges.reduce((a, b) => (dist(b) < dist(a) ? b : a))
   const ecart = dist(proche)
-  const atteste = labelSurLaPage(book, page, label)
+  const atteste = labelSurLaPage(book, page, label, lecteur)
   if (atteste) return { verdict: 'titre-page-attestee', ranges, ecart, proche, atteste }
   if (ecart > MAX_ECART_TITRE) return { verdict: 'titre-homonyme-lointain', ranges, ecart, proche }
   return { verdict: 'titre-ment', ranges, ecart, proche }
@@ -440,10 +440,27 @@ export function auditFolioByTitle({ book, page, label }) {
  *  PROSE ADRESSÉE (#1389, épique #1388) : une entrée qui porte `descRef` au lieu de `desc` entre au
  *  MÊME dénominateur, avec le texte que son adresse RÉSOUT — la preuve de folio se fait sur le texte
  *  résolu, `auditFolio` ne voit aucune différence. `resoudreProse` est FAIL-CLOSED : une adresse morte
- *  ou une empreinte divergente LÈVE ici aussi, plutôt que de retirer l'entrée de l'audit en silence.
- *  @param {unknown} data @returns {{ id: string, book: string, page: number, desc: string, label: string | undefined, note: string | undefined }[]} */
-export function citedEntriesOf(data) {
-  /** @type {{ id: string, book: string, page: number, desc: string, label: string | undefined, note: string | undefined }[]} */
+ *  ou une empreinte divergente LÈVE ici aussi, plutôt que de retirer l'entrée de l'audit en silence. Elle se résout
+ *  par le `lecteur` (`entreeLue`).
+ *  @param {unknown} data @param {LecteurDesFolios} [lecteur]
+ *  @returns {{ id: string, book: string, page: number, desc: string, label: string | undefined, note: string | undefined }[]} */
+export function citedEntriesOf(data, lecteur = LECTEUR_DU_DISQUE) {
+  return entreesCitees(data).map((e) => entreeLue(e, lecteur))
+}
+
+/** Une entrée citée AVANT toute lecture du Source : `noeud` porte sa prose, `desc` inline ou `descRef` à résoudre.
+ *  @typedef {{ id: string, book: string, page: number, noeud: Record<string, unknown>, label: string | undefined, note: string | undefined }} EntreeCitee */
+
+/** L'entrée citée `e` avec sa prose : la `desc` inline, sinon le texte que son `descRef` résout par `lecteur`.
+ *  @param {EntreeCitee} e @param {LecteurDesFolios} lecteur */
+function entreeLue({ id, book, page, noeud, label, note }, lecteur) {
+  const desc = typeof noeud.desc === 'string' ? noeud.desc : /** @type {string} */ (resoudreProse(noeud, lecteur.lire).md)
+  return { id, book, page, desc, label, note }
+}
+
+/** Le walk de `citedEntriesOf`, sans lecture du Source. @param {unknown} data @returns {EntreeCitee[]} */
+function entreesCitees(data) {
+  /** @type {EntreeCitee[]} */
   const out = []
   /** @param {unknown} node @param {string} path */
   const walk = (node, path) => {
@@ -456,20 +473,12 @@ export function citedEntriesOf(data) {
     const src = rec.source
     if (estObjet(src)) {
       const s = /** @type {Record<string, unknown>} */ (src)
-      const cite = typeof s.book === 'string' && typeof s.page === 'number'
-      const prose = !cite
-        ? null
-        : typeof rec.desc === 'string'
-          ? rec.desc
-          : rec.descRef !== undefined
-            ? resoudreProse(rec).md
-            : null
-      if (cite && prose !== null) {
+      if (typeof s.book === 'string' && typeof s.page === 'number' && (typeof rec.desc === 'string' || rec.descRef !== undefined)) {
         out.push({
           id: typeof rec.id === 'string' ? rec.id : path || '?',
           book: s.book,
           page: s.page,
-          desc: prose,
+          noeud: rec,
           label: typeof rec.label === 'string' ? rec.label : undefined,
           note: typeof s.note === 'string' ? s.note : undefined,
         })
@@ -534,15 +543,15 @@ export function secondaryEntriesOf(data) {
  * n'importe où dans le livre, contrairement à `auditFolio` qui cherche la desc PUIS vérifie le
  * folio) : le `label` de l'entrée porteuse, ou le `quote` authoré (cas d'une table qui n'imprime pas
  * le `label` — ex. `zweihander-flamberge`).
- * @param {{ book: string, page: number, label: string | undefined, quote: string | undefined }} entry
+ * @param {{ book: string, page: number, label: string | undefined, quote: string | undefined }} entry @param {LecteurDesFolios} [lecteur]
  * @returns {{ verdict: 'attesté'|'non-attesté'|'folio-impossible'|'livre-hors-atlas', via?: 'label'|'quote', max?: number }}
  */
-export function auditSecondaryRef({ book, page, label, quote }) {
+export function auditSecondaryRef({ book, page, label, quote }, lecteur = LECTEUR_DU_DISQUE) {
   const abbr = sigleDe(book)
   if (!abbr) return { verdict: 'livre-hors-atlas' }
-  const docs = bookDocs(abbr)
+  const docs = bookDocs(abbr, lecteur)
   if (docs.length === 0) return { verdict: 'livre-hors-atlas' }
-  const max = bookMaxFolio(abbr)
+  const max = bookMaxFolio(abbr, lecteur)
   if (max > 0 && page > max) return { verdict: 'folio-impossible', max }
   /** @type {[string, 'label'|'quote'][]} */
   const candidates = []
@@ -567,26 +576,33 @@ export function auditSecondaryRef({ book, page, label, quote }) {
   return { verdict: 'non-attesté' }
 }
 
+/** Chaque `*.json` de `dataDir` hors `books.json`, parsé ; un JSON illisible est sauté.
+ *  @param {string} dataDir @returns {{ file: string, data: unknown }[]} */
+function datasetsDe(dataDir) {
+  return listerDossier(dataDir)
+    .filter((f) => f.endsWith('.json') && f !== 'books.json')
+    .flatMap((file) => {
+      try {
+        return [{ file, data: JSON.parse(readFileSync(join(dataDir, file), 'utf8')) }]
+      } catch {
+        return []
+      }
+    })
+}
+
 /**
  * Scanne `src/data/*.json` pour les emplacements SECONDAIRES (`alsoIn[]`) et rend ceux REFUSÉS
  * (folio hors livre, ou ni label ni quote attesté dans le span déclaré).
- * @param {string} dataDir
+ * @param {string} dataDir @param {LecteurDesFolios} [lecteur]
  * @returns {{ violations: {key:string,file:string,book:string,page:number,verdict:'non-attesté'|'folio-impossible',max?:number}[], total: number }}
  */
-export function auditSecondaries(dataDir) {
+export function auditSecondaries(dataDir, lecteur = LECTEUR_DU_DISQUE) {
   const violations = []
   let total = 0
-  const files = listerDossier(dataDir).filter((f) => f.endsWith('.json') && f !== 'books.json')
-  for (const f of files) {
-    let data
-    try {
-      data = JSON.parse(readFileSync(join(dataDir, f), 'utf8'))
-    } catch {
-      continue
-    }
+  for (const { file: f, data } of datasetsDe(dataDir)) {
     for (const e of secondaryEntriesOf(data)) {
       total++
-      const r = auditSecondaryRef(e)
+      const r = auditSecondaryRef(e, lecteur)
       if (r.verdict === 'non-attesté' || r.verdict === 'folio-impossible') {
         violations.push({ key: `${f}:${e.key}`, file: f, book: e.book, page: e.page, verdict: r.verdict, max: r.max })
       }
@@ -606,10 +622,26 @@ export function auditSecondaries(dataDir) {
  * Une entrée réfutée par le titre mais porteuse d'une `source.note` AUTHORÉE sort dans `noteAuthored`,
  * jamais dans le stock : l'auteur a déjà décrit l'emplacement (« section continue p.186-188 »…), la
  * contradiction se tranche par un arbitrage humain, pas par un cliquet qui la fige.
- * @param {string} dataDir
+ * @param {string} dataDir @param {LecteurDesFolios} [lecteur]
+ * @returns {ReturnType<typeof auditDesEntrees>}
+ */
+export function auditFolios(dataDir, lecteur = LECTEUR_DU_DISQUE) {
+  return auditDesEntrees(entreesCiteesDuDossier(dataDir), lecteur)
+}
+
+/** Les entrées citées (`citedEntriesOf`) de chaque `*.json` de `dataDir` hors `books.json`, AVANT toute lecture du
+ *  Source, chacune avec son fichier. @param {string} dataDir @returns {(EntreeCitee & { file: string })[]} */
+export function entreesCiteesDuDossier(dataDir) {
+  return datasetsDe(dataDir).flatMap(({ file, data }) => entreesCitees(data).map((e) => ({ file, ...e })))
+}
+
+/**
+ * L'audit de `auditFolios` sur les entrées `entrees` (`entreesCiteesDuDossier`), leur prose et leurs livres lus par
+ * `lecteur`.
+ * @param {(EntreeCitee & { file: string })[]} entrees @param {LecteurDesFolios} [lecteur]
  * @returns {{ violations: {key:string,file:string,id:string,book:string,page:number,voie:'encadrement'|'hors-livre',ranges:{lo:number,hi:number|null,file:string}[],max:number|null}[], titleViolations: {key:string,file:string,id:string,book:string,page:number,ecart:number,proche:{lo:number,hi:number|null,file:string}|null,ranges:{lo:number,hi:number|null,file:string}[]}[], noteAuthored: {key:string,file:string,page:number,note:string,proche:{lo:number,hi:number|null,file:string}|null}[], unresolved: {key:string,file:string,page:number,descVerdict:string,titreVerdict:string}[], stats: Record<string, number>, total: number, multi: {key:string,page:number,ranges:{lo:number,hi:number|null,file:string}[]}[] }}
  */
-export function auditFolios(dataDir) {
+export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
   /** @type {Record<string, number>} */
   const stats = {}
   const violations = []
@@ -618,52 +650,45 @@ export function auditFolios(dataDir) {
   const unresolved = []
   const multi = []
   let total = 0
-  const files = listerDossier(dataDir).filter((f) => f.endsWith('.json') && f !== 'books.json')
-  for (const f of files) {
-    let data
-    try {
-      data = JSON.parse(readFileSync(join(dataDir, f), 'utf8'))
-    } catch {
-      continue
+  for (const citee of entrees) {
+    const f = citee.file
+    const e = entreeLue(citee, lecteur)
+    total++
+    const r = auditFolio(e, lecteur)
+    stats[r.verdict] = (stats[r.verdict] ?? 0) + 1
+    const key = `${f}:${e.id}`
+    if ((r.ranges?.length ?? 0) > 1) multi.push({ key, page: e.page, ranges: r.ranges ?? [] })
+    if (r.verdict === 'folio-ment' || r.verdict === 'folio-impossible') {
+      violations.push({
+        key,
+        file: f,
+        id: e.id,
+        book: e.book,
+        page: e.page,
+        voie: r.verdict === 'folio-impossible' ? 'hors-livre' : 'encadrement',
+        ranges: r.ranges ?? [],
+        max: r.max ?? null,
+      })
     }
-    for (const e of citedEntriesOf(data)) {
-      total++
-      const r = auditFolio(e)
-      stats[r.verdict] = (stats[r.verdict] ?? 0) + 1
-      const key = `${f}:${e.id}`
-      if ((r.ranges?.length ?? 0) > 1) multi.push({ key, page: e.page, ranges: r.ranges ?? [] })
-      if (r.verdict === 'folio-ment' || r.verdict === 'folio-impossible') {
-        violations.push({
+    if (r.verdict === 'desc-introuvable' || r.verdict === 'desc-trop-courte' || r.verdict === 'sans-marqueur') {
+      const t = auditFolioByTitle(e, lecteur)
+      stats[`titre:${t.verdict}`] = (stats[`titre:${t.verdict}`] ?? 0) + 1
+      if (t.verdict === 'titre-ment' && e.note) {
+        stats['titre:note-authoree'] = (stats['titre:note-authoree'] ?? 0) + 1
+        noteAuthored.push({ key, file: f, page: e.page, note: e.note, proche: t.proche ?? null })
+      } else if (t.verdict === 'titre-ment') {
+        titleViolations.push({
           key,
           file: f,
           id: e.id,
           book: e.book,
           page: e.page,
-          voie: r.verdict === 'folio-impossible' ? 'hors-livre' : 'encadrement',
-          ranges: r.ranges ?? [],
-          max: r.max ?? null,
+          ecart: t.ecart ?? 0,
+          proche: t.proche ?? null,
+          ranges: t.ranges ?? [],
         })
-      }
-      if (r.verdict === 'desc-introuvable' || r.verdict === 'desc-trop-courte' || r.verdict === 'sans-marqueur') {
-        const t = auditFolioByTitle(e)
-        stats[`titre:${t.verdict}`] = (stats[`titre:${t.verdict}`] ?? 0) + 1
-        if (t.verdict === 'titre-ment' && e.note) {
-          stats['titre:note-authoree'] = (stats['titre:note-authoree'] ?? 0) + 1
-          noteAuthored.push({ key, file: f, page: e.page, note: e.note, proche: t.proche ?? null })
-        } else if (t.verdict === 'titre-ment') {
-          titleViolations.push({
-            key,
-            file: f,
-            id: e.id,
-            book: e.book,
-            page: e.page,
-            ecart: t.ecart ?? 0,
-            proche: t.proche ?? null,
-            ranges: t.ranges ?? [],
-          })
-        } else if (t.verdict !== 'titre-ok') {
-          unresolved.push({ key, file: f, page: e.page, descVerdict: r.verdict, titreVerdict: t.verdict })
-        }
+      } else if (t.verdict !== 'titre-ok') {
+        unresolved.push({ key, file: f, page: e.page, descVerdict: r.verdict, titreVerdict: t.verdict })
       }
     }
   }

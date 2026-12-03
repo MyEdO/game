@@ -16,8 +16,10 @@ import {
 import { CHAMPS_DE_CLE, CHAMPS_D_ECHEANCE } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace, texteRegenere } from '../guards/lib/stockDeSites.mjs'
 import { allAbbrAlternation, chapterBoundaryRisk, siglesDeCoeur } from './_lib.mjs'
-import { avecAtlasFixture, avecLivreFixture } from './atlasFixture.mjs'
+import { avecAtlasFixture, foliosForges } from './atlasFixture.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { gitDe } from '../test/gitDeBanc.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 
 // Des sigles RÉELS, pris au registre par leur RÉGIME (livre de cœur) — jamais recopiés : la classe se
 // juge sur ce que la graphie VOIT, pas sur l'identité d'un livre. Résolveur PARTAGÉ avec les autres
@@ -25,11 +27,13 @@ import { gitDe } from '../test/gitDeBanc.mjs'
 // les rend TOUS — juger le seul premier laisserait le cœur N+1 hors de la couverture du banc.
 const SIGLES_COEUR = siglesDeCoeur()
 
-// Géométrie de folios de BANC (`avecLivreFixture`), jamais celle du `Source/` du jour : 255 clôt le
+// Géométrie de folios de BANC (`foliosForges`, lue par `avecLivresForges`), jamais celle du `Source/` du jour : 255 clôt le
 // ch.48 et le ch.49 s'ouvre sur 256 (folio en fin de chapitre, classe i) ; 301 et 303 vivent au ch.65,
 // le ch.64 ne porte que 300 (multi-folio à cheval, classe h) ; 338 et 343 vivent au même ch.85.
 const FOLIOS_DE_BANC = { 48: [254, 255], 49: [256, 257], 64: [300], 65: [301, 303], 85: [338, 343] }
-const avecFolios = (fn) => avecLivreFixture('LDB', FOLIOS_DE_BANC, fn)
+/** Ce que `juger` rend du VRAI dépôt, ses folios lus dans la porte du Source (`violationsDuLecteur`, `porteDuSource.mjs`). */
+const auDepot = (juger) => violationsDuLecteur((lecteur) => [juger(lecteur)])[0]
+const avecFolios = (fn) => avecLivresForges(foliosForges('LDB', FOLIOS_DE_BANC), fn)
 
 function withTempSrcDir(content, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'graphy-guard-'))
@@ -355,7 +359,7 @@ test('docs/raw (d) : rapports (coverage/reconciliation/reanchor) et épreuves ex
 })
 
 test('non-régression : le VRAI docs/raw/ du repo est à ZÉRO prose d\'état d\'implémentation (#487 suite, lot 1)', () => {
-  const v = scanImplProseViolations()
+  const v = auDepot((lecteur) => scanImplProseViolations(undefined, lecteur))
   assert.deepEqual(
     v.map((x) => `${x.fichier}:${x.row}`),
     [],
@@ -364,7 +368,7 @@ test('non-régression : le VRAI docs/raw/ du repo est à ZÉRO prose d\'état d\
 })
 
 test('non-régression : le VRAI docs/raw/ du repo est à ZÉRO graphie de fiche (#434 défaut 10)', () => {
-  const v = scanDocsRawViolations()
+  const v = auDepot((lecteur) => scanDocsRawViolations(undefined, lecteur))
   assert.deepEqual(
     v.map((x) => `${x.fichier}:${x.row}`),
     [],
@@ -387,7 +391,7 @@ test('non-régression : le VRAI src/ du repo est à ZÉRO graphie chapitre-relat
 // les autres familles ci-dessus : pas de baseline — une abréviation hors `books.json` est une
 // citation qui ne mène nulle part.
 test('non-régression : le VRAI src/ du repo est à ZÉRO abréviation INCONNUE (#585 lot A, câblé #1279 Sf)', () => {
-  const v = scanUnknownAbbrViolations()
+  const v = auDepot((lecteur) => scanUnknownAbbrViolations(undefined, undefined, undefined, lecteur))
   assert.deepEqual(
     v.map((x) => `${x.fichier}:${x.row} [${x.abbr}]`),
     [],
@@ -429,8 +433,8 @@ test('(f)/(h)/(i) : un arbre src/ portant un folio nu, un multi-folio et un foli
   withTempSrcAndRawDir(
     { 'x.ts': '// Amphibie (LDB p.338) : folio nu\n// Mauvais œil (LDB 48 p.255) : folio en fin de chapitre\n// Outre à eau (LDB 64 p.301/303) : multi-folio à cheval\n' },
     {},
-    (srcDir, rawDir) => avecFolios((registre) => {
-      const passe = scanTout(srcDir, ['.ts', '.tsx', '.json'], rawDir, registre)
+    (srcDir, rawDir) => avecFolios((lecteur) => {
+      const passe = scanTout(srcDir, ['.ts', '.tsx', '.json'], rawDir, lecteur)
       assert.deepEqual(passe.bareFolio, [])
       assert.deepEqual(passe.chapterBoundaryFolio, [])
       assert.deepEqual(passe.multiFolioSplit, [])
@@ -444,8 +448,8 @@ test('(b) étendu à src : réf de livre SANS chapitre détectée en .ts, forme 
   withTempSrcAndRawDir(
     { 'x.ts': '// EDOC l.172 : règle libre\n// EDOC 8 l.172 : forme canonique, silence\n' },
     {},
-    (srcDir) => {
-      const v = scanBookNoChapterSrcViolations(srcDir, ['.ts', '.tsx', '.json'])
+    (srcDir, rawDir) => {
+      const v = scanBookNoChapterSrcViolations(srcDir, ['.ts', '.tsx', '.json'], rawDir)
       assert.equal(v.length, 1)
       assert.equal(v[0].row, 1)
     },
@@ -510,8 +514,8 @@ test('(g) abréviation inconnue : ancienne graphie ADEII (tout capitales) EST d�
 
 // --- (#522 juge adversarial) scan (h) : multi-folios d'une fiche à cheval sur un AUTRE chapitre ---
 test('(h) multi-folio en fiche : LDB 64 p.301/303 (folios hors du chapitre 64) → détecté', () => {
-  withTempSrcAndRawDir({}, { 'combat.md': "**Source :** Contenant d'eau (Outre à eau/Seau, LDB 64 p.301/303)\n" }, (srcDir, rawDir) => avecFolios((registre) => {
-    const v = scanMultiFolioSplitViolations(rawDir, registre)
+  withTempSrcAndRawDir({}, { 'combat.md': "**Source :** Contenant d'eau (Outre à eau/Seau, LDB 64 p.301/303)\n" }, (srcDir, rawDir) => avecFolios((lecteur) => {
+    const v = scanMultiFolioSplitViolations(rawDir, lecteur)
     assert.equal(v.length, 1)
     assert.equal(v[0].row, 1)
     assert.equal(v[0].fichier.endsWith('combat.md'), true)
@@ -521,19 +525,19 @@ test('(h) multi-folio en fiche : LDB 64 p.301/303 (folios hors du chapitre 64) �
 })
 
 test('(h) multi-folio en fiche : LDB 85 p.338-343 (même chapitre 85) → silence', () => {
-  withTempSrcAndRawDir({}, { 'combat.md': '**Source :** Registre des Traits de créature (LDB 85 p.338-343)\n' }, (srcDir, rawDir) => avecFolios((registre) => {
-    assert.deepEqual(scanMultiFolioSplitViolations(rawDir, registre), [])
+  withTempSrcAndRawDir({}, { 'combat.md': '**Source :** Registre des Traits de créature (LDB 85 p.338-343)\n' }, (srcDir, rawDir) => avecFolios((lecteur) => {
+    assert.deepEqual(scanMultiFolioSplitViolations(rawDir, lecteur), [])
   }))
 })
 
 test('(h) multi-folio : rapports générés (coverage/reconciliation/reanchor) et épreuves exclus des fiches', () => {
-  withTempSrcAndRawDir({}, { 'coverage.md': 'LDB 64 p.301/303\n', 'epreuve-x.md': 'LDB 64 p.301/303\n' }, (srcDir, rawDir) => avecFolios((registre) => {
-    assert.deepEqual(scanMultiFolioSplitViolations(rawDir, registre), [])
+  withTempSrcAndRawDir({}, { 'coverage.md': 'LDB 64 p.301/303\n', 'epreuve-x.md': 'LDB 64 p.301/303\n' }, (srcDir, rawDir) => avecFolios((lecteur) => {
+    assert.deepEqual(scanMultiFolioSplitViolations(rawDir, lecteur), [])
   }))
 })
 
 test('non-régression : le VRAI docs/raw/ du repo est à ZÉRO multi-folio à cheval sur un autre chapitre (#522)', () => {
-  const v = scanMultiFolioSplitViolations()
+  const v = auDepot((lecteur) => scanMultiFolioSplitViolations(undefined, lecteur))
   assert.deepEqual(
     v.map((x) => `${x.fichier}:${x.row}`),
     [],
@@ -581,8 +585,8 @@ test('(i) scan : LDB 48 p.255 (dernier folio du ch.48, le ch.49 s\'ouvre sur 256
   withTempSrcAndRawDir(
     {},
     { 'combat.md': 'Mauvais œil (LDB 48 p.255) forme fautive\nMauvais œil (LDB 49 p.256) forme corrigée\n' },
-    (srcDir, rawDir) => avecFolios((registre) => {
-      const v = scanChapterBoundaryFolioViolations(rawDir, registre)
+    (srcDir, rawDir) => avecFolios((lecteur) => {
+      const v = scanChapterBoundaryFolioViolations(rawDir, lecteur)
       assert.equal(v.length, 1)
       assert.equal(v[0].row, 1)
       assert.equal(v[0].abbr, 'LDB')
@@ -596,8 +600,8 @@ test('(i) scan : chaque fiche scannée est jugée à part (fautive détectée, c
   withTempSrcAndRawDir(
     {},
     { 'combat.md': 'Mauvais œil (LDB 48 p.255) forme fautive\n', 'ok.md': 'Mauvais œil (LDB 49 p.256) forme corrigée\n' },
-    (srcDir, rawDir) => avecFolios((registre) => {
-      const v = scanChapterBoundaryFolioViolations(rawDir, registre)
+    (srcDir, rawDir) => avecFolios((lecteur) => {
+      const v = scanChapterBoundaryFolioViolations(rawDir, lecteur)
       assert.equal(v.length, 1)
       assert.equal(v[0].fichier.endsWith('combat.md'), true)
     }),
@@ -608,8 +612,8 @@ test('(i) scan : un folio suivi d\'un autre (LDB 48 p.255/256) n\'est pas un fol
   withTempSrcAndRawDir(
     {},
     { 'combat.md': 'LDB 48 p.255/256 : suffixe multi-folio, jamais compté ici\n' },
-    (srcDir, rawDir) => avecFolios((registre) => {
-      assert.equal(scanChapterBoundaryFolioViolations(rawDir, registre).length, 0)
+    (srcDir, rawDir) => avecFolios((lecteur) => {
+      assert.equal(scanChapterBoundaryFolioViolations(rawDir, lecteur).length, 0)
     }),
   )
 })
@@ -618,10 +622,18 @@ test('(i) scan : un multi-folio (LDB 48 p.2550/2551) ne se relit pas tronqué en
   withTempSrcAndRawDir(
     {},
     { 'combat.md': 'LDB 48 p.2550/2551 : le retour arrière lirait p.255\n' },
-    (srcDir, rawDir) => avecFolios((registre) => {
-      assert.deepEqual(scanChapterBoundaryFolioViolations(rawDir, registre), [])
+    (srcDir, rawDir) => avecFolios((lecteur) => {
+      assert.deepEqual(scanChapterBoundaryFolioViolations(rawDir, lecteur), [])
     }),
   )
+})
+
+test('(#5573) la passe des fiches se juge PAR LECTEUR : le même Atlas, lu à deux géométries de folios, rend deux verdicts', () => {
+  withTempSrcAndRawDir({}, { 'combat.md': 'Mauvais œil (LDB 48 p.255) forme fautive\n' }, (srcDir, rawDir) => {
+    avecFolios((lecteur) => assert.equal(scanChapterBoundaryFolioViolations(rawDir, lecteur).length, 1))
+    // 255 n'y clôt plus le ch.48 : aucun risque de fin de chapitre.
+    avecLivresForges(foliosForges('LDB', { 48: [255, 256], 49: [257] }), (lecteur) => assert.deepEqual(scanChapterBoundaryFolioViolations(rawDir, lecteur), []))
+  })
 })
 
 // --- (#585) stock NOMINATIF par SITE, cliqueté dans les deux sens (patron check-code-refs.mjs) ---
@@ -629,7 +641,7 @@ test('(i) scan : un multi-folio (LDB 48 p.2550/2551) ne se relit pas tronqué en
 // cliquet muet dès qu'une famille s'ajoute à la garde.
 
 test('stock ABSENT → tolérance ZÉRO : la régénération est au point fixe, et le VRAI repo ne porte aucun site cliqueté', () => {
-  const passe = scanTout()
+  const passe = auDepot((lecteur) => scanTout(undefined, undefined, undefined, lecteur))
   for (const r of regenerations(passe)) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
   const { neuves, perimees } = cliquets(passe, lireEntreesDeSite(STOCK_PATH))
   assert.deepEqual(neuves, [], `site(s) NEUF(s) :\n${neuves.join('\n')}`)
@@ -637,7 +649,7 @@ test('stock ABSENT → tolérance ZÉRO : la régénération est au point fixe, 
 })
 
 test('un site neuf sans `lot` est refusé ; différé par `--lot`, il écrit le stock sous le quoi de la garde', () => {
-  const [r] = regenerations({ ...scanTout(), folioSrc: [{ fichier: 'src/neuf.ts', ref: 'LDB p.1' }] })
+  const [r] = regenerations({ ...auDepot((lecteur) => scanTout(undefined, undefined, undefined, lecteur)), folioSrc: [{ fichier: 'src/neuf.ts', ref: 'LDB p.1' }] })
   const { refus } = texteRegenere(r, { enPlace: null, lot: null, date: null })
   assert.match(refus ?? '', /src\/neuf\.ts/)
   const { texte } = texteRegenere(r, { enPlace: null, lot: '#1', date: '2026-01-01' })
@@ -737,8 +749,8 @@ const jouetFiche = (sigle) => [
 
 test('(#925) passe UNIQUE : une ligne fautive par classe, un seul scanTout, chaque classe est nourrie', () => {
   for (const sigle of SIGLES_COEUR) {
-    withTempSrcAndRawDir({ 'x.ts': JOUET_SRC }, { 'combat.md': jouetFiche(sigle) }, (srcDir, rawDir) => avecFolios((registre) => {
-    const passe = scanTout(srcDir, ['.ts', '.tsx', '.json'], rawDir, registre)
+    withTempSrcAndRawDir({ 'x.ts': JOUET_SRC }, { 'combat.md': jouetFiche(sigle) }, (srcDir, rawDir) => avecFolios((lecteur) => {
+    const passe = scanTout(srcDir, ['.ts', '.tsx', '.json'], rawDir, lecteur)
     const sites = (famille) => passe[famille].map((v) => `${v.fichier.split('/').pop()}:${v.row}`)
     const attendu = {
       graphy: ['x.ts:1'],
@@ -778,7 +790,7 @@ test('(#925) ce que rend une passe est GELÉ : un appelant ne peut pas écrire d
       assert.throws(() => premier.push({ fichier: 'x.ts', row: 99, text: 'intrus' }), TypeError)
       const second = scanGraphyViolations(srcDir, exts)
       assert.deepEqual(second.map((v) => `${v.row}`), premier.map((v) => `${v.row}`))
-      assert.equal(Object.isFrozen(scanTout(srcDir, exts, rawDir).chDot), true)
+      avecFolios((lecteur) => assert.equal(Object.isFrozen(scanTout(srcDir, exts, rawDir, lecteur).chDot), true))
     })
   }
 })

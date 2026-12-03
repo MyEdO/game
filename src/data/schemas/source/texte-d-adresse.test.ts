@@ -1,42 +1,27 @@
 // Tests du DÉCIDEUR DE TEXTE d'une adresse (#1887, lot 6a-2a) : les unités que le rendu produit
 // (`unitesDe`), la préparation d'un texte libre (`unitesDuTexte`), `aligner` et la décision de `judge`
 // (`scripts/source/derive-decoupes.mjs`). Les volets « dépôt » lisent les adresses stockées et le VRAI
-// `Source/` ; les forges et la composition des cas-limites lisent une fixture.
+// `Source/` par la porte (`violationsDesLivres`) ; les forges et les verdicts lisent une fixture ou le corpus forgé.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   type ChapitreParse, type DescRef, type Fragment, type Unite,
-  MIN_FRAGMENT, aligner, estErreur, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
+  MIN_FRAGMENT, aligner, estErreur, fichierDuChapitre, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
   resoudreAdresse, tablesOf, unitesDe, unitesDuBloc, unitesDuTexte,
 } from './decoupe.ts';
 import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { chapitresDe, lireChapitre } from '../../../../scripts/source/lecteur-fs.mjs';
+import type { LecteurDeLivres } from '../../../../scripts/source/lieux.mjs';
+import { CHAPITRE as CHAPITRE_FORGE, LIVRE as LIVRE_FORGE, corpusForge } from './corpusForge.testkit';
+import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - dérivation ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { PRESENTE_AU_LIVRE, judge, verifier } from '../../../../scripts/source/derive-decoupes.mjs';
+import { PRESENTE_AU_LIVRE, contenueNonProposee, judge, verifier } from '../../../../scripts/source/derive-decoupes.mjs';
 
-const RACINE = fileURLToPath(new URL('../../../../', import.meta.url));
-const LDB = 'livre-de-base';
-
-/** Entrée d'un dataset, lue au disque. */
-function entree(dataset: string, id: string): Record<string, unknown> {
-  const data = JSON.parse(readFileSync(join(RACINE, 'src', 'data', `${dataset}.json`), 'utf8')) as Record<string, unknown>[];
-  const e = data.find((x) => x.id === id);
-  if (!e) throw new Error(`${dataset}:${id} introuvable`);
-  return e;
-}
-
-/** Chapitres d'un livre, dans l'ordre. */
-const chapitresDuLivre = (book: string): string[] => chapitresDe(book);
-
-/** Chapitre stocké par une adresse. */
-const chapitreDe = (book: string, ch: string): ChapitreParse => {
-  const c = lireChapitre(book, ch);
-  if (!c) throw new Error(`chapitre introuvable : ${book} ch.${ch}`);
-  return c;
-};
+/** Le corpus forgé : `LIVRE_FORGE`, d'un seul chapitre de texte `CHAPITRE_FORGE`, lu par son lecteur. */
+const FORGE: LecteurDeLivres = corpusForge();
+const FORGE_PARSE = parseChapitre(CHAPITRE_FORGE);
+/** Le `md` du bloc `b` de la section de titre `titre` du chapitre forgé. */
+const blocForge = (titre: string, b: number): string => FORGE_PARSE.sections.find((s) => s.title === titre)!.blocks[b].md;
+/** `judge` sur une desc du livre forgé, lu par le corpus forgé. */
+const jugeForge = (desc: string) => judge({ source: { book: LIVRE_FORGE }, desc }, FORGE);
 
 /** Unités d'un fragment ; lève sur une erreur de résolution. */
 function unites(chapitre: ChapitreParse, frag: Fragment): Unite[] {
@@ -93,15 +78,15 @@ const ADRESSES = adressesDuDepot()
 
 describe('1. composition : le rendu est l’assemblage de ses unités, sa norme leur jointure', () => {
   it('sur chaque fragment et chaque adresse stockés', () => {
-    expect(ADRESSES.length).toBeGreaterThan(0);
-    for (const ref of ADRESSES) {
-      const c = chapitreDe(ref.book, ref.ch);
+    expect(violationsDesLivres((chapitres, refs) => refs.flatMap((ref) => {
+      const fichier = fichierDuChapitre(chapitres.map((x) => x.fichier), ref.ch);
+      const c = chapitres.find((x) => x.fichier === fichier)?.parse;
+      if (!c) return [`${ref.ch} : chapitre introuvable`];
       const res = resoudreAdresse(c, ref);
-      if (estErreur(res)) throw new Error(`${ref.book} ${ref.ch} : ${res.error}`);
-      const us = ref.parts.flatMap((p) => unites(c, p));
-      expect(normText(res.md), `${ref.book} ${ref.ch}`).toBe(normDe(us));
-      for (const p of ref.parts) expect(normText(assemble(unites(c, p)))).toBe(normDe(unites(c, p)));
-    }
+      if (estErreur(res)) return [`${ref.ch} : ${res.error}`];
+      const ecarts = normText(res.md) === normDe(ref.parts.flatMap((p) => unites(c, p))) ? [] : [`${ref.ch} : rendu ≠ jointure des unités`];
+      return [...ecarts, ...ref.parts.filter((p) => normText(assemble(unites(c, p))) !== normDe(unites(c, p))).map(() => `${ref.ch} : fragment ≠ assemblage`)];
+    }), { cites: ADRESSES })).toEqual([]);
   });
 
   it('sur la fixture : bannière, légende, cellule à `<br>`, ligne vide interne', () => {
@@ -141,27 +126,40 @@ describe('1. composition : le rendu est l’assemblage de ses unités, sa norme 
 
 describe('2. aller-retour : chaque fragment et chaque adresse stockés repassent par `judge`', () => {
   const ADOPTABLES = ['EXACT', 'EXACT-MULTI-SECTIONS', 'MONTAGE', 'CELLULE'];
-  /** Nombre de places du livre où ce texte se lit à l'identique (runs de blocs et cases). */
-  const placesDuLivre = (book: string, md: string): number => chapitresDuLivre(book).reduce((n, ch) => {
-    const c = chapitreDe(book, ch);
-    return n + findAllRuns(c, normText(md)).length + findCells(c, normText(md)).length;
-  }, 0);
   const cas = ADRESSES.flatMap((ref) => [ref, ...(ref.parts.length > 1 ? ref.parts.map((p) => ({ ...ref, parts: [p] })) : [])]);
+  const nom = (ref: DescRef) => `${ref.book} ${ref.ch} ${JSON.stringify(ref.parts.map((p) => (p.kind === 'blocs' ? `${p.sec}:${p.b0}-${p.b1}` : `${p.sec}:${p.row}×${p.col}`)))}`;
 
-  it.each(cas.map((ref) => [`${ref.book} ${ref.ch} ${JSON.stringify(ref.parts.map((p) => (p.kind === 'blocs' ? `${p.sec}:${p.b0}-${p.b1}` : `${p.sec}:${p.row}×${p.col}`)))}`, ref] as const))('%s', (_, ref) => {
-    const res = resoudreAdresse(chapitreDe(ref.book, ref.ch), ref);
-    if (estErreur(res)) throw new Error(`${res.error} : ${res.detail}`);
-    const j = judge({ source: { book: ref.book }, desc: res.md });
-    expect(ADOPTABLES).toContain(j.verdict);
-    expect(j.verification).toBeUndefined();
-    const rendu = resoudreAdresse(chapitreDe(j.ref.book, j.ref.ch), j.ref);
-    expect(!estErreur(rendu) && memeTexte(rendu.md, res.md)).toBe(true);
-    if (ref.parts.every((p) => {
-      const r = resoudreAdresse(chapitreDe(ref.book, ref.ch), { ...ref, parts: [p] });
-      return !estErreur(r) && placesDuLivre(ref.book, r.md) === 1;
-    })) {
-      expect({ ch: j.ref.ch, parts: j.ref.parts }).toEqual({ ch: ref.ch, parts: ref.parts });
-    }
+  /** Les écarts de l'aller-retour d'une adresse dans son livre, lu par `lecteur` ; `livre` : ses chapitres parsés. */
+  function ecartsDe(ref: DescRef, lecteur: LecteurDeLivres, livre: readonly ChapitreParse[]): string[] {
+    const chapitreDe = (ch: string): ChapitreParse | null => lecteur.lire(ref.book, ch);
+    /** Nombre de places du livre où ce texte se lit à l'identique (runs de blocs et cases). */
+    const placesDuLivre = (md: string): number => {
+      const norme = normText(md);
+      return livre.reduce((n, parse) => n + findAllRuns(parse, norme).length + findCells(parse, norme).length, 0);
+    };
+    const c = chapitreDe(ref.ch);
+    if (!c) return ['chapitre introuvable'];
+    const res = resoudreAdresse(c, ref);
+    if (estErreur(res)) return [`${res.error} : ${res.detail}`];
+    const j = judge({ source: { book: ref.book }, desc: res.md }, lecteur);
+    if (!ADOPTABLES.includes(j.verdict)) return [`verdict ${j.verdict}${j.reason ? ` (${j.reason})` : ''}`];
+    if (j.verification !== undefined) return [`verification : ${j.verification}`];
+    const cj = chapitreDe(j.ref.ch);
+    const rendu = cj ? resoudreAdresse(cj, j.ref) : null;
+    if (!rendu || estErreur(rendu) || !memeTexte(rendu.md, res.md)) return ['l’adresse jugée ne rend pas le texte'];
+    const unique = ref.parts.every((p) => {
+      const r = resoudreAdresse(c, { ...ref, parts: [p] });
+      return !estErreur(r) && placesDuLivre(r.md) === 1;
+    });
+    return unique && JSON.stringify({ ch: j.ref.ch, parts: j.ref.parts }) !== JSON.stringify({ ch: ref.ch, parts: ref.parts })
+      ? [`adresse jugée ${j.ref.ch} ≠ adresse stockée`] : [];
+  }
+
+  it('chaque adresse stockée, et chacun de ses fragments, se re-juge à l’identique dans son livre', () => {
+    expect(violationsDesLivres((chapitres, refs, lecteur) => {
+      const livre = chapitres.map((x) => x.parse);
+      return refs.flatMap((ref) => ecartsDe(ref, lecteur, livre).map((e) => `${nom(ref)} : ${e}`));
+    }, { cites: cas })).toEqual([]);
   });
 });
 
@@ -218,49 +216,56 @@ describe('4. forges : une adresse qui ne rend pas le texte porte sa `verificatio
   });
 });
 
-describe('Z1. sous-bloc : une partie stricte d’un bloc-table, reconstruite depuis le Source', () => {
-  it('le bloc-table adressé par `regles:surincantation-des-sorts-d-augure`, privé de sa dernière ligne, est un « sous-bloc »', () => {
-    const e = { ...entree('regles', 'surincantation-des-sorts-d-augure') };
-    const ref = e.descRef as DescRef;
-    const rendu = resoudreAdresse(lireChapitre(ref.book, ref.ch), ref);
-    if (estErreur(rendu)) throw new Error(rendu.detail);
-    delete e.descRef;
-    expect(judge({ ...e, desc: rendu.md.split('\n').slice(0, -1).join('\n') })).toEqual(SOUS_BLOC);
+describe('Z1. sous-bloc : une partie stricte d’un bloc-table, au corpus forgé', () => {
+  it('un bloc-table du livre forgé, privé de sa dernière ligne, est un « sous-bloc »', () => {
+    const table = blocForge('Localisation', 2);
+    expect(table.startsWith('|')).toBe(true);
+    expect(jugeForge(table.split('\n').slice(0, -1).join('\n'))).toEqual(SOUS_BLOC);
   });
 });
 
-describe('5-6. verdicts du dépôt', () => {
-  it.each(['saltimbanque', 'chansonnier', 'ratisseur-de-plages'])('`careers:%s` reste un MONTAGE', (id) => {
-    const j = judge(entree('careers', id));
+describe('5-6. verdicts au corpus forgé : deux blocs disjoints d’un chapitre font un MONTAGE', () => {
+  it.each([
+    ['Peur', 0, 'Terreur', 0],
+    ['Peur', 0, 'Armures', 0],
+    ['Peur', 1, 'Localisation', 0],
+  ] as const)('`%s` %i + `%s` %i : MONTAGE', (t1, b1, t2, b2) => {
+    const j = jugeForge(`${blocForge(t1, b1)}\n\n${blocForge(t2, b2)}`);
     expect(j.verdict).toBe('MONTAGE');
+    expect(j.ref.parts).toHaveLength(2);
     expect(j.verification).toBeUndefined();
+  });
+
+  it('une desc à cheval sur deux paragraphes contigus, qu’aucun chercheur ne propose, a un LIEU de deux blocs', () => {
+    const [p1, p2] = [blocForge('Peur', 0), blocForge('Peur', 1)];
+    const desc = `${p1.slice(p1.length / 2)}\n\n${p2.slice(0, p2.length / 2)}`;
+    expect(jugeForge(desc)).toEqual({ verdict: 'ECHEC', reason: contenueNonProposee(2) });
   });
 });
 
 describe('8. plancher de « sous-bloc » : `MIN_FRAGMENT` caractères au moins', () => {
-  const MALEPIERRE = String(entree('trappings', 'malepierre-brute').desc);
+  const BLOC = normText(blocForge('Terreur', 0));
+  /** Une partie stricte du bloc, de norme `n` caractères. */
+  const partie = (n: number) => [0, 1, 2, 3, 4].map((k) => BLOC.slice(k, k + n)).find((t) => normText(t).length === n) ?? '';
 
-  it('`malepierre-brute` (`MIN_FRAGMENT` caractères, incluse dans un bloc) : « sous-bloc »', () => {
-    expect(normText(MALEPIERRE)).toHaveLength(MIN_FRAGMENT);
-    expect(judge(entree('trappings', 'malepierre-brute'))).toEqual(SOUS_BLOC);
+  it('une partie stricte d’un bloc de `MIN_FRAGMENT` caractères : « sous-bloc »', () => {
+    expect(normText(partie(MIN_FRAGMENT))).toHaveLength(MIN_FRAGMENT);
+    expect(jugeForge(partie(MIN_FRAGMENT))).toEqual(SOUS_BLOC);
   });
 
   it('un caractère de moins, inclus dans un bloc : pas « sous-bloc », et sans orpheline (B3)', () => {
-    const cible = normText(MALEPIERRE);
-    const court = [0, 1, 2, 3, 4].map((k) => cible.slice(k, k + MIN_FRAGMENT - 1))
-      .find((t) => normText(t).length === MIN_FRAGMENT - 1) ?? '';
-    expect(normText(court)).toHaveLength(MIN_FRAGMENT - 1);
-    expect(judge({ source: { book: LDB }, desc: court }).reason).toBe(PRESENTE_AU_LIVRE);
+    expect(normText(partie(MIN_FRAGMENT - 1))).toHaveLength(MIN_FRAGMENT - 1);
+    expect(jugeForge(partie(MIN_FRAGMENT - 1)).reason).toBe(PRESENTE_AU_LIVRE);
   });
 });
 
 describe('9. unités vides', () => {
   it('une desc sans unité de contenu est vide', () => {
-    expect(judge({ source: { book: LDB }, desc: '**' })).toEqual({ verdict: 'ECHEC', reason: 'desc-vide' });
+    expect(jugeForge('**')).toEqual({ verdict: 'ECHEC', reason: 'desc-vide' });
   });
 
   it('la raison cite le paragraphe absent, jamais une unité vide', () => {
-    const j = judge({ source: { book: LDB }, desc: '***\n\nCe paragraphe zqxw ne figure dans aucun livre du dépôt.' });
+    const j = jugeForge('***\n\nCe paragraphe zqxw ne figure dans aucun livre du dépôt.');
     expect(j).toEqual({ verdict: 'ECHEC', reason: 'introuvable: « ce paragraphe zqxw ne figure dans aucun livre du dépôt. »' });
   });
 });

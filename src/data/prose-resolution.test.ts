@@ -3,8 +3,7 @@ import { describe, it, expect } from 'vitest';
 // sonde de matérialisation et l'outil de réparation prennent au même endroit — un second walk local
 // ici et le périmètre des trois divergerait en silence.
 import { RACINES_PAR_DEFAUT, adressesDuDepot, fichiersJsonDe } from '../../scripts/source/adresses.mjs';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { cheminChapitre } from '../../scripts/source/lecteur-fs.mjs';
+import { violationsDesAdresses } from '../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { resoudreProse } from '../../scripts/source/resoudre.mjs';
 import {
@@ -97,19 +96,12 @@ function texteResolu(noeud: unknown, lecteur?: Lecteur): string | null {
   }
 }
 
-/** Préfixe NUMÉRIQUE du fichier de chapitre qu'une adresse résout au disque, ou `null` quand elle
- *  n'en résout aucun (le volet A nomme déjà ce cas). La résolution, elle, compare des ENTIERS :
- *  c'est précisément pourquoi la GRAPHIE doit être jugée à part. */
-function prefixeResolu(ref: { book: string; ch: string } | undefined): string | null {
-  if (!ref) return null;
-  const chemin = cheminChapitre(ref.book, ref.ch) as string | null;
-  return chemin ? graphieDuFichier(chemin.split(/[\\/]/).pop() ?? '') : null;
-}
-
-/** Le `ch` d'une adresse est-il EXACTEMENT la graphie du fichier qu'elle résout ? C'est le FILTRE du
- *  volet F. Une adresse qui ne résout AUCUN fichier-chapitre (`'00'`, qui désigne l'index, ou un
- *  numéro absent) n'a pas de graphie juste : elle est fautive ici aussi, et le volet A dit sa cause. */
-const graphieFautive = (ref: { book: string; ch: string }): boolean => prefixeResolu(ref) !== ref.ch;
+/** Le `ch` d'une adresse est-il EXACTEMENT la graphie du fichier qu'elle résout (`resolu`, rendu par la porte) ?
+ *  C'est le FILTRE du volet F. La résolution compare des ENTIERS : c'est précisément pourquoi la GRAPHIE se juge à
+ *  part. Une adresse qui ne résout AUCUN fichier-chapitre (`'00'`, qui désigne l'index, ou un numéro absent) n'a
+ *  pas de graphie juste : elle est fautive ici aussi, et le volet A dit sa cause. */
+const graphieFautive = ({ ch, fichier }: { ch: string; fichier: string | null }): boolean =>
+  fichier === null || graphieDuFichier(fichier) !== ch;
 
 /** Les trois volets, par le CODE que le résolveur rend — un code de plus sans volet est une omission
  *  visible (il tombe dans `A`, le volet de la résolution elle-même). */
@@ -117,12 +109,14 @@ const CODES_B = new Set(['empreinte-divergente']);
 const CODES_D = new Set(['fragment-trop-court', 'fragment-ambigu', 'fragments-chevauchants', 'fragments-contigus', 'montage-hors-plafond']);
 
 const ADRESSES: AdresseVue[] = adressesDuDepot();
-const ECHECS = ADRESSES.map((a) => ({ ...a, echec: echecDe(a.noeud) }));
+/** Chaque adresse que le `Source/` ne résout pas, par la porte (#5573) : son code et son message. */
+const ECHECS =
+  violationsDesAdresses(({ erreur }) => (erreur ? [erreur] : []));
 const chapitres = new Set(ADRESSES.map((a) => `${a.noeud.descRef?.book}|${a.noeud.descRef?.ch}`));
 
 const lignes = (volet: (code: string) => boolean): string[] =>
-  ECHECS.filter((e) => e.echec && volet(e.echec.code))
-    .map((e) => `${e.fichier}:${e.id} → ${e.echec!.message}`)
+  ECHECS.filter((e) => volet(e.violation.split(' : ')[0]))
+    .map((e) => `${e.fichier}:${e.id} → ${e.violation}`)
     .sort();
 
 describe('résolution de la prose ADRESSÉE — toute `descRef` rend son texte, aujourd’hui (#1389)', () => {
@@ -169,9 +163,9 @@ describe('résolution de la prose ADRESSÉE — toute `descRef` rend son texte, 
   });
 
   it('E — le texte RÉSOLU ne porte aucune balise HTML (règle 5)', () => {
-    const rouges = ADRESSES.map((a) => ({ a, md: texteResolu(a.noeud) }))
-      .filter((r) => r.md != null && HTML_TAG.test(r.md))
-      .map((r) => `${r.a.fichier}:${r.a.id} → ${HTML_TAG.exec(r.md!)?.[0]}`)
+    const rouges = violationsDesAdresses(({ prose }) =>
+      (prose && 'md' in prose && HTML_TAG.test(prose.md) ? [HTML_TAG.exec(prose.md)?.[0]] : []))
+      .map((r) => `${r.fichier}:${r.id} → ${r.violation}`)
       .sort();
     // EFFET RÉEL À LA LIVRAISON (#1384 B2) : ZÉRO rouge — et la porte par laquelle un `<br>` pouvait
     // entrer est désormais FERMÉE PAR LA LIB : une cellule résolue rend le saut de ligne IMPRIMÉ
@@ -186,11 +180,9 @@ describe('résolution de la prose ADRESSÉE — toute `descRef` rend son texte, 
   });
 
   it('F — la GRAPHIE du `ch` est EXACTEMENT le préfixe du fichier résolu', () => {
-    // La population est réelle : sans adresse, ce volet ne jugerait rien (le volet PÉRIMÈTRE imprime
-    // le compte, celui-ci refuse de passer au vert sur le vide).
-    expect(ADRESSES.length, 'aucune adresse en donnée : le volet F ne juge rien').toBeGreaterThan(0);
-    const rouges = ADRESSES.filter((a) => a.noeud.descRef && graphieFautive(a.noeud.descRef))
-      .map((a) => `${a.fichier}:${a.id} → ch=« ${a.noeud.descRef!.ch} », fichier « ${prefixeResolu(a.noeud.descRef)} - … »`)
+    const rouges = violationsDesAdresses(({ resolu }) =>
+      (graphieFautive(resolu) ? [`ch=« ${resolu.ch} », fichier « ${resolu.fichier ?? 'aucun'} »`] : []))
+      .map((r) => `${r.fichier}:${r.id} → ${r.violation}`)
       .sort();
     expect(
       rouges,
@@ -201,16 +193,15 @@ describe('résolution de la prose ADRESSÉE — toute `descRef` rend son texte, 
   });
 
   it('F MORD : par son FILTRE RÉEL — `021`, `7` et `00` fautifs, la graphie du dossier seule passe', () => {
-    const ref = ADRESSES[0].noeud.descRef!;
     // La résolution compare des ENTIERS : `021` rend le MÊME fichier que `21`, et c'est bien la
     // GRAPHIE, elle seule, que ce volet refuse.
-    expect(prefixeResolu({ ...ref, ch: `0${ref.ch}` })).toBe(ref.ch);
-    expect(graphieFautive({ ...ref, ch: `0${ref.ch}` })).toBe(true);
+    expect(graphieFautive({ ch: '021', fichier: '21 - Combat.md' })).toBe(true);
     // Une graphie à UN chiffre ne peut être le préfixe d'aucun fichier (la largeur minimale est 2).
-    expect(graphieFautive({ ...ref, ch: '7' })).toBe(true);
+    expect(graphieFautive({ ch: '7', fichier: '07 - Talents.md' })).toBe(true);
     // `00` désigne l'index, qui n'est pas un chapitre : il ne résout rien, donc rien de juste.
-    expect(graphieFautive({ ...ref, ch: '00' })).toBe(true);
-    expect(graphieFautive(ref)).toBe(false);
+    expect(graphieFautive({ ch: '00', fichier: null })).toBe(true);
+    expect(graphieFautive({ ch: '21', fichier: '21 - Combat.md' })).toBe(false);
+    expect(graphieFautive({ ch: '021', fichier: '021 - Skills.md' })).toBe(false);
   });
 });
 

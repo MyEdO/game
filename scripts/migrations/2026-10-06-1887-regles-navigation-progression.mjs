@@ -44,8 +44,9 @@ export const ADRESSES = Object.freeze({
 /**
  * Migre le TEXTE d'un `regles.json` par la table de ce fichier ; sur panne, le texte rendu est l'entrée intacte.
  * @param {string} brut
+ * @param {import('../source/lieux.mjs').LecteurDeLivres} [lecteur] le lecteur du Source des preuves : le disque par défaut
  */
-export const migrer = (brut) => migrerParAdressesFigees(brut, ADRESSES, FICHIER);
+export const migrer = (brut, lecteur) => migrerParAdressesFigees(brut, ADRESSES, FICHIER, lecteur);
 
 if (import.meta.main) {
   const cible = path.join(ROOT, FICHIER);

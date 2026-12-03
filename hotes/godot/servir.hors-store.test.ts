@@ -11,7 +11,7 @@
  * `GET depot/<id>` rend un projet manuscrit, prose matérialisée ;
  * `PUT depot/<id>` écrit à sa place un texte en forme dépôt de ce projet, et refuse tout autre texte sans rien écrire ;
  * `GET source/manifest.json` et `GET source/<livre>/<NNN>.md` rendent l'index des chapitres et le texte d'un chapitre du
- * `Source/` de ce dépôt-ci (#3606 M2g), 404 sans dépôt, export statique ou non.
+ * corpus servi, ici le corpus forgé (`corpusForge`) (#3606 M2g), 404 sans dépôt, export statique ou non.
  * `PUT donnees/<fichier>` écrit un fichier de l'atelier du Compendium (#4020, section « Compendium ») : seulement l'un de
  * ses fichiers, en forme dépôt, sur le disque tel que l'export l'a lu (`If-Match`, l'empreinte `hash32` de son texte).
  * Sans export (le pont vivant, `vivant.mjs`), seuls `modeles/`, `depot/` et `source/` répondent.
@@ -29,8 +29,7 @@ import { deposerLesModeles, LISTAGE } from './listage.mjs';
 import { dossierDesProjetsLivres, estManuscrit } from '../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { cheminDuDepot } from '../../scripts/source/adresses.mjs';
-import { ACTIVITIES, books } from '../../src/data';
+import { CH, CHAPITRE, LIVRE, adresseForgee, corpusForge } from '../../src/data/schemas/source/corpusForge.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
 import { hash32 } from '../../src/lib/hash';
 
@@ -161,13 +160,15 @@ describe('servir', () => {
 describe('servir, le dépôt', () => {
   const depot = join(racine, 'depot');
   const corpus = dossierDesProjetsLivres(depot);
-  /** Deux projets bâtis du paquet de test du commun : un manuscrit, dont un preset porte une prose adressée (l'adresse
-   *  d'une Activité du catalogue), et un généré, que son `generate.mjs` voisin désigne (`estManuscrit`). */
+  /** Deux projets bâtis du paquet de test du commun : un manuscrit, dont un preset porte une prose adressée (une adresse
+   *  du corpus forgé que le serveur reçoit), et un généré, que son `generate.mjs` voisin désigne (`estManuscrit`). */
   const [manuscrit, genere] = ['un-jeu/manuscrit/manuscrit-projet.json', 'un-jeu/genere/genere-projet.json'];
-  const adresse = ACTIVITIES.find((a) => a.descRef)!.descRef;
+  const forge = corpusForge();
   const [pnj, ...autres] = paquetDeTest.narratif.presetsPnj;
+  const avecAdresse = (id: string, descRef: unknown) =>
+    ({ ...paquetDeTest, id, narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef } }, ...autres] } });
   const projets = {
-    [manuscrit]: { ...paquetDeTest, id: 'manuscrit-de-test', narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef: adresse } }, ...autres] } },
+    [manuscrit]: avecAdresse('manuscrit-de-test', adresseForgee('Terreur')),
     [genere]: { ...paquetDeTest, id: 'genere-de-test' },
   };
   const idDe = (rel: string) => (JSON.parse(readFileSync(join(corpus, rel), 'utf8')) as { id: string }).id;
@@ -182,7 +183,7 @@ describe('servir, le dépôt', () => {
     }
     writeFileSync(join(corpus, dirname(genere), 'generate.mjs'), '');
     expect([manuscrit, genere].map((rel) => estManuscrit(rel, depot))).toEqual([true, false]);
-    const s = await servir({ web, modeles, depot });
+    const s = await servir({ web, modeles, depot, corpus: forge });
     serveurs.push(s);
     url = s.url;
     id = idDe(manuscrit);
@@ -191,9 +192,22 @@ describe('servir, le dépôt', () => {
   it('GET rend le projet manuscrit, prose matérialisée, en no-store ; un projet généré, un id inconnu reçoivent 404', async () => {
     const r = await fetch(`${url}depot/${id}`);
     expect([r.status, r.headers.get('cache-control')]).toEqual([200, 'no-store']);
-    expect(await r.json()).toEqual(lireProjetLivre(manuscrit, depot));
+    expect(await r.json()).toEqual(lireProjetLivre(manuscrit, depot, forge));
     expect((await fetch(`${url}depot/${idDe(genere)}`)).status).toBe(404);
     expect((await fetch(`${url}depot/nulle-part`)).status).toBe(404);
+  });
+
+  it('GET d’un projet dont la matérialisation lève rend 500 et sa raison, sans attendre', async () => {
+    const ailleurs = join(racine, 'depot-divergent');
+    const rel = 'un-jeu/divergent/divergent-projet.json';
+    const adresse = adresseForgee('Terreur');
+    const projet = avecAdresse('divergent-de-test', { ...adresse, parts: [{ ...adresse.parts[0], sum: '0000000000000000' }] });
+    mkdirSync(dirname(join(dossierDesProjetsLivres(ailleurs), rel)), { recursive: true });
+    writeFileSync(join(dossierDesProjetsLivres(ailleurs), rel), JSON.stringify(projet));
+    const s = await servir({ modeles, depot: ailleurs, corpus: forge });
+    serveurs.push(s);
+    const r = await fetch(`${s.url}depot/divergent-de-test`, { signal: AbortSignal.timeout(5000) });
+    expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('empreinte-divergente')]);
   });
 
   it('GET depot/ rend les ids des seuls projets manuscrits, en no-store ; une autre méthode reçoit 405', async () => {
@@ -203,7 +217,7 @@ describe('servir, le dépôt', () => {
   });
 
   it('sans export, seuls modeles/ et depot/ répondent, le reste reçoit 404', async () => {
-    const s = await servir({ modeles, depot });
+    const s = await servir({ modeles, depot, corpus: forge });
     serveurs.push(s);
     const statuts = await Promise.all([`modeles/${LISTAGE}`, 'modeles/epee.glb', `depot/${id}`, 'index.html', ''].map(async (c) => (await fetch(`${s.url}${c}`)).status));
     expect(statuts).toEqual([200, 200, 200, 404, 404]);
@@ -214,14 +228,14 @@ describe('servir, le dépôt', () => {
     expect([(await fetch(`${sans}depot/${id}`)).status, (await fetch(`${sans}depot/`)).status]).toEqual([404, 404]);
   });
 
-  it('source/ sert l’index des chapitres et le texte d’un chapitre du Source/ de ce dépôt ; un chapitre absent reçoit 404', async () => {
+  it('source/ sert l’index des chapitres et le texte d’un chapitre du corpus servi ; un chapitre absent reçoit 404', async () => {
     const manifeste = await fetch(`${url}source/manifest.json`);
     expect(manifeste.status).toBe(200);
-    const [premier] = (await manifeste.json() as Record<string, { chapitres: { ch: string; fichier: string }[] }>)['livre-de-base'].chapitres;
-    const chapitre = await fetch(`${url}source/livre-de-base/${premier.ch}.md`);
-    const dir = books.find((b) => b.id === 'livre-de-base')!.dir!;
-    expect([chapitre.status, await chapitre.text()]).toEqual([200, readFileSync(cheminDuDepot(join(dir, premier.fichier)), 'utf8').replace(/\r\n?/g, '\n')]);
-    expect((await fetch(`${url}source/livre-de-base/999.md`)).status).toBe(404);
+    const [premier] = (await manifeste.json() as Record<string, { chapitres: { ch: string }[] }>)[LIVRE].chapitres;
+    expect(premier.ch).toBe(CH);
+    const chapitre = await fetch(`${url}source/${LIVRE}/${CH}.md`);
+    expect([chapitre.status, await chapitre.text()]).toEqual([200, CHAPITRE]);
+    expect((await fetch(`${url}source/${LIVRE}/999.md`)).status).toBe(404);
   });
 
   it('sans dépôt, source/ n’est pas servi, que l’export soit statique ou non', async () => {
@@ -241,7 +255,7 @@ describe('servir, le dépôt', () => {
   it.each([
     ['du texte illisible', () => '{', /^JSON illisible$/],
     ['un autre projet', () => disque().replace(`"id": "${id}"`, '"id": "autre"'), /^le projet autre au lieu de /],
-    ['la prose matérialisée', () => JSON.stringify(lireProjetLivre(manuscrit, depot)), /descRef/],
+    ['la prose matérialisée', () => JSON.stringify(lireProjetLivre(manuscrit, depot, forge)), /descRef/],
   ])('PUT refuse %s en 422, sans rien écrire', async (_, texte, raison) => {
     const avant = disque();
     const r = await fetch(`${url}depot/${id}`, { method: 'PUT', body: texte() });
@@ -251,6 +265,18 @@ describe('servir, le dépôt', () => {
 
   it('une autre méthode reçoit 405', async () => {
     expect((await fetch(`${url}depot/${id}`, { method: 'DELETE' })).status).toBe(405);
+  });
+
+  it('source/ dont le corpus lève à la lecture rend 500 et sa raison, sans attendre, et le serveur sert la suivante', async () => {
+    const perdu = corpusForge();
+    rmSync(perdu.chemin(LIVRE, CH)!);
+    const s = await servir({ modeles, depot, corpus: perdu });
+    serveurs.push(s);
+    for (const route of ['source/manifest.json', `source/${LIVRE}/${CH}.md`]) {
+      const r = await fetch(`${s.url}${route}`, { signal: AbortSignal.timeout(5000) });
+      expect([r.status, await r.text()], route).toEqual([500, expect.stringContaining('ENOENT')]);
+    }
+    expect((await fetch(`${s.url}depot/`, { signal: AbortSignal.timeout(5000) })).status).toBe(200);
   });
 });
 
@@ -264,8 +290,9 @@ describe('servir, les données du Compendium (#4020)', () => {
   beforeAll(async () => {
     mkdirSync(join(depot, 'src/data/schemas'), { recursive: true });
     cpSync(LISTE, join(depot, LISTE));
-    cpSync(join('src/data', FICHIER), join(depot, 'src/data', FICHIER));
-    const s = await servir({ web, modeles, depot });
+    // Un fichier de l'atelier dont une entrée adresse sa prose dans le corpus forgé que le serveur reçoit.
+    writeFileSync(join(depot, 'src/data', FICHIER), `${JSON.stringify([{ id: 'terreur', descRef: adresseForgee('Terreur') }], null, 2)}\n`);
+    const s = await servir({ web, modeles, depot, corpus: corpusForge() });
     serveurs.push(s);
     url = s.url;
   });
@@ -290,6 +317,21 @@ describe('servir, les données du Compendium (#4020)', () => {
     const r = await ecrire('{');
     expect([r.status, await r.text()]).toEqual([422, 'JSON illisible']);
     expect(disque()).toBe(avant);
+  });
+
+  it('PUT refuse en 422 une adresse de prose qui ne se résout pas dans le corpus servi, sans rien écrire', async () => {
+    const avant = disque();
+    const adresse = adresseForgee('Terreur');
+    const r = await ecrire(JSON.stringify([{ id: 'terreur', descRef: { ...adresse, parts: [{ ...adresse.parts[0], sec: 'section-absente' }] } }]));
+    expect([r.status, await r.text()]).toEqual([422, 'section-inconnue : [0]']);
+    expect(disque()).toBe(avant);
+  });
+
+  it('un dépôt sans la liste des fichiers de l’atelier rend 500 et sa raison, sans attendre', async () => {
+    const s = await servir({ modeles, depot: join(racine, 'sans-atelier') });
+    serveurs.push(s);
+    const r = await fetch(`${s.url}donnees/${FICHIER}`, { method: 'PUT', body: '{}', signal: AbortSignal.timeout(5000) });
+    expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('ENOENT')]);
   });
 
   it('un fichier hors de l’atelier reçoit 404, une autre méthode 405, et sans dépôt donnees/ n’est pas servi', async () => {

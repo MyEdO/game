@@ -1,6 +1,6 @@
 // Garde de cohérence des lignes citées par l'Atlas RAW (#454, défaut C).
 // Pour chaque réf `<ABRÉV> NN l.X[-Y|+n…]` de docs/raw/*.md, résout le fichier-chapitre
-// (`chapterFile`, _lib.mjs) et vérifie que la borne haute de la plage ne dépasse pas le nombre
+// (`texteDuChapitre`, _lib.mjs, au lecteur reçu) et vérifie que la borne haute de la plage ne dépasse pas le nombre
 // de lignes du fichier. Un livre/chapitre INTROUVABLE n'est pas le sujet ici (Sens A de
 // reconcile.mjs) — seul un chapitre TROUVÉ dont la ligne est HORS BORNE est une réf morte.
 // Cliquet NOMINATIF PAR SITE (`scripts/raw/dead-refs-stock.json`, écart `ecartDuVolet` de
@@ -12,8 +12,9 @@
 // Re-run : node scripts/raw/check-refs.mjs
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { refRe, borneHaute, chapterFile, bookOf, readText } from './_lib.mjs'
-import { pagesDeLAtlasRendues } from './build-catalogs.mjs'
+import { refRe, borneHaute, texteDuChapitre, bookOf } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
+import { cataloguesRendus, pagesDeLAtlasRendues } from './build-catalogs.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -41,23 +42,22 @@ function* refsInLine(ln) {
   }
 }
 
-const lineCountCache = new Map()
-function lineCount(path) {
-  if (!lineCountCache.has(path)) lineCountCache.set(path, readText(path).split('\n').length)
-  return lineCountCache.get(path)
-}
-
-/** Parcourt `rawDir` (docs/raw par défaut) et retourne les réfs mortes : `{ fichier, row, ref, hi, chapterLines, file }`. */
-export function scanDeadRefs(rawDir = RAWDIR, classes = CLASSES, catalogues) {
+/** Parcourt `rawDir` (docs/raw par défaut) et retourne les réfs mortes : `{ fichier, row, ref, hi, chapterLines, file }`.
+ *  Le Source se lit au lecteur `lecteur` (`texteDuChapitre`, et les catalogues rendus sans `catalogues` reçus) : celui
+ *  du disque par défaut, celui de la porte sous test. */
+export function scanDeadRefs(rawDir = RAWDIR, classes = CLASSES, catalogues, lecteur = LECTEUR_DU_DISQUE) {
   const dead = []
-  for (const { relatif: doc, texte } of pagesDeLAtlasRendues(rawDir, { classes }, catalogues)) {
+  const compte = new Map() // chapitre lu (objet mémoïsé par lecteur) -> nombre de lignes
+  const rendus = catalogues ?? (() => cataloguesRendus(lecteur))
+  for (const { relatif: doc, texte } of pagesDeLAtlasRendues(rawDir, { classes }, rendus)) {
     const lines = texte.split('\n')
     lines.forEach((ln, i) => {
       for (const { abbr, nn, hi } of refsInLine(ln)) {
-        const cf = chapterFile(abbr, nn)
-        if (!cf) continue // livre/chapitre introuvable : hors sujet (Sens A de reconcile.mjs)
-        const chapterLines = lineCount(cf.path)
-        if (hi > chapterLines) dead.push({ fichier: `${rawDir}/${doc}`, row: i + 1, ref: `${abbr} ${Number(nn)}`, hi, chapterLines, file: cf.file })
+        const lu = texteDuChapitre(abbr, nn, lecteur)
+        if (!lu) continue // livre/chapitre introuvable : hors sujet (Sens A de reconcile.mjs)
+        if (!compte.has(lu)) compte.set(lu, lu.texte.split('\n').length)
+        const chapterLines = compte.get(lu)
+        if (hi > chapterLines) dead.push({ fichier: `${rawDir}/${doc}`, row: i + 1, ref: `${abbr} ${Number(nn)}`, hi, chapterLines, file: lu.fichier })
       }
     })
   }

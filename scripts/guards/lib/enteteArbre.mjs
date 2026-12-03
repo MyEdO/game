@@ -11,11 +11,11 @@ import { depotDe, etatDeLArbre, journalDe, shaDe } from './gitPorte.mjs'
 /** Les trois QUESTIONS du filigrane au dépôt de `racine` : le nombre de fichiers non committés
  *  (`etatDeLArbre`), le sha court de HEAD (`shaDe`) et le sujet de son commit (`journalDe`), `null`
  *  si git ne le rend pas. Une INDISPONIBILITÉ JETTE avec sa raison — `enteteArbre` en fait sa ligne
- *  dégradée.
- *  @param {string} racine
+ *  dégradée. `porte` : la passe de l'appelant, que l'arbre se compte ENTIER (`depotDe(cwd, { porte })`).
+ *  @param {string} racine @param {import('./serrureDesProjets.mjs').PasseDesProjets} [porte]
  *  @returns {{ sales: () => number, sha: () => string | null, sujet: () => string | null }} */
-export function lectureDeLArbre(racine) {
-  const depot = depotDe(racine)
+export function lectureDeLArbre(racine, porte) {
+  const depot = depotDe(racine, { porte })
   return {
     sales: () => etatDeLArbre(depot).length,
     sha: () => shaDe(depot, 'HEAD', { court: true }),

@@ -1,12 +1,13 @@
 // SONDE des TITRES (#1739) sur le CRB RÉEL ; les formes forgées : `scripts/raw/sonde-titres.test.mjs`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { boitesDuPdf, classer, regenerations } from '../../raw/sonde-titres.mjs'
+import { boitesDuPdf, classer, mesurerTitres, regenerations } from '../../raw/sonde-titres.mjs'
 import { reparerLivre } from '../../raw/reparer-titres.mjs'
-import { decoupeDe, gabaritTitreDe, livreExtraitDe, nomsDeLaListe, pdfDe, readText } from '../../raw/_lib.mjs'
+import { decoupeDe, gabaritTitreDe, livreExtraitDe, nomsDeLaListe, pdfDe } from '../../raw/_lib.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../../guards/lib/stockDeSites.mjs'
 import { lignes } from '../../raw/lib/colonnes.mjs'
 import { gitDeLArbreReel, resultatDeLArbreReel } from '../../test/gitDeBanc.mjs'
+import { violationsDuLecteur } from '../../source/porteDuSource.mjs'
 
 /** Le PDF du CRB, ou `null` là où il n'est pas (aucun dépôt ne suit un PDF : la CI ne l'a pas). */
 const PDF_CRB = (() => { try { return pdfDe('core-rulebook-5e') } catch { return null } })()
@@ -17,7 +18,7 @@ let boitesCrb = null
 const boitesDuCrb = () => (boitesCrb ??= boitesDuPdf('core-rulebook-5e'))
 
 test('#1820 stock COMMITTÉ de la sonde (CRB) : chaque site émis hors `colonne` y a son entrée, aucune entrée n’est soldée', (t) => {
-  for (const r of regenerations()) {
+  for (const r of regenerations(violationsDuLecteur((lecteur) => [mesurerTitres(lecteur)])[0])) {
     if (r.manque.length > 0) {
       t.skip(r.manque.join(' ; '))
       return
@@ -35,9 +36,10 @@ test('#1739 la RÉPARATION ne contredit pas la SONDE : rejouée depuis les `.md`
   const id = 'core-rulebook-5e'
   const dir = String(livreExtraitDe(id).dir).split('\\').join('/').replace(/\/$/, '')
   const liste = decoupeDe(id)
+  const enPlace = violationsDuLecteur((lecteur) => [new Map(lecteur.textes(id).map(({ fichier, texte }) => [fichier, texte]))], { cites: [{ book: id }] })[0]
   const texte = (nom) => (/^10[568] /.test(nom)
     ? gitDeLArbreReel(undefined)('show', `${AVANT_AF2A}:${dir}/${nom}`)
-    : readText(`${dir}/${nom}`))
+    : enPlace.get(nom))
   const textes = new Map(nomsDeLaListe(liste).map((nom) => [nom.slice(0, 3), texte(nom)]))
   const fichiers = nomsDeLaListe(liste).map((nom, i) => ({ nom, page: liste[i].page, pageFin: liste[i].pageFin, lignes: textes.get(nom.slice(0, 3)).split('\n') }))
   const pages = boitesDuCrb().map((p) => ({ page: p.page, lignes: lignes(p.boites), cercles: p.cercles ?? [] }))

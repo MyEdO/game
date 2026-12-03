@@ -3,8 +3,9 @@
 // Caractéristique du niveau de Carrière qui l'ouvre ; sa FORME au `Source/` est définie par
 // `scripts/raw/lib/schema-de-progression.mjs`, que ce module consomme (`estSchemaDeProgression`,
 // `defautDeSchema`, `lireEnTetes`, `niveauDeCellule`) sans en rien redéfinir. Les tables se lisent par le
-// parseur (`parseChapitre`, `tablesOf`, `src/data/schemas/source/decoupe.ts`) sur les chapitres que sert
-// `scripts/source/lecteur-fs.mjs`.
+// parseur (`parseChapitre`, `tablesOf`, `src/data/schemas/source/decoupe.ts`) sur les chapitres que sert le
+// lecteur reçu (`chapitresDuLecteur`, `scripts/source/lieux.mjs`) : celui du disque par défaut, celui de la porte
+// du Source sous test (`violationsDuLecteur`, `scripts/source/porteDuSource.mjs`).
 //
 // LIVRES : tout livre extrait du registre (`books.json`, `estLivreExtrait`) dont un chapitre porte une
 // table de schéma — la liste se MESURE à chaque exécution (`livres`), aucun livre n'est nommé ici (#1825).
@@ -37,7 +38,7 @@ import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs'
-import { chapitresParses, cheminChapitre, chapitresDe } from '../../source/lecteur-fs.mjs'
+import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../../source/lieux.mjs'
 import { tablesOf } from '../../../src/data/schemas/source/decoupe.ts'
 import {
   EN_TETES_DE_SCHEMA, defautDeSchema, estSchemaDeProgression, lireEnTetes, niveauDeCellule,
@@ -151,23 +152,27 @@ export function schemasDuChapitre(chapitre, { book, fichier }) {
   return out
 }
 
-/** @type {{ livres: string[], schemas: import('./progressionSchemas.d.mts').SchemaDuSource[] } | null} */
-let lu = null
+/** Les schémas lus, par lecteur : un lecteur n'en sert jamais un autre.
+ *  @type {WeakMap<object, { livres: string[], schemas: import('./progressionSchemas.d.mts').SchemaDuSource[] }>} */
+const lus = new WeakMap()
 
-/** Les schémas de progression de tous les livres extraits du registre, lus une fois par processus. */
-export function schemasDuSource() {
-  if (lu) return lu
+/** Les schémas de progression de tous les livres extraits du registre, lus au lecteur `lecteur` (`chapitresDuLecteur`),
+ *  une fois par lecteur ; le fichier de chaque table, relatif au dépôt en séparateurs `/`, se compose du `dir` du registre.
+ *  @param {Parameters<typeof chapitresDuLecteur>[1]} [lecteur] */
+export function schemasDuSource(lecteur = LECTEUR_DU_DISQUE) {
+  const memo = lus.get(lecteur)
+  if (memo) return memo
   const schemas = []
   const livres = []
-  for (const { id } of REGISTRE_LIVRES.filter(estLivreExtrait)) {
-    const chapitres = chapitresDe(id)
-    const duLivre = chapitresParses(id).flatMap(({ parse }, k) =>
-      schemasDuChapitre(parse, { book: id, fichier: String(cheminChapitre(id, chapitres[k])).split('\\').join('/') }),
+  for (const { id, dir } of REGISTRE_LIVRES.filter(estLivreExtrait)) {
+    const duLivre = chapitresDuLecteur(id, lecteur).flatMap(({ parse, fichier }) =>
+      schemasDuChapitre(parse, { book: id, fichier: join(dir, fichier).split('\\').join('/') }),
     )
     if (duLivre.length) livres.push(id)
     schemas.push(...duLivre)
   }
-  lu = { livres, schemas }
+  const lu = { livres, schemas }
+  lus.set(lecteur, lu)
   return lu
 }
 

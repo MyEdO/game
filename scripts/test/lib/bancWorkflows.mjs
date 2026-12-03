@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { jouerWorkflow } from '../../guards/lib/jouer-workflow.mjs'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { argsDeDossierDeChapitre, famillesDeLaFiche } from '../../raw/workflow-args.mjs'
+import { livreDuSigle } from '../../raw/_lib.mjs'
+import { avecLivresForges } from '../../raw/lib/livreForge.testkit.mjs'
 import { readFileSync } from 'node:fs'
 
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url));
@@ -95,11 +97,15 @@ const mjAuxSorts = (sortDe) => (numero, premier, schema) => {
 /** Le juge qui classe un refus du saboteur : sur une partie sans trou, SIGNAL. */
 const analyseSignal = (classes = []) => analyseCouvrante((p) => (p === 'saboteur' ? 'refuse' : 'prevu'), classes);
 // ── `dossier-de-chapitre.js` ─────────────────────────────────────────────────────────────────────
-/** Le fichier `Source/` d'un chapitre de FIXTURE : la projection ne lit pas le `Source/` réel. */
-const fichierDeFixture = (abbr, nn) => `Source/${abbr}-${nn}.md`;
+/** `fn(lecteur)` au lecteur d'un `Source/` FORGÉ (EDO 01 et EDOC 03, `avecLivresForges`) : la projection ne lit pas
+ *  le `Source/` réel. */
+const avecChapitresForges = (fn) => avecLivresForges({
+  [livreDuSigle('EDO').dir]: { '01 - Chapitre forgé.md': '# Chapitre forgé\n' },
+  [livreDuSigle('EDOC').dir]: { '03 - Compagnon forgé.md': '# Compagnon forgé\n' },
+}, fn);
 /** Les args du workflow, PROJETÉS par le lanceur réel (`argsDeDossierDeChapitre`, `scripts/raw/workflow-args.mjs`) :
  *  familles, préfixes et formes d'entrée viennent de `ficheDeDossier`, jamais d'une recopie du banc. */
-const argsDossier = (compagnons = []) => argsDeDossierDeChapitre('EDO', '01', { worktree: ARBRE, date: DATE, commit: COMMIT, compagnons, fichierDe: fichierDeFixture });
+const argsDossier = (compagnons = []) => avecChapitresForges((lecteur) => argsDeDossierDeChapitre('EDO', '01', { worktree: ARBRE, date: DATE, commit: COMMIT, compagnons, lecteur }));
 const ARGS_DOSSIER = argsDossier();
 const { id: _idDeD1, ...ENTREE_D1 } = D1;
 /** Ce que les lentilles rendent : des entrées SANS id, le script les numérote. */
@@ -218,9 +224,9 @@ export {
   analyseCouvrante,
   analyseSignal,
   argsDossier,
+  avecChapitresForges,
   completude,
   declencheursEnvoyes,
-  fichierDeFixture,
   jetsDe,
   jouer,
   jouerDossier,

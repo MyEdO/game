@@ -6,10 +6,11 @@
  *
  * La lecture des tables et la COMPARAISON vivent dans `scripts/guards/lib/progressionSchemas.mjs` —
  * partagé avec l'étape `docs:check` (`scripts/data/check-progression-schemas.mjs`) : un seul comparateur,
- * deux points d'entrée. Les contrats du comparateur se jouent sur un chapitre CONSTRUIT (`auditDeFixture`) ;
- * sur la donnée et le `Source/` réels, seuls des invariants joués sur toutes les entrées.
+ * deux points d'entrée. Les contrats du comparateur se jouent sur un chapitre CONSTRUIT (`auditDeFixture`), ceux du
+ * CLI sur le même chapitre posé en livre FORGÉ (`livresForges`, sa racine passée par `--racine`) ; sur la donnée et le
+ * `Source/` réels, seuls des invariants joués sur toutes les entrées.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterAll } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -23,12 +24,19 @@ import {
   schemasDuChapitre,
   schemasDuSource,
 } from '../../scripts/guards/lib/progressionSchemas.mjs';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
+import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
+// @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
 import { parseChapitre } from './schemas/source/decoupe';
 import careers from './careers.json';
 import careerLevels from './careerLevels.json';
 
-const duSource = schemasDuSource();
-const audit = auditProgressionSchemas();
+/** Les schémas de tous les livres extraits, lus au lecteur que la porte du Source rend (`violationsDuLecteur`). */
+const [duSource] = violationsDuLecteur(
+  (lecteur) => [schemasDuSource(lecteur)],
+);
+const audit = auditProgressionSchemas({ schemas: duSource.schemas });
 const CLI = fileURLToPath(new URL('../../scripts/data/check-progression-schemas.mjs', import.meta.url));
 
 /** Fixture : la Carrière construite `arpenteur` du livre `livre-de-base`, sa table de schéma, ses niveaux. */
@@ -57,7 +65,18 @@ function auditDeFixture(lignes: string[], { page = 76, niveaux = NIVEAUX } = {})
   });
 }
 
-/** Lance le CLI avec une donnée DÉCLARÉE à la place de `careers.json` et de `careerLevels.json`. */
+/** Le livre FORGÉ du CLI : au dossier que le registre déclare pour `LIVRE`, un chapitre construit qui porte la table
+ *  de l'Arpenteur au folio 76 et une table que la donnée ne réclame pas (exemple du Soldat) au folio 40. */
+const CHAPITRE_FORGE = '03 - Arpenteur.md';
+const forge = livresForges({
+  [livreExtraitDe(LIVRE).dir]: {
+    [CHAPITRE_FORGE]: [...bloc(40, 'EXEMPLE', 'Schéma de progression du Soldat'), ...bloc(76, 'ARPENTEUR')].join('\n'),
+  },
+});
+afterAll(forge.effacer);
+const duForge = schemasDuSource(forge.lecteur);
+
+/** Lance le CLI sur le livre forgé avec une donnée DÉCLARÉE à la place de `careers.json` et de `careerLevels.json`. */
 function cliSur(donnee: { careers: unknown; careerLevels: unknown }) {
   const dir = mkdtempSync(join(tmpdir(), 'progression-schemas-'));
   try {
@@ -66,18 +85,14 @@ function cliSur(donnee: { careers: unknown; careerLevels: unknown }) {
       writeFileSync(chemin, JSON.stringify(v), 'utf8');
       return [`--${nom}`, chemin];
     });
-    return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+    return spawnSync(process.execPath, [CLI, '--racine', forge.racine, ...args], { encoding: 'utf8' });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-/** Une table canonique du `Source/` dont le premier titre imprimé ne nomme qu'elle dans son livre. */
-const titresDe = (s: (typeof duSource.schemas)[number]) => [...s.titres, ...s.legendes].map(normTitle);
-const table = duSource.schemas.find(
-  (s) => s.defaut == null && s.page != null && s.titres.length > 0
-    && duSource.schemas.filter((x) => x.book === s.book && titresDe(x).includes(normTitle(s.titres[0]))).length === 1,
-)!;
+/** La table de l'Arpenteur du livre forgé. */
+const table = duForge.schemas.find((s) => s.titres.includes('ARPENTEUR'))!;
 /** Donnée déclarée : la Carrière construite `carriere-de-fixture` que `table` réclame, au folio `page`,
  *  ses niveaux tels que la table les imprime, sauf ceux de `niveaux`. */
 function donneeDeFixture({ page = table.page!, niveaux = {} as Record<number, string[]> } = {}) {
@@ -181,12 +196,12 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
   });
 
   it('le CLI vert NOMME chaque table hors donnée à sa place', () => {
-    const ok = spawnSync(process.execPath, [CLI], { encoding: 'utf8' });
+    const ok = cliSur(donneeDeFixture());
     expect(ok.status).toBe(0);
-    const tues = audit.bandesHorsDonnee
-      .map((b) => `TABLE HORS DONNÉE ${b.book} folio ${b.page} (${b.fichier}:${b.ligne})`)
-      .filter((ligne) => !ok.stdout.includes(ligne));
-    expect(tues).toEqual([]);
+    const horsDonnee = auditProgressionSchemas({ schemas: duForge.schemas, ...donneeDeFixture() }).bandesHorsDonnee
+      .map((b) => `TABLE HORS DONNÉE ${b.book} folio ${b.page} (${b.fichier}:${b.ligne})`);
+    expect(horsDonnee).toEqual([`TABLE HORS DONNÉE ${LIVRE} folio 40 (${table.fichier}:5)`]);
+    expect(horsDonnee.filter((ligne) => !ok.stdout.includes(ligne))).toEqual([]);
   });
 
   it('le folio DÉCLARÉ par careers.json est celui de la table au Source/ (#1640)', () => {

@@ -10,6 +10,7 @@ import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { EXTS_IMPLEMENTANTES, RACINES_DU_CODE, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { estFichierVitest } from '../guards/lib/fichierVitest.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 
 export const RAWDIR = 'docs/raw'
 // Manifests ÉDITORIAUX de `src/data/` : ils parlent DU dépôt (dette d'un topic, inventaire d'une
@@ -117,8 +118,8 @@ const JSON_PAGE_RE = /"page"\s*:\s*(-?\d+)/
  *  un `id` de référence emboîtée (`skill:{id}`, `talent:{id}`…) dont la portée est déjà refermée.
  *  Sa citation = {book:abbr, ch, lo, hi} de la plage folio (via `resolve(slug, page)`). `stats` (par
  *  abbr : resolved/notFound/ambiguous ; globaux : noAtlas/noPage) est mut é en place. `slug` inconnu
- *  de `knownIds` = fail-fast. */
-export function folioCitationsFromJson(rel, content, { abbrOf, knownIds, stats }) {
+ *  de `knownIds` = fail-fast. Les folios se lisent au lecteur `lecteur` (`LecteurDesFolios`), celui du disque par défaut. */
+export function folioCitationsFromJson(rel, content, { abbrOf, knownIds, stats, lecteur = LECTEUR_DU_DISQUE }) {
   const out = []
   const lines = content.split('\n')
   const idAt = []            // idAt[d] = id de l'objet ouvert à la profondeur d (portées refermées purgées)
@@ -151,7 +152,7 @@ export function folioCitationsFromJson(rel, content, { abbrOf, knownIds, stats }
         if (!abbr) { stats.noAtlas++; continue }
         const s = stats.byBook.get(abbr) || { resolved: 0, notFound: 0, ambiguous: 0 }
         stats.byBook.set(abbr, s)
-        const r = folioRange(abbr, page)
+        const r = folioRange(abbr, page, null, lecteur)
         if (r === 'ambiguous') { s.ambiguous++; continue }
         if (r == null) { s.notFound++; continue }
         s.resolved++
@@ -314,7 +315,7 @@ export function parseFiche(relatif, content) {
 /** Index du code : citations non-test / test, lignes des .ts(x) (symboles), textes non-test (appelants).
  *  `abbrMap` (optionnel, `loadAbbrMap()`) active le pont FOLIO des `.json` : chaque `source:{book,page}`
  *  devient une citation `impl` (id = symbole), stats folio accumulées dans `folioStats`. */
-export function indexCode(racines = RACINES_DU_CODE, abbrMap = null) {
+export function indexCode(racines = RACINES_DU_CODE, abbrMap = null, lecteur = LECTEUR_DU_DISQUE) {
   const impl = []
   const tests = []
   const fileLines = new Map()       // rel -> lines[]  (.ts/.tsx)
@@ -333,7 +334,7 @@ export function indexCode(racines = RACINES_DU_CODE, abbrMap = null) {
       for (const r of refsWithSpans(ln)) (isTest ? tests : impl).push({ ...r, file: rel, row: i + 1, isTs })
     })
     if (abbrMap && !isTest && rel.endsWith('.json')) {
-      for (const c of folioCitationsFromJson(rel, content, { ...abbrMap, stats: folioStats })) impl.push(c)
+      for (const c of folioCitationsFromJson(rel, content, { ...abbrMap, stats: folioStats, lecteur })) impl.push(c)
     }
   }
   return { impl, tests, fileLines, nonCommentText, folioStats }
@@ -640,8 +641,8 @@ export function couvertureDe(entree, topics, dette) {
 }
 
 /** Contexte complet (index code + closure + dette) + parse de toutes les fiches. */
-export function buildContext({ rawDir = RAWDIR, racines = RACINES_DU_CODE, manifestPath = MANIFEST_PATH, booksPath = BOOKS_JSON_PATH } = {}) {
-  const index = indexCode(racines, loadAbbrMap(booksPath))
+export function buildContext({ rawDir = RAWDIR, racines = RACINES_DU_CODE, manifestPath = MANIFEST_PATH, booksPath = BOOKS_JSON_PATH, lecteur = LECTEUR_DU_DISQUE } = {}) {
+  const index = indexCode(racines, loadAbbrMap(booksPath), lecteur)
   const closure = closureDeLApplication()
   const fiches = pagesDeLAtlas(rawDir, { classes: CLASSES }).map(({ relatif: doc, chemin }) => {
     const content = readText(chemin)

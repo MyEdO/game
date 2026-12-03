@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { dossierDesProjetsLivres, estManuscrit, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs'
-import { materialiser } from '../../scripts/source/resoudre.mjs'
+import { violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
 import { servirLaSource } from '../../scripts/source/prose-source-plugin.mjs'
 import { ecrireTexteAtomique } from '../../scripts/guards/lib/ecritureJsonAtomique.mjs'
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from './listage.mjs'
@@ -42,7 +42,7 @@ const CORPS_MAX = 32 * 1024 * 1024
  * projets manuscrits, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet manuscrit d'id `id` (`estManuscrit`,
  * `scripts/guards/lib/projetsLivres.mjs`), prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
  * depot/<id>` écrit son corps à la place du fichier, 200, ou le refuse en 422 avec sa raison s'il n'est pas du JSON,
- * pas ce projet, ou pas en forme dépôt (`materialiser` le refuse). Un projet généré (un `generate.mjs` voisin)
+ * pas ce projet, ou pas en forme dépôt (`violationDuDocument` le refuse). Un projet généré (un `generate.mjs` voisin)
  * ou inconnu reçoit 404 : il s'ouvre tel que le jeu l'embarque.
  * @contrat Éditeur
  */
@@ -54,9 +54,10 @@ function manuscrits(depot) {
     .map((rel) => ({ rel, id: JSON.parse(readFileSync(join(dossierDesProjetsLivres(depot), rel), 'utf8')).id }))
 }
 
-/** Pourquoi `texte` ne s'écrit pas à la place du projet `id` : ni du JSON, ni ce projet, ou une adresse de prose qui
- *  ne se résout pas, ou un texte déjà matérialisé (`materialiser`) ; `null` s'il s'écrit. */
-function refusDuTexte(texte, id) {
+/** Pourquoi `texte` ne s'écrit pas à la place du projet `id`, au chemin `cible` : ni du JSON, ni ce projet, ou une
+ *  adresse de prose qui ne se résout pas, ou un texte déjà matérialisé (`violationDuDocument`, `corpus`) ; `null` s'il
+ *  s'écrit. */
+function refusDuTexte(texte, id, cible, corpus) {
   let doc
   try {
     doc = JSON.parse(texte)
@@ -64,59 +65,46 @@ function refusDuTexte(texte, id) {
     return 'JSON illisible'
   }
   if (doc?.id !== id) return `le projet ${doc?.id} au lieu de ${id}`
-  try {
-    materialiser(doc)
-  } catch (e) {
-    return e.message
-  }
-  return null
+  return violationDuDocument(doc, cible, { corpus })
 }
 
 /** `GET depot/` : les ids des projets manuscrits du dépôt `depot` (`manuscrits`), en `no-store`, 405 une autre méthode ;
  *  `GET depot/<id>` : le projet manuscrit `id` du dépôt `depot`, prose matérialisée (`lireProjetLivre`), en `no-store` ;
  *  `PUT depot/<id>` : le corps écrit à sa place (`ecrireTexteAtomique`), 200, ou 422 et sa raison (`refusDuTexte`). 404
- *  hors des manuscrits, 405 une autre méthode, 413 un corps de plus de `CORPS_MAX` octets, 500 et sa raison une
- *  lecture ou une écriture qui échoue. */
-function servirLeDepot(req, res, depot, id) {
-  const echec = (e) => void res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(String(e?.message ?? e))
-  try {
-    const tous = manuscrits(depot)
-    if (id === '') {
-      if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
-      return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map((m) => m.id)))
-    }
-    const rel = tous.find((m) => m.id === id)?.rel
-    if (!rel) return void res.writeHead(404).end()
-    if (req.method === 'GET') return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(lireProjetLivre(rel, depot)))
-    if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
-    lireLeCorps(req, res, (texte) => {
-      const refus = refusDuTexte(texte, id)
-      if (refus) return void res.writeHead(422, { 'Content-Type': 'text/plain; charset=utf-8' }).end(refus)
-      ecrireTexteAtomique(join(dossierDesProjetsLivres(depot), rel), texte)
-      res.writeHead(200).end()
-    })
-  } catch (e) {
-    echec(e)
+ *  hors des manuscrits, 405 une autre méthode, 413 un corps de plus de `CORPS_MAX` octets ; une lecture ou une écriture
+ *  qui échoue rejette (`ecouter` répond 500) : le corps se calcule avant l'en-tête, qu'un échec ne trouve pas déjà envoyé.
+ *  `corpus` (`servir`) lit le Source des projets d'un dépôt de test hors domaine. */
+async function servirLeDepot(req, res, depot, id, corpus) {
+  const tous = manuscrits(depot)
+  if (id === '') {
+    if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
+    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map((m) => m.id)))
   }
+  const rel = tous.find((m) => m.id === id)?.rel
+  if (!rel) return void res.writeHead(404).end()
+  if (req.method === 'GET') {
+    const corps = JSON.stringify(lireProjetLivre(rel, depot, corpus))
+    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(corps)
+  }
+  if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
+  const cible = join(dossierDesProjetsLivres(depot), rel)
+  const texte = await lireLeCorps(req)
+  if (texte === null) return void res.writeHead(413).end()
+  const refus = refusDuTexte(texte, id, cible, corpus)
+  if (refus) return void res.writeHead(422, { 'Content-Type': 'text/plain; charset=utf-8' }).end(refus)
+  ecrireTexteAtomique(cible, texte)
+  res.writeHead(200).end()
 }
 
-/** Le corps de la requête `req`, en texte, passé à `suite` ; 413 un corps de plus de `CORPS_MAX` octets, 500 et sa
- *  raison une `suite` qui lève. */
-function lireLeCorps(req, res, suite) {
+/** Le corps de la requête `req`, en texte ; `null` s'il dépasse `CORPS_MAX` octets. Rejette à une lecture coupée. */
+async function lireLeCorps(req) {
   const blocs = []
   let taille = 0
-  req.on('data', (bloc) => {
+  for await (const bloc of req) {
     taille += bloc.length
     if (taille <= CORPS_MAX) blocs.push(bloc)
-  })
-  req.on('end', () => {
-    if (taille > CORPS_MAX) return void res.writeHead(413).end()
-    try {
-      suite(Buffer.concat(blocs).toString('utf8'))
-    } catch (e) {
-      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(String(e?.message ?? e))
-    }
-  })
+  }
+  return taille > CORPS_MAX ? null : Buffer.concat(blocs).toString('utf8')
 }
 
 /** Les fichiers de l'atelier du Compendium, par nom leur chemin relatif au dépôt (phase 2 de `npm run gen`). */
@@ -125,49 +113,40 @@ const FICHIERS_DE_L_ATELIER = SORTIES_DES_ESPACES.atelier
 /**
  * Le dépôt servi (`--depot`, ou le pont vivant) reçoit aussi les données du Compendium : `PUT donnees/<fichier>` écrit
  * son corps à la place du fichier `<fichier>` de l'atelier (`FICHIERS_DE_L_ATELIER`), 200 ; 404 hors de ces fichiers,
- * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`materialiser`), 409 si
+ * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`violationDuDocument`), 409 si
  * l'en-tête `If-Match` n'est pas l'empreinte (`hash32`) du fichier sur le disque : le disque a changé depuis l'export du
  * jeu, relancer l'export (`npm run godot:editeur`).
  * @contrat Compendium
  */
 
-/** Pourquoi `texte` ne s'écrit pas à la place d'un fichier de données : ni du JSON, ou une adresse de prose qui ne se
- *  résout pas, ou un texte déjà matérialisé (`materialiser`) ; `null` s'il s'écrit. */
-function refusDesDonnees(texte) {
+/** Pourquoi `texte` ne s'écrit pas à la place du fichier de données `cible` : ni du JSON, ou une adresse de prose qui ne
+ *  se résout pas, ou un texte déjà matérialisé (`violationDuDocument`, `corpus`) ; `null` s'il s'écrit. */
+function refusDesDonnees(texte, cible, corpus) {
   let doc
   try {
     doc = JSON.parse(texte)
   } catch {
     return 'JSON illisible'
   }
-  try {
-    materialiser(doc)
-  } catch (e) {
-    return e.message
-  }
-  return null
+  return violationDuDocument(doc, cible, { corpus })
 }
 
 /** `PUT donnees/<fichier>` du dépôt `depot` : le corps écrit à la place du fichier de l'atelier `fichier`
- *  (`ecrireTexteAtomique`), 200 ; 404, 405, 409 ou 422 et sa raison comme le dit le contrat. */
-function servirLesDonnees(req, res, depot, fichier) {
-  let chemins
-  try {
-    chemins = JSON.parse(readFileSync(join(depot, FICHIERS_DE_L_ATELIER), 'utf8'))
-  } catch (e) {
-    return void res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(String(e?.message ?? e))
-  }
+ *  (`ecrireTexteAtomique`), 200 ; 404, 405, 409 ou 422 et sa raison comme le dit le contrat ; une liste de l'atelier
+ *  illisible rejette (`ecouter` répond 500). `corpus` (`servir`) lit le Source des données d'un dépôt de test hors domaine. */
+async function servirLesDonnees(req, res, depot, fichier, corpus) {
+  const chemins = JSON.parse(readFileSync(join(depot, FICHIERS_DE_L_ATELIER), 'utf8'))
   if (!Object.hasOwn(chemins, fichier)) return void res.writeHead(404).end()
   if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'PUT' }).end()
-  lireLeCorps(req, res, (texte) => {
-    const cible = join(depot, chemins[fichier])
-    const texteDit = (statut, raison) => void res.writeHead(statut, { 'Content-Type': 'text/plain; charset=utf-8' }).end(raison)
-    if (req.headers['if-match'] !== String(hash32(readFileSync(cible, 'utf8')))) return texteDit(409, `${fichier} a changé sur le disque depuis l’export du jeu : relancer l’export (npm run godot:editeur)`)
-    const refus = refusDesDonnees(texte)
-    if (refus) return texteDit(422, refus)
-    ecrireTexteAtomique(cible, texte)
-    res.writeHead(200).end()
-  })
+  const texte = await lireLeCorps(req)
+  if (texte === null) return void res.writeHead(413).end()
+  const cible = join(depot, chemins[fichier])
+  const texteDit = (statut, raison) => void res.writeHead(statut, { 'Content-Type': 'text/plain; charset=utf-8' }).end(raison)
+  if (req.headers['if-match'] !== String(hash32(readFileSync(cible, 'utf8')))) return texteDit(409, `${fichier} a changé sur le disque depuis l’export du jeu : relancer l’export (npm run godot:editeur)`)
+  const refus = refusDesDonnees(texte, cible, corpus)
+  if (refus) return texteDit(422, refus)
+  ecrireTexteAtomique(cible, texte)
+  res.writeHead(200).end()
 }
 
 /** L'empreinte du dossier `dossier` : le nom, la taille et la date de chacun de ses fichiers ; le code de l'erreur s'il ne
@@ -197,25 +176,30 @@ function listageDuDossier(dossier) {
  *  ses `planches/` comprises, sans lui 404 hors de `/modeles/`, `/depot/` et `/source/` ; avec `statique`, `web`
  *  seul, ses `modeles/` déposés compris ; avec `depot`, la racine
  *  d'un dépôt, ses projets manuscrits sous `/depot/` (`servirLeDepot`), et le `Source/` de ce dépôt-ci sous `/source/`,
- *  son index des chapitres et chacun de ses chapitres (`servirLaSource`), jamais sans lui. Le pont vivant annonce son
+ *  son index des chapitres et chacun de ses chapitres (`servirLaSource`), jamais sans lui ; `corpus`, que seuls les tests
+ *  injectent (corpus forgé hors dépôt), en remplace le `Source/`, et lit le Source des projets et des données de ce dépôt-là. Une
+ *  route qui lève ou rejette reçoit 500 et sa raison (`ecouter`). Le pont vivant annonce son
  *  adresse dès l'écoute avec `attendreLeListage: false`, puis le serveur prépare le listage. */
-export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statique = false, attendreLeListage = true }) {
+export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statique = false, attendreLeListage = true, corpus }) {
   const racine = web && resolve(web)
   const dossier = resolve(modeles)
   const lireLeListage = !statique && listageDuDossier(dossier)
   if (lireLeListage && attendreLeListage) await lireLeListage()
-  const serveur = await ecouter((req, res, rel) => {
-    if (depot && rel.startsWith('depot/')) return servirLeDepot(req, res, resolve(depot), rel.slice('depot/'.length))
-    if (depot && rel.startsWith('donnees/')) return servirLesDonnees(req, res, resolve(depot), rel.slice('donnees/'.length))
-    if (depot && rel.startsWith('source/')) return void (servirLaSource(`/${rel}`, res) || res.writeHead(404).end())
-    if (lireLeListage && rel === `modeles/${LISTAGE}`) return void lireLeListage().then((texte) =>
-      res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(texte))
+  const traiter = async (req, res, rel) => {
+    if (depot && rel.startsWith('depot/')) return servirLeDepot(req, res, resolve(depot), rel.slice('depot/'.length), corpus)
+    if (depot && rel.startsWith('donnees/')) return servirLesDonnees(req, res, resolve(depot), rel.slice('donnees/'.length), corpus)
+    if (depot && rel.startsWith('source/')) return void (servirLaSource(`/${rel}`, res, corpus) || res.writeHead(404).end())
+    if (lireLeListage && rel === `modeles/${LISTAGE}`) {
+      const texte = await lireLeListage()
+      return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(texte)
+    }
     const sansCache = { 'Cache-Control': 'no-store' }
     const [base, chemin, entetes] = statique ? [racine, rel || 'index.html', {}]
       : rel.startsWith('modeles/') ? [dossier, rel.slice('modeles/'.length), sansCache]
       : [racine, rel || 'index.html', {}]
-    rendre(res, base, chemin, entetes)
-  })
+    return rendre(res, base, chemin, entetes)
+  }
+  const serveur = await ecouter(traiter)
   if (!lireLeListage || attendreLeListage) return serveur
   const amorce = setImmediate(lireLeListage)
   return {

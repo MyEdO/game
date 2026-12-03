@@ -12,7 +12,7 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * `do` est la seule op mécanique. `sceneFlowSchema` ci-dessous est le MÊME arbre, produit par la
  * fabrique `arbreDeFlow` de la grammaire, paramétré sur l'union `Effect` complète
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
- * celle de la famille `REGIMES_DU_MONDE`, que le handler `ops` du noyau joue (`resoudreLesOpsDuMonde`). #5650
+ * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
@@ -36,7 +36,7 @@ import {
   arbreDeFlow,
   conditionSchema,
   controleDuVivreDeCale,
-  effectOpDuMondeSchema,
+  effectOpDeSceneSchema,
   executeesDe,
   extendedTestSchema,
   montantSansTirageSchema,
@@ -671,8 +671,9 @@ export type Effect =
  *  `sceneFlowSchema` n'est inférable ni dans un sens ni dans l'autre.
  *
  *  Ce schéma valide les DEUX racines authorées — `src/scenes` ET `src/data` (`effets.test.ts`) : il
- *  dit la FORME d'un Effet, pas le vocabulaire d'une scène. Ce qu'un Effet de SCÈNE peut viser se
- *  juge à la scène (`validateScene` → `EFFECT_HANDLERS.ops.refs`, `noyau/combatEffects.ts`). */
+ *  dit la FORME d'un Effet, pas le vocabulaire d'une scène. La cible d'une op de navire ou d'attaques subies se juge à
+ *  sa feuille (`effectOpDeSceneSchema`) ; le reste de ce qu'un Effet de SCÈNE peut viser se juge à la scène
+ *  (`validateScene` → `EFFECT_HANDLERS.ops.refs`, `noyau/combatEffects.ts`). #5663 */
 export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
   z.discriminatedUnion('type', [
     setFlagSchema,
@@ -710,8 +711,8 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     exposureNightSchema,
     inflictTraumaSchema,
     // La feuille `type:'ops'` (`EffectOp`, `engine/flowCore.ts`) est un membre de l'union `Effect` : celle de la famille
-    // mécanique qui admet les ops du monde, jamais une seconde définition.
-    effectOpDuMondeSchema,
+    // mécanique de scène, jamais une seconde définition.
+    effectOpDeSceneSchema,
     zoneBlastSchema,
     fallSchema,
     setLightSchema,
@@ -780,7 +781,7 @@ nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
-nommerEffet(effectOpDuMondeSchema, "Effets mécaniques");
+nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");
 nommerEffet(inflictDiseaseSchema, "Infliger une maladie");

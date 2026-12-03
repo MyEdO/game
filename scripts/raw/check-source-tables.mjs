@@ -29,8 +29,8 @@
 // lot est REQUIS dès qu'une entrée NEUVE naît (politique `SOUS_LOT`, scripts/guards/lib/stockDeSites.mjs)
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { listerDossier } from '../guards/lib/lister.mjs'
-import { BOOKS, readText } from './_lib.mjs'
+import { BOOKS, livreDuDossier } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
 import { SEPARATEUR_DE_REMEDE, ecartDuVolet, sitesEnEntrees, cleDeSite, phraseDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
@@ -189,20 +189,23 @@ export function sitesDuChapitre(texte, fichier) {
 /** Chemin POSIX d'un chapitre depuis la racine du dépôt (`Source/<livre>/<NN - X>.md`). */
 const cheminDe = (dir, file) => `${String(dir).split('\\').join('/').replace(/\/$/, '')}/${file}`
 
-/** Balaie un dossier de livre → sites de défaut de tous ses chapitres. */
-export function scanBookDir(dir) {
+/** Balaie le dossier d'un livre du registre (`livreDuDossier`), lu par `lecteur` (`lieux.mjs`) → sites de défaut
+ *  de tous ses chapitres. @param {string} dir @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function scanBookDir(dir, lecteur = LECTEUR_DU_DISQUE) {
+  const livre = livreDuDossier(dir)
   const out = []
   // Toute la FORME servie est jugée, l'index compris : il porte des tables comme un chapitre.
-  for (const file of listerDossier(dir, { absent: 'vide' }).filter(estNomDExtraction)) {
-    out.push(...sitesDuChapitre(readText(join(dir, file)), cheminDe(dir, file)))
+  for (const { fichier, texte } of livre ? lecteur.textes(livre.id) : []) {
+    if (estNomDExtraction(fichier)) out.push(...sitesDuChapitre(texte, cheminDe(dir, fichier)))
   }
   return out
 }
 
-/** Balaie tous les livres de `books` (BOOKS par défaut) → sites agrégés, dans l'ordre du corpus. */
-export function scanAllBooks(books = BOOKS) {
+/** Balaie tous les livres de `books` (BOOKS par défaut), lus par `lecteur` → sites agrégés, dans l'ordre du corpus.
+ *  @param {[string, string][]} [books] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function scanAllBooks(books = BOOKS, lecteur = LECTEUR_DU_DISQUE) {
   const out = []
-  for (const [, dir] of books) out.push(...scanBookDir(dir))
+  for (const [, dir] of books) out.push(...scanBookDir(dir, lecteur))
   return out
 }
 
@@ -235,14 +238,20 @@ export function verdictDesPreuves(sites, stock) {
   return { vides, perimees }
 }
 
-/** Ligne 1 d'un `.md` du dépôt, ou `null` s'il est introuvable — le seul accès DISQUE de la
- *  contre-épreuve, isolé pour que son cœur reste pur. */
-export const lireLigne1Du = (fichier) => {
-  try {
-    return readText(fichier).split('\n')[0] ?? ''
-  } catch (err) {
-    if (err.code === 'ENOENT') return null
-    throw err
+/** Le lecteur de LIGNE 1 de la contre-épreuve, au Source lu par `lecteur` (`lieux.mjs`) : la ligne 1 du chapitre
+ *  extrait `fichier` (`Source/<livre>/<NN - X>.md`, POSIX), ou `null` s'il n'est le `.md` d'aucun livre du registre
+ *  (`livreDuDossier`) — le seul accès au Source de la contre-épreuve, isolé pour que son cœur reste pur. Chaque livre
+ *  s'y lit une fois. @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur]
+ *  @returns {(fichier: string) => string | null} */
+export function lecteurDeLigne1(lecteur = LECTEUR_DU_DISQUE) {
+  const parLivre = new Map()
+  return (fichier) => {
+    const coupe = fichier.lastIndexOf('/')
+    const livre = livreDuDossier(fichier.slice(0, coupe))
+    if (!livre) return null
+    if (!parLivre.has(livre.id)) parLivre.set(livre.id, new Map(lecteur.textes(livre.id).map((t) => [t.fichier, t.texte])))
+    const texte = parLivre.get(livre.id).get(fichier.slice(coupe + 1))
+    return texte === undefined ? null : (texte.split('\n')[0] ?? '')
   }
 }
 
@@ -376,7 +385,7 @@ function main() {
     console.log('Entrée(s) SOLDÉE(s) (défaut réparé) :')
     for (const s of perimees) console.log(`  ${s}`)
   }
-  const horsPlage = preuvesHorsPlage(stock, lireLigne1Du)
+  const horsPlage = preuvesHorsPlage(stock, lecteurDeLigne1())
   if (preuves.vides.length || preuves.perimees.length || horsPlage.length) {
     console.log('PREUVE(s) en défaut :')
     for (const s of [...preuves.vides, ...preuves.perimees, ...horsPlage]) console.log(`  ${s}`)

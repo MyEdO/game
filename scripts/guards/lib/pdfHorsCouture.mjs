@@ -145,12 +145,6 @@ export const EXEMPTIONS = [
     date: "2026-09-23",
   },
   {
-    fichier: "scripts/gates/toutes.mjs",
-    ancre: "'`.\u0070df`, écartés par extension : sans les extractions quatre migrations sortent 1 faute de livres) sous ' +",
-    raison: "prose de la raison de gate : l’extension écartée par la copie du corpus",
-    date: "2026-09-23",
-  },
-  {
     fichier: "scripts/raw/check-folio-continuity.mjs",
     ancre: "// (`git ls-files \"*.\u0070df\"` = 0), donc `pdfChars` est une mesure TRANSPORTÉE, faite une fois au PDF par",
     raison: RAISON_AUCUN_SUIVI,
@@ -161,12 +155,6 @@ export const EXEMPTIONS = [
     ancre: "// Le PDF n'est lu QU'ICI, et AUCUN PDF n'est suivi par le dépôt (`git ls-files \"*.\u0070df\"` = 0) :",
     raison: RAISON_AUCUN_SUIVI,
     date: "2026-09-23",
-  },
-  {
-    fichier: "scripts/migrations/lib/joue.mjs",
-    ancre: "filter: (src) => path.extname(src).toLowerCase() !== '.\u0070df',",
-    raison: "FILTRE d’extension de la copie du corpus : écarte TOUS les PDF, n’en nomme aucun",
-    date: "2026-10-28",
   },
   {
     fichier: "scripts/migrations/lib/1699-source-chemins-ascii.test.mjs",

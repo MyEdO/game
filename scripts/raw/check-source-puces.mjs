@@ -28,8 +28,8 @@
 // lot est REQUIS dès qu'une entrée NEUVE naît (politique `SOUS_LOT`, scripts/guards/lib/stockDeSites.mjs)
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { listerDossier } from '../guards/lib/lister.mjs'
-import { BOOKS, readText } from './_lib.mjs'
+import { BOOKS, livreDuDossier } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
@@ -100,20 +100,23 @@ export function sitesDuChapitre(texte, fichier) {
 /** Chemin POSIX d'un chapitre depuis la racine du dépôt (`Source/<livre>/<NN - X>.md`). */
 const cheminDe = (dir, file) => `${String(dir).split('\\').join('/').replace(/\/$/, '')}/${file}`
 
-/** Balaie un dossier de livre → sites de tous ses chapitres. */
-export function scanBookDir(dir) {
+/** Balaie le dossier d'un livre du registre (`livreDuDossier`), lu par `lecteur` (`lieux.mjs`) → sites de tous
+ *  ses chapitres. @param {string} dir @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function scanBookDir(dir, lecteur = LECTEUR_DU_DISQUE) {
+  const livre = livreDuDossier(dir)
   const out = []
   // Toute la FORME servie est jugée, l'index compris : il porte des puces comme un chapitre.
-  for (const file of listerDossier(dir, { absent: 'vide' }).filter(estNomDExtraction)) {
-    out.push(...sitesDuChapitre(readText(join(dir, file)), cheminDe(dir, file)))
+  for (const { fichier, texte } of livre ? lecteur.textes(livre.id) : []) {
+    if (estNomDExtraction(fichier)) out.push(...sitesDuChapitre(texte, cheminDe(dir, fichier)))
   }
   return out
 }
 
-/** Balaie tous les livres de `books` (BOOKS par défaut) → sites agrégés, dans l'ordre du corpus. */
-export function scanAllBooks(books = BOOKS) {
+/** Balaie tous les livres de `books` (BOOKS par défaut), lus par `lecteur` → sites agrégés, dans l'ordre du corpus.
+ *  @param {[string, string][]} [books] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function scanAllBooks(books = BOOKS, lecteur = LECTEUR_DU_DISQUE) {
   const out = []
-  for (const [, dir] of books) out.push(...scanBookDir(dir))
+  for (const [, dir] of books) out.push(...scanBookDir(dir, lecteur))
   return out
 }
 

@@ -49,7 +49,7 @@ export const CIBLES_DE_GRAMMAIRE = [
   { schema: propSeatSlotSchema, type: 'PropSeatSlot', home: 'src/data/schemas/props.types.ts' },
   { schema: propPoint3Schema, type: 'PropPoint3', home: 'src/data/schemas/props.types.ts' },
   { schema: propSize3Schema, type: 'PropSize3', home: 'src/data/schemas/props.types.ts' },
-  { schema: critEscalationSchema, type: 'CritEscalation', home: 'src/data/criticals.ts' },
+  { schema: critEscalationSchema, type: 'CritEscalation', home: 'src/data/schemas/catalogue/criticals.ts' },
 ]
 
 /** Champs top-level d'un schéma zod (`.shape`), fusionnés à travers les branches d'une union

@@ -7,13 +7,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   sitesDuChapitre, scanAllBooks, scanBookDir, refDeTable, cleDeLigne, regenerations,
-  verdictDesPreuves, comptesDeTri, preuvesHorsPlage, lireLigne1Du,
+  verdictDesPreuves, comptesDeTri, preuvesHorsPlage, lecteurDeLigne1,
   FAMILLES, STOCK_PATH,
 } from './check-source-tables.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 import {
   comptesParFamille, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, naissanceEnPlace, texteEnPlace, texteRegenere,
 } from '../guards/lib/stockDeSites.mjs'
-import { cleDeSite, ecartsDeStock, ecartDuVolet, naissanceDu } from '../guards/lib/stock.mjs'
+import { cleDeSite, ecartDuVolet, naissanceDu } from '../guards/lib/stock.mjs'
 import { BOOKS } from './_lib.mjs'
 import { parseChapitre, tablesOf } from '../../src/data/schemas/source/decoupe.ts'
 
@@ -251,18 +253,51 @@ test('cleDeLigne : la première cellule NON VIDE, normalisée', () => {
   assert.equal(cleDeLigne(['', '']), '')
 })
 
-test('scanBookDir : le `fichier` d’un site est le chapitre extrait, en POSIX depuis la racine du dépôt', () => {
-  // Le corpus RENVOIE le livre : le premier scan non vide fait foi — aucun sigle ni rang écrit ici.
-  let sites = []
-  for (const [, dir] of BOOKS) { sites = scanBookDir(dir); if (sites.length) break }
-  assert.ok(sites.length > 0, 'le corpus `Source/` porte au moins un site de table mesuré')
-  for (const s of sites.slice(0, 20)) assert.match(s.fichier, /^Source\/[^\\]+\/[^\\]+\.md$/)
-})
+// Le livre d'un dossier se lit au REGISTRE : les deux premiers livres de `BOOKS` prêtent leur dossier, les chapitres
+// sont forgés.
+const [[, DIR_FORGE], [, DIR_FORGE_2]] = BOOKS
+const TABLE_FORGEE = ['## Tables', '', '| Lancer | Effet |', '| --- | --- |', '| 01-10 | Un<br>Deux |'].join('\n')
+
+test('scanBookDir : le `fichier` d’un site est le chapitre extrait, en POSIX depuis la racine du dépôt, au livre lu par le lecteur reçu', () => avecLivresForges({
+  [DIR_FORGE]: { '00 - Index.md': '# Index\n', '01 - Forge.md': TABLE_FORGEE, 'notes.md': TABLE_FORGEE },
+}, (lecteur) => {
+  const posix = DIR_FORGE.split('\\').join('/')
+  assert.deepEqual(scanBookDir(DIR_FORGE, lecteur).map((s) => [s.famille, s.fichier]), [['br-litteral', `${posix}/01 - Forge.md`]], 'un fichier hors extraction n’est pas jugé')
+  assert.deepEqual(scanBookDir('Source/Dossier hors registre', lecteur), [], 'un dossier d’aucun livre ne rend rien')
+}))
+
+test('scanAllBooks : agrège les livres de `books`, dans leur ordre, au lecteur reçu', () => avecLivresForges({
+  [DIR_FORGE]: { '01 - Forge.md': TABLE_FORGEE },
+  [DIR_FORGE_2]: { '02 - Forge.md': TABLE_FORGEE },
+}, (lecteur) => {
+  const fichiers = (books) => scanAllBooks(books, lecteur).map((s) => s.fichier.slice(s.fichier.lastIndexOf('/') + 1))
+  assert.deepEqual(fichiers(BOOKS.slice(0, 2)), ['01 - Forge.md', '02 - Forge.md'])
+  assert.deepEqual(fichiers(BOOKS.slice(0, 2).reverse()), ['02 - Forge.md', '01 - Forge.md'])
+}))
+
+test('lecteurDeLigne1 : la ligne 1 du chapitre extrait au lecteur reçu, `null` hors registre ou hors dossier', () => avecLivresForges({
+  [DIR_FORGE]: { '01 - Forge.md': '*Pages PDF 12-14*\n\nprose\n' },
+}, (lecteur) => {
+  const posix = DIR_FORGE.split('\\').join('/')
+  const ligne1 = lecteurDeLigne1(lecteur)
+  assert.equal(ligne1(`${posix}/01 - Forge.md`), '*Pages PDF 12-14*')
+  assert.equal(ligne1(`${posix}/02 - Absent.md`), null)
+  assert.equal(ligne1('Source/Dossier hors registre/01 - Forge.md'), null)
+}))
+
+// Les propriétés de TOUT le corpus se jugent dans la porte du Source (`violationsDuLecteur`, `porteDuSource.mjs`) :
+// l'invariant reçoit le lecteur de tous les livres extraits et ne rend que ses écarts.
 
 test('stock COMMITTÉ : chaque site mesuré y a son entrée, et aucune entrée n’est soldée', () => {
-  const { neuves, perimees } = ecartDuVolet({ sites: scanAllBooks(), stock: lireEntreesDeSite(STOCK_PATH), ou: 'source-tables-stock.json' })
-  assert.deepEqual(neuves, [], `site(s) hors du stock :\n${neuves.join('\n')}`)
-  assert.deepEqual(perimees, [], `entrée(s) SOLDÉE(s) à retirer :\n${perimees.join('\n')}`)
+  const ecarts = violationsDuLecteur((lecteur) => {
+    const sites = scanAllBooks(BOOKS, lecteur)
+    const { neuves, perimees } = ecartDuVolet({ sites, stock: lireEntreesDeSite(STOCK_PATH), ou: 'source-tables-stock.json' })
+    return [
+      ...sites.filter((s) => !/^Source\/[^\\]+\/[^\\]+\.md$/.test(s.fichier)).map((s) => `fichier hors POSIX : ${s.fichier}`),
+      ...neuves.map((o) => `hors du stock : ${o}`), ...perimees.map((o) => `SOLDÉE, à retirer : ${o}`),
+    ]
+  })
+  assert.deepEqual(ecarts, [], ecarts.join('\n'))
 })
 
 // AUCUN GÉNÉRATEUR SÉPARÉ : le fichier de stock EST le texte de sa régénération (`regenerations`),
@@ -270,471 +305,44 @@ test('stock COMMITTÉ : chaque site mesuré y a son entrée, et aucune entrée n
 // vérifie à l'octet, ORDRE compris, là où l'écart ci-dessus ne juge que les ensembles — un stock
 // réordonné à la main rougit.
 test('stock COMMITTÉ : le rendu EXACT et ORDONNÉ des sites mesurés sur l’arbre', () => {
-  for (const r of regenerations(scanAllBooks())) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
+  assert.deepEqual(violationsDuLecteur((lecteur) =>
+    regenerations(scanAllBooks(BOOKS, lecteur)).map((r) => ecartDeRegeneration(r, texteEnPlace(r.chemin))).filter((e) => e !== null)), [])
 })
 
 // Le `quoi` ne dépend jamais de la mesure du run : deux soldes disjoints d'un même stock le laissent
 // identique, et le pilote de fusion les fusionne sans conflit.
 test('un solde laisse le quoi à l’octet', () => {
-  const sites = scanAllBooks()
-  const [s0] = sites
-  const reste = sites.filter((s) => s.famille !== s0.famille || s.fichier !== s0.fichier || s.ref !== s0.ref)
-  assert.ok(reste.length < sites.length)
-  const enPlace = texteEnPlace(STOCK_PATH)
-  const [r] = regenerations(reste)
-  assert.equal(JSON.parse(texteRegenere(r, { enPlace, lot: null, date: null }).texte).quoi, JSON.parse(enPlace).quoi)
+  assert.deepEqual(violationsDuLecteur((lecteur) => {
+    const sites = scanAllBooks(BOOKS, lecteur)
+    const [s0] = sites
+    const reste = sites.filter((s) => s.famille !== s0.famille || s.fichier !== s0.fichier || s.ref !== s0.ref)
+    if (reste.length === sites.length) return ['aucun site soldé : sonde inerte']
+    const enPlace = texteEnPlace(STOCK_PATH)
+    const [r] = regenerations(reste)
+    return JSON.parse(texteRegenere(r, { enPlace, lot: null, date: null }).texte).quoi === JSON.parse(enPlace).quoi ? [] : ['le solde réécrit le quoi']
+  }), [])
 })
 
 // #1825 : l'ordre des livres vit dans
 // `src/data/books.json`, et aucun artefact commité ne s'y asservit : insérer un livre AU MILIEU du
 // registre ne doit réécrire aucun stock. Registre INJECTÉ (`scanAllBooks(books)`), jamais le fichier.
 test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registre inversé)', () => {
-  const rendu = (books) => entreesRegenerees(scanAllBooks(books)).map(cleDeSite)
-  const inverse = [...BOOKS].reverse()
-  assert.notDeepEqual(scanAllBooks(inverse), scanAllBooks(BOOKS), 'le balayage rend le même ordre : sonde inerte')
-  assert.deepEqual(rendu(inverse), rendu(BOOKS))
+  assert.deepEqual(violationsDuLecteur((lecteur) => {
+    const balaye = (books) => JSON.stringify(scanAllBooks(books, lecteur))
+    const rendu = (books) => JSON.stringify(entreesRegenerees(scanAllBooks(books, lecteur)).map(cleDeSite))
+    const inverse = [...BOOKS].reverse()
+    return [
+      ...(balaye(inverse) === balaye(BOOKS) ? ['le balayage rend le même ordre : sonde inerte'] : []),
+      ...(rendu(inverse) === rendu(BOOKS) ? [] : ['le rendu suit l’ordre du registre']),
+    ]
+  }), [])
 })
 
-const SITES_PROUVES = [
-  {
-    famille: 'cle-de-ligne-ambigue',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/086 - Weapons.md',
-    ref: 'blackpowder-ammunition#1 :: sling',
-    occurrence: 1
-  },
-  {
-    famille: 'cle-de-ligne-ambigue',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: name',
-    occurrence: 1
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 1
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 2
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 3
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 4
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 5
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 6
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 7
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 8
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 9
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 10
-  },
-  {
-    famille: 'banniere-suspecte',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/117 - Appendix II.md',
-    ref: 'individual-characteristic-advances#1 :: |cost of advance (+1)|',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md',
-    ref: 'contents#1 :: introduction|bounty hunter53|townsman100',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md',
-    ref: 'contents#1 :: making medicine153|characteristic advances191|miracles of taal227',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md',
-    ref: 'contents#1 :: using the rules265|armour and size306|the restless dead338',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/027 - Theft and Skullduggery.md',
-    ref: 'sneaking-around#1 :: difficulty|action',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/028 - Flattery, Bribery, and Status.md',
-    ref: 'status-and-social-standing#1 :: difficulty|action',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/029 - Nosing Around.md',
-    ref: 'hiding-clues#1 :: difficulty|action',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/031 - Cunning Crafts.md',
-    ref: 'concocting-poison#1 :: name|source|resistance test|effect',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/032 - Getting Around.md',
-    ref: 'leaping#1 :: difficulty|action',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/087 - Armour.md',
-    ref: 'quick-armour#1 :: armour|price|enc when worn|availability|penalty|locations|ap|qualities and flaws',
-    occurrence: 1
-  },
-  {
-    famille: 'cle-de-ligne-ambigue',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: name',
-    occurrence: 1
-  },
-  {
-    famille: 'donnee-en-tete',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/036 - Attacking.md',
-    ref: 'scatter#1 :: 1|2|3',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Deft Steps Light Fingers/096 - Bribery.md',
-    ref: 'bribery#1 :: d10|integrity|price',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md',
-    ref: 'wilderness-travel-events#1 :: d10|result',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md',
-    ref: 'wilderness-travel-events#1 :: d10|result',
-    occurrence: 2
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Deft Steps Light Fingers/114 - Sites in the Wilds.md',
-    ref: 'ancient-tombs#1 :: d10|entrance|inhabitants|loot|features',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Lustria/55 - Roleplaying Lizardmen.md',
-    ref: 'lizardmen-and-injury#1 :: old one influence|skink temperament|saurus temperament',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Lustria/56 - Skinks.md',
-    ref: 'using-skinks-in-your-game#1 :: caste|description|example roles|profile changes|traits, skills, talents',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Lustria/62 - Skills, Talents, and Traits.md',
-    ref: 'marks-of-the-old-ones#1 :: sacred marking|marking|portent|profile|traits|talents',
-    occurrence: 1
-  },
-  {
-    famille: 'cle-de-ligne-ambigue',
-    fichier: 'Source/Archives of the Empire - Volume III/24 - Repairing Armour.md',
-    ref: 'repairing-armour-with-the-trade-skill#1 :: plate',
-    occurrence: 1
-  },
-  {
-    famille: 'cle-de-ligne-ambigue',
-    fichier: 'Source/Deft Steps Light Fingers/100 - Building an Outlaw Fiefdom.md',
-    ref: 'outlaw-chief#1 :: 4',
-    occurrence: 1
-  },
-  {
-    famille: 'donnee-en-tete',
-    fichier: 'Source/Lustria/26 - Sites within Quetza.md',
-    ref: 'the-cauldron-of-a-thousand-poxes#1 :: 01-11|black plague (see wfrp page 186)',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: name||||||||species|||||||||',
-    occurrence: 1
-  },
-  {
-    famille: 'br-litteral',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 1
-  },
-  {
-    famille: 'colonne-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 1
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: name||||||||species|||||||||',
-    occurrence: 1
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: name||||||||species|||||||||',
-    occurrence: 2
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: name||||||||species|||||||||',
-    occurrence: 3
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 1
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 2
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 3
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 4
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 5
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 6
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 7
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 8
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 9
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 10
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 11
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 12
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 13
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 14
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 15
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 16
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 17
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 18
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 19
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 20
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 21
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 22
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 23
-  },
-  {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
-    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
-    occurrence: 24
-  }
-]
-
-const ecartsDesPreuves = (stock, sites = SITES_PROUVES) => {
-  const parSite = new Map(stock.map((e) => [cleDeSite(e), e]))
-  return ecartsDeStock({
-    observe: stock.filter((e) => typeof e.preuve === 'string' && e.preuve.trim()),
-    stock: sites,
-    cle: cleDeSite,
-    remede: {
-      neuve: (cle) => `${cle} — Déclarer ce site prouvé dans SITES_PROUVES.`,
-      perimee: (cle) => parSite.has(cle)
-        ? `${cle} — Restituer la preuve lue au PDF sur ce site encore présent.`
-        : `${cle} — Retirer ce site disparu de SITES_PROUVES.`,
-    },
-  })
-}
-
-const verifierPreuves = (stock, sites = SITES_PROUVES) => {
-  const ecarts = ecartsDesPreuves(stock, sites)
-  assert.equal(ecarts.taille, sites.length, 'site(s) prouvé(s) dupliqué(s) dans SITES_PROUVES')
-  assert.deepEqual(ecarts.neuves, [], `preuve(s) non déclarée(s) :\n${ecarts.neuves.join('\n')}`)
-  assert.deepEqual(ecarts.perimees, [], `site(s) prouvé(s) périmé(s) :\n${ecarts.perimees.join('\n')}`)
-}
-
-test('stock COMMITTÉ : les preuves correspondent aux sites déclarés', () => {
-  verifierPreuves(lireEntreesDeSite(STOCK_PATH))
-})
-
-test('contrat des preuves : acquisition, perte, disparition, curage et doublons', () => {
-  const sites = [{ famille: 'br-litteral', fichier: 'Source/Fixture/01 - Table.md', ref: 'table#1', occurrence: 1 }]
-  const stock = sites.map((e) => ({ ...e, preuve: 'PDF p.1 : fixture' }))
-  const cle = cleDeSite(sites[0])
-  const future = { ...sites[0], ref: 'future#1' }
-  const cleFuture = cleDeSite(future)
-  const augmente = [...stock, { ...future, preuve: 'PDF p.2 : fixture' }]
-  const declares = [...sites, future]
-  assert.deepEqual(ecartsDesPreuves(augmente, sites).neuves, [`${cleFuture} — Déclarer ce site prouvé dans SITES_PROUVES.`])
-  assert.throws(() => verifierPreuves(augmente, sites), /Déclarer ce site prouvé/)
-  assert.doesNotThrow(() => verifierPreuves(augmente, declares))
-  const sansPreuve = [...stock, future]
-  assert.equal(sansPreuve.length, augmente.length)
-  assert.deepEqual(ecartsDesPreuves(sansPreuve, declares).perimees, [`${cleFuture} — Restituer la preuve lue au PDF sur ce site encore présent.`])
-  assert.throws(() => verifierPreuves(sansPreuve, declares), /Restituer la preuve/)
-  assert.deepEqual(ecartsDesPreuves(stock, declares).perimees, [`${cleFuture} — Retirer ce site disparu de SITES_PROUVES.`])
-  assert.throws(() => verifierPreuves(stock, declares), /Retirer ce site disparu/)
-  assert.doesNotThrow(() => verifierPreuves(stock, sites))
-  assert.deepEqual(ecartsDesPreuves([], sites).perimees, [`${cle} — Retirer ce site disparu de SITES_PROUVES.`])
-  assert.doesNotThrow(() => verifierPreuves([], []))
-  assert.throws(() => verifierPreuves(stock, [...sites, ...sites]), /dupliqué/)
+// La `preuve` vit sur l'entrée du stock seule : jouée sur toutes les entrées, toute preuve est non vide et désigne
+// un site encore mesuré (`verdictDesPreuves`, cas nommés plus bas sur chapitre synthétique).
+test('stock COMMITTÉ : toute entrée prouvée porte une preuve non vide et désigne un site encore mesuré', () => {
+  const [verdict] = violationsDuLecteur((lecteur) => [verdictDesPreuves(scanAllBooks(BOOKS, lecteur), lireEntreesDeSite(STOCK_PATH))])
+  assert.deepEqual(verdict, { vides: [], perimees: [] }, [...verdict.vides, ...verdict.perimees].join('\n'))
 })
 
 test('stock COMMITTÉ : chaque entrée nomme sa famille, son chapitre et sa référence', () => {
@@ -747,17 +355,18 @@ test('stock COMMITTÉ : chaque entrée nomme sa famille, son chapitre et sa réf
 })
 
 test('stock TRUQUÉ : une entrée retirée rend son site NEUF, une entrée sans site est SOLDÉE', () => {
-  const sites = scanAllBooks()
   const stock = lireEntreesDeSite(STOCK_PATH)
-  const ecart = (s) => ecartDuVolet({ sites, stock: s, ou: 'source-tables-stock.json' })
-  const ampute = ecart(stock.slice(1))
+  const fantome = { ...stock[0], ref: `${stock[0].ref} (fantôme)` }
+  const [ampute, gonfle] = violationsDuLecteur((lecteur) => {
+    const sites = scanAllBooks(BOOKS, lecteur)
+    const ecart = (s) => ecartDuVolet({ sites, stock: s, ou: 'source-tables-stock.json' })
+    return [ecart(stock.slice(1)), ecart([...stock, fantome])].map(({ neuves, perimees }) => ({ neuves, perimees }))
+  })
   assert.equal(ampute.neuves.length, 1)
   assert.match(ampute.neuves[0], /site NEUF/)
   assert.ok(ampute.neuves[0].includes(stock[0].ref), `le rouge NOMME le site : ${ampute.neuves[0]}`)
   assert.deepEqual(ampute.perimees, [])
 
-  const fantome = { ...stock[0], ref: `${stock[0].ref} (fantôme)` }
-  const gonfle = ecart([...stock, fantome])
   assert.deepEqual(gonfle.neuves, [])
   assert.equal(gonfle.perimees.length, 1)
   assert.match(gonfle.perimees[0], /entrée SOLDÉE/)
@@ -868,7 +477,7 @@ test('preuve HORS PLAGE : ce qui ne se juge PAS, et ce qui ne se TAIT pas', () =
 // L'ARBRE : toute preuve du stock committé tient à la plage de son fichier. GÉNÉRAL — aucun livre
 // n'est nommé ici, et une preuve de plus sur un livre de plus entre dans la mesure sans rien changer.
 test('stock COMMITTÉ : aucune preuve ne cite une page hors de la plage du fichier qu’elle keye', () => {
-  const hors = preuvesHorsPlage(lireEntreesDeSite(STOCK_PATH), lireLigne1Du)
+  const hors = violationsDuLecteur((lecteur) => preuvesHorsPlage(lireEntreesDeSite(STOCK_PATH), lecteurDeLigne1(lecteur)))
   assert.deepEqual(hors, [], `preuve(s) hors plage :\n${hors.join('\n')}`)
 })
 

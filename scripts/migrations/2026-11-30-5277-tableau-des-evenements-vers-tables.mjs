@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireChapitre } from '../source/lecteur-fs.mjs';
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
@@ -67,7 +67,7 @@ if (!existsSync(SOURCE)) {
   process.exit(0);
 }
 const doc = JSON.parse(readFileSync(SOURCE, 'utf8'));
-const chapitre = lireChapitre(doc.source.book, '22');
+const chapitre = LECTEUR_DU_DISQUE.lire(doc.source.book, '22');
 if (!chapitre) throw new Error(`${ID} : chapitre 22 de ${doc.source.book} introuvable`);
 const erreurs = [];
 const entries = doc.entries.map((r) => {

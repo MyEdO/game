@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import type { TestResult } from '../engine/tests';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
@@ -14,7 +14,6 @@ import { recomputeLoadout } from '../engine/items';
 import { rederivePassiveAttack } from '../engine/combat';
 import { isOutOfAction, hasCondition } from '../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
-import { setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { makeRNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
@@ -131,7 +130,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
   };
 
   it("'aa' : un coup qui amène à 0 exact met le figurant hors de combat par la Mort subite, sans Critique (AA 07 l.65)", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const h = tireur(); const f = figurant(5);
     poser([h, f]);
     applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(5));

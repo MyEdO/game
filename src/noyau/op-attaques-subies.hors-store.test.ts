@@ -1,9 +1,8 @@
-/** L'op impure `attaquesSubies` (#3892) : déclarée par sa grammaire, inerte dans `applyOps`, dite par le Codex.
+/** L'op `attaquesSubies` (#3892) : déclarée par la grammaire de la feuille de scène, inerte dans `applyOps`, dite par le Codex.
  *  MDG 15 l.163-164, l.177-178 */
 import { describe, expect, it } from 'vitest';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { applyOps, type GameOp } from '../engine/ops';
-import { flowHasImpureOp } from '../engine/flowCore';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { makeRNG } from '../engine/dice';
@@ -15,6 +14,7 @@ import { texteDe } from '../engine/journal.testkit';
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } as const;
 const attaques = { op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } } as const;
+const { gameOp: gameOpSchema } = mecaniqueDe(REGIMES_DE_SCENE);
 
 describe('op `attaquesSubies`', () => {
   it('la grammaire admet un statbloc assaillant et un Tirage `{ dice }`', () => {
@@ -27,10 +27,9 @@ describe('op `attaquesSubies`', () => {
     expect(parserSousCatalogue(gameOpSchema, { ...attaques, nombre: '1d10' }, catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('est inerte dans `applyOps` et rangée parmi les ops impures', () => {
+  it('est inerte dans `applyOps`', () => {
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques));
     expect(applyOps(combattantDeTest(), [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteDe(e))).toEqual([]);
-    expect(flowHasImpureOp({ kind: 'effet', effet: { type: 'ops', ops: [op] } })).toBe(true);
   });
 
   it('la fiche Codex dit le nombre d’attaques et l’assaillant', () => {

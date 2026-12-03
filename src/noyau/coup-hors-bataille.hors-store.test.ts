@@ -5,11 +5,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { coupApplique } from '../engine/combat';
 import { addCondition, hasCondition, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
-import { resetRule, setRule } from '../engine/policy';
+import { setRule, resetRule } from '../engine/policy';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
@@ -21,8 +22,6 @@ import { porteurParId } from './monde/combatants';
 afterEach(() => {
   vi.restoreAllMocks();
   resetRule('combat-cible-inconsciente');
-  resetRule('combat-mort-subite');
-  resetRule('combat-aa-blessures');
 });
 
 describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
@@ -55,7 +54,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
 
   it('Mort subite d’un figurant frappé par le héros : LDB 18 l.46', () => {
     const { banc, H } = horsBataille(testScene());
-    setRule('combat-mort-subite', 'figurants');
+    banc.recomposer(catalogueDuBanc({ 'combat-mort-subite': 'figurants' }));
     const figurant = blesseDeTest(3, { id: 'figurant', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant' });
     const res = frapper(banc, H, figurant, [23, 95]);
     expect(res.woundsLost!).toBeGreaterThan(3);
@@ -112,7 +111,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
 describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', () => {
   it('le coup qui fait tomber à 0 inflige la Blessure critique : AA 07 l.36', () => {
     const { banc, H, E } = horsBataille(testScene());
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     H.wounds.current = 1;
     const res = frapper(banc, E, H, [23, 95, 50, 50]);
     expect(res.woundsLost!).toBeGreaterThanOrEqual(1);
@@ -121,7 +120,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
 
   it('un double qui fait aussi tomber à 0 n’inflige qu’une Blessure critique : AA 07 l.42', () => {
     const { banc, H, E } = horsBataille(testScene());
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     H.wounds.current = 1;
     const res = frapper(banc, E, H, [22, 95, 32, 50, 50, 50]);
     expect(res.hit && res.woundsLost! >= 1).toBe(true);
@@ -131,7 +130,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
 
   it('cible déjà à 0 Blessure : la Localisation se relance (1d100), sans inverser le jet : AA 07 l.25, l.52', () => {
     const { banc, H, E } = horsBataille(testScene());
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     H.wounds.current = 0;
     const res = frapper(banc, E, H, [23, 95, 5, 50, 50]);
     expect(res.hit).toBe(true);

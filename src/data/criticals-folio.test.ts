@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeChapterReader, parseLineCitation } from '../../scripts/guards/lib/folioLineAlign.mjs';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { critiqueDoc, type CritEntry, type CritTableKey, type JeuDeCritique } from './criticals';
 
 const DATA_DIR = __dirname;
-const chapitres = makeChapterReader(JSON.parse(readFileSync(join(DATA_DIR, 'books.json'), 'utf8')));
 
 /**
  * Garde-fou « la note d'une Blessure critique de `criticals.json` cite la LIGNE qui porte l'entrée »
@@ -31,7 +31,8 @@ const OU: Record<JeuDeCritique, { book: string; abbr: string; chapitre: number }
 };
 const JEUX: JeuDeCritique[] = ['ldb', 'aa'];
 const refDe = (jeu: JeuDeCritique) => `${OU[jeu].abbr} ${String(OU[jeu].chapitre).padStart(2, '0')}`;
-const lignesDe = (jeu: JeuDeCritique) => chapitres(OU[jeu].abbr, OU[jeu].chapitre) ?? [];
+/** Les lignes du chapitre d'un jeu. */
+type LignesDe = (jeu: JeuDeCritique) => string[];
 
 const aPlat = (s: string) => s.replace(/<br>/g, ' ').replace(/[*_]/g, '').replace(/\s+/g, ' ');
 const deux = (n: number) => (n === 100 ? '00' : String(n).padStart(2, '0'));
@@ -39,7 +40,7 @@ const deux = (n: number) => (n === 100 ? '00' : String(n).padStart(2, '0'));
 /** Les lignes (1-based) du chapitre du jeu qui portent la fourchette (`min-max`, ou `min ou plus`
  *  pour une bande ouverte) et le libellé de la rangée ; à égalité (même fourchette, même libellé dans
  *  deux tables), celle qui porte aussi l'ouverture de sa `desc`. */
-function lignesDeRangee(jeu: JeuDeCritique, r: CritEntry): number[] {
+function lignesDeRangee(lignesDe: LignesDe, jeu: JeuDeCritique, r: CritEntry): number[] {
   const fourchette = r.max === null ? `${deux(r.min)} ou plus` : r.min === r.max ? deux(r.min) : `${deux(r.min)}[-–]${deux(r.max)}`;
   const re = new RegExp(`(^|[|*\\s])${fourchette}([|*\\s])`);
   const lignes = lignesDe(jeu).map((l, i) => ({ l: aPlat(l), n: i + 1 }));
@@ -47,22 +48,29 @@ function lignesDeRangee(jeu: JeuDeCritique, r: CritEntry): number[] {
   if (c.length > 1) c = c.filter(({ l }) => l.includes(aPlat(r.desc).slice(0, 40)));
   return c.map(({ n }) => n);
 }
-const lignesDeTitre = (jeu: JeuDeCritique, f: CritTableKey) =>
+const lignesDeTitre = (lignesDe: LignesDe, jeu: JeuDeCritique, f: CritTableKey) =>
   lignesDe(jeu).flatMap((l, i) => (l.includes(`BLESSURES CRITIQUES ${TITRE[f]}`) ? [i + 1] : []));
 
 type Citation = { jeu: JeuDeCritique; cle: string; note: string | undefined; lignes: number[] };
 /** Chaque document-table et chaque rangée des deux jeux : la note qu'il porte, et la (les) ligne(s) du
  *  chapitre de son jeu où vit ce qu'il décrit. */
-const citations = (): Citation[] =>
+const citationsDe = (lignesDe: LignesDe): Citation[] =>
   JEUX.flatMap((jeu) =>
     FAMILLES.flatMap((f) => {
       const d = critiqueDoc(jeu, f);
       return [
-        { jeu, cle: `${jeu}/${f}/${d.id}`, note: d.source?.note, lignes: lignesDeTitre(jeu, f) },
-        ...d.entries.map((r) => ({ jeu, cle: `${jeu}/${f}/${r.id}`, note: r.source.note, lignes: lignesDeRangee(jeu, r) })),
+        { jeu, cle: `${jeu}/${f}/${d.id}`, note: d.source?.note, lignes: lignesDeTitre(lignesDe, jeu, f) },
+        ...d.entries.map((r) => ({ jeu, cle: `${jeu}/${f}/${r.id}`, note: r.source.note, lignes: lignesDeRangee(lignesDe, jeu, r) })),
       ];
     }),
   );
+/** Les citations des deux jeux, leurs lignes lues au lecteur que rend la porte du Source (`violationsDuLecteur`), aux
+ *  livres que citent les jeux. */
+const citations = (): Citation[] =>
+  violationsDuLecteur((lecteur) => {
+    const chapitres = makeChapterReader(JSON.parse(readFileSync(join(DATA_DIR, 'books.json'), 'utf8')), lecteur);
+    return citationsDe((jeu) => chapitres(OU[jeu].abbr, OU[jeu].chapitre) ?? []);
+  }, { cites: JEUX.map((jeu) => ({ book: OU[jeu].book })) });
 /** Les citations dont la note n'est pas la réf nue `<ABRÉV> <chapitre> l.<n>` de l'UNIQUE ligne qui
  *  porte l'entrée. */
 const fautives = (cs: readonly Citation[]) =>

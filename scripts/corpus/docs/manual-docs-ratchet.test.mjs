@@ -42,6 +42,7 @@ import { enFileBornee } from '../../guards/lib/fileBornee.mjs'
 import { estModule } from '../../guards/lib/importGraph.mjs'
 import { listerDossier } from '../../guards/lib/lister.mjs'
 import { MANUAL_DOCS_STOCK } from '../../guards/lib/manualDocsStock.mjs'
+import { envDeRendu } from '../../guards/lib/serrureDesProjets.mjs'
 import { spawnBorne } from '../../guards/lib/processusBorne.mjs'
 import { ecartsDeStock } from '../../guards/lib/stock.mjs'
 import { GENERATORS, generateurDe } from '../../docs/build-all.mjs'
@@ -79,7 +80,7 @@ async function rendusEnProcessus(lot, imports, dossier, signal) {
   const r = await spawnBorne({
     argv: [...imports, ...lot.argv],
     fichier: join(dossier, `${lot.nom.replaceAll('/', '_')}.${imports.length ? 'win32' : 'hote'}.log`),
-    limiteMs: ECHEANCE_MS, cwd: ROOT, env: { ...process.env, WFRP_PLATEFORME_RACINE: ROOT },
+    limiteMs: ECHEANCE_MS, cwd: ROOT, env: { ...envDeRendu(), WFRP_PLATEFORME_RACINE: ROOT },
     signal, fluxDistincts: true, maxBuffer: CAPTURE_MAX, site: `rendus-des-generateurs/${lot.nom} ${cote}`,
   })
   if (r.code !== 0) throw new Error(`${lot.nom} ${cote} : sortie ${r.code}${r.error ? ` (${r.error.code ?? ''} ${r.error.message})` : ''}\n${r.stderr}`)

@@ -1,3 +1,5 @@
+import type { LecteurDesFolios } from '../../source/lieux.mjs';
+
 export interface LineCitation {
   abbr: string;
   chapter: number;
@@ -59,6 +61,7 @@ export function auditAlignment(
   chapterLines: (abbr: string, ch: number) => string[] | null,
 ): AlignReport;
 export function makeChapterReader(
-  books: { abbr: string; dir?: string }[],
+  books: { id: string; abbr: string; dir?: string }[],
+  lecteur?: LecteurDesFolios,
 ): (abbr: string, ch: number) => string[] | null;
-export function auditDataDir(dataDir: string): AlignReport;
+export function auditDataDir(dataDir: string, lecteur?: LecteurDesFolios): AlignReport;

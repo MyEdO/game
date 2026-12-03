@@ -2079,7 +2079,7 @@ describe('l’éditeur de carte par le pont, le formulaire tiré du schéma (#36
     expect(validation(), 'rouverte du dépôt, la validation ne dit aucune erreur').toMatch(sansErreur);
   });
 
-  it('un flux s’écrit branche par branche : l’action d’un décor et le flux d’une op à la traversée d’une zone reçoivent une séquence, un pas « Effet » et un pas « Si » ; enregistrés, la validation ne dit aucune erreur (#3606 M2b)', { timeout: 120_000 }, () => {
+  it('un flux s’écrit branche par branche : l’action d’un décor et le flux d’une op de son Effet reçoivent une séquence, un pas « Effet » et un pas « Si » ; enregistrés, la validation ne dit aucune erreur (#3606 M2b, #5663)', { timeout: 120_000 }, () => {
     const { appel } = table();
     let e = editionDe(appel('editer', { ouvrir: servi.id, projet: JSON.stringify(servi) }));
     const jouer = (edition: unknown) => (e = editionDe(appel('editer', { edition })));
@@ -2116,35 +2116,30 @@ describe('l’éditeur de carte par le pont, le formulaire tiré du schéma (#36
     jouer({ geste: 'relache', point: point(5, 5) });
     e = editionDe(appel('editer', valeursDeLInspecteur(e, 'valeur/usable/ajouter')[0].jeu));
     ecrireLeFlux('valeur/usable/actions/0/flow', (pas) => {
-      choisir(`${pas}/type`, 'Définir un indicateur');
-      saisir(`${pas}/flag`, 'braise');
-    }, 'braise');
-
-    presser('outil/zone'); presser('zone/effect');
-    jouer({ geste: 'appui', point: point(1, 1) });
-    jouer({ geste: 'relache', point: point(2, 2) });
-    presser('valeur/onCross/0/retirer');
-    presser('valeur/onCross/ajouter');
-    choisir('valeur/onCross/0/op', 'Infestation du navire');
-    e = editionDe(appel('editer', valeursDeLInspecteur(e, 'valeur/onCross/0/test/crewTestType')[0].jeu));
-    ecrireLeFlux('valeur/onCross/0/chaqueNuit', (pas) => {
+      choisir(`${pas}/type`, 'Effets mécaniques');
+      choisir(`${pas}/on/forme`, 'Cible désignée');
+      choisir(`${pas}/on`, 'Le navire');
       presser(`${pas}/ops/ajouter`);
-      choisir(`${pas}/ops/0/op`, 'Points de Corruption');
-      saisir(`${pas}/ops/0/amount`, 1);
-    }, 'rats');
+      choisir(`${pas}/ops/0/op`, 'Infestation du navire');
+      e = editionDe(appel('editer', valeursDeLInspecteur(e, `${pas}/ops/0/test/crewTestType`)[0].jeu));
+      ecrireLeFlux(`${pas}/ops/0/chaqueNuit`, (nuit) => {
+        presser(`${nuit}/ops/ajouter`);
+        choisir(`${nuit}/ops/0/op`, 'Points de Corruption');
+        saisir(`${nuit}/ops/0/amount`, 1);
+      }, 'rats');
+    }, 'braise');
     expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur\(s\))/);
 
     const enregistree = editionDe(appel('editer', boutonDe(e, 'enregistrer').jeu));
-    const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.effectZones?.some((z) => z.onCross?.some((o) => o.op === 'infestation')))!;
+    const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.entities?.some((en) => en.usable))!;
     const si = (drapeau: string) => ({ kind: 'si', condition: { kind: 'flag', expr: drapeau }, alors: { kind: 'sequence', etapes: [] } });
-    expect(scene.entities?.find((en) => en.usable)?.usable?.actions?.[0].flow).toEqual({ kind: 'sequence', etapes: [
-      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'braise' } }] },
+    expect(scene.entities!.find((en) => en.usable)!.usable!.actions![0].flow).toMatchObject({ kind: 'sequence', etapes: [
+      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'infestation', chaqueNuit: { kind: 'sequence', etapes: [
+        { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruption', amount: 1 }] } }] },
+        si('rats'),
+      ] } }] } }] },
       si('braise'),
     ] });
-    expect(scene.effectZones!.flatMap((z) => z.onCross ?? []).find((o) => o.op === 'infestation')).toMatchObject({ chaqueNuit: { kind: 'sequence', etapes: [
-      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruption', amount: 1 }] } }] },
-      si('rats'),
-    ] } });
   });
 
   it('une référence d’un flux se choisit dans la liste de sa portée, exactement : nul marchand parmi les décors de SA scène, les scènes du projet pour une transition ; choisie, elle s’écrit (#3606 M2d)', { timeout: 120_000 }, () => {

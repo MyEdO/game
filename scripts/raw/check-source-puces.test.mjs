@@ -13,6 +13,8 @@ import {
 import { ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { CHAMPS_DE_CLE, cleDeSite, champsAveugles, ecartDuVolet } from '../guards/lib/stock.mjs'
 import { BOOKS } from './_lib.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 
 const FICHIER = 'Source/Livre/01 - Fixture.md'
 const refs = (lignes) => sitesDuChapitre(lignes.join('\n'), FICHIER).map((s) => s.ref)
@@ -114,32 +116,56 @@ test('deux suites de même ouverture dans un fichier se départagent par l’OCC
   assert.deepEqual(entreesRegenerees(sites, { lot: 'x', date: 'y' }).map((e) => e.occurrence), [1, 2])
 })
 
-test('scanBookDir : le `fichier` d’un site est le chapitre extrait, en POSIX depuis la racine du dépôt', () => {
-  // Le corpus RENVOIE le livre : le premier scan non vide fait foi — aucun sigle ni dossier écrit ici.
-  let sites = []
-  for (const [, dir] of BOOKS) { sites = scanBookDir(dir); if (sites.length) break }
-  assert.ok(sites.length > 0, 'le corpus `Source/` porte au moins un site mesuré')
-  for (const s of sites.slice(0, 20)) assert.match(s.fichier, /^Source\/[^\\]+\/[^\\]+\.md$/)
-})
+// Le livre d'un dossier se lit au REGISTRE : le premier livre de `BOOKS` prête son dossier, les chapitres sont forgés.
+const [[, DIR_FORGE], [, DIR_FORGE_2]] = BOOKS
+const LISTE_FORGEE = '- O Premier item\n- O Second item\n'
+
+test('scanBookDir : le `fichier` d’un site est le chapitre extrait, en POSIX depuis la racine du dépôt, au livre lu par le lecteur reçu', () => avecLivresForges({
+  [DIR_FORGE]: { '00 - Index.md': '# Index\n', '01 - Forge.md': LISTE_FORGEE, 'notes.md': LISTE_FORGEE },
+}, (lecteur) => {
+  const posix = DIR_FORGE.split('\\').join('/')
+  assert.deepEqual(scanBookDir(DIR_FORGE, lecteur).map((s) => s.fichier), [`${posix}/01 - Forge.md`], 'un fichier hors extraction n’est pas jugé')
+  assert.deepEqual(scanBookDir('Source/Dossier hors registre', lecteur), [], 'un dossier d’aucun livre ne rend rien')
+}))
+
+test('scanAllBooks : agrège les livres de `books`, dans leur ordre, au lecteur reçu', () => avecLivresForges({
+  [DIR_FORGE]: { '01 - Forge.md': LISTE_FORGEE },
+  [DIR_FORGE_2]: { '02 - Forge.md': LISTE_FORGEE },
+}, (lecteur) => {
+  const fichiers = (books) => scanAllBooks(books, lecteur).map((s) => s.fichier.slice(s.fichier.lastIndexOf('/') + 1))
+  assert.deepEqual(fichiers(BOOKS.slice(0, 2)), ['01 - Forge.md', '02 - Forge.md'])
+  assert.deepEqual(fichiers(BOOKS.slice(0, 2).reverse()), ['02 - Forge.md', '01 - Forge.md'])
+}))
+
+// Les propriétés de TOUT le corpus se jugent dans la porte du Source (`violationsDuLecteur`, `porteDuSource.mjs`) :
+// l'invariant reçoit le lecteur de tous les livres extraits et ne rend que ses écarts.
 
 test('COUVERTURE : le balayage voit TOUT le registre — chaque livre est classé, aucun site orphelin', () => {
-  const sites = scanAllBooks()
-  const comptes = comptesParLivre(sites)
-  assert.deepEqual([...comptes.keys()], BOOKS.map(([abbr]) => abbr))
-  assert.equal([...comptes.values()].reduce((a, b) => a + b, 0), sites.length, 'tout site appartient à un livre du registre')
+  assert.deepEqual(violationsDuLecteur((lecteur) => {
+    const sites = scanAllBooks(BOOKS, lecteur)
+    const comptes = comptesParLivre(sites)
+    const ecarts = []
+    if (JSON.stringify([...comptes.keys()]) !== JSON.stringify(BOOKS.map(([abbr]) => abbr))) ecarts.push('un livre du registre n’est pas classé')
+    if ([...comptes.values()].reduce((a, b) => a + b, 0) !== sites.length) ecarts.push('un site n’appartient à aucun livre du registre')
+    for (const s of sites) if (!/^Source\/[^\\]+\/[^\\]+\.md$/.test(s.fichier)) ecarts.push(`fichier hors POSIX : ${s.fichier}`)
+    return ecarts
+  }), [])
 })
 
 test('stock COMMITTÉ : chaque site mesuré y a son entrée, et aucune entrée n’est soldée', () => {
-  const { neuves, perimees } = ecartDuVolet({ sites: scanAllBooks(), stock: lireEntreesDeSite(STOCK_PATH), ou: 'source-puces-stock.json' })
-  assert.deepEqual(neuves, [], `site(s) hors du stock :\n${neuves.join('\n')}`)
-  assert.deepEqual(perimees, [], `entrée(s) SOLDÉE(s) à retirer :\n${perimees.join('\n')}`)
+  const ecarts = violationsDuLecteur((lecteur) => {
+    const { neuves, perimees } = ecartDuVolet({ sites: scanAllBooks(BOOKS, lecteur), stock: lireEntreesDeSite(STOCK_PATH), ou: 'source-puces-stock.json' })
+    return [...neuves.map((o) => `hors du stock : ${o}`), ...perimees.map((o) => `SOLDÉE, à retirer : ${o}`)]
+  })
+  assert.deepEqual(ecarts, [], ecarts.join('\n'))
 })
 
 // AUCUN GÉNÉRATEUR SÉPARÉ : le fichier de stock EST le texte de sa régénération (`regenerations`), écrit
 // par `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs`. Ce test le
 // vérifie à l'octet, ORDRE compris, là où l'écart ci-dessus ne juge que les ensembles.
 test('stock COMMITTÉ : le rendu EXACT et ORDONNÉ des sites mesurés sur l’arbre', () => {
-  for (const r of regenerations(scanAllBooks())) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
+  assert.deepEqual(violationsDuLecteur((lecteur) =>
+    regenerations(scanAllBooks(BOOKS, lecteur)).map((r) => ecartDeRegeneration(r, texteEnPlace(r.chemin))).filter((e) => e !== null)), [])
 })
 
 test('la CLÉ observe tout ce qui localise une entrée — aucun champ aveugle', () => {
@@ -149,6 +175,8 @@ test('la CLÉ observe tout ce qui localise une entrée — aucun champ aveugle',
 // #1825 : l'ordre des livres vit dans `src/data/books.json`, et aucun artefact commité ne s'y
 // asservit — insérer un livre AU MILIEU du registre ne doit réécrire aucun stock. Registre INJECTÉ.
 test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registre inversé)', () => {
-  const cles = (books) => entreesRegenerees(scanAllBooks(books)).map(cleDeSite)
-  assert.deepEqual(cles([...BOOKS].reverse()), cles(BOOKS))
+  assert.deepEqual(violationsDuLecteur((lecteur) => {
+    const cles = (books) => JSON.stringify(entreesRegenerees(scanAllBooks(books, lecteur)).map(cleDeSite))
+    return cles([...BOOKS].reverse()) === cles(BOOKS) ? [] : ['le rendu suit l’ordre du registre']
+  }), [])
 })

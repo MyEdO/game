@@ -123,7 +123,7 @@ const ESTALIEN = { species: 'humains-tileens', after: 'arabien', noeud: { id: 'l
 // -- Catalogues de référence -------------------------------------------------------------------
 const skillsPath = path.join(DATA_DIR, 'skills.json');
 const skills = J(skillsPath);
-const { extraits: EXTRAITS, dirManquant } = extractedBooks(J(path.join(DATA_DIR, 'books.json')), ROOT);
+const { extraits: EXTRAITS, dirManquant } = extractedBooks(J(path.join(DATA_DIR, 'books.json')));
 if (!EXTRAITS.size) {
   console.error('ARRÊT — aucune extraction de livre sur disque : rien pour borner le périmètre.');
   process.exit(1);

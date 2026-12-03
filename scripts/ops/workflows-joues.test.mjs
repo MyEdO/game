@@ -55,7 +55,7 @@ import {
   mjSansFin,
   mjAuxSorts,
   analyseSignal,
-  fichierDeFixture,
+  avecChapitresForges,
   argsDossier,
   ARGS_DOSSIER,
   completude,
@@ -671,7 +671,7 @@ test('dossier-de-chapitre : un OUBLI entre à la fiche sous l’id que le script
   await dansUnJetable(async (dir) => {
     assert.equal(ecrireFiche({ result: dossier.rendu }, { dir }), `${dir}/EDO/01.json`, 'le rendu emballé par le lanceur s’écrit aussi');
     assert.deepEqual(JSON.parse(readFileSync(`${dir}/EDO/01.json`, 'utf8')), ficheDuRun(dossier.rendu), 'la fiche écrite est celle du rendu, sans rien de ce qui juge le run');
-    const argsTable = argsDeTableSimulee('EDO', '01', { worktree: ARBRE, date: DATE, seed: 'graine', maxEchanges: 3, dir, fichierDe: fichierDeFixture });
+    const argsTable = avecChapitresForges((lecteur) => argsDeTableSimulee('EDO', '01', { worktree: ARBRE, date: DATE, seed: 'graine', maxEchanges: 3, dir, lecteur }));
     assert.deepEqual(argsTable.dossier, ficheDuRun(dossier.rendu), '`args.dossier` = l’OBJET de la fiche chargée');
     const table = await jouerTable(mjSansFin, analyseCouvrante(), argsTable);
     assert.match(table.promptsParLabel.get('Partie:mj:1'), /^- d2 — Kastor attaque à minuit — condition : minuit sonne \(EDO 01 l\.300\) — en attente$/m);
@@ -856,7 +856,7 @@ test('dossier-de-chapitre : un run qui n’est pas au verdict DOSSIER ne s’éc
   await dansUnJetable(async (dir) => {
     assert.throws(() => ecrireFiche(lentilleMorte.rendu, { dir }), /^Error: workflow-args: verdict « LECTURE INCOMPLÈTE » — seul un run au verdict DOSSIER porte une fiche ; trous : lentillesSansRendu \(mecanique — rien rendu\)$/);
     assert.throws(() => ecrireFiche(inapplicable.rendu, { dir }), /verdict « CORRECTIONS INAPPLICABLES » .* trous : anomaliesDeCorrection \(réf fausse « declencheurs:d1 » : cible déjà corrigée\)/);
-    assert.throws(() => argsDeTableSimulee('EDO', '01', { worktree: ARBRE, date: DATE, seed: 'graine', dir, fichierDe: fichierDeFixture }), /aucune fiche .*\/EDO\/01\.json/, 'rien n’a été écrit');
+    assert.throws(() => argsDeTableSimulee('EDO', '01', { worktree: ARBRE, date: DATE, seed: 'graine', dir }), /aucune fiche .*\/EDO\/01\.json/, 'rien n’a été écrit');
   });
 });
 

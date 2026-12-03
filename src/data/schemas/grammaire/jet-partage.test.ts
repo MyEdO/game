@@ -9,8 +9,9 @@ import {
   decisionDuTestSchema,
   extendedTestSchema,
   flowTestSchema,
-  gameOpSchema,
   jetSchema,
+  mecaniqueDe,
+  REGIMES_DE_SCENE,
   testDeSceneSchema,
   testFixeDEquipageSchema,
   testFixeSchema,
@@ -25,6 +26,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+
+/** L'infestation est une op de navire : seule la famille de scène l'exprime (#5663). */
+const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
 
 const champ = (noeud: unknown, cle: string): unknown => enfantsDe(noeudObjet(noeud)).find((e) => e.cle === cle)?.noeud;
 const CLES = ['skill', 'characteristic', 'difficulty'] as const;
@@ -131,18 +135,18 @@ describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.159-164, l.174-178)
     ['infestation-de-rats', 'intermediaire', 10],
   ])('%s compose le Test fixe et garde ses Flows', (id, difficulty, drCible) => {
     const evenement = evenementsDeMer.boardEvents.entries.find((e) => e.id === id);
-    const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(evenement?.consequence?.effet?.ops?.find((o) => o.op === 'infestation')));
+    const op = jugerSousCatalogue(catalogueDuProcessus(), () => opDeScene.parse(evenement?.consequence?.effet?.ops?.find((o) => o.op === 'infestation')));
     if (op.op !== 'infestation') throw new Error('opération d’infestation introuvable');
     expect(op).toMatchObject({
       test: { crewTestType: 'extermination-nuisibles', difficulty }, drCible, chaqueNuit: {}, surDRNegatif: {},
     });
 
     const { test, ...charge } = op;
-    expect(parserSousCatalogue(gameOpSchema, { ...charge, crewTestType: { id: test.crewTestType }, difficulty }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { ...test, crewTestType: { id: test.crewTestType } } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { crewTestType: test.crewTestType } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { ...test, crewTestType: 'inconnu' } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { ...test, gate: DECISION_VALIDE.gate } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...charge, crewTestType: { id: test.crewTestType }, difficulty }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, crewTestType: { id: test.crewTestType } } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...op, test: { crewTestType: test.crewTestType } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, crewTestType: 'inconnu' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, gate: DECISION_VALIDE.gate } }, catalogueDuProcessus()).success).toBe(false);
   });
 });
 
