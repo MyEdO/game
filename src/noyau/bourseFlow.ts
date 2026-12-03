@@ -13,7 +13,7 @@ import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
-import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe, type EtatDesCompagnies } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, positionDuGroupe, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix } from '../data/schemas/grammaire/mecanique';
 import { valeurSansTirage } from '../engine/formule';
@@ -40,10 +40,10 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
   return totalDesBourses(porteursDeLaCotisation(get(), portee));
 }
 
-/** Qui cotise : toute la compagnie du groupe, le seul héros `heros` (absent : personne ne porte la dépense), l'effectif
- *  de la compagnie `compagnie` hormis le héros `sauf`, sinon le groupe.
- *  MyEdO/game#5468 ; MyEdO/game#5222 */
-type Cotisation = PorteeDeCotisation | { heros: string | undefined } | { compagnie: IdDeCompagnie; sauf?: string };
+/** Qui cotise : toute la compagnie du groupe, le seul héros placé `heros` (`placeDuHeros`, réserve de toute compagnie
+ *  comprise ; absent : personne ne porte la dépense), l'effectif de la compagnie `compagnie` hormis le héros `sauf`,
+ *  sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5222 ; MyEdO/game#5214 */
+export type Cotisation = PorteeDeCotisation | { heros: string | undefined } | { compagnie: IdDeCompagnie; sauf?: string };
 
 /** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
 export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisation): Combatant[] {
@@ -52,8 +52,7 @@ export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisa
   if ('compagnie' in cotisation) {
     return effectifDeLaCompagnie(s, cotisation.compagnie).filter((h) => h.id !== cotisation.sauf);
   }
-  const id = cotisation.heros;
-  const heros = id === undefined ? undefined : s.party.find((h) => h.id === id) ?? membresDeLaCompagnieDuGroupe(s).find((h) => h.id === id);
+  const heros = cotisation.heros === undefined ? undefined : placeDuHeros(s, cotisation.heros)?.heros;
   return heros ? [heros] : [];
 }
 

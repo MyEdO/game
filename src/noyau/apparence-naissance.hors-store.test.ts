@@ -8,6 +8,7 @@ import type { MerchantState } from './merchantFlow';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from '../engine/apparenceNaissance.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 let banc: Banc;
 
@@ -18,7 +19,7 @@ const porteur = (id: string, espece = 'nains', carriere = 'soldat') => {
   return withBourseMoney(h, { gold: 100, silver: 0, brass: 0 }, idsDeTest);
 };
 const marchand = (): MerchantState => ({
-  entityId: 'vendeur', archetype: 'armurier', settlement: 'ville', stock: [{ id: 'arme-simple', qty: 3 }],
+  entityId: 'vendeur', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: 'arme-simple', qty: 3 }],
   buyMarkup: 1, resaleRate: 0.5, cart: [{ id: 'arme-simple', qty: 1 }],
   pendingDistribution: null, bargainBuy: null, bargainSell: null, bargainLocked: false,
 });

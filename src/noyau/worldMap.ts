@@ -36,7 +36,8 @@ import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
-import { positionDuGroupe } from './compagnies';
+import { compagnieParId } from './compagnies';
+import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu, IdDEtablissement } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
@@ -348,12 +349,13 @@ export function marcheDuLieu(place: MapPlace): LandMarketProfile | undefined {
   return place.market && taille !== undefined && richesse !== undefined ? { ...place.market, taille, richesse } : undefined;
 }
 
-/** Ce que lit le lieu où se tient le groupe : la position de la compagnie du groupe (`positionDuGroupe`) et la carte. */
+/** Ce que lit le lieu où se tient une compagnie : les compagnies, celle du groupe et la carte. */
 export type EtatDuLieuDuGroupe = Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>;
 
-/** Le lieu où se tient le groupe (`positionDuGroupe`), `undefined` en route ou hors carte. */
-export function lieuDuGroupe(s: EtatDuLieuDuGroupe): MapPlace | undefined {
-  const lieu = positionDuGroupe(s)?.lieu;
+/** Le lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : sa position (`Compagnie.position`),
+ *  `undefined` en route ou hors carte. MyEdO/game#5214 */
+export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s.compagnieDuGroupe): MapPlace | undefined {
+  const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   return lieu && s.worldMap ? placeById(s.worldMap, lieu) : undefined;
 }
 

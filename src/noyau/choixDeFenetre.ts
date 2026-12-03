@@ -8,7 +8,7 @@
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { herosHorsScene, membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { effectifDeLaCompagnie, herosHorsScene, membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
@@ -385,7 +385,7 @@ export const OUVERTS_DU_CHOIX = {
     payeur: aLEchoppe('payeur', (s, m, cat) => {
       const contexte = contexteDAchat(s, m, cat);
       const { total } = devisDuPanier(m, contexte, cat);
-      return [ouverte(null, t(contexte.portee === 'compagnie' ? 'valeur.payeur.compagnie' : 'valeur.payeur.groupe')), ...herosHorsScene(s).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
+      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...effectifDeLaCompagnie(s, m.compagnie).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
     }, (s) => s.merchant?.payeur ?? null),
     beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s) => {
       const titulaires = titulairesDuRabaisDIntermede(s);

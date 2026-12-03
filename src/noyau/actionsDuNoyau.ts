@@ -303,9 +303,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
    *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
-  /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient le groupe (forgeron du hub de
-   *  ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`). */
-  ouvrirLaBoutique: (echoppeId: IdDEchoppeDuLieu) => void;
+  /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
+   *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
+   *  MyEdO/game#5214 */
+  ouvrirLaBoutique: (echoppeId: IdDEchoppeDuLieu, compagnie?: IdDeCompagnie) => void;
   /** Jeux de taverne (option `jeux-de-taverne`, NADJ 16) : ouvrir la modale / jouer une partie
    *  (choisir un jeu + un adversaire, résolution par le moteur générique). */
   ouvrirLesJeux: (entityId?: IdDEntiteDeScene) => void;

@@ -68,10 +68,10 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   return [];
 }
 
-/** Les services du lieu où se tient le groupe (`placeServices`, à l'offre de repos de la scène du lieu) ; aucun hors de
- *  tout lieu. */
-export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): ResolvedPlaceService[] {
-  const ici = lieuDuGroupe(s);
+/** Les services du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe (`placeServices`, à l'offre de
+ *  repos de la scène du lieu) ; aucun hors de tout lieu. */
+export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): ResolvedPlaceService[] {
+  const ici = lieuDuGroupe(s, compagnie);
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
 
@@ -97,9 +97,10 @@ export function refuserLeServiceFerme(get: Get, set: Set, id: string | undefined
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
 export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
 
-/** Les échoppes du lieu où se tient le groupe : ce qu'ouvre `ouvrirLaBoutique`. */
-export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): Echoppe[] {
-  return servicesDuLieu(s).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
+/** Les échoppes du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : ce qu'ouvre
+ *  `ouvrirLaBoutique`. MyEdO/game#5214 */
+export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): Echoppe[] {
+  return servicesDuLieu(s, compagnie).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
 /** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` se
