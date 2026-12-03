@@ -4,6 +4,7 @@
     "type": "rendus",
     "label": "Arme blanche",
     "couleur": "#d8d8e0",
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -53,6 +54,7 @@
     "projectile": "fleche",
     "vitesseMs": 45,
     "cloche": 0.12,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -69,6 +71,7 @@
     "projectile": "carreau",
     "vitesseMs": 60,
     "cloche": 0.05,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -118,6 +121,7 @@
     "projectile": "objet-lance",
     "vitesseMs": 20,
     "cloche": 0.25,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -253,6 +257,7 @@
     "projectile": "carreau",
     "vitesseMs": 70,
     "cloche": 0.05,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },

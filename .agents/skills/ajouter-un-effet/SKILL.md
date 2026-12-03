@@ -1,12 +1,12 @@
 ---
 name: ajouter-un-effet
-description: Ajouter ou changer un effet Godot (coup, sort, zone, souffle, lumière, son) : rendu en donnée, son CC0, visuel, recette.
+description: Ajouter ou changer un effet de combat (coup, sort, zone, son), Godot ou hôte 2D : rendu en donnée, son CC0, visuel.
 ---
 <!-- GENERATED: agents:sync; source=.claude/skills/ajouter-un-effet/SKILL.md -->
 
 # Ajouter un effet visuel ou sonore
 
-Le noyau résout chaque effet au catalogue ; Godot dessine et joue ce qu'il reçoit, sans rien décider.
+Le noyau résout chaque effet au catalogue ; Godot et l'hôte 2D dessinent et jouent ce qu'ils reçoivent, sans rien décider.
 Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et « Lumière ». Épique #3770.
 
 ## 1. Le rendu, en donnée
@@ -48,7 +48,10 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
   verse sans écraser et supprime la branche.
 
 ## 3. Le visuel, s'il est neuf
-Le vocabulaire est fermé des deux côtés, à étendre ensemble :
+Le vocabulaire est fermé de chaque côté, à étendre ensemble :
+- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), peinte à l'encre, au pinceau et au
+  lavis, jamais en pixel art ; sa teinte à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`). Le rejeu des pions
+  (`hotes/pions/rejeu.ts`) ne peint que les phases et trajets reçus ; le son de l'hôte 2D est #5792 ;
 - schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema` (`lightTones.ts`), puis le
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
 - Godot : une scène sous `hotes/godot/projet/effets/<famille>/<id>.tscn` (`visuels`, `projectiles`, `flammes` ; le nom
@@ -70,6 +73,27 @@ Le vocabulaire est fermé des deux côtés, à étendre ensemble :
   visuel, projectile et fichier de la vitrine est connu de Godot : sa scène existe (`Effets.chemin_de_l_effet`).
 - Ce qui change l'image se prouve sous les deux rendus, Forward+ hors d'une page et compatibilité dans la page
   (#3951) : une recette `const RECETTE_RENDUE := true`, lue aux pixels, que `npm run godot:rendus` joue sous chacun.
+- Hôte 2D : la planche du kit (`npx vite hotes/kit`, `planche.html`) rejoue chaque effet en boucle ; le rejeu d'une
+  bataille de Malepierre le montre en jeu.
+
+## 5. La méthode : planche, regard, correction
+Méthode du skill pixelfx (github.com/patch-gg/pixelfx, MIT), pour les deux hôtes. Un effet écrit d'un trait est
+médiocre ; un brouillon rendu, regardé et corrigé devient bon.
+- Dire l'effet en une ligne : ce qu'il est, comment il bouge, sa teinte, sa durée. Direction ouverte : 3 à 5 brouillons
+  vraiment différents, tous rendus, le meilleur gardé, les autres supprimés.
+- Le rendre en planche d'images (8 instants du début à la fin ; un `Dessin` du kit se peint à tout instant par
+  `peindre(ctx, ms)`, une scène Godot par sa recette rendue), sur un fond clair et sur un sol sombre, et la regarder
+  (Read sur le PNG).
+- Corriger le pire défaut, re-rendre ; trois tours au moins. Défauts et remèdes usuels :
+  - illisible à sa taille : moins de teintes, une silhouette nette, un seul foyer, des formes plus grandes ;
+  - mou, sans impact : entrée vive et sortie lente, une image de contact blanche d'une ou deux images, durée plus courte ;
+  - raide, mécanique : chaque particule varie (taille, vitesse, retard, vie), un mouvement secondaire (étincelles,
+    fumée, débris) ;
+  - délavé : un contour d'encre, des valeurs plus sombres au bord, le blanc réservé au cœur le plus chaud ;
+  - un effet qui disparaît d'un coup : il rétrécit, se dissout ou retombe avant sa fin.
+- Un coup se joue par les corps : élan à rebours du coup, pose de frappe au contact exact (sa constante, jamais un temps
+  estimé à l'œil), arrêt sur image au contact (jusqu'à 0,2 s, effets et figures ensemble), cible qui réagit à l'opposé
+  de l'attaquant, retour.
 
 ## Pièges connus
 - Sous le rendu de compatibilité, une particule `CPUParticles3D` pas encore née se peint en noir : un éclat naît d'un
