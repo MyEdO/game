@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { bonusDe, entreeDe, fautesDeLEntite, ficheEditee, emptyNarratif, statblockDeLaCreature, type CharKey, type SceneEntity } from '../../../src/noyau';
 import { aidesDeCreation, caracteristiqueDeLaCompetence, personnageDuProfil, profilsDuBestiaire, refusDesAides, type Statbloc } from '../atelier';
 import type { Aide } from '../aides';
-import { cat, choisir, ecrite, ficheDuNoyau, montreLaFiche, page, POS, presser } from './page.testkit';
+import { cat, choisir, cles, ecrite, ficheDuNoyau, montreLaFiche, page, POS, presser } from './page.testkit';
 
 /** Le personnage `id` du profil `profil` au statbloc `statblock`, nommé de son libellé. */
 const auStatbloc = (profil: string, statblock: Statbloc, id = 'pnj-0'): SceneEntity => ({ id, kind: 'personnage', pos: POS, creature: { id: profil }, statblock, label: statblock.label });
@@ -50,21 +50,22 @@ describe('mode statbloc', () => {
     montreLaFiche(racine, auStatbloc(arme.id, sb));
     expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb));
 
-    choisir(racine, 'car', String(v(sb, 'force') + 7), 3);
+    choisir(racine, 'car', String(v(sb, 'force') + 7), { rang: 3 });
     sb = { ...sb, char: { ...sb.char, force: v(sb, 'force') + 7 } };
-    const competence = [...racine.querySelector<HTMLSelectElement>('[data-a="ajouterAuStatbloc"][data-sorte="skills"]')!.options].map((o) => o.value)
+    const competence = cles(racine, 'ajouterAuStatbloc', 'skills')
       .find((id) => id && !sb.skills!.some((s) => s.id === id) && !entreeDe('skills', id, cat)!.specsSource)!;
-    choisir(racine, 'ajouterAuStatbloc', competence, 0);
+    choisir(racine, 'ajouterAuStatbloc', competence, { sorte: 'skills' });
     sb = { ...sb, skills: [...sb.skills!, { id: competence, value: v(sb, caracteristiqueDeLaCompetence(competence)) }] };
     const rang = sb.skills!.length - 1;
     const ligne = racine.querySelector(`.entree-du-statbloc[data-sorte="skills"][data-rang="${rang}"] [data-champ="value"]`) as HTMLInputElement;
     ligne.value = '63';
     ligne.dispatchEvent(new Event('change', { bubbles: true }));
     sb = { ...sb, skills: sb.skills!.map((s, i) => (i === rang ? { ...s, value: 63 } : s)) };
-    const talent = [...racine.querySelector<HTMLSelectElement>('[data-a="ajouterAuStatbloc"][data-sorte="talents"]')!.options].map((o) => o.value)
+    const talent = cles(racine, 'ajouterAuStatbloc', 'talents')
       .find((id) => id && !(sb.talents ?? []).some((t) => t.id === id) && !entreeDe('talents', id, cat)!.specsSource)!;
-    choisir(racine, 'ajouterAuStatbloc', talent, 1);
+    choisir(racine, 'ajouterAuStatbloc', talent, { sorte: 'talents' });
     sb = { ...sb, talents: [...(sb.talents ?? []), { id: talent }] };
+    presser(racine, 'onglet', 'caracteristiques');
     presser(racine, 'retirerDuStatbloc');
     sb = { ...sb, skills: sb.skills!.slice(1) };
     montreLaFiche(racine, auStatbloc(arme.id, sb));
@@ -166,7 +167,7 @@ describe('aides de création', () => {
     const profil = profilsDuBestiaire().find((p) => {
       choisir(racine, 'profil', p.id);
       presser(racine, 'mode', 'carriere');
-      const ouverte = !!racine.querySelector('[data-a="carriere"]');
+      const ouverte = !!racine.querySelector('.carriere');
       presser(racine, 'mode', 'profil');
       return ouverte;
     })!;

@@ -1,30 +1,76 @@
-/* La page de l'atelier (`page.ts`). Le kit n'a ni liste déroulante, ni case à cocher, ni tableau de profil, ni pièces
-   de monnaie (`formatMoney` en texte, #4217), ni mise en page d'impression : `.champ>select` prend l'allure de
-   `.champ>input` (`hotes/kit/kit.css`), le profil est une rangée de colonnes centrées, une pièce est un disque teint de
-   son métal, l'impression ne montre que les encadrés choisis ; les deux camps d'une rencontre côte à côte. */
+/* La page de l'atelier (`page.ts`, MyEdO/game#5814) : en tête, le titre et ses gestes ; dessous, la saisie sous ses
+   onglets à gauche et l'encadré collant à droite ; sous 900 px, une colonne, l'encadré sous son onglet. Le kit n'a ni
+   tableau de profil, ni pièces de monnaie (`formatMoney` en texte, #4217), ni mise en page d'impression : le profil est
+   une rangée de colonnes centrées, une pièce est un disque teint de son métal, l'impression ne montre que les encadrés
+   choisis ; les deux camps d'une rencontre côte à côte. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
-#atelier-pnj { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
-.atelier .champ > select { display: block; width: 100%; height: 38px; padding: 0 12px; border: 0; font-family: "Spectral", serif; font-size: 17px; color: var(--encre); background: var(--voile-fort); border-radius: 2px; box-shadow: inset 0 1px 3px var(--brou), 0 0 0 1px var(--trait-encre); }
+#atelier-pnj { --bandeau: 0px; max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
+.atelier-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.atelier-tete .titre { font-size: 34px; color: var(--or-eclat); }
+.atelier .gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+.atelier .saisie { margin-top: 14px; }
+.atelier .saisie { display: flex; flex-direction: column; }
+.atelier .saisie > .onglets { position: relative; order: -1; top: auto; left: auto; flex-wrap: wrap; gap: 6px; margin: -20px 0 8px 10px; }
+.atelier .saisie > .fond { padding-top: 18px; }
+.atelier .bloc + .bloc { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--filet-encre); }
+.atelier .bloc > * + * { margin-top: 10px; }
+.atelier .bloc > .rub { margin-bottom: 4px; }
+.atelier .segments { flex-wrap: wrap; }
 .atelier .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-.atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; margin-top: 16px; }
-.atelier .formulaire > * + * { margin-top: 10px; }
-.atelier .entree-du-statbloc { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
-.atelier .carriere { display: grid; grid-template-columns: 2fr 1fr auto; gap: 6px; align-items: end; }
-.atelier .coche { display: block; font-family: "Spectral", serif; }
-.atelier .profil { width: 100%; margin: 10px 0; border-collapse: collapse; text-align: center; }
-.atelier .profil th { font-family: "Fell SC", serif; font-weight: 400; }
-.atelier .fiche section, .atelier .mes-pnj, .atelier .camps { margin-top: 10px; }
+.atelier .barre > .liste-a-choisir { flex: 1 1 200px; }
+.atelier .nom-et-tirage { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.atelier .profil-du-statbloc > .champ { width: 58px; }
+.atelier .entree-du-statbloc { display: grid; grid-template-columns: minmax(0, 1fr) 130px 76px auto; gap: 6px; align-items: end; }
+.atelier .entree-du-statbloc > span { align-self: center; }
+.atelier .carriere { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+.atelier .tenu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--filet-encre); }
+.atelier .encadre { position: sticky; top: 12px; }
+.atelier .encadre > .gestes { justify-content: flex-end; margin-bottom: 14px; }
+.atelier .autres-gestes { position: relative; }
+.atelier .autres-gestes > summary { list-style: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 3px; cursor: pointer; font-size: 22px; color: var(--encre);
+  background: linear-gradient(180deg, var(--or-eclat), var(--or-moyen) 60%, var(--laiton)); box-shadow: 0 0 0 1px var(--contour), 0 2px 4px var(--ombre); }
+.atelier .autres-gestes > summary::-webkit-details-marker { display: none; }
+.atelier .autres-gestes > .menu { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 260px; padding: 12px; border-radius: 3px; color: var(--encre);
+  background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply; box-shadow: 0 12px 28px var(--ombre-forte), 0 0 0 1px var(--contour), 0 0 0 3px var(--laiton); }
+.atelier .autres-gestes .troupe { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: end; }
+.atelier .encadre-du-pnj .fond { max-height: calc(100vh - 90px); overflow-y: auto; scrollbar-width: thin; }
+.atelier .profil { width: 100%; margin: 10px 0; border-collapse: collapse; text-align: center; color: var(--encre); }
+.atelier .profil th { font-family: "Fell SC", serif; font-weight: 400; color: var(--rouille); }
+.atelier .fiche section { margin-top: 10px; }
+.atelier .mes { margin-top: 30px; }
+.atelier .mes > .fond { padding-top: 30px; }
+.atelier .camps { margin-top: 14px; }
 .atelier .les-camps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+.atelier .garde { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--filet-encre); }
 .atelier .message { white-space: pre-line; }
+#toast { white-space: pre-line; }
+#toast[hidden] { display: none; }
+.fiche-du-codex > * + * { margin-top: 6px; }
+.fiche-du-codex .texte p, .fiche-du-codex .qualite p { margin: 6px 0 0; font-size: 14px; line-height: 19px; }
+.fiche-du-codex .qualite { margin-top: 8px; font-size: 14px; }
+.fiche-du-codex .niveau .rub { margin-top: 8px; }
 .pieces { display: inline-flex; gap: 4px; vertical-align: middle; }
 .piece { display: inline-block; min-width: 1.5em; padding: 0 4px; border-radius: 1em; text-align: center; font-size: 0.85em; color: var(--encre); box-shadow: inset 0 0 0 1px var(--trait-encre); }
 .piece.or { background: var(--or); }
 .piece.argent { background: var(--fer-clair); }
 .piece.cuivre { background: var(--rouille); color: var(--ivoire); }
-.atelier .impression { display: none; }
+#atelier-pnj > .impression { display: none; }
+@media (max-width: 900px) {
+  .atelier .atelier-corps { grid-template-columns: minmax(0, 1fr); }
+  .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre { display: none; }
+  .atelier .atelier-corps[data-onglet="encadre"] > .saisie > .fond { display: none; }
+  .atelier .encadre { position: static; }
+  .atelier .encadre-du-pnj .fond { max-height: none; }
+  .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .atelier .les-camps { grid-template-columns: 1fr; }
+}
+@media (min-width: 901px) {
+  .atelier .saisie > .onglets > [data-k="encadre"] { display: none; }
+}
 @media print {
   body { background: none; color: #000; }
-  .atelier > :not(.impression), .atelier .barre, .atelier .atelier-corps, .atelier .mes-pnj, .atelier .camps { display: none; }
-  .atelier .impression { display: block; }
-  .atelier .impression article { break-inside: avoid; }
+  #atelier-pnj > :not(.impression) { display: none; }
+  #atelier-pnj > .impression { display: block; }
+  .impression article { break-inside: avoid; }
 }

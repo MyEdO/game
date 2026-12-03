@@ -61,7 +61,7 @@ export {
 /** Ce que l'atelier déclare à la partie jetable de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
  *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison. MyEdO/game#5706 */
 const JEU_DE_L_ATELIER = {
-  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {},
+  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: { regles: {} },
 } as const satisfies JeuOuvert;
 /** Le catalogue de l'atelier. */
@@ -76,6 +76,9 @@ export interface Choix { id: string; label: string; group?: string }
 
 /** Les entrées de la catégorie `cle` du Compendium. */
 const entreesDe = (cle: string): readonly CodexItem[] => categoryByKey(cle, bibliothequeDeLHote(), CATALOGUE)!.items;
+/** Les entrées du Compendium de la catégorie `cle`, telles qu'il les liste : ce que les listes de la page montrent et la
+ *  matière de leurs fiches. MyEdO/game#5814 */
+export const entreesDuCodex = (cle: string): readonly CodexItem[] => entreesDe(cle);
 /** Les entrées `liste` en choix de menu. */
 const options = (liste: readonly { id: string; label: string }[]): Choix[] => liste.map(({ id, label }) => ({ id, label }));
 
