@@ -1447,10 +1447,6 @@
     "type": "reglesOptionnelles",
     "label": "Les compagnies de l’IA vivent sur le pays (maison)",
     "ref": "LDB 18 l.336-342 ; LDB 09 l.558-560",
-    "source": {
-      "book": "livre-de-base",
-      "page": 181
-    },
     "maison": "Lacune du système (#5585, #5803) : une compagnie tenue par l’IA n’a ni achat de vivres ni cueillette. La Faim (LDB 18 l.336-342) et la recherche de nourriture (LDB 09 l.558-560) restent la règle ; celle-ci tombe avec la logistique des compagnies (#5803).",
     "group": "Voyage",
     "kind": "flag",
