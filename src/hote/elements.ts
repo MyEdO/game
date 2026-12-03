@@ -224,7 +224,21 @@ export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }
  *  `esquisse`, à l'éditeur, le contour ou le tracé du décor en cours (`EsquisseDuPlan`) ; `surligne`, à l'éditeur,
  *  l'élément du décor sélectionné cerné, en fragment SVG `<path>` au cadre de la carte (`CADRE`, `surligneDuDecor`) ;
  *  chacun `null` sans lui. */
-export interface Plan { type: 'plan'; id: string; points: PointDuPlan[]; traits: TraitDuPlan[]; unites?: number; symbole: number; decor: DecorDuPlan; esquisse: EsquisseDuPlan | null; surligne: string | null }
+export interface Plan {
+  type: 'plan';
+  id: string;
+  points: PointDuPlan[];
+  traits: TraitDuPlan[];
+  unites?: number;
+  /** La largeur sur la hauteur de son cadre, que l'hôte garde en le centrant dans la place qu'il lui donne : un carré
+   *  du cadre reste carré à l'écran (`CADRE` pour un plan de la carte du monde) ; `null` pour un plan schématique qui
+   *  remplit sa place. */
+  rapport: number | null;
+  symbole: number;
+  decor: DecorDuPlan;
+  esquisse: EsquisseDuPlan | null;
+  surligne: string | null;
+}
 
 /** Le contour d'une zone ou le tracé du décor qui s'esquisse à l'outil de l'éditeur `outil` (`etendue`, `trace`), pas
  *  encore posé sur la carte : le motif de l'outil (`IdDeMotif`) et les points appuyés jusqu'ici, dans le cadre du plan

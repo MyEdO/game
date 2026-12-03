@@ -28,6 +28,11 @@ script = ExtResource("2_liaison")
 champ = "symbole"
 propriete = &"symbole"
 
+[node name="rapport" type="Node" parent="Plan"]
+script = ExtResource("2_liaison")
+champ = "rapport"
+propriete = &"rapport"
+
 [node name="Zone" type="Node" parent="Plan"]
 script = ExtResource("3_zone")
 source = "points"

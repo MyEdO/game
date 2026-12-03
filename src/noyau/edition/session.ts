@@ -189,7 +189,17 @@ import type { CalibProgress } from './calage';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
 import type { EntreeNommee } from '../../data/schemas/source/dossier';
 import { adressesDe, avecLeChapitreDemande, avecLeChapitreRecu, sourceServie, type SourceServie } from './adresseDeProse';
-import { caler, calqueNeuf, calquesLus, type CalqueDeCouche, type CalquesDuProjet, type ReglageDuCalque } from './calque';
+import {
+  caler,
+  calqueNeuf,
+  calquesLus,
+  repereDu,
+  SANS_CALQUE,
+  type CalqueDeReference,
+  type CalquesDuProjet,
+  type EmplacementDuCalque,
+  type ReglageDuCalque,
+} from './calque';
 
 /** Les tailles du pinceau, en cases de côté. */
 export const PINCEAUX = [1, 3, 5] as const;
@@ -374,7 +384,8 @@ function allerALaScene(s: SessionDEdition, id: string): SessionDEdition {
   return { ...remiseAZero(s), historique: poser(s.historique, { ...cran, sceneId: id }, false) };
 }
 
-/** Renomme la scène éditée et ses références en une fois dans chaque cran, scène montrée et calques compris.
+/** Renomme la scène éditée et ses références en une fois dans chaque cran, scène montrée, calques et planche qui se
+ *  charge compris.
  *  Telle quelle sous un identifiant vide ou pris par une racine d'un cran. */
 function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
   const ancien = idDeLaSceneEditee(s);
@@ -386,11 +397,13 @@ function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
     projet: renommeSceneDuProjet(c.projet, ancien, nouveau, s.catalogue),
     sceneId: sceneRenommeeDans(c.sceneId),
   });
-  const { [ancien]: siens, ...autres } = s.calques;
+  const { [ancien]: siens, ...autres } = s.calques.scenes;
+  const c = s.chargement;
   return {
     ...s,
     historique: { ...reecrire(s.historique, renommer), present: renommer(s.historique.present) },
-    ...(siens ? { calques: { ...autres, [nouveau]: siens } } : {}),
+    ...(c?.sur === 'scene' ? { chargement: { ...c, sceneId: sceneRenommeeDans(c.sceneId) } } : {}),
+    ...(siens ? { calques: { ...s.calques, scenes: { ...autres, [nouveau]: siens } } } : {}),
   };
 }
 
@@ -540,14 +553,15 @@ export interface SessionDEdition {
   /** Le dépôt d'où le projet s'est ouvert : le projet tel qu'il le porte, et celui qu'un enregistrement en cours lui
    *  écrit. `null` : le projet vient du jeu, il ne s'enregistre pas. */
   depot: { enregistre: ProjetDEdition; enCours: ProjetDEdition | null } | null;
-  /** Les calques de référence du projet, par scène et par couche, hors de l'historique. */
+  /** Les calques de référence du projet, par scène et par couche, et celui de sa carte du monde, hors de l'historique. */
   calques: CalquesDuProjet;
-  /** Le calage du calque de la couche éditée : `idle` hors du calage. */
+  /** Le calage du calque du plan ouvert (`emplacementOuvert`) : `idle` hors du calage. */
   calage: CalibProgress;
   /** Le défaut de plan suivi depuis la validation (`planDefectKey`), `null` sans lui. */
   defaut: string | null;
-  /** La couche dont l'hôte charge la planche, `null` sans chargement en cours. */
-  chargement: { sceneId: string; z: number } | null;
+  /** L'emplacement du calque dont l'hôte charge la planche, celui du plan ouvert à la demande, `null` sans chargement
+   *  en cours : son issue pose le calque neuf à cet emplacement, au cadre de son repère, quel que soit le plan ouvert. */
+  chargement: EmplacementDuCalque | null;
   /** Le `Source/` que l'hôte sert : son index, les chapitres chargés et celui qu'il charge (`SourceServie`). */
   source: SourceServie;
   /** Les entrées des fiches de dossier que l'hôte sert, que l'écart du narratif écarte et que `couvre` désigne ; vides
@@ -593,8 +607,8 @@ export interface SessionDEdition {
  *  par la table, `retirerElement`),
  *  sans elle le porteur singulier du document ouvert qui se retire (la carte du monde), la scène redevenant ouverte ; annuler, rétablir ; enregistrer au dépôt, puis l'issue de cette écriture ;
  *  mettre la scène à l'essai, que l'hôte joue (`essaiDeLaScene`), la session telle quelle ;
- *  demander la planche du calque de la couche éditée, puis l'issue de son chargement, l'image lue ou rien ; régler ce
- *  calque, le caler, le retirer ; l'issue du chargement du chapitre attendu, son texte ou rien. */
+ *  demander la planche du calque du plan ouvert (`emplacementOuvert`), puis l'issue de son chargement, l'image lue ou
+ *  rien ; régler ce calque, le caler, le retirer ; l'issue du chargement du chapitre attendu, son texte ou rien. */
 export type GesteDEdition =
   | { geste: 'outil'; outil: OutilDeLEditeur }
   | { geste: 'pinceau'; taille: (typeof PINCEAUX)[number] }
@@ -693,11 +707,11 @@ function avecLeLieuPatche(s: SessionDEdition, patch: (lieu: MapPlace) => PatchDe
  *  `Source/` que l'hôte sert, sans aucun chapitre chargé ; `entreesDeFiche`, les entrées des fiches de dossier que
  *  l'hôte sert ; `catalogue`, le catalogue que l'hôte sert. */
 export function ouvrirLEdition(projet: ProjetDEdition, { duDepot, gardes, manifeste = null, entreesDeFiche = [] }: { duDepot: boolean; gardes?: unknown; manifeste?: Manifeste | null; entreesDeFiche?: readonly EntreeNommee[] }, catalogue: Catalogue = catalogueDuProcessus()): SessionDEdition {
-  const calques = gardes === undefined ? {} : calquesLus(gardes);
+  const calques = gardes === undefined ? SANS_CALQUE : calquesLus(gardes);
   return {
     historique: historiqueDe({ projet, sceneId: projet.scenes[0].id }), document: 'scene', outil: { mode: 'selection' }, z: 0, pinceau: 1, rectangle: false, sel: null, geste: null, volee: [], brouillon: null, pointee: null, presse: null,
     depot: duDepot ? { enregistre: projet, enCours: null } : null,
-    calques: calques ?? {}, calage: { step: 'idle' }, chargement: null, ecartes: calques === null, defaut: null,
+    calques: calques ?? SANS_CALQUE, calage: { step: 'idle' }, chargement: null, ecartes: calques === null, defaut: null,
     source: sourceServie(manifeste), entreesDeFiche, catalogue, planDuLieu: null,
   };
 }
@@ -705,21 +719,43 @@ export function ouvrirLEdition(projet: ProjetDEdition, { duDepot, gardes, manife
 /** Le calage au repos. */
 const HORS_DU_CALAGE: CalibProgress = { step: 'idle' };
 
-/** Le calque de la couche éditée de la session `s`, `undefined` sans lui. */
-export const calqueDeLaCouche = (s: SessionDEdition): CalqueDeCouche | undefined => s.calques[idDeLaSceneEditee(s)]?.[String(s.z)];
+/** L'emplacement du calque du plan ouvert de la session `s`, par document : la couche éditée de la scène éditée, la
+ *  carte du monde ; `undefined` sur un autre document, et quand le plan d'un lieu est ouvert (`planDuLieuOuvert`). La
+ *  table vit dans la fonction : la fermeture d'appels de la garde #841 la suit depuis `editer`. */
+export function emplacementOuvert(s: SessionDEdition): EmplacementDuCalque | undefined {
+  if (planDuLieuOuvert(s)) return undefined;
+  const emplacements: { readonly [K in SorteDeDocument]?: () => EmplacementDuCalque } = {
+    scene: () => ({ sur: 'scene', sceneId: idDeLaSceneEditee(s), z: s.z }),
+    carte: () => ({ sur: 'carte' }),
+  };
+  return emplacements[s.document]?.();
+}
+
+/** Le calque du plan ouvert de la session `s` (`emplacementOuvert`), `undefined` sans lui. */
+export function calqueOuvert(s: SessionDEdition): CalqueDeReference | undefined {
+  const e = emplacementOuvert(s);
+  return e && repereDu(e).calque(s.calques, e);
+}
 
 /** Les calques de la session `s`, ceux de la scène `sceneId` décalés de `d` cases. */
 function calquesDecales(s: SessionDEdition, sceneId: string, d: { x: number; y: number }): CalquesDuProjet {
-  const siens = s.calques[sceneId];
+  const siens = s.calques.scenes[sceneId];
   if (!siens) return s.calques;
   const decales = Object.fromEntries(Object.entries(siens).map(([z, c]) => [z, { ...c, calage: { ...c.calage, tx: c.calage.tx + d.x, ty: c.calage.ty + d.y } }]));
-  return { ...s.calques, [sceneId]: decales };
+  return { ...s.calques, scenes: { ...s.calques.scenes, [sceneId]: decales } };
 }
 
-/** Les calques de la session `s`, celui de la couche `z` de la scène `sceneId` posé à `calque`, retiré s'il est `null`. */
-function avecLeCalque(s: SessionDEdition, sceneId: string, z: number, calque: CalqueDeCouche | null): CalquesDuProjet {
-  const { [String(z)]: _retire, ...autres } = s.calques[sceneId] ?? {};
-  return { ...s.calques, [sceneId]: calque ? { ...autres, [String(z)]: calque } : autres };
+/** Les calques de la session `s`, celui de l'emplacement `e` posé à `calque`, retiré s'il est `null`. */
+const avecLeCalque = (s: SessionDEdition, e: EmplacementDuCalque, calque: CalqueDeReference | null): CalquesDuProjet => repereDu(e).avec(s.calques, e, calque);
+
+/** La session `s` en calage, son calage avancé de l'appui au point `f` du plan ouvert sur son calque, par le repère de
+ *  son emplacement (`caler`) ; le calque calé au second nœud. Telle quelle sans calque. */
+function caleeAuPoint(s: SessionDEdition, f: PointDeCarte['f']): SessionDEdition {
+  const e = emplacementOuvert(s);
+  const calque = calqueOuvert(s);
+  if (!e || !calque) return s;
+  const pas = caler(s.calage, calque, repereDu(e), f);
+  return { ...s, calage: pas.progress, ...(pas.transform ? { calques: avecLeCalque(s, e, { ...calque, calage: pas.transform }) } : {}) };
 }
 
 /** Ce que rend `passer`, qui passe un projet par la porte (`parseProject`), ou le refus de la porte au geste `geste`,
@@ -901,18 +937,12 @@ const carteEditee = (s: SessionDEdition): WorldMap => projetEdite(s).worldMap!;
 /** L'appui, le glissé et le relâché du pointeur sur le plan d'un document de la session. */
 type PointeurDuDocument = { readonly [G in 'appui' | 'glisse' | 'relache']: (s: SessionDEdition, point: PointDeCarte) => SessionDEdition };
 
-/** Le pointeur sur la scène : pendant le calage, l'appui cale le calque et le reste n'ouvre aucun geste ; l'appui de
- *  l'outil navire pose le navire à la case pointée, celui de l'exclusion de toiture ouvre son rectangle, celui de la
+/** Le pointeur sur la scène : l'appui de l'outil navire pose le navire à la case pointée, celui de l'exclusion de toiture ouvre son rectangle, celui de la
  *  sélection sur la poignée de la sélection la saisit ; le relâché de l'exclusion la pose ; sinon le pointeur de la
  *  scène (`appuyer`, `glisser`, `relacher`). */
 const pointeurDeLaScene = (): PointeurDuDocument => ({
   appui: (s, point) => {
     const scene = sceneEditee(s);
-    const calque = calqueDeLaCouche(s);
-    if (s.calage.step !== 'idle' && calque) {
-      const pas = caler(s.calage, calque, point.f);
-      return { ...s, calage: pas.progress, ...(pas.transform ? { calques: avecLeCalque(s, idDeLaSceneEditee(s), s.z, { ...calque, calage: pas.transform }) } : {}) };
-    }
     const pointee = { ...point.case, z: s.z };
     if (s.outil.mode === 'navire') {
       const pose = poserUnNavire(scene, idsDesAutresScenes(scenesEnProjet(s)), s.outil.ref, point.case, s.z, s.outil.cap, s.catalogue);
@@ -923,9 +953,8 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
     const saisie = poignee?.x === point.case.x && poignee.y === point.case.y;
     return { ...(saisie ? { ...s, geste: saisirLaPoignee(contexte(s)) } : porter(s, appuyer(scene, contexte(s), point))), pointee };
   },
-  glisse: (s, point) => (s.calage.step !== 'idle' ? s : porter(s, glisser(sceneEditee(s), contexte(s), s.geste, point))),
+  glisse: (s, point) => porter(s, glisser(sceneEditee(s), contexte(s), s.geste, point)),
   relache: (s, point) => {
-    if (s.calage.step !== 'idle') return s;
     const scene = sceneEditee(s);
     const corps = corpsActif(s);
     if (enExclusion(s) && s.geste?.sorte === 'rectangle' && corps) {
@@ -1177,8 +1206,8 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
 /** La session après le geste `g`, sur la couche éditée, l'une de la vue (`vueDeLaScene`) : les ponts d'un navire en sont.
  *  Changer de couche efface le tracé de la volée, qui est celui de sa couche. L'appui de l'outil navire y pose le
  *  navire à la case pointée, sélectionné. Écrire sur l'arête sélectionnée la garde sélectionnée, sans cran quand l'arête n'en change pas. Pendant
- *  le calage, l'appui cale le calque et le glissé n'ouvre aucun geste ; demander une planche l'abandonne, cacher le
- *  calque aussi. Écrire sur l'entité, l'entrée, la zone sélectionnée la garde sélectionnée, l'entrée et le déclencheur sous
+ *  le calage, l'appui du plan ouvert cale son calque et le glissé n'ouvre aucun geste ; demander une planche l'abandonne,
+ *  cacher le calque et ouvrir le plan d'un lieu aussi. Écrire sur l'entité, l'entrée, la zone sélectionnée la garde sélectionnée, l'entrée et le déclencheur sous
  *  leur nouveau nom, le dialogue aussi ;
  *  ajouter un porteur le sélectionne, sur un cran ; coller ou dupliquer sélectionne l'entité posée ; poser une troupe garde l'original sélectionné, ses copies sur un seul
  *  cran. Un geste sans objet (retirer la couche 0 ou une couche que seuls les ponts d'un navire posent, une couche
@@ -1188,7 +1217,7 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
  *  par la table, renommer une entrée, un déclencheur, un dialogue ou une rencontre, ou réidentifier une zone d'effet ou un
  *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée,
  *  dupliquer sans entité sélectionnée, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
- *  d'un chargement qui n'est pas en cours, d'un chapitre qui n'est pas celui qu'elle attend, demander une planche pendant un chargement, régler ou retirer un calque
+ *  d'un chargement qui n'est pas en cours, d'un chapitre qui n'est pas celui qu'elle attend, demander une planche pendant un chargement ou sans plan à calque (`emplacementOuvert`), régler ou retirer un calque
  *  absent, ouvrir le plan d'un lieu absent de la carte ouverte ou celui déjà ouvert, changer la forme d'un état
  *  vers la sienne ou quand elle est refusée (`refusDeForme`), retirer un point d'intérêt sans point
  *  désigné) la rend telle quelle. Le plan d'un lieu ouvert reçoit le pointeur (`pointeurDeLaSession`), ses outils remis
@@ -1213,6 +1242,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'appui':
     case 'glisse':
     case 'relache': {
+      if (s.calage.step !== 'idle') return g.geste === 'appui' ? caleeAuPoint(s, g.point.f) : s;
       const pointeur = pointeurDeLaSession(s);
       return pointeur ? pointeur[g.geste](s, g.point) : s;
     }
@@ -1295,7 +1325,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       if ((planDuLieuOuvert(s)?.lieu.id ?? null) === g.lieu) return s;
       if (g.lieu === null) return { ...s, planDuLieu: null, geste: null, outil: { mode: 'selection' } };
       const ouvert = accesDe('lieu').document === s.document && porteurDuProjet(accesDe('lieu'), projetEdite(s), idDeLaSceneEditee(s), g.lieu);
-      return ouvert ? { ...s, planDuLieu: { poi: null }, sel: selDuPorteur('lieu', g.lieu), geste: null, brouillon: null, outil: { mode: 'selection' } } : s;
+      return ouvert ? { ...s, planDuLieu: { poi: null }, sel: selDuPorteur('lieu', g.lieu), geste: null, brouillon: null, outil: { mode: 'selection' }, calage: HORS_DU_CALAGE } : s;
     }
     case 'retirerPoi': {
       const plan = planDuLieuOuvert(s);
@@ -1414,23 +1444,30 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return g.reussi
         ? { ...s, depot: { enregistre: s.depot.enCours, enCours: null }, ...calquesElagues(s) }
         : { ...s, depot: { ...s.depot, enCours: null } };
-    case 'planche':
-      return s.chargement ? s : { ...s, chargement: { sceneId: idDeLaSceneEditee(s), z: s.z }, calage: HORS_DU_CALAGE };
+    case 'planche': {
+      const e = emplacementOuvert(s);
+      return s.chargement || !e ? s : { ...s, chargement: e, calage: HORS_DU_CALAGE };
+    }
     case 'chargement': {
-      const c = s.chargement;
-      if (!c) return s;
-      return { ...s, chargement: null, ...(g.image ? { calques: avecLeCalque(s, c.sceneId, c.z, calqueNeuf(scene, g.image.largeur, g.image.hauteur)) } : {}) };
+      const e = s.chargement;
+      if (!e) return s;
+      const repere = repereDu(e);
+      const cadre = repere.cadre(projetEdite(s).scenes, e);
+      return { ...s, chargement: null, ...(g.image && cadre ? { calques: avecLeCalque(s, e, calqueNeuf(cadre, repere.origine, g.image.largeur, g.image.hauteur)) } : {}) };
     }
     case 'calque': {
-      const calque = calqueDeLaCouche(s);
-      if (!calque) return s;
+      const e = emplacementOuvert(s);
+      const calque = calqueOuvert(s);
+      if (!e || !calque) return s;
       const regle = { ...calque, ...g.reglage };
-      return { ...s, calques: avecLeCalque(s, idDeLaSceneEditee(s), s.z, regle), ...(regle.visible ? {} : { calage: HORS_DU_CALAGE }) };
+      return { ...s, calques: avecLeCalque(s, e, regle), ...(regle.visible ? {} : { calage: HORS_DU_CALAGE }) };
     }
     case 'caler':
-      return { ...s, calage: g.actif && calqueDeLaCouche(s)?.visible ? { step: 'image1' } : HORS_DU_CALAGE };
-    case 'retirerCalque':
-      return calqueDeLaCouche(s) ? { ...s, calques: avecLeCalque(s, idDeLaSceneEditee(s), s.z, null), calage: HORS_DU_CALAGE } : s;
+      return { ...s, calage: g.actif && calqueOuvert(s)?.visible ? { step: 'image1' } : HORS_DU_CALAGE };
+    case 'retirerCalque': {
+      const e = emplacementOuvert(s);
+      return e && calqueOuvert(s) ? { ...s, calques: avecLeCalque(s, e, null), calage: HORS_DU_CALAGE } : s;
+    }
     case 'chapitre': {
       const source = avecLeChapitreRecu(s.source, g.book, g.ch, g.texte);
       return source === s.source ? s : { ...s, source };
@@ -1438,12 +1475,14 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
   }
 }
 
-/** Les calques de la session `s` sans ceux des scènes absentes de son projet édité, à l'enregistrement réussi ; rien
- *  s'il n'en retire aucun. Une annulation peut ressusciter une scène retirée jusque-là. */
+/** Les calques de la session `s` sans ceux des scènes absentes de son projet édité, ni celui de la carte du monde
+ *  s'il n'en a plus, à l'enregistrement réussi ; rien s'il n'en retire aucun. Une annulation peut ressusciter une scène
+ *  retirée, ou la carte, jusque-là. */
 function calquesElagues(s: SessionDEdition): { calques?: CalquesDuProjet } {
-  const { scenes } = projetEdite(s);
-  const calques = Object.fromEntries(Object.entries(s.calques).filter(([id]) => scenes.some((sc) => sc.id === id)));
-  return Object.keys(calques).length === Object.keys(s.calques).length ? {} : { calques };
+  const { scenes, worldMap } = projetEdite(s);
+  const gardees = Object.fromEntries(Object.entries(s.calques.scenes).filter(([id]) => scenes.some((sc) => sc.id === id)));
+  const carte = worldMap ? s.calques.carte : null;
+  return Object.keys(gardees).length === Object.keys(s.calques.scenes).length && carte === s.calques.carte ? {} : { calques: { scenes: gardees, carte } };
 }
 
 /** Le porteur de formulaire de la sélection de la session `s` (`porteurDeLaSel`) : le schéma de sa sorte
@@ -1468,7 +1507,7 @@ function avecSonChapitreDemande(s: SessionDEdition): SessionDEdition {
 
 /** La session après le geste `g` (`editerLaCouche`), son plan du lieu fermé sans son lieu sélectionné (`avecSonPlanDuLieu`),
  *  le chapitre qu'elle attend demandé (`avecSonChapitreDemande`) ; le
- *  calage est celui de la couche éditée, changer de couche l'abandonne. */
+ *  calage est celui du plan ouvert, changer de couche l'abandonne. */
 export function editer(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
   const suite = avecSonChapitreDemande(avecSonPlanDuLieu(editerLaCouche(s, g)));
   const apres = sceneEditee(suite);

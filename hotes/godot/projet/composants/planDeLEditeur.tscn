@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/liaison.gd" id="2_liaison"]
 
 [node name="Plan" instance=ExtResource("1_plan")]
+clip_contents = true
 theme = ExtResource("t_carte_du_lieu")
 pointeur = &"edition"
 

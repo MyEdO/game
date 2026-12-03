@@ -342,7 +342,8 @@ export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
   avertissementsDeLaSession,
   cadreDeLaSession,
-  calqueDeLaCouche,
+  calqueOuvert,
+  emplacementOuvert,
   casesDuDefaut,
   corpsActif,
   editer,
@@ -464,7 +465,16 @@ export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE, toitureEffective } from './sce
 export { ficheDEntite, nomDEntite } from './monde/sceneNpc';
 export { libelleDuBord } from './monde/fireArc';
 export { objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
-export { calquesAStocker, coinsDuCalque, planDuCalque, type CalquesStockes } from './edition/calque';
+export {
+  calquesAStocker,
+  coinsDuCalque,
+  planDuCalque,
+  type CalqueDeReference,
+  type CalquesStockes,
+  type EmplacementDuCalque,
+  type EmplacementSur,
+  type SorteDeRepere,
+} from './edition/calque';
 export { terrainIds, terrainLabel } from './monde/terrain';
 export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, sceneMetresPerTile, secretAuteur } from './monde/scene';
 export { isRoomZone } from './monde/rooms';
