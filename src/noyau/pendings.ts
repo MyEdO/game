@@ -2457,6 +2457,8 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   purpose: 'night' | 'travel' | 'travelDay' | 'test' | 'combat' | 'sequence' | 'seaScorbut' | 'seaExposure' | 'seaExhaustion' | 'seaHealth' | 'seaActivities' | 'riverExposure' | 'upkeep' | 'interlude' | 'affichage';
   /** HALTE de voyage : la finalisation REPREND la route (continueTravelAfterNight). */
   travelHalt?: boolean;
+  /** Reprend le passage au combattant suivant à la clôture des Tests de fin de Tour. */
+  turnBoundary?: boolean;
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;

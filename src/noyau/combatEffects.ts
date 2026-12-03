@@ -1252,7 +1252,7 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
  *  Ses Blessures, Critiques et États ne persistent pas. LDB 18 l.34 ; LDB 20 l.25/51 ; MDG 15 l.161-164 */
 export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): void {
   const role = refLabel('crewRoles', { id: poste.roleId });
-  if (membre.dead || inDeathCondition(membre)) {
+  if (membre.dead || inDeathCondition(membre, get().catalogue)) {
     [ligneDeTexte(t('eff.membreDuBordMort', { role })), ...perdreUnMembreDuBord(get, set, poste)].forEach((l) => get().ecrireAuJournal(l));
     return;
   }
@@ -2452,7 +2452,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences);
+        loseWounds(c, damage, null, consequences, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2477,7 +2477,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences);
+        loseWounds(c, damage, null, consequences, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }

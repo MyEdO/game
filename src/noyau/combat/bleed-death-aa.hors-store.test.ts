@@ -1,23 +1,18 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev } from '../combatLog';
 import { stacks, COND, poserEtatAAuteur } from '../../engine/conditions';
-import { setRule } from '../../engine/policy';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/**
- * #38 (d) — AA 07 l.7 ; LDB 16 l.105. Hook `bleed-death`, seul le prédicat d'éligibilité diffère selon
- * le mode. Graine d100 21 = double → coagulation : le stack tombe de 3 à 2 SI ET SEULEMENT SI le jet a eu
- * lieu (preuve seed-indépendante du gate).
- */
+/** AA 07 l.7 ; LDB 16 l.105 */
 describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 07 l.7)', () => {
   beforeEach(() => {
     banc.setState({ pendingCascade: null, pendingFateSave: null, battle: null });
@@ -48,7 +43,7 @@ describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 07 l.7)', () 
   }
 
   it('mode AA : un bleeder CONSCIENT n’est PAS soumis au jet (aucune coagulation, stack inchangé)', () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const { E } = setup();
     seedBattleRng(21); // double : coagulerait SI le jet avait lieu
     poserEtatAAuteur(E, COND.hemorragique, 3, null); // pas d'État Inconscient → gate AA 07 l.7 l'exclut
@@ -58,7 +53,7 @@ describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 07 l.7)', () 
   });
 
   it('mode AA : un bleeder INCONSCIENT est soumis au jet (double → coagulation, stack 3 → 2)', () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const { E } = setup();
     seedBattleRng(21);
     E.wounds = blessuresDeBase(20, 0, E);

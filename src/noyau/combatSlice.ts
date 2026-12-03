@@ -62,6 +62,7 @@ import {
   resumeEnemyTurn,
   poursuivreLaSerie,
   advanceTurn,
+  franchirLeTour,
   resolveRoundBoundary,
   enterRoundStartPause,
   bornerLaSequenceOuverte,
@@ -795,6 +796,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // `combatAdvanceBlocked`), alors que ce qu'`advanceTurn` re-dérivera est la borne du Round SUIVANT.
   // Chemin sans producteur mesuré aujourd'hui : `combatGate` bloque la fusion pendant un combat.
   else if (done?.maneuverResume) { resumeManeuverDefense(get, set, done.maneuverResume); handled = true; } // défense de manœuvre de zone close → reprendre le tour de la créature (attaques gratuites restantes / avance)
+  else if (done?.turnBoundary) { franchirLeTour(get, set); handled = true; }
   else if (done?.roundBoundary) { enterRoundStartPause(get, set); handled = true; } // Peur de fin de Round close → pause de début de Round (PAS resolveRoundBoundary : décomptes déjà appliqués)
   // REPRISE DE L'IA à la clôture — fondée sur l'ÉTAT (un combat tourne), jamais sur le `purpose` de
   // la séquence close : une séquence `'test'`/`'affichage'` peut s'ouvrir EN COMBAT (Test déclenché

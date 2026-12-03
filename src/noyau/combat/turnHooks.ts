@@ -4,11 +4,14 @@
  * `openRoundEndCascade`, LDB 21 l.9, l.25).
  */
 import { nomDe } from '../../engine/nom';
-import { rollSansPilote, surfaceOf, choiceStep, pushMono } from '../rollSeam';
+import { rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
 import { battleRng } from '../battleRng';
 import { ev } from '../combatLog';
-import { isOutOfAction, combatTestPenalty } from '../../engine/conditions';
-import { rawCombatTestBase } from '../../engine/skills';
+import {
+  isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat, stacks,
+} from '../../engine/conditions';
+import { rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
+import { getTestPolicy } from '../../engine/testPolicy';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
@@ -16,6 +19,9 @@ import { mountMovement } from '../mount';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { combatStakeRef, refLabel } from '../../data';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { touchActors } from '../combatOrParty';
 import { fireTriggers } from '../triggeredEffects';
 import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -54,6 +60,37 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
   if (!battle) return;
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
   for (const entree of fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage })) battle.log.push(ev('detail', entree, c.id));
+}
+
+const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
+
+/** AA 07 l.5 */
+export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): boolean {
+  const { battle, catalogue } = get();
+  if (!battle || c.wounds.current > 0 || !stacks(c, COND.hemorragique) || isOutOfAction(c, catalogue)
+    || regle('combat-aa-blessures', catalogue) !== 'aa') return false;
+  if (surfaceOf(get, c.id)) {
+    const label = t('step.perteDeSang');
+    const step = monoStep({
+      id: `aaBleed-${c.id}`, kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label,
+      actor: c, ligne: { test: RESISTANCE }, difficulty: 'intermediaire',
+      stake: enjeuDeCombatSousCatalogue('combat-aa-hemorragie', undefined, catalogue),
+    }, catalogue);
+    if (!step) return false;
+    openSequence(get, set, { title: label, icon: step.icon, purpose: 'combat', steps: [step], borne: 'turnBoundary' });
+    return true;
+  }
+  const cible = testValue(c, RESISTANCE, undefined, catalogue);
+  const resultat = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
+  battle.log.push(ev('etat', appliquerLeTestDePerteDeSang(c, resultat.success, catalogue), c.id));
+  return false;
+}
+
+/** AA 07 l.5 */
+function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, catalogue: Catalogue): EntreeDuJournal {
+  if (success) return ligneDeTexte(t('cond.aaBleedHold', { name: nomDe(c) }));
+  poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue);
+  return ligneDeTexte(t('cond.hemorragieInconscient', { name: nomDe(c) }));
 }
 
 // ============================================================================================
@@ -103,11 +140,17 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['testDAgir', 'choixDAgir'] as const;
+export const GENRES_D_ETAPE = ['testDAgir', 'choixDAgir', 'hemorragieInconscient'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    hemorragieInconscient: (get, set, step, hero) => {
+      if (!hero || !step.result) return;
+      const ligne = appliquerLeTestDePerteDeSang(hero, step.result.success, get().catalogue);
+      set(touchActors(get()));
+      return { applique: [ligne] };
+    },
     // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
     testDAgir: (_get, _set, step, hero) => {
       if (!hero || !step.result) return;

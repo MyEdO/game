@@ -28,7 +28,6 @@ import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas
 import { t } from '../i18n';
 import { type Applique, type FaitDEtat, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
-import { rule } from './policy';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
 import { d100, RNG } from './dice';
@@ -186,9 +185,9 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 }
 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
-export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[]): void {
-  basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; });
-  if (!target.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(target, auteur);
+export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
+  basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
+  if (!hasCondition(target, COND.inconscient)) poserInconscient(target, auteur, undefined, cat);
   log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
 }
 
@@ -226,7 +225,7 @@ export type EtatSansAuteur<N extends string> = string extends N ? never : N exte
 /** La pose d'un État par `auteur` : la source de l'État (la dernière pose qui en nomme une la porte), et l'auteur de la
  *  bascule hors de combat qu'elle cause (`basculerHorsDeCombat`). #5347 */
 function poserEtat(c: Combatant, id: string, value: number, auteur: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
-  basculerHorsDeCombat(c, auteur, () => poserEtatSansBascule(c, id, value, auteur, pose, duree, cat));
+  basculerHorsDeCombat(c, auteur, () => poserEtatSansBascule(c, id, value, auteur, pose, duree, cat), cat);
 }
 
 /** La pose d'un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée : son auteur est dit,
@@ -240,7 +239,7 @@ export function poserEtatAAuteur(
 
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  if (!groupAdvantage()) c.advantage = 0; // LDB 16 l.7
+  if (!groupAdvantage(cat)) c.advantage = 0; // LDB 16 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
@@ -1164,24 +1163,23 @@ export function nightmareCheck(
   return [t('cond.nightmare', { name: nomDe(c) })];
 }
 
-/**
- * Mort par Hémorragique (LDB 16 l.105) : « À la fin du Round, vous avez 10 % de chance de mourir
- * par État Hémorragique que vous possédez » (3 pions → mort sur 1-30). « Si vous faites un double sur ce
- * jet, vos blessures coagulent un peu et vous perdez 1 État Hémorragique » — le double prime (pas de mort,
- * mais coagulation). Pur ; renvoie `died` (la finalisation — sauvetage par Destin — revient à l'appelant).
- */
-export function bleedDeathRoll(c: Combatant, rng: RNG): { died: boolean; log: EntreeDuJournal[] } {
+/** LDB 16 l.105 ; AA 07 l.7. */
+export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
   const n = stacks(c, COND.hemorragique);
   const eligible = !c.dead && !c.outOfRencontre && n > 0 && hasCondition(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
   if (!eligible) return { died: false, log: [] };
   const r = d100(rng);
-  if (isDoubleRoll(r)) {
-    const sortie: Applique = [ligneDeTexte(t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))]; // le double prime sur la mort
-    removeCondition(c, COND.hemorragique, 1, sortie);
+  const double = isDoubleRoll(r);
+  const threshold = 10 * n;
+  if (r <= threshold && (!double || regle('combat-aa-blessures', cat) === 'aa')) {
+    return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold }))] };
+  }
+  if (double) {
+    const sortie: Applique = [ligneDeTexte(t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))];
+    removeCondition(c, COND.hemorragique, 1, sortie, cat);
     return { died: false, log: sortie };
   }
-  if (r <= 10 * n) return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold: 10 * n }))] };
-  return { died: false, log: [ligneDeTexte(t('cond.bleedSurvive', { name: nomDe(c), roll: r, threshold: 10 * n }))] };
+  return { died: false, log: [ligneDeTexte(t('cond.bleedSurvive', { name: nomDe(c), roll: r, threshold }))] };
 }
 
 /** Mort Subite : LDB 18 l.42-46 ; variante `combat-aa-blessures: 'aa'` : AA 07 l.65-67 (AA 06 l.556).
@@ -1200,27 +1198,27 @@ export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En
  *  `ldb`, la sortie passe par le dépassement (LDB 18 l.46), qui pose l'Inconscient. */
-function horsDeCombatParMortSubite(c: Combatant): boolean {
-  return rule('combat-aa-blessures') === 'aa' && usesSuddenDeath(c) && !!c.wounds && c.wounds.current <= 0;
+function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue): boolean {
+  return !!c.wounds && c.wounds.current <= 0 && regle('combat-aa-blessures', cat) === 'aa' && usesSuddenDeath(c, cat);
 }
 
 /** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée. Un héros
  *  à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une Structure ou une coque à 0 reste
  *  en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
-export function isOutOfAction(c: Combatant): boolean {
+export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Un OBJET INERTE servi (affût d'artillerie) n'est jamais une PERTE par Blessures (il en a 0, immune) :
   // « hors de combat » seulement s'il est explicitement retiré (détruit hors-combat / éjecté de la rencontre).
   if (c.inert) return c.dead === true || c.outOfRencontre === true;
   if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
-  return c.dead === true || c.outOfRencontre === true || hasCondition(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c);
+  return c.dead === true || c.outOfRencontre === true || hasCondition(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est
  *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 */
-export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T): T {
-  const avant = isOutOfAction(c);
+export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus()): T {
+  const avant = isOutOfAction(c, cat);
   const issue = geste();
-  if (!avant && isOutOfAction(c)) c.misHorsDeCombatPar = auteur;
+  if (!avant && isOutOfAction(c, cat)) c.misHorsDeCombatPar = auteur;
   return issue;
 }
 
@@ -1228,8 +1226,10 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
 export const sourceDeLEtat = (c: Combatant, id: ConditionId): string | null => c.conditions.find((x) => x.id === id)?.sourceId ?? null;
 
 /** L'Inconscient posé par `auteur`, sa source et l'auteur de la bascule (`poserEtat`). #5347 */
-export function poserInconscient(c: Combatant, auteur: string | null, locks: ConditionLocks | undefined = undefined): void {
-  poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...locks });
+export function poserInconscient(
+  c: Combatant, auteur: string | null, locks: ConditionLocks | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): void {
+  poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...locks }, undefined, cat);
 }
 
 /** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */
@@ -1247,42 +1247,39 @@ export type EndState = 'mort' | 'inconscient' | 'rendu' | 'hors-combat';
  *  → `inconscient` (KO conscient perdu). `rendu` vs `hors-combat` repose sur `exitReason` (seul champ
  *  qui les distingue). `null` = en état de se battre (un héros à 0 PB reste À Terre, PAS un état de fin).
  *  Un OBJET INERTE (affût servi, 0 PB permanent immune) n'a jamais d'état de fin. */
-export function endState(c: Combatant): EndState | null {
+export function endState(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EndState | null {
   if (c.inert) return null;
   if (c.dead) return 'mort';
   if (c.outOfRencontre) return c.exitReason === 'reddition' || c.exitReason === 'prise' ? 'rendu' : 'hors-combat';
-  if (isVehicle(c)) return isOutOfAction(c) ? 'hors-combat' : null; // MDG 13 l.674
-  if (horsDeCombatParMortSubite(c)) return 'hors-combat'; // AA 07 l.65
+  if (isVehicle(c)) return isOutOfAction(c, cat) ? 'hors-combat' : null; // MDG 13 l.674
+  if (horsDeCombatParMortSubite(c, cat)) return 'hors-combat'; // AA 07 l.65
   if (!c.dead && hasCondition(c, COND.inconscient)) return 'inconscient'; // vivant mais KO (même gate de cycle de vie qu'isOutOfAction)
   return null;
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
-export function limiteDeCritiques(c: Combatant): number {
-  return bonus(effectiveChar(c, 'endurance'));
+export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return bonus(effectiveChar(c, 'endurance', cat));
 }
 
 /** Condition de mort lente (LDB 18 l.34) : Inconscient + 0 PB + (Blessures
  *  critiques > Bonus d'Endurance), et pas déjà mort/éjecté. Suffocation (LDB 18 l.346) :
  *  « au bout d'un nombre de Rounds égal à votre BE, vous mourez » — compteur à 0 = mort
  *  (même canal → un héros à Destin est suspendu, pendingFateSave). */
-export function inDeathCondition(c: Combatant): boolean {
+export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre) return false;
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
-  const be = limiteDeCritiques(c);
-  // AA 07 l.73 (`aaDeathByCriticalCount`) ; compteur : `applyCriticalToTarget`.
-  if (rule('combat-aa-blessures') === 'aa')
-    return aaDeathByCriticalCount(hasCondition(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, be);
-  return hasCondition(c, COND.inconscient) && c.wounds.current <= 0 && (c.criticalWounds ?? 0) > be;
+  return aaDeathByCriticalCount(hasCondition(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, limiteDeCritiques(c, cat));
 }
 
-/** États posés à 0 PB, émis avec leur ligne dans `a` : LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 (hook
- *  `aa-bleed-unconscious`) ; AA 10 l.114 ; MDG 13 l.656. */
-export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique): void {
+/** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
+export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (isInanimate(c)) return;
   const faits = faitsDesPoses(c, [COND.aTerre, COND.inconscient], () => {
-    if (c.wounds.current <= 0 && !hasCondition(c, COND.aTerre)) addCondition(c, COND.aTerre);
-    if (c.wounds.current <= 0 && stacks(c, COND.hemorragique) > 0 && rule('combat-aa-blessures') !== 'aa') poserInconscientDeSaignement(c, auteur);
+    if (c.wounds.current <= 0 && !hasCondition(c, COND.aTerre)) poserEtat(c, COND.aTerre, 1, null, {}, undefined, cat);
+    if (c.wounds.current <= 0 && stacks(c, COND.hemorragique) > 0 && regle('combat-aa-blessures', cat) !== 'aa') {
+      poserInconscientDeSaignement(c, auteur, cat);
+    }
   });
   for (const f of faits) a.push(entreeDeFait(c, f));
 }
@@ -1310,31 +1307,30 @@ export function reprendreConnaissance(c: Combatant, a: Applique, cat: Catalogue 
 /** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 07 l.7. */
 const VERROU_DU_SAIGNEMENT: ConditionLocks = { lockedUntil: { kind: 'compare', subject: { who: 'target', condition: COND.hemorragique }, op: '==', value: 0 } };
 
-/** Inconscient par la perte de sang, verrouillé tant qu'un État Hémorragique reste : LDB 16 l.105 ; AA 07 l.5, l.7.
- *  Partagé par la pose à 0 PB (`applyZeroWounds`) et l'échec du Test d'AA (`aa-bleed-unconscious`). */
-export function poserInconscientDeSaignement(c: Combatant, auteur: string | null): void {
-  poserInconscient(c, auteur, VERROU_DU_SAIGNEMENT);
+/** LDB 16 l.105 ; AA 07 l.5, l.7. */
+export function poserInconscientDeSaignement(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
+  poserInconscient(c, auteur, VERROU_DU_SAIGNEMENT, cat);
 }
 
 /**
  * Perte de Blessures, hors flux d'attaque principal : LDB 14 l.219 ; AA 11 l.44 ; LDB 18 l.15. Rend les PB
  * réellement perdus ; le fait d'Avantage est constaté dans `a`, les États posés à 0 PB y sont émis (`applyZeroWounds`).
  */
-export function loseWounds(c: Combatant, amount: number, auteur: string | null, a: Applique): number {
+export function loseWounds(c: Combatant, amount: number, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): number {
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = Math.min(amount, c.wounds.current);
-  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; });
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat);
   const avantage = c.advantage ?? 0;
-  if (!groupAdvantage()) {
+  if (!groupAdvantage(cat)) {
     c.advantage = 0; // LDB 14 l.219
     if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }
-  if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a);
+  if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
   return perdues;
 }
 
 /** Upkeep de mort en fin de Round : LDB 18 l.15 ; MDG 13 l.656, l.674. Retourne le journal. */
-export function tickDeath(c: Combatant): EntreeDuJournal[] {
+export function tickDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const log: EntreeDuJournal[] = [];
   if (c.dead || c.outOfRencontre || isInanimate(c)) return log; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   if (c.wounds.current > 0) {
@@ -1342,9 +1338,9 @@ export function tickDeath(c: Combatant): EntreeDuJournal[] {
     return log;
   }
   c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
-  if (c.roundsAtZero > bonus(effectiveChar(c, 'endurance'))) {
+  if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
     const avant = stacks(c, COND.inconscient);
-    poserInconscient(c, null); // sans durée : la cause dure au-delà de la rencontre
+    poserInconscient(c, null, undefined, cat); // LDB 18 l.15.
     if (!avant) log.push(ligneDeTexte(t('cond.unconscious', { name: nomDe(c), rounds: c.roundsAtZero })));
   }
   return log; // la mort (dead) est finalisée par le store (avec sauvetage par Destin)

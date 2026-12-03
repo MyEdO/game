@@ -1,7 +1,7 @@
 /**
  * Avantage de GROUPE (AA 11 l.3-67, Annexe I) : SOCLE PUR de la variante où l'Avantage
  * n'est plus accumulé par combattant mais dans DEUX réserves de camp (alliés / adversaires). Ce module
- * ne dépend que de `types` + `policy` (aucun store/UI) — le noyau (`noyau/combat/advantagePool`)
+ * reste sans état — le noyau (`noyau/combat/advantagePool`)
  * l'orchestre sur la `BattleState` (réserve = source de vérité, `Combatant.advantage` = projection).
  *
  * AA 11 l.11-13 : « Les Avantages […] sont acquis et stockés dans la réserve d'Avantages des alliés
@@ -10,6 +10,7 @@
  * réserve des adversaires. Les PNJ alliés génèrent des Avantages dans la réserve des alliés. »
  */
 import type { Combatant } from './types';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rule } from './policy';
 
 export type AdvantageCamp = 'allies' | 'adversaires';
@@ -20,10 +21,9 @@ export interface AdvantagePools {
   adversaires: number;
 }
 
-/** Le modèle « Avantage de groupe » (AA 11 l.5) est-il actif ? Registre `combat-aa-avantage-groupe`.
- *  Faux par défaut → modèle par combattant du Livre de base (INCHANGÉ). */
-export function groupAdvantage(): boolean {
-  return rule('combat-aa-avantage-groupe') === true;
+/** AA 11 l.5 */
+export function groupAdvantage(cat?: Catalogue): boolean {
+  return cat === undefined ? rule('combat-aa-avantage-groupe') : regle('combat-aa-avantage-groupe', cat);
 }
 
 /** Réserve d'un combattant : héros et PNJ alliés (`kind:'heros'`) → réserve des alliés ; PNJ hostile ou
