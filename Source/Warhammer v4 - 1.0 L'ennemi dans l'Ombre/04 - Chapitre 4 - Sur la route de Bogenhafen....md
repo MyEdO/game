@@ -111,7 +111,7 @@ Si les aventuriers parviennent à surprendre la conversation, ils apprendront qu
 
 Si vous voulez à la fois embarrasser les Personnages et les frustrer, vous pouvez faire de la Trompette un établissement à la réputation sulfureuse, plutôt qu'une simple auberge.
 
-De tels endroits sont fréquents sur les quais de l'Empire, mais celuici satisfait des goûts particuliers qui horrifieront et embarrasseront sans doute certains Personnages. Il pourrait même s'agir d'une façade pour une secte de Slaanesh, bien que ce rebondissement soit particulièrement prévisible.
+De tels endroits sont fréquents sur les quais de l'Empire, mais celui-ci satisfait des goûts particuliers qui horrifieront et embarrasseront sans doute certains Personnages. Il pourrait même s'agir d'une façade pour une secte de Slaanesh, bien que ce rebondissement soit particulièrement prévisible.
 
 Quoi qu'il en soit, les autorités de la ville, menées par un prêtre de Sigmar chantant des cantiques, font une descente au sein de l'établissement juste après que les Personnages commencent leurs investigations sur place. Toutes les personnes présentes passeront une nuit en cellule, et seront traînées devant les magistrats le lendemain matin, où elles seront poursuivies pour immoralité.
 

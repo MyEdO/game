@@ -9,7 +9,7 @@
  * La `Condition`, elle, est bien PARTAGÉE (même algèbre des deux côtés).
  */
 import { describe, it, expect } from 'vitest';
-import { flowSchema, effectOpSchema, conditionSchema } from '../grammaire/mecanique';
+import { flowSchema, conditionSchema, mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
 import { effectSchema, sceneFlowSchema } from './effets';
 import { feuillesDo } from './feuillesDo.testkit';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
@@ -20,7 +20,7 @@ const projets: unknown[] = [structuredClone(paquetDeTest)];
 const croissance = structuredClone(projets) as (typeof paquetDeTest)[];
 const [paquet] = croissance;
 const [scene] = paquet.scenes;
-(paquet.worldMap.places as unknown[]).push({ id: 'lieu-croissance-2337', label: 'Lieu de contrôle', pos: { x: 20, y: 20 }, scene: { id: scene.id }, icon: 'scenario/hameau' });
+(paquet.worldMap.places as unknown[]).push({ id: 'lieu-croissance-2337', label: 'Lieu de contrôle', pos: { x: 20, y: 20 }, scene: { id: scene.id }, motif: 'lieu/hameau' });
 (scene.triggers as unknown[]).push({ id: 'declencheur-croissance-2337', rect: { x: 0, y: 0, w: 1, h: 1 }, once: true, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'croissance-2337' } } });
 
 describe.each([
@@ -51,11 +51,12 @@ describe.each([
     expect(flowSchema.safeParse(flow).success).toBe(false);
   });
 
-  it('seule la feuille `ops` (l’`EffectOp`, membre de l’union `Effect`) est commune : toute autre feuille `do` de scène est refusée par `effectOpSchema`', () => {
+  it('seule la feuille `ops` (l’`EffectOp` de la famille de scène, `REGIMES_DU_MONDE`) est commune : toute autre feuille `do` de scène est refusée par l’`EffectOp`', () => {
+    const { effectOp } = mecaniqueDe(REGIMES_DU_MONDE);
     const ops = feuilles.filter((e) => (e as { type?: unknown }).type === 'ops');
     expect(ops.length, 'témoin : le paquet de test porte des feuilles `ops` (cible `navire`)').toBeGreaterThan(0);
-    expect(ops.filter((e) => !parserSousCatalogue(effectOpSchema, e, catalogueDuProcessus()).success), 'une feuille `ops` de scène refusée par la feuille MOTEUR').toEqual([]);
-    const acceptees = feuilles.filter((e) => (e as { type?: unknown }).type !== 'ops' && effectOpSchema.safeParse(e).success);
+    expect(ops.filter((e) => !parserSousCatalogue(effectOp, e, catalogueDuProcessus()).success), 'une feuille `ops` de scène refusée par la feuille MOTEUR').toEqual([]);
+    const acceptees = feuilles.filter((e) => (e as { type?: unknown }).type !== 'ops' && effectOp.safeParse(e).success);
     expect(acceptees, 'une feuille de scène hors `ops` acceptée par la feuille MOTEUR : vérifier le vocabulaire').toEqual([]);
   });
 

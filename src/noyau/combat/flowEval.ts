@@ -10,7 +10,7 @@
  */
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
-import { applyOps, type OpsCtx } from '../../engine/ops';
+import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { executerFlow, flowHasOpADe, leafOpsCtx, type ConditionCtx } from '../../engine/flowCore';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -20,7 +20,7 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
  *  d'arène, sl/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
  *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). */
-export function combatConditionCtx(c: Combatant | undefined, ctx: Omit<OpsCtx, 'rng' | 'idNeuf'>): ConditionCtx {
+export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps): ConditionCtx {
   return {
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,

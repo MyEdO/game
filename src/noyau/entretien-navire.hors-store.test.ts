@@ -1,6 +1,6 @@
-import { describe, expect, it, onTestFinished } from 'vitest';
-import { ACTIVITIES, navalPorts, regles, vehicles, type RegleData } from '../data';
-import { datasetArray, datasetObject, setDataset, setObjectDataset } from '../data/overrides';
+import { describe, expect, it } from 'vitest';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { schema as schemaActivites } from '../data/schemas/defs/activities';
 import type { ActivityDef } from '../engine/activities';
 import type { CargoLot } from '../engine/cargo';
@@ -11,16 +11,15 @@ import { avarieDeVoile, reparationDeVoile, rollShipCritical } from '../engine/sh
 import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
 import { applyVesselCritical, buildSeaPlan, mDeCroisiere } from './seaVoyageFlow';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
-import { resolvePortRef, type WorldMap } from './worldMap';
+import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -47,7 +46,7 @@ const ACTIVITE_D_ESSAI: ActivityDef = {
   stake: 'Enjeu du Test.', stakeForm: 'descripteur',
 };
 
-const REGLE_D_ESSAI: RegleData = {
+const REGLE_D_ESSAI: EntreeDuDataset<'regles'> = {
   id: REGLE_DU_LIEU, type: 'regles', label: 'Lieu du Test d’Entretien',
   source: SOURCE_D_ESSAI, desc: 'Modificateurs de lieu injectés pour le test.',
   rangees: [
@@ -75,53 +74,44 @@ function heros(index: number, spec?: string, pieces = 0) {
 type Lieu = 'mer' | 'port' | 'chantier';
 
 function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [heros(0, CHARPENTIER)]) {
-  const activitesAvant = [...ACTIVITIES];
-  const reglesAvant = [...regles];
-  const naviresAvant = [...vehicles];
-  const portsAvant = [...navalPorts];
-  const cargaisonsAvant = [...datasetArray('cargoes')];
-  const navigationAvant = structuredClone(datasetObject('seaNavigation'));
-  onTestFinished(() => {
-    setDataset('activities', activitesAvant);
-    setDataset('regles', reglesAvant);
-    setDataset('vehicles', naviresAvant);
-    setDataset('navalPorts', portsAvant);
-    setDataset('cargoes', cargaisonsAvant);
-    setObjectDataset('seaNavigation', navigationAvant);
+  const fond = catalogueDuBanc();
+  const navigation = fond['sea-navigation.json'];
+  const catalogue = catalogueDeTest({
+    ...livreDe(fond),
+    'sea-navigation.json': {
+      ...navigation,
+      reparation: { ...navigation.reparation, piecesEncParTranche: 2, piecesBlessuresParTranche: 5 },
+    },
+    'cargoes.json': [...fond['cargoes.json'], {
+      id: PIECES, type: 'cargoes', label: 'Pièces de cale de test', source: SOURCE_D_ESSAI,
+      voie: 'mer', shipParts: true, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 },
+    }],
+    'activities.json': [...fond['activities.json'].filter((a) => a.resolver !== 'shipMaintenance'), ACTIVITE_D_ESSAI],
+    'regles.json': [...fond['regles.json'].filter((r) => r.id !== REGLE_DU_LIEU), REGLE_D_ESSAI],
+    'vehicles.json': [...fond['vehicles.json'], {
+      id: NAVIRE, type: 'vehicles', label: 'Navire d’essai', source: SOURCE_D_ESSAI,
+      hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'maritime' },
+      ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, sail: { m: 5, crew: 8, spec: 'cogue' }, traits: [] },
+    }],
+    'naval-ports.json': [...fond['naval-ports.json'], {
+      id: PORT, type: 'naval-ports', label: 'Port d’essai', source: SOURCE_D_ESSAI,
+      region: 'Région d’essai', taille: 3, richesse: 3,
+      ...(lieu === 'chantier' ? { chantierNavalSpecialise: SOURCE_D_ESSAI } : {}),
+    }],
   });
-  setObjectDataset('seaNavigation', {
-    ...navigationAvant,
-    reparation: { ...navigationAvant.reparation, piecesEncParTranche: 2, piecesBlessuresParTranche: 5 },
-  });
-  setDataset('cargoes', [...cargaisonsAvant, {
-    id: PIECES, type: 'cargoes', label: 'Pièces de cale de test', source: SOURCE_D_ESSAI,
-    voie: 'mer', shipParts: true, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 },
-  }]);
-  setDataset('activities', [...activitesAvant.filter((a) => a.resolver !== 'shipMaintenance'), ACTIVITE_D_ESSAI]);
-  setDataset('regles', [...reglesAvant.filter((r) => r.id !== REGLE_DU_LIEU), REGLE_D_ESSAI]);
-  setDataset('vehicles', [...naviresAvant, {
-    id: NAVIRE, type: 'vehicles', label: 'Navire d’essai', source: SOURCE_D_ESSAI,
-    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'maritime' },
-    ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, sail: { m: 5, crew: 8, spec: 'cogue' }, traits: [] },
-  }]);
-  setDataset('navalPorts', [...portsAvant, {
-    id: PORT, type: 'naval-ports', label: 'Port d’essai', source: SOURCE_D_ESSAI,
-    region: 'Région d’essai', taille: 3, richesse: 3,
-    ...(lieu === 'chantier' ? { chantierNavalSpecialise: SOURCE_D_ESSAI } : {}),
-  }]);
 
   const worldMap: WorldMap = {
     id: 'carte', label: 'Mer', places: [
       {
         id: lieuDeTest('A'), label: 'Escale', pos: { x: 0, y: 0 }, scene: { id: 'port' },
-        port: resolvePortRef({ ref: PORT }),
+        port: { ref: PORT, taille: 3, richesse: 3, production: [] },
       },
       { id: lieuDeTest('B'), label: 'Destination', pos: { x: 10, y: 0 }, scene: { id: 'destination' } },
     ],
     routes: [{ id: 'route', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
   };
   const banc = ouvrirLeBanc({
-    graine: 3, cadence: 'manuel', desFixes: true, etat: {
+    catalogue, graine: 3, cadence: 'manuel', desFixes: true, etat: {
       party,
       scene: { ...emptyScene('port', 2, 2), layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       worldMap, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
@@ -399,9 +389,9 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     ['contexts', { contexts: ['voyage'] }],
     ['stake', { stake: undefined, stakeForm: undefined }],
   ] as const)('le catalogue d’Entretien exige %s', (champ, remplacement) => {
-    const reference = parserSousCatalogue(schemaActivites, [ACTIVITE_D_ESSAI], catalogueDuProcessus());
+    const reference = parserSousCatalogue(schemaActivites, [ACTIVITE_D_ESSAI], catalogueDuBanc());
     expect(reference.error?.issues).toBeUndefined();
-    const resultat = parserSousCatalogue(schemaActivites, [{ ...ACTIVITE_D_ESSAI, ...remplacement }], catalogueDuProcessus());
+    const resultat = parserSousCatalogue(schemaActivites, [{ ...ACTIVITE_D_ESSAI, ...remplacement }], catalogueDuBanc());
     expect(resultat.success).toBe(false);
     if (!resultat.success) expect(resultat.error.issues.map((issue) => issue.path)).toContainEqual([0, champ]);
   });
@@ -410,18 +400,16 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const banc = fixture('port');
     const get = banc.getState;
     entretien(get);
-    const original = [...ACTIVITIES];
-    try {
-      setDataset('activities', original.map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a));
-      banc.recomposerSurLaBase();
-      choisir(get, 'usure');
-      expect(get().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
-      expect(courant(get).kind).toBe('merEntretienChoix');
-      expect(courant(get).options?.find((o) => o.key === 'usure')?.refus).toBeDefined();
-      expect(stock(get, PIECES)).toBe(35);
-    } finally {
-      setDataset('activities', original);
-    }
+    const { catalogue } = get();
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(catalogue),
+      'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a),
+    }));
+    choisir(get, 'usure');
+    expect(get().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
+    expect(courant(get).kind).toBe('merEntretienChoix');
+    expect(courant(get).options?.find((o) => o.key === 'usure')?.refus).toBeDefined();
+    expect(stock(get, PIECES)).toBe(35);
   });
 
   it('le deuxième héros reçoit des choix évalués après la dépense du premier', () => {

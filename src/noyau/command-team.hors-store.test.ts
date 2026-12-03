@@ -136,7 +136,7 @@ describe('(C) aiderLEquipe — Test de Commandement réussi pose teamCommanderId
     // Commandement même ~110 échoue toujours sur un 96-00, donc piloter le dé rendrait ce test fragile (cf. le
     // flake observé). On vérifie la CONSÉQUENCE déterministe (l'op pose le marqueur sur le chef).
     const chiefAfter = banc.getState().battle!.combatants.find((c) => c.id === 'chief')!;
-    applyOps(chiefAfter, [{ op: 'teamCommander', commanderId: 'cmd' }], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(chiefAfter, [{ op: 'teamCommander', commanderId: 'cmd' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(chiefAfter.teamCommanderId).toBe('cmd');
   });
 });

@@ -1,5 +1,5 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { flowFromEffects } from '../../noyau/monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { contractDisease } from '../../engine/disease';
@@ -133,7 +133,7 @@ const construireCite = (cat: Catalogue): Scene => buildScene({
       rect: { x: 5, y: 3, w: 3, h: 3 },
       once: true,
       flow: flowFromEffects([
-        { type: 'giveMoney', montant: { gold: 30 } },
+        effetDArgentDuGroupe({ gold: 30 }),
         { type: 'journal', desc: 'Au bout de la route, vous touchez votre dû — 30 couronnes pour cet entre-deux. Le reste s’évaporera.' },
         { type: 'interlude', weeks: 3 },
       ]),
@@ -176,15 +176,15 @@ const construireCarte = (): CarteEcrite => ({
   id: 'test-voyage-carte',
   label: 'Marches de Weiler (test)',
   places: [
-    { id: 'p-village', label: 'Weiler', pos: { x: 24, y: 62 }, scene: { id: 'test-voyage-village' }, icon: 'scenario/village',
+    { id: 'p-village', label: 'Weiler', pos: { x: 24, y: 62 }, scene: { id: 'test-voyage-village' }, motif: 'lieu/village',
       prose: 'Une rue de boue, un puits, une auberge dont l’enseigne grince. Weiler vit de ses champs et de ceux qui passent : la piste s’enfonce sous les arbres vers Federholz, la route descend vers le bourg de Steinbruck.' },
-    { id: 'p-hameau', label: 'Federholz', pos: { x: 72, y: 30 }, scene: { id: 'test-voyage-hameau' }, icon: 'scenario/hameau',
+    { id: 'p-hameau', label: 'Federholz', pos: { x: 72, y: 30 }, scene: { id: 'test-voyage-hameau' }, motif: 'lieu/hameau',
       prose: 'Quelques toits de chaume serrés contre la lisière. Les bûcherons de Federholz regardent passer les étrangers sans hâte ; après la dernière clôture commence la longue route d’Altdorf.' },
-    { id: 'p-bourg', label: 'Steinbruck', pos: { x: 70, y: 78 }, scene: { id: 'test-voyage-bourg' }, icon: 'scenario/port', taille: 3, services: [{ id: 'auberge', kind: { id: 'auberge' } }, { id: 'forgeron', kind: { id: 'forgeron' } }],
+    { id: 'p-bourg', label: 'Steinbruck', pos: { x: 70, y: 78 }, scene: { id: 'test-voyage-bourg' }, taille: 3, services: [{ id: 'auberge', kind: { id: 'auberge' } }, { id: 'forgeron', kind: { id: 'forgeron' } }],
       prose: 'Un bourg de pierre grise au carrefour des routes, où les diligences changent de chevaux. L’auberge et la forge se font face sur la place, et l’on entend le marteau jusque dans la cour du relais.' },
     // id 'altdorf' (pas juste 'p-cite') : les Activités d'Altdorf (ACE Annexe I) gatées `where:['altdorf']`
     // (activities.json — Pénitence, Entraînement, Tester des objets…) lisent le lieu du groupe (`positionDuGroupe`) par son id.
-    { id: 'altdorf', label: 'Altdorf', pos: { x: 90, y: 20 }, scene: { id: 'test-voyage-cite' }, icon: 'scenario/siege',
+    { id: 'altdorf', label: 'Altdorf', pos: { x: 90, y: 20 }, scene: { id: 'test-voyage-cite' }, motif: 'lieu/capitale',
       prose: 'La capitale s’annonce par l’odeur de son fleuve bien avant ses murs. Passé la porte, la foule, les étals et les crieurs avalent le voyageur : ici tout s’achète, et tout se sait.' },
   ],
   routes: [

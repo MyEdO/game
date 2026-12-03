@@ -66,7 +66,7 @@ Alfric est quasiment inconnu des membres de l'élite de Middenheim, et il juge q
 
 Afin de ne pas empiéter sur les plates-bandes de Josef, Alfric ne propose jamais spontanément des informations concernant la haute société de Middenheim. Cependant, il peut confirmer des soupçons moyennant un certain prix (voir ci-dessous). Avant d'échanger des renseignements sur les membres de la cour et leurs intrigues, Alfric recommande d'abord à ses acheteurs d'aller demander à Josef (il leur indique comment le trouver pour 6 pistoles), mais leur suggère de revenir le voir après lui avoir parlé, au cas où il aurait des détails croustillants à ajouter… Moyennant un certain prix, bien sûr.
 
-Cette relation professionnelle avec Josef est réciproque : celuici renvoie vers Alfric les clients en quête d'informations sur la pègre de Middenheim.
+Cette relation professionnelle avec Josef est réciproque : celui-ci renvoie vers Alfric les clients en quête d'informations sur la pègre de Middenheim.
 
 <span id="page-67-0" data-folio="65"></span>**Josef Sparsam, Chancelier :** Alfric sait que le Chancelier souffre d'une addiction à la Poudre de rire. Il peut confirmer cette information pour 4 pistoles. Il peut aussi affirmer que Bruno Kohl est un fournisseur local, pour 7 pistoles. Pour 2 pistoles, il avoue qu'il ignore qui joue le rôle d'intermédiaire entre les deux, et que cela lui semble étrange étant donné qu'il connaît presque toutes les personnes se livrant à ce type de trafic à Middenheim. Alfric est également au courant des propositions indécentes que Sparsam a récemment faites à Janna Eberhauer et Petra Liebkosen (voir ci-après).
 

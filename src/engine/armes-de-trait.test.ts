@@ -22,7 +22,7 @@ import { entreeEnRencontre, sortieDeRencontre } from './persistence';
 import type { Combatant } from './types';
 import { loadRegister, weaponLoaded } from './weaponLoad';
 
-const contexte = () => ({ rng: makeRNG(1), idNeuf: idsDeTest, location: 'brasD' as const });
+const contexte = () => ({ rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
 const relire = (c: Combatant): Combatant => JSON.parse(JSON.stringify(c)) as Combatant;
 
 describe('état des armes de Trait', () => {

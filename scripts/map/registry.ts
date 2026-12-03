@@ -58,7 +58,7 @@ export const MAP_REGISTRY: MapEntry[] = [
   {
     key: 'opera',
     label: 'Théâtre Staatsoper',
-    build: () => buildOperaFloorplan(composerLeJeu({})),
+    build: () => buildOperaFloorplan(composerLeJeu({ regles: {} })),
     source: {
       sourceDir: sceneDir('opera'),
       walledGrids: { z0: REZ_ASCII, z1: ETAGE_ASCII },

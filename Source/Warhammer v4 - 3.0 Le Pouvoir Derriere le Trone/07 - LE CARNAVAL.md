@@ -464,7 +464,7 @@ On compte environ 2 000 à 3 000 spectateurs pour un match de quarts de finale, 
 
 ### QUI A LA COTE ?
 
-<span id="page-71-0" data-folio="69"></span>Vous trouverez la cote de chaque équipe dans le tableau cidessous. Il est également possible de parier sur le vainqueur de la finale. Les cotes à cet effet sont listées ci-dessous. Dès qu'un match a été entamé, peu importe la phase de jeu, plus aucun pari ne peut être fait.
+<span id="page-71-0" data-folio="69"></span>Vous trouverez la cote de chaque équipe dans le tableau ci-dessous. Il est également possible de parier sur le vainqueur de la finale. Les cotes à cet effet sont listées ci-dessous. Dès qu'un match a été entamé, peu importe la phase de jeu, plus aucun pari ne peut être fait.
 
 ### LES QUARTS DE FINALE
 
@@ -782,7 +782,7 @@ Le vainqueur du huitième et dernier combat est intronisé en tant que Champion 
 
 Après la cérémonie, le nouveau champion est convoqué (seul) à une courte audience avec les trois Middenmarshalls (p. 124). Si vous le souhaitez, tout Personnage qui aura attiré leur attention pourra être convoqué. Après avoir échangé quelques formalités pour commencer, von Genscher posera des questions sur la ville natale et l'enfance du Personnage. Les trois Marshalls souligneront l'importance des devoirs et des responsabilités du Champion du Graf, les aspects sociaux et politiques de cette position, et ainsi de suite. Si les Personnages ont déjà été au contact des PNJ principaux, von Genscher posera quelques questions subtiles sur leurs objectifs et leurs intentions.
 
-Dans le même temps, le Personnage aura l'occasion de poser à son tour quelques questions subtiles aux Marshalls — bien qu'ils n'apprécieront pas de se faire cuisiner. Si le Personnage a impressionné les Marshalls, surtout si l'événement le *Chaos frappe la nuit* (p. 89) s'est conclu sur une note favorable, ceux-ci seront plus ouverts avec lui et hésiteront moins à exprimer leurs inquiétudes sur la situation politique, tout en soulignant leur volonté de rester audessus de tout ça pour le bien de leur devoir militaire.
+Dans le même temps, le Personnage aura l'occasion de poser à son tour quelques questions subtiles aux Marshalls — bien qu'ils n'apprécieront pas de se faire cuisiner. Si le Personnage a impressionné les Marshalls, surtout si l'événement le *Chaos frappe la nuit* (p. 89) s'est conclu sur une note favorable, ceux-ci seront plus ouverts avec lui et hésiteront moins à exprimer leurs inquiétudes sur la situation politique, tout en soulignant leur volonté de rester au-dessus de tout ça pour le bien de leur devoir militaire.
 
 #### **Audience avec le Graf**
 
@@ -793,7 +793,7 @@ C'est l'occasion pour le Personnage de voir le Graf et de se rendre compte à qu
 Pour plus de conseils sur la façon d'incarner le graf Boris Todbringer, voir p. 32.
 
 
-<span id="page-77-0" data-folio="75"></span>Ce ne sont pas les occasions de côtoyer les PNJ principaux qui manquent, puisqu'on trouve, lors de cette audience, la « Princesse », un ou plusieurs Marshalls, le Chancelier, et peutêtre un Seigneur des Lois : bon nombre des personnalités importantes de la ville éprouvent une certaine curiosité à l'égard du nouveau champion.
+<span id="page-77-0" data-folio="75"></span>Ce ne sont pas les occasions de côtoyer les PNJ principaux qui manquent, puisqu'on trouve, lors de cette audience, la « Princesse », un ou plusieurs Marshalls, le Chancelier, et peut-être un Seigneur des Lois : bon nombre des personnalités importantes de la ville éprouvent une certaine curiosité à l'égard du nouveau champion.
 
 #### **Les PNJ suivants assistent à cet événement :**
 

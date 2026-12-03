@@ -113,7 +113,7 @@ On trouve dans le cabinet les médicaments suivants. Leurs règles d'utilisation
 - 0 Un brin de belladone (3 doses).
 - 0 Un gros brin de soude commune (6 doses).
 
-#### **Tirer le meilleur parti du cabinet du barbierchirurgien**
+#### **Tirer le meilleur parti du cabinet du barbier-chirurgien**
 
 Les Personnages peuvent piller l'armoire à médicaments de Martha.
 

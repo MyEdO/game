@@ -1,6 +1,7 @@
 /** Expéditions de la carte du monde (#T2) — on y VOYAGE depuis le Bourg (rations, péripéties,
  *  embuscades), on en revient par la carte. Pas de retour-hub automatique : la route est le retour. */
 import { scene, P, hero, resetIds, fouille, fightTrigger, testNode, flowOf, remetLeDocument } from '../lib.mjs';
+import { effetDArgentDuGroupe } from '../../../../src/noyau/index.ts';
 
 /** Document du paquet (`narratif.documents`, #679) trouvé dans la maison du prévôt de Felsbach. */
 export const DOC_JOURNAL_DU_PREVOT = {
@@ -87,7 +88,7 @@ export function makeForet() {
       P(34, 8, 'coffre', {
         label: 'Coffre de la bande',
         ...fouille([
-          { type: 'giveMoney', montant: { gold: 5 } },
+          effetDArgentDuGroupe({ gold: 5 }),
           { type: 'giveTrapping', objet: { id: 'rapiere' }, qualities: ['raffine'] },
           { type: 'journal', desc: 'Le coffre de Bella : 5 co… et une rapière de duelliste, raffinée, prise à quelque noble détroussé.' },
         ]),
@@ -116,7 +117,7 @@ export function makeForet() {
           { creature: { id: 'loup' }, pos: { x: 17, y: 23 } },
         ],
         onVictory: flowOf([
-          { type: 'giveXp', amount: 120 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 120 }] },
           { type: 'journal', desc: 'La harde de lisière est dispersée. Plus profond, une fumée monte du camp des brigands…' },
         ]),
       },
@@ -131,7 +132,7 @@ export function makeForet() {
         ],
         onVictory: flowOf([
           { type: 'setFlag', flag: 'contrat_foret_fait' },
-          { type: 'giveXp', amount: 160 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 160 }] },
           { type: 'journal', desc: 'Bella la Noire est tombée, sa bande éparpillée. CONTRAT REMPLI — le Maître paiera. (Le coffre du camp est à vous ; retour par la carte du monde.)' },
         ]),
       },
@@ -199,7 +200,7 @@ export function makeMarais() {
         label: 'Barque du tourbier',
         ...fouille([
           { type: 'giveTrapping', objet: { id: 'corde' } },
-          { type: 'giveMoney', montant: { silver: 8 } },
+          effetDArgentDuGroupe({ silver: 8 }),
           { type: 'journal', desc: 'La barque du tourbier : une bonne corde et 8 pa dans une boîte à amadou.' },
         ]),
       }),
@@ -208,7 +209,7 @@ export function makeMarais() {
         ...fouille(testNode(
           { skill: { id: 'resistance' }, difficulty: 'facile', label: 'Fouiller le noyé sans frémir', stake: { authored: 'Faire les poches du noyé sans y laisser sa santé : 22 pistoles, sinon une Infection Mineure.' } },
           [
-            { type: 'giveMoney', montant: { silver: 22 } },
+            effetDArgentDuGroupe({ silver: 22 }),
             { type: 'journal', desc: 'Le noyé voyageait riche : 22 pa, que la tourbe lui pardonne.' },
           ],
           [
@@ -233,8 +234,8 @@ export function makeMarais() {
         ],
         onVictory: flowOf([
           { type: 'setFlag', flag: 'contrat_marais_fait' },
-          { type: 'giveXp', amount: 180 },
-          { type: 'giveMoney', montant: { gold: 3 } },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 180 }] },
+          effetDArgentDuGroupe({ gold: 3 }),
           { type: 'journal', desc: 'La chose FABRIQUÉE a cessé de se recoudre. CONTRAT REMPLI — la tourbière redevient juste sinistre. (Retour par la carte du monde.)' },
         ]),
       },
@@ -356,7 +357,7 @@ export function makeVillage() {
       P(13, 3, 'coffre', {
         label: 'Coffre du foyer',
         ...fouille([
-          { type: 'giveMoney', montant: { silver: 26 } },
+          effetDArgentDuGroupe({ silver: 26 }),
           { type: 'journal', desc: 'Les économies d’une famille qui ne reviendra pas : 26 pa. Elles serviront à les venger.' },
         ]),
       }),
@@ -398,7 +399,7 @@ export function makeVillage() {
         ],
         onVictory: flowOf([
           { type: 'setFlag', flag: 'contrat_village_fait' },
-          { type: 'giveXp', amount: 200 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 200 }] },
           { type: 'journal', desc: 'Felsbach repose enfin. CONTRAT REMPLI — rapportez le journal du prévôt au Maître. (Retour par la carte du monde.)' },
         ]),
       },
@@ -445,7 +446,7 @@ export function makeEmbuscade() {
       P(12, 11, 'cadavre', {
         label: 'Postillon détroussé',
         ...fouille([
-          { type: 'giveMoney', montant: { silver: 9 } },
+          effetDArgentDuGroupe({ silver: 9 }),
           { type: 'journal', desc: 'Le postillon de la diligence perdue. Sa sacoche : 9 pa et une lettre illisible.' },
         ]),
       }),
@@ -464,8 +465,8 @@ export function makeEmbuscade() {
           { creature: { id: 'orc' }, pos: { x: 21, y: 5 } },
         ],
         onVictory: flowOf([
-          { type: 'giveXp', amount: 80 },
-          { type: 'giveMoney', montant: { silver: 15 } },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 80 }] },
+          effetDArgentDuGroupe({ silver: 15 }),
           { type: 'journal', desc: 'Les détrousseurs sont détroussés (15 pa). Reprenez la route par la carte du monde.' },
         ]),
       },

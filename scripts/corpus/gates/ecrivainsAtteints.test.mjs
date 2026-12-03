@@ -826,6 +826,12 @@ const ATTENDU = {
     // que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur un livre forgé
     // en mémoire, sans lancer le relevé : l'arbre n'est jamais écrit.
     'scripts/raw/reparer-schemas-de-progression.mjs',
+    // +2 le 2026-12-02 (#5526) : la réparation typographique, ACQUISE par l'import de son banc — ses
+    // `writeFileSync` vivent dans `main()`, derrière `import.meta.main` (`--apply` pour le Source, `--sortie` pour
+    // le rapport), et `lireEcarts` n'écrit que sous un `mkdtempSync` d'os.tmpdir() retiré par `rmSync` ; le banc
+    // n'appelle que ses fonctions PURES et `refusDe` sur une racine `mkdtempSync` jetable, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-typographie.mjs',
+    'scripts/raw/reparer-typographie.test.mjs',
   ],
   'raw:check-refs': ['scripts/guards/lib/protectionWorktree.mjs',
     // #2801
@@ -938,11 +944,14 @@ const ATTENDU = {
   // `jeu-de-role:recette` le lot natif de `godot:recette` réduit à ses jeux.
   'jeu-de-role:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/avis.mjs', 'hotes/godot/construire.mjs', 'hotes/godot/listage.mjs', 'hotes/godot/planches.mjs', 'hotes/godot/stockage.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs', 'scripts/test/verrou.mjs'],
   'jeu-de-role:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/avis.mjs', 'hotes/godot/construire.mjs', 'hotes/godot/listage.mjs', 'hotes/godot/lot-de-recettes.mjs', 'hotes/godot/planches.mjs', 'hotes/godot/stockage.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs', 'scripts/test/verrou.mjs'],
-  // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire.mjs` écrit la page et ses feuilles sous `dist/roguelite/`
+  // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore ; `lot.mjs` écrit la partie fixe et les captures sous `dist/roguelite-recette/`, que
   // git ignore et qu'aucune gate ne lit.
-  'roguelite:construire': ['projets/roguelite/construire.mjs'],
+  'roguelite:construire': ['scripts/web/construire-une-page.mjs'],
   'roguelite:recette': ['projets/roguelite/recette/lot.mjs'],
+  // #5584, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
+  // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
+  'chroniques:construire': ['scripts/web/construire-une-page.mjs'],
   // #3145, ECRIT_LU (`scripts/gates/toutes.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
   // `~/.cache/wfrp-personnage-3d/`, hors de l'arbre.
   'personnage-3d:tests': ['scripts/personnage-3d/environnement.mjs'],

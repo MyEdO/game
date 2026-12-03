@@ -1,6 +1,7 @@
 /**
  * Cases de carrière (`Combatant.casesDeCarriere`) d'un modèle à passage par cases (`PassageDeNiveau`), cochées au
- * niveau courant de la carrière courante, jamais remises à zéro. CRB 018 l.19-27 ; CRB 045 l.54, l.62 ; CRB 048 l.25
+ * niveau courant de la carrière courante, jamais remises à zéro, jamais au-delà du seuil du niveau (`seuils`).
+ * CRB 018 l.19-27 ; CRB 018 l.21-25 ; CRB 045 l.54, l.62 ; CRB 048 l.25, l.45
  */
 import type { CasesDuNiveau, Combatant } from './types';
 import { modeleDe } from './modeleDeProgression';
@@ -13,16 +14,21 @@ export function casesDuNiveau(hero: Pick<Combatant, 'casesDeCarriere'>, careerId
   return c ? c.achats + c.dotations.length : 0;
 }
 
-/** Les cases du niveau courant de `hero`, posées vides si absentes ; `undefined` hors d'un modèle à cases. Mute `hero`. */
+/** Les cases du niveau courant de `hero`, posées vides si absentes ; `undefined` hors d'un modèle à cases, au-delà du
+ *  dernier seuil, ou le seuil du niveau atteint. Mute `hero`. CRB 018 l.21-25 ; CRB 048 l.45 */
 function casesCourantes(hero: Combatant): CasesDuNiveau | undefined {
-  if (modeleDe(hero).passage.type !== 'cases') return undefined;
+  const passage = modeleDe(hero).passage;
+  if (passage.type !== 'cases') return undefined;
   const career = hero.career ?? '';
   const niveau = hero.careerLevel ?? 1;
+  const seuil = passage.seuils[niveau - 1];
+  if (seuil === undefined || casesDuNiveau(hero, career, niveau) >= seuil) return undefined;
   const parNiveau = (hero.casesDeCarriere ??= {})[career] ??= {};
   return (parNiveau[niveau] ??= { achats: 0, dotations: [] });
 }
 
-/** Coche la case d'une Augmentation ou d'un Talent de carrière acheté. Mute `hero`. CRB 018 l.23-24 */
+/** Coche la case d'une Augmentation ou d'un Talent de carrière acheté, sous le seuil du niveau (`casesCourantes`).
+ *  Mute `hero`. CRB 018 l.21-25 ; CRB 048 l.45 */
 export function cocherUnAchat(hero: Combatant): void {
   const cases = casesCourantes(hero);
   if (cases) cases.achats += 1;
@@ -31,7 +37,7 @@ export function cocherUnAchat(hero: Combatant): void {
 /** La dotation `ref` couvre-t-elle l'objet ou la possession d'id de catalogue `id` : son id, l'armure d'une pièce qui
  *  remplace la sienne (`bandeDe`, #4208), une branche d'un « 1 parmi » ou d'un lot, ou une arme choisissable du joker
  *  (`armesChoisissables`, son Groupe s'il en nomme un) ? */
-function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, id: string): boolean {
+export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, id: string): boolean {
   if ('pick' in ref) return ref.of.some((b) => couvre(b, id));
   if ('lot' in ref) return ref.lot.some((b) => couvre(b, id));
   if ('wildcard' in ref) return armesChoisissables().some((a) => a.id === id && (ref.groupe === undefined || a.groupe === ref.groupe.id));

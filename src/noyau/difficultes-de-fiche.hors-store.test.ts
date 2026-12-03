@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty } from '../engine/types';
 import { refLabel, regles } from '../data';
 import { setDataset } from '../data/overrides';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { FICHE_DE_TEST, poserFicheDeTest, restaurerFiche, testDeFiche, testDuJeu } from '../engine/ficheDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -100,6 +101,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
   beforeEach(() => {
     banc = ouvrirLeBanc();
     poserFicheDeTest();
+    banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), 'regles.json': [...regles] }));
     banc.setState({ battle: null, journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [], pendingFall: null });
     g().ensemencerLeTirage(4);
   });
@@ -155,7 +157,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const s: Scene = emptyScene('scene-test', 5, 3);
     s.layers.push({ z: 1, tiles: Array.from({ length: 15 }, (_, i) => (i % 5 === 2 ? 'vide' : 'plancher')), height: Array.from({ length: 15 }, (_, i) => (i % 5 === 2 ? 0 : 4)) });
     for (const [elan, cle] of [[0, 'sans-elan'], [2, 'avec-elan']] as const) {
-      const plan = planJump(s, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, elan);
+      const plan = planJump(s, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, elan, g().catalogue);
       expect(plan.kind === 'test' && (plan.flow as Extract<Flow, { kind: 'test' }>).test, cle).toMatchObject(testDeFiche('saut', cle));
     }
   });

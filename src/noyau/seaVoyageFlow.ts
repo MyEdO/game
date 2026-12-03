@@ -77,32 +77,18 @@ import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
 export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { sceneMetresPerTile, type Scene, type VictoryCondition } from './monde/scene';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
+import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { buildScene } from './mapSpec';
 import type { AuthoredEnemy } from './monde/encounterAuthoring';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
-import {
-  type StakeRef,
-  type VoyageStakeId,
-  voyageStakeRef,
-  riverNavigation,
-  conditionLabel,
-  findVehicleById,
-  findCrewRoleById,
-  findCrewTestTypeById,
-  findNavalTrait,
-  NAVAL_TRAITS,
-  refLabel,
-  libelleOuAbsence,
-  testSkillLabel,
-  findNavalPortById,
-  type SteamBreakdownEntry,
-} from '../data';
+import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
 import { profilNavalDe } from '../engine/coque';
 import { findCargoById } from '../engine/cargo';
 import {
@@ -142,16 +128,16 @@ import {
 import {
   seaMilesPerDay, orientationOutcome, rollCourseChange, deDuChangementDeCap, foulingEffects, weeklyFoulingLevel,
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
-  pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, REPARATION, overspeedRow, overspeedDamage,
+  pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
 import { expireOnRespite, exposureTarget, exposureCoatMods, exposureFirstFailChars, isWeatherWarded } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
-import { addCondition, removeCondition } from '../engine/conditions';
+import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
   evenementsDeBord, deDesEvenementsDeBord, deDesEvenementsDePort, deDuVoyageRapide, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
-  spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, removeCargo, cargoOverload, resolveFastVoyage, FAST_VOYAGE_PALIERS,
+  spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, removeCargo, cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
   type SeaEventDef, type ManannMood, type PortProfile, type CargoLot,
 } from '../engine/seaVoyage';
@@ -164,8 +150,7 @@ import {
   hullNavalTraits,
   vesselNavalTraits,
 } from '../engine/navalTraits';
-import { rule } from '../engine/policy';
-import { TEMPORARY_REPAIR } from '../engine/riverNavigation';
+import { navigationFluviale } from '../engine/riverNavigation';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema, type SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -213,7 +198,7 @@ import {
   fireScheduledEffects,
 } from './combatEffects';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import type { ShipCritKey } from '../data/shipCriticals';
+import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
   contractionDue,
@@ -257,12 +242,11 @@ import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
-import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { exposureWaveBand } from './nightBands';
-import { creatureLabel, dataLabel, findCreatureById } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 // Tuile de PONT d'une scène de bord : défaut de compilation (`defauts-de-compilation.json`), éditable
 // au Codex — la scène d'abordage est compilée, elle n'authore pas son sol.
-import { defautsDeCompilation } from '../data';
 import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
@@ -433,8 +417,8 @@ export function touchParty(get: Get, set: Set): void {
 }
 
 /** Humeur de Manann du navire de campagne (défaut : registre neuf). */
-export function vesselManann(vessel: CampaignVessel | null): ManannMood {
-  return vessel?.manann ?? manannBase();
+export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): ManannMood {
+  return vessel?.manann ?? manannBase(cat);
 }
 
 /** Facteur de Moral de disette (MDG 14 l.171). */
@@ -461,9 +445,9 @@ function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJourna
   const left = rationsDeCale(provisions);
   const short = manque > 0;
   const vivre = repas[repas.length - 1];
-  const seul = vivre ? facteurDuVivreSeul(vivre)?.id : undefined;
+  const seul = vivre ? facteurDuVivreSeul(vivre, catalogue)?.id : undefined;
   const actif = short ? FOOD_SHORTAGE_FACTOR : seul ?? null;
-  const deVivreSeul = facteursDeVivreSeul();
+  const deVivreSeul = facteursDeVivreSeul(catalogue);
   const factors = [
     ...vessel.morale.factors.filter((f) => f !== FOOD_SHORTAGE_FACTOR && !deVivreSeul.includes(f)),
     ...(actif ? [actif] : []),
@@ -497,10 +481,10 @@ export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<Campai
 const VOIE_D_EAU = 'voie-d-eau';
 
 /** MDG 13 l.670-676, l.740-744 */
-function indiceDesVoiesDEau(critiques: readonly string[] | undefined): number {
+function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catalogue): number {
   const pionsParEtat = new Map<string, number>();
   for (const critique of critiques ?? []) {
-    for (const op of opsDuCritiqueDeNavire(critique)) {
+    for (const op of opsDuCritiqueDeNavire(critique, cat)) {
       if (op.op !== 'condition' || typeof op.value !== 'number') continue;
       const id = op.id.id;
       pionsParEtat.set(id, (pionsParEtat.get(id) ?? 0) + op.value);
@@ -516,24 +500,27 @@ export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVe
   if (!coque || !plan) { set({ vessel: prochain }); return; }
   const vehicle = { ...coque, conditions: coque.conditions.map((etat) => ({ ...etat })) };
   synchroniserAvariesDuNavire(vehicle, prochain);
-  const voieColmatee = indiceDesVoiesDEau(vessel.criticals) - indiceDesVoiesDEau(criticals);
-  if (voieColmatee > 0) removeCondition(vehicle, VOIE_D_EAU, voieColmatee, []);
+  const { catalogue } = get();
+  const voieColmatee = indiceDesVoiesDEau(vessel.criticals, catalogue) - indiceDesVoiesDEau(criticals, catalogue);
+  if (voieColmatee > 0) removeCondition(vehicle, VOIE_D_EAU, voieColmatee, [], get().catalogue);
   set({ vessel: prochain, travelPlan: { ...plan, vehicle } });
 }
 
 /** Le navire de campagne, ses données de type et sa COQUE de trajet (Blessures PERSISTÉES, #30). */
-export function voyageShip(get: Get<Jeu>): { vessel: CampaignVessel; hull: Combatant } | null {
-  const vessel = get().vessel;
+export function voyageShip(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): { vessel: CampaignVessel; hull: Combatant } | null {
+  const s = get();
+  const vessel = s.vessel;
   if (!vessel) return null;
-  const v = findVehicleById(vessel.vehicleId);
+  const cat = catalogueDu(s);
+  const v = entreeDe('vehicles', vessel.vehicleId, cat);
   if (!v?.ship) return null;
   const hull = vehicleCombatant(v, vessel.uid, 'maritime');
   if (!hull) return null;
   lierLaCoqueDeCampagne(hull, vessel);
-  hull.label = nomDuNavire(vessel); // #230 — le rendu reste keyé par creatureId
+  hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
   synchroniserAvariesDuNavire(hull, vessel);
-  const voiesDEau = indiceDesVoiesDEau(vessel.criticals);
-  if (voiesDEau) addCondition(hull, VOIE_D_EAU, voiesDEau);
+  const voiesDEau = indiceDesVoiesDEau(vessel.criticals, cat);
+  if (voiesDEau) poserEtatAAuteur(hull, VOIE_D_EAU, voiesDEau, null, {}, undefined, cat);
   hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
   hull.saboteurDR = vessel.saboteurDR;
   hull.cargoEnc = cargoTotalEnc(vessel.cargo ?? []); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
@@ -573,7 +560,7 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
   set({ vessel: avecBlessuresDeCoque(vessel, reste, max) });
   const plan = get().travelPlan;
   const coque = coqueDuNavireDeCampagne(plan, vessel);
-  if (plan && coque) set({ travelPlan: { ...plan, vehicle: { ...coque, wounds: blessuresPosees(coque, max, reste) } } });
+  if (plan && coque) set({ travelPlan: { ...plan, vehicle: { ...coque, wounds: blessuresPosees(coque, max, reste, get().catalogue) } } });
 }
 
 /** Inflige `amount` Dégâts à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
@@ -628,8 +615,8 @@ export function spoilVesselCargoOnLeak(get: Get, set: Set): EntreeDuJournal[] {
 
 /** `propulsionDuNavire` MARITIME de la COQUE `hull` (au `mode` du jour d'un navire mixte), que le schéma
  *  de véhicule garantit (MDG 12 l.131). PUR. */
-function seaRig(hull: Combatant, mode?: PropulsionKind): PropulsionDuNavire {
-  return propulsionEnMer(navireDeLaCoque(hull), mode);
+function seaRig(hull: Combatant, mode: PropulsionKind | undefined, cat: Catalogue): PropulsionDuNavire {
+  return propulsionEnMer(navireDeLaCoque(hull), mode, cat);
 }
 
 interface NavireDeMer {
@@ -643,24 +630,24 @@ function navireDeLaCoque(hull: Combatant): NavireDeMer {
 }
 
 /** MDG 13 l.17-19, l.298, l.710-718 */
-function propulsionEnMer({ vehicleId, upgrades, criticals }: NavireDeMer, mode?: PropulsionKind): PropulsionDuNavire {
-  return garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, 'maritime', criticals, mode), vehicleId, 'propulsion du navire');
+function propulsionEnMer({ vehicleId, upgrades, criticals }: NavireDeMer, mode: PropulsionKind | undefined, cat: Catalogue): PropulsionDuNavire {
+  return garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, 'maritime', criticals, mode, cat), vehicleId, 'propulsion du navire');
 }
 
 /** MDG 13 l.710-718 */
-function mApresAvarie(m: number, mode: PropulsionDuNavire['mode'], critiques: readonly string[] | undefined): number {
+function mApresAvarie(m: number, mode: PropulsionDuNavire['mode'], critiques: readonly string[] | undefined, cat: Catalogue): number {
   if (mode !== 'voile') return m;
-  const { mMod, facteur } = avarieDeVoile(critiques);
+  const { mMod, facteur } = avarieDeVoile(critiques, cat);
   return Math.max(0, m + mMod) * facteur;
 }
 
 /** M de CROISIÈRE du navire : M du gréement + `navalMoveMod` de ses Traits et Améliorations ; à la
  *  vapeur, M du moteur. Socle du M du jour (`effectiveSeaM`), de la traversée rapide, des jours restants
  *  et de l'estimation de la carte du monde (#3059). MDG 12 l.293 ; MDG 12 l.311. PUR. */
-export function mDeCroisiere(navire: NavireDeMer): number {
-  const rig = propulsionEnMer(navire);
-  const base = rig.mode === 'vapeur' ? rig.m : rig.m + navalMoveMod(navalTraitsDe(navire.vehicleId, navire.upgrades));
-  return mApresAvarie(base, rig.mode, navire.criticals);
+export function mDeCroisiere(navire: NavireDeMer, cat: Catalogue = catalogueDuProcessus()): number {
+  const rig = propulsionEnMer(navire, undefined, cat);
+  const base = rig.mode === 'vapeur' ? rig.m : rig.m + navalMoveMod(navalTraitsDe(navire.vehicleId, navire.upgrades, cat), cat);
+  return mApresAvarie(base, rig.mode, navire.criticals, cat);
 }
 
 /** Pourquoi un navire ne peut pas prendre la mer : aucun Mouvement de croisière (MDG 15 l.57-70) ou
@@ -669,10 +656,10 @@ export type RefusDAppareiller = { motif: 'immobile' } | { motif: 'cale'; ratioPc
 
 /** Refus d'appareiller du navire (`null` : en état). Source unique du départ en mer (`buildSeaPlan`)
  *  et de l'écran de la carte du monde (#3059). PUR. */
-export function refusDAppareiller(navire: NavireDeMer & { cargo?: CargoLot[] }): RefusDAppareiller | null {
-  if (mDeCroisiere(navire) <= 0) return { motif: 'immobile' };
-  const contenance = garanti(findVehicleById(navire.vehicleId ?? '')?.ship, navire.vehicleId, 'profil naval').capacity;
-  const cale = cargoOverload(cargoTotalEnc(navire.cargo ?? []), contenance);
+export function refusDAppareiller(navire: NavireDeMer & { cargo?: CargoLot[] }, cat: Catalogue = catalogueDuProcessus()): RefusDAppareiller | null {
+  if (mDeCroisiere(navire, cat) <= 0) return { motif: 'immobile' };
+  const contenance = garanti(entreeDe('vehicles', navire.vehicleId, cat)?.ship, navire.vehicleId, 'profil naval').capacity;
+  const cale = cargoOverload(cargoTotalEnc(navire.cargo ?? []), contenance, cat);
   return cale.canSail ? null : { motif: 'cale', ratioPct: cale.ratioPct };
 }
 
@@ -683,18 +670,18 @@ export function raisonDuRefusDAppareiller(refus: RefusDAppareiller): string {
 
 /** Blessures de coque d'un navire de campagne : maximum, courantes, à restaurer. SOURCE UNIQUE du devis de
  *  chantier et des réparations. PUR. */
-export function blessuresDeCoqueARestaurer(vessel: CampaignVessel): { max: number; current: number; missing: number } {
-  const max = vessel.wounds?.max ?? findVehicleById(vessel.vehicleId)?.hull?.char.B ?? 0;
+export function blessuresDeCoqueARestaurer(vessel: CampaignVessel, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
+  const max = vessel.wounds?.max ?? entreeDe('vehicles', vessel.vehicleId, cat)?.hull?.char.B ?? 0;
   const current = vessel.wounds?.current ?? max;
   return { max, current, missing: max - current };
 }
 
 /** Refus d'un départ en mer (`null` : le navire de campagne appareille) — les cas où `buildSeaPlan` rend
  *  `null`. Lu par `refusDeDepart` (`travelFlow`) et par l'estimation de la carte du monde (#3059). */
-export function refusDuDepartEnMer(get: Get<Jeu>): string | null {
+export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): string | null {
   const ship = voyageShip(get);
   if (!ship) return t('tf.sansNavire');
-  const refus = refusDAppareiller(ship.vessel);
+  const refus = refusDAppareiller(ship.vessel, catalogueDu(get()));
   return refus ? raisonDuRefusDAppareiller(refus) : null;
 }
 
@@ -703,20 +690,20 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   const hull = plan.vehicle!;
-  const vd = profilNavalDe(hull);
-  const traits = hullNavalTraits(hull);
+  const vd = profilNavalDe(hull, get().catalogue);
+  const traits = hullNavalTraits(hull, get().catalogue);
   const vessel = get().vessel;
-  const propulsion = seaRig(hull);
+  const propulsion = seaRig(hull, undefined, get().catalogue);
   if (propulsion.mode === 'vapeur') return { m: propulsion.m, sail: false, mode: null, affaler: false };
   const sail = propulsion.mode === 'voile';
-  const avarieBloquante = sail && avarieDeVoile(hull.critEntriesSuffered).bloque;
-  const croisiere = propulsion.m + navalMoveMod(traits);
-  const fouling = foulingEffects(vessel?.fouling?.level ?? 0);
+  const avarieBloquante = sail && avarieDeVoile(hull.critEntriesSuffered, get().catalogue).bloque;
+  const croisiere = propulsion.m + navalMoveMod(traits, get().catalogue);
+  const fouling = foulingEffects(vessel?.fouling?.level ?? 0, get().catalogue);
   // Forcer le rythme (MDG 13 l.95-107) : le bonus de M du jour n'est acquis que si le Test de
   // Voile/Ramer du jour a été RÉUSSI ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
   // Surcharge de la cale (MDG 12 l.72-74) : −1/−2/−3 M par palier d'Encombrement supplémentaire.
-  const overloadM = cargoOverload(cargoTotalEnc(vessel?.cargo ?? []), vd?.capacity ?? 0).mMod;
+  const overloadM = cargoOverload(cargoTotalEnc(vessel?.cargo ?? []), vd?.capacity ?? 0, get().catalogue).mMod;
   // Empêtré dans des Débris marins (MDG 13 l.487-489, #444) : pénalité de M tant que non dégagé.
   const entangleM = sea.entangled?.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185, l.187-188, l.228
@@ -727,7 +714,7 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
   const cell = windEffect(sea.weather.vent, aspect, rigging, get().catalogue);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, sail);
-  const m = avarieBloquante ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, propulsion.mode, hull.critEntriesSuffered);
+  const m = avarieBloquante ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, propulsion.mode, hull.critEntriesSuffered, get().catalogue);
   const affaler = !!(cell.affaler && sail);
   return { m, sail, mode: propulsion.mode, affaler, ...(avarieBloquante ? { avarieBloquante: true } : {}) };
 }
@@ -745,29 +732,29 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
  *  est indexée par `kind`, pas `testTypeId`). L'enjeu est celui que le `kind` nomme (`buildVoyageCrewStep`),
  *  ou celui que le Test de Flow porte. */
 export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, stake: StakeRef, opts: CrewStepOpts = {}): BuiltCascadeStep | undefined {
-  const plan = get().travelPlan;
+  const { travelPlan: plan, party: membres, catalogue } = get();
   const ship = plan?.vehicle;
   if (!ship) return undefined;
-  const party = equipageApte(get().party);
+  const party = equipageApte(membres);
   if (!party.length) return undefined;
   ship.crewIds = party.map((h) => h.id); // MDG 14 l.39
-  const navigation = seaRig(ship, plan.sea?.modeToday).competence;
-  const contributors = crewTestContributors(ship, party, testTypeId, new Set(party.map((h) => h.id)), navigation, opts.sense);
+  const navigation = seaRig(ship, plan.sea?.modeToday, catalogue).competence;
+  const contributors = crewTestContributors(ship, party, testTypeId, new Set(party.map((h) => h.id)), navigation, opts.sense, catalogue);
   if (!contributors.length) return undefined;
-  const testType = findCrewTestTypeById(testTypeId);
+  const testType = entreeDe('crewTestTypes', testTypeId, catalogue);
   const essentialRoleId = testType?.essential.id;
   const pont = activeSeaPrecipitation(get); // MDG 13 l.185
   const difficulty = opts.difficulty ?? DIFFICULTE_PAR_DEFAUT; // MDG 14 l.13
   // « Bouteur »/« Gréement de course » : MSRC 12 l.66/140 ; Test de Navigation = Compétence de propulsion, MDG 13 l.17-19, l.119.
-  const navDir = testType?.steering ? navalNavTestModLines(hullNavalTraits(ship)) : [];
+  const navDir = testType?.steering ? navalNavTestModLines(hullNavalTraits(ship, catalogue), catalogue) : [];
   // Le flux propriétaire (naval) RÉSOUT la présentation (rôle tenu) et DÉCLARE le jet de chaque
   // contributeur au MONTEUR CANONIQUE (`rollStep`) — le séquenceur/modale génériques n'y liront QUE
   // des champs neutres (`BatchParticipant`), base NUE et composantes NOMMÉES comprises.
   // `bonusSlOnSuccess` = +DR de Talent baké (Commandant émérite, MDG 09 l.54).
   const participants: BatchParticipant[] = contributors.map((a) => {
-    const role = findCrewRoleById(a.roleId);
-    const rv = role ? crewRoleValue(a.crew, role, navigation, opts.sense) : undefined;
-    const modificateurDR = rv?.used ? drDuCritiqueDeNavire(ship.critEntriesSuffered, rv.used.id) : 0;
+    const role = entreeDe('crewRoles', a.roleId, catalogue);
+    const rv = role ? crewRoleValue(a.crew, role, navigation, opts.sense, catalogue) : undefined;
+    const modificateurDR = rv?.used ? drDuCritiqueDeNavire(ship.critEntriesSuffered, rv.used.id, catalogue) : 0;
     return {
       id: a.crew.id,
       label: role?.label ?? a.roleId, // PROVENANCE affichée (rôle tenu) — jamais le libellé de LIGNE
@@ -776,7 +763,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
       interactive: true,
       essential: a.roleId === essentialRoleId,
       difficulty,
-      bonusSlOnSuccess: role ? crewTalentDR(a.crew, role, navigation) : 0,
+      bonusSlOnSuccess: role ? crewTalentDR(a.crew, role, navigation, catalogue) : 0,
       ...(modificateurDR ? { meta: { modificateurDR } } : {}),
       result: null,
       // La Compétence RÉELLEMENT tenue par le rôle (`crewRoleValue().used`) est celle qui se décompose ;
@@ -795,13 +782,13 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
             ...(navDir.length && rv.used.id === navigation.id ? { surLaCible: navDir } : {}),
             pont,
           }
-          : { valeur: rv?.value ?? 0, valeurEtrangere: true, difficulty, pont }),
+          : { valeur: rv?.value ?? 0, valeurEtrangere: true, difficulty, pont }, catalogue),
     };
   });
   const saboteur = shipSaboteurDR(ship); // MDG 14 l.45-47 : −1..−5 DR plats, aussi en voyage (#214)
   // #221 : Traits/Améliorations navals ciblant CE type de Test d'équipage (op `skillDRBonus` à `testType`,
   // ex. Proue-idole de Stromfels → Poursuite) — agnostique de la compétence tenue par le représentant.
-  const traitDR = navalTestTypeDR(hullNavalTraits(ship), testTypeId);
+  const traitDR = navalTestTypeDR(hullNavalTraits(ship, catalogue), testTypeId, catalogue);
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185
   const navDirDR = testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0;
   // MANQUE DE BRAS (MDG 14 l.55) — s'applique à TOUT Test d'équipage, voyage compris : −2 DR par tranche de
@@ -811,8 +798,8 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // Le naval verse ses paramètres de formule DÉJÀ chiffrés en `meta` NEUTRE (bande de Moral + sabotage +
   // traits + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
-  const flatDR = moraleBand(shipMoraleScore(get, ship)).crewTestDR + saboteur + traitDR + navDirDR + (opts.extraDR ?? 0) + undercrew.dr;
-  const modsDR = opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM);
+  const flatDR = moraleBand(shipMoraleScore(get, ship), catalogue).crewTestDR + saboteur + traitDR + navDirDR + (opts.extraDR ?? 0) + undercrew.dr;
+  const modsDR = opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM, catalogue);
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   return bandStep({
@@ -836,7 +823,7 @@ type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; extraDR?: numb
 /** Test d'équipage d'une étape de voyage dont le `kind` est l'id de son enjeu : ce que CE jet change, jamais
  *  la règle-cadre du remplacement par un Test d'équipage (MDG 14 l.63). */
 export function buildVoyageCrewStep(get: Get, testTypeId: string, kind: Extract<GenreDEtape, VoyageStakeId>, opts: CrewStepOpts = {}): BuiltCascadeStep | undefined {
-  return etapeDEquipage(get, testTypeId, kind, voyageStakeRef(kind), opts);
+  return etapeDEquipage(get, testTypeId, kind, stakeRef('voyage', kind, undefined, get().catalogue), opts);
 }
 
 /** Étape du jour qui se joue même sans titulaire : le Test d'équipage, ou à défaut la même étape (même id,
@@ -845,14 +832,14 @@ export function buildVoyageCrewStep(get: Get, testTypeId: string, kind: Extract<
 function etapeDEquipageOuDuMonde(get: Get, testTypeId: string, kind: Extract<GenreDEtape, VoyageStakeId>, opts: CrewStepOpts = {}): BuiltCascadeStep {
   return buildVoyageCrewStep(get, testTypeId, kind, opts) ?? displayStep({
     id: idDansLaSequence(get, kind), kind, worldOwner: true, icon: opts.icon ?? 'voyage/ancre',
-    label: refLabel('stakes', { id: kind }),
+    label: refLabelDuCatalogue('stakes', { id: kind }, undefined, get().catalogue),
   });
 }
 
 /** Refus NOMMÉ de Forcer le rythme quand personne ne peut tenter son Test (MDG 13 l.97, LDB 09 l.30) ; `null`
  *  sinon. Le geste de départ (`WorldMapView`) et l'étape du jour en dérivent. */
-export function forcePaceRefus(party: Combatant[], competence: RefDesignee): string | null {
-  return partyBest(party, { skill: competence }) ? null : refusPersonneNePeutTenter({ skill: competence });
+export function forcePaceRefus(party: Combatant[], competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return partyBest(party, { skill: competence }, undefined, undefined, cat) ? null : refusPersonneNePeutTenter({ skill: competence });
 }
 
 /** Étape MONO « Forcer le rythme » (MDG 13 l.95-107, `mer-forcer-le-rythme`, applier ci-dessous) : le meilleur
@@ -863,55 +850,55 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   if (!sea.forcePace || sea.paceToday != null) return undefined;
-  const propulsion = seaRig(plan.vehicle!);
+  const propulsion = seaRig(plan.vehicle!, undefined, get().catalogue);
   if (propulsion.mode === 'vapeur') return undefined;
   const rig = propulsion.mode;
-  const diff = forcePaceDifficulty(sea.forcePace, rig);
+  const diff = forcePaceDifficulty(sea.forcePace, rig, get().catalogue);
   if (!diff) return undefined;
-  const refus = forcePaceRefus(get().party, propulsion.competence);
+  const refus = forcePaceRefus(get().party, propulsion.competence, get().catalogue);
   if (refus) { tell(get, set, [ligneDeTexte(t('sv.paceRefus', { refus }))]); return undefined; }
   const skill = propulsion.competence;
-  const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id);
-  const best = partyAssisted(get().party, { skill })!;
+  const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
+  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue)!;
   const test = { skill, label: t('sv.forcePace') };
   return monoStep({
     id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', actor: best.actor, icon: 'voyage/navire-a-voile',
-    label: composeRollLabel(best.actor, t('sv.forcePace'), test),
+    label: composeRollLabel(best.actor, t('sv.forcePace'), test, get().catalogue),
     difficulty: diff,
     // Le Soutien est un bonus AU TEST (LDB 12, fiche `soutien`) : la valeur SOUTENUE (`best.value`,
     // Soutien fondu par `partyAssisted`) donne la CIBLE — sans elle, la cible se recalculerait depuis
     // la carac NUE et les soutiens ne changeraient rien au jet (recette #1117).
     ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
-    stake: voyageStakeRef('mer-forcer-le-rythme', { paceM: sea.forcePace ?? 0 }),
+    stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
     meta: { forcePace: sea.forcePace, manieurs: manieursDe(best), ...(modificateurDR ? { modificateurDR } : {}) },
-  });
+  }, get().catalogue);
 }
 
 /** Compétence des Tests de Navigation du navire du voyage (MDG 13 l.18-19, l.32). */
 function helmSkill(get: Get): RefDesignee {
-  return seaRig(get().travelPlan!.vehicle!).competence;
+  return seaRig(get().travelPlan!.vehicle!, undefined, get().catalogue).competence;
 }
 
 /** Étape MONO « Test de Navigation » de PROGRESSION (MDG 13 l.18-19, l.32, l.64-66 ; `helmSkill`), DR lu par
  *  `applySeaProgress`. `undefined` = aucun PJ éligible. */
 function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
-  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle?.critEntriesSuffered, skill.id);
-  const best = partyAssisted(get().party, { skill });
+  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
+  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue);
   if (!best) return undefined;
   const test = { skill, label: t('sv.navigation') };
   const diff: Difficulty = 'intermediaire';
   return monoStep({
     id: 'merProgressionNavigation', kind: 'merProgressionNavigation', actor: best.actor, icon: 'voyage/ancre',
-    label: composeRollLabel(best.actor, t('sv.progression'), test),
+    label: composeRollLabel(best.actor, t('sv.progression'), test, get().catalogue),
     difficulty: diff,
     ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
-    stake: voyageStakeRef('progression-navigation'),
+    stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
     meta: {
       ...(estCompetenceDePropulsion(skill.id) ? { manieurs: manieursDe(best) } : {}),
       ...(modificateurDR ? { modificateurDR } : {}),
     },
-  });
+  }, get().catalogue);
 }
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 14 l.63 (« vous POUVEZ effectuer un
@@ -940,8 +927,8 @@ function buildProgressionChoiceStep(get: Get): BuiltCascadeStep | undefined {
 /** Pénalité du Test de Force de dégagement d'un ÉCHOUAGE (MDG 13 l.473), dérivée au jet de
  *  `strandingPenalty` : Encombrement du navire + de sa cargaison. */
 function seaStrandingPenalty(get: Get): ModLine[] {
-  const vessel = get().vessel;
-  const shipEnc = findVehicleById(vessel?.vehicleId ?? '')?.enc ?? 0;
+  const { vessel, catalogue } = get();
+  const shipEnc = entreeDe('vehicles', vessel?.vehicleId, catalogue)?.enc ?? 0;
   const cargoEnc = cargoTotalEnc(vessel?.cargo ?? []);
   const line = strandingPenaltyLine(shipEnc, cargoEnc, RULE_REF['echouer-en-mer']);
   return line ? [line] : [];
@@ -951,47 +938,48 @@ function seaStrandingPenalty(get: Get): ModLine[] {
  *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
  *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
 function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], stakeValues }: { penalite?: ModLine[]; stakeValues?: Record<string, number> } = {}): BuiltCascadeStep | undefined {
-  const force = partyAssisted(get().party, { characteristic: 'force' });
+  const force = partyAssisted(get().party, { characteristic: 'force' }, undefined, undefined, get().catalogue);
   if (!force) return undefined;
   const test = { characteristic: 'force' as const };
   return monoStep({
     id: kind, kind, actor: force.actor, icon: 'voyage/reparer',
-    label: composeRollLabel(force.actor, t('sv.degagement'), test),
+    label: composeRollLabel(force.actor, t('sv.degagement'), test, get().catalogue),
     difficulty,
     ligne: { test: { characteristic: 'force' }, valeur: force.value, soutien: force.support, surLaCible: penalite, pont: activeSeaPrecipitation(get) },
-    stake: voyageStakeRef(kind, stakeValues),
-  });
+    stake: stakeRef('voyage', kind, { values: stakeValues }, get().catalogue),
+  }, get().catalogue);
 }
 
 /** Ligne du Test du VAISSEAU (MDG 12 l.58, MDG 13 l.125, l.148) : l'Endurance de la coque, tenue par le
  *  porteur MONDE de `monoStep`. */
-function ligneDuVaisseau(hull: Combatant) {
-  return { test: { characteristic: 'endurance' as const }, valeur: effectiveChar(hull, 'endurance') };
+function ligneDuVaisseau(hull: Combatant, cat: Catalogue) {
+  return { test: { characteristic: 'endurance' as const }, valeur: effectiveChar(hull, 'endurance', cat) };
 }
 
 /** Étape MONO « Ça va lâcher, capitaine ! » (MDG 13 l.121-142, `mer-survitesse`, applier ci-dessous),
  *  Test du vaisseau. `undefined` = pas de survitesse ce jour. */
 function buildOverspeedStep(get: Get, index: number): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   if (!sea.milesToday || sea.effMToday == null) return undefined; // aucune Progression ce jour → rien à sanctionner (Encalminé/Affalé/Échoué)
   const hull = garanti(plan.vehicle, plan.routeId, 'navire du voyage');
   // Référent M = le mode PERSISTÉ du jour (`modeToday`, navire mixte, #524).
-  const rig = seaRig(hull, sea.modeToday);
-  const baseM = mApresAvarie(rig.m, rig.mode, hull.critEntriesSuffered);
-  const row = overspeedRow(baseM, sea.effMToday);
+  const rig = seaRig(hull, sea.modeToday, cat);
+  const baseM = mApresAvarie(rig.m, rig.mode, hull.critEntriesSuffered, cat);
+  const row = overspeedRow(baseM, sea.effMToday, cat);
   if (!row) return undefined;
   return monoStep({
     id: `mer-survitesse-${index}`, kind: 'mer-survitesse', monde: true, icon: 'voyage/navire-a-voile',
-    label: composeRollLabel(hull, t('sv.overspeed'), { characteristic: 'endurance' }),
+    label: composeRollLabel(hull, t('sv.overspeed'), { characteristic: 'endurance' }, cat),
     difficulty: row.difficulty,
-    ligne: ligneDuVaisseau(hull),
+    ligne: ligneDuVaisseau(hull, cat),
     // SURPLUS de M du jour (`effMToday − M de conception`) : c'est ce qui choisit la bande du tableau
     // (l.121-142). Il se LIT sur l'étape par sa NOTE d'enjeu (`stake`, zone d'accueil de ce que le jet
     // met en jeu) — le libellé d'action reste le NOM de l'action (docs/ajouter-un-flux-de-jet.md).
-    stake: voyageStakeRef('mer-survitesse', { overM: sea.effMToday - baseM, damage: row.damage }),
+    stake: stakeRef('voyage', 'mer-survitesse', { values: { overM: sea.effMToday - baseM, damage: row.damage } }, cat),
     meta: { overspeedDamage: row.damage },
-  });
+  }, cat);
 }
 
 /** Cadence infra-journalière du tableau (1 Test par heure/minute/Round selon la bande, l.129-140) mappée
@@ -1001,7 +989,7 @@ function buildOverspeedStep(get: Get, index: number): BuiltCascadeStep | undefin
  *  (#524) : le référent M lit `sea.modeToday`, jamais recalculable depuis le seul `apply('equipage-progression')`
  *  qui écrase ce champ à sa propre politique. */
 export function buildOverspeedSteps(get: Get): BuiltCascadeStep[] {
-  const n = Math.max(1, Math.round(Number(rule('mer-survitesse-tests-par-jour'))));
+  const n = Math.max(1, Math.round(regle('mer-survitesse-tests-par-jour', get().catalogue)));
   const out: BuiltCascadeStep[] = [];
   for (let i = 0; i < n; i++) {
     const st = buildOverspeedStep(get, i);
@@ -1013,21 +1001,22 @@ export function buildOverspeedSteps(get: Get): BuiltCascadeStep[] {
 
 /** MDG 13 l.144-159 */
 function buildFoulingStep(get: Get): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
   const vessel = get().vessel;
   const sea = get().travelPlan?.sea;
   if (!vessel || !sea) return undefined;
   const foulingDay = dayIndex(get().gameTime);
-  if (!termineUneSemaine(sea.daysAtSea + 1) || foulingDay === vessel.fouling?.lastTestDay) return undefined;
+  if (!termineUneSemaine(sea.daysAtSea + 1, cat) || foulingDay === vessel.fouling?.lastTestDay) return undefined;
   const plan = get().travelPlan!;
   const hull = garanti(plan.vehicle, plan.routeId, 'navire du voyage');
   return monoStep({
     id: 'mer-salissures', kind: 'mer-salissures', monde: true, icon: 'voyage/navire-a-voile',
-    label: composeRollLabel(hull, t('sv.foulingTest'), { characteristic: 'endurance' }),
-    difficulty: rule('mer-salissures-difficulte') as Difficulty,
-    ligne: ligneDuVaisseau(hull),
-    stake: voyageStakeRef('mer-salissures'),
+    label: composeRollLabel(hull, t('sv.foulingTest'), { characteristic: 'endurance' }, cat),
+    difficulty: regle('mer-salissures-difficulte', cat),
+    ligne: ligneDuVaisseau(hull, cat),
+    stake: stakeRef('voyage', 'mer-salissures', undefined, cat),
     meta: { foulingDay },
-  });
+  }, cat);
 }
 
 /** La coque `hull` est tenue par une réparation temporaire : marqueur du navire de campagne quand elle est la sienne,
@@ -1055,14 +1044,15 @@ export function etapeDeLaReparationTemporaire(
   get: Get, hull: Combatant, id: string, kind: 'mer-reparation-temporaire' | 'fleuve-reparation-temporaire', difficulty: Difficulty, failDamage: Tirage,
 ): BuiltCascadeStep | undefined {
   if (!reparationTemporaireTient(get, hull)) return undefined;
+  const { catalogue: cat } = get();
   return monoStep({
     id, kind, monde: true, icon: 'voyage/reparer',
-    label: composeRollLabel(hull, t('sv.reparationTemporaire'), { characteristic: 'endurance' }),
+    label: composeRollLabel(hull, t('sv.reparationTemporaire'), { characteristic: 'endurance' }, cat),
     difficulty,
-    ligne: ligneDuVaisseau(hull),
-    stake: voyageStakeRef(kind, { degats: formatDice(failDamage.dice) }),
+    ligne: ligneDuVaisseau(hull, cat),
+    stake: stakeRef('voyage', kind, { values: { degats: formatDice(failDamage.dice) } }, cat),
     meta: { hullId: hull.id },
-  });
+  }, cat);
 }
 
 /** Issue du Test d'Endurance d'une réparation temporaire : l'échec ouvre le dé `failDamage` des Dégâts de la
@@ -1082,21 +1072,23 @@ export function appliquerLaReparationTemporaire(get: Get, set: Set, step: Cascad
  *  Manœuvre ; Difficulté : règle maison `mer-reparation-temporaire-difficulte`. MDG 13 l.651 */
 export function reparationTemporaireDuNavire(get: Get, hull: Combatant | undefined, apres: string): BuiltCascadeStep | undefined {
   return hull && etapeDeLaReparationTemporaire(get, hull, `${apres}-reparation-temporaire`, 'mer-reparation-temporaire',
-    rule('mer-reparation-temporaire-difficulte') as Difficulty, REPARATION.temporaire.failDamage);
+    regle('mer-reparation-temporaire-difficulte', get().catalogue), reparationMaritime(get().catalogue).temporaire.failDamage);
 }
 
 /** Le Test d'Endurance Accessible (+20) de la coque `hull` tenue par une réparation temporaire, après le Test `apres`
  *  du barreur ou les Dégâts du fleuve. MSRC 7 l.117 */
 export function reparationTemporaireFluviale(get: Get, hull: Combatant, apres: string): BuiltCascadeStep | undefined {
+  const { enduranceDifficulty, failDamage } = navigationFluviale(get().catalogue).temporaryRepair;
   return etapeDeLaReparationTemporaire(get, hull, `${apres}-reparation-temporaire`, 'fleuve-reparation-temporaire',
-    TEMPORARY_REPAIR.enduranceDifficulty, TEMPORARY_REPAIR.failDamage);
+    enduranceDifficulty, failDamage);
 }
 
 /** Le Test d'Endurance de la coque `ship` après sa Manœuvre de combat, appendu à la séquence de combat, au régime du
  *  milieu du voyage (fluvial : règle maison `fleuve-reparation-temporaire-navigation`). MDG 13 l.651 ; MSRC 7 l.117 */
 export function reparationTemporaireApresLaManoeuvre(get: Get, set: Set, ship: Combatant): void {
-  const fluvial = milieuDuVoyage(get().travelPlan) === 'fluvial';
-  if (fluvial && !rule('fleuve-reparation-temporaire-navigation')) return;
+  const { catalogue, travelPlan } = get();
+  const fluvial = milieuDuVoyage(travelPlan) === 'fluvial';
+  if (fluvial && !regle('fleuve-reparation-temporaire-navigation', catalogue)) return;
   pushStep(set, (index) => (fluvial ? reparationTemporaireFluviale : reparationTemporaireDuNavire)(get, ship, `manoeuvre-${ship.id}-${index}`), 'combat');
 }
 
@@ -1155,16 +1147,17 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     const testTypeId = sea.crisis.kind === 'poursuite' ? 'progression-poursuite' : 'manoeuvre';
     // Empêtré dans des Débris marins (MDG 13 l.487-489, #444) : pénalité de Man sur le Test de
     // Manœuvre tant que non dégagé.
-    const entangleDR = findCrewTestTypeById(testTypeId)?.steering ? (sea.entangled?.manDR ?? 0) : 0;
+    const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;
+    const entangleDR = aLaBarre ? (sea.entangled?.manDR ?? 0) : 0;
     // Le Test d'Évasion d'un Tourbillon (MDG 13 l.514-537) traverse des eaux dangereuses (LDB 10 l.966).
-    const evasion = sea.crisis.kind === 'tourbillon' ? garanti(findWhirlpool(sea.crisis.whirlpoolId), sea.crisis.whirlpoolId, 'tourbillon').evasion : undefined;
+    const evasion = sea.crisis.kind === 'tourbillon' ? garanti(findWhirlpool(sea.crisis.whirlpoolId, get().catalogue), sea.crisis.whirlpoolId, 'tourbillon').evasion : undefined;
     const st = etapeDEquipageOuDuMonde(get, testTypeId, kind, {
       ...(entangleDR ? { extraDR: entangleDR } : {}),
       ...(evasion ? { contexte: 'perilDesEaux' as const, difficulty: evasion.difficulty } : {}), // MDG 13 l.531-535
     });
     out.push(st);
     // MDG 13 l.651
-    if (findCrewTestTypeById(testTypeId)?.steering) pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id));
+    if (aLaBarre) pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id));
   }
   // EMPÊTRÉ dans des Débris marins (MDG 13 l.491, #444) : Test étendu de Force pour se dégager —
   // n'arrête PAS la Progression (contrairement à l'Échouage, `sea.stranded`).
@@ -1194,7 +1187,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   const signal = signalDuPortDArrivee(get);
   const milesLeft = Math.max(1, plan.km - plan.kmDone - sea.milesToday);
   const clocher = signal === 'clocher';
-  const spot = signal ? lighthouseSpotDifficulty(milesLeft, clocher) : null;
+  const spot = signal ? lighthouseSpotDifficulty(milesLeft, clocher, get().catalogue) : null;
   if (spot) {
     const st = buildVoyageCrewStep(get, 'perception', 'equipage-phare', {
       difficulty: spot,
@@ -1204,7 +1197,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   }
   // 5. Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311), + Carte marine (+DR, MDG 15 l.290).
   const chartDR = get().party.some((h) => h.items?.some((it) => it.trappingId === 'carte-marine'))
-    ? Number(rule('mer-carte-orientation-dr')) : 0;
+    ? regle('mer-carte-orientation-dr', get().catalogue) : 0;
   const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
     distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
     extraDR: chartDR,
@@ -1220,7 +1213,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   //     de la réparation temporaire (règle maison `mer-reparation-temporaire-reparation-difficulte`, MDG 13 l.649).
   const hull = plan.vehicle!;
   if (hull.wounds.current < hull.wounds.max) {
-    const st = buildVoyageCrewStep(get, 'entretien', 'equipage-entretien', { difficulty: rule('mer-reparation-temporaire-reparation-difficulte') as Difficulty });
+    const st = buildVoyageCrewStep(get, 'entretien', 'equipage-entretien', { difficulty: regle('mer-reparation-temporaire-reparation-difficulte', get().catalogue) });
     pousseSi(out, st);
   }
   return out;
@@ -1252,13 +1245,13 @@ function phaseDeProgressionDuJour(): BuiltCascadeStep {
 
 /** MDG 13 l.692, l.718 ; MDG 14 l.116-124 */
 function proposerLaVoileImprovisee(get: Get): BuiltCascadeStep | undefined {
-  const { vessel, party } = get();
+  const { vessel, party, catalogue } = get();
   const critiques = vessel?.criticals ?? [];
-  if (voileImproviseeDuNavire(critiques)) return undefined;
-  const index = critiques.findIndex((cle) => reparationDeVoile(cle) !== undefined);
+  if (voileImproviseeDuNavire(critiques, catalogue)) return undefined;
+  const index = critiques.findIndex((cle) => reparationDeVoile(cle, catalogue) !== undefined);
   if (index < 0) return undefined;
   const hero = equipageApte(party)[0];
-  const activite = activitiesFor('mer').find((def) => def.resolver === 'shipMaintenance');
+  const activite = activitiesFor('mer', catalogue).find((def) => def.resolver === 'shipMaintenance');
   if (!hero || !activite) return undefined;
   return choiceStep({
     id: idDansLaSequence(get, 'merEntretienCritique', 'travelDay'),
@@ -1316,9 +1309,9 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   const sea = plan.sea!;
   const effAfterAffaler = effectiveSeaM(get);
   if (sea.sailsDown || effAfterAffaler.m === null) {
-    const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!), 'ancre');
+    const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!, get().catalogue), 'ancre');
     if (!sea.sailsDown) {
-      const drift = anchored ? 0 : Math.round(seaMilesPerDay(M_DU_COURANT, true));
+      const drift = anchored ? 0 : Math.round(seaMilesPerDay(M_DU_COURANT, true, 0, get().catalogue));
       tell(get, set, [ligneDeTexte(t('sv.becalmedLine', { suite: anchored ? t('sv.fragAnchorDown') : t('sv.fragDrift', { drift }) }))]);
       patchSea(get, set, { milesToday: 0 });
     } else {
@@ -1355,15 +1348,15 @@ function poserLaDeriveSousLeVent(get: Get, set: Set): void {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   const hull = plan.vehicle!;
-  const anchored = shipHasNavalTrait(hullNavalTraits(hull), 'ancre');
+  const anchored = shipHasNavalTrait(hullNavalTraits(hull, get().catalogue), 'ancre');
   const annonce = sea.sailsDown ? 'sv.sailsDownLine' : 'sv.ventSansVoiles';
   if (anchored) {
     tell(get, set, [ligneDeTexte(t(annonce, { suite: t('sv.fragAnchorWait') }))]);
     patchSea(get, set, { milesToday: 0 });
     return;
   }
-  const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades });
-  const drift = Math.round(seaMilesPerDay(mNormal, true) * (affalerDe(get().catalogue).driftPctOfSpeed / 100));
+  const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades }, get().catalogue);
+  const drift = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (affalerDe(get().catalogue).driftPctOfSpeed / 100));
   const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, sea.windFrom)];
   const credited = Math.max(-plan.kmDone, sens * drift);
   const effet = t(DRIFT_EFFECT_KEY[sens], { miles: Math.abs(credited) });
@@ -1382,12 +1375,12 @@ function seaDayAllRoutine(get: Get): boolean {
 function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
   const { vessel, gameTime, catalogue } = get();
   const verrous = meteosActives(vessel?.meteosImposees, gameTime);
-  let weather = rollSeaWeather(currentSeason(gameTime), rng, false, catalogue);
+  let weather = rollSeaWeather(currentSeason(gameTime, catalogue), rng, false, catalogue);
   if (ventDeLaVeille) weather = { ...weather, vent: tickWindForceDay(ventDeLaVeille, rng, catalogue) };
   const windFrom = rollWindDirection(rng, verrous.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT, catalogue);
   for (const v of verrous) {
     if (v.meteo) weather = { ...weather, ...axesImposes(v.meteo) };
-    if (v.aggravation && resolveFormula(v.aggravation.de, coque, rng) >= v.aggravation.seuil) weather = { ...weather, ...axesImposes(v.aggravation.meteo) };
+    if (v.aggravation && resolveFormula(v.aggravation.de, coque, rng, undefined, undefined, undefined, undefined, undefined, undefined, catalogue) >= v.aggravation.seuil) weather = { ...weather, ...axesImposes(v.aggravation.meteo) };
   }
   return { weather, windFrom };
 }
@@ -1400,7 +1393,7 @@ export function buildSeaPlan(
   opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
   const ship = voyageShip(get);
-  if (!ship || refusDAppareiller(ship.vessel)) return null;
+  if (!ship || refusDAppareiller(ship.vessel, get().catalogue)) return null;
   const heading = route.seaHeading;
   if (!heading) throw new Error(`buildSeaPlan: route mer sans seaHeading — cap requis, jamais de défaut silencieux (#416, pit #408)`);
   const rng = battleRng();
@@ -1422,30 +1415,24 @@ export function buildSeaPlan(
 
 // ── LONGS VOYAGES TRÈS RAPIDES (MDG 15 l.21-37) ──────────────────────────────────────────────────
 
-/** Voguer de nuit, porté par la règle maison `mer-voguer-de-nuit` faute d'équipage de campagne
- *  modélisé (#340). MDG 15 l.76 ; MDG 14 l.39. */
-function voguerDeNuit(): boolean {
-  return rule('mer-voguer-de-nuit') === true;
-}
-
 /** Milles d'un jour de CROISIÈRE au M `m` (hors vent, événement et Test de Progression).
  *  MDG 15 l.57-70, l.76. Source unique de la carte du monde et du noyau (#3059). */
-export function millesDeCroisiere(m: number): number {
-  return seaMilesPerDay(m, voguerDeNuit());
+export function millesDeCroisiere(m: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return seaMilesPerDay(m, regle('mer-voguer-de-nuit', cat), 0, cat);
 }
 
 /** Jours de mer pour couvrir `milles` au M de croisière `m`. MDG 15 l.25. */
 const JOURS_DE_MER_INESTIMABLES = -1;
 
-export function joursDeMer(milles: number, m: number): number {
+export function joursDeMer(milles: number, m: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (milles <= 0) return 0;
   if (m <= 0) return JOURS_DE_MER_INESTIMABLES;
-  return Math.ceil(milles / millesDeCroisiere(m));
+  return Math.ceil(milles / millesDeCroisiere(m, cat));
 }
 
 /** Durée d'une traversée de `km` milles au M de croisière `m` : un jour au moins. MDG 15 l.25. */
-export function dureeDeTraversee(km: number, m: number): number {
-  return Math.max(1, joursDeMer(km, m));
+export function dureeDeTraversee(km: number, m: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(1, joursDeMer(km, m, cat));
 }
 
 /** Le Moral d'un Test d'équipage RÉSOLU : un type de Test dont le total négatif coûte du Moral (`moraleOnNegativeDR`,
@@ -1453,7 +1440,7 @@ export function dureeDeTraversee(km: number, m: number): number {
  *  MDG 14 l.110 */
 function moralDuTestDEquipage(get: Get, set: Set, step: CascadeStep): void {
   const ship = get().travelPlan?.vehicle;
-  const type = typeof step.meta?.crewTestType === 'string' ? findCrewTestTypeById(step.meta.crewTestType) : undefined;
+  const type = typeof step.meta?.crewTestType === 'string' ? entreeDe('crewTestTypes', step.meta.crewTestType, get().catalogue) : undefined;
   if (!ship || !step.result || !type?.moraleOnNegativeDR) return;
   const j = applyShipMoraleDelta(get, set, ship, rudeEpreuveMoraleDelta(step.result.sl));
   if (j.length) noteSeaLine(get, set, j);
@@ -1472,8 +1459,8 @@ export function startFastVoyage(
 ): boolean {
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;
-  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!)));
-  const weeks = semainesCompletes(days); // « par semaine passée en mer » (l.28)
+  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), get().catalogue), get().catalogue);
+  const weeks = semainesCompletes(days, get().catalogue); // « par semaine passée en mer » (l.28)
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
   log(get, set, [ligneDeTexte(t('sv.departFast', { ship: nomDe(plan.vehicle!), to: nomDuLieu(get().worldMap, toPlaceId), days, km: plan.km }))]);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
@@ -1491,8 +1478,9 @@ export function startFastVoyage(
 function computeFastPalier(get: Get, set: Set, crewDR: number): void {
   const fast = get().travelPlan?.sea?.fast;
   if (!fast) return;
-  const mood = vesselManann(get().vessel);
-  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, mood.score, fast.weeks, battleRng());
+  const { vessel, catalogue } = get();
+  const mood = vesselManann(vessel, catalogue);
+  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, mood.score, fast.weeks, battleRng(), catalogue);
   patchSea(get, set, { fast: { ...fast, palierId: palier.id, roll, result, crewDR, manannTens, pendingFinalize: true } });
 }
 
@@ -1513,12 +1501,13 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     openAuthoredSeaAmbush(get, set, route, false); // reprise post-combat → ce finalize s'exécute à nouveau (ambushFired le saute)
     return;
   }
-  const palier = FAST_VOYAGE_PALIERS.find((p) => p.id === fast.palierId);
+  const { catalogue } = get();
+  const palier = entreeDe('seaFastVoyage', fast.palierId, catalogue);
   if (palier) {
     const crewDR = fast.crewDR ?? 0;
     const manannTens = fast.manannTens ?? 0;
     tell(get, set, [
-      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide()), roll: String(fast.roll), weeks: fast.weeks, crewDR: `${crewDR >= 0 ? '+' : ''}${crewDR}`, manann: `${manannTens >= 0 ? '+' : ''}${manannTens}`, result: String(fast.result), palier: palier.label })),
+      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: `${crewDR >= 0 ? '+' : ''}${crewDR}`, manann: `${manannTens >= 0 ? '+' : ''}${manannTens}`, result: String(fast.result), palier: palier.label })),
       ligneDeTexte(palier.desc),
     ]);
     if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
@@ -1711,13 +1700,13 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (!sea) return undefined;
   const etape = { id: SEA_BOARD_EVENT_STEP_ID, kind: SEA_BOARD_EVENT_KIND, worldOwner: true, icon: 'voyage/vague', label: t('step.seaBoardEvent') } as const;
   if (sea.forcedEventId) return displayStep(etape);
-  const { vessel, travelPlan } = get();
+  const { vessel, travelPlan, catalogue } = get();
   if (garanti(vessel?.daysToEvent, travelPlan?.routeId, 'délai du prochain événement de bord') > 0) return undefined;
-  const mood = vesselManann(vessel);
+  const mood = vesselManann(vessel, catalogue);
   return tableStep({
     ...etape,
     table: { tableId: SEA_BOARD_EVENT_TABLE, ...(mood.score ? { mod: mood.score } : {}) },
-    stake: voyageStakeRef(SEA_BOARD_EVENT_KIND),
+    stake: stakeRef('voyage', SEA_BOARD_EVENT_KIND, undefined, catalogue),
   });
 }
 
@@ -1725,14 +1714,19 @@ const SEA_BOARD_EVENT_KIND = 'mer-evenement-de-bord';
 const SEA_BOARD_EVENT_STEP_ID = 'mer-evenement-de-bord';
 export const SEA_BOARD_EVENT_TABLE = 'evenements-de-bord';
 
-// Table DÉRIVÉE du catalogue (`sea-events.json` : chaque entrée porte déjà `min`/`max`/`id`) — aucune
-// plage réécrite à la main ; FAMILLE (`famillesTirables`) mémoïsée sur `seaBoardEvents`.
-const tableDesEvenementsDeBord = memoParVersion('seaBoardEvents', () => new Map<string, TableStepDef>([[SEA_BOARD_EVENT_TABLE, {
-  label: t('step.seaBoardEvent'),
-  die: deDesEvenementsDeBord(),
-  rows: evenementsDeBord().map((e) => ({ id: e.id, min: e.min, max: e.max })),
-  lines: (die) => [t('sv.boardEventLine', { label: findTableEntry(evenementsDeBord(), die).label })],
-}]]));
+/** MDG 15 l.89/132-234 */
+const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => {
+  const tables = new Map<string, TableStepDef>();
+  if (!cat['sea-events.json']) return tables;
+  const table = evenementsDeBord(cat);
+  tables.set(SEA_BOARD_EVENT_TABLE, {
+    label: t('step.seaBoardEvent'),
+    die: deDesEvenementsDeBord(cat),
+    rows: table.map((e) => ({ id: e.id, min: e.min, max: e.max })),
+    lines: (die) => [t('sv.boardEventLine', { label: findTableEntry(table, die).label })],
+  });
+  return tables;
+});
 
 /** Séquence maritime parquée derrière une interruption, reprise par la pile des cascades. */
 const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades
@@ -1800,7 +1794,8 @@ function applySeaProgress(get: Get, set: Set, progressionDR: number): EntreeDuJo
   const plan = get().travelPlan!;
   const eff = effectiveSeaM(get);
   if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return []; }
-  const miles = Math.round(seaMilesPerDay(eff.m, voguerDeNuit(), progressionDR));
+  const cat = get().catalogue;
+  const miles = Math.round(seaMilesPerDay(eff.m, regle('mer-voguer-de-nuit', cat), progressionDR, cat));
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
   patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.mode ?? undefined });
@@ -1842,7 +1837,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
 }
 
 /** Immunité elfe au mal de mer (MDG 14 l.215) : groupe `elfe` de l'espèce (`grantGroups`). */
-const isElfSpecies = (species: string | undefined): boolean => groupsFor({ speciesId: species }).includes('elfe');
+const isElfSpecies = (species: string | undefined, cat: Catalogue): boolean => groupsFor({ speciesId: species }, cat).includes('elfe');
 
 /** MDG 14 l.215/218 */
 function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[] {
@@ -1851,7 +1846,7 @@ function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[
   const forces = windForces(catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
   if (!firstDay && !badWeather) return [];
-  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species) && contractionDue(h, 'mal-de-mer'));
+  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, 'mal-de-mer'));
   if (!appeles.length) return [];
   const disease = refLabelDuCatalogue('maladies', { id: 'mal-de-mer' }, undefined, catalogue);
   const bande = (id: string, label: PlayerText, difficulty: Difficulty): BuiltCascadeStep | undefined => buildBand(get, {
@@ -1985,7 +1980,7 @@ export function continueSeaDayAfterScorbut(get: Get, set: Set, doneSteps?: Casca
   // s'arrête au crépuscule ; l'ENTRETIEN des jours franchis (rations/faim, maladies, convalescence), minuit
   // passé en route compris, n'est jamais roulé en route (sinon la Faim s'installe avant le repas) : il se
   // résout dans la cascade de nuit (`buildNightCascade`), APRÈS `feedFromMeal`, soins du soignant compris.
-  const dayMinutes = accosteAujourdhui(plan, sea) ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute());
+  const dayMinutes = accosteAujourdhui(plan, sea) ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
   patchSea(get, set, { tempsEnMer: { fin: get().gameTime + dayMinutes } });
   continuerLeTempsEnMer(get, set);
 }
@@ -2035,7 +2030,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
           : { valeur, valeurEtrangere: true, difficulty: expDiff, pont }, catalogue),
         stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
         meta: { kind: tdef.exposure },
-      });
+      }, catalogue);
       pousseSi(steps, st);
     }
     // 3ᵉ producteur d'Exposition à passer par la fabrique de vagues (#1117 L3).
@@ -2075,11 +2070,11 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   set({ party: [...party] });
 
   // ÉPUISEMENT : MDG 13 l.62, l.111 ; #1595.
-  const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday).competence) : [];
+  const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday, catalogue).competence, catalogue) : [];
   const bande = buildBand(get, {
     id: 'mer-epuisement', kind: 'mer-epuisement', label: t('sv.exhaustion'),
-    stake: voyageStakeRef('mer-epuisement', { condition: conditionLabel('extenue') }),
-    difficulty: exhaustionDifficulty(sea.paceToday != null),
+    stake: stakeRef('voyage', 'mer-epuisement', { values: { condition: refLabelDuCatalogue('etats', { id: 'extenue' }, undefined, catalogue) } }, catalogue),
+    difficulty: exhaustionDifficulty(sea.paceToday != null, catalogue),
     porteurs: patients.map((h) => ({ actor: h, ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, pont: activeSeaPrecipitation(get) } })), // MDG 13 l.111, l.185, l.200
   });
   if (bande) {
@@ -2120,9 +2115,9 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const chrome: SeaRecapChrome = {
     meteo: sea.weather, windFrom: sea.windFrom, heading: sea.heading,
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
-    morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel).score,
+    morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel, get().catalogue).score,
     waterLitres: get().vessel?.waterLitres,
-    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull))),
+    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), get().catalogue), get().catalogue),
   };
   // Météo du LENDEMAIN, sous les météos imposées au navire.
   const { weather, windFrom } = meteoDuJour(get, hull, sea.weather.vent, rng);
@@ -2149,7 +2144,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     return;
   }
   // MDG 15 l.266-272
-  if (termineUneSemaine(daysAtSea)) {
+  if (termineUneSemaine(daysAtSea, get().catalogue)) {
     poserLesActivitesDuNavire(set, { picks: {}, day: recapDay });
     return;
   }
@@ -2160,7 +2155,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
  *  MDG 03 l.71), couchage unique et abrité — pas de tente sur l'eau. `travelDay` = le jour qu'elle clôt. */
 export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void {
   const vessel = garanti(get().vessel, get().travelPlan?.routeId, 'navire de campagne');
-  ouvrirLeRepos(get, set, { places: { bord: true }, lieu: { nom: nomDuNavire(vessel) }, travelHalt: true, travelDay });
+  ouvrirLeRepos(get, set, { places: { bord: true }, lieu: { nom: nomDuNavire(vessel, get().catalogue) }, travelHalt: true, travelDay });
 }
 
 // ── Appliers des Tests d'équipage de VOYAGE (#275 Ronde 2 cran 3 — PILOTE RÉEL,
@@ -2172,7 +2167,7 @@ function affalerConsequence(get: Get, set: Set, step: CascadeStep): Applique | u
   // MDG 13 l.292
   if (step.result.success) { const j = [ligneDeTexte(t('sv.sailsStruckInTime'))]; noteSeaLine(get, set, j); return j; }
   const rng = battleRng();
-  const crit = rollShipCritical(affalerDe(get().catalogue).failCritLocation as ShipCritKey, rng);
+  const crit = rollShipCritical(affalerDe(get().catalogue).failCritLocation as ShipCritKey, rng, undefined, undefined, get().catalogue);
   applyVesselCritical(get, set, crit);
   return undefined;
 }
@@ -2195,12 +2190,13 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
   if (!sea?.crisis) return [];
   const rng = battleRng();
   if (sea.crisis.kind === 'poursuite') {
+    const cat = get().catalogue;
     const c = sea.crisis;
     const eff = effectiveSeaM(get);
     const myM = eff.m ?? 1;
     const foe = rollTest({ porteur: null, teste: VOILE_DU_POURSUIVANT }, c.foeSkill, 'intermediaire', rng);
-    const avance = eff.avarieBloquante ? 0 : pursuitDistanceGain(myM, total + pursuitLowMPenalty(myM));
-    const gain = avance - pursuitDistanceGain(c.foeM, foe.sl + pursuitLowMPenalty(c.foeM));
+    const avance = eff.avarieBloquante ? 0 : pursuitDistanceGain(myM, total + pursuitLowMPenalty(myM, cat), cat);
+    const gain = avance - pursuitDistanceGain(c.foeM, foe.sl + pursuitLowMPenalty(c.foeM, cat), cat);
     const distance = c.distance + gain;
     const j = [ligneDeTexte(t('sv.chase', { label: c.label, issue: gain >= 0 ? t('sv.chaseGain') : t('sv.chaseLoss'), gain: `${gain >= 0 ? '+' : ''}${gain}`, distance, escapeAt: c.escapeAt }))];
     const outcome = pursuitOutcome(distance, c.escapeAt);
@@ -2220,10 +2216,10 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
     return j;
   }
   const c = sea.crisis;
-  const w = findWhirlpool(c.whirlpoolId)!;
+  const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
   const progress = c.progress + Math.max(0, total + w.manDR);
   const hull = plan!.vehicle!;
-  const dmg = Math.max(0, w.ic - Math.floor(effectiveChar(hull, 'endurance') / 10));
+  const dmg = Math.max(0, w.ic - Math.floor(effectiveChar(hull, 'endurance', get().catalogue) / 10));
   damageVesselHull(get, set, hull, dmg);
   const j = [ligneDeTexte(t('sv.whirlpoolGrind', { label: w.label, dmg, progress, need: c.need }))];
   if (progress >= c.need) {
@@ -2239,9 +2235,9 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
 
 /** La personne qui « s'occupe du moteur » (MDG 12 l.326 ; MDG 14 l.39) : le meilleur au Métier (Ingénieur),
  *  sinon le premier PJ en état. */
-export function engineerOf(party: Combatant[]): Combatant | undefined {
+export function engineerOf(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const apt = equipageApte(party);
-  return partyBest(apt, { skill: STEAM_SKILL })?.actor ?? apt[0];
+  return partyBest(apt, { skill: STEAM_SKILL }, undefined, undefined, cat)?.actor ?? apt[0];
 }
 
 /** Exécute les Tests de REDÉMARRAGE d'une panne (MDG 12 l.329-348) via la personne au moteur — Test
@@ -2253,8 +2249,8 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
   let lastDR = 0;
   for (const step of restart) {
     const { skill, characteristic, difficulty } = step.test;
-    const value = testValue(eng, { skill, characteristic });
-    const label = testSkillLabel({ skill, characteristic }) ?? '';
+    const value = testValue(eng, { skill, characteristic }, undefined, get().catalogue);
+    const label = testSkillLabel({ skill, characteristic }, get().catalogue) ?? '';
     const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
     if (step.drCible != null) {
       let etape = { total: 0, done: step.drCible <= 0 };
@@ -2283,14 +2279,14 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
   // d'Initiative INFLUENÇABLE (modale) ; échec = dégâts ignorant l'Armure. Suspend la boucle maritime.
   if (b.failDamage) { openSteamSave(get, set, b.failDamage, rng); return; }
 
-  const eng = engineerOf(get().party);
+  const eng = engineerOf(get().party, get().catalogue);
 
   // « Explosion » (l.351-352) : quiconque dans le compartiment du moteur (la personne au moteur, équipage
   // abstrait) subit `compartmentDamage` Dégâts avec l'Atout Perforante.
   if (b.compartmentDamage != null && eng) {
     const boiler = buildWeapon({ label: t('sv.boilerBlast'), damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'perforante' }], uid: 'chaudiere' }); // Dégâts passés directement (weaponHit) → la spec ne sert qu'aux qualités
 
-    const lines = applyOps(eng, [{ op: 'wounds', amount: b.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, weapon: boiler, location: 'corps' });
+    const lines = applyOps(eng, [{ op: 'wounds', amount: b.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, auteurId: null, weapon: boiler, location: 'corps', catalogue: get().catalogue });
     set({ party: [...get().party] });
     tell(get, set, [ligneDeTexte(t('sv.blastWave', { name: nomDe(eng), dmg: b.compartmentDamage })), ...lines]);
   }
@@ -2300,10 +2296,10 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
   if (b.engineDestroyed && get().vessel) {
     set({ vessel: { ...get().vessel!, upgrades: (get().vessel!.upgrades ?? []).filter((u) => u.id !== 'propulsion-a-vapeur') } });
   }
-  if (b.hullCritical) applyVesselCritical(get, set, rollShipCritical('coque', rng));
+  if (b.hullCritical) applyVesselCritical(get, set, rollShipCritical('coque', rng, undefined, undefined, get().catalogue));
 
   // IMMOBILISATION du moteur : fenêtre à vitesse réduite (`mMod`) ou nulle (`mSet:0`) → fraction perdue.
-  const secPerRound = Number(rule('combat-round-secondes')); // LDB 13 l.13 (MJ décide, valeur maison)
+  const secPerRound = regle('combat-round-secondes', get().catalogue); // LDB 13 l.13
   let windowMin = 0;
   if (b.durationRounds) windowMin += tirer(b.durationRounds, rng) * secPerRound / 60; // « les 1d10 prochains Rounds »
   if (b.coolMinutes) windowMin += tirer(b.coolMinutes, rng); // « attendre 20+1d10 minutes »
@@ -2324,14 +2320,14 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
  *  personne au moteur — dégâts d'ébouillantage roulés d'avance (« 1d10–5 Dégâts (1 minimum) », ignorent
  *  l'Armure). Aucun équipage → rien à ébouillanter (la boucle reprend normalement). */
 function openSteamSave(get: Get, set: Set, failDamage: Tirage, rng: RNG): void {
-  const eng = engineerOf(get().party);
+  const eng = engineerOf(get().party, get().catalogue);
   if (!eng) return;
   const dmg = Math.max(1, tirer(failDamage, rng)); // « (1 minimum) » sur les Dégâts
-  const value = testValue(eng, { characteristic: 'initiative' }); // Test d'INITIATIVE (Difficulté par défaut : Intermédiaire +0)
+  const value = testValue(eng, { characteristic: 'initiative' }, undefined, get().catalogue); // Test d'INITIATIVE (Difficulté par défaut : Intermédiaire +0)
   set({
     pendingSteamSave: {
       actorId: eng.id, skillValue: value, difficulty: 'intermediaire',
-      ...cibleMesuree(rollLine({ actor: eng, test: { characteristic: 'initiative' }, difficulty: 'intermediaire', valeur: value })),
+      ...cibleMesuree(rollLine({ actor: eng, test: { characteristic: 'initiative' }, difficulty: 'intermediaire', valeur: value }, get().catalogue)),
       scaldOps: [{ op: 'wounds', amount: dmg, ignoreTB: false, ignoreAP: true }], // « qui ignorent l'Armure » (le BE reste déduit)
       roll: null, success: false, sl: 0,
     } satisfies PendingSteamSave,
@@ -2345,7 +2341,7 @@ export function resolveSteamSave(get: Get, set: Set, p: PendingSteamSave): void 
   const eng = get().party.find((h) => h.id === p.actorId);
   // Le jet est DÉJÀ affiché par la rangée de sa fenêtre (`p.roll`/`p.target`) — pas de re-print (#295 Lot 5).
   if (eng && !p.success) {
-    const lines = applyOps(eng, p.scaldOps, { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime });
+    const lines = applyOps(eng, p.scaldOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
     set({ party: [...get().party] });
     tell(get, set, [ligneDeTexte(t('sv.scalded', { name: nomDe(eng) })), ...lines]);
   } else if (eng) {
@@ -2377,15 +2373,6 @@ function openAuthoredSeaAmbush(get: Get, set: Set, route: MapRoute | undefined, 
 /** Id de la Scène d'abordage GÉNÉRIQUE (construite à la volée, re-enregistrée à chaque abordage dérivé). */
 const BOARDING_SCENE_ID = 'abordage-generique';
 
-/** Taille de la vague d'abordage : la règle maison `abordage-taille-de-vague`. */
-const tailleDeVague = (): number => Math.max(1, Math.round(Number(rule('abordage-taille-de-vague'))));
-
-/** Les marins du navire hostile, chef mis à part, et ceux de la première vague. MDG 15 l.150, l.171 */
-function premiereVague(b: SeaBoarding): { marins: number; vague: number } {
-  const marins = Math.max(0, b.nombre - (b.chefRef ? 1 : 0));
-  return { marins, vague: Math.min(tailleDeVague(), marins) };
-}
-
 /** Id du combattant d'index `i` de la rencontre d'abordage générique (`buildEncounter`) : 0 est la coque
  *  hostile, son équipage exposé suit. */
 const idDAbordage = (i: number): string => `enemy-enc-abordage-${i}`;
@@ -2401,7 +2388,7 @@ function coqueDuPont(get: Get): CoqueDuPont | null {
   const navireDeCampagne = estLeNavireDeCampagne(coque, vessel);
   return {
     ref: coque.creatureId,
-    nom: vessel && navireDeCampagne ? nomDuNavire(vessel) : nomDe(coque),
+    nom: vessel && navireDeCampagne ? nomDuNavire(vessel, get().catalogue) : nomDe(coque),
     navireDeCampagne,
   };
 }
@@ -2409,13 +2396,13 @@ function coqueDuPont(get: Get): CoqueDuPont | null {
 /** La Scène GÉNÉRIQUE du PONT, construite à la volée : la coque de campagne au camp allié (le groupe y
  *  EMBARQUE au `lancerLeCombat`), `ennemis` en face — MÊME machinerie navale que les scènes authorées
  *  (`buildScene` + `enemies` terse, cf. `16-embuscade-fluviale`/`ls-abordage-cogue`). */
-function sceneDuPont(coque: CoqueDuPont, label: string, debut: string, rencontre: { id: string; ennemis: AuthoredEnemy[]; victoryCondition?: VictoryCondition }): Scene {
+function sceneDuPont(coque: CoqueDuPont, label: string, debut: string, rencontre: { id: string; ennemis: AuthoredEnemy[]; victoryCondition?: VictoryCondition }, cat: Catalogue): Scene {
   const metresPerTile = sceneMetresPerTile(undefined);
   const allie: AuthoredEnemy = {
     vehicule: { id: coque.ref }, pos: { x: 3, y: 6 }, side: 'allie', label: coque.nom, navireDeCampagne: coque.navireDeCampagne,
   };
   const apparitions = [...rencontre.ennemis, allie].map((entite) => ({
-    entite, ponts: rectangleDesPonts({ metresPerTile }, entite, catalogueDuProcessus()),
+    entite, ponts: rectangleDesPonts({ metresPerTile }, entite, cat),
   }));
   // Le cadre englobe les ponts sans changer les distances entre les apparitions.
   const ponts = apparitions.flatMap((a) => a.ponts ?? []);
@@ -2428,7 +2415,7 @@ function sceneDuPont(coque: CoqueDuPont, label: string, debut: string, rencontre
     label,
     size: [x1 - x0, y1 - y0],
     metresPerTile,
-    terrain: defautsDeCompilation.pont.id,
+    terrain: cat['defauts-de-compilation.json'].pont.id,
     ambiance: 'exterieur',
     heroStart: [3 - x0, 7 - y0],
     startMessage: { texte: debut },
@@ -2440,7 +2427,7 @@ function sceneDuPont(coque: CoqueDuPont, label: string, debut: string, rencontre
       })),
       ...(rencontre.victoryCondition ? { victoryCondition: rencontre.victoryCondition } : {}),
     }],
-  });
+  }, cat);
 }
 
 /** Lance le combat `encounterId` de la Scène du pont : INTERROMPT la traversée, puis y entre et lance le combat
@@ -2454,9 +2441,8 @@ function combattreSurLePont(get: Get, set: Set, scene: Scene, encounterId: strin
 }
 
 /** L'abordage du navire hostile `b` sur le pont : sa coque porte sa première vague d'abordage
- *  (`premiereVague`, + `chefRef`) comme équipage exposé (MDG 14). */
-function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding): Scene {
-  const wave = premiereVague(b).vague;
+ *  et son chef comme équipage exposé (MDG 14). */
+function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, cat: Catalogue): Scene {
   const chef = b.chefRef ? 1 : 0;
   // Équipage EXPOSÉ de la coque ennemie = la vague (crew + chef).
   const crewIds = Array.from({ length: wave + chef }, (_, i) => idDAbordage(i + 1));
@@ -2465,7 +2451,7 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding): Scene {
     ...Array.from({ length: wave }, (_, i) => ({ creature: { id: b.crewRef }, pos: { x: 12, y: 3 + (i % 6) } })),
     ...(b.chefRef ? [{ creature: { id: b.chefRef }, pos: { x: 16, y: 6 } }] : []),
   ];
-  return sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis });
+  return sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
 }
 
 /** Ouvre l'abordage GÉNÉRIQUE dérivé de l'événement (`SeaBoarding`) sur le pont (`combattreSurLePont`).
@@ -2473,14 +2459,16 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding): Scene {
 function openGenericBoarding(get: Get, set: Set, b: SeaBoarding, noSurprise = true): boolean {
   const coque = coqueDuPont(get);
   if (!coque) return false;
-  combattreSurLePont(get, set, buildBoardingScene(coque, b), 'enc-abordage', undefined, noSurprise);
-  // Les marins hors de la première vague restent en RÉSERVE sur la coque hostile ; ils montent à bord par
-  // vagues (`monterLesVagues`, `shipCrew.ts`). MDG 15 l.150, l.171
-  const { marins, vague } = premiereVague(b);
+  const cat = get().catalogue;
+  const taille = Math.max(1, Math.round(regle('abordage-taille-de-vague', cat)));
+  const marins = Math.max(0, b.nombre - (b.chefRef ? 1 : 0));
+  const vague = Math.min(taille, marins);
+  combattreSurLePont(get, set, buildBoardingScene(coque, b, vague, cat), 'enc-abordage', undefined, noSurprise);
+  // MDG 15 l.150, l.171
   const battle = get().battle;
   const coqueHostile = inBattleId(battle, idDAbordage(0));
   if (battle && coqueHostile && marins > vague) {
-    coqueHostile.reserveDAbordage = { ref: b.crewRef, restant: marins - vague, vague: tailleDeVague() };
+    coqueHostile.reserveDAbordage = { ref: b.crewRef, restant: marins - vague, vague: taille };
     set({ battle: { ...battle } });
   }
   return true;
@@ -2497,11 +2485,12 @@ export function combattreEnMer(get: Get, set: Set, o: Extract<GameOp, { op: 'com
   const ennemis: AuthoredEnemy[] = Array.from({ length: nombre }, (_, i) => ({
     creature: { id }, pos: { x: 12 - 2 * Math.floor(i / 3), y: 2 + 4 * (i % 3) }, ...(optionals ? { optionals: structuredClone(optionals) } : {}), // #2097
   }));
-  const adversaire = `${nombre} × ${creatureLabel(id)}`;
+  const cat = get().catalogue;
+  const adversaire = `${nombre} × ${refLabelDuCatalogue('creatures', { id }, undefined, cat)}`;
   const scene = sceneDuPont(coque, `${label} — ${adversaire}`, t('sv.combatEnMerStart', { label, adversaire }), {
     id: 'enc-en-mer', ennemis,
     ...(o.repousseAPct !== undefined ? { victoryCondition: { type: 'woundsThreshold' as const, atOrBelowPercent: o.repousseAPct } } : {}),
-  });
+  }, cat);
   combattreSurLePont(get, set, scene, 'enc-en-mer', o.victoire && structuredClone(o.victoire)); // #2097
   return [];
 }
@@ -2525,9 +2514,9 @@ const VOILE_DU_POURSUIVANT: TestDesigne = { skill: { id: COMPETENCE_DU_MODE.voil
 
 /** Voile du Test de Navigation du navire hostile `b` : la meilleure de son chef et de son équipage, à défaut la
  *  donnée `voileSansProfil`. MDG 13 l.376 */
-function voileDuPoursuivant(b: SeaBoarding): number {
-  const scores = [b.chefRef, b.crewRef].flatMap((id) => (findCreatureById(id)?.skills ?? []).filter((s) => s.id === COMPETENCE_DU_MODE.voile).map((s) => s.value));
-  return scores.length ? Math.max(...scores) : voileSansProfil();
+function voileDuPoursuivant(b: SeaBoarding, cat: Catalogue): number {
+  const scores = [b.chefRef, b.crewRef].flatMap((id) => (entreeDe('creatures', id, cat)?.skills ?? []).filter((s) => s.id === COMPETENCE_DU_MODE.voile).map((s) => s.value));
+  return scores.length ? Math.max(...scores) : voileSansProfil(cat);
 }
 
 /** Fuite = COURSE-POURSUITE (ch.13 l.354) devant le navire hostile `b`, à son M de conception : le seuil
@@ -2535,9 +2524,9 @@ function voileDuPoursuivant(b: SeaBoarding): number {
 function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
   const sea = get().travelPlan!.sea!;
   const escapeAt = sea.weather.visibilite === 'degage' ? 100 : sea.weather.visibilite === 'brume' ? 50 : 10;
-  const foeM = garanti(propulsionDuNavire(b.shipRef, undefined, 'maritime'), b.shipRef, 'propulsion du navire hostile').m;
+  const foeM = garanti(propulsionDuNavire(b.shipRef, undefined, 'maritime', undefined, get().catalogue), b.shipRef, 'propulsion du navire hostile').m;
   patchSea(get, set, {
-    crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeSkill: voileDuPoursuivant(b) },
+    crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeSkill: voileDuPoursuivant(b, get().catalogue) },
   });
   // MDG 13 l.362-370
   tell(get, set, [ligneDeTexte(t('sv.fleeChase', { start: Math.floor(escapeAt / 2), escapeAt }))]);
@@ -2549,7 +2538,7 @@ function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
-  return partyAssisted(party, { skill: helm })?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
+  return partyAssisted(party, { skill: helm }, undefined, undefined, get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
 }
 
 /** NAVIRE HOSTILE en vue (op `navireHostile`) : il n'approche que s'il juge le navire de campagne vulnérable —
@@ -2557,7 +2546,7 @@ function seaDecider(get: Get): string {
  *  maison) ; sinon il passe son chemin. Rend les lignes. MDG 15 l.150-151, l.171-173 */
 export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extract<GameOp, { op: 'navireHostile' }>, label: string): EntreeDuJournal[] {
   const ames = shipboardSouls(get()).total;
-  const vulnerable = o.equipage.nombre * 100 >= ames * Number(rule('cible-vulnerable-pct')) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
+  const vulnerable = o.equipage.nombre * 100 >= ames * regle('cible-vulnerable-pct', get().catalogue) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
   if (!vulnerable) return [ligneDeTexte(t('sv.hostilePasse', { label }))];
   openPirateHail(get, set, { shipRef: o.navire.id, crewRef: o.equipage.id, ...(o.chef ? { chefRef: o.chef.id } : {}), nombre: o.equipage.nombre, label }, o.exigence === 'fouille');
   return [];
@@ -2577,7 +2566,7 @@ function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): v
       // MDG 13 l.362-370
       { key: 'fuir', label: t('opt.fuir'), detail: t('sv.detailFuir') },
       { key: 'combattre', label: t('opt.combattre'), detail: t('sv.detailCombattre') },
-      ...(fouille ? [{ key: 'soumettre', label: t('opt.soumettre'), detail: t('sv.detailSoumettre', { pct: Number(rule('pirate-pillage-pct')) }) }] : []),
+      ...(fouille ? [{ key: 'soumettre', label: t('opt.soumettre'), detail: t('sv.detailSoumettre', { pct: regle('pirate-pillage-pct', get().catalogue) }) }] : []),
     ],
   });
 }
@@ -2592,7 +2581,7 @@ export function applyVesselCritical(
   const coque = coqueVisee ?? coqueEnVoyage ?? voyageShip(get)?.hull;
   if (!coque) return;
   coque.critEntriesSuffered = vessel.criticals;
-  const outcome = appliquerCritiqueDeNavire(coque, party, crit, rng, forgerUnId, { equipageEpargne });
+  const outcome = appliquerCritiqueDeNavire(coque, party, crit, rng, forgerUnId, null, { equipageEpargne }, get().catalogue);
   const prochain = { ...vessel, criticals: coque.critEntriesSuffered };
   set({
     vessel: prochain,
@@ -2604,7 +2593,7 @@ export function applyVesselCritical(
   if (!coup?.testFlow) return;
   const victimes = coup.victims.flatMap((id) => party.find((c) => c.id === id) ?? []);
   pushStep(set, (index) => bandeTriggeredTest(
-    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.id}-${index}`, { idNeuf: forgerUnId, rng, label: crit.label, hull: coque },
+    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.id}-${index}`, { idNeuf: forgerUnId, rng, auteurId: null, label: crit.label, hull: coque },
   ), revealPurpose('travelDay', false));
   // Voie INLINE (personne à bord sans siège) : ses lignes partent dans la file différée — la mer n'a
   // pas de `battle.log`, on les déverse dans le journal du voyage (source unique `drainPendingLog`).
@@ -2635,11 +2624,11 @@ function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: Cascad
     return ligne;
   }
   // MDG 15 l.200
-  const courant = blessuresDeCoqueARestaurer(vessel).current;
+  const courant = blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
   nePeutPasDifferer(runFlow(get, set, event.consequence, event.label), event.label);
   const apres = get().vessel;
   if (apres) {
-    const perte = courant - blessuresDeCoqueARestaurer(apres).current;
+    const perte = courant - blessuresDeCoqueARestaurer(apres, get().catalogue).current;
     if (perte > 0) set({ vessel: { ...apres, usure: (apres.usure ?? 0) + perte } });
   }
   return ligne;
@@ -2650,12 +2639,12 @@ function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: Cascad
  *  du navire qui l'évite (`navireMod.evite`) l'écarte. Rend les lignes. MDG 13 l.446, l.471-499 ;
  *  MDG 15 l.181-183, l.229 */
 export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: string, rng: RNG): EntreeDuJournal[] {
-  const hazard = garanti(findSeaHazard(hazardId), hazardId, 'péril en mer');
+  const hazard = garanti(findSeaHazard(hazardId, get().catalogue), hazardId, 'péril en mer');
   const evite = evitementDuPeril(get().vessel?.modificateurs, get().gameTime, hazard.id);
   if (evite) return [ligneDeTexte(t('sv.perilEvite', { hazard: hazard.label, label: evite.label }))];
   garanti(get().travelPlan?.sea, hazardId, 'navire en mer');
   const eff = effectiveSeaM(get);
-  const dmg = Math.max(0, hazard.ic + (eff.m ?? 1) - Math.floor(effectiveChar(coque, 'endurance') / 10));
+  const dmg = Math.max(0, hazard.ic + (eff.m ?? 1) - Math.floor(effectiveChar(coque, 'endurance', get().catalogue) / 10));
   damageVesselHull(get, set, coque, dmg);
   // MDG 13 l.446/475-499
   const j = [ligneDeTexte(t('sv.collision', { dmg, hazard: hazard.label, ic: hazard.ic })), ...spoilVesselCargoOnLeak(get, set)];
@@ -2665,7 +2654,7 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
   if (hazard.entangleChancePct != null) {
     // Empêtrement (l.485-491) : pénalité de Man/M par Taille du bateau, Test étendu de Force pour se dégager.
     const vehiculeId = get().vessel?.vehicleId ?? '';
-    const lengthM = findVehicleById(vehiculeId)?.ship?.lengthM;
+    const lengthM = entreeDe('vehicles', vehiculeId, get().catalogue)?.ship?.lengthM;
     // Un empêtrement se résout par la TAILLE du bateau : sans longueur, il n'y a pas de Taille —
     // anomalie NOMMÉE, jamais un 0 qui rendrait « Minuscule » au premier trois-mâts venu.
     if (lengthM == null) {
@@ -2673,7 +2662,7 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
         `debrisEntangle : le navire « ${vehiculeId || '(aucun)'} » n'a pas de facette « ship » avec sa longueur — la pénalité d'empêtrement (MDG 13 l.485-491) se lit par Taille de bateau.`,
       );
     }
-    const ent = debrisEntangleFor(hazard, shipSizeOfLength(lengthM), deMonde(rng));
+    const ent = debrisEntangleFor(hazard, shipSizeOfLength(lengthM, get().catalogue), deMonde(rng));
     if (ent.entangled) {
       patchSea(get, set, {
         entangled: {
@@ -2697,7 +2686,7 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
 /** Un TOURBILLON aspire le navire à la périphérie de sa zone (op `perilDeMer`) : la crise d'évasion s'ouvre,
  *  nommée `label`. Rend les lignes. MDG 13 l.514-537 ; MDG 15 l.140-141, l.146 */
 export function entrerDansLeTourbillon(get: Get, set: Set, whirlpoolId: string, label: string): EntreeDuJournal[] {
-  const w = garanti(findWhirlpool(whirlpoolId), whirlpoolId, 'tourbillon');
+  const w = garanti(findWhirlpool(whirlpoolId, get().catalogue), whirlpoolId, 'tourbillon');
   garanti(get().travelPlan?.sea, whirlpoolId, 'navire en mer');
   patchSea(get, set, { crisis: { kind: 'tourbillon', label, whirlpoolId: w.id, need: w.evasion.drCible, progress: 0 } });
   // MDG 13 l.528
@@ -2709,8 +2698,8 @@ export function entrerDansLeTourbillon(get: Get, set: Set, whirlpoolId: string, 
 
 /** Jours d'UN travail du chantier (réparation ou pose), tirés de `f` sur le référent du navire de campagne :
  *  au moins un. MDG 15 l.255 ; MDG 12 l.230 ; MDG 12 l.293 */
-function joursDuChantier(s: Jeu, f: Formula, rng: RNG): number {
-  return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(s), 'navire', 'référent du navire au chantier'), rng)));
+function joursDuChantier(s: Jeu & Partial<CatalogueDeLaPartie>, f: Formula, rng: RNG): number {
+  return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(s), 'navire', 'référent du navire au chantier'), rng, undefined, undefined, undefined, undefined, undefined, undefined, catalogueDu(s))));
 }
 
 /** Devis du CHANTIER naval d'un navire contre la bourse `bourse` du groupe : réparation (ch.13 l.643 ;
@@ -2724,13 +2713,15 @@ export interface DevisDeChantier {
   foulLevel: number; carenagePct: number; carenageGold: number; refusCarenage: string | null;
 }
 
-export function devisDeChantier(vessel: CampaignVessel, bourse: Money, refusDuQuai: string | null, party: Combatant[]): DevisDeChantier {
-  const v = findVehicleById(vessel.vehicleId);
-  const { max, current, missing } = blessuresDeCoqueARestaurer(vessel);
-  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel), 'lissage');
-  const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage));
+export function devisDeChantier(
+  vessel: CampaignVessel, bourse: Money, refusDuQuai: string | null, party: Combatant[], cat: Catalogue = catalogueDuProcessus(),
+): DevisDeChantier {
+  const v = entreeDe('vehicles', vessel.vehicleId, cat);
+  const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
+  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
+  const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage, cat));
   const foulLevel = vessel.fouling?.level ?? 0;
-  const carenagePct = foulingEffects(foulLevel).repairPctOfBase;
+  const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
   const carenageGold = Math.ceil((v?.purchase?.price?.gold ?? 0) * (carenagePct / 100));
   return {
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
@@ -2739,8 +2730,8 @@ export function devisDeChantier(vessel: CampaignVessel, bourse: Money, refusDuQu
       : null),
     // MDG 13 l.641 ; MDG 15 l.306
     refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !vessel.reparationTemporaire ? t('sv.aucuneBlessureARestaurer')
-      : !reparateurDuGroupe(party) ? t('sv.sansReparateur')
-      : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party) <= 0 ? t('sv.sansPiecesDetachees', { enc: piecesDeLaReparation(1, lissage) })
+      : !reparateurDuGroupe(party, false, cat) ? t('sv.sansReparateur')
+      : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? t('sv.sansPiecesDetachees', { enc: piecesDeLaReparation(1, lissage, cat) })
       : null),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? t('sv.hullClean')
       : carenageGold > 0 && !canAfford(bourse, toMoney({ gold: carenageGold })) ? t('sv.careenTooExpensive', { cost: carenageGold, pct: carenagePct })
@@ -2757,17 +2748,19 @@ const METIER_DU_CONSTRUCTEUR_DE_NAVIRES: TestDesigne = { skill: { id: 'metier', 
  *  bourse ne couvre pas le devis. MDG 13 l.641-643 ; MDG 12 l.295 ; MDG 15 l.255 */
 export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
-  const v = vessel ? findVehicleById(vessel.vehicleId) : undefined;
+  const v = vessel ? entreeDe('vehicles', vessel.vehicleId, get().catalogue) : undefined;
   if (!vessel || !v?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return []; }
-  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), get().party);
+  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), get().party, get().catalogue);
   if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return []; }
   const { max, missing, lissage } = devis;
   const rng = battleRng();
   const constructeur = vessel.constructeurDEscale;
-  const competence = constructeur?.competence ?? REPARATION.constructeurLocal;
+  const cat = get().catalogue;
+  const reparation = reparationMaritime(cat);
+  const competence = constructeur?.competence ?? reparation.constructeurLocal;
   let restaurees = 0, heures = 0, prix = 0, tests = 0, reussis = 0;
   while (restaurees < missing) {
-    const passe = rollPortRepair({ porteur: null, teste: METIER_DU_CONSTRUCTEUR_DE_NAVIRES }, competence, missing - restaurees, rng, { lissage });
+    const passe = rollPortRepair({ porteur: null, teste: METIER_DU_CONSTRUCTEUR_DE_NAVIRES }, competence, missing - restaurees, rng, { lissage }, cat);
     tests++;
     if (passe.success) reussis++;
     restaurees += passe.wounds; heures += passe.hours; prix += passe.costGold;
@@ -2779,52 +2772,56 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   const jours = constructeur ? joursDuChantier(get(), constructeur.duree, rng) : null;
   const duree = jours !== null ? t('sv.dureeJours', { n: jours }) : t('sv.dureeHeures', { n: Math.max(1, heures) });
   get().avancerLeTemps(jours !== null ? jours * MINUTES_PER_DAY : Math.max(1, heures) * 60);
-  return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: REPARATION.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests }))];
+  return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: reparation.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests }))];
 }
 
 /** Le lot de cale `l` est-il des pièces détachées de navire : sa marchandise déclare `shipParts`.
  *  MDG 15 l.418, l.434 ; MDG 14 l.283 */
-const lotDePieces = (l: CargoLot): boolean => findCargoById(l.cargoId)?.shipParts === true;
+const lotDePieces = (lot: CargoLot, cat: Catalogue): boolean => findCargoById(lot.cargoId, cat)?.shipParts === true;
 
 /** Enc de pièces détachées de navire du groupe : en cale (`CargoLot.enc`) et sur les héros (`shipParts`).
  *  MDG 14 l.283 ; MDG 15 l.418, l.434 */
-export function encDePiecesDetachees(vessel: Pick<CampaignVessel, 'cargo'>, party: readonly Combatant[]): number {
-  return (vessel.cargo ?? []).filter(lotDePieces).reduce((s, l) => s + l.enc, 0) + encDeLaCapacite(party, 'shipParts');
+export function encDePiecesDetachees(
+  vessel: Pick<CampaignVessel, 'cargo'>, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return (vessel.cargo ?? []).filter((lot) => lotDePieces(lot, cat)).reduce((s, l) => s + l.enc, 0) + encDeLaCapacite(party, 'shipParts');
 }
 
-export function debiterPiecesDetachees(vessel: CampaignVessel, party: readonly Combatant[], enc: number): { vessel: CampaignVessel; party: Combatant[] } | null {
-  if (enc > encDePiecesDetachees(vessel, party)) return null;
+export function debiterPiecesDetachees(
+  vessel: CampaignVessel, party: readonly Combatant[], enc: number, cat: Catalogue = catalogueDuProcessus(),
+): { vessel: CampaignVessel; party: Combatant[] } | null {
+  if (enc > encDePiecesDetachees(vessel, party, cat)) return null;
   let cargo = vessel.cargo ?? [];
   let reste = enc;
-  for (const id of new Set(cargo.filter(lotDePieces).map((l) => l.cargoId))) {
+  for (const id of new Set(cargo.filter((lot) => lotDePieces(lot, cat)).map((l) => l.cargoId))) {
     if (reste <= 0) break;
     const retrait = removeCargo(cargo, id, reste);
     cargo = retrait.lots;
     reste -= retrait.removed;
   }
   const porteurs = reste > 0 ? structuredClone([...party]) : [...party];
-  consommerLaCapacite(porteurs, 'shipParts', reste);
+  consommerLaCapacite(porteurs, 'shipParts', reste, cat);
   return { party: porteurs, vessel: reste < enc ? { ...vessel, cargo } : vessel };
 }
 
 /** Blessures que la réparation par le groupe peut restaurer à `vessel` : au plus les manquantes et ce que paient les
  *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.306 ; MDG 12 l.295 */
-function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly Combatant[]): number {
-  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel), 'lissage');
-  return Math.min(blessuresDeCoqueARestaurer(vessel).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party), lissage));
+function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly Combatant[], cat: Catalogue): number {
+  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
+  return Math.min(blessuresDeCoqueARestaurer(vessel, cat).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party, cat), lissage, cat));
 }
 
 const CONSTRUCTION_DE_BATEAUX = 'construction-de-bateaux';
 
 /** LDB 12 l.187-200 ; MDG 13 l.641 ; MSRC 7 l.109 */
-export function reparateurDuGroupe(party: Combatant[], fluvial = false): { actor: Combatant; ligne: LigneNommee } | null {
+export function reparateurDuGroupe(party: Combatant[], fluvial = false, cat: Catalogue = catalogueDuProcessus()): { actor: Combatant; ligne: LigneNommee } | null {
   const voies = [
     { spec: fluvial ? CONSTRUCTION_DE_BATEAUX : 'constructeur-de-navires', malus: 0 },
-    { spec: 'charpentier', malus: fluvial ? riverNavigation.permanentRepairCarpenterPenalty : REPARATION.charpentierMalus },
+    { spec: 'charpentier', malus: fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus },
   ];
   const r = maxBy(voies.flatMap((voie) => {
     const test = { skill: { id: 'metier', spec: voie.spec } };
-    const a = partyAssisted(party, test);
+    const a = partyAssisted(party, test, undefined, undefined, cat);
     return a ? [{ voie, test, a }] : [];
   }), (x) => x.a.value + x.voie.malus);
   if (!r) return null;
@@ -2847,9 +2844,9 @@ function ouvrirUneReparation(
   const icon = 'voyage/reparer' as const;
   const st = monoStep({
     ...porteur, id: idDansLaSequence(get, kind, 'test'), kind, icon,
-    label: composeRollLabel(porteur.actor, titre, porteur.ligne.test ?? {}),
+    label: composeRollLabel(porteur.actor, titre, porteur.ligne.test ?? {}, get().catalogue),
     difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
-  });
+  }, get().catalogue);
   if (!st) return;
   const sequence = { title: titre, icon, purpose: 'test' as const, steps: [st] };
   // Le curseur résout le Test d'un artisan IA et les dés qu'insère sa réussite reviennent au siège du monde.
@@ -2861,14 +2858,16 @@ function ouvrirUneReparation(
  *  devis ; l'issue se joue à l'applier `mer-reparation-du-groupe`. MDG 13 l.641-643 */
 export function reparerParLeGroupe(get: Get, set: Set): void {
   const vessel = get().vessel;
-  if (!vessel || !findVehicleById(vessel.vehicleId)?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return; }
-  if (estBateauFluvial(vessel)) return reparerEnCaleSeche(get, set, 'groupe');
+  if (!vessel || !entreeDe('vehicles', vessel.vehicleId, get().catalogue)?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return; }
+  if (estBateauFluvial(vessel, get().catalogue)) return reparerEnCaleSeche(get, set, 'groupe');
   const party = get().party;
-  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), party);
+  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), party, get().catalogue);
   if (devis.refusReparationParLeGroupe) { refuserGeste(get, set, devis.refusReparationParLeGroupe); return; }
-  const reparateur = garanti(reparateurDuGroupe(party), 'groupe', 'réparateur du navire');
-  const plafond = plafondDeLaReparationDuGroupe(vessel, party);
-  const stake = devis.missing > 0 ? voyageStakeRef('mer-reparation-du-groupe', { plafond }) : voyageStakeRef('mer-reparation-du-groupe-permanente');
+  const reparateur = garanti(reparateurDuGroupe(party, false, get().catalogue), 'groupe', 'réparateur du navire');
+  const plafond = plafondDeLaReparationDuGroupe(vessel, party, get().catalogue);
+  const stake = devis.missing > 0
+    ? stakeRef('voyage', 'mer-reparation-du-groupe', { values: { plafond } }, get().catalogue)
+    : stakeRef('voyage', 'mer-reparation-du-groupe-permanente', undefined, get().catalogue);
   ouvrirUneReparation(get, set, t('sv.reparationDuGroupe'), 'mer-reparation-du-groupe', reparateur, stake);
 }
 
@@ -2893,12 +2892,13 @@ function desDeReparation(
  *  MDG 13 l.641-643 ; MDG 15 l.306, l.418 ; MDG 12 l.295 */
 function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): string {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
-  const { max, current } = blessuresDeCoqueARestaurer(vessel);
-  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel), 'lissage');
+  const cat = get().catalogue;
+  const { max, current } = blessuresDeCoqueARestaurer(vessel, cat);
+  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
   const party = get().party;
-  const n = Math.min(tirees, plafondDeLaReparationDuGroupe(vessel, party));
-  const enc = piecesDeLaReparation(n, lissage);
-  const debit = garanti(debiterPiecesDetachees(vessel, party, enc), enc, 'pièces de la réparation plafonnée');
+  const n = Math.min(tirees, plafondDeLaReparationDuGroupe(vessel, party, get().catalogue));
+  const enc = piecesDeLaReparation(n, lissage, get().catalogue);
+  const debit = garanti(debiterPiecesDetachees(vessel, party, enc, cat), enc, 'pièces de la réparation plafonnée');
   set({ party: debit.party, vessel: { ...debit.vessel, reparationTemporaire: undefined } });
   setVesselHull(get, set, current + n, max);
   return t('sv.reparationDuGroupeReussie', { n, enc });
@@ -2907,9 +2907,9 @@ function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): string {
 type VoieDeReparationFluviale = 'constructeur' | 'groupe';
 interface ChantierFluvial { vessel: CampaignVessel; escale: string; cale: CaleSecheFluviale }
 
-function chantierFluvial(s: Jeu): ChantierFluvial | undefined {
+function chantierFluvial(s: Jeu, cat: Catalogue): ChantierFluvial | undefined {
   const { vessel } = s;
-  if (!vessel || !estBateauFluvial(vessel) || refusAQuai(s)) return undefined;
+  if (!vessel || !estBateauFluvial(vessel, cat) || refusAQuai(s)) return undefined;
   const lieu = lieuDuGroupe(s);
   const cale = caleSecheDuLieu(lieu);
   return lieu && cale ? { vessel, escale: lieu.id, cale } : undefined;
@@ -2918,10 +2918,10 @@ function chantierFluvial(s: Jeu): ChantierFluvial | undefined {
 /** MSRC 7 l.109-111 */
 function devisDeReparationFluviale(
   s: Jeu, { vessel, cale }: ChantierFluvial, voie: VoieDeReparationFluviale,
-  accord?: { plafond: number; tarif: number },
+  accord: { plafond: number; tarif: number } | undefined, cat: Catalogue,
 ) {
-  const { max, current, missing } = blessuresDeCoqueARestaurer(vessel);
-  const tarif = accord?.tarif ?? (voie === 'constructeur' ? riverNavigation.permanentRepairGoldPerDamage : 0);
+  const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
+  const tarif = accord?.tarif ?? (voie === 'constructeur' ? navigationFluviale(cat).permanentRepairGoldPerDamage : 0);
   const limite = Math.max(0, Math.min(missing, accord?.plafond ?? missing));
   const plafond = tarif > 0 && limite > 0
     ? Math.min(limite, Math.floor(toBrass(totalDesBourses(s.party)) / toBrass(toMoney({ gold: tarif }))))
@@ -2929,7 +2929,7 @@ function devisDeReparationFluviale(
   const valeur = cale.constructeur;
   const porteur: PorteurDeReparation | null = voie === 'constructeur'
     ? valeur === undefined ? null : { monde: true, ligne: { test: { skill: { id: 'metier', spec: CONSTRUCTION_DE_BATEAUX } }, valeur } }
-    : cale.materiauxPourLeGroupe ? reparateurDuGroupe(s.party, true) : null;
+    : cale.materiauxPourLeGroupe ? reparateurDuGroupe(s.party, true, cat) : null;
   const refus = !porteur
     ? t(voie === 'constructeur' ? 'fleuve.sansConstructeur' : cale.materiauxPourLeGroupe ? 'fleuve.sansReparateur' : 'fleuve.sansMateriaux')
     : !accord && missing <= 0 && !vessel.reparationTemporaire ? t('sv.aucuneBlessureARestaurer')
@@ -2938,13 +2938,13 @@ function devisDeReparationFluviale(
   return { max, current, missing, plafond, tarif, porteur, refus };
 }
 
-export function offresDeLaCaleSeche(s: Jeu): { voie: VoieDeReparationFluviale; refus: string | null }[] {
-  const chantier = chantierFluvial(s);
+export function offresDeLaCaleSeche(s: Jeu, cat: Catalogue): { voie: VoieDeReparationFluviale; refus: string | null }[] {
+  const chantier = chantierFluvial(s, cat);
   if (!chantier) return [];
   const offres: VoieDeReparationFluviale[] = [];
   if (chantier.cale.constructeur !== undefined) offres.push('constructeur');
   if (chantier.cale.materiauxPourLeGroupe) offres.push('groupe');
-  return offres.map((voie) => ({ voie, refus: devisDeReparationFluviale(s, chantier, voie).refus }));
+  return offres.map((voie) => ({ voie, refus: devisDeReparationFluviale(s, chantier, voie, undefined, cat).refus }));
 }
 
 const TEST_DE_REPARATION_FLUVIALE = 'fleuve-reparation-permanente';
@@ -2954,7 +2954,7 @@ const DUREE_DE_REPARATION_FLUVIALE = 'fleuve-reparation-permanente-duree';
 /** MSRC 7 l.109-111 */
 function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale): void {
   const s = get();
-  const chantier = chantierFluvial(s);
+  const chantier = chantierFluvial(s, s.catalogue);
   if (!chantier) { refuserGeste(get, set, refusAQuai(s) ?? t('fleuve.sansCaleSeche')); return; }
   if ([s.pendingCascade, ...s.suspendedCascades].some((p) => p?.participants.slice(p.cursor).some(
     (st) => st.kind === TEST_DE_REPARATION_FLUVIALE || st.kind === DUREE_DE_REPARATION_FLUVIALE,
@@ -2962,17 +2962,17 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
     refuserGeste(get, set, t('fleuve.reparationEnCours'));
     return;
   }
-  const devis = devisDeReparationFluviale(s, chantier, voie);
+  const devis = devisDeReparationFluviale(s, chantier, voie, undefined, s.catalogue);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return; }
   const porteur = garanti(devis.porteur, voie, 'réparateur à la cale sèche');
   const { vessel, escale } = chantier;
   const vesselUid = vessel.uid ?? s.forgerUnId('navire');
   if (!vessel.uid) set({ vessel: { ...vessel, uid: vesselUid } });
-  const { permanentRepairWounds, permanentRepairHours } = riverNavigation;
+  const { permanentRepairWounds, permanentRepairHours } = navigationFluviale(s.catalogue);
   const valeurs = { degats: formatDice(permanentRepairWounds.dice), heures: formatDice(permanentRepairHours.dice), plafond: devis.plafond };
-  const stake = devis.missing <= 0 ? voyageStakeRef('fleuve-reparation-permanente', { heures: valeurs.heures })
-    : voie === 'constructeur' ? voyageStakeRef('fleuve-reparation-par-le-constructeur', { ...valeurs, tarif: devis.tarif })
-    : voyageStakeRef('fleuve-reparation-par-le-groupe', valeurs);
+  const stake = devis.missing <= 0 ? stakeRef('voyage', 'fleuve-reparation-permanente', { values: { heures: valeurs.heures } }, s.catalogue)
+    : voie === 'constructeur' ? stakeRef('voyage', 'fleuve-reparation-par-le-constructeur', { values: { ...valeurs, tarif: devis.tarif } }, s.catalogue)
+    : stakeRef('voyage', 'fleuve-reparation-par-le-groupe', { values: valeurs }, s.catalogue);
   ouvrirUneReparation(get, set, t('fleuve.caleSeche'), TEST_DE_REPARATION_FLUVIALE, porteur, stake, {
     vesselUid, escale, plafondReparation: devis.plafond, tarifReparation: devis.tarif,
     ...(porteur.monde ? { constructeur: porteur.ligne.valeur } : {
@@ -2981,20 +2981,20 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
   });
 }
 
-function chantierDeLaReparation(s: Jeu, step: CascadeStep): ChantierFluvial | undefined {
-  const chantier = chantierFluvial(s);
+function chantierDeLaReparation(s: Jeu, step: CascadeStep, cat: Catalogue): ChantierFluvial | undefined {
+  const chantier = chantierFluvial(s, cat);
   if (!chantier?.vessel.uid || chantier.vessel.uid !== step.meta?.vesselUid || chantier.escale !== step.meta.escale) return undefined;
   const { constructeur, artisanId, specialiteReparation } = step.meta;
   if (constructeur !== undefined) return chantier.cale.constructeur === constructeur ? chantier : undefined;
   if (!chantier.cale.materiauxPourLeGroupe || typeof specialiteReparation !== 'string') return undefined;
   const artisan = s.party.find((hero) => hero.id === artisanId);
-  return artisan && peutTenter(artisan, { skill: { id: 'metier', spec: specialiteReparation } }) ? chantier : undefined;
+  return artisan && peutTenter(artisan, { skill: { id: 'metier', spec: specialiteReparation } }, cat) ? chantier : undefined;
 }
 
 /** MSRC 7 l.109-111 */
 const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { steps, index }) => {
   const s = get();
-  const chantier = chantierDeLaReparation(s, step);
+  const chantier = chantierDeLaReparation(s, step, s.catalogue);
   const degats = steps[index - 1];
   const tirees = degats?.kind === DEGATS_DE_REPARATION_FLUVIALE ? degats.de?.result?.total : undefined;
   const heures = step.de?.result?.total;
@@ -3004,7 +3004,7 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
     return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
   }
   const voie = constructeur === undefined ? 'groupe' : 'constructeur';
-  const devis = devisDeReparationFluviale(s, chantier, voie, { plafond: plafondReparation, tarif: tarifReparation });
+  const devis = devisDeReparationFluviale(s, chantier, voie, { plafond: plafondReparation, tarif: tarifReparation }, s.catalogue);
   if (devis.refus) return { applique: [ligneDeTexte(devis.refus)] };
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const prix = toMoney({ gold: n * devis.tarif });
@@ -3029,9 +3029,9 @@ ligneDeTexte(t('sv.dureeHeures', { n: heures })),
  *  Réparation du tableau). Lève aussi les modificateurs « jusqu'au carénage » (`modificateursAuCarenage`). */
 export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
-  const v = vessel ? findVehicleById(vessel.vehicleId) : undefined;
+  const v = vessel ? entreeDe('vehicles', vessel.vehicleId, get().catalogue) : undefined;
   if (!vessel || !v) { refuserGeste(get, set, t('sv.noVesselToCareen')); return []; }
-  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), get().party);
+  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), get().party, get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const { carenageGold: cost, carenagePct: pct } = devis;
   const costMoney = toMoney({ gold: cost });
@@ -3046,20 +3046,20 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
  *  `installerLAmelioration` et de l'écran du port. PUR. MDG 15 l.255 ; MDG 12 l.230 */
 export type DevisDAmelioration = { traitId: string; label: string; enc: number | null } & ({ refus: null; gold: number; duree: Formula } | { refus: string; gold: number | null; duree: Formula | null });
 
-export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, bourse: Money, refusDuQuai: string | null, portRef: string | undefined): DevisDAmelioration {
-  const v = vessel ? findVehicleById(vessel.vehicleId) : undefined;
-  const entry = findNavalTrait(traitId);
+export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, bourse: Money, refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration {
+  const v = vessel ? entreeDe('vehicles', vessel.vehicleId, cat) : undefined;
+  const entry = entreeDe('navalTraits', traitId, cat);
   const label = entry?.label ?? traitId;
   if (!vessel || !v?.ship || !entry) return { traitId, label, gold: null, enc: null, duree: null, refus: t('sv.upgradeNotFound') };
   if (entry.kind !== 'amelioration') return { traitId, label, gold: null, enc: null, duree: null, refus: t('sv.upgradeIsTrait', { label }) };
   if (!entry.install) return { traitId, label, gold: null, enc: null, duree: null, refus: t('sv.upgradeNoPrice', { label }) };
   const coque = { id: v.id, ship: v.ship };
-  const { gold, enc } = installCost(entry.install, coque, units);
+  const { gold, enc } = installCost(entry.install, coque, units, cat);
   const duree: Formula = vessel.constructeurDEscale?.duree
-    ?? (entry.install.jours && installAmount(entry.install.jours, coque, 1, entry.install.milieu))
-    ?? REPARATION.joursDePose;
+    ?? (entry.install.jours && installAmount(entry.install.jours, coque, 1, entry.install.milieu, cat))
+    ?? reparationMaritime(cat).joursDePose;
   if (gold == null) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeEmbedded', { label }) };
-  if (entry.install.chantierSpecialise && !(portRef && findNavalPortById(portRef)?.chantierNavalSpecialise)) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeNeedsShipyard', { label }) };
+  if (entry.install.chantierSpecialise && !(portRef && entreeDe('navalPorts', portRef, cat)?.chantierNavalSpecialise)) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeNeedsShipyard', { label }) };
   if (refusDuQuai) return { traitId, label, gold, enc, duree, refus: refusDuQuai };
   if (!canAfford(bourse, toMoney({ gold }))) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeTooExpensive', { label, gold }) };
   return { traitId, label, gold, enc, duree, refus: null };
@@ -3067,11 +3067,11 @@ export function devisDAmelioration(vessel: CampaignVessel | null, traitId: strin
 
 /** Améliorations proposées au chantier : celles à pose chiffrée que le navire ne porte pas encore, chacune
  *  avec son devis (une unité). */
-export function ameliorationsAuChantier(vessel: CampaignVessel, bourse: Money, refusDuQuai: string | null, portRef: string | undefined): DevisDAmelioration[] {
+export function ameliorationsAuChantier(vessel: CampaignVessel, bourse: Money, refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
   const owned = new Set((vessel.upgrades ?? []).map((u) => u.id));
-  return NAVAL_TRAITS
+  return collectionDuCatalogue('navalTraits', cat)
     .filter((tr) => tr.kind === 'amelioration' && tr.install && !owned.has(tr.id))
-    .map((tr) => devisDAmelioration(vessel, tr.id, 1, bourse, refusDuQuai, portRef))
+    .map((tr) => devisDAmelioration(vessel, tr.id, 1, bourse, refusDuQuai, portRef, cat))
     .filter((d) => d.gold != null);
 }
 
@@ -3083,7 +3083,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const { vessel } = s;
   const port = lieuDuGroupe(s)?.port;
   const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
-  const devis = devisDAmelioration(vessel, traitId, units, partyMoneyTotal(get), refusDuQuai, port?.ref);
+  const devis = devisDAmelioration(vessel, traitId, units, partyMoneyTotal(get), refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, enc, label } = devis;
@@ -3126,10 +3126,10 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
  *  Passager clandestin, Rumeurs commerciales, Offre de mission, Bonne pêche, Saturation de produits…) ne
  *  mentionnent pas la relâche à terre — vérifié entrée par entrée (MDG 15 l.243-263) — donc non gatées. */
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
-  const vessel = get().vessel;
-  const mood = vesselManann(vessel);
-  const { roll, hours, event } = rollPortEvent(mood.score, rng);
-  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort()), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
+  const { vessel, catalogue } = get();
+  const mood = vesselManann(vessel, catalogue);
+  const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
+  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
   if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
   // MDG 15 l.249
   if (event.taillePortMax !== undefined && (port?.taille ?? Infinity) > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
@@ -3155,7 +3155,7 @@ function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   // seuil de la bande de Moral. Il ne décide pas des départs : l'applier `merDesertion` les tire, un
   // d100 par marin (#1508). Son verdict ne dit donc que la comparaison du dé au seuil.
   const vessel = get().vessel;
-  const threshold = allow && vessel ? moraleBand(vessel.morale.score).desertionRoll : 0;
+  const threshold = allow && vessel ? moraleBand(vessel.morale.score, get().catalogue).desertionRoll : 0;
   if (threshold) {
     const resolue = openWorldTest(get, set, {
       actionLabel: t('sv.desertion'),
@@ -3227,7 +3227,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
   return {
     reparerLeNavire: () => {
       const vessel = get().vessel;
-      if (vessel && estBateauFluvial(vessel)) reparerEnCaleSeche(get, set, 'constructeur');
+      if (vessel && estBateauFluvial(vessel, get().catalogue)) reparerEnCaleSeche(get, set, 'constructeur');
       else portRepairVessel(get, set).forEach((l) => get().ecrireAuJournal(l));
     },
     reparerParLeGroupe: () => reparerParLeGroupe(get, set),
@@ -3255,7 +3255,6 @@ export const INTERRUPTIONS_DE_PERIL = [SEA_PERIL_INTERRUPT] as const;
 export const TABLES = {
   clotures: {
     reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
-    finaliserLAccostage: (get, set, { arrival }) => finalizePortArrival(get, set, arrival),
     ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
       jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().catalogue), label)),
   },
@@ -3265,7 +3264,7 @@ export const TABLES = {
       const tiree = step.table?.result;
       const id = tiree?.id ?? get().travelPlan?.sea?.forcedEventId;
       if (!id) return {};
-      const event = seaBoardEventById(id);
+      const event = seaBoardEventById(id, get().catalogue);
       // Avant la conséquence, qui peut ouvrir une autre séquence. Une péripétie de route peut avoir
       // remplacé le navire du jour par un navire neuf, dont le décompte commencera le jour suivant.
       const vessel = get().vessel;
@@ -3365,7 +3364,7 @@ export const TABLES = {
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
-        addCondition(hero, 'extenue');
+        addCondition(hero, 'extenue', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
         lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: DIFFICULTY_LABELS[garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement')] }), { ton: 'echec' }));
       }
       set({ party: [...get().party] });
@@ -3382,13 +3381,13 @@ export const TABLES = {
       const plan = get().travelPlan;
       const hull = plan?.vehicle;
       const rng = battleRng();
-      if (hull && seaRig(hull).mode === 'vapeur') {
+      if (hull && seaRig(hull, undefined, get().catalogue).mode === 'vapeur') {
         const triggered = (step.participants ?? []).some((x) => estJete(x.result)
           && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, x.result.target).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
         if (triggered) {
           // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).
-          const b = rollSteamBreakdown(rng);
+          const b = rollSteamBreakdown(rng, get().catalogue);
           j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), ligneDeTexte(b.desc));
           applySteamBreakdown(get, set, b, rng); // « Fuite de vapeur » → `pendingSteamSave` (sauvegarde d'Initiative) suspend AVANT le reste du jour
         }
@@ -3420,11 +3419,11 @@ export const TABLES = {
       const vessel = get().vessel;
       if (!step.result || !vessel) return;
       const before = vessel.fouling?.level ?? 0;
-      const r = weeklyFoulingLevel(before, step.result.success);
+      const r = weeklyFoulingLevel(before, step.result.success, get().catalogue);
       const lastTestDay = garanti(step.meta?.foulingDay, step.id, 'jour du Test de Salissures');
       set({ vessel: { ...vessel, fouling: { level: r.level, lastTestDay } } });
       const line = ligneDeTexte(step.result.success ? t('sv.foulingHolds')
-        : r.gained ? t('sv.fouling', { level: r.level, desc: foulingEffects(r.level).desc })
+        : r.gained ? t('sv.fouling', { level: r.level, desc: foulingEffects(r.level, get().catalogue).desc })
         : t('sv.foulingMax', { level: r.level }));
       noteSeaLine(get, set, [line]);
       return { applique: [line] };
@@ -3437,12 +3436,14 @@ export const TABLES = {
       const horsQuai = refusDeGesteAQuai(get());
       if (horsQuai) return { applique: [ligneDeTexte(horsQuai)] };
       const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
-      const blessures = step.result.success && plafondDeLaReparationDuGroupe(vessel, get().party) > 0;
-      if (step.result.success && blessuresDeCoqueARestaurer(vessel).missing <= 0) set({ vessel: { ...vessel, reparationTemporaire: undefined } });
+      const cat = get().catalogue;
+      const reparation = reparationMaritime(cat);
+      const blessures = step.result.success && plafondDeLaReparationDuGroupe(vessel, get().party, cat) > 0;
+      if (step.result.success && blessuresDeCoqueARestaurer(vessel, cat).missing <= 0) set({ vessel: { ...vessel, reparationTemporaire: undefined } });
       const line = t(step.result.success ? 'sv.reparationDuGroupeTient' : 'sv.reparationDuGroupeRatee');
       return { applique: [ligneDeTexte(line)], insert: desDeReparation(
-        step, { kind: 'mer-reparation-du-groupe-duree', tirage: REPARATION.testHours },
-        blessures ? { kind: 'mer-reparation-du-groupe-blessures', tirage: REPARATION.woundsPerTest, label: t('sv.reparationDuGroupeBlessures') } : undefined,
+        step, { kind: 'mer-reparation-du-groupe-duree', tirage: reparation.testHours },
+        blessures ? { kind: 'mer-reparation-du-groupe-blessures', tirage: reparation.woundsPerTest, label: t('sv.reparationDuGroupeBlessures') } : undefined,
       ) };
     },
     'mer-reparation-du-groupe-blessures': (get, set, step) => {
@@ -3462,9 +3463,10 @@ export const TABLES = {
     },
     [TEST_DE_REPARATION_FLUVIALE]: (get, _set, step) => {
       if (!step.result) return;
-      if (!chantierDeLaReparation(get(), step)) return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
+      const s = get();
+      if (!chantierDeLaReparation(s, step, s.catalogue)) return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
       if (!step.result.success) return { applique: [ligneDeTexte(t('sv.reparationDuGroupeRatee'))] };
-      const { permanentRepairWounds, permanentRepairHours } = riverNavigation;
+      const { permanentRepairWounds, permanentRepairHours } = navigationFluviale(s.catalogue);
       return { insert: desDeReparation(
         step, { kind: DUREE_DE_REPARATION_FLUVIALE, tirage: permanentRepairHours },
         { kind: DEGATS_DE_REPARATION_FLUVIALE, tirage: permanentRepairWounds, label: t('fleuve.reparationDegats') },
@@ -3472,7 +3474,7 @@ export const TABLES = {
     },
     [DEGATS_DE_REPARATION_FLUVIALE]: () => {},
     [DUREE_DE_REPARATION_FLUVIALE]: acheverLaReparationFluviale,
-    'mer-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, REPARATION.temporaire.failDamage),
+    'mer-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, reparationMaritime(get().catalogue).temporaire.failDamage),
     /** Dégâts de la réparation temporaire qui cède, à la coque qui a joué le Test, planchés à 0. MDG 13 l.651 ; MSRC 7 l.117 */
     'reparation-temporaire-degats': (get, set, step) => {
       if (!step.de?.result) return;
@@ -3503,13 +3505,14 @@ export const TABLES = {
       const rng = battleRng();
       const total = step.result.sl;
       const dr = total + (sea.lighthouseDR ?? 0);
-      const out = orientationOutcome(dr, !!sea.minorDrift);
+      const cat = get().catalogue;
+      const out = orientationOutcome(dr, !!sea.minorDrift, cat);
       const signal = signalDuPortDArrivee(get);
       const j = [ligneDeTexte(`Orientation (DR ${dr >= 0 ? '+' : ''}${dr}${sea.lighthouseDR && signal ? `, ${libelleDeValeur(signalDuPortSchema, signal)} +${sea.lighthouseDR}` : ''}) : ${out.desc}`)];
       if (out.outcome === 'derive-mineure') patchSea(get, set, { minorDrift: true });
       if (out.rollCourseChange) {
-        const cc = rollCourseChange(rng, out.courseChangeBonus);
-        j.push(ligneDeTexte(t('sv.courseChange', { die: formatDice(deDuChangementDeCap()), roll: cc.roll, side: t(cc.side === 'tribord' ? 'sv.sideTribord' : 'sv.sideBabord'), desc: cc.desc })));
+        const cc = rollCourseChange(rng, out.courseChangeBonus, cat);
+        j.push(ligneDeTexte(t('sv.courseChange', { die: formatDice(deDuChangementDeCap(cat)), roll: cc.roll, side: t(cc.side === 'tribord' ? 'sv.sideTribord' : 'sv.sideBabord'), desc: cc.desc })));
         const plan2 = get().travelPlan!;
         const remaining = plan2.km - plan2.kmDone;
         if (cc.outcome === 'retard') set({ travelPlan: { ...plan2, km: plan2.km + remaining * (cc.delayPct / 100) } });
@@ -3527,8 +3530,9 @@ export const TABLES = {
       if (!step.result) return;
       const success = step.result.success;
       const clocher = signalDuPortDArrivee(get) === 'clocher';
-      const best = partyAssisted(get().party, { skill: { id: 'orientation' } });
-      const dr = success && best ? lighthouseOrientationDR(best.actor, clocher) : 0;
+      const { party, catalogue } = get();
+      const best = partyAssisted(party, { skill: { id: 'orientation' } }, undefined, undefined, catalogue);
+      const dr = success && best ? lighthouseOrientationDR(best.actor, clocher, catalogue) : 0;
       patchSea(get, set, { lighthouseDR: dr });
       // MDG 13 l.335, l.351
       const j = [ligneDeTexte(success
@@ -3636,11 +3640,12 @@ export const TABLES = {
       if (!step.result) return;
       const total = step.result.sl;
       const rng = battleRng();
-      const adj = total + REPARATION.entretienCrewTestDR;
+      const reparation = reparationMaritime(get().catalogue);
+      const adj = total + reparation.entretienCrewTestDR;
       let j: EntreeDuJournal[];
       if (adj >= 1) {
         const hull = get().travelPlan!.vehicle!;
-        const healed = Math.min(hull.wounds.max - hull.wounds.current, tirer(REPARATION.temporaire.woundsPerRepair, rng));
+        const healed = Math.min(hull.wounds.max - hull.wounds.current, tirer(reparation.temporaire.woundsPerRepair, rng));
         healVesselHull(get, set, hull, healed);
         poserLaReparationTemporaire(get, set); // MDG 13 l.651
         // MDG 14 l.122
@@ -3656,7 +3661,7 @@ export const TABLES = {
       if (step.chosen === 'combattre') {
         startChaseBoarding(get, set); // abordage immédiat (rencontre AUTHORÉE de la route)
       } else if (step.chosen === 'soumettre') {
-        const pct = Number(rule('pirate-pillage-pct'));
+        const pct = regle('pirate-pillage-pct', get().catalogue);
         const vessel = get().vessel;
         if (vessel?.cargo?.length) {
           const r = spoilCargoByPct(vessel.cargo, pct);

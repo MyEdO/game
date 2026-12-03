@@ -26,12 +26,13 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { isRation } from '../engine/provisions';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { itemFromTrappingById, itemLabel } from '../engine/items';
 import { resetRule, setRule } from '../engine/policy';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -215,13 +216,15 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     expect(JSON.stringify(zones).includes('Gobelin'), 'les gobelins, hors de vue, ne sont pas nommés').toBe(false);
   });
 
-  it('l’Expérience, l’argent, chaque adversaire vaincu et chaque message ; aucun dépeçage sans créature à dépecer', () => {
+  it('l’Expérience de chaque héros, l’argent, chaque adversaire vaincu et chaque message ; aucun dépeçage sans créature à dépecer', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
-      const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: 30, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
+      const [a, b] = partie.etat().party;
+      const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
       expect(zones['fenetre.corps'], 'en puces ce qui est gagné, puis les vaincus et les messages').toMatchObject([
-        { id: 'victoire/xp', valeur: '+30' }, { id: 'victoire/argent', valeur: '5/–' },
+        { id: `victoire/xp/${a.id}`, libelle: `Expérience — ${nomDe(a)}`, valeur: '+30' }, { id: `victoire/xp/${b.id}`, libelle: `Expérience — ${nomDe(b)}`, valeur: '+45' },
+        { id: 'victoire/argent', valeur: '5/–' },
         { id: 'victoire/vaincu/0', texte: 'Gobelin ×2' }, { id: 'victoire/vaincu/1', texte: 'Chef' }, { id: 'victoire/message/0', texte: 'La foule acclame.' },
       ]);
       const dessines = (z: typeof zones) => [...z['fenetre.gestes'], ...z['fenetre.reglages']].map((g) => g.id);
@@ -424,7 +427,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
   const nuit = (o: { places?: Record<string, boolean>; weather?: string; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
     const anna = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Anna', seed: 11 }), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
     anna.items = [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])];
-    if (o.hemorragique) addCondition(anna, 'hemorragique', 1);
+    if (o.hemorragique) poserEtatAAuteur(anna, 'hemorragique', 1, null);
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
       const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: o.weather } } : {}) } as Partial<Jeu> });

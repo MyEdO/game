@@ -1059,17 +1059,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 100
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 100
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 10
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 2400
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
@@ -1286,7 +1299,7 @@
     "scene": {
      "id": "barge-du-sel-quai"
     },
-    "icon": "scenario/port"
+    "motif": "lieu/port"
    },
    {
     "id": "ilot-du-sel",
@@ -1298,7 +1311,7 @@
     "scene": {
      "id": "barge-du-sel-ilot"
     },
-    "icon": "scenario/port",
+    "motif": "lieu/port",
     "when": {
      "kind": "flag",
      "expr": "sel-cap-donne"

@@ -32,7 +32,7 @@ const rate = { roll: 88, target: T, sl: -4, success: false }; // jet RATÉ gén�
 const rateTR = { ...rate, isDouble: true };
 const atkDetail: RollBreakdown = { label: 'Corps à corps', difficulty: 'intermediaire', base: T, modifier: 0, target: T, roll: 88, success: false, sl: -4 };
 /** Incantation ENNEMIE figée (l'« attaquant » des Tests opposés Contre-sort / Opposition). */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false };
 const atkResult = {
   hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
   defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail,
@@ -78,7 +78,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: (s) => ({ roll: P<{ def: { roll: number } }>(s, 'pendingDefense').def.roll, success: P<{ def: { success: boolean } }>(s, 'pendingDefense').def.success }),
   },
   incantation: {
-    state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false, log: ligneDeTexte('') } } },
+    state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingCast').result.roll, success: P<{ result: { cast: boolean } }>(s, 'pendingCast').result.cast }),
   },
   // Contre-sort / Opposition : le jet d'incantation ENNEMI est FIGÉ dans `pendingCast` — les deux
@@ -179,7 +179,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
   battement: { state: { pendingBattement: { attackerId: 'H', targetId: 'E', result: rateTR } }, read: resultRead('pendingBattement') },
   focalisation: {
-    state: { pendingFocus: { casterId: 'H', spellId: 'drain', result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: T, sl: -4, log: ligneDeTexte('') } } },
+    state: { pendingFocus: { casterId: 'H', spellId: 'drain', result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: T, sl: -4 } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingFocus').result.roll, success: P<{ result: { dr: number } }>(s, 'pendingFocus').result.dr > 0 }),
   },
   course: {

@@ -28,7 +28,7 @@ import { findTavernGameById } from '../engine/tavernGame';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { effectiveTarget } from './rollSeam';
 import { testValue } from '../engine/skills';
-import { addCondition, COND } from '../engine/conditions';
+import { COND, poserEtatAAuteur } from '../engine/conditions';
 import { closeSequenceRound, sequenceAbandonEtatOf } from './sequenceCore';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -466,7 +466,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     const cat = get().catalogue;
     const jeux = collectionDuCatalogue('tavernGames', cat).map((g) =>
       g.id === 'cerevis' ? { ...g, scoreUnit: 'marques', scoreUnitSingular: 'marque' } : g);
-    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, { regles: cat.regles }));
+    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, cat.composition));
     const a = seul();
     banc.setState({ sequence: partie(a.id, { tour: CEREVIS.combined!.tours! }, { joueur: 1, adversaire: 3 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
@@ -475,7 +475,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
 
   it('un joueur SOUS LA TABLE arrête la partie avant terme (l.88)', () => {
     const a = seul();
-    addCondition(a, COND.inconscient);
+    poserEtatAAuteur(a, COND.inconscient, 1, null);
     banc.setState({ party: [a], sequence: partie(a.id, { tour: 1 }, { joueur: 0, adversaire: 1 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
     expect(get().journal.some((l) => texteDe(l).includes('sous la table'))).toBe(true);

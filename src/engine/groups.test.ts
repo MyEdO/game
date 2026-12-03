@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, racesDe, selonLOrdreDesGroupes } from './groups';
+import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import type { Combatant } from './types';
-import { addCondition, removeCondition } from './conditions';
+import { removeCondition, poserEtatAAuteur } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import {
   creatures,
@@ -30,6 +30,8 @@ import { schema as groupsSchema } from '../data/schemas/defs/groups';
 import groupsJson from '../data/groups.json';
 import { ciblePsy } from './psych/ciblage';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { brancherLeCatalogue } from './policy';
 import { bibliothequeAvecLaConfrerie, CONFRERIE, GROUPE_DE_LA_CONFRERIE, LIGUE } from './factionsDeTest.testkit';
@@ -318,6 +320,19 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
     expect(groupesDe({ talents: [{ talentId: talentSansGroupe!.id }] })).toEqual([]);
   });
 
+  it('un Trait octroie un Talent dont les Groupes sont lus dans le même catalogue', () => {
+    const origine = catalogueDuProcessus();
+    const vol = entreeDe('traits', 'vol', origine)!;
+    const octroi = entreeDe('traits', 'marque-de-khorne', origine)!.passive!.find((op) => op.op === 'grantTalent')!;
+    const talent = entreeDe('talents', octroi.talent.id, origine)!;
+    const grantGroups = talentAGroupes!.grantGroups;
+    const cat = catalogueDeTest({
+      'traits.json': [{ ...vol, passive: [octroi] }],
+      'talents.json': [{ ...talent, grantGroups }],
+    });
+    expect(groupesDe({ traits: [{ id: vol.id }] }, cat)).toEqual(grantGroups);
+  });
+
   it('la spécialisation d’un Talent qui nomme un Domaine porteur accorde ses Groupes ; sans spécialisation, aucun', () => {
     expect(groupesDe({ talents: [{ talentId: talentDuDomaine!.id, spec: domaine!.id }] })).toEqual(expect.arrayContaining(domaine!.grantGroups!));
     expect(groupesDe({ talents: [{ talentId: talentDuDomaine!.id }] })).not.toEqual(expect.arrayContaining(domaine!.grantGroups!));
@@ -340,7 +355,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
 
   it('un État porté accorde ses Groupes ; retiré, plus rien', () => {
     const c = combattantDeTest();
-    addCondition(c, etat!.id);
+    poserEtatAAuteur(c, etat!.id, 1, null);
     expect(groupesDe(c)).toEqual(etat!.grantGroups);
     removeCondition(c, etat!.id, 99, []);
     expect(groupesDe(c)).toEqual([]);
@@ -356,7 +371,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
     const source = combattantDeTest({ id: 'source' });
     expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual([]);
     expect(targetedTrigger(vise, [sourceCombattant(source)])).toBeNull();
-    addCondition(source, etat!.id);
+    poserEtatAAuteur(source, etat!.id, 1, null);
     const lieu = { genre: 'etiquette', id: 'scene', label: 'Scène', groups: [groupe] } as const;
     expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual(targetCausedSourcesFor(effraye, lieu));
     expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).not.toEqual([]);
@@ -385,6 +400,27 @@ describe('un membre porte les Groupes de sa faction, lus au catalogue de la part
     expect(groupesPercus(membre)).toContain(GROUPE_DE_LA_CONFRERIE);
     expect(groupesDe(combattantDeTest({ id: 'ligueur', faction: LIGUE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
     expect(groupesDe(combattantDeTest({ id: 'passant' }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+  });
+
+  describe('le lecteur de faction posé (`poserLeLecteurDeFaction`) dit de quelle faction le porteur est membre (#5474)', () => {
+    afterEach(() => poserLeLecteurDeFaction(undefined));
+
+    it('posé, les Groupes effectifs et perçus suivent la faction qu’il rend, non celle du porteur', () => {
+      poserLeLecteurDeFaction((c) => (c.id === 'ligueur' ? CONFRERIE : c.faction));
+      const ligueur = combattantDeTest({ id: 'ligueur', faction: LIGUE });
+      expect(groupesDe(ligueur)).toContain(GROUPE_DE_LA_CONFRERIE);
+      expect(groupesPercus(ligueur)).toContain(GROUPE_DE_LA_CONFRERIE);
+      poserLeLecteurDeFaction(() => undefined);
+      expect(groupesDe(combattantDeTest({ id: 'frere', faction: CONFRERIE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+    });
+
+    it('la pose rend le lecteur précédent ; retiré, la faction du porteur revient', () => {
+      const lecteur = () => CONFRERIE;
+      expect(poserLeLecteurDeFaction(lecteur)).toBeUndefined();
+      expect(poserLeLecteurDeFaction(undefined)).toBe(lecteur);
+      expect(groupesDe(combattantDeTest({ id: 'ligueur', faction: LIGUE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+      expect(groupesDe(combattantDeTest({ id: 'frere', faction: CONFRERIE }))).toContain(GROUPE_DE_LA_CONFRERIE);
+    });
   });
 
   it('la Haine du Groupe de la confrérie se déclenche face à un membre, pas face au passant', () => {

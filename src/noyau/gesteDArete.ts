@@ -23,6 +23,7 @@ import { garanti } from '../lib/garanti';
 import { mobileDuTour, type RefusDuTour } from './combatFlow';
 import { isMount, isRider, movementRemaining } from './mount';
 import { findActionById } from '../data';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import type { PendingFall, TombantParticipant } from './pendings';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import { jouerFlowEntier, applyEffects, ouvrirChute, effectTargets, openSkillTest } from './combatEffects';
@@ -39,7 +40,6 @@ import { planClimb } from './monde/climbMove';
 import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
 import { climbMovementCost } from '../engine/movement';
 import { ev } from './combatLog';
-import { rule } from '../engine/policy';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Get, Set } from './flowTypes';
@@ -205,7 +205,7 @@ function settleFall(get: Get, set: Set, p: PendingFall): void {
 }
 
 /** Les TOMBANTS d'une chute volontaire : combat = l'actif seul ; exploration = le groupe
- *  (`effectTargets('party')`), l'initiateur en tête. */
+ *  (`effectTargets(s, 'groupe')`), l'initiateur en tête. */
 function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant): Combatant[] {
   if (battle) return [initiateur];
   const groupe = effectTargets(get(), 'groupe');
@@ -238,20 +238,21 @@ type CorpsDuFranchissement = (get: Get, set: Set, verdict: GesteOuvert, from: Pt
 const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchissement>> = {
   escalade: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
+    const cat = get().catalogue;
     // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
-    const hasGrimpeur = effectiveTalents(mover).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
-    const autoClimb = !!battle && hasAutoClimb(mover.traits);
+    const hasGrimpeur = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
+    const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
     const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(battle, mover, appui) : undefined;
-    const plan = planClimb(scene, from, to, hasGrimpeur, battle ? mover.id : undefined, autoClimb, appuiAdmissible);
+    const plan = planClimb(scene, from, to, hasGrimpeur, { fallerId: battle ? mover.id : undefined, autoSucceed: autoClimb, appuiAdmissible }, cat);
     if (!plan) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
     if (plan.kind === 'impossible') return void refuserGeste(get, set, t('climb.tooHard', { name: nomDe(mover) }));
     if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, t('climb.sommetInaccessible', { name: nomDe(mover) }));
     if (battle) {
       const metres = metresDEscalade(scene, from, to);
       // LDB 85 l.162 · LDB 15 l.55
-      const cost = hasClimbFullSpeed(mover.traits) ? 1 : climbMovementCost(metres, sceneMetresPerTile(scene));
+      const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : climbMovementCost(metres, sceneMetresPerTile(scene));
       if (movementRemaining(battle, mover) < cost) return void refuserGeste(get, set, t('climb.mouvementInsuffisant', { name: nomDe(mover), cout: cost }));
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, t('climb.actionDejaPrise', { name: nomDe(mover) }));
       if (arriveeOccupee(battle, mover, to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
@@ -277,6 +278,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
    *  vérifié ici (le pas, l'allège) et à la déclaration (la suspension, `refusDeLaSuspension`). */
   chute: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
+    const cat = get().catalogue;
     const plan = planFranchissement(scene, from, to);
     if (plan.kind !== 'fall') throw new Error(`franchirLArete : l'arête de chute ne planifie pas de chute (${plan.kind})`);
     if (battle && arriveeOccupee(battle, mover, plan.to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
@@ -286,10 +288,10 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const tombants = tombantsDe(get, battle, mover);
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 01 l.231, LDB 15 l.82).
     const nonDebout = tombants.find((c) => !estDebout(c));
-    if (nonDebout && rule('chute-tombant-non-debout') !== 'chute-pleine') return void refuserGeste(get, set, t('fall.refus.nonDebout', { name: nomDe(nonDebout) }));
+    if (nonDebout && regle('chute-tombant-non-debout', cat) !== 'chute-pleine') return void refuserGeste(get, set, t('fall.refus.nonDebout', { name: nomDe(nonDebout) }));
     set({
       pendingFall: {
-        test: testDeRegle('chute', 'tenter'),
+        test: testDeRegle('chute', 'tenter', cat),
         to: plan.to, metres: plan.metres, initiateurId: mover.id,
         ...(plan.suspendu !== undefined ? { suspendu: plan.suspendu } : {}),
         ...(plan.allege !== undefined ? { allege: plan.allege } : {}),

@@ -60,7 +60,7 @@ De nos jours, le port d'attache de la Deuxième Flotte est celui de Dietershafen
 
 **Tour Andel :** un fort marin isolé situé à un peu plus d'un mille au nord-est de Dietershafen. Les fondations de la tour reposent directement sur le fond marin. L'édifice est ancien et son escalier le plus bas plonge dans des salles inondées abandonnées depuis des lustres.
 
-Une série de feux de signal côtiers servent à avertir le pays en cas d'invasion ou d'arrivée de pillards. En théorie, ils forment une chaîne ininterrompue entre Salzenmund et tout le rivage du Nordland, chacun visible par ses voisins quand il est allumé. Mais cette chaîne a des maillons faibles. Certains villageois négligent leur tâche et des patrouilleurs routiers corrompus acceptent des pots-devin pour ne pas déclencher leur feu.
+Une série de feux de signal côtiers servent à avertir le pays en cas d'invasion ou d'arrivée de pillards. En théorie, ils forment une chaîne ininterrompue entre Salzenmund et tout le rivage du Nordland, chacun visible par ses voisins quand il est allumé. Mais cette chaîne a des maillons faibles. Certains villageois négligent leur tâche et des patrouilleurs routiers corrompus acceptent des pots-de-vin pour ne pas déclencher leur feu.
 
 # **TRADITIONS**
 
@@ -179,7 +179,7 @@ La lumière de la Lanterne de Manann porte aussi loin que celle de tout autre ph
 
 Les marins qui veulent dépenser leur argent durement gagné pour faire la fête vont être déçus au Béhémoth. Son enseigne est une baleine à une corne gravée sur le bois, accrochée dans une ruelle étroite et escarpée de la Ville Neuve. Le plafond est bas, la grande salle à peine éclairée par des bougies et la conversation sérieuse. Tard dans la nuit, les clients un peu ivres peuvent se mettre à chanter, mais ce sont alors des complaintes de marins tristes pleurant ceux perdus en mer et non des chansons paillardes.
 
-La clientèle du Béhémoth prend son métier très au sérieux, et ce, que les équipages de repos à terre viennent d'un navire de guerre ou d'un vaisseau marchand. Les marins se réunissent pour discuter de questions nautiques et partager de longues histoires dont les informations aident à savoir quoi craindre quand ils retournent en mer. C'est-à-dire quand le maître de quart de leur bateau entre dans la taverne pour ramener ses hommes à bord. Si un groupe de Personnages visite la taverne, il peut faire connaissance avec des équipages et des capitaines de vaisseaux et peutêtre trouver un mentor pour lui apprendre la navigation.
+La clientèle du Béhémoth prend son métier très au sérieux, et ce, que les équipages de repos à terre viennent d'un navire de guerre ou d'un vaisseau marchand. Les marins se réunissent pour discuter de questions nautiques et partager de longues histoires dont les informations aident à savoir quoi craindre quand ils retournent en mer. C'est-à-dire quand le maître de quart de leur bateau entre dans la taverne pour ramener ses hommes à bord. Si un groupe de Personnages visite la taverne, il peut faire connaissance avec des équipages et des capitaines de vaisseaux et peut-être trouver un mentor pour lui apprendre la navigation.
 
 Le Béhémoth est le casernement non officiel des Diables des Mers, un régiment côtier de l'armée du Nordland parrainé par les Köhler. À l'insu des autorités, le capitaine Siegfried Schmidt vient boire ici et recrute discrètement pour ses Renégats, un escadron de poings de fer qu'il a volés à la Marine.
 

@@ -70,7 +70,7 @@ Les maisons du quartier ont soit un seul, soit deux étages. Celles à un seul �
 
 Un Test d'**Escalade Complexe (-10)** suffit pour atteindre le sommet d'une maison à un seul étage, tandis qu'un Test d'**Escalade Difficile (-20)** est nécessaire pour une habitation à deux étages. Cette difficulté peut être abaissée si les Personnages possèdent l'équipement ou les Talents adéquats, comme une bonne longueur de corde et un grappin ou le Talent Grimpeur.
 
-Les Personnages pourront escalader les coins de la plupart des maisons en s'accrochant aux gouttières branlantes, qui leur offrent assez de prises pour qu'ils tentent leur chance. Concernant la façade et les côtés des habitations, qui sont lisses, le Talent Grimpeur est nécessaire pour réaliser un Test d'Escalade (en appliquant les modificateurs mentionnés cidessus).
+Les Personnages pourront escalader les coins de la plupart des maisons en s'accrochant aux gouttières branlantes, qui leur offrent assez de prises pour qu'ils tentent leur chance. Concernant la façade et les côtés des habitations, qui sont lisses, le Talent Grimpeur est nécessaire pour réaliser un Test d'Escalade (en appliquant les modificateurs mentionnés ci-dessus).
 
 Pour franchir les clôtures séparant les jardins des maisons, les Personnages doivent effectuer un Test d'**Escalade Intermédiaire (+0)**.
 

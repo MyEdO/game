@@ -10,6 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { creerBancLint, selectionnerMessages } from '../../scripts/guards/lib/lint.testkit.mjs';
+import { marquesDOrigine } from '../../scripts/guards/lib/marques.mjs';
 import { virtualProgram, libererSessions } from '../../scripts/guards/lib/tsProgram.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -27,6 +28,14 @@ async function messagesDeVerrou(code: string): Promise<string[]> {
 }
 
 const ENTETE = "import type { BuiltCascadeStep } from '../noyau/stepBrand';\ndeclare const o: unknown;\n";
+
+/** TOUTE marque d'origine déclarée (#5509) est murée : la liste du mur se dérive des déclarations (`marques.mjs`). */
+describe('#5509 — le mur `murs/marques` couvre chaque marque d’origine déclarée', () => {
+  it.each(marquesDOrigine())('`o as %s` est refusé', async (marque) => {
+    const [res] = await eslint.lintText(`declare const o: unknown;\nexport const a = o as ${marque};\n`, { filePath: SOUS_LA_REGLE });
+    expect(selectionnerMessages(res, (m) => m.ruleId === 'murs/marques')).toHaveLength(1);
+  });
+});
 
 describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
   it('`x as BuiltCascadeStep` — la forme directe', async () => {
@@ -116,7 +125,7 @@ describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
 
   it('`noyau/persistance/save.ts` ne contient aucun cast de marque ni directive d’exemption, et ne rend aucune erreur de lint', async () => {
     const reel = readFileSync('src/noyau/persistance/save.ts', 'utf8');
-    expect(reel, 'aucun cast de marque dans ce fichier').not.toMatch(/as\s+Built(CascadeStep|RollRow)/);
+    expect(reel, 'aucun cast de marque dans ce fichier').not.toMatch(/as\s+BuiltCascadeStep/);
     expect(reel, 'aucune directive qui l’exempte').not.toMatch(/murs\/(marques|conteneur)/);
     const [res] = await eslint.lintFiles(['src/noyau/persistance/save.ts']);
     expect(selectionnerMessages(res, (m) => MURS_DE_MARQUE.has(m.ruleId ?? ''))).toHaveLength(0);

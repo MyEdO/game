@@ -1,5 +1,5 @@
-import { flowStakeRef } from '../../data';
-import { rule } from '../../engine/policy';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../../i18n';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -18,15 +18,6 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { rayonEnCases } from './vision';
 import type { RoomFocus } from './rooms';
 
-/**
- * DÉCOUVERTE d'une porte secrète — `EDO 08 l.404`, `LDB 09 l.399`, `LDB 12 l.189` ; arbitrage utilisateur
- * #700 (2026-09-29, commentaires 5896287794 et 5896407205) : « Les deux » déclencheurs, « Une seule
- * (Recommandé) — Un échec est définitif pour cette porte », « Exploration seulement (Recommandé) ».
- * UNE définition par porte (`testDePorteSecrete`), jouée par ses déclencheurs : à l'APPROCHE, un Trigger
- * de zone DÉRIVÉ de l'arête (`triggersDePortesSecretes`), lu par `checkTriggers` via `triggersEnJeu` ; en
- * FOUILLANT la pièce (`fouilleDeLaPiece`), joué par le verbe `fouillerLaPiece` (`noyau/interactionsDExploration.ts`).
- */
-
 /** Un déclencheur EN JEU : authoré (`Trigger`) ou dérivé d'une porte secrète, dont le Flow JOUABLE porte un
  *  Test d'enjeu de catalogue (`testDePorteSecrete`). Même patron d'élargissement que `Layer` (`./scene`). */
 export type TriggerEnJeu = Omit<Trigger, 'flow'> & { flow: Flow };
@@ -36,10 +27,8 @@ export function porteADecouvrir(scene: Pick<Scene, 'flags'>, seg: WallSeg): bool
   return porteMasquee(scene, seg) && !porteTentee(scene, seg);
 }
 
-/** Le Flow de découverte d'une porte secrète : la marque « tentée » (PREMIÈRE étape, posée avant le dé),
- *  puis le Test de Perception à la difficulté de la porte (meilleur PJ + Soutien, `openSkillTest`).
- *  Réussite = porte révélée + ligne de journal ; échec = rien. Refuse une arête sans porte secrète. */
-export function testDePorteSecrete(seg: WallSeg): Flow {
+/** EDO 08 l.404 · LDB 09 l.399 · LDB 12 l.189 · #700 */
+export function testDePorteSecrete(seg: WallSeg, cat: Catalogue): Flow {
   const secret = secretAuteur(seg);
   if (!secret) throw new Error(`testDePorteSecrete : l'arête (${seg.x},${seg.y},${seg.side}) ne porte pas de porte secrète`);
   const arete = { type: 'setDoor', x: seg.x, y: seg.y, side: seg.side, z: seg.z ?? 0 } as const;
@@ -48,7 +37,7 @@ export function testDePorteSecrete(seg: WallSeg): Flow {
     etapes: [
       { kind: 'effet', effet: { ...arete, attempted: true } as Effect },
       testFlow<Effect>(
-        { skill: { id: 'perception' }, difficulty: secret.difficulty, label: t('eff.porteSecreteTest'), stake: flowStakeRef('perception-detecter') },
+        { skill: { id: 'perception' }, difficulty: secret.difficulty, label: t('eff.porteSecreteTest'), stake: stakeRef('flux', 'perception-detecter', undefined, cat) },
         flowFromEffects([{ ...arete, revealed: true }, { type: 'journal', desc: t('eff.porteSecreteTrouvee') }] as Effect[]),
         EMPTY_FLOW,
       ),
@@ -58,8 +47,8 @@ export function testDePorteSecrete(seg: WallSeg): Flow {
 
 /** Profondeur (en cases) de la zone d'approche : `porte-secrete-rayon-m` (maison) converti par l'échelle
  *  de la scène (`rayonEnCases`), arrondi à l'inférieur, au minimum 1 — la case qui borde l'arête. */
-export function profondeurDApproche(scene: Pick<Scene, 'metresPerTile'>): number {
-  return Math.max(1, Math.floor(rayonEnCases(rule('porte-secrete-rayon-m') as number, sceneMetresPerTile(scene))));
+export function profondeurDApproche(scene: Pick<Scene, 'metresPerTile'>, cat: Catalogue): number {
+  return Math.max(1, Math.floor(rayonEnCases(regle('porte-secrete-rayon-m', cat), sceneMetresPerTile(scene))));
 }
 
 /** Rectangle des cases de la face `face` à ≤ `n` cases de l'arête (Chebyshev depuis la case qui la
@@ -83,26 +72,26 @@ export function idDeTriggerDePorte(scene: Pick<Scene, 'id'>, seg: WallSeg): stri
  *  la face découvrable est VUE par le groupe (`casesVues`, clés `"x,y,z"` de la vision canonique
  *  `computeStateVisible` — lumière, fumée, murs). `casesVues` n'est évalué que si une porte est à
  *  découvrir. Aucun `once` : la marque « tentée » de `testDePorteSecrete` retire la porte. PUR. */
-export function triggersDePortesSecretes(scene: Scene, casesVues: () => ReadonlySet<string>): TriggerEnJeu[] {
+export function triggersDePortesSecretes(scene: Scene, casesVues: () => ReadonlySet<string>, cat: Catalogue): TriggerEnJeu[] {
   const portes = (scene.walls ?? []).filter((w) => porteADecouvrir(scene, w));
   if (!portes.length) return [];
   const vues = casesVues();
-  const n = profondeurDApproche(scene);
+  const n = profondeurDApproche(scene, cat);
   const out: TriggerEnJeu[] = [];
   for (const seg of portes) {
     const face = secretAuteur(seg)!.face;
     const rect = rectDApproche(seg, face, n);
     if (!rect) continue;
     if (!casesDeFace(seg, face).some((c) => vues.has(`${c.x},${c.y},${rect.z}`))) continue;
-    out.push({ id: idDeTriggerDePorte(scene, seg), rect, flow: testDePorteSecrete(seg) });
+    out.push({ id: idDeTriggerDePorte(scene, seg), rect, flow: testDePorteSecrete(seg, cat) });
   }
   return out;
 }
 
 /** Les Triggers EN JEU d'une scène : authorés (`scene.triggers`) puis dérivés des portes secrètes.
  *  Seul lecteur runtime : `checkTriggers`. Un dérivé ne se dessine jamais. */
-export function triggersEnJeu(scene: Scene, casesVues: () => ReadonlySet<string>): TriggerEnJeu[] {
-  const derives = triggersDePortesSecretes(scene, casesVues);
+export function triggersEnJeu(scene: Scene, casesVues: () => ReadonlySet<string>, cat: Catalogue): TriggerEnJeu[] {
+  const derives = triggersDePortesSecretes(scene, casesVues, cat);
   return derives.length ? [...scene.triggers, ...derives] : scene.triggers;
 }
 
@@ -116,7 +105,7 @@ export function portesDeLaPiece(scene: Scene, piece: RoomFocus): WallSeg[] {
 
 /** Le Flow du geste « Fouiller la pièce » : la découverte (`testDePorteSecrete`) de chaque porte visée,
  *  en UNE séquence — chacune sa difficulté. Aucune porte visée : le Flow VIDE. */
-export function fouilleDeLaPiece(scene: Scene, piece: RoomFocus): Flow {
+export function fouilleDeLaPiece(scene: Scene, piece: RoomFocus, cat: Catalogue): Flow {
   const portes = portesDeLaPiece(scene, piece);
-  return portes.length ? { kind: 'sequence', etapes: portes.map(testDePorteSecrete) } : EMPTY_FLOW;
+  return portes.length ? { kind: 'sequence', etapes: portes.map((porte) => testDePorteSecrete(porte, cat)) } : EMPTY_FLOW;
 }

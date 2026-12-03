@@ -22,7 +22,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 
 /** Joue la MÉCANIQUE d'un résultat d'Ivresse (`drunkOps`) — reproduit `case 'intoxicate'` d'`applyOps`
  *  (`effectId:'ivresse'` marque les ActiveEffect posés, retirés en bloc par `soberUpDissipate`). */
-const applyDrunkOps = (c: Combatant, ops: import('./ops').GameOp[] | undefined) => applyOps(c, ops ?? [], { idNeuf: idsDeTest, rng: desDuTest, effectId: 'ivresse' });
+const applyDrunkOps = (c: Combatant, ops: import('./ops').GameOp[] | undefined) => applyOps(c, ops ?? [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, effectId: 'ivresse' });
 
 function hero(E = 30): Combatant {
   return blessuresSurLeProfil({
@@ -98,7 +98,7 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
     applyAlcoholTest(c, false, 2, d10fixed(7));
     const r = applyAlcoholTest(c, false, 2, d10fixed(7));
     applyDrunkOps(c, r.drunkOps);
-    // Cible = id de Groupe `tout` (wildcard « n'importe qui », groupMatch engine/groups.ts:155).
+    // Cible = id de Groupe `tout` (wildcard « n'importe qui », groupMatch engine/groups.ts:171).
     expect(c.psychTraits?.some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('tout'))).toBe(true);
   });
 

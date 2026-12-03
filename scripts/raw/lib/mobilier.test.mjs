@@ -2,7 +2,8 @@
 // les trois familles de sites (onglet seul, folios de tête, onglet mot), l'exclusion des en-têtes de PROFIL et des numéros de CHAPITRE, le retrait d'un jeton.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chiffresDes, exempter, exemptionsFausses, fenetreDe, sansJeton, sitesDeMobilier, sitesDuFichier } from './mobilier.mjs'
+import { chiffresDes, fenetreDe, sansJeton, sitesDeMobilier, sitesDuFichier } from './mobilier.mjs'
+import { exempter, exemptionsFausses } from '../../guards/lib/exemptionsAuSite.mjs'
 
 const ONGLETS = [{ chiffre: 'I', pages: [3, 7] }, { chiffre: 'II', pages: [23, 41] }, { chiffre: 'III', pages: [43, 107] }]
 

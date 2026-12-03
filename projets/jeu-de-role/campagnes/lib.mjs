@@ -12,7 +12,7 @@
  * l'architecture, les murs, les couches et les rencontres passent par ce contrat. L'auteur écrit des IDS ; ce fichier ne fait
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
-import { buildScene, documentDeProjet, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
+import { buildScene, documentDeProjet, effetDArgentDuGroupe, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
 import { especeDApparenceSchema, messageDEspeceInconnue, messageDeTenueInconnue, tenueFermeeSchema } from '../../../src/data/schemas/grammaire/valeurs.ts';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue.ts';
@@ -26,7 +26,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 // catalogue). Les pickers de l'éditeur/Compendium aident à trouver l'id à la saisie.
 
 /** Le catalogue de l'outil, hors de toute partie : la bibliothèque vivante sans règle maison (`composerLeJeu`). */
-const CATALOGUE = () => composerLeJeu({});
+const CATALOGUE = () => composerLeJeu({ regles: {} });
 
 /** Corps d'entité, chacun dans son catalogue : `creature` (bestiaire), `vehicule` (coque, `vehicles.json`, MDG 13),
  *  posés en `enemies[]` terse comme en `entities`. Valide → passe ; inconnu → throw (chercher au Compendium). */
@@ -261,10 +261,10 @@ export function fightTrigger(encounter, rect, extra = {}) {
  *  complète ~31 CO ; les bourses montent donc de quelques pa (échauffement) à ~10 co (dragon) —
  *  l'équipement lourd se GAGNE sur toute l'échelle, pas au premier combat. XP : ~100 → 450 par
  *  zone (progression de carrière sentie à CHAQUE victoire, pas tous les 3 combats). */
-export function zoneVictory(n, { money, xp, journal, extra = [] }) {
+export function zoneVictory(n, { money, px, journal, extra = [] }) {
   return flowOf([
-    { type: 'giveMoney', montant: { ...money } },
-    { type: 'giveXp', amount: xp },
+    effetDArgentDuGroupe(money),
+    { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: px }] },
     { type: 'setFlag', flag: `zone${n}_clear` },
     { type: 'journal', desc: journal },
     ...extra,

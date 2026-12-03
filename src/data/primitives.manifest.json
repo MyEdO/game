@@ -164,19 +164,19 @@
   {
     "id": "actorIn",
     "type": "primitives.manifest",
-    "label": "actorIn/acteursEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
+    "label": "actorIn/acteursEnJeu/groupeEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
     "fichier": "src/noyau/monde/combatants.ts",
-    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report les héros placés (groupe et réserves des compagnies) et la file hors d'eux, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; écriture par id dans le groupe, les réserves des compagnies ET la file de combat",
-    "perimetre": "toute résolution d'acteur ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860, #5251, #5252)",
+    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report les héros placés (groupe et réserves des compagnies) et la file hors d'eux, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; le groupe engagé (`party`) lu parmi eux, jamais une réserve ni l'adversaire ; écriture par id dans le groupe, les réserves des compagnies ET la file de combat",
+    "perimetre": "toute résolution d'acteur ; tout « groupe » d'un Effet ou d'un Test de scène ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860, #5204, #5251, #5252)",
     "verrou": "in-battle-find-guard.test.ts"
   },
   {
     "id": "herosPlaces",
     "type": "primitives.manifest",
-    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId",
+    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
     "fichier": "src/noyau/compagnies.ts",
-    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie ; héros qu'un verbe hors scène désigne",
-    "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve (#5251, #5252)",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
+    "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve ; toute lecture de l'appartenance à une faction ; toute écriture d'une compagnie par id (#5251, #5252, #5474)",
     "verrou": "compagnies.hors-store.test.ts"
   },
   {
@@ -198,6 +198,33 @@
     "verrou": "couture-de-retour.hors-store.test.ts"
   },
   {
+    "id": "crediterLesPx",
+    "type": "primitives.manifest",
+    "label": "crediterLesPx",
+    "fichier": "src/noyau/partyFlow.ts",
+    "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par héros crédité",
+    "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions de fin de séance (#4907)",
+    "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
+  },
+  {
+    "id": "referentAuGroupe",
+    "type": "primitives.manifest",
+    "label": "referentAuGroupe",
+    "fichier": "src/noyau/compagnies.ts",
+    "concept": "référent d'un crédit de PX : celui du membre, ses mises hors de combat comptées sur le groupe engagé (CRB 076 l.127)",
+    "perimetre": "montant de l'op du monde `px`, résolu par `crediterLesPx` sur chaque patron (#5204)",
+    "verrou": "hommes-de-main.hors-store.test.ts"
+  },
+  {
+    "id": "nombreDeMisHorsDeCombat",
+    "type": "primitives.manifest",
+    "label": "nombreDeMisHorsDeCombat",
+    "fichier": "src/engine/formule.ts",
+    "concept": "nombre de combattants distincts que des auteurs ont mis hors de combat dans leur dernière rencontre, une victime seule si elle est nommée",
+    "perimetre": "terme de formule `misHorsDeCombat`, d'un combattant (`caracDuCombattant`) ou du groupe engagé (`referentAuGroupe`) (#5347, #5204)",
+    "verrou": "hommes-de-main.hors-store.test.ts ; mises-hors-de-combat.hors-store.test.ts"
+  },
+  {
     "id": "simulerAchatsDeProgression",
     "type": "primitives.manifest",
     "label": "simulerAchatsDeProgression",
@@ -209,11 +236,11 @@
   {
     "id": "planDuNiveau",
     "type": "primitives.manifest",
-    "label": "planDuNiveau/porterAuNiveau",
+    "label": "planDuNiveau/porterAuNiveau/porterParLeBudget/suivreLePlan/planDe/pasDuPlan/equipementDuPlan/equipementManquant/objetsManquants/equiperDuPlan/rangDansLePlan/offreDAchat/offreDuPas/talentDeLaVue",
     "fichier": "src/noyau/monde/planDuNiveau.ts",
-    "concept": "plan conseillé d'un niveau de carrière (Talent du niveau, Augmentations qui le complètent, niveau suivant) et progression pure d'un héros jusqu'au niveau N : PX du plan crédités puis dépensés, passage par la résolution de `changerDeCarriere`",
-    "perimetre": "entrée d'un héros au niveau N (`herosDeLEngagement`), plan conseillé et recrues du roguelite",
-    "verrou": "src/noyau/creation/entree-au-niveau.hors-store.test.ts"
+    "concept": "plan conseillé d'un niveau de carrière sous la sélection du jeu (`SelectionDuJeu`) : les pas du plan de carrière de l'archétype (`planDe`, `plans-de-carriere.json`, lus par `pasDuPlan` avec leur niveau et leur cible ; son équipement, objets du catalogue par niveau dans l'ordre d'achat, lu par la seule `equipementDuPlan` ; l'équipement attendu au niveau courant, moins chaque objet qu'un objet plus tardif du plan remplace par `equipConflicts` ; celui qui manque au héros, une possession comptant pour l'objet qu'elle couvre par `couvre`, l'armure d'une pièce pour toute pièce dont la bande (`bandeDe`), et pour toute armure d'une pièce, de PA au plus égaux aux siens, `equipementManquant`, relu après chaque objet obtenu par `objetsManquants`, qu'énumèrent `equiperDuPlan` (qui rend le héros et les objets remis), `porterParLeBudget`, `suivreLePlan` et l'aperçu d'un jeu) jusqu'au niveau courant, puis, sous une exigence de niveau, le Talent du niveau et les Augmentations qui le complètent, départagées par la sélection, puis par les points, puis par `rangDansLePlan`, seul accès au rang, puis le niveau suivant ; progression pure d'un héros jusqu'au niveau N (`porterAuNiveau` : niveau après niveau, PX du plan crédités puis dépensés, passage par la résolution de `changerDeCarriere`, puis, au-delà du niveau 1, une fois au niveau atteint, l'équipement que le plan y attend et qui manque remis et porté par `equiperDuPlan`) ou par un budget de PX et d'argent (`porterParLeBudget` : objets payés de la Bourse au prix `prixDAchat` jusqu'au premier trop cher, puis étape entière par étape, reliquat de PX sous le coût de la suivante, reliquat d'argent en Bourse) ; exécuteur du plan dans une partie (`suivreLePlan`) par le canal d'achat de l'appelant, objets manquants relus après chaque achat, l'objet hors sélection sauté, puis pas de PX puis niveau suivant, recommencé au niveau atteint, dont le premier objet refusé clôt les achats d'objets et le premier refus de PX arrête tout ; offre d'un achat (`offreDAchat`, `AchatAuNoyau`, l'achat d'un objet relevant du canal), du pas d'une Caractéristique ou d'une Compétence de carrière (`offreDuPas`) et d'un Talent dans la vue (`talentDeLaVue`)",
+    "perimetre": "entrée d'un héros au niveau N (`herosDeLEngagement`), plan conseillé, achats et recrues du roguelite",
+    "verrou": "src/noyau/creation/entree-au-niveau.hors-store.test.ts ; src/noyau/monde/planDuNiveau.hors-store.test.ts"
   },
   {
     "id": "meneurDuMonde",

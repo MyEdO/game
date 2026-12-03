@@ -83,7 +83,7 @@ describe('removeCondition : la sortie suit le DERNIER pion', () => {
 
   it('l’op `removeCondition` (flux d’un État) : le retrait, puis la sortie', () => {
     const c = porteur([{ id: 'empoisonne', value: 1 }]);
-    const lignes = applyOps(c, [{ op: 'removeCondition', id: { id: 'empoisonne' }, value: 1 }], { idNeuf: idsDeTest, rng: deFixe(1) });
+    const lignes = applyOps(c, [{ op: 'removeCondition', id: { id: 'empoisonne' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
     expect(portes(c)).toEqual({ assourdi: 1 });
     expect(lignes[lignes.length - 1]).toEqual(ligneDePose(c, 'assourdi'));
   });
@@ -113,7 +113,7 @@ describe('chaque voie de retrait traverse la même sortie', () => {
 
   it('pion porté qui tombe : l’État que portait l’effet retiré pose sa sortie', () => {
     const c = porteur([]);
-    applyOps(c, [{ op: 'condition', id: { id: 'empoisonne' }, value: 1, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, rng: deFixe(1), label: 'Venin' });
+    applyOps(c, [{ op: 'condition', id: { id: 'empoisonne' }, value: 1, carried: true, durationRounds: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Venin' });
     expect(stacks(c, 'empoisonne')).toBe(1);
     const a = vide();
     removeActiveEffects(c, () => true, a);

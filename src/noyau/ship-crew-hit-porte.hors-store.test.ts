@@ -247,7 +247,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
     baseState(party);
     const pnj = marin();
 
-    const bande = bandeTriggeredTest(get, set, [...party, pnj], noeudGreement(), 'sonde-separation', { idNeuf: idsDeTest, rng: desDuTest, label: 'Gréement' });
+    const bande = bandeTriggeredTest(get, set, [...party, pnj], noeudGreement(), 'sonde-separation', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Gréement' });
     expect(bande, 'aucune bande pour les porteurs tenus').toBeTruthy();
     expect(bande!.kind).toBe('testDeclencheEnBande');
     expect(bande!.groupOwner, 'deux sièges concernés → possession de GROUPE').toBe(true);
@@ -271,12 +271,12 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
     const canon = rollShipCritical('equipements', makeRNG(1), 3, SHIP_CRIT_SET).crewHit!;
     const compte: Record<string, number> = {};
     for (let seed = 1; seed <= 30; seed++) {
-      for (const id of applyCrewHit(coque, equipage, canon, makeRNG(seed), idsDeTest).victims) compte[id] = (compte[id] ?? 0) + 1;
+      for (const id of applyCrewHit(coque, equipage, canon, makeRNG(seed), idsDeTest, null).victims) compte[id] = (compte[id] ?? 0) + 1;
     }
     expect(compte, 'le tirage du poste doit rester DÉTERMINISTE par seed et couvrir les deux postes')
       .toEqual({ [party[0].id]: 16, marin: 14 });
 
     // Sans poste, « Canon détaché » ne désigne personne : aucune fenêtre fantôme.
-    expect(applyCrewHit({ id: 'hull' } as unknown as Combatant, equipage, canon, makeRNG(1), idsDeTest).victims).toEqual([]);
+    expect(applyCrewHit({ id: 'hull' } as unknown as Combatant, equipage, canon, makeRNG(1), idsDeTest, null).victims).toEqual([]);
   });
 });

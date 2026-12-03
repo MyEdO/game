@@ -69,6 +69,19 @@
 // de rendre le trait d'union au `.md`, puis `npm run raw:reanchor`. Le prédicat est dans
 // `scripts/guards/lib/imperatifSoude.mjs`.
 //
+// MOT COMPOSÉ (famille `compose-soude`, #5526) : sur tous les `.md` de tout dossier dont le livre est au
+// registre, hors VO, avec un `pdf`, une graphie d'un mot composé qui n'est pas la majoritaire UNIQUE de
+// son DOSSIER (`luimême` contre `lui-même`) est un ROUGE NOMMÉ, sans stock — le geste est
+// `node scripts/raw/reparer-typographie.mjs <id> --apply`, puis `npm run raw:reanchor -- --apply`. Le
+// prédicat est dans `scripts/guards/lib/typographie.mjs` ; une forme que le PDF imprime s'exempte AU SITE
+// (`EXEMPTIONS_COMPOSE`, `scripts/guards/lib/typographieExemptions.mjs`) pour ses `jetons` sites
+// exactement : au-delà, le site est rouge ; en deçà, l'exemption l'est.
+//
+// ESPACE DE PONCTUATION (famille `espace-ponctuation`, #5536) : sur les mêmes dossiers, une espace
+// perdue avant `? ! ; : »`, après `«`, ou après `:` et `;` est un ROUGE NOMMÉ, sans stock — même
+// geste. Le prédicat est dans `scripts/guards/lib/typographie.mjs` ; une forme que le PDF imprime collée
+// s'exempte AU SITE (`EXEMPTIONS_ESPACE`, même fichier, même régime).
+//
 // Re-run    : node scripts/raw/check-source-format.mjs
 // Régénérer : npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs [--lot <#N …>] — le
 // lot est REQUIS dès qu'une entrée NEUVE naît (politique `SOUS_LOT`, scripts/guards/lib/stockDeSites.mjs)
@@ -103,11 +116,14 @@ import {
   sansFolioDe,
   premiereLigneDeContenu,
 } from './_lib.mjs'
-import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
+import { mobilierDuDossier } from './lib/mobilier.mjs'
+import { exempter, exemptionsFausses } from '../guards/lib/exemptionsAuSite.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
 import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
+import { EXEMPTIONS_COMPOSE, EXEMPTIONS_ESPACE } from '../guards/lib/typographieExemptions.mjs'
 import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
@@ -402,6 +418,9 @@ export function sansFolioDuDossier(dir, registre = REGISTRE_LIVRES, avecListe = 
   return livre != null && avecListe.includes(livre.id) && sansFolioDe(livre.id)
 }
 
+/** Le geste des familles typographiques (`compose-soude`, `espace-ponctuation`). */
+const GESTE_TYPOGRAPHIE = 'node scripts/raw/reparer-typographie.mjs <id> --apply, puis npm run raw:reanchor -- --apply'
+
 /** Les familles ROUGES, nommées sans stock, dans l'ordre du rapport : l'en-tête de leur section, geste compris. */
 export const ROUGES = [
   { famille: 'grain', entete: (n) => `GRAIN — ${n} écart(s) à la liste de découpe (geste : node scripts/raw/recouper-source.mjs <id>) :` },
@@ -412,50 +431,85 @@ export const ROUGES = [
     entete: (n) => `TITRES DE NIVEAU DE CARRIÈRE — ${n} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`,
   },
   { famille: 'imperatif-soude', entete: (n) => `TRAIT D'UNION VERBE-PRONOM — ${n} site(s) (geste : rendre le trait d'union au .md, puis npm run raw:reanchor) :` },
+  { famille: 'compose-soude', entete: (n) => `MOT COMPOSÉ — ${n} graphie(s) hors majoritaire (geste : ${GESTE_TYPOGRAPHIE}) :` },
+  { famille: 'espace-ponctuation', entete: (n) => `ESPACE DE PONCTUATION — ${n} espace(s) perdue(s) (geste : ${GESTE_TYPOGRAPHIE}) :` },
 ]
+
+/** Les exemptions AU SITE (`exemptionsAuSite.mjs`) de chaque famille rouge qui en porte, par famille. */
+export const EXEMPTIONS = { mobilier: EXEMPTIONS_MOBILIER, 'compose-soude': EXEMPTIONS_COMPOSE, 'espace-ponctuation': EXEMPTIONS_ESPACE }
+
+/** Le livre servi est-il jugé par les familles typographiques ? Au registre, hors VO, à `pdf` : la preuve d'une
+ *  exemption se lit au PDF. PUR. */
+export const estTypographique = (livre) => livre != null && livre.language !== 'VO' && Boolean(livre.pdf)
+
+/** Les sites MOT COMPOSÉ d'un dossier, `exempter` posé : la majorité se lit au DOSSIER, les sites fichier par fichier. PUR. */
+const composesSoudesDuDossier = (dir, fichiers, exemptions) => {
+  const variantes = variantesDe(fichiers.map((f) => f.texte))
+  return fichiers.flatMap(({ nom, texte }) => {
+    const fichier = `${dir}/${nom}`
+    const ici = sitesComposeSoude(texte, variantes).map((s) => ({ ...s, fichier, classe: s.majoritaire ? `pour « ${s.majoritaire} »` : 'sans majoritaire' }))
+    return exempter(ici, fichier, texte, exemptions)
+  })
+}
+
+/** Les sites ESPACE DE PONCTUATION d'un dossier, `exempter` posé. PUR. */
+const espacesPonctuationDuDossier = (dir, fichiers, exemptions) =>
+  fichiers.flatMap(({ nom, texte }) => {
+    const fichier = `${dir}/${nom}`
+    return exempter(sitesEspacePonctuation(texte).map((s) => ({ ...s, fichier, classe: `c.${s.colonne}` })), fichier, texte, exemptions)
+  })
 
 /**
  * La MESURE d'UN dossier, PURE sur ses textes : `dir` est le chemin POSIX du dossier relatif au dépôt, `fichiers` les
  * `{ fichier, texte }` de ses `.md`. La configuration du livre servi (liste de découpe, `sansFolio`, onglets, gabarit de
- * titre, `niveauDeSection`, exemptions de mobilier du dossier) se lit hors `Source/`. Rend les sites des familles à
- * stock (`sitesDuDossier`), puis ceux des `ROUGES`, chacun nommé à sa `famille`.
- * @param {string} dir @param {readonly { fichier: string, texte: string }[]} lus @param {object[]} [exemptionsMobilier]
+ * titre, `niveauDeSection`, exemptions du dossier) se lit hors `Source/`, au `registre`. Rend les sites des familles à
+ * stock (`sitesDuDossier`), puis ceux des `ROUGES`, chacun nommé à sa `famille` ; `compose-soude` et
+ * `espace-ponctuation` ne jugent que le dossier d'un livre typographique (`estTypographique`), et une exemption d'un
+ * autre dossier y couvre 0 site.
+ * @param {string} dir @param {readonly { fichier: string, texte: string }[]} lus
+ * @param {Record<keyof typeof EXEMPTIONS, object[]>} [exemptions] @param {object[]} [registre]
  * @returns {(import('../guards/lib/stock.mjs').Site & { famille: string, nombre?: number })[]}
  */
-export function mesureDuDossier(dir, lus, exemptionsMobilier = EXEMPTIONS_MOBILIER) {
+export function mesureDuDossier(dir, lus, exemptions = EXEMPTIONS, registre = REGISTRE_LIVRES) {
   const fichiers = lus.map(({ fichier, texte }) => ({ nom: fichier, texte }))
   const textes = new Map(fichiers.map((f) => [f.nom, f.texte]))
   const texteDe = (nom) => textes.get(nom) ?? ''
-  const livre = livreDuDossier(dir)
-  const liste = listeDuDossier(dir)
-  const exemptions = exemptionsMobilier.filter((e) => dansLeDossier(e, dir))
+  const livre = livreDuDossier(dir, registre)
+  const liste = listeDuDossier(dir, registre)
+  const ici = (famille) => exemptions[famille].filter((e) => dansLeDossier(e, dir))
+  const [mobilier, compose, espace] = ['mobilier', 'compose-soude', 'espace-ponctuation'].map(ici)
+  const typographique = estTypographique(livre)
   const nommes = (famille, sites) => sites.map((s) => ({ famille, ...s }))
   return [
-    ...sitesDuDossier(dir, fichiers, liste, sansFolioDuDossier(dir)),
+    ...sitesDuDossier(dir, fichiers, liste, sansFolioDuDossier(dir, registre)),
     ...nommes('grain', liste ? ecartsAuGrain(dir, fichiers, liste) : []),
-    ...nommes('mobilier', rougesAuSite(liste ? mobilierDuDossier(dir, texteDe, liste, ongletsDe(livre.id), { exemptions }) : [], exemptions)),
+    ...nommes('mobilier', rougesAuSite(liste ? mobilierDuDossier(dir, texteDe, liste, ongletsDe(livre.id), { exemptions: mobilier }) : [], mobilier)),
     ...nommes('titre-soude', livre && livresATitres().includes(livre.id) ? titresSoudesDuDossier(dir, texteDe, decoupeDe(livre.id)) : []),
     ...nommes('titre-de-niveau', titresDeNiveauDuDossier(dir, fichiers, niveauDeSectionDe(livre?.abbr))),
     ...nommes('imperatif-soude', fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
+    ...nommes('compose-soude', rougesAuSite(typographique ? composesSoudesDuDossier(dir, fichiers, compose) : [], compose)),
+    ...nommes('espace-ponctuation', rougesAuSite(typographique ? espacesPonctuationDuDossier(dir, fichiers, espace) : [], espace)),
   ]
 }
 
-/** Le `fichier` d'une exemption de mobilier tombe-t-il dans le dossier `dir` (chemin POSIX) ? PUR. */
+/** Le `fichier` d'une exemption tombe-t-il dans le dossier `dir` (chemin POSIX) ? PUR. */
 const dansLeDossier = (exemption, dir) => exemption.fichier.startsWith(`${dir}/`)
 
-/** Les rouges `mobilier` des exemptions dont le `fichier` ne tombe dans AUCUN des dossiers mesurés `dirs` (chemins
- *  POSIX) : aucune mesure de dossier ne les voit, chacune couvre 0 site. PURE sur la configuration.
- * @param {string[]} dirs @param {object[]} [exemptions]
- * @returns {import('../guards/lib/stock.mjs').Site[]} */
-export const exemptionsOrphelines = (dirs, exemptions = EXEMPTIONS_MOBILIER) =>
-  rougesAuSite([], exemptions.filter((e) => !dirs.some((dir) => dansLeDossier(e, dir))))
+/** Les rouges des exemptions (`EXEMPTIONS`, par famille) dont le `fichier` ne tombe dans AUCUN des dossiers mesurés
+ *  `dirs` (chemins POSIX) : aucune mesure de dossier ne les voit, chacune couvre 0 site. Chacun nommé à sa `famille`.
+ *  PURE sur la configuration.
+ * @param {string[]} dirs @param {Record<keyof typeof EXEMPTIONS, object[]>} [exemptions]
+ * @returns {(import('../guards/lib/stock.mjs').Site & { famille: string })[]} */
+export const exemptionsOrphelines = (dirs, exemptions = EXEMPTIONS) =>
+  Object.entries(exemptions).flatMap(([famille, deLaFamille]) =>
+    rougesAuSite([], deLaFamille.filter((e) => !dirs.some((dir) => dansLeDossier(e, dir)))).map((s) => ({ famille, ...s })))
 
 /** La MESURE (`mesureDuDossier`) de tous les dossiers FR, lus sur le disque, dans l'ordre du corpus, puis les
- *  exemptions de mobilier orphelines de ces dossiers (`exemptionsOrphelines`), famille `mobilier`.
- * @param {string[]} [dossiers] @param {object[]} [exemptions] */
-export const mesureAll = (dossiers = dossiersFR(), exemptions = EXEMPTIONS_MOBILIER) => [
+ *  exemptions orphelines de ces dossiers (`exemptionsOrphelines`).
+ * @param {string[]} [dossiers] @param {Record<keyof typeof EXEMPTIONS, object[]>} [exemptions] */
+export const mesureAll = (dossiers = dossiersFR(), exemptions = EXEMPTIONS) => [
   ...dossiers.flatMap((d) => mesureDuDossier(cheminDe(d), lireDossier(d).map(({ nom, texte }) => ({ fichier: nom, texte })), exemptions)),
-  ...exemptionsOrphelines(dossiers.map(cheminDe), exemptions).map((s) => ({ famille: 'mobilier', ...s })),
+  ...exemptionsOrphelines(dossiers.map(cheminDe), exemptions),
 ]
 
 const rougeDUnSite = (s) => ({
@@ -464,12 +518,12 @@ const rougeDUnSite = (s) => ({
 })
 
 /**
- * Les ROUGES de la famille `mobilier` pour des sites mesurés (`lib/mobilier.mjs#mobilierDuDossier`) :
+ * Les ROUGES d'une famille à exemptions au site (`EXEMPTIONS`) pour ses sites mesurés, `exempter` posé :
  * chaque site NON exempté, puis chaque exemption qui ne couvre pas exactement ses `jetons` sites —
  * `{ fichier, ref }`. PURE.
  * @returns {import('../guards/lib/stock.mjs').Site[]}
  */
-export const rougesAuSite = (sites, exemptions = EXEMPTIONS_MOBILIER) => [
+export const rougesAuSite = (sites, exemptions) => [
   ...sites.filter((s) => !s.exemption).map(rougeDUnSite),
   ...exemptionsFausses(sites, exemptions).map(({ exemption: e, couverts }) => ({ fichier: e.fichier, ref: `exemption qui couvre ${couverts} site(s) pour ${e.jetons} déclaré(s) : ${e.ancre}` })),
 ]
@@ -622,7 +676,7 @@ function main() {
     for (const s of perimees) console.log(`  ${s}`)
   }
   if (!neuves.length && !perimees.length && rouges.every((r) => !r.sites.length)) {
-    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu.')
+    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu, aucune graphie de mot composé hors majoritaire, aucune espace de ponctuation perdue.')
     return
   }
   process.exitCode = 1

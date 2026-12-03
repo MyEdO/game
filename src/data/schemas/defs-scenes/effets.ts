@@ -11,7 +11,8 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * Le `flowSchema` de la grammaire (`grammaire/mecanique.ts`) reste `Flow<EffectOp>` : sa feuille
  * `do` est la seule op mécanique. `sceneFlowSchema` ci-dessous est le MÊME arbre, produit par la
  * fabrique `arbreDeFlow` de la grammaire, paramétré sur l'union `Effect` complète
- * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée.
+ * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
+ * celle de la famille `REGIMES_DU_MONDE`, que le handler `ops` du noyau joue (`resoudreLesOpsDuMonde`). #5650
  */
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
@@ -35,7 +36,7 @@ import {
   arbreDeFlow,
   conditionSchema,
   controleDuVivreDeCale,
-  effectOpSchema,
+  effectOpDuMondeSchema,
   executeesDe,
   extendedTestSchema,
   montantSansTirageSchema,
@@ -188,19 +189,6 @@ export const givePossessionSchema = nommerChamps(z.strictObject({
   ref: z.union([nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), statblocDeVivantSchema]),
   heroId: z.string().optional(),
 }), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
-
-/** Donne (ou RETIRE, montant négatif) de l'argent au groupe. La charge porte son NOM comme toute
- *  autre action du vocabulaire (`giveXp.amount`, `givePossession.ref`) : `montant` est une somme
- *  `Money` PARTIELLE — un coût authoré n'écrit que les dénominations qu'il chiffre. */
-export const giveMoneySchema = nommerChamps(z.strictObject({
-  type: z.literal('giveMoney'),
-  montant: moneyPartialSchema,
-}), { type: { label: "type"  }, montant: { label: "montant" } });
-
-/** Octroie des Points d'Expérience à TOUT le groupe (XP de session, identique pour tous). Support
- *  générique de l'attribution événementielle par scénario (`PDT 13 l.5`) : chaque scénario/campagne
- *  authore ses propres octrois via cette action, à tout point narratif (victoire, objectif, dialogue…). */
-export const giveXpSchema = nommerChamps(z.strictObject({ type: z.literal('giveXp'), amount: z.number() }), { type: { label: "type"  }, amount: { label: "quantité" } });
 
 /** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
  *  compagnie. #5252 */
@@ -628,8 +616,6 @@ export type Effect =
   | z.infer<typeof clearObjectiveSchema>
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
-  | z.infer<typeof giveMoneySchema>
-  | z.infer<typeof giveXpSchema>
   | z.infer<typeof startCombatSchema>
   | z.infer<typeof startMassBattleSchema>
   | z.infer<typeof transitionSchema>
@@ -696,8 +682,6 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     clearObjectiveSchema,
     giveTrappingSchema,
     givePossessionSchema,
-    giveMoneySchema,
-    giveXpSchema,
     startCombatSchema,
     startMassBattleSchema,
     transitionSchema,
@@ -725,9 +709,9 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     inflictThirstSchema,
     exposureNightSchema,
     inflictTraumaSchema,
-    // La feuille `type:'ops'` (`EffectOp`, `engine/flowCore.ts`) est un membre de l'union `Effect` :
-    // c'est le MÊME schéma que celui de la grammaire, jamais une seconde définition.
-    effectOpSchema,
+    // La feuille `type:'ops'` (`EffectOp`, `engine/flowCore.ts`) est un membre de l'union `Effect` : celle de la famille
+    // mécanique qui admet les ops du monde, jamais une seconde définition.
+    effectOpDuMondeSchema,
     zoneBlastSchema,
     fallSchema,
     setLightSchema,
@@ -790,15 +774,13 @@ nommerEffet(moveEntitySchema, "Déplacer une entité");
 nommerEffet(playSfxSchema, "Son ponctuel");
 nommerEffet(giveTrappingSchema, "Donner un objet");
 nommerEffet(givePossessionSchema, "Donner une possession");
-nommerEffet(giveMoneySchema, "Donner ou retirer de l’argent");
-nommerEffet(giveXpSchema, "Donner des PX");
 nommerEffet(learnSpellSchema, "Apprendre un sort");
 nommerEffet(petitePriereSchema, "Petites Prières");
 nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
-nommerEffet(effectOpSchema, "Effets mécaniques");
+nommerEffet(effectOpDuMondeSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");
 nommerEffet(inflictDiseaseSchema, "Infliger une maladie");

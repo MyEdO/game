@@ -5,7 +5,6 @@
  * en double, inventaire d'implémentation.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
@@ -21,7 +20,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false, log: ligneDeTexte('lancé') });
+const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false });
 
 beforeEach(() => {
   banc.getState().ensemencerLeTirage(51);

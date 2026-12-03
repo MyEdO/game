@@ -1,14 +1,54 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
 import {
-  buildShip, shipSizeOfLength, installCost, rollPortRepair,
-  propulsionDuNavire, steamBreakdownFor, steamBreakdownTriggered,
+  buildShip, shipSizeOfLength, rollPortRepair,
+  propulsionDuNavire, rollSteamBreakdown, steamBreakdownFor, steamBreakdownTriggered,
 } from './shipBuild';
-import { findNavalTrait } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { navalMoveMod, navalTraitsDe } from './navalTraits';
 import type { RNG } from './dice';
-import { desEnSuite } from './dice.testkit';
+import { deMax, desEnSuite } from './dice.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
+
+it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé', () => {
+  const source = { book: 'livre-de-construction-du-temoin', page: 1 };
+  const composer = (variante: boolean) => catalogueDeTest({
+    'vehicles.json': [{
+      id: 'coque-du-temoin', type: 'vehicles', label: 'Coque du témoin', source,
+      ship: { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, oars: { m: variante ? 3 : 2, crew: 1 }, traits: [{ id: 'lissage' }] },
+    }],
+    'naval-traits.json': [{
+      id: 'lissage', type: 'naval-traits', label: 'Lissage du témoin', kind: 'amelioration', desc: '', source,
+      passive: [{ op: 'moveMod', mod: variante ? 2 : 1 }],
+    }],
+    'ship-construction.json': {
+      id: 'chantier-du-temoin', type: 'ship-construction', label: 'Chantier du témoin',
+      standard: [{ id: 'minuscule', size: 'minuscule', costGold: variante ? 20 : 10, crew: 1,
+        oars: { m: 2, crew: 1 }, lengthM: { min: 1, max: null }, e: 10, b: 5, capacity: 1, source }],
+      propulsion: { secondaryMalus: 2, secondaryMinM: 3, source }, manoeuvrability: [],
+      speedTraits: [{ id: 'moyen', label: 'Moyen', mMod: 0, capacityPct: 0, manDR: 0, costPct: 0, source }],
+      constructionTraits: [],
+    },
+    'steam-breakdown.json': {
+      id: 'pannes-du-temoin', type: 'steam-breakdown', label: 'Pannes du témoin', source, die: { n: 1, sides: variante ? 2 : 1 },
+      entries: [
+        { min: 1, max: 1, id: 'panne-a', label: 'Panne A', desc: 'Panne A', mMod: -1, source },
+        { min: 2, max: 2, id: 'panne-b', label: 'Panne B', desc: 'Panne B', mMod: -3, source },
+      ],
+    },
+  });
+  const a = composer(false);
+  const b = composer(true);
+  expect([a, b, a].map((cat) => ({
+    m: propulsionDuNavire('coque-du-temoin', undefined, 'maritime', undefined, cat)?.m,
+    lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, cat), cat),
+    prix: buildShip({ size: 'minuscule', primary: 'avirons' }, cat).costGold,
+    panne: rollSteamBreakdown(deMax, cat).mMod,
+  }))).toEqual([
+    { m: 2, lissage: 1, prix: 10, panne: -1 }, { m: 3, lissage: 2, prix: 20, panne: -3 }, { m: 2, lissage: 1, prix: 10, panne: -1 },
+  ]);
+});
 
 describe('buildShip — CONSTRUIRE UN NAVIRE en 4 étapes (MDG 12 l.108-164)', () => {
   it('étape 1 : les Caractéristiques de bateau standard (Moyenne : 500 CO, 6(8)/5(20), E 40, B 90, 400)', () => {
@@ -84,7 +124,7 @@ describe('propulsionDuNavire — gabarits fluvial et maritime', () => {
   });
 });
 
-describe('installCost — pose d’une Amélioration par PALIER DE LONGUEUR (MDG 12 l.195-364, #277)', () => {
+describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', () => {
   it('Taille dérivée de la longueur (l.120-129) — SOURCE UNIQUE, les DEUX bornes de chaque bande', () => {
     // Le tableau CARACTÉRISTIQUES DE BATEAU STANDARD, colonne « Taille » (l.123-129) : sept bandes,
     // bornes INCLUSIVES, la dernière ouverte (« 81+ »). La table est lue en donnée par
@@ -119,35 +159,6 @@ describe('installCost — pose d’une Amélioration par PALIER DE LONGUEUR (MDG
     // AU-DESSUS de 81 m il n'y a plus de trou : la bande finale est OUVERTE (« 81+ », l.129) — une
     // longueur fractionnaire y tombe, et c'est la seule qui passe.
     expect(shipSizeOfLength(130.5)).toBe('monstrueuse');
-  });
-
-  it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (l.207-209)', () => {
-    const ancre = findNavalTrait('ancre')!.install!;
-    expect(installCost(ancre, 25)).toEqual({ gold: 10, enc: 50 });
-    expect(installCost(ancre, 60)).toEqual({ gold: 20, enc: 75 });
-  });
-
-  it('#277 — transcription MDG à l’IDENTIQUE : palier de longueur ⟺ ancienne bande de Taille (aucune valeur ne change)', () => {
-    // Bélier (MDG 12 l.221) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
-    const belier = findNavalTrait('belier')!.install!;
-    expect(installCost(belier, 20)).toEqual({ gold: 30, enc: 60 }); // 20 m = Petite (avant) = ≤35 m (après)
-    expect(installCost(belier, 35)).toEqual({ gold: 30, enc: 60 }); // 35 m = Moyenne (avant) = ≤35 m (après)
-    expect(installCost(belier, 36)).toEqual({ gold: 60, enc: 120 }); // 36 m = Grande (avant) = palier suivant (après)
-  });
-
-  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (l.225) — caraque 35 m = 7 tranches × 330 CO', () => {
-    const fer = findNavalTrait('blindage-fer')!.install!;
-    expect(installCost(fer, 35)).toEqual({ gold: 2310, enc: 1120 }); // 7 × 330 / 7 × 160
-  });
-
-  it('Cabine de luxe : « par cabine » (l.240) — 2 cabines = 310 CO / 80 Enc', () => {
-    const cab = findNavalTrait('cabine-de-luxe')!.install!;
-    expect(installCost(cab, 35, 2)).toEqual({ gold: 310, enc: 80 });
-  });
-
-  it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, l.268)', () => {
-    const emb = findNavalTrait('embarcation-de-bord')!.install!;
-    expect(installCost(emb, 35).gold).toBeNull();
   });
 });
 

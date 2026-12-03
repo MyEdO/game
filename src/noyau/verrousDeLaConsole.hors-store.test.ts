@@ -9,7 +9,7 @@ import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
   type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
 } from './index';
-import { addCondition } from '../engine/conditions';
+import { addCondition, poserEtatAAuteur } from '../engine/conditions';
 import { ACTION_GATES } from './actionRegistry';
 import { ACTIONS, findConditionById, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
@@ -23,7 +23,7 @@ import { catalogueDuBanc } from './banc.testkit';
 
 const CAT = catalogueDuBanc();
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 /** Un appel de la partie, puis chaque jeton programmé repris dans l'ordre d'arrivée. */
 function jouer(partie: Partie, r: ResultatDeLAppel): void {
@@ -104,7 +104,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
 function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, string | undefined> {
   const noms = [def.gate].flat();
   const avant = new Map(noms.map((g) => [g, ACTION_GATES[g]({ ...ctx, def }).ok]));
-  addCondition(ctx.active, etat);
+  poserEtatAAuteur(ctx.active, etat, 1, null);
   try {
     const fermes = new Map<string, string | undefined>();
     for (const g of noms) {

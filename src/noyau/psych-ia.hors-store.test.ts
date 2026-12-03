@@ -1,13 +1,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundStartPsych } from './combatFlow';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { setRule, resetRule } from '../engine/policy';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { groupesPercus } from '../engine/groups';
 import { groupLabel } from '../data';
@@ -61,17 +60,13 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
 
   /** L'ennemi (FM 10) face au héros Énorme (Terreur 2), règle allumée : rate son Calme et devient Brisé. */
   const ennemiTerrifie = (regles: boolean | undefined) => {
+    banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.size = 'enorme';
     E.characteristics['force-mentale'] = 10;
     E.followsCharacterRules = regles;
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      openRoundStartPsych(banc.getState, banc.setState);
-    } finally {
-      resetRule('psycho-acquisition-optionnelle');
-    }
+    openRoundStartPsych(banc.getState, banc.setState);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.conditions.find((c) => c.id === 'brise')!.value, 'au-delà du Bonus de FM 1').toBeGreaterThan(1);
     return { e, H };
@@ -92,18 +87,14 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
   });
 
   it('un héros sous contrôle de l’IA est un Personnage : sa Terreur subie se mémorise (ADE II 09 l.9)', () => {
+    banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.size = 'enorme';
     H.aiControlled = true;
     H.characteristics['force-mentale'] = 10;
     H.terreursSubies = [];
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      openRoundStartPsych(banc.getState, banc.setState);
-    } finally {
-      resetRule('psycho-acquisition-optionnelle');
-    }
+    openRoundStartPsych(banc.getState, banc.setState);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     const brise = h.conditions.find((c) => c.id === 'brise')?.value ?? 0;
     expect(brise).toBeGreaterThan(0);

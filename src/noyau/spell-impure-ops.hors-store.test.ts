@@ -9,7 +9,6 @@
  *     `summon-flow.test.ts` ; on vérifie ici qu'elle vit dans le Flow.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
@@ -25,7 +24,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false, log: ligneDeTexte('lancé') });
+const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false });
 
 const opOf = <O extends GameOp['op']>(id: string, op: O) =>
   spellEffectOps(findSpellById(id)!.effects).find((o): o is Extract<GameOp, { op: O }> => o.op === op);

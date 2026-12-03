@@ -15,6 +15,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *    `jetAnnuler('incantation')`, `combatSlice.ts`) — aucun Contre-sort orphelin.
  */
 
-const CRIT = { roll: 11, target: 60, sl: 1, isCritical: true, isFumble: false, log: ligneDeTexte('x') };
+const CRIT = { roll: 11, target: 60, sl: 1, isCritical: true, isFumble: false };
 
 function setup() {
   const mk = (label: string, seed: number) => {
@@ -75,6 +76,44 @@ function freeze(caster: Combatant, target: Combatant, result: Record<string, unk
 }
 
 describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N contre-lanceurs', () => {
+  it('la composition de la partie décide si une Force inéluctable au DR insuffisant ouvre le Contre-sort', () => {
+    const { heroes: [h1], E } = setup();
+    const ldb = banc.getState().catalogue;
+    const livre = livreDe(ldb);
+    banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': true } }));
+    freeze(E, h1, { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
+    expect(routeCounterspell(banc.getState, banc.setState)).toBe(false);
+    expect(banc.getState().pendingCounterspell).toBeNull();
+
+    banc.recomposer(ldb);
+    freeze(E, h1, { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
+    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
+    expect(banc.getState().pendingCounterspell?.participants.map((p) => p.id)).toContain(h1.id);
+  });
+
+  it('un Contre-sort lancé puis fixé lit le plafond et les bandes du catalogue de la partie', () => {
+    const { heroes: [h1, h2], E } = setup();
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'test-plus-de-100': true, 'test-bandes-auto': 'off' },
+    }));
+    const chanteur = reluDans(banc.getState, h1);
+    chanteur.characteristics.intelligence = 115;
+    chanteur.characteristics['force-mentale'] = 115;
+    freeze(E, chanteur, { cast: true, roll: 12, target: 60, sl: 20, isCritical: false, isFumble: false });
+    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
+    banc.getState().jetRegler('contreSort', 'declaration', 'solo', chanteur.id);
+    banc.getState().jetRegler('contreSort', 'declaration', 'passer', h2.id);
+    const resultat = () => banc.getState().pendingCounterspell!.participants.find((p) => p.id === chanteur.id)!.result!.counter;
+    banc.getState().jetLancer('contreSort', chanteur.id);
+    expect(resultat().target).toBeGreaterThan(99);
+
+    banc.getState().jetImposerLeResultat('contreSort', 96, chanteur.id);
+    expect(resultat()).toMatchObject({ roll: 96, success: true });
+    expect(resultat().target).toBeGreaterThan(99);
+  });
+
   it('« Puissance totale » (LDB 46 l.31) est DISSIPABLE : la fenêtre s’ouvre malgré un DR insuffisant', () => {
     const { heroes, E } = setup();
     freeze(E, heroes[0], { ...CRIT, cast: false, missile: false }, { missile: false, critChoice: 'puissance' });
@@ -87,16 +126,16 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false, critChoice: 'ineluctable' });
     expect(routeCounterspell(banc.getState, banc.setState)).toBe(false);
     expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(texteDe(banc.getState().pendingCast!.result!.log), 'aucun Contre-sort inline non plus').toBe('x');
+    expect(banc.getState().pendingCast!.result!.slPropre, 'aucun Contre-sort inline non plus').toBeUndefined();
     expect(heroes[0].dispelledThisRound).toBeFalsy();
     // Le MÊME choix sans le DR (« si vous obtenez suffisamment de DR ») ne verrouille rien.
     const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', family: 'arcane', cn: 4, duration: null };
     freeze(E, heroes[0], { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
-    expect(isDispellableCast(banc.getState().pendingCast!, SORT)).toBe(true);
+    expect(isDispellableCast(banc.getState().pendingCast!, SORT, banc.getState().catalogue)).toBe(true);
     // Et SANS choix enregistré, rien n'est « inéluctable » : LDB 46 l.28 — sans choix, l'effet est le
     // lancer sur les Imparfaites Mineures, PAS un des trois. La garde ne lit QUE `pc.critChoice`.
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false });
-    expect(isDispellableCast(banc.getState().pendingCast!, SORT),
+    expect(isDispellableCast(banc.getState().pendingCast!, SORT, banc.getState().catalogue),
       'un Critique non tranché n’est pas une Force inéluctable implicite').toBe(true);
   });
 
@@ -115,7 +154,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(routeCounterspell(banc.getState, banc.setState), 'la Dissipation attend le choix').toBe(false);
     expect(banc.getState().pendingCounterspell).toBeNull();
     expect(banc.getState().pendingCast!.counterspellRouted, 'le moment n’est pas consommé').toBeFalsy();
-    expect(texteDe(banc.getState().pendingCast!.result!.log), 'aucune Dissipation avant le choix').toBe('x');
+    expect(banc.getState().pendingCast!.result!.slPropre, 'aucune Dissipation avant le choix').toBeUndefined();
     expect(E.dispelledThisRound).toBeFalsy();
     // AUCUN clic : « Appliquer » n'applique RIEN (LDB 46 l.28 — sans choix, l'effet retenu n'est aucun
     // des trois) ; la situation reste ouverte au lieu d'avancer sur un défaut lu en douce.
@@ -137,7 +176,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(E2, 'la rencontre fournit un second ennemi').toBeTruthy();
     expect(effectivelyHostile(E2, E)).toBe(false);
     expect(effectivelyHostile(heroes[0], E)).toBe(true);
-    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0]).map((c) => c.id);
+    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0], banc.getState().catalogue).map((c) => c.id);
     expect(ids, 'un lanceur du même camp que le lanceur n’est pas candidat').not.toContain(E2.id);
     expect(ids).toContain(heroes[0].id);
   });
@@ -170,7 +209,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const [h1] = heroes;
     // Lanceur SURFACÉ (héros) : sa modale tient encore l'incantation après la fenêtre — l'issue de la
     // Dissipation y revient, mesurable telle quelle.
-    freeze(h1, E, { cast: true, roll: 30, target: 60, sl: 5, isCritical: false, isFumble: false, log: ligneDeTexte('x') });
+    freeze(h1, E, { cast: true, roll: 30, target: 60, sl: 5, isCritical: false, isFumble: false });
     const rate = { dispelled: false, counter: { roll: 90, target: 40, sl: -3, success: false, isDouble: false }, casterNetSL: 8, log: ligneDeTexte('raté') };
     const gagne = { dispelled: true, counter: { roll: 5, target: 40, sl: 4, success: true, isDouble: false }, casterNetSL: 1, log: ligneDeTexte('DISSIPÉ') };
     banc.setState({ pendingCounterspell: { participants: [
@@ -186,7 +225,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
   it('« Laisser passer » APRÈS un chant GAGNANT est INERTE : le Sort dissipé ne se résout pas quand même', () => {
     const { heroes, E } = setup();
     const [h1] = heroes;
-    freeze(h1, E, { cast: true, roll: 30, target: 60, sl: 5, isCritical: false, isFumble: false, log: ligneDeTexte('x') });
+    freeze(h1, E, { cast: true, roll: 30, target: 60, sl: 5, isCritical: false, isFumble: false });
     const gagne = { dispelled: true, counter: { roll: 5, target: 40, sl: 4, success: true, isDouble: false }, casterNetSL: 1, log: ligneDeTexte('Contre-sort : le Sort est DISSIPÉ.') };
     banc.setState({ pendingCounterspell: { participants: [{ id: E.id, interactive: true, declared: 'solo', result: gagne }] } } as unknown as Partial<Jeu>);
     banc.getState().jetAnnuler('contreSort'); // clic tardif : décliner n'existe plus, un chant a eu lieu
@@ -275,7 +314,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     banc.getState().ensemencerLeTirage(5);
     const { heroes, E } = setup();
     const [h1] = heroes;
-    freeze(h1, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('Sort lancé') });
+    freeze(h1, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false });
     banc.setState({ pendingCounterspell: { participants: [
       { id: heroes[1].id, interactive: true, declared: 'solo', result: null },
       { id: E.id, interactive: false, declared: 'solo', result: null },
@@ -292,7 +331,7 @@ describe('#1031 — renoncer à une incantation LANCÉE est refusé (plus de Con
   it('POST-JET (chemin d’un intent réseau) : jetAnnuler@incantation est inerte, le journal le dit, la fenêtre reste liée', () => {
     const { heroes, E } = setup();
     const [H] = heroes;
-    freeze(H, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('Sort lancé') });
+    freeze(H, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false });
     banc.setState({ pendingCounterspell: { participants: [{ id: E.id, interactive: true, result: null }] } } as unknown as Partial<Jeu>);
     banc.getState().jetAnnuler('incantation');
     expect(banc.getState().pendingCast, 'l’incantation lancée reste en place').toBeTruthy();

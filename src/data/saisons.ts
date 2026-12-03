@@ -1,4 +1,4 @@
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { entreeDe } from './schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 
-export const saisonParId = (id: string) => entreeDe('weather', id, catalogueDuProcessus());
+export const saisonParId = (id: string, cat: Catalogue = catalogueDuProcessus()) => entreeDe('weather', id, cat);

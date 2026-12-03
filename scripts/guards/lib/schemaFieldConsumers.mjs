@@ -421,7 +421,7 @@ function indexerRattachements() {
 export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, programme = null, fichiers = null } = {}) {
   const files = fichiers ?? [...RACINES_PRESENTES, 'scripts'].flatMap(dir => listerArbre(join(root, dir), {
     filtre: rel => estModule(rel) && (!estFichierVitest(rel) || /-guard\./.test(rel)) &&
-      !estKitDeTest(rel) && !/(?:\/migrations\/|\/schemas\/|\/ops\/sondes\/|schemaFieldConsumers\.)/.test('/' + rel),
+      !estKitDeTest(rel) && !/(?:\/migrations\/|\/schemas\/(?!catalogue\/)|\/ops\/sondes\/|schemaFieldConsumers\.)/.test('/' + rel),
     porte: porteDeTousLesProjets,
   }).map(rel => join(root, dir, rel)))
   const session = programme ?? programmeDesChamps(root, files, { porte: porteDeTousLesProjets })

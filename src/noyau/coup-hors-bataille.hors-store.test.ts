@@ -8,11 +8,13 @@ import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { coupApplique } from '../engine/combat';
-import { addCondition, hasCondition, isOutOfAction } from '../engine/conditions';
+import { addCondition, hasCondition, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
 import { resetRule, setRule } from '../engine/policy';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
+import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { porteurParId } from './monde/combatants';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -58,7 +60,6 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     const res = frapper(banc, H, figurant, [23, 95]);
     expect(res.woundsLost!).toBeGreaterThan(3);
     expect(isOutOfAction(figurant)).toBe(true);
-    expect(figurant.slainNotified).toBe(true);
   });
 
   it('perte de Surpris après la première tentative de toucher : LDB 16 l.139', () => {
@@ -71,20 +72,21 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   it('mort-auto d’un héros Inconscient, Destin > 0 : `pendingFateSave` posé, rien ne lève : LDB 16 l.113', () => {
     const { banc, H, E } = horsBataille(testScene());
     setRule('combat-cible-inconsciente', 'mort-auto');
-    addCondition(H, 'inconscient');
+    poserEtatAAuteur(H, 'inconscient', 1, null);
     const res = frapper(banc, E, H, [23]);
     expect(res.autoKill).toBe(true);
     expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: E.id } });
   });
 
-  it('mort-auto d’un héros Inconscient sans Destin : mort, `slainNotified` : LDB 16 l.113', () => {
+  it('mort-auto d’un héros Inconscient sans Destin : mort, constatée par le balayage du verbe : LDB 16 l.113 ; #5347', () => {
     const { banc, H, E } = horsBataille(testScene());
     setRule('combat-cible-inconsciente', 'mort-auto');
     H.fate = 0;
-    addCondition(H, 'inconscient');
+    poserEtatAAuteur(H, 'inconscient', 1, null);
     frapper(banc, E, H, [23]);
-    expect(H.dead).toBe(true);
-    expect(H.slainNotified).toBe(true);
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    const h = porteurParId(banc.getState(), H.id)!;
+    expect({ dead: h.dead, slainNotified: h.slainNotified, mortNotifiee: h.mortNotifiee }).toEqual({ dead: true, slainNotified: true, mortNotifiee: true });
     expect(banc.getState().pendingFateSave).toBeNull();
   });
 

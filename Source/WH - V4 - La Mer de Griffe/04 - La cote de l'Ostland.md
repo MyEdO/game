@@ -51,7 +51,7 @@ Les locaux évitent cet établissement, mais quand un marin veut davantage qu'un
 <span id="page-34-0" data-folio="31"></span>
 # **Au Repaire des monstres**
 
-Au Repaire des monstres est une échoppe miteuse en bordure de la place centrale de Salkalten, facile à repérer grâce au serpent de mer et au sextant sur l'enseigne audessus de la porte. Quiconque cherche une carte est sûr de la trouver parmi ses piles de parchemins poussiéreux. Cependant, même si les cartes sont d'excellente qualité, c'est la spécialité singulière de la propriétaire qui les rend si demandées : localiser les repaires de monstres.
+Au Repaire des monstres est une échoppe miteuse en bordure de la place centrale de Salkalten, facile à repérer grâce au serpent de mer et au sextant sur l'enseigne au-dessus de la porte. Quiconque cherche une carte est sûr de la trouver parmi ses piles de parchemins poussiéreux. Cependant, même si les cartes sont d'excellente qualité, c'est la spécialité singulière de la propriétaire qui les rend si demandées : localiser les repaires de monstres.
 
 Erika Krämer travaillait autrefois comme cartographe sur les expéditions organisées par Le Zoo Impérial d'Altdorf. Elle a accompli un très long voyage en mer pour traquer les créatures vivant dans tous les océans du monde et a pris des notes très détaillées sur leurs habitudes et leurs habitats. Après avoir pris sa retraite en tant qu'aventurière et être rentrée dans sa ville natale de Salkalten, Erika fait bon usage maintenant de ses talents en matière de cartes en dessinant pour tous les endroits où des monstres sont censés rôder.
 
@@ -119,7 +119,7 @@ Ceux qui mènent un commerce illégal avec Kislev considèrent Schönfeld comme 
 
 # POUR NE PAS COULER
 
-La nuit précédant une opération de récupération sousmarine, Schunen et Sigisdottir ont découvert que leur cloche de plongée avait été sabotée. Cela a fait peur à leur équipe habituelle, si bien qu'ils n'ont plus d'hommes et en recherchent désespérément de nouveaux.
+La nuit précédant une opération de récupération sous-marine, Schunen et Sigisdottir ont découvert que leur cloche de plongée avait été sabotée. Cela a fait peur à leur équipe habituelle, si bien qu'ils n'ont plus d'hommes et en recherchent désespérément de nouveaux.
 
 # **Le Repos du pillard**
 

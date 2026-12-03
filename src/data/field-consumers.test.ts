@@ -487,7 +487,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   EntreeDeGardeRobe: ['svg'],
   EtatData: ['severity'],
   GodData: ['grantGroups'],
-  LocationData: ['prefix', 'suffix'],
+  LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix', 'taille'],
   ManeuverDef: ['stakeForm'],
   MaterialEntry: [
     'E', 'O', 'S', 'built', 'foot', 'metalness', 'opacity', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
@@ -507,7 +507,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
     'bladed', 'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects',
     'organicProjectile', 'perteSansEquipe', 'requiresMastery', 'service',
   ],
-  WeaponGroupData: ['lancee', 'poudre', 'siege'],
+  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -519,6 +519,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',
+  'LocationData.taille': 'lu hors du corpus `src/` : la Taille du lieu de la carte du Reikland (`projets/chroniques/reikland.ts`)',
   'EntreeDeGardeRobe.svg': 'lu par l’hôte Godot, hors du corpus `src/` : l’emblème offert à l’atelier (`hotes/godot/pont/atelier.ts`)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',
@@ -530,6 +531,8 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
   'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
 };

@@ -1,9 +1,10 @@
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { garanti } from '../lib/garanti';
 import { buildScene } from './mapSpec';
 import { planDeLaCaraque } from './planDeLaCaraque';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDuBanc } from './banc.testkit';
 import { reachedFloors, unreachableDescriptiveZones, zoneWalkableCells } from './mapQC';
 import {
   areteOcculteEntre,
@@ -25,15 +26,24 @@ import { ancreDuDecor, propFootTiles } from './monde/footprint';
 import { fauteDAppui, piedDuDecor, portePar } from './monde/poseDuDecor';
 import { emprisePlanTournee } from '../data/schemas/props.types';
 import { sceneZoneTiles } from './monde/zones';
-import { findPropById, findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { GRAMMAIRE_ASCII, MOTS_DES_PONTS, grilleDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 
-const CAT = catalogueDuProcessus();
+const base = catalogueDuBanc();
+const CAT = catalogueDeTest({
+  'vehicles.json': base['vehicles.json'],
+  'props.json': base['props.json'],
+  'terrains.json': base['terrains.json'],
+  'materials.json': base['materials.json'],
+  'ship-stations.json': base['ship-stations.json'],
+  'naval-traits.json': base['naval-traits.json'],
+  'ship-construction.json': base['ship-construction.json'],
+});
 const ponts = planDeLaCaraque(CAT).ponts;
 
 const scene = buildScene(ponts, CAT);
-const caraque = garanti(findVehicleById('caraque'), 'caraque', 'véhicule');
+const caraque = garanti(entreeDe('vehicles', 'caraque', CAT), 'caraque', 'véhicule');
 const [cartes, hauteurs] = garanti(caraque.ponts, 'caraque', 'ponts');
 const legende = garanti(ponts.zoneLegend, 'caraque', 'pièces du plan');
 const calques = garanti(ponts.zoneMap, 'caraque', 'calque des pièces');
@@ -103,7 +113,7 @@ describe('ponts de la caraque (MDG 12 l.286), compilés par buildScene', () => {
     for (const e of ponts.walls ?? []) {
       const z = e.z ?? 0;
       const vers = { x: e.x + (e.side === 'E' ? 1 : e.side === 'O' ? -1 : 0), y: e.y + (e.side === 'S' ? 1 : e.side === 'N' ? -1 : 0), z };
-      expect(planClimb(scene, { x: e.x, y: e.y, z }, vers, false), `z${z} (${e.x},${e.y})`).toEqual({ kind: 'free' });
+      expect(planClimb(scene, { x: e.x, y: e.y, z }, vers, false, {}, CAT), `z${z} (${e.x},${e.y})`).toEqual({ kind: 'free' });
     }
   });
 });
@@ -161,7 +171,7 @@ describe('le mobilier des pièces de la caraque (#3686)', () => {
     for (const piece of pieces) {
       const siennes = new Set(sceneZoneTiles(piece).map((t) => k({ x: t.x, y: t.y, z: t.z ?? piece.z ?? 0 })));
       for (const e of meublesDe(piece.id)) {
-        expect(findPropById(e.decor?.id), e.id).toBeDefined();
+        expect(entreeDe('props', e.decor?.id, CAT), e.id).toBeDefined();
         expect(casesDu(e).filter((c) => !siennes.has(k(c))), `${e.id} hors de sa pièce`).toEqual([]);
         expect(casesDu(e).filter((c) => libres.has(k(c))), `${e.id} bouche un passage`).toEqual([]);
       }
@@ -177,7 +187,7 @@ describe('le mobilier des pièces de la caraque (#3686)', () => {
   const corpsDu = (e: (typeof meubles)[number]) => {
     const mpt = sceneMetresPerTile(scene);
     const a = ancreDuDecor(e, mpt);
-    const c = garanti(emprisePlanTournee(garanti(findPropById(e.decor?.id), e.id, 'décor'), e.facing ?? 'S', () => true), e.id, 'corps');
+    const c = garanti(emprisePlanTournee(garanti(entreeDe('props', e.decor?.id, CAT), e.id, 'décor'), e.facing ?? 'S', () => true), e.id, 'corps');
     return { x0: a.x + c.x0 / mpt, x1: a.x + c.x1 / mpt, y0: a.y + c.y0 / mpt, y1: a.y + c.y1 / mpt };
   };
 

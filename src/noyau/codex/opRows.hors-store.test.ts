@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { GameOp } from '../../engine/ops';
 import { newOp } from '../valeursNeuves';
 import { coDescendre } from '../../data/schemas/grammaire/descente';
-import { gameOpSchema, OP_DEFS } from '../../data/schemas/grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DU_MONDE } from '../../data/schemas/grammaire/mecanique';
 import { estFeuilleDId } from '../../data/schemas/grammaire/ref';
 import { avecLaValeur } from '../edition/formulaire';
 import { choixDuNoeud } from './editFields';
@@ -30,6 +30,8 @@ const maladies = collectionDuCatalogue('maladies', CAT);
 const symptoms = collectionDuCatalogue('symptoms', CAT);
 const creatures = collectionDuCatalogue('creatures', CAT);
 
+/** La famille qui admet tout le vocabulaire, ops du monde comprises. */
+const { opDefs: OP_DEFS, gameOp } = mecaniqueDe(REGIMES_DU_MONDE);
 const ALL_KINDS = Object.keys(OP_DEFS);
 
 /** Ancres attendues (minimum imposé par le brief #495) — kind → catégorie Codex. */
@@ -54,7 +56,7 @@ function sample(kind: string): GameOp {
     if (!ecrit.ok) throw new Error(`${kind} : ${chemin.join('.')} refuse son choix ${String(choix.valeur)}`);
     brouillon = ecrit.valeur;
   });
-  const parsed = parserSousCatalogue(gameOpSchema, brouillon, CAT);
+  const parsed = parserSousCatalogue(gameOp, brouillon, CAT);
   if (!parsed.success) throw new Error(`${kind} : ${parsed.error.message}`);
   return parsed.data;
 }

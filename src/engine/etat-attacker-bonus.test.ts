@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { meleeAttackerBonus, incomingMeleeAdvantage, addCondition, COND } from './conditions';
+import { meleeAttackerBonus, incomingMeleeAdvantage, addCondition, COND, poserEtatAAuteur } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -28,7 +28,7 @@ describe('meleeAttackerBonus — bonus à l’attaquant lu en DONNÉES (etats.js
     expect(meleeAttackerBonus(c)).toBe(20);
   });
   it('aucun État pertinent (Empoisonné n’octroie pas de bonus) → 0', () => {
-    const c = mk(); addCondition(c, COND.empoisonne);
+    const c = mk(); poserEtatAAuteur(c, COND.empoisonne, 1, null);
     expect(meleeAttackerBonus(c)).toBe(0);
   });
 });

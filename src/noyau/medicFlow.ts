@@ -24,7 +24,7 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep } from '../engine/tests';
-import { addCondition, COND, faitsDesPoses, hasCondition, releaseConditionLocks } from '../engine/conditions';
+import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLocks } from '../engine/conditions';
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
@@ -124,7 +124,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   if (!recovery) { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();
-    const poserHemorragie = () => addCondition(patient, COND.hemorragique, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, catalogue);
+    const poserHemorragie = () => poserEtatAAuteur(patient, COND.hemorragique, 1, null, {}, undefined, catalogue);
     for (const f of faitsDesPoses(patient, [COND.hemorragique], poserHemorragie)) log.push(entreeDeFait(patient, f));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
     perdreDesBlessures(get, set, patient, harm, plaie?.location ?? 'corps', log, avantLaPasse); // #5173 c.7261759180 Q2
@@ -174,7 +174,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
     if (penalty.length) {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
       log.push(...applyOps(patient, penalty, {
-        idNeuf, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
+        idNeuf, rng: battleRng(), auteurId: null, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
         source: { kind: 'regle', id: 'blessures-critiques' },
       }));
     }

@@ -24,7 +24,6 @@ export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type B
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   effectifDeLaCompagnie,
-  membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   reserveDuGroupe,
@@ -98,7 +97,7 @@ export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix } from '../data/schemas/grammaire/mecanique';
-export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -166,6 +165,7 @@ export {
   unitesDeLObjet,
   unitesDuTrapping,
   wornArmourPoints,
+  type DotationResolue,
   type GabaritDObjet,
 } from '../engine/items';
 export {
@@ -220,6 +220,13 @@ export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons'
 export { CADRE_DES_CADRES, CADRES } from '../data/schemas/cadres';
 export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
 export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
+export {
+  CADRE_DES_MOTIFS,
+  DESSINS_DES_MOTIFS,
+  NATURE_DES_MOTIFS,
+  estDeNature,
+  type IdDeMotif,
+} from '../data/schemas/motifs';
 export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
@@ -280,8 +287,8 @@ export {
   coupApplique,
   weaponGroupSkillMode,
   weaponSkillId,
-  armeDefensiveAUneMain,
 } from '../engine/combat';
+export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
@@ -314,7 +321,7 @@ export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches }
 export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';
 export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
-export { flowFromEffects } from './monde/flow';
+export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 export { planDeLaCouche, type OeilDuPlan } from './monde/sceneToAscii';
 export {
@@ -335,7 +342,8 @@ export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
   avertissementsDeLaSession,
   cadreDeLaSession,
-  calqueDeLaCouche,
+  calqueOuvert,
+  emplacementOuvert,
   casesDuDefaut,
   corpsActif,
   editer,
@@ -373,7 +381,16 @@ export {
   type PatchDeScene,
   type SessionDEdition,
 } from './edition/session';
-export { OUTILS_DE_LA_CARTE, OUTILS_DU_PLAN_DU_LIEU, UNITES_DU_PLAN_DE_CARTE, type OutilDeLaCarte, type OutilDuPlanDuLieu } from './edition/pointeur';
+export {
+  MOTIFS_DES_OUTILS,
+  OUTILS_DE_LA_CARTE,
+  OUTILS_DU_PLAN_DU_LIEU,
+  estOutilDuDecor,
+  outilDuDecor,
+  type OutilDeLaCarte,
+  type OutilDuDecor,
+  type OutilDuPlanDuLieu,
+} from './edition/pointeur';
 export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
@@ -448,7 +465,16 @@ export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE, toitureEffective } from './sce
 export { ficheDEntite, nomDEntite } from './monde/sceneNpc';
 export { libelleDuBord } from './monde/fireArc';
 export { objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
-export { calquesAStocker, coinsDuCalque, planDuCalque, type CalquesStockes } from './edition/calque';
+export {
+  calquesAStocker,
+  coinsDuCalque,
+  planDuCalque,
+  type CalqueDeReference,
+  type CalquesStockes,
+  type EmplacementDuCalque,
+  type EmplacementSur,
+  type SorteDeRepere,
+} from './edition/calque';
 export { terrainIds, terrainLabel } from './monde/terrain';
 export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, sceneMetresPerTile, secretAuteur } from './monde/scene';
 export { isRoomZone } from './monde/rooms';
@@ -495,28 +521,56 @@ export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  equipementManquant,
+  equiperDuPlan,
   exigenceDuNiveau,
   HORS_COMBAT,
   niveauSuivant,
   offresDeCarac,
   offresDeCompetence,
   offresDeTalent,
+  offreDAchat,
+  offreDuPas,
+  objetsManquants,
   PAS,
+  planDe,
   planDuNiveau,
   pointsDe,
   porterAuNiveau,
+  porterParLeBudget,
+  rangDansLePlan,
   simulerUnPas,
+  suivreLePlan,
+  talentDeLaVue,
+  type AchatAuNoyau,
+  type CanalDAchat,
   type CibleDuPas,
   type EtapeDuPlan,
   type Exigence,
   type OffreDAchat,
   type OffreDeCarac,
   type OffreDeTalent,
+  type SelectionDuJeu,
 } from './monde/planDuNiveau';
+export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
-export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
-export { lieuEnVue, tenueDuLieuEnVue, type TenantEnVue } from './lieuEnVue';
+export {
+  carteEnVue,
+  lieuDuPlan,
+  mondeEnVue,
+  tenueDuLieu,
+  trajetsDepuis,
+  type CarteEnVue,
+  type LieuDuPlan,
+  type PlanDeLaCarte,
+  type PlanMisEnPage,
+  type TenantEnVue,
+  type TrajetEnVue,
+} from './carteEnVue';
+export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
+export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
+export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { refusDuMontant, totalDesBourses } from './bourseFlow';
@@ -627,10 +681,22 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
-export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc, type ReposDAuberge, type WorldMap } from './worldMap';
+export {
+  CADRE,
+  LARGEUR_DU_SYMBOLE,
+  ProjetRefuse,
+  UNITES_DU_PLAN_DE_CARTE,
+  documentDeProjet,
+  lieuDuGroupe,
+  nomDuPoi,
+  placeServices,
+  type ProjectDoc,
+  type ReposDAuberge,
+  type WorldMap,
+} from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
-export type { DoctrineId } from './monde/ai';
+export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
-export type { Catalogue } from '../data/schemas/catalogue/catalogue';
+export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

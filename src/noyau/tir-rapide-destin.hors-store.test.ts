@@ -23,7 +23,7 @@ import { frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { resetRule, setRule } from '../engine/policy';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { addCondition, COND, isOutOfAction } from '../engine/conditions';
+import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -167,7 +167,7 @@ describe('#4860 — l’acteur actif tenu par un joueur, mis hors de combat par 
     const { H, E } = duelAuTourDeH();
     setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
-    if (!H.conditions.some((c) => c.id === COND.inconscient)) addCondition(H, COND.inconscient);
+    if (!H.conditions.some((c) => c.id === COND.inconscient)) poserEtatAAuteur(H, COND.inconscient, 1, null);
     expect(activeCombatant(g().battle!)?.id, 'chemin : le tour est à H').toBe(H.id);
     frapper(banc, E, H, [30], MELEE);
     expect(g().pendingFateSave, 'chemin : la mort-auto suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });

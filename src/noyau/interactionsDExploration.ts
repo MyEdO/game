@@ -40,7 +40,7 @@ import { porteurDExploration } from './gesteDArete';
 import { marcherLeChemin } from './marcheDuGroupe';
 import { roomFocusAt } from './monde/rooms';
 import { fouilleDeLaPiece } from './monde/decouvertePorteSecrete';
-import { rule } from '../engine/policy';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
@@ -406,12 +406,13 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       }
     },
     fouillerLaPiece: () => {
-      const fouille = fouilleOuverte(get());
+      const jeu = get();
+      const fouille = fouilleOuverte(jeu);
       if ('refus' in fouille) return void refuserGeste(get, set, t(fouille.refus, fouille.vars));
       // La MÊME ligne qu'il y ait des portes ou non, qu'un Test échoue ou non : seule une réussite parle.
       get().ecrireAuJournal(ligneDeTexte(t('fouille.journal')));
-      cloturer(get, set, runFlow(get, set, fouilleDeLaPiece(fouille.scene, fouille.piece), t('eff.titreDeDecouverte')), [
-        { verbe: 'avancerHorloge', minutes: rule('fouille-piece-minutes') as number },
+      cloturer(get, set, runFlow(get, set, fouilleDeLaPiece(fouille.scene, fouille.piece, jeu.catalogue), t('eff.titreDeDecouverte')), [
+        { verbe: 'avancerHorloge', minutes: regle('fouille-piece-minutes', jeu.catalogue) },
       ]);
     },
     /** Arme (ou annule via null) un déplacement-puis-interaction : l'UI le pose au clic d'un décor

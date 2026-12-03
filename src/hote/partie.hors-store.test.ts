@@ -2,13 +2,18 @@
  * CE QU'UN HÔTE FAIT D'UNE PARTIE (#2928) : un jeton programmé
  * se numérote dans l'ordre d'arrivée et se reprend une fois par son numéro ; un scénario se nomme par son id du catalogue.
  */
-import { describe, it, expect } from 'vitest';
-import { ErreurDeGeste, tenueDesJetons } from './partie';
+import { afterEach, describe, it, expect } from 'vitest';
+import { ErreurDeGeste, nouvellesEntrees, ouvrirAuGroupe, rouvrirLaSauvegarde, tenueDesJetons, type JeuOuvert } from './partie';
+import { GROUPE_A_MODIFIER, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { JEU_DE_TEST } from '../noyau/banc.testkit';
+import { exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
 import { t } from '../i18n';
 import type { Combatant, Jeton, ResultatDeLAppel } from '../noyau/index';
+import { jetonNeuf } from '../noyau/plateforme';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 
@@ -20,8 +25,6 @@ const programme = (...jetons: [Jeton, number][]): ResultatDeLAppel => ({
   journal: [],
   evenements: jetons.flatMap(([jeton, delai]) => [{ type: 'emis', evt: 'move_blocked', payload: null }, { type: 'programme', jeton, delai }] as ResultatDeLAppel['evenements']),
 });
-
-const jeton = (): Jeton => Object.freeze({}) as Jeton;
 
 /** L'erreur que `faire` lève, `null` sans erreur. */
 function erreurDe(faire: () => unknown): ErreurDeGeste | null {
@@ -37,14 +40,14 @@ function erreurDe(faire: () => unknown): ErreurDeGeste | null {
 describe('la tenue des jetons programmés', () => {
   it('numérote les jetons dans l’ordre d’arrivée, d’un résultat au suivant, avec leur délai', () => {
     const t = tenueDesJetons({ reprendre: () => programme() });
-    expect(t.programmes(programme([jeton(), 300], [jeton(), 0]))).toEqual([{ id: 0, delai: 300 }, { id: 1, delai: 0 }]);
-    expect(t.programmes(programme([jeton(), 50]))).toEqual([{ id: 2, delai: 50 }]);
+    expect(t.programmes(programme([jetonNeuf(), 300], [jetonNeuf(), 0]))).toEqual([{ id: 0, delai: 300 }, { id: 1, delai: 0 }]);
+    expect(t.programmes(programme([jetonNeuf(), 50]))).toEqual([{ id: 2, delai: 50 }]);
   });
 
   it('reprend le jeton de son numéro, une fois ; un numéro inconnu ou repris se refuse en `validation`', () => {
     const repris: Jeton[] = [];
     const t = tenueDesJetons({ reprendre: (j) => (repris.push(j), programme()) });
-    const [a, b] = [jeton(), jeton()];
+    const [a, b] = [jetonNeuf(), jetonNeuf()];
     t.programmes(programme([a, 10], [b, 20]));
     t.reprendre(1);
     t.reprendre(0);
@@ -98,5 +101,22 @@ describe('l’ouverture d’une partie', () => {
     } finally {
       partie.fermer();
     }
+  });
+});
+
+describe('l’ouverture d’une partie sous la composition de son jeu (#5232)', () => {
+  afterEach(remettreLaBibliotheque);
+
+  it('la partie ouverte lit l’entrée que son jeu modifie, et la garde sauvée puis rouverte', () => {
+    poserLeGroupeAModifier();
+    const jeu: JeuOuvert = { ...JEU_DE_TEST, composition: { regles: {}, modifications: renommerLeGroupe('Groupe renommé') } };
+    const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1 }), jeu, () => {});
+    expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, partie.etat().catalogue)?.label).toBe('Groupe renommé');
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-01-01T00:00:00.000Z')), null);
+    partie.fermer();
+    if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+    const rouverte = rouvrirLaSauvegarde(lue, jeu, () => {}).partie;
+    expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, rouverte.etat().catalogue)?.label).toBe('Groupe renommé');
+    rouverte.fermer();
   });
 });

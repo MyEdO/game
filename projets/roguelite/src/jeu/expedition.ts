@@ -44,6 +44,7 @@ import {
   type Combatant,
   type Money,
   TAILLE_DU_GROUPE,
+  argentAuGroupe,
 } from '../noyau';
 
 import {
@@ -242,8 +243,9 @@ const lignesDeVictime = ({ nom, blessures: b, corruption: c, ...v }: Victime): s
   ...v.maladies.map((m) => `${nom} contracte : ${m}.`),
   ...v.mutations.map((m) => `${nom} mute : ${m}.`),
 ];
-/** Le récit d'une salle ; `combatAVenir` : l'épreuve ratée tourne au combat, que la salle livre au prochain `avancer`. */
-export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueDuCombat; fin?: 'defaite' | 'succes'; epreuve?: EpreuveDuRecit; combatAVenir?: true }
+/** Le récit d'une salle ; `combatAVenir` : l'épreuve ratée tourne au combat, que la salle livre au prochain `avancer` ;
+ *  `franchie` : la salle est franchie (`franchir`). */
+export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueDuCombat; fin?: 'defaite' | 'succes'; epreuve?: EpreuveDuRecit; combatAVenir?: true; franchie?: true }
 
 /** Une action d'une salle à choix : une action à jet, passer son chemin, ou au camp se reposer. */
 export type ActionDeSalle = IdActionAJet | 'passer' | 'reposer';
@@ -413,7 +415,7 @@ export function avancer(e: PartieDuRoguelite): RecitDeSalle | null {
   const rng = tirer(e);
   const { facteur, ecart } = BUTIN_DES_SALLES;
   const or = Math.round((d.or * facteur[salle.type as keyof typeof facteur] * rng.int(ecart.min, ecart.max)) / 100);
-  const etapes: FlowDeScene[] = or ? [{ kind: 'effet', effet: { type: 'giveMoney', montant: enCouronnes(or) } }] : [];
+  const etapes: FlowDeScene[] = or ? [argentAuGroupe(toBrass(enCouronnes(or)))] : [];
   const victoireDuBoss = salle.type === 'boss';
   const trophees = victoireDuBoss ? TROPHEES.boss + (e.bossVaincus.includes(d.id) ? 0 : TROPHEES.premiereVictoire)
     : salle.type === 'elite' && rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;
@@ -435,6 +437,7 @@ function franchir(e: PartieDuRoguelite, recit: RecitDeSalle, journee: 'a-passer'
   const gain = px && herosDuGroupe(e).length ? [gainDePX(px)] : [];
   const refusDeLaSalle = jouerLeFait(e, { kind: 'sequence', etapes: [...gain, flowDuFait(FAIT.salleFranchie)] }, d.nom);
   if (refusDeLaSalle) recit.lignes.push(refusDeLaSalle);
+  recit.franchie = true;
   e.modifierContenu((c) => {
     const exp = c.expedition!;
     exp.px += px;

@@ -1,7 +1,7 @@
 // Équilibrage : joue des expéditions entières sous node, sans interface, avec une stratégie simple : recruter jusqu'à
 // quatre héros en état de partir (l'engagement est gratuit), soigner, bâtir
-// dans `ORDRE_DES_BATIMENTS` sans entamer `RESERVE`, équiper (`equiper`), suivre le plan conseillé de carrière à chaque
-// retour, apprendre sa voie (`apprendreLaVoie`), partir avec les plus avancés vers la destination la plus lointaine dont
+// dans `ORDRE_DES_BATIMENTS` sans entamer `RESERVE`, suivre le plan conseillé de carrière à chaque retour, son
+// équipement compris, apprendre sa voie (`apprendreLaVoie`), partir avec les plus avancés vers la destination la plus lointaine dont
 // chacun a le niveau attendu (`attendu`), la première tant que le groupe n'est pas complet, avec des potions ; entre les
 // salles, soigner chaque blessé par la Guérison du premier soigneur (`soignerLeGroupe`), prier et boire ; rentrer sous
 // 2 héros valides ou après `rentrerApres` salles. L'état passe par JSON entre deux expéditions, comme une sauvegarde
@@ -15,8 +15,8 @@
 import { tableTotale } from '../../src/lib/tableTotale';
 import * as J from './src/jeu';
 import { couronnes } from './src/jeu/bourse.testkit';
-import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite } from './src/noyau';
-import { apprendreLaVoie, attendu, equiper } from './balayage';
+import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite, suivreLePlan } from './src/noyau';
+import { apprendreLaVoie, attendu } from './balayage';
 
 /** L'ordre où la stratégie bâtit, et l'or qu'elle garde pour les soins. */
 const ORDRE_DES_BATIMENTS = ['salle', 'temple', 'forge', 'relais', 'cartographe'] as const;
@@ -72,10 +72,9 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       while (e.candidats.length && e.roster.filter(partant).length < J.TAILLE_DU_GROUPE) { const c = e.candidats[0]; if (J.recruter(e, 0)) break; compter(engages, `${e.batiments.relais}|${c.c.career}`); }
       let blessures = 0;
       payer('soins', () => {
-        for (const h of e.roster) {
-          const avant = h.c.wounds.current;
-          for (const acte of ['hemorragie', 'blessures'] as const) if (!J.refusDeLHospice(e, h, acte)) J.confierALHospice(e, h.c.id, acte);
-          blessures += e.heros(h.c.id)!.c.wounds.current - avant;
+        for (const { c: { id, wounds } } of e.roster) {
+          for (const acte of ['hemorragie', 'blessures'] as const) if (!J.refusDeLHospice(e, e.heros(id)!, acte)) J.confierALHospice(e, id, acte);
+          blessures += e.heros(id)!.c.wounds.current - wounds.current;
         }
       });
       payer('batiments', () => { for (const b of ORDRE_DES_BATIMENTS) if ((J.palierSuivant(e, b)?.cout ?? Infinity) + RESERVE <= couronnes(e.roster)) J.ameliorer(e, b); });
@@ -85,15 +84,12 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       }
       voir(e);
       payer('equipement', () => {
-        for (const h of e.roster) {
-          equiper(e, h);
-          if (!J.provisionsPortees(e, h).length && J.provisionsEnVente(e).some((a) => a.id === 'potion-de-guerison')) J.acheterUneProvision(e, h.c.id, 'potion-de-guerison');
+        for (const { c: { id } } of e.roster) {
+          suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e, e.heros(id)!));
+          if (!J.provisionsPortees(e, e.heros(id)!).length && J.provisionsEnVente(e).some((a) => a.id === 'potion-de-guerison')) J.acheterUneProvision(e, id, 'potion-de-guerison');
         }
       });
-      for (const h of e.roster) {
-        while (J.suivreLePlan(e, h.c.id).achats.some((a) => a.genre === 'niveau'));
-        apprendreLaVoie(e, h);
-      }
+      for (const { c: { id } } of e.roster) apprendreLaVoie(e, e.heros(id)!);
       const prets = e.roster.filter((h) => J.disponible(h) && partant(h));
       const groupe = (prets.length ? prets : e.roster.filter((h) => J.disponible(h) && h.c.wounds.current * 2 >= h.c.wounds.max)).sort((a, b) => (b.c.careerLevel ?? 1) - (a.c.careerLevel ?? 1)).slice(0, J.TAILLE_DU_GROUPE);
       const niveau = groupe.length < J.TAILLE_DU_GROUPE ? 1 : Math.min(...groupe.map((h) => h.c.careerLevel ?? 1));
@@ -121,13 +117,19 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
           return typeof r === 'string' ? J.agirDansLaSalle(e, 'passer') as J.RecitDeSalle : r;
         })();
         if (e.expedition && !r.fin) soins += soignerLeGroupe(e);
-        const g = J.herosDuGroupe(e);
-        const blesse = g.filter((h) => !h.c.dead).sort((a, b) => a.c.wounds.current - b.c.wounds.current)[0];
-        for (const h of g) if (blesse && blesse.c.wounds.current < blesse.c.wounds.max && J.peutPrier(e, h)) J.prier(e, h.c.id, blesse.c.id);
-        for (const h of g) for (const p of J.provisionsPortees(e, h)) if (!p.refus && h.c.wounds.current < h.c.wounds.max / 2) J.utiliserUneProvision(e, h.c.id, p.uid);
+        const ids = J.herosDuGroupe(e).map((h) => h.c.id);
+        const blesse = J.herosDuGroupe(e).filter((h) => !h.c.dead).sort((a, b) => a.c.wounds.current - b.c.wounds.current)[0]?.c.id;
+        for (const id of ids) {
+          const b = blesse && e.heros(blesse)!;
+          if (b && b.c.wounds.current < b.c.wounds.max && J.peutPrier(e, e.heros(id)!)) J.prier(e, id, b.c.id);
+        }
+        for (const id of ids) for (const p of J.provisionsPortees(e, e.heros(id)!)) {
+          const h = e.heros(id)!;
+          if (!p.refus && h.c.wounds.current < h.c.wounds.max / 2) J.utiliserUneProvision(e, id, p.uid);
+        }
         if (r.fin === 'succes') vaincu = true;
-        const valides = g.filter(J.valide).length;
-        log(`  ${r.titre}${r.combat ? ` (${r.combat.issue}, ${r.combat.pas.length} pas)` : ''} | valides ${valides}/${g.length}`);
+        const valides = J.herosDuGroupe(e).filter(J.valide).length;
+        log(`  ${r.titre}${r.combat ? ` (${r.combat.issue}, ${r.combat.pas.length} pas)` : ''} | valides ${valides}/${ids.length}`);
         if (e.expedition && (valides < 2 || e.expedition.index >= rentrerApres) && !r.fin) { J.rentrer(e, false); log('  → retour'); }
       }
       const idsDuGroupe = new Set(groupe.map((h) => h.c.id));

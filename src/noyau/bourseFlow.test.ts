@@ -224,7 +224,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
     });
   });
 
-  describe('drainGroup — PERTE SCRIPTÉE gloutonne PLAFONNÉE (giveMoney négatif, ne s’esquive jamais)', () => {
+  describe('drainGroup — PERTE SCRIPTÉE gloutonne PLAFONNÉE (op `money` à `groupe` négative, ne s’esquive jamais)', () => {
     it('perte > total du groupe : TOUTES les bourses tombent à 0 (jamais négatif)', () => {
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 2, 0); // 24 sc
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 1, 0); // 12 sc

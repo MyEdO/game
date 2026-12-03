@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
-import { addCondition, hasCondition, inDeathCondition, raisonVerrouEtat } from '../engine/conditions';
+import { hasCondition, inDeathCondition, raisonVerrouEtat, poserEtatAAuteur } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
 import { ligneDeTexte } from '../engine/journal';
@@ -106,7 +106,7 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
 describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () => {
   it('ne s’offre pas au soin, qui dit son verrou', () => {
     const p = patient(12);
-    addCondition(p, 'hemorragique');
+    poserEtatAAuteur(p, 'hemorragique', 1, null);
     const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
     bleed.unlockBy = 'surgery';
     expect(raisonDeModeDeSoin(p, 'hemorragie')).toBe(raisonVerrouEtat(bleed, p));

@@ -4,7 +4,7 @@
 
 Les skavens sont une espèce ingénieuse : ils sont les auteurs d'une multitude de merveilles arcaniques et technologiques dont les capacités surpassent même celles des inventions naines. Ainsi, si leur société n'était pas constamment en proie à des querelles intestines sur fond de trahisons, les skavens auraient déjà ravagé le monde de la surface depuis longtemps à l'aide de leurs armes et de leurs machines redoutables. Bien entendu, tout véritable adepte du Rat Cornu vous dira que c'est précisément grâce à ces dissensions sanglantes et à ces sempiternelles rivalités que les skavens ont été poussés à devenir aussi créatifs.
 
-Quoi qu'il en soit, l'armement skaven est étrange et dangereux (souvent tant pour son utilisateur que pour le malheureux qui en est la cible). Les instruments de combat énumérés ciaprès vous permettront d'équiper les ennemis skavens que les Personnages rencontreront avec des armes et des armures toutes plus terrifiantes les unes que les autres. Il est bien sûr également possible que les Personnages les plus audacieux décident d'en faire usage. Cela ne pose aucun problème en soi, mais étant donné l'inclination des skavens à incorporer de la malepierre dans leurs créations, ces objets pourraient se retourner contre les Personnages en cas d'exposition prolongée.
+Quoi qu'il en soit, l'armement skaven est étrange et dangereux (souvent tant pour son utilisateur que pour le malheureux qui en est la cible). Les instruments de combat énumérés ci-après vous permettront d'équiper les ennemis skavens que les Personnages rencontreront avec des armes et des armures toutes plus terrifiantes les unes que les autres. Il est bien sûr également possible que les Personnages les plus audacieux décident d'en faire usage. Cela ne pose aucun problème en soi, mais étant donné l'inclination des skavens à incorporer de la malepierre dans leurs créations, ces objets pourraient se retourner contre les Personnages en cas d'exposition prolongée.
 
 Toute arme skaven qui utilise la malepierre comme composant, munition ou carburant, compte comme une Exposition Mineure à la Corruption (**WFJDR** p. 182) et ce chaque jour où elle est transportée en dehors d'une boîte doublée de plomb ou contenant similaire.
 
@@ -192,7 +192,7 @@ Si une attaque au jezaïl à malepierre résulte en une Maladresse, lancez 1d10.
 
 Le lance-maleflamme crache une gerbe de flammes vertes surnaturelles. Il nécessite une équipe de deux skavens : un pour porter la cuve de combustible et un autre pour viser. Ce dernier déclenche l'ignition en appuyant sur un interrupteur qui fait entrer en contact un mélange de produits chimiques avec de la poudre de malepierre. La déflagration infernale s'ensuivant peut réduire plusieurs ennemis en une bouillie fumante.
 
-Comme presque toutes les inventions du clan Skryre, le lancemaleflamme est une arme peu fiable. Si une attaque au lancefeu résulte en une Maladresse, lancez un dé selon le tableau ci-dessous et appliquez le résultat correspondant.
+Comme presque toutes les inventions du clan Skryre, le lance-maleflamme est une arme peu fiable. Si une attaque au lance-feu résulte en une Maladresse, lancez un dé selon le tableau ci-dessous et appliquez le résultat correspondant.
 
 #### TABLEAU DES MALADRESSES AVEC UN LANCE-MALEFLAMME
 

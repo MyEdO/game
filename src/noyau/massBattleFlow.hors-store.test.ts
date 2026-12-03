@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -22,7 +22,7 @@ import {
   validationsDeBatailleDeMasse,
   type MassBattleState,
 } from './massBattleFlow';
-import { BATTLE_HAZARDS, type MassBattleSpec } from '../engine/massBattle';
+import type { MassBattleSpec } from '../engine/massBattle';
 import { t } from '../i18n';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
@@ -30,15 +30,14 @@ import { refusDuChoixNomme } from './choixDeFenetre';
 import { fenetreDuJeu } from './combatAuto';
 import { batailleEnVue } from './batailleEnVue';
 import { cloturesDInterlude, type PendingActivity } from './interludeFlow';
-import { setRule, resetRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { pratiquer } from './interlude.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -241,7 +240,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
 describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
   const lastLine = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
-  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); addCondition(c, 'inconscient'); return c; };
+  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null); return c; };
 
   it('Planification (soutenable) : le meneur sans Savoir (Guerre) est refusé, budget intact', () => {
     start(); // soldat + chasseur, aucun n'a d'Augmentation en Savoir (Guerre)
@@ -866,7 +865,6 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
   // #257 — RAW muet (LDB 12 l.189 « apporter son soutien » / ADE II 8 l.81) : le coût d'Activité de
   // l'assistant est un arbitrage éditable (flag `interlude-assister-coute-un-creneau`, policy.ts).
   it('assistant GRATUIT par défaut : seul le meneur perd un créneau', () => {
-    resetRule('interlude-assister-coute-un-creneau');
     start({}, partyWithWarLore());
     const [a, b] = banc.getState().party.map((h) => h.id);
     poster('planification', a, b);
@@ -876,19 +874,19 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(leftOf(b)).toBe(2); // le meneur nommé, lui, a bien payé
   });
 
-  it('flag activé : chaque assistant doté d’un créneau en dépense un', () => {
-    setRule('interlude-assister-coute-un-creneau', true);
-    try {
-      start({}, partyWithWarLore());
-      const [a, b] = banc.getState().party.map((h) => h.id);
-      poster('planification', a, b);
-      prep('planification', a);
-      resolveBattleTest({ roll: 10, success: true, sl: 2 });
-      expect(leftOf(a)).toBe(2); // meneur : −1
-      expect(leftOf(b)).toBe(2); // assistant : −1 aussi
-    } finally {
-      resetRule('interlude-assister-coute-un-creneau');
-    }
+  it('la règle de la partie fait dépenser un créneau à chaque assistant', () => {
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'interlude-assister-coute-un-creneau': true },
+    }));
+    start({}, partyWithWarLore());
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    poster('planification', a, b);
+    prep('planification', a);
+    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    expect(leftOf(a)).toBe(2);
+    expect(leftOf(b)).toBe(2);
   });
 });
 
@@ -1087,7 +1085,7 @@ describe('Aléa & fermeture', () => {
       return mbState().hazard?.label;
     };
     const premier = tire();
-    expect(BATTLE_HAZARDS.map((h) => h.label)).toContain(premier);
+    expect(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).map((h) => h.label)).toContain(premier);
     expect(tire()).toBe(premier);
   });
 
@@ -1095,6 +1093,56 @@ describe('Aléa & fermeture', () => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     expect(mbState().hazard?.label).toBe('Peur');
+  });
+
+  it.each([null, 'pluie-de-fixture'])('l’aléa offert et posé provient de la table de la partie (%s)', (valeur) => {
+    const livre = livreDe(banc.getState().catalogue);
+    const table = livre['mass-battle.json']!;
+    const pluie = { ...table.hazards.entries[0], id: 'pluie-de-fixture', min: 1, max: 4, label: 'Pluie', desc: 'La pluie tombe.' };
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 4 }, entries: [pluie] } },
+    }));
+    enRound();
+    const vue = batailleEnVue(banc.getState());
+    expect(vue?.tirerAlea).toMatchObject({ libelle: t('mbf.tirerAlea', { die: '1d4' }), refus: null });
+    expect(vue?.choisirAlea).toMatchObject([{ libelle: pluie.label, refus: null }]);
+    lesDesA(10, 100, () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', valeur));
+    expect(mbState().hazard).toEqual({ label: pluie.label, text: pluie.desc });
+  });
+
+  it('le Test spectaculaire utilise les règles de d100 de la partie', () => {
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'test-plus-de-100': true, 'test-bandes-auto': 'off' },
+    }));
+    start({ modificateurAllie: 60 }, undefined, { interludeLeft: 0 });
+    lesDesA(1, 96, () => banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true));
+    expect(mbState().lastClash).toMatchObject({
+      allyTest: { roll: 96, target: 110, success: true },
+      enemyTest: { roll: 96, target: 55, success: false },
+    });
+  });
+
+  it.each(['lancé', 'fixé', 'inversé'])('le dé %s d’une Scène utilise les bandes de la partie', (geste) => {
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'test-bandes-auto': 'inverted' },
+    }));
+    start({ situations: [['motivation']] }, undefined, { interludeLeft: 0 });
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
+    const pa = pending()!;
+    if (geste === 'inversé') {
+      applyEffects(banc.getState, banc.setState, [{
+        type: 'ops', on: 'heros', heroId: pa.heroId, label: 'Source', ops: [{ op: 'grantReverseToken' }],
+      }]);
+    }
+    lesDesA(1, geste === 'lancé' ? 96 : 69, () => banc.getState().jetLancer('activite'));
+    if (geste === 'fixé') banc.getState().jetImposerLeResultat('activite', 96);
+    if (geste === 'inversé') banc.getState().jetInverser('activite');
+    expect(pending()).toMatchObject({ roll: 96, success: true });
   });
 
   it.each([

@@ -399,11 +399,11 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
   it('miscast VDM : une rangée puis le dé édités changent ce que tire le lecteur', () => {
     const rangees = datasetArray('imparfaiteMineureVdm');
     // Lecture AVANT l'édition : le lecteur mémoïsé est construit, l'édition doit l'invalider.
-    expect(miscastRowAt('miscast-mineure-vdm', 1).label).toBe(rangees[0].label);
+    expect(miscastRowAt('miscast-mineure-vdm', 1, catalogueDuProcessus()).label).toBe(rangees[0].label);
     expect(confirmee(enregistrer('imparfaiteMineureVdm', { ...rangees[0], label: 'Contrecoup édité' }, 0)).ok).toBe(true);
-    expect(miscastRowAt('miscast-mineure-vdm', 1).label).toBe('Contrecoup édité');
+    expect(miscastRowAt('miscast-mineure-vdm', 1, catalogueDuProcessus()).label).toBe('Contrecoup édité');
     expect(confirmee(enregistrer('imparfaiteMineureVdm', rangees[1], 1, [{ ancetre: '[miscast-mineure-vdm]', champ: 'die', valeur: { n: 2, sides: 50 } }])).ok).toBe(true);
-    expect(miscastDie('miscast-mineure-vdm')).toMatchObject({ n: 2, sides: 50 });
+    expect(miscastDie('miscast-mineure-vdm', catalogueDuProcessus())).toMatchObject({ n: 2, sides: 50 });
   });
 
   it('Voyage rapide : une rangée puis le dé édités changent ce que tire le lecteur', () => {

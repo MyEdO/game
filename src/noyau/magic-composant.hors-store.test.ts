@@ -3,11 +3,10 @@
  * d'inventaire lié à un Sort, consumé au point d'incantation ; achat (LDB 46 l.113, LDB 49 l.5) ; liaison
  * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 02 l.769).
  */
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -54,7 +53,7 @@ function mageInBattle(): Combatant {
   return banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
 }
 
-const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('jet réussi') };
+const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: 4, isCritical: false, isFumble: false };
 
 describe('composant d’incantation au point d’incantation (LDB 46 l.111)', () => {
   it('Imparfaite Majeure → Mineure, le composant est consumé', () => {
@@ -142,7 +141,7 @@ describe('achat d’un composant (LDB 46 l.113 ; LDB 49 l.5)', () => {
     const composantId = 'composant-d-incantation';
     const libelle = 'Composant du banc de Sorcellerie';
     const catalogue = catalogueDeTest({
-      ...fond,
+      ...livreDe(fond),
       'trappings.json': fond['trappings.json'].map((objet) =>
         objet.id === composantId ? { ...objet, label: libelle } : objet),
       'spells.json': [...fond['spells.json'], sort],

@@ -1,6 +1,8 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { opsSurUnMembre, poserLesReglesDuRoguelite, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
-import { avancer, bourseDe, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, recruter, rentrer, type Heros, type Salle } from './index';
+import { avancer, bourseDe, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, PX_PAR_SALLE, recruter, rentrer, type Heros, type Salle } from './index';
+import { charger, sauver } from '../sauvegarde';
+import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { auComptoir } from './outils';
 import { couronnes, gagnerEnRoute, gainEnCouronnes, poserLaBourse } from './bourse.testkit';
 
@@ -67,6 +69,24 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       .toEqual(avant.map((co, i) => Math.round((co + parts[i]) * PA_PER_CO)));
     expect(gainEnCouronnes(e)).toBe(butin);
     expect(bourses(restes())).toEqual(auHameau);
+  });
+
+  it('la salle franchie crédite ses PX et son or par les ops du noyau, et la partie sauvée puis rechargée les garde (#5223)', () => {
+    const { e, idsDuGroupe, groupe } = enRoute(SNOTLING);
+    const pxAvant = groupe().map((h) => h.c.xp ?? 0), sousAvant = sous(groupe());
+    const r = avancer(e)!;
+    expect(r.combat?.issue).toBe('victoire');
+    const butin = Number(/^Butin : (\d+) CO/.exec(r.lignes[0])![1]);
+    expect(butin).toBeGreaterThan(0);
+    const releve = (hs: readonly Heros[]) => hs.map((h) => ({ id: h.c.id, xp: h.c.xp ?? 0, sous: sous([h]) }));
+    expect({ xp: groupe().map((h) => h.c.xp ?? 0), sous: sous(groupe()) })
+      .toEqual({ xp: pxAvant.map((x) => x + PX_PAR_SALLE.combat), sous: sousAvant + butin * PA_PER_CO });
+    installerLeStockageDuBanc();
+    expect(sauver(e)).toBe(true);
+    const relue = charger()!;
+    try {
+      expect(releve(idsDuGroupe.map((id) => relue.heros(id)!))).toEqual(releve(groupe()));
+    } finally { e.session.partie.fermer(); relue.session.partie.fermer(); vi.unstubAllGlobals(); }
   });
 
   it('un héros tombé en salle lègue sa bourse au reste du groupe : le gain de l’expédition ne change pas', () => {

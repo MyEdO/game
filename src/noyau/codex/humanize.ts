@@ -15,7 +15,7 @@
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { attackKindSchema, contexteDeTestSchema, effetDurableSchema } from '../../data/schemas/grammaire/valeurs';
+import { attackKindSchema, contexteDeTestSchema, effetDurableSchema, posteDeRecompenseSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
   capaciteDeCombatSchema,
@@ -159,8 +159,13 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('engagedAdvantageGap' in f) return t('codex.f.engagedAdvantageGap');
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
+  if ('misHorsDeCombat' in f) return f.victime === undefined ? t('codex.f.misHorsDeCombat') : t('codex.f.misHorsDeCombat.victime', { victime: f.victime });
   if ('tailleDuNavire' in f) return t('codex.f.tailleDuNavire');
   if ('valeurCargaison' in f) return t('codex.f.valeurCargaison');
+  if ('bareme' in f) {
+    const poste = libelleDeValeur(posteDeRecompenseSchema, f.bareme);
+    return f.valeur === undefined ? t('codex.f.bareme', { poste }) : t('codex.f.bareme.valeur', { poste, valeur: f.valeur });
+  }
   if ('sl' in f) return t('codex.f.sl');
   if ('tire' in f) return f.de === undefined ? t('codex.f.tire', { nom: f.tire }) : t('codex.f.tire.de', { de: formuleEnMots(f.de, regles, cat), nom: f.tire });
   // Un brouillon peut porter un id inconnu. Seule une règle numérique a une valeur à afficher.
@@ -560,6 +565,7 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
     case 'poserAttitude': return t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) });
+    case 'changerDeFaction': return o.faction === null ? t('codex.op.changerDeFaction.sansFaction') : t('codex.op.changerDeFaction', { faction: factionEcrite(o.faction, cat) });
     case 'deplacerCompagnie': return o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux') : t('codex.op.deplacerCompagnie', { lieu: lieuEcrit(o.vers) });
     case 'tirageDeDivinite': return t('codex.op.tirageDeDivinite', { dieux: o.dieux.map((id) => refLabel('gods', { id }, undefined, cat)).join(', '), ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'rollThreshold': return t('codex.op.seuilDeJet', { faces: o.sides });
@@ -701,7 +707,7 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'activitesDIntermede': return t('codex.op.activitesDIntermede', { sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
     case 'planquePillee': return t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : '');
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.argentParEchelon.aLaCloture') : '');
-    case 'px': return t('codex.op.px', { n: o.amount });
+    case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });
     case 'objetPerdu': return t(o.tirage === 'plusPrecieux' ? 'codex.op.objetPerdu.plusPrecieux' : 'codex.op.objetPerdu.auHasard');
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);

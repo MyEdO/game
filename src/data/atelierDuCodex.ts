@@ -5,10 +5,9 @@
  * remplace sa bibliothèque par la candidate. Les lectures pures sont dans `schemas/catalogue/atelier.ts`.
  */
 import { datasetObjectFile, setDataset, setEnTete, setObjectDataset, type DatasetKey, type ObjectDatasetKey } from './overrides';
-import { fichiersLisantLeCatalogue, validateDataset } from './schemas/validate';
 import { pasDeLaSuite, suivreLeChemin, type PasResolu } from './schemas/grammaire/cle-d-espace';
-import { renvoiSousCatalogue } from './schemas/catalogue/references';
-import { bibliothequeDe, composer, type Catalogue } from './schemas/catalogue/catalogue';
+import { bibliothequeDe, type Catalogue } from './schemas/catalogue/catalogue';
+import { composerLaComposition, refusDuDocumentEtDeSesLecteurs, texteDuRefus } from './schemas/catalogue/composition';
 import { versDisque } from './schemas/grammaire/prose';
 import { serializeDataset } from './schemas/serialize';
 import {
@@ -44,17 +43,12 @@ function avecAuChemin(racine: unknown, chemin: readonly PasResolu[], f: (v: unkn
   return (racine as unknown[]).map((el) => (estObjet(el) && el[pas.par] === pas.cle ? avecAuChemin(el, reste, f) : el));
 }
 
-/** Valide la racine écrite de `fichier` dans la bibliothèque `candidate`, puis les racines des schémas qui lisent son
- *  catalogue, sous le catalogue de `candidate` composé aux règles de `cat`. */
+/** Compose la bibliothèque `candidate` sous la composition de `cat` (`composerLaComposition`, dont les refus sont ceux de
+ *  la mutation), puis valide la racine écrite de `fichier` et celles des schémas qui lisent son catalogue. */
 function validerMutation(fichier: string, candidate: Bibliotheque, cat: Catalogue): string | null {
-  const catCandidat = composer(candidate, { regles: cat.regles });
-  const refus = validateDataset(fichier, versDisque(candidate[fichier]), catCandidat);
-  if (refus) return refus;
-  for (const lecteur of fichiersLisantLeCatalogue(fichier, (cle) => renvoiSousCatalogue(cle, catCandidat), catCandidat) ?? []) {
-    const refusDuLecteur = validateDataset(lecteur, versDisque(candidate[lecteur]), catCandidat);
-    if (refusDuLecteur) return refusDuLecteur;
-  }
-  return null;
+  const composee = composerLaComposition(candidate, cat.composition);
+  if (!composee.ok) return composee.refus.map(texteDuRefus).join('\n');
+  return refusDuDocumentEtDeSesLecteurs(fichier, candidate, composee.catalogue)?.message ?? null;
 }
 
 /** La transaction qui remplace la racine de `fichier` de la bibliothèque de `cat` par `racine` : refusée par

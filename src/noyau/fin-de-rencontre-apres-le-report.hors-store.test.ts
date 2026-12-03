@@ -23,7 +23,7 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
-import { addCondition, COND, isOutOfAction } from '../engine/conditions';
+import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
 import { resetRule, setRule } from '../engine/policy';
 import { applyEffects } from './combatEffects';
 
@@ -173,17 +173,27 @@ describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `pa
 });
 
 describe('#4860 — `onVictory` écrit `party`', () => {
-  it('(6) ops Corruption +2 sur un héros : le groupe la porte ; `giveXp` compté une fois', () => {
+  it('(6) ops Corruption +2 sur un héros : le groupe la porte ; `px` compté une fois', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [
       { type: 'ops', on: 'heros', heroId: '', ops: [{ op: 'corruption', amount: 2 }] },
-      { type: 'giveXp', amount: 10 },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
     ] as Effect[] });
     const xp = duGroupe(H[0].id).xp ?? 0;
     checkBattleOver(g, banc.setState);
     expect(g().battle!.over).toBe('victoire');
     expect(duGroupe(H[0].id).corruption).toBe(2);
     expect(duGroupe(H[0].id).xp).toBe(xp + 10);
-    expect(g().pendingVictory?.xp).toBe(10);
+    expect(g().pendingVictory?.xp[H[0].id]).toBe(10);
+  });
+
+  it('(6b) l’écran de victoire dit les PX de chaque héros, mesurés sur chacun', () => {
+    const { H } = rencontre({ auSeuil: 2, resilience: 0, corrupteur: false, onVictory: [
+      { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
+      { type: 'ops', on: 'heros', heroId: '', ops: [{ op: 'px', amount: 25 }] },
+    ] as Effect[] });
+    checkBattleOver(g, banc.setState);
+    expect(g().battle!.over).toBe('victoire');
+    expect(g().pendingVictory?.xp).toEqual({ [H[0].id]: 35, [H[1].id]: 10 });
   });
 
   it('(7) Exposition `corruptionExposure` sans héros désigné : sa fenêtre se résout dans le groupe', () => {
@@ -249,7 +259,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
-    addCondition(H, COND.inconscient);
+    poserEtatAAuteur(H, COND.inconscient, 1, null);
     frapper(banc, E, H, [30]);
     expect(g().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     expect(g().battle!.over, 'la défaite attend le Destin').toBeFalsy();

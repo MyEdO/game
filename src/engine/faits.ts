@@ -218,6 +218,9 @@ export const faitDAcquisition = (cible: Pick<Combatant, 'id' | 'kind'>, objet: F
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>
   ({ genre: 'argent', cible: cible.id, camp: campOf(cible), valeur });
 
+/** Le fait de `valeur` PX (signée) reçus par `cible`. */
+export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });

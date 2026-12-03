@@ -31,7 +31,7 @@ import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
 import { buildWeapon } from '../engine/items';
 import { seedBattleRng } from './battleRng';
-import { addCondition, COND } from '../engine/conditions';
+import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 
 import { testScene } from '../scenes/test-fixture';
 
@@ -197,7 +197,7 @@ function behavioralFloor(): void {
   {
     seedBattleRng(3);
     const { H } = freshCombat();
-    addCondition(H, COND.empoisonne, 2);
+    poserEtatAAuteur(H, COND.empoisonne, 2, null);
     openRoundEndCascade(get, set);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche' && s.actorId === H.id), 'upkeep Empoisonné doit REMONTER').toBeTruthy();
   }

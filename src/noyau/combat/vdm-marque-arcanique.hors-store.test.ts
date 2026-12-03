@@ -5,7 +5,7 @@ import { applyMiscast } from '../combatFlow';
 import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
 import { createHero } from '../../engine/character';
-import { setRule } from '../../engine/policy';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hasTalent, talentTestSLBonus } from '../../engine/magic';
 import { effectiveTalents } from '../../engine/talentEffects';
 import { testScene } from '../../scenes/test-fixture';
@@ -13,7 +13,6 @@ import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Marque Arcanique — PREUVE DE CÂBLAGE sur le chemin RÉEL (`applyMiscast` → rangée « Marqué par la
@@ -22,7 +21,6 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * fiche (`effectiveTalents`) ET +DR de Talent de la ligne « Tests » (`talentTestSLBonus`).
  * `VDM 02 l.238` · `VDM 13 l.461` · `LDB 10 l.19`
  */
-const RULE = 'magie-vdm-incantation';
 /** Hysh (Domaine de la Lumière) : sa rangée 10 octroie `empreint-de-hysh`, dont la ligne « Tests »
  *  désigne Recherche. */
 const DOMAIN = 'lumiere';
@@ -30,7 +28,9 @@ const TALENT = 'empreint-de-hysh';
 
 describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () => {
   beforeEach(() => {
-    setRule(RULE, true);
+    banc = ouvrirLeBanc();
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': true } }));
   });
 
   function setup(): Combatant {

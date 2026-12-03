@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { captureMutation, applyMutation, type SceneMutation } from './sceneInstance';
 import { emptyScene, doorIsOpen, setDoorOpen, type Scene, type WallSeg } from './scene';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { removeEntity } from '../combatPlacement';
+import { removeEntities, removeEntity } from '../combatPlacement';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
@@ -18,6 +18,20 @@ function fixtureScene(id: string): Scene {
   s.walls = [DOOR_OPENED, DOOR_UNTOUCHED];
   return s;
 }
+
+/** `fixtureScene` et ses rencontres : dans `enc`, `cavalier` chevauche la monture `cheval`, `archer` va à pied ; `duel`
+ *  a pour objectif de mettre `archer` à 50 % de ses Blessures. */
+function sceneEnRencontre(id: string): Scene {
+  const s = fixtureScene(id);
+  s.entities.push(...['cavalier', 'cheval', 'archer'].map((e, i) => ({ id: e, kind: 'personnage' as const, creature: { id: 'humain' }, pos: { x: 5, y: i } })));
+  s.encounters = [
+    { id: 'enc', members: [{ entityId: { id: 'cavalier' }, ridesEntityId: { id: 'cheval' } }, { entityId: { id: 'cheval' }, mount: true }, { entityId: { id: 'archer' } }] },
+    { id: 'duel', members: [{ entityId: { id: 'archer' } }, { entityId: { id: 'cavalier' } }], victoryCondition: { type: 'woundsThreshold', targetId: { id: 'archer' }, atOrBelowPercent: 50 } },
+  ];
+  return s;
+}
+/** Les rencontres sans `cheval` ni `archer` : le cavalier y reste, à pied, et `duel` perd l'objectif qui visait `archer`. */
+const SANS_CHEVAL_NI_ARCHER = [{ id: 'enc', members: [{ entityId: { id: 'cavalier' } }] }, { id: 'duel', members: [{ entityId: { id: 'cavalier' } }] }];
 
 describe('sceneInstance — helpers PURS (#707)', () => {
   it('captureMutation détecte une entité retirée', () => {
@@ -73,6 +87,11 @@ describe('sceneInstance — helpers PURS (#707)', () => {
     expect(out.entities.map((e) => e.id)).toEqual(['hs', 'decor-untouche', 'decor-retire', 'sol-1']);
     expect(out.entities.find((e) => e.id === 'decor-untouche')).toEqual(deplace);
     expect(out.entities.find((e) => e.id === 'sol-1')).not.toBe(sac);
+  });
+
+  it('applyMutation retire l’entité retirée de ses rencontres, sa monture au membre qui la chevauchait et l’objectif qui la visait (#5632)', () => {
+    const out = applyMutation(sceneEnRencontre('s9'), { removedEntityIds: ['cheval', 'archer'], flags: {} });
+    expect(JSON.parse(JSON.stringify(out.encounters))).toEqual(SANS_CHEVAL_NI_ARCHER);
   });
 
   it('applyMutation est un no-op si mutation absente', () => {
@@ -217,6 +236,24 @@ describe('sceneInstance — câblage noyau, REVISIT (#707)', () => {
       // version (champ manquant → `initialFields`), pas une save d'une autre version.
       chargerSurLeBanc(banc, sansLaCleDeJeu(sauverLeBanc(banc), 'sceneInstances'));
       expect(banc.getState().sceneInstances).toEqual({});
+    });
+
+    it('un personnage retiré de la scène courante quitte sa rencontre : la partie se sauve et se recharge (#5632)', () => {
+      banc.setState({ party: [hero()] });
+      banc.getState().chargerLeProjet({ scenes: [sceneEnRencontre('scene-r1')], entryId: 'scene-r1', projet: null });
+      removeEntities(banc.getState, banc.setState, ['cheval', 'archer']);
+      chargerSurLeBanc(banc, sauverLeBanc(banc));
+      expect(banc.getState().scene!.encounters).toEqual(SANS_CHEVAL_NI_ARCHER);
+    });
+
+    it('revenu dans la scène d’où un personnage est parti, la partie se sauve et se recharge (#5632)', () => {
+      banc.setState({ party: [hero()] });
+      banc.getState().chargerLeProjet({ scenes: [sceneEnRencontre('scene-r2'), fixtureScene('scene-r3')], entryId: 'scene-r2', projet: null });
+      removeEntities(banc.getState, banc.setState, ['cheval', 'archer']);
+      banc.getState().quitterLaScene('scene-r3');
+      banc.getState().quitterLaScene('scene-r2');
+      chargerSurLeBanc(banc, sauverLeBanc(banc));
+      expect(banc.getState().scene!.encounters).toEqual(SANS_CHEVAL_NI_ARCHER);
     });
   });
 });

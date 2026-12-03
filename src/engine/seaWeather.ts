@@ -1,6 +1,6 @@
 /** MDG 13 l.162-306 ; MDG 12 l.246-264 ; MSRC 12 l.137 */
 import type { z } from 'zod';
-import { seaWeather, type SeaWeatherData } from '../data';
+import type { SeaWeatherData } from '../data';
 import { garanti } from '../lib/garanti';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { directionDeLaRoseSchema, windAspectSchema } from '../data/schemas/defs/sea-weather';
@@ -14,6 +14,7 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Season } from './travelStages';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
+import { navigationMaritime } from './seaNavigation';
 import { t } from '../i18n';
 
 /** Direction du vent (rose des vents, l.250) — `dominant` = vents d'ouest sur la Mer des Griffes (l.253). */
@@ -36,7 +37,6 @@ type VisibilityDef = SeaWeatherData['visibilites'][number];
 /** Cellule du tableau EFFET DU VENT : % voiles / % autres, ou Encalminé / Affaler / Virement de bord. */
 export type WindEffectCell = SeaWeatherData['vents'][number]['effet'][WindAspect];
 
-const DATA: SeaWeatherData = seaWeather;
 const meteoDeMer = (cat: Catalogue, id = 'sea-weather.json') => garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
 
 /** MDG 13 l.272 */
@@ -51,10 +51,14 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
   return trouve;
 }
 
-export const precipitationDef = (id: string): PrecipitationDef => ficheMer('precipitations', DATA.precipitations, id);
+/** MDG 13 l.187-200 */
+export const precipitationDef = (id: string, cat: Catalogue = catalogueDuProcessus()): PrecipitationDef =>
+  ficheMer('precipitations', meteoDeMer(cat, id).precipitations, id);
 /** MDG 13 l.203-225 */
 export const temperatureDef = (id: string, cat: Catalogue): TemperatureDef => ficheMer('temperatures', meteoDeMer(cat, id).temperatures, id);
-export const visibilityDef = (id: string): VisibilityDef => ficheMer('visibilites', DATA.visibilites, id);
+/** MDG 13 l.234-243 */
+export const visibilityDef = (id: string, cat: Catalogue = catalogueDuProcessus()): VisibilityDef =>
+  ficheMer('visibilites', meteoDeMer(cat, id).visibilites, id);
 /** MDG 13 l.288-294 */
 export const affalerDe = (cat: Catalogue) => meteoDeMer(cat).affaler;
 
@@ -159,33 +163,30 @@ export function windAdjustedM(baseM: number, cell: WindEffectCell, sailPowered: 
 
 /** Malus PLAT d'une Visibilité réduite sur un Test basé sur la vue (Projectiles / Orientation /
  *  Perception, l.231-243), la cible étant à `distanceM` mètres : −1/−2/−3 DR au-delà de 20/10/5 m. PUR. */
-export function visibilityDRPenalty(vis: string, distanceM: number): number {
-  const def = visibilityDef(vis);
+export function visibilityDRPenalty(vis: string, distanceM: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const def = visibilityDef(vis, cat);
   return def.drPenalty != null && def.beyondM != null && distanceM > def.beyondM ? def.drPenalty : 0;
 }
 
 /** MDG 13 l.234-243. */
-export function visibilityTestDRMods(visibility: string | undefined, distanceM: number): ModLine[] {
+export function visibilityTestDRMods(visibility: string | undefined, distanceM: number, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (!visibility) return [];
-  const value = visibilityDRPenalty(visibility, distanceM);
-  return value ? [{ label: visibilityDef(visibility).label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }] : [];
-}
-
-/** MDG 13 l.187-200. `skill` absente = Test de Caractéristique. PUR. */
-function precipitationMod(precip: string, skill: RefDesignee | undefined): number {
-  const def = precipitationDef(precip);
-  return def.skillMods?.find((m) => m.skills.some((r) => refCouvre(r, skill ?? {})))?.mod ?? def.otherMod ?? 0;
+  const value = visibilityDRPenalty(visibility, distanceM, cat);
+  return value ? [{ label: visibilityDef(visibility, cat).label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }] : [];
 }
 
 /** CANAL UNIQUE des Précipitations sur le Test d'un Personnage sur le pont (MDG 13 l.185) : la ligne
  *  « Météo : … » d'un Test de Compétence `skill` (Spécialisation comprise) ou de Caractéristique
  *  (`skill` absente), sous la Précipitation `precip` — vide hors mer ou sans malus. Même forme que
  *  `weatherTestMods` (`weatherTestMod.ts`). PUR. */
-export function precipitationTestMods(precip: string | undefined, skill?: RefDesignee): ModLine[] {
+export function precipitationTestMods(
+  precip: string | undefined, skill: RefDesignee | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): ModLine[] {
   if (!precip) return [];
-  const value = precipitationMod(precip, skill);
+  const def = precipitationDef(precip, cat);
+  const value = def.skillMods?.find((m) => m.skills.some((r) => refCouvre(r, skill ?? {})))?.mod ?? def.otherMod ?? 0;
   return value
-    ? [{ label: t('tp.modWeather', { weather: precipitationDef(precip).label }), value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
+    ? [{ label: t('tp.modWeather', { weather: def.label }), value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
     : [];
 }
 
@@ -198,6 +199,6 @@ export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProce
 export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
   const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;
-  const navigation = garanti(cat['sea-navigation.json'], temp, 'document sea-navigation.json');
+  const navigation = navigationMaritime(cat);
   return Math.max(1, Math.round(navigation.workPeriodHours.voile / def.testEveryHours));
 }

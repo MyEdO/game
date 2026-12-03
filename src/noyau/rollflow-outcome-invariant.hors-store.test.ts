@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
-import { ligneDeTexte } from '../engine/journal';
 import { crewRoles, spells, type CrewRoleData, type SpellData } from '../data';
 import { setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { evaluateTest } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
@@ -139,19 +139,19 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   incantation: {
     make: (win) => ({
       battle: arena(),
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: win ? 3 : -4, isCritical: false, isFumble: false, log: ligneDeTexte('') } },
+      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: win ? 3 : -4, isCritical: false, isFumble: false } },
     }),
     // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
     // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
     composite: () => ({
       battle: arena(),
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: 1, isCritical: false, isFumble: false, log: ligneDeTexte('') } },
+      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: 1, isCritical: false, isFumble: false } },
     }),
   },
   // Le lanceur Focalise : il porte la Compétence (LDB 46 l.130).
   focalisation: { make: (win) => ({
     battle: { combatants: [hero({ skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] }), foe()], log: [] },
-    pendingFocus: { casterId: 'A', spellId: sort.id, result: { dr: win ? 2 : 0, isCritical: false, isFumble: false, roll: win ? 8 : 95, target: 40, sl: win ? 2 : -5, log: ligneDeTexte('') } },
+    pendingFocus: { casterId: 'A', spellId: sort.id, result: { dr: win ? 2 : 0, isCritical: false, isFumble: false, roll: win ? 8 : 95, target: 40, sl: win ? 2 : -5 } },
   }) },
   dissipation: { make: (win) => ({ battle: arena(), pendingDispel: { casterId: 'A', value: 40, result: win ? WIN : LOSE } }) },
   // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
@@ -199,12 +199,12 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   // ── MULTI (participant/round/étape « A ») ──
   contreSort: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: 1, isCritical: false, isFumble: false, log: ligneDeTexte('') } },
+    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: 1, isCritical: false, isFumble: false } },
     pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', result: { counter: win ? WIN : LOSE, dispelled: win, margin: win ? 1 : -1 } }] },
   }) },
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: 1, isCritical: false, isFumble: false, log: ligneDeTexte('') } },
+    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: 1, isCritical: false, isFumble: false } },
     pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: 'A', interactive: true, result: { oppose: win ? WIN : LOSE, resisted: win, margin: win ? 0 : 2 } }] },
   }) },
   cascade: { pid: 'st1', make: (win) => ({
@@ -362,7 +362,11 @@ describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu�
 describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standard' }])(
   '#2932 — Résilience, calcul $mode (LDB 12 l.92-94, l.102 ; LDB 17 l.68)',
   ({ rapide }) => {
-    beforeEach(() => { setRule('test-dr-rapide', rapide); });
+    beforeEach(() => {
+      setRule('test-dr-rapide', rapide);
+      const livre = livreDe(banc.getState().catalogue);
+      banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'test-dr-rapide': rapide } }));
+    });
     afterEach(() => { resetRule('test-dr-rapide'); });
 
     const dizaines = (entier: number) => Math.floor(entier / 10);

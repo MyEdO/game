@@ -5,7 +5,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { idDuPretire, richesseDuPretire } from '../data/pregens';
+import { richesseDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { PregenDef } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

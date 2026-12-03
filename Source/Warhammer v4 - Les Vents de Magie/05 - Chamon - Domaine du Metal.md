@@ -207,7 +207,7 @@ Les renégats, ces membres déchus dont les crimes obligent l'intervention des a
 
 **Traits :** Arme (Bâton de combat +7, Épée, +7)
 
-**Possessions :** Amulette d'Or Marin, bâton enchanté, épée, la Robe Scintillante, fiole d'Al-kahest (voir page 52), fiole de Panacea Universalis (voir page 162), Vifargent (pégase hébergé au Zoo impérial), bibliothèque et atelier privés au Collège Doré, autant de pièces d'or que nécessaire à n'importe quel moment (aujourd'hui ce sont probablement de vraies Couronnes)
+**Possessions :** Amulette d'Or Marin, bâton enchanté, épée, la Robe Scintillante, fiole d'Al-kahest (voir page 52), fiole de Panacea Universalis (voir page 162), Vif-argent (pégase hébergé au Zoo impérial), bibliothèque et atelier privés au Collège Doré, autant de pièces d'or que nécessaire à n'importe quel moment (aujourd'hui ce sont probablement de vraies Couronnes)
 
 **Marques :** Orbites luisantes, Marque de *Chamon*, Solidité
 

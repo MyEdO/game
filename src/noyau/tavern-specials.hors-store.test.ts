@@ -85,7 +85,7 @@ describe('Manche opposée contre la salle — la Difficulté du challenger ne s�
     const jeux = collectionDuCatalogue('tavernGames', cat).map((g) => (g.id === 'dominos'
       ? { ...g, specials: [{ effet: 'cran' as const, hasTalent: 'tireur-d-elite', steps: 1, source: { book: 'nuits-agitees-et-dures-journees', page: 94 } }] }
       : g));
-    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, { regles: cat.regles }));
+    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, cat.composition));
     const a = heros(0, true);
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });

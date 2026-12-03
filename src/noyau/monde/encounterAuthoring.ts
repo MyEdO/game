@@ -76,6 +76,8 @@ export interface AuthoredEncounter {
   siege?: boolean;
   /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
   adversaire?: EncounterDef['adversaire'];
+  /** Cf. `EncounterDef.butinDesVaincus`. */
+  butinDesVaincus?: true;
 }
 
 export interface BuiltEncounter {
@@ -137,6 +139,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   if (a.victoryCondition) encounter.victoryCondition = a.victoryCondition;
   if (a.siege) encounter.siege = a.siege;
   if (a.adversaire) encounter.adversaire = a.adversaire;
+  if (a.butinDesVaincus) encounter.butinDesVaincus = true;
   return { entities, encounter };
 }
 

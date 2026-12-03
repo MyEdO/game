@@ -368,7 +368,7 @@ Vous contrôlez les sens de la cible, et transformez sa douleur en plaisir. La v
 
 **Durée :** (Bonus de Force Mentale) jours
 
-Vous soufflez une bouffée d'air parfumé au visage ou dans l'oreille d'une créature vivante adjacente à vous. Des visions glorieuses d'une version plus compétente et assurée d'ellemême envahissent alors son esprit. Mais en voyant cela, la cible ressent également aux tréfonds de son âme le poids d'une honte inavouable. Elle gagne un bonus égal à la Force Mentale du lanceur de sort, utilisable sur n'importe quel Test. L'effet se dissipe après le Test, qu'il soit réussi ou non.
+Vous soufflez une bouffée d'air parfumé au visage ou dans l'oreille d'une créature vivante adjacente à vous. Des visions glorieuses d'une version plus compétente et assurée d'elle-même envahissent alors son esprit. Mais en voyant cela, la cible ressent également aux tréfonds de son âme le poids d'une honte inavouable. Elle gagne un bonus égal à la Force Mentale du lanceur de sort, utilisable sur n'importe quel Test. L'effet se dissipe après le Test, qu'il soit réussi ou non.
 
 #### **Tourment somptueux**
 

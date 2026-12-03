@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { addCondition } from '../engine/conditions';
+import { addCondition, poserEtatAAuteur } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
@@ -92,7 +92,7 @@ describe('Dose — une par période et par buveur', () => {
   });
 
   it('Faxtoryll : une par Blessure Critique, la Critique suivante la rouvre', () => {
-    const hemorragique = (h: Combatant) => addCondition(h, 'hemorragique', 2);
+    const hemorragique = (h: Combatant) => poserEtatAAuteur(h, 'hemorragique', 2, null);
     const banc = avecDeuxDoses('faxtoryll', hemorragique);
     banc.actions.utiliserLObjet('dose-1');
     retoucher(banc, hemorragique);

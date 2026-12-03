@@ -1,6 +1,6 @@
 /** Issue d'un combat : victoire, défaite, butin, vol de cargaison (#327). */
 import { ligneDeTexte } from '../engine/journal';
-import { applyEffects, confierLaSuite, cloturer, jouerFlowEntier, attribuerLaLigne, harvestVictoryCreature } from './combatEffects';
+import { applyEffects, confierLaSuite, cloturer, jouerFlowEntier, attribuerLaLigne, livrerLeButin, harvestVictoryCreature } from './combatEffects';
 import * as massBattleFlow from './massBattleFlow';
 import { resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid } from './carriers';
@@ -16,8 +16,9 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDIssueDeCombat(get: Get, set: Set) {
   return {
     denouerLeVol: (outcome) => {
-      if (!get().cargoRaid) return;
-      const { patch, pct, losses } = applyLandCargoRaid(get(), outcome);
+      const etat = get();
+      if (!etat.cargoRaid) return;
+      const { patch, pct, losses } = applyLandCargoRaid(etat, outcome, etat.catalogue);
       const total = losses.reduce((n, l) => n + l.removed, 0);
       set({ ...patch, cargoRaid: false });
       if (total > 0) {
@@ -46,7 +47,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     victoire: () => {
       get().denouerLeVol('victoire'); // combat gagné = le convoi est sauf (0 %), le flag s'éteint (#327)
       const pv = get().pendingVictory;
-      const leftoverGear = (pv?.gear ?? []).map((g) => g.effect); // équipement non attribué → 1er héros par défaut
+      const leftoverGear = pv?.gear ?? []; // équipement non attribué → 1er héros par défaut (`livrerLeButin`)
       const cont = pv?.onContinue;
       // Scène de COMBAT d'une bataille de masse (ADE II 08) : la victoire tactique nourrit la réduction
       // de Puissance ennemie (l.139 : ennemis neutralisés), puis on reprend la vue de bataille.
@@ -56,7 +57,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       // DEUX lots à la suite : si le premier ouvre un dé à la porte (#1508), le second est SA suite et
       // ne doit pas passer devant — il part alors dans la continuation de l'étape ouverte, et le teardown
       // de combat (couture UNIVERSELLE, noyau/cascade.ts) est la CLÔTURE qui les suit tous les deux.
-      let issue = leftoverGear.length ? applyEffects(get, set, leftoverGear) : undefined;
+      let issue = leftoverGear.length ? livrerLeButin(get, set, leftoverGear) : undefined;
       if (cont?.length) {
         // #9 : téléport/dialogue de onVictory APRÈS « Continuer ». Si le butin a différé, ce lot-ci est SA
         // suite — confié en APPEND derrière le reste du butin (`confierLaSuite`).
@@ -95,9 +96,9 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     /** Ferme la fenêtre de loot — même contrat que la victoire : le non-attribué va au 1er héros. */
     butin: () => {
       const pl = get().pendingLoot;
-      const leftover = (pl?.gear ?? []).map((g) => g.effect);
+      const leftover = pl?.gear ?? [];
       set({ pendingLoot: null });
-      if (leftover.length) jouerFlowEntier(applyEffects(get, set, leftover));
+      if (leftover.length) jouerFlowEntier(livrerLeButin(get, set, leftover));
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

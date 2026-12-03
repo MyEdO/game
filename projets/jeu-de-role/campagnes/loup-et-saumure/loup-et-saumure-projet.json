@@ -476,10 +476,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": 40
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 9600
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -647,10 +654,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": -1
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": -240
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -683,10 +697,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": -20
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": -4800
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -719,10 +740,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": -50
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": -12000
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -1850,17 +1878,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 150
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 150
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 15
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 3600
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
@@ -3190,17 +3231,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 250
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 250
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 40
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 9600
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
@@ -3455,10 +3509,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": 60
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 14400
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -3471,8 +3532,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 100
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 100
+              }
+             ]
             }
            },
            {
@@ -3540,7 +3607,7 @@
     "scene": {
      "id": "ls-quai-salzenmund"
     },
-    "icon": "scenario/port",
+    "motif": "lieu/port",
     "backdrop": {
      "id": "port"
     },
@@ -3623,7 +3690,7 @@
     "scene": {
      "id": "ls-quai-erengrad"
     },
-    "icon": "scenario/port",
+    "motif": "lieu/port",
     "backdrop": {
      "id": "port"
     },

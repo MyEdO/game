@@ -4,7 +4,7 @@
  * élagage, son chargement en état de jeu et le refus de l'écrire. La procédure sur les emplacements d'un stockage : `hote/sauvegardes.ts`.
  *
  * Snapshot ZÉRO-MAINTENANCE : toute clé de `etatInitialDuJeu()` entre dans la save, hors `HORS_SAVE` ; aucune liste
- * de champs tenue à la main. Les règles maison (`engine/policy`, hors état) voyagent à part dans `rules`, l'état du
+ * de champs tenue à la main. Les règles du catalogue de la partie (hors état) voyagent à part dans `rules`, l'état du
  * tirage de la partie (`battleRng`, hors état) dans `tirage` (#5304).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`, #3041) : l'écriture prend
@@ -16,6 +16,7 @@ import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { bornerLesRegistresDuBord } from '../shipCrew';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
@@ -29,7 +30,7 @@ import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { noeudDe } from '../../engine/factions';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
@@ -71,8 +72,8 @@ const HORS_SAVE = {
 export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, et l'état de son tirage (`battleRng`). */
-export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<Record<string, RuleValue>> = {}): SaveGame {
+ *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
+export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
@@ -88,7 +89,7 @@ export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<R
     sceneLabel: etat.scene?.label ?? etat.scene?.id ?? 'Sans scène',
     gameTime: etat.gameTime,
     data: copie,
-    rules: { ...rules },
+    rules: { ...etat.catalogue.composition.regles },
     tirage: battleRng().graine(),
   };
 }
@@ -247,8 +248,9 @@ const lieuxDuMembreSchema = z.object({
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
- *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), ou une entité qu'une instance
- *  de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), une faction d'une compagnie, d'un
+ *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), ou une entité qu'une instance de scène
+ *  réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -256,6 +258,12 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const repos = (data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest])));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
+  const factions = [
+    ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),
+    ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
+    ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
+  ];
+  if (!factions.every((id) => entreeDe('factions', id, cat))) return true;
   for (const compagnie of data.compagnies ?? []) {
     if (compagnie.position && !resolu(compagnie.position)) return true;
     for (const membre of compagnie.reserve) {

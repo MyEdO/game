@@ -240,7 +240,7 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
     }, index, [], catalogueDuProcessus());
     if (!resultat.ok) throw new Error(resultat.erreurs.join('\n'));
     resultat.poserALaBaseVivante();
-    banc.recomposer(composer(resultat.bibliotheque, { regles: banc.getState().catalogue.regles }));
+    banc.recomposer(composer(resultat.bibliotheque, banc.getState().catalogue.composition));
     try {
       banc.getState().utiliserLObjet('verre-edite');
       seedBattleRng(14);

@@ -131,7 +131,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     expect(intentAllowedFor(s(), 0, 'jetLancer', ['incantation'])).toBe(true);
     expect(intentAllowedFor(s(), 1, 'jetLancer', ['incantation'])).toBe(false);
     expect(refusDeSauvegarde(s(), 0)).toBeNull();
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), 'x')), null);
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null);
     if (typeof lue === 'string') throw new Error(lue);
     banc.setState(chargerLaSave(lue).etat);
     expect(s().pendingCast?.casterId).toBe('soeur');
@@ -187,7 +187,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
 });
 
 describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const flow: FlowDeScene = { kind: 'effet', effet: LARMES };
 
   it('la réponse de dialogue fait prier la sœur : le Test part seul et le geste se clôt', () => {

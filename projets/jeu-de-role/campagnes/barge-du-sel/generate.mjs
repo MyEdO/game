@@ -17,7 +17,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scene, hero, P, flowOf, poste, resetIds, projectDoc, flagWhen } from '../lib.mjs';
-import { emptyNarratif } from '../../../../src/noyau/index.ts';
+import { effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
  *  (`projets/jeu-de-role/campagnes/barge-du-sel/barge-du-sel-projet.json`), le CLI ci-dessous n'en est que la voie d'écriture.
@@ -204,8 +204,8 @@ scenes.push(scene({
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'sel-embuscade-vaincue' },
-        { type: 'giveXp', amount: 100 },
-        { type: 'giveMoney', montant: { gold: 10 } },
+        { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
+        effetDArgentDuGroupe({ gold: 10 }),
         OBJ("Rallier l'îlot avec le sel — la cogue pirate écartée."),
         { type: 'journal', desc: "La cogue pirate amène son pavillon à mi-coque et rompt le combat." },
         // Pas de transition en dur : l'embuscade n'est qu'une INTERRUPTION de la traversée (patron
@@ -252,10 +252,10 @@ const worldMap = {
   id: 'carte-barge-du-sel',
   label: 'La Barge du Sel',
   places: [
-    { id: 'quai-du-sel', label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, icon: 'scenario/port' },
+    { id: 'quai-du-sel', label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, motif: 'lieu/port' },
     // GATING NARRATIF, les DEUX axes : tant que le cap n'est pas donné, l'îlot n'existe pas sur la
     // carte (nœud) et sa route n'est pas praticable (arête, avec sa raison JOUEUR).
-    { id: 'ilot-du-sel', label: 'L’îlot du sel', pos: { x: 60, y: 40 }, scene: { id: 'barge-du-sel-ilot' }, icon: 'scenario/port', when: flagWhen(FLAG_CAP) },
+    { id: 'ilot-du-sel', label: 'L’îlot du sel', pos: { x: 60, y: 40 }, scene: { id: 'barge-du-sel-ilot' }, motif: 'lieu/port', when: flagWhen(FLAG_CAP) },
   ],
   routes: [
     {

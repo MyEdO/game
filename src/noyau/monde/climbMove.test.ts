@@ -1,6 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type WallClimb } from './scene';
-import { planClimb } from './climbMove';
+import { chuteSurEchecDEscalade, planClimb } from './climbMove';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'livre-de-base', page: 165, note: 'LDB 15 l.53-57' } as const;
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': [
+    ...REGLES_DES_FLUX,
+    { type: 'reglesOptionnelles', id: 'escalade-chute-sur-echec', label: 'Chute sur échec d’escalade', ref: 'LDB 15 l.53-57, l.80-84', group: 'Combat', kind: 'flag', default: true },
+  ],
+  'stakes.json': [
+    { type: 'stakes', id: 'escalade-test', label: 'Escalade', cascade: 'combat', source },
+    { type: 'stakes', id: 'escalade-test-sans-chute', label: 'Escalade sans chute', cascade: 'combat', source },
+  ],
+});
 
 // Scène 4×4 : falaise de 4 m entre le pied (2,1) à 0 m et le sommet (2,0) à 4 m ; l'arête N de (2,1)
 // porte la grimpe. `climb` paramétré par test.
@@ -19,12 +32,12 @@ const to = { x: 2, y: 0 }; // sommet
 
 describe('planClimb', () => {
   it('échelle → franchissement d’office (pas de Test)', () => {
-    const plan = planClimb(cliffScene({ kind: 'ladder' }), from, to, false);
+    const plan = planClimb(cliffScene({ kind: 'ladder' }), from, to, false, {}, cat);
     expect(plan).toEqual({ kind: 'free' });
   });
 
   it('en montée, le départ au pied ne risque aucune chute', () => {
-    const plan = planClimb(cliffScene({ kind: 'surface' }), from, to, false);
+    const plan = planClimb(cliffScene({ kind: 'surface' }), from, to, false, {}, cat);
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { skill: { id: 'escalade' }, difficulty: 'intermediaire', stake: { key: { kind: 'escalade-test-sans-chute' } } } },
@@ -35,7 +48,7 @@ describe('planClimb', () => {
   });
 
   it('en descente, la chute possible rejoint le pied depuis l’appui de départ', () => {
-    const plan = planClimb(cliffScene({ kind: 'surface' }), to, from, false);
+    const plan = planClimb(cliffScene({ kind: 'surface' }), to, from, false, {}, cat);
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 4 } } } },
@@ -43,12 +56,31 @@ describe('planClimb', () => {
     });
   });
 
+  it('la chute et la Maladresse lisent les règles du catalogue passé', () => {
+    const scene = cliffScene({ kind: 'surface' });
+    const sansChute = catalogueDeTest({ ...livreDe(cat), regles: { 'escalade-chute-sur-echec': false } });
+    const avecDoubles = catalogueDeTest({ ...livreDe(cat), regles: { 'test-critiques-doubles': true } });
+    expect(planClimb(scene, to, from, false, {}, sansChute)).toMatchObject({
+      flow: { test: { stake: { key: { kind: 'escalade-test-sans-chute' } } } },
+      escalade: { arrivee: from },
+    });
+    const plan = planClimb(scene, to, from, false, {}, cat);
+    if (plan?.kind !== 'test') throw new Error('attendu Test');
+    expect(chuteSurEchecDEscalade(plan.escalade, -1, 44, undefined, cat)).toBeUndefined();
+    expect(chuteSurEchecDEscalade(plan.escalade, -1, 44, undefined, avecDoubles)).toBe(plan.escalade.chute);
+  });
+
+  it('un enjeu absent du catalogue passé est refusé', () => {
+    const sansEnjeu = catalogueDeTest({ ...livreDe(cat), 'stakes.json': [] });
+    expect(() => planClimb(cliffScene({ kind: 'surface' }), from, to, false, {}, sansEnjeu)).toThrow('combat/escalade-test-sans-chute');
+  });
+
   it('la chute rejoint le premier palier sous le départ et ignore les étages à niveau ou au-dessus', () => {
     const scene = cliffScene({ kind: 'surface' });
     for (const [z, hauteur] of [[1, 2], [2, 4], [3, 5]]) {
       scene.layers.push({ z, tiles: new Array(16).fill('plancher'), height: new Array(16).fill(hauteur) });
     }
-    const plan = planClimb(scene, to, from, false, 'hero-7');
+    const plan = planClimb(scene, to, from, false, { fallerId: 'hero-7' }, cat);
     expect(plan).toMatchObject({
       kind: 'test',
       escalade: { chute: { type: 'fall', target: 'heros', heroId: 'hero-7', metres: 2, to: { ...from, z: 1 } } },
@@ -58,7 +90,7 @@ describe('planClimb', () => {
   it('la chute ignore un palier occupé et rejoint le premier appui libre en dessous', () => {
     const scene = cliffScene({ kind: 'surface' });
     scene.layers.push({ z: 1, tiles: new Array(16).fill('plancher'), height: new Array(16).fill(2) });
-    const plan = planClimb(scene, to, from, false, 'hero-7', false, (appui) => appui.z !== 1);
+    const plan = planClimb(scene, to, from, false, { fallerId: 'hero-7', appuiAdmissible: (appui) => appui.z !== 1 }, cat);
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 4 } } } },
@@ -72,7 +104,7 @@ describe('planClimb', () => {
       scene.layers.push({ z, tiles: new Array(16).fill('plancher'), height: new Array(16).fill(hauteur) });
     }
     scene.walls = [{ ...from, z: 1, side: 'N', climb: { kind: 'surface' } }];
-    const plan = planClimb(scene, { ...from, z: 1 }, { ...to, z: 2 }, false);
+    const plan = planClimb(scene, { ...from, z: 1 }, { ...to, z: 2 }, false, {}, cat);
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 2 } } } },
@@ -81,35 +113,35 @@ describe('planClimb', () => {
   });
 
   it('paroi à difficulté éditée → le Test porte cette difficulté', () => {
-    const plan = planClimb(cliffScene({ kind: 'surface', difficulty: 'difficile' }), from, to, false);
+    const plan = planClimb(cliffScene({ kind: 'surface', difficulty: 'difficile' }), from, to, false, {}, cat);
     if (plan?.kind !== 'test') throw new Error('attendu Test');
     expect(plan.flow.test.difficulty).toBe('difficile');
   });
 
   it('paroi exigeant Grimpeur, Talent absent → impossible', () => {
-    const plan = planClimb(cliffScene({ kind: 'surface', requiresGrimpeur: true }), from, to, false);
+    const plan = planClimb(cliffScene({ kind: 'surface', requiresGrimpeur: true }), from, to, false, {}, cat);
     expect(plan).toEqual({ kind: 'impossible' });
   });
 
   it('paroi exigeant Grimpeur, Talent présent → Test jouable', () => {
-    const plan = planClimb(cliffScene({ kind: 'surface', requiresGrimpeur: true }), from, to, true);
+    const plan = planClimb(cliffScene({ kind: 'surface', requiresGrimpeur: true }), from, to, true, {}, cat);
     expect(plan?.kind).toBe('test');
   });
 
   it('arête sans grimpe → null (le geste ne s’applique pas)', () => {
     const s = cliffScene({ kind: 'surface' });
     s.walls = [{ x: 2, y: 1, side: 'N' }]; // mur nu, pas de climb
-    expect(planClimb(s, from, to, false)).toBeNull();
+    expect(planClimb(s, from, to, false, {}, cat)).toBeNull();
   });
 
   // Grimpant (LDB 85 l.160-162) : `autoSucceed` — aucun jet, même sur une paroi exigeant le Talent Grimpeur.
   it('autoSucceed (Grimpant) : paroi sans Talent → free, marquée `auto`, pas de Test', () => {
-    const plan = planClimb(cliffScene({ kind: 'surface', requiresGrimpeur: true }), from, to, false, undefined, true);
+    const plan = planClimb(cliffScene({ kind: 'surface', requiresGrimpeur: true }), from, to, false, { autoSucceed: true }, cat);
     expect(plan).toEqual({ kind: 'free', auto: true });
   });
 
   it('autoSucceed (Grimpant) : échelle → free SANS le flag `auto` (franchissement d’office générique)', () => {
-    const plan = planClimb(cliffScene({ kind: 'ladder' }), from, to, false, undefined, true);
+    const plan = planClimb(cliffScene({ kind: 'ladder' }), from, to, false, { autoSucceed: true }, cat);
     expect(plan).toEqual({ kind: 'free' });
   });
 });

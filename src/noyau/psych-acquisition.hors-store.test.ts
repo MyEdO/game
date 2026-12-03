@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { seedBattleRng } from './battleRng';
-import { brancherLeCatalogue, catalogueBranche, setRule, resetRule } from '../engine/policy';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import type { Combatant, TerreurSubie } from '../engine/types';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
@@ -14,9 +14,9 @@ import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
 import { applierDe } from './cascade';
 import { draineEtapes, draineEtLit, lignesDeLApplier } from './cascade.testkit';
 import { bandStep } from './rollSeam';
-import { groupLabel, psychologyLabel } from '../data';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psychology';
 import { t } from '../i18n';
@@ -27,6 +27,9 @@ import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+const reglerLAcquisition = (active: boolean) => banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': active }));
+const groupeNomme = (id: string) => refLabel('groups', { id }, undefined, banc.getState().catalogue);
+const psyNomme = (id: string) => refLabel('psychologies', { id }, undefined, banc.getState().catalogue);
 
 /**
  * Acquisition de Traits psychologiques — ADE II Annexe I « Troubles psychologiques » (règle facultative
@@ -60,7 +63,7 @@ function setBattle(combatants: Combatant[], fateSave: ReturnType<typeof banc.get
 const adversaire = (groups: string[]) => hero({ id: 'e1', label: 'Brigand de Reikland', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
 
 describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue`)', () => {
-  beforeEach(() => { setRule('psycho-acquisition-optionnelle', true); });
+  beforeEach(() => { reglerLAcquisition(true); });
 
   const skaven = () => adversaire(['skaven']);
   const cause = { genre: 'coup', assaillantId: 'e1' } as const;
@@ -89,7 +92,7 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
   });
 
   it('règle OFF → aucune acquisition même sur échec de Calme', () => {
-    resetRule('psycho-acquisition-optionnelle'); // défaut = OFF
+    reglerLAcquisition(false);
     setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
     seedBattleRng(1);
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
@@ -107,7 +110,7 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
 });
 
 describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath → choix `destin.issue`)', () => {
-  beforeEach(() => { setRule('psycho-acquisition-optionnelle', true); });
+  beforeEach(() => { reglerLAcquisition(true); });
 
   /** Un héros humain frôle la mort sous les coups de `foe`, dépense son Destin et rate son Calme. */
   const frolerLaMort = (foe: Combatant, p: Partial<Combatant> = {}) => {
@@ -145,7 +148,7 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
     frolerLaMort(adversaire(['nain', 'soldat']));
     const avant = banc.getState().battle!.combatants;
     const lu = draineEtLit(banc.getState);
-    expect(lu).toContain(t('cs.animositeGain', { name: 'Hardi', groupe: groupLabel('nain') }));
+    expect(lu).toContain(t('cs.animositeGain', { name: 'Hardi', groupe: groupeNomme('nain') }));
     expect(banc.getState().battle!.combatants).not.toBe(avant);
   });
 
@@ -185,8 +188,8 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
     const etape = banc.getState().pendingCascade!.participants.find((e) => e.kind === 'cibleAcquise')!;
     expect(etape.label).toBe(t('step.cibleAcquise', { name: 'Hardi' }));
     expect(etape.options?.map((o) => [o.key, o.detail])).toEqual([
-      [ciblePsy.groupe('nain'), psychologyLabel('animosite')],
-      [ciblePsy.groupe('soldat'), psychologyLabel('haine')],
+      [ciblePsy.groupe('nain'), psyNomme('animosite')],
+      [ciblePsy.groupe('soldat'), psyNomme('haine')],
     ]);
   });
 
@@ -214,7 +217,7 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
 });
 
 describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCombat`, Terreur ratée)', () => {
-  beforeEach(() => { setRule('psycho-acquisition-optionnelle', true); });
+  beforeEach(() => { reglerLAcquisition(true); });
 
   /** Les `porteurs` du combat ratent leur Calme de 1 DR face à `foe` (Terreur 1 → 2 Brisé), en une bande ;
    *  `result` en donne un autre. */
@@ -237,8 +240,8 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
     const { h, lignes } = terreurRatee(source(['mort-vivant']), [{ brise: 2, groupes: ['mort-vivant'] }]);
     expect(h().psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('mort-vivant') }]);
     expect(h().terreursSubies).toEqual([]);
-    expect(lignes).toContain(t('cf.phobieAcquise', { name: 'Hardi', groupe: groupLabel('mort-vivant') }));
-    expect(groupLabel('mort-vivant')).not.toBe('mort-vivant');
+    expect(lignes).toContain(t('cf.phobieAcquise', { name: 'Hardi', groupe: groupeNomme('mort-vivant') }));
+    expect(groupeNomme('mort-vivant')).not.toBe('mort-vivant');
   });
 
   it('sous le seuil : la Terreur est mémorisée avec les Groupes perçus de sa source', () => {
@@ -257,7 +260,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   });
 
   it('règle éteinte : aucune Terreur mémorisée', () => {
-    resetRule('psycho-acquisition-optionnelle');
+    reglerLAcquisition(false);
     const { h } = terreurRatee(source(['mort-vivant']), []);
     expect(h().terreursSubies).toEqual([]);
     expect(h().conditions.some((c) => c.id === 'brise')).toBe(true);
@@ -266,6 +269,22 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   it('les Groupes PERÇUS de la source : un Trait dissimulé ne se mémorise pas', () => {
     const { h } = terreurRatee(hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, groups: ['mort-vivant'], traits: [{ id: 'demoniaque', hidden: true }] } as Partial<Combatant>), []);
     expect(h().terreursSubies).toEqual([{ brise: 2, groupes: ['mort-vivant'] }]);
+  });
+
+  it('la Terreur mémorise le Groupe que confère le Trait de sa source dans la partie', () => {
+    const origine = banc.getState().catalogue;
+    const grantGroups = entreeDe('traits', 'mort-vivant', origine)!.capabilities!.grantGroups;
+    banc.recomposer(catalogueDeTest({
+      ...bibliothequeDe(origine),
+      regles: origine.composition.regles,
+      'traits.json': collectionDuCatalogue('traits', origine).map((q) => q.id === 'demoniaque'
+        ? { ...q, capabilities: { ...q.capabilities, grantGroups } }
+        : q),
+    }));
+    const spectre = hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, traits: [{ id: 'demoniaque' }], groups: [] } as Partial<Combatant>);
+    const { h } = terreurRatee(spectre, [{ brise: 2, groupes: ['mort-vivant'] }]);
+    expect(h().psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('mort-vivant') }]);
+    expect(h().terreursSubies).toEqual([]);
   });
 
   it('source sans Groupe → aucune Phobie, Terreurs conservées', () => {
@@ -318,7 +337,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
 });
 
 describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `inflictPsychology`, #3045)', () => {
-  beforeEach(() => { setRule('psycho-acquisition-optionnelle', true); });
+  beforeEach(() => { reglerLAcquisition(true); });
 
   /** Le héros (FM 30, Terreurs déjà subies `avant`) rate son Calme (d100 = 100) face à une Terreur d'auteur. */
   const terreurDAuteur = (avant: TerreurSubie[]) => {
@@ -332,7 +351,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
     const scene = { ...emptyScene('scene-banshee', 20, 20), entities: [{ id: 'banshee-1', kind: 'personnage', creature: { id: 'banshee' }, pos: { x: 5, y: 5 } }] } as never;
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, scene, party: [hero({ label: 'Hardi', characteristics: { ...CHARS, 'force-mentale': 90 }, terreursSubies: [] })] });
     const [banshee] = sceneFearSources(banc.getState());
-    const groupes = groupesPercus(banshee);
+    const groupes = groupesPercus(banshee, banc.getState().catalogue);
     expect(groupes.length).toBeGreaterThan(0);
     const decl = { kind: 'terreur' as const, sourceId: banshee.id, sourceName: nomDe(banshee), indice: 1 };
     const step = bandStep({ id: 'psychologieDeRencontre', kind: 'psychologieDeRencontre', psychologieDeRencontre: decl }, [{ id: 'h1', interactive: true, result: { success: false, sl: -1 } } as never])!;
@@ -352,7 +371,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
     const h = terreurDAuteur([{ brise: 1, groupes: ['skaven'] }]);
     expect(h.psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
     expect(h.terreursSubies).toEqual([]);
-    const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupLabel('skaven') });
+    const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupeNomme('skaven') });
     expect(banc.getState().journal.some((l) => texteDe(l).startsWith(ligne)), ligne).toBe(true);
   });
 });
@@ -375,30 +394,30 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
       .filter((e) => CHOIX.includes(e.kind));
 
   it('Calme raté : le joueur choisit Haine, Hostilité (Animosité) ou Phobie, puis la Cible parmi les Groupes, sans défaut', () => {
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      ambitionAneantie(1);
-      expect(traitsDuGroupe(), 'rien de posé avant les choix').toEqual([]);
-      const vues = choisir('phobie', ciblePsy.groupe('skaven'));
-      expect(vues.map((v) => v.kind)).toEqual(CHOIX);
-      const [trait, cible] = vues;
-      expect(trait.actorId).toBe('h1');
-      expect(trait.options?.map((o) => [o.key, o.label])).toEqual(TRAITS_DE_TRAUMA.map((p) => [p, psychologyLabel(p)]));
-      expect(trait.defaultChoice).toBeUndefined();
-      expect(cible.actorId).toBe('h1');
-      expect(cible.options?.map((o) => o.key)).toEqual(ciblesDeTrauma(banc.getState().catalogue).candidats);
-      expect(cible.defaultChoice).toBeUndefined();
-      expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
-    } finally { resetRule('psycho-acquisition-optionnelle'); }
+    reglerLAcquisition(true);
+    ambitionAneantie(1);
+    expect(traitsDuGroupe(), 'rien de posé avant les choix').toEqual([]);
+    const vues = choisir('phobie', ciblePsy.groupe('skaven'));
+    expect(vues.map((v) => v.kind)).toEqual(CHOIX);
+    const [trait, cible] = vues;
+    expect(trait.actorId).toBe('h1');
+    expect(trait.options?.map((o) => [o.key, o.label])).toEqual(TRAITS_DE_TRAUMA.map((p) => [p, psyNomme(p)]));
+    expect(trait.defaultChoice).toBeUndefined();
+    expect(cible.actorId).toBe('h1');
+    expect(cible.options?.map((o) => o.key)).toEqual(ciblesDeTrauma(banc.getState().catalogue).candidats);
+    expect(cible.defaultChoice).toBeUndefined();
+    expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
   });
 
   it('offre, nomme et pose une Cible de Trauma propre au catalogue de la partie', () => {
-    const repli = catalogueDuBanc({ 'psycho-acquisition-optionnelle': true });
+    const repli = catalogueDuBanc({ 'psycho-acquisition-optionnelle': false });
     const groupe = { type: 'groups', id: 'groupe-de-trauma-a', label: 'Groupe propre à la partie' } as const;
+    const nomPhobie = 'Phobie propre à la partie';
     const A = catalogueDeTest({
       ...bibliothequeDe(repli),
-      regles: repli.regles,
+      regles: { ...repli.composition.regles, 'psycho-acquisition-optionnelle': true },
       'groups.json': [...collectionDuCatalogue('groups', repli), groupe],
+      'psychology.json': collectionDuCatalogue('psychologies', repli).map((p) => p.id === 'phobie' ? { ...p, label: nomPhobie } : p),
     });
     banc.recomposer(A);
     const cible = ciblePsy.groupe(groupe.id);
@@ -413,7 +432,8 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
 
       expect(catalogueBranche()).toBe(repli);
       expect(vues.map((v) => v.kind)).toEqual(CHOIX);
-      expect(vues[1].options).toContainEqual(expect.objectContaining({ key: cible, label: groupe.label }));
+      expect(vues[0].options).toContainEqual(expect.objectContaining({ key: 'phobie', label: nomPhobie }));
+      expect(vues[1].options).toContainEqual(expect.objectContaining({ key: cible, label: groupe.label, detail: nomPhobie }));
       expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible }]);
       const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: dataLabel(groupe.label) });
       expect(banc.getState().journal.map(texteDe)).toContain(ligne);
@@ -423,23 +443,19 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
   });
 
   it('chaque Trait offert se pose tel que choisi, envers la Cible choisie', () => {
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      for (const type of TRAITS_DE_TRAUMA) {
-        ambitionAneantie(1);
-        choisir(type, ciblePsy.groupe('elfe'));
-        expect(traitsDuGroupe(), type).toEqual([{ type, cible: ciblePsy.groupe('elfe') }]);
-      }
-    } finally { resetRule('psycho-acquisition-optionnelle'); }
+    reglerLAcquisition(true);
+    for (const type of TRAITS_DE_TRAUMA) {
+      ambitionAneantie(1);
+      choisir(type, ciblePsy.groupe('elfe'));
+      expect(traitsDuGroupe(), type).toEqual([{ type, cible: ciblePsy.groupe('elfe') }]);
+    }
   });
 
   it('Calme réussi : aucun choix, aucun Trait', () => {
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      ambitionAneantie(7);
-      expect(choisir('haine', ciblePsy.groupe('elfe'))).toEqual([]);
-      expect(traitsDuGroupe()).toEqual([]);
-    } finally { resetRule('psycho-acquisition-optionnelle'); }
+    reglerLAcquisition(true);
+    ambitionAneantie(7);
+    expect(choisir('haine', ciblePsy.groupe('elfe'))).toEqual([]);
+    expect(traitsDuGroupe()).toEqual([]);
   });
 
   it('règle OFF → effet inerte (aucun Trauma)', () => {

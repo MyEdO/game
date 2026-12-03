@@ -134,6 +134,7 @@ export const COUCHES = Object.freeze({
   roguelite: ligneDeProjet('projets/roguelite', {
     affichages: ['pions', 'kit'],
     outillage: {
+      'projets/roguelite/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],
     },
@@ -143,6 +144,10 @@ export const COUCHES = Object.freeze({
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
   malepierre: ligneDeProjet('projets/malepierre'),
+  chroniques: ligneDeProjet('projets/chroniques', {
+    affichages: ['pions', 'kit'],
+    outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+  }),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,

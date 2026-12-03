@@ -4,7 +4,7 @@
  * chacun de ses services (`servicesDuLieu`), son icône, son fond,
  * le boniment de son hôte et ce qu'on y fait, écrit en verbe du noyau avec ce qui le ferme maintenant, les points
  * d'intérêt de son plan qui mènent à une scène et le choix d'y entrer (`entreesDuLieu`, #3611), puis les trajets qui en partent
- * (`trajetsDepuis`) ; et la tenue du lieu où se tient le groupe (`tenueDuLieuEnVue`). Lecteur PUR, lu par les hôtes du noyau
+ * (`trajetsDepuis`). Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran.ts`, `hotes/texte/vue.ts`).
  */
 import type { Jeu } from './etat';
@@ -18,11 +18,8 @@ import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
 import { t } from '../i18n';
-import { factionsPresentes, tenantDe } from '../engine/factions';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Id } from '../data/schemas/grammaire/ref';
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue). */
 export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: string | null }
@@ -59,7 +56,7 @@ function gestesOfferts(s: Jeu, svc: ResolvedPlaceService): GesteDuService[] {
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */
-export function lieuEnVue(s: Jeu): LieuEnVue | null {
+export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | null {
   const ici = fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? lieuDuGroupe(s) : undefined;
   if (!s.worldMap || !ici) return null;
   const services = servicesDuLieu(s)
@@ -68,7 +65,7 @@ export function lieuEnVue(s: Jeu): LieuEnVue | null {
       gestes: gestesDuService(s, svc),
     }))
     .filter((svc) => svc.gestes.length > 0);
-  const offres = offresDeLaCaleSeche(s);
+  const offres = offresDeLaCaleSeche(s, catalogueDu(s));
   if (offres.length) services.push({
     id: 'cale-seche', nom: t('fleuve.caleSeche'), icone: 'voyage/reparer', fond: null, accueil: null,
     gestes: offres.map(({ voie, refus }): GesteDuService => (voie === 'constructeur'
@@ -83,27 +80,4 @@ export function lieuEnVue(s: Jeu): LieuEnVue | null {
   const trajets = trajetsDepuis(s, s.worldMap, ici);
   const prose = ici.prose ? nommer(ici.prose, identitesResolues(s)) : null;
   return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, trajets), carte, services, pointsDInteret, trajets };
-}
-
-/** Le tenant d'un lieu en vue : sa sorte, son id et, d'une faction, son libellé au catalogue de la partie. */
-export interface TenantEnVue { genre: 'faction' | 'compagnie' | 'pnj' | 'heros'; id: string; nom: string | null }
-
-/** La tenue du lieu où se tient le groupe : son tenant, et les factions qui y sont présentes (`factionsPresentes`). */
-export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'faction'>; nom: string | null }[] }
-
-/** La tenue du lieu où se tient le groupe (`lieuDuGroupe`), lue par `tenantDe` et `factionsPresentes` et le catalogue de la partie (`catalogueDu`) ;
- *  `null` hors d'un lieu. PUR. #5473 */
-export function tenueDuLieuEnVue(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tenants'> & Partial<CatalogueDeLaPartie>): TenueEnVue | null {
-  const ici = lieuDuGroupe(s);
-  if (!ici) return null;
-  const nomDeLaFaction = (id: Id<'faction'>): string | null => entreeDe('factions', id, catalogueDu(s))?.label ?? null;
-  const tenant = tenantDe(s, { lieu: ici.id });
-  const enVue = (): TenantEnVue | null => {
-    if (!tenant) return null;
-    if ('faction' in tenant) return { genre: 'faction', id: tenant.faction.id, nom: nomDeLaFaction(tenant.faction.id) };
-    if ('compagnie' in tenant) return { genre: 'compagnie', id: tenant.compagnie.id, nom: null };
-    if ('pnj' in tenant) return { genre: 'pnj', id: tenant.pnj.id, nom: null };
-    return { genre: 'heros', id: tenant.heros.id, nom: null };
-  };
-  return { tenant: enVue(), presentes: factionsPresentes(s, { lieu: ici.id }).map((id) => ({ id, nom: nomDeLaFaction(id) })) };
 }

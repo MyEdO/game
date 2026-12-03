@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -10,10 +10,10 @@ import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { bourseOf } from '../engine/bourse';
 import { ACTION_CANDIDATES } from './actionRegistry';
-import { resetRule, setRule } from '../engine/policy';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { draineEtapes } from './cascade.testkit';
+import { effetDArgentDuGroupe } from './monde/flow';
 import { PSY } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
 
@@ -45,7 +45,6 @@ const auCombat = (id: string) => inBattleId(banc.getState().battle, id)!;
 /** Chaque handler de la classe : l'effet, et ce qu'il a écrit sur une copie du héros. */
 const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combatant) => unknown; avant?: (id: string) => void }[] = [
   { nom: 'giveTrapping', effet: (id) => ({ type: 'giveTrapping', objet: { id: 'corde' }, heroId: id }), ecrit: (c) => (c.items ?? []).filter((i) => i.trappingId === 'corde').length },
-  { nom: 'giveXp', effet: () => ({ type: 'giveXp', amount: 70 }), ecrit: (c) => c.xp },
   { nom: 'learnSpell', effet: (id) => ({ type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id }), ecrit: (c) => (c.spells ?? []).includes('sommeil') },
   {
     nom: 'restoreFortune',
@@ -58,7 +57,7 @@ const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combata
   { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
   { nom: 'inflictNightmares', effet: (id) => ({ type: 'inflictNightmares', heroId: id }), ecrit: (c) => c.nightmares === true },
   { nom: 'giveSin', effet: (id) => ({ type: 'giveSin', amount: 2, heroId: id }), ecrit: (c) => c.sinPoints },
-  { nom: 'giveMoney', effet: () => ({ type: 'giveMoney', montant: { gold: 3 } }), ecrit: (c) => bourseOf(c).gold },
+  { nom: 'money au groupe', effet: () => effetDArgentDuGroupe({ gold: 3 }), ecrit: (c) => bourseOf(c).gold },
 ];
 
 describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#2312)', () => {
@@ -83,25 +82,21 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
   }
 
   it('ambitionLost en combat : le Trauma choisi atteint le combattant, puis le héros du groupe après finalizeBattle', () => {
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      const hero = poserGroupe();
-      entrerEnCombat();
-      const traumaOuvert = () => !!banc.getState().pendingCascade?.participants.some((e) => e.kind === 'traitDeTraumatisme');
-      // Le Test de Calme se tire au dé de bataille : on rejoue jusqu'au premier échec.
-      for (let graine = 1; graine < 200 && !traumaOuvert(); graine++) {
-        seedBattleRng(graine);
-        jouer({ type: 'ambitionLost', heroId: hero.id });
-      }
-      expect(traumaOuvert()).toBe(true);
-      draineEtapes(() => banc.getState(), 20, undefined, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.haine : e.kind === 'cibleAcquise' ? ciblePsy.groupe('mutants') : undefined));
-      const haine = [{ type: PSY.haine, cible: ciblePsy.groupe('mutants') }];
-      expect(auCombat(hero.id).psychTraits).toEqual(haine);
-      finalizeBattle(() => banc.getState(), banc.setState);
-      expect(auGroupe(hero.id).psychTraits).toEqual(haine);
-    } finally {
-      resetRule('psycho-acquisition-optionnelle');
+    banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
+    const hero = poserGroupe();
+    entrerEnCombat();
+    const traumaOuvert = () => !!banc.getState().pendingCascade?.participants.some((e) => e.kind === 'traitDeTraumatisme');
+    // Le Test de Calme se tire au dé de bataille : on rejoue jusqu'au premier échec.
+    for (let graine = 1; graine < 200 && !traumaOuvert(); graine++) {
+      seedBattleRng(graine);
+      jouer({ type: 'ambitionLost', heroId: hero.id });
     }
+    expect(traumaOuvert()).toBe(true);
+    draineEtapes(() => banc.getState(), 20, undefined, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.haine : e.kind === 'cibleAcquise' ? ciblePsy.groupe('mutants') : undefined));
+    const haine = [{ type: PSY.haine, cible: ciblePsy.groupe('mutants') }];
+    expect(auCombat(hero.id).psychTraits).toEqual(haine);
+    finalizeBattle(() => banc.getState(), banc.setState);
+    expect(auGroupe(hero.id).psychTraits).toEqual(haine);
   });
 
   it('un objet donné en combat est sur le combattant, puis sur le héros après finalizeBattle', () => {

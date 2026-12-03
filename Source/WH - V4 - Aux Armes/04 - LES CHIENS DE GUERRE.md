@@ -114,7 +114,7 @@ Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de merc
 
 #### h **Cavalier – Bronze 3**
 
-**Compétences :***Chevaucher (Cheval)*, Corps à Corps (Base), Esquive, Guérison, Langue (Bataille), Marchandage, Projectiles (Lancer), Résistance, Soin aux animaux, Survie en extérieur
+**Compétences :** *Chevaucher (Cheval)*, Corps à Corps (Base), Esquive, Guérison, Langue (Bataille), Marchandage, Projectiles (Lancer), Résistance, Soin aux animaux, Survie en extérieur
 
 **Talents :** Claquer le fouet, Infatigable, Pansement de fortune, Savoir-vivre (Mercenaires)
 

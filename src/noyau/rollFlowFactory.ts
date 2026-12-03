@@ -22,6 +22,7 @@
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
@@ -275,18 +276,6 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   teste: (s: Jeu, slot: Slot, actor: Combatant, p: P) => CeQueTeste;
 }
 
-/**
- * ISSUE CANONIQUE d'un jet — source UNIQUE de « a-t-il réussi + de combien ». `won` = la réussite
- * RÉELLE du flux (la MÊME que lit la narration et l'« Appliquer ») ; `sl` = le Degré de Réussite
- * courant. La fabrique en DÉRIVE le gating des verbes d'influence (`failed = !outcome(slot).won`) :
- * un flux ne déclare plus un prédicat `failed` SÉPARÉ, qui pouvait DIVERGER de l'issue (bug `activity` :
- * la narration lisait `combinedLevel`, l'ancien `failed` lisait skill-1 → Chance/Résilience mal gatées).
- *
- * SCELLÉE (#275 Décision 2, `TestOutcome`, `engine/testOutcome.ts`) — un flux ne peut plus renvoyer un
- * littéral `{won, sl}` forgé : seul `TestOutcome.seal(...)` construit cette issue.
- */
-export type RollOutcome = TestOutcome;
-
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P, Ctx = void> {
   /** Clé du pending dans le store (ex. `'pendingBattement'`). */
   key: Exclude<keyof Jeu, 'journal'> & string;
@@ -323,12 +312,12 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Patch de RELANCE (défaut : `resolve`) — utile en Test opposé où l'adversaire garde son jet figé. */
   reresolve?: (s: Jeu, slot: Slot, actor: Combatant, get: Get, p?: P) => Partial<Slot> | null;
   /**
-   * ISSUE CANONIQUE du slot (cf. `RollOutcome`) : SOURCE UNIQUE de « réussi + de combien ». La fabrique
+   * ISSUE CANONIQUE du slot, SCELLÉE (#275 Décision 2 : seul `TestOutcome.seal` la construit) : SOURCE UNIQUE de « réussi + de combien ». La fabrique
    * DÉRIVE d'elle le gating de la Chance/Pacte/Résistance (`failed = !outcome(slot).won`), sans
    * prédicat `failed` séparé qui pourrait DIVERGER de l'issue réelle du flux. `won` lit un jet EXISTANT ;
    * le « a-t-il été lancé ? » reste porté par `rolled(slot)` (Chance : LDB 12, jet propre raté, 1× max).
    */
-  outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => RollOutcome;
+  outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => TestOutcome;
   /**
    * ISSUE JOURNALISÉE du flux — la MÊME donnée que la fenêtre montre (`describeX` de `flowOutcomes`),
    * DÉCLARÉE ici et rendue par le verbe terminal `apply` : le site d'acquittement ne compose plus la
@@ -343,7 +332,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    */
   issueChannel?: 'log' | 'battle';
   /** Chance « +1 DR » (absent → le flux ne l'offre pas). `guard` → cas interdits (ex. Test binaire). */
-  bonus?: { guard?: (slot: Slot) => boolean; derive: (s: Jeu, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
+  bonus?: { guard?: (slot: Slot) => boolean; derive: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
   /**
    * Inversion de Test (LDB 23 l.209/218, jeton d'Activité ; LDB 10, Talents « vous pouvez inverser ») :
    * un CHOIX du joueur (jamais automatique, #558). Deux gates DISTINCTES (`engine/reverseToken.ts`,
@@ -376,13 +365,15 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * que si la forme du résultat est propre au flux (attaque, incantation, étape de cascade…). Ajouter un
    * flux demain = déclarer cet accesseur, rien d'autre — l'évaluation, elle, vit dans `makeRollFlow`.
    *
-   * `write` reçoit un `TestResult` NATUREL (issu d'`evaluateTest`) : aucune politique n'y est appliquée —
+   * `write` reçoit un `TestResult` NATUREL (issu d'`evaluateTest`) sans plancher de DR :
    * les planchers (DR +1 d'un Test opposé, NI d'une incantation) appartiennent au chemin RÉSILIENCE, pas
    * au dé fixé, dont l'issue est celle du dé, échec compris.
    */
   die?: {
     read: (slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu & Partial<CatalogueDeLaPartie>) => ForcedPick | null;
     write: (s: Jeu, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
+    /** LDB 12 l.28, l.77, l.102 */
+    policy?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => TestPolicy | undefined;
     /** POLITIQUE Résilience : plancher de DR d'une réussite forcée (défaut 1). Un Test OPPOSÉ le porte à
      *  « DR de l'opposant + 1 » — LDB 17 l.68 : « vous l'emportez avec au moins DR +1 ». PARAMÈTRE, pas
      *  une branche : il ne concerne QUE le dé choisi au titre de la Résilience (un dé FIXÉ n'a aucun
@@ -497,7 +488,7 @@ export interface RollFlowHandlers {
    *  que le seam ouvre (`isFailed = !won`). Un flux dont le `won` contredit ses propres chiffres ne
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
-  outcomeOf: (get: Get, pid?: string) => RollOutcome | null;
+  outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
   /**
    * VERBE TERMINAL — acquittement : DÉRIVE l'issue du flux (`spec.issue`) et la rend, UNE fois, sur
    * son canal (`spec.issueChannel`). C'est LE point de journalisation des flux à fenêtre : un site
@@ -548,7 +539,7 @@ const fermetureDuLancer = (rolled: boolean): FermetureDuJet | null => (rolled ? 
 
 /** Résistance (Menace), LDB 10 l.1016-1020 : un slot tagué `menace`, un auto-succès qui AMÉLIORE l'issue posée
  *  (`resistanceImproves`), une spec du talent encore disponible ce jour. Fenêtre de `opResist`. */
-function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, rolled: boolean, outcome: RollOutcome): FermetureDuJet | null {
+function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, rolled: boolean, outcome: TestOutcome): FermetureDuJet | null {
   if (!menace) return 'sansMenace';
   if (!resistanceImproves(actor, rolled ? { won: outcome.won, sl: outcome.sl } : null)) return 'jetReussi';
   return availableResistance(actor, menace) == null ? 'sansResistance' : null;
@@ -609,7 +600,7 @@ function opForceSuccess<P extends PendingBase>(
  *  spec du talent, consommée 1× par séance (compteur `resistanceUsed`, remis par `restoreFortune`).
  *  Fenêtre : avant le jet comme après (`resistanceImproves` — l'auto-succès REMPLACE l'issue posée). */
 function opResist<P extends PendingBase>(
-  slot: P, actor: Combatant | undefined, rolled: boolean, outcome: RollOutcome,
+  slot: P, actor: Combatant | undefined, rolled: boolean, outcome: TestOutcome,
   resolveResist: (sl: number) => Partial<P> | null, commit: Commit<P>,
 ): void {
   if (!actor || fermetureDeLaResistance(actor, slot.menace, rolled, outcome)) return;
@@ -797,7 +788,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
    *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. */
   const voieDInversion = (s: Jeu, get: Get<Jeu>, p: P, slot: Slot):
-    { actor: Combatant; cur: { roll: number; target: number }; q: ReverseQuery; evaluer: EvaluationDeRangee } | FermetureDuJet => {
+    { actor: Combatant; cur: { roll: number; target: number }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
     if (!rev) return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
@@ -808,9 +799,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const q = cur && rev.skillOf(s, slot, actor, get, p);
     if (!cur || !q) return 'sansVoieDInversion';
     const evaluer: EvaluationDeRangee = (tr) => rev.evaluate(s, slot, actor, get, tr, p)?.issue ?? null;
+    const policy = spec.die?.policy?.(s, p);
     // L'aperçu nul (rangée sans évaluation : cible ou porteur absent) ferme la voie : le jeton ne se dépense jamais pour rien.
-    const voieOuverte = engineReverseAvailable(actor, q, cur.roll, cur.target, evaluer) && !!engineReversePreview(actor, q, cur.roll, cur.target, evaluer);
-    return voieOuverte ? { actor, cur, q, evaluer } : 'sansVoieDInversion';
+    const voieOuverte = engineReverseAvailable(actor, q, cur.roll, cur.target, evaluer, policy) && !!engineReversePreview(actor, q, cur.roll, cur.target, evaluer, policy);
+    return voieOuverte ? { actor, cur, q, evaluer, policy } : 'sansVoieDInversion';
   };
   /** Le dé CHOISI (Résilience, slot `forcee`) ou FIXÉ (option « Dés fixés ») : un accesseur qui lit le dé du slot et
    *  sait réécrire son issue. Fenêtre de `opSetForcedRoll` ; l'option, elle, se juge au siège (`canFixDie`). */
@@ -988,7 +980,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // l'issue s'y réécrit par le même accesseur (`write`). Aucun résolveur de flux n'est sollicité :
       // ils traitent `forced` comme un auto-succès et IGNORENT la valeur (les Tests opposés binaires
       // relançaient même un dé ALÉATOIRE, faisant perdre le point de Résilience).
-      //  - dé FIXÉ (option de confort) : évaluation NATURELLE, aucune politique — l'issue est celle du dé ;
+      //  - dé FIXÉ (option de confort) : évaluation NATURELLE, sans plancher de DR ;
       //  - dé de RÉSILIENCE (LDB 17 l.68) : le dé doit RESTER une réussite (`maxForcedRoll`), le DR est
       //    planché (`floorSL` — Test opposé : « vous l'emportez avec au moins DR +1 »), la réussite ACHETÉE
       //    est conservée (`reussiteForcee` : le point a acheté le jet, le dé choisi le réécrit sans en jeter un).
@@ -999,10 +991,15 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const cur = dieRead?.(loc.slot, actor, p, s);
         if (!cur || !dieWrite) return null;
         const jet = jetDuDe(s, loc.slot, actor, p);
-        if (fixed) return dieWrite(s, loc.slot, actor, get, jet ? jeterLeDe(jet, r, cur.target, cur.base) : evaluateTest(r, cur.target, cur.base), p);
-        if (r > maxForcedRoll(cur.target)) return null;
+        const policy = spec.die?.policy?.(s, p);
+        if (fixed) {
+          const tr = jet ? jeterLeDe(jet, r, cur.target, cur.base, policy) : evaluateTest(r, cur.target, cur.base, policy);
+          return dieWrite(s, loc.slot, actor, get, tr, p);
+        }
+        if (r > maxForcedRoll(cur.target, policy)) return null;
         const floor = dieFloor(loc.slot, actor, p);
-        const tr = jet ? reussiteForcee(r, cur.target, Math.max(evaluateTest(r, cur.target).sl, floor), cur.base) : evaluateTest(r, cur.target, cur.base);
+        const nat = evaluateTest(r, cur.target, cur.base, policy);
+        const tr = jet ? reussiteForcee(r, cur.target, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
       if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;
@@ -1057,7 +1054,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const voie = voieDInversion(s, get, p, loc.slot); if (typeof voie === 'string') return;
-      const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.target, voie.evaluer); if (!tr) return;
+      const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.target, voie.evaluer, voie.policy); if (!tr) return;
       const ev = spec.reverse!.evaluate(s, loc.slot, voie.actor, get, tr, p); if (!ev) return;
       loc.commit(ev.patch, { touch: true });
     },
@@ -1068,7 +1065,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s); if (!p) return null;
       const slot = slotLu(get, p, pid); if (!slot) return null;
       const voie = voieDInversion(s, get, p, slot);
-      return typeof voie === 'string' ? null : engineReversePreview(voie.actor, voie.q, voie.cur.roll, voie.cur.target, voie.evaluer);
+      return typeof voie === 'string' ? null : engineReversePreview(voie.actor, voie.q, voie.cur.roll, voie.cur.target, voie.evaluer, voie.policy);
     },
   };
   return handlers;

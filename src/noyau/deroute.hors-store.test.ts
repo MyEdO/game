@@ -14,10 +14,10 @@ import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
 import { isOutOfAction } from '../engine/conditions';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { type EntreeDuJournal } from '../engine/journal';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Composition } from '../data/schemas/catalogue/catalogue';
 import type { CascadeStep } from './pendings';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
@@ -25,10 +25,10 @@ const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualitie
 /** Un sort sans effet : seul compte qu'il vise. */
 const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: [] } as unknown as SpellData;
 /** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 07 */
-const MORT_SUBITE: Catalogue['regles'] = { 'combat-aa-blessures': 'aa' };
+const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
 /** Le groupe `heros` contre les trois Mutants de la scène de banc, sous les règles `regles`, le combat ouvert. */
-function rencontre(regles: Catalogue['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
+function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueDuBanc(regles), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(testScene());
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
@@ -61,7 +61,7 @@ function frolerSansPerte(banc: Banc, id: string): void {
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
 function ensorceler(banc: Banc, id: string, lance = true): void {
   const cible = combattant(banc, id);
-  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: 44, target: 60, sl: 0, isCritical: false, isFumble: false, log: ligneDeTexte('') }, false);
+  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: lance ? 0 : -4, isCritical: false, isFumble: false }, false);
 }
 
 /** L'étape de déroute qui attend sa validation, ouverte ou suspendue. */

@@ -81,6 +81,8 @@ describe('la journée de route par le pont', () => {
     expect([ici.x, ici.y], 'le groupe sur sa route, à sa part du trajet').toEqual([de.x + (vers.x - de.x) * 0.8, de.y + (vers.y - de.y) * 0.8]);
     expect(carte.traits.filter((x) => x.ton === 'alerte'), 'la part faite de la route du trajet').toEqual([{ id: 'fait', de: 'lieu/p-village', vers: 'ici', ton: 'alerte' }]);
     expect(carte.points.filter((p) => p.nom).map((p) => [p.id, p.nom]), 'le départ et l’arrivée nommés, seuls').toEqual([['lieu/p-village', 'Weiler'], ['lieu/p-bourg', 'Steinbruck']]);
+    expect(lieu('lieu/altdorf').symbole, 'la capitale, hors du trajet, garde son symbole').toMatch(/^lieu\/capitale\//);
+    expect(carte.points.filter((p) => p.bandeau).map((p) => [p.id, p.bandeau]), 'le cartouche habille un nom : Steinbruck, ville nommée, a celui de ville ; la capitale, sans nom ici, aucun').toEqual([['lieu/p-bourg', 'ville']]);
     const cartes: Entite[] = suite.vue.zones['groupe.heros'];
     expect(cartes.map((h) => h.nom), 'le groupe en cartes, au pied de l’écran').toEqual(['Bjorn (test)', 'Mira (test)', 'Aldric (test)', 'Greta Hartmann']);
     expect(cartes.map((h) => h.ton), 'la carte du héros qui doit lancer, en alerte').toEqual(['alerte', 'neutre', 'neutre', 'neutre']);

@@ -110,6 +110,9 @@ const MARGE_DU_HORS_CARTE := 400.0
 const ENFOUISSEMENT_DU_HORS_CARTE := 0.02
 ## Les pixels de la texture d'un dessin par pixel d'écran : l'écran étire l'interface (`window/stretch`).
 const FINESSE_DE_DESSIN := 2.0
+## La largeur, en pixels, sous laquelle un symbole de plan ne descend pas : celle où le volume d'un motif (toits, tours,
+## rempart) se lit encore ; la fraction du plan la donne au-dessus.
+const SYMBOLE_LISIBLE := 28.0
 ## L'écart, en pixels, entre un point du plan et ce qui se pose sous lui.
 const ECART_SOUS_LE_POINT := 2.0
 ## Ce que la coupe d'un navire ôte (m) sous le plus bas des sols qu'un regard lui retire (`hauteur_de_coupe`) : le
@@ -1020,16 +1023,54 @@ static func echelle_de_motif_etire(etirement: Vector3, metres_par_case: float) -
 
 
 ## Le point d'un plan de `taille` pixels où se pose un point placé en (`x`, `y`) de son cadre (0..1 sur chaque axe),
-## la marge du plan autour.
-static func point_du_plan(taille: Vector2, x: float, y: float) -> Vector2:
-	return Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) + Vector2(x, y) * (taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0)
+## le cadre de `rapport` posé dans le plan (`coin_du_cadre_du_plan`).
+static func point_du_plan(taille: Vector2, x: float, y: float, rapport: float) -> Vector2:
+	return coin_du_cadre_du_plan(taille, rapport) + Vector2(x, y) * taille_du_cadre_du_plan(taille, rapport)
 
 
-## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan`, en
-## `unites` par côté du cadre.
-static func point_sous_le_plan(largeur: float, hauteur: float, ou: Vector2, unites: float) -> Vector2:
-	var marge := Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN)
-	return (ou - marge) / (Vector2(largeur, hauteur) - marge * 2.0) * unites
+## La taille du cadre 0..1 d'un plan de `taille` pixels : le plan sans sa marge, et, de `rapport` non nul (la largeur
+## sur la hauteur du cadre, champ `rapport` du `Plan`), le plus grand cadre de ce rapport qui y tient.
+static func taille_du_cadre_du_plan(taille: Vector2, rapport: float) -> Vector2:
+	var libre := taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0
+	if rapport == 0.0:
+		return libre
+	return Vector2(minf(libre.x, libre.y * rapport), minf(libre.y, libre.x / rapport))
+
+
+## Le coin haut-gauche du cadre 0..1 d'un plan de `taille` pixels, de `rapport` (`taille_du_cadre_du_plan`) : centré
+## dans le plan, à la marge du plan au moins.
+static func coin_du_cadre_du_plan(taille: Vector2, rapport: float) -> Vector2:
+	return (taille - taille_du_cadre_du_plan(taille, rapport)) / 2.0
+
+
+## Le côté du symbole d'un point d'un plan dont le cadre (`taille_du_cadre_du_plan`) est large de `largeur_du_cadre_du_plan`
+## pixels : large de la fraction `symbole` de cette largeur, jamais moins que `SYMBOLE_LISIBLE`, haut à la proportion du
+## cadre de son dessin, de `largeur_du_cadre` sur `hauteur_du_cadre` unités.
+static func cote_du_symbole(largeur_du_cadre_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> Vector2:
+	var largeur := maxf(SYMBOLE_LISIBLE, symbole * largeur_du_cadre_du_plan)
+	return Vector2(largeur, largeur * hauteur_du_cadre / largeur_du_cadre)
+
+
+## La demi-hauteur du symbole (`cote_du_symbole`) : ce que le composant posé sous le point laisse au-dessus de lui.
+static func rayon_du_symbole(largeur_du_cadre_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> float:
+	return cote_du_symbole(largeur_du_cadre_du_plan, symbole, largeur_du_cadre, hauteur_du_cadre).y / 2.0
+
+
+## Le coin du rectangle de `largeur` sur `hauteur` pixels centré en `centre`.
+static func coin_du_centre(centre: Vector2, largeur: float, hauteur: float) -> Vector2:
+	return centre - Vector2(largeur, hauteur) / 2.0
+
+
+## La taille d'une pose du décor d'un plan : le côté `cote` de son symbole (`cote_du_symbole`) à son `echelle`.
+static func taille_de_la_pose(cote: Vector2, echelle: float) -> Vector2:
+	return cote * echelle
+
+
+## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan` au
+## même `rapport`, en `unites` par côté du cadre.
+static func point_sous_le_plan(largeur: float, hauteur: float, ou: Vector2, unites: float, rapport: float) -> Vector2:
+	var taille := Vector2(largeur, hauteur)
+	return (ou - coin_du_cadre_du_plan(taille, rapport)) / taille_du_cadre_du_plan(taille, rapport) * unites
 
 
 ## La case entière qui contient le point `f`.

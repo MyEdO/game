@@ -15,7 +15,7 @@ import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } 
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
-import { idDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
 
 const CLE = 'wfrp4.roster';
@@ -99,7 +99,7 @@ describe('la procédure du roster sur un stockage', () => {
     const heros = chargerLeRoster(s);
     expect(heros[1].hero.conditions).toEqual([{ id: ETAT_CONNU, value: 1 }]);
     expect(s.contenu.get(CLE)).toBe(ecrireLeRoster(heros));
-    expect(prendreLesTemoinsDuRoster(s)).toEqual({ retire: false, elagage: { regles: [], etats: [ETAT_INCONNU], groupes: [] } });
+    expect(prendreLesTemoinsDuRoster(s)).toEqual({ retire: false, elagage: { regles: [], etats: [ETAT_INCONNU], groupes: [], entrees: {} } });
     chargerLeRoster(s);
     expect(prendreLesTemoinsDuRoster(s), 'le roster réécrit ne se ré-élague pas').toBeNull();
   });

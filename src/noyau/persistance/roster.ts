@@ -4,14 +4,13 @@
  * entrée, et l'export/import d'un héros sous `FORMAT_EXPORT_HEROS`. La procédure sur un stockage : `hote/roster.ts`.
  */
 import type { Combatant } from '../../engine/types';
-import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Money } from '../../engine/money';
 import type { CreatorDraft } from '../creation/brouillon';
 import { t } from '../../i18n';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { pregens } from '../../data';
-import { idDuPretire } from '../../data/pregens';
 
 /** Un personnage du roster, tel que sorti du créateur : le héros, sa Richesse initiale (absente du Combatant), et
  *  `draft`, le brouillon EXACT du créateur qui le rouvre sans perte et que le geste engage au groupe, où le noyau

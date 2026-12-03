@@ -37,6 +37,8 @@ import { memeSource } from './suspension';
 import type { GameOp, PairedSense } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
+import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits } from './grantedTraits';
@@ -184,9 +186,9 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 }
 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
-export function appliquerMortSubite(target: Combatant, log: EntreeDuJournal[]): void {
-  target.wounds.current = 0;
-  if (!target.conditions.some((c) => c.id === COND.inconscient)) addCondition(target, COND.inconscient);
+export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[]): void {
+  basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; });
+  if (!target.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(target, auteur);
   log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
 }
 
@@ -211,10 +213,32 @@ function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | 
   else delete existing.difficulte;
 }
 
-type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks;
-type DureeDEtat = { roundsLeft: number } | { untilTime: number } | { finDeRencontre: true };
+export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks;
+export type DureeDEtat = { roundsLeft: number } | { untilTime: number } | { finDeRencontre: true };
 
-function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, duree: DureeDEtat | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
+/** Les États dont la pose, ou les ops qu'ils jouent sur leur porteur, peuvent le mettre hors de combat, dérivés de
+ *  `etats.json` (`scripts/gen-etats-a-auteur.mjs`) : leur pose nomme son auteur (`poserEtatAAuteur`). #5347 */
+export type EtatAAuteur = (typeof ETATS_A_AUTEUR)[number];
+/** Un id d'État dont la pose se passe d'auteur : un littéral connu hors `ETATS_A_AUTEUR`. Un id lu d'une donnée
+ *  (`string`) peut en être un : sa pose passe par `poserEtatAAuteur`. */
+export type EtatSansAuteur<N extends string> = string extends N ? never : N extends EtatAAuteur ? never : N;
+
+/** La pose d'un État par `auteur` : la source de l'État (la dernière pose qui en nomme une la porte), et l'auteur de la
+ *  bascule hors de combat qu'elle cause (`basculerHorsDeCombat`). #5347 */
+function poserEtat(c: Combatant, id: string, value: number, auteur: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
+  basculerHorsDeCombat(c, auteur, () => poserEtatSansBascule(c, id, value, auteur, pose, duree, cat));
+}
+
+/** La pose d'un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée : son auteur est dit,
+ *  `null` sans auteur. #5347 */
+export function poserEtatAAuteur(
+  c: Combatant, id: string, value: number, auteur: string | null,
+  pose: PoseDEtat = {}, duree: DureeDEtat | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): void {
+  poserEtat(c, id, value, auteur, pose, duree, cat);
+}
+
+function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
   if (!groupAdvantage()) c.advantage = 0; // LDB 16 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
@@ -229,6 +253,7 @@ function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, dur
     if (lockedUntil != null) existing.lockedUntil = lockedUntil;
     if (unlockBy != null) existing.unlockBy = unlockBy;
     if (derivedFrom) existing.derivedFrom = derivedFrom;
+    if (sourceId != null) existing.sourceId = sourceId;
     if (!duree) { delete existing.roundsLeft; delete existing.finDeRencontre; }
     else if ('finDeRencontre' in duree) { if (existing.roundsLeft != null) { delete existing.roundsLeft; existing.finDeRencontre = true; } }
     else if ('roundsLeft' in duree && existing.roundsLeft != null) existing.roundsLeft = Math.max(existing.roundsLeft, duree.roundsLeft);
@@ -244,33 +269,35 @@ function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, dur
       ...(lockedUntil != null ? { lockedUntil } : {}),
       ...(unlockBy != null ? { unlockBy } : {}),
       ...(derivedFrom ? { derivedFrom } : {}),
+      ...(sourceId != null ? { sourceId } : {}),
     });
   }
   onConditionGained?.(c, id);
 }
 
-export function addCondition(
+/** La pose d'un État qui ne peut mettre hors de combat (`EtatSansAuteur`), sans auteur. */
+export function addCondition<N extends string>(
   c: Combatant,
-  name: string,
+  name: N & EtatSansAuteur<N>,
   value = 1,
   escapeStrength: number | undefined = undefined,
   escapeThreshold: number | undefined = undefined,
   entangleOnFail: boolean | undefined = undefined,
   struggleDamage: number | undefined = undefined,
-  locks: ConditionLocks | undefined = undefined,
+  pose: ConditionLocks | undefined = undefined,
   difficulte: Difficulty | undefined = undefined,
   finDeRencontre: true | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
-  poserEtat(c, name, value, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, ...locks, difficulte }, finDeRencontre ? { finDeRencontre } : undefined, cat);
+  poserEtat(c, name, value, null, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, ...pose, difficulte }, finDeRencontre ? { finDeRencontre } : undefined, cat);
 }
 
-export function addTimedCondition(c: Combatant, name: string, value: number, rounds: number, escapeStrength?: number, escapeThreshold?: number, entangleOnFail?: boolean, struggleDamage?: number, difficulte?: Difficulty): void {
-  poserEtat(c, name, value, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte }, { roundsLeft: rounds });
+export function addTimedCondition<N extends string>(c: Combatant, name: N & EtatSansAuteur<N>, value: number, rounds: number): void {
+  poserEtat(c, name, value, null, {}, { roundsLeft: rounds });
 }
 
-export function addClockCondition(c: Combatant, name: string, value: number, until: number, escapeStrength?: number, escapeThreshold?: number, entangleOnFail?: boolean, struggleDamage?: number, difficulte?: Difficulty): void {
-  poserEtat(c, name, value, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte }, { untilTime: until });
+export function addClockCondition<N extends string>(c: Combatant, name: N & EtatSansAuteur<N>, value: number, until: number): void {
+  poserEtat(c, name, value, null, {}, { untilTime: until });
 }
 
 /** Un État est-il VERROUILLÉ ? Trois formes, d'un même verdict :
@@ -405,7 +432,7 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
     if (id === COND.hemorragique) delete c.handGates;
     for (const pose of posesDeSortie(id, portesAvant, cat)) {
       if (!garde({ id: pose, value: 1 })) continue;
-      for (const f of faitsDesPoses(c, [pose], () => poserEtat(c, pose, 1, {}, undefined, cat))) a.push(entreeDeFait(c, f));
+      for (const f of faitsDesPoses(c, [pose], () => poserEtat(c, pose, 1, null, {}, undefined, cat))) a.push(entreeDeFait(c, f));
     }
   }
 }
@@ -576,7 +603,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
     const fait = { genre: 'etat', cible: c.id, camp: campOf(c), id, porte: src ? { src } : {} } as const;
     if (cibleN > porteN) {
       c.conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
-      poserEtat(c, id, cibleN - porteN, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat);
+      poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat);
       // #4948
       const r = voulu?.rounds;
       sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) }));
@@ -963,7 +990,7 @@ export function endOfRound(c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveT
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      label: e.label, rng, idNeuf, resolveTrapping, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId,
+      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId,
     }).forEach((l) => log.push(l));
   }
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
@@ -1133,7 +1160,7 @@ export function nightmareCheck(
   const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng);
   out?.push({ base: calme, result: res });
   if (res.success) return [t('cond.nightmareNone', { name: nomDe(c) })];
-  poserEtat(c, COND.extenue, 1, {}, undefined, cat);
+  poserEtat(c, COND.extenue, 1, null, {}, undefined, cat);
   return [t('cond.nightmare', { name: nomDe(c) })];
 }
 
@@ -1184,8 +1211,30 @@ export function isOutOfAction(c: Combatant): boolean {
   // Un OBJET INERTE servi (affût d'artillerie) n'est jamais une PERTE par Blessures (il en a 0, immune) :
   // « hors de combat » seulement s'il est explicitement retiré (détruit hors-combat / éjecté de la rencontre).
   if (c.inert) return c.dead === true || c.outOfRencontre === true;
-  if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || hasCondition(c, 'naufrage'); // MDG 13 l.674
-  return c.dead === true || c.outOfRencontre === true || hasCondition(c, COND.inconscient) || horsDeCombatParMortSubite(c);
+  if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
+  return c.dead === true || c.outOfRencontre === true || hasCondition(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c);
+}
+
+/** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est
+ *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 */
+export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T): T {
+  const avant = isOutOfAction(c);
+  const issue = geste();
+  if (!avant && isOutOfAction(c)) c.misHorsDeCombatPar = auteur;
+  return issue;
+}
+
+/** La source de l'État `id` que `c` porte (`ConditionInstance.sourceId`), `null` sans source. #5347 */
+export const sourceDeLEtat = (c: Combatant, id: ConditionId): string | null => c.conditions.find((x) => x.id === id)?.sourceId ?? null;
+
+/** L'Inconscient posé par `auteur`, sa source et l'auteur de la bascule (`poserEtat`). #5347 */
+export function poserInconscient(c: Combatant, auteur: string | null, locks: ConditionLocks | undefined = undefined): void {
+  poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...locks });
+}
+
+/** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */
+export function sortirDeLaRencontre(c: Combatant, raison: NonNullable<Combatant['exitReason']>, auteur: string | null): void {
+  basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; });
 }
 
 /** Catégorie d'état de FIN d'un combattant, pour l'AFFICHAGE (#237). */
@@ -1229,11 +1278,11 @@ export function inDeathCondition(c: Combatant): boolean {
 
 /** États posés à 0 PB, émis avec leur ligne dans `a` : LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 (hook
  *  `aa-bleed-unconscious`) ; AA 10 l.114 ; MDG 13 l.656. */
-export function applyZeroWounds(c: Combatant, a: Applique): void {
+export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique): void {
   if (isInanimate(c)) return;
   const faits = faitsDesPoses(c, [COND.aTerre, COND.inconscient], () => {
     if (c.wounds.current <= 0 && !hasCondition(c, COND.aTerre)) addCondition(c, COND.aTerre);
-    if (c.wounds.current <= 0 && stacks(c, COND.hemorragique) > 0 && rule('combat-aa-blessures') !== 'aa') poserInconscientDeSaignement(c);
+    if (c.wounds.current <= 0 && stacks(c, COND.hemorragique) > 0 && rule('combat-aa-blessures') !== 'aa') poserInconscientDeSaignement(c, auteur);
   });
   for (const f of faits) a.push(entreeDeFait(c, f));
 }
@@ -1263,24 +1312,24 @@ const VERROU_DU_SAIGNEMENT: ConditionLocks = { lockedUntil: { kind: 'compare', s
 
 /** Inconscient par la perte de sang, verrouillé tant qu'un État Hémorragique reste : LDB 16 l.105 ; AA 07 l.5, l.7.
  *  Partagé par la pose à 0 PB (`applyZeroWounds`) et l'échec du Test d'AA (`aa-bleed-unconscious`). */
-export function poserInconscientDeSaignement(c: Combatant): void {
-  addCondition(c, COND.inconscient, 1, undefined, undefined, undefined, undefined, VERROU_DU_SAIGNEMENT);
+export function poserInconscientDeSaignement(c: Combatant, auteur: string | null): void {
+  poserInconscient(c, auteur, VERROU_DU_SAIGNEMENT);
 }
 
 /**
  * Perte de Blessures, hors flux d'attaque principal : LDB 14 l.219 ; AA 11 l.44 ; LDB 18 l.15. Rend les PB
  * réellement perdus ; le fait d'Avantage est constaté dans `a`, les États posés à 0 PB y sont émis (`applyZeroWounds`).
  */
-export function loseWounds(c: Combatant, amount: number, a: Applique): number {
+export function loseWounds(c: Combatant, amount: number, auteur: string | null, a: Applique): number {
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = Math.min(amount, c.wounds.current);
-  c.wounds.current -= perdues;
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; });
   const avantage = c.advantage ?? 0;
   if (!groupAdvantage()) {
     c.advantage = 0; // LDB 14 l.219
     if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }
-  if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, a);
+  if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a);
   return perdues;
 }
 
@@ -1295,7 +1344,7 @@ export function tickDeath(c: Combatant): EntreeDuJournal[] {
   c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
   if (c.roundsAtZero > bonus(effectiveChar(c, 'endurance'))) {
     const avant = stacks(c, COND.inconscient);
-    addCondition(c, COND.inconscient); // sans durée : la cause dure au-delà de la rencontre
+    poserInconscient(c, null); // sans durée : la cause dure au-delà de la rencontre
     if (!avant) log.push(ligneDeTexte(t('cond.unconscious', { name: nomDe(c), rounds: c.roundsAtZero })));
   }
   return log; // la mort (dead) est finalisée par le store (avec sauvetage par Destin)

@@ -6,7 +6,7 @@
 
 <span id="page-5-0" data-folio="4"></span>I
 
-Aujourd'hui, les fans de **WFJDR** comptent *Une nuit agitée aux Trois Plumes* parmi les meilleures aventures du jeu. Elle a été rééditée dans deux compilations de la 1re édition de **WFJDR** : **Repose Sans Paix** qui a été publié par Games Workshop en 1989; et **Le Nouvel Apocryphe** publié quant à lui par Hogshead Publishing en 1995. En 2005, dix-huit ans après sa première parution, l'aventure a été adaptée pour la seconde édition de **WFJDR** par Black Industries dans **La crypte des secrets**.
+Aujourd'hui, les fans de **WFJDR** comptent *Une nuit agitée aux Trois Plumes* parmi les meilleures aventures du jeu. Elle a été rééditée dans deux compilations de la 1re édition de **WFJDR** : **Repose Sans Paix** qui a été publié par Games Workshop en 1989 ; et **Le Nouvel Apocryphe** publié quant à lui par Hogshead Publishing en 1995. En 2005, dix-huit ans après sa première parution, l'aventure a été adaptée pour la seconde édition de **WFJDR** par Black Industries dans **La crypte des secrets**.
 
 Dans les années qui ont suivi, j'ai écrit deux autres aventures dans le même style. *Le mariage de Nastassia* a d'abord été écrit à l'époque de la 1re édition de **WFJDR**. Je n'ai pas pu résister à l'envie de développer l'histoire de la gravin Maria Ulrike von Liebwitz d'Ambosstein et de sa querelle avec la famille von Dammenblatz de Wissenburg qui a débuté dans la première aventure. Lorsque j'ai écrit *Au bord de la nuit* pour la 3e édition de **WFJDR**, j'y ai inclus un chapitre qui prend place dans un manoir huppé d'Ubersreik où d'autres nobles se sont retrouvés confrontés à de nombreux problèmes assez différents les uns des autres.
 

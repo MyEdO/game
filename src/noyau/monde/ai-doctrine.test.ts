@@ -1,21 +1,30 @@
 /**
- * LOT 5 — DOCTRINES TACTIQUES data-driven (déterministe, sans dé). Deux volets :
- *  (a) `pickDoctrine` CLASSE correctement à partir de signaux DATA (traits/Intelligence/groups/sorts) et
- *      HONORE l'override `aiDoctrine` en PRIORITÉ ;
- *  (b) chaque doctrine produit un COMPORTEMENT DISTINCT vérifiable vs `standard` (le défaut neutre), prouvant
- *      que les poids effectifs changent réellement le choix de l'IA — SANS toucher une garde RAW.
+ * DOCTRINES TACTIQUES (déterministe, sans dé). Trois volets :
+ *  (a) `pickDoctrine` CLASSE à partir de signaux de la fiche (traits/Intelligence/groups/sorts) et HONORE la
+ *      doctrine posée (`aiDoctrine`) en PRIORITÉ ;
+ *  (b) les POIDS et le seuil de repli d'une doctrine, lus au catalogue, changent réellement le choix de l'IA —
+ *      SANS toucher une garde RAW. Les doctrines sont des fixtures posées au seam du registre (`poserLeDataset`) et
+ *      désignées par `aiDoctrine` ;
+ *  (c) une doctrine posée hors du catalogue est élaguée au chargement et nommée au joueur (`elaguerLePersiste`).
  *
- * « Un loup ≠ une bande de brigands ≠ une compagnie d'élite ». Pur : `chooseEnemyAction`/`pickDoctrine` sont
- * déterministes ; on donne des Caractéristiques RÉELLES pour que les espérances de dégâts soient chiffrables.
+ * Pur : `chooseEnemyAction`/`pickDoctrine` sont déterministes ; on donne des Caractéristiques RÉELLES pour que les
+ * espérances de dégâts soient chiffrables.
  */
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, pickDoctrine, type EnemyTurnInput, type CastableSpell } from './ai';
+import { poserLeDataset } from '../../data/datasetDeTest.testkit';
+import { doctrineDeTest } from './doctrinesDeTest.testkit';
+import { elaguerLePersiste, nommerLesRetraits } from '../persistance/elagage';
+import { t } from '../../i18n';
 import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { chebyshev } from '../../engine/grid';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { validateDataset } from '../../data/schemas/validate';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { versDisque } from '../../data/schemas/grammaire/prose';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const RANGED: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };
@@ -99,20 +108,13 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
     expect(pickDoctrine(bare, [])).toBe('standard');
   });
 
-  it('OVERRIDE `aiDoctrine` HONORÉ en PRIORITÉ (court-circuite la sélection auto)', () => {
-    // Un loup (signaux → meute) FORCÉ en embuscade par la donnée : l'override gagne.
+  it('la doctrine POSÉE (`aiDoctrine`) prime sur la sélection auto', () => {
+    // Un loup (signaux → meute) qui porte une doctrine : elle gagne.
+    const posee = doctrineDeTest('posee').id;
     const loup = mk('loup', 'ennemi', { x: 0, y: 0 }, {
-      traits: [{ id: 'bestial' } as never], characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE], aiDoctrine: 'embuscade',
+      traits: [{ id: 'bestial' } as never], characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE], aiDoctrine: posee,
     });
-    expect(pickDoctrine(loup, [])).toBe('embuscade');
-    // EMBUSCADE n'a PAS de signal auto : SEUL l'override la rend sélectionnable.
-    const sansOverride = mk('x', 'ennemi', { x: 0, y: 0 }, { weapons: [MELEE] });
-    expect(pickDoctrine(sansOverride, [])).not.toBe('embuscade');
-  });
-
-  it('OVERRIDE invalide ignoré → retombe sur la sélection auto', () => {
-    const mage = mk('mage', 'ennemi', { x: 0, y: 0 }, { spells: ['carreau'], weapons: [], characteristics: { ...CHARS, intelligence: 40 }, aiDoctrine: 'inexistant' });
-    expect(pickDoctrine(mage, [])).toBe('artillerie');
+    expect(pickDoctrine(loup, [])).toBe(posee);
   });
 
   // #127 — signal RÉEL de charge d'embuscade : l'État Surpris (LDB 16 l.131-139), posé par `applySurprise`
@@ -138,44 +140,44 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
 });
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// (b) COMPORTEMENTS DISTINCTS vs standard (les poids changent réellement le choix)
+// (b) LES POIDS ET LE REPLI D'UNE DOCTRINE changent le choix (doctrines de fixture, posées au registre)
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-describe('Doctrines — comportements distincts vs standard', () => {
-  it('TIRAILLEUR garde la distance : en portée de tir, il TIRE (ne charge pas au contact)', () => {
-    const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [RANGED], characteristics: { ...CHARS, agilite: 45 }, movement: 4 });
+const NEUTRE = doctrineDeTest('neutre');
+const A_DISTANCE = doctrineDeTest('a-distance', { preferredRange: 12, dangerAvoid: 1.2, threat: 1.6 });
+const A_REVERS = doctrineDeTest('a-revers', { threat: 1.8, flankRear: 8 });
+const SANS_PRUDENCE = doctrineDeTest('sans-prudence', { dangerAvoid: 0, cohesion: 0 });
+const EN_LIGNE = doctrineDeTest('en-ligne', { damageDealt: 1.4, coverGain: 6, preferredRange: 8, cohesion: 3 });
+const PRUDENTE = doctrineDeTest('prudente', { threat: 1.5, killSecure: 16, dangerAvoid: 0.9 }, 1 / 3);
+const SANS_RECUL = doctrineDeTest('sans-recul', { threat: 1.8, flankRear: 12, killSecure: 18 });
+
+describe('Doctrines — les poids et le repli lus au catalogue changent le choix', () => {
+  poserLeDataset('doctrines', () => [NEUTRE, A_DISTANCE, A_REVERS, SANS_PRUDENCE, EN_LIGNE, PRUDENTE, SANS_RECUL]);
+
+  it('une forte PORTÉE PRÉFÉRÉE garde la distance : en portée de tir, le tireur TIRE (ne charge pas au contact)', () => {
+    const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [RANGED], characteristics: { ...CHARS, agilite: 45 }, movement: 4, aiDoctrine: A_DISTANCE.id });
     const h = mk('h', 'heros', { x: 10, y: 14 }); // à portée, LdV dégagée
-    expect(pickDoctrine(e, [])).toBe('tirailleurs');
     const a = chooseEnemyAction(input(e, [h]));
     expect(a.kind).toBe('tir');
   });
 
-  it('ARTILLERIE pose une ZdE sur un paquet — et la décision ZdE est doctrine-AGNOSTIQUE (op-driven)', () => {
-    // NOUVELLE RÉFÉRENCE (op-driven) : il n'y a PLUS de poids `aoePerExtraHero` par doctrine. La valeur d'une
-    // ZdE = Σ de la sortie de ses GameOp sur les héros couverts (`spellActionValue`), identique pour TOUTE
-    // doctrine. Une ZdE qui couvre 2 héros (16 Blessures-équiv.) bat un missile mono (~10) → castArea, que le
-    // lanceur soit classé `standard` OU `artillerie`. La distinction d'artillerie vit dans ses poids
-    // de POSITIONNEMENT (dangerAvoid/preferredRange/coverGain), pas dans la valeur des sorts.
+  it('la décision ZdE est doctrine-AGNOSTIQUE (op-driven) : la ZdE sur un paquet l’emporte sous toute doctrine', () => {
+    // La valeur d'une ZdE = Σ de la sortie de ses GameOp sur les héros couverts (`spellActionValue`), identique pour
+    // TOUTE doctrine. Une ZdE qui couvre 2 héros (16 Blessures-équiv.) bat un missile mono (~10) → castArea.
     const h1 = mk('h1', 'heros', { x: 10, y: 16 }, { weapons: [MELEE] });
     const h2 = mk('h2', 'heros', { x: 11, y: 16 }, { weapons: [MELEE] }); // collés (un centre couvre les 2)
     const areaSp = castable({ id: 'vortex-d-ames', shape: { area: { radius: 1 } }, range: 30, data: spellData({ id: 'vortex-d-ames', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 8 }] } } }) });
     const missileSp = castable({ id: 'carreau', range: 30 });
     const common: Partial<EnemyTurnInput> = { spells: [areaSp, missileSp] };
-    // STANDARD (Int 20) ET ARTILLERIE (Int 40) : même décision ZdE (valeur op-driven, pas de poids de doctrine).
-    const plain = mk('plain', 'ennemi', { x: 10, y: 10 }, { weapons: [], characteristics: { ...CHARS, intelligence: 20 } });
-    expect(pickDoctrine(plain, [])).toBe('standard');
-    expect(chooseEnemyAction(input(plain, [h1, h2], common)).kind).toBe('incantationDeZone');
-    const arty = mk('arty', 'ennemi', { x: 10, y: 10 }, { weapons: [], spells: ['carreau'], characteristics: { ...CHARS, intelligence: 40 } });
-    expect(pickDoctrine(arty, [])).toBe('artillerie');
-    expect(chooseEnemyAction(input(arty, [h1, h2], common)).kind).toBe('incantationDeZone');
+    for (const doctrine of [NEUTRE, A_DISTANCE]) {
+      const lanceur = mk('lanceur', 'ennemi', { x: 10, y: 10 }, { weapons: [], spells: ['carreau'], characteristics: { ...CHARS, intelligence: 40 }, aiDoctrine: doctrine.id });
+      expect(chooseEnemyAction(input(lanceur, [h1, h2], common)).kind, doctrine.id).toBe('incantationDeZone');
+    }
   });
 
-  it('MEUTE prend la proie au FLANC/DOS (flankRear renforcé)', () => {
+  it('un poids FLANC/DOS renforcé prend la proie à revers', () => {
     // Héros orienté au NORD ; l'ennemi vient du sud. Au contact, la case de DOS (sud) est gratuite.
-    const e = mk('e', 'ennemi', { x: 10, y: 14 }, {
-      traits: [{ id: 'bestial' } as never], characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE], movement: 6,
-    });
+    const e = mk('e', 'ennemi', { x: 10, y: 14 }, { weapons: [MELEE], movement: 6, aiDoctrine: A_REVERS.id });
     const h = mk('h', 'heros', { x: 10, y: 10 });
-    expect(pickDoctrine(e, [])).toBe('meute');
     const a = chooseEnemyAction(input(e, [h], { facing: { h: 'N' } }));
     expect(a.kind).toBe('deplacement');
     if (a.kind === 'deplacement') {
@@ -184,89 +186,98 @@ describe('Doctrines — comportements distincts vs standard', () => {
     }
   });
 
-  it('HORDE avance DROIT sans éviter le danger, là où STANDARD contourne la case exposée', () => {
+  it('sans ÉVITEMENT DU DANGER, l’ennemi avance droit, là où les poids neutres contournent la case exposée', () => {
     // L'ennemi (mêlée) ne peut atteindre QUE `prey` ce tour ; il l'aborde par l'une de deux cases de contact
-    // équidistantes. La case EST est plus exposée à un archer ; STANDARD préfère l'OUEST (danger-map),
-    // mais la HORDE (dangerAvoid=0) est indifférente → elle prend la case par défaut (la plus directe).
+    // équidistantes. La case EST est plus exposée à un archer ; les poids neutres préfèrent l'OUEST (danger-map),
+    // `dangerAvoid` = 0 y est indifférent → la case par défaut (la plus directe).
     const prey = mk('prey', 'heros', { x: 10, y: 15 }, { weapons: [] });
     const archer = mk('archer', 'heros', { x: 13, y: 16 }, { weapons: [{ label: 'Fronde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 6, qualities: [] }] });
-    // STANDARD (fixture générique) : contourne par l'ouest (case éloignée de l'archer).
-    const plain = mk('plain', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE], movement: 5 });
-    expect(pickDoctrine(plain, [])).toBe('standard');
-    const aStd = chooseEnemyAction(input(plain, [prey, archer]));
+    const neutre = mk('neutre', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE], movement: 5, aiDoctrine: NEUTRE.id });
+    const aStd = chooseEnemyAction(input(neutre, [prey, archer]));
     expect(aStd.kind).toBe('deplacement');
     if (aStd.kind === 'deplacement') expect(aStd.to.x).toBeLessThan(prey.pos!.x); // ouest, à l'abri
-    // HORDE (Stupide) : indifférente au danger → ne préfère PAS l'ouest (prend l'est, la case par défaut).
-    const horde = mk('horde', 'ennemi', { x: 10, y: 10 }, { traits: [{ id: 'stupide' } as never], weapons: [MELEE], movement: 5 });
-    expect(pickDoctrine(horde, [])).toBe('horde');
-    const aH = chooseEnemyAction(input(horde, [prey, archer]));
+    const droit = mk('droit', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE], movement: 5, aiDoctrine: SANS_PRUDENCE.id });
+    const aH = chooseEnemyAction(input(droit, [prey, archer]));
     expect(aH.kind).toBe('deplacement');
     if (aH.kind === 'deplacement') expect(aH.to.x).toBeGreaterThanOrEqual(prey.pos!.x); // PAS le contournement prudent
   });
 
-  it('RACAILLE Empêtrée sous 1/3 PB ne FUIT PAS (M=0) : elle se LIBÈRE (recover empetre), pas son tour gâché', () => {
-    // Une racaille très entamée déclencherait le repli « doctrine » (retreatBelow 1/3) — MAIS Empêtrée
-    // (Mouvement 0) `mouvementDeFuite` renverrait `end` (tour perdu). La garde `!empetre` la laisse atteindre le
-    // fallback `recover empetre` (se libérer, LDB 16 l.66). (Fix L6 — point B.)
+  it('un seuil de REPLI n’envoie pas fuir un Empêtré (M=0) : il se LIBÈRE (recover empetre), pas son tour gâché', () => {
+    // Sous le seuil de repli (1/3 PB), `mouvementDeFuite` renverrait `end` pour un Empêtré (Mouvement 0). La garde
+    // `!empetre` le laisse atteindre le fallback `recover empetre` (se libérer, LDB 16 l.66).
     const rab = mk('rab', 'ennemi', { x: 5, y: 5 }, {
-      groups: ['criminel'], weapons: [MELEE], movement: 0,
+      weapons: [MELEE], movement: 0, aiDoctrine: PRUDENTE.id,
       wounds: blessuresDeBase(12, 2), // < 1/3
       conditions: [{ id: 'empetre', value: 1, sourceId: 'h' } as never],
     });
     const h = mk('h', 'heros', { x: 11, y: 11 }); // loin (pas au contact) → aucune mêlée jouable
-    expect(pickDoctrine(rab, [])).toBe('racaille');
     expect(chooseEnemyAction(input(rab, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });
   });
 
-  it('EMBUSCADE ≠ MEUTE : l’embusqué a l’initiative et NE recule JAMAIS (pas de retreatBelow), là où la racaille fuirait', () => {
-    // Même fixture très entamée et NON Engagée : la racaille (retreatBelow 1/3) FUIT ; l’embuscade (aucun
-    // macro de repli, override-only) reste à l’attaque. Prouve un comportement DISTINCT (≠ identité nominale).
+  it('le seuil de REPLI d’une doctrine replie le très entamé ; une doctrine sans seuil reste à l’attaque', () => {
+    // Même fixture très entamée et NON Engagée : sous un seuil de 1/3 elle FUIT ; sans seuil elle charge.
     const lowHP = blessuresDeBase(12, 2);
-    const rab = mk('rab', 'ennemi', { x: 5, y: 5 }, { groups: ['criminel'], weapons: [MELEE], wounds: { ...lowHP }, movement: 5 });
-    const amb = mk('amb', 'ennemi', { x: 5, y: 5 }, { weapons: [MELEE], wounds: { ...lowHP }, movement: 5, aiDoctrine: 'embuscade' });
+    const prudent = mk('prudent', 'ennemi', { x: 5, y: 5 }, { weapons: [MELEE], wounds: { ...lowHP }, movement: 5, aiDoctrine: PRUDENTE.id });
+    const tenace = mk('tenace', 'ennemi', { x: 5, y: 5 }, { weapons: [MELEE], wounds: { ...lowHP }, movement: 5, aiDoctrine: SANS_RECUL.id });
     const h = mk('h', 'heros', { x: 5, y: 9 }); // à portée d’approche, pas au contact
-    expect(pickDoctrine(rab, [])).toBe('racaille');
-    expect(pickDoctrine(amb, [])).toBe('embuscade');
-    const aRab = chooseEnemyAction(input(rab, [h]));
-    const aAmb = chooseEnemyAction(input(amb, [h]));
-    // La racaille fuit (s’éloigne du héros) ; l’embuscade fonce dessus (s’en rapproche). Distinction nette.
-    expect(aRab.kind).toBe('deplacement');
-    expect(aAmb.kind).toBe('deplacement');
+    const aPrudent = chooseEnemyAction(input(prudent, [h]));
+    const aTenace = chooseEnemyAction(input(tenace, [h]));
+    expect(aPrudent.kind).toBe('deplacement');
+    expect(aTenace.kind).toBe('deplacement');
     const dist = (p: { x: number; y: number }) => chebyshev(p, h.pos!);
     const d0 = dist({ x: 5, y: 5 }); // distance de départ au héros
-    if (aRab.kind === 'deplacement' && aAmb.kind === 'deplacement') {
-      expect(dist(aRab.to)).toBeGreaterThan(d0); // racaille S'ÉLOIGNE (repli)
-      expect(dist(aAmb.to)).toBeLessThan(d0); // embuscade SE RAPPROCHE (charge l'isolé)
+    if (aPrudent.kind === 'deplacement' && aTenace.kind === 'deplacement') {
+      expect(dist(aPrudent.to)).toBeGreaterThan(d0); // S'ÉLOIGNE (repli)
+      expect(dist(aTenace.to)).toBeLessThan(d0); // SE RAPPROCHE (charge l'isolé)
     }
   });
 
-  it('EMBUSCADE auto (signal Surpris, sans override) route bien via `chooseEnemyAction` — flankRear renforcé', () => {
-    // Même géométrie que le test MEUTE (proie orientée NORD, ennemi venant du SUD) : le signal d'embuscade
-    // (héros Surpris) doit router `chooseEnemyAction` → doctrine `embuscade` (Weff.flankRear=12) SANS override.
-    const e = mk('e', 'ennemi', { x: 10, y: 14 }, { weapons: [MELEE], movement: 6 });
-    const h = mk('h', 'heros', { x: 10, y: 10 }, { conditions: [{ id: 'surpris', value: 1 } as never] });
-    expect(pickDoctrine(e, [], [h])).toBe('embuscade');
-    const a = chooseEnemyAction(input(e, [h], { facing: { h: 'N' } }));
-    expect(a.kind).toBe('deplacement');
-    if (a.kind === 'deplacement') {
-      expect(chebyshev(a.to, { x: 10, y: 10 })).toBe(1); // au contact
-      expect(`${a.to.x},${a.to.y}`).not.toBe('10,9'); // pas plein front (nord)
-    }
-  });
-
-  it('SOLDATS tiennent la formation : cohésion renforcée → préfèrent la case qui NE les isole PAS de l’escouade', () => {
-    // L'ennemi peut aborder `prey` par deux cases de contact équidistantes : l'une PROCHE de l'allié
-    // (en formation), l'autre LOIN (isolée > 3 cases de tout allié). La cohésion renforcée des soldats
-    // fait pencher pour la case en formation, là où le standard (cohésion faible) prend la case par défaut.
+  it('une forte COHÉSION tient la formation : la case d’approche reste près de l’escouade', () => {
+    // L'ennemi peut aborder `prey` par deux cases de contact équidistantes : l'une PROCHE de l'allié (en formation),
+    // l'autre LOIN (isolée > 3 cases de tout allié).
     const prey = mk('prey', 'heros', { x: 10, y: 15 }, { weapons: [] });
     const ally = mk('ally', 'ennemi', { x: 6, y: 15 }); // à l'OUEST de la proie → la case de contact ouest reste près de l'allié
-    const soldat = mk('soldat', 'ennemi', { x: 10, y: 10 }, { groups: ['soldat'], weapons: [MELEE], movement: 5 });
-    expect(pickDoctrine(soldat, [soldat])).toBe('soldats');
+    const soldat = mk('soldat', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE], movement: 5, aiDoctrine: EN_LIGNE.id });
     const a = chooseEnemyAction(input(soldat, [prey], { squad: [ally] }));
     expect(a.kind).toBe('deplacement');
-    if (a.kind === 'deplacement') {
-      // la case d'approche reste à portée de soutien de l'allié (chebyshev ≤ ~5, pas la case isolée à l'est)
-      expect(a.to.x).toBeLessThanOrEqual(prey.pos!.x);
-    }
+    if (a.kind === 'deplacement') expect(a.to.x).toBeLessThanOrEqual(prey.pos!.x);
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// (c) Une doctrine posée HORS du catalogue est élaguée au chargement
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+describe('Doctrines — élagage d’une doctrine inconnue au chargement', () => {
+  poserLeDataset('doctrines', () => [NEUTRE]);
+
+  it('une doctrine hors du catalogue est retirée du porteur et nommée ; une doctrine connue reste', () => {
+    const inconnue = mk('inconnue', 'ennemi', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never });
+    const connue = mk('connue', 'ennemi', { x: 0, y: 0 }, { aiDoctrine: NEUTRE.id });
+    const { porteurs, retraits } = elaguerLePersiste({ porteurs: [inconnue, connue] });
+    expect(porteurs.map((p) => p.aiDoctrine)).toEqual([undefined, NEUTRE.id]);
+    expect('aiDoctrine' in porteurs[0]).toBe(false);
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { doctrines: ['doctrine-hors-catalogue'] } });
+    expect(nommerLesRetraits(retraits)).toBe(t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }));
+  });
+
+  it('une doctrine et un plan de carrière inconnus sont nommés chacun sous son catalogue', () => {
+    const porteur = mk('porteur', 'heros', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never, planDeCarriere: 'plan-hors-catalogue' as never });
+    const { retraits } = elaguerLePersiste({ porteurs: [porteur] });
+    expect(retraits.entrees).toEqual({ doctrines: ['doctrine-hors-catalogue'], plansDeCarriere: ['plan-hors-catalogue'] });
+    expect(nommerLesRetraits(retraits)).toBe([
+      t('elagage.entrees', { catalogues: 'plans de carrière', ids: 'plan-hors-catalogue' }),
+      t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }),
+    ].join(' ; '));
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// (d) Le catalogue porte toute doctrine que `pickDoctrine` nomme
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+describe('Doctrines — le catalogue porte la sélection du moteur', () => {
+  it('un catalogue privé des doctrines que la sélection nomme est refusé, chacune nommée', () => {
+    expect(validateDataset('doctrines.json', versDisque([doctrineDeTest('seule')]), catalogueDuProcessus())).toContain(
+      'la sélection du moteur nomme « standard », « meute », « racaille », « soldats », « tirailleurs », « artillerie », « horde », « embuscade », absente(s) du catalogue des doctrines.',
+    );
   });
 });

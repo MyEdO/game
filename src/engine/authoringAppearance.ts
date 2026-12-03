@@ -8,15 +8,19 @@
 import type { z } from 'zod';
 import type { entityAppearanceSchema, Sexe } from '../data/schemas/grammaire/valeurs';
 
+declare const ESPECE_D_APPARENCE: unique symbol;
+
 /** Vocabulaire (marque NOMINALE, #406) : id d'espèce jouable, de créature ou de race d'apparence
  *  (`especeDApparenceSchema`) — jamais un `SpeciesData.label` (« Humains (Reiklander) »). UNE seule
  *  monnaie : un littéral `string` (dont un `.label`) n'est plus assignable à `Appearance.species`
  *  (échec STRUCTUREL). Producteur sanctionné : `especeDApparence`, ci-dessous. */
-export type EspeceDApparence = string & { readonly __especeDApparence: unique symbol };
+export type EspeceDApparence = string & { readonly [ESPECE_D_APPARENCE]: true };
 
 /** Espèce d'APPARENCE (clé `appearance.species`) d'un id d'espèce RULES : l'id passe tel quel, sans lecture de donnée.
  *  Pont UNIQUE règles→apparence (pregens/draft/creator/defaultAppearance). */
-export const especeDApparence = (rulesId: string): EspeceDApparence => rulesId as EspeceDApparence;
+export const especeDApparence = (rulesId: string): EspeceDApparence =>
+  // eslint-disable-next-line murs/marques -- #5509 : l'unique cast de la marque d'espèce d'apparence — le pont règles→apparence forge l'id qu'il fait passer.
+  rulesId as EspeceDApparence;
 
 /** Surcharge d'apparence : l'entrée de son schéma (`entityAppearanceSchema`), ses identifiants nus. */
 export type EntityAppearance = z.input<typeof entityAppearanceSchema>;

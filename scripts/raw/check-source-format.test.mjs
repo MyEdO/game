@@ -11,10 +11,29 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  sitesDuDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
-  comptesDeTables, balisesResiduelles, liensDIndex, regenerations,
-  ecartsAuGrain, rougesAuSite, titresSoudesDuDossier, titresDeNiveauDuDossier, mesureDuDossier, mesureAll, exemptionsOrphelines,
-  FAMILLES, ROUGES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
+  sitesDuDossier,
+  scanAll,
+  dossiersFR,
+  formeDeLigne1,
+  estNomDeSignet,
+  comptesDeTables,
+  balisesResiduelles,
+  liensDIndex,
+  regenerations,
+  ecartsAuGrain,
+  rougesAuSite,
+  titresSoudesDuDossier,
+  titresDeNiveauDuDossier,
+  mesureDuDossier,
+  mesureAll,
+  exemptionsOrphelines,
+  FAMILLES,
+  ROUGES,
+  STOCK_PATH,
+  PREFIXES_FR,
+  SOURCE_FORMAT,
+  ecartDuStock,
+  sansFolioDuDossier,
 } from './check-source-format.mjs'
 import { violationsDesDossiers } from '../source/porteDuSource.mjs'
 import {
@@ -24,6 +43,7 @@ import {
 import { gabaritTitreDe, livreExtraitDe, livresATitres, livresDecoupes, nomsDeLaListe, ongletsDe } from './_lib.mjs'
 import { mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 
@@ -539,11 +559,13 @@ test('mobilier : un chiffre d’onglet réinjecté rougit à sa ligne ; exempté
   assert.deepEqual(rouges([exemption, morte]), [[`${DIR}/${nom}`, 'l.3 romain-seul « I »'], [`${DIR}/${nom}`, `exemption qui couvre 0 site(s) pour 1 déclaré(s)`]])
 })
 
-test('mobilier : une exemption dont le fichier ne tombe dans AUCUN dossier mesuré rougit, à son fichier', () => {
+test('exemptions : une exemption dont le fichier ne tombe dans AUCUN dossier mesuré rougit, à son fichier et à sa famille', () => {
   const dedans = { fichier: `${DIR}/01 - X.md`, ancre: /^dedans$/, jetons: 1, raison: 'banc' }
   const voisin = { fichier: `${DIR}-Voisin/01 - X.md`, ancre: /^voisin$/, jetons: 2, raison: 'banc' }
-  assert.deepEqual(exemptionsOrphelines([DIR], [dedans, voisin]), [{ fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
-  assert.deepEqual(mesureAll([], [voisin]), [{ famille: 'mobilier', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
+  const sans = { 'compose-soude': [], 'espace-ponctuation': [] }
+  assert.deepEqual(exemptionsOrphelines([DIR], { ...sans, mobilier: [dedans, voisin] }), [{ famille: 'mobilier', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
+  assert.deepEqual(mesureAll([], { ...sans, mobilier: [voisin] }), [{ famille: 'mobilier', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
+  assert.deepEqual(exemptionsOrphelines([DIR], { ...sans, mobilier: [], 'compose-soude': [voisin] }), [{ famille: 'compose-soude', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
 })
 
 // --- TITRES SOUDÉS (#1739) : la famille `titre-soude`, rouge nommé sans stock ---
@@ -616,4 +638,48 @@ test('imperatif-soude : les mots du livre et le trait d’union présent ne sont
   const texte = 'Rendez-vous chez le prêtre, assez vite. Allons-y ! Cela, celui-ci, un receleur. Le nez le trahit. Rappelez-vous.'
   assert.deepEqual(sitesImperatifSoude(texte), [])
   assert.deepEqual(sitesImperatifSoude('a\nSuivezmoi, allonsy.').map((s) => [s.ligne, s.classe, s.jeton]), [[2, 'soude', 'Suivezmoi'], [2, 'soude', 'allonsy']])
+})
+
+// --- TYPOGRAPHIE (#5526 #5536) : les familles `compose-soude` et `espace-ponctuation`, rouges nommés sans stock ---
+
+const FICHIER_TYPO = `${DIR}/01 - X.md`
+const lusTypo = [{ fichier: '01 - X.md', texte: 'Il le fit luimême, «Lors» de\nlui-même et lui-même.' }]
+/** Un registre d'un livre au dossier `DIR`, ses champs surchargés par `champs`. */
+const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language: 'VF', pdf: nomPdf('Livre'), ...champs }]
+const exemptionTypo = (ancre, jetons) => ({ fichier: FICHIER_TYPO, ancre, jetons, raison: 'PDF p.3 : imprimé tel quel', date: '2026-12-02' })
+/** Les rouges de la famille `famille` de la mesure du dossier `DIR` (`mesureDuDossier`), `{ fichier, ref }`. */
+const rougesTypo = (famille, { compose = [], espace = [], registre = registreTypo() } = {}) =>
+  mesureDuDossier(DIR, lusTypo, { mobilier: [], 'compose-soude': compose, 'espace-ponctuation': espace }, registre)
+    .filter((s) => s.famille === famille)
+    .map(({ fichier, ref }) => ({ fichier, ref }))
+
+test('typographie : un livre au registre, VF, à `pdf`, rougit chaque site nommé à sa ligne', () => {
+  assert.deepEqual(rougesTypo('compose-soude'), [
+    { fichier: FICHIER_TYPO, ref: 'l.1 pour « lui-même » « luimême » : Il le fit luimême, «Lors» de' },
+  ])
+  assert.deepEqual(rougesTypo('espace-ponctuation').map((r) => r.ref), [
+    'l.1 c.19 « «L » : Il le fit luimême, «Lors» de',
+    'l.1 c.24 « s» » : Il le fit luimême, «Lors» de',
+  ])
+})
+
+test('typographie : un dossier VO, sans `pdf` ou hors registre n’est pas jugé', () => {
+  for (const famille of ['compose-soude', 'espace-ponctuation']) {
+    assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ language: 'VO' }) }), [])
+    assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ pdf: undefined }) }), [])
+    assert.deepEqual(rougesTypo(famille, { registre: [] }), [])
+  }
+})
+
+test('typographie : une exemption JUSTE couvre ses `jetons` sites de la ligne, une exemption FAUSSE rougit', () => {
+  const juste = exemptionTypo(/^Il le fit/, 1)
+  assert.deepEqual(rougesTypo('compose-soude', { compose: [juste] }), [])
+  const fausse = exemptionTypo(/^Il le fit/, 2)
+  assert.deepEqual(rougesTypo('compose-soude', { compose: [fausse] }), [
+    { fichier: FICHIER_TYPO, ref: `exemption qui couvre 1 site(s) pour 2 déclaré(s) : ${fausse.ancre}` },
+  ])
+  const unSurDeux = exemptionTypo(/^Il le fit/, 1)
+  assert.deepEqual(rougesTypo('espace-ponctuation', { espace: [unSurDeux] }).map((r) => r.ref), ['l.1 c.24 « s» » : Il le fit luimême, «Lors» de'])
+  const morte = exemptionTypo(/^Aucune ligne/, 1)
+  assert.deepEqual(rougesTypo('espace-ponctuation', { espace: [morte] }).map((r) => r.ref).at(-1), `exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`)
 })

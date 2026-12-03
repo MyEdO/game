@@ -3,11 +3,12 @@ import {
   manannBase, applyManannFactor, addManann, rollPortEvent, rollDaysToNextEvent,
   rollRandomCargo, cargoBasePrice, rollCargoAvailability, rollMerchantSkill, buySellerDR,
   sellRelation, sellChance, offerPricePct, dumpingPricePct, opportunityTradePct,
-  cargoTotalEnc, removeCargo, resolveFastVoyage, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
+  cargoOverload, cargoTotalEnc, removeCargo, resolveFastVoyage, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
 } from './seaVoyage';
 import type { RNG } from './dice';
-import { desDuTest, desEnSuite } from './dice.testkit';
+import { deMax, desDuTest, desEnSuite } from './dice.testkit';
 import { lieuDeTest } from './lieuDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
@@ -17,6 +18,62 @@ const salzenmund: PortProfile = {
   surplus: { 'produits-de-luxe-mer': 1 },
   demande: { armes: 1, cereales: 1 },
 };
+
+it('le voyage rapide, les événements d’escale et l’Humeur suivent le catalogue reçu', () => {
+  const source = { book: 'mer-des-griffes', page: 134 };
+  const rang = { id: 'temoin', min: null, max: null, desc: 'Une étape du témoin.', source };
+  const catalogueDesEvenements = (label: string, base: number, modPort: number, facesRapide: number, facesPort: number) => catalogueDeTest({
+    'sea-events.json': {
+      id: 'sea-events', type: 'sea-events', label: 'Événements de test', source,
+      manann: { base, portEventMod: modPort, source, factors: [] },
+      boardEvents: { die: { n: 1, sides: 10 }, entries: [{ ...rang, label: 'Événement de bord' }] },
+      fastVoyage: { die: { n: 1, sides: facesRapide }, source, entries: [{ ...rang, label: 'Voyage rapide' }] },
+      portEvents: { die: { n: 2, sides: facesPort }, entries: [{ ...rang, label: `Escale ${label}` }] },
+    },
+  });
+  const a = catalogueDesEvenements('A', 0, 1, 10, 10);
+  const b = catalogueDesEvenements('B', 7, 3, 8, 6);
+  for (const [cat, label, base, rapide, port] of [[a, 'A', 0, 10, 21], [b, 'B', 7, 8, 15], [a, 'A', 0, 10, 21]] as const) {
+    expect(manannBase(cat).score).toBe(base);
+    expect(resolveFastVoyage(0, 0, 0, deMax, cat).roll).toBe(rapide);
+    const escale = rollPortEvent(4, deMax, cat);
+    expect(escale).toMatchObject({ roll: port, hours: 20 });
+    expect(escale.event.label.endsWith(` ${label}`)).toBe(true);
+  }
+});
+
+it('la disponibilité, le Marchandage et le plafond de la cale suivent le catalogue reçu', () => {
+  const source = { book: 'mer-des-griffes', page: 137 };
+  const catalogueDuCommerce = (multiplicateur: number, penalite: number, plafond: number) => catalogueDeTest({
+    'sea-cargo.json': {
+      id: 'sea-cargo', type: 'sea-cargo', label: 'Commerce de test', source,
+      prixDuLivre: { encParPrix: 1, source },
+      achat: {
+        multiplicateurDeDisponibilite: multiplicateur,
+        competenceDuMarchand: { d10: 1, plus: 0 }, competenceGrandPort: { d10: 1, plus: 0 },
+        drVendeurAchatPartiel: 0, drVendeurSurplus: penalite, source,
+      },
+      vente: {
+        prixDOffre: [{ min: 1, max: null, pct: 0 }], cibleParTailleSansProduction: 10, bonusDeCommerce: 0,
+        ragotSiProduction: { difficulty: 'intermediaire', cibleParTaille: 10, millesMin: 0 },
+        ragotSiSurplus: { difficulty: 'intermediaire', cibleParTaille: 10 },
+        drDuVendeur: { sansProduction: 0, demande: 0, production: 0, surplus: 0 }, pctDeBradage: 0, source,
+      },
+      surcharge: { pctPlafond: plafond, paliers: [], source },
+      opportunite: {
+        encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
+        drCible: 10, tentativesMax: 1, outcomes: [], source,
+      },
+    },
+  });
+  const a = catalogueDuCommerce(10, -1, 150);
+  const b = catalogueDuCommerce(5, -3, 130);
+  for (const [cat, disponible, dr, appareil] of [[a, 320, -1, true], [b, 160, -3, false], [a, 320, -1, true]] as const) {
+    expect(rollCargoAvailability(salzenmund, 'bois-mer', seq(4), cat)).toEqual({ d: 4, enc: disponible });
+    expect(buySellerDR(false, true, cat)).toBe(dr);
+    expect(cargoOverload(140, 100, cat).canSail).toBe(appareil);
+  }
+});
 
 describe('Humeur de Manann (MDG 15 l.83-125)', () => {
   it('chaque facteur ne s’applique qu’UNE fois par navire (l.85)', () => {

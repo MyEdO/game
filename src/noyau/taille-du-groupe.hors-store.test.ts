@@ -31,7 +31,7 @@ describe('la taille engagée du groupe', () => {
     expect(refusDeRecruter(s, engage('h16'))).toBe(t('pf.partyFull', { max: 15 }));
 
     const lue = lireSave(JSON.stringify(snapshotSave(s, '2026-11-29T00:00:00Z')), null) as SaveGame;
-    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null }, () => {}, 0, chargerLaSave(lue).etat);
+    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, composition: { regles: {} } }, () => {}, 0, chargerLaSave(lue).etat);
     try {
       const rechargee = partie.etat();
       expect(rechargee.tailleDuGroupe).toBe(15);
@@ -69,7 +69,7 @@ describe('la taille engagée du groupe', () => {
 
   it('une partie lancée garde sa taille à l’entrée en scène, et un lancement à groupe fixé l’engage entier', () => {
     const catalogue = catalogueDeLaPartie([]);
-    const ouverte = (taille: number, scenario: string) => ouvrirLaPartie(catalogue, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null }, nouvelEntete(catalogue, scenario, { graine: 7 }), () => {}).partie;
+    const ouverte = (taille: number, scenario: string) => ouvrirLaPartie(catalogue, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, composition: { regles: {} } }, nouvelEntete(catalogue, scenario, { graine: 7 }), () => {}).partie;
     const porte = ouverte(15, 'porte-close');
     try {
       expect(porte.etat().tailleDuGroupe).toBe(15);
@@ -96,6 +96,6 @@ describe('la taille engagée du groupe', () => {
   });
 
   it('l’hôte refuse d’ouvrir une partie sans un groupe d’au moins un héros', () => {
-    for (const taille of [0, 2.5]) expect(() => ouvrirAuGroupe(ENTREES, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null }, () => {})).toThrow(`taille du groupe non entière ou nulle : ${taille}`);
+    for (const taille of [0, 2.5]) expect(() => ouvrirAuGroupe(ENTREES, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, composition: { regles: {} } }, () => {})).toThrow(`taille du groupe non entière ou nulle : ${taille}`);
   });
 });

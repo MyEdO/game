@@ -39,7 +39,7 @@ Selon ces règles, la taille d'une cargaison est mesurée en Points d'Encombreme
 
 #### **Centres de commerce**
 
-Si un lieu est indiqué dans l'Index géographique comme tirant sa Richesse du Commerce, vous devez inverser le résultat du jet de d100 utilisé pour déterminer la taille de la cargaison et choisir le plus grand de ces deux résultats. Dans l'exemple cidessus, le résultat de 36 serait inversé en 63, qui serait arrondi à 70 pour donner une taille de cargaison finale de 280.
+Si un lieu est indiqué dans l'Index géographique comme tirant sa Richesse du Commerce, vous devez inverser le résultat du jet de d100 utilisé pour déterminer la taille de la cargaison et choisir le plus grand de ces deux résultats. Dans l'exemple ci-dessus, le résultat de 36 serait inversé en 63, qui serait arrondi à 70 pour donner une taille de cargaison finale de 280.
 
 | TAILLE DE LA COMMUNAUTÉ |                     |                  |  |  |  |  |
 |-------------------------|---------------------|------------------|--|--|--|--|
@@ -92,7 +92,7 @@ Le prix est indiqué en CO par 10 Points d'Encombrement de la cargaison.
 
 #### VIN ET EAU-DE-VIE
 
-Le vin et l'eau-de-vie sont des cas particuliers, car leur qualité varie considérablement et elle est très subjective, tout comme leur prix. Pour l'achat d'une cargaison de vin ou d'eau-de-vie, déterminez la qualité en secret. Notez que certaines zones, comme Kemperbad, produisent des boissons de qualité supérieure qui impliquent un prix plus élevé : augmentez la qualité de ces cargaisons de deux échelons dans le tableau ci-dessous. Les marchands honnêtes proposent un prix qui reflète la qualité (voir ci-dessous). Les marchands peu scrupuleux, en revanche, essaient souvent de faire passer des produits de qualité inférieure pour ce qu'ils ne sont pas, et facturent en conséquence. En vous basant sur le tableau cidessous, déterminez le prix final de la cargaison de manière habituelle, puis demandez à un personnage de réaliser un Test d'**Évaluation Intermédiaire (+0)** pour déterminer la qualité réelle. Si le Personnage a une compétence Résistance à l'alcool de 50 ou plus, ce Test devient alors Accessible. S'il échoue, donnez-lui une fausse indication dont l'inexactitude est en rapport avec son degré d'échec.
+Le vin et l'eau-de-vie sont des cas particuliers, car leur qualité varie considérablement et elle est très subjective, tout comme leur prix. Pour l'achat d'une cargaison de vin ou d'eau-de-vie, déterminez la qualité en secret. Notez que certaines zones, comme Kemperbad, produisent des boissons de qualité supérieure qui impliquent un prix plus élevé : augmentez la qualité de ces cargaisons de deux échelons dans le tableau ci-dessous. Les marchands honnêtes proposent un prix qui reflète la qualité (voir ci-dessous). Les marchands peu scrupuleux, en revanche, essaient souvent de faire passer des produits de qualité inférieure pour ce qu'ils ne sont pas, et facturent en conséquence. En vous basant sur le tableau ci-dessous, déterminez le prix final de la cargaison de manière habituelle, puis demandez à un personnage de réaliser un Test d'**Évaluation Intermédiaire (+0)** pour déterminer la qualité réelle. Si le Personnage a une compétence Résistance à l'alcool de 50 ou plus, ce Test devient alors Accessible. S'il échoue, donnez-lui une fausse indication dont l'inexactitude est en rapport avec son degré d'échec.
 
 | d10 | Qualité   | Prix / 1 Cargaison |
 |-----|-----------|--------------------|
@@ -136,7 +136,7 @@ Une fois que les Personnages disposent d'une cargaison, ils peuvent essayer de l
 
 ### **Demande**
 
-Les hameaux (Emplacements de Taille 2) n'ont généralement aucune demande de biens, à l'exception des vivres au printemps, période à laquelle les pièces soigneusement amassées seront dépensées pour éviter la famine. À votre discrétion, jusqu'à d10 Points d'Encombrement d'autres biens peuvent être échangés dans un village, qui par ailleurs ignore les règles cidessous pour déterminer la Demande.
+Les hameaux (Emplacements de Taille 2) n'ont généralement aucune demande de biens, à l'exception des vivres au printemps, période à laquelle les pièces soigneusement amassées seront dépensées pour éviter la famine. À votre discrétion, jusqu'à d10 Points d'Encombrement d'autres biens peuvent être échangés dans un village, qui par ailleurs ignore les règles ci-dessous pour déterminer la Demande.
 
 Un Emplacement n'a généralement pas de demande pour une marchandise qu'il produit lui-même. Exception faite du vin et de l'eau-de-vie supérieurs, pour lesquels un acheteur d'une valeur d'au moins d10 Points d'Encombrement sera toujours trouvé à un moment donné.
 

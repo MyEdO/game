@@ -4,7 +4,8 @@
  * zone, ses textes déjà traduits et son ton ; un hôte range chaque type dans un composant à lui et n'écrit aucun
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
-import type { CreatorDraft, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, PageDeCreation } from '../noyau/index';
+import type { IdDeMotif } from '../data/schemas/motifs';
+import type { CreatorDraft, DecorDuPlan, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, LieuDuPlan, PageDeCreation } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -210,15 +211,39 @@ export interface Curseur {
 }
 
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
- *  qui se posent sous lui. */
-export interface PointDuPlan { type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[] }
+ *  qui se posent sous lui ; son symbole (`symbole`, clé de `DESSINS_DES_MOTIFS`, absent : un cercle) et le rang du
+ *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`. */
+export interface PointDuPlan { type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; bandeau?: LieuDuPlan['bandeau'] }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */
 export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }
 
 /** Un plan : des points nommés posés dans un cadre, et les traits qui les relient ; `unites`, ce que vaut le côté du
- *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue. */
-export interface Plan { type: 'plan'; id: string; points: PointDuPlan[]; traits: TraitDuPlan[]; unites?: number }
+ *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue ; `symbole`, la largeur d'un symbole en fraction de
+ *  la largeur du plan (`LARGEUR_DU_SYMBOLE`) ; `decor`, le décor de la carte (`DecorDuPlan`), vide sur un plan qui n'en montre aucun ;
+ *  `esquisse`, à l'éditeur, le contour ou le tracé du décor en cours (`EsquisseDuPlan`) ; `surligne`, à l'éditeur,
+ *  l'élément du décor sélectionné cerné, en fragment SVG `<path>` au cadre de la carte (`CADRE`, `surligneDuDecor`) ;
+ *  chacun `null` sans lui. */
+export interface Plan {
+  type: 'plan';
+  id: string;
+  points: PointDuPlan[];
+  traits: TraitDuPlan[];
+  unites?: number;
+  /** La largeur sur la hauteur de son cadre, que l'hôte garde en le centrant dans la place qu'il lui donne : un carré
+   *  du cadre reste carré à l'écran (`CADRE` pour un plan de la carte du monde) ; `null` pour un plan schématique qui
+   *  remplit sa place. */
+  rapport: number | null;
+  symbole: number;
+  decor: DecorDuPlan;
+  esquisse: EsquisseDuPlan | null;
+  surligne: string | null;
+}
+
+/** Le contour d'une zone ou le tracé du décor qui s'esquisse à l'outil de l'éditeur `outil` (`etendue`, `trace`), pas
+ *  encore posé sur la carte : le motif de l'outil (`IdDeMotif`) et les points appuyés jusqu'ici, dans le cadre du plan
+ *  (0..1 sur chaque axe). */
+export interface EsquisseDuPlan { outil: 'etendue' | 'trace'; motif: IdDeMotif; points: { x: number; y: number }[] }
 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
 export interface Portrait { type: 'portrait'; id: string; combattant: string }

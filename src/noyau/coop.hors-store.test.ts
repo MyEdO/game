@@ -3,6 +3,7 @@
  * sauvegarde et les règles maison de son catalogue, sans ce qui est local au client) et son application à l'état d'un
  * invité (identité réseau de l'invité gardée, paquet de campagne reposé).
  */
+import { sousLeBanc } from './persistance/save.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, initialNet, snapshotSave, type EtatDeJeu } from './index';
@@ -28,7 +29,7 @@ const LOCALES = ['localIntent', 'dispelCarrierId', 'refus'] as const;
 function hoteEnPartie(regles: Readonly<Record<string, RuleValue>> = {}): EtatDeJeu & CatalogueDeLaPartie {
   return {
     ...etatInitialDuJeu(),
-    catalogue: composerLeJeu(regles),
+    catalogue: composerLeJeu({ regles }),
     screen: 'campaign',
     localIntent: { actionId: 'portee-mouvement' },
     dispelCarrierId: 'heros-hote',
@@ -79,7 +80,7 @@ describe('application de l’instantané chez l’invité', () => {
   it('les règles maison de l’hôte, composées par l’hôte de l’invité, sont celles de son catalogue', () => {
     const data = JSON.parse(JSON.stringify(instantaneDeLaCoop(hoteEnPartie({ [flag.id]: !flag.default })))) as Record<string, unknown>;
     const { rules = {} } = unpackHouseRules(data);
-    expect(regle(flag.id, composerLeJeu(rules))).toBe(!flag.default);
+    expect(regle(flag.id, composerLeJeu({ regles: rules }))).toBe(!flag.default);
   });
 
   it('lit la cadence de la table hors des sauvegardes et conserve la préférence de l’invité', () => {
@@ -89,7 +90,7 @@ describe('application de l’instantané chez l’invité', () => {
     const { etat } = appliquerLInstantane(data, inviteAuSiege2());
     expect(etat.cadenceHote).toBe('auto');
     expect(cadence()).toBe('rapide');
-    expect(snapshotSave(etat, 'x').data).not.toHaveProperty('cadenceHote');
+    expect(snapshotSave(sousLeBanc(etat), 'x').data).not.toHaveProperty('cadenceHote');
     expect(appliquerLInstantane({ ...data, cadenceHote: 'inconnue' }, etat).etat.cadenceHote).toBe('manuel');
   });
 

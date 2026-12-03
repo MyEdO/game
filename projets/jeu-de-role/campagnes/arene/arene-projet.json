@@ -752,17 +752,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "silver": 8
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 96
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 100
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 100
+          }
+         ]
         }
        },
        {
@@ -3831,10 +3844,17 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "giveMoney",
-              "montant": {
-               "gold": 5
-              }
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "money",
+                "montant": {
+                 "brass": 1200
+                },
+                "groupe": true
+               }
+              ]
              }
             },
             {
@@ -3881,8 +3901,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 300
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 300
+              }
+             ]
             }
            },
            {
@@ -4324,17 +4350,30 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": 3
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 720
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 160
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 160
+              }
+             ]
             }
            },
            {
@@ -4396,17 +4435,30 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": 4
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 960
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 200
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 200
+              }
+             ]
             }
            },
            {
@@ -4468,17 +4520,30 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": 5
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1200
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 240
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 240
+              }
+             ]
             }
            },
            {
@@ -5070,10 +5135,17 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "giveMoney",
-              "montant": {
-               "silver": 30
-              }
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "money",
+                "montant": {
+                 "brass": 360
+                },
+                "groupe": true
+               }
+              ]
              }
             },
             {
@@ -7459,10 +7531,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "gold": 3
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 720
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -7711,17 +7790,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "silver": 12
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 144
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 120
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 120
+          }
+         ]
         }
        },
        {
@@ -7777,8 +7869,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 50
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 50
+          }
+         ]
         }
        },
        {
@@ -8487,10 +8585,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 12
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 144
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -8760,17 +8865,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "silver": 16
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 192
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 140
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 140
+          }
+         ]
         }
        },
        {
@@ -9603,10 +9721,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "silver": 18
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 216
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -9872,17 +9997,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 1
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 240
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 160
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 160
+          }
+         ]
         }
        },
        {
@@ -10846,18 +10984,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 1,
-          "silver": 10
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 360
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 180
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 180
+          }
+         ]
         }
        },
        {
@@ -11983,10 +12133,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 10
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 120
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -12163,17 +12320,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 2
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 480
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 200
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 200
+          }
+         ]
         }
        },
        {
@@ -13058,10 +13228,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 24
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 288
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -13397,18 +13574,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 2,
-          "silver": 10
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 600
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 220
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 220
+          }
+         ]
         }
        },
        {
@@ -14236,10 +14425,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 16
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 192
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -14423,17 +14619,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 3
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 720
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 240
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 240
+          }
+         ]
         }
        },
        {
@@ -15352,10 +15561,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 14
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 168
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -15393,10 +15609,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "gold": 4
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 960
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -15586,18 +15809,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 3,
-          "silver": 10
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 840
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 260
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 260
+          }
+         ]
         }
        },
        {
@@ -15642,8 +15877,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 60
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 60
+          }
+         ]
         }
        },
        {
@@ -16928,17 +17169,30 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "giveMoney",
-              "montant": {
-               "silver": 40
-              }
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "money",
+                "montant": {
+                 "brass": 480
+                },
+                "groupe": true
+               }
+              ]
              }
             },
             {
              "kind": "effet",
              "effet": {
-              "type": "giveXp",
-              "amount": 50
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 50
+               }
+              ]
              }
             },
             {
@@ -17099,17 +17353,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 4
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 960
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 280
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 280
+          }
+         ]
         }
        },
        {
@@ -18386,17 +18653,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 5
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 1200
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 300
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 300
+          }
+         ]
         }
        },
        {
@@ -19542,17 +19822,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 6
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 1440
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 320
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 320
+          }
+         ]
         }
        },
        {
@@ -20952,10 +21245,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "gold": 8
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1920
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -21015,10 +21315,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "gold": 6
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 1440
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -21239,17 +21546,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 10
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 2400
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 450
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 450
+          }
+         ]
         }
        },
        {
@@ -22725,10 +23045,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "gold": 5
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 1200
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -23056,8 +23383,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 120
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 120
+          }
+         ]
         }
        },
        {
@@ -23107,8 +23440,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 160
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 160
+          }
+         ]
         }
        },
        {
@@ -24274,10 +24613,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 8
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 96
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -24327,10 +24673,17 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveMoney",
-             "montant": {
-              "silver": 22
-             }
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 264
+               },
+               "groupe": true
+              }
+             ]
             }
            },
            {
@@ -24502,17 +24855,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 180
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 180
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 3
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 720
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
@@ -25542,10 +25908,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 26
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 312
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -25818,8 +26191,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 200
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 200
+          }
+         ]
         }
        },
        {
@@ -27032,10 +27411,17 @@
           {
            "kind": "effet",
            "effet": {
-            "type": "giveMoney",
-            "montant": {
-             "silver": 9
-            }
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 108
+              },
+              "groupe": true
+             }
+            ]
            }
           },
           {
@@ -27156,17 +27542,30 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 80
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 80
+          }
+         ]
         }
        },
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "silver": 15
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 180
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {
@@ -27202,7 +27601,6 @@
      "id": "arene-hub"
     },
     "entry": "route",
-    "icon": "scenario/village",
     "taille": 3
    },
    {
@@ -27215,7 +27613,7 @@
     "scene": {
      "id": "arene-exp-foret"
     },
-    "icon": "scenario/hameau"
+    "motif": "vegetation/feuillu"
    },
    {
     "id": "marais",
@@ -27227,7 +27625,7 @@
     "scene": {
      "id": "arene-exp-marais"
     },
-    "icon": "scenario/piege"
+    "motif": "eau/marais"
    },
    {
     "id": "village",
@@ -27239,7 +27637,7 @@
     "scene": {
      "id": "arene-exp-village"
     },
-    "icon": "journal/mort"
+    "motif": "lieu/ruine"
    }
   ],
   "routes": [

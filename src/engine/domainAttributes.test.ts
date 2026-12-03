@@ -2,7 +2,6 @@
  * Attributs de Domaine (LDB 48, intros des 8 Couleurs — L14). Citations dans domainAttributes.ts.
  */
 import { idsDeTest } from './idsDeTest.testkit';
-import { ligneDeTexte } from './journal';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
 import type { RNG } from './dice';
@@ -22,7 +21,7 @@ import {
 } from './domainAttributes';
 import { resolveFocus, resolveCasting, castLandProbability } from './magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
@@ -126,7 +125,7 @@ const CATALOGUE = catalogueDeTest({
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): string[] => {
   const lines: string[] = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => texteDe(e)));
+  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => texteDe(e)));
   return lines;
 };
 
@@ -182,8 +181,8 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
     const groupe = {
       id: 'groupe-armure-prive', type: 'weaponGroups', label: 'Groupe privé', kind: 'armour', couche: 1, source: sourceArmure,
     } as const;
-    const a = catalogueDeTest({ ...CATALOGUE, 'weaponGroups.json': [{ ...groupe, material: 'metal' }] });
-    const b = catalogueDeTest({ ...CATALOGUE, 'weaponGroups.json': [{ ...groupe, material: 'leather' }] });
+    const a = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, material: 'metal' }] });
+    const b = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, material: 'leather' }] });
     const porteur = combattantDeTest({
       items: [{
         uid: 'piece-de-test', label: 'Pièce de test', kind: 'armor', subType: groupe.id, pa: 3, locs: ['corps'],
@@ -207,7 +206,7 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
     const caster = mk({ id: 'w', label: 'Doré' }); // BFM 4
     const t = mk({ id: 't', items: [mail(3)], armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } as Combatant['armour'] });
     const spell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domainId: { id: 'metal' }, missile: true, damage: 4, cn: 0, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
-    const cr = { cast: true, roll: 54, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') }; // jet inversé 45 → corps
+    const cr = { cast: true, roll: 54, target: 60, sl: 2, isCritical: false, isFumble: false }; // jet inversé 45 → corps
     const r = evaluateMissile(caster, t, spell as never, cr as never, undefined, undefined, CATALOGUE);
     // Dégâts = 4 (sort) + 2 (DR) + 4 (BFM) + 3 (PA métal) = 13 ; mitigation = BE 3 + (PA 3 − 3 ignorées) = 3.
     expect(r.damage).toBe(13);

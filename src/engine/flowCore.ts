@@ -41,14 +41,7 @@ import { relationBetween, type Camp } from './relations';
 import { groupMatch } from './groups';
 import {
   estOpDAttaquesSubies,
-  estOpDeDeplacement,
-  estOpDeLaBourseDuGroupe,
-  estOpDIntermede,
-  estOpDeTirageDeDivinite,
-  estOpDeLaTenue,
-  estOpDuMarche,
   estOpDuNavire,
-  estOpDuPaiementEnObjets,
   opDemandeUnDe,
 } from './faitsDOp';
 import { valeurNonLiee } from './formule';
@@ -210,7 +203,7 @@ export interface ConditionCtx {
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
-  /** La vue du monde (carte, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
+  /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `presente`, `attitude` et `position`. Absente → elles sont fausses. #5473 ; #5474 */
   monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
@@ -636,10 +629,9 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
 const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlade', 'delayed', 'zone']);
 
 /** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
- *  `noyau/navireOps.ts`, de la BOURSE DU GROUPE (`estOpDeLaBourseDuGroupe`), du MARCHÉ D'UN PORT
- *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`), du DIEU TIRÉ (`estOpDeTirageDeDivinite`), de la TENUE (`estOpDeLaTenue`), du DÉPLACEMENT (`estOpDeDeplacement`) ou des ATTAQUES SUBIES
- *  (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDeLaTenue(o) || estOpDeDeplacement(o) || estOpDAttaquesSubies(o);
+ *  `noyau/navireOps.ts`, ou des ATTAQUES SUBIES (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. Une op
+ *  du MONDE n'atteint aucun Flow routé ici : seule une famille au régime `opsDuMonde` l'admet. #5650 */
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDAttaquesSubies(o);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */

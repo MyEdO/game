@@ -16,21 +16,23 @@
  *  5. l'ENJEU est posé par le PRODUCTEUR (`rollShipCritical`) et renvoie à SA rangée dans la
  *     catégorie Codex de la Localisation touchée.
  */
-import { idsDeTest } from './idsDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 
-import { applyCrewHit, exposedCrew, rollShipCritical, shipCritEntryCodexCategory } from './shipCritical';
-import { spellOps } from './flowCore';
-import { makeRNG, type RNG } from './dice';
-import { resolveStake } from '../data';
-import type { Combatant, ShipPoste } from './types';
-import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey, type ShipCritSet } from '../data/shipCriticals';
+import { applyCrewHit, exposedCrew, rollShipCritical, shipCritEntryCodexCategory } from '../engine/shipCritical';
+import { spellOps } from '../engine/flowCore';
+import { makeRNG, type RNG } from '../engine/dice';
+import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
+import type { Combatant, ShipPoste } from '../engine/types';
+import { jeuxDesCritiquesDeNavire, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { shipCrewHitSchema, flowSchema, noeudTest } from '../data/schemas/grammaire/mecanique';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 
-const JEUX: [ShipCritSet, string][] = [[RIVER_CRIT_SET, 'river-criticals.json'], [SHIP_CRIT_SET, 'ship-criticals.json']];
+const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
+const JEUX = [...jeuxDesCritiquesDeNavire(catalogue)].reverse();
 
 /** LE schéma du PORTEUR, celui que `shipCritEntrySchema` compose — jamais une recomposition locale :
  *  une option perdue dans `grammaire/mecanique.ts` doit rougir ICI. */
@@ -38,19 +40,19 @@ const schemaDuCoup = shipCrewHitSchema;
 
 /** Les porteurs de coup, LUS dans la donnée — jamais une liste d'ids écrite ici. */
 const coups = () =>
-  JEUX.flatMap(([jeu, fichier]) =>
+  JEUX.flatMap((jeu) =>
     Object.values(jeu.tables)
       .flatMap((rows) => rows ?? [])
-      .flatMap((e) => (e.crewHit ? [{ fichier, id: e.id, hit: e.crewHit }] : [])),
+      .flatMap((e) => (e.crewHit ? [{ fichier: jeu.fichier, id: e.id, hit: e.crewHit }] : [])),
   );
 
 /** Les porteurs de coup RÉSOLUS par le producteur (dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort), avec la Localisation qui les porte — la seule voie par laquelle le noyau les voit. */
 const coupsResolus = () =>
-  JEUX.flatMap(([jeu, fichier]) =>
+  JEUX.flatMap((jeu) =>
     Object.entries(jeu.tables).flatMap(([loc, rows]) => (rows ?? [])
       .filter((e) => e.crewHit)
-      .map((e) => ({ fichier, jeu, loc: loc as ShipCritKey, id: e.id, resolu: rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu) }))),
+      .map((e) => ({ fichier: jeu.fichier, jeu, loc: loc as ShipCritKey, id: e.id, resolu: rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu, catalogue) }))),
   );
 
 /** Marin minimal — assez pour `testValue` (Ag/I) + `applyOps` wounds (BE=3, PA=0). */
@@ -117,7 +119,7 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
     for (const { fichier, id, hit } of tous) {
       expect(Boolean(hit.test) !== Boolean(hit.ops), `${fichier}/${id} : XOR test ⊕ ops rompu`).toBe(true);
       if (!hit.test) continue;
-      expect(parserSousCatalogue(schemaDuCoup, hit, catalogueDuProcessus()).success, `${fichier}/${id} : porteur refusé par la grammaire`).toBe(true);
+      expect(parserSousCatalogue(schemaDuCoup, hit, catalogue).success, `${fichier}/${id} : porteur refusé par la grammaire`).toBe(true);
       // Le PORTEUR ne redit rien du jet : ni sujet, ni Difficulté, ni conséquence.
       expect(Object.keys(hit).filter((k) => k !== 'test' && k !== 'crewTarget'), `${fichier}/${id}`).toEqual([]);
       // La branche de RÉUSSITE est vide : seul l'échec est servi.
@@ -136,21 +138,21 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
     const sansEchecSeul = noeudTest(flowSchema, { difficulteRequise: true });
     const reussitePeuplee = { ...noeud, reussite: noeud.echec };
     const echecEmbranche = { ...noeud, echec: { kind: 'si', condition: { kind: 'flag', expr: 'x' }, alors: noeud.echec } };
-    expect(parserSousCatalogue(sansEchecSeul, reussitePeuplee, catalogueDuProcessus()).success, 'la charge « réussite peuplée » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
-    expect(parserSousCatalogue(sansEchecSeul, echecEmbranche, catalogueDuProcessus()).success, 'la charge « échec embranché » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
+    expect(parserSousCatalogue(sansEchecSeul, reussitePeuplee, catalogue).success, 'la charge « réussite peuplée » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
+    expect(parserSousCatalogue(sansEchecSeul, echecEmbranche, catalogue).success, 'la charge « échec embranché » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
 
-    expect(parserSousCatalogue(schemaDuCoup, avec({ ...noeud, test: { ...noeud.test, difficulty: undefined } }), catalogueDuProcessus()).success, 'un nœud sans Difficulté passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, avec(reussitePeuplee), catalogueDuProcessus()).success, 'une branche de réussite peuplée passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, avec(echecEmbranche), catalogueDuProcessus()).success, 'un échec embranché passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, ops: [] }, catalogueDuProcessus()).success, 'un porteur à la fois épreuve ET certain passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, { crewTarget: { stations: ['pont'] } }, catalogueDuProcessus()).success, 'un porteur sans aucune issue passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec({ ...noeud, test: { ...noeud.test, difficulty: undefined } }), catalogue).success, 'un nœud sans Difficulté passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec(reussitePeuplee), catalogue).success, 'une branche de réussite peuplée passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec(echecEmbranche), catalogue).success, 'un échec embranché passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, ops: [] }, catalogue).success, 'un porteur à la fois épreuve ET certain passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { crewTarget: { stations: ['pont'] } }, catalogue).success, 'un porteur sans aucune issue passe').toBe(false);
     // La CIBLE est REQUISE et FERMÉE : elle se déclare, elle se choisit dans les catalogues, et une
     // liste de stations en porte au moins une.
-    expect(parserSousCatalogue(schemaDuCoup, { test: noeud }, catalogueDuProcessus()).success, 'un porteur SANS cible passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, avec(noeud) as object && { ...porteur, crewTarget: 'deck' }, catalogueDuProcessus()).success, 'le mot-valise « deck » passe encore').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { stations: [] } }, catalogueDuProcessus()).success, 'une liste de stations VIDE passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { stations: ['gaillard-d-arriere'] } }, catalogueDuProcessus()).success, 'une station hors catalogue passe').toBe(false);
-    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { role: 'grand-amiral' } }, catalogueDuProcessus()).success, 'un rôle hors catalogue passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { test: noeud }, catalogue).success, 'un porteur SANS cible passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec(noeud) as object && { ...porteur, crewTarget: 'deck' }, catalogue).success, 'le mot-valise « deck » passe encore').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { stations: [] } }, catalogue).success, 'une liste de stations VIDE passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { stations: ['gaillard-d-arriere'] } }, catalogue).success, 'une station hors catalogue passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { role: 'grand-amiral' } }, catalogue).success, 'un rôle hors catalogue passe').toBe(false);
   });
 });
 
@@ -171,7 +173,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
         const rng = rngCompteur(seed);
         const rngTemoin = rngCompteur(seed);
 
-        const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, rng, idsDeTest);
+        const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, rng, idsDeTest, null, catalogue);
         const attendues = 'poste' in cible
           ? posteCrewAttendu(coqueAvecPostes(ids), temoins, rngTemoin)
           : exposedCrew(temoins).filter((c) => ('role' in cible
@@ -197,9 +199,10 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
     expect(mesures.length, 'la sonde du producteur n’a rien mesuré').toBe(14);
     for (const { fichier, jeu, loc, id, resolu } of mesures) {
       const stake = resolu.crewHit!.test!.test.stake;
-      expect(stake, `${fichier}/${id} : nœud sans enjeu`).toBeTruthy();
-      expect(resolveStake(stake!).rule, `${fichier}/${id} : renvoi hors de sa propre rangée`)
-        .toEqual({ category: shipCritEntryCodexCategory(jeu.id, loc), id });
+      if (!stake || !('key' in stake)) throw new Error(`${fichier}/${id} : nœud sans enjeu de catalogue`);
+      expect(texteDeLEnjeu(stake.key, catalogue), `${fichier}/${id} : enjeu inconnu`).toBeDefined();
+      expect({ category: categorieDeLEntreeDeLEnjeu(stake.key, catalogue), id: stake.key.entryId }, `${fichier}/${id} : renvoi hors de sa propre rangée`)
+        .toEqual({ category: shipCritEntryCodexCategory(jeu, loc), id });
     }
   });
 });

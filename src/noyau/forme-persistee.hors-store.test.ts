@@ -2,6 +2,7 @@
  * LA FORME PERSISTÉE (#3058) : ce que l'écriture d'une save porte (`snapshotSave`), ce que sa relecture refuse
  * (`lireSave`) et ce que son chargement lit (`chargerLaSave`).
  */
+import { sousLeBanc } from './persistance/save.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { etatInitialDuJeu } from './etat';
@@ -58,11 +59,11 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(testValue(avecGraphieCourante, { skill: { id: 'resistance' } })).toBe(testValue(nu, { skill: { id: 'resistance' } }) + 20);
   });
   it('le CADRE DE CAMPAGNE entre au snapshot (#717)', () => {
-    const data = snapshotSave(etatInitialDuJeu(), '2026-08-31T00:00:00.000Z').data;
+    const data = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-08-31T00:00:00.000Z').data;
     expect(Object.keys(data)).toEqual(expect.arrayContaining(['chapitreDepuis', 'objectifsSoldes', 'pendingOuverture', 'pendingChapterRecap']));
   });
   it('la SCÈNE persistée s’annonce (#1552)', () => {
-    const data = snapshotSave({ ...etatInitialDuJeu(), scene: testScene() }, '2026-08-31T00:00:00.000Z').data;
+    const data = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene: testScene() }), '2026-08-31T00:00:00.000Z').data;
     expect(testScene().type, 'une scène du dépôt s’annonce').toBe('scene');
     expect((data.scene as { type?: string }).type, 'la scène persistée doit porter son `type`').toBe('scene');
   });
@@ -85,7 +86,7 @@ describe('forme persistée — ce que le chargement lit', () => {
   });
   it('une op de Talent hors grammaire (`grantTalent`) lève à `applyOps` (#1473)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow();
+    expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow();
   });
   it('une chute se dérive de ses `participants` ; une chute à tombant unique lève (#700)', () => {
     const tombantUnique = { combatantId: 'h', to: { x: 1, y: 1 }, metres: 4, attempt: null, phase: 'choix', result: null };
@@ -108,7 +109,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     const lumiere = spellEffectOps(findSpellById('lumiere')!.effects).find((o) => o.op === 'light')!;
     expect((lumiere as unknown as Record<string, unknown>).radiusTiles, 'graphie en cases ressuscitée').toBeUndefined();
     const porteur = hero38();
-    applyOps(porteur, [lumiere], { idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
+    applyOps(porteur, [lumiere], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
     const effet = (porteur.activeEffects ?? []).find((e) => e.light)!;
     expect(effet.light!.radiusM, 'la forme PERSISTÉE porte les mètres du folio (LDB 74 l.58)').toBe(20);
     expect((effet.light as unknown as Record<string, unknown>).radiusTiles).toBeUndefined();
@@ -147,12 +148,12 @@ describe('forme persistée — ce que le chargement lit', () => {
 
   it('le jet d’Approche en attente se sauve tel quel (#1882, #1906)', () => {
     const approche = { combatantId: 'H', sourceId: 'E', intent: { kind: 'entity' as const, id: 'E' }, result: null };
-    const s = snapshotSave({ ...etatInitialDuJeu(), pendingApproach: approche as never }, 'x');
+    const s = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), pendingApproach: approche as never }), 'x');
     expect((s.data as { pendingApproach?: unknown }).pendingApproach, 'la forme neuve est PERSISTÉE').toEqual(approche);
   });
 
   it('le cap d’exploration est une entrée de GROUPE (#1362)', () => {
-    const data = snapshotSave({ ...etatInitialDuJeu(), facing: poserCapDuGroupe({}, 'E') }, 'maintenant').data as { facing: Record<string, Dir8> };
+    const data = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), facing: poserCapDuGroupe({}, 'E') }), 'maintenant').data as { facing: Record<string, Dir8> };
     expect(capDuGroupe({ facing: data.facing })).toBe('E');
   });
 
@@ -168,10 +169,10 @@ describe('forme persistée — ce que le chargement lit', () => {
 
   it('la vignette porte le LIBELLÉ de la scène (jamais son id), et la scène voyage ENTIÈRE dans `data`', () => {
     const scene = { ...emptyScene('scene-id-a-ne-pas-afficher', 2, 2), label: 'La Salle du Trône' };
-    const save = snapshotSave({ ...etatInitialDuJeu(), scene }, '2026-08-29T00:00:00.000Z');
+    const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene }), '2026-08-29T00:00:00.000Z');
     expect(save.sceneLabel).toBe('La Salle du Trône');
     expect(save.data.scene?.label).toBe('La Salle du Trône');
-    expect(snapshotSave({ ...etatInitialDuJeu(), scene: null }, '2026').sceneLabel).toBe('Sans scène');
+    expect(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene: null }), '2026').sceneLabel).toBe('Sans scène');
   });
   it('objet malformé / version absente → autre format', () => {
     expect(lireSave('null', null)).toBe('autreFormat');

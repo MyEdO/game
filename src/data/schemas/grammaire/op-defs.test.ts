@@ -4,23 +4,23 @@
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique';
+import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe, REGIMES_DU_MONDE } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
-import { applyOps, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
+import { applyOps, estNomDOpDuMonde, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
 import { validateDataset } from '../validate';
-import { MISCAST_TABLES } from '../../../engine/miscast';
+import type { Catalogue } from '../catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
-const premiereCondition = (doc: typeof MISCAST_TABLES) => {
+const premiereCondition = (doc: Catalogue['miscast.json']) => {
   const op = doc.flatMap((table) => table.entries).flatMap((e) => e.ops ?? []).find((o) => o.op === 'condition');
   if (op === undefined) throw new Error('aucune op `condition` dans miscast.json : la sonde ne mesure rien.');
   return op;
@@ -86,7 +86,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(() => applyOps(
       blessuresSurLeProfil({ id: 'c', label: 'Cobaye', kind: 'heros', characteristics: {}, wounds: blessuresDeBase(5), advantage: 0, conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
-      { idNeuf: idsDeTest, rng: desDuTest },
+      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));
   });
 
@@ -126,18 +126,20 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('ops de miscast : un État hors du registre est refusé au chargement, par la référence d’État de l’op `condition` (#1473)', () => {
-    expect(validateDataset('miscast.json', MISCAST_TABLES, catalogueDuProcessus())).toBeNull();
+    const cat = catalogueDuProcessus();
+    expect(validateDataset('miscast.json', cat['miscast.json'], cat)).toBeNull();
     for (const op of ['condition', 'removeCondition']) {
-      const doc = structuredClone(MISCAST_TABLES);
+      const doc = structuredClone(cat['miscast.json']);
       Object.assign(premiereCondition(doc), { op, id: { id: 'etat-fantome' } });
-      expect(validateDataset('miscast.json', doc, catalogueDuProcessus()), op).toContain('« etat-fantome » est absent du catalogue des états (etats.json).');
+      expect(validateDataset('miscast.json', doc, cat), op).toContain('« etat-fantome » est absent du catalogue des états (etats.json).');
     }
   });
 
   it('ops de miscast : une op `condition` sans État est refusée au chargement, par son payload canonique', () => {
-    const doc = structuredClone(MISCAST_TABLES);
+    const cat = catalogueDuProcessus();
+    const doc = structuredClone(cat['miscast.json']);
     Reflect.deleteProperty(premiereCondition(doc), 'id');
-    expect(validateDataset('miscast.json', doc, catalogueDuProcessus())).toMatch(/GameOp « condition » .*id/s);
+    expect(validateDataset('miscast.json', doc, cat)).toMatch(/GameOp « condition » .*id/s);
   });
 
   it('une op inconnue est nommée au discriminant', () => {
@@ -298,10 +300,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     }
   });
 
-  it('le parse expose chaque charge stricte du registre sous son discriminant', () => {
-    const catalogue = unionDuNoeud(gameOpSchema);
+  it.each([
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpDuMonde(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: () => true },
+  ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
+    const { gameOp, opDefs } = mecaniqueDe(regimes);
+    const catalogue = unionDuNoeud(gameOp);
     expect(catalogue?.discriminant).toBe('op');
-    const charges = Object.entries(OP_DEFS);
+    const charges = Object.entries(opDefs).filter(([op]) => offertes(op));
     expect(catalogue?.variantes).toHaveLength(charges.length);
     expect(new Map(catalogue?.variantes.map(({ cle, noeud }) => [cle, noeud]))).toEqual(new Map(charges));
     for (const [op, noeud] of charges) {

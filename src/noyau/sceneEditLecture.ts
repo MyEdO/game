@@ -41,6 +41,15 @@ import {
 } from '../data/schemas/defs-scenes/scene';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { mapPlaceSchema, mapRouteSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
+import {
+  poseDeDecorSchema,
+  traceDeDecorSchema,
+  zoneDeDecorSchema,
+  type PoseDeCarte,
+  type TraceDeCarte,
+  type ZoneDeCarte,
+} from '../data/schemas/grammaire/decor';
+import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 import { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
 import {
@@ -218,7 +227,7 @@ export type Layers = { triggers: boolean; spawns: boolean; roofs: boolean; entri
 /** Les types de sélection qui désignent un élément du projet par son seul identifiant : de la scène, un lieu et une
  *  route de la carte du monde, une entrée d'un registre créable du narratif (`RegistreCreable`), sous sa clé, ou un
  *  écart. */
-type TypeDeSelParId = 'entity' | 'trigger' | 'entry' | 'effectZone' | 'dialogue' | 'encounter' | 'place' | 'route' | RegistreCreable | 'ecart';
+type TypeDeSelParId = 'entity' | 'trigger' | 'entry' | 'effectZone' | 'dialogue' | 'encounter' | 'place' | 'route' | 'pose' | 'etendue' | 'trace' | RegistreCreable | 'ecart';
 
 /** Sélection unifiée — une seule chose sélectionnée à la fois, sur la carte comme dans les panneaux. */
 export type Sel =
@@ -543,7 +552,7 @@ type DonneeDesRegistres = { [R in RegistreCreable]: NarratifBlock[R][number] };
 
 /** La donnée du porteur de chaque sorte de formulaire tiré du schéma : une entrée de chaque registre créable du narratif
  *  (`DonneeDesRegistres`), un écart et le narratif compris. */
-export interface DonneeDuPorteur extends DonneeDesRegistres { zone: SceneEffectZone; declencheur: Trigger; entite: SceneEntity; dialogue: Dialogue; rencontre: EncounterDef; scene: Scene; lieu: MapPlace; route: MapRoute; carte: WorldMap; projet: ReglagesDuProjet; ecart: EcartDeFiche; narratif: NarratifBlock }
+export interface DonneeDuPorteur extends DonneeDesRegistres { zone: SceneEffectZone; declencheur: Trigger; entite: SceneEntity; dialogue: Dialogue; rencontre: EncounterDef; scene: Scene; lieu: MapPlace; route: MapRoute; pose: PoseDeCarte; etendue: ZoneDeCarte; trace: TraceDeCarte; carte: WorldMap; projet: ReglagesDuProjet; ecart: EcartDeFiche; narratif: NarratifBlock }
 
 /** La sorte d'un porteur de formulaire tiré du schéma. */
 export type SorteDePorteur = keyof DonneeDuPorteur;
@@ -614,14 +623,21 @@ export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<Type
 /** La clé du type `T` dont la collection, présente ou non, a pour élément exactement `D`. */
 type CollectionDe<T, D> = { [K in keyof T]-?: NonNullable<T[K]> extends readonly (infer E)[] ? ([E] extends [D] ? ([D] extends [E] ? K : never) : never) : never }[keyof T];
 
+/** Le chemin pointé de la collection de `D` dans `T` : sa clé (`CollectionDe`), ou `<clé>.<collection>` d'une
+ *  collection de l'objet sous une clé de `T` (`decor.poses` de la carte du monde). */
+type CheminDeCollection<T, D> = CollectionDe<T, D> | {
+  [K in keyof T & string]-?: NonNullable<T[K]> extends readonly unknown[] ? never : NonNullable<T[K]> extends object ? `${K}.${CollectionDe<NonNullable<T[K]>, D> & string}` : never
+}[keyof T & string];
+
 /** `A` et `B` sont-ils le même type ? */
 type Egaux<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
-/** Où vit un porteur de donnée `D` : son document, et sa collection dans ce document ; sans collection, le porteur
+/** Où vit un porteur de donnée `D` : son document, et le chemin pointé de sa collection dans ce document
+ *  (`CheminDeCollection`) ; sans collection, le porteur
  *  SINGULIER de son document, qui est le document, identifié par lui (`DocumentDuProjet.id`). */
 export type AccesDuPorteur<D> = {
   [K in SorteDeDocument]:
-    | { document: K; collection: CollectionDe<TypesDesDocuments[K], D> }
+    | { document: K; collection: CheminDeCollection<TypesDesDocuments[K], D> }
     | (Egaux<TypesDesDocuments[K], D> extends true ? { document: K; collection?: undefined } : never);
 }[SorteDeDocument];
 
@@ -850,7 +866,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['couvre'], ['adversaire']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
@@ -1142,7 +1158,8 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  de la scène, porteur singulier de son document, son message de départ et les champs de ses offres d'auberge déclarées
  *  (`champsDesOffres`), l'offre s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.offre`) ; d'un lieu, ses champs (`champsDuLieu`), aux
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
- *  (`choixDeLaRoute`) ; de la carte, porteur singulier de son document, son libellé, son fond et ses réglages ; de ses
+ *  (`choixDeLaRoute`) ; d'une pose, d'une zone et d'un tracé du décor, porteurs que le plan désigne et que la zone Logique liste, leur motif et leur
+ *  lieu, et la densité d'une zone semée ou la largeur d'un tracé ; de la carte, porteur singulier de son document, son libellé, son fond et ses réglages ; de ses
  *  réglages, porteur singulier de leur document, ses axes actifs ; d'une entrée de chaque registre créable du narratif,
  *  le sien (`formulairesDesRegistres`) ; d'un écart, son motif, son entrée se changeant par le renommage ; du narratif,
  *  porteur singulier de son document, son ouverture et sa clôture. Chacun déclare la portée des avertissements qui le
@@ -1163,7 +1180,10 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ...champsDesOffres(['rest'], scene.rest?.offres)] },
   lieu: { acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu },
   route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute },
-  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['background'], ['params']] },
+  pose: { acces: { document: 'carte', collection: 'decor.poses' }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
+  etendue: { acces: { document: 'carte', collection: 'decor.zones' }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['lieu']] },
+  trace: { acces: { document: 'carte', collection: 'decor.traces' }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['largeur'], ['lieu']] },
+  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params']] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes'], ['regions']] },
   ...formulairesDesRegistres,
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
@@ -1220,23 +1240,27 @@ interface LectureDeLAcces {
 /** Les lectures déjà faites, par accès. */
 const LECTURES = new WeakMap<object, LectureDeLAcces>();
 
-/** La lecture de l'accès `acces`, seule à le lire : dans sa collection, absente lue vide, chacun identifié par la clé que
+/** L'objet `doc` dont la valeur au chemin de clés `cles` devient `valeur`, chaque objet traversé copié. */
+const avecAuChemin = (doc: unknown, [cle, ...reste]: readonly string[], valeur: unknown): unknown =>
+  ({ ...(doc as object), [cle]: reste.length ? avecAuChemin((doc as Record<string, unknown>)[cle], reste, valeur) : valeur });
+
+/** La lecture de l'accès `acces`, seule à le lire : dans sa collection, au chemin pointé, absente lue vide, chacun identifié par la clé que
  *  le schéma de son document déclare à cette collection (`listeCle`, `collectionDe`) ; sans collection, le document
  *  seul, identifié par lui (`DocumentDuProjet.id`). #3606 */
 function lectureDe(acces: AccesDuPorteur<unknown>): LectureDeLAcces {
   const deja = LECTURES.get(acces);
   if (deja) return deja;
   const document = DOCUMENTS[acces.document] as unknown as DocumentDuProjet<unknown>;
-  const collection = acces.collection as string | undefined;
-  const marque = collection === undefined ? undefined : ouverts(pasDeDonnee([document.schema], collection)).map(collectionDe).find((m) => m !== undefined);
-  const lecture: LectureDeLAcces = collection === undefined
+  const cles = (acces.collection as string | undefined)?.split('.');
+  const marque = cles?.reduce<readonly unknown[]>((noeuds, cle) => ouverts(pasDeDonnee(noeuds, cle)), [document.schema]).map(collectionDe).find((m) => m !== undefined);
+  const lecture: LectureDeLAcces = cles === undefined
     ? { document, porteurs: (doc) => [doc], avec: (_doc, [seul]) => seul, id: (_doc, sceneId) => document.id(sceneId), chemin: () => [] }
     : {
       document,
-      porteurs: (doc) => ((doc as Record<string, unknown>)[collection] ?? []) as readonly unknown[],
-      avec: (doc, porteurs) => ({ ...(doc as object), [collection]: porteurs }),
+      porteurs: (doc) => (auChemin(doc, cles) ?? []) as readonly unknown[],
+      avec: (doc, porteurs) => avecAuChemin(doc, cles, porteurs),
       id: (porteur) => (marque?.forme === 'liste' ? marque.de(porteur) : undefined),
-      chemin: (rang) => [collection, rang],
+      chemin: (rang) => [...cles, rang],
     };
   LECTURES.set(acces, lecture);
   return lecture;

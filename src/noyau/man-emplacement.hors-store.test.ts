@@ -1,4 +1,5 @@
-import { findTrappingById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import {
@@ -81,6 +82,28 @@ const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 // (A) DISPONIBILITÉ kind-agnostique — `servablePostes` voit un poste NON servi pour un combattant adjacent.
 // ───────────────────────────────────────────────────────────────────────────────────────────────
+it('le premier chargement de la pièce capture une munition compatible du catalogue de la partie', () => {
+  const origine = banc.getState().catalogue;
+  ouvrirLeBanc({ catalogue: origine });
+  const catalogueDeLaPiece = (munition: 'carreau-de-baliste' | 'carreau-nain-norse') => catalogueDeTest({
+    ...livreDe(origine),
+    'siege-engines.json': origine['siege-engines.json'].map((engin) => engin.id === 'baliste'
+      ? { ...engin, munitions: [munition] }
+      : engin),
+  });
+  const a = catalogueDeLaPiece('carreau-de-baliste');
+  const b = catalogueDeLaPiece('carreau-nain-norse');
+  for (const [cat, munition] of [[a, 'carreau-de-baliste'], [b, 'carreau-nain-norse'], [a, 'carreau-de-baliste']] as const) {
+    const poste = hydratePoste({
+      engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
+    }, 'poste-du-catalogue', origine);
+    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 });
+    serveAtPoste(chef, poste, [chef], cat);
+    expect(poste).toMatchObject({ loaded: true, loadedAmmoUid: `poste-du-catalogue-${munition}` });
+    expect(chef.weapons).toHaveLength(1);
+  }
+});
+
 describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT combattant adjacent (kind-agnostique)', () => {
   it.each(['heros', 'pnj', 'ennemi'] as const)('un %s adjacent à un emplacement non servi → action disponible', (kind) => {
     const poste = mkPoste('baliste');
@@ -134,7 +157,7 @@ describe('(B) Service — `serveAtPoste` rend chef tout combattant (mannedPoste,
     const cible = mkEnemyTarget('cible', 8, 5, 30, 60);
     const all = [mkEmplacement(poste), gunner, s1, cible];
     serveAtPoste(gunner, poste, all);
-    const w = firedWeapon(findTrappingById, banc.getState().scene, gunner, cible, poste.item.uid, all);
+    const w = firedWeapon((id) => entreeDe('trappings', id, banc.getState().catalogue), banc.getState().scene, gunner, cible, poste.item.uid, all);
     expect(w.uid).toBe(poste.item.uid); // c'est bien la baliste servie qui tire
     const get = mkGet(groundScene(), all, { gunner: 'N' });
     const r = resolveAttack(get, gunner, cible, w, undefined, false, false, false);
@@ -328,14 +351,14 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
     serveAtPoste(chef, poste, all); // chef
     serveAtPoste(renfort, poste, all); // support → présents 2 = Indice 2
     expect(servingCrewPresent(chef, all)).toBe(2);
-    const wFull = firedWeapon(findTrappingById, banc.getState().scene, chef, cible, poste.item.uid, all);
+    const wFull = firedWeapon((id) => entreeDe('trappings', id, banc.getState().catalogue), banc.getState().scene, chef, cible, poste.item.uid, all);
     expect(wFull.reload).toBe(3); // effectif complet → recharge normale (pas de ×2)
     expect(wFull.qualities.some((q) => q.id === 'arme-d-equipe')).toBe(false); // équipage RÉEL résolu → retirée
     // le support s'en va → présents 1 < Indice 2 : sous-effectif
     leaveChef(renfort, poste, all);
     expect(servingCrewPresent(chef, all)).toBe(1);
     expect(crewedPenalty(1, 2).reloadFactor).toBe(2);
-    expect(firedWeapon(findTrappingById, banc.getState().scene, chef, cible, poste.item.uid, all).reload).toBe(6); // Recharge 3 ×2 (sous-effectif)
+    expect(firedWeapon((id) => entreeDe('trappings', id, banc.getState().catalogue), banc.getState().scene, chef, cible, poste.item.uid, all).reload).toBe(6); // Recharge 3 ×2 (sous-effectif)
   });
 
   it('(c) SEUL le chef (crewIds[0]) se voit offrir l’option de tir « Servir … » ; le support, non', () => {

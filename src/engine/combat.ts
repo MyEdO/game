@@ -10,6 +10,7 @@ import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
+import { garanti } from '../lib/garanti';
 import {
   rollTest,
   jeterLeDe,
@@ -57,7 +58,7 @@ import { maxBy } from './pick';
 import { combatTestPenaltyParts, meleeAttackerBonusLines, cannotDefend, hasCondition, COND, activeCharTestModParts, type EtatTestCtx } from './conditions';
 import { effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
-import { maniementRetenu, speDeCorpsACorps } from './weaponGroup';
+import { maniementRetenu, opposeSansMainSecondaire, speDeCorpsACorps } from './weaponGroup';
 import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
@@ -158,7 +159,7 @@ export type ShipRig = 'avirons' | 'voile' | 'mixte';
 /** Localisation d'un coup sur un bateau — DISTINCTE de la `HitLocation` humaine. `equipements`/`cargaison`
  *  sont navales (MDG 13) ; `gouvernail`/`superstructure` sont fluviales (MSRC 7). `avirons` couvre
  *  aussi les « Rames » du bateau fluvial (mêmes avirons). */
-export type ShipLocation = (typeof tablesDeLocalisation)['navire']['entries'][number]['avirons'];
+export type ShipLocation = Catalogue['localisation.json']['navire']['entries'][number]['avirons'];
 
 /** Id de table de Localisation navale — union FERMÉE : `navire` (MDG 13) / `navire-fluvial` (MSRC 7).
  *  Miroir du schéma de la coque (`hull.locationTable`, `data/schemas/defs/vehicles.ts`). */
@@ -183,10 +184,11 @@ export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoi
 /** Localisation d'un coup (d100) sur un BATEAU du gréement donné — `ShipLocation`. `tableId` choisit la
  *  table : `navire` (MDG 13, défaut) ou `navire-fluvial` (MSRC 7). Un id inconnu LÈVE : une coque
  *  fluviale mal orthographiée se résoudrait sinon sur la table maritime, sans un mot. */
-export function shipHitLocation(rig: ShipRig, roll: number, tableId: string = 'navire'): ShipLocation {
+export function shipHitLocation(rig: ShipRig, roll: number, tableId: string = 'navire', cat: Catalogue = catalogueDuProcessus()): ShipLocation {
   if (!isShipLocTableId(tableId))
     throw new Error(`shipHitLocation : table de Localisation inconnue « ${tableId} » (attendu : ${Object.keys(TABLES_NAVALES).join(' | ')}).`);
-  return findTableEntry(tablesDeLocalisation[tableId].entries, roll)[rig];
+  const table = garanti(cat['localisation.json']?.[tableId], tableId, 'table de localisation navale');
+  return findTableEntry(table.entries, roll)[rig];
 }
 
 export { locationLabel } from './types';
@@ -218,9 +220,20 @@ interface SpecAcceptance { spec: string; mode: 'complet' | 'degrade' }
  *  id de Groupe réel (`WeaponGroupData.id`). */
 const ANY_RANGED_SPEC = '*';
 
+/** Contexte d'un Test de combat : le catalogue lu, et l'opposition d'une attaque par l'arme (Test de défense). */
+interface ContexteDuTest { readonly cat?: Catalogue; readonly enOpposition?: boolean }
+
+/** Pénalité de main secondaire, Ambidextre comprise, qu'évite en opposition une Spé `opposeSansMainSecondaire` ;
+ *  0 hors opposition ou hors main secondaire. LDB 62 l.151 ; LDB 14 l.78 */
+function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteDuTest): number {
+  if (!ctx.enOpposition || weapon.hand !== 'secondaire') return 0;
+  const cat = ctx.cat ?? catalogueDuProcessus();
+  return -offHandPenalty(c, modDeRegle('main-secondaire', 'main-secondaire', cat), cat);
+}
+
 /** LDB 09 l.156, l.423. LDB 62 l.180, l.184-192. AA 08 l.188, l.343 */
-function acceptableSpecs(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance'): SpecAcceptance[] {
-  const maniement = kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands) : undefined;
+function acceptableSpecs(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest = {}): SpecAcceptance[] {
+  const maniement = kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx)) : undefined;
   if (maniement) return [{ spec: maniement.groupe, mode: 'complet' }];
   const gid = groupeDeLArme(weapon) ?? ''; // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
   if (!gid) return [];
@@ -247,11 +260,11 @@ export function weaponSkillId(kind: 'melee' | 'distance'): 'corps-a-corps' | 'pr
  * entrées EXPLICITES (`spec` réel) priment sur la sentinelle `ANY_RANGED_SPEC`, essayée en dernier
  * (meilleure Spé de Tir disponible, dégradée). `null` si aucune Spé du `skillId` de `kind` ne matche.
  */
-function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance'): { advances: number; mode: 'complet' | 'degrade'; spec?: string } | null {
+function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest = {}): { advances: number; mode: 'complet' | 'degrade'; spec?: string } | null {
   const skillId = weaponSkillId(kind);
   const matching = c.skills.filter((s) => s.id === skillId);
   if (!matching.length) return null;
-  const wanted = acceptableSpecs(c, weapon, kind);
+  const wanted = acceptableSpecs(c, weapon, kind, ctx);
   for (const w of wanted) {
     if (w.spec === ANY_RANGED_SPEC) continue; // essayée en dernier, cf. plus bas
     const sk = matching.find((s) => s.spec === w.spec);
@@ -274,10 +287,14 @@ export function combatCharKey(kind: 'melee' | 'distance', weapon?: Weapon): Char
   return weapon?.resolveChar ?? (kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir');
 }
 
+/** L'arme exige la Spé de son Groupe ; sinon (sans Groupe, ou sans spécialisation imprimée) elle se teste sur la
+ *  meilleure Spé du porteur. LDB 85 l.31-33 */
+const groupeExige = (weapon: Weapon): boolean => !!weapon.subType && !weapon.sansSpecialisation;
+
 /** Compétence RETENUE pour un Test de combat : Caractéristique testée + Spé du Groupe de l'arme
  *  (LDB 62 l.138-139) et ses Augmentations. Aucun modificateur — SÉLECTION pure, partagée par la
- *  valeur NUE (`combatBaseValue`) et la somme des modificateurs (`combatValueMods`). */
-function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon?: Weapon): { charKey: CharKey; skill?: RefDesignee; advances: number } {
+ *  valeur NUE (`combatBaseValue`) et la somme des modificateurs (`combatValueMods`). LDB 62 l.151 */
+function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon?: Weapon, ctx: ContexteDuTest = {}): { charKey: CharKey; skill?: RefDesignee; advances: number } {
   // Résolution ALTERNATIVE déclarée par l'arme (bélier → Force, ADE II 8 l.233) : Caractéristique BRUTE,
   // aucune Compétence associée (comme l'Empoignade, `rollGrappleForce`) — court-circuite CC/CT et la Spé du Groupe.
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
@@ -286,9 +303,16 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon?: Weap
   const skillId = weaponSkillId(kind);
   const matching = c.skills.filter((s) => s.id === skillId);
   if (matching.length === 0) return { charKey, advances: 0 };
-  if (!weapon || !weapon.subType || weapon.sansSpecialisation)
-    return { charKey, skill: { id: skillId }, advances: Math.max(0, ...matching.map((s) => s.advances)) };
-  const m = matchGroupSpec(c, weapon, kind);
+  if (!weapon || !groupeExige(weapon)) {
+    const meilleure = Math.max(0, ...matching.map((s) => s.advances));
+    // La Spé `opposeSansMainSecondaire` que l'arme ouvre se désigne quand elle donne le meilleur Test.
+    const evitee = weapon ? penaliteEviteeEnOpposition(c, weapon, ctx) : 0;
+    const maniement = weapon && kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands, ctx.cat, evitee) : undefined;
+    const parante = maniement && opposeSansMainSecondaire(maniement.groupe, ctx.cat) ? speDeCorpsACorps(c, maniement.groupe, ctx.cat) : undefined;
+    if (maniement && parante && parante.advances + evitee > meilleure) return { charKey, skill: { id: skillId, spec: maniement.groupe }, advances: parante.advances };
+    return { charKey, skill: { id: skillId }, advances: meilleure };
+  }
+  const m = matchGroupSpec(c, weapon, kind, ctx);
   return { charKey, skill: { id: skillId, ...(m?.spec ? { spec: m.spec } : {}) }, advances: m?.advances ?? 0 };
 }
 
@@ -302,8 +326,8 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon?: Weap
  * Spé adéquate on teste sur la Caractéristique brute). `weapon` omis (créatures, Piétinement,
  * affichage générique) → comportement historique : meilleure Spé disponible.
  */
-export function combatBaseValue(c: Combatant, kind: 'melee' | 'distance', weapon?: Weapon): number {
-  const p = combatSkillPick(c, kind, weapon);
+export function combatBaseValue(c: Combatant, kind: 'melee' | 'distance', weapon?: Weapon, ctx: ContexteDuTest = {}): number {
+  const p = combatSkillPick(c, kind, weapon, ctx);
   // FORMULE UNIQUE : `skillBaseValue` (Caractéristique effective + Augmentations), avec la
   // Caractéristique IMPOSÉE par le combat (CC/CT, ou celle de la résolution alternative de l'arme).
   // Quand la Spé retenue n'est pas désignable par sa `spec` (meilleure Spé disponible, Spé absente,
@@ -349,9 +373,9 @@ export function combatValue(c: Combatant, kind: 'melee' | 'distance', weapon?: W
  * SOURCE UNIQUE des deux (jamais un binaire `kind` recalculé séparément). La Spé nommée est celle que
  * `combatSkillPick` retient pour le jet, sinon le Groupe que l'arme demande (LDB 85 l.387 ; LDB 62 l.184).
  */
-export function attackTestOf(c: Combatant, weapon: Weapon | undefined, kind: 'melee' | 'distance'): TestDesigne {
+export function attackTestOf(c: Combatant, weapon: Weapon | undefined, kind: 'melee' | 'distance', ctx: ContexteDuTest = {}): TestDesigne {
   if (weapon?.resolveChar) return { characteristic: weapon.resolveChar };
-  const spec = combatSkillPick(c, kind, weapon).skill?.spec ?? (weapon ? acceptableSpecs(c, weapon, kind)[0]?.spec : undefined);
+  const spec = combatSkillPick(c, kind, weapon, ctx).skill?.spec ?? (weapon && groupeExige(weapon) ? acceptableSpecs(c, weapon, kind, ctx)[0]?.spec : undefined);
   return { skill: { id: weaponSkillId(kind), ...(spec ? { spec } : {}) } };
 }
 
@@ -411,6 +435,9 @@ export interface DefenseSub { base: number; label: string }
 /** La substitution sociale d'une défense JETÉE (`rollMeleeDefender`) : la Compétence substituée, par son id. */
 export interface SubstitutionJetee extends DefenseSub { readonly skillId: string }
 
+/** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.151 */
+const EN_OPPOSITION: ContexteDuTest = { enOpposition: true };
+
 /** Arme de parade PAR DÉFAUT du défenseur, à défaut d'arme déclarée : la main principale. */
 export function defaultParryWeapon(c: Combatant): Weapon | undefined {
   return c.weapons[0];
@@ -425,7 +452,7 @@ export function defaultParryWeapon(c: Combatant): Weapon | undefined {
  */
 export function defenseBaseValue(c: Combatant, mode: DefenseMode, weapon?: Weapon, socialBase?: number): number {
   if (mode === 'social') return socialBase ?? 0; // base = Test de la Compétence sociale (Intimidation/Dressage), calculée en amont
-  if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c));
+  if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c), EN_OPPOSITION);
   return skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' });
 }
 
@@ -469,7 +496,7 @@ export function defenseTestOf(c: Combatant, mode: DefenseMode, weapon?: Weapon, 
 
 /** Test d'une défense Parade ou Esquive, la même arme que `defenseBaseValue`. LDB 13 l.161-167 */
 function testDeDefenseArmee(c: Combatant, mode: 'parade' | 'esquive', weapon?: Weapon): TestDesigne {
-  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c), 'melee') : { skill: { id: 'esquive' } };
+  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c), 'melee', EN_OPPOSITION) : { skill: { id: 'esquive' } };
 }
 
 /** Détail d'un jet (pour l'affichage : base, modificateurs, cible, d100 et DR). */
@@ -1003,15 +1030,11 @@ export function penaliteDeMainSecondaire(c: Combatant): number {
   return offHandPenalty(c, modDeRegle('main-secondaire', 'main-secondaire'));
 }
 
-/** LDB 62 l.151 */
-export function armeDefensiveAUneMain(arme: Weapon, cat: Catalogue): boolean {
-  return arme.hands === 1 && hasQuality(arme, 'defensive', cat);
-}
-
-/** LDB 62 l.151 */
+/** Pénalité de main secondaire d'une Parade, que lève la Spé possédée retenue (`combatSkillPick`) quand son Groupe
+ *  est `opposeSansMainSecondaire`. LDB 62 l.151 ; LDB 14 l.78 */
 function parryPenalty(defender: Combatant, weapon: Weapon | undefined, cat: Catalogue): ModLine | undefined {
   if (!weapon || weapon.hand !== 'secondaire') return undefined;
-  if (armeDefensiveAUneMain(weapon, cat) && speDeCorpsACorps(defender, 'parade', cat)) return undefined;
+  if (opposeSansMainSecondaire(combatSkillPick(defender, 'melee', weapon, { ...EN_OPPOSITION, cat }).skill?.spec, cat)) return undefined;
   return ligneDeRegle('main-secondaire', 'main-secondaire', { ajuste: (mod) => offHandPenalty(defender, mod, cat) }, cat);
 }
 

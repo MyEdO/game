@@ -54,7 +54,7 @@
  * COÛT MESURÉ du rapport complet : `COUT_MESURE` ci-dessous, émis dans le rapport.
  *
  * EXCLUS, avec raison :
- *   - `gameOpSchema`/`conditionSchema`/`effectOpSchema`/`flowSchema`/`effectTargetingSchema`/
+ *   - `gameOpSchema`/`conditionSchema`/`flowSchema`/`effectTargetingSchema`/
  *     `triggeredEffectSchema`/`formulaSchema`/`combatFeatureSchema` : vocabulaire MÉCANIQUE du
  *     moteur (`GameOp`/`Condition`/`Flow`/`EffectTrigger`/`EffectTargeting`/`Formula`,
  *     `src/engine/{ops,flowCore}.ts`) déjà catalogué par `npm run docs:vocabulaire`

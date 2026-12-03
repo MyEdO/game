@@ -38,7 +38,7 @@ Tous les généraux partent à la guerre avec l'armée qu'ils ont, pas avec cell
 
 La Méthode Alcatani utilise un mélange de cris, de menaces, de discours, d'alcool et de subornation pour transformer rapidement un groupe de mécréants en quelque chose qui ressemble à une unité militaire fonctionnelle. Cependant, sans une pratique régulière, ces leçons sont vite oubliées.
 
-Après avoir entrepris cette Activité, effectuez un Test de **Commandement Complexe (–10)**. Pour chaque DR que vous obtenez sur ce Test, vous pouvez donner à un Personnage un seul rang dans le Talent Coude-à-coude (page 135 de **WFJDR**) pendant toute la durée de la prochaine aventure. Les Personnages possédant déjà le Talent Coude-à-coude peuvent augmenter de 1 leur rang de Coude-à-coude, sans dépasser le rang de Coude-àcoude du Personnage qui entreprend l'Activité.
+Après avoir entrepris cette Activité, effectuez un Test de **Commandement Complexe (–10)**. Pour chaque DR que vous obtenez sur ce Test, vous pouvez donner à un Personnage un seul rang dans le Talent Coude-à-coude (page 135 de **WFJDR**) pendant toute la durée de la prochaine aventure. Les Personnages possédant déjà le Talent Coude-à-coude peuvent augmenter de 1 leur rang de Coude-à-coude, sans dépasser le rang de Coude-à-coude du Personnage qui entreprend l'Activité.
 
 Les Personnages dotés du Talent Exaltant multiplient le nombre de Personnages qui reçoivent Coude-à-coude de la manière indiquée dans le **Livre de Règles** (voir page 137 de **WFJDR**). Par exemple, un Personnage qui a obtenu DR +3 sur son Test de Commandement et possède 2 rangs dans le Talent Exaltant pourrait accorder +1 rang de Coude-à-coude à jusqu'à 30 personnes.
 

@@ -183,9 +183,9 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       // ACQUITTEMENT par le goulot (`FLOWS.test.apply`) : l'issue est déclarée AU FLUX (`spec.issue`),
       // journalisée là — ici on acquitte, avant de fermer (l'issue se lit sur le pending qui l'a produite).
       FLOWS.test.apply(get);
-      // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte la ferme avant la
-      // branche (qui peut ouvrir d'autres pendings — combat, autre Test…), puis reprend la pile après la suite.
-      sortirDeLHote(get, set, { pendingTest: null }, (fermee) => {
+      // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
+      // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
+      sortirDeLHote(get, set, { pendingTest: null }, () => {
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
         // Bâclé : un outil Bâclé qui Maladresse (échec + double) se brise (LDB 60, généralisé hors combat).
@@ -222,7 +222,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
               bus.emit(EVT.SCENE_DIRTY);
             }
           } else {
-            const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur);
+            const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur, etat.catalogue);
             if (chute) branch = flowFromEffects([chute]);
           }
         }
@@ -238,10 +238,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         const clotures: Cloture[] = [];
         if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : issue, clotures);
-        // Le Test d'un événement d'escale se clôt par la sortie d'hôte, sans `dispatchCascadeDone` : l'accostage que portait la
-        // séquence qu'elle a fermée suit la branche et la suite confiée au Test, avant la reprise de la pile. Une séquence
-        // qui continue l'accoste à son dénouement.
-        return fermee?.portArrival ? [{ verbe: 'finaliserLAccostage', arrival: fermee.portArrival }] : [];
       });
     },
   } satisfies Partial<CloturesDuJet>;

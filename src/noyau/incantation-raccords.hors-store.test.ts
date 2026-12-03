@@ -6,15 +6,15 @@
  * LDB 47 l.15, l.28. Lanceur au siège MJ : réponse Q3 du design jugé (#3059).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell, isDispellableCast } from './combatFlow';
-import { ruleDef, setRule, resetRule } from '../engine/policy';
+import { ruleDef } from '../engine/policy';
 import type { PendingCast } from './pendings';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -320,7 +320,7 @@ describe('la valeur du Contre-sort se lit à un seul site, `counterspellValue` (
     H.resilience = 1;
     banc.setState({
       pendingCast: { casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false,
-        result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('x'), niRequired: 0 } },
+        result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, niRequired: 0 } },
       pendingCounterspell: { participants: [{ id: H.id, interactive: true, declared: 'solo', result: null }] },
     } as unknown as Partial<Jeu>);
     banc.getState().jetForcerLaReussite('contreSort', H.id);
@@ -335,7 +335,7 @@ describe('la valeur du Contre-sort se lit à un seul site, `counterspellValue` (
 const RULE = 'magie-vdm-incantation';
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 2, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
 
-const crit = (cast: boolean, sl: number) => ({ cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false, log: ligneDeTexte('jet') });
+const crit = (cast: boolean, sl: number) => ({ cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false });
 
 describe('Registre des règles optionnelles — l’option VDM s’auto-rend dans le panneau (#733)', () => {
   it('entrée `magie-vdm-incantation` : groupe Magie, drapeau, DÉSACTIVÉE par défaut, réf VDM', () => {
@@ -351,7 +351,8 @@ describe('Registre des règles optionnelles — l’option VDM s’auto-rend dan
 });
 
 describe('« Force inéluctable » et la Dissipation — la CONDITION diffère par régime', () => {
-  afterEach(() => resetRule(RULE));
+  const ldb = catalogueDuBanc();
+  const vdm = catalogueDeTest({ ...livreDe(ldb), regles: { [RULE]: true } });
 
   /** Incantation FIGÉE au choix `ineluctable`, DR suffisant ou non. */
   const pc = (cast: boolean) => ({
@@ -360,16 +361,15 @@ describe('« Force inéluctable » et la Dissipation — la CONDITION diffère p
   }) as unknown as PendingCast;
 
   it('option OFF (`LDB 46 l.32`) : « si vous obtenez suffisamment de DR » — sans le DR, le Sort reste dissipable', () => {
-    expect(isDispellableCast(pc(true), projectile as never), 'DR suffisant → indissipable').toBe(false);
-    expect(isDispellableCast(pc(false), projectile as never), 'DR insuffisant → dissipable').toBe(true);
+    expect(isDispellableCast(pc(true), projectile as never, ldb), 'DR suffisant → indissipable').toBe(false);
+    expect(isDispellableCast(pc(false), projectile as never, ldb), 'DR insuffisant → dissipable').toBe(true);
   });
 
   it('option ON (`VDM 02 l.56`) : le choix suffit, sans condition de DR', () => {
-    setRule(RULE, true);
-    expect(isDispellableCast(pc(true), projectile as never)).toBe(false);
-    expect(isDispellableCast(pc(false), projectile as never), 'aucune condition de DR sous VDM').toBe(false);
+    expect(isDispellableCast(pc(true), projectile as never, vdm)).toBe(false);
+    expect(isDispellableCast(pc(false), projectile as never, vdm), 'aucune condition de DR sous VDM').toBe(false);
     // « Puissance totale » (`VDM 02 l.55`) reste dissipable dans le régime révisé.
     const puissance = { ...pc(false), critChoice: 'puissance' } as unknown as PendingCast;
-    expect(isDispellableCast(puissance, projectile as never)).toBe(true);
+    expect(isDispellableCast(puissance, projectile as never, vdm)).toBe(true);
   });
 });

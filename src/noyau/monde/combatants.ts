@@ -42,6 +42,13 @@ export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagni
   return [...places, ...s.battle.combatants.filter((c) => !ids.has(c.id))];
 }
 
+/** Les membres vivants du groupe engagé (`party`), lus dans `acteursEnJeu` : en combat comme après le report, jamais une
+ *  réserve ni l'adversaire. La source unique du « groupe » d'un Effet ou d'un Test de scène. MyEdO/game#5204 */
+export function groupeEnJeu(s: Partial<Pick<Jeu, 'battle' | 'compagnies' | 'serieSubie' | 'pnjsHeberges'>> & Pick<Jeu, 'party'>): Combatant[] {
+  const engages = new Set(s.party.map((h) => h.id));
+  return acteursEnJeu(s).filter((c) => engages.has(c.id) && !c.dead);
+}
+
 /** Acteur d'une action joueur résolu dans le bon ensemble (`acteursEnJeu`). */
 export function actorIn(state: Jeu, id: string): Combatant | undefined {
   return acteursEnJeu(state).find((c) => c.id === id);

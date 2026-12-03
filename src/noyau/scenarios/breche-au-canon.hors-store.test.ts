@@ -30,7 +30,7 @@ const herse = (walls: readonly WallSeg[] | undefined): WallSeg[] => (walls ?? []
  * du jeu (`creerPartie`, lancement du scénario, jetons repris dans l'ordre), jusqu'à `fini` ou la fin du combat.
  */
 function jouerPassif(graine: number, fini: (p: Partie) => boolean): Partie {
-  const partie = creerPartie(etatInitialDuJeu(), { graine, catalogue: composerLeJeu(scenario.rules ?? {}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+  const partie = creerPartie(etatInitialDuJeu(), { graine, catalogue: composerLeJeu({ regles: scenario.rules ?? {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
   const file: Jeton[] = [];
   const suivre = (r: ResultatDeLAppel): void => { for (const e of r.evenements) if (e.type === 'programme') file.push(e.jeton); };
   suivre(partie.lancer(lancementDuScenario(scenario, partie.etat().forgerUnId, partie.etat().catalogue)));

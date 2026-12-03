@@ -6,7 +6,6 @@
  * Harmonisation aethyrique de Vie (`combatSlice.jetValider('focalisation')`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit } from './cascade.testkit';
@@ -28,7 +27,7 @@ function wizard(domainId: string): Combatant {
 
 function freshCastState(w: Combatant, travelPlan: unknown = null): void {
   banc.setState({
-    battle: null, party: [w], journal: [], pendingCast: null, pendingFocus: null, 
+    battle: null, party: [w], journal: [], pendingCast: null, pendingFocus: null,
     travelPlan: travelPlan as never, vessel: null,
   });
 }
@@ -127,7 +126,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       w.spells = [spellId];
       banc.setState({
         party: [w],
-        pendingFocus: { casterId: w.id, spellId, result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33, log: ligneDeTexte('Focalisation critique !') } },
+        pendingFocus: { casterId: w.id, spellId, result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } },
       });
       banc.getState().jetValider('focalisation');
       // Le contrecoup est une ÉTAPE à table : elle se joue, et ce qu'elle rend au joueur vit sur elle

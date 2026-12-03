@@ -25,6 +25,7 @@ import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
 import { stacks } from '../engine/conditions';
 import { blessuresPosees } from '../engine/characteristics';
+import * as donnees from '../data';
 import { resolveStake } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -51,21 +52,21 @@ afterEach(() => {
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] };
 const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } }));
-const attaques = (on: 'heros' | 'groupe', heroId?: string): Effect => ({ type: 'ops', on, ...(heroId ? { heroId } : {}), ops: [op] });
+const attaques = (on: 'heros' | 'groupe', heroId?: string, o = op): Effect => ({ type: 'ops', on, ...(heroId ? { heroId } : {}), ops: [o] });
 
 /** Trois Blessures au héros `heroId` : l'Effet authoré qui SUIT l'op dans la liste. */
 const troisBlessures = (heroId: string): Effect => ({ type: 'ops', on: 'heros', heroId, ops: [gameOpSchema.parse({ op: 'wounds', amount: 3 })] });
 
 /** Le héros du groupe, aucune bataille, l'op appliquée (puis les Effets `suivants`) : le dé `nombre` ouvert à la porte, non tombé. */
-function deOuvert(suivants: (heroId: string) => Effect[] = () => [], catalogue?: EntreesDuBanc['catalogue']) {
+function deOuvert(suivants: (heroId: string) => Effect[] = () => [], catalogue?: EntreesDuBanc['catalogue'], o = op) {
   const { banc, H } = horsBataille(testScene(), catalogue);
-  applyEffects(banc.getState, banc.setState, [attaques('heros', H.id), ...suivants(H.id)]);
+  applyEffects(banc.getState, banc.setState, [attaques('heros', H.id, o), ...suivants(H.id)]);
   return { banc, H, etape: banc.getState().pendingCascade!.participants[0] };
 }
 
 /** La série ouverte : le dé `nombre` POSÉ à `nombre` (7) à la porte, les d100 de la série imposés (`des`). */
-function serieOuverte(des: number[] = [65, 23], nombre = 7, suivants?: (heroId: string) => Effect[], catalogue?: EntreesDuBanc['catalogue']) {
-  const { banc, H, etape } = deOuvert(suivants, catalogue);
+function serieOuverte(des: number[] = [65, 23], nombre = 7, suivants?: (heroId: string) => Effect[], catalogue?: EntreesDuBanc['catalogue'], o = op) {
+  const { banc, H, etape } = deOuvert(suivants, catalogue, o);
   imposerLesD100(...des);
   banc.getState().jetImposerLeResultat('cascadeTirage', nombre, etape.id);
   banc.getState().jetValider('cascade');
@@ -282,7 +283,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'corruptionDeFinDeCombat');
 
   it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
-    const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ 'maladie-mode': 'full' }));
+    const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
     const [etape, ...autres] = etapesDeFinDeRencontre(banc.getState());
     expect(autres).toEqual([]);
     expect(etape).toMatchObject({ kind: 'maladieDeFinDeCombat', meta: { entry: 'infection', disease: 'infection-mineure' } });
@@ -295,7 +296,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('Critique encaissé pendant la série, maladies « off » : aucune étape de fin de rencontre : LDB 20 l.90', () => {
-    const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ 'maladie-mode': 'off' }));
+    const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'off' } }));
     expect(etapesDeFinDeRencontre(banc.getState())).toEqual([]);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
   });
@@ -446,7 +447,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('série sans Critique : aucune étape de fin de rencontre', () => {
-    const { banc } = serieOuverte([20, 23], 1, undefined, composerLeJeu({ 'maladie-mode': 'full' }));
+    const { banc } = serieOuverte([20, 23], 1, undefined, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
     expect(defendre(banc, 5).hit).toBe(false);
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
@@ -456,8 +457,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   /** Un Critique LÉTAL encaissé pendant la série (sévérité 100, « Subir ») au héros à Destin : la mort suspendue au
    *  Destin (`pendingFateSave`), la série en attente, ses 3 Blessures non tombées. */
-  function critiqueLetalPendantLaSerie() {
-    const { banc, H } = serieOuverte([22, 23, 50, 20], 2, (id) => [troisBlessures(id)]);
+  function critiqueLetalPendantLaSerie(o = op) {
+    const { banc, H } = serieOuverte([22, 23, 50, 20], 2, (id) => [troisBlessures(id)], undefined, o);
     expect(H.fate ?? 0).toBeGreaterThan(0);
     const coup = defendre(banc, 97);
     trancherLeCritique(banc, 100, 'subir');
@@ -485,14 +486,36 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('Critique létal, Destin « Meurs un autre jour » : le héros Inconscient, hors d’action, la série se ferme : LDB 17 l.31', () => {
     const { banc, H } = critiqueLetalPendantLaSerie();
+    const assaillant = banc.getState().serieSubie!.assaillant.id;
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const s = banc.getState();
     expect(s.pendingFateSave).toBeNull();
     expect(s.serieSubie).toBeNull();
     expect(s.pendingDefense).toBeNull();
     expect(s.party[0].fate).toBe((H.fate ?? 0) - 1);
-    expect(s.party[0].conditions).toContainEqual({ id: 'inconscient', value: 1 });
+    expect(s.party[0].conditions, 'l’Inconscient a pour source l’assaillant (#5347)').toContainEqual({ id: 'inconscient', value: 1, sourceId: assaillant });
     expect(s.party[0].dead).toBeFalsy();
+  });
+
+  it('Critique létal, Destin « Meurs un autre jour » : l’assaillant qui porte un Trait « tue ou neutralise » réagit à la fermeture de la série : LDB 85 l.17 ; #5347', () => {
+    const affame = {
+      id: 'affame-de-test', type: 'traits', label: 'Affamé de test', desc: 'Trait de test.', source: { book: 'livre-de-base', page: 338 },
+      effects: [{ trigger: 'onKill', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' } }] } } }],
+    };
+    const ns = donnees as unknown as Record<string, unknown>;
+    const vrai = ns.findTraitById as (id: string) => unknown;
+    vi.spyOn(ns, 'findTraitById', 'get').mockReturnValue((id: string) => (id === affame.id ? affame : vrai(id)));
+    const affames = structuredClone(op);
+    if (affames.op !== 'attaquesSubies' || !('statblock' in affames.assaillant)) throw new Error('op de série attendue');
+    affames.assaillant.statblock.traits = [...(affames.assaillant.statblock.traits ?? []), { id: affame.id }];
+    const { banc } = critiqueLetalPendantLaSerie(affames);
+    const assaillant = banc.getState().serieSubie!.assaillant.id;
+    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    const s = banc.getState();
+    expect(s.serieSubie).toBeNull();
+    expect(s.party[0].misHorsDeCombatPar).toBeUndefined();
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'etat' && f.id === 'extenue' && f.valeur > 0).map((f) => f.cible), 'l’`onKill` de l’assaillant')
+      .toEqual([assaillant]);
   });
 
   it('Critique létal, Destin refusé : le seul héros meurt, la série se ferme sur la défaite du groupe : LDB 17 l.29', () => {
@@ -634,7 +657,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('l’assaillant qui perd son Action (`loseTurn`) : l’attaque suivante est décomptée sans être jouée', () => {
     const { banc } = serieOuverte([20, 20], 3);
-    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action' }], { idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action' }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
     banc.setState(touchActors(banc.getState()));
     defendre(banc, 5);
     const s = banc.getState();
@@ -846,7 +869,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, effectif et registre inchangés (LDB 18 l.46)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 10);
-    expect(membre().conditions).toContainEqual({ id: 'inconscient', value: 1 });
+    expect(membre().conditions, 'l’Inconscient a pour source l’assaillant (#5347)').toContainEqual({ id: 'inconscient', value: 1, sourceId: expect.stringMatching(/^assaillant-/) });
     expect(membre().dead).toBeFalsy();
     const s = banc.getState();
     expect(s.vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 15 }] });
@@ -856,7 +879,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   // Navigateur : profil « Officier » sans Armure, MDG 14 l.342-353 ; LDB 63 l.30.
   it('`combat-mort-subite` désactivée, Critique mortel : l’effectif perd un membre, son rôle au registre aussi (LDB 18 l.34)', () => {
-    const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'navigateur', count: 15 }] }, [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ 'combat-mort-subite': 'off' }) });
+    const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'navigateur', count: 15 }] }, [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }) });
     const cascade = garanti(banc.getState().pendingCascade, 'pendingCascade', 'séquence du Critique');
     expect(cascade.participants[cascade.cursor]).toMatchObject({ kind: 'deviation', actorId: membre().id, table: { result: { roll: 100 } } });
     expect(cascade.participants[cascade.cursor].options).toBeUndefined();
@@ -871,7 +894,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.258)', () => {
     // d100 21 : l'indice 49 des 240 (1 héros et 15 présents, 15 postes), le troisième poste, le navigateur recueilli.
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] },
-      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ 'combat-mort-subite': 'off' }), tirage: 21 });
+      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }), tirage: 21 });
     expect(membre()).toMatchObject({ label: 'Navigateur' });
     expect(draineCascade(banc.getState)).toEqual(['deviation']);
     expect(membre().dead).toBe(true);

@@ -40,7 +40,7 @@ Un Personnage doté de ce Talent a l'habitude de gérer des équipes maniant des
 
 **Tests :** Corps à Corps quand vous vous trouvez à côté d'un allié avec Coude-à-coude
 
-Vous avez été formé à combattre côte à côte avec d'autres soldats. Chaque Personnage possédant le Talent Coudeà-coude compte comme deux combattants pour ce qui est de perdre un Avantage (voir page 134).
+Vous avez été formé à combattre côte à côte avec d'autres soldats. Chaque Personnage possédant le Talent Coude-à-coude compte comme deux combattants pour ce qui est de perdre un Avantage (voir page 134).
 
 #### **Distraire**
 

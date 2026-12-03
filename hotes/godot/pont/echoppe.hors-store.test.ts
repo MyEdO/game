@@ -15,7 +15,7 @@ import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import { surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
+import { catalogueDuBanc, surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { catalogEntryOf } from '../../../src/noyau/merchantFlow';
 import { emptyScene } from '../../../src/noyau/monde/scene';
@@ -133,6 +133,7 @@ describe('le Marchandage joué par le pont', () => {
 describe('les contacts de Guilde par le pont (LDB 68 l.46-48)', () => {
   it('joue les boutons de l’étal, du choix de Guilde et des deux jets, puis rend l’étal', () => {
     const { sauvegarde, echec } = surUnBancHorsTest((banc) => {
+      banc.recomposer(catalogueDuBanc({ 'marche-membres-de-guildes': true }));
       const g = banc.getState;
       const scene = emptyScene('bourg', 4, 4);
       scene.entities.push({
@@ -148,7 +149,7 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46-48)', () => {
       const ratage = g().merchantStocks['medecin-du-bourg'].echecs?.find((e) => e.availability === 'rare' && catalogEntryOf(e.id)?.price);
       expect(ratage, 'un échec véritable du marchand').toBeDefined();
       return {
-        sauvegarde: snapshotSave(g(), '2026-11-21T20:00:00Z', { 'marche-membres-de-guildes': true }),
+        sauvegarde: snapshotSave(g(), '2026-11-21T20:00:00Z'),
         echec: ratage!,
       };
     });

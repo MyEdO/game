@@ -6985,7 +6985,7 @@
       {
         "book": "vents-de-la-magie",
         "page": 125,
-        "quote": "En traçant un cercle magique, vous le protégez grâce à *Shyish*, avec une barrière impénétrable pour les mortsvivants."
+        "quote": "En traçant un cercle magique, vous le protégez grâce à *Shyish*, avec une barrière impénétrable pour les morts-vivants."
       }
     ]
   },
@@ -7297,7 +7297,7 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous tissez une toile de brins sinueux d'*Ulgu*, masquant la Zone d'Effet d'une image illusoire de votre choix. Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion. Cela ne leur permet pas de voir à travers le Sort ou de mettre fin à ses effets : ils comprennent simplement qu'il s'agit d'une illusion. Celleci est habituellement immobile. Pour votre Action, vous pouvez effectuer un Test de **Focalisation Difficile (−20)**  pour la déplacer au sein de la Zone d'Effet pour ce Round.",
+        "desc": "Vous tissez une toile de brins sinueux d'*Ulgu*, masquant la Zone d'Effet d'une image illusoire de votre choix. Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion. Cela ne leur permet pas de voir à travers le Sort ou de mettre fin à ses effets : ils comprennent simplement qu'il s'agit d'une illusion. Celle-ci est habituellement immobile. Pour votre Action, vous pouvez effectuer un Test de **Focalisation Difficile (−20)**  pour la déplacer au sein de la Zone d'Effet pour ce Round.",
         "source": {
           "book": "vents-de-la-magie",
           "page": 111
@@ -26646,7 +26646,7 @@
         "sorcellerie"
       ],
       "xp": 400,
-      "components": "Aucun, mais vous aurez besoin d'un cœurde-pierre (voir page 179) et de matière organique.",
+      "components": "Aucun, mais vous aurez besoin d'un cœur-de-pierre (voir page 179) et de matière organique.",
       "conditions": "Saturation Élevée, Extrême ou Corrompue, un Appui arcanique ou une Tempête de Magie.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou perdre définitivement 1 point de Force ou d'Endurance (déterminé aléatoirement).",
       "consequences": "Le Rituel échoue. Le cœur-de-pierre est conservé."

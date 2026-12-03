@@ -11,12 +11,12 @@ import { maneuverShip, rollShipManeuver, applyShipManeuver, maneuverCrewTotal, d
 import * as navalTraitsMod from '../engine/navalTraits';
 import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { findCrewRoleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { progressionMovement } from '../engine/shipNavigation';
 import { rollSeaWeather } from '../engine/seaWeather';
 import type { TravelPlan } from './travelFlow';
 import { t } from '../i18n';
-import { setRule } from '../engine/policy';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -109,8 +109,8 @@ it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’ori
   expect(capEnCombat(apres, id)).toBe('E');
   expect(apres.facing[id]).toBe('N');
   expect(apres.battle!.combatants.find((c) => c.id === id)?.pos).toMatchObject({ x: 3, y: 6 });
-  expect(coquesDeLaScene(apres.scene!)).toMatchObject([{ id, vehicule: { cap: 'E' }, centre: { x: 3.5, y: 7 } }]);
-  const { flottaison } = provenanceDesNavires(apres.scene!);
+  expect(coquesDeLaScene(apres.scene!, apres.catalogue)).toMatchObject([{ id, vehicule: { cap: 'E' }, centre: { x: 3.5, y: 7 } }]);
+  const { flottaison } = provenanceDesNavires(apres.scene!, apres.catalogue);
   expect(flottaison.size).toBe(24);
   expect([...flottaison.keys()].sort()).toEqual(
     Array.from({ length: 8 }, (_, x) => [6, 7, 8].map((y) => `${x},${y},0`)).flat().sort(),
@@ -354,7 +354,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   it('barre non tentable : le refus NOMMÉ du barreur imposé, ou de personne sans barreur, et le journal le porte (LDB 09 l.30 ; #2588 Q1)', () => {
     const sansVoile = { ...helm2(), skills: [] } as unknown as Combatant;
-    const { id: skill, spec } = shipManeuverParams(ship2(), 'maritime').competence;
+    const { id: skill, spec } = shipManeuverParams(ship2(), 'maritime', banc.getState().catalogue).competence;
     for (const [imposee, attendu] of [['helm', refusNePeutTenter(sansVoile, { skill: { id: skill, spec } })], [undefined, refusPersonneNePeutTenter({ skill: { id: skill, spec } })]] as const) {
       banc.setState({ battle: { combatants: [ship2(), sansVoile], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never, journal: [] });
       const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
@@ -367,7 +367,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man — avance de M exactement, cap inchangé (MDG 12 l.50, MDG 13 l.68-75, l.119)', () => {
     const esquif = { ...ship2(), creatureId: 'esquif', crewIds: [] } as unknown as Combatant;
-    const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime');
+    const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
     expect(manoeuvre).toBeGreaterThan(0);
     banc.setState({ battle: { combatants: [esquif], order: ['ship'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
@@ -481,8 +481,8 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
     const p = banc.getState().pendingShipManeuver!;
     const helmSl = jete(p.participants.find((x) => x.id === 'helm')!.result).sl;
-    const plats = maneuverCrewTotal([], p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR);
-    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR)).toBe(helmSl + plats);
+    const plats = maneuverCrewTotal([], p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, banc.getState().catalogue);
+    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, banc.getState().catalogue)).toBe(helmSl + plats);
   });
 
   it('rôle non tentable : ni jet, ni Résilience, ni Chance — aucun tirage consommé (LDB 09 l.30 ; #2588 Q1)', () => {
@@ -516,12 +516,12 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   // porte plus JAMAIS de terme `testType`.
   it('shipManeuverParams n’ajoute JAMAIS le mod `testType:"manoeuvre"` (site canonique = openCrewTestPending seul)', () => {
     const shipC = ship();
-    const baseline = shipManeuverParams(shipC, 'maritime').extraDR; // sans mod `testType`
+    const baseline = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue).extraDR; // sans mod `testType`
     const spy = vi.spyOn(navalTraitsMod, 'navalTestTypeDR').mockImplementation((_traits, testTypeId) => (testTypeId === 'manoeuvre' ? 3 : 0));
     try {
       // Si shipManeuverParams consommait encore `navalTestTypeDR('manoeuvre')`, cette valeur (3) SE VERRAIT ICI —
       // elle ne doit rien changer : le mod est UNIQUEMENT lu par `openCrewTestPending` (combatSlice.ts).
-      expect(shipManeuverParams(shipC, 'maritime').extraDR).toBe(baseline);
+      expect(shipManeuverParams(shipC, 'maritime', banc.getState().catalogue).extraDR).toBe(baseline);
     } finally {
       spy.mockRestore();
     }
@@ -537,10 +537,10 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
       expect(p.extraDR).toBe(3); // openCrewTestPending : SEUL site d'addition du mod
       banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
       const rolled = banc.getState().pendingShipManeuver!;
-      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.moraleScore, rolled.undercrew, rolled.extraDR);
+      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.moraleScore, rolled.undercrew, rolled.extraDR, banc.getState().catalogue);
       const shipC = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!;
-      const params = shipManeuverParams(shipC, 'maritime'); // n'a jamais lu le mod `testType` (test précédent)
-      const result = deriveManeuverFromCrew(shipC, total, 'maritime');
+      const params = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue); // n'a jamais lu le mod `testType` (test précédent)
+      const result = deriveManeuverFromCrew(shipC, total, 'maritime', banc.getState().catalogue);
       expect(result.dr).toBe(total + params.manoeuvre + params.extraDR); // AUCUN +3 caché en plus
     } finally {
       spy.mockRestore();
@@ -555,14 +555,15 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
    */
   it('DR final 0 : virage RATÉ par défaut, RÉUSSI sous « 0 DR compte comme un succès » — même socle que la bordée', () => {
     const shipC = { ...ship(), creatureId: 'bateau-de-patrouille' } as Combatant; // Man 0, aucun trait à passif
-    const params = shipManeuverParams(shipC, 'maritime');
+    const params = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue);
     const crewTotal = -(params.manoeuvre + params.extraDR); // DR final = crewTotal + Man + extra = 0 pile
-    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime').dr).toBe(0);
-    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime').success).toBe(crewTestSuccess(0)); // le socle, jamais un seuil local
-    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime').success).toBe(false); // défaut RAW : 0 = échec
-    setRule('equipage-zero-dr-succes', true);
-    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime').success).toBe(true); // Succès Minime → le navire vire
-    expect(deriveManeuverFromCrew(shipC, crewTotal - 1, 'maritime').success).toBe(false); // −1 reste un échec
+    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).dr).toBe(0);
+    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).success).toBe(crewTestSuccess(0, banc.getState().catalogue)); // le socle, jamais un seuil local
+    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).success).toBe(false); // défaut RAW : 0 = échec
+    const { catalogue } = banc.getState();
+    banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': true } }));
+    expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).success).toBe(true); // Succès Minime → le navire vire
+    expect(deriveManeuverFromCrew(shipC, crewTotal - 1, 'maritime', banc.getState().catalogue).success).toBe(false); // −1 reste un échec
   });
 });
 
@@ -584,7 +585,7 @@ describe('Test d’équipage : un rôle devenu non tentable au jet pose le refus
     banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === 'helm' ? sansVoile : c)) } });
     banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
     const apres = banc.getState().pendingShipManeuver!.participants.find((x) => x.id === 'helm')!;
-    const attendu = crewRoleValue(sansVoile, findCrewRoleById(part.roleId)!, apres.navigation).refus;
+    const attendu = crewRoleValue(sansVoile, entreeDe('crewRoles', part.roleId, banc.getState().catalogue)!, apres.navigation, undefined, banc.getState().catalogue).refus;
     expect(attendu).toBeDefined();
     expect(apres.result).toEqual(ECHEC_SANS_JET);
     expect(apres.refus).toBe(attendu);

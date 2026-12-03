@@ -6,13 +6,22 @@
  */
 import type { Combatant } from '../engine/types';
 import { followsCharacterRules } from '../engine/relations';
-import { ciblesDePhobieDuNoir, PSY, traitAcquis, TRAITS_DE_TRAUMA, type CiblesAcquises, type PsychTrait, type TypeAcquis } from '../engine/psychology';
+import {
+  acquisitionPsychoActive,
+  ciblesDePhobieDuNoir,
+  PSY,
+  traitAcquis,
+  TRAITS_DE_TRAUMA,
+  type CiblesAcquises,
+  type PsychTrait,
+  type TypeAcquis,
+} from '../engine/psychology';
 import { libelleDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { desactiverLAfflictionSansTrait, grantPsychTrait } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
-import { rule } from '../engine/policy';
 import { COND } from '../engine/conditions';
-import { psychologyLabel } from '../data';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import { pushStep } from './cascade';
@@ -48,7 +57,11 @@ export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcqu
     id: `cibleAcquise-${c.id}-${i}`,
     kind: 'cibleAcquise', actorId: c.id, icon: 'mecanique/psychologie',
     label: t('step.cibleAcquise', { name: nomDe(c) }),
-    options: cibles.candidats.map((cible) => ({ key: cible, label: libelleDeCible(cible, nom, jeu.catalogue), detail: psychologyLabel(traitAcquis(c, type, cible).type) })),
+    options: cibles.candidats.map((cible) => ({
+      key: cible,
+      label: libelleDeCible(cible, nom, jeu.catalogue),
+      detail: refLabel('psychologies', { id: traitAcquis(c, type, cible).type }, undefined, jeu.catalogue),
+    })),
     ...(parDefaut !== undefined ? { defaultChoice: parDefaut } : {}),
     meta: { psychAcquis: type },
   }), revealPurpose('sequence', false));
@@ -58,12 +71,12 @@ export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcqu
 /** Le Trauma psychologique de `c` : il choisit, à une étape `traitDeTraumatisme` ajoutée à la séquence d'accueil et
  *  sans choix par défaut, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 09 l.21 ;
  *  LDB 21 l.93 ; #4056 */
-export function ouvrirLeTrauma(set: Set, c: Combatant): void {
+export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue): void {
   pushStep(set, (i) => choiceStep({
     id: `traitDeTraumatisme-${c.id}-${i}`,
     kind: 'traitDeTraumatisme', actorId: c.id, icon: 'mecanique/psychologie',
     label: t('step.traitDeTraumatisme', { name: nomDe(c) }),
-    options: TRAITS_DE_TRAUMA.map((type) => ({ key: type, label: psychologyLabel(type) })),
+    options: TRAITS_DE_TRAUMA.map((type) => ({ key: type, label: refLabel('psychologies', { id: type }, undefined, cat) })),
   }), revealPurpose('sequence', false));
 }
 
@@ -73,9 +86,10 @@ export function ouvrirLeTrauma(set: Set, c: Combatant): void {
  *  puis acquiert la Phobie du noir qu'offre la mémoire (`ciblesDePhobieDuNoir`), qui vide les Terreurs subies ;
  *  rend la ligne d'une Phobie posée d'office. ADE II 09 l.5, l.9, l.11 ; #3045 */
 export function subirLaTerreur(get: Get, set: Set, c: Combatant, inflige: { etat?: string; nombre: number }, cause: PorteurDeGroupes | undefined): string | null {
-  if (inflige.etat !== COND.brise || inflige.nombre <= 0 || !followsCharacterRules(c) || !rule('psycho-acquisition-optionnelle')) return null;
-  c.terreursSubies = [...(c.terreursSubies ?? []), { brise: inflige.nombre, groupes: cause ? groupesPercus(cause) : [] }];
-  const cibles = ciblesDePhobieDuNoir(c, c.terreursSubies);
+  const cat = get().catalogue;
+  if (inflige.etat !== COND.brise || inflige.nombre <= 0 || !followsCharacterRules(c) || !acquisitionPsychoActive(cat)) return null;
+  c.terreursSubies = [...(c.terreursSubies ?? []), { brise: inflige.nombre, groupes: cause ? groupesPercus(cause, cat) : [] }];
+  const cibles = ciblesDePhobieDuNoir(c, c.terreursSubies, cat);
   if (!cibles) return null;
   c.terreursSubies = [];
   return acquerirLeTrait(get, set, c, PSY.phobie, cibles);

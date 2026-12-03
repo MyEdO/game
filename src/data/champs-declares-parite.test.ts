@@ -2,8 +2,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { skills, traits, talents, trappings, crewTestTypes, lieuxServices, categorieDeLaNiche } from './index';
 import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
-import { MORALE_FACTORS } from '../engine/crewMorale';
-import { MISCAST_TABLES } from '../engine/miscast';
 import { MOUNT_INCIDENTS } from '../engine/travelTables';
 import { activityById } from '../engine/activities';
 import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
@@ -106,9 +104,10 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
  */
 describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activités/UI', () => {
   it('MORAL — `recommendedPay` : la paie régulière (CTA du Conseil de bord)', () => {
-    expect(MORALE_FACTORS.filter((f) => f.recommendedPay).map((f) => f.id)).toContain('paie-reguliere');
+    const facteurs = collectionDuCatalogue('crewMoraleFactors', catalogueDuProcessus());
+    expect(facteurs.filter((f) => f.recommendedPay).map((f) => f.id)).toContain('paie-reguliere');
     // …et le choix GRATUIT que la modale offrait toujours reste dérivable de son barème (`wageMul: 0`).
-    expect(MORALE_FACTORS.filter((f) => f.wageMul === 0).map((f) => f.id)).toContain('pas-de-paie');
+    expect(facteurs.filter((f) => f.wageMul === 0).map((f) => f.id)).toContain('pas-de-paie');
   });
 
   it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {
@@ -145,7 +144,8 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {
-    expect(Object.fromEntries(MISCAST_TABLES.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({
+    const tables = catalogueDuProcessus()['miscast.json'];
+    expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({
       'miscast-mineure': 'imparfaiteMineure', 'miscast-majeure': 'imparfaiteMajeure',
       'miscast-mineure-vdm': 'imparfaiteMineureVdm', 'miscast-majeure-vdm': 'imparfaiteMajeureVdm', 'miscast-colere': 'colereDesDieux',
     });

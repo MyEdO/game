@@ -6,7 +6,9 @@
  * (`terrainsElectifs`, `EFFECT_HANDLERS`) : tout hôte crée le même brouillon d'atelier.
  */
 import type { Formula } from '../engine/ops';
-import { VIVRES_DE_CALE } from '../engine/seaNavigation';
+import { navigationMaritime } from '../engine/seaNavigation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import { OPTIONAL_RULES } from '../engine/policy';
@@ -48,20 +50,20 @@ export const paramsDeRegle = memoParVersion('reglesOptionnelles', () => OPTIONAL
  *  (`GameOpEditor.formule-totale.test.tsx`). */
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
-  | 'blessuresInfligees' | 'blessuresMax' | 'tailleDuNavire' | 'valeurCargaison' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche';
+  | 'blessuresInfligees' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
-  stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', blessuresMax: 'blessuresMax',
-  tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', sl: 'dr', tire: 'tire',
+  stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
+  tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
   rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
 const TERME_CONSTANT: Partial<Record<FormulaShape, FormuleAuPeche>> = {
   rolled: { rolled: true }, indice: { indiceOf: true }, pions: { stacks: 'self' }, ecartAvantage: { engagedAdvantageGap: true },
-  blessuresInfligees: { woundsDealt: true }, blessuresMax: { blessuresMax: true }, tailleDuNavire: { tailleDuNavire: true },
+  blessuresInfligees: { woundsDealt: true }, blessuresMax: { blessuresMax: true }, misHorsDeCombat: { misHorsDeCombat: true }, tailleDuNavire: { tailleDuNavire: true },
   valeurCargaison: { valeurCargaison: true }, dr: { sl: true }, peche: { sinPoints: true },
 };
 
@@ -94,6 +96,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'dice': return { dice: { n: 1, sides: 10 } };
     case 'times': return { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } }; // « 1d10 × 10 » (LDB 71)
     case 'regle': return { rule: paramsDeRegle()[0]?.id ?? '' };
+    case 'bareme': return { bareme: 'survie' };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
     case 'tire': return { tire: 'valeur', de: enveloppe };
     // Le minimum ENVELOPPE la formule courante (« 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »,
@@ -132,7 +135,7 @@ function sansReferenceElue(noeud: unknown, valeur: unknown): unknown {
 }
 
 /** Brouillon d'une op authorée : les références dont l'auteur doit choisir l'id restent vides. */
-export function newOp(op: string): Record<string, unknown> {
+export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Record<string, unknown> {
   switch (op) {
     case 'wounds': return { op: 'wounds', amount: 5 };
     case 'heal': return { op: 'heal', amount: 3 };
@@ -250,7 +253,10 @@ export function newOp(op: string): Record<string, unknown> {
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
-    case 'provisions': return { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: VIVRES_DE_CALE.vivres[0] } };
+    case 'provisions': {
+      const { vivresDeCale } = navigationMaritime(cat).longsVoyages;
+      return { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: vivresDeCale[0]?.id } };
+    }
     case 'equipage': return { op: 'equipage', delta: 1 };
     case 'perilDeMer': return { op: 'perilDeMer', collision: { id: '' } };
     case 'navireHostile': return { op: 'navireHostile', navire: { id: '' }, equipage: { id: '', nombre: 1 } };

@@ -4,18 +4,24 @@
  * et structure d'une arête, étage rejoint et plan d'une volée, engin d'un emplacement de siège, type et cap d'un navire), les couches
  * de la vue de la scène, ponts de ses navires compris, l'historique, la presse,
  * l'enregistrement au dépôt, la case pointée et la sélection, la logique de la scène, l'inspecteur de l'entité, de l'entrée, de la zone, du dialogue ou de l'arête sélectionnée et le
- * calque de référence de la couche ; chaque geste porte le geste d'édition qu'il joue (`{ edition }`), prêt à envoyer. Ce que le
+ * calque de référence du plan ouvert ; chaque geste porte le geste d'édition qu'il joue (`{ edition }`), prêt à envoyer. Ce que le
  * pointeur trace sur la carte en cours de geste, le tracé de la volée, l'arête sélectionnée, les zones de la couche et la poignée de la
  * sélection, vont à la surcouche (`surcoucheDeLEdition`),
- * que l'hôte pose sur le monde, et le calque de la couche, à l'affichage du calque (`calqueAffiche`), avec la planche
+ * que l'hôte pose sur le monde, et le calque du plan ouvert, à l'affichage du calque (`calqueAffiche`), avec la planche
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
 import {
-  calqueDeLaCouche,
+  calqueOuvert,
+  emplacementOuvert,
   calquesAStocker,
   coinsDuCalque,
   planDuCalque,
+  CADRE,
+  type CalqueDeReference,
   type CalquesStockes,
+  type EmplacementDuCalque,
+  type EmplacementSur,
+  type SorteDeRepere,
   capsDeLaPose,
   entiteDeLaSelection,
   ficheEditee,
@@ -160,8 +166,20 @@ import {
   typesDeNavire,
   vueDeLaScene,
   OUTILS_DE_LA_CARTE,
+  MOTIFS_DES_OUTILS,
+  outilDuDecor,
+  estOutilDuDecor,
+  estDeNature,
+  type OutilDuDecor,
+  choixDuNoeud,
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
+  LARGEUR_DU_SYMBOLE,
+  lieuDuPlan,
+  DECOR_DU_PLAN_VIDE,
+  decorDuPlan,
+  surligneDuDecor,
+  type DecorDeCarte,
   orienterRoute,
   refusDeForme,
   FORMES_D_ETAT,
@@ -184,7 +202,7 @@ import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
-import { bouton, choix, ligne, type Bouton, type Choix, type Formulaire, type Ligne, type Plan } from './elements';
+import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
 import { planDeLaCarte } from './ecran';
 import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 import { tableTotale } from '../lib/tableTotale';
@@ -305,7 +323,14 @@ export interface ZonesDeLEditeur {
    * son plan (`OUTILS_DE_LA_CARTE`) : `outil/select`, l'appui sur un lieu le sélectionne et son glissé le déplace
    * (`majLieu`, borné, un cran pour le glissé), sur une route la sélectionne ; `outil/lieu`, l'appui sur le fond pose
    * un lieu neuf au point (`ajouterLieu`), sélectionné ; `outil/chemin`, l'appui sur un lieu tire une route que le
-   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée. Le plan d'un lieu ouvert (`lieu/plan` de l'inspecteur),
+   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée ; à la sélection encore, l'appui sur une pose du décor,
+   * un sommet du contour d'une zone ou un point d'un tracé le sélectionne et son glissé le déplace (`deplacerPose`,
+   * `deplacerSommet`, `deplacerPoint`, un cran pour le glissé), sur un tracé ou dans une zone la sélectionne ;
+   * `outil/motif`, l'appui pose une pose neuve du motif de l'outil (`ajouterPose`), sélectionnée ; `outil/etendue`,
+   * chaque appui ajoute un sommet au contour esquissé, l'appui sur son premier sommet le ferme en zone neuve
+   * (`ajouterZone`) dès trois sommets ; `outil/trace`, chaque appui ajoute un point au tracé esquissé, l'appui sur son
+   * dernier point le finit en tracé neuf (`ajouterTrace`) dès deux points ; l'élément neuf sélectionné, et changer
+   * d'outil abandonne l'esquisse. Le plan d'un lieu ouvert (`lieu/plan` de l'inspecteur),
    * ceux de ce plan (`OUTILS_DU_PLAN_DU_LIEU`) : `outil/select`, l'appui sur un point d'intérêt le désigne et son glissé
    * le déplace (`deplacerPoi`, borné, un cran pour le glissé) ; `outil/epingler`, l'appui sur le fond pose un point
    * d'intérêt neuf au point (`poiNeuf`), menant à la première scène du projet dont il prend le nom, désigné
@@ -337,7 +362,8 @@ export interface ZonesDeLEditeur {
    * jouable (`validerRectangle`) ; à la zone jouable, le rectangle posé, plafonné à la grille (`setZoneJouable`), puis
    * « Toute la carte », pressé sans zone, qui la retire : `{ geste: 'scene', patch: { zoneJouable: null } }` ; à
    * l'emprise d'une zone d'effet, armée de son inspecteur, ajouter ou retirer les cases que le pinceau couvre
-   * (`paintEffectZone`), et la terminer
+   * (`paintEffectZone`), et la terminer ; à un outil du décor de la carte (`OUTILS_DU_DECOR`), chaque motif qu'il pose
+   * (`MOTIFS_DES_OUTILS`) en liste, le sien pressé
    */
   'editeur.options': (Choix | Ligne | Bouton)[];
   /**
@@ -377,8 +403,8 @@ export interface ZonesDeLEditeur {
   'editeur.pointee': Ligne[];
   /**
    * la logique du document ouvert : pour chaque sorte de porteur qui s'y liste (`FORMULAIRES`, `logique`) et vit
-   * dans ce document (le déclencheur, le dialogue, la rencontre de la scène ; le lieu et la route de la carte du
-   * monde ; une entrée de chaque registre créable du narratif, sous la clé du registre (`RegistreCreable`), et l'écart,
+   * dans ce document (le déclencheur, le dialogue, la rencontre de la scène ; le lieu, la route, la pose, la zone et le
+   * tracé du décor de la carte du monde ; une entrée de chaque registre créable du narratif, sous la clé du registre (`RegistreCreable`), et l'écart,
    * `ecart`), la ligne `logique/<sorte>` qui compte ses porteurs, puis,
    * s'il en a, chacun en liste par son identifiant (l'entrée de fiche d'un écart), pressé s'il est sélectionné, qui joue
    * `{ geste: 'selectionner', porteur: { sorte, id } }` ; puis, quand sa sorte se crée (`creer`,
@@ -672,10 +698,12 @@ export interface ZonesDeLEditeur {
    */
   'editeur.validation': (Ligne | Bouton)[];
   /**
-   * le calque de référence de la couche éditée : sa couche ; pendant un chargement, la planche à choisir ; sans calque,
-   * « Charger une planche… » ; pendant le calage, l'étape à cliquer, un point de l'image ou son nœud de grille, et
+   * le calque de référence du plan ouvert, la couche éditée de la scène ou la carte du monde hors du plan d'un lieu
+   * (`emplacementOuvert`) : son plan ; pendant un chargement, la planche à choisir ; sans calque,
+   * « Charger une planche… » ; pendant le calage, l'étape à cliquer, un point de l'image ou son nœud, et
    * « Annuler le calage » ; sinon visible, au-dessus ou en dessous, l'opacité à la réglette (−/+, au pas de 10 %),
-   * l'échelle de son calage en pixels par case, la rotation que le calage déduit, « Caler par deux points », refusé au
+   * l'échelle de son calage (en pixels par case sur une scène, en part de la largeur de la carte couverte par l'image
+   * sur la carte), la rotation que le calage déduit, « Caler par deux points », refusé au
    * calque caché, « Remplacer la planche… » et « Retirer le calque » ; des calques gardés d'un autre format, retirés à
    * l'ouverture, dits en alerte
    */
@@ -685,13 +713,15 @@ export interface ZonesDeLEditeur {
    * chaque point est un lieu à sa position exacte (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`, dans le cadre 0..1),
    * le lieu sélectionné en `alerte`, et chaque trait une route, la sélectionnée en `reussite` ; pendant qu'une route
    * se tire à l'outil Chemin, le point `brouillon/route`, sans nom, au bout du pointeur et le trait `brouillon/route`
-   * qui l'y mène depuis son lieu de départ, en `reussite`. Les gestes du pointeur sur ce plan
+   * qui l'y mène depuis son lieu de départ, en `reussite` ; son `rapport`, celui du cadre de la carte (`CADRE`) que l'hôte
+   * garde à l'écran ; son `decor` (`decorDuPlan`) ; pendant qu'un contour ou un
+   * tracé s'esquisse à un outil du décor, son `esquisse` (`EsquisseDuPlan`). Les gestes du pointeur sur ce plan
    * (`{ geste: appui | glisse | relache, point }`) portent `point.f`, le point du cadre multiplié par
    * les `unites` du `Plan` (`UNITES_DU_PLAN_DE_CARTE`), et `point.case`, sa partie entière (`PointDeCarte`) ; vide sur
    * un autre document.
    * Le plan d'un lieu ouvert (`{ geste: 'planDuLieu', lieu }`) le remplace et reçoit le pointeur, aux mêmes `unites` :
    * `lieu/plan`, un `Plan` sans trait dont chaque point est un point d'intérêt du lieu à sa position (`PlacePoi.pos` ÷
-   * `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`
+   * `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, de `rapport` nul : il remplit sa place
    */
   'editeur.carte': Plan[];
 }
@@ -735,16 +765,20 @@ export interface SurcoucheDeLEdition {
   zoneJouable: { x: number; y: number; z: number }[];
 }
 
-/** Le calque de la couche éditée tel que l'hôte le pose sur le monde : la planche qu'il garde (`cheminDeLaPlanche`),
- *  ses quatre coins sur la carte (`coinsDuCalque`), son plan en mètres (`planDuCalque`), son opacité, et s'il passe
- *  au-dessus de la scène construite. */
-export interface CalqueAffiche {
-  image: string;
-  coins: { x: number; y: number }[];
-  plan: number;
-  opacite: number;
-  dessus: boolean;
-}
+/**
+ * Le calque du plan ouvert tel que l'hôte le pose (`calqueAffiche`), par la sorte de ce plan (`sur`) : le chemin de sa
+ * planche chez l'hôte (`image`, `cheminDeLaPlanche`), ses quatre coins (`coins`) dans l'ordre haut-gauche, haut-droit,
+ * bas-droit, bas-gauche de l'image (`coinsDuCalque`), son opacité de 0 à 1 (`opacite`), et s'il passe au-dessus du plan
+ * construit (`dessus`).
+ * @contrat Éditeur
+ */
+export type CalqueAffiche =
+  /** sur la couche éditée de la scène, posé sur le monde : ses coins en cases continues, `plan` la hauteur la plus
+   *  fréquente des cases de sa couche en mètres (`planDuCalque`) ; planche `calques/<projet>/<scène>/<couche>` */
+  | { sur: 'scene'; image: string; coins: { x: number; y: number }[]; plan: number; opacite: number; dessus: boolean }
+  /** sur le plan de la carte du monde (`editeur.carte`), posé sur ce plan : ses coins en fractions (0..1) de son cadre,
+   *  aux mêmes axes que ses points ; planche `calques/<projet>/carte` */
+  | { sur: 'carte'; image: string; coins: { x: number; y: number }[]; opacite: number; dessus: boolean };
 
 /** Les sortes d'arête que pose l'outil murs. */
 const PEINTURES: readonly WallPaint[] = ['wall', 'door', 'diagBack', 'diagFwd'];
@@ -782,10 +816,14 @@ function optionsDeLaZoneJouable(scene: Scene): (Ligne | Bouton)[] {
 /** Les options de l'outil actif : la taille du pinceau (et le rectangle du terrain), puis les terrains, les hauteurs ou
  *  la structure du parapet, ou la gomme de sa marque ; la sorte et le matériau d'une arête ; la volée ; la sorte de
  *  zone à tracer, et pour la zone jouable ses options (`optionsDeLaZoneJouable`) ; le sens du pinceau d'emprise et sa
- *  fin ; le type et le cap du navire à poser. La gomme n'en a aucune : elle efface la chose de la case. */
+ *  fin ; le type et le cap du navire à poser ; le motif d'un outil du décor de la carte (`MOTIFS_DES_OUTILS`). La gomme n'en a aucune : elle efface la chose de la case. */
 function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   const outil = s.outil;
   if (outil.mode === 'selection' || outil.mode === 'gomme' || outil.mode === 'entree' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || (outil.mode === 'entite' && outil.kind === 'heroStart')) return [];
+  if (estOutilDuDecor(outil)) {
+    return [choix('motifs', t('ecran.editeur.motifs'), choixDuNoeud(MOTIFS_DES_OUTILS[outil.mode])!.map(({ valeur, libelle }) =>
+      boutonDEdition(`motif/${String(valeur)}`, libelle, { geste: 'outil', outil: { mode: outil.mode, motif: valeur } as OutilDuDecor }, outil.motif === valeur)), 'liste')];
+  }
   if (outil.mode === 'escalier') return optionsDeLaVolee(s, outil.toZ);
   if (outil.mode === 'zone') {
     const zones = choix('zones', t('ecran.editeur.zones'),
@@ -1857,9 +1895,11 @@ function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Ch
 /** Les éléments propres de l'inspecteur d'un porteur qui se liste à la zone Logique (`FORMULAIRES`, `logique`), par
  *  sorte : les nœuds d'un dialogue (`noeudsDuDialogue`), les membres d'une rencontre (`membresDeLaRencontre`), le sens
  *  d'une route (`sensDeLaRoute`), le plan et les établissements d'un lieu (`propresDuLieu`), les sous-entrées d'une entrée du narratif
- *  qui en déclare (`sousEntreesDuRegistre`), la forme d'un état et ses sous-entrées (`propresDeLEtat`) ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
+ *  qui en déclare (`sousEntreesDuRegistre`), la forme d'un état et ses sous-entrées (`propresDeLEtat`), la graine d'une
+ *  zone semée du décor, en lecture ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
  *  elle (`inspecteurDeZone`). */
 const PROPRES_DE_LA_LOGIQUE: { readonly [S in SorteDePorteur]?: (s: SessionDEdition, donnee: DonneeDuPorteur[S]) => (Choix | Ligne | Bouton | Formulaire)[] } = {
+  etendue: (_s, zone) => (estDeNature(zone.motif, 'seme') ? [ligne('etendue/graine', t('ecran.editeur.decor.graine', { graine: zone.graine }))] : []),
   dialogue: noeudsDuDialogue,
   rencontre: membresDeLaRencontre,
   route: sensDeLaRoute,
@@ -2042,19 +2082,59 @@ function ligneDuParapet(s: SessionDEdition): Ligne[] {
 /** Le pas de la réglette d'opacité du calque. */
 const PAS_D_OPACITE = 0.1;
 
-/** Le calque de référence de la couche éditée de la session `s` : sa couche ; la planche qui se charge, ou, sans
- *  calque, de quoi en charger une ; pendant le calage, l'étape à cliquer et l'abandon ; sinon, visible, au-dessus ou en
- *  dessous, l'opacité à la réglette, l'échelle de son calage, la rotation que le calage déduit, le calage (refusé au
- *  calque caché), remplacer la planche, retirer le calque. Des calques d'un autre format retirés à l'ouverture se
- *  disent en alerte. */
+/** Ce que l'éditeur montre du calque d'un plan de sorte `K` : la tête de sa zone ; l'invite sans calque ; l'étape du
+ *  calage à cliquer ; l'échelle de son calage ; le segment du chemin de sa planche, sous le projet ; et le calque tel
+ *  que l'hôte le pose (`CalqueAffiche`), sa planche `image`. */
+interface AffichageDuCalque<K extends SorteDeRepere> {
+  tete(e: EmplacementSur<K>): string;
+  aucun: MsgKey;
+  etapes: { readonly [E in 'image1' | 'tile1' | 'image2' | 'tile2']: MsgKey };
+  echelle(c: CalqueDeReference): string;
+  segment(e: EmplacementSur<K>): string;
+  affiche(s: SessionDEdition, e: EmplacementSur<K>, c: CalqueDeReference, image: string): CalqueAffiche;
+}
+
+/** Ce que l'éditeur montre du calque, par sorte de plan. La scène : sa couche, l'échelle en pixels par case, ses coins
+ *  en cases continues sur son plan en mètres. La carte du monde : la part de sa largeur que couvre l'image, ses coins en
+ *  fractions de son cadre (`CADRE`). */
+const AFFICHAGES_DU_CALQUE: { readonly [K in SorteDeRepere]: AffichageDuCalque<K> } = {
+  scene: {
+    tete: ({ z }) => t('ecran.editeur.calque', { z }),
+    aucun: 'ecran.editeur.calque.aucun',
+    etapes: { image1: 'ecran.editeur.calque.calage.image1', tile1: 'ecran.editeur.calque.calage.tile1', image2: 'ecran.editeur.calque.calage.image2', tile2: 'ecran.editeur.calque.calage.tile2' },
+    echelle: (c) => t('ecran.editeur.calque.echelle', { px: arrondi(1 / c.calage.scale) }),
+    segment: ({ sceneId, z }) => `${sceneId}/${z}`,
+    affiche: (s, { z }, c, image) => ({ sur: 'scene', image, coins: coinsDuCalque(c), plan: planDuCalque(sceneEditee(s), z), opacite: c.opacite, dessus: c.dessus }),
+  },
+  carte: {
+    tete: () => t('ecran.editeur.calque.carte'),
+    aucun: 'ecran.editeur.calque.carte.aucun',
+    etapes: { image1: 'ecran.editeur.calque.carte.image1', tile1: 'ecran.editeur.calque.carte.tile1', image2: 'ecran.editeur.calque.carte.image2', tile2: 'ecran.editeur.calque.carte.tile2' },
+    echelle: (c) => t('ecran.editeur.calque.carte.echelle', { pourcent: arrondi((100 * c.largeur * c.calage.scale) / CADRE.w) }),
+    segment: () => 'carte',
+    affiche: (_s, _e, c, image) => ({ sur: 'carte', image, coins: coinsDuCalque(c).map((p) => ({ x: p.x / CADRE.w, y: p.y / CADRE.h })), opacite: c.opacite, dessus: c.dessus }),
+  },
+};
+
+/** Ce que l'éditeur montre du calque à l'emplacement `e` (`AFFICHAGES_DU_CALQUE`). */
+const affichageDu = <K extends SorteDeRepere>(e: EmplacementSur<K>): AffichageDuCalque<K> => AFFICHAGES_DU_CALQUE[e.sur];
+
+/** Le calque de référence du plan ouvert de la session `s` (`emplacementOuvert`), rien sans lui : sa tête ; la
+ *  planche qui se charge, ou, sans calque, de quoi en charger une ; pendant le calage, l'étape à cliquer et l'abandon ;
+ *  sinon, visible, au-dessus ou en dessous, l'opacité à la réglette, l'échelle de son calage, la rotation que le calage
+ *  déduit, le calage (refusé au calque caché), remplacer la planche, retirer le calque. Des calques d'un autre format
+ *  retirés à l'ouverture se disent en alerte. */
 function zoneDuCalque(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
-  const tete = [ligne('calque', t('ecran.editeur.calque', { z: s.z })), ...(s.ecartes ? [ligne('calque/ecartes', t('ecran.editeur.calque.ecartes'), 'alerte')] : [])];
+  const e = emplacementOuvert(s);
+  if (!e) return [];
+  const affichage = affichageDu(e);
+  const tete = [ligne('calque', affichage.tete(e)), ...(s.ecartes ? [ligne('calque/ecartes', t('ecran.editeur.calque.ecartes'), 'alerte')] : [])];
   if (s.chargement) return [...tete, ligne('calque/chargement', t('ecran.editeur.calque.chargement'))];
-  const calque = calqueDeLaCouche(s);
+  const calque = calqueOuvert(s);
   const charger = boutonDEdition('calque/charger', t(calque ? 'ecran.editeur.calque.remplacer' : 'ecran.editeur.calque.charger'), { geste: 'planche' });
-  if (!calque) return [...tete, ligne('calque/aucun', t('ecran.editeur.calque.aucun')), charger];
+  if (!calque) return [...tete, ligne('calque/aucun', t(affichage.aucun)), charger];
   if (s.calage.step !== 'idle') {
-    return [...tete, ligne('calque/calage', t(`ecran.editeur.calque.calage.${s.calage.step}`)), boutonDEdition('calque/calage/annuler', t('ecran.editeur.calque.calage.annuler'), { geste: 'caler', actif: false })];
+    return [...tete, ligne('calque/calage', t(affichage.etapes[s.calage.step])), boutonDEdition('calque/calage/annuler', t('ecran.editeur.calque.calage.annuler'), { geste: 'caler', actif: false })];
   }
   const regler = (reglage: { opacite?: number; visible?: boolean; dessus?: boolean; rotation?: boolean }): GesteDEdition => ({ geste: 'calque', reglage });
   const pas = Math.round(PAS_D_OPACITE * 100);
@@ -2068,7 +2148,7 @@ function zoneDuCalque(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
     ligne('calque/opacite', t('ecran.editeur.calque.opacite', { pourcent: Math.round(calque.opacite * 100) })),
     boutonDEdition('calque/opacite/moins', t('ecran.editeur.calque.moins', { pas }), regler({ opacite: arrondi(Math.max(0, calque.opacite - PAS_D_OPACITE)) }), false, calque.opacite > 0 ? null : t('ecran.editeur.inspecteur.auPlancher')),
     boutonDEdition('calque/opacite/plus', t('ecran.editeur.calque.plus', { pas }), regler({ opacite: arrondi(Math.min(1, calque.opacite + PAS_D_OPACITE)) }), false, calque.opacite < 1 ? null : t('ecran.editeur.calque.auMaximum')),
-    ligne('calque/echelle', t('ecran.editeur.calque.echelle', { px: arrondi(1 / calque.calage.scale) })),
+    ligne('calque/echelle', affichage.echelle(calque)),
     boutonDEdition('calque/rotation', t('ecran.editeur.calque.rotation'), regler({ rotation: !calque.rotation }), calque.rotation),
     boutonDEdition('calque/caler', t('ecran.editeur.calque.caler'), { geste: 'caler', actif: true }, false, calque.visible ? null : t('ecran.editeur.calque.caler.cache')),
     charger,
@@ -2076,30 +2156,35 @@ function zoneDuCalque(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   ];
 }
 
-/** La planche que l'hôte garde pour le calque de la couche `z` de la scène `sceneId` du projet `projetId`. */
-export const cheminDeLaPlanche = (projetId: string, sceneId: string, z: number): string => `calques/${projetId}/${sceneId}/${z}`;
+/** La planche que l'hôte garde pour le calque à l'emplacement `e` du projet `projetId`. */
+export const cheminDeLaPlanche = (projetId: string, e: EmplacementDuCalque): string => `calques/${projetId}/${affichageDu(e).segment(e)}`;
 
-/** Le calque de la couche éditée de la session `s` à poser sur le monde, `null` sans lui ou caché. */
+/** Le calque du plan ouvert de la session `s` à poser, `null` sans lui ou caché. */
 export function calqueAffiche(s: SessionDEdition): CalqueAffiche | null {
-  const c = calqueDeLaCouche(s);
-  return c?.visible
-    ? { image: cheminDeLaPlanche(projetEdite(s).id, idDeLaSceneEditee(s), s.z), coins: coinsDuCalque(c), plan: planDuCalque(sceneEditee(s), s.z), opacite: c.opacite, dessus: c.dessus }
-    : null;
+  const e = emplacementOuvert(s);
+  const c = calqueOuvert(s);
+  return e && c?.visible ? affichageDu(e).affiche(s, e, c, cheminDeLaPlanche(projetEdite(s).id, e)) : null;
 }
 
 /** Ce que l'hôte garde des calques après le geste qui mène de `avant` (`null` : l'ouverture) à `apres` : `null` s'ils
- *  n'ont pas changé ; sinon leur forme stockée, les planches des calques retirés, à oublier, et celles de la scène
- *  renommée, à déplacer sous son nouvel identifiant. À l'ouverture, ils ne changent que retirés d'un autre format. */
+ *  n'ont pas changé ; sinon leur forme stockée, les planches des calques retirés, à oublier, celle de la carte du monde
+ *  comprise, et celles de la scène renommée, à déplacer sous son nouvel identifiant. À l'ouverture, ils ne changent que
+ *  retirés d'un autre format. */
 export function memoireDesCalques(avant: SessionDEdition | null, apres: SessionDEdition): { calques: CalquesStockes; oublier: string[]; deplacer: { de: string; vers: string }[] } | null {
   if (avant ? apres.calques === avant.calques : !apres.ecartes) return null;
   const ici = idDeLaSceneEditee(apres);
   const la = avant && idDeLaSceneEditee(avant);
   const projetId = projetEdite(apres).id;
-  const siens = avant && la !== ici && !avant.calques[ici] ? avant.calques[la!] : undefined;
-  const renommee = siens && apres.calques[ici] === siens ? la : null;
-  const oublier = Object.entries(avant?.calques ?? {}).filter(([sceneId]) => sceneId !== renommee).flatMap(([sceneId, couches]) =>
-    Object.keys(couches).filter((z) => !apres.calques[sceneId]?.[z]).map((z) => cheminDeLaPlanche(projetId, sceneId, Number(z))));
-  const deplacer = renommee ? Object.keys(siens!).map((z) => ({ de: cheminDeLaPlanche(projetId, renommee, Number(z)), vers: cheminDeLaPlanche(projetId, ici, Number(z)) })) : [];
+  const [scenesAvant, scenesApres] = [avant?.calques.scenes ?? {}, apres.calques.scenes];
+  const siens = avant && la !== ici && !scenesAvant[ici] ? scenesAvant[la!] : undefined;
+  const renommee = siens && scenesApres[ici] === siens ? la : null;
+  const couche = (sceneId: string, z: string): EmplacementDuCalque => ({ sur: 'scene', sceneId, z: Number(z) });
+  const oublier = [
+    ...Object.entries(scenesAvant).filter(([sceneId]) => sceneId !== renommee).flatMap(([sceneId, couches]) =>
+      Object.keys(couches).filter((z) => !scenesApres[sceneId]?.[z]).map((z) => cheminDeLaPlanche(projetId, couche(sceneId, z)))),
+    ...(avant?.calques.carte && !apres.calques.carte ? [cheminDeLaPlanche(projetId, { sur: 'carte' })] : []),
+  ];
+  const deplacer = renommee ? Object.keys(siens!).map((z) => ({ de: cheminDeLaPlanche(projetId, couche(renommee, z)), vers: cheminDeLaPlanche(projetId, couche(ici, z)) })) : [];
   return { calques: calquesAStocker(apres.calques), oublier, deplacer };
 }
 
@@ -2154,22 +2239,22 @@ function refusDEnregistrer(s: SessionDEdition): string | null {
  * forme dépôt (`texteAEnregistrer`) ; l'enregistrement est en cours jusqu'à son issue, et le projet écrit n'est tenu
  * pour enregistré qu'à l'issue réussie, qui oublie les calques des scènes retirées.
  *
- * Le calque de référence (#830) est une planche de livre posée sur le plan d'une couche pour la décalquer, un par
- * couche de chaque scène : une aide d'auteur que l'hôte garde chez lui, jamais une donnée de scène. `calque` porte
- * celui de la couche éditée, `null` sans lui ou caché (`calqueAffiche`, `src/hote/editeur.ts`) : `{ image, coins, plan,
- * opacite, dessus }`, le chemin de sa planche chez l'hôte (`calques/<projet>/<scène>/<couche>`), ses quatre coins sur
- * la carte en cases continues, dans l'ordre haut-gauche, haut-droit, bas-droit, bas-gauche de l'image
- * (`coinsDuCalque`), son plan, la hauteur la plus fréquente des cases de sa couche en mètres (`planDuCalque`), son
- * opacité de 0 à 1, et s'il passe au-dessus de la scène construite. Le geste « Charger une planche… » rend `planche: {
- * image }`, le chemin où l'hôte écrit l'image que l'auteur choisit ; le chargement est en cours jusqu'à son issue, qui
- * pose le calque neuf, l'image entière sur la carte, son coin haut-gauche au coin de la case 0, 0, à 60 %. Pendant le
- * calage, l'appui cale le calque au point touché (`caler`, `src/noyau/edition/calque.ts` ; `advanceCalibration`,
- * `src/noyau/edition/calage.ts`) et le glissé n'ouvre aucun geste : deux points de l'image, chacun suivi du nœud de
- * grille le plus proche du point touché ; au second nœud, la similitude qui les y envoie, à angle nul sans la rotation.
- * Changer de couche l'abandonne. Chaque geste qui change les calques rend `memoire: { calques, oublier, deplacer }`
- * (`memoireDesCalques`) : tous les calques de la campagne dans la forme que l'hôte garde (`{ version, calques }`), les
- * chemins des planches des calques retirés, et ceux des planches de la scène renommée, `{ de, vers }`, le chemin quitté
- * et le chemin pris ; l'ouverture le rend aussi quand elle a retiré des calques d'un autre format.
+ * Le calque de référence (#830, #5630) est une planche posée sur le plan édité pour la décalquer, un par couche de
+ * chaque scène et un pour la carte du monde : une aide d'auteur que l'hôte garde chez lui, jamais une donnée du projet.
+ * `calque` porte celui du plan ouvert, `null` sans lui, caché ou sur le plan d'un lieu (`CalqueAffiche`, ci-dessus).
+ * Le geste « Charger une planche… » rend `planche: { image }`, le chemin où l'hôte écrit l'image que l'auteur choisit
+ * (`cheminDeLaPlanche`), celui du plan ouvert à la demande ; le chargement est en cours jusqu'à son issue, qui pose le
+ * calque neuf sur ce plan, même quitté entre-temps : l'image entière dans son cadre, sans déformation, son coin
+ * haut-gauche au coin de la case 0, 0 d'une scène ou au coin haut-gauche de la carte, à 60 %. Pendant le calage, l'appui
+ * du plan ouvert cale le calque au point touché (`caler`, `src/noyau/edition/calque.ts` ; `advanceCalibration`,
+ * `src/noyau/edition/calage.ts`), le glissé et le relâché n'ouvrent aucun geste : deux points de l'image, chacun suivi
+ * de son nœud, le coin de case le plus proche du point touché sur une scène, le point touché sur la carte ; au second
+ * nœud, la similitude qui les y envoie, à angle nul sans la rotation, isotrope dans le cadre de la carte (`CADRE`).
+ * Changer de couche, de document ou ouvrir le plan d'un lieu l'abandonne. Chaque geste qui change les calques rend
+ * `memoire: { calques, oublier, deplacer }` (`memoireDesCalques`) : tous les calques de la campagne dans la forme que
+ * l'hôte garde (`{ version, scenes, carte }`), les chemins des planches des calques retirés, et ceux des planches de la
+ * scène renommée, `{ de, vers }`, le chemin quitté et le chemin pris ; l'ouverture le rend aussi quand elle a retiré
+ * des calques d'un autre format.
  * @contrat Éditeur
  */
 /** Les zones propres à la scène ouverte de la session `s`. Le terrain s'ouvre sur le premier terrain, ou garde celui de
@@ -2229,54 +2314,86 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
 
 /** Les libellés des outils de la carte du monde (`OUTILS_DE_LA_CARTE`) et du plan d'un lieu (`OUTILS_DU_PLAN_DU_LIEU`),
  *  sous `ecran.editeur.outil.`. */
-const LIBELLES_DES_OUTILS_DE_LA_CARTE: { readonly [O in OutilDeLaCarte | OutilDuPlanDuLieu]: string } = { selection: 'select', lieu: 'lieu', chemin: 'chemin', epingler: 'epingler' };
+const LIBELLES_DES_OUTILS_DE_LA_CARTE: { readonly [O in OutilDeLaCarte | OutilDuPlanDuLieu]: string } = {
+  selection: 'select', lieu: 'lieu', chemin: 'chemin', motif: 'motif', etendue: 'etendue', trace: 'trace', epingler: 'epingler',
+};
+
+/** L'outil de mode `mode` de la carte du monde ou du plan d'un lieu que pose son bouton : un outil du décor garde le
+ *  motif de l'outil actif s'il est le même, sinon prend son premier (`outilDuDecor`). */
+const outilDuBouton = (s: SessionDEdition, mode: OutilDeLaCarte | OutilDuPlanDuLieu): SessionDEdition['outil'] => {
+  const outil = { mode };
+  if (!estOutilDuDecor(outil)) return outil as Exclude<SessionDEdition['outil'], OutilDuDecor>;
+  return s.outil.mode === outil.mode ? s.outil : outilDuDecor(outil.mode);
+};
+
+/** L'esquisse de l'outil du décor de la session `s` (`EsquisseDuPlan`) : son outil, son motif et ses points, en
+ *  fractions du plan ; `null` sans esquisse. */
+function esquisseDeLaSession(s: SessionDEdition): EsquisseDuPlan | null {
+  const { geste, outil } = s;
+  if (geste?.sorte !== 'esquisse' || (outil.mode !== 'etendue' && outil.mode !== 'trace')) return null;
+  return { outil: outil.mode, motif: outil.motif, points: geste.points.map((p) => ({ x: p.x / UNITES_DU_PLAN_DE_CARTE, y: p.y / UNITES_DU_PLAN_DE_CARTE })) };
+}
+
+/** Le surlignage de l'élément du décor de la carte ouverte de la session `s` que sa sélection désigne
+ *  (`surligneDuDecor`), celui dont le porteur vit sous `decor.` de la carte (`porteurDeLaSel`, `accesDe`) ; `null`
+ *  sans lui. */
+function surligneDeLaSession(s: SessionDEdition): string | null {
+  const porteur = s.sel ? porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s)) : undefined;
+  const chemin = porteur && (accesDe(porteur.sorte).collection as string | undefined);
+  if (!porteur || !chemin?.startsWith('decor.')) return null;
+  return surligneDuDecor(projetEdite(s).worldMap!, chemin.slice('decor.'.length) as keyof DecorDeCarte, porteur.id) ?? null;
+}
 
 /** Le brouillon de la route tirée sur le plan de la carte : l'id de son bout et de son trait. */
 const BROUILLON_DE_ROUTE = 'brouillon/route';
 
-/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu à sa position exacte dans le
- *  cadre (`UNITES_DU_PLAN_DE_CARTE`), le sélectionné « ici », chaque route, la sélectionnée « depuis ici », et la route
- *  tirée en cours, de son lieu de départ à son bout. */
-function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
+/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu (`lieuDuPlan`), le
+ *  sélectionné « ici », chaque route, la sélectionnée « depuis ici », la route tirée en cours, de son lieu de départ à
+ *  son bout, et le décor (`decorDuPlan`). */
+export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const carte = projetEdite(s).worldMap!;
   const route = s.geste?.sorte === 'liaison' ? s.geste : null;
-  const auCadre = (pos: { x: number; y: number }) => ({ x: pos.x / UNITES_DU_PLAN_DE_CARTE, y: pos.y / UNITES_DU_PLAN_DE_CARTE });
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
   return {
     lieux: [
-      ...carte.places.map((p) => ({ id: p.id, nom: p.label, ...auCadre(p.pos), ici: choisi('place', p.id), trajets: [] })),
-      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', ...auCadre(route.bout), ici: false, trajets: [] }] : []),
+      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), [])),
+      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false, trajets: [] }] : []),
     ],
     routes: [
       ...carte.routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: choisi('route', r.id) })),
       ...(route ? [{ route: BROUILLON_DE_ROUTE, de: route.depuis, vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
     ],
+    symbole: LARGEUR_DU_SYMBOLE,
+    decor: decorDuPlan(carte),
   };
 }
 
 /** Le plan du lieu ouvert `plan` (`planDuLieuOuvert`) en élément `lieu/plan` : chaque point d'intérêt du lieu, nommé
  *  (`nomDuPoi`), à sa position dans le cadre (`PlacePoi.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, aux
- *  unités du pointeur. */
+ *  unités du pointeur, sans décor (`DECOR_DU_PLAN_VIDE`). */
 const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>): Plan => {
   const services = placeServices(lieu);
   return {
-    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE,
+    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, rapport: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
     points: (lieu.poi ?? []).map((p) => ({ type: 'point', id: p.id, nom: nomDuPoi(p, services), x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ton: p.id === poi ? 'alerte' : 'neutre', elements: [] })),
   };
 };
 
 /** Les zones propres à la carte du monde ouverte de la session `s` : son nom, puis, le plan d'un lieu ouvert
  *  (`planDuLieuOuvert`), ses outils (`OUTILS_DU_PLAN_DU_LIEU`) et ce plan (`planDuLieu`), sinon ceux de la carte
- *  (`OUTILS_DE_LA_CARTE`) et son plan (`planDeLEdition`, `planDeLaCarte`), l'outil actif pressé ; le plan, aux unités du
- *  pointeur (`UNITES_DU_PLAN_DE_CARTE`). */
+ *  (`OUTILS_DE_LA_CARTE`, `outilDuBouton`) et son plan (`planDeLEdition`, `planDeLaCarte`), avec l'esquisse en cours
+ *  (`esquisseDeLaSession`) et le surlignage de l'élément du décor sélectionné (`surligneDeLaSession`), l'outil actif pressé ; les options de l'outil (`options`) ; le plan, aux unités du pointeur
+ *  (`UNITES_DU_PLAN_DE_CARTE`) ; le calque de référence de la carte, hors du plan d'un lieu (`zoneDuCalque`). */
 function zonesDeLaCarte(s: SessionDEdition): Partial<ZonesDeLEditeur> {
   const carte = projetEdite(s).worldMap!;
   const plan = planDuLieuOuvert(s);
-  const outils = (plan ? OUTILS_DU_PLAN_DU_LIEU : OUTILS_DE_LA_CARTE).map((mode) => boutonDEdition(`outil/${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}`, t(`ecran.editeur.outil.${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}` as MsgKey), { geste: 'outil', outil: { mode } }, s.outil.mode === mode));
+  const outils = (plan ? OUTILS_DU_PLAN_DU_LIEU : OUTILS_DE_LA_CARTE).map((mode) => boutonDEdition(`outil/${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}`, t(`ecran.editeur.outil.${LIBELLES_DES_OUTILS_DE_LA_CARTE[mode]}` as MsgKey), { geste: 'outil', outil: outilDuBouton(s, mode) }, s.outil.mode === mode));
   return {
     'editeur.titre': [ligne('carte', carte.label || carte.id)],
     'editeur.outils': [choix('outils', t('ecran.editeur.outils'), outils)],
-    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s), () => []), unites: UNITES_DU_PLAN_DE_CARTE }],
+    'editeur.options': options(s),
+    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s), () => []), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
+    'editeur.calque': zoneDuCalque(s),
   };
 }
 

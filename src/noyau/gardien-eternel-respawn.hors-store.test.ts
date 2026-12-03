@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { notifySlain } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { sortirDeLaRencontre } from '../engine/conditions';
+import { constaterDeces } from '../engine/fortune';
 import { fireScheduledEffects } from './combatEffects';
 import { seedBattleRng } from './battleRng';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -16,7 +18,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  * Trait Gardien éternel (Prédateur sanglant — Bestiaire de Middenheim, #19) : « si l'élémentaire incarné
  * qui garde la Source de Ghur est tué, il se reconstitue au bout de d10 jours, à moins que son pourfendeur
  * ne prenne les précautions appropriées… ». Câblé 100% en DONNÉE via l'op IMPURE `scheduleRespawn` portée
- * par un effet `onSlain` (MIROIR de `summon`) : à la mort, `notifySlain` la moissonne
+ * par un effet `onDeath` (MIROIR de `summon`) : à la mort, `constaterLesMisesHorsDeCombat` la moissonne
  * (`resolveTriggerImpureOps`) et PROGRAMME une entrée dans `scheduledEffects` (file horloge, Lot 0) à
  * `gameTime + d10 jours` ; l'échéance, franchie par `avancerLeTemps`/`fireScheduledEffects`, RÉ-INVOQUE la
  * créature (`applySummon`) près de sa position de mort. Les « précautions » = le `cancelFlag` (un Effet de
@@ -37,7 +39,7 @@ const scene = (): Scene => ({ id: 's', name: 's', dimensions: { w: 16, h: 16 }, 
 const battle = (cs: Combatant[]): any => ({ combatants: cs, order: cs.map((c) => c.id), baseOrder: cs.map((c) => c.id), turn: 0, round: 1, log: [], zones: [], over: false });
 
 function harness(over: Record<string, unknown> = {}) {
-  let s: any = { battle: undefined, scene: scene(), flags: {}, scheduledEffects: [], gameTime: 0, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { s.journal.push(...[m].flat()); }, ...over };
+  let s: any = { battle: undefined, party: [], compagnies: [], net: { mode: 'hote' }, scene: scene(), flags: {}, scheduledEffects: [], gameTime: 0, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { s.journal.push(...[m].flat()); }, ...over };
   return { get: () => s, set: (p: any) => { s = { ...s, ...(typeof p === 'function' ? p(s) : p) }; }, state: () => s };
 }
 
@@ -45,14 +47,14 @@ function harness(over: Record<string, unknown> = {}) {
 function slayAndSchedule(gameTime = 0) {
   const c = guardian();
   const h = harness({ battle: battle([c]), gameTime });
-  notifySlain(h.get as never, h.set as never, c);
+  constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
   const se = h.state().scheduledEffects;
   return { h, se, executeAt: se[0]?.executeAt as number };
 }
 
 beforeEach(() => { ouvrirLeBanc(); });
 
-describe('Trait Gardien éternel — reconstitution différée (op scheduleRespawn onSlain → file horloge)', () => {
+describe('Trait Gardien éternel — reconstitution différée (op scheduleRespawn onDeath → file horloge)', () => {
   beforeEach(() => seedBattleRng(20260627));
 
   it('à la mort, PROGRAMME une reconstitution à gameTime + d10 jours (entrée scheduledEffects)', () => {
@@ -69,14 +71,26 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
   it('un défunt sans porteur de fiche est REFUSÉ, nommé : aucune reconstitution programmée', () => {
     const c = guardian({ porteurDeFiche: undefined });
     const h = harness({ battle: battle([c]) });
-    expect(() => notifySlain(h.get as never, h.set as never, c)).toThrow(/« gardien » n'a été spawné d'aucune fiche/);
+    expect(() => constaterLesMisesHorsDeCombat(h.get as never, h.set as never)).toThrow(/« gardien » n'a été spawné d'aucune fiche/);
     expect(h.state().scheduledEffects).toHaveLength(0);
+  });
+
+  it('le Gardien qui FUIT n’est pas tué : aucune reconstitution (`onDeath`, pas `onSlain`) ; tué ensuite, il se reconstitue', () => {
+    const c = guardian({ dead: false });
+    const h = harness({ battle: battle([c]) });
+    sortirDeLaRencontre(c, 'fuite', null);
+    constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
+    expect(c.slainNotified).toBe(true);
+    expect(h.state().scheduledEffects).toHaveLength(0);
+    constaterDeces(c, { genre: 'coup' }, null);
+    constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
+    expect(h.state().scheduledEffects).toHaveLength(1);
   });
 
   it('sans le trait → aucune reconstitution programmée à la mort', () => {
     const c = guardian({ traits: [] as never });
     const h = harness({ battle: battle([c]) });
-    notifySlain(h.get as never, h.set as never, c);
+    constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
     expect(h.state().scheduledEffects).toHaveLength(0);
   });
 
@@ -113,7 +127,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
   const reconstitue = (defunt: Combatant): Combatant => {
     Object.assign(defunt, { pos: { x: 6, y: 6 }, dead: true, wounds: { ...defunt.wounds, current: 0 } });
     const h = harness({ battle: battle([defunt]) });
-    notifySlain(h.get as never, h.set as never, defunt);
+    constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
     const se = h.state().scheduledEffects;
     expect(se).toHaveLength(1);
     h.set({ gameTime: se[0].executeAt });

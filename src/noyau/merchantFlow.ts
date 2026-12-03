@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -68,7 +68,7 @@ import { rollLine } from './ligneDeJet';
 import { actorIn, ecrireActeur } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
-import type { CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings';
+import type { CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDeBillet, colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGroupe, placeServiceMerchantId, type MapPlace } from './worldMap';
@@ -909,7 +909,7 @@ export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolve
   if (!t) return null;
   if (!item.price && !isTradable(t.availability)) return outOfTradeReason(t.label);
   if (!s || !t.aliment) return null;
-  const prix = item.price ? toBrass(item.price) : listedBrassOf({ price: t.price, qualities: item.qualities }, cat);
+  const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, s);
 }
 
@@ -1309,9 +1309,10 @@ function cibleAEvaluer(s: Jeu, uid: string, cat: Catalogue): { target: Parameter
   if (item) return { target: { itemUid: uid }, cible: item, fiche: ficheDObjetPorte(item, resolveTrapping) };
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
+    if (ligne?.transfert) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: ficheDObjetPorte(ligne.transfert.lot[0], resolveTrapping) };
     if (ligne) {
       const id = ligne.effect.objet?.id;
-      return { target: { gear: { scope, uid } }, cible: { ...ligne.effect, label: ligne.label }, fiche: id ? resolveTrapping(id) : undefined };
+      return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: id ? resolveTrapping(id) : undefined };
     }
   }
   return null;
@@ -1320,6 +1321,10 @@ function cibleAEvaluer(s: Jeu, uid: string, cat: Catalogue): { target: Parameter
 /** Ce que lit le refus d'une Évaluation : le nom de la cible, la Détection déjà tentée et le jour de l'Évaluation
  *  manquée. */
 type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number };
+
+/** La cible d'Évaluation d'une ligne de butin : l'objet que son lot transfère, sinon son Effet d'origine, sous le nom de
+ *  la ligne. */
+export const cibleDeLaLigne = (g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label });
 
 /** Les jours qui restent, au jour `jour`, avant de retenter l'Évaluation manquée de `cible` (règle maison
  *  `marche-evaluation-delai-jours`) ; 0 : elle se retente. */
@@ -1364,9 +1369,16 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
       if (!bucket?.gear?.some((g) => g.uid === uid)) return {};
       const gear = bucket.gear.map((g) => {
         if (g.uid !== uid) return g;
+        const magic = g.magic || !!patch.magicKnown;
+        if (g.transfert) {
+          const [objet, ...contenu] = g.transfert.lot;
+          const revele = { ...objet, ...patch, ...avecDetecteur(objet) };
+          if (patch.identified) delete revele.suspectedQualities; // la vraie révélation dissipe les fausses certitudes
+          return { ...g, magic, transfert: { ...g.transfert, lot: [revele, ...contenu] } };
+        }
         const effect = { ...g.effect, ...patch, ...avecDetecteur(g.effect) };
         if (patch.identified) delete (effect as { identified?: boolean }).identified; // identifié = champ absent
-        return { ...g, magic: g.magic || !!patch.magicKnown, effect };
+        return { ...g, magic, effect };
       });
       return { [key]: { ...bucket, gear } } as PatchDeFlux;
     });
@@ -1385,6 +1397,10 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
   }));
 }
 
+/** L'objet `item` porte-t-il une aura que la Détection d'artefact sent : non identifié, ou magie déjà connue.
+ *  LDB 10 l.336 */
+export const porteUneAura = (item: Pick<ItemInstance, 'identified' | 'magicKnown'>): boolean => item.identified === false || !!item.magicKnown;
+
 /** Acquitte l'Évaluation (révèle `identified` + estimation, LDB 59 l.41) ou la Détection d'artefact
  *  (LDB 10 l.336). */
 function acquitterLEvaluation(get: Get, set: Set): void {
@@ -1396,8 +1412,8 @@ function acquitterLEvaluation(get: Get, set: Set): void {
     // porté, l'ajout est fondu dans `qualities` → on compte 1 règle (cas du butin du jeu).
     const line = pa.gear ? ligneDuButin(get(), pa.gear.scope, pa.gear.uid) : undefined;
     const item = pa.itemUid ? objetDUnMembre(get(), pa.itemUid)?.item : undefined;
-    const isMagic = line ? line.magic : !!item && (item.identified === false || !!item.magicKnown);
-    const rules = line ? (line.effect.qualities?.length ?? (line.effect.identified === false ? 1 : 0)) : 1;
+    const isMagic = line ? line.magic : !!item && porteUneAura(item);
+    const rules = line?.effect ? (line.effect.qualities?.length ?? (line.effect.identified === false ? 1 : 0)) : 1;
     const actor = garanti(nomEnVue(get(), pa.actorId), pa.actorId, 'détecteur de la Détection');
     if (!pa.success) {
       patchAppraiseTarget(get, set, pa, { detecteur: pa.actorId });

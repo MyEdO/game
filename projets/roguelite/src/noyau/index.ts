@@ -6,11 +6,11 @@
 export type {
   Combatant,
   CharKey,
-  DoctrineId,
   ConditionCondCtx,
   FlowDeScene,
   HealMode,
   IconId,
+  Id,
   InitialisationDuRecrute,
   ItemInstance,
   RNG,
@@ -53,7 +53,7 @@ export {
   type Money,
   type Prix,
 } from '../../../../src/noyau';
-export { deElide } from '../../../../src/i18n';
+export { deElide, t } from '../../../../src/i18n';
 export * from './heros';
 export * from './hameau';
 export * from './soins';
@@ -69,7 +69,7 @@ export {
   ouvrirLaPartieDuRoguelite,
   sauvegarderLaPartieDuRoguelite,
 } from './partie';
-export { drapeauDuBoss, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
+export { drapeauDuBoss, libelleDEspece, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
 export { redigerLEntree } from '../../../../src/hote/journal';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';

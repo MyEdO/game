@@ -96,7 +96,7 @@ function victoire() {
   banc.setState({ party: [hero, ally], battle: { ...bataille, combatants: [hero, ally, { ...enemy, dead: true }] } });
   expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
   const lignes = banc.getState().pendingVictory!.gear!;
-  expect(lignes.map((ligne) => ligne.effect.objet?.id)).toEqual(['dague', 'bouclier']);
+  expect(lignes.map((ligne) => ligne.effect!.objet?.id)).toEqual(['dague', 'bouclier']);
   expect(new Set(lignes.map((ligne) => ligne.uid)).size).toBe(2);
   return { banc, hero, ally, lignes };
 }
@@ -170,14 +170,14 @@ it('l’évaluation de victoire identifie la ligne encore offerte après l’att
   const geste = gesteDuVerbe(etat, { type: 'evaluerLObjet', args: options }, SANS_PISTE);
   Reflect.apply(etat.evaluerLObjet, undefined, geste.args);
   expect(banc.getState().pendingAppraise).toMatchObject({ gear: { scope: 'victoire', uid: lignes[1].uid }, itemName: lignes[1].label });
-  expect(banc.getState().pendingVictory!.gear![0].effect.identified).toBe(false);
+  expect(banc.getState().pendingVictory!.gear![0].effect!.identified).toBe(false);
 
   banc.getState().jetImposerLeResultat('evaluation', 1);
   expect(banc.getState().pendingAppraise).toMatchObject({ roll: 1, success: true });
   banc.getState().jetValider('evaluation');
   const [bouclier] = banc.getState().pendingVictory!.gear!;
   expect(bouclier.uid).toBe(lignes[1].uid);
-  expect(bouclier.effect.identified).toBeUndefined();
+  expect(bouclier.effect!.identified).toBeUndefined();
   const dague = banc.getState().party.find((h) => h.id === hero.id)!.items!.find((o) => o.trappingId === 'dague');
   expect(dague?.identified).toBe(false);
 });
@@ -248,7 +248,7 @@ it('en coop, le choix d’une plaie reste attaché au patient affiché', async (
 it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste périmé', async () => {
   const a = patient('A', ['jambeG', 'brasD']);
   const hote = ouvrirLeBanc({
-    desFixes: true, catalogue: composerLeJeu({ 'chirurgie-dr-cible': 5 }),
+    desFixes: true, catalogue: composerLeJeu({ regles: { 'chirurgie-dr-cible': 5 } }),
     etat: { party: [soignant(), a] },
   });
   const { invite, appliquer, refusRecus, destinatairesDesRefus } = await relierLesSalons(hote);

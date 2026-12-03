@@ -121,7 +121,8 @@ function renduDuRegistre(r) {
     // vide — un `''` accepterait silencieusement l'id vide chez les consommateurs.
     unionDecl =
       `\n/** Union GÉNÉRÉE des \`${r.idUnion.field}\` déclarés dans les defs — le typage réel des consommateurs. */\n` +
-      `export type ${r.idUnion.typeName} =\n${uniq.length ? `  | '${uniq.join(`'\n  | '`)}';\n` : '  | never;\n'}`;
+      `export type ${r.idUnion.typeName} =\n${uniq.length ? `  | '${uniq.join(`'\n  | '`)}';\n` : '  | never;\n'}` +
+      (r.idUnion.par ? declarationParChamp(r.idUnion, idsParChamp(r.dir, files, r.idUnion.field, r.idUnion.par.field)) : '');
   }
   // `dossier` se lit depuis le module écrit : relatif au registre, depuis la racine pour l'union à part.
   const entete = (dossier) =>
@@ -169,6 +170,31 @@ export function champsLitteraux(src, champ, def, cardinalite) {
 export function unionDesIds(dir, files, field) {
   const ids = files.flatMap((f) => champsLitteraux(readFileSync(join(dir, f), 'utf8'), field, join(dir, f), 'auMoinsUn'));
   return [...new Set(ids)].sort();
+}
+
+/**
+ * Les `field` littéraux des defs `files` de `dir`, rangés par la valeur littérale du champ `par` de leur entrée (option
+ * `idUnion.par`) : chaque entrée d'un def porte un `field` et un `par`, appariés dans l'ordre de la source ; deux comptes
+ * différents LÈVENT en nommant le def. Clés et ids triés, dédupliqués.
+ * @param {string} dir @param {string[]} files @param {string} field @param {string} par @returns {Record<string, string[]>}
+ */
+export function idsParChamp(dir, files, field, par) {
+  const table = new Map();
+  for (const f of files) {
+    const def = join(dir, f);
+    const src = readFileSync(def, 'utf8');
+    const ids = champsLitteraux(src, field, def, 'auMoinsUn');
+    const cles = champsLitteraux(src, par, def, 'auMoinsUn');
+    if (cles.length !== ids.length) throw new Error(`gen-registry: ${def} : ${ids.length} « ${field} » pour ${cles.length} « ${par} » — chaque entrée en porte un de chaque.`);
+    ids.forEach((id, i) => table.set(cles[i], new Set([...(table.get(cles[i]) ?? []), id])));
+  }
+  return Object.fromEntries([...table].sort(([a], [b]) => (a < b ? -1 : 1)).map(([cle, ids]) => [cle, [...ids].sort()]));
+}
+
+/** La déclaration du type `idUnion.par.typeName` : pour chaque valeur du champ `par`, l'union des ids qui la portent. */
+function declarationParChamp({ field, par }, table) {
+  const lignes = Object.entries(table).map(([cle, ids]) => `  ${cle}: '${ids.join(`' | '`)}';\n`).join('');
+  return `\n/** Les \`${field}\` déclarés dans les defs, par \`${par.field}\` de leur entrée (GÉNÉRÉ). */\nexport type ${par.typeName} = {\n${lignes}};\n`;
 }
 
 /**

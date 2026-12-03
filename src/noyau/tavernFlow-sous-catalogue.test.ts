@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { EffetDePot } from '../engine/sequenceVocab';
 import { t } from '../i18n';
@@ -62,7 +62,7 @@ describe('flux de taverne sous le catalogue de la partie', () => {
       return espece;
     });
     const catalogueDesProfils = (tirAdverse: number, tirAllie: number) => catalogueDeTest({
-      ...commun,
+      ...livreDe(commun),
       'species.json': especes,
       'creatures.json': [
         ...collectionDuCatalogue('creatures', commun),

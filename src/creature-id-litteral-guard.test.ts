@@ -11,14 +11,15 @@
  * référence d'un vivant (`livingRefSchema`, `defs-scenes/effets.ts`) :
  * `ref: { id, type: 'creature' }` (`givePossession`), le `ref: { id }` d'une possession, qui n'ouvre
  * jamais son objet (un `{ ref: … }` est un tirage ou une offre de Compétence), et l'adversaire de poursuite,
- * `{ id }` posé dans `foes:`. Dans une Condition `has`, `what` désigne le catalogue de `ref`.
+ * `{ id }` posé dans `foes:`. Dans une Condition `has`, `what` désigne le catalogue de `ref`. Le `ref: { id }` d'un
+ * littéral `genre: 'objet'` (`AchatDObjet`, `noyau/monde/planDuNiveau.ts`) se résout aux trappings (`findTrappingById`).
  * Exemptés au SITE (`fichier|ligne du site`) : les tests dont la réf MORTE est le SUJET (refus prouvé).
  */
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { avecAnalyse, typescript, type FichierSource } from '../scripts/guards/lib/dialecte.mjs';
 import { estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
-import { findCreatureById, findFicheDeVehicule, structures } from './data';
+import { findCreatureById, findFicheDeVehicule, findTrappingById, structures } from './data';
 
 /** Les réfs MORTES que leur test PROUVE (refus, repli signalé) — `fichier|ligne du site` (texte, espaces réduits). */
 const MORTES_PROUVEES = new Set<string>([
@@ -33,34 +34,53 @@ const creature = (id: string) => !!findCreatureById(id);
 /** Le `creatureId` d'un combattant : une créature, une coque ou un engin, ou l'id d'une STRUCTURE (objet inanimé). */
 const refDeCombattant = (id: string) => creature(id) || !!findFicheDeVehicule(id) || structures.some((st) => st.id === id);
 
-const REF_SANS_TYPE = /(?<!\{\s*)\bref:\s*\{\s*id:\s*'([^']*)'\s*\}/g;
+/** Un objet du catalogue des trappings. */
+const trapping = (id: string) => !!findTrappingById(id);
 
-/** Le parent syntaxique direct distingue une référence de Condition d’une référence de possession. */
-function refsSansType(fichier: FichierSource): RegExpMatchArray[] {
+const REF_SANS_TYPE = /(?<!\{\s*)\bref:\s*\{\s*id:\s*'([^']*)'\s*\}/g;
+/** Un porteur dont la forme change le catalogue de `ref` : une Condition `has`, un littéral `genre: 'objet'`. */
+const PORTEUR_RESOLVANT = /['"]has['"]|\bgenre:\s*['"]objet['"]/;
+
+type Resolveur = (id: string) => boolean;
+type RefLue = { m: RegExpMatchArray; resout: Resolveur };
+
+/**
+ * Le littéral porteur de `ref` choisit son catalogue : une Condition `has` sort du scan (`what` le nomme), un
+ * `genre: 'objet'` se résout aux trappings, tout autre porteur au résolveur du motif.
+ */
+function refsSansType(fichier: FichierSource, resout: Resolveur): RefLue[] {
   const refs = [...fichier.text.matchAll(REF_SANS_TYPE)];
-  if (!refs.length || !/['"]has['"]/.test(fichier.text)) return refs;
+  if (!refs.length || !PORTEUR_RESOLVANT.test(fichier.text)) return refs.map((m) => ({ m, resout }));
   return avecAnalyse(fichier, undefined, undefined, (source) => {
     const ts = typescript();
-    return refs.filter(({ index }) => {
-      if (index === undefined) return true;
+    const catalogue = (index: number | undefined): Resolveur | null => {
+      if (index === undefined) return resout;
       const ref = ts.getTokenAtPosition(source, index);
-      if (!ts.isIdentifier(ref) || ref.text !== 'ref' || ref.getStart(source) !== index) return true;
+      if (!ts.isIdentifier(ref) || ref.text !== 'ref' || ref.getStart(source) !== index) return resout;
       const propriete = ref.parent;
-      if (!propriete || !ts.isPropertyAssignment(propriete) || propriete.name !== ref) return true;
+      if (!propriete || !ts.isPropertyAssignment(propriete) || propriete.name !== ref) return resout;
       const porteur = propriete.parent;
-      if (!porteur || !ts.isObjectLiteralExpression(porteur) || porteur.properties.length !== 4) return true;
+      if (!porteur || !ts.isObjectLiteralExpression(porteur)) return resout;
       const champs = new Map(porteur.properties
         .filter(ts.isPropertyAssignment)
         .filter((p) => ts.isIdentifier(p.name))
         .map((p) => [p.name.getText(source), p.initializer]));
-      const kind = champs.get('kind');
-      return !(kind && ts.isStringLiteral(kind) && kind.text === 'has' && champs.has('who') && champs.has('what'));
+      const litteral = (champ: string) => {
+        const valeur = champs.get(champ);
+        return valeur && ts.isStringLiteral(valeur) ? valeur.text : undefined;
+      };
+      if (porteur.properties.length === 4 && litteral('kind') === 'has' && champs.has('who') && champs.has('what')) return null;
+      return litteral('genre') === 'objet' ? trapping : resout;
+    };
+    return refs.flatMap((m) => {
+      const c = catalogue(m.index);
+      return c ? [{ m, resout: c }] : [];
     });
   });
 }
 
 /** Chaque site et la famille qu'il admet : une créature, ou un combattant. */
-const MOTIFS: { re: RegExp; resout: (id: string) => boolean }[] = [
+const MOTIFS: { re: RegExp; resout: Resolveur }[] = [
   { re: /spawnEnemy\(\s*\{\s*ref:\s*'([^']*)'/g, resout: creature },
   { re: /\bref:\s*\{\s*id:\s*'([^']*)',\s*type:\s*'creature'/g, resout: creature },
   { re: REF_SANS_TYPE, resout: creature },
@@ -77,10 +97,10 @@ function sites(): { rel: string; ligne: number; id: string; resolu: boolean; mot
     if (!estSuiteVitest(rel) || rel === 'src/creature-id-litteral-guard.test.ts') continue;
     const lignes = src.split('\n');
     MOTIFS.forEach(({ re, resout }, motif) => {
-      const correspondances = re === REF_SANS_TYPE ? refsSansType(fichier) : src.matchAll(re);
-      for (const m of correspondances) {
+      const lues = re === REF_SANS_TYPE ? refsSansType(fichier, resout) : [...src.matchAll(re)].map((m) => ({ m, resout }));
+      for (const { m, resout: resoutLu } of lues) {
         const ligne = src.slice(0, m.index).split('\n').length;
-        out.push({ rel, ligne, id: m[1], resolu: resout(m[1]), motif, texte: lignes[ligne - 1].trim().replace(/\s+/g, ' ') });
+        out.push({ rel, ligne, id: m[1], resolu: resoutLu(m[1]), motif, texte: lignes[ligne - 1].trim().replace(/\s+/g, ' ') });
       }
     });
   }
@@ -103,9 +123,22 @@ describe('creature-id-litteral-guard (#1882)', () => {
       possession: { ...bete(), ref: { id: 'creature-introuvable' } },
       animal: { nature: 'bete', ref: { id: 'mule' } },
     };`;
-    expect(refsSansType({ rel: 'fixture.test.ts', text }).map((m) => [m[1], creature(m[1])])).toEqual([
+    expect(refsSansType({ rel: 'fixture.test.ts', text }, creature).map(({ m, resout }) => [m[1], resout(m[1])])).toEqual([
       ['creature-introuvable', false],
       ['mule', true],
+    ]);
+  });
+
+  it('MORSURE : la `ref` d’un achat d’objet se résout aux trappings, un objet inconnu reste une faute', () => {
+    const text = `const fixture = [
+      { genre: 'objet', ref: { id: 'objet-qui-n-existe-pas' } },
+      { genre: 'objet', ref: { id: 'plastron' }, cout: 0 },
+      { genre: 'heros', ref: { id: 'plastron' } },
+    ];`;
+    expect(refsSansType({ rel: 'fixture.test.ts', text }, creature).map(({ m, resout }) => [m[1], resout(m[1])])).toEqual([
+      ['objet-qui-n-existe-pas', false],
+      ['plastron', true],
+      ['plastron', false],
     ]);
   });
 

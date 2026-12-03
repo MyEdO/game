@@ -146,7 +146,7 @@ export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
   const porteurs = porteursDeLaCotisation(s, 'compagnie');
-  const monde = { worldMap: s.worldMap ?? null, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: s.compagnieDuGroupe, positionDuGroupe: positionDuGroupe(s) };
+  const monde = { worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: s.compagnieDuGroupe, positionDuGroupe: positionDuGroupe(s) };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }
 
@@ -267,7 +267,7 @@ export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number,
   return t('eff.paiementEnObjets', { item, n: nombre });
 }
 
-/** DRAINE le groupe pour une PERTE SCRIPTÉE (`giveMoney` négatif) — GLOUTON PLAFONNÉ, miroir de
+/** DRAINE le groupe pour une PERTE SCRIPTÉE (op `money` à `groupe`, négative) — GLOUTON PLAFONNÉ, miroir de
  *  `payFromGroup` mais jamais tout-ou-rien : une perte supérieure au total du groupe vide TOUTES les
  *  bourses (jusqu'à 0) au lieu d'être esquivée. Prend `min(cost, total)`, dans l'ORDRE du groupe. */
 export function drainGroup(get: Get, set: Set, cost: Money, portee?: PorteeDeCotisation): Record<string, Money> {
@@ -276,8 +276,8 @@ export function drainGroup(get: Get, set: Set, cost: Money, portee?: PorteeDeCot
 }
 
 /** MOUVEMENT de la BOURSE DU GROUPE de `brass` sous de cuivre, sans bénéficiaire unique : un gain se répartit
- *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée). Couture unique de l'Effet
- *  `giveMoney` et de l'op `money` à `groupe`. */
+ *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée). Couture unique de l'op `money` à
+ *  `groupe`. */
 export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, portee?: PorteeDeCotisation): Record<string, Money> {
   if (brass < 0) return drainGroup(get, set, fromBrass(-brass), portee);
   if (!(brass > 0)) return {};

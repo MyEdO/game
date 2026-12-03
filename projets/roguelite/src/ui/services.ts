@@ -135,7 +135,7 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
     const voie = voieLisible(c);
     return `<article class="carte-service recrue">${portraitDeHeros(c, 'affiche')}
       <div class="nom-propre grand gothique">${esc(c.c.label)}</div>
-      <div class="sous-titre">${esc(carriereDe(c))} · ${esc(J.nomDEspece(c.c.species))}</div>
+      <div class="sous-titre">${esc(carriereDe(c))} · ${esc(c.espece)}</div>
       ${r ? `<div class="role">${picto(icone(r.icone), 18)}${esc(r.nom)}</div>` : ''}<p class="effet">${esc(J.deviseDe(c.c.career))}</p>
       <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe({ nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id) })}>${esc(talent.label)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.c.wounds.max} Blessures</span></div>
       ${achat({ verbe: 'Engager', prix: fromBrass(0), partie: e, attrs: `data-a="recruter" data-i="${i}"` })}</article>`;

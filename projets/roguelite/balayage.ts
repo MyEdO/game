@@ -7,17 +7,14 @@
 // (Blessures infligées, État gagné par la cible, soutien d'un membre du groupe), par voie et niveau puis par sort.
 // Mode `paliers` : chaque rencontre de chaque destination contre le groupe complet attendu à son palier (`attendu`) :
 // un front, un tireur, un soigneur et un lanceur des carrières que le relais du palier ouvre, portés par le plan
-// conseillé au niveau attendu, équipés à la forge du palier (`equiper`), leur voie apprise (`apprendreLaVoie`).
+// conseillé au niveau attendu, son équipement acheté aux échoppes du palier, leur voie apprise (`apprendreLaVoie`).
 // Usage : npx tsx projets/roguelite/balayage.ts <graines> [destination]
 //         npx tsx projets/roguelite/balayage.ts paliers <graines> [destination]
 //         npx tsx projets/roguelite/balayage.ts sorts <graines> [essai,essai…]
 import {
   DESTINATIONS,
-  acheterUneArmure,
-  allure,
-  ARMURES_DE_LA_FORGE,
-  armuresEnVente,
-  suivreLePlan,
+  canalDAchat,
+  selectionDuRoguelite,
   type Destination,
   type IdBatiment,
   type Role,
@@ -34,23 +31,13 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
-import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
+import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, suivreLePlan, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   const v = voieDe(h.c.career, h.c);
   if (!v) return;
   acheter(e, h.c.id, { genre: 'talent', ref: { id: v.talent, spec: v.spec } });
-  for (const id of sortsProposes(h)) acheter(e, h.c.id, { genre: 'sort', id });
-}
-
-/** Le héros `h` revêt l'armure la plus lourde que la forge lui vend et qu'il accepte (`acheterUneArmure` refuse celle
- *  qui ôte des DR à ses Tests d'Incantation), sans jamais descendre sous celle qu'il porte (`allure`). */
-export function equiper(e: PartieDuRoguelite, h: Heros): void {
-  const portee = allure(h).armure?.poids;
-  for (const id of [...ARMURES_DE_LA_FORGE].reverse()) {
-    if (id === portee) return;
-    if (armuresEnVente(e, h).some((a) => a.id === id) && !acheterUneArmure(e, h.c.id, id)) return;
-  }
+  for (const id of sortsProposes(e.heros(h.c.id)!)) acheter(e, h.c.id, { genre: 'sort', id });
 }
 
 /** Ce qu'un groupe complet a atteint quand il part vers la destination de palier `palier` : le niveau de carrière que
@@ -68,12 +55,11 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
   for (const [b, palier] of Object.entries(cibles) as [IdBatiment, number][]) while (e.batiments[b] < palier) ameliorer(e, b);
   return ROLES_DU_GROUPE.map((role) => {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
-    const h = recrue(e, offertes[i % offertes.length]);
-    h.c.xp = 1e6;
-    while (suivreLePlan(e, h.c.id).achats.some((a) => a.genre === 'niveau'));
-    apprendreLaVoie(e, h);
-    equiper(e, h);
-    return h.c;
+    const { id } = recrue(e, offertes[i % offertes.length]).c;
+    e.heros(id)!.c.xp = 1e6;
+    suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));
+    apprendreLaVoie(e, e.heros(id)!);
+    return e.heros(id)!.c;
   });
 }
 
@@ -110,11 +96,12 @@ const profil = (id: string): Profil => PROFILS.find((p) => p.id === id)!;
 function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
   let h = recrue(e, p);
   while (dieu && dieuDe(h.c) !== dieu) h = recrue(e, p);
-  Object.assign(h.c, porterAuNiveau(h.c, niveau));
+  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId));
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
-  if (h.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) h.c.spells = [...new Set([...(h.c.spells ?? []), ...essais])];
-  return h;
+  const voie = e.heros(h.c.id)!;
+  if (voie.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
+  return voie;
 }
 
 /** Les lancers du lanceur `id` sur un combat, par sort : un sort réussi porte un effet s'il inflige des Blessures, si
@@ -151,7 +138,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.etat.forgerUnId))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, par);
         }

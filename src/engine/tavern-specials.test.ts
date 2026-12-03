@@ -1,7 +1,7 @@
 /** NADJ 16 l.82, l.105 */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import {
   difficulteDuJoueur, fastTavernGame, resolveTavernRound, specialsApplicables, type TavernSpecial,
@@ -50,7 +50,7 @@ describe('specialsApplicables — « si vous avez le Talent » (NADJ 16 l.82)', 
   it('résout le Talent conféré par un Trait dans le catalogue reçu', () => {
     const id = 'trait-prive-de-taverne';
     const catalogueAvecTrait = catalogueDeTest({
-      ...catalogue,
+      ...livreDe(catalogue),
       'traits.json': [{
         id, type: 'traits', label: 'Trait de la fixture',
         passive: [{ op: 'grantTalent', talent: { id: 'tireur-d-elite' } }],

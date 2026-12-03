@@ -47,6 +47,12 @@
         },
         {
           "files": [
+            "plans-de-carriere.json"
+          ],
+          "desc": "Plans de carrière d'archétype (valeur maison) : les Talents, Compétences et Caractéristiques visés, chacun à partir d'un niveau ; le plan par défaut d'une carrière porte son id"
+        },
+        {
+          "files": [
             "classes.json"
           ],
           "desc": "Classes (regroupements de carrières)"
@@ -191,6 +197,12 @@
             "maneuvers.json"
           ],
           "desc": "Manœuvres (attaques spéciales : morsure, souffle…)"
+        },
+        {
+          "files": [
+            "doctrines.json"
+          ],
+          "desc": "Doctrines tactiques de l’IA de combat (MAISON) : poids complets du cœur discrétionnaire et seuil de repli, désignées par `ref('doctrine')` (`Combatant.aiDoctrine`)"
         },
         {
           "files": [

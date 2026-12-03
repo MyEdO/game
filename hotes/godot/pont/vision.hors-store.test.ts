@@ -8,8 +8,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { corpsDe, drainer, enFocus, gestesDessines, erreurDe, mondeDe, suiteDe, table, type Reponse } from './pont.testkit';
-import { casesDesCiblesDe, clicDuCombattant, SANS_BORNE, type Suite, type VueDuPont } from './pont';
-import { projeter } from '../../../src/hote/projection';
+import { casesDesCiblesDe, clicDuCombattant, type Suite, type VueDuPont } from './pont';
+import { PROJECTION_SANS_BORNE, projeter } from '../../../src/hote/projection';
 import { TETE_DU_ROUND_SUIVANT } from '../../../src/hote/ecran';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { horlogeVirtuelle } from '../../../src/noyau/index';
@@ -244,7 +244,7 @@ describe('casesDesCibles — un couple monté partage sa case', () => {
     const pos = { ...chasseur, x: chasseur.x + 1 };
     const couple: Record<string, Partial<Combatant>> = { [cavalier]: { mountId: monture, pos }, [monture]: { riderId: cavalier, pos } };
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf('chasseur-de-test'), combatants: battle.combatants.map((c) => ({ ...c, ...couple[c.id] })) } });
-    const { combat } = projeter(etat(), 0, 0, SANS_BORNE);
+    const { combat } = projeter(etat(), 0, 0, PROJECTION_SANS_BORNE);
     expect(combat!.cibles.liste, 'témoin : le cavalier et sa monture sont des cibles').toEqual(expect.arrayContaining([cavalier, monture]));
     const cases = casesDesCiblesDe(etat(), combat);
     const caseDuCouple = [pos.x, pos.y, pos.z ?? 0];

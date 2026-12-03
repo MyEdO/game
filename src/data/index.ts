@@ -18,7 +18,6 @@ import {
   type TypeEntite,
 } from './schemas/grammaire/ref';
 import {
-  cleNichee,
   lireCleDEspace,
   retenuParFiltre,
   suivreLeChemin,
@@ -122,7 +121,7 @@ import {
   categorieDeLEntreeDeLEnjeu,
   estCategorieNommeeAPool,
   texteDeLEnjeu,
-  TROU_D_ENJEU,
+  interpolerLEnjeu,
   type CategorieNommeeAPool,
   type StakeDataset,
   type StakeKey,
@@ -149,6 +148,8 @@ import type * as defautsDeCompilationDef from './schemas/defs/defauts-de-compila
 import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
+import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
+import type * as doctrinesDef from './schemas/defs/doctrines';
 import type * as godsDef from './schemas/defs/gods';
 import type * as namesDef from './schemas/defs/names';
 import type * as breathTypesDef from './schemas/defs/breath-types';
@@ -257,6 +258,8 @@ import starsJson from './stars.json';
 import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
+import plansDeCarriereJson from './plans-de-carriere.json';
+import doctrinesJson from './doctrines.json';
 import namesJson from './names.json';
 import raceAppearanceJson from './raceAppearance.json';
 import gabaritsJson from './gabarits.json';
@@ -357,7 +360,7 @@ export const findActionById = (id: string): ActionDef | undefined => ACTIONS.fin
  *  pour ses trous. Un document n'en écrit que la clé (`catalogStakeSchema`, `grammaire/mecanique.ts`). Seule
  *  forme ouverte au MOTEUR — un littéral de texte au call-site n'y compile pas (arbitrage Z5 appliqué à la zone
  *  d'enjeu), les producteurs passent par la porte fail-closed `stakeRef`, sous ses signatures typées par famille
- *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`, `weatherStakeRef`). */
+ *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`). */
 export type { CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 
 /** ENJEU AUTHORÉ par un DOCUMENT DE CONTENU (Flow d'une scène/campagne), la sortie d'`authoredStakeSchema` —
@@ -536,12 +539,6 @@ export function activityStakeRef(activityId: string): CatalogStake {
   return stakeRef('activite', activityId);
 }
 
-/** Enjeu de MÉTÉO (Test de Résistance de traversée, `stakeRef`) : l'appelant n'appelle QUE si la
- *  condition déclare un Test (`weatherResistanceTest`). */
-export function weatherStakeRef(weatherId: string): CatalogStake {
-  return stakeRef('meteo', weatherId);
-}
-
 /** Enjeu d'une MODALE MONO (#1117 L1b, `stakeRef`) : le TYPE ferme l'id (`FlowStakeId`, généré) en
  *  PREMIER rideau, le throw est le second. `entryId` = la chanson chantée, le type de Test d'équipage.
  *  Sans `values`, l'enjeu a la forme qu'un document saisit (`catalogStakeSchema`) : un Effet en pose un
@@ -609,11 +606,7 @@ export function resolveStake(ref: StakeRef): ResolvedStake {
   if (!entry) {
     throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : aucune entrée d'enjeu — une surface qui LANCE dit ce qu'elle met en jeu`);
   }
-  const text = entry.text?.replace(TROU_D_ENJEU, (_m, name: string) => {
-    const v = ref.values?.[name];
-    if (v == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${name} »`);
-    return String(v);
-  });
+  const text = interpolerLEnjeu(ref, entry.text);
   return { ...(text ? { text } : {}), ...(entry.rule ? { rule: entry.rule } : {}) };
 }
 
@@ -621,6 +614,7 @@ export function resolveStake(ref: StakeRef): ResolvedStake {
  *  pregens, draft), le `label` ne sert qu'à l'affichage. */
 export type SpeciesData = EntreeDe<typeof speciesDef>;
 export type ClassData = EntreeDe<typeof classesDef>;
+export type DoctrineData = EntreeDe<typeof doctrinesDef>;
 export type CareerData = EntreeDe<typeof careersDef>;
 /** Un Niveau de Carrière, au type de son schéma (`schemas/defs/careerLevels.ts`). LDB 7 */
 export type CareerLevelData = EntreeDe<typeof careerLevelsDef>;
@@ -915,24 +909,8 @@ export type WeatherBrumeDef = NonNullable<WeatherFxDef['brume']>;
 /** Taille de navire MDG (catégorie dérivée de la LONGUEUR, tableau CARACTÉRISTIQUES DE BATEAU STANDARD,
  *  MDG 12 l.120-129 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
 export type ShipSize = 'minuscule' | 'tres-petite' | 'petite' | 'moyenne' | 'grande' | 'enorme' | 'monstrueuse';
-/** Palier de LONGUEUR d'un tarif d'installation (#277 : MSRC 12 l.54-135 tarife par TYPE de navire à
- *  longueurs explicites — barque 5 m et esquif 10 m tombent dans la MÊME `ShipSize` « minuscule » avec des
- *  tarifs DIFFÉRENTS, la Taille ne peut donc pas discriminer). `maxLengthM` = borne haute inclusive du
- *  palier (`null` = bande OUVERTE au-delà — le dernier élément du tableau, triés par longueur croissante) ;
- *  `value` = CO (coût), Enc (poids) ou jours (durée de pose) selon le champ porteur ; `maison` = réf nue du tarif au-delà de la
- *  dernière borne chiffrée par le livre porté sur la bande concernée. */
-export type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
-/** Coût / Poids d'INSTALLATION d'une Amélioration navale (MDG 12, lignes « Coût : / Poids : » de chaque
- *  Amélioration, l.195-364 ; MSRC 12 l.1-140) — VERBATIM structuré par paliers de LONGUEUR. `per: '5m'` =
- *  « par tranche de 5 m de Taille » (Blindage, Lissage) ; `per: 'unite'` = « par cabine » (Cabine de luxe) ;
- *  `'modele'` = ceux du modèle embarqué (Embarcation de bord). `weightEnc` absent = aucun poids (Lissage).
- *  Donnée consommée par le chantier construction/réparation navale (lot systèmes) — aucune valeur codée en
- *  dur. */
-export type InstallBareme = NavalInstall['installation'];
-/** Pose d'une Amélioration : barèmes d'installation, de poids et de durée, exigence de chantier (`install`). */
-export type NavalInstall = NonNullable<NavalTraitData['install']>;
 /** Trait naval ou Amélioration (`naval-traits.json`), keyé par id STABLE (`NavalTraitRef.id`). */
-export type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
+type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
 export const NAVAL_TRAITS = datasetDe<typeof navalTraitsDef>(navalTraitsJson);
 const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 /** Entrée du catalogue pour une réf par id STABLE (`NavalTraitRef.id`) — l'Indice vit dans `NavalTraitRef.value`,
@@ -967,12 +945,8 @@ export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 /** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
 export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
 export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
-/** Le dé du tableau PANNE DE VAPEUR, lu à l'appel. */
-export const steamBreakdownDie = (): DeDeTable => deDeTirageDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
-/** LOT 2 #422 : Navigation fluviale (MSRC 7) — pendant fluvial de `seaNavigation`, même patron
- *  d'export (référence LIVE au même fichier physique relu par `engine/riverNavigation.ts`). */
-export type RiverNavigationData = DatasetDe<typeof riverNavigationDef>;
+/** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
 
 /** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,
@@ -1192,6 +1166,14 @@ export const findPresetDePersonnageById = indexParId('presetsDePersonnage', pres
 export const locations: LocationData[] = datasetDe<typeof locationsDef>(locationsJson);
 /** Les factions du monde (`factions.json`, #5473). */
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
+/** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
+export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
+/** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
+export const plansDeCarriere: readonly PlanDeCarriere[] = datasetDe<typeof plansDeCarriereDef>(plansDeCarriereJson);
+/** Les doctrines tactiques de l'IA de combat (`doctrines.json`, #5599). */
+export const doctrines = datasetDe<typeof doctrinesDef>(doctrinesJson);
+/** La doctrine d'id `id`, lue au registre vivant ; `undefined` hors du catalogue. */
+export const findDoctrineById = indexParId('doctrines', doctrines);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1319,19 +1301,6 @@ export function psychologyLabel(id: string): PlayerText {
  *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
  *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
-const idsDesEtatsParLivre = memoParVersion('etats', () => {
-  const parLivre = new Map<string, Set<string>>();
-  for (const etat of etats) {
-    const livre = etat.source?.book;
-    if (!livre) continue;
-    const ids = parLivre.get(livre) ?? new Set<string>();
-    ids.add(etat.id);
-    parLivre.set(livre, ids);
-  }
-  return parLivre;
-});
-/** Identifiants des États dont la fiche cite ce livre, actualisés après une édition du catalogue. */
-export const idsDesEtatsDuLivre = (livre: string): ReadonlySet<string> | undefined => idsDesEtatsParLivre().get(livre);
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
  *  pregens, draft). Le libellé ne sert qu'à l'affichage. */
@@ -1644,15 +1613,7 @@ export function entreeDeCategorie(category: string, id: string): { id: string; l
   const entrees = suivreLeChemin(RACINES_VIVANTES[d.fichier], d.chemin) as readonly { id: string; label: string }[] | undefined;
   return entrees && indexParId(d.cle, entrees)(id);
 }
-/** CATÉGORIE CODEX de la collection nichée au bout de `suite` dans `fichier` (`[id].entries`, `tables.coque`) :
- *  celle dont le dataset porte l'espace `fichier#suite` (`DATASET_DE_L_ESPACE` → `DATASET_DE_LA_CATEGORIE`),
- *  tables générées depuis le `niche.categories` du def ; `undefined` pour une collection que le Codex n'expose pas. */
-export function categorieDeLaNiche(fichier: string, suite: string): string | undefined {
-  const espace = cleNichee(fichier, suite);
-  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace)) return undefined;
-  const { cle } = DATASET_DE_L_ESPACE[espace];
-  return Object.keys(DATASET_DE_LA_CATEGORIE).find((c) => DATASET_DE_LA_CATEGORIE[c].cle === cle);
-}
+export { categorieDeLaNiche } from './schemas/catalogue/libelles';
 /** Résout une entrée de dataset par (catégorie, `id`) — rendu/lookup des refs structurées. Une catégorie
  *  sans `case` se lit par la porte générique `entreeDeCategorie`. */
 export function findById(category: string, id: string): { label: string } | undefined {

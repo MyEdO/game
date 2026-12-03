@@ -514,7 +514,7 @@ La plupart des sorciers se contentent d'un seul familier, mais certains en crée
 
 Par défaut, on suppose que les familiers ont une apparence humanoïde. Si un sorcier souhaite en concevoir un qui s'en éloigne, le MJ doit envisager quelles capacités ou lacunes résultent de cette nouvelle forme.
 
-Un sorcier peut créer un serviteur plus utile en changeant sa forme, mais ceci sera plus difficile. Le tableau cidessous indique comment le NI devrait être modifié pour représenter des familiers de plus ou moins grande complexité. Cette liste n'est pas exhaustive, mais elle donne quelques idées au MJ sur la façon dont la création de familiers peut être plus ou moins facile.
+Un sorcier peut créer un serviteur plus utile en changeant sa forme, mais ceci sera plus difficile. Le tableau ci-dessous indique comment le NI devrait être modifié pour représenter des familiers de plus ou moins grande complexité. Cette liste n'est pas exhaustive, mais elle donne quelques idées au MJ sur la façon dont la création de familiers peut être plus ou moins facile.
 
 
 # TRAITS DE FAMILIER
@@ -753,7 +753,7 @@ On dit qu'il existe des versions de ce rituel pour d'autres sortes d'esprits : l
 
 **PX d'apprentissage :** 400
 
-**Composants :** Aucun, mais vous aurez besoin d'un cœurde-pierre (voir page 179) et de matière organique.
+**Composants :** Aucun, mais vous aurez besoin d'un cœur-de-pierre (voir page 179) et de matière organique.
 
 **Conditions :** Saturation Élevée, Extrême ou Corrompue, un Appui arcanique ou une Tempête de Magie.
 

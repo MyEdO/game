@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
-import { addCondition, combatTestPenalty, meleeAttackerBonus, cannotDefend } from './conditions';
+import { addCondition, combatTestPenalty, meleeAttackerBonus, cannotDefend, poserEtatAAuteur } from './conditions';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, resolveOpposed, reverseRoll } from './tests';
 import { bonus, maxWounds } from './characteristics';
@@ -266,10 +266,10 @@ describe('États en combat (LDB 16)', () => {
   });
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = blessuresSurLeProfil({ name: 'x', conditions: [], characteristics: { endurance: 30 }, skills: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
-    addCondition(c, 'empoisonne', 2);
+    poserEtatAAuteur(c, 'empoisonne', 2, null);
     endOfRound(c, desDuTest, idsDeTest);
-    // Dégâts de poison désormais data-driven (etats.json + fireConditionEffects, cf. state/etat-perround.test) :
-    // endOfRound ne les applique plus → PB inchangés ici.
+    // Dégâts de poison portés par la donnée (etats.json + fireConditionEffects, cf. state/etat-perround.test) :
+    // endOfRound ne les applique pas → PB inchangés ici.
     expect(c.wounds.current).toBe(10);
   });
   it('En Flammes : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {sum})', () => {
@@ -280,8 +280,8 @@ describe('États en combat (LDB 16)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(20),
     }) as unknown as Combatant;
-    addCondition(c, 'en-flammes', 3);
-    endOfRound(c, deFixe(4), idsDeTest); // dégâts de feu désormais data-driven (cf. state/etat-perround.test)
+    poserEtatAAuteur(c, 'en-flammes', 3, null);
+    endOfRound(c, deFixe(4), idsDeTest); // dégâts de feu portés par la donnée (cf. state/etat-perround.test)
     expect(c.wounds.current).toBe(20); // endOfRound seul : aucun dégât de feu
   });
   it('Sonné : endOfRound NE touche plus le Sonné — Test de Résistance migré en DONNÉES (l.125-127)', () => {
@@ -339,6 +339,7 @@ import {
   isArcaneSpell,
   knowsCastingSkill,
   resolveCasting,
+  entreeDIncantation,
   resolveMagicMissile,
   resolveFocus,
   castTestTalentDR,
@@ -786,7 +787,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 95 }); // aucune compétence Langue
     const res = resolveCasting(c, FLECHETTE, makeRNG(1));
     expect(res.cast).toBe(false);
-    expect(texteDe(res.log)).toContain('ne maîtrise pas');
+    expect(entreeDIncantation(c, { ...FLECHETTE, id: 'flechette' }, res, false)).toMatchObject({ sorte: 'incantation', issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } });
   });
   it('Talents liés au Test (LDB 10 l.19) : +1 DR par acquisition sur Test d’incantation RÉUSSI (Diction instinctive)', () => {
     const skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }];
@@ -857,7 +858,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
     const res = resolveCasting(c, FLECHETTE, makeRNG(1));
-    expect(texteDe(res.log)).not.toContain('ne maîtrise pas'); // le Test se fait sur Int seule
+    expect(['echec', 'sousLeNi', 'lance']).toContain(entreeDIncantation(c, { ...FLECHETTE, id: 'flechette' }, res, false).issue.id); // le Test se fait sur Int seule
   });
 });
 

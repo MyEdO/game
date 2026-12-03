@@ -107,7 +107,7 @@ D'autres encore sont des marines privées sous le commandement de barons du crim
 
 ### **Carrières de pirates**
 
-Les pirates sont tous très différents, mais la plupart ont au moins un niveau dans une Carrière de Riverain. Beaucoup sont des bateliers ou gens du fleuve, et certains se tournent vers la piraterie pour compléter les revenus de leurs activités plus légitimes. Beaucoup d'entre eux, mais pas autant qu'on le croit généralement, sont des naufrageurs ou des marins, et quelquesuns sont d'anciens patrouilleurs fluviaux. Certains des chefs pirates les plus corrompus recrutent même des mutants et des hommes-bêtes, bien qu'ils ne soient pas nécessairement euxmêmes des adeptes du Chaos.
+Les pirates sont tous très différents, mais la plupart ont au moins un niveau dans une Carrière de Riverain. Beaucoup sont des bateliers ou gens du fleuve, et certains se tournent vers la piraterie pour compléter les revenus de leurs activités plus légitimes. Beaucoup d'entre eux, mais pas autant qu'on le croit généralement, sont des naufrageurs ou des marins, et quelques-uns sont d'anciens patrouilleurs fluviaux. Certains des chefs pirates les plus corrompus recrutent même des mutants et des hommes-bêtes, bien qu'ils ne soient pas nécessairement eux-mêmes des adeptes du Chaos.
 
 #### **Boris Landsmaan**
 

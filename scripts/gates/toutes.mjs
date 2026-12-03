@@ -628,9 +628,9 @@ export const ECRIT_LU = {
         'la page du roguelite et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
         '`roguelite:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
-    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json']),
+    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
-      'vite (projets/roguelite/construire.mjs, #4929, #5010) empaquette la façade du noyau du roguelite et son interface, ' +
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/roguelite/construire.mjs, #4929, #5010, #5582) empaquette la façade du noyau du roguelite et son interface, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/roguelite/ (`ecritFerme`)',
   },
   'roguelite:recette': {
@@ -647,6 +647,17 @@ export const ECRIT_LU = {
       'les captures vont sous dist/roguelite-recette/, que git ignore et qu’aucune gate ne lit. Il LIT aussi ' +
       'dist/roguelite/, absent d’un checkout propre : c’est l’`ecritFerme` de `roguelite:construire`, qui le précède ' +
       'dans le job `roguelite-recette` de ci.yml, une SÉRIE',
+  },
+  'chroniques:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/chroniques/':
+        'la page d’observation du projet chroniques et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['chroniques'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/chroniques/construire.mjs, #5582, #5584) empaquette la façade du noyau du projet chroniques (`partie.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/chroniques/ (`ecritFerme`)',
   },
   'personnage-3d:tests': {
     ecrit: [],
@@ -772,7 +783,10 @@ export const ECRIT_LU = {
         'IMPORTE la réparation des schémas de progression (#5362), dont l’unique `writeFileSync` vit dans `main()`, ' +
         'derrière sa porte `import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-schemas-de-progression.mjs) — ' +
         'le banc n’appelle que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur ' +
-        'un livre forgé en mémoire',
+        'un livre forgé en mémoire ; `reparer-typographie.test.mjs` IMPORTE la réparation typographique (#5526), dont ' +
+        'les `writeFileSync` vivent dans `main()`, derrière sa porte `import.meta.main` ET `--apply` (`main` de ' +
+        'scripts/raw/reparer-typographie.mjs) — le banc n’appelle que ses fonctions PURES et `refusDe` sur une racine ' +
+        'JETABLE d’os.tmpdir()',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',

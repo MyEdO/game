@@ -40,6 +40,7 @@ import {
   porteurEnVue,
   voyageEnVue,
   carteEnVue,
+  mondeEnVue,
   recitEnVue,
   reposEnVue,
   marchandEnVue,
@@ -57,6 +58,7 @@ import {
   type AreteDessinee,
   type Scene,
   type CarteEnVue,
+  type PlanMisEnPage,
   type Catalogue,
   type DayPhaseId,
   type ImperialDate,
@@ -178,6 +180,9 @@ export interface BornesDeLaProjection {
   entites: number;
 }
 
+/** Les bornes d'une projection qui porte tout : celle d'un hôte qui ne pagine rien. */
+export const PROJECTION_SANS_BORNE: BornesDeLaProjection = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
+
 /**
  * @contrat Vue
  * L'étape de cascade que la fenêtre rend.
@@ -199,7 +204,7 @@ export interface EtapeProjetee {
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et
  *  `entites` sont bornées (`BornesDeLaProjection`), le reste compté ; `jets`, `exploration.heros`, `voyage`, `carte`,
- *  `recit`, `repos`, `marchand`, `marche`, `site`, `interlude` et `conversation` ne le sont pas, la donnée de la fenêtre,
+ *  `monde`, `recit`, `repos`, `marchand`, `marche`, `site`, `interlude` et `conversation` ne le sont pas, la donnée de la fenêtre,
  *  du groupe, de la carte, du trajet, de l'échoppe, du marché, du site, de l'interlude ou du dialogue les borne. */
 export interface Projection {
   pas: number;
@@ -211,6 +216,8 @@ export interface Projection {
   voyage: VoyageEnVue | null;
   /** La carte du monde qui tient la main (`carteEnVue`), `null` sans elle. */
   carte: CarteEnVue | null;
+  /** Le plan mis en page de la carte de la partie, hors de toute fenêtre (`mondeEnVue`), `null` sans carte. */
+  monde: PlanMisEnPage | null;
   /** Le récit du trajet qui tient la main (`recitEnVue`), `null` sans lui. */
   recit: RecitEnVue | null;
   /** La nuit à régler (`reposEnVue`), `null` hors du repos. */
@@ -497,6 +504,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     temps: { date: toDate(etat.gameTime), moment: { id: moment.id, nom: moment.label } },
     voyage: voyageEnVue(etat, cat),
     carte: carteEnVue(etat),
+    monde: mondeEnVue(etat),
     recit: recitEnVue(etat, cat),
     repos: reposEnVue(etat),
     marchand: marchandEnVue(etat, cat),

@@ -497,6 +497,24 @@ export function enrolledEntityIds(scene: Scene): Set<string> {
   return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId.id)));
 }
 
+/** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
+ *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
+ *  (`victoryCondition.targetId`) cet objectif. PURE. MyEdO/game#5632 */
+export function sansLesEntites(scene: Scene, ids: ReadonlySet<string>): Scene {
+  const encounters = scene.encounters.map((e) => {
+    const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
+    if (members.length === (e.members ?? []).length) return e;
+    const { victoryCondition, ...rencontre } = e;
+    const cible = victoryCondition?.type === 'woundsThreshold' ? victoryCondition.targetId : undefined;
+    return {
+      ...rencontre,
+      ...(victoryCondition && !(cible && ids.has(cible.id)) ? { victoryCondition } : {}),
+      members: members.map((m) => (m.ridesEntityId && ids.has(m.ridesEntityId.id) ? { ...m, ridesEntityId: undefined } : m)),
+    };
+  });
+  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)), encounters };
+}
+
 /** Position du `heroStart` de la scène (départ par défaut du groupe), ou `null` si absent. */
 export function startOf(scene: Scene): Pt | null {
   const e = scene.entities.find((e) => e.kind === 'heroStart');

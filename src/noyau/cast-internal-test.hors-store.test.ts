@@ -1,5 +1,4 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCastCascade } from './combatFlow'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
@@ -38,7 +37,6 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     const W = b.combatants.find((c) => c.kind === 'heros' && c.label === 'W')!;
     const A = b.combatants.find((c) => c.kind === 'heros' && c.label === 'A')!;
     const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
-    enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     W.pos = { x: 10, y: 10 }; A.pos = { x: 11, y: 10 }; E.pos = { x: 12, y: 10 };
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
@@ -51,7 +49,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     banc.setState({
       pendingCast: {
         casterId: W.id, targetId: target.id, spellId: 'chute', missile: false,
-        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') },
+        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, W);

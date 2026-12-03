@@ -5,13 +5,14 @@
  * refusée en combat et chez un invité, dont le stockage reste intact ; réglée en partie, elle recompose son catalogue.
  * Un stockage absent ou qui lève ne casse aucun geste : les règles restent pour la session.
  */
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, reglesDuStockage, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
 import { composerLeJeu } from './catalogue';
+import { GROUPE_A_MODIFIER, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
 import { OPTIONAL_RULES, type OptionalRule } from '../engine/policy';
 import { initialNet, reglesMaisonMutables, type Jeu, type JeuDuNoyau } from '../noyau/index';
 import { ouvrirLeBanc, partieDuBanc } from '../noyau/banc.testkit';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 
@@ -31,7 +32,7 @@ const CHEZ_L_INVITE: Verrou = { battle: null, net: { ...initialNet(), mode: 'inv
 
 /** Une partie ouverte au verrou `verrou`, son catalogue tenu en valeur et remplacé par `recomposer`. */
 function partieAuVerrou(verrou: Verrou): PartieReglee & { catalogue: () => Catalogue } {
-  let catalogue = composerLeJeu({});
+  let catalogue = composerLeJeu({ regles: {} });
   return {
     etat: () => ({ ...verrou, catalogue }) as unknown as JeuDuNoyau,
     recomposer: (c) => { catalogue = c; },
@@ -56,7 +57,7 @@ describe('les règles maison d’un stockage', () => {
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: !FLAG.default, [REGLE_INCONNUE]: true }));
     expect(reglesDuStockage(s)).toEqual({ [FLAG.id]: !FLAG.default });
     expect(persiste(s)).toEqual({ [FLAG.id]: !FLAG.default });
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [] });
+    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {} });
     expect(prendreLeTemoinDesReglesMaison(s), 'le témoin se consomme une fois').toBeNull();
   });
 
@@ -65,7 +66,7 @@ describe('les règles maison d’un stockage', () => {
     s.setItem(CLE, JSON.stringify({ [REGLE_INCONNUE]: true }));
     reglesDuStockage(s);
     reglesDuStockage(s);
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [] });
+    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {} });
   });
 
   it('deux lectures qui élaguent des règles différentes avant la prise : le témoin les CUMULE', () => {
@@ -74,7 +75,7 @@ describe('les règles maison d’un stockage', () => {
     reglesDuStockage(s);
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: 'oui' }));
     reglesDuStockage(s);
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE, FLAG.id], etats: [], groupes: [] });
+    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE, FLAG.id], etats: [], groupes: [], entrees: {} });
   });
 
   it('un magasin conforme, `param` à sa borne `max` compris : tout est rendu, sans témoin (#2404)', () => {
@@ -95,7 +96,7 @@ describe('les règles maison d’un stockage', () => {
       s.setItem(CLE, JSON.stringify(magasin));
       expect(valeurs(reglesDuStockage(s)), JSON.stringify(magasin)).toEqual(attendu);
       expect(Object.keys(persiste(s) as object), JSON.stringify(magasin)).not.toContain(retiree);
-      expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [retiree], etats: [], groupes: [] });
+      expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [retiree], etats: [], groupes: [], entrees: {} });
     }
   });
 
@@ -136,6 +137,21 @@ describe('le réglage d’une règle maison sous le verrou de la partie ouverte'
     expect(remettreUneRegleMaison(s, reglees!, partie, FLAG.id)).toEqual({});
     expect(regle(FLAG.id, banc.getState().catalogue)).toBe(FLAG.default);
     expect(persiste(s)).toEqual({});
+  });
+
+  describe('sous une composition à modifications', () => {
+    afterEach(remettreLaBibliotheque);
+
+    it('la règle réglée en partie recompose son catalogue, les modifications de la partie gardées', () => {
+      poserLeGroupeAModifier();
+      const banc = ouvrirLeBanc();
+      banc.recomposer(composerLeJeu({ regles: {}, modifications: renommerLeGroupe('Groupe renommé') }));
+      const ouvert = banc.getState().catalogue;
+      reglerUneRegleMaison(stockageEnMemoire(), {}, partieDuBanc(banc), FLAG.id, !FLAG.default);
+      const recompose = banc.getState().catalogue;
+      expect(recompose, 'le catalogue de la partie est recomposé').not.toBe(ouvert);
+      expect([regle(FLAG.id, recompose), entreeDe('weaponGroups', GROUPE_A_MODIFIER, recompose)?.label]).toEqual([!FLAG.default, 'Groupe renommé']);
+    });
   });
 
   it('en combat : le réglage et la remise au défaut sont REFUSÉS, ni le catalogue ni le stockage ne changent', () => {

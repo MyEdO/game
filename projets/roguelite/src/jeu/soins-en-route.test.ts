@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { addCondition, COND } from '../../../../src/engine/conditions';
+import { COND, poserEtatAAuteur } from '../../../../src/engine/conditions';
 import { HEAL_SKILL } from '../../../../src/noyau';
 import { poserLesReglesDuRoguelite, soignerUnCompagnon } from '../noyau';
 import {
@@ -108,7 +108,7 @@ describe('la Guérison entre deux salles', () => {
     medecin.c.wounds.current = 2;
     expect(soignerEnRoute(e, medecin.c.id, medecin.c.id)).toBe('Le soigneur soigne un autre héros.');
     medecin.c.wounds.current = medecin.c.wounds.max;
-    addCondition(medecin.c, COND.inconscient);
+    poserEtatAAuteur(medecin.c, COND.inconscient, 1, null);
     expect(soignerEnRoute(e, medecin.c.id, soldat.c.id)).toBe('Hors de combat.');
     expect(du(e, 'soldat').c.wounds.current).toBe(2);
   });

@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { addCondition, COND } from '../engine/conditions';
+import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, Weapon } from '../engine/types';
 import { findTrappingById, findCreatureById } from '../data';
@@ -73,7 +73,7 @@ describe.each([
 
   it('un allié adjacent Inconscient, ou mort : perdues', () => {
     const inconscient = voisin('inconscient', camp(), 6, 5);
-    addCondition(inconscient, COND.inconscient);
+    poserEtatAAuteur(inconscient, COND.inconscient, 1, null);
     const mort = { ...voisin('mort', camp(), 4, 5), dead: true };
     const q = qualitesTirees(tireur(), [inconscient, mort]);
     expect(q.filter((id) => PERDUES.includes(id))).toEqual([]);
@@ -89,7 +89,7 @@ describe.each([
   });
 });
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 13 l.193', () => {
   it('le héros seul vise au jezaïl : la note nomme Pointue et Précise', () => {

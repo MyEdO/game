@@ -1,5 +1,4 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
@@ -11,7 +10,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +54,7 @@ function freezeHeroCast(H: Combatant, E: Combatant) {
     pendingCounterspell: null,
     pendingCast: {
       casterId: H.id, targetId: E.id, spellId: 'flechette', missile: true,
-      result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('Sort lancé') },
+      result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false },
     },
   } as unknown as Partial<Jeu>);
   E.dispelledThisRound = undefined;
@@ -77,7 +75,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     expect(pcs!.participants.map((p) => p.id)).toEqual([E.id]);
     expect(pcs!.participants[0].interactive, 'rangée du MJ : choix, influences, dé fixé').toBe(true);
     expect(pcs!.participants[0].result, 'rien n’est roulé avant que le MJ ne le décide').toBeNull();
-    expect(texteDe(banc.getState().pendingCast!.result!.log), 'aucun Contre-sort en fait accompli').not.toContain('Contre-sort');
+    expect(banc.getState().pendingCast!.result!.slPropre, 'aucun Contre-sort en fait accompli').toBeUndefined();
     expect(E.dispelledThisRound, 'l’essai du Round n’est pas consommé sans jet').toBeFalsy();
     // Fenêtre PARTAGÉE : l'étape `cast` bascule en groupe (le MJ voit la modale du lanceur héros).
     const step = banc.getState().pendingCascade?.participants.find((s) => s.jet === 'incantation');
@@ -145,7 +143,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     const h2 = { ...w2, id: 'h2', pos: { x: 10, y: 11 }, kind: 'heros' } as unknown as Combatant;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, h2], order: [...b.order, h2.id] } });
     net({ mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [h2.id]: 1 }, slots: [0, 1, 0, 0] } as Partial<Jeu['net']>);
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, E, H).map((c) => c.id))
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, E, H, banc.getState().catalogue).map((c) => c.id))
       .toEqual(expect.arrayContaining([H.id, h2.id]));
     castSpell(banc.getState, banc.setState, E, H, 'carreau'); // lanceur IA : jet figé + aiguillage
     const pcs = banc.getState().pendingCounterspell;

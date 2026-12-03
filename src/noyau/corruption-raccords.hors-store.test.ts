@@ -43,7 +43,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
   }
 
   function reprendreLaCorruption(c: Combatant) {
-    const contexte = porterOpsCtx({ idNeuf: idsDeTest, rng: battleRng() });
+    const contexte = porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
     const repris = ctxRepris(banc.getState, banc.setState, structuredClone(contexte))!;
     return applyOps(c, [{ op: 'corruptionExposure', level: 'mineure' }, { op: 'corruption', amount: 1 }], repris);
   }
@@ -78,7 +78,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     expect(membre.traits?.map((t) => t.id)).toContain('corruption');
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: membre.id }]);
     expect(reprendreLaCorruption(membre).map((e) => texteDe(e))).toEqual([]);
-    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { idNeuf: idsDeTest, rng: battleRng() }).map((e) => texteDe(e))).toEqual([]);
+    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: battleRng() }).map((e) => texteDe(e))).toEqual([]);
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().corruptionQueue).toEqual([]);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.kind === 'mutationNature') ?? false).toBe(false);

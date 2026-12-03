@@ -5,7 +5,7 @@
  * (`./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
-import type { CharKey } from './noyau';
+import { suivreLePlan, type CharKey } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
@@ -21,6 +21,7 @@ import {
   recitEnCarton,
   recommencerEnCarton,
   reglagesEnCarton,
+  routeDeLaSalle,
   VIGNETTE_DE_SALLE,
   type ChoixDeSalle,
 } from './ui/lieux';
@@ -65,19 +66,26 @@ function agir(f: () => string | null | void) {
   toast(err || etat.journal.slice(0, fin < 0 ? undefined : fin).reverse().join(' ') || null);
 }
 
+/** La salle courante, lue avant qu'elle se joue : l'action ou le combat peut ramener le groupe au hameau. */
+function salleCourante() {
+  const x = etat.expedition!;
+  return { type: x.salles[x.index].type, route: routeDeLaSalle(etat), destination: x.destination };
+}
+
+/** Le carton du `recit` de la `salle` : sa route, dite franchie quand le récit l'a franchie. */
+const recitDeLaSalle = (recit: J.RecitDeSalle, { type, route, destination }: ReturnType<typeof salleCourante>): Recit =>
+  ({ type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: recit.franchie ? `${route} franchie` : route, destination });
+
 /** Joue l'action choisie dans la salle ouverte (`J.agirDansLaSalle`) et raconte son récit en carton ; son refus, en
  *  toast. La salle, sa route et son rang se lisent avant l'action, qui peut ramener le groupe au hameau. Le combat
  *  qu'une épreuve ratée déclenche se livre ensuite, par « Combattre » au carton (`avancer`). */
 function raconterLAction(action: J.ActionDeSalle, herosId?: string) {
-  const x = etat.expedition!;
-  const type = x.salles[x.index].type;
-  const destination = x.destination;
-  const route = `${J.destinationCourante(etat)!.nom} · salle ${x.index + 1} sur ${x.salles.length}`;
+  const salle = salleCourante();
   const r = J.agirDansLaSalle(etat, action, herosId);
   if (typeof r === 'string') return toast(r);
   choixDAction = null;
   sauver(etat);
-  derniereSalle = { type: 'recit', recit: r, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: J.salleAChoisir(etat) || r.combatAVenir ? route : `${route} franchie`, destination };
+  derniereSalle = recitDeLaSalle(r, salle);
   ouvert = derniereSalle;
   rendre();
 }
@@ -154,9 +162,11 @@ function demarrer(): void {
         return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${r.fois > 1 ? 's' : ''} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
       }
       case 'plan': return agir(() => {
-        const r = J.suivreLePlan(etat, id);
+        const h = etat.roster.find((x) => x.c.id === id);
+        if (!h) return 'Héros introuvable.';
+        const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
         const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
-        return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refus ?? ''].filter(Boolean).join(' ');
+        return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', r.refus ?? ''].filter(Boolean).join(' ');
       });
       case 'sort': return agir(() => J.acheter(etat, id, { genre: 'sort', id: k! }));
       case 'niveau': return agir(() => J.acheter(etat, id, { genre: 'niveau' }));
@@ -199,21 +209,18 @@ function demarrer(): void {
         panneau = null;
         ouvert = null;
         choixDAction = null;
-        const x = etat.expedition;
-        const destination = x.destination;
-        const type = x.salles[x.index].type;
-        const surTitre = `${J.destinationCourante(etat)!.nom} · salle ${x.index + 1} sur ${x.salles.length} franchie`;
+        const salle = salleCourante();
         const recit = J.avancer(etat);
         sauver(etat);
         if (!recit) return rendre();
-        derniereSalle = { type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre, destination };
+        derniereSalle = recitDeLaSalle(recit, salle);
         const montrer = () => { ouvert = derniereSalle; rendre(); };
         if (!recit.combat) return montrer();
         rendre();
         // Une victoire se clôt à son issue, qui dit le butin ; une mort, une déroute, une retraite ou le maître vaincu se
         // racontent ensuite au carton.
         const raconter = !!recit.fin || recit.lignes.length > 1;
-        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, destination);
+        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, salle.destination);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;

@@ -3,7 +3,7 @@
  * jamais muté ; ce qui change en jeu (entités retirées, ajoutées ou changées, portes/structures/tuiles) est un DELTA
  * capturé au départ d'une scène et réappliqué au clone frais lors du revisit.
  */
-import type { Scene, SceneEntity } from './scene';
+import { sansLesEntites, type Scene, type SceneEntity } from './scene';
 import { pruneSeatAssignments, type SeatAssignments } from './seating';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 
@@ -59,7 +59,7 @@ export function captureMutation(current: Scene, authored: Scene): SceneMutation 
   };
 }
 
-/** Superpose une mutation sur une scène FRAÎCHEMENT clonée (filtre les entités retirées, remplace ou ajoute les
+/** Superpose une mutation sur une scène FRAÎCHEMENT clonée (retire les entités retirées, `sansLesEntites`, remplace ou ajoute les
  *  entités changées, fusionne les flags delta). PUR (nouvelle Scène).
  *
  *  `partySize` FOURNIE = l'assise superposée est ÉLAGUÉE dans la foulée (`pruneSeatAssignments`) :
@@ -71,11 +71,12 @@ export function captureMutation(current: Scene, authored: Scene): SceneMutation 
 export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined, partySize?: number): Scene {
   if (!mutation && partySize === undefined) return cloned;
   const changees = new Map((mutation?.entitesChangees ?? []).map((e) => [e.id, structuredClone(e)]));
-  const gardees = mutation ? cloned.entities.filter((e) => !mutation.removedEntityIds.includes(e.id)).map((e) => changees.get(e.id) ?? e) : cloned.entities;
+  const sans = mutation ? sansLesEntites(cloned, new Set(mutation.removedEntityIds)) : cloned;
+  const gardees = sans.entities.map((e) => changees.get(e.id) ?? e);
   const ajoutees = [...changees.values()].filter((e) => !cloned.entities.some((x) => x.id === e.id));
   const entities = [...gardees, ...ajoutees];
   const flags = mutation ? { ...cloned.flags, ...mutation.flags } : cloned.flags;
   const assise = mutation?.seatAssignments === undefined ? {} : { seatAssignments: mutation.seatAssignments };
-  const out: Scene = { ...cloned, entities, flags, ...assise };
+  const out: Scene = { ...sans, entities, flags, ...assise };
   return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize) };
 }

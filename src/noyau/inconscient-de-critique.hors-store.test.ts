@@ -10,7 +10,7 @@ import { finalizeBattle } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { addCondition, removeCondition, stacks, tickDeath, COND } from '../engine/conditions';
+import { removeCondition, stacks, tickDeath, COND, poserEtatAAuteur } from '../engine/conditions';
 import { suffocationTick } from '../engine/suffocation';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { testScene } from '../scenes/test-fixture';
@@ -74,7 +74,7 @@ describe('Inconscient d’une Critique (LDB 18 l.53)', () => {
 
   it('un KO à 0 Blessure, puis une Critique : l’État reste celui du KO, que rien ne verrouille', () => {
     const id = enCombat();
-    addCondition(auCombat(id), COND.inconscient);
+    poserEtatAAuteur(auCombat(id), COND.inconscient, 1, null);
     jouer([INCONSCIENT_DE_CRITIQUE]);
     clore();
     const h = auGroupe(id);

@@ -14,9 +14,9 @@ import {
   type FluxDEpreuve,
   type Designation,
   type QualiteDeRepos,
-  type DoctrineId,
   type HealMode,
   type IconId,
+  type Id,
   TAILLE_DU_GROUPE,
 } from '../noyau';
 
@@ -139,7 +139,7 @@ export const RANG_DU_ROLE: Record<Role, Rang> = { front: 'devant', eclaireur: 'd
  *  le noyau déduit du héros. `meute` (une bête), `horde` (un esprit absent), `embuscade` (la charge d'un embusqué) et
  *  `standard` (le défaut neutre) ne décrivent pas un aventurier ; `artillerie`, que le noyau déduit d'un lanceur, double
  *  `tirailleurs` pour un héros. */
-export const CONSIGNES: readonly { doctrine: DoctrineId | null; nom: string; bulle: string }[] = [
+export const CONSIGNES: readonly { doctrine: Id<'doctrine'> | null; nom: string; bulle: string }[] = [
   { doctrine: null, nom: 'À son idée', bulle: 'Combat selon ce qu’il porte et ce qu’il sait faire.' },
   { doctrine: 'soldats', nom: 'Tenir la ligne', bulle: 'Cherche le contact et reste au coude à coude avec les siens.' },
   { doctrine: 'tirailleurs', nom: 'Harceler', bulle: 'Garde ses distances, recule devant l’ennemi et vise les plus dangereux.' },
@@ -155,7 +155,6 @@ export interface Profil {
   devise: string;
   /** Niveaux dont le profil reprend les objets de carrière à l'engagement. */
   possessionsDeCarriere?: readonly number[];
-  dotation?: readonly string[];
   voie?: Voie;
   dieux?: readonly string[];
 }
@@ -173,7 +172,7 @@ const college = (id: string, relais: number, domaine: string, devise: string): P
 const MAGIE_MINEURE: Identite = { talent: { id: 'magie-mineure' }, sortsMineurs: SORTS_MINEURS };
 
 export const PROFILS: readonly Profil[] = [
-  { id: 'soldat', relais: 0, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'armes-d-hast'), tir(2, 'arc')] }, dotation: ['bouclier'], devise: 'Tient la ligne. Guerrier né.' },
+  { id: 'soldat', relais: 0, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'armes-d-hast'), tir(2, 'arc')] }, devise: 'Tient la ligne. Guerrier né.' },
   { id: 'chasseur', relais: 0, niveau: 1, role: 'tireur', identite: { talent: { id: 'dur-a-cuire' } }, devise: 'Tire de loin, encaisse de près. Dur à cuire.' },
   { id: 'ratier', relais: 0, niveau: 1, role: 'eclaireur', identite: { talent: { id: 'coup-puissant' }, designations: [{ niveau: 1, id: 'discretion', spec: 'souterrains' }] }, devise: 'Fouille les caves, frappe fort. Coup puissant.' },
   { id: 'nonne', relais: 0, niveau: 1, role: 'soigneur', identite: { talent: { id: 'beni', spec: 'shallya' }, designations: [cac(2, 'base')] }, devise: 'Soigne et protège. Bénie de Shallya.',
@@ -190,7 +189,7 @@ export const PROFILS: readonly Profil[] = [
   { id: 'duelliste', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'battement' }, designations: [cac(1, 'escrime'), cac(4, 'deux-mains')] }, devise: 'Bat le fer adverse. Battement.' },
   { id: 'chasseur-de-primes', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'frappe-assommante' } }, devise: 'Vivant, de préférence. Frappe assommante.' },
   // careerLevels.json l.11637
-  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, dotation: ['pistolet'], devise: 'La poudre et la mécanique. Artilleur.' },
+  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, devise: 'La poudre et la mécanique. Artilleur.' },
   { id: 'pretre-guerrier', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'beni' }, designations: [cac(1, 'base'), cac(2, 'deux-mains'), tir(2, 'arbalete')] }, devise: 'L’arme et la foi. Béni.', dieux: ['sigmar', 'ulric', 'myrmidia'] },
   college('alchimiste', 2, 'metal', 'Le Collège Doré. Magie mineure.'),
   college('spirite', 2, 'mort', 'Le Collège d’Améthyste. Magie mineure.'),
@@ -207,10 +206,8 @@ export const deviseDe = (carriere: string | undefined): string => profil(carrier
 /** Le rôle d'une carrière, s'il est au roster (`PROFILS`). */
 export const roleDe = (carriere: string | undefined): Role | undefined => profil(carriere)?.role;
 
-export const ESPECES: Record<string, { nom: string }> = {
-  'humains-reiklander': { nom: 'Humain' }, nains: { nom: 'Nain' }, halflings: { nom: 'Halfling' },
-};
-export const nomDEspece = (id: string | undefined): string => id ? (ESPECES[id]?.nom ?? id) : '';
+/** Les espèces que le relais recrute ; leurs libellés sont ceux de la composition (`JEU_DU_ROGUELITE`). */
+export const ESPECES_RECRUTEES: readonly string[] = ['humains-reiklander', 'nains', 'halflings'];
 
 /** La prière utilitaire d'un Béni entre deux salles, une fois par expédition. */
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';

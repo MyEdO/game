@@ -137,7 +137,7 @@ Les charognards sont rares dans le Vieux Monde, bien qu'il y en ait eu quelques-
 
 Toutes les attaques suivantes des trois charognards ciblent exclusivement le père Marcus. Si au moins deux d'entre elles réussissent, les charognards l'emportent dans les airs en direction de la berge et le laissent tomber d'une hauteur de 10 mètres, avant d'atterrir pour commencer à dépecer son cadavre, tels d'obscènes vautours se disputant une carcasse. Si le père Marcus tombe dans la rivière, elles fondent sur lui pour le repêcher, à la manière d'un aigle pêcheur attrapant un poisson, avant de le laisser tomber sur la rive.
 
-Il faut réussir un Test de **Navigation Complexe (–10)** et 6 Rounds (–1 Round par DR) pour manœuvrer la barge jusqu'à la rive ; pendant ce laps de temps, les charognards ne peuvent être attaqués qu'à l'aide de projectiles et de sorts. Le temps que les Personnages rejoignent le moine sur la berge, le père Marcus est déjà mort ; les charognards décollent lourdement du sol et s'enfuient plutôt que de continuer le combat, disparaissant pardessus les arbres au bout de 2 Rounds.
+Il faut réussir un Test de **Navigation Complexe (–10)** et 6 Rounds (–1 Round par DR) pour manœuvrer la barge jusqu'à la rive ; pendant ce laps de temps, les charognards ne peuvent être attaqués qu'à l'aide de projectiles et de sorts. Le temps que les Personnages rejoignent le moine sur la berge, le père Marcus est déjà mort ; les charognards décollent lourdement du sol et s'enfuient plutôt que de continuer le combat, disparaissant par-dessus les arbres au bout de 2 Rounds.
 
 Les deux frères sont bouleversés par la mort de leur mentor et père spirituel, et insistent pour que son corps soit emmené à Altdorf pour y être inhumé. Une fois la dépouille ramenée à bord du bateau, le voyage peut reprendre.
 
@@ -178,7 +178,7 @@ Tant qu'au moins l'un des trois moines meurt avant que les Personnages n'atteign
 
 #### **Le Seigneur des tombes frappe à nouveau**
 
-Hans Gräber, le Seigneur des tombes, comme il s'est luimême surnommé, a peut-être tué le père Marcus ou l'un des deux autres moines sur la rivière, mais la soif de vengeance du nécromancien est loin d'être assouvie. Pas plus que ne le sont ses désirs narcissiques, peut-être plus grands encore.
+Hans Gräber, le Seigneur des tombes, comme il s'est lui-même surnommé, a peut-être tué le père Marcus ou l'un des deux autres moines sur la rivière, mais la soif de vengeance du nécromancien est loin d'être assouvie. Pas plus que ne le sont ses désirs narcissiques, peut-être plus grands encore.
 
 Pour la suite du déroulement de cet évènement, on part du principe que c'est le père Marcus qui a été tué pendant l'attaque des charognards. Si un autre moine est mort à sa place, le MJ doit effectuer les adaptations nécessaires.
 

@@ -3,11 +3,11 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Pt } from './path';
 import { surfaceClimbImpossible } from '../../engine/movement';
-import { rule } from '../../engine/policy';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoubleRoll } from '../../engine/tests';
 import { fingersLost } from '../../engine/trauma';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
-import { combatStakeRef } from '../../data';
+import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 
 const SEUIL_CHUTE = -4;
 
@@ -25,8 +25,9 @@ export type ClimbPlan =
 
 /** LDB 15 l.53-57 · LDB 85 l.160-162 · #4188 */
 export function planClimb(
-  scene: Scene, from: Pt, to: Pt, hasGrimpeur: boolean, fallerId?: string, autoSucceed = false,
-  appuiAdmissible?: (appui: Pt) => boolean,
+  scene: Scene, from: Pt, to: Pt, hasGrimpeur: boolean,
+  { fallerId, autoSucceed, appuiAdmissible }: { fallerId?: string; autoSucceed?: boolean; appuiAdmissible?: (appui: Pt) => boolean },
+  cat: Catalogue,
 ): ClimbPlan | null {
   const climb = climbEdgeBetween(scene, from, to)?.climb;
   if (!climb) return null;
@@ -34,10 +35,10 @@ export function planClimb(
   if (autoSucceed) return { kind: 'free', auto: true };
   if (surfaceClimbImpossible(!!climb.requiresGrimpeur, hasGrimpeur)) return { kind: 'impossible' };
 
-  const chute = rule('escalade-chute-sur-echec') ? chuteDEscalade(scene, from, to, fallerId, appuiAdmissible) : undefined;
+  const chute = regle('escalade-chute-sur-echec', cat) ? chuteDEscalade(scene, from, to, fallerId, appuiAdmissible) : undefined;
   const stake = chute
-    ? combatStakeRef('escalade-test', { values: { metres: chute.metres } })
-    : combatStakeRef('escalade-test-sans-chute');
+    ? combatStakeRef('escalade-test', { values: { metres: chute.metres } }, cat)
+    : combatStakeRef('escalade-test-sans-chute', undefined, cat);
 
   return {
     kind: 'test',
@@ -66,9 +67,9 @@ function chuteDEscalade(
 }
 
 /** #4188 · LDB 12 l.111-127 · LDB 18 l.251 */
-export function chuteSurEchecDEscalade(escalade: EscaladeEnAttente, sl: number, roll: number, acteur?: Combatant): ChuteDEscalade | undefined {
+export function chuteSurEchecDEscalade(escalade: EscaladeEnAttente, sl: number, roll: number, acteur: Combatant | undefined, cat: Catalogue): ChuteDEscalade | undefined {
   if (!escalade.chute) return undefined;
-  if (sl <= SEUIL_CHUTE || (rule('test-critiques-doubles') && isDoubleRoll(roll))) return escalade.chute;
+  if (sl <= SEUIL_CHUTE || (regle('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;
   if (!acteur) return undefined;
   const doigtsPerdus = Math.max(fingersLost(acteur, 'brasG'), fingersLost(acteur, 'brasD'));
   const unites = roll % 10;

@@ -21,6 +21,7 @@ import {
   causesDEtat,
   formatMoney,
   refusDuMontant,
+  t,
   toBrass,
   ICON_DEFS,
   type IconId,
@@ -114,7 +115,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
   const voie = voieLisible(h);
   const s = h.sejour;
   const identite: Apercu = {
-    nom: c.label, nature: [carriereDe(h), r?.nom, J.nomDEspece(h.c.species)].filter(Boolean).join(' · '),
+    nom: c.label, nature: [carriereDe(h), r?.nom, h.espece].filter(Boolean).join(' · '),
     texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   return carte({
@@ -205,15 +206,19 @@ export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boole
   ...(utilisable ? { attrs: `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, refus: q.refus } : {}),
 })).join('');
 
+/** Un prix en PX (un nombre) ou en monnaie (`formatMoney`), vide s'il est nul. */
+const dit = (prix: number | Money): string => (typeof prix === 'number' ? (prix ? `${prix} PX` : '') : toBrass(prix) ? formatMoney(prix) : '');
+/** Un prix dit au joueur (`dit`), « gratuit » s'il est nul. */
+export const ditLePrix = (prix: number | Money): string => dit(prix) || t('prix.gratuit');
+
 /** Le geste d'achat, seule forme d'un prix : une plaque « verbe · prix », le prix en PX (un nombre, contre les PX
  *  `avoir`) ou en monnaie (contre les bourses de la compagnie de la `partie`, `refusDuMontant`, écrit par
  *  `formatMoney`). Faute de quoi payer, ou sur un `refus`,
- *  elle est fermée et dit pourquoi au survol ; un prix nul se dit « gratuit ». `suite` : ce qui s'ajoute au prix (des
- *  trophées). */
+ *  elle est fermée et dit pourquoi au survol ; un prix nul sans `suite` se dit « gratuit ». `suite` : ce qui s'ajoute au
+ *  prix (des trophées, la monnaie d'un plan). */
 export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & { verbe: string; attrs: string; refus?: string | null; suite?: string; icone?: IconId; taille?: 'petite' | 'moyenne' | 'appel' }) {
   const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDuMontant(o.partie.etat, o.prix, 'compagnie'));
-  const dit = typeof o.prix === 'number' ? (o.prix ? `${o.prix} PX` : '') : (toBrass(o.prix) ? formatMoney(o.prix) : '');
-  const prix = [dit || 'gratuit', o.suite].filter(Boolean).join(' · ');
+  const prix = [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit');
   return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ? icone(o.icone) : '', titre: refus ? esc(refus) : '' });
 }
 

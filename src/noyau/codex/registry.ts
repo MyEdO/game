@@ -35,6 +35,7 @@ import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
 import { file as fichierOups } from '../../data/schemas/defs/oups';
 import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
+import { file as fichierDoctrines } from '../../data/schemas/defs/doctrines';
 import { file as fichierTerrains } from '../../data/schemas/defs/terrains';
 import { file as fichierReglesOptionnelles } from '../../data/schemas/defs/reglesOptionnelles';
 import { file as fichierCargaisons } from '../../data/schemas/defs/cargoes';
@@ -43,6 +44,7 @@ import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schem
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
+import type { ZodRecord } from 'zod';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
@@ -156,6 +158,7 @@ import {
 import { formatManeuverMeasure } from './maneuverMeasure';
 import { metaPourFichier, chargeDiscriminee, noeudDuChamp } from '../../data/schemas/validate';
 import { libelleDuChamp } from './editFields';
+import { equipementDuPlan, pasDuPlan } from '../monde/planDuNiveau';
 // Ordre des arrêts d'une rampe de terrain : SOURCE UNIQUE partagée avec les émetteurs SVG — la fiche
 // Codex lit la rampe dans l'ordre où le rendu la peint, jamais dans l'ordre des clés du Record.
 import { terrainStopsOrdonnes } from '../monde/terrain';
@@ -1759,6 +1762,21 @@ const CODEX_SPECS = {
       sections: sections(...reverseSections('maneuvers', m.id, bibliotheque, cat)),
     }, cat)),
   },
+  doctrines: {
+    label: 'codex.fiche.doctrines', group: 'effets',
+    // Les poids d'une doctrine, nommés par leur nœud ; puis son seuil de repli. #5599
+    build: (bibliotheque, cat) => {
+      const grandeur = (noeudDuChamp(fichierDoctrines, 'poids') as ZodRecord).keyType;
+      const meta = metaPourFichier(fichierDoctrines);
+      return collectionDuCatalogue('doctrines', cat).map((d) => depuisEnveloppe(d, {
+        meta: facts(
+          ...Object.entries(d.poids).map(([cle, v]) => fact(libelleDeValeur(grandeur, cle), v)),
+          fact(libelleDuChamp('retreatBelow', { meta }, cat), d.retreatBelow === undefined ? undefined : `${Math.round(d.retreatBelow * 100)} %`),
+        ),
+        sections: sections(...reverseSections('doctrines', d.id, bibliotheque, cat)),
+      }, cat));
+    },
+  },
   psychologie: {
     label: 'codex.fiche.psychologie', group: 'effets',
     // LDB 21 l.17-19 ; LDB 21 l.75
@@ -1884,6 +1902,34 @@ const CODEX_SPECS = {
       },
       ...reverseSections('factions', f.id, bibliotheque, cat),
     ) }, cat)),
+  },
+  plansDeCarriere: {
+    label: 'codex.fiche.plansDeCarriere', group: 'competences',
+    // Une section par niveau, les pas dans l'ordre du plan (`pasDuPlan`), chacun à sa fiche, le badge disant sa cible ;
+    // puis l'équipement du niveau (`equipementDuPlan`), chaque objet à sa fiche. #5600 #5601
+    build: (_bibliotheque, cat) => collectionDuCatalogue('plansDeCarriere', cat).map((p) => {
+      const rangees = new Map<number, CodexRow[]>();
+      const ajouter = (niveau: number, rows: CodexRow[]) => rangees.set(niveau, [...(rangees.get(niveau) ?? []), ...rows]);
+      for (const { niveau, achat, cible } of pasDuPlan(p)) {
+        const rangee = achat.genre === 'talent'
+          ? { ...idRefRow('talents', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.rangVise', { rang: cible }) }
+          : achat.genre === 'competence'
+            ? { ...idRefRow('skills', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) }
+            : { ...idRefRow('characteristics', achat.id, undefined, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) };
+        ajouter(niveau, [rangee as CodexRow]);
+      }
+      const equipement = equipementDuPlan(p);
+      for (const niveau of new Set(equipement.map((o) => o.niveau))) {
+        ajouter(niveau, [
+          { t: 'sub', label: tr('codex.plan.equipement') } as CodexRow,
+          ...equipement.filter((o) => o.niveau === niveau).map((o) => idRefRow('trappings', o.ref.id, o.ref.spec, undefined, cat)),
+        ]);
+      }
+      return depuisEnveloppe(p, {
+        meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label)),
+        sections: sections(...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
+      }, cat);
+    }),
   },
   books: {
     label: 'codex.fiche.livres', group: 'monde',

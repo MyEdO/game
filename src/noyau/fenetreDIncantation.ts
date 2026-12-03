@@ -26,9 +26,10 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, castingNumberOf, castOvercastBudget, sortInfligeDesDegats, spellTargetCount,
-  type CritChoice,
+  castAfterCrit, castInfoIsPrayer, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
+  type CritChoice, type SpellLike,
 } from '../engine/magic';
+import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
 import type { ModLine } from '../engine/types';
 import { t } from '../i18n';
@@ -290,20 +291,21 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     pose: zoneAPoser && res && s.battle ? { refus: refusDeLaPose(s, true) } : null,
     fermetures,
     annulation: fermetures.annuler ? libelleDeLaFermeture(fermetures.annuler) : null,
-    issue: issueDeLIncantation(s),
+    issue: issueDeLIncantation(s, sort),
   };
 }
 
 /** L'issue d'une incantation telle que sa fenêtre la montre : le Sort lancé, critique ou non, la touche d'un Projectile
- *  (son entrée de coup), la Maladresse, la réussite sous le NI, l'échec. LDB 46 l.22-32 */
+ *  (son entrée de coup), la Maladresse, la réussite sous le NI, l'échec, le refus sans la Compétence. LDB 46 l.22-32 */
 export type IssueDuLancer =
   | { id: 'lance' | 'lanceCritique' | 'maladresse' | 'echec' }
   | { id: 'tropFaible'; dr: number; ni: number }
+  | { id: 'nonMaitrisee'; competence: TestDesigne }
   | { id: 'touche'; coup: EntreeDuCoup };
 
 /** Issue de l'incantation ; `null` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
  *  annulé : un Contre-sort à jouer ou qui dissipe, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
-function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition' | 'pendingCounterspell'>): IssueDuLancer | null {
+function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition' | 'pendingCounterspell'>, sort: SpellLike): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;
   if (!pc || !res) return null;
@@ -313,8 +315,11 @@ function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition
     (!!contre && contre.participants.some((p) => !p.result || p.result.dispelled))
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
   if (annule) return null;
-  if (res.cast) return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: res.isCritical ? 'lanceCritique' : 'lance' };
-  return res.isFumble
-    ? { id: 'maladresse' }
-    : evaluateTest(res.roll, res.target).success ? { id: 'tropFaible', dr: res.sl, ni: res.niRequired ?? 0 } : { id: 'echec' };
+  const jet = issueDuJetDIncantation(sort, res);
+  switch (jet.id) {
+    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: res.isCritical ? 'lanceCritique' : 'lance' };
+    case 'nonMaitrisee': return jet;
+    case 'sousLeNi': return res.isFumble ? { id: 'maladresse' } : { id: 'tropFaible', dr: jet.dr, ni: jet.ni };
+    case 'echec': return res.isFumble ? { id: 'maladresse' } : { id: 'echec' };
+  }
 }

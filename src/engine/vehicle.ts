@@ -15,6 +15,8 @@
  */
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { t } from '../i18n';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from './fabriqueDId';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, VehicleData, type Difficulty, type ModLine } from './types';
 import { ligneDeRegle } from './reglesChiffrees';
@@ -55,10 +57,12 @@ export interface VehicleProblemResult {
 
 /** Tire un Problème de véhicule (d100) et APPLIQUE ses Dégâts à la coque (`applyOps`), si la cellule en
  *  porte (`vehicleWounds`). EDOC 07 l.259-264. */
-export function applyVehicleProblem(vehicle: Combatant, roll: number, rng: RNG, idNeuf: FabriqueDId): VehicleProblemResult {
-  const entry = rollVehicleProblem(roll);
+export function applyVehicleProblem(vehicle: Combatant, roll: number, rng: RNG, idNeuf: FabriqueDId,
+  cat: Catalogue = catalogueDuProcessus(),
+): VehicleProblemResult {
+  const entry = rollVehicleProblem(roll, cat);
   const lines: EntreeDuJournal[] = [ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label }))];
-  if (entry.vehicleWounds) lines.push(...applyOps(vehicle, [{ op: 'wounds', amount: entry.vehicleWounds, ignoreTB: false, ignoreAP: true, min: 1 }], { rng, idNeuf }));
+  if (entry.vehicleWounds) lines.push(...applyOps(vehicle, [{ op: 'wounds', amount: entry.vehicleWounds, ignoreTB: false, ignoreAP: true, min: 1 }], { rng, idNeuf, auteurId: null, catalogue: cat }));
   return { entry, lines };
 }
 

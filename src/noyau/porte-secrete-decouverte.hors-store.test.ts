@@ -1,14 +1,14 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { porteEnJeu, porteMasquee, porteTentee, setDoorRevealed, setDoorTentee, type Scene, type WallSeg } from './monde/scene';
 import { buildScene, type WallSpec } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { createHero } from '../engine/character';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
-import { setRule } from '../engine/policy';
+import { brancherLeCatalogue } from '../engine/policy';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeTriggerDePorte, triggersDePortesSecretes } from './monde/decouvertePorteSecrete';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -43,31 +43,36 @@ function plan(opts: { id?: string; face?: 'porteuse' | 'voisine' | 'les-deux'; l
 }
 
 const seg = (): WallSeg => banc.getState().scene!.walls!.find((w) => w.x === 5 && w.y === 2)!;
-/** Deux héros formés en Perception (le Soutien l'exige, `LDB 12 l.195`) ; `aveugles` : ni lumière portée
- *  ni Vision nocturne (le noir de la scène est alors total pour eux). */
-const heros = (aveugles = false) => ['A', 'B'].map((label, i) => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: i + 1 });
-  return {
-    ...h,
-    skills: [...h.skills.filter((s) => s.id !== 'perception'), { id: 'perception', characteristic: 'initiative' as const, advances: 5 }],
-    ...(aveugles ? { items: [], weapons: [], activeEffects: [], talents: h.talents.filter((t) => t.talentId !== 'vision-nocturne') } : {}),
-  };
-});
+/** LDB 12 l.195 */
+const heros = () => ['A', 'B'].map((label) => combattantDeTest({
+  id: label.toLowerCase(), label, kind: 'heros',
+  skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }],
+}));
 
 /** Exploration sur `scene`, groupe en `pos`, lumière pleine (ou noire, sans lumière portée). */
 function explorer(scene: Scene, pos: { x: number; y: number }, lightLevel = 1) {
-  banc.setState({ party: heros(lightLevel === 0) });
+  banc.setState({ party: heros() });
   banc.getState().lancerLaScene(scene);
   banc.setState({ partyPos: pos, lightLevel });
 }
 const marcher = (x: number, y: number) => poserLeGroupe(banc.getState, banc.setState, { x, y });
 
 describe('porte secrète — découverte à l’approche', () => {
-  it('entrer dans la zone de la face → Test de Perception à la difficulté de la porte, Soutien, marque posée AVANT le dé', () => {
+  it('entrer dans la zone de la face → Test de Perception avec l’enjeu de la partie, Soutien et marque avant le dé', () => {
     explorer(plan(), { x: 2, y: 2 });
-    marcher(3, 2); // hors zone (2 cases à 2 m : x 4..5)
-    expect(banc.getState().pendingTest).toBeNull();
-    marcher(4, 2);
+    const catalogue = banc.getState().catalogue;
+    const repli = catalogueDeTest({
+      ...livreDe(catalogue),
+      'stakes.json': catalogue['stakes.json'].filter((enjeu) => enjeu.id !== 'perception-detecter'),
+    });
+    brancherLeCatalogue(() => repli);
+    try {
+      marcher(3, 2); // hors zone (2 cases à 2 m : x 4..5)
+      expect(banc.getState().pendingTest).toBeNull();
+      marcher(4, 2);
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+    }
     const pt = banc.getState().pendingTest!;
     expect(pt.sujet?.skill?.id).toBe('perception');
     expect(pt.difficulty).toBe('complexe');
@@ -119,13 +124,19 @@ describe('porte secrète — découverte à l’approche', () => {
     expect(banc.getState().pendingTest).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg())).toBe(false);
 
-    setRule('porte-secrete-rayon-m', 8); // 4 cases : x 2..5
-    explorer(plan({ lateral: true }), { x: 1, y: 0 });
-    marcher(2, 0);
-    expect(banc.getState().pendingTest).toBeNull();
-    explorer(plan(), { x: 1, y: 0 });
-    marcher(2, 0);
-    expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
+    const repli = banc.getState().catalogue;
+    banc.recomposer(catalogueDeTest({ ...livreDe(repli), regles: { ...repli.composition.regles, 'porte-secrete-rayon-m': 8 } }));
+    brancherLeCatalogue(() => repli);
+    try {
+      explorer(plan({ lateral: true }), { x: 1, y: 0 });
+      marcher(2, 0);
+      expect(banc.getState().pendingTest).toBeNull();
+      explorer(plan(), { x: 1, y: 0 });
+      marcher(2, 0);
+      expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+    }
   });
 
   it('entrée de scène DANS la zone, sans premier pas → pas de Test', () => {
@@ -168,14 +179,16 @@ describe('porte secrète — Triggers dérivés (pur)', () => {
   const tout = () => new Set(Array.from({ length: 50 }, (_, i) => `${i % 10},${Math.floor(i / 10)},0`));
 
   it('un Trigger par porte à découvrir, zone = face découvrable à ≤ 2 cases, étage de l’arête', () => {
-    expect(triggersDePortesSecretes(plan(), tout).map((x) => x.rect)).toEqual([{ x: 4, y: 1, w: 2, h: 3, z: 0 }]);
-    expect(triggersDePortesSecretes(plan({ face: 'voisine' }), tout).map((x) => x.rect)).toEqual([{ x: 6, y: 1, w: 2, h: 3, z: 0 }]);
-    expect(triggersDePortesSecretes(plan({ face: 'les-deux' }), tout).map((x) => x.rect)).toEqual([{ x: 4, y: 1, w: 4, h: 3, z: 0 }]);
+    const cat = banc.getState().catalogue;
+    expect(triggersDePortesSecretes(plan(), tout, cat).map((x) => x.rect)).toEqual([{ x: 4, y: 1, w: 2, h: 3, z: 0 }]);
+    expect(triggersDePortesSecretes(plan({ face: 'voisine' }), tout, cat).map((x) => x.rect)).toEqual([{ x: 6, y: 1, w: 2, h: 3, z: 0 }]);
+    expect(triggersDePortesSecretes(plan({ face: 'les-deux' }), tout, cat).map((x) => x.rect)).toEqual([{ x: 4, y: 1, w: 4, h: 3, z: 0 }]);
   });
 
   it('porte révélée ou tentée → plus de Trigger dérivé', () => {
-    expect(triggersDePortesSecretes(setDoorRevealed(plan(), 5, 2, 'E', 0, true), tout)).toEqual([]);
-    expect(triggersDePortesSecretes(setDoorTentee(plan(), 5, 2, 'E', 0, true), tout)).toEqual([]);
+    const cat = catalogueDeTest({});
+    expect(triggersDePortesSecretes(setDoorRevealed(plan(), 5, 2, 'E', 0, true), tout, cat)).toEqual([]);
+    expect(triggersDePortesSecretes(setDoorTentee(plan(), 5, 2, 'E', 0, true), tout, cat)).toEqual([]);
   });
 
   it('id stable SANS virgule pour une `scene.id` arbitraire ; sa garde de drapeau se lit en UN terme', () => {
@@ -184,7 +197,8 @@ describe('porte secrète — Triggers dérivés (pur)', () => {
     expect(id).toBe(idDeTriggerDePorte({ id: 'cave, nord !x' }, { x: 5, y: 2, side: 'E' }));
     expect(evalCondition({ kind: 'flag', expr: `!__trigger_${id}` }, { flags: {} } as never)).toBe(true);
     expect(evalCondition({ kind: 'flag', expr: `!__trigger_${id}` }, { flags: { [`__trigger_${id}`]: true } } as never)).toBe(false);
-    expect(triggersDePortesSecretes(plan({ id: 'cave, nord' }), tout)[0].id).toBe(idDeTriggerDePorte({ id: 'cave, nord' }, { x: 5, y: 2, side: 'E' }));
+    const cat = banc.getState().catalogue;
+    expect(triggersDePortesSecretes(plan({ id: 'cave, nord' }), tout, cat)[0].id).toBe(idDeTriggerDePorte({ id: 'cave, nord' }, { x: 5, y: 2, side: 'E' }));
   });
 
   it('`setDoor` : `attempted` seul est un Effet valide ; aucun champ → refusé', () => {

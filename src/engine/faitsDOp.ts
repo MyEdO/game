@@ -26,6 +26,10 @@ export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMED
  *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe !== undefined;
 
+/** L'op des PX : jouée une fois sur les héros que vise la feuille de scène qui la porte, leurs Hommes de main compris
+ *  (`noyau/opsDuMonde.ts`), inerte dans `applyOps`. LDB 75 l.11 ; CRB 101 l.17 */
+export const estOpDePx = (o: GameOp): o is Extract<GameOp, { op: 'px' }> => o.op === 'px';
+
 /** Op du PAIEMENT EN OBJETS du groupe : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';
@@ -36,15 +40,23 @@ export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPo
 /** L'op du DIEU TIRÉ : un dé du MONDE (`demandesDeDesDuMonde`), puis ses ops sur les dévots ; inerte dans `applyOps`.
  *  CRB 046 l.9 */
 export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: 'tirageDeDivinite' }> => o.op === 'tirageDeDivinite';
-/** Les ops de la TENUE : jouées sur la carte et les attitudes de l'état (`noyau/tenueFlow.ts`), inertes dans `applyOps`.
- *  MSRC 13 l.185 ; #5473 */
-const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude'] as const satisfies readonly GameOp['op'][];
+/** Les ops de la TENUE : jouées sur la carte, les attitudes et la faction de la compagnie du groupe de l'état
+ *  (`noyau/tenueFlow.ts`), inertes dans `applyOps`. MSRC 13 l.185 ; #5473 ; #5474 */
+const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude', 'changerDeFaction'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number] }>;
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
 /** L'op du DÉPLACEMENT : jouée sur la position de la compagnie du groupe (`noyau/lieuFlow.ts`), inerte dans `applyOps`.
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
+/** Les ops du MONDE nommées (`money` à `groupe` mis à part, champ réservé du payload) : jouées par `jouerLesOpsDuMonde`
+ *  (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ; seule une famille mécanique au régime `opsDuMonde` les admet
+ *  (`data/schemas/grammaire/mecanique.ts`). #5650 */
+const OPS_DU_MONDE = [...OPS_D_INTERMEDE, ...OPS_DE_LA_TENUE, 'px', 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie'] as const satisfies readonly GameOp['op'][];
+export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readonly string[]).includes(op);
+/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
+ *  dieu tiré, de la tenue ou du déplacement. */
+export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille `ops` qui la porte ; `applyOps` la
  *  laisse inerte. */
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => o.op === 'attaquesSubies';

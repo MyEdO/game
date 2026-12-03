@@ -73,7 +73,9 @@ LDB compris ; la garde imprime le compte de dossiers hors format à chaque exéc
 | Mobilier de page | aucun chiffre d'**onglet** de chapitre ni **folio** mêlé au texte | livre dont la liste porte des `onglets` : `mobilier`, rouge nommé, sans stock |
 | Titres d'entrée | aucun gras de tête soudé à une ligne, aucune ligne de titre à deux groupes gras | livre dont la liste porte un `gabaritTitre` : `titre-soude`, rouge nommé, sans stock |
 | Titre de niveau de carrière | `#### **<Nom> – <Métal> <N>**`, ou `#### h **…**` quand l'extraction porte le glyphe ; le livre qui en porte a un `niveauDeSection` inférieur à 4 | tout dossier suivi : `titre-de-niveau`, rouge nommé, sans stock |
-| Trait d'union verbe-pronom | aucun pronom soudé à son verbe (`rappelezvous`) ni détaché d'une espace (`rappelez- vous`) ; un mot du livre qui y tombe s'exempte AU SITE dans `scripts/guards/lib/imperatifSoude.mjs` | tout dossier FR : `imperatif-soude`, rouge nommé, sans stock |
+| Trait d'union verbe-pronom | aucun pronom soudé à son verbe (`rappelezvous`) ni détaché d'une espace (`rappelez- vous`) ; la portée du prédicat (`scripts/guards/lib/imperatifSoude.mjs`) écarte les mots du livre, sans exemption | tout dossier FR : `imperatif-soude`, rouge nommé, sans stock |
+| Mot composé | une seule graphie par mot composé dans un dossier, sa majoritaire (`luimême` → `lui-même`, `sac-rée` → `sacrée`) ; une forme que le PDF imprime s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_COMPOSE`) | livre au registre, hors VO, à `pdf` : `compose-soude`, rouge nommé, sans stock |
+| Espace de ponctuation | aucune espace perdue avant `? ! ; : »`, après `«`, ni après `:` et `;` (prédicat de `scripts/guards/lib/typographie.mjs`) ; une forme que le PDF imprime collée s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_ESPACE`) | livre au registre, hors VO, à `pdf` : `espace-ponctuation`, rouge nommé, sans stock |
 
 **Le GRAIN, et son régime.** Un fichier par section majeure (#1739). Le grain d'un livre est sa **LISTE DE DÉCOUPE** (§ 2,
 `scripts/raw/decoupes/<id>.json`) — jamais un seuil deviné, jamais une comparaison du titre au NOM
@@ -126,7 +128,7 @@ rend fausse (titre soudé, bandeau lu comme table), jamais un mot. Un prédicat,
 - **La garde** : la famille `mobilier` de `raw:check-source-format`, pour tout livre dont la liste porte
   des `onglets`. Un mot du livre qui tombe sous le prédicat (le pronom `I`, « Appendix I », une
   colonne Caractéristique) s'exempte AU SITE dans `scripts/guards/lib/mobilierExemptions.mjs` :
-  `{ fichier, motif, jetons, raison }`, le motif tenant au TEXTE de la ligne, jamais à son numéro,
+  `{ fichier, ancre, jetons, raison, date }`, l'ancre tenant au TEXTE de la ligne, jamais à son numéro,
   `jetons` au NOMBRE de sites qu'elle couvre sur cette ligne : un chiffre d'onglet de plus y reste
   rouge, et une exemption qui couvre moins que ses `jetons` l'est aussi. Une exemption de plus se
   déclare par `CLIQUET:`.
@@ -176,6 +178,18 @@ ailleurs) ; une bannière imprimée dans la table la précède avec son propre s
   cycle ne voit pas.
 - **La garde** : la famille `schema-de-progression` de `raw:check-source-tables` (§ 7, « Défaut de
   table »).
+
+**La TYPOGRAPHIE, et son régime (#5526, #5536).** L'extraction perd le trait d'union d'un mot composé
+(`luimême`) ou en pose un de trop (`sac-rée`), et perd l'espace autour d'une ponctuation (`l'envers!`,
+`«Lors`). Un module de prédicats, `scripts/guards/lib/typographie.mjs`, deux consommateurs :
+
+- **La réparation** : `node scripts/raw/reparer-typographie.mjs <id> --apply`, puis
+  `npm run raw:reanchor -- --apply`.
+- **La garde** : les familles `compose-soude` et `espace-ponctuation` de `raw:check-source-format`, sur
+  tout livre au registre, hors VO, qui déclare un `pdf`. La majoritaire d'un mot composé se lit au
+  DOSSIER du livre. Une forme que le PDF imprime telle quelle s'exempte AU SITE dans
+  `scripts/guards/lib/typographieExemptions.mjs`, une liste par famille, au régime des exemptions de
+  mobilier (`scripts/guards/lib/exemptionsAuSite.mjs`) ; sa `raison` commence par `PDF p.<N> : `.
 
 **La garde et son stock.** `node scripts/raw/check-source-format.mjs` balaie les **dossiers FR
 suivis** — les livres à `dir` de `src/data/books.json` plus les dossiers antérieurs au pipeline,

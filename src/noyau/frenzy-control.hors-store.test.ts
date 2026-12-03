@@ -78,8 +78,9 @@ describe('Contrôle de la Frénésie (LDB 10 l.251-255) — fin de Round, opt-in
     banc.getState().jetLancer('cascade', test.id);
     expect(banc.getState().pendingCascade!.participants.find((s) => s.id === test.id)!.result!.success).toBe(true);
     banc.getState().jetValider('cascade');
-    expect(isFrenzied(H)).toBe(false); // « Vous pouvez y mettre fin avec un Test de Calme réussi »
-    expect(hasCondition(H, COND.extenue)).toBe(true); // fin de Frénésie → Exténué (LDB 21)
+    const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!; // le combattant relu dans l'état
+    expect(isFrenzied(h)).toBe(false); // « Vous pouvez y mettre fin avec un Test de Calme réussi »
+    expect(hasCondition(h, COND.extenue)).toBe(true); // fin de Frénésie → Exténué (LDB 21)
   });
 
   it('Renoncer (défaut) → la Frénésie CONTINUE (le Test n’est jamais joué)', () => {

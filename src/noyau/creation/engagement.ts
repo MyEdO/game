@@ -4,7 +4,7 @@
  * l'engagement d'un brouillon écrit au roster. La procédure sur le roster d'un hôte : `engagerLeHeros` (`hote/roster.ts`).
  */
 import type { FabriqueDId, FabriqueDuRoster } from '../../engine/fabriqueDId';
-import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Combatant } from '../../engine/types';
 import type { Money } from '../../engine/money';
 import type { PorteurDeStatut } from '../../engine/social';
@@ -14,19 +14,18 @@ import type { RosterEntry } from '../persistance/roster';
 import type { IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
-import { applyEquip, designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
+import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau } from '../monde/planDuNiveau';
 import { careerLabelFor, findSpeciesById, pregens } from '../../data';
-import { idDuPretire, possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
+import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
-import { armuresRapides, isWearable, recomputeLoadout, type DotationResolue } from '../../engine/items';
+import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { recevoirLesObjetsDuCatalogue } from '../remiseDObjets';
+import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
-import { nomDe } from '../../engine/nom';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
 export type InitialisationDuRecrute = {
@@ -66,8 +65,9 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), ou le brouillon, aux ids de `idNeuf`, porté au niveau de son engagement (`porterAuNiveau`).
- *  #4208 ; MyEdO/game#5303 */
+ *  (`armuresRapides`), ou le brouillon, aux ids de `idNeuf`, ses dotations d'initialisation remises et portées
+ *  (`remettreEtPorter`), puis porté au niveau de son engagement (`porterAuNiveau`). #4208 ; MyEdO/game#5303 ;
+ *  MyEdO/game#5601 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire);
@@ -80,15 +80,7 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
     const verdict = designationDeCompetence(hero, niveau, ref);
     if ('heros' in verdict) hero = verdict.heros;
   }
-  hero = porterAuNiveau(hero, h.niveau ?? 1);
-  if (h.initialisation?.dotations.length) {
-    const remise = recevoirLesObjetsDuCatalogue(hero, h.initialisation.dotations, idNeuf);
-    hero = remise.heros;
-    for (const i of remise.objets) {
-      if (isWearable(i)) applyEquip({ items: hero.items ?? [], loadouts: hero.loadouts }, i.uid, true, nomDe(hero));
-    }
-    recomputeLoadout(hero);
-  }
+  hero = porterAuNiveau(remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf), h.niveau ?? 1, idNeuf);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 

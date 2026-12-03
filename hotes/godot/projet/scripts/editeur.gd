@@ -14,16 +14,17 @@
 ## de la couche, en plaque sur le sol de sa case, celle du repère sélectionné en survol, et nommé au-dessus d'elle
 ## (`Monde.etiqueter`), puis le geste en cours, en plaques sur le sol de ses cases (`Monde.peindre`), sous eux le
 ## contour de la zone jouable (`surcouche.zoneJouable`), et l'arête
-## sélectionnée, gainée (`Monde.choisir_l_arete`) ; le calque de référence de la couche sous sa planche
-## (`Monde.poser_le_calque`) ; chaque zone de l'écran (`Zone.racines`) reçoit les éléments de sa source (`vue.zones`). Les
+## sélectionnée, gainée (`Monde.choisir_l_arete`) ; le calque de référence du plan ouvert sous sa planche, sur le monde
+## pour une couche de la scène (`Monde.poser_le_calque`), sur le plan montré pour la carte du monde
+## (`Plan.poser_le_calque`) ; chaque zone de l'écran (`Zone.racines`) reçoit les éléments de sa source (`vue.zones`). Les
 ## calques de la campagne se gardent dans `user://calques/<id>.json`, relus à l'ouverture et réécrits à chaque `memoire`,
 ## chaque planche dans `user://<image>.png` : une planche demandée (`planche`) se choisit sur le disque de l'auteur
 ## (`PontDuNoyau.choisir_un_fichier`), s'écrit là, et sa taille, ou rien, revient au pont. Chaque geste part au pont :
 ## celui de l'élément pressé (`Zone.geste`, `{ edition }`), ou le pointeur sur
 ## le monde, appuyé, glissé d'une case à l'autre et relâché, chacun au point de la carte que le monde touche
-## (`Monde.touche_sous`). Un refus se dit. Chaque réponse montrée, et chaque défilement du panneau ou onglet choisi, qui
-## change ses boutons à l'écran, il publie ce que l'écran porte (`PontDuNoyau.publier_l_ecran`), que la
-## recette lit.
+## (`Monde.touche_sous`). Un refus se dit. Chaque réponse montrée, chaque défilement du panneau ou onglet choisi, qui
+## change ses boutons à l'écran, et chaque taille neuve de la fenêtre, qui change le cadre du plan, il publie ce que
+## l'écran porte (`PontDuNoyau.publier_l_ecran`), que la recette lit.
 extends Node
 
 ## @contrat Éditeur
@@ -38,10 +39,13 @@ extends Node
 ## ses cases (`Monde.peindre`) : le contour de la zone jouable (`surcouche.zoneJouable`) sous tout le reste, chaque
 ## zone nommée au-dessus de sa première case, les cases de la zone sélectionnée, la poignée de la sélection en survol, chaque
 ## repère, celui de la sélection en survol, nommé au-dessus de sa case (`Monde.etiqueter`), puis le geste en cours,
-## l'arête sélectionnée gainée (`Monde.choisir_l_arete`) et le calque de la couche sous sa planche
-## (`Monde.poser_le_calque` : un quadrilatère sur ses quatre coins, juste au-dessus de son plan et sans test de
-## profondeur s'il passe dessus, sinon juste dessous), et les zones dans son panneau d'outils, à gauche. Il garde les
-## calques de la campagne dans `user://calques/<id>.json`, qu'il passe à `{ ouvrir }` et réécrit à chaque `memoire`,
+## l'arête sélectionnée gainée (`Monde.choisir_l_arete`) et le calque du plan ouvert sous sa planche, par sa sorte
+## (`sur`) : celui d'une couche de la scène sur le monde (`Monde.poser_le_calque` : un quadrilatère sur ses quatre
+## coins, juste au-dessus de son plan et sans test de profondeur s'il passe dessus, sinon juste dessous), celui de la
+## carte du monde sur le plan montré (`Plan.poser_le_calque` : sa planche tendue sur ses quatre coins du cadre, sous le
+## décor s'il passe dessous, par-dessus les lieux sinon), et les zones dans son panneau d'outils, à gauche. Il garde les
+## calques de la campagne (`{ version, scenes, carte }`) dans `user://calques/<id>.json`, qu'il passe à `{ ouvrir }`
+## et réécrit à chaque `memoire`,
 ## dont il efface les planches à oublier et déplace les planches à déplacer ; chaque planche dans `user://<image>.png`.
 ## Une réponse qui porte `planche` ouvre le choix d'un fichier (`PontDuNoyau.choisir_un_fichier`) : dans la page, par
 ## `wfrpPont.choisirUnFichier` (`hotes/godot/pont/fichier.ts` : un `<input type=file>` marqué `data-fichier`, posé au
@@ -99,6 +103,7 @@ func _ready() -> void:
 	_poste = PosteDEdition.new(_pont)
 	_pont.suivre_les_saisies(_interface, _publier_l_ecran)
 	_monde.volume.aretes_posees.connect(_publier_l_ecran)
+	get_viewport().size_changed.connect(_publier_l_ecran)
 	if not await _pont.rejoindre(func(texte: String) -> void: _refus.text = texte, func(texte: String) -> void: _panne.text = texte):
 		return
 	var recueil: Array[String] = []
@@ -234,8 +239,13 @@ func _poser_la_reponse(plan: Dictionary) -> void:
 	_monde.peindre(plaques)
 	_monde.etiqueter(noms)
 	_calque = reponse.calque
-	_monde.poser_le_calque(_calque, null if _calque == null else _planche(_calque.image))
+	var planche: Texture2D = null if _calque == null else _planche(_calque.image)
+	var sur: Variant = null if _calque == null else _calque.sur
+	_monde.poser_le_calque(_calque if sur == Noyau.SorteDeCalque.SCENE else null, planche)
 	Zone.montrer_toutes(_zones, _vue.zones)
+	var plan_montre := _plan_montre()
+	if plan_montre != null:
+		plan_montre.poser_le_calque(_calque if sur == Noyau.SorteDeCalque.CARTE else null, planche)
 	_publier_l_ecran()
 	if reponse.has("depot"):
 		_deposer(reponse.depot)
@@ -364,18 +374,26 @@ func _publier_l_ecran() -> void:
 ## (`PontDuNoyau.panneaux_a_l_ecran`), ses champs de texte
 ## (`PontDuNoyau.saisies_a_l_ecran`), le défilement de son panneau (`PontDuNoyau.defilement_publie`), le point de
 ## chaque case de la couche éditée (`Monde.points`), et l'éditeur : ses zones, sa surcouche, le nombre d'arêtes posées
-## sur le monde, les noms posés sur le monde, son calque et s'il est posé, sa planche lue, et le cadre du plan montré
-## (`_cadre_du_plan`).
+## sur le monde, les noms posés sur le monde, son calque et s'il est posé, sur le monde ou sur le plan montré, et le
+## cadre du plan montré (`_cadre_du_plan`).
 func _ecran_publie() -> Variant:
 	if _vue.is_empty():
 		return null
-	return {boutons = PontDuNoyau.boutons_a_l_ecran([_interface]), panneaux = PontDuNoyau.panneaux_a_l_ecran([_interface]), saisies = PontDuNoyau.saisies_a_l_ecran([_interface]), panneau = PontDuNoyau.defilement_publie(_defilement), cases = _monde.points(int(_vue.couche)), editeur = {zones = _vue.zones, surcouche = _surcouche, aretes = _monde.volume.ce_qui_est_pose().aretes, noms = _monde.noms(), calque = _calque, calque_pose = _monde.calque_pose(), plan = _cadre_du_plan()}}
+	return {boutons = PontDuNoyau.boutons_a_l_ecran([_interface]), panneaux = PontDuNoyau.panneaux_a_l_ecran([_interface]), saisies = PontDuNoyau.saisies_a_l_ecran([_interface]), panneau = PontDuNoyau.defilement_publie(_defilement), cases = _monde.points(int(_vue.couche)), editeur = {zones = _vue.zones, surcouche = _surcouche, aretes = _monde.volume.ce_qui_est_pose().aretes, noms = _monde.noms(), calque = _calque, calque_pose = _monde.calque_pose() or (_plan_montre() != null and _plan_montre().calque_pose()), plan = _cadre_du_plan()}}
 
 
 ## Le cadre 0..1 du plan montré à l'écran (`Plan.cadre`), `{ x, y, largeur, hauteur }`, `null` sans plan montré.
 func _cadre_du_plan() -> Variant:
+	var plan := _plan_montre()
+	if plan == null:
+		return null
+	var cadre := plan.cadre()
+	return {x = cadre.position.x, y = cadre.position.y, largeur = cadre.size.x, hauteur = cadre.size.y}
+
+
+## Le plan montré à l'écran (`editeur.carte`), `null` sans lui.
+func _plan_montre() -> Plan:
 	for plan in _interface.find_children("*", "Container", true, false):
 		if plan is Plan and (plan as Plan).is_visible_in_tree():
-			var cadre := (plan as Plan).cadre()
-			return {x = cadre.position.x, y = cadre.position.y, largeur = cadre.size.x, hauteur = cadre.size.y}
+			return plan as Plan
 	return null

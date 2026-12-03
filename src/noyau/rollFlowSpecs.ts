@@ -72,8 +72,9 @@ import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
+import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
@@ -245,7 +246,7 @@ import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
 import { describeTest, describeBargain, describeReload, describeStateRecovery, describeFrenzy } from './flowOutcomes';
-import { findSpellById, byId, findCrewRoleById } from '../data/index';
+import { findSpellById, byId } from '../data/index';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -553,7 +554,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
 function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { shipId: string; participants: ShipManeuverParticipant[] }>(
   key: 'pendingShipManeuver' | 'pendingShipBattery',
 ): import('./rollFlowFactory').RollFlowSpec<P, ShipManeuverParticipant> {
-  const die = roll3Die<ShipManeuverParticipant, P>((_s, r, actor) => testeDuRole(r, actor));
+  const die = roll3Die<ShipManeuverParticipant, P>((s: Jeu & Partial<CatalogueDeLaPartie>, r, actor) => testeDuRole(r, actor, catalogueDu(s)));
   const critiquesDuNavire = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId)?.critEntriesSuffered;
   return {
     key,
@@ -562,19 +563,20 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
     die: {
       ...die,
       write: (s, r, actor, get, tr, p) => {
-        const sujet = testeDuRole(r, actor);
-        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(critiquesDuNavire(s, p), sujet.skill.id) : 0;
+        const { catalogue: cat } = get();
+        const sujet = testeDuRole(r, actor, cat);
+        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(critiquesDuNavire(s, p), sujet.skill.id, cat) : 0;
         return die.write(s, r, actor, get, { ...tr, sl: tr.sl + dr }, p);
       },
     },
     actor: (s, r) => actorIn(s, r.id),
     clotures: { annuler: 'toujours' },
     caps: { forcer: true },
-    resolve: (s, r, actor, _get, forced, p) => {
+    resolve: (s, r, actor, get, forced, p) => {
       if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
       const critiques = critiquesDuNavire(s, p);
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques);
+      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques, get().catalogue);
+      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques, get().catalogue);
       return rr ? { result: rr } : null;
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
@@ -585,9 +587,9 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
 
 /** Ce que teste le rôle d'équipage `r` tenu par `crew` : la Compétence que `crewRoleValue` retient (la même que son jet).
  *  MDG 14 */
-function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined): CeQueTeste | undefined {
-  const role = findCrewRoleById(r.roleId);
-  const used = crew && role ? crewRoleValue(crew, role, r.navigation, r.sense).used : undefined;
+function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, cat: Catalogue): CeQueTeste | undefined {
+  const role = entreeDe('crewRoles', r.roleId, cat);
+  const used = crew && role ? crewRoleValue(crew, role, r.navigation, r.sense, cat).used : undefined;
   return used && { skill: used };
 }
 
@@ -599,6 +601,9 @@ function activityWon(p: PendingActivity): boolean {
   return p.combinedLevel != null ? p.combinedLevel === 'full' : p.success;
 }
 
+const politiqueDActivite = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingActivity): TestPolicy | undefined =>
+  p.battle ? getTestPolicy(catalogueDu(s)) : undefined;
+
 /** Verdict du Test OPPOSÉ de « Tenez votre position » (ADE II 8 l.161 : « l'ennemi effectue un Test
  *  opposé contre les Personnages ») : `resolveOpposed` est le SEUL juge (LDB 12 l.160) entre le jet du
  *  PJ et le jet FIGÉ de l'ennemi. `held` = l'ennemi ne l'emporte pas ; `enemySL` = DR net de l'ennemi
@@ -608,8 +613,8 @@ function activityWon(p: PendingActivity): boolean {
  *  PJ au sens `LDB 09 l.17` — ni État, ni Encombrement, ni passif, ni Soutien ; `enemyBase` = Puissance
  *  de l'armée hors bonus de tenue) : ce site les LIT, il n'en dérive aucune. Une nue absente (save
  *  antérieure aux champs) fait retomber les DEUX camps sur leurs cibles (tout-ou-rien d'`openValues`). */
-function holdVerdict(p: PendingActivity & ActivityOppositionOn, jet: { roll: number; sl: number; success: boolean }): { held: boolean; enemySL: number } {
-  const et = evaluateTest(p.enemyRoll, p.enemyValue, p.enemyBase);
+function holdVerdict(p: PendingActivity & ActivityOppositionOn, jet: { roll: number; sl: number; success: boolean }, policy: TestPolicy | undefined): { held: boolean; enemySL: number } {
+  const et = evaluateTest(p.enemyRoll, p.enemyValue, p.enemyBase, policy);
   const pj = { roll: jet.roll, target: p.target, base: p.skillBase, success: jet.success, sl: jet.sl, isDouble: false };
   const opp = resolveOpposed(pj, et);
   return { held: opp.winner !== 'defenseur', enemySL: et.sl - jet.sl };
@@ -639,10 +644,11 @@ const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.her
 function lireDeDActivite(
   p: PendingActivity,
   tr: Omit<TestResult, 'isDouble'>,
+  policy: TestPolicy | undefined,
 ): Partial<PendingActivityFields> {
-  if (p.target2 != null) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2)));
+  if (p.target2 != null) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2, undefined, policy)));
   if (p.battle === 'round' && p.enemyValue != null) {
-    const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success });
+    const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success }, policy);
     return { roll: tr.roll, sl: tr.sl, success: v.held, enemySL: v.enemySL };
   }
   return { roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success };
@@ -727,7 +733,7 @@ const flatRollLens = <P extends import('./rollFlowFactory').PendingBase & { roll
  *  `actorTR`/`applyRoll` que `flatRollLens` mais imbriqués sous `result` ; seuls `dieTarget` et `teste` varient
  *  (Chanson/Dissipation). */
 const resultRollLens = <P extends import('./rollFlowFactory').PendingBase & { result: JetPose | null | undefined }>(
-  dieTarget: (p: P, actor: Combatant) => number | null,
+  dieTarget: NonNullable<RollFlowLens<P>['dieTarget']>,
   teste: CeQueTeste,
 ): RollFlowLens<P> => ({
   actorTR: (p) => p.result ? hydrateTR(p.result) : null,
@@ -1062,9 +1068,9 @@ export const FLOWS = paresseux({
         const ad = p.result?.attackerDetail;
         if (!ad) return null; // rien à forcer sans jet d'attaque
         // INVARIANT (#1000) : ce forçage-ci porte TOUJOURS sa garantie, car un `pendingAttack` ne vit
-        // jamais face à une défense déjà forcée — `jetValider('defense')` repose le pending puis appelle
-        // `jetValider('attaque')` dans le MÊME tour de boucle, qui le nulle avant tout retour (combatSlice.ts).
-        // Un chemin qui rouvrirait l'attaque après la fenêtre devra composer `opposedForcingCancelled`.
+        // jamais face à une défense déjà forcée — `jetValider('defense')` résout le coup sans reposer le slot
+        // (`combatSlice.resoudreLeCoup`, #5636). Un chemin qui rouvrirait l'attaque après la fenêtre devra
+        // composer `opposedForcingCancelled`.
         const defSL = p.result!.defenderDetail?.sl ?? 0;
         // Dé PAR DÉFAUT : « vous choisissez le résultat » (LDB 17 l.68) = LE MEILLEUR (`bestForcedRoll`,
         // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
@@ -1150,7 +1156,7 @@ export const FLOWS = paresseux({
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
-      if (pa?.cleave) { set({ pendingAttack: null }); return get().fenetreFermer('frappeMortelle'); } // annuler = terminer le balayage (sa sortie clôt la cascade)
+      if (pa?.cleave) return get().fenetreFermer('frappeMortelle'); // annuler = terminer le balayage (sa sortie ferme l'offre, `fermerLEnchainement`)
       fermer();
     },
   }),
@@ -1164,6 +1170,12 @@ export const FLOWS = paresseux({
   defense: () => makeRollFlow<PendingDefense>({
     key: 'pendingDefense',
     rolled: (p) => !!p.result,
+    // La fenêtre ne se ferme que depuis SON étape, au curseur de la séquence de combat : les étapes qui la précèdent
+    // (Critique, Déviation du coup d'avant) se jouent d'abord (#1765).
+    cloture: (_p, s) => {
+      const seq = s.pendingCascade;
+      return seq?.purpose === 'combat' && seq.participants[seq.cursor]?.jet === 'defense' ? null : 'etapesDues';
+    },
     actor: (s, p) => porteurParId(s, p.defenderId),
     // Résolveur UNIQUE (`caps.forced`) : seul le jet du défenseur se (re)joue (`p.atk` figé).
     caps: {
@@ -1315,7 +1327,7 @@ export const FLOWS = paresseux({
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor));
         const force = forcedTR({ porteur: actor.id, teste: { skill: castInfo(spell).skill } }, cDie, tgt, dr + (malepierreConsumed ?? 0));
-        const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, log: ligneDeTexte(''), malepierreConsumed };
+        const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
         return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, roll: force.roll, target: tgt, sl: force.sl }, p.missile, Math.max(0, ni - force.sl)));
@@ -1340,8 +1352,9 @@ export const FLOWS = paresseux({
       derive: (s, p, actor) => {
         const target = actorIn(s, p.targetId);
         const spell = effectiveSpellOf(p);
-        if (!target || !spell) return null;
         const courant = p.result!;
+        // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
+        if (!target || !spell || courant.target <= 0) return null;
         const result = rederiveCastSL(actor, target, spell, courant, p.missile, 1);
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
@@ -1370,11 +1383,12 @@ export const FLOWS = paresseux({
     actor: (s, part) => actorIn(s, part.id),
     // Le jet d'incantation ENNEMI vit dans `pendingCast` (figé) ; le participant oppose son Langue
     // (Magick). Jet NORMAL (RNG) ou Résilience (`forced`).
-    resolve: (s, part, actor, _get, forced) => {
+    resolve: (s, part, actor, get, forced) => {
       const pcCast = s.pendingCast?.result;
       if (!actor || !pcCast) return null;
+      const { catalogue } = get();
       counterspellEngage(s, part, actor);
-      const castT = castTestOf(pcCast);
+      const castT = castTestOf(pcCast, catalogue);
       // Test SOUTENU du groupe uni (`LDB 12 l.189`) : le meneur lance, +10 par uni éligible, plafonné
       // (`counterspellSoutienFor` — 0 pour un lanceur seul, le pipeline aval est le MÊME).
       const soutien = counterspellSoutienFor(s, s.pendingCounterspell, part.id);
@@ -1382,18 +1396,19 @@ export const FLOWS = paresseux({
         // Résilience « Je ne faillirai pas ! » : le Contre-sort l'emporte (dissipe). Rien à forcer si déjà dissipé.
         const cur = part.result;
         if (cur?.dispelled) return null;
-        const value = counterspellValue(actor) + soutien;
+        const value = counterspellValue(actor, catalogue) + soutien;
         const roll = cur ? cur.counter.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
         // Le dé passé par la MÊME source de modificateurs que les deux autres voies (`castTestDRMods`),
         // puis planché : Test opposé → l'emporter d'au moins DR +1, minimum 1 (LDB 17 l.68).
-        const nat = withCastTestDRMods(actor, 'dissipation', evaluateTest(roll, value));
+        const policy = getTestPolicy(catalogue);
+        const nat = withCastTestDRMods(actor, 'dissipation', evaluateTest(roll, value, undefined, policy), undefined, catalogue);
         const sl = Math.max(nat.sl, cur?.counter.sl ?? 1, castT.sl + 1, 1);
         // `base` non fourni : la valeur NUE du chanteur est RELUE par `counterspellOutcomeFrom` — `value`
         // porte le Soutien du groupe uni (LDB 12 l.189), qui n'est pas un Niveau de Compétence.
-        const counterT = forcedTR({ porteur: actor.id, teste: TEST_DU_CONTRE_SORT }, roll, value, sl);
-        return { result: counterspellOutcomeFrom(actor, counterT, castT) };
+        const counterT = forcedTR({ porteur: actor.id, teste: TEST_DU_CONTRE_SORT }, roll, value, sl, undefined, policy);
+        return { result: counterspellOutcomeFrom(actor, counterT, castT, catalogue) };
       }
-      return { result: resolveCounterspell(actor, castT, battleRng(), {}, soutien) };
+      return { result: resolveCounterspell(actor, castT, battleRng(), {}, soutien, catalogue) };
     },
     // Issue CANONIQUE : le Contre-sort du contre-lanceur RÉUSSIT (son jet propre passe) → sinon Chance (LDB 12).
     outcome: (part) => testOutcome(part.result?.counter),
@@ -1405,20 +1420,24 @@ export const FLOWS = paresseux({
     // du Contre-sort compris (`castTestDRMods`, la même source que le jet RNG et que la Résilience).
     die: {
       read: (part) => part.result ? deDuJet(part.result.counter) : null,
-      write: (s, part, actor, _get, tr) => {
+      policy: (s) => getTestPolicy(catalogueDu(s)),
+      write: (s, part, actor, get, tr) => {
         const pcCast = s.pendingCast?.result;
         if (!actor || !pcCast) return null;
+        const { catalogue } = get();
         counterspellEngage(s, part, actor);
-        return { result: counterspellOutcomeFrom(actor, withCastTestDRMods(actor, 'dissipation', tr), castTestOf(pcCast)) };
+        const counterT = withCastTestDRMods(actor, 'dissipation', tr, undefined, catalogue);
+        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast, catalogue), catalogue) };
       },
       // `tr` est la réussite achetée par le socle (`forcedTR`) : seul son DR se planche ici.
-      resilience: (s, part, actor, _get, tr) => {
+      resilience: (s, part, actor, get, tr) => {
         const pcCast = s.pendingCast?.result;
         if (!actor || !pcCast) return null;
+        const { catalogue } = get();
         counterspellEngage(s, part, actor);
-        const castT = castTestOf(pcCast);
-        const adj = withCastTestDRMods(actor, 'dissipation', tr);
-        return { result: counterspellOutcomeFrom(actor, { ...tr, sl: Math.max(adj.sl, castT.sl + 1, 1) }, castT) };
+        const castT = castTestOf(pcCast, catalogue);
+        const adj = withCastTestDRMods(actor, 'dissipation', tr, undefined, catalogue);
+        return { result: counterspellOutcomeFrom(actor, { ...tr, sl: Math.max(adj.sl, castT.sl + 1, 1) }, castT, catalogue) };
       },
       teste: () => TEST_DU_CONTRE_SORT,
     },
@@ -1428,8 +1447,9 @@ export const FLOWS = paresseux({
         const pcCast = s.pendingCast?.result;
         const cur = part.result;
         if (!cur || !pcCast) return null;
+        const cat = catalogueDu(s);
         const counterT = bumpSL(cur.counter);
-        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast)) };
+        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast, cat), cat) };
       },
     },
   }),
@@ -2204,12 +2224,12 @@ export const FLOWS = paresseux({
     rolled: (p) => !!p.result,
     actor: (s, p) => actorIn(s, p.singerId),
     caps: { forcer: true },
-    resolve: (s, p, actor) => p.shantyId // chanson non choisie → pas de jet
-      ? simpleTestResultResolve((_p, a) => valeurDeChanson(a), 'intermediaire', TEST_DE_CHANSON)(s, p, actor)
+    resolve: (s, p, actor, get) => p.shantyId // chanson non choisie → pas de jet
+      ? simpleTestResultResolve((_p, a) => valeurDeChanson(a, get().catalogue), 'intermediaire', TEST_DE_CHANSON)(s, p, actor)
       : null,
     outcome: (p) => testOutcome(p.result),
     // Chance/Résilience GLOBALES via la lentille `result` (LDB 17) : +1 DR = +1 min de chant (MDG 09 l.38, durée ∝ DR).
-    lens: resultRollLens((_p, actor) => valeurDeChanson(actor), TEST_DE_CHANSON),
+    lens: resultRollLens((_p, actor, s) => valeurDeChanson(actor, catalogueDu(s ?? {})), TEST_DE_CHANSON),
   }),
 
   /** Focalisation (Test étendu de magie) — vaut en combat ET hors combat (`actorIn`). */
@@ -2224,7 +2244,7 @@ export const FLOWS = paresseux({
         const spell = findSpellById(p.spellId);
         if (!p.result || !actor || !spell) return null;
         const adj = withCastTestDRMods(actor, 'focalisation', tr, { spell, sea: { atSea: seaMagicContext(s).atSea } });
-        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
+        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
       },
       teste: (_s, p, actor) => { const spell = findSpellById(p.spellId); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
     },
@@ -2251,13 +2271,13 @@ export const FLOWS = paresseux({
             : Math.max(base?.sl ?? 1, 1);
         // `base?.malepierreConsumed` (déjà figé au Round précédent) est REPORTÉ : forcer le résultat
         // ne consomme ni ne restitue une seconde fois la réserve de malepierre.
-        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, log: ligneDeTexte(t('focalisation.forcee', { name: nomDe(actor) })), ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
+        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
       }
       return { result: resolveFocus(actor, spell, battleRng(), 'intermediaire', seaMagicContext(s).atSea, windsMagicModOf(s.battle)) };
     },
     outcome: (p) => sealOutcome((p.result?.dr ?? -1) > 0, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0), // DR nul = raté (aucun DR gagné → rejouable)
     bonus: {
-      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1, log: { ...p.result!.log, texte: `${p.result!.log.texte} (+1 DR)` } } }),
+      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1 } }),
     },
   }),
 
@@ -2358,10 +2378,11 @@ export const FLOWS = paresseux({
         critable: false,
       },
       // Le dé fixé d'un Test COMBINÉ jette ses deux Tests (LDB 12 l.206) : la fabrique jette le premier (`teste`).
-      write: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr),
-      resilience: (_s, p, _a, _g, tr) => p.target2 == null
-        ? lireDeDActivite(p, tr)
-        : lireLeCombine(evaluateCombinedTest(tr.roll, p.target, p.target2), true),
+      policy: politiqueDActivite,
+      write: (s, p, _a, _g, tr) => lireDeDActivite(p, tr, politiqueDActivite(s, p)),
+      resilience: (s, p, _a, _g, tr) => p.target2 == null
+        ? lireDeDActivite(p, tr, politiqueDActivite(s, p))
+        : lireLeCombine(evaluateCombinedTest(tr.roll, p.target, p.target2, politiqueDActivite(s, p)), true),
       teste: (_s, p) => p.teste,
     },
     key: 'pendingActivity',
@@ -2374,7 +2395,7 @@ export const FLOWS = paresseux({
     // faux : un Test d'Activité/Scène n'a AUCUN Coup Critique (concept de COMBAT seul). Le dé PAR DÉFAUT
     // (`bestForcedRoll`, DR MAX) donne la meilleure issue (Succès Stupéfiant DR ≥ 6, l.208/217).
     caps: { forcer: true },
-    resolve: (_s, p, actor, _get, forced) => {
+    resolve: (s, p, actor, _get, forced) => {
       // Cible EFFECTIVE d'un jet SIMPLE : celle de la ligne montée à l'ouverture (`p.ligne`, `rollLine`), que la
       // fenêtre rend — une source, bataille (`massBattleFlow.ts` `pendingDeBataille`) comme interlude
       // (`interludeFlow.ts`, `preJetDActivite`).
@@ -2390,19 +2411,20 @@ export const FLOWS = paresseux({
         return { roll: res.roll, target: res.target ?? effTarget, sl: res.success ? res.dr : res.sl ?? 0, success: res.success, ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
       }
       const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
+      const policy = politiqueDActivite(s, p);
       if (forced) {
         if (activityWon(p)) return null; // rien à forcer si DÉJÀ gagnée (combiné full / tenue tenue / simple réussi)
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`,
         // policy-aware) → DR MAXIMUM. En Test COMBINÉ, le jet forcé doit réussir les DEUX cibles → dé ≤
         // min(cibles) (`bestForcedRoll(min)`) → niveau `full` ; en tenue, le PJ l'emporte sur l'opposition.
         if (p.target2 != null) {
-          const die2 = bestForcedRoll(Math.min(p.target, p.target2));
-          const a = forcedTR(jet, die2, p.target, Math.max(evaluateTest(die2, p.target).sl, 1));
-          const b = forcedTR(secondTestDuCombine(p), die2, p.target2, Math.max(evaluateTest(die2, p.target2).sl, 1));
+          const die2 = bestForcedRoll(Math.min(p.target, p.target2), policy);
+          const a = forcedTR(jet, die2, p.target, Math.max(evaluateTest(die2, p.target, undefined, policy).sl, 1), undefined, policy);
+          const b = forcedTR(secondTestDuCombine(p), die2, p.target2, Math.max(evaluateTest(die2, p.target2, undefined, policy).sl, 1), undefined, policy);
           return { roll: die2, success: a.success, sl: a.sl, success2: b.success, sl2: b.sl, combinedLevel: 'full' as const, forcee: true };
         }
-        const die = bestForcedRoll(effTarget);
-        const f = forcedTR(jet, die, effTarget, Math.max(evaluateTest(die, effTarget).sl, 1));
+        const die = bestForcedRoll(effTarget, policy);
+        const f = forcedTR(jet, die, effTarget, Math.max(evaluateTest(die, effTarget, undefined, policy).sl, 1), undefined, policy);
         const primary = { roll: f.roll, target: effTarget, success: f.success, sl: f.sl, forcee: true };
         if (p.battle === 'round' && p.enemyValue != null) return { ...primary, enemySL: Math.min(-1, (p.enemySL ?? 0)) };
         return primary;
@@ -2411,20 +2433,20 @@ export const FLOWS = paresseux({
       // le mod de SITUATION est déjà fondu dans `p.target`/`p.target2` par l'opener de bataille).
       // UN dé, DEUX Tests jetés (chacun observé sur ce même dé), puis lus ensemble.
       if (p.target2 != null) {
-        const c = jeterLeCombine(jet, secondTestDuCombine(p), d100(battleRng()), p.target, p.target2);
+        const c = jeterLeCombine(jet, secondTestDuCombine(p), d100(battleRng()), p.target, p.target2, policy);
         return { roll: c.roll, sl: c.a.sl, success: c.a.success, sl2: c.b.sl, success2: c.b.success, combinedLevel: c.level };
       }
       // Test OPPOSÉ de « Tenez votre position » (l.161) : le PJ jette (`p.target` = mod fondu), l'ennemi a un
       // jet FIGÉ ; `holdVerdict` (→ `resolveOpposed`) tranche et donne le DR net de l'ennemi (`enemySL`,
       // positif = l'ennemi progresse) qui alimente le Point de rupture à la résolution.
       if (p.battle === 'round' && p.enemyValue != null) {
-        const pt = jeterLeTest(jet, p.target, battleRng());
-        const v = holdVerdict(p, { roll: pt.roll, sl: pt.sl, success: pt.success });
+        const pt = jeterLeTest(jet, p.target, battleRng(), undefined, policy);
+        const v = holdVerdict(p, { roll: pt.roll, sl: pt.sl, success: pt.success }, policy);
         return { roll: pt.roll, sl: pt.sl, success: v.held, enemySL: v.enemySL };
       }
       // Simple : d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` (interlude) sans jamais
       // l'écraser par une cible SANS mod (fin du « Menace relâchée » des Scènes simples).
-      const t = jeterLeTest(jet, effTarget, battleRng());
+      const t = jeterLeTest(jet, effTarget, battleRng(), undefined, policy);
       return { roll: t.roll, target: effTarget, sl: t.sl + (p.dr ?? 0), success: t.success };
     },
     // Issue CANONIQUE = `activityWon` (la MÊME source que la narration/l'Appliquer) : combiné `full`
@@ -2433,7 +2455,7 @@ export const FLOWS = paresseux({
     outcome: (p) => sealOutcome(activityWon(p), p.sl ?? 0, p.roll ?? 0, p.target ?? 0),
     bonus: {
       // Chance « +1 DR » (LDB 17 l.24) : `success` n'est jamais réécrit ici (il reste dérivé du d100, LDB 12 l.11).
-      derive: (_s, p) => {
+      derive: (s, p) => {
         // Combiné : +1 DR sur la 1ʳᵉ cible ; les réussites (donc le NIVEAU) restent INTACTES — on ré-affiche
         // le niveau depuis les réussites figées (`p.success`/`p.success2`), jamais depuis un re-jet numérique.
         if (p.target2 != null) {
@@ -2444,7 +2466,7 @@ export const FLOWS = paresseux({
         // par le MÊME juge que le 1ᵉʳ jet (`holdVerdict` → `resolveOpposed`), jamais par une 2ᵉ règle.
         if (p.battle === 'round' && p.enemyValue != null) {
           const sl = p.sl + 1;
-          const v = holdVerdict(p, { roll: p.roll ?? 0, sl, success: p.success });
+          const v = holdVerdict(p, { roll: p.roll ?? 0, sl, success: p.success }, politiqueDActivite(s, p));
           return { sl, success: v.held, enemySL: v.enemySL };
         }
         // Simple : +1 DR, `success` INTACT (bumpSL ; LDB 17 l.24).
@@ -2461,8 +2483,8 @@ export const FLOWS = paresseux({
         ? null
         : { skill: 'skill' in p.teste ? p.teste.skill : undefined, ...(p.battle === 'round' ? {} : { horsAventure: true as const }) }),
       current: (p) => (p.roll != null ? { roll: p.roll, target: p.target } : null),
-      evaluate: (_s, p, _a, _g, tr) => {
-        const patch = lireDeDActivite(p, { ...tr, target: p.target });
+      evaluate: (s, p, _a, _g, tr) => {
+        const patch = lireDeDActivite(p, { ...tr, target: p.target }, politiqueDActivite(s, p));
         return { patch, issue: { roll: tr.roll, sl: tr.sl, success: activityWon({ ...p, ...patch }) } };
       },
     },

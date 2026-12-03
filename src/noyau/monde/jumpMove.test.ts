@@ -4,7 +4,19 @@ import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowEffects } from '../../engine/flowCore';
 import { planJump } from './jumpMove';
-import { testDeRegle } from '../../engine/reglesChiffrees';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'livre-de-base', page: 166, note: 'LDB 15 l.76' } as const;
+const cat = catalogueDeTest({
+  'regles.json': [{
+    type: 'regles', id: 'saut', label: 'Saut', source,
+    tests: [
+      { id: 'avec-elan', label: 'Saut avec élan', source, test: { skill: { id: 'athletisme' }, difficulty: 'accessible' } },
+      { id: 'sans-elan', label: 'Saut sans élan', source, test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } },
+    ],
+  }],
+  'stakes.json': [{ type: 'stakes', id: 'saut-test', label: 'Saut', cascade: 'combat', source }],
+});
 
 /**
  * `planJump` traduit un PAS de saut (du chemin 3D) en plan jouable, SANS nouveau flux : un saut dans
@@ -25,7 +37,7 @@ describe('planJump', () => {
   const scene = platformGap();
 
   it('saut dans la portée libre = franchissement d’office (kind « free »)', () => {
-    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 12, 0); // M=12 → libre=2 cases ≥ 2
+    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 12, 0, cat); // M=12 → libre=2 cases ≥ 2
     expect(plan.kind).toBe('free');
   });
 
@@ -34,16 +46,16 @@ describe('planJump', () => {
     meublee.layers[1].tiles[1 * 5 + 2] = 'plancher';
     meublee.layers[1].height![1 * 5 + 2] = 4;
     meublee.entities = [{ id: 'brasero', kind: 'prop', decor: { id: 'brasero' }, pos: { x: 2, y: 1 }, z: 1 }];
-    expect(planJump(meublee, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 0)).toEqual({ kind: 'none', raison: 'aucune-surface' });
+    expect(planJump(meublee, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 0, cat)).toEqual({ kind: 'none', raison: 'aucune-surface' });
   });
 
   it('saut trop long pour un humain = nœud Test « Saut » dont l’échec tombe dans le gouffre', () => {
-    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 0); // M=4 → libre=0 → Test requis
+    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 0, cat); // M=4 → libre=0 → Test requis
     expect(plan.kind).toBe('test');
     const node = (plan.kind === 'test' ? plan.flow : null) as Extract<Flow, { kind: 'test' }>;
     expect(node.kind).toBe('test');
     expect(node.test.skill).toEqual({ id: 'athletisme' });
-    expect(node.test).toMatchObject(testDeRegle('saut', 'sans-elan'));
+    expect(node.test).toMatchObject({ difficulty: 'intermediaire', label: 'Saut sans élan', stake: { key: { kind: 'saut-test' } } });
     const fall = flowEffects(node.echec)[0] as Extract<Effect, { type: 'fall' }>;
     expect(fall.type).toBe('fall');
     expect(fall.to).toEqual({ x: 2, y: 1, z: 0 }); // tombe sur le parterre (z0) sous le gouffre (x=2)
@@ -51,13 +63,13 @@ describe('planJump', () => {
   });
 
   it('avec un élan suffisant (≥ M/2 cases), le Test est celui « avec élan » de la fiche `saut`', () => {
-    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 2); // élan 2 ≥ ceil(4/2)=2
-    expect(plan.kind === 'test' && (plan.flow as Extract<Flow, { kind: 'test' }>).test).toMatchObject(testDeRegle('saut', 'avec-elan'));
+    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 2, cat); // élan 2 ≥ ceil(4/2)=2
+    expect(plan.kind === 'test' && (plan.flow as Extract<Flow, { kind: 'test' }>).test).toMatchObject({ difficulty: 'accessible', label: 'Saut avec élan' });
   });
 
   it('gouffre SANS surface sous lui (même étage, aucune couche) : refus NOMMÉ, jamais une chute sur rien', () => {
     const s = emptyScene('scene-test', 5, 3);
     s.layers[0].tiles[1 * 5 + 2] = 'vide'; // le gouffre (2,1) au rez, rien dessous
-    expect(planJump(s, { x: 1, y: 1 }, { x: 3, y: 1 }, 4, 0)).toEqual({ kind: 'none', raison: 'aucune-surface' });
+    expect(planJump(s, { x: 1, y: 1 }, { x: 3, y: 1 }, 4, 0, cat)).toEqual({ kind: 'none', raison: 'aucune-surface' });
   });
 });

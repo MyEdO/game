@@ -10,6 +10,8 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
+import { provenanceDeValeurSchema } from '../grammaire/route';
+import { tailleDuLieuSchema } from '../defs-scenes/worldmap';
 
 export const file = 'locations.json';
 export const famille = 'entite';
@@ -21,17 +23,30 @@ const doc = document(
     parent: ref('location').nullable(),
     prefix: z.string().nullable(),
     suffix: z.string().nullable(),
+    taille: tailleDuLieuSchema.optional(),
+    provenanceDeLaTaille: provenanceDeValeurSchema.optional(),
   },
   {
     parent: { label: 'Lieu parent', inverseCodex: true, hint: 'Lieu englobant dans la hiérarchie de la carte ; absent = racine' },
     prefix: { label: 'Préfixe du nom', hint: 'Aucun consommateur mesuré, valeur nulle sur toutes les entrées' },
     suffix: { label: 'Suffixe du nom', hint: 'Aucun consommateur mesuré hors de ce document' },
+    taille: { label: 'Taille', hint: 'Indice de Taille de la communauté (1 hameau, 2 village, 3 ville, 4 grande ville), MSRC 13 l.44-50' },
+    provenanceDeLaTaille: { label: 'Provenance de la taille', hint: 'Le livre et la page, ou la raison maison de la Taille' },
   },
   {
     codex: { keys: ['locations'] },
     edit: { dataset: 'locations' },
   },
-  { exiges: ['source'] },
+  {
+    exiges: ['source'],
+    affinerEntree: (entree) =>
+      entree.superRefine((v, ctx) => {
+        const lieu = v as { taille?: number; provenanceDeLaTaille?: unknown };
+        if (lieu.taille !== undefined && !lieu.provenanceDeLaTaille) {
+          ctx.addIssue({ code: 'custom', path: ['provenanceDeLaTaille'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de la taille.' });
+        }
+      }),
+  },
 );
 
 export const schema = doc.schema;

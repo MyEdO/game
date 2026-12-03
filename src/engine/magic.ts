@@ -28,7 +28,6 @@ import { effectiveSkillCharKey, skillBaseValue, soutienBonus, type TestDesigne }
 import { effectivelyHostile } from './relations';
 import { hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
 import { nomDe } from './nom';
-import { t } from '../i18n';
 import { resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
@@ -61,7 +60,8 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
-import { ligneDeTexte, type EntreeDuJournal, type EntreeLigne } from './journal';
+import { type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
+import { garanti } from '../lib/garanti';
 
 type TestMatch = NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number];
 
@@ -329,15 +329,14 @@ export function armourCastDRPenalty(
 }
 
 /** Spécialisation de Focalisation requise par un sort : l'id de son Domaine (`domainId`, ex. « bete »),
- *  sinon aucune (Sorts d'Arcane communs — n'importe quel Vent les alimente). Focalisation ET Magie des
- *  Arcanes portent désormais des IDS de domaine (fin de l'incohérence Vent/Lore) → ils matchent. */
+ *  sinon aucune (Sorts d'Arcane communs — n'importe quel Vent les alimente). Focalisation et Magie des
+ *  Arcanes portent des ids de Domaine : ils se comparent tels quels. */
 export function focusSpecOf(spell: SpellLike): string | undefined {
   return spell.domainId?.id;
 }
 
-/** VENT à AFFICHER pour la Focalisation de ce sort (id de domaine « bete » → « Ghur ») — source
- *  UNIQUE du libellé, partagée par le refus de `resolveFocus` et par la gate `sort-focalisable`
- *  (`noyau/actionRegistry.ts`). Aucun Vent pour un Sort d'Arcane commun. */
+/** VENT à AFFICHER pour la Focalisation de ce sort (id de domaine « bete » → « Ghur »), lu par la gate
+ *  `sort-focalisable` (`noyau/actionRegistry.ts`). Aucun Vent pour un Sort d'Arcane commun. */
 export function focusWindLabel(spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const spec = focusSpecOf(spell);
   if (!spec) return undefined;
@@ -653,7 +652,6 @@ export interface CastResult {
    *  lancement (`LDB 10 l.1026`) — posé par le site qui connaît la zone (state), lu par
    *  `spellDRModFor`/`evaluateMissile`. Absent = la cible est sa propre zone. */
   zoneSpellDRMod?: number;
-  log: EntreeLigne;
 }
 
 /**
@@ -816,16 +814,7 @@ export function resolveCasting(
 ): CastResult {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill)) {
-    const skill = info.skill.spec ? `${info.skill.id} (${info.skill.spec})` : info.skill.id;
-    return {
-      cast: false,
-      roll: 0,
-      target: 0,
-      sl: 0,
-      isCritical: false,
-      isFumble: false,
-      log: ligneDeTexte(t('incantation.nonMaitrisee', { name: nomDe(caster), competence: skill, sort: spell.label })),
-    };
+    return { cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false };
   }
   const value = castingValue(caster, info, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng);
@@ -913,14 +902,9 @@ export function evaluateCasting(
   const widenEnv = environmentWidensCrit(env, cat) && jet.roll % 10 === 0;
   const isCritical = (jet.isDouble || widenSea || widenEnv) && jet.success;
   const isFumble = (jet.isDouble || widenSea) && !jet.success;
-  const log = ligneDeTexte(!jet.success
-    ? t('incantation.echec', { name: nomDe(caster), sort: spell.label })
-    : !cast
-      ? t('incantation.sousLeNi', { name: nomDe(caster), sort: spell.label, dr: jet.sl, ni })
-      : t('incantation.lance', { name: nomDe(caster), sort: spell.label, dr: jet.sl }));
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
-  return { cast, roll: jet.roll, target: jet.target, sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, log, ...(info.requireNI ? { niRequired: ni } : {}) };
+  return { cast, roll: jet.roll, target: jet.target, sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : {}) };
 }
 
 // ── Résistance à la Magie : le DR du Sort CONTRE une cible ────────────────────────────────────────
@@ -1013,8 +997,9 @@ const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
-export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'base'>): TestResult {
-  return { roll: res.roll, target: res.target, success: evaluateTest(res.roll, res.target).success, sl: res.sl, isDouble: res.roll === 100 || res.roll % 11 === 0, ...(res.base != null ? { base: res.base } : {}) };
+export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'base'>, cat?: Catalogue): TestResult {
+  const success = evaluateTest(res.roll, res.target, undefined, getTestPolicy(cat)).success;
+  return { roll: res.roll, target: res.target, success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
 /** Issue d'un Contre-sort à partir d'un jet de contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà
@@ -1046,9 +1031,9 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
  *  UNIQUE des modificateurs (`castTestDRMods`, `kind = 'dissipation'`). `env` = état magique du
  *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `extraMod` s'ajoute à la VALEUR du Test
  *  avant le dé (Soutien du groupe uni, LDB 12 l.189 — cf. `soutenuBonusOf`). */
-export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
+export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0, cat?: Catalogue): CounterspellOutcome {
   const value = counterspellValue(counter, cat) + extraMod;
-  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng);
+  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng, 0, getTestPolicy(cat));
   return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }, cat), castT, cat);
 }
 
@@ -1088,7 +1073,8 @@ export function soutenuLeaderOf(unis: readonly Combatant[], cat: Catalogue = cat
  * réactive (`LDB 46 l.156` porte à FM/2 cases), maison, verbatim au ticket #1042.
  */
 export function soutenuBonusOf(unis: readonly Combatant[], leader: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return soutienBonus([...unis], leader, { skill: incantationArcane().skill, characteristic: castingCharKey(leader, incantationArcane(), cat) });
+  const test = incantationArcane();
+  return soutienBonus([...unis], leader, { skill: test.skill, characteristic: castingCharKey(leader, test, cat) }, undefined, cat);
 }
 
 export interface MissileResult extends CastResult {
@@ -1243,12 +1229,14 @@ export function rederiveCastSL(
   current: CastResult & Partial<MissileResult>,
   missile: boolean,
   bonusSL = 1,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat?: Catalogue,
 ): CastResult & Partial<MissileResult> {
+  // Un refus d'incanter (cible nulle) n'a pas de Test à re-dériver. LDB 09 l.17
+  if (current.target <= 0) return current;
   const t: TestResult = {
     roll: current.roll,
     target: current.target,
-    success: evaluateTest(current.roll, current.target).success,
+    success: evaluateTest(current.roll, current.target, undefined, getTestPolicy(cat)).success,
     sl: current.sl + bonusSL,
     isDouble: isDoubleRoll(current.roll),
   };
@@ -1273,7 +1261,6 @@ export interface FocusResult {
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
    *  (`consumeMalepierre`) déférée au site de résolution (state layer). */
   malepierreConsumed?: number;
-  log: EntreeLigne;
 }
 
 /** DR qu'un jet de Focalisation DÉJÀ obtenu ajoute à la Focalisation de `caster` : source unique de
@@ -1321,12 +1308,7 @@ export function resolveFocus(
 ): FocusResult {
   const skill = focalisationTestee(caster, spell);
   if (skill == null) {
-    // AFFICHAGE : Focalisation est spécialisée par VENT → montre le Vent du Domaine (id bete → « Ghur »).
-    const wind = focusWindLabel(spell, cat);
-    return {
-      dr: 0, success: false, isCritical: false, isFumble: false, roll: 0,
-      log: ligneDeTexte(wind ? t('focalisation.nonMaitriseeVent', { name: nomDe(caster), vent: wind }) : t('focalisation.nonMaitrisee', { name: nomDe(caster) })),
-    };
+    return { dr: 0, success: false, isCritical: false, isFumble: false, roll: 0 };
   }
   const value = focalisationValue(caster, skill, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng);
@@ -1336,10 +1318,33 @@ export function resolveFocus(
   // Maladresse ÉLARGIE en Focalisation (l.190-191) : tout double OU tout résultat
   // terminant par un 0 au-delà de la Compétence (00, 99, 90, 88…) → Imparfaite MAJEURE.
   const isFumble = !jet.success && (jet.isDouble || jet.roll % 10 === 0);
-  const log = ligneDeTexte(jet.success
-    ? t('focalisation.reussie', { name: nomDe(caster), sort: spell.label, dr })
-    : t('focalisation.echec', { name: nomDe(caster), sort: spell.label }));
-  return { dr, success: jet.success, isCritical, isFumble, roll: jet.roll, target: jet.target, sl: jet.sl, log, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+  return { dr, success: jet.success, isCritical, isFumble, roll: jet.roll, target: jet.target, sl: jet.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+}
+
+/** L'entrée du journal de l'incantation de `sort` par `lanceur`, son issue dérivée du résultat `res` ; `puissanceTotale` :
+ *  la Puissance totale a changé le résultat. LDB 46 l.22-24, l.31 ; VDM 02 l.55 */
+export function entreeDIncantation(lanceur: Combatant, sort: SortNomme, res: CastResult, puissanceTotale: boolean): Extract<EntreeDuJournal, { sorte: 'incantation' }> {
+  const issue: IssueDeLIncantation = puissanceTotale ? { id: 'puissanceTotale' } : issueDuJetDIncantation(sort, res);
+  return { sorte: 'incantation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
+}
+
+/** L'issue du jet d'incantation `res` de `sort`, lue sur le résultat seul : le refus sans la Compétence (aucun Test, cible
+ *  nulle), l'échec, la réussite sous le NI, le Sort lancé. LDB 46 l.22-24 ; LDB 09 l.17 */
+export function issueDuJetDIncantation(sort: SpellLike, res: CastResult): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' }> {
+  if (res.target <= 0) return { id: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
+  if (!evaluateTest(res.roll, res.target).success) return { id: 'echec' };
+  return res.cast ? { id: 'lance', dr: res.sl } : { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
+}
+
+/** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` (sans
+ *  cible hors réussite forcée : le refus sans la Compétence) ; `forcee` : la réussite est forcée par Résilience.
+ *  LDB 46 l.128-132 ; LDB 17 l.68 */
+export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult, forcee: boolean): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
+  const spec = focusSpecOf(sort);
+  const issue: IssueDeLaFocalisation = forcee ? { id: 'forcee' }
+    : res.target == null ? { id: 'nonMaitrisee', competence: { skill: { id: 'focalisation', ...(spec ? { spec } : {}) } } }
+      : res.success ? { id: 'reussie', dr: res.dr } : { id: 'echec' };
+  return { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
 }
 
 /** DR accumulé après une Focalisation Critique. LDB 46 l.136 ; VDM 02 l.145 (option `magie-vdm-incantation`) */

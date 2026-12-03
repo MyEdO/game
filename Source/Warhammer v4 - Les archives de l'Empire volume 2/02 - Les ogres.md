@@ -646,7 +646,7 @@ Bien entendu, les ogres peuvent également tirer profit de leur réputation inti
 
 ## **ÉQUIPEMENT DES OGRES**
 
-Comme indiqué à la page 11, la plupart des armes et équipements ordinaires sont disponibles en « taille ogre ». En dehors du fait qu'elles sont plus lourdes, ces armes n'ont pas d'effets supplémentaires, si ce n'est qu'elles peuvent potentiellement acquérir les Atouts Dévastatrice et Percutante en plus d'augmenter les dégâts contre les Petites créatures, comme indiqué dans la section *De l'importance de la taille*, cicontre.
+Comme indiqué à la page 11, la plupart des armes et équipements ordinaires sont disponibles en « taille ogre ». En dehors du fait qu'elles sont plus lourdes, ces armes n'ont pas d'effets supplémentaires, si ce n'est qu'elles peuvent potentiellement acquérir les Atouts Dévastatrice et Percutante en plus d'augmenter les dégâts contre les Petites créatures, comme indiqué dans la section *De l'importance de la taille*, ci-contre.
 
 Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamment leurs immenses massues et leurs impressionnantes pansières. Les règles de ces créations sont détaillées ci-dessous. Attention : il s'agit d'armes réservées aux ogres, les points d'Encombrement n'ont donc pas besoin d'être doublés comme pour les autres Possessions (voir p. 31). Inutile de préciser que ces armes sont pratiquement inutilisables entre les mains des créatures de Taille Moyenne et que la plupart des Petites créatures auront même du mal à les soulever.
 

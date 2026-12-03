@@ -4,7 +4,7 @@
 
 <span id="page-31-0" data-folio="29"></span>Après avoir déjoué l'embuscade des agents de la Main Pourpre et compris que le travail de livraison qu'ils ont effectué pour Blucher était en réalité un piège, les Personnages sont libres d'explorer Middenheim, de suivre diverses pistes et de profiter du célèbre Carnaval de la ville. Ce faisant, ils découvrent l'existence d'un complot insidieux à la cour du Graf, et se retrouvent à poursuivre la trace du Pouvoir derrière le Trône.
 
-*La Cité* fournit quelques informations essentielles sur l'histoire, la géographie et la politique de Middenheim, que les Personnages sont susceptibles d'obtenir en posant des questions, en entendant les conversations des habitants, et en découvrant la ville par euxmêmes. Bien que ces informations soient strictement suffisantes au bon déroulement de l'aventure, **Middenheim : La Cité du Loup Blanc** offre une description de la ville beaucoup plus détaillée et explore davantage son potentiel quasi illimité en termes d'intrigues.
+*La Cité* fournit quelques informations essentielles sur l'histoire, la géographie et la politique de Middenheim, que les Personnages sont susceptibles d'obtenir en posant des questions, en entendant les conversations des habitants, et en découvrant la ville par eux-mêmes. Bien que ces informations soient strictement suffisantes au bon déroulement de l'aventure, **Middenheim : La Cité du Loup Blanc** offre une description de la ville beaucoup plus détaillée et explore davantage son potentiel quasi illimité en termes d'intrigues.
 
 *Le plan machiavélique* explique en détail le complot qui menace la cité, et dont les effets commencent déjà à se faire sentir. Ces informations sont réservées au MJ, mais les Personnages pourront en obtenir quelques bribes en écoutant les nouvelles et les rumeurs, et grâce aux expériences personnelles ou aux rencontres aléatoires qu'ils feront au cours de l'aventure.
 
@@ -41,7 +41,7 @@ Les premiers colons étaient des humains de la tribu des Teutogens, qui atteigni
 
 Encerclée par la Drakwald, sauvage et indomptable, la Cité du Loup Blanc fut attaquée à maintes reprises, mais ses fortifications massives, de construction naine, et son peuple, endurant et têtu, résistèrent à tous les assauts. La pire attaque fut celle qui eut lieu en 1118 CI, à la suite d'une épidémie de Peste noire destructrice qui tua les trois quarts de la population de l'Empire. Dès que l'épidémie commença à reculer, en 1112 CI, les skavens marchèrent sur l'Empire dévasté, ne s'arrêtant qu'une fois arrivés au pied du Fauschlag. Les hommes-rats assiégèrent la ville, pointant leurs armes les plus terribles sur ses fortifications et creusant des tunnels dans la montagne.
 
-Les murs de la cité résistèrent à tout ce que les skavens purent leur jeter, et les combattants des tunnels nains défendirent la Cité souterraine avec une bravoure et une résilience admirables. Le siège échoua, et le comte Mandred von Zelt organisa une contreattaque. Ses forces armées jaillirent de Middenheim comme la
+Les murs de la cité résistèrent à tout ce que les skavens purent leur jeter, et les combattants des tunnels nains défendirent la Cité souterraine avec une bravoure et une résilience admirables. Le siège échoua, et le comte Mandred von Zelt organisa une contre-attaque. Ses forces armées jaillirent de Middenheim comme la
 
 foudre tombe du ciel et pulvérisèrent les assiégeants démoralisés, avant de chasser les armées des skavens à travers l'Empire. À chaque victoire, de plus en plus de peuples se rassemblèrent sous la bannière de Mandred, et lorsqu'il vainquit le seigneur de guerre skaven Vrrmik du clan Mors, lors de la Bataille des Collines hurlantes, en 1124 CI, l'Empire tout entier était derrière lui.
 
@@ -64,7 +64,7 @@ Les Middenheimers ressemblent à leur cité : fiers, inébranlables et pragmatiq
 
 *Q : Bonjour, excusez-moi de vous déranger, mais j'ai l'impression de m'être égaré. Auriez-vous l'amabilité de m'indiquer où se trouve le Collège royal de Musique, s'il vous plaît ?*
 
-Pour un Middenheimer affairé, toutes ces politesses sont superflues. Il se sera déjà éloigné de plusieurs mètres avant même que l'étranger n'ait eu le temps de finir sa question. Si le Middenheimer est d'humeur particulièrement magnanime, il aura néanmoins la courtoisie de jeter un *« Non »* bourru pardessus son épaule.
+Pour un Middenheimer affairé, toutes ces politesses sont superflues. Il se sera déjà éloigné de plusieurs mètres avant même que l'étranger n'ait eu le temps de finir sa question. Si le Middenheimer est d'humeur particulièrement magnanime, il aura néanmoins la courtoisie de jeter un *« Non »* bourru par-dessus son épaule.
 
 Voici donc comme il convient de demander son chemin à Middenheim :
 
@@ -72,7 +72,7 @@ Voici donc comme il convient de demander son chemin à Middenheim :
 
 *R : Première à gauche, deuxième à droite !*
 
-Les Middenheimers sont connus pour l'importance qu'ils accordent à la notion de vie privée. Cet état d'esprit confère à la ville une atmosphère à la fois libérale et tranquille : la plupart des citoyens ne s'occupent que de leurs affaires et mettent un point d'honneur à ne pas se mêler de celles des autres. Personne n'a l'obligation d'aimer ses voisins, mais chacun a le devoir de les tolérer, tant que les autres en font de même. Cependant, cette attitude change radicalement pendant la semaine du Carnaval, durant laquelle la cité accueille toutes sortes de visiteurs : ses habitants se piquent alors d'un intérêt soudain et intense pour les festivités comme pour les fêtards euxmêmes (mais nous reviendrons sur ce point plus tard).
+Les Middenheimers sont connus pour l'importance qu'ils accordent à la notion de vie privée. Cet état d'esprit confère à la ville une atmosphère à la fois libérale et tranquille : la plupart des citoyens ne s'occupent que de leurs affaires et mettent un point d'honneur à ne pas se mêler de celles des autres. Personne n'a l'obligation d'aimer ses voisins, mais chacun a le devoir de les tolérer, tant que les autres en font de même. Cependant, cette attitude change radicalement pendant la semaine du Carnaval, durant laquelle la cité accueille toutes sortes de visiteurs : ses habitants se piquent alors d'un intérêt soudain et intense pour les festivités comme pour les fêtards eux-mêmes (mais nous reviendrons sur ce point plus tard).
 
 L'importante communauté naine de Middenheim attire de nombreux voyageurs nains, qui viennent soit rendre visite à leur clan, soit découvrir cette majestueuse cité. Il arrive souvent de voir des familles de nains déambuler en groupe dans les rues de la ville et visiter des édifices construits par leurs ancêtres ou ceux de membres de leur clan. Les nains de Middenheim travaillent comme ingénieurs, bâtisseurs ou artisans de diverses sortes. De tout temps, ils se sont distingués par leurs honorables contributions à l'édification de la cité, et cette réputation se reflète dans le respect que leur accordent généralement le reste des habitants de Middenheim.
 
@@ -239,7 +239,7 @@ Une grande partie de l'économie locale repose sur diverses sortes d'activités 
 
 #### **Les secteurs de la Porte Sud et d'Ostwald**
 
-La Porte Sud est un secteur résidentiel pauvre, mais respectable. Ses habitants sont endurcis par les conditions de vie difficiles, mais tous ont un certain sens de l'honneur et de la solidarité. On ne peut pas en dire autant du secteur d'Ostwald. Il paraît qu'il est aussi dangereux que le secteur de l'Altquartier, à l'exception près que les brigands d'Ostwald ne vont généralement pas jusqu'à tuer leurs victimes. De même que dans l'Altquartier, la Garde ne patrouille que rarement à Ostwald, et seulement avec des effectifs renforcés. Ses habitants ont tendance à garder ce qu'ils savent pour euxmêmes, sauf s'ils disposent d'informations qu'ils peuvent vendre.
+La Porte Sud est un secteur résidentiel pauvre, mais respectable. Ses habitants sont endurcis par les conditions de vie difficiles, mais tous ont un certain sens de l'honneur et de la solidarité. On ne peut pas en dire autant du secteur d'Ostwald. Il paraît qu'il est aussi dangereux que le secteur de l'Altquartier, à l'exception près que les brigands d'Ostwald ne vont généralement pas jusqu'à tuer leurs victimes. De même que dans l'Altquartier, la Garde ne patrouille que rarement à Ostwald, et seulement avec des effectifs renforcés. Ses habitants ont tendance à garder ce qu'ils savent pour eux-mêmes, sauf s'ils disposent d'informations qu'ils peuvent vendre.
 
 Parmi les bâtiments délabrés d'Ostwald se trouve le repaire de Brunhilde Klaglich et de ses sbires (p. 96) : des pions du principal antagoniste de l'aventure, qui joueront un rôle déterminant quelques pages plus loin.
 

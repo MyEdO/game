@@ -49,6 +49,7 @@ import {
   isWalkable,
   isMerScene,
   solPraticable,
+  sansLesEntites,
 } from './monde/scene';
 import { aretesA } from './monde/wallIndex';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
@@ -59,6 +60,7 @@ import type { Dir8 } from '../geometry/dir8';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { type MapPlace, type MapRoute, type PlacePoi, type WorldMap } from './worldMap';
+import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import {
   ajouterLieu,
   ajouterPoi,
@@ -71,6 +73,9 @@ import {
   refusDeRetirerLEtablissement,
   supprimerLieu,
   supprimerRoute,
+  majDuDecor,
+  retirerDuDecor,
+  type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
 } from './worldMapEdit';
@@ -822,17 +827,9 @@ export function resizeSel(scene: Scene, sel: Sel, to: Pt): Scene {
   return scene;
 }
 
-/** Supprime l'élément sélectionné. Scene inchangée si rien/introuvable. Supprimer une entité retire
- *  aussi ses rattachements de rencontre (membre + toute monture qui la chevauchait). */
+/** Supprime l'élément sélectionné. Scene inchangée si rien/introuvable. */
 export function deleteSel(scene: Scene, sel: Sel): Scene {
-  if (sel?.type === 'entity') {
-    const encounters = scene.encounters.map((e) => {
-      const members = (e.members ?? []).filter((m) => m.entityId.id !== sel.id);
-      if (members.length === (e.members ?? []).length) return e;
-      return { ...e, members: members.map((m) => (m.ridesEntityId?.id === sel.id ? { ...m, ridesEntityId: undefined } : m)) };
-    });
-    return { ...removeEntity({ ...scene, encounters }, sel.id) };
-  }
+  if (sel?.type === 'entity') return removeEntity(scene, sel.id);
   if (sel?.type === 'trigger') return { ...scene, triggers: scene.triggers.filter((t) => t.id !== sel.id) };
   // #841 FU-C : les CONTENEURS (corps/étage) étaient inatteignables (audit #835 les avait
   // signalés « feuilles seules ») — le corps entier disparaît avec ses étages/parties/façades/masses ;
@@ -1480,6 +1477,24 @@ export function poiNeuf(carte: WorldMap, lieu: string, pos: PlacePoi['pos'], sce
   return posee === carte ? undefined : { carte: posee, id };
 }
 
+/** Le préfixe de l'identifiant d'un élément neuf de chaque collection du décor (`nextEntityId`). */
+const PREFIXES_DU_DECOR: { readonly [C in CollectionDuDecor]: string } = { poses: 'pose', zones: 'zone', traces: 'trace' };
+
+/** La carte `carte` où `poser` pose un élément neuf de la collection `collection` du décor, sous un identifiant
+ *  qu'aucun élément de cette collection ne porte (`nextEntityId`) ; `undefined` s'il le refuse. #5630 */
+export function decorNeuf(carte: WorldMap, collection: CollectionDuDecor, poser: (carte: WorldMap, id: string) => WorldMap): { carte: WorldMap; id: string } | undefined {
+  const id = nextEntityId(PREFIXES_DU_DECOR[collection], (carte.decor?.[collection] ?? []).map((e) => e.id));
+  const posee = poser(carte, id);
+  return posee === carte ? undefined : { carte: posee, id };
+}
+
+/** L'écriture d'un élément de la collection `collection` du décor : son patch (`majDuDecor`), du patch qui sépare
+ *  `avant` d'`apres` (`patchEntre`), et son retrait (`retirerDuDecor`). #5630 */
+const ecritureDuDecor = <C extends CollectionDuDecor>(collection: C): EcritureDuPorteur<DecorDeCarte[C][number]> => ({
+  ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majDuDecor(carte, collection, avant.id, patchEntre(avant, apres))) }),
+  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => retirerDuDecor(carte, collection, id)),
+});
+
 /** Le centre des bornes de la carte (`BORNES_DE_CARTE`). */
 const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
 
@@ -1622,7 +1637,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  écriture (`majLieu`), sa création (`lieuCree`) et son retrait, ses routes avec lui (`supprimerLieu`), et celui d'un de
  *  ses établissements (`etablissementRetire`), refusé tant qu'un point d'intérêt le vise (`refusDeRetirerLElement`) ; d'une route,
  *  son écriture (`routeEcrite`), sa création depuis le lieu
- *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; de la
+ *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
+ *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; de la
  *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; des réglages du projet et du
  *  narratif, leur remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
  *  (`ecrituresDesRegistres`) ; d'un écart, la sienne (`ECRITURE_DE_L_ECART`). Les écrivains de la scène y sont relevés
@@ -1658,6 +1674,9 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
     avecs: lieuxAJoindre,
     retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRoute(carte, id)),
   },
+  pose: ecritureDuDecor('poses'),
+  etendue: ecritureDuDecor('zones'),
+  trace: ecritureDuDecor('traces'),
   carte: {
     ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majCarte(carte, patchEntre(avant, apres) as PatchDeCarte)) }),
     retirer: (projet) => {
@@ -2183,9 +2202,9 @@ export function addEntity(scene: Scene, ent: SceneEntity, z = 0): Scene {
   return normaliserLaPose({ ...scene, entities: [...scene.entities, champ(ent, 'z', coucheEcrite(z))] });
 }
 
-/** Suppression d'AUTHORING d'une entité — traverse le seam. */
+/** Suppression d'AUTHORING d'une entité et de sa place dans les rencontres (`sansLesEntites`) — traverse le seam. */
 export function removeEntity(scene: Scene, id: string): Scene {
-  return normaliserLaPose({ ...scene, entities: scene.entities.filter((e) => e.id !== id) });
+  return normaliserLaPose(sansLesEntites(scene, new Set([id])));
 }
 
 /** Déplacement d'AUTHORING d'une entité : pose la case demandée, lève le corps de sa place s'il quitte

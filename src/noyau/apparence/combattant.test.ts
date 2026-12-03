@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { EspeceDApparence } from '../../engine/authoringAppearance';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
 import { buildWeapon } from '../../engine/items';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
@@ -177,7 +177,7 @@ describe('porteeDuCombattant', () => {
 
   it('relit les formes des mutations par leur id, même si la sauvegarde ne portait aucun poids (#4413)', () => {
     const c = heros({ mutations: [{ ...mutation, roll: 53 }] });
-    const autre = catalogueDeTest({ ...cat, 'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.2 } }] });
+    const autre = catalogueDeTest({ ...livreDe(cat), 'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.2 } }] });
     expect(porteeDuCombattant(heros(), cat)!.formesDeTete).toBeUndefined();
     expect(porteeDuCombattant(c, cat)!.formesDeTete).toEqual({ visage_inverse: 0.8 });
     expect(porteeDuCombattant(c, autre)!.formesDeTete).toEqual({ visage_inverse: 0.2 });
@@ -240,7 +240,7 @@ describe('porteeDuCombattant', () => {
     const creature = { ...cat['creatures.json'][0], appearance: {
       ...cat['creatures.json'][0].appearance, couleurs: { vet1: { id: PEAU } }, species: ESPECE_DE_RENDU,
     } };
-    const avecCreature = catalogueDeTest({ ...cat, 'creatures.json': [creature] });
+    const avecCreature = catalogueDeTest({ ...livreDe(cat), 'creatures.json': [creature] });
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE }, avecCreature)!.palette).toEqual({ vet1: '#c8a07a' });
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE, appearanceOverride: { couleurs: { vet1: { id: CHEVEUX } } } }, avecCreature)!.palette)
       .toEqual({ vet1: '#5a3a24' });
@@ -287,7 +287,7 @@ describe('porteeDuCombattant', () => {
   it('résout en palette les couleurs de la race, de la créature puis de l’auteur, et suit la priorité des sexes (#5411)', () => {
     const couleursDeRace = { peau: { id: PEAU }, cheveux: { id: CHEVEUX } };
     const autre = catalogueDeTest({
-      ...cat,
+      ...livreDe(cat),
       'raceAppearance.json': [{ ...entreeDe('raceAppearance', RACE, cat)!, couleurs: couleursDeRace }],
       'creatures.json': [{ ...entreeDe('creatures', CREATURE, cat)!, appearance: { species: ESPECE_DE_RENDU, couleurs: { cheveux: { id: AUTRE_TEINTE } }, sex: 'F' } }],
     });
@@ -298,7 +298,7 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant(c, autre)).toMatchObject({ palette: { peau: '#c8a07a', cheveux: '#20304a' }, sex: 'F' });
     const personnalise = { ...c, appearanceOverride: { couleurs: { peau: { id: AUTRE_TEINTE } }, sex: 'M' as const } };
     expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ palette: { peau: '#20304a', cheveux: '#20304a' }, sex: 'M' });
-    expect(porteeDuCombattant({ ...personnalise, appearance: { species: ESPECE_DE_RENDU as EspeceDApparence, sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
+    expect(porteeDuCombattant({ ...personnalise, appearance: { species: especeDApparence(ESPECE_DE_RENDU), sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
   });
 });
 
@@ -361,7 +361,7 @@ describe('vehiculeDuCombattant', () => {
       upgrades: [{ id: AMELIORATION }, { id: TRAIT }, { id: 'combattant-trait-absent' }, { id: AUTRE_AMELIORATION }],
     });
     expect(vehiculeDuCombattant(c, 'N', cat)!.ameliorations).toEqual([AMELIORATION, AUTRE_AMELIORATION]);
-    const autre = catalogueDeTest({ ...cat, 'naval-traits.json': [] });
+    const autre = catalogueDeTest({ ...livreDe(cat), 'naval-traits.json': [] });
     expect(vehiculeDuCombattant(c, 'N', autre)!.ameliorations).toEqual([]);
   });
 });

@@ -129,7 +129,18 @@ export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; 
 }
 
 /** Un TROU du gabarit d'enjeu : `{nom}`, rempli par la valeur que le flux calcule (`CatalogStake.values`). */
-export const TROU_D_ENJEU = /\{(\w+)\}/g;
+const TROU_D_ENJEU = /\{(\w+)\}/g;
+
+/** Le texte d'une référence d'enjeu de catalogue, avec les valeurs calculées par le flux. */
+export function interpolerLEnjeu(
+  ref: { key: StakeKey; values?: Record<string, string | number> }, texte: string | undefined,
+): string | undefined {
+  return texte?.replace(TROU_D_ENJEU, (_m, nom: string) => {
+    const valeur = ref.values?.[nom];
+    if (valeur == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${nom} »`);
+    return String(valeur);
+  });
+}
 
 /** Les TROUS du texte d'enjeu de la clé sous `cat` ; `undefined` quand la clé ne nomme aucune entrée d'enjeu. */
 export function trousDeLEnjeu(key: CleDEnjeuSaisie, cat: Catalogue): string[] | undefined {

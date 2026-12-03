@@ -4,7 +4,7 @@
 
 #### BONUS
 
-Au fil des années, un grand nombre d'aventures courtes et fort divertissantes ont été écrites pour **WFJDR**, apparaissant dans le magazine *White Dwarf* dans les années 80 et dans divers recueils et anthologies depuis. Les pages suivantes présentent une réédition classique, mise à jour pour la 4<sup>e</sup> édition, ainsi qu'une aventure inspirée d'une partie du célèbre « *Charogne sur le Reik* » de James Wallis. Elle constitue la première partie d'une toute nouvelle sousintrigue qui se développera dans les volumes ultérieurs de cette série.
+Au fil des années, un grand nombre d'aventures courtes et fort divertissantes ont été écrites pour **WFJDR**, apparaissant dans le magazine *White Dwarf* dans les années 80 et dans divers recueils et anthologies depuis. Les pages suivantes présentent une réédition classique, mise à jour pour la 4<sup>e</sup> édition, ainsi qu'une aventure inspirée d'une partie du célèbre « *Charogne sur le Reik* » de James Wallis. Elle constitue la première partie d'une toute nouvelle sous-intrigue qui se développera dans les volumes ultérieurs de cette série.
 
 **L'***Empereur Luitpold* est inspiré du roman phare Drachenfels de Jack Yeovil et décrit un luxueux bateau de croisière fluvial ainsi que ses navires jumeaux. Les Personnages qui peuvent se permettre de voyager dans le luxe trouveront à bord intrigue, mystère et aventure à profusion.
 
@@ -62,7 +62,7 @@ Des collations et de l'eau sont disponibles dans le bar-salon des passagers tout
 Pendant la journée, plusieurs jeux sont proposés sur le pont. L'entraînement aux armes et les duels amicaux (au premier sang) sont autorisés sur le pont promenade avec accord préalable. Ceux qui souhaitent s'engager dans une compétition amicale doivent en informer le capitaine ou le commissaire de bord avant d'entamer un combat. Si l'équipage n'a pas connaissance d'un accord préalable, il traitera l'incident comme une vulgaire bagarre et interviendra pour maîtriser les combattants.
 
 <span id="page-103-0" data-folio="104"></span>
-Après le dîner, des divertissements sont organisés dans le barsalon des passagers : par exemple, il est courant qu'un musicien ou un autre artiste travaille durant son voyage en échange d'un tarif réduit. La réduction tarifaire standard est de 50 % et n'est pas négociable. Un Personnage souhaitant conclure ce type d'accord doit réussir un Test de **Représentation** ou de **Musique Complexe (-10)**, modifié comme suit pour chacune des compétences listées :
+Après le dîner, des divertissements sont organisés dans le bar-salon des passagers : par exemple, il est courant qu'un musicien ou un autre artiste travaille durant son voyage en échange d'un tarif réduit. La réduction tarifaire standard est de 50 % et n'est pas négociable. Un Personnage souhaitant conclure ce type d'accord doit réussir un Test de **Représentation** ou de **Musique Complexe (-10)**, modifié comme suit pour chacune des compétences listées :
 
 | Réaction | Activité                                |
 |----------|-----------------------------------------|
@@ -309,7 +309,7 @@ livres de compte, 1d10 Couronnes d'or
 
 ## **COMPAGNONS DE TRAVERSÉE**
 
-Les passagers de l'*Empereur Luitpold* constituent un échantillon représentatif des hautes sphères de la société impériale, agrémenté de temps à autre d'un voyageur occasionnel, mais tout aussi distingué, venu d'au-delà des frontières. Une sélection de compagnons de voyage potentiels est présentée cidessous. Vous pouvez les développer en PNJ plus détaillés si vous le souhaitez.
+Les passagers de l'*Empereur Luitpold* constituent un échantillon représentatif des hautes sphères de la société impériale, agrémenté de temps à autre d'un voyageur occasionnel, mais tout aussi distingué, venu d'au-delà des frontières. Une sélection de compagnons de voyage potentiels est présentée ci-dessous. Vous pouvez les développer en PNJ plus détaillés si vous le souhaitez.
 
 ### **Marchands**
 

@@ -2,7 +2,6 @@ import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect, vi } from 'vitest';
 import * as mapSpec from './mapSpec';
 import { buildScene } from './mapSpec';
-import { bumperDataset } from '../data/versionDataset';
 import {
   pontsDuNavire,
   typesDeNavire,
@@ -21,15 +20,14 @@ import { ancreDuDecor, propFootTiles } from './monde/footprint';
 import { piedDuDecor } from './monde/poseDuDecor';
 import { facesDuDecor } from './monde/volume/propVolumes';
 import { walkReachableFrom } from './monde/path';
-import { vehicles } from '../data';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueBranche } from '../engine/policy';
+import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { estAbsent, terrainAbsent } from './monde/terrain';
+import { estAbsent } from './monde/terrain';
 import { edgeKey } from './monde/facades';
 import { aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, plateauDeLaScene } from './monde/aretes';
 import { parseSceneDeProjet } from './worldMap';
-import { empreinteDesDecors, volumeDepuis, volumeDuMonde } from './monde/volume/volume';
+import { empreinteDesDecors, volumeDuMonde } from './monde/volume/volume';
 import { removeEntities } from './combatPlacement';
 import { casesMontrees, trianglesDuVolume } from './monde/volume/volume.testkit';
 import { ficheDEntite } from './monde/sceneNpc';
@@ -37,18 +35,17 @@ import { placeCombatant } from './monde/spawn';
 import { casesTenues, combatantAtTile } from './monde/combatGeometry';
 import { footprintN } from './monde/footprint';
 import { registerScene, resetSceneRegistry, sceneDuRegistre } from './monde/registreDesScenes';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { instantaneDeLaCoop, appliquerLInstantane } from './coop';
 import { lireSave, chargerLaSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { walkNeighbors } from './monde/path';
 import { garanti } from '../lib/garanti';
-import { datasetArray, setDataset } from '../data/overrides';
 import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
 
-const CAT = catalogueDuProcessus();
+const CAT = catalogueDuBanc();
 const pontsDeCaraque = planDeLaCaraque(CAT).ponts;
 const plan = buildScene(pontsDeCaraque, CAT);
 
@@ -59,7 +56,7 @@ const authored = (facing: 'N' | 'NE' | 'E' | 'O', metresPerTile?: number) => bui
 });
 
 const catalogueAvecLaHuneMontee = () => catalogueDeTest({
-  ...bibliothequeDe(CAT), regles: CAT.regles,
+  ...bibliothequeDe(CAT), regles: CAT.composition.regles,
   'vehicles.json': CAT['vehicles.json'].map((fiche) => {
     if (fiche.id !== 'caraque') return fiche;
     const [cartes, hauteurs] = garanti(fiche.ponts, fiche.id, 'ponts de la caraque');
@@ -104,8 +101,8 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
   });
 
   it('un navire à ponts n’est offert qu’aux caps cardinaux, à toute échelle : changer d’échelle ne fait pas un navire de biais', () => {
-    expect(capsOfferts(authored('O').entities[0], catalogueDuProcessus())).toEqual(['N', 'E', 'S', 'O']);
-    expect(capsOfferts(authored('O', 10).entities[0], catalogueDuProcessus())).toEqual(['N', 'E', 'S', 'O']);
+    expect(capsOfferts(authored('O').entities[0], CAT)).toEqual(['N', 'E', 'S', 'O']);
+    expect(capsOfferts(authored('O', 10).entities[0], CAT)).toEqual(['N', 'E', 'S', 'O']);
     expect(() => authored('NE', 10)).toThrow(/navire « caraque » au cap NE/);
   });
 
@@ -166,7 +163,7 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
     const catB = catalogueAvecLaHuneMontee();
     for (const [cat, hauteur] of [[CAT, 23.9], [catB, 24.025], [CAT, 23.9]] as const) {
       banc.recomposer(cat);
-      expect(catalogueDuProcessus()).toBe(CAT);
+      expect(catalogueBranche()).toBe(CAT);
       banc.getState().chargerLeProjet({ scenes: [source, autre], entryId: source.id, projet: null });
       const arrivee = garanti(banc.getState().scene, source.id, 'scène d’entrée');
       const inscrite = garanti(sceneDuRegistre(autre.id), autre.id, 'seconde scène au registre');
@@ -193,7 +190,7 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
 
     const instantane = JSON.parse(JSON.stringify(instantaneDeLaCoop(hote.getState()))) as Record<string, unknown>;
     ouvrirLeBanc({ catalogue: CAT });
-    expect(catalogueDuProcessus()).toBe(CAT);
+    expect(catalogueBranche()).toBe(CAT);
     resetSceneRegistry();
     appliquerLInstantane(instantane, invite.getState());
     expect(hauteurAuRegistre()).toBe(24.025);
@@ -202,7 +199,7 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
   it('la validation du départ sur un pont lit les navires offerts par son catalogue', () => {
     const bassin = authored('E');
     const catSansPonts = catalogueDeTest({
-      ...bibliothequeDe(CAT), regles: CAT.regles,
+      ...bibliothequeDe(CAT), regles: CAT.composition.regles,
       'vehicles.json': CAT['vehicles.json'].map((fiche) => fiche.id === 'caraque' ? { ...fiche, ponts: undefined } : fiche),
     });
     const posee = poserLesNavires(bassin, CAT);
@@ -291,43 +288,6 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     expect(montrees.has('11,4,2'), 'la hune où se tient le groupe').toBe(true);
     expect(marchables3.filter((cle) => !montrees.has(cle)), 'les cases marchables de la couche 3, sous le pied du groupe').toEqual([]);
     expect(plateauDeLaScene(n, [hune], 'plateau').coupesDesNavires, 'aucune coupe sous le plancher de la hune').toEqual({});
-  });
-
-  it('le plateau et son masque suivent le catalogue des terrains édité, sur la même scène et les mêmes alliés, et reviennent à sa restauration (#4040)', () => {
-    const base = bassinDeLaCaraque('E', ['nid-de-pie']);
-    const { w } = base.dimensions;
-    const catalogue = [...datasetArray('terrains')];
-    const vide = terrainAbsent();
-    const poses = new Set(base.layers.flatMap((l) => l.tiles));
-    const avecSol = (sol: string): Scene => ({ ...base, layers: base.layers.map((l) => (l.z === 3 ? { ...l, tiles: l.tiles.map((t, i) => (i === 4 * w + 11 ? sol : t)) } : l)) });
-    const sol = garanti(catalogue.map((t) => t.id).find((id) => !poses.has(id) && !estAbsent(id) && isWalkable(avecSol(id), 11, 4, 3)), 'terrains', 'un terrain marchable que la scène ne porte pas');
-    const n = avecSol(sol);
-    expect(n.layers.flatMap((l) => l.tiles).filter((t) => t === sol), `seule la case (11, 4, 3) porte « ${sol} »`).toHaveLength(1);
-    const passerelle = [{ x: 11, y: 4, z: 3 }];
-    const lu = () => {
-      const plateau = plateauDeLaScene(n, passerelle, 'plateau');
-      const masque = masqueDuRegard(n, passerelle, 'plateau');
-      return { plateau, masque, hune: casesMontrees(volumeDepuis(n, null).volume, masque).has('11,4,2') };
-    };
-    const avant = lu();
-    expect(avant.hune, 'la hune, couvrant la passerelle où se tient le groupe, retirée').toBe(false);
-    expect(avant.plateau.coupesDesNavires, 'le navire coupé au plancher de la hune').toEqual({ c1: heightAt(n, 11, 4, 2) });
-    expect(lu().plateau, 'sans écriture au catalogue, le plateau relu est le même objet').toBe(avant.plateau);
-    try {
-      setDataset('terrains', catalogue.map((t) => (t.id === sol ? { ...t, absence: true } : t.id === vide ? { ...t, absence: undefined } : t)));
-      const edite = lu();
-      expect(edite.hune, `« ${sol} » absent : la case (11, 4, 3) n'est plus couverte par la hune, montrée`).toBe(true);
-      expect(edite.plateau.coupesDesNavires.c1, `« ${sol} » absent : le navire n’est plus coupé au plancher de la hune`).not.toBe(heightAt(n, 11, 4, 2));
-      expect(edite.masque, `« ${sol} » absent : le masque change`).not.toEqual(avant.masque);
-      expect(edite.plateau.cleDuRetrait, `« ${sol} » absent : la clé du retrait change`).not.toBe(avant.plateau.cleDuRetrait);
-      expect(edite.plateau.oeilsSousPlafond, `« ${sol} » absent : la case (11, 4, 3) ne plafonne plus l’œil`).not.toEqual(avant.plateau.oeilsSousPlafond);
-      expect(edite.plateau.cleDuMonde, 'catalogue édité : la clé du monde change').not.toBe(avant.plateau.cleDuMonde);
-    } finally {
-      setDataset('terrains', catalogue);
-    }
-    const restaure = lu();
-    expect([restaure.plateau.coupesDesNavires, restaure.masque, restaure.plateau.oeilsSousPlafond], 'catalogue restauré : coupes, masque et œils d’avant')
-      .toEqual([avant.plateau.coupesDesNavires, avant.masque, avant.plateau.oeilsSousPlafond]);
   });
 
   it('du haut d’une échelle de trappe, au niveau du pont du dessus, ce pont reste montré à ce niveau et coupé au-dessus de lui', () => {
@@ -420,27 +380,28 @@ describe('les ponts d’un navire se compilent une fois par scène (#3975)', () 
     return n;
   };
   /** Tous les lecteurs des ponts posés de `scene`. */
-  const lireLesPonts = (scene: Scene) => {
-    poserLesNavires(scene);
-    provenanceDesNavires(scene);
-    coquesDeLaScene(scene);
-    stationsDuNavire(scene, 'c1', {});
+  const lireLesPonts = (scene: Scene, cat: Catalogue) => {
+    poserLesNavires(scene, cat);
+    provenanceDesNavires(scene, cat);
+    coquesDeLaScene(scene, cat);
+    stationsDuNavire(scene, 'c1', {}, cat);
   };
 
   it('une scène neuve compile les ponts de son navire ; relue, aucun de leurs lecteurs ne les recompile', () => {
     const s = bassinDeLaCaraque('O');
-    expect(compilations(() => lireLesPonts(s))).toBeGreaterThan(0);
-    expect(compilations(() => lireLesPonts(s))).toBe(0);
+    expect(compilations(() => lireLesPonts(s, CAT))).toBeGreaterThan(0);
+    expect(compilations(() => lireLesPonts(s, CAT))).toBe(0);
   });
 
-  it('une écriture au seam des datasets les recompile et repose la scène à la lecture suivante', () => {
+  it('un nouveau catalogue recompile les ponts pour la même scène', () => {
     const s = bassinDeLaCaraque('O');
-    lireLesPonts(s);
-    const posee = poserLesNavires(s);
-    bumperDataset('vehicles');
-    expect(compilations(() => lireLesPonts(s))).toBeGreaterThan(0);
-    expect(poserLesNavires(s)).not.toBe(posee);
-    expect(compilations(() => lireLesPonts(s))).toBe(0);
+    lireLesPonts(s, CAT);
+    const posee = poserLesNavires(s, CAT);
+    const suivant = catalogueAvecLaHuneMontee();
+    expect(compilations(() => lireLesPonts(s, suivant))).toBeGreaterThan(0);
+    expect(poserLesNavires(s, suivant)).not.toBe(posee);
+    expect(compilations(() => lireLesPonts(s, suivant))).toBe(0);
+    expect(poserLesNavires(s, CAT)).toEqual(posee);
   });
 });
 
@@ -469,7 +430,7 @@ describe('le navire combattant ne tient pas ses propres ponts', () => {
 });
 
 describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', () => {
-  const navires = vehicles.filter((v) => v.ponts).map((v) => v.id);
+  const navires = CAT['vehicles.json'].filter((v) => v.ponts).map((v) => v.id);
   /** Le navire `ref` posé au cap `cap` dans un bassin de 30 × 30 cases. */
   const bassin = (ref: string, cap: 'N' | 'E' | 'S' | 'O') => poserLesNavires(buildScene({
     id: 'bassin', label: 'Bassin', size: [30, 30], terrain: 'eau',

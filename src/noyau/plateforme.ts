@@ -7,8 +7,14 @@ import type { Combatant } from '../engine/types';
 
 declare const marqueDuJeton: unique symbol;
 
-/** Jeton d'un appel différé, rendu par `programmer` : type NOMINAL, aucune autre valeur ne s'y assigne. */
+/** Jeton d'un appel différé, rendu par `programmer` : type NOMINAL, aucune autre valeur ne s'y assigne. Minteur :
+ *  `jetonNeuf`. */
 export type Jeton = { readonly [marqueDuJeton]: true };
+
+/** Un jeton neuf, distinct de tout autre par son identité. */
+export const jetonNeuf = (): Jeton =>
+  // eslint-disable-next-line murs/marques -- #5509 : l'unique cast de la marque de jeton — un objet gelé neuf EST le jeton, son identité seule compte.
+  Object.freeze({}) as Jeton;
 
 /** Les services d'un hôte dont l'appel différé rend des jetons `J` (en propriétés : paramètres contravariants). */
 export interface PlateformeDe<J> {

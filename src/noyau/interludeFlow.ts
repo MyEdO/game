@@ -39,7 +39,7 @@ import {
   refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
-import { confirmBattleActivity, engagerLaBataille, battlePrepEntries, soutienCouteUneActivite } from './massBattleFlow';
+import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
   craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncome, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout, apprenticeshipTutorCost,
   entrainementTutorCost,
@@ -77,7 +77,7 @@ import {
   offertSousSonEffet,
   ACTIVITIES,
 } from '../data';
-import { entreeDe, offertASonEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
@@ -757,7 +757,7 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
     const issue = jouerLesOpsDIssue(get, set, h, comptee.onSuccess ?? [], comptee, 0);
     lines.push(...issue.lines);
-    if (issue.closeOps.length) closeOps.push({ ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: comptee.label, source: { kind: 'activite', id } }) });
+    if (issue.closeOps.length) closeOps.push({ ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: comptee.label, source: { kind: 'activite', id } }) });
   }
   return { lines, patch: { didRevenus: true, revenueBrass: st.revenueBrass + brass, ...(closeOps.length ? { closeOps } : {}) } };
 }
@@ -795,7 +795,7 @@ function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef
   const r = depenserPourLaReputation(get, set, h, coutDeReputation(h), 1);
   const source: EffectSource = { kind: 'activite', id: def.id };
   depenserDesActivites(get, set, heroId, def, {
-    closeOps: [...(st.closeOps ?? []), { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: def.label, source }) }],
+    closeOps: [...(st.closeOps ?? []), { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) }],
   });
   set({ party: [...get().party] });
   for (const l of r.lines) get().ecrireAuJournal(l);
@@ -987,7 +987,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (!competence) return { lines: [] };
       const skillLabel = refLabel('skills', competence);
       if (!pa.success) return { lines: [ligneDeTexte(msg('if.combatTrainingKo', { name: nomDe(h), skill: skillLabel }))] };
-      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }) };
+      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: pa.label, source: activitySource(pa) }) };
     }
     case 'punchausen': {
       // Fabuleuse Vente du comte de Punchausen (AA 12 l.45-49) : « vous recevez 2d10 pistoles et […]
@@ -998,7 +998,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const pistoles = roll(2, 10, battleRng());
       const gain = fromBrass(pistoles * PA_PER_SC);
       // Jeton posé AVANT le crédit : `creditBourse` clone le groupe et capte la mutation de `h`.
-      const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) });
+      const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: pa.label, source: activitySource(pa) });
       creditBourse(get, set, h.id, gain); // revenu PERSO (vente du récit DE ce héros), pas partagé par tête
       return { lines: [ligneDeTexte(msg('if.punchausenOk', { name: nomDe(h), money: formatMoney(gain) })), ...tokenLines] };
     }
@@ -1215,7 +1215,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   if (sansObjet) lines.push(ligneDeTexte(sansObjet));
   const immediate = ops.filter((o) => o.op !== 'condition');
   if (immediate.length) {
-    lines.push(...applyOps(h, immediate, { idNeuf: get().forgerUnId,
+    lines.push(...applyOps(h, immediate, { idNeuf: get().forgerUnId, auteurId: null,
       rng: battleRng(), label: def.label, now: get().gameTime, source, sl,
       ...crochetsDeCorruption(get, set),
     }));
@@ -1239,7 +1239,7 @@ function activiteSansTest(get: Get, set: Set, heroId: string, def: ActivityDef):
   const { lines, closeOps } = jouerLesOpsDIssue(get, set, h, def.onSuccess ?? [], def, 0);
   trouverLExpert(get, h, def);
   depenserDesActivites(get, set, heroId, def, closeOps.length
-    ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: def.label, source: { kind: 'activite', id: def.id } }) }] }
+    ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source: { kind: 'activite', id: def.id } }) }] }
     : {});
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
@@ -1266,7 +1266,7 @@ function appliquerLActivite(get: Get, set: Set): void {
     if (pa.battle === 'prep') {
       depenserDesActivites(get, set, pa.heroId);
       // #257, LDB 23 l.5, ADE II 8 l.65/l.81 ; les assistants gardent une Activité (`budgetedParty`, massBattleFlow).
-      if (soutienCouteUneActivite()) {
+      if (regle('interlude-assister-coute-un-creneau', get().catalogue) === true) {
         for (const hid of pa.heroIds ?? []) if (hid !== pa.heroId) depenserDesActivites(get, set, hid);
       }
     }
@@ -1328,7 +1328,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   }
   // Écriture UNIQUE : consomme l'Activité + fusionne closeOps différés + patch des résolveurs.
   depenserDesActivites(get, set, pa.heroId, def, {
-    ...(closeOps.length ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: def.label, source, sl: pa.sl }) }] } : {}),
+    ...(closeOps.length ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) }] } : {}),
     ...patch,
   });
   set({ party: [...get().party] });

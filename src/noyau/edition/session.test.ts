@@ -30,8 +30,9 @@ import {
 import {
   avertissementsDeLaSession,
   cadreDeLaSession,
-  calqueDeLaCouche,
+  calqueOuvert,
   editer,
+  emplacementOuvert,
   groupesDuLieu,
   idDeLaSceneEditee,
   ouvrirLEdition,
@@ -83,7 +84,7 @@ import { refusDeForme } from '../narratifEdit';
 import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/campagne';
 import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { massFootprintCells } from '../monde/buildings';
 import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
@@ -1062,7 +1063,7 @@ describe('le navire de la scène éditée (#3772)', () => {
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
       'vehicles.json': [fiche],
     });
-    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
+    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
     const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 2 });
     const coque = navire('E', { pos: { x: 14, y: 14 } });
     const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
@@ -1494,7 +1495,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
       'vehicles.json': [{ ...fiche, ship }, routier],
     });
-    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
+    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
     const scene: Scene = {
       ...emptyScene('quai', 18, 18),
       entities: [
@@ -1672,21 +1673,33 @@ describe('l’historique de l’éditeur tient le projet et sa scène montrée (
   it('agrandie par son bord ouest et nord, la scène pousse sa grille et ses calques d’autant (#4392)', () => {
     const calee = jouer(ouvrirLEdition(projet, { duDepot: true }), { geste: 'planche' }, { geste: 'chargement', image: { largeur: 20, hauteur: 10 } });
     const agrandie = jouer(calee, { geste: 'scene', patch: { dimensions: { w: 6, h: 5, decalage: { x: 2, y: 1 } } } });
-    const avant = calqueDeLaCouche(calee)!.calage;
-    expect([sceneEditee(agrandie).dimensions, calqueDeLaCouche(agrandie)!.calage]).toEqual([{ w: 6, h: 5 }, { ...avant, tx: avant.tx + 2, ty: avant.ty + 1 }]);    expect(calqueDeLaCouche(jouer(agrandie, ANNULER))!.calage, 'annuler l’agrandissement rend le calage').toEqual(avant);
-    expect(calqueDeLaCouche(jouer(agrandie, ANNULER, RETABLIR))!.calage, 'le rétablir le redécale').toEqual(calqueDeLaCouche(agrandie)!.calage);
+    const avant = calqueOuvert(calee)!.calage;
+    expect([sceneEditee(agrandie).dimensions, calqueOuvert(agrandie)!.calage]).toEqual([{ w: 6, h: 5 }, { ...avant, tx: avant.tx + 2, ty: avant.ty + 1 }]);    expect(calqueOuvert(jouer(agrandie, ANNULER))!.calage, 'annuler l’agrandissement rend le calage').toEqual(avant);
+    expect(calqueOuvert(jouer(agrandie, ANNULER, RETABLIR))!.calage, 'le rétablir le redécale').toEqual(calqueOuvert(agrandie)!.calage);
     const renommee = jouer(agrandie, { geste: 'identifier', id: 'zz' }, ANNULER);
-    expect(calqueDeLaCouche(renommee)!.calage, 'renommée, la scène garde le décalage à défaire').toEqual(avant);
+    expect(calqueOuvert(renommee)!.calage, 'renommée, la scène garde le décalage à défaire').toEqual(avant);
   });
 
   it('les calques d’une scène retirée ressuscitent avec elle ; l’enregistrement réussi les oublie', () => {
     const calee = jouer(ouvrirLEdition(projet, { duDepot: true }), { geste: 'planche' }, { geste: 'chargement', image: { largeur: 20, hauteur: 10 } });
-    expect(calqueDeLaCouche(calee)).toBeDefined();
+    expect(calqueOuvert(calee)).toBeDefined();
     const retiree = jouer(calee, { geste: 'scenes', quoi: 'retirer' });
-    expect(calqueDeLaCouche(jouer(retiree, ANNULER)), 'annuler le retrait rend le calque').toBe(calqueDeLaCouche(calee));
+    expect(calqueOuvert(jouer(retiree, ANNULER)), 'annuler le retrait rend le calque').toBe(calqueOuvert(calee));
     const enregistree = jouer(retiree, { geste: 'enregistrer' }, { geste: 'enregistrement', reussi: true });
-    expect(Object.keys(enregistree.calques)).toEqual([]);
-    expect(Object.keys(jouer(retiree, { geste: 'enregistrer' }, { geste: 'enregistrement', reussi: false }).calques)).toEqual(['a']);
+    expect(Object.keys(enregistree.calques.scenes)).toEqual([]);
+    expect(Object.keys(jouer(retiree, { geste: 'enregistrer' }, { geste: 'enregistrement', reussi: false }).calques.scenes)).toEqual(['a']);
+  });
+
+  it('le calque neuf se pose au cadre de la scène où sa planche fut demandée, même quittée pendant le chargement', () => {
+    const p = { scenes: [emptyScene('a', 4, 4), emptyScene('b', 40, 40)], narratif: NARRATIF_VIDE } as ProjetDEdition;
+    const charge = jouer(ouvrirLEdition(p, { duDepot: false }), { geste: 'planche' }, vers('b'), { geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
+    expect([charge.calques.scenes.a?.[0]?.calage, charge.calques.scenes.b, calqueOuvert(charge)]).toEqual([{ tx: -0.5, ty: -0.5, scale: 0.04, rotateDeg: 0 }, undefined, undefined]);
+  });
+
+  it('le calque neuf se pose sur la scène renommée pendant le chargement de sa planche, sous son nouvel identifiant', () => {
+    const p = { scenes: [emptyScene('a', 4, 4)], narratif: NARRATIF_VIDE } as ProjetDEdition;
+    const charge = jouer(ouvrirLEdition(p, { duDepot: false }), { geste: 'planche' }, { geste: 'identifier', id: 'zz' }, { geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
+    expect([Object.keys(charge.calques.scenes), calqueOuvert(charge)?.calage.scale]).toEqual([['zz'], 0.04]);
   });
 });
 
@@ -1850,10 +1863,10 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect([retour.document, retour.sel, retour.historique, porteurDeLaSel(retour.sel, retour.document, idDeLaSceneEditee(retour))]).toEqual(['scene', null, s.historique, { sorte: 'scene', id: 'bourg' }]);
   });
 
-  it('la carte écrit son libellé, son fond et ses réglages, sur un cran ; sa liste de lieux ne s’écrit pas par elle', () => {
+  it('la carte écrit son libellé et ses réglages, sur un cran ; sa liste de lieux ne s’écrit pas par elle', () => {
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' });
-    const ecrite = jouer(s, valeur('carte', 'carte', ['label'], 'Le Reikland'), valeur('carte', 'carte', ['background'], 'cartes/reikland.png'), valeur('carte', 'carte', ['params'], {}), valeur('carte', 'carte', ['params', 'hoursPerDay'], 8));
-    expect([carte(ecrite).label, carte(ecrite).background, carte(ecrite).params, ecrite.historique.passe.length]).toEqual(['Le Reikland', 'cartes/reikland.png', { hoursPerDay: 8 }, s.historique.passe.length + 4]);
+    const ecrite = jouer(s, valeur('carte', 'carte', ['label'], 'Le Reikland'), valeur('carte', 'carte', ['params'], {}), valeur('carte', 'carte', ['params', 'hoursPerDay'], 8));
+    expect([carte(ecrite).label, carte(ecrite).params, ecrite.historique.passe.length]).toEqual(['Le Reikland', { hoursPerDay: 8 }, s.historique.passe.length + 3]);
     expect(refusDeLaValeur(s, valeur('carte', 'carte', ['places'], []))).toBe('nonOffert');
   });
 
@@ -2055,6 +2068,40 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect(jouer(retour, { geste: 'sens', depuis: null }), 'le retour est déjà offert').toBe(retour);
     expect(jouer(retour, { geste: 'sens', depuis: 'y' })).toBe(retour);
     expect(carte(jouer(depuisX, { geste: 'sens', depuis: null })).routes[0].from).toBeUndefined();
+  });
+
+  it('le calque de la carte se charge au cadre de la carte, se cale par l’appui de son plan, isotrope, sans rien écrire, puis se retire ; son renommage annulé le garde', () => {
+    const surLaCarte = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' });
+    expect(emplacementOuvert(surLaCarte)).toEqual({ sur: 'carte' });
+    const charge = jouer(surLaCarte, { geste: 'planche' }, { geste: 'chargement', image: { largeur: 200, hauteur: 100 } });
+    expect([charge.calques.scenes, calqueOuvert(charge)?.calage], 'l’image entière dans le cadre de la carte, 100 × 64').toEqual([{}, { tx: 0, ty: 0, scale: 0.5, rotateDeg: 0 }]);
+    const pt = (x: number, y: number) => ({ case: { x: Math.floor(x), y: Math.floor(y) }, f: { x, y } });
+    const enCalage = jouer(charge, { geste: 'caler', actif: true });
+    expect(jouer(enCalage, { geste: 'glisse', point: pt(40, 40) }), 'le glissé n’ouvre aucun geste pendant le calage').toBe(enCalage);
+    const cale = jouer(enCalage, ...[pt(0, 0), pt(10, 10), pt(50, 0), pt(30, 10)].map((point): GesteDEdition => ({ geste: 'appui', point })));
+    expect([cale.calage, calqueOuvert(cale)?.calage], 'le pixel 0, 0 sur le point 10, 10 du pointeur, au cadre 10, 6.4').toEqual([{ step: 'idle' }, { tx: 10, ty: 6.4, scale: 0.2, rotateDeg: 0 }]);
+    expect([cale.historique, cale.sel, cale.geste], 'les appuis du calage n’écrivent ni ne sélectionnent rien').toEqual([charge.historique, charge.sel, null]);
+    expect(jouer(cale, { geste: 'identifier', id: 'reikland' }, { geste: 'annuler' }).calques, 'la carte renommée puis rendue garde son calque').toBe(cale.calques);
+    expect(jouer(cale, { geste: 'retirerCalque' }).calques).toEqual({ scenes: {}, carte: null });
+  });
+
+  it('demandée sur la carte, la planche s’y pose même la carte quittée ; le plan d’un lieu ouvert n’a ni calque ni calage', () => {
+    const surLaCarte = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' });
+    const quittee = jouer(surLaCarte, { geste: 'planche' }, { geste: 'document', document: 'scene' }, { geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
+    expect([quittee.calques.carte?.calage.scale, quittee.calques.scenes, calqueOuvert(quittee)]).toEqual([0.64, {}, undefined]);
+    const enCalage = jouer(quittee, { geste: 'document', document: 'carte' }, { geste: 'caler', actif: true });
+    const plan = jouer(enCalage, { geste: 'planDuLieu', lieu: 'x' });
+    expect([enCalage.calage, plan.calage, emplacementOuvert(plan), calqueOuvert(plan)], 'ouvrir le plan d’un lieu abandonne le calage').toEqual([{ step: 'image1' }, { step: 'idle' }, undefined, undefined]);
+    expect([jouer(plan, { geste: 'planche' }), jouer(plan, { geste: 'caler', actif: true }), jouer(plan, { geste: 'retirerCalque' })]).toEqual([plan, plan, plan]);
+  });
+
+  it('l’enregistrement réussi oublie le calque de la carte retirée du projet, et lui seul', () => {
+    const s = jouer(ouvrirLEdition({ scenes: [BOURG, VAL], narratif: NARRATIF_VIDE, worldMap: RELIEE } as ProjetDEdition, { duDepot: true }),
+      { geste: 'document', document: 'carte' }, { geste: 'planche' }, { geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
+    const enregistrer = (x: SessionDEdition, reussi: boolean) => jouer(x, { geste: 'enregistrer' }, { geste: 'enregistrement', reussi });
+    expect(enregistrer(jouer(s, { geste: 'ajouter', sorte: 'lieu' }), true).calques, 'la carte gardée garde son calque').toBe(s.calques);
+    const retiree = jouer(s, { geste: 'supprimer' });
+    expect([enregistrer(retiree, true).calques, enregistrer(retiree, false).calques]).toEqual([{ scenes: {}, carte: null }, s.calques]);
   });
 });
 

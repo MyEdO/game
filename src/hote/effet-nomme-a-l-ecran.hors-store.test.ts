@@ -28,7 +28,7 @@ const AURA: GameOp = { op: 'aura', rangeChar: 'force-mentale', passive: [] };
 
 const appliquer = (op: GameOp, label: string) => {
   const cobaye = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
-  return { cobaye, entrees: applyOps(cobaye, [op], { idNeuf: idsDeTest, rng: desDuTest, label }) };
+  return { cobaye, entrees: applyOps(cobaye, [op], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label }) };
 };
 
 describe('l’effet nommé d’une op se dit en données', () => {

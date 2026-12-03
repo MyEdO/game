@@ -11,7 +11,7 @@ import { gestesDExploration } from './gestesDExploration';
 import { initialNet, type NetState } from './etat';
 import { projeter } from '../hote/projection';
 import { refusDesGestesDExploration } from '../hote/ecran.testkit';
-import { idDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';

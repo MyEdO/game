@@ -9,6 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { Formula, FormuleSansTirage } from '../../../engine/ops';
 import type { Equipe } from '../../../engine/relations';
+import { recompenseDuPoste, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
 import { z } from 'zod';
 import { ECHELONS_DE_STATUT, libelleDEchelon, type Money, type Status } from '../../../engine/money';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
@@ -57,6 +58,7 @@ import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
 import { LIBELLES_DES_ICONES } from '../icons';
+import { libellesDesMotifs } from '../motifs';
 import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../source/decoupe';
 
 export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string(), raison: z.string() }), {
@@ -104,6 +106,18 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
 
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
+
+/** Id d'un motif de carte du registre `src/data/schemas/motifs/` (`npm run gen`) qui se POSE seul, semé ou symbole :
+ *  celui d'un lieu (`MapPlace.motif`) ou d'une pose du décor (`Pose.motif`) ; un id hors registre ou d'une autre
+ *  nature se refuse au parse. */
+export const idDeMotifPoseSchema = enumNomme(libellesDesMotifs('seme', 'symbole'));
+
+/** Id d'un motif de carte qui couvre une ZONE du décor (`Zone.motif`) : semé dans son contour, ou aplat découpé par
+ *  lui. */
+export const idDeMotifDeZoneSchema = enumNomme(libellesDesMotifs('seme', 'aplat'));
+
+/** Id d'un motif de carte TRACÉ le long des points d'un tracé du décor (`Trace.motif`). */
+export const idDeMotifDeTraceSchema = enumNomme(libellesDesMotifs('trace'));
 
 /** Équipe d'un combattant ou d'une armée (`Equipe`, `engine/relations.ts`). */
 export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } satisfies Record<Equipe, string>);
@@ -1359,6 +1373,26 @@ export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema
 /** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.704`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
 
+/** Le libellé de chaque poste du barème de récompense. LDB 51 l.234, l.242-249 ; CRB 076 l.129-138 */
+export const posteDeRecompenseSchema = enumNomme({
+  'seance/insuffisante': 'Séance, Performance insuffisante', 'seance/bonne': 'Séance, bonne Performance', 'seance/exceptionnelle': 'Séance, Performance exceptionnelle',
+  'finDAventure/insuffisante': "Fin d'aventure, Performance insuffisante", 'finDAventure/bonne': "Fin d'aventure, bonne Performance", 'finDAventure/exceptionnelle': "Fin d'aventure, Performance exceptionnelle",
+  'finDeCampagne/insuffisante': 'Fin de campagne, Performance insuffisante', 'finDeCampagne/bonne': 'Fin de campagne, bonne Performance', 'finDeCampagne/exceptionnelle': 'Fin de campagne, Performance exceptionnelle',
+  bonus: 'Bonus', survie: 'Survivre à la séance', pnjSauve: 'Sauver un PNJ important', information: 'Trouver une information importante',
+  antagoniste: 'Vaincre un antagoniste notable', objectifMineur: 'Atteindre un objectif mineur', objectifPrincipal: "Atteindre l'objectif principal de l'aventure",
+  serieDAventures: "Achever une série d'aventures liées",
+} satisfies Record<PosteDeRecompense, string>);
+
+/** Le terme « poste du barème » : `valeur` exigée dans la fourchette d'un poste qui en a une, refusée sur un poste fixe. */
+const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().int().optional() }).superRefine((t, ctx) => {
+  const r = recompenseDuPoste(t.bareme);
+  if (typeof r === 'number') {
+    if (t.valeur !== undefined) ctx.addIssue({ code: 'custom', path: ['valeur'], message: `le poste « ${t.bareme} » vaut ${r} PX : aucune valeur à choisir.` });
+  } else if (t.valeur === undefined || t.valeur < r[0] || t.valeur > r[1]) {
+    ctx.addIssue({ code: 'custom', path: ['valeur'], message: `le poste « ${t.bareme} » exige une valeur entre ${r[0]} et ${r[1]} PX.` });
+  }
+}), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });
+
 /** Les options de la grammaire d'une quantité, dans l'ordre du sélecteur ; `soi` est le schéma
  *  récursif, `avecJet` admet les termes de jet. */
 const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<unknown>[] => [
@@ -1375,10 +1409,14 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<
   marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
   // MDG 15 l.33.
   marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
+  // #5347.
+  marquerProduit(nommerChamps(z.strictObject({ misHorsDeCombat: z.literal(true), victime: z.string().min(1).optional() }), { misHorsDeCombat: { label: "mis hors de combat" }, victime: { label: "combattant", texte: { regime: "technique" } } }), 'optionsDeFormule', 'misHorsDeCombat'),
   // MDG 15 l.246.
   marquerProduit(nommerChamps(z.strictObject({ tailleDuNavire: z.literal(true) }), { tailleDuNavire: { label: "Taille du navire" } }), 'optionsDeFormule', 'tailleDuNavire'),
   // MDG 15 l.247.
   marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.literal(true) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
+  // LDB 51 l.232-249 ; CRB 076 l.127-138.
+  marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
   // LDB 09 l.97.
   ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
   // MDG 15 l.245.
@@ -1394,7 +1432,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<
 ];
 
 /** `Formula` (`src/engine/ops.ts`) — quantité résolue à l'application (littéral/dés/bonus/Indice/
- *  jet-associé/pions/écart d'Avantage/Blessures infligées/Blessures maximales/Taille du navire/valeur de la
+ *  jet-associé/pions/écart d'Avantage/Blessures infligées/Blessures maximales/mis hors de combat/Taille du navire/valeur de la
  *  cargaison/valeur liée/somme/facteur/borne basse/tranches). Resserré ici sur `CharKey`
  *  (fidèle à `src/engine/ops.ts`), sans risque pour les datasets (vérifié au parse). */
 export const formulaSchema: z.ZodType<Formula> = z.lazy(() => z.union(optionsDeFormule(formulaSchema, true) as [z.ZodType<Formula>, ...z.ZodType<Formula>[]]));

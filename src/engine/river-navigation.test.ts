@@ -10,12 +10,13 @@ import {
   rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, savoirVoiesFluvialesBonus,
   riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  riverCritical, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril, RIVER_PERILS,
+  effetsDuCritiqueFluvial, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { rollShipCritical } from './shipCritical';
-import { RIVER_CRIT_SET } from '../data/shipCriticals';
+import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { EMPTY_FLOW } from './flowCore';
 import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-fluvial-de-test', page: 1 };
 const de = { n: 1, sides: 10 };
@@ -36,9 +37,26 @@ const catVent = catalogueDeTest({
     windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
     savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, source },
-    horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 0, source },
+    horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
+  },
+});
+
+const catPerils = catalogueDeTest({
+  'river-perils.json': {
+    id: 'river-perils',
+    type: 'river-perils',
+    label: 'Dangers du fleuve de test',
+    perils: [
+      { id: 'debris', label: 'Débris', kind: 'navigation', onFail: { hullHits: 2, damagePerHit: 10 }, ref: 'MSRC 07 l.125', source },
+      { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, ref: 'MSRC 07 l.140', source },
+      { id: 'barrage', label: 'Barrage', kind: 'obstacle',
+        obstacle: { endurance: tirage, enduranceMult: 10, wounds: { dice: { n: 2, sides: 10 } }, ramDamage: 10 },
+        ref: 'MSRC 07 l.128', source },
+      { id: 'eaux-peu-profondes', label: 'Eaux peu profondes', kind: 'perception',
+        onHit: { hullDamage: 5, echouageChancePct: 40 }, ref: 'MSRC 07 l.144', source },
+    ],
   },
 });
 
@@ -54,7 +72,7 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
   it('force et direction se tirent au `die` VIVANT de leur table (l.25, l.27 ; #1667)', () => {
     const doc = catVent['river-navigation.json'];
     const cat = catalogueDeTest({
-      ...catVent,
+      ...livreDe(catVent),
       'river-navigation.json': {
         ...doc, windForces: { ...doc.windForces, die: { n: 1, sides: 2 } }, windDirections: { ...doc.windDirections, die: { n: 1, sides: 3 } },
       },
@@ -144,41 +162,75 @@ describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
 });
 
 describe('Critiques de bateau (l.72-94)', () => {
+  const rang = { min: 1, max: 10, note: 'Rangée de critique du témoin.' };
+  const derive = { op: 'condition', id: { id: 'derive' }, value: 1 } as const;
+  const test = { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as const;
+  const cat = catalogueDeTest({
+    'river-criticals.json': {
+      id: 'river-criticals', type: 'river-criticals', label: 'Critiques du témoin', source,
+      replisSansExpose: { cible: 'coque' },
+      tables: {
+        greement: [{ ...rang, id: 'greement-fluvial', label: 'Gréement', ops: [derive], crewHit: { crewTarget: { stations: ['pont'] }, test } }],
+        avirons: [{ ...rang, id: 'rames-fluvial', label: 'Rames', ops: [derive] }],
+        gouvernail: [{ ...rang, id: 'gouvernail-fluvial', label: 'Gouvernail', ops: [{ op: 'condition', id: { id: 'gouvernail-brise' }, value: 1 }] }],
+        coque: [{ ...rang, id: 'coque-fluvial', label: 'Coque', ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }] }],
+        superstructure: [{ ...rang, id: 'superstructure-fluvial', label: 'Superstructure', crewHit: { crewTarget: { stations: ['cale'] }, test } }],
+      },
+    },
+    'stakes.json': [{ type: 'stakes', cascade: 'combat', id: 'bateau-coup-equipage', label: 'Coup à l’équipage', rule: { type: 'regle', id: 'critiques-de-bateau' }, source }],
+  });
+  const critique = (location: ShipCritKey) => rollShipCritical(location, makeRNG(1), undefined, jeuDesCritiquesFluviales(cat), cat);
+  it('le même critique projette les effets de la rangée du catalogue reçu', () => {
+    const doc = cat['river-criticals.json'];
+    const coque = doc.tables.coque[0];
+    const variante = catalogueDeTest({
+      'stakes.json': cat['stakes.json'],
+      'river-criticals.json': { ...doc, tables: { ...doc.tables, coque: [{
+        ...coque, ops: [{ op: 'condition', id: { id: 'derive' }, value: 1 }],
+      }] } },
+    });
+    for (const [catalogue, attendu] of [[cat, { hole: true }], [variante, { driftUntilRepair: true }], [cat, { hole: true }]] as const) {
+      const result = rollShipCritical('coque', aucunDe, undefined, jeuDesCritiquesFluviales(catalogue), catalogue);
+      expect(effetsDuCritiqueFluvial(result.ops)).toEqual(attendu);
+    }
+  });
+
   it('la vue « voyage » ne rend QUE ce que la COQUE encaisse : dérive (gréement l.78), percée (coque l.90)', () => {
-    expect(riverCritical('greement')).toEqual({ driftUntilRepair: true });
-    expect(riverCritical('coque')).toEqual({ hole: true });
+    expect(effetsDuCritiqueFluvial(critique('greement').ops)).toEqual({ driftUntilRepair: true });
+    expect(effetsDuCritiqueFluvial(critique('coque').ops)).toEqual({ hole: true });
   });
 
   /** Ce que le coup fait à l'ÉQUIPAGE ne se DÉRIVE plus ici (#1657 B3-2) : voyage et combat lisent la
    *  MÊME source par le MÊME résolveur (`rollShipCritical` → nœud `test` rendu à la porte). Une
    *  seconde dérivation qui renaîtrait ici rendrait de nouveau DEUX régimes de jet pour un fait RAW. */
   it('AUCUNE conséquence d’équipage ne s’y dérive — le nœud vit dans la donnée, lu par le résolveur unique', () => {
-    for (const loc of ['greement', 'avirons', 'gouvernail', 'coque', 'superstructure']) {
+    for (const loc of ['greement', 'avirons', 'gouvernail', 'coque', 'superstructure'] as const) {
       expect(
-        Object.keys(riverCritical(loc) ?? {}).filter((k) => !['driftUntilRepair', 'hole'].includes(k)),
+        Object.keys(effetsDuCritiqueFluvial(critique(loc).ops)).filter((k) => !['driftUntilRepair', 'hole'].includes(k)),
         `${loc} : une clé d’équipage est revenue dans la vue voyage`,
       ).toEqual([]);
     }
-    expect(rollShipCritical('greement', makeRNG(1), 1, RIVER_CRIT_SET).crewHit?.test?.test.characteristic).toBe('initiative');
+    expect(critique('greement').crewHit?.test?.test.characteristic).toBe('initiative');
   });
 });
 
 describe('Dangers de rivière (l.119-166)', () => {
-  it('les quatre périls du chapitre sont chargés (débris/barrage/rochers/eaux peu profondes)', () => {
-    expect(RIVER_PERILS.map((p) => p.id).sort()).toEqual(['barrage', 'debris', 'eaux-peu-profondes', 'rochers']);
-    expect(findRiverPeril('debris')?.onFail).toEqual({ hullHits: 2, damagePerHit: 10 }); // l.125
+  it('résout le danger par id dans le catalogue reçu et rend une fiche absente indéfinie', () => {
+    expect(findRiverPeril('debris', catPerils)?.onFail).toEqual({ hullHits: 2, damagePerHit: 10 });
+    expect(findRiverPeril('eaux-peu-profondes', catPerils)?.onHit).toEqual({ hullDamage: 5, echouageChancePct: 40 });
+    expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });
 
   it('impact sur rochers (l.140) : +15 Dégâts, 50 % percée, 20 % échouage', () => {
-    const onHit = findRiverPeril('rochers')!.onHit!;
+    const onHit = findRiverPeril('rochers', catPerils)!.onHit!;
     expect(resolveRiverImpact(onHit, lo)).toEqual({ hullDamage: 15, holed: true, echoue: true }); // d100=1 ≤ 50 et ≤ 20
     expect(resolveRiverImpact(onHit, hi)).toEqual({ hullDamage: 15, holed: false, echoue: false }); // d100=100
   });
 
   it('barrage : Endurance 1d10 × 10, 2d10 Blessures (l.128) ; échouage = 12 Dégâts (l.99)', () => {
-    const obs = findRiverPeril('barrage')!.obstacle!;
+    const obs = findRiverPeril('barrage', catPerils)!.obstacle!;
     expect(rollBarrage(obs, lo)).toEqual({ endurance: 10, wounds: 2 });
     expect(rollBarrage(obs, hi)).toEqual({ endurance: 100, wounds: 20 });
-    expect(echouageDamage()).toBe(12);
+    expect(echouageDamage(catVent)).toBe(12);
   });
 });

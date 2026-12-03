@@ -251,7 +251,7 @@ Les deux étudiants allument la mèche d'un obus d'artillerie sphérique et le f
 
 Cela semble une farce relativement inoffensive, mais le mal est fait. La panique gagne le public, et une ruée va s'ensuivre, à moins que quelqu'un ne puisse rétablir le calme. Les Compétences appropriées comprennent Charme, Représentation (Discours) et Commandement, et les Talents comme Exaltant, Présence imposante, Orateur et Grand orateur pourraient tous être utiles.
 
-Si personne d'autre n'essaie de calmer la foule, la Comtesse ellemême se redresse et, d'une voix étonnamment forte, maîtrise la foule, l'exhortant à rester calme, et la rassurant en expliquant que ce n'était rien de plus qu'une farce inoffensive mais idiote. Tous les regards sont tournés vers elle, et lorsqu'elle fait signe au public de s'asseoir, les gens obéissent machinalement. Elle 
+Si personne d'autre n'essaie de calmer la foule, la Comtesse elle-même se redresse et, d'une voix étonnamment forte, maîtrise la foule, l'exhortant à rester calme, et la rassurant en expliquant que ce n'était rien de plus qu'une farce inoffensive mais idiote. Tous les regards sont tournés vers elle, et lorsqu'elle fait signe au public de s'asseoir, les gens obéissent machinalement. Elle 
 
 
 <span id="page-47-0" data-folio="46"></span>fait un signe de tête au chef d'orchestre dans la fosse, qui lui répond par une salutation et tapote son pupitre. La musique enfle, et le spectacle reprend.

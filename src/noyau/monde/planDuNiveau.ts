@@ -1,15 +1,33 @@
 /**
- * Le plan conseillé d'un niveau de carrière et la progression pure d'un héros jusqu'à un niveau : les achats que le
- * noyau offre (`buildAdvancementView`), le passage au niveau suivant compris, simulés hors partie
- * (`simulerAchatsDeProgression`). LDB 07 l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303
+ * Le plan conseillé d'un niveau de carrière et la progression pure d'un héros jusqu'à un niveau : l'équipement que
+ * vise le plan de carrière de l'archétype (`planDe`) et qui manque au héros, puis les achats que le noyau offre
+ * (`buildAdvancementView`), le passage au niveau suivant compris, simulés hors partie (`simulerAchatsDeProgression`) ;
+ * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
+ * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../../engine/advancement';
-import { casesDuNiveau } from '../../engine/casesDeCarriere';
+import { bourseOf, withBourseMoney } from '../../engine/bourse';
+import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
+import type { FabriqueDId } from '../../engine/fabriqueDId';
+import { equipConflicts, gabaritDObjet } from '../../engine/items';
+import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import type { CharKey, Combatant } from '../../engine/types';
-import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
-import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { bandeDe, findTrappingById, type PlanDeCarriere } from '../../data/index';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { GesteFermable } from '../actionsDuNoyau';
+import { membreParId } from '../compagnies';
+import type { Jeu } from '../etat';
+import type { Get } from '../flowTypes';
+import { garanti } from '../../lib/garanti';
+import { prixDAchat } from '../merchantFlow';
+import { remettreEtPorter } from '../remiseDObjets';
+import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 
 /** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucune Activité d'interlude à dépenser. */
@@ -44,6 +62,7 @@ export interface OffreDeCarac extends OffreDAchat<VueDAvancement['chars'][number
   id: CharKey;
   points: number;
   cout: number | null;
+  refus: string | null;
 }
 
 export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['talents'][number]['geste']>> {
@@ -71,11 +90,11 @@ export function offresDeCompetence(vue: VueDAvancement) {
   return distinctesParRef([
     ...vue.skills.filter((r) => r.inCareer).map((r) => ({
       ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
-      geste: r.geste, dansUnEmplacement: r.dansUnEmplacement,
+      geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
     })),
     ...vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
       ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
-      geste: o.geste, dansUnEmplacement: true,
+      geste: o.geste, refus: o.refus, dansUnEmplacement: true,
     }))),
   ], (r) => r.ref);
 }
@@ -93,7 +112,7 @@ export function offresDeTalent(vue: VueDAvancement): OffreDeTalent[] {
 
 /** Les Caractéristiques de carrière de la vue. */
 export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => r.inCareer).map((r) => ({
-  id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste,
+  id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste, refus: r.refus,
 }));
 
 /** Le niveau suivant de la carrière dans la vue, s'il existe. */
@@ -101,6 +120,12 @@ export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.
 
 /** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
 export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'; ref: { id: string; spec?: string } };
+
+/** L'offre de la cible d'un pas dans la vue `vue` : sa Caractéristique (`offresDeCarac`) ou sa Compétence
+ *  (`offresDeCompetence`), spécialisation comprise ; `undefined` hors carrière. */
+export const offreDuPas = (vue: VueDAvancement, cible: CibleDuPas) => cible.genre === 'carac'
+  ? offresDeCarac(vue).find((r) => r.id === cible.id)
+  : offresDeCompetence(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
 
 /** Les points que les Augmentations de `cible` ont ajoutés à sa valeur chez `c` (0 pour une Compétence inconnue). */
 export function pointsDe(c: Combatant, cible: CibleDuPas): number {
@@ -123,29 +148,202 @@ export function simulerUnPas(c: Combatant, geste: GesteDAchatDeProgression, poin
   return { ...r, fois: r.couts.length, cout: r.couts.reduce((s, x) => s + x, 0) };
 }
 
-/** Une étape d'un plan de niveau : l'achat et son geste, combien de fois, son libellé et ce qu'il coûte en tout ;
- *  `points` : ce qu'une étape d'Augmentations ajoute à la valeur. */
+/** Une étape d'un plan de niveau : l'achat et son geste, ou l'objet du plan, combien de fois, son libellé et ce qu'il
+ *  coûte en PX en tout ; `points` : ce qu'une étape d'Augmentations ajoute à la valeur. */
 export type EtapeDuPlan = (
   | { genre: 'carac'; id: CharKey; points: number; geste: GesteDAchatDeProgression }
   | { genre: 'competence'; ref: { id: string; spec?: string }; points: number; geste: GesteDAchatDeProgression }
   | { genre: 'talent'; ref: { id: string; spec?: string }; geste: GesteDAchatDeProgression }
   | { genre: 'niveau'; geste: GesteDAchatDeProgression }
+  | { genre: 'objet'; ref: ObjetDuPlan['ref'] }
 ) & { label: string; fois: number; cout: number };
 
-/** Le plan conseillé du niveau courant de `c`, dans l'ordre où ses achats sont simulés : un Talent du niveau, pris
- *  dans l'ordre de `talents` (ceux de la vue par défaut), les Augmentations qui complètent le niveau, les Compétences
- *  `preferee` d'abord, puis le niveau suivant. LDB 07 l.118-131 ; CRB 048 l.45 */
-export function planDuNiveau(
-  c: Combatant,
-  talents: readonly OffreDeTalent[] = offresDeTalent(buildAdvancementView(HORS_COMBAT, c)),
-  preferee: (ref: RefDesignee) => boolean = () => true,
-): EtapeDuPlan[] {
-  const exigence = exigenceDuNiveau(c);
-  if (!exigence) return [];
+/** Une étape d'Augmentations, de Talent ou de niveau, achetée par son geste. */
+type EtapeDeProgression = Exclude<EtapeDuPlan, { genre: 'objet' }>;
+
+/** Un achat que le noyau offre : une Augmentation de Caractéristique ou de Compétence, un Talent, le niveau `niveau` de
+ *  sa carrière, ou un sort ; ou un objet du catalogue, que le canal de l'appelant achète. */
+export type AchatAuNoyau =
+  | { genre: 'carac'; id: CharKey }
+  | { genre: 'competence'; ref: RefDesignee }
+  | { genre: 'talent'; ref: RefDesignee }
+  | { genre: 'niveau'; niveau: number }
+  | { genre: 'sort'; id: string }
+  | { genre: 'objet'; ref: ObjetDuPlan['ref'] };
+
+/** L'achat d'un objet du catalogue. */
+export type AchatDObjet = Extract<AchatAuNoyau, { genre: 'objet' }>;
+
+/** Un achat qu'un plan de carrière nomme et qu'une sélection du jeu juge. */
+type AchatDuPlan = Extract<AchatAuNoyau, { genre: 'talent' | 'competence' | 'carac' }>;
+
+/** Ce que le jeu fait jouer : un achat hors sélection est sauté par le plan et départagé après les autres. */
+export type SelectionDuJeu = (achat: AchatDuPlan | AchatDObjet) => boolean;
+
+/** L'offre du Talent `ref` dans la vue `vue`, sa spécialisation comprise. */
+export const talentDeLaVue = (vue: VueDAvancement, ref: RefDesignee): OffreDeTalent | undefined =>
+  offresDeTalent(vue).find((r) => r.ref.id === ref.id && memeSpecialisation(r.ref.spec, ref.spec));
+
+/** L'offre de l'achat `a` au héros `heroId` de l'état `s`, lue du noyau : la rangée de sa vue d'avancement
+ *  (`buildAdvancementView`, `offreDuPas`, `talentDeLaVue`) ou l'achat du sort (`gesteDAchatDuSort`) ; `null` si le noyau ne l'offre pas. */
+export function offreDAchat(s: Jeu, heroId: string, a: Exclude<AchatAuNoyau, AchatDObjet>): GesteFermable | null {
+  if (a.genre === 'sort') return gesteDAchatDuSort(s, heroId, a.id);
+  const c = membreParId(s, heroId);
+  if (!c) return null;
+  const vue = buildAdvancementView(s, c);
+  switch (a.genre) {
+    case 'carac':
+    case 'competence': return offreDuPas(vue, a) ?? null;
+    case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
+    case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
+  }
+}
+
+/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` s'il vise sa carrière, sinon celui qui porte
+ *  l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de la carrière. */
+export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>): PlanDeCarriere | undefined {
+  const cat = catalogueDuProcessus();
+  const designe = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
+  return designe?.carriere.id === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
+}
+
+/** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent ou les
+ *  points d'Augmentations. */
+export interface PasDuPlan { niveau: number; achat: AchatDuPlan; cible: number }
+
+/** Les pas de `plan` jusqu'au niveau `jusquA`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
+ *  Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k `PAS` d'une
+ *  Compétence ou d'une Caractéristique. */
+export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
+  const niveaux = [...new Set([plan.talents, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
+    .filter((n) => n <= jusquA).sort((a, b) => a - b);
+  const vus = new Map<string, number>();
+  return niveaux.flatMap((n) => {
+    const cle = String(n) as keyof PlanDeCarriere['talents'];
+    const achats: AchatDuPlan[] = [
+      ...(plan.talents[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'talent', ref })),
+      ...(plan.competences[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
+      ...(plan.caracteristiques[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
+    ];
+    return achats.map((achat) => {
+      const k = achat.genre === 'carac' ? `carac:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;
+      const fois = (vus.get(k) ?? 0) + 1;
+      vus.set(k, fois);
+      return { niveau: n, achat, cible: achat.genre === 'talent' ? fois : fois * PAS };
+    });
+  });
+}
+
+/** Un objet de l'équipement d'un plan de carrière : son niveau de carrière et sa référence au catalogue. */
+export interface ObjetDuPlan { niveau: number; ref: Pick<ObjetDeCatalogue, 'id' | 'spec'> }
+
+/** Les objets de l'équipement de `plan` jusqu'au niveau `jusquA`, par niveau croissant, dans l'ordre de la donnée, chacun
+ *  lu sous le catalogue comme un objet du catalogue (`objetDeCatalogueSchema`) ; le même objet nommé deux fois vaut deux
+ *  objets. Lève sur un objet hors catalogue. */
+export function equipementDuPlan(plan: PlanDeCarriere, jusquA = Infinity): ObjetDuPlan[] {
+  return Object.entries(plan.equipement)
+    .map(([cle, refs]) => ({ niveau: Number(cle), refs: refs ?? [] }))
+    .filter(({ niveau }) => niveau <= jusquA)
+    .sort((a, b) => a.niveau - b.niveau)
+    .flatMap(({ niveau, refs }) => refs.map((ref) => {
+      const objet = parserSousCatalogue(objetDeCatalogueSchema, ref, catalogueDuProcessus());
+      if (!objet.success) throw new Error(`equipementDuPlan : ${plan.id}, niveau ${niveau}, ${ref.id} hors du catalogue`);
+      return { niveau, ref: objet.data };
+    }));
+}
+
+/** L'équipement que `plan` attend au niveau `n` : ses objets jusqu'à `n` (`equipementDuPlan`), moins chacun qu'un objet
+ *  plus tardif du plan jusqu'à `n` remplace (`equipConflicts`). MyEdO/game#5601 */
+function equipementAttendu(plan: PlanDeCarriere, n: number): ObjetDuPlan[] {
+  const objets = equipementDuPlan(plan, n);
+  const portes = objets.map((o, i) => ({ ...garanti(gabaritDObjet(o.ref.id), o.ref.id, 'objet du plan'), uid: String(i), equipped: true }));
+  return objets.filter((_, i) => !portes.slice(i + 1).some((tardif) => equipConflicts({ items: [portes[i]] }, tardif).length));
+}
+
+/** La possession d'id `id` couvre-t-elle l'objet `ref` du plan : par `couvre`, ou, armure d'une pièce (`remplace`), par
+ *  des PA au moins égaux à ceux de la bande de l'objet (`bandeDe`, l'objet lui-même s'il est une armure d'une pièce).
+ *  MyEdO/game#5601 */
+function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string): boolean {
+  if (couvre(ref, id)) return true;
+  const armure = findTrappingById(id);
+  const objet = findTrappingById(ref.id);
+  const bande = objet?.remplace ? objet : bandeDe(ref.id);
+  return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
+}
+
+/** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`) et que `c` ne possède
+ *  pas : une possession compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle
+ *  couvre. CRB 018 l.25 ; MyEdO/game#5601 */
+export function equipementManquant(c: Combatant): ObjetDuPlan[] {
+  const plan = planDe(c);
+  if (!plan) return [];
+  const libres = (c.items ?? []).flatMap((i) => (i.trappingId ? [i.trappingId] : []));
+  return equipementAttendu(plan, c.careerLevel ?? 1).filter(({ ref }) => {
+    const i = libres.findIndex((id) => couvreAuPlan(ref, id));
+    if (i < 0) return true;
+    if (!findTrappingById(libres[i])?.remplace) libres.splice(i, 1);
+    return false;
+  });
+}
+
+/** Le pas `pas` nomme-t-il `achat` ? Une Caractéristique par sa clé ; un Talent ou une Compétence par son id, et par sa
+ *  spécialisation si le pas en porte une (`refCouvre`). */
+const nomme = (pas: AchatDuPlan, achat: AchatDuPlan): boolean => pas.genre === 'carac'
+  ? achat.genre === 'carac' && achat.id === pas.id
+  : achat.genre === pas.genre && refCouvre(pas.ref, achat.ref);
+
+/** Le rang de `achat` dans `plan` : l'indice du premier pas qui le nomme, `undefined` si aucun. */
+export function rangDansLePlan(plan: PlanDeCarriere, achat: AchatDuPlan): number | undefined {
+  const i = pasDuPlan(plan).findIndex((p) => nomme(p.achat, achat));
+  return i < 0 ? undefined : i;
+}
+
+/** Le pas `pas` simulé chez `heros` jusqu'à sa cible, sur l'offre de la vue `vue` qu'il nomme et que `selection`
+ *  retient (la première) ; `null` si aucune, si elle est à sa cible ou si le noyau refuse son premier achat. */
+function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cible }: PasDuPlan, selection: SelectionDuJeu) {
+  if (achat.genre === 'talent') {
+    const offre = offresDeTalent(vue).find((o) => nomme(achat, { genre: 'talent', ref: o.ref }) && selection({ genre: 'talent', ref: o.ref }));
+    if (!offre || offre.auMaxi || offre.possede >= cible) return null;
+    const r = simulerAchatsDeProgression(HORS_COMBAT, heros, [offre.geste]);
+    if (r.refus !== null) return null;
+    const etape: EtapeDeProgression = { genre: 'talent', ref: offre.ref, label: offre.label, fois: 1, cout: r.couts[0], geste: offre.geste };
+    return { heros: r.heros, etape };
+  }
+  const offre = achat.genre === 'carac'
+    ? offresDeCarac(vue).map((o) => ({ ...o, cible: { genre: 'carac', id: o.id } as const })).find((o) => o.id === achat.id && selection(o.cible))
+    : offresDeCompetence(vue).map((o) => ({ ...o, cible: { genre: 'competence', ref: o.ref } as const })).find((o) => nomme(achat, o.cible) && selection(o.cible));
+  if (!offre || offre.points >= cible) return null;
+  const r = simulerUnPas(heros, offre.geste, offre.points, cible);
+  if (!r.fois) return null;
+  const etape: EtapeDeProgression = { ...offre.cible, label: offre.label, fois: r.fois, points: pointsDe(r.heros, offre.cible) - offre.points, cout: r.cout, geste: offre.geste };
+  return { heros: r.heros, etape };
+}
+
+/** Le plan conseillé du niveau courant de `c`, dans l'ordre où ses achats sont simulés : les pas de son plan de
+ *  carrière (`planDe`) jusqu'au niveau courant que la vue offre et que `selection` retient, chacun jusqu'à sa cible ;
+ *  puis, le niveau incomplet sous une exigence (`exigenceDuNiveau`), un Talent du niveau et les Augmentations qui le
+ *  complètent, départagés par `selection`, puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le
+ *  niveau suivant. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
+export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true): EtapeDeProgression[] {
+  const plan = planDe(c);
+  const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? Number.MAX_SAFE_INTEGER;
   let heros = budgetDeDevis(c);
   let vue = buildAdvancementView(HORS_COMBAT, heros);
-  const etapes: EtapeDuPlan[] = [];
+  const etapes: EtapeDeProgression[] = [];
+  for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
+    const r = simulerLePasDuPlan(heros, vue, pas, selection);
+    if (!r) continue;
+    etapes.push(r.etape);
+    heros = r.heros;
+    vue = buildAdvancementView(HORS_COMBAT, heros);
+  }
+  const exigence = exigenceDuNiveau(c);
+  if (!exigence) return etapes;
+
   const completion = exigence.type === 'completion' ? exigence : null;
+  const talents = offresDeTalent(vue).map((t) => ({ t, achat: { genre: 'talent', ref: t.ref } as const }))
+    .sort((x, m) => Number(selection(m.achat)) - Number(selection(x.achat)) || rang(x.achat) - rang(m.achat))
+    .map(({ t }) => t);
   const talentAcquis = completion ? vue.talentDuNiveauAcquis : talents.some((t) => t.possede > 0);
   if (!vue.completed && !talentAcquis) {
     for (const talent of talents) {
@@ -164,23 +362,23 @@ export function planDuNiveau(
     label: string;
     points: number;
     palier: number;
+    rang: number;
     geste: GesteDAchatDeProgression;
   };
   const cleDe = ({ cible }: Cible) => cible.genre === 'carac' ? `carac:${cible.id}` : `competence:${refKey(cible.ref.id, cible.ref.spec)}`;
   const avant = (x: Cible, m: Cible) => completion
-    ? Number(x.cible.genre === 'carac') - Number(m.cible.genre === 'carac') || x.palier - m.palier || x.points - m.points
-    : x.palier - m.palier || m.points - x.points;
+    ? Number(x.cible.genre === 'carac') - Number(m.cible.genre === 'carac') || x.palier - m.palier || x.points - m.points || m.rang - x.rang
+    : x.palier - m.palier || m.points - x.points || m.rang - x.rang;
+  const ciblee = (cible: CibleDuPas, o: { label: string; points: number; geste: GesteDAchatDeProgression }): Cible => ({
+    cible, label: o.label, points: o.points, geste: o.geste, palier: Number(selection(cible)), rang: rang(cible),
+  });
   const plafond = completion?.points ?? Infinity;
   const refusees = new Set<string>();
   while (!vue.completed) {
     const competences: Cible[] = completion && vue.competencesDeCompletionValidees >= completion.competences
       ? []
-      : offresDeCompetence(vue).filter((k) => !completion || k.dansUnEmplacement).map((k) => ({
-        cible: { genre: 'competence', ref: k.ref }, label: k.label, points: k.points, geste: k.geste, palier: Number(preferee(k.ref)),
-      }));
-    const caracs: Cible[] = offresDeCarac(vue).map((k) => ({
-      cible: { genre: 'carac', id: k.id }, label: k.label, points: k.points, geste: k.geste, palier: 1,
-    }));
+      : offresDeCompetence(vue).filter((k) => !completion || k.dansUnEmplacement).map((k) => ciblee({ genre: 'competence', ref: k.ref }, k));
+    const caracs: Cible[] = offresDeCarac(vue).map((k) => ciblee({ genre: 'carac', id: k.id }, k));
     const choisie = [...competences, ...caracs].reduce<Cible | undefined>((m, x) => (
       x.points < plafond && !refusees.has(cleDe(x)) && (!m || avant(x, m) > 0) ? x : m
     ), undefined);
@@ -200,23 +398,149 @@ export function planDuNiveau(
   return etapes;
 }
 
-/** `c` porté au niveau `niveau` de sa carrière, hors partie : à chaque niveau, les PX exactement nécessaires à son plan
- *  conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris
- *  (`simulerAchatsDeProgression`). Lève si un niveau n'est pas atteint ou si des PX restent ou manquent.
- *  LDB 07 l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303 */
-export function porterAuNiveau(c: Combatant, niveau: number): Combatant {
+/** Les gestes d'un plan, chacun autant de fois que son étape l'achète. */
+const gestesDuPlan = (plan: readonly EtapeDeProgression[]): GesteDAchatDeProgression[] => plan.flatMap((x) => Array.from({ length: x.fois }, () => x.geste));
+
+/** Les objets du plan qui manquent au héros que rend `lu` (`equipementManquant`), un à un dans l'ordre du plan, parmi
+ *  ceux qui manquaient au premier appel : le manque est relu à chaque objet, si bien qu'un objet que couvre un objet
+ *  obtenu avant lui n'est plus rendu. MyEdO/game#5601 */
+export function* objetsManquants(lu: () => Combatant): Generator<ObjetDuPlan['ref'], void, undefined> {
+  const aDemander = equipementManquant(lu()).map(({ ref }) => ref.id);
+  for (;;) {
+    const objet = equipementManquant(lu()).find(({ ref }) => aDemander.includes(ref.id));
+    if (!objet) return;
+    aDemander.splice(aDemander.indexOf(objet.ref.id), 1);
+    yield objet.ref;
+  }
+}
+
+/** `c` doté de l'équipement que son plan attend à son niveau courant et qui lui manque (`objetsManquants`), chaque objet
+ *  remis et porté (`remettreEtPorter`) aux ids de `idNeuf` avant de relire le suivant, et les objets remis, dans
+ *  l'ordre. MyEdO/game#5601 */
+export function equiperDuPlan(c: Combatant, idNeuf: FabriqueDId): { heros: Combatant; remise: { ref: ObjetDuPlan['ref'] }[] } {
+  let heros = c;
+  const remise: { ref: ObjetDuPlan['ref'] }[] = [];
+  for (const ref of objetsManquants(() => heros)) {
+    remise.push({ ref });
+    heros = remettreEtPorter(heros, [{ ref }], idNeuf);
+  }
+  return { heros, remise };
+}
+
+/** `c` porté au niveau `niveau` de sa carrière, hors partie : à chaque niveau traversé, les PX exactement nécessaires à
+ *  son plan conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris
+ *  (`simulerAchatsDeProgression`) ; puis, au-delà du niveau 1, une fois au niveau `niveau` atteint, l'équipement que son
+ *  plan y attend et qui lui manque (`equiperDuPlan`). Lève si un niveau n'est pas atteint ou si des PX restent ou manquent. LDB 05 l.572 ; LDB 07 l.118-131 ; CRB 018 l.77 ; CRB 048 l.45 ;
+ *  MyEdO/game#5303 ; MyEdO/game#5601 */
+export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId): Combatant {
   let porte = c;
   const xp = c.xp ?? 0;
-  while ((porte.careerLevel ?? 1) < niveau) {
+  for (;;) {
+    if ((porte.careerLevel ?? 1) >= niveau) return niveau > 1 ? equiperDuPlan(porte, idNeuf).heros : porte;
     const cible = (porte.careerLevel ?? 1) + 1;
     const plan = planDuNiveau(porte);
     const cout = plan.reduce((s, x) => s + x.cout, 0);
     const credite: Combatant = { ...porte, xp: xp + cout };
-    const r = simulerAchatsDeProgression(HORS_COMBAT, credite, plan.flatMap((x) => Array.from({ length: x.fois }, () => x.geste)));
+    const r = simulerAchatsDeProgression(HORS_COMBAT, credite, gestesDuPlan(plan));
     if ((r.heros.careerLevel ?? 1) !== cible || (r.heros.xp ?? 0) !== xp) {
       throw new Error(`porterAuNiveau : ${porte.career} ${cible} rendu au niveau ${r.heros.careerLevel}, ${(r.heros.xp ?? 0) - xp} PX d'écart${r.refus ? ` (${r.refus})` : ''}`);
     }
     porte = r.heros;
   }
-  return porte;
+}
+
+/** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : niveau après niveau, l'équipement de
+ *  son plan qui lui manque (`objetsManquants`), objet par objet payé de sa Bourse au prix du catalogue (`prixDAchat`)
+ *  jusqu'au premier trop cher, après lequel il n'achète plus d'objet ; puis les étapes de son plan conseillé
+ *  (`planDuNiveau`), chacune entière (`simulerAchatsDeProgression`), jusqu'à la première dont le coût dépasse ses PX
+ *  restants, ou jusqu'au plan vide ou sans niveau suivant. Lève si le noyau refuse une étape payée. MyEdO/game#5600 ;
+ *  MyEdO/game#5601 */
+export function porterParLeBudget(c: Combatant, { px, argent }: { px: number; argent: Money }, idNeuf: FabriqueDId): Combatant {
+  let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };
+  porte = withBourseMoney(porte, add(bourseOf(c), argent), idNeuf);
+  let argentTari = false;
+  for (;;) {
+    for (const ref of argentTari ? [] : objetsManquants(() => porte)) {
+      const reste = subtract(bourseOf(porte), garanti(prixDAchat(ref.id), ref.id, 'prix de l’objet du plan'));
+      if (!reste) {
+        argentTari = true;
+        break;
+      }
+      porte = remettreEtPorter(withBourseMoney(porte, reste, idNeuf), [{ ref }], idNeuf);
+    }
+    const plan = planDuNiveau(porte);
+    for (const etape of plan) {
+      if (etape.cout > (porte.xp ?? 0)) return porte;
+      const r = simulerAchatsDeProgression(HORS_COMBAT, porte, gestesDuPlan([etape]));
+      if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${r.refus})`);
+      porte = r.heros;
+    }
+    if (!plan.some((x) => x.genre === 'niveau')) return porte;
+  }
+}
+
+/** Le canal d'achat d'un exécuteur de plan : l'état de la partie, et l'achat que le jeu valide comme un geste du joueur
+ *  (son refus, `null` s'il est fait). */
+export interface CanalDAchat {
+  etat: Get<Jeu>;
+  acheter: (achat: AchatAuNoyau) => string | null;
+}
+
+/** L'achat de `canal` qui joue l'étape `etape` du plan d'un héros au niveau `niveau`. */
+function achatDeLEtape(etape: EtapeDeProgression, niveau: number): AchatAuNoyau {
+  switch (etape.genre) {
+    case 'carac': return { genre: 'carac', id: etape.id };
+    case 'competence': return { genre: 'competence', ref: etape.ref };
+    case 'talent': return { genre: 'talent', ref: etape.ref };
+    case 'niveau': return { genre: 'niveau', niveau: niveau + 1 };
+  }
+}
+
+/** Suit le plan du héros `heroId` par les achats de `canal`, dans l'ordre et tant qu'il les accepte : au niveau
+ *  courant, l'équipement de son plan qui lui manque (`objetsManquants`), relu après chaque achat, puis son plan conseillé (`planDuNiveau`), sous `selection` (un objet hors sélection est sauté), puis le
+ *  niveau suivant, et recommence au niveau atteint. Le premier objet refusé clôt les achats d'objets de l'appel, les PX
+ *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
+ *  PX débités, le refus de PX qui l'a arrêté (sans niveau passé au dernier tour, le refus du niveau suivant) et celui de
+ *  l'objet refusé. MyEdO/game#5600 ; MyEdO/game#5601 */
+export function suivreLePlan(
+  canal: CanalDAchat, heroId: string, selection?: SelectionDuJeu,
+): { achats: EtapeDuPlan[]; cout: number; refus: string | null; refusDObjet: string | null } {
+  const membre = (): Combatant => {
+    const c = membreParId(canal.etat(), heroId);
+    if (!c) throw new Error(`suivreLePlan : héros ${heroId} absent de la partie`);
+    return c;
+  };
+  const achats: EtapeDuPlan[] = [];
+  const total = () => achats.reduce((s, x) => s + x.cout, 0);
+  let refusDObjet: string | null = null;
+  const fin = (refus: string | null) => ({ achats, cout: total(), refus, refusDObjet });
+  for (;;) {
+    const depart = membre();
+    for (const ref of refusDObjet ? [] : objetsManquants(membre)) {
+      if (selection && !selection({ genre: 'objet', ref })) continue;
+      const avant = membre();
+      refusDObjet = canal.acheter({ genre: 'objet', ref });
+      if (refusDObjet) break;
+      achats.push({ genre: 'objet', ref, label: garanti(findTrappingById(ref.id), ref.id, 'objet du plan').label, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
+    }
+    let passe = false;
+    for (const etape of planDuNiveau(membre(), selection)) {
+      const achat = achatDeLEtape(etape, depart.careerLevel ?? 1);
+      const avant = membre();
+      const points = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(avant, etape) : 0;
+      let fois = 0;
+      let refus: string | null = null;
+      while (fois < etape.fois && !(refus = canal.acheter(achat))) fois++;
+      const apres = membre();
+      if (fois) {
+        achats.push({
+          ...etape, fois, cout: (avant.xp ?? 0) - (apres.xp ?? 0),
+          ...(etape.genre === 'carac' || etape.genre === 'competence' ? { points: pointsDe(apres, etape) - points } : {}),
+        });
+        passe ||= etape.genre === 'niveau';
+      }
+      if (refus) return fin(refus);
+    }
+    if (!passe) return fin(niveauSuivant(buildAdvancementView(HORS_COMBAT, membre()))?.refus ?? null);
+  }
 }

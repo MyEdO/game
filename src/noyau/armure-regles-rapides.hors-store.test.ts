@@ -35,14 +35,14 @@ const herosDe = (banc: Banc, id: string) => banc.getState().party.find((h) => h.
 
 describe('les possessions se convertissent aux coutures du noyau', () => {
   it('un plastron donné devient une armure lourde (`recevoirLObjet`)', () => {
-    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ [REGLE]: true }) });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
     banc.setState({ party: [heros('a')] });
     applyEffects(() => banc.getState(), banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'plastron' }, heroId: 'a' }))]);
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
   });
 
   it('un heaume transmis à qui porte une armure lourde s’y fond et coche heaume et plastron (`ecrireLesPorteurs`)', () => {
-    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ [REGLE]: true }) });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
     const heaume = objet('heaume', false);
     banc.setState({ party: [heros('a', [objet('armure-lourde')]), heros('b', [heaume])] });
     banc.getState().transmettreLObjet(heaume.uid, 'a');
@@ -52,7 +52,7 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
   });
 
   it('un heaume transmis à une possession devient une armure lourde (`ecrireLesPorteurs`)', () => {
-    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ [REGLE]: true }) });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
     const heaume = objet('heaume', false);
     banc.setState({ party: [heros('a', [heaume])], possessions: [mule([])] });
     banc.getState().transmettreLObjet(heaume.uid, 'mule');
@@ -72,13 +72,13 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
   });
 
   it('le chargement convertit le groupe et les possessions', () => {
-    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ [REGLE]: true }), etat: { party: [heros('a', [objet('heaume')])], possessions: [mule([objet('veste-de-cuir', false)])] } });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }), etat: { party: [heros('a', [objet('heaume')])], possessions: [mule([objet('veste-de-cuir', false)])] } });
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
     expect(armures(banc.getState().possessions[0].items)).toEqual(['armure-legere']);
   });
 
   it('le groupe fixé au lancement naît converti (`fixerLeGroupe`)', () => {
-    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ [REGLE]: true }) });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
     banc.getState().fixerLeGroupe([heros('a', [objet('heaume'), objet('brassards')])]);
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
   });

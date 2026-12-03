@@ -28,7 +28,7 @@ S'ils ont été surpris dans la cave, les Personnages subissent une pénalité d
 
 ## **Les observations**
 
-Les observations précédentes sont décrites brièvement cidessus. Les Personnages peuvent sans peine engager le dialogue avec les témoins et les autres villageois répondent à leurs questions dès qu'ils apprennent qu'Henri-Philippe les a engagés pour résoudre la situation.
+Les observations précédentes sont décrites brièvement ci-dessus. Les Personnages peuvent sans peine engager le dialogue avec les témoins et les autres villageois répondent à leurs questions dès qu'ils apprennent qu'Henri-Philippe les a engagés pour résoudre la situation.
 
 #### **Seel Baldurich, morveux du village**
 
@@ -72,7 +72,7 @@ En voyant Erietta et Elisabet côte à côte, tout Personnage qui effectue un Te
 
 ### **Wuder Lechart, idiot du village**
 
-À l'insu de tous les habitants du village, y compris de luimême, Wuder a été l'une des premières personnes à apercevoir les crânes, même si c'était bien avant qu'ils ne commencent à voler. Il a eu la malchance par le passé de se retrouver en possession d'un fragment de malepierre (voir p. 116), ce qui l'a laissé confus et lui permet à présent de déceler la présence d'une de ces pierres.
+À l'insu de tous les habitants du village, y compris de lui-même, Wuder a été l'une des premières personnes à apercevoir les crânes, même si c'était bien avant qu'ils ne commencent à voler. Il a eu la malchance par le passé de se retrouver en possession d'un fragment de malepierre (voir p. 116), ce qui l'a laissé confus et lui permet à présent de déceler la présence d'une de ces pierres.
 
 Il se promène librement dans Pritzstock, s'enfonçant souvent dans la forêt quand l'envie lui en prend. Il est tombé par hasard sur la caverne qui contenait les ossements (voir p. 111). C'est à cet endroit qu'il a ramassé une petite pierre qui l'a fasciné sans qu'il puisse vraiment comprendre pourquoi. Il s'agissait d'un morceau de malepierre. Quand il a cru voir certains des os bouger, il s'est enfui en serrant la pierre contre lui et l'a gardée comme un porte-bonheur. Entre la pierre et le fragment, l'exposition de Wuder à la corruption a augmenté rapidement : ce n'est qu'une question de temps avant qu'il ne se mette à muter.
 
@@ -105,6 +105,6 @@ Lorsque les Personnages tombent sur un crâne, le MJ peut déterminer le succès
 
 #### **Crânes captifs**
 
-Les crânes captifs ne peuvent pas être interrogés, mais ils peuvent tout de même s'avérer utiles. Le comportement d'un crâne capturé dépend de son état. S'il est actif, le crâne suit les ordres de Gräber, s'il est passif, il essaye sans cesse d'exécuter ses dernières instructions. Si le crâne est inactif, les Personnages peuvent se servir de sa capacité d'orientation (par exemple, en l'utilisant comme une boussole ou en le plaçant devant eux) ou tenter d'en prendre le contrôle afin de traquer d'autres crânes. Cependant, les villageois n'apprécient pas l'idée de voir un crâne magique voler autour de leur village, même si les Personnages affirment qu'il est apprivoisé ! Voir le paragraphe suivant, cidessous, pour plus d'informations sur le suivi, le contrôle et les interactions avec les crânes.
+Les crânes captifs ne peuvent pas être interrogés, mais ils peuvent tout de même s'avérer utiles. Le comportement d'un crâne capturé dépend de son état. S'il est actif, le crâne suit les ordres de Gräber, s'il est passif, il essaye sans cesse d'exécuter ses dernières instructions. Si le crâne est inactif, les Personnages peuvent se servir de sa capacité d'orientation (par exemple, en l'utilisant comme une boussole ou en le plaçant devant eux) ou tenter d'en prendre le contrôle afin de traquer d'autres crânes. Cependant, les villageois n'apprécient pas l'idée de voir un crâne magique voler autour de leur village, même si les Personnages affirment qu'il est apprivoisé ! Voir le paragraphe suivant, ci-dessous, pour plus d'informations sur le suivi, le contrôle et les interactions avec les crânes.
 
 Si Wuder Lechart s'approche à moins de cinq mètres d'un crâne inactif, ce dernier détecte sa malepierre et tente de la rejoindre. S'il est capable de bouger, le crâne vole lentement jusqu'à Wuder (qui l'observe avec fascination), puis se blottit contre lui comme un chat de compagnie, se rapprochant le plus possible de la malepierre.

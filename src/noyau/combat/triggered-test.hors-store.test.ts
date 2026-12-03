@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { addCondition, addTimedCondition, addClockCondition, stacks, hasCondition, combatTestPenalty, COND } from '../../engine/conditions';
+import { addCondition, addTimedCondition, addClockCondition, stacks, hasCondition, combatTestPenalty, COND, poserEtatAAuteur } from '../../engine/conditions';
 import { rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { inexplique } from '../cascade.testkit';
 import { initialNet } from '../etat';
@@ -187,7 +187,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     const { H } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    addCondition(H, COND.empoisonne, 1); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
+    poserEtatAAuteur(H, COND.empoisonne, 1, null); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
 
     expect(banc.getState().pendingCascade).toBeNull(); // pas de Mâchoires (condition ≠ sonne)
     expect(hasCondition(H, COND.empoisonne)).toBe(true);   // l'Empoisonné est bien posé

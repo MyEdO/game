@@ -57,12 +57,12 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
-import { craftEncDelta } from './qualities/craftEconomy';
+import { craftEncDelta, prixDeLaFiche } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
-import { priceToMoney, toBrass, type Money } from './money';
+import { toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability } from './capabilities';
@@ -466,6 +466,18 @@ export function gabaritDObjet(
   return deciderApparenceALaNaissance(gabaritDuCatalogue(resolu), contexte, resolveTrapping, undefined, cat);
 }
 
+/** Les unités que porte un objet né d'un lot de la fiche `t` : son paquet pour une munition, qui naît avec ses unités ; une
+ *  sinon, le lot (« Épingles (6) ») étant un seul objet. LDB 62 l.115 ; LDB 65 l.19 */
+const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number => (kindOf(t.categorie) === 'ammo' ? (t.packSize ?? 1) : 1);
+
+/** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`ItemInstance.price`), sinon le prix de
+ *  sa fiche `t` sous sa Fabrication (`prixDeLaFiche`) ; 0 sans prix. LDB 60 l.11, l.42 */
+export function prixListeDeLObjet(i: Pick<ItemInstance, 'price' | 'qualities'>, t: Pick<TrappingData, 'price'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  if (i.price) return toBrass(i.price);
+  const prix = t && prixDeLaFiche({ price: t.price, qualities: i.qualities }, 1, cat);
+  return prix ? toBrass(prix) : 0;
+}
+
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
 function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
   const t = structuredClone(fiche); // #2097
@@ -488,7 +500,7 @@ function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
     ...(t.munitions?.length ? { defaultAmmo: t.munitions[0] } : {}),
     ...(t.derivedWeapon ? { derivedWeapon: armeDeLaDonnee(t.derivedWeapon) } : {}),
     hands: kind === 'melee' || kind === 'distance' ? (t.hands === 2 ? 2 : 1) : undefined, // champ typé (LDB 62)
-    qty: kind === 'ammo' ? (t.packSize ?? 1) : undefined, // taille de paquet typée
+    qty: kind === 'ammo' ? unitesDuLot(t) : undefined,
   };
 }
 
@@ -596,13 +608,15 @@ export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'item
   return prises;
 }
 
-/** La valeur d'un objet en sous de cuivre : le prix de son trapping, fois ses unités ; 0 sans prix. */
+/** La valeur d'un objet en sous de cuivre : son prix listé (`prixListeDeLObjet`) par unité de son lot, fois ses unités ;
+ *  0 sans prix. LDB 62 l.115 */
 const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
-  const prix = entreeDe('trappings', i.trappingId, cat)?.price;
-  return prix ? toBrass(priceToMoney(prix)) * unitesDeLObjet(i) : 0;
+  const fiche = entreeDe('trappings', i.trappingId, cat);
+  if (i.price || !fiche) return prixListeDeLObjet(i, fiche, cat);
+  return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
-/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.29, l.69 */
+/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
 const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && valeurDeLObjet(i, cat) > 0);
 
 /** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
@@ -610,7 +624,7 @@ export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuPr
   return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
 }
 
-/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.29, l.69 */
+/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.69 */
 export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   const objets = objetsAPrix(c, cat);
   return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
@@ -759,8 +773,9 @@ export function weaponHands(it: { hands?: 1 | 2; subType?: string }, ctx?: Conte
   return 1;
 }
 
-/** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`). */
-type ArmePortee = Pick<ItemInstance, 'trappingId' | 'hands' | 'subType' | 'manieAussi' | 'weaponGroup'>;
+/** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`), ses Atouts et
+ *  Défauts (`qualities`). */
+type ArmePortee = Pick<ItemInstance, 'trappingId' | 'hands' | 'subType' | 'manieAussi' | 'weaponGroup' | 'qualities'>;
 
 /** Contexte de maniement de l'arme `it` tenue par `c` : son fait monté (`c.mountId`) et le maniement
  *  retenu ; `uneSeuleMain` : une seule main peut la tenir (l'autre occupée ou perdue). */

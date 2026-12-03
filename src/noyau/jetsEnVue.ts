@@ -646,13 +646,13 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>) => JetLu
     const csp = s.pendingCounterspell;
     const pc = s.pendingCast;
     if (!csp) return null;
-    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc)) ? castTestOf(pc.result) : null;
+    const cat = catalogueDu(s);
+    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc)) ? castTestOf(pc.result, cat) : null;
     const reponses = rangees(csp.participants, (p) => ligneFixe(p.id, 'langue-magick', p.result?.counter));
     const attente = vue('contreSort', reponses, null, undefined, 'oppose');
     if (!pc || !cast) return attente;
     const tranche = csp.participants.length === 1 && csp.participants[0].result;
     if (tranche) {
-      const cat = catalogueDu(s);
       const lanceur = ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), cast, undefined, referencesDIncantation(pc.spellId, cat));
       return vue('contreSort', [lanceur, ...reponses], oppositionEnVue(resolveOpposed(cast, tranche.counter)), undefined, 'oppose');
     }
@@ -872,7 +872,7 @@ export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: Casca
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
   if (step.fuite) return faitsPrevusDeLaFuite(s, step.fuite);
-  if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result);
+  if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result, catalogueDu(s));
   return faitsAnnonces(s, step, catalogueDu(s));
 }
 

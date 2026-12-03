@@ -9,6 +9,7 @@ import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesLivres } from '../../data/schemas/defs/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
+import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
 
 /**
  * Gel de FORME du Codex + cliquet de PROVENANCE (#1467 L1b V-CODEX).
@@ -101,11 +102,13 @@ const CLES: Record<string, string> = {
   "ventsTourbillonnants": 'cc7975018f78a439',
   "creatures": '8e0b815c42656405',
   "traits": '5837eb6693a3d9e3',
-  "locations": '7cadf9f2dd12544f',
+  "locations": '6a1b04d87ccb88dc',
   "books": '07b120469c3198ea',
   "careerLevels": '5501677f8f8939bf',
   "eyes": '15b1ab79bf407e8a',
   "factions": 'be7be9a901f0f010',
+  "plansDeCarriere": 'ccbd49ae53a50267',
+  "doctrines": 'c5ccf60afbeb7d87',
   "hairs": '15b1ab79bf407e8a',
   "calendarMonths": '8d0caf6fd088004a',
   "calendarIntercalary": '8d0caf6fd088004a',
@@ -254,6 +257,8 @@ const FORME: Record<string, string> = {
   "careerLevels": 'group id label sections source sub',
   "eyes": 'id label sections source sub',
   "factions": 'id label sections source',
+  "plansDeCarriere": 'id label maison meta sections',
+  "doctrines": 'desc id label maison meta sections',
   "hairs": 'id label sections source sub',
   "calendarMonths": 'id label source sub',
   "calendarIntercalary": 'id label source sub',
@@ -525,13 +530,15 @@ describe('depuisEnveloppe — le défaut lui-même', () => {
     // INVARIANT, pas un cardinal : le défaut d’enveloppe ne prouve rien seul — c’est le PASSAGE par
     // les catégories qui compte. Même déduction du mapping que le test de PROVENANCE ci-dessus
     // (inclusion des ids), donc aucune table à tenir ; une catégorie qui perdrait la projection se
-    // dénoncerait ici avec le NOM de l’entrée muette.
+    // dénoncerait ici avec le NOM de l’entrée muette. Un fichier qui déclare sa catégorie (`CATEGORIE_CODEX_DU_FICHIER`)
+    // ne se compare qu'à elle : un id partagé avec une autre catégorie n'est pas une projection (#5600).
     const muets: string[] = [];
     for (const f of DATASETS) {
       for (const arr of tableauxIdentifies(JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8')))) {
         const porteuses = arr.filter((e) => typeof e.maison === 'string' && e.maison.length > 0);
         if (!porteuses.length) continue;
         for (const c of CODEX) {
+          if (CATEGORIE_CODEX_DU_FICHIER[f] !== undefined && c.key !== CATEGORIE_CODEX_DU_FICHIER[f]) continue;
           const byId = new Map(c.items.map((i) => [i.id, i]));
           if (arr.some((e) => !byId.has(e.id as string))) continue; // couverture PARTIELLE : hors mapping
           for (const e of porteuses) if (byId.get(e.id as string)!.maison !== e.maison) muets.push(`${c.key}/${e.id}`);

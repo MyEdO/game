@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fireTriggers, effectSourcesOf } from './triggeredEffects';
 import { createHero } from '../engine/character';
-import { addCondition, hasCondition, isOutOfAction, COND } from '../engine/conditions';
+import { addCondition, hasCondition, isOutOfAction, COND, poserEtatAAuteur } from '../engine/conditions';
 import {
   cibleEnVue,
   clearPsychOf,
@@ -73,7 +73,7 @@ describe('Fin d’une affliction ciblée en fin de Round : la Condition `cibleEn
   it('Haine et Préjugé : un membre Inconscient reste en vue, l’instance continue (#3045)', () => {
     const { H, E } = setup();
     H.psychState = [visant('haine', E.id), visant('prejuge', E.id)];
-    addCondition(E, COND.inconscient);
+    poserEtatAAuteur(E, COND.inconscient, 1, null);
     finDeRound(H);
     expect(isAfflictionActive(etat(H, 'haine')!)).toBe(true);
     expect(isAfflictionActive(etat(H, 'prejuge')!)).toBe(true);
@@ -131,14 +131,14 @@ describe('Fin d’une affliction en gagnant un État (`onGainCondition`, LDB 21 
   it('Inconscient : finit la Haine (LDB 21 l.39)', () => {
     const { H, E } = setup();
     H.psychState = [visant('haine', E.id)];
-    addCondition(live(H.id), COND.inconscient);
+    poserEtatAAuteur(live(H.id), COND.inconscient, 1, null);
     expect(isAfflictionActive(etat(H, 'haine')!)).toBe(false);
   });
 
   it.each([COND.sonne, COND.inconscient])('Frénésie : %s la finit, et le porteur gagne Exténué (LDB 21 l.35)', (gagne) => {
     const { H } = setup();
     H.psychState = [{ type: 'frenesie' }];
-    addCondition(live(H.id), gagne);
+    poserEtatAAuteur(live(H.id), gagne, 1, null);
     expect(etat(H, 'frenesie')).toBeUndefined();
     expect(hasCondition(live(H.id), COND.extenue)).toBe(true);
   });
@@ -157,7 +157,7 @@ describe('cibleEnVue — verdict pur d’une instance parmi les combattants en v
   it('un membre Inconscient est présent sans être hostile ; un mort n’est plus présent', () => {
     const { H, E } = setup();
     const haine = visant('haine', E.id);
-    addCondition(E, COND.inconscient);
+    poserEtatAAuteur(E, COND.inconscient, 1, null);
     expect(cibleEnVue(H, haine, [sourceCombattant(E)])).toEqual({ present: true, hostile: false });
     E.dead = true;
     expect(cibleEnVue(H, haine, [sourceCombattant(E)])).toEqual({ present: false, hostile: false });
@@ -219,7 +219,7 @@ describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.7
     const b = banc.getState().battle!;
     const declenche = targetedTrigger(live(H.id), sourcesPsyEnVue(b, banc.getState().scene!, live(H.id), (v) => !isOutOfAction(v), objetDuNarratif(banc.getState().campaignNarratif)));
     expect(declenche).toMatchObject({ type: 'camaraderie', sourceId: A.id });
-    applyOps(live(H.id), psychBranchOps({ kind: declenche!.type, cible: declenche!.cible, sourceId: declenche!.sourceId, indice: 0 }, { success: false }), { idNeuf: idsDeTest, rng: battleRng() });
+    applyOps(live(H.id), psychBranchOps({ kind: declenche!.type, cible: declenche!.cible, sourceId: declenche!.sourceId, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
     expect(isAfflictionActive(etat(H, 'camaraderie')!)).toBe(true);
 
     applyAttackResult(banc.getState, banc.setState, live(menace.id), live(A.id), hache, coupMortel(live(A.id).wounds.current + 30));

@@ -1,5 +1,4 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
@@ -71,7 +70,7 @@ function freezeCast(caster: Combatant, target: Combatant) {
     pendingCast: {
       casterId: caster.id, targetId: target.id, spellId: 'carreau', missile: true,
       counterspellRouted: true, // le MOMENT du Contre-sort est consommé : la fenêtre ci-dessous EST la sienne
-      result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('Sort lancé') },
+      result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false },
     },
   } as unknown as Partial<Jeu>);
 }
@@ -296,7 +295,7 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
       { id: E.id, interactive: false, result: null },
       { id: heroes[1].id, interactive: false, result: null },
     ];
-    const out = autoDeclareWitnessRows(parts, [live(heroes[0].id), live(E.id), live(heroes[1].id)]);
+    const out = autoDeclareWitnessRows(parts, [live(heroes[0].id), live(E.id), live(heroes[1].id)], banc.getState().catalogue);
     expect(out[0].declared, 'la rangée surfacée déclare depuis son siège').toBeUndefined();
     const witnesses = out.slice(1);
     expect(witnesses.every((p) => !!p.declared), 'les témoins sont déclarés').toBe(true);

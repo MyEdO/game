@@ -25,6 +25,7 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { zoneCovers } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { recomputeLoadout } from '../engine/items';
+import { basculerHorsDeCombat } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
   corruptionGain,
@@ -48,7 +49,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
+import { actorIn, groupeEnJeu, inBattleId } from './monde/combatants';
 import type { PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import { ligneDExposition, type OpsCtx } from '../engine/ops';
@@ -334,7 +335,7 @@ function finishMutation(
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).
   if (mutationLimitExceeded(hero, cat)) {
     hero.damned = true;
-    hero.dead = true;
+    basculerHorsDeCombat(hero, null, () => { hero.dead = true; });
     lines.push(ligneDeTexte(t('cor.damned', { name: nomDe(hero) })));
   }
   if (tenuParUnHumain(get(), hero.id))
@@ -414,14 +415,14 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   set({ ...touchActors(get()) });
 }
 
-/** Cible désignée et éligible ou, sans désignation, premier héros vivant éligible des acteurs en jeu
- *  (`acteursEnJeu`), `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
+/** Cible désignée et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
+ *  `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
     const actor = actorIn(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
-  return acteursEnJeu(s).find((c) => c.kind === 'heros' && !c.dead && !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));
+  return groupeEnJeu(s).find((c) => !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));
 }
 
 /** Le choix de « Je te renie ! » (`CorpsDesChoix`, LDB 17 l.67) : `resolveRenounce`. */

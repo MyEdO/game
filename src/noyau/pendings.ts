@@ -5,7 +5,19 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
-import type { Availability, CharKey, Difficulty, HitLocation, Weapon, FireArc, Combatant, EffectSource, ContexteDeTest, Main } from '../engine/types';
+import type {
+  Availability,
+  CharKey,
+  Difficulty,
+  HitLocation,
+  Weapon,
+  FireArc,
+  Combatant,
+  EffectSource,
+  ContexteDeTest,
+  Main,
+  ItemInstance,
+} from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { PorteurDeFiche } from '../engine/statblock';
@@ -47,15 +59,24 @@ import type { IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDInt
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
 export type CrewRoleRoll = { roll: number; target: number; sl: number; sansJet?: undefined } | EchecSansJet;
 
-/** Une ligne de butin d'équipement (giveTrapping) ATTRIBUABLE par portrait — partagée entre
- *  l'écran de victoire et la fenêtre de loot (fouille/Test/dialogue). `magic` = qualités cachées
- *  ou ajoutées, révélables par Évaluation. L'Effet d'origine est conservé tel quel. Elle se désigne par son `uid`,
- *  posé à sa création (`gearFromEffects`). */
-export interface LootGear {
+/** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
+ *  (fouille/Test/dialogue). `magic` = qualités cachées ou ajoutées, révélables par Évaluation. Elle se désigne par son
+ *  `uid`, posé à sa création, et se livre par `livrerLeButin` : un objet NEUF (`effect`, l'Effet `giveTrapping`
+ *  d'origine conservé tel quel, `gearFromEffects`) ou une instance qui CHANGE DE PORTEUR (`transfert`,
+ *  `butinDesVaincus`). */
+export type LootGear = {
   uid: IdDeLigneDeButin;
   label: string;
   magic: boolean;
-  effect: Extract<Effect, { type: 'giveTrapping' }>;
+} & (
+  | { effect: Extract<Effect, { type: 'giveTrapping' }>; transfert?: undefined }
+  | { transfert: TransfertDeButin; effect?: undefined }
+);
+/** Le lot (`lotDeLObjet` : l'objet en tête, puis son contenu) que le combattant `porteur` laisse au butin, figé à sa
+ *  création : la ligne le porte, car un porteur retiré de la scène ne laisse aucune autre copie. */
+export interface TransfertDeButin {
+  porteur: string;
+  lot: ItemInstance[];
 }
 /** Butin HORS victoire (fouille d'un décor, branche de Test, dialogue…) : fenêtre d'attribution
  *  « qui l'emporte ? » — même brique que l'écran de victoire. `gold` est DÉJÀ crédité à la bourse
@@ -84,10 +105,11 @@ export interface ScheduledEffect {
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
 }
-/** Récompenses capturées à la victoire (pour l'écran de fin de combat) : XP de groupe gagnée, or récupéré,
+/** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
 export interface PendingVictory {
-  xp: number;
+  /** PX gagnés, par id de héros placé (`herosPlaces`) : seuls ceux qui en ont gagné. */
+  xp: Readonly<Record<string, number>>;
   gold: Money;
   /** Équipement (giveTrapping) du butin — ATTRIBUABLE par portrait sur l'écran (qualités/teinte
    *  conservées), au lieu d'aller d'office au 1er héros. Non attribué → 1er héros à la fermeture. */
@@ -217,7 +239,7 @@ export interface PendingTest {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: { casterId?: string; label?: string; source?: EffectSource };
+  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -456,7 +478,7 @@ export interface PendingAttack {
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
   grapple?: boolean;
   /** La défense SURFACÉE du défenseur a déjà été jouée (fenêtre `pendingDefense` refermée, `jetValider('defense')`
-   *  rend la main à `jetValider('attaque')` avec le résultat OPPOSÉ) : l'interposition ne se repose pas. */
+   *  résout le coup avec le résultat OPPOSÉ, `combatSlice.resoudreLeCoup`) : l'interposition ne se repose pas. */
   defended?: boolean;
   /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.767-773). */
   dualMode?: boolean;
@@ -467,7 +489,8 @@ export interface PendingAttack {
    *  manœuvre appliqués à la confirmation (cf. jetValider('attaque')). Plafond par tour : `plafondParTour`. */
   freeKind?: AttackKind;
   /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 13 l.84`) : la fenêtre de défense
-   *  la rend ici avec le résultat opposé, et `jetValider('attaque')` la verse dans la `SuiteDeCoup`. */
+   *  la rend ici avec le résultat opposé, et la résolution du coup (`combatSlice.resoudreLeCoup`) la verse dans la
+   *  `SuiteDeCoup`. */
   reaction?: ReactionDeBouclier;
   /** Riposte refusée par le défenseur SURFACÉ (LDB 10 l.1037), rendue comme `reaction`. */
   riposte?: boolean;
@@ -740,11 +763,10 @@ export interface PendingWard {
   rerolled?: boolean;
 }
 /** Focalisation en attente (LDB — Test étendu) : Lancer (resolveFocus) → Chance → Appliquer (cumule le DR). */
-export interface PendingFocus {
+export interface PendingFocus extends PendingBase {
   casterId: string;
   spellId: string;
   result: FocusResult | null;
-  rerolled?: boolean;
 }
 /** Dissipation permanente en attente (LDB 46 l.158-160 : Test étendu de Langue (Magick) → NI). Un Round =
  *  un jet (Lancer → Chance → Appliquer) ; le DR cumule sur `caster.dispel` jusqu'au NI. Le Soutien « même
@@ -1092,9 +1114,9 @@ export interface SuiteDeCoup {
  * CE QUI SUIT LA FERMETURE D'UNE FENÊTRE DE DÉFENSE (#1858) — union par SITE DE REPRISE, patron
  * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même du pending, lue par
  * le SEUL `jetValider('defense')`. Deux reprises, donc deux variantes :
- *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est rendue à `jetValider('attaque')` avec le
- *    résultat OPPOSÉ — le chemin d'application de l'attaque (balayage, gratuites onHit, Maladresse, tir
- *    immobile…) reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;
+ *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est résolue avec le résultat OPPOSÉ par le
+ *    chemin d'application de l'attaque (`combatSlice.resoudreLeCoup` : balayage, gratuites onHit, Maladresse, tir
+ *    immobile…), qui reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;
  *  - `machine` : le coup est appliqué ICI, et sa `SuiteDeCoup` est celle que le producteur aurait passée
  *    à `applyAttackResult` sur son chemin instantané — coup nu `{}`, maillon de balayage, ou gratuite.
  * JSON-sérialisable : elle voyage dans le snapshot coop avec le reste du pending.
@@ -1701,11 +1723,9 @@ export type Cloture =
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
-  /** Accostage d'une séquence close par la sortie d'hôte de son Test (`seaVoyageFlow.finalizePortArrival`). */
-  | { verbe: 'finaliserLAccostage'; arrival: NonNullable<PendingCascade['portArrival']> }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
-   *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les deux bornes AVANT, pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: number; laitonAvant: number }
+   *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */

@@ -21,7 +21,7 @@ import { enTeteDuPorteur } from './ficheDuPorteur';
 import { groupeDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
@@ -100,7 +100,7 @@ it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () 
   const id = 'objet-prive-du-pnj';
   const socle = catalogueDuBanc();
   const cataloguePour = (label: string) => catalogueDeTest({
-    ...socle,
+    ...livreDe(socle),
     'trappings.json': [...socle['trappings.json'], objetDeCampagne({ id, label, categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }, socle)],
   });
   const a = cataloguePour('Sceau privé du catalogue A');
@@ -245,7 +245,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
   }
   const cbt = (id: string): Combatant => inBattleId(s().battle, id)!;
   const frapper = (id: string, ops: Parameters<typeof applyOps>[1]): void => {
-    applyOps(cbt(id), ops, { idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(cbt(id), ops, { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
     banc.setState(touchActors(s()));
   };
   const fin = (): void => finalizeBattle(banc.getState, banc.setState);
@@ -355,7 +355,7 @@ describe('le registre et le temps', () => {
   it('un héros soigné hors combat se soigne de nouveau une fois la scène quittée (LDB 09 l.260)', () => {
     monte();
     const hero = structuredClone(s().party[0]);
-    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
     resolveWoundsHeal(hero, 3, 1, true, battleRng(), { test: { skill: { id: 'guerison' } }, bandages: false } as never);
     banc.setState({ party: [hero] });
     expect(raisonDeModeDeSoin(s().party[0], 'blessures')).not.toBeNull();

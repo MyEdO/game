@@ -18,7 +18,7 @@ Les Vils surineux sont l'une des meutes griffues les plus meurtrières du clan T
 
 #### **Grisl Tranch'tendon**
 
-Être le chef des Vils surineux est une position délicate à bien des égards, mais Grisl a bien l'intention de s'en servir à son avantage. S'il parvient à faire ses preuves pendant un peu plus longtemps (disons une semaine) alors il sera en mesure d'impressionner ses supérieurs, voire le clan Eshin directement. Une fois qu'il aura gagné leurs faveurs, Grisl a l'intention de prendre leur place à la manière traditionnelle des skavens, c'està-dire en les poignardant dans le dos et en s'emparant de leur repaire.
+Être le chef des Vils surineux est une position délicate à bien des égards, mais Grisl a bien l'intention de s'en servir à son avantage. S'il parvient à faire ses preuves pendant un peu plus longtemps (disons une semaine) alors il sera en mesure d'impressionner ses supérieurs, voire le clan Eshin directement. Une fois qu'il aura gagné leurs faveurs, Grisl a l'intention de prendre leur place à la manière traditionnelle des skavens, c'est-à-dire en les poignardant dans le dos et en s'emparant de leur repaire.
 
 |   | GRISL TRANCH'TENDON - GRANDES-GRIFFES |    |    |    |    |    |     |     |    |     |    |
 |---|---------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
