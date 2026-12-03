@@ -13,8 +13,8 @@
 #etapes .rail.fait{background:linear-gradient(180deg,var(--or-eclat),var(--laiton));box-shadow:0 1px 2px var(--ombre-forte)}
 .etape{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:18px}
 .etape>.clou{position:static;width:9px;height:9px;margin-top:5px}
-.etape>span{margin-top:4px;font-size:10.5px;line-height:13px;color:var(--creme-2);white-space:nowrap}
-.etape.a-venir>span{margin-top:8px;color:var(--eteint)}
+.etape>.rubrique{margin-top:4px;font-size:10.5px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.etape.a-venir>.rubrique{margin-top:8px;color:var(--eteint)}
 .etape.en-cours{padding-top:12px}
 .etape.en-cours>.ruban{position:static;transform:none;display:flex;align-items:baseline;gap:9px}
 .etape.en-cours>.ruban small{font-size:11.5px;color:var(--or-eclat)}
