@@ -12,6 +12,7 @@ import {
 import { jouerLeCombat, type Pas } from './combat';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
+import { intentionDuGeste } from './geste';
 
 /** Une rencontre du tour jouée dans sa partie dérivée : son lieu, son issue au camp du groupe, ses pas (rejeu `pions`) et
  *  le rapport rendu au monde. */
@@ -71,9 +72,10 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
  */
 export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): RencontreJouee[] {
   if (!o.partie.etat().tourDeCampagne?.rencontres.length) {
-    const refus = gesteDeResoudreLeTour(o.partie.etat()).refus;
+    const etat = o.partie.etat();
+    const { geste, refus } = gesteDeResoudreLeTour(etat);
     if (refus) throw new ErreurDeGeste('regle', refus);
-    jouerJusquAuRepos(o, [o.partie.envoyer({ type: 'resoudreLeTour', args: [] })]);
+    jouerJusquAuRepos(o, [o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }))]);
   }
   const jouees: RencontreJouee[] = [];
   while (o.partie.etat().tourDeCampagne?.rencontres.length) jouees.push(jouerLaPremiereRencontre(o, jeu, ecoute));

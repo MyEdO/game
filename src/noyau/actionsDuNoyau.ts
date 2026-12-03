@@ -334,7 +334,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  moins une (`refusDeLaisserPasserLeTemps`). */
   laisserPasserLeTemps: (minutes: number) => void;
   /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
-   *  révélation. Refus DIT (`refusDOrdonner`) ; l'offre : `ordresOfferts`. MyEdO/game#5753 */
+   *  révélation. Refus DIT (`refusDOrdonner`). MyEdO/game#5753 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */

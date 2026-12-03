@@ -30,7 +30,6 @@ export {
   reserveDuGroupe,
   reserveDuHeros,
   type AdversaireDuCombat,
-  type CampsDeLaRencontre,
 } from './compagnies';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
@@ -689,8 +688,14 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export {
-  gesteDeResoudreLeTour, ordresOfferts, partieDeLaRencontre, premierTour, rapportDeLaRencontre, refusDesCompagniesDeDepart, refusDuReglageDuTour,
-  type OrdreDeCampagne, type RapportDeRencontre, type RencontreDuTour, type ReglageDuTour, type TourDeCampagne, type TrajetDuTour,
+  gesteDeResoudreLeTour,
+  partieDeLaRencontre,
+  premierTour,
+  rapportDeLaRencontre,
+  refusDesCompagniesDeDepart,
+  refusDuReglageDuTour,
+  type RapportDeRencontre,
+  type ReglageDuTour,
 } from './tourDeCampagne';
 export { sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';

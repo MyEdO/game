@@ -26,6 +26,8 @@ import { t } from '../i18n';
 import { SPEC_SOURCES } from '../data';
 import { limiteDeCritiques } from '../engine/conditions';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { chebyshev } from '../engine/grid';
+import { tableTotale } from '../lib/tableTotale';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
@@ -215,7 +217,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const avant = objets('x1');
       const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const camps = Object.fromEntries(partie.etat().battle!.combatants.map((c) => [c.id, c.kind]));
-      expect(camps, 'chaque camp de sa réserve').toEqual({ ...Object.fromEntries(fort.membres.map((id) => [id, 'heros'])), x1: 'ennemi' });
+      expect(camps, 'chaque camp de sa réserve').toEqual({ ...tableTotale(fort.membres, () => 'heros'), x1: 'ennemi' });
       const issue = jouerLaRencontre({ partie, jetons: tenueDesJetons(partie) }, [entree]);
       expect(issue.issue, 'l’issue au camp du groupe').toBe('victoire');
       const apres = partie.etat();
@@ -257,8 +259,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const { battle, partyPos } = partie.etat();
       const ancre = scene.entryPoints!.adverse;
-      const ecart = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
-      const formes = battle!.combatants.map((c) => [c.id, c.kind, ecart(c.pos!, partyPos) < ecart(c.pos!, ancre) ? 'depart' : 'ancre']);
+      const formes = battle!.combatants.map((c) => [c.id, c.kind, chebyshev(c.pos!, partyPos) < chebyshev(c.pos!, ancre) ? 'depart' : 'ancre']);
       expect(formes, 'le camp du groupe au départ de la scène, l’adverse à l’ancre').toEqual([['f1', 'heros', 'depart'], ['f2', 'heros', 'depart'], ['x1', 'ennemi', 'ancre']]);
     } finally {
       partie.fermer();
