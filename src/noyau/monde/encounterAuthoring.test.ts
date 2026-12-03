@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildEncounter, buildEncounters, type AuthoredEnemy } from './encounterAuthoring';
 import { flowFromEffects } from './flow';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 
 describe('buildEncounter — authoring terse → entités + members canoniques', () => {
   it("un ennemi devient une entité 'personnage' + un membre qui la référence (profil porté par l'entité)", () => {
@@ -16,6 +17,17 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
     expect(ent.inventaire).toEqual({ 'hache-d-armes': false });
     // VISIBLE par défaut : pas de hiddenUntilCombat
     expect(ent.combat).toEqual({ optionals: [{ id: 'peur', value: 1 }], spells: ['flechette'], randomChars: true });
+  });
+
+  it('un PNJ créé façon PJ et des mutations choisies passent tels quels sur l’entité (#5704)', () => {
+    const { entities } = buildEncounter({ id: 'pj', enemies: [
+      { heros: FICHE_DE_HEROS_DE_TEST, pos: { x: 0, y: 0 }, mutations: ['cornes-asymetriques'] },
+      { creature: { id: 'gor' }, pos: { x: 1, y: 1 }, mutations: ['emacie'] },
+    ] });
+    expect(entities.map(({ heros, creature, mutations }) => ({ heros, creature, mutations }))).toEqual([
+      { heros: FICHE_DE_HEROS_DE_TEST, creature: undefined, mutations: ['cornes-asymetriques'] },
+      { heros: undefined, creature: { id: 'gor' }, mutations: ['emacie'] },
+    ]);
   });
 
   it("hidden (rencontre) → toutes les entités cachées jusqu'au combat (embuscade)", () => {

@@ -188,7 +188,7 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
     'pregens.json': [{
       id: pretire, type: 'pregens', label: 'Prétiré privé', source: SOURCE, desc: 'Fiche de test.',
       species: { id: espece }, carrieres: { [CARRIERE]: 1 }, initiales: caracteristiques,
-      charAdvances: {}, skills: {}, talents: [], trappings: [{ id: CUIRASSE }], spells: [],
+      charAdvances: {}, skills: [], talents: [], trappings: [{ id: CUIRASSE }], spells: [],
       fate: 2, resilience: 1, xp: 0, motivation: 'Curiosité', age: 30, sex: 'M',
       richesse: { monnaie: 'brass', count: { fixed: 1 } },
     }],

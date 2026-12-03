@@ -45,30 +45,69 @@
     "charAdvances": {
       "initiative": 5
     },
-    "skills": {
-      "emprise-sur-les-animaux": 5,
-      "escalade": 5,
-      "esquive": 3,
-      "intuition": 3,
-      "perception": 10,
-      "resistance": 5,
-      "resistance-a-l-alcool": 3,
-      "survie-en-exterieur": 5,
-      "langue": {
-        "halfling": 5
+    "skills": [
+      {
+        "id": "emprise-sur-les-animaux",
+        "advances": 5
       },
-      "natation": 5,
-      "metier": {
-        "cuisinier": 5,
-        "herboriste": 10
+      {
+        "id": "escalade",
+        "advances": 5
       },
-      "projectiles": {
-        "fronde": 2
+      {
+        "id": "esquive",
+        "advances": 3
       },
-      "savoir": {
-        "herbes": 5
+      {
+        "id": "intuition",
+        "advances": 3
+      },
+      {
+        "id": "perception",
+        "advances": 10
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 3
+      },
+      {
+        "id": "survie-en-exterieur",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "halfling",
+        "advances": 5
+      },
+      {
+        "id": "natation",
+        "advances": 5
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "advances": 5
+      },
+      {
+        "id": "metier",
+        "spec": "herboriste",
+        "advances": 10
+      },
+      {
+        "id": "projectiles",
+        "spec": "fronde",
+        "advances": 2
+      },
+      {
+        "id": "savoir",
+        "spec": "herbes",
+        "advances": 5
       }
-    },
+    ],
     "talents": [
       {
         "id": "bon-marcheur",
@@ -206,27 +245,63 @@
     "charAdvances": {
       "endurance": 5
     },
-    "skills": {
-      "athletisme": 5,
-      "calme": 5,
-      "charme": 5,
-      "corps-a-corps": {
-        "base": 5
+    "skills": [
+      {
+        "id": "athletisme",
+        "advances": 5
       },
-      "esquive": 5,
-      "marchandage": 3,
-      "ragot": 5,
-      "resistance": 5,
-      "resistance-a-l-alcool": 5,
-      "discretion": {
-        "urbaine": 10
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "evaluation": 3,
-      "metier": {
-        "charpentier": 5
+      {
+        "id": "charme",
+        "advances": 5
       },
-      "soin-aux-animaux": 3
-    },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 5
+      },
+      {
+        "id": "esquive",
+        "advances": 5
+      },
+      {
+        "id": "marchandage",
+        "advances": 3
+      },
+      {
+        "id": "ragot",
+        "advances": 5
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 5
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "advances": 10
+      },
+      {
+        "id": "evaluation",
+        "advances": 3
+      },
+      {
+        "id": "metier",
+        "spec": "charpentier",
+        "advances": 5
+      },
+      {
+        "id": "soin-aux-animaux",
+        "advances": 3
+      }
+    ],
     "talents": [
       {
         "id": "affable",
@@ -369,29 +444,66 @@
     "charAdvances": {
       "force-mentale": 5
     },
-    "skills": {
-      "calme": 5,
-      "commandement": 5,
-      "corps-a-corps": {
-        "base": 10,
-        "armes-d-hast": 5
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "esquive": 5,
-      "intuition": 5,
-      "perception": 5,
-      "ragot": 3,
-      "evaluation": 3,
-      "focalisation": {
-        "cieux": 5
+      {
+        "id": "commandement",
+        "advances": 5
       },
-      "langue": {
-        "magick": 5
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 10
       },
-      "savoir": {
-        "magie": 5,
-        "reikland": 3
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "advances": 5
+      },
+      {
+        "id": "esquive",
+        "advances": 5
+      },
+      {
+        "id": "intuition",
+        "advances": 5
+      },
+      {
+        "id": "perception",
+        "advances": 5
+      },
+      {
+        "id": "ragot",
+        "advances": 3
+      },
+      {
+        "id": "evaluation",
+        "advances": 3
+      },
+      {
+        "id": "focalisation",
+        "spec": "cieux",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "magie",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "advances": 3
       }
-    },
+    ],
     "talents": [
       {
         "id": "destinee",
@@ -518,25 +630,56 @@
     "charAdvances": {
       "force": 5
     },
-    "skills": {
-      "corps-a-corps": {
-        "base": 5,
-        "bagarre": 5
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 5
       },
-      "esquive": 5,
-      "marchandage": 3,
-      "ragot": 10,
-      "resistance": 5,
-      "resistance-a-l-alcool": 5,
-      "natation": 5,
-      "langue": {
-        "wastelander": 3
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "advances": 5
       },
-      "savoir": {
-        "reikland": 5
+      {
+        "id": "esquive",
+        "advances": 5
       },
-      "voile": 5
-    },
+      {
+        "id": "marchandage",
+        "advances": 3
+      },
+      {
+        "id": "ragot",
+        "advances": 10
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 5
+      },
+      {
+        "id": "natation",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "wastelander",
+        "advances": 3
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "advances": 5
+      },
+      {
+        "id": "voile",
+        "advances": 5
+      }
+    ],
     "talents": [
       {
         "id": "affable",
@@ -657,33 +800,66 @@
     "charAdvances": {
       "sociabilite": 5
     },
-    "skills": {
-      "athletisme": 5,
-      "charme": 5,
-      "marchandage": 5,
-      "perception": 3,
-      "ragot": 5,
-      "survie-en-exterieur": 3,
-      "discretion": {
-        "rurale": 3
+    "skills": [
+      {
+        "id": "athletisme",
+        "advances": 5
       },
-      "divertissement": {
-        "chant": 10
+      {
+        "id": "charme",
+        "advances": 5
       },
-      "escamotage": 5,
-      "langue": {
-        "eltharin": 5
+      {
+        "id": "marchandage",
+        "advances": 5
       },
-      "musicien": {
-        "mandoline": 5
+      {
+        "id": "perception",
+        "advances": 3
       },
-      "projectiles": {
-        "arc": 5
+      {
+        "id": "ragot",
+        "advances": 5
       },
-      "representation": {
-        "danser": 5
+      {
+        "id": "survie-en-exterieur",
+        "advances": 3
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "advances": 3
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant",
+        "advances": 10
+      },
+      {
+        "id": "escamotage",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin",
+        "advances": 5
+      },
+      {
+        "id": "musicien",
+        "spec": "mandoline",
+        "advances": 5
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "advances": 5
+      },
+      {
+        "id": "representation",
+        "spec": "danser",
+        "advances": 5
       }
-    },
+    ],
     "talents": [
       {
         "id": "sens-aiguise",
@@ -819,24 +995,58 @@
     "charAdvances": {
       "agilite": 5
     },
-    "skills": {
-      "athletisme": 5,
-      "calme": 8,
-      "charme": 5,
-      "corps-a-corps": {
-        "base": 5
+    "skills": [
+      {
+        "id": "athletisme",
+        "advances": 5
       },
-      "escalade": 5,
-      "intuition": 5,
-      "marchandage": 3,
-      "perception": 5,
-      "ragot": 3,
-      "resistance": 5,
-      "evaluation": 5,
-      "discretion": {
-        "urbaine": 10
+      {
+        "id": "calme",
+        "advances": 8
+      },
+      {
+        "id": "charme",
+        "advances": 5
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 5
+      },
+      {
+        "id": "escalade",
+        "advances": 5
+      },
+      {
+        "id": "intuition",
+        "advances": 5
+      },
+      {
+        "id": "marchandage",
+        "advances": 3
+      },
+      {
+        "id": "perception",
+        "advances": 5
+      },
+      {
+        "id": "ragot",
+        "advances": 3
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "evaluation",
+        "advances": 5
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "advances": 10
       }
-    },
+    ],
     "talents": [
       {
         "id": "affable",
@@ -983,37 +1193,98 @@
       "agilite": 2,
       "force-mentale": 2
     },
-    "skills": {
-      "athletisme": 6,
-      "calme": 10,
-      "charme": 3,
-      "commandement": 15,
-      "corps-a-corps": {
-        "base": 10
+    "skills": [
+      {
+        "id": "athletisme",
+        "advances": 6
       },
-      "esquive": 10,
-      "intimidation": 5,
-      "intuition": 5,
-      "marchandage": 5,
-      "pari": 5,
-      "perception": 10,
-      "resistance": 5,
-      "resistance-a-l-alcool": 5,
-      "survie-en-exterieur": 10,
-      "discretion": {
-        "rurale": 12
+      {
+        "id": "calme",
+        "advances": 10
       },
-      "priere": 5,
-      "projectiles": {
-        "arc": 10
+      {
+        "id": "charme",
+        "advances": 3
       },
-      "savoir": {
-        "region": 13,
-        "reikland": 3,
-        "theologie": 8
+      {
+        "id": "commandement",
+        "advances": 15
       },
-      "soin-aux-animaux": 3
-    },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 10
+      },
+      {
+        "id": "esquive",
+        "advances": 10
+      },
+      {
+        "id": "intimidation",
+        "advances": 5
+      },
+      {
+        "id": "intuition",
+        "advances": 5
+      },
+      {
+        "id": "marchandage",
+        "advances": 5
+      },
+      {
+        "id": "pari",
+        "advances": 5
+      },
+      {
+        "id": "perception",
+        "advances": 10
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 5
+      },
+      {
+        "id": "survie-en-exterieur",
+        "advances": 10
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "advances": 12
+      },
+      {
+        "id": "priere",
+        "advances": 5
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "advances": 10
+      },
+      {
+        "id": "savoir",
+        "spec": "region",
+        "advances": 13
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "advances": 3
+      },
+      {
+        "id": "savoir",
+        "spec": "theologie",
+        "advances": 8
+      },
+      {
+        "id": "soin-aux-animaux",
+        "advances": 3
+      }
+    ],
     "talents": [
       {
         "id": "affable",
@@ -1144,29 +1415,66 @@
       "intelligence": 10,
       "force-mentale": 10
     },
-    "skills": {
-      "calme": 10,
-      "commandement": 5,
-      "corps-a-corps": {
-        "base": 10,
-        "armes-d-hast": 10
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 10
       },
-      "esquive": 10,
-      "intuition": 10,
-      "perception": 10,
-      "ragot": 3,
-      "evaluation": 3,
-      "focalisation": {
-        "feu": 10
+      {
+        "id": "commandement",
+        "advances": 5
       },
-      "langue": {
-        "magick": 10
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 10
       },
-      "savoir": {
-        "magick": 10,
-        "reikland": 3
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "advances": 10
+      },
+      {
+        "id": "esquive",
+        "advances": 10
+      },
+      {
+        "id": "intuition",
+        "advances": 10
+      },
+      {
+        "id": "perception",
+        "advances": 10
+      },
+      {
+        "id": "ragot",
+        "advances": 3
+      },
+      {
+        "id": "evaluation",
+        "advances": 3
+      },
+      {
+        "id": "focalisation",
+        "spec": "feu",
+        "advances": 10
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "advances": 10
+      },
+      {
+        "id": "savoir",
+        "spec": "magick",
+        "advances": 10
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "advances": 3
       }
-    },
+    ],
     "talents": [
       {
         "id": "destinee",
@@ -1321,26 +1629,61 @@
       "endurance": 5,
       "force-mentale": 5
     },
-    "skills": {
-      "athletisme": 10,
-      "calme": 10,
-      "corps-a-corps": {
-        "base": 10,
-        "bagarre": 5,
-        "deux-mains": 20
+    "skills": [
+      {
+        "id": "athletisme",
+        "advances": 10
       },
-      "escalade": 10,
-      "esquive": 10,
-      "resistance": 10,
-      "resistance-a-l-alcool": 3,
-      "survie-en-exterieur": 3,
-      "langue": {
-        "bataille": 10
+      {
+        "id": "calme",
+        "advances": 10
       },
-      "musicien": {
-        "tambour": 10
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 10
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "advances": 5
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains",
+        "advances": 20
+      },
+      {
+        "id": "escalade",
+        "advances": 10
+      },
+      {
+        "id": "esquive",
+        "advances": 10
+      },
+      {
+        "id": "resistance",
+        "advances": 10
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 3
+      },
+      {
+        "id": "survie-en-exterieur",
+        "advances": 3
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "advances": 10
+      },
+      {
+        "id": "musicien",
+        "spec": "tambour",
+        "advances": 10
       }
-    },
+    ],
     "talents": [
       {
         "id": "combat-deloyal",
@@ -1458,31 +1801,73 @@
       "dexterite": 5,
       "sociabilite": 5
     },
-    "skills": {
-      "calme": 8,
-      "escalade": 5,
-      "intuition": 5,
-      "marchandage": 5,
-      "perception": 10,
-      "ragot": 15,
-      "resistance": 5,
-      "resistance-a-l-alcool": 5,
-      "discretion": {
-        "urbaine": 5
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 8
       },
-      "evaluation": 8,
-      "langue": {
-        "classique": 5,
-        "tileen": 10
+      {
+        "id": "escalade",
+        "advances": 5
       },
-      "projectiles": {
-        "arc": 5
+      {
+        "id": "intuition",
+        "advances": 5
       },
-      "soin-aux-animaux": 3,
-      "art": {
-        "peinture": 10
+      {
+        "id": "marchandage",
+        "advances": 5
+      },
+      {
+        "id": "perception",
+        "advances": 10
+      },
+      {
+        "id": "ragot",
+        "advances": 15
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 5
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "advances": 5
+      },
+      {
+        "id": "evaluation",
+        "advances": 8
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "tileen",
+        "advances": 10
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "advances": 5
+      },
+      {
+        "id": "soin-aux-animaux",
+        "advances": 3
+      },
+      {
+        "id": "art",
+        "spec": "peinture",
+        "advances": 10
       }
-    },
+    ],
     "talents": [
       {
         "id": "affable",
@@ -1628,35 +2013,85 @@
       "intelligence": 10,
       "sociabilite": 5
     },
-    "skills": {
-      "calme": 5,
-      "charme": 5,
-      "corps-a-corps": {
-        "base": 3
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "marchandage": 5,
-      "perception": 5,
-      "resistance": 5,
-      "resistance-a-l-alcool": 10,
-      "discretion": {
-        "urbaine": 5
+      {
+        "id": "charme",
+        "advances": 5
       },
-      "evaluation": 3,
-      "guerison": 5,
-      "langue": {
-        "classique": 5,
-        "khazalid": 5
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 3
       },
-      "metier": {
-        "apothicaire": 10,
-        "empoisonneur": 5
+      {
+        "id": "marchandage",
+        "advances": 5
       },
-      "savoir": {
-        "chimie": 5,
-        "remedes": 10,
-        "plantes": 5
+      {
+        "id": "perception",
+        "advances": 5
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 10
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "advances": 5
+      },
+      {
+        "id": "evaluation",
+        "advances": 3
+      },
+      {
+        "id": "guerison",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid",
+        "advances": 5
+      },
+      {
+        "id": "metier",
+        "spec": "apothicaire",
+        "advances": 10
+      },
+      {
+        "id": "metier",
+        "spec": "empoisonneur",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "chimie",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "remedes",
+        "advances": 10
+      },
+      {
+        "id": "savoir",
+        "spec": "plantes",
+        "advances": 5
       }
-    },
+    ],
     "talents": [
       {
         "id": "concocter",
@@ -1800,35 +2235,75 @@
       "endurance": 5,
       "dexterite": 5
     },
-    "skills": {
-      "calme": 5,
-      "corps-a-corps": {
-        "base": 5
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "emprise-sur-les-animaux": 5,
-      "escalade": 10,
-      "intimidation": 3,
-      "perception": 5,
-      "resistance": 10,
-      "survie-en-exterieur": 10,
-      "discretion": {
-        "rurale": 10
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 5
       },
-      "divertissement": {
-        "chant": 5
+      {
+        "id": "emprise-sur-les-animaux",
+        "advances": 5
       },
-      "langue": {
-        "eltharin": 5
+      {
+        "id": "escalade",
+        "advances": 10
       },
-      "piegeage": 5,
-      "projectiles": {
-        "fronde": 5,
-        "arc": 10
+      {
+        "id": "intimidation",
+        "advances": 3
       },
-      "savoir": {
-        "betes-sauvages": 5
+      {
+        "id": "perception",
+        "advances": 5
+      },
+      {
+        "id": "resistance",
+        "advances": 10
+      },
+      {
+        "id": "survie-en-exterieur",
+        "advances": 10
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "advances": 10
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin",
+        "advances": 5
+      },
+      {
+        "id": "piegeage",
+        "advances": 5
+      },
+      {
+        "id": "projectiles",
+        "spec": "fronde",
+        "advances": 5
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "advances": 10
+      },
+      {
+        "id": "savoir",
+        "spec": "betes-sauvages",
+        "advances": 5
       }
-    },
+    ],
     "talents": [
       {
         "id": "dur-a-cuire",
@@ -1967,33 +2442,74 @@
       "intelligence": 5,
       "force-mentale": 5
     },
-    "skills": {
-      "calme": 5,
-      "commandement": 3,
-      "intuition": 5,
-      "marchandage": 8,
-      "pari": 5,
-      "perception": 5,
-      "ragot": 10,
-      "resistance-a-l-alcool": 5,
-      "art": {
-        "ecriture": 10
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "corps-a-corps": {
-        "escrime": 5
+      {
+        "id": "commandement",
+        "advances": 3
       },
-      "divertissement": {
-        "narration": 5
+      {
+        "id": "intuition",
+        "advances": 5
       },
-      "langue": {
-        "classique": 5
+      {
+        "id": "marchandage",
+        "advances": 8
       },
-      "recherche": 5,
-      "savoir": {
-        "heraldique": 5,
-        "reikland": 3
+      {
+        "id": "pari",
+        "advances": 5
+      },
+      {
+        "id": "perception",
+        "advances": 5
+      },
+      {
+        "id": "ragot",
+        "advances": 10
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "advances": 5
+      },
+      {
+        "id": "art",
+        "spec": "ecriture",
+        "advances": 10
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime",
+        "advances": 5
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "advances": 5
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "advances": 5
+      },
+      {
+        "id": "recherche",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "advances": 3
       }
-    },
+    ],
     "talents": [
       {
         "id": "destinee",
@@ -2134,30 +2650,69 @@
       "initiative": 5,
       "agilite": 5
     },
-    "skills": {
-      "athletisme": 5,
-      "calme": 5,
-      "corps-a-corps": {
-        "base": 12,
-        "fleau": 15
+    "skills": [
+      {
+        "id": "athletisme",
+        "advances": 5
       },
-      "emprise-sur-les-animaux": 3,
-      "esquive": 5,
-      "intimidation": 8,
-      "marchandage": 5,
-      "perception": 5,
-      "ragot": 8,
-      "resistance": 5,
-      "chevaucher": {
-        "cheval": 5
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "divertissement": {
-        "raillerie": 5
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 12
       },
-      "savoir": {
-        "ostermark": 5
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau",
+        "advances": 15
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "advances": 3
+      },
+      {
+        "id": "esquive",
+        "advances": 5
+      },
+      {
+        "id": "intimidation",
+        "advances": 8
+      },
+      {
+        "id": "marchandage",
+        "advances": 5
+      },
+      {
+        "id": "perception",
+        "advances": 5
+      },
+      {
+        "id": "ragot",
+        "advances": 8
+      },
+      {
+        "id": "resistance",
+        "advances": 5
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval",
+        "advances": 5
+      },
+      {
+        "id": "divertissement",
+        "spec": "raillerie",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "ostermark",
+        "advances": 5
       }
-    },
+    ],
     "talents": [
       {
         "id": "destinee",
@@ -2279,30 +2834,71 @@
       "intelligence": 5,
       "force-mentale": 5
     },
-    "skills": {
-      "calme": 5,
-      "charme": 3,
-      "corps-a-corps": {
-        "base": 5,
-        "armes-d-hast": 5
+    "skills": [
+      {
+        "id": "calme",
+        "advances": 5
       },
-      "esquive": 5,
-      "intuition": 5,
-      "marchandage": 5,
-      "perception": 8,
-      "ragot": 3,
-      "focalisation": {
-        "vie": 10
+      {
+        "id": "charme",
+        "advances": 3
       },
-      "langue": {
-        "magick": 10,
-        "wastelander": 3
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "advances": 5
       },
-      "savoir": {
-        "magick": 5,
-        "reikland": 5
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "advances": 5
+      },
+      {
+        "id": "esquive",
+        "advances": 5
+      },
+      {
+        "id": "intuition",
+        "advances": 5
+      },
+      {
+        "id": "marchandage",
+        "advances": 5
+      },
+      {
+        "id": "perception",
+        "advances": 8
+      },
+      {
+        "id": "ragot",
+        "advances": 3
+      },
+      {
+        "id": "focalisation",
+        "spec": "vie",
+        "advances": 10
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "advances": 10
+      },
+      {
+        "id": "langue",
+        "spec": "wastelander",
+        "advances": 3
+      },
+      {
+        "id": "savoir",
+        "spec": "magick",
+        "advances": 5
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "advances": 5
       }
-    },
+    ],
     "talents": [
       {
         "id": "chanceux",

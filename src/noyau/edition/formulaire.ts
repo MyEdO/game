@@ -238,6 +238,21 @@ function cheminDuRetrait(objet: unknown, donnee: Objet, chemin: readonly Segment
   return 'requis';
 }
 
+/** La donnée `donnee` de l'objet de schéma `objet` sans chacun des champs aux chemins `chemins` qu'elle porte, retiré
+ *  là où s'écrit son retrait (`cheminDuRetrait`), un objet qu'il vide retiré avec lui (`ecrit`), aux choix `choix`, sous
+ *  le catalogue `cat` ; ou le refus du premier qui ne se retire pas. */
+export function sansLesChamps<T>(objet: unknown, donnee: T, chemins: CheminsOfferts, choix: ChoixDuFormulaire, cat: Catalogue): EcritureDeValeur<T> {
+  let sans = donnee as Objet;
+  for (const chemin of chemins) {
+    if (auChemin(sans, chemin) === undefined) continue;
+    const retrait = cheminDuRetrait(objet, sans, chemin, choix, cat);
+    if (typeof retrait === 'string') return { ok: false, refus: retrait };
+    const { noeuds } = noeudsDuChemin(objet, sans, retrait.chemin, choix, cat)!;
+    sans = ecrit(sans, retrait.chemin, retrait.vide, (rang) => retirable(noeuds[rang])) as Objet;
+  }
+  return { ok: true, valeur: sans as T };
+}
+
 /** Pourquoi une valeur ne s'écrit pas : le formulaire n'offre pas son chemin, elle n'est pas de la sorte du champ, elle
  *  est arrivée `null` (un JSON illisible) là où le champ ne l'admet pas, elle est absente d'un champ que son objet exige
  *  (`cheminDuRetrait`), ou elle enfreint une règle, dite : la faute de son parse (`refusDeSorte`), ou celle de son

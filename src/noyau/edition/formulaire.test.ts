@@ -1066,6 +1066,14 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect([offert(['services', 0, 'scene'], { id: SALLE.id }), offert(['services', 0, 'scene'], { id: 'hors-projet' })], 'la scène d’un établissement, parmi les scènes du projet').toEqual([true, false]);
   });
 
+  it('un amarrage simple ou retiré exclut les options de la cale sèche ; la cale sèche les garde', () => {
+    const sansCale = CARTE.places[0];
+    const lieuACale: MapPlace = { ...sansCale, amarrage: 'cale-seche', constructeurDeBateaux: 80, materiauxCaleSeche: true };
+    expect(avecLaValeurDuPorteur('lieu', lieuACale, ['amarrage'], 'simple', cadre)).toEqual({ ok: true, valeur: { ...sansCale, amarrage: 'simple' } });
+    expect(avecLaValeurDuPorteur('lieu', lieuACale, ['amarrage'], undefined, cadre)).toEqual({ ok: true, valeur: sansCale });
+    expect(avecLaValeurDuPorteur('lieu', lieuACale, ['label'], 'Y', cadre)).toEqual({ ok: true, valeur: { ...lieuACale, label: 'Y' } });
+  });
+
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé et ses réglages', () => {
     expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'ancreRegionaleDesHaltes', 'sea', 'seaHeading', 'river', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params']);
