@@ -11,7 +11,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { fenetreDuJeu } from './combatAuto';
 import { libelleDuParametre } from './libelles';
 import { garanti } from '../lib/garanti';
-import { MODE_D_EVALUATION_PAR_DEFAUT, refusDEvaluation } from './merchantFlow';
+import { cibleDeLaLigne, MODE_D_EVALUATION_PAR_DEFAUT, refusDEvaluation } from './merchantFlow';
 import { dayIndex } from '../engine/clock';
 import type { ChoixNomme } from './reglages';
 import type { IdDeLigneDeButin } from './designations';
@@ -37,7 +37,7 @@ export function fenetreDuButin(s: Jeu): FenetreDuButin | null {
   if (!estUnButin(cle)) return null;
   const jour = dayIndex(s.gameTime);
   const lignes = (s[BUTINS[cle]]?.gear ?? []).map((g) => ({
-    valeur: g.uid, libelle: g.label, refus: refusDEvaluation(s.party, { ...g.effect, label: g.label }, MODE_D_EVALUATION_PAR_DEFAUT, jour),
+    valeur: g.uid, libelle: g.label, refus: refusDEvaluation(s.party, cibleDeLaLigne(g), MODE_D_EVALUATION_PAR_DEFAUT, jour),
   }));
   if (!lignes.length) return { evaluer: null };
   return {

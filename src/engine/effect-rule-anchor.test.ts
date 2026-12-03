@@ -22,7 +22,7 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
  * décide. Cette garde énumère les callsites `applyOps` dont les ops peuvent poser un effet actif et
  * dont le ctx n'apporte aucun ancrage.
  *
- * BASELINE : 20 callsites résiduels, listés NOMMÉMENT ci-dessous avec leur déclencheur (43 au relevé
+ * BASELINE : les callsites résiduels sont listés ci-dessous avec leur déclencheur (43 au relevé
  * initial du 2026-07-18 : les sorts, les activités de mer/voyage et TOUS les effets déclenchés — traits,
  * talents, qualités, symptômes, États, psychologie, via `effectSourcesOf` — sont désormais ancrés). La
  * garde échoue sur toute NOUVELLE source non ancrée, et AUSSI quand un callsite listé a été ancré sans
@@ -146,7 +146,6 @@ const BASELINE: string[] = [
   "noyau/monde/aiSpellValue.ts | [...ops] | { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE) }", // simulation d'IA sur un CLONE — jamais affichée au joueur
   'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
   'noyau/combatFlow.ts | ops | { ...contexte, auteurId: auteur }', // ops d'une Blessure critique en combat (`appliquerLesOpsDuCritique` : application et prévision)
-  'noyau/combatFlow.ts | outcome.ops | { idNeuf, rng: battleRng(), auteurId: auteur }', // ops de l'issue d'une manœuvre
   'noyau/seaVoyageFlow.ts | p.scaldOps | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue }', // brûlure de vapeur (scaldOps) d'une pièce de machine
   'noyau/travelFlow.ts | r.entry.occupantOps | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }', // ops subies par l'occupant d'une rencontre de voyage
   'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)

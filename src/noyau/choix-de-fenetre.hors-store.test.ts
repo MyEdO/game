@@ -291,7 +291,7 @@ describe('fenetreChoisir', () => {
       banc.getState().fenetreChoisir('butin', 'ligne', 'L0', a);
       banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
       banc.getState().jetValider('evaluation');
-      expect(banc.getState().pendingLoot?.gear.map((g) => [g.uid, g.effect.identified]), 'la dague, révélée').toEqual([['L1', undefined]]);
+      expect(banc.getState().pendingLoot?.gear.map((g) => [g.uid, g.effect!.identified]), 'la dague, révélée').toEqual([['L1', undefined]]);
     });
 
     it('le panier et la vente sont au siège de l’hôte, et se composent dans l’état d’un invité (#3059)', () => {

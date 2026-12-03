@@ -1921,7 +1921,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
-    expect(line.effect.identified).toBeUndefined(); // révélé = champ absent
+    expect(line.effect!.identified).toBeUndefined(); // révélé = champ absent
     banc.getState().fenetreChoisir('butin', 'ligne', banc.getState().pendingLoot!.gear[0].uid, 'a');
     const it2 = banc.getState().party[0].items!.find((i) => i.label === 'Épée')!;
     expect(it2.identified).not.toBe(false);
@@ -1939,7 +1939,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.setState({ pendingAppraise: { ...pa, roll: 95, success: false, sl: -5 } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
-    expect([line.effect.detectTriedBy, line.effect.identified]).toEqual([['a'], false]);
+    expect([line.effect!.detectTriedBy, line.effect!.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(banc.getState().pendingAppraise).toBeNull();
     expect(banc.getState().journal.map((e) => texteRedige(e)).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
@@ -1961,9 +1961,9 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.setState({ pendingAppraise: { ...second, roll: 5, success: true, sl: 2 } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
-    expect(line.effect.magicKnown).toBe(true);
-    expect(line.effect.identified).toBeUndefined(); // tout révélé
-    expect([...line.effect.detectTriedBy!].sort()).toEqual(['a', 'b']);
+    expect(line.effect!.magicKnown).toBe(true);
+    expect(line.effect!.identified).toBeUndefined(); // tout révélé
+    expect([...line.effect!.detectTriedBy!].sort()).toEqual(['a', 'b']);
   });
 
   it('Détection sur un objet NON magique : « aucune aura », tentative du détecteur consommée', () => {
@@ -1975,8 +1975,8 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.setState({ pendingAppraise: { ...pa, roll: 5, success: true, sl: 2 } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
-    expect(line.effect.detectTriedBy).toEqual(['a']);
-    expect(line.effect.magicKnown).toBeUndefined();
+    expect(line.effect!.detectTriedBy).toEqual(['a']);
+    expect(line.effect!.magicKnown).toBeUndefined();
   });
 
   it('Évaluation du contenu du coffre : un échec à DR négatif ouvre un nouvel essai le lendemain avec le délai par défaut', () => {
@@ -1986,7 +1986,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     const pa = banc.getState().pendingAppraise!;
     banc.setState({ pendingAppraise: { ...pa, roll: 99, success: false, sl: -6 } });
     banc.getState().jetValider('evaluation');
-    expect(banc.getState().pendingLoot!.gear[0].effect.appraiseTriedDay).toBeDefined();
+    expect(banc.getState().pendingLoot!.gear[0].effect!.appraiseTriedDay).toBeDefined();
     // Même jour : la re-tentative est refusée (pas de modale).
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
     expect(banc.getState().pendingAppraise).toBeNull();

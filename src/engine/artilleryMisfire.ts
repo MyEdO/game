@@ -1,21 +1,12 @@
-/**
- * Résolveur de l'Incident de Tir d'Artillerie par Salve (Aux Armes, « Salve », AA 10 l.270-277) —
- * CODE GÉNÉRIQUE lisant la DONNÉE verbatim (`artillery-misfire.json` via `data/artilleryMisfire`).
- * Module FRÈRE de `structureCritical.ts` (même patron : `findTableEntry` pour le lookup, issue
- * STRUCTURÉE et PURE — ne mute rien, l'appelant applique). AA 10 l.264 : « Si l'arme subit un
- * Incident de tir à n'importe quel moment du processus, déterminez-en les effets puis faites un jet
- * dans le tableau suivant » — cette table se tire EN PLUS de l'Incident de tir générique (LDB), et
- * UNIQUEMENT pour une arme à Atout *Salve* (branchement : `noyau/combatFlow.ts::applyOups`).
- */
 import { findTableEntry } from './tables';
-import { ARTILLERY_MISFIRE, type ArtilleryMisfireEntry } from '../data/artilleryMisfire';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
 /** id de la table dans les tables tirables (`tablesTirables`, `noyau/combatFlow.ts`) — ÉCRITURE
  *  UNIQUE, lue par la déclaration comme par la demande de dé de la grappe d'Oups ! (`desDOups`). */
 export const TABLE_SALVE_MISFIRE = 'artillerie-salve-incident';
 
 export interface ArtillerySalveMisfireResolved {
-  entry: ArtilleryMisfireEntry;
+  entry: EntreeDuDataset<'artilleryMisfire'>;
   /** id STABLE de l'entrée (slug) — pour toute logique/réf ; `label` reste l'affichage. */
   id: string;
   label: string;
@@ -28,12 +19,9 @@ export interface ArtillerySalveMisfireResolved {
   note: string;
 }
 
-/** LIT un Incident de Tir d'Artillerie par Salve (AA 10 l.270-277) sur le d10 DÉJÀ TOMBÉ — le dé vient
- *  de la porte (étape à TABLE, `TABLE_SALVE_MISFIRE`), jamais d'un rng local. `salveRemaining` = Indice
- *  de Salve restant au moment de l'Incident (lignes 8-9 et 10, « Pour chaque Indice de Salve
- *  restant »). PURE. */
-export function lireSalveMisfire(roll: number, salveRemaining: number): ArtillerySalveMisfireResolved {
-  const entry = findTableEntry(ARTILLERY_MISFIRE, roll);
+/** AA 10 l.264, l.270-277 */
+export function lireSalveMisfire(roll: number, salveRemaining: number, cat: Catalogue): ArtillerySalveMisfireResolved {
+  const entry = findTableEntry(collectionDuCatalogue('artilleryMisfire', cat), roll);
   const hits = entry.strayFire ? 0 : entry.perSalveIndex ? Math.max(0, salveRemaining) : 1;
   return { entry, id: entry.id, label: entry.label, roll, hits, destroyed: entry.destroyed, note: entry.note };
 }

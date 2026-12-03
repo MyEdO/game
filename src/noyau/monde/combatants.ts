@@ -31,8 +31,8 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
 /** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
  *  (`apresLeReport`), les héros placés (`herosPlaces` : le groupe, puis les réserves, #5252) et les combattants de la
  *  file hors d'eux (par id) ; hors combat, le groupe, les combattants de la série d'attaques subies
- *  (`combattantsDeLaSerie`) et les PNJ de scène hébergés (`pnjsHeberges`). Le pool où se cherche et s'écrit un héros
- *  par id ; `porteurParId` y ajoute les héros hors de la file. #4860 */
+ *  (`combattantsDeLaSerie`) et les PNJ de scène hébergés (`pnjsHeberges`). Le pool de tous les lecteurs de héros ;
+ *  `porteurParId` y ajoute les héros hors de la file. #4860 */
 export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'serieSubie' | 'pnjsHeberges'>>): readonly Combatant[] {
   const party = s.party ?? [];
   if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche)];
@@ -42,15 +42,11 @@ export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagni
   return [...places, ...s.battle.combatants.filter((c) => !ids.has(c.id))];
 }
 
-/** Les acteurs en scène : ceux d'`acteursEnJeu`, sauf après le report, où les réserves des compagnies n'y sont que pour
- *  être trouvées par id ; le groupe (`party`), puis les combattants de la file hors de lui. La population où un Effet de
- *  scène cherche le groupe, son testeur et ses soutiens. #5649 */
-export function acteursEnScene(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'serieSubie' | 'pnjsHeberges'>>): readonly Combatant[] {
-  const { battle } = s;
-  if (!battle || !apresLeReport({ battle })) return acteursEnJeu(s);
-  const party = s.party ?? [];
-  const ids = new Set(party.map((h) => h.id));
-  return [...party, ...battle.combatants.filter((c) => !ids.has(c.id))];
+/** Les membres vivants du groupe engagé (`party`), lus dans `acteursEnJeu` : en combat comme après le report, jamais une
+ *  réserve ni l'adversaire. La source unique du « groupe » d'un Effet ou d'un Test de scène. MyEdO/game#5204 */
+export function groupeEnJeu(s: Partial<Pick<Jeu, 'battle' | 'compagnies' | 'serieSubie' | 'pnjsHeberges'>> & Pick<Jeu, 'party'>): Combatant[] {
+  const engages = new Set(s.party.map((h) => h.id));
+  return acteursEnJeu(s).filter((c) => engages.has(c.id) && !c.dead);
 }
 
 /** Acteur d'une action joueur résolu dans le bon ensemble (`acteursEnJeu`). */

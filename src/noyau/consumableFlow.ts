@@ -33,7 +33,7 @@ import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { dayIndex } from '../engine/clock';
 import type { Jeu } from './etat';
-import { acteursEnScene } from './monde/combatants';
+import { acteursEnJeu } from './monde/combatants';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
@@ -117,7 +117,7 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes'):
 }
 
 /** État que lit le verdict de consommation : les conditions du monde, l'horloge, la fiche courante de l'objet et les
- *  acteurs en scène (`acteursEnScene`). */
+ *  héros en jeu (`acteursEnJeu`). */
 type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
 
 /** Période de la Dose de `item` et jour de jeu qui la date, lus de sa fiche courante ; `null` sans Dose. */
@@ -126,10 +126,10 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string
   return periode && item.trappingId ? { trappingId: item.trappingId, periode, jour: dayIndex(s.gameTime) } : null;
 }
 
-/** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des acteurs en scène (`acteursEnScene`) : hors de
- *  la rencontre, ou en réserve d'une compagnie ; `null` s'il est en scène. MyEdO/game#5251, #5649 */
+/** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
+ *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
 export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): string | null {
-  if (acteursEnScene(s).some((c) => c.id === hero.id)) return null;
+  if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
   return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : t('pf.objetHorsDesHeros');
 }
 

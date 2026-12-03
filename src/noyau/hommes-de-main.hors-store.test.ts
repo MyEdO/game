@@ -19,7 +19,6 @@ import { initialNet } from './etat';
 import { t } from '../i18n';
 import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { corruptionTarget } from './corruptionFlow';
-import { refusHorsDuJeu } from './consumableFlow';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { checkBattleOver } from './combatFlow';
 import { membreParId } from './compagnies';
@@ -368,20 +367,19 @@ describe('#5649 — après le report, un Effet de scène vise le groupe engagé,
     expect(banc.getState().pendingVictory?.xp).toEqual({ a: 30, b: 30, c: 30 });
   });
 
-  it('le groupe et les candidats au Test de scène se lisent au groupe engagé ; le héros en réserve n’y utilise aucun objet', () => {
+  it('le groupe et les candidats au Test de scène se lisent au groupe engagé', () => {
     const banc = apresLaVictoire();
     expect(effectTargets(banc.getState(), 'groupe').map((h) => h.id)).toEqual(['a', 'b', 'c']);
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, EMPTY_FLOW, EMPTY_FLOW), 'Test');
     const candidats = banc.getState().pendingTest?.candidates?.map((c) => c.id);
     expect(candidats).toEqual(['a', 'b', 'c']);
-    expect(refusHorsDuJeu(banc.getState(), membreParId(banc.getState(), 'r')!)).toBe(t('pf.objetHorsDesHeros'));
   });
 
-  it('le groupe engagé hors de combat, aucun héros de la réserve ne le remplace : ni cible, ni corrompu, désigné ou non, ni meneur', () => {
+  it('le groupe engagé hors de combat, aucun héros de la réserve ne le remplace : ni cible, ni corrompu, ni meneur', () => {
     const banc = apresLaVictoire();
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, dead: true })) }));
     const s = banc.getState();
-    expect([effectTargets(s, 'groupe'), effectTargets(s, 'heros'), corruptionTarget(s), corruptionTarget(s, 'r')]).toEqual([[], [], undefined, undefined]);
+    expect([effectTargets(s, 'groupe'), effectTargets(s, 'heros'), corruptionTarget(s)]).toEqual([[], [], undefined]);
     const etendu = { type: 'extendedTest', skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Convaincre', drCible: 5, flag: '' } as Effect;
     expect(refusDOuvrirLeFlow(s, { kind: 'effet', effet: etendu } as never)).toBe(refusPersonneNePeutTenter({ skill: { id: 'charme' } }));
   });

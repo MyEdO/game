@@ -49,7 +49,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { acteursEnScene, actorIn, inBattleId } from './monde/combatants';
+import { actorIn, groupeEnJeu, inBattleId } from './monde/combatants';
 import type { PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import { ligneDExposition, type OpsCtx } from '../engine/ops';
@@ -415,14 +415,14 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   set({ ...touchActors(get()) });
 }
 
-/** Cible désignée et éligible ou, sans désignation, premier héros vivant éligible, parmi les acteurs en scène
- *  (`acteursEnScene`), `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
+/** Cible désignée et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
+ *  `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
-    const actor = acteursEnScene(s).find((c) => c.id === heroId);
+    const actor = actorIn(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
-  return acteursEnScene(s).find((c) => c.kind === 'heros' && !c.dead && !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));
+  return groupeEnJeu(s).find((c) => !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));
 }
 
 /** Le choix de « Je te renie ! » (`CorpsDesChoix`, LDB 17 l.67) : `resolveRenounce`. */

@@ -1,10 +1,6 @@
 import structureCriticalsJson from './structure-criticals.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
+import { rangeesDe } from './schemas/rangees';
 import type * as critiquesDeStructure from './schemas/defs/structure-criticals';
-import type { DeDeTable } from '../engine/tables';
-
-/** Le dé AUTHORÉ des Critiques de Structure (`die`), lu VIVANT à l'appel. AA 10 l.112 */
-export const structureCriticalsDie = (): DeDeTable => deDeTirageDe<typeof critiquesDeStructure>(structureCriticalsJson);
 
 /**
  * Blessures critiques sur une STRUCTURE — Aux Armes « Tableau des Blessures critiques sur une Structure »
@@ -21,6 +17,4 @@ export const structureCriticalsDie = (): DeDeTable => deDeTirageDe<typeof critiq
  *  - `note` : effets verbatim sur les PERSONNES (Dégâts = Bonus d'Endurance, Tests d'Athlétisme, couvert,
  *    Limite d'Encombrement) — appliqués par le résolveur de combat (qui connaît occupants/couvert).
  */
-export type StructureCritEntry = RangeeDe<typeof critiquesDeStructure>;
-
 export const STRUCTURE_CRITICALS = rangeesDe<typeof critiquesDeStructure>(structureCriticalsJson);

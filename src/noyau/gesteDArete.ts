@@ -205,7 +205,7 @@ function settleFall(get: Get, set: Set, p: PendingFall): void {
 }
 
 /** Les TOMBANTS d'une chute volontaire : combat = l'actif seul ; exploration = le groupe
- *  (`effectTargets('party')`), l'initiateur en tête. */
+ *  (`effectTargets(s, 'groupe')`), l'initiateur en tête. */
 function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant): Combatant[] {
   if (battle) return [initiateur];
   const groupe = effectTargets(get(), 'groupe');

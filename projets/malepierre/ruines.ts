@@ -42,6 +42,6 @@ export function ruines(): Scene {
     levels: { z0: PLAN.join('\n') },
     heroStart: [2, 2],
     entryPoints: { adverse: [21, 2] },
-    encounters: [{ id: RENCONTRE_DE_LA_BATAILLE, adversaire: { id: 'adverse' } }],
+    encounters: [{ id: RENCONTRE_DE_LA_BATAILLE, adversaire: { id: 'adverse' }, butinDesVaincus: true }],
   });
 }

@@ -17,7 +17,7 @@ import {
 } from './cascade';
 import { spyApplier } from './cascade.testkit';
 import { STRUCTURE_CRIT_TABLE } from './combatFlow';
-import { tableDesCritiquesDeStructure } from '../engine/structureCritical';
+import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { stripBookMarker, hasBookMarker } from '../data/bookMarker';
 import { combatStakeRef, resolveStake } from '../data';
 import { findTableEntry, deDeLaTableTiree } from '../engine/tables';
@@ -142,12 +142,12 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
   });
 
   it("registre : la table de Critiques de Structure est déclarée par son module de domaine, fourchettes = la DONNÉE", () => {
-    expect(tableStepDef(STRUCTURE_CRIT_TABLE)).toBeDefined();
-    expect(tableStepDef(STRUCTURE_CRIT_TABLE)!.rows).toBe(tableDesCritiquesDeStructure());
+    expect(tableStepDef(STRUCTURE_CRIT_TABLE, banc.getState().catalogue)).toBeDefined();
+    expect(tableStepDef(STRUCTURE_CRIT_TABLE, banc.getState().catalogue)!.rows).toBe(tableDesCritiquesDeStructure(banc.getState().catalogue));
     // Le résolveur GÉNÉRIQUE trouve la même ligne que le lookup partagé sur la donnée verbatim.
     for (const die of [10, 40, 85, 98, 130]) {
-      expect(rollTableStep({ tableId: STRUCTURE_CRIT_TABLE, forcedRoll: die }, makeRNG(1)).id)
-        .toBe(findTableEntry(tableDesCritiquesDeStructure(), die).id);
+      expect(rollTableStep({ tableId: STRUCTURE_CRIT_TABLE, forcedRoll: die }, makeRNG(1), { get: banc.getState }).id)
+        .toBe(findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), die).id);
     }
   });
 
@@ -391,7 +391,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [structureStep('s1', 40)] });
     banc.getState().jetLancer('cascadeTirage', 's1');
     const st = banc.getState().pendingCascade!.participants[0];
-    expect(st.table!.result!.id).toBe(findTableEntry(tableDesCritiquesDeStructure(), 40).id);
+    expect(st.table!.result!.id).toBe(findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 40).id);
     expect(ruleOf(st)).toEqual({ category: 'structureCriticals', id: st.table!.result!.id });
   });
 
@@ -399,10 +399,10 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [structureStep('s1')] });
     banc.getState().jetImposerLeResultat('cascadeTirage', 10, 's1');
     const bas = banc.getState().pendingCascade!.participants[0];
-    expect(ruleOf(bas)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(), 10).id });
+    expect(ruleOf(bas)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 10).id });
     banc.getState().jetImposerLeResultat('cascadeTirage', 98, 's1');
     const haut = banc.getState().pendingCascade!.participants[0];
-    expect(ruleOf(haut)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(), 98).id });
+    expect(ruleOf(haut)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 98).id });
     expect(ruleOf(haut)).not.toEqual(ruleOf(bas)); // la re-pose SUIT le dé, elle ne se fige pas au premier
   });
 
@@ -410,10 +410,10 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [structureStep('s1', 85)] });
     banc.getState().jetLancer('cascade');
     const st = banc.getState().pendingCascade!.participants[0];
-    expect(ruleOf(st)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(), 85).id });
+    expect(ruleOf(st)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 85).id });
     banc.getState().fenetreFermer('cascade');
     const out = runCascadeImmediate(banc.getState, banc.setState, [structureStep('s2', 20)])!;
-    expect(ruleOf(out[0])).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(), 20).id });
+    expect(ruleOf(out[0])).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 20).id });
   });
 
   it('table SANS catégorie d’entrées : l’enjeu est rendu TEL QUEL (repli déclaré)', () => {
