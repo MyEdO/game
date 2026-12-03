@@ -1,0 +1,43 @@
+/**
+ * LE PILOTE IA HORS COMBAT (MyEdO/game#5214, #5042) : l'IA joue le verbe du joueur au nom d'un héros d'une compagnie,
+ * sans combat, par la primitive du pilote (`jouerPourLIA`). Le refus du verbe revient au pilote, et rien ne bouge ; le
+ * verbe admis joue son effet.
+ */
+import { describe, expect, it } from 'vitest';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { engage } from './creation/engagement.testkit';
+import { placeDuHeros } from './compagnies';
+import { jouerPourLIA } from './cascade';
+import { garanti } from '../lib/garanti';
+import { texteDe } from '../engine/journal.testkit';
+import { t } from '../i18n';
+
+/** Le groupe `a1` et la compagnie formée avec `b1`, hors combat. */
+function ouvrir(): Banc {
+  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  banc.actions.recruterLeHeros(engage('a1'));
+  banc.actions.creerLaCompagnie('Bande');
+  banc.actions.recruterLeHeros(engage('b1'), banc.getState().compagnies[banc.getState().compagnies.length - 1].id);
+  return banc;
+}
+
+const heros = (banc: Banc, id: string) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros;
+
+describe('le pilote IA joue le verbe du joueur hors combat (MyEdO/game#5214)', () => {
+  it('le verbe refusé rend son refus au pilote, et rien ne bouge', () => {
+    const banc = ouvrir();
+    expect(banc.getState().battle).toBeNull();
+    const avant = banc.getState();
+    const refus = jouerPourLIA(banc.getState, 'b1', (a) => a.ecrireLHistorique('b1', { destinee: 'Venger son frère' }));
+    expect(refus).toBe(t('pf.destinee.personnage'));
+    expect(banc.getState(), 'rien ne bouge, journal compris').toBe(avant);
+    banc.actions.ecrireLHistorique('b1', { destinee: 'Venger son frère' });
+    expect(texteDe(banc.getState().journal.at(-1)!), 'le joueur lit le même refus au journal').toBe(refus);
+  });
+
+  it('le verbe admis joue son effet', () => {
+    const banc = ouvrir();
+    expect(jouerPourLIA(banc.getState, 'b1', (a) => a.ecrireLHistorique('b1', { motivation: 'Venger son frère' }))).toBeNull();
+    expect(heros(banc, 'b1').motivation).toBe('Venger son frère');
+  });
+});
