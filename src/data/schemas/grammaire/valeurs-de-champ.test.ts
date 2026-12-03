@@ -283,7 +283,7 @@ const NOMMES = [
   'eau/marais|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu',
   'eau/marais|eau/lac|eau/mer|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu',
   'eau/riviere',
-  'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille',
+  'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
   'all|random',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).

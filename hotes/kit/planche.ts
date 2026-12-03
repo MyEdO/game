@@ -201,7 +201,7 @@ const pages = () => feuille('Pages et survols', 'bois',
 /** La teinte de chaque visuel et de chaque projectile sur la planche, celle d'un rendu qui le porte (`rendus.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
-  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0',
+  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', sillage: '#d8d8e0', choc: '#c8a080',
   fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f',
 };

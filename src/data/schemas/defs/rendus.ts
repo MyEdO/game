@@ -27,6 +27,8 @@ export const visuelDEffetSchema = enumNomme({
   onde: 'Onde',
   'nappe-de-flammes': 'Nappe de flammes',
   entaille: 'Entaille',
+  sillage: 'Sillage',
+  choc: 'Choc',
 });
 export type VisuelDEffet = z.infer<typeof visuelDEffetSchema>;
 

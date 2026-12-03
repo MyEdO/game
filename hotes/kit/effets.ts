@@ -105,6 +105,22 @@ function tache(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: numbe
   }
 }
 
+/** Un anneau couché au sol, de centre (`x`, `y`), aplati de `aplati`, tracé de chaque trait `[largeur, teinte]` dans
+ *  l'ordre : l'encre du bord d'abord, la teinte par-dessus. */
+function anneau(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, aplati: number, traits: readonly (readonly [number, string])[]) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, aplati);
+  ctx.beginPath();
+  ctx.arc(0, 0, rayon, 0, Math.PI * 2);
+  for (const [largeur, teinte] of traits) {
+    ctx.lineWidth = largeur;
+    ctx.strokeStyle = teinte;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Un coup de pinceau le long de `pts`, effilé aux deux bouts (ou à la queue seule, `queue`), large de `largeur` en son
  *  plein, rempli de `fond`. */
 function pinceau(ctx: CanvasRenderingContext2D, pts: readonly Point[], largeur: number, fond: string, queue = false) {
@@ -435,18 +451,10 @@ export const VISUELS = {
         for (let i = 0; i < 3; i++) {
           const v = fenetre(ms, i * 160, 700 + i * 160);
           if (v <= 0 || v >= 1) continue;
-          ctx.save();
-          ctx.translate(x, y - v * 70 * k);
-          ctx.scale(1, 0.4);
-          ctx.beginPath();
-          ctx.arc(0, 0, 26 * k * (1 - v * 0.35), 0, Math.PI * 2);
-          ctx.lineWidth = 5.4 * k * (1 - v) + 1.8;
-          ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.85 * (1 - v));
-          ctx.stroke();
-          ctx.lineWidth = 5.4 * k * (1 - v);
-          ctx.strokeStyle = melange(couleur, LUMIERE, 0.2, 1 - v);
-          ctx.stroke();
-          ctx.restore();
+          anneau(ctx, x, y - v * 70 * k, 26 * k * (1 - v * 0.35), 0.4, [
+            [5.4 * k * (1 - v) + 1.8, melange(ENCRE, ENCRE, 0, 0.85 * (1 - v))],
+            [5.4 * k * (1 - v), melange(couleur, LUMIERE, 0.2, 1 - v)],
+          ]);
         }
         etoile(ctx, x, cy, 15 * k * (0.55 + 0.45 * cloche(fenetre(ms, 0, 500))) * vie, [1, 0.75, 1, 0.75, 1, 0.75, 1, 0.75], couleur, u * 0.8);
         for (const l of lueurs) tache(ctx, x + Math.cos(l.a) * l.v * k, y - u * 80 * k * (0.5 + l.t / 3), l.t * k * cloche(u), l.b, LUMIERE, ENCRE);
@@ -519,17 +527,13 @@ export const VISUELS = {
           const v = fenetre(ms, i * 150, 700 + i * 150);
           if (v <= 0 || v >= 1) continue;
           const rx = (12 + sortie(v) * 70) * k;
+          anneau(ctx, x, y, rx, 0.5, [
+            [6 * k * (1 - v) + 2.4, melange(ENCRE, ENCRE, 0, 0.8 * (1 - v))],
+            [6 * k * (1 - v), melange(couleur, ENCRE, 0.3, 1 - v)],
+          ]);
           ctx.save();
           ctx.translate(x, y);
           ctx.scale(1, 0.5);
-          ctx.beginPath();
-          ctx.arc(0, 0, rx, 0, Math.PI * 2);
-          ctx.lineWidth = 6 * k * (1 - v) + 2.4;
-          ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.8 * (1 - v));
-          ctx.stroke();
-          ctx.lineWidth = 6 * k * (1 - v);
-          ctx.strokeStyle = melange(couleur, ENCRE, 0.3, 1 - v);
-          ctx.stroke();
           ctx.lineWidth = 1.6 * k * (1 - v);
           ctx.strokeStyle = melange(LUMIERE, LUMIERE, 0, 1 - v);
           ctx.beginPath();
@@ -583,6 +587,75 @@ export const VISUELS = {
           const [px, py] = placeDeLEclat(g, x, y, ms / 1000, 380);
           tache(ctx, px, py, g.t * k * vie, g.b, melange(SANG, '#3a0802', 0.35));
         }
+      },
+    };
+  },
+  /** Le coup qui fend l'air devant la figure : un arc de pinceau effilé et ses traits de vitesse. */
+  sillage: (x, pied, { couleur, echelle: k, graine }) => {
+    const y = pied - CORPS * k;
+    const r = hasard(graine);
+    const sens = r() < 0.5 ? 1 : -1;
+    const penche = (r() - 0.5) * 0.8;
+    const vitesses = gerbe(r, 4, { v: [8, 18], t: [0.3, 0.55], d: [0, 50] });
+    const arc = (rayon: number, de: number, a: number): Point[] =>
+      Array.from({ length: 12 }, (_, i): Point => {
+        const t = Math.PI * 0.5 + sens * Math.PI * 0.62 * (1 - 2 * (de + (a - de) * (i / 11)));
+        const [cx, cy] = [Math.cos(t) * rayon * 1.6, Math.sin(t) * rayon * 0.5];
+        return [x + cx * Math.cos(penche) - cy * Math.sin(penche), y + cx * Math.sin(penche) + cy * Math.cos(penche)];
+      });
+    return {
+      dureeMs: 420,
+      peindre(ctx, ms) {
+        const tete = sortie(fenetre(ms, 0, 90));
+        const queue = sortie(fenetre(ms, 50, 420)) * tete * 0.8;
+        const vie = 1 - fenetre(ms, 260, 420);
+        if (tete - queue < 0.02) return;
+        const pts = arc(30 * k, queue, tete);
+        pinceau(ctx, pts, 11 * k * vie + 1.8, melange(ENCRE, ENCRE, 0, 0.8 * vie), true);
+        pinceau(ctx, pts, 11 * k * vie, melange(couleur, LUMIERE, 0.2, vie), true);
+        pinceau(ctx, pts.slice(4), 2.6 * k * vie, melange(LUMIERE, LUMIERE, 0, vie * vie), true);
+        for (const v of vitesses) {
+          const de = Math.max(queue, tete - v.t);
+          if (tete - de < 0.05 || ms < v.d) continue;
+          pinceau(ctx, arc((30 + v.v) * k, de, tete - 0.08), 2 * k * vie, melange(ENCRE, ENCRE, 0, 0.6 * vie), true);
+        }
+      },
+    };
+  },
+  /** La touche d'un coup contondant : une étoile d'encre écrasée, son éclair blanc, son onde et ses éclats, à la teinte
+   *  de la terre, quelle que soit celle du rendu. */
+  choc: (x, pied, { echelle: k, graine }) => {
+    const y = pied - CORPS * k;
+    const r = hasard(graine);
+    const rond = bosses(r, 9, 0.5);
+    const pointes = gerbe(r, 9, { v: [22, 40], t: [5, 8] });
+    const eclats = gerbe(r, 10, { v: [90, 190], t: [1.4, 3], ouverture: Math.PI * 1.4, axe: -Math.PI / 2 });
+    const nuees = gerbe(r, 5, { v: [30, 60], t: [6, 10] });
+    return {
+      dureeMs: 560,
+      peindre(ctx, ms) {
+        const u = fenetre(ms, 0, 560);
+        for (const n of nuees) {
+          const [px, py] = placeDeLEclat(n, x, y, u * 0.7, -20);
+          volute(ctx, px, py, n.t * k * (0.6 + sortie(u)), n.b, TERRE, 1 - u);
+        }
+        const onde = fenetre(ms, 20, 300);
+        if (onde > 0 && onde < 1) {
+          anneau(ctx, x, y, (14 + sortie(onde) * 30) * k, 0.6, [[2.6 * k * (1 - onde) + 0.6, melange(ENCRE, ENCRE, 0, 0.8 * (1 - onde))]]);
+        }
+        const ecrasee = sortie(fenetre(ms, 0, 50)) * (1 - fenetre(ms, 160, 440));
+        for (const [bord, fond] of [[2, ENCRE], [0, melange(TERRE, ENCRE, 0.5)]] as const) {
+          for (const p of pointes) {
+            const bout: Point = [x + Math.cos(p.a) * p.v * k * ecrasee, y + Math.sin(p.a) * p.v * k * 0.6 * ecrasee];
+            pinceau(ctx, [bout, [x, y]], (p.t * k + bord) * ecrasee, fond, true);
+          }
+          tache(ctx, x, y, (9 * k + bord) * ecrasee, rond, fond, '', graine, 0.7);
+        }
+        for (const e of eclats) {
+          const [px, py] = placeDeLEclat(e, x, y, ms / 1000, 420);
+          tache(ctx, px, py, e.t * k * (1 - fenetre(ms, 300, 560)), e.b, melange(TERRE, ENCRE, 0.4), ENCRE);
+        }
+        if (ms < 70) etoile(ctx, x, y, 26 * k, [1, 0.7, 1, 0.8, 1, 0.7, 1], LUMIERE, graine);
       },
     };
   },
