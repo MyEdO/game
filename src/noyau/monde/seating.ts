@@ -192,13 +192,13 @@ function cloisonEntre(scene: Scene, a: { x: number; y: number }, b: { x: number;
  * L'usage est un ENSEMBLE de clés de case : les deux passes de `placesResolues` et
  * `seatIsOccupiable` y testent une appartenance.
  */
-function abordsDuSiege(scene: Scene, siege: { x: number; y: number }, z: number): Set<string> {
+function abordsDuSiege(scene: Scene, siege: { x: number; y: number }, z: number, cat: Catalogue): Set<string> {
   const out = new Set<string>();
-  if (solPraticable(scene, siege.x, siege.y, z)) out.add(cleCase(siege, z));
+  if (solPraticable(scene, siege.x, siege.y, z, undefined, cat)) out.add(cleCase(siege, z));
   for (const dir of DIR8_ORDER) {
     const { gx, gy } = DIR8_DELTA[dir];
     const candidate = { x: siege.x + gx, y: siege.y + gy };
-    if (solPraticable(scene, candidate.x, candidate.y, z) && !cloisonEntre(scene, siege, candidate, z))
+    if (solPraticable(scene, candidate.x, candidate.y, z, undefined, cat) && !cloisonEntre(scene, siege, candidate, z))
       out.add(cleCase(candidate, z));
   }
   return out;
@@ -217,7 +217,7 @@ function abordsDuSiege(scene: Scene, siege: { x: number; y: number }, z: number)
  */
 function placesResolues(scene: Scene, cat: Catalogue): Map<string, ResolvedSeatSlot[]> {
   const partiels = placesPartielles(scene, cat);
-  const joignables = partiels.map((p) => abordsDuSiege(scene, p.siege, p.z));
+  const joignables = partiels.map((p) => abordsDuSiege(scene, p.siege, p.z, cat));
   const reservees = new Set<string>();
   const declareeGagnee = new Set<number>();
   partiels.forEach((p, i) => {
@@ -314,10 +314,10 @@ export function seatPoseOf(scene: Scene, occupant: SeatOccupant, cat: Catalogue 
  * (les mutations d'éditeur) l'appellent tous les trois : ce qu'un geste refuse, le validateur et le
  * compilateur le refusent aussi, et la règle N+1 s'écrit ICI, une fois.
  */
-export function seatIsOccupiable(scene: Scene, slot: ResolvedSeatSlot): boolean {
+export function seatIsOccupiable(scene: Scene, slot: ResolvedSeatSlot, cat: Catalogue = catalogueDuProcessus()): boolean {
   const z = propEntity(scene, slot.propId)?.z ?? 0;
   const siege = caseDe(slot.anchor.x, slot.anchor.y);
-  return abordsDuSiege(scene, siege, z).has(cleCase(slot.approach, z));
+  return abordsDuSiege(scene, siege, z, cat).has(cleCase(slot.approach, z));
 }
 
 /** L'emplacement de groupe est-il un rang DÉCLARABLE ? Borne d'AUTHORING : elle ne dit pas qu'un
@@ -352,7 +352,7 @@ export function assignSeat(
   if (!occupantExiste(scene, occupant, partySize)) return { ok: false, scene, reason: 'occupant-absent' };
   if (seatPoseOf(scene, occupant, cat)) return { ok: false, scene, reason: 'occupant-assis' };
   if (scene.seatAssignments?.[propId]?.[slotId]) return { ok: false, scene, reason: 'slot-occupe' };
-  if (!seatIsOccupiable(scene, slot)) return { ok: false, scene, reason: 'approche-invalide' };
+  if (!seatIsOccupiable(scene, slot, cat)) return { ok: false, scene, reason: 'approche-invalide' };
   const seatAssignments: SeatAssignments = { ...scene.seatAssignments };
   seatAssignments[propId] = { ...seatAssignments[propId], [slotId]: occupant };
   return { ok: true, scene: { ...scene, seatAssignments }, pose: { ...slot, occupant } };
@@ -445,7 +445,7 @@ export function seatAssignmentDefects(scene: Scene, cat: Catalogue = catalogueDu
       if (!propPose) { out.push({ at: propId, message: `Assise « ${propId}/${slotId} » (« ${occupantId} ») : aucun décor « ${propId} » dans la scène` }); continue; }
       const place = places.find((p) => p.slotId === slotId);
       if (!place) { out.push({ at: propId, message: `Assise « ${propId}/${slotId} » (« ${occupantId} ») : le décor « ${propId} » n'offre pas de place « ${slotId} »` }); continue; }
-      if (!seatIsOccupiable(scene, place)) {
+      if (!seatIsOccupiable(scene, place, cat)) {
         const { x: rx, y: ry } = place.approach;
         out.push({ at: propId, message: `Assise « ${propId}/${slotId} » (« ${occupantId} ») : aucun abord praticable ne dessert cette place (abord résolu en (${rx},${ry}), infranchissable)` });
         continue;
