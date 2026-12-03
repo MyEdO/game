@@ -73,7 +73,7 @@ import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { entreeDuTestDeclenche, routeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
+import { applyTriggeredTestBranch, brancheDuWalkerDeCombat, entreeDuTestDeclenche, routeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -346,8 +346,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
  *  inline ; toute autre forme n'a pas de voie d'interaction ici — ses parties PURES jouent (l'État
  *  automatique d'un Critique de Taillade), le nœud `choix` n'est PAS offert. Un `test` ENFOUI lève
  *  toujours (`resolveInlineFlowTest`) : une branche de jet muette n'est jamais acceptable. */
-function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get?: Get): EntreeDuJournal[] {
-  if (flow.kind === 'test' || !flowHasChoiceSeulement(flow)) return resolveInlineFlowTest(t, actor, flow, ctx, get);
+function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
+  if (flow.kind === 'test' || !flowHasChoiceSeulement(flow)) return resolveInlineFlowTest(t, actor, flow, ctx, get, set);
   return runPureFlowLines(t, actor, flow, ctx);
 }
 
@@ -365,13 +365,14 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
   }
 }
 
-/** Résolution INLINE d'un nœud `test` TOP-LEVEL sans routeur cadence-aware (entretien HORS COMBAT) —
- *  jumeau store-free de la branche NON-interactive de `resolveFlowTest` : jet du Test (`combatTestPenalty`
- *  comme un Test simple), puis branche `reussite`/`echec` jouée par `runPureFlowLines` (mêmes ops). Un `test`
- *  ENFOUI (hors top-level) LÈVE — un tel cas exige la voie cadence-aware (jamais de branche succès muette).
+/** Résolution INLINE d'un nœud `test` TOP-LEVEL sans routeur cadence-aware (entretien HORS COMBAT, Test de fin de Round
+ *  que personne ne tient) — jumeau de la branche NON-interactive de `resolveFlowTest` : jet du Test (`combatTestPenalty`
+ *  comme un Test simple), puis branche `reussite`/`echec` jouée par `runPureFlowLines` (mêmes ops), ou par le walker de
+ *  combat (`applyTriggeredTestBranch`) quand un store est là et que la branche l'exige. Sans store, un `test` ENFOUI
+ *  LÈVE — un tel cas exige la voie cadence-aware (jamais de branche succès muette).
  *  `c` SUBIT le Test (son jet) ; `porteur` est le `caster` de la branche — même paire que la voie routée
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
-function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get): EntreeDuJournal[] {
+function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
   const ft = flow.test;
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
@@ -389,7 +390,10 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const teste = designeGaranti(ft, skillLabel);
   const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id }));
   const branch = res.success ? flow.reussite : flow.echec;
-  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res), ...runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl })];
+  // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès qu'un store est là. #5676
+  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res), ...(get && set && brancheDuWalkerDeCombat(branch)
+    ? applyTriggeredTestBranch(c, res, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
+    : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl }))];
   // SEAM `onOwnTestFailed` (voie inline) : un Test déclenché RATÉ par le porteur émet le trigger (Crampes
   // abdominales, MSRC 16 l.152). La garde de RÉ-ENTRANCE de `fireOwnTestFailed` empêche un sous-Test résolu
   // ICI pendant le traitement (FM de palier 2) de ré-émettre. `get` absent (appelant sans store) ⇒ inerte.
@@ -560,7 +564,7 @@ export function applyTriggeredEffects(
         // ou le DOUBLE (inline + étape).
         if (ctx.deferInteractiveTest) {
           if (surfaceOf(get, t.id)) continue;
-          lines.push(...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get));
+          lines.push(...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, ctx.set));
           continue;
         }
         // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
@@ -570,7 +574,7 @@ export function applyTriggeredEffects(
           continue;
         }
         if (eff.optional) continue;
-        lines.push(...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get));
+        lines.push(...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, ctx.set));
         continue;
       }
       // Op IMPURE (`zone`…) : le walker de COMBAT la résout par son crochet, le chemin pur l'avalerait. Son journal

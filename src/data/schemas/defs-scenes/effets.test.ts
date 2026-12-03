@@ -100,25 +100,24 @@ function cheminsParFiltreDeChemin(): string[] {
   return out;
 }
 
-/** Les `effects` d'une entrée de dataset de `src/data` qui portent la feuille posée en `chemin`, et le nœud que déclare
+/** Le champ d'une entrée de dataset de `src/data` qui porte la feuille posée en `chemin`, et le nœud que déclare
  *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique.ts`, `CHAMPS_RESERVES`,
- *  `CONDITIONS_RESERVEES`), que la famille fermée d'`effectSchema` refuse. Ils se jugent ENTIERS, dans leur forme
- *  déclarée (un Flow, ou une liste d'effets déclenchés). */
-const effetsDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {
-  const m = /^src\/data\/([^/:]+\.json):(.*?\.effects)(?=[.[])/.exec(chemin);
-  const noeud = m ? (noeudDuChamp(m[1], 'effects') as z.ZodType | undefined) : undefined;
+ *  `CONDITIONS_RESERVEES`) et ses ops à chemin restreint (`OPS_A_CHEMIN_RESTREINT`), que la famille de scène
+ *  d'`effectSchema` refuse. Il se juge ENTIER, dans sa forme déclarée. */
+const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {
+  const m = /^src\/data\/([^/:]+\.json):\[(\d+)\]\.([^.[]+)/.exec(chemin);
+  const noeud = m ? (noeudDuChamp(m[1], m[3]) as z.ZodType | undefined) : undefined;
   if (!m || !noeud) return undefined;
-  const cles = [...m[2].matchAll(/\[(\d+)\]|\.([^.[]+)/g)].map((c) => c[1] ?? c[2]);
-  const valeur = auChemin(JSON.parse(readFileSync(join(ROOT, 'src/data', m[1]), 'utf8')), cles);
+  const valeur = auChemin(JSON.parse(readFileSync(join(ROOT, 'src/data', m[1]), 'utf8')), [m[2], m[3]]);
   return { noeud, valeur };
 };
 
-/** Un effet posé parse contre `effectSchema` ; une feuille `ops` d'un dataset, avec les `effects` qui la portent. */
+/** Un effet posé parse contre `effectSchema` ; une feuille `ops` d'un dataset, avec le champ d'entrée qui la porte. */
 function parseDuPose(p: { chemin: string; noeud: unknown }): z.ZodSafeParseResult<unknown> {
   const r = parserSousCatalogue(effectSchema, p.noeud, catalogueDuProcessus());
   if (r.success || (p.noeud as { type?: unknown }).type !== 'ops') return r;
-  const effets = effetsDuDataset(p.chemin);
-  return effets ? parserSousCatalogue(effets.noeud, effets.valeur, catalogueDuProcessus()) : r;
+  const champ = champDuDataset(p.chemin);
+  return champ ? parserSousCatalogue(champ.noeud, champ.valeur, catalogueDuProcessus()) : r;
 }
 
 describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines authorées', () => {

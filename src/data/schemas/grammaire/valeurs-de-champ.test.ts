@@ -254,7 +254,6 @@ const NOMMES = [
   'plusPrecieux|auHasard',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
-  'frenzied',
   'held|mainHand',
   'magic',
   'maxUnits',

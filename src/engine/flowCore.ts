@@ -39,7 +39,7 @@ import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { groupMatch } from './groups';
-import { opDemandeUnDe } from './faitsDOp';
+import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
@@ -459,6 +459,18 @@ export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ k
 /** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
+/** Les déclencheurs où `resolveFreeAttacks` (`noyau/combatFlow.ts`) joue l'attaque gratuite d'un effet déclenché, dont le
+ *  `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
+export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged'] as const satisfies readonly EffectTrigger[];
+export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
+
+/** Les déclencheurs de l'HORLOGE de campagne, tirés hors combat et sans store par `fireClockTriggers`
+ *  (`noyau/clockHooks.ts`). */
+export const DECLENCHEURS_DE_L_HORLOGE = ['onDayStart', 'onWake'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs qu'un chemin tire sans store : l'horloge, et l'échec d'un Test qu'elle a tiré (`fireOwnTestFailed`
+ *  depuis `resolveInlineFlowTest`). Leur Flow se joue par le chemin pur, qui ne pose aucune zone. #5676 */
+export const DECLENCHEURS_SANS_STORE = [...DECLENCHEURS_DE_L_HORLOGE, 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
+
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
 
@@ -618,85 +630,35 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
   }
 }
 
-/** Ops IMPURES résolues par le do-loop de `runCombatFlow` (`grantFreeAttack` → frappe gratuite ;
- *  `interruptFocus` → interruption de Focalisation ; `breakBlade` ; `delayed` → file `scheduledEffects`
- *  via `scheduleDelayedOps` ; `zone` → crochet `OpsCtx.onZone` de `applyLeafOps`) : `applyOps` les laisse inertes. Source UNIQUE pour router une branche de
- *  `test` contenant l'une d'elles vers l'exécuteur IMPUR plutôt que `runPureFlowLines` (qui les avalerait). */
-const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlade', 'delayed', 'zone']);
-
-/** Op IMPURE : de `HOOK_BACKED_OPS`, que `applyOps` laisse inertes. Une op du MONDE, de NAVIRE ou des ATTAQUES SUBIES
- *  n'atteint aucun Flow routé ici : seule une famille au régime qui l'admet la porte, celle de la feuille de scène
- *  (`REGIMES_DE_SCENE`, `data/schemas/grammaire/mecanique.ts`). #5650 #5663 */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op);
-
-/** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
- *  `runPureFlowLines`, qui l'avalerait. */
-export function flowHasImpureOp<E = EffectOp>(flow: Flow<E>): boolean {
+/** Le Flow porte-t-il, à quelque profondeur, une op qui satisfait `pred` ? */
+export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) => boolean): boolean {
   switch (flow.kind) {
-    case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some(estOpImpure); }
-    case 'sequence': return flow.etapes.some((s) => flowHasImpureOp(s));
-    case 'si': return flowHasImpureOp(flow.alors) || (flow.sinon ? flowHasImpureOp(flow.sinon) : false);
-    case 'test': return flowHasImpureOp(flow.reussite) || flowHasImpureOp(flow.echec);
-    case 'choix': return flowHasImpureOp(flow.oui) || (flow.non ? flowHasImpureOp(flow.non) : false);
+    case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some(pred); }
+    case 'sequence': return flow.etapes.some((s) => flowPorteUneOp(s, pred));
+    case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
+    case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
+    case 'choix': return flowPorteUneOp(flow.oui, pred) || (flow.non ? flowPorteUneOp(flow.non, pred) : false);
   }
 }
 
-/** Ops IMPURES (`estOpImpure`) interdites HORS branche `reussite`/`echec` d'un nœud `test` dans un Flow d'effet
- *  DÉCLENCHÉ (`effects: TriggeredEffect[]`, traits/talents/atouts/États/psychologie…) — EXCLUT
- *  `grantFreeAttack`, légitime top-level (résolu par `resolveFreeAttacks`, cf. `flowHasFreeAttack`, ex.
- *  Frappe réactive), et `zone`, légitime top-level (`applyTriggeredEffects` route son Flow vers `runCombatFlow`).
- *  `interruptFocus`/`breakBlade`/`delayed` n'ont de hook que dans le do-loop de
- *  `runCombatFlow` AVEC son contexte de branche de Test résolue ; placées ailleurs, `applyTriggeredEffects`
- *  (walker `runPureFlowLines`) les avale en silence (`applyOps` les laisse inertes). */
-const estOpImpureErrante = (o: GameOp): boolean => o.op !== 'grantFreeAttack' && o.op !== 'zone' && estOpImpure(o);
+/** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
+ *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
+ *  crochets. Une famille n'admet ces ops qu'au régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
+export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
 
 /**
- * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ? Calque exact de
- * `flowHasImpureOp` : la même question, posée d'un autre canal.
+ * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ?
  *
  * Ce que ça décide : une branche de Test qui en porte une NE PEUT PAS se jouer par le chemin PUR
  * (`runPureFlowLines` → `applyOps`), qui tirerait ses dés en silence — elle passe par le walker de
  * combat, dont le point d'application ANNONCE ses dés (`applyLeafOps`).
  */
-export function flowHasOpADe<E = EffectOp>(flow: Flow<E>): boolean {
-  switch (flow.kind) {
-    case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some((o) => opDemandeUnDe(o)); }
-    case 'sequence': return flow.etapes.some((s) => flowHasOpADe(s));
-    case 'si': return flowHasOpADe(flow.alors) || (flow.sinon ? flowHasOpADe(flow.sinon) : false);
-    case 'test': return flowHasOpADe(flow.reussite) || flowHasOpADe(flow.echec);
-    case 'choix': return flowHasOpADe(flow.oui) || (flow.non ? flowHasOpADe(flow.non) : false);
-  }
-}
-
-/** Le Flow porte-t-il une op IMPURE errante (`estOpImpureErrante`) EN DEHORS d'une branche `reussite`/`echec` de `test` ?
- *  `inTestBranch` (interne, propagé par la récursion) reste vrai tant qu'on n'est pas ressorti d'un nœud
- *  `test` — vérité utilisée par la garde de bien-formation des données (`effects` déclenchés). */
-export function flowHasImpureOpOutsideTest<E = EffectOp>(flow: Flow<E>, inTestBranch = false): boolean {
-  switch (flow.kind) {
-    case 'effet': {
-      if (inTestBranch) return false;
-      const e = flow.effet;
-      return isEffectOp(e) && e.ops.some(estOpImpureErrante);
-    }
-    case 'sequence': return flow.etapes.some((s) => flowHasImpureOpOutsideTest(s, inTestBranch));
-    case 'si': return flowHasImpureOpOutsideTest(flow.alors, inTestBranch) || (flow.sinon ? flowHasImpureOpOutsideTest(flow.sinon, inTestBranch) : false);
-    case 'test': return flowHasImpureOpOutsideTest(flow.reussite, true) || flowHasImpureOpOutsideTest(flow.echec, true);
-    case 'choix': return flowHasImpureOpOutsideTest(flow.oui, inTestBranch) || (flow.non ? flowHasImpureOpOutsideTest(flow.non, inTestBranch) : false);
-  }
-}
+export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, opDemandeUnDe);
 
 /** Le Flow accorde-t-il une ATTAQUE GRATUITE (op `grantFreeAttack`, à quelque profondeur) ? Un tel Flow
  *  cible un TIERS (le chargeur/la victime) et exige le contexte `freeAttack` → il est joué par le
  *  résolveur d'attaques gratuites (`resolveFreeAttacks`), seul à l'émettre ; le dispatcher générique le saute. */
-export function flowHasFreeAttack<E = EffectOp>(flow: Flow<E>): boolean {
-  switch (flow.kind) {
-    case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some((o) => o.op === 'grantFreeAttack'); }
-    case 'sequence': return flow.etapes.some((s) => flowHasFreeAttack(s));
-    case 'si': return flowHasFreeAttack(flow.alors) || (flow.sinon ? flowHasFreeAttack(flow.sinon) : false);
-    case 'test': return flowHasFreeAttack(flow.reussite) || flowHasFreeAttack(flow.echec);
-    case 'choix': return flowHasFreeAttack(flow.oui) || (flow.non ? flowHasFreeAttack(flow.non) : false);
-  }
-}
+export const flowHasFreeAttack = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDAttaqueGratuite(o.op));
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */

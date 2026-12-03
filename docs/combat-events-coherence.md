@@ -84,7 +84,8 @@ enveloppe d'effet que le bus (`ciblesDeLEffet` : `condition`/`attackType`/`coupC
 de combat, cible `on`). Sites : `onCharged` → `subirLaCharge`, appelé par `declarerLaCharge`, déclaration UNIQUE
 d'une Charge de l'IA comme du joueur (recette `charge` : `subirLaCharge` sans déplacement) ;
 `onHit` → la suite du coup PRINCIPAL (`gratuitesALaTouche`, héros et IA). Les effets de manœuvre et de
-Domaine (`applyTriggeredEffects` hors bus) ne portent aucun `grantFreeAttack` (`data-wellformed`, famille 6ter).
+Domaine (`applyTriggeredEffects` hors bus) ne portent aucun `grantFreeAttack` : leur grammaire le refuse
+(`effetDeclencheHorsSourcesSchema`, `src/data/schemas/grammaire/mecanique.ts`).
 Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme un talent, sans chemin
 spécifique.
 

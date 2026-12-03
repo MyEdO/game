@@ -283,6 +283,7 @@ import {
   spellFlowFor,
   spellOps,
   flowHasFreeAttack,
+  type DeclencheurDAttaqueGratuite,
   flowHasImpureOp,
   flattenFlow,
   spellEffectOps,
@@ -5245,7 +5246,7 @@ export function accorderLAttaqueGratuite(get: Get, set: SetFn, actor: Combatant,
  *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
  *  ET IA. Rend le nombre de Flows joués ; la file s'arrête à la première défense ouverte. LDB 10 l.500. */
 export function resolveFreeAttacks(
-  get: Get, set: SetFn, actor: Combatant, trigger: EffectTrigger, victim: Combatant | undefined,
+  get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
 ): number {
   if (!victim) return 0;
@@ -6872,6 +6873,7 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   const sourceSpell = sourceDissipableDe(spell, caster);
   const affects = filtreHorsPoseDuSort(spell);
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, sl }));
+  const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
       ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
@@ -6880,6 +6882,7 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
       ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
   }
+  poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, sl, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   return lignes;
 }
 
@@ -7257,22 +7260,15 @@ export function applyCast(
     battle.domainCasts = [...marks, ...targets.map((t) => ({ targetId: t.id, domain: domaine }))];
   }
 
-  const ancrage = ancreDeLaZdE(spell);
-  const positionDirecte = ancrage === 'caster' ? caster.pos : ancrage === 'point' ? undefined : ancre?.pos;
-  const centreDirect = positionDirecte && { ...positionDirecte };
+  const centreDirect = centreDirectDeLaZone(spell, caster, ancre);
   const poserLaZone = (): void => {
-    const pz = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
-    if (!pz || !res.cast || res.dispelled) return;
-    const rayonM = centreDirect ? zoneRadiusMeters(spell, caster) : null;
-    const pose = extras?.pose ?? (centreDirect && {
-      centre: centreDirect,
-      rayon: rayonM == null ? undefined : zoneRadiusTilesAt(rayonM, extras?.overcastZoneSteps ?? 0, sceneMetresPerTile(get().scene)),
-    });
-    if (pose || (ancre && (ancrage !== 'point' || !battle))) {
-      const sl = !extras?.pose && ancre ? slFor(ancre) : res.sl;
-      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? 1;
-      placeSpellZone(get, caster, pose, spell, pz, sl, rounds, logLines);
-    }
+    if (!res.cast || res.dispelled) return;
+    poserLaZoneDuSort(get, caster, spell, ancre, centreDirect, {
+      pose: extras?.pose,
+      paliers: extras?.overcastZoneSteps ?? 0,
+      sl: !extras?.pose && ancre ? slFor(ancre) : res.sl,
+      rounds: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? 1,
+    }, logLines);
   };
 
   if (missile) {
@@ -7512,6 +7508,31 @@ export function applyCast(
     set({ battle: { ...get().battle!, action: 'teleportation', reachable: teleportReach } });
     bus.emit(EVT.SCENE_DIRTY);
   }
+}
+
+/** Le centre de la ZdE d'un sort sans placeur, relevé AVANT que son Flow ne joue : le lanceur ou la cible qui l'ancre ; un
+ *  sort ancré à un point n'en a pas. */
+function centreDirectDeLaZone(spell: SortJoue, caster: Combatant, ancre: Combatant | undefined): Pt | undefined {
+  const ancrage = ancreDeLaZdE(spell);
+  const position = ancrage === 'caster' ? caster.pos : ancrage === 'point' ? undefined : ancre?.pos;
+  return position && { ...position };
+}
+
+/** Pose la zone du sort, la première de ses feuilles `on: caster` (la grammaire n'en admet qu'une, `defs/spells.ts`), à la
+ *  pose choisie ou au centre direct de son ancrage, pour `rounds`. Seul poseur d'une zone sans durée : `applyLeafOps` ne la
+ *  joue pas. #5676 */
+function poserLaZoneDuSort(
+  get: Get, caster: Combatant, spell: SortJoue, ancre: Combatant | undefined, centreDirect: Pt | undefined,
+  opts: { pose?: PoseDeZone; paliers: number; sl: number; rounds: number }, logLines: EntreeDuJournal[],
+): void {
+  const pz = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
+  if (!pz) return;
+  const rayonM = centreDirect ? zoneRadiusMeters(spell, caster) : null;
+  const pose = opts.pose ?? (centreDirect && {
+    centre: centreDirect,
+    rayon: rayonM == null ? undefined : zoneRadiusTilesAt(rayonM, opts.paliers, sceneMetresPerTile(get().scene)),
+  });
+  if (pose || (ancre && (ancreDeLaZdE(spell) !== 'point' || !get().battle))) placeSpellZone(get, caster, pose, spell, pz, opts.sl, opts.rounds, logLines);
 }
 
 /** LDB 47 l.15, l.28 ; LDB 48 l.252, l.284. */
