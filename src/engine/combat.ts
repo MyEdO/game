@@ -1727,17 +1727,21 @@ export function causeDuCoupCritique(res: Pick<AttackResult, 'critical' | 'attack
 
 /** La cible après `n` Déviations à `loc`, puis sa pièce Bâclée cassée sous `casse`, sur une COPIE.
  *  LDB 63 l.19, l.21, l.32 ; LDB 60 l.50 ; #1595 c.6228496170 Q1. */
-export function apresDeviations(cible: Combatant, loc: HitLocation, n: number, opts: { casse?: boolean } = {}): Combatant {
+export function apresDeviations(
+  cible: Combatant, loc: HitLocation, n: number, opts: { casse?: boolean } = {}, cat: Catalogue = catalogueDuProcessus(),
+): Combatant {
   if (n === 0 && !opts.casse) return cible;
   const copie = structuredClone(cible);
-  for (let i = 0; i < n; i++) damageArmour(copie, loc);
-  if (opts.casse) casserLaPieceBaclee(copie, loc);
+  for (let i = 0; i < n; i++) damageArmour(copie, loc, cat);
+  if (opts.casse) casserLaPieceBaclee(copie, loc, cat);
   return copie;
 }
 
 /** LDB 63 l.78 ; #1595 c.6221792068 Q3, c.6228496170 Q3, Q4a. */
-export function sansLeCoupCritiqueIgnore(compte: CompteDesCritiques, jet: number, cible: Combatant, lieu: HitLocation): CompteDesCritiques {
-  if (jet % 2 !== 1 || !impenetrableAt(cible, lieu)) return compte;
+export function sansLeCoupCritiqueIgnore(
+  compte: CompteDesCritiques, jet: number, cible: Combatant, lieu: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+): CompteDesCritiques {
+  if (jet % 2 !== 1 || !impenetrableAt(cible, lieu, cat)) return compte;
   return { ...compte, critiques: compte.critiques.filter((c) => !estUnCoupCritique(c.origine)) };
 }
 
@@ -1773,17 +1777,19 @@ export function compteDuCoup(
   const relancee = localisationRelanceeDe(res);
   const relance = relancee !== undefined;
   const lieu: HitLocation = relancee ?? res.location ?? 'corps';
-  const devie = apresDeviations(cible, lieu, n);
+  const devie = apresDeviations(cible, lieu, n, undefined, cat);
   let blessures = coup.prise ? (res.woundsLost ?? 0) : 0;
   if (relance) {
-    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true }), lieu, cat);
+    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
   } else if (coup.prise && n > 0 && !res.degatsTransferes) {
     const dmg = res.damage ?? 0;
-    blessures += Math.max(0, woundsFromHit(arme, devie, lieu, dmg, 0, 1, attaquant.size) - woundsFromHit(arme, cible, lieu, dmg, 0, 1, attaquant.size));
+    const apres = woundsFromHit(arme, devie, lieu, dmg, 0, 1, attaquant.size, cat);
+    const avant = woundsFromHit(arme, cible, lieu, dmg, 0, 1, attaquant.size, cat);
+    blessures += Math.max(0, apres - avant);
   }
   const compte = critiquesDuCoup(cible, { ...coup, touche: true, relance, blessures }, undefined, cat);
   const coupCritique = compte.critiques.some((c) => estUnCoupCritique(c.origine));
-  return { compte: relance ? sansLeCoupCritiqueIgnore(compte, res.attackerRoll, devie, lieu) : compte, lieu, coupCritique };
+  return { compte: relance ? sansLeCoupCritiqueIgnore(compte, res.attackerRoll, devie, lieu, cat) : compte, lieu, coupCritique };
 }
 
 /** Le coup tel qu'il s'appliquera, Empoignade déclarée comprise. LDB 14 l.159 ; #1595 c.6230022636. */
@@ -1955,7 +1961,9 @@ function applyHit(
   // Dégâts (mathématiquement identique, sans écraser le clamp de PA) — « 3 × BE » ⇔ −2×BE de plus.
   if (hullAdj && 'extraTB' in hullAdj) damage -= hullAdj.extraTB;
   // LDB 63 l.86, l.90 ; LDB 63 l.78 ; #1595 c.6225326419 R2.
-  const ignoredAP = loc ? ignoredArmourAP(defender, loc, { roll: atkBd.roll, critical: isCritical, empaleuse: hasQuality(weapon, 'empaleuse') }) : 0;
+  const ignoredAP = loc ? ignoredArmourAP(defender, loc, {
+    roll: atkBd.roll, critical: isCritical, empaleuse: hasQuality(weapon, 'empaleuse', cat),
+  }, cat) : 0;
   // Tir sûr (LDB 10) : ignore niveau PA de la cible au tir.
   const sureShot = weapon.type === 'distance' ? talentRangedAPIgnore(attacker) : 0;
   // Coque bloquée (MDG 13) : petites armes (l.605) / case « – » du tableau des Tailles (l.614) →
@@ -1965,7 +1973,8 @@ function applyHit(
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
     : sansDegats ? 'sans-degats'
     : isStructure(defender) && structureImmune(weapon, defender) ? 'structure-immune' : undefined;
-  const woundsLost = hullBlocked || sansDegats ? 0 : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage, extraAP - ignoredAP - sureShot, hullAdj ? 0 : 1, attacker.size); // Blindage de la Coque : MDG 12 l.232
+  const woundsLost = hullBlocked || sansDegats ? 0
+    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage, extraAP - ignoredAP - sureShot, hullAdj ? 0 : 1, attacker.size, cat); // MDG 12 l.232
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
@@ -2001,8 +2010,10 @@ export function woundsAtCritLocation(
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
   if (res.degatsTransferes) return 0;
   const profil = profilDuCoup(weapon, !!res.retenu, cat);
-  const ignoredAP = ignoredArmourAP(defender, location, { roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse') });
-  return woundsFromHit(profil, defender, location, res.damage ?? 0, (res.apExternal ?? 0) - ignoredAP, 1, undefined);
+  const ignoredAP = ignoredArmourAP(defender, location, {
+    roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat),
+  }, cat);
+  return woundsFromHit(profil, defender, location, res.damage ?? 0, (res.apExternal ?? 0) - ignoredAP, 1, undefined, cat);
 }
 
 

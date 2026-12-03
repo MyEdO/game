@@ -20,6 +20,7 @@ import {
   entreesListees,
   facettesOffertes,
   formulaireDeLAtelier,
+  ouvrirLeCompendium,
   paireDuCompendium,
   renvoisDeLEntree,
   tokenizeLinks,
@@ -37,7 +38,8 @@ import { remplacerLaBibliotheque } from './catalogue';
 import { t } from '../i18n';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
-import { bouton, choix, ligne, SANS_BORNE, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
+import { bouton, choix, ligne, SANS_BORNE, type Appel, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
+import { ErreurDeGeste, valider } from './partie';
 import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 
 /**
@@ -220,6 +222,10 @@ export function zonesDuCompendium(s: SessionDuCompendium): ZonesDuCompendium {
   };
 }
 
+/** Les zones de la session `s` que tient un hôte sans dépôt où l'atelier écrirait (`PanneauDeLHote`) : celles de sa
+ *  consultation (`zonesDuCompendium`), sans atelier. */
+export const zonesDeConsultation = (s: SessionDuCompendium): ZonesDuCompendium => ({ ...zonesDuCompendium(s), 'compendium.atelier': [] });
+
 /** Les verbes des formulaires des zones du Compendium. */
 const VERBES = ['recherche', 'identifier', 'enTete', 'valeur'] as const;
 
@@ -257,6 +263,37 @@ export function boutonDuCompendium(z: ZonesDuCompendium, geste: unknown): Bouton
   const boutons = Object.values(z).flat().flatMap((e: Ligne | Bouton | Choix | Formulaire | Entite) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'entite' ? e.elements.filter((x): x is Bouton => x.type === 'bouton') : []));
   const jouant = boutons.filter((b) => jsonCanonique(b.jeu) === cle);
   return jouant.find((b) => !b.refus) ?? jouant[0];
+}
+
+/** La session du Compendium ouverte (`ouvrirLeCompendium`), sur l'entrée `cible` si elle est donnée ; lève en
+ *  `validation` le refus de l'y ouvrir. */
+export function compendiumOuvert(...ouverture: Parameters<typeof ouvrirLeCompendium>): SessionDuCompendium {
+  const s = ouvrirLeCompendium(...ouverture);
+  valider(ouverture[2] === undefined || s.refus === null, `compendium : ${s.refus === null ? '' : refusDuCompendiumDit(s.refus)}`);
+  return s;
+}
+
+/** Le geste du Compendium que joue `jeu` dans les zones `z` de la session `s` : le formulaire `{ type, args }` qu'elles
+ *  portent (`gesteDuCompendium`), ou le bouton `{ compendium }` qui l'offre (`boutonDuCompendium`) ; lève en
+ *  `validation` un jeu hors des zones, en `regle` le refus du bouton. */
+export function gesteDesZones(z: ZonesDuCompendium, s: SessionDuCompendium, jeu: Appel | { compendium: unknown }): GesteDuCompendium {
+  if ('type' in jeu) {
+    const g = gesteDuCompendium(z, s, jeu);
+    valider(g, 'compendium : un formulaire des zones compendium.*, { type: recherche | identifier, args: [texte] }, { type: identifier, args: [chemin, texte] }, { type: enTete, args: [nombre, faces] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
+    return g!;
+  }
+  const b = boutonDuCompendium(z, jeu.compendium);
+  valider(b, 'compendium : le geste `{ compendium }` d’un bouton des zones compendium.*');
+  if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
+  return jeu.compendium as GesteDuCompendium;
+}
+
+/** La session `s` après le geste `g` (`compendium`) ; lève en `regle` son refus, sauf à l'issue d'une écriture que
+ *  l'hôte rapporte (`enregistrement`), que la session garde. */
+export function jouerAuCompendium(s: SessionDuCompendium, g: GesteDuCompendium): SessionDuCompendium {
+  const suite = compendium(s, g);
+  if (suite.refus !== null && g.geste !== 'enregistrement') throw new ErreurDeGeste('regle', refusDuCompendiumDit(suite.refus));
+  return suite;
 }
 
 /** La transaction que la session `s` demande (`transactionDemandee`), jouée sur la bibliothèque de son catalogue :

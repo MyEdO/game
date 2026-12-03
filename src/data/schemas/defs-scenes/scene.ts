@@ -233,7 +233,7 @@ export function refusDuPnjDeCarriere(ent: PnjAJuger, cat: Catalogue): string | u
   if (!parcours) return ent.talentsDeCarriere || ent.competencesDeCarriere || ent.dotationsDeCarriere ? 'choix de carrière sans carrière' : undefined;
   if (ent.statblock || ent.presetId || !ent.creature) return 'un PNJ de carrière part d’un profil du Bestiaire (« creature »), sans statbloc ni preset';
   if (ent.appearance?.tenue) return 'un PNJ de carrière porte la tenue de sa carrière actuelle, sans tenue d’auteur';
-  return refusDuParcours(parcours, porteurDuProfil(entreeDe('creatures', ent.creature.id, cat) ?? {}));
+  return refusDuParcours(parcours, porteurDuProfil(entreeDe('creatures', ent.creature.id, cat) ?? {}, cat), cat);
 }
 
 /** Un élément de `combat.optionals` d'une entité de scène (`LDB 76 l.45`) : un Trait posé, ou une note « swap » du
@@ -363,7 +363,9 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
 /** La branche d'entité `branche`, raffinée de chaque faute de `refusDeLEntite` sous le catalogue jugé, dite à son champ. */
 const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
   affinerAvecCatalogues(branche, (lire) => {
-    const cat = lire.catalogueLu('vehicle', 'engin', 'trapping', 'creature', 'prop');
+    const cat = lire.catalogueLu(
+      'vehicle', 'engin', 'trapping', 'creature', 'prop', 'skill', 'talent', 'quality', 'careerLevels.json', 'reglesOptionnelles.json',
+    );
     return (ent, ctx) => {
       for (const f of refusDeLEntite(ent, cat())) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
     };

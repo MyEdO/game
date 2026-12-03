@@ -24,7 +24,8 @@ import {
   type SceneDesCouronnes,
   type SceneDuBati,
 } from '../scene';
-import { versionDesDatasets } from '../../../data/versionDataset';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { decorDuTerrain, terrainAbsent, terrainsAvecGlyphe } from '../terrain';
 import { garanti } from '../../../lib/garanti';
 import { tableTotale } from '../../../lib/tableTotale';
@@ -50,7 +51,7 @@ import { buildRoofs, nappeKey } from './toits';
 import { ornementsDuBati, type OrnementDuBati } from './ornements';
 import { spaceCellKey } from './architectureVisibility';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../../planDeNavire';
-import { memoByRef, memoByRefDeps } from '../sceneMemo';
+import { memoByRefDeps } from '../sceneMemo';
 import { memoByDeps } from '../../../lib/memoParIdentite';
 import { mapLights } from '../vision';
 import type { Face } from './types';
@@ -121,7 +122,7 @@ export function blocDeLaCase(c: { x: number; y: number; z: number }): string {
 const RETIREE = 255;
 
 /** La mer qui porte un navire posé, sur sa flottaison : le terrain du glyphe `~` des plans. */
-const MER = garanti(terrainsAvecGlyphe()['~'], '~', 'terrain de la mer');
+const terrainDeLaMer = (cat: Catalogue) => garanti(terrainsAvecGlyphe(cat)['~'], '~', 'terrain de la mer');
 
 /**
  * @contrat Monde
@@ -257,7 +258,7 @@ type FaceRangee = Readonly<FaceListee & { surLaCarte: Case; quads: QuadsDeFace; 
 
 /** Les faces `faces` triangulées, chacune à sa case `surLaCarte`, les triangles d'une même surface à la suite.
  *  Les faces peintes sont orientées (`trianglesOrientes`) et colorées à la variance de teinte de leur case. */
-function emballer(scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, faces: readonly FaceRangee[]): GeometrieDuMonde {
+function emballer(scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, faces: readonly FaceRangee[], cat: Catalogue): GeometrieDuMonde {
   const mpt = sceneMetresPerTile(scene);
   const centre = centreDeLaCarte(scene.dimensions, mpt);
   const parMatiere = new Map<string, Provenance & { matiere: string; faces: number[] }>();
@@ -293,8 +294,8 @@ function emballer(scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, faces: rea
         continue;
       }
       const m = face.material;
-      const ton = parseHex(couleurDeMatiere(m)) ?? parseHex(MISSING_TONE)!;
-      const recette = recetteDeMatiere(m);
+      const ton = parseHex(couleurDeMatiere(m, cat)) ?? parseHex(MISSING_TONE)!;
+      const recette = recetteDeMatiere(m, cat);
       for (const { sommets, normale } of trianglesOrientes(faceGeometry(face, mpt, quads, rangs), centre)) {
         const n = normale ?? { x: 0, y: 1, z: 0 };
         ajouterTriangle(sommets, surLaCarte);
@@ -357,6 +358,7 @@ type FaceDuMorceau = FacePlacee & FaceRangee;
  * faces, leurs rangs et le morceau.
  */
 export interface EtatDuVolume {
+  readonly catalogue: Catalogue;
   readonly scene: Readonly<SceneDuVolume>;
   readonly montants: ReadonlyMap<number, ReadonlyMap<string, readonly Face[]>>;
   readonly sols: ReadonlyMap<number, readonly (readonly Face[] | null)[]>;
@@ -434,8 +436,9 @@ type APoser = Readonly<{
 const poser = (
   scene: Pick<Scene, 'dimensions' | 'layers'>,
   { cle, ref, facing, cell, ...a }: APoser,
+  cat: Catalogue,
 ): PoseAuVolume[] => {
-  const resolu = decorEnVolume(ref, facing);
+  const resolu = decorEnVolume(ref, facing, cat);
   const surLaCarte = caseSurLaCarte(scene, cell);
   if (!resolu || !surLaCarte) return [];
   return [{ pose: { cle: cle(surLaCarte), prop: resolu.prop.id, cap: resolu.cap, case: surLaCarte, ...a }, cell }];
@@ -446,40 +449,40 @@ const PREFIXE_DE_CLE = { architecture: 'architecture', ornament: 'ornement', sou
 
 /** Les ornements du bâti de `scene` qui portent un cap (`ornementsDuBati`), posés (`poser`), chacun sur sa nappe
  *  porteuse s'il en a une. PUR. */
-const posesDuBati = (scene: SceneDuBati): PoseAuVolume[] =>
+const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
   ornementsDuBati(scene).flatMap((o) => o.cap ? poser(scene, {
     cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap,
     ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
-  }) : []);
+  }, cat) : []);
 
 /** Les décors posés de `scene` vue par son volume (`couchesDuVolume` appliqué) : celui que son terrain pose sur chaque
  *  case de chaque couche (`decorDuTerrain`), case par case, puis chaque entité `prop`, dans l'ordre des entités, puis
  *  les ornements du bâti (`posesDuBati`). PUR. */
-function posesDuVolume(scene: Readonly<SceneDuVolume>): PoseAuVolume[] {
+function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVolume[] {
   const { w, h } = scene.dimensions;
   const mpt = sceneMetresPerTile(scene);
   const luminaires = new Set(mapLights(scene).map((source) => source.srcId));
   const duTerrain = scene.layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => {
     const [x, y] = [i % w, Math.floor(i / w)];
-    const decor = decorDuTerrain(tileAt(scene, x, y, z), x, y, z);
+    const decor = decorDuTerrain(tileAt(scene, x, y, z), x, y, z, cat);
     return decor ? poser(scene, {
       cle: (c) => `terrain/${spaceCellKey(c.x, c.y, c.z)}`, ref: decor.prop, facing: decor.cap,
       ancre: { x, y }, piedM: heightAt(scene, x, y, z), cell: { x, y, z },
-    }) : [];
+    }, cat) : [];
   }).flat());
   const desEntites = scene.entities.flatMap((ent) => ent.kind === 'prop' ? poser(scene, {
     cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing,
-    ancre: ancreDuDecor(ent, mpt), piedM: piedDuDecor(scene, ent), cell: { ...ent.pos, z: ent.z ?? 0 }, entId: ent.id,
+    ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(scene, ent, cat), cell: { ...ent.pos, z: ent.z ?? 0 }, entId: ent.id,
     ...(luminaires.has(ent.id) ? { luminaire: true as const } : {}),
-  }) : []);
-  return [...duTerrain, ...desEntites, ...posesDuBati(scene)];
+  }, cat) : []);
+  return [...duTerrain, ...desEntites, ...posesDuBati(scene, cat)];
 }
 
 /** Le décor `pose` posé, ses faces modelées par la recette de son type (`facesDuDecor`) à l'échelle `mpt`. */
-const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number): DecorPose => {
+const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number, cat: Catalogue): DecorPose => {
   const { prop, ancre, cap, piedM, entId } = pose;
   const ancrage = { ancre, facing: cap, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
-  return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt)! };
+  return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt, cat)! };
 };
 
 /** `a` et `b` sont-ils le même objet, sinon du même contenu (`jsonCanonique`) ? */
@@ -555,29 +558,29 @@ const memesFaces = (a: readonly FaceDuMorceau[], b: readonly FaceDuMorceau[]): b
   });
 
 /** Les couches de `scene` vues par son volume, retenues par couches de la scène, tuiles effondrées
- *  (`tuilesEffondreesSignature`) et version des datasets (`terrainAbsent` lit les terrains). */
+ *  (`tuilesEffondreesSignature`) et identité du catalogue (`terrainAbsent` lit les terrains). */
 const couchesRetenues = memoByRefDeps<SceneDuVolume['layers'], SceneDuVolume['layers']>();
 
 /** Les couches de `scene` vues par son volume : une tuile d'étage effondrée (`tileCollapsed`) y est absente
  *  (`terrainAbsent`), comme une case où rien n'est bâti, et garde sa crénelure ; sans tuile effondrée, les couches mêmes
  *  de la scène, et chaque couche sans tuile effondrée elle-même. */
-const couchesDuVolume = (scene: Readonly<SceneDuVolume>): SceneDuVolume['layers'] => {
+const couchesDuVolume = (scene: Readonly<SceneDuVolume>, cat: Catalogue): SceneDuVolume['layers'] => {
   const signature = tuilesEffondreesSignature(scene);
   if (!signature) return scene.layers;
   const { w } = scene.dimensions;
-  return couchesRetenues(scene.layers, [signature], () => scene.layers.map((couche) => {
+  return couchesRetenues(scene.layers, [signature, cat], () => scene.layers.map((couche) => {
     const effondrees = couche.z > 0 ? couche.tiles.flatMap((_, i) => (tileCollapsed(scene, i % w, Math.floor(i / w), couche.z) ? [i] : [])) : [];
     if (!effondrees.length) return couche;
     const tiles = [...couche.tiles];
-    for (const i of effondrees) tiles[i] = terrainAbsent();
+    for (const i of effondrees) tiles[i] = terrainAbsent(cat);
     return { ...couche, tiles };
   }));
 };
 
 /** Le volume du monde de `entree` (`volumeDuMonde`), ses couches vues par lui (`couchesDuVolume`), et l'état
  *  d'où le suivant se reprend, calculé depuis `precedent` : `null`, ou un état d'un autre cadre (`memeCadre`),
- *  refait tout ; sinon, seul ce que la différence touche se refait. Le sol de chaque case de chaque couche
- *  (`floorFaces`), à refaire selon `solARefaire` ; la mer de la flottaison de chaque navire (`MER`, à la hauteur 0,
+ *  refait tout, comme un changement de catalogue. Sinon, seul ce que la différence touche se refait. Le sol de chaque case de chaque couche
+ *  (`floorFaces`), à refaire selon `solARefaire` ; la mer de la flottaison de chaque navire (`terrainDeLaMer`, à la hauteur 0,
  *  à la place du sol de la scène hors de ses ponts) ; les crêtes des zones crénelées (`cretesDePerimetre`),
  *  reprises à contenu égal ; chaque décor posé (`posesDuVolume`) hors de ceux qu'une nappe porte
  *  (`PoseDeDecor.nappe`, `toitsDuMonde`), à son ancre, à son cap et sur son pied, repris à pose égale. Le rang
@@ -588,26 +591,29 @@ const couchesDuVolume = (scene: Readonly<SceneDuVolume>): SceneDuVolume['layers'
  *  de son type, et celles d'un décor qui éclaire (`mapLights`), `luminaire`. Les types de `decorsServis` gardent
  *  leurs triangles pour le rayon du pointeur (`priseSeulement`). `precedent` n'est
  *  jamais modifié. PUR. */
-export function volumeDepuis(entree: Readonly<SceneDuVolume>, precedent: EtatDuVolume | null, decorsServis?: ReadonlySet<string>): { volume: VolumeDuMonde; etat: EtatDuVolume } {
-  const scene: Readonly<SceneDuVolume> = { ...entree, layers: couchesDuVolume(entree) };
+export function volumeDepuis(
+  entree: Readonly<SceneDuVolume>, precedent: EtatDuVolume | null, decorsServis: ReadonlySet<string> | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): { volume: VolumeDuMonde; etat: EtatDuVolume } {
+  const scene: Readonly<SceneDuVolume> = { ...entree, layers: couchesDuVolume(entree, cat) };
   const mpt = sceneMetresPerTile(scene);
   const { w, h } = scene.dimensions;
-  const provenance = provenanceDesNavires(scene);
-  const avant = precedent && memeCadre(precedent, scene) ? precedent : null;
+  const provenance = provenanceDesNavires(scene, cat);
+  const avant = precedent?.catalogue === cat && memeCadre(precedent, scene) ? precedent : null;
   const montants = new Map(scene.layers.map(({ z }) => [z, montantsDeLaCouche(scene, z)]));
   const aRefaire = avant ? solARefaire(avant, scene, montants) : () => true;
   const parCase = <T>(f: (x: number, y: number, z: number, i: number) => T) => new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => f(i % w, Math.floor(i / w), z, i))]));
   const sols = parCase((x, y, z, i) =>
     avant && !aRefaire(x, y, z) ? avant.sols.get(z)![i] : floorFaces(scene, x, y, z, isOverhang(scene, x, y, z), montants.get(z)!.get(`${x},${y}`) ?? []));
-  const decors = posesDuVolume(scene).filter(({ pose }) => !pose.nappe).map((p): DecorPose => {
+  const decors = posesDuVolume(scene, cat).filter(({ pose }) => !pose.nappe).map((p): DecorPose => {
     const ancien = avant?.decors.get(p.pose.cle);
-    return ancien && memeCase(ancien.cell, p.cell) && memePose(ancien.pose, p.pose) ? ancien : decorPose(p, mpt);
+    return ancien && memeCase(ancien.cell, p.cell) && memePose(ancien.pose, p.pose) ? ancien : decorPose(p, mpt, cat);
   });
   const mer = new Map([...provenance.flottaison.keys()].map((cle): [string, readonly Face[]] => {
     const [x, y] = cle.split(',').map(Number);
-    return [cle, avant?.mer.get(cle) ?? facesDuDessus({ x, y, h: 0, quarts: [], pente: false, marches: false, divisions: 1 }, MER)];
+    return [cle, avant?.mer.get(cle) ?? facesDuDessus({ x, y, h: 0, quarts: [], pente: false, marches: false, divisions: 1 }, terrainDeLaMer(cat))];
   }));
-  const cretes = cretesDePerimetre(scene).map((c) => {
+  const cretes = cretesDePerimetre(scene, cat).map((c) => {
     const cle = `${spaceCellKey(c.case.x, c.case.y, c.case.z)}|${edgeKey(c.arete)}`;
     const canon = jsonCanonique(c.faces);
     const ancienne = avant?.cretes.get(cle);
@@ -638,7 +644,7 @@ export function volumeDepuis(entree: Readonly<SceneDuVolume>, precedent: EtatDuV
   }
 
   const quads = new Map<Face, QuadsDeFace>();
-  for (const { face } of placees) if (!quads.has(face)) quads.set(face, avant?.quads.get(face) ?? faceQuadsOriented(face, mpt, faceDepthM(face)));
+  for (const { face } of placees) if (!quads.has(face)) quads.set(face, avant?.quads.get(face) ?? faceQuadsOriented(face, mpt, faceDepthM(face, cat)));
   const rangs = coplanarRanks(placees.flatMap(({ face }) => quads.get(face)!.quads));
   const indiceDe = new Map(scene.layers.map((l, i) => [l.z, i]));
   const parMorceau = new Map<string, { genre: Genre; z: number; faces: FaceDuMorceau[] }>();
@@ -654,14 +660,14 @@ export function volumeDepuis(entree: Readonly<SceneDuVolume>, precedent: EtatDuV
   const morceaux = new Map([...parMorceau].map(([cle, { genre, z, faces }]) => {
     const ancien = avant?.morceaux.get(cle);
     if (ancien && memesFaces(ancien.faces, faces)) return [cle, ancien];
-    const contenu = { ...emballer(scene, faces), rangee: rangeeDuPlan(indiceDe.get(z)!, genre, h) };
+    const contenu = { ...emballer(scene, faces, cat), rangee: rangeeDuPlan(indiceDe.get(z)!, genre, h) };
     return [cle, { faces, morceau: { cle, empreinte: empreinteDe(contenu), ...contenu } }];
   }));
   const hauteurs = scene.layers.map((l) => ({ z: l.z, rangees: Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => heightAt(scene, x, y, l.z))) }));
   return {
     volume: { metresParCase: mpt, hauteurs, morceaux: [...morceaux.values()].map((m) => m.morceau) },
     etat: {
-      scene, montants, sols,
+      catalogue: cat, scene, montants, sols,
       decors: new Map(decors.map((d) => [d.pose.cle, d])),
       cretes: new Map(cretes.map((c) => [c.cle, c])),
       mer, quads, morceaux,
@@ -675,29 +681,33 @@ const projectionDuVolume = (scene: Scene): SceneDuVolume => tableTotale(CHAMPS_D
   ? Object.fromEntries(Object.entries(scene.flags).filter(([cle]) => cle.startsWith(PREFIXE_TUILE_EFFONDREE)))
   : scene[c]) as SceneDuVolume;
 
-/** Le dernier volume calculé et son état de reprise, par la version des datasets (`versionDesDatasets` : le volume lit
- *  les catalogues) et les champs de la scène que lit le volume (`CHAMPS_DU_VOLUME`), les tuiles effondrées par la
+/** Le dernier volume calculé et son état de reprise, par l'identité du catalogue et les champs de la scène que lit le volume (`CHAMPS_DU_VOLUME`), les tuiles effondrées par la
  *  chaîne triée de leurs clés (`tuilesEffondreesSignature`) et les ids triés des décors servis. */
 const volumeRetenu = memoByDeps<{ volume: VolumeDuMonde; etat: EtatDuVolume }>();
 const volumeParScene = memoByRefDeps<Scene, VolumeDuMonde>();
 
 /** Le volume du monde de `scene`, de toutes ses couches, en morceaux (`volumeDepuis`), repris du dernier calculé.
- *  Mémoïsé par scène, version des datasets et contenu de `decorsServis` (`memoByRefDeps`). PUR. */
-export function volumeDuMonde(scene: Scene, decorsServis?: ReadonlySet<string>): VolumeDuMonde {
+ *  Mémoïsé par scène, catalogue et contenu de `decorsServis` (`memoByRefDeps`). PUR. */
+export function volumeDuMonde(
+  scene: Scene, decorsServis: ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): VolumeDuMonde {
   const selection = decorsServis ? [...decorsServis].sort() : [];
-  return volumeParScene(scene, selection, () => {
-    const version = versionDesDatasets();
-    const deps = [version, ...CHAMPS_DU_VOLUME.map((c) => (c === 'flags' ? tuilesEffondreesSignature(scene) : scene[c])), ...selection];
-    return volumeRetenu(deps, (precedent) => volumeDepuis(projectionDuVolume(scene), precedent?.deps[0] === version ? precedent.value.etat : null, decorsServis)).volume;
+  return volumeParScene(scene, [cat, ...selection], () => {
+    const deps = [cat, ...CHAMPS_DU_VOLUME.map((c) => (c === 'flags' ? tuilesEffondreesSignature(scene) : scene[c])), ...selection];
+    return volumeRetenu(deps, (precedent) => volumeDepuis(projectionDuVolume(scene), precedent?.value.etat ?? null, decorsServis, cat)).volume;
   });
 }
 
 /** Les décors posés de `scene` (`PoseDeDecor`), ceux dont le volume du monde (`volumeDuMonde`) pose les faces, dans
- *  son ordre (`posesDuVolume`). Mémoïsés par scène et version des datasets (`memoByRef`). PUR. */
-export const posesDesDecors = memoByRef((scene: Scene): PoseDeDecor[] => {
-  const vue = projectionDuVolume(scene);
-  return posesDuVolume({ ...vue, layers: couchesDuVolume(vue) }).map(({ pose }) => pose);
-});
+ *  son ordre (`posesDuVolume`). Mémoïsés par scène et catalogue. PUR. */
+const posesRetenues = memoByRefDeps<Scene, PoseDeDecor[]>();
+
+export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PoseDeDecor[] {
+  return posesRetenues(scene, [cat], () => {
+    const vue = projectionDuVolume(scene);
+    return posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat).map(({ pose }) => pose);
+  });
+}
 
 /** Les octets du masque de ce que le regard retire du volume de `scene` (`volumeDuMonde`, `RetraitDuMonde`) : les cases
  *  des couches au-dessus de `activeZ` (sans lui, la plus haute), hors du sol d'une case qui coiffe un bloc plein
@@ -723,46 +733,48 @@ export function retraitDuMonde(scene: Scene, activeZ?: number, couvercle?: Reado
   return { masque: enBase64(octetsDuRetrait(scene, activeZ, couvercle)), largeur: scene.dimensions.w, rangees: 2 * scene.layers.length * scene.dimensions.h };
 }
 
-/** Les dernières nappes de toit calculées, par la version des datasets (`versionDesDatasets`) et les champs de la
+/** Les dernières nappes de toit calculées, par le catalogue et les champs de la
  *  scène que lisent les ornements du bâti qu'elles portent (`CHAMPS_DU_BATI`, ceux des toits compris) et les ids triés des décors servis. */
 const toitsRetenus = memoByDeps<NappeDuMonde[]>();
 const toitsParScene = memoByRefDeps<Scene, NappeDuMonde[]>();
 
 /** Les nappes de toit de `scene`, une par masse de bâtiment (`nappeKey`), chacune de ses pans et de ses pignons, des
  *  faces des ornements du bâti qu'elle porte (`posesDuBati`, `PoseDeDecor.nappe`) hors de `decorsServis`, et son
- *  empreinte. Mémoïsées par scène, version des datasets et contenu de `decorsServis` (`memoByRefDeps`). PUR. */
-export function toitsDuMonde(scene: Scene, decorsServis?: ReadonlySet<string>): NappeDuMonde[] {
+ *  empreinte. Mémoïsées par scène, catalogue et contenu de `decorsServis` (`memoByRefDeps`). PUR. */
+export function toitsDuMonde(
+  scene: Scene, decorsServis: ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): NappeDuMonde[] {
   const vue: SceneDuBati = scene;
   const selection = decorsServis ? [...decorsServis].sort() : [];
-  return toitsParScene(scene, selection, () => toitsRetenus([versionDesDatasets(), ...CHAMPS_DU_BATI.map((c) => vue[c]), ...selection], () => {
+  return toitsParScene(scene, [cat, ...selection], () => toitsRetenus([cat, ...CHAMPS_DU_BATI.map((c) => vue[c]), ...selection], () => {
     const parNappe = new Map<string, FaceListee[]>();
     for (const el of buildRoofs(vue)) {
       const cle = nappeKey(el.bodyId!, el.sectionId!);
       const faces = parNappe.get(cle) ?? parNappe.set(cle, []).get(cle)!;
       for (const face of el.faces) faces.push({ face, cell: el.cell });
     }
-    for (const p of posesDuBati(vue)) {
+    for (const p of posesDuBati(vue, cat)) {
       if (!p.pose.nappe) continue;
       const faces = parNappe.get(p.pose.nappe) ?? parNappe.set(p.pose.nappe, []).get(p.pose.nappe)!;
-      for (const face of decorPose(p, sceneMetresPerTile(vue)).faces)
+      for (const face of decorPose(p, sceneMetresPerTile(vue), cat).faces)
         faces.push({ face, cell: p.cell, decor: p.pose.prop });
     }
-    return [...parNappe].map(([cle, listees]) => nappe(vue, cle, listees, decorsServis));
+    return [...parNappe].map(([cle, listees]) => nappe(vue, cle, listees, decorsServis, cat));
   }));
 }
 
 /** La nappe `cle` des faces `listees` de `scene`, de rangs communs (`coplanarRanks`), chacune rangée à la case de la
  *  carte la plus proche de la sienne (`caseBornee`), et son empreinte. */
-const nappe = (scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, cle: string, listees: readonly FaceListee[], decorsServis?: ReadonlySet<string>): NappeDuMonde => {
+const nappe = (scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, cle: string, listees: readonly FaceListee[], decorsServis: ReadonlySet<string> | undefined, cat: Catalogue): NappeDuMonde => {
   const mpt = sceneMetresPerTile(scene);
-  const faces = listees.map((f) => ({ ...f, quads: faceQuadsOriented(f.face, mpt, faceDepthM(f.face)) }));
+  const faces = listees.map((f) => ({ ...f, quads: faceQuadsOriented(f.face, mpt, faceDepthM(f.face, cat)) }));
   const rangs = coplanarRanks(faces.flatMap(({ quads }) => quads.quads));
   let k = 0;
   const rangees = faces.flatMap((f): FaceRangee[] => {
     const r = rangs.slice(k, (k += f.quads.quads.length));
     return f.decor && decorsServis?.has(f.decor) ? [] : [{ ...f, surLaCarte: caseBornee(scene, f.cell), rangs: r }];
   });
-  const geometrie = emballer(scene, rangees);
+  const geometrie = emballer(scene, rangees, cat);
   return { cle, empreinte: empreinteDe(geometrie), ...geometrie };
 };
 
@@ -777,25 +789,27 @@ export function toutesLesNappes(scene: Scene): string[] {
   return [...new Set(buildRoofs(scene).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
 }
 
-/** Les dernières couronnes calculées, par la version des datasets (`versionDesDatasets`) et les champs de la scène
+/** Les dernières couronnes calculées, par le catalogue et les champs de la scène
  *  qu'elles lisent (`CHAMPS_DES_COURONNES`). */
 const couronnesRetenues = memoByDeps<NappeDuMonde[]>();
+const couronnesParScene = memoByRefDeps<Scene, NappeDuMonde[]>();
 
 /** Les couronnes crénelées des murs fortifiés de `scene` hors des ponts de ses navires (`aretesHorsDesNavires`), de
  *  toutes ses couches (`crownFaces`, apparence à `parapet`), une par arête, nommée par sa clé (`edgeKey`), posée au
  *  sommet de la face pleine du mur dressé à son pied (`piedDeLArete`, `wallHeightM`, sinon un étage) : l'hôte cache
- *  celles qui tombent avec leur mur (`couronnesAbattues`), chacune avec son empreinte. Mémoïsées par scène et version des
- *  datasets (`memoByRef`), puis retenues sur leurs entrées (`couronnesRetenues`). PUR. */
-export const couronnesDuMonde = memoByRef((scene: Scene): NappeDuMonde[] => {
+ *  celles qui tombent avec leur mur (`couronnesAbattues`), chacune avec son empreinte. Mémoïsées par scène et catalogue,
+ *  puis retenues sur leurs entrées (`couronnesRetenues`). PUR. */
+export function couronnesDuMonde(scene: Scene, cat: Catalogue = catalogueDuProcessus()): NappeDuMonde[] {
   const vue: SceneDesCouronnes = scene;
-  return couronnesRetenues([versionDesDatasets(), ...CHAMPS_DES_COURONNES.map((c) => vue[c])], () => {
-  const facades = facadeEdges(vue);
-  return aretesHorsDesNavires(vue).flatMap((seg) => {
-    const app = edgeAppearance(facades.get(edgeKey(seg)), seg);
-    if (!app.parapet) return [];
-    const [a, b] = wallEnds(seg);
-    const faces = crownFaces(app, a, b, piedDeLArete(vue, seg) + (app.wallHeightM ?? WALL_H_M));
-    return [nappe(vue, edgeKey(seg), faces.map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } })))];
-  });
-  });
-});
+  return couronnesParScene(scene, [cat], () => couronnesRetenues([cat, ...CHAMPS_DES_COURONNES.map((c) => vue[c])], () => {
+    const facades = facadeEdges(vue);
+    return aretesHorsDesNavires(vue, cat).flatMap((seg) => {
+      const app = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
+      if (!app.parapet) return [];
+      const [a, b] = wallEnds(seg);
+      const faces = crownFaces(app, a, b, piedDeLArete(vue, seg) + (app.wallHeightM ?? WALL_H_M));
+      const listees = faces.map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } }));
+      return [nappe(vue, edgeKey(seg), listees, undefined, cat)];
+    });
+  }));
+}

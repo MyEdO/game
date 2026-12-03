@@ -209,7 +209,7 @@ describe('remplacement : la Bourse du remplacé, plus celle du héros bâti quan
     const d = brouillon('4e', 'marchand');
     banc.getState().recruterLeHeros({ brouillon: d, id: 'a' });
     const avant = toBrass(bourseOf(banc.getState().party[0]));
-    const i = intentionDEngagement(d, 'a' as never, 'a');
+    const i = intentionDEngagement(d, { idDeLEntree: 'a' as never, heroId: 'a' });
     banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
     banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
     expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(avant);
