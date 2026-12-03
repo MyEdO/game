@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url'
 import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
 import { livreExtraitDe, pdfRequisDe, readText, REGISTRE_LIVRES, estLivreExtrait } from './_lib.mjs'
 import { estMobilier, pagesEnLignes } from './anchor-fill.mjs'
-import { lireDossier } from './check-source-format.mjs'
+import { estTypographique, lireDossier } from './check-source-format.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 const PDF_ECARTS_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'lib', 'pdf-ecarts.py')
@@ -302,8 +302,8 @@ function lireEcarts(id, pages) {
   }
 }
 
-/** Les livres JUGÉS : au registre, extraits, non VO, à PDF. */
-const livresJuges = () => REGISTRE_LIVRES.filter((b) => estLivreExtrait(b) && b.language !== 'VO' && b.pdf)
+/** Les livres JUGÉS par les familles typographiques de la garde (`estTypographique`), extraits. */
+const livresJuges = () => REGISTRE_LIVRES.filter((b) => estLivreExtrait(b) && estTypographique(b))
 const posix = (d) => String(d).split('\\').join('/').replace(/\/$/, '')
 
 /** Les sites candidats d'un livre, dédoublonnés : `{ fichier, ligne, colonne, famille, jeton, garde, texteFichier }`. */
@@ -411,7 +411,7 @@ const lignesContiennent = (e, c) => e.ancre.includes(c) || e.raison.includes(c)
  *  déclaré, dont le fichier existe (`pdfRequisDe`). @param {{ registre?: object[], source?: () => string }} [options] */
 export function refusDe(id, options = {}) {
   const livre = livreExtraitDe(id, options.registre)
-  if (!livre || livre.language === 'VO' || !livre.pdf) return `reparer-typographie : « ${id} » n'est pas un livre extrait non VO à PDF au registre`
+  if (!estTypographique(livre)) return `reparer-typographie : « ${id} » n'est pas un livre extrait non VO à PDF au registre`
   try {
     pdfRequisDe(id, options)
   } catch (e) {

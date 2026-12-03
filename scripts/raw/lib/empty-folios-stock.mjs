@@ -20,13 +20,14 @@
 // Régénération : npx tsx scripts/guards/lib/regenStock.mts scripts/raw/lib/empty-folios-stock.mjs [--check]
 // Sans le PDF d'un livre dont des ancres sont candidates, la mesure le nomme dans `manque` et la
 // régénération refuse : rien n'est écrit.
-import { BOOKS, pdfDuSigle } from '../_lib.mjs'
+import { BOOKS, livreDuDossier, pdfDuSigle } from '../_lib.mjs'
 import { EMPTY_BENIGNES_PATH, EMPTY_PERDUES_PATH, SEUIL_UTILE, scanEmptyFoliosInBook, siteDAncreVide } from '../check-folio-continuity.mjs'
-import { resolveBookOffset, porteUnMot } from '../anchor-fill.mjs'
+import { offsetDesTextes, porteUnMot } from '../anchor-fill.mjs'
 import { lignesAffichees } from './pdf-extract.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 import { REMESURE } from '../../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './entree-atlas.mjs'
+import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 
 // Caractères utiles d'une page PDF : ses lignes AFFICHÉES (`lignesAffichees`) portant un MOT réel
 // (`porteUnMot` de `anchor-fill.mjs`, qui écarte titre courant, numéro de folio, codes de chapitre et
@@ -42,11 +43,11 @@ export function caracteresUtiles(lignes) {
 }
 
 /** Mesure un livre : `{ abbr, ok, reason?, mesures:[{ ...candidat, pdfChars }] }`. `pdf` résout son PDF,
- *  `lire` rend les lignes affichées de ses pages (`lignesAffichees`). */
-export function mesurerLivre(abbr, dir, { pdf = () => pdfDuSigle(abbr), lire = lignesAffichees } = {}) {
-  const candidats = scanEmptyFoliosInBook(abbr, dir)
+ *  `lire` rend les lignes affichées de ses pages (`lignesAffichees`), `lecteur` lit son dossier (`lieux.mjs`). */
+export function mesurerLivre(abbr, dir, { pdf = () => pdfDuSigle(abbr), lire = lignesAffichees, lecteur = LECTEUR_DU_DISQUE } = {}) {
+  const candidats = scanEmptyFoliosInBook(abbr, dir, lecteur)
   if (!candidats.length) return { abbr, ok: true, mesures: [] }
-  const off = resolveBookOffset(dir)
+  const off = offsetDesTextes(lecteur.textes(/** @type {{ id: string }} */ (livreDuDossier(dir)).id))
   if (!off.ok) return { abbr, ok: false, reason: off.reason, mesures: [] }
   let pdfPath
   try { pdfPath = pdf() } catch (e) { return { abbr, ok: false, reason: e.message, mesures: [] } }
@@ -72,14 +73,14 @@ export const QUOI = {
   benignes: "Ancres sans contenu dont la page ne porte PAS de texte au PDF (pleine page d'illustration, page blanche) : rien ne manque au corpus. Une ENTRÉE par folio (`<ABBR NN> folio <F>`), sous le chapitre extrait qui le porte. Même contrat de mesure et même remise que empty-folios-perdues-stock.json, dont ce fichier est le pendant : un folio classé ici alors que son `pdfChars` dépasse le seuil est refusé par `malClassees`.",
 }
 
-/** La MESURE de tous les livres : les ancres candidates mesurées au PDF, triées (réf puis folio), et la
- *  phrase de chaque livre NON TRIABLE. */
-export function mesurerAncresVides() {
+/** La MESURE de tous les livres, lus par `lecteur` : les ancres candidates mesurées au PDF, triées (réf puis
+ *  folio), et la phrase de chaque livre NON TRIABLE. @param {import('../../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function mesurerAncresVides(lecteur = LECTEUR_DU_DISQUE) {
   const mesures = []
   const manque = []
   for (const [abbr, dir] of BOOKS) {
-    const r = mesurerLivre(abbr, dir)
-    if (!r.ok) { manque.push(`${abbr} — NON TRIABLE (${r.reason}) : ${scanEmptyFoliosInBook(abbr, dir).length} candidat(s)`); continue }
+    const r = mesurerLivre(abbr, dir, { lecteur })
+    if (!r.ok) { manque.push(`${abbr} — NON TRIABLE (${r.reason}) : ${scanEmptyFoliosInBook(abbr, dir, lecteur).length} candidat(s)`); continue }
     mesures.push(...r.mesures)
   }
   mesures.sort((a, b) => parUnitesDeCode(a.ref, b.ref) || a.folio - b.folio)

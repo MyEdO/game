@@ -23,6 +23,8 @@ import {
 import { instanceDeDepot } from '../../../../scripts/guards/lib/depotGabarit.mjs';
 // @ts-expect-error - outil ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { optionsDe, reparerAdresses } from '../../../../scripts/source/reparer-adresses.mjs';
+import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
+import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 
 const LIVRE = 'livre-jouet';
 const CH = '21';
@@ -129,7 +131,7 @@ function lecteurDe(racine: string) {
 }
 
 interface Verdict {
-  fichier: string; id: string; code: string; verdict: string; raison?: string; proposition?: string; nouvelle?: DescRef;
+  fichier: string; chemin: string; id: string; code: string; verdict: string; raison?: string; proposition?: string; nouvelle?: DescRef;
 }
 interface Bilan {
   adresses: number; cassees: Verdict[]; recalees: number; ecrits: number; echecs: string[]; restantes: Verdict[];
@@ -141,22 +143,26 @@ interface Bilan {
  *
  * L'instance porte les DEUX racines réelles (`src/data` et `src/scenes`, ce second document restant
  * vide) : l'outil y tourne sur ses racines PAR DÉFAUT, donc sur le même périmètre qu'en production —
- * une liste de racines passée ici ferait de la fixture un second périmètre, à côté du vrai.
+ * une liste de racines passée ici ferait de la fixture un second périmètre, à côté du vrai. Seul un
+ * document HORS de ces racines (`autres`) passe sa racine et sa clé, comme `--racine` et `--cle`.
  */
 function surCorrection(
   chapitreCorrige: string,
   fn: (jouer: (apply?: boolean) => Bilan, racine: string) => void,
   entrees: object[] = ENTREES,
   serialiser: (entrees: object[]) => string = jouet,
+  autres: { fichiers?: Record<string, string>; racines?: string[]; cle?: string } = {},
 ): void {
   const depot = instanceDeDepot({
-    fichiers: { [CHEMIN]: CHAPITRE_V1, [DATASET]: serialiser(entrees), [AUTRE_RACINE]: '[]\n' },
+    fichiers: { [CHEMIN]: CHAPITRE_V1, [DATASET]: serialiser(entrees), [AUTRE_RACINE]: '[]\n', ...autres.fichiers },
   });
   try {
     writeFileSync(join(depot.racine, CHEMIN), chapitreCorrige, 'utf8');
     const jouer = (apply = false): Bilan =>
       reparerAdresses({
         racine: depot.racine,
+        racines: autres.racines,
+        cle: autres.cle,
         depuis: depot.sha,
         apply,
         lecteur: lecteurDe(depot.racine),
@@ -301,29 +307,66 @@ describe('réparation d’adresse — un défaut d’extraction corrigé à la m
   });
 });
 
-describe('réparation d’adresse — le CÂBLAGE de production, sans rien injecter (#1389)', () => {
-  it('sur le dépôt RÉEL (lecteur fs et chemins par défaut), toute adresse résout', () => {
-    const bilan = reparerAdresses() as Bilan;
-    console.log(`RÉPARATION — ${bilan.adresses} adresse(s) inventoriée(s) sur le dépôt, ${bilan.cassees.length} cassée(s).`);
-    // Le détecteur ne prouve rien sur un périmètre vide : la donnée DOIT porter des adresses.
-    expect(bilan.adresses, 'aucune adresse dans le dépôt — l’outil mesurerait le vide').toBeGreaterThan(0);
+describe('réparation d’adresse — un document HORS des racines par défaut, sous une autre clé (#1820)', () => {
+  /** Un relevé : l'adresse vit sous `adresse`, au fond de la structure, dans un nœud SANS `id` ; un leurre
+   *  sous `descRef` dans le même document n'est pas une adresse de cette clé. */
+  const RELEVE = 'releves/releve-jouet.json';
+  const releve = { systemes: { terreur: { attendus: [{ adresse: REF_BLOCS, ref: '21 l.9' }] } }, leurre: { descRef: REF_CELLULE } };
+  const surReleve = (fn: (jouer: (apply?: boolean) => Bilan, racine: string) => void) =>
+    surCorrection(CHAPITRE_DEPLACE, fn, ENTREES, jouet, {
+      fichiers: { [RELEVE]: `${JSON.stringify(releve, null, 2)}\n` }, racines: ['releves'], cle: 'adresse',
+    });
+
+  it('le nœud sous `adresse` est inventorié, RECALÉ, écrit par `--apply`, et rend de nouveau son texte', () => {
+    surReleve((jouer, racine) => {
+      const propose = jouer();
+      expect(propose.adresses).toBe(1);
+      expect(propose.cassees.map((c) => [c.fichier, c.id, c.verdict])).toEqual([[RELEVE, 'systemes.terreur.attendus[0]', 'RECALÉE']]);
+
+      const applique = jouer(true);
+      expect(applique.echecs).toEqual([]);
+      expect(applique.ecrits).toBe(1);
+      expect(applique.restantes).toEqual([]);
+      const lu = JSON.parse(readFileSync(join(racine, RELEVE), 'utf8')) as typeof releve;
+      const rendu = resoudreAdresse(parseChapitre(readFileSync(join(racine, CHEMIN), 'utf8')), lu.systemes.terreur.attendus[0].adresse);
+      expect(estErreur(rendu) ? rendu.error : rendu.md).toBe(P1);
+      expect(lu.leurre.descRef).toEqual(REF_CELLULE);
+    });
+  });
+});
+
+describe('réparation d’adresse — le dépôt RÉEL et le filtre de document (#1389)', () => {
+  it('sur le dépôt RÉEL, toute adresse résout dans le livre qu’elle cite, lu par la porte', () => {
+    const adresses = adressesDuDepot().map((a) => ({ fichier: a.fichier, chemin: a.chemin, book: String((a.ref as DescRef | undefined)?.book) }));
     expect(
-      bilan.cassees.map((c) => `${c.fichier}:${c.id} → ${c.code} (${c.verdict})`),
+      violationsDesLivres((_, duLivre, lecteur) => {
+        const siennes = new Set(duLivre.map((a) => `${a.fichier}|${a.chemin}`));
+        return (reparerAdresses({ lecteur: lecteur.lire, chemin: () => null }) as Bilan).cassees
+          .filter((c) => siennes.has(`${c.fichier}|${c.chemin}`))
+          .map((c) => `${c.fichier}:${c.id} → ${c.code} (${c.verdict})`);
+      }, { cites: adresses }),
       'adresse(s) cassée(s) sur l’arbre — jouer `node scripts/source/reparer-adresses.mjs`',
     ).toEqual([]);
   });
 
-  it('le filtre `--dataset` borne l’inventaire à UN document, et il en reste', () => {
-    const bilan = reparerAdresses({ dataset: 'psychology' }) as Bilan;
-    expect(bilan.adresses).toBeGreaterThan(0);
-    expect(bilan.adresses).toBeLessThanOrEqual((reparerAdresses() as Bilan).adresses);
-    expect(bilan.cassees).toEqual([]);
+  it('le filtre `--dataset` borne l’inventaire à UN document', () => {
+    const AUTRE = 'src/data/autre-jouet.json';
+    surCorrection(CHAPITRE_V1, (_, racine) => {
+      const jouer = (dataset: string | null): Bilan => reparerAdresses({ racine, dataset, lecteur: lecteurDe(racine), chemin: () => CHEMIN }) as Bilan;
+      expect(jouer(null).adresses).toBe(ENTREES.length + 1);
+      expect(jouer('jouet').adresses).toBe(ENTREES.length);
+      expect(jouer('autre-jouet').adresses).toBe(1);
+      expect(jouer('jouet').cassees).toEqual([]);
+    }, ENTREES, jouet, { fichiers: { [AUTRE]: jouet([{ id: 'autre', label: 'Autre', descRef: REF_BLOCS }]) } });
   });
 
   it('`optionsDe` lit la ligne de commande — et ses défauts sont `HEAD`, tout le dépôt, sans écriture', () => {
-    expect(optionsDe([])).toEqual({ dataset: null, depuis: 'HEAD', apply: false });
+    expect(optionsDe([])).toEqual({ dataset: null, depuis: 'HEAD', racines: ['src/data', 'src/scenes'], cle: 'descRef', apply: false });
     expect(optionsDe(['--dataset', 'psychology', '--depuis', '2998720aa', '--apply'])).toEqual({
-      dataset: 'psychology', depuis: '2998720aa', apply: true,
+      dataset: 'psychology', depuis: '2998720aa', racines: ['src/data', 'src/scenes'], cle: 'descRef', apply: true,
+    });
+    expect(optionsDe(['--racine', 'scripts/raw', '--dataset', 'releve-rappel', '--cle', 'adresse'])).toEqual({
+      dataset: 'releve-rappel', depuis: 'HEAD', racines: ['scripts/raw'], cle: 'adresse', apply: false,
     });
   });
 });

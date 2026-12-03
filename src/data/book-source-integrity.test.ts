@@ -26,12 +26,54 @@
  */
 import { describe, it, expect } from 'vitest';
 import { books } from './index';
-import { auditFolio, auditFolios, citedEntriesOf } from '../../scripts/guards/lib/folioIntegrity.mjs';
+import {
+  auditDesEntrees, auditFolio, citedEntriesOf, entreesCiteesDuDossier,
+  type AuditDesFolios,
+} from '../../scripts/guards/lib/folioIntegrity.mjs';
 import { FOLIO_RATCHET } from '../../scripts/guards/lib/folioRatchetStock.mjs';
+// @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { sigleDe } from '../../scripts/raw/_lib.mjs';
+import type { LecteurDesFolios } from '../../scripts/source/lieux.mjs';
+import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
+import { fragmentBlocs, parseChapitre } from './schemas/source/decoupe';
 
 const DIR = __dirname;
-/** Scan UNIQUE partagé par les deux voies : il relit tout `Source/`. */
-const AUDIT = auditFolios(DIR);
+
+/** Ce que l'audit des folios rend d'une entrée ; ses décomptes (`stats`, `total`) ne servent qu'au diagnostic. */
+type Constats = Pick<AuditDesFolios, 'violations' | 'titleViolations' | 'noteAuthored' | 'unresolved' | 'stats' | 'total'>;
+const LISTES = ['violations', 'titleViolations', 'noteAuthored', 'unresolved'] as const;
+type Liste = (typeof LISTES)[number];
+type Constat = { [K in Liste]: { liste: K; v: Constats[K][number] } }[Liste];
+
+/**
+ * L'audit des folios (`auditDesEntrees`) joué DANS la porte (`violationsDesLivres`), livre par livre, sur les entrées
+ * citées de `src/data` dont le livre est extrait (`livre-hors-atlas` n'entre dans aucune liste), au lecteur que la porte
+ * rend (`LecteurDesFolios` : chapitres parsés et textes bruts, sommaire `00 - Index.md` compris), comme la production
+ * (`audit-folios.mjs`). La porte ne rend que les constats ; les décomptes s'accumulent hors d'elle, au diagnostic.
+ * Mémoïsé : un seul passage par la porte pour toute la garde.
+ */
+let constats: Constats | undefined;
+function auditDesLivres(): Constats {
+  if (constats) return constats;
+  const cites = entreesCiteesDuDossier(DIR).filter((e) => sigleDe(e.book) !== null);
+  const stats: Constats['stats'] = {};
+  let total = 0;
+  const lus = violationsDesLivres(
+    (_, deLivre, lecteur): Constat[] => {
+      const r = auditDesEntrees(deLivre, lecteur);
+      for (const [k, n] of Object.entries(r.stats)) stats[k] = (stats[k] ?? 0) + n;
+      total += r.total;
+      return LISTES.flatMap((liste) => (r[liste] as Constats[Liste][number][]).map((v) => ({ liste, v }) as Constat));
+    },
+    { cites },
+  ).map(({ violation }) => violation);
+  const de = <K extends Liste>(liste: K) => lus.filter((c) => c.liste === liste).map((c) => c.v) as Constats[K];
+  constats = {
+    violations: de('violations'), titleViolations: de('titleViolations'), noteAuthored: de('noteAuthored'), unresolved: de('unresolved'),
+    stats, total,
+  };
+  return constats;
+}
 
 /**
  * CŒUR de règles (#1825) : `coeur` désigne le corps de règles dont un livre est le livre de base.
@@ -70,11 +112,8 @@ describe('cœur de règles — une graphie par corps de règles (#1825)', () => 
 const FOLIO_RATCHET_MAX = 85;
 
 describe('intégrité du folio — source.page pointe sur la page qui porte la desc (#536)', () => {
-  const { violations } = AUDIT;
-  const found = new Set(violations.map((v) => v.key));
-
   it('aucune entrée NEUVE ne déclare un folio réfuté par son Source', () => {
-    const nouvelles = violations.filter((v) => !FOLIO_RATCHET.has(v.key));
+    const nouvelles = auditDesLivres().violations.filter((v) => !FOLIO_RATCHET.has(v.key));
     expect(
       nouvelles.map((v) => {
         if (v.voie === 'hors-livre') {
@@ -89,6 +128,7 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
   });
 
   it('le stock cliqueté ne peut que DÉCROÎTRE — aucune clé soldée n’y traîne', () => {
+    const found = new Set(auditDesLivres().violations.map((v) => v.key));
     expect([...FOLIO_RATCHET].filter((k) => !found.has(k))).toEqual([]);
   });
 
@@ -116,17 +156,16 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
 const UNRESOLVED_MAX = 488;
 
 describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
-  const { titleViolations, noteAuthored, unresolved, stats, total } = AUDIT;
-
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {
     expect(
-      titleViolations.map(
+      auditDesLivres().titleViolations.map(
         (v) => `${v.key} (${v.book}) déclare p.${v.page}, titre le plus proche en folio ${v.proche?.lo ?? '?'} (écart ${v.ecart})`,
       ),
     ).toEqual([]);
   });
 
   it('ce que NI la desc NI le titre ne résolvent est compté et LISTÉ, jamais tu', () => {
+    const { noteAuthored, unresolved, stats, total } = auditDesLivres();
     const parFichier = new Map<string, string[]>();
     for (const u of unresolved) {
       const l = parFichier.get(u.file) ?? [];
@@ -134,9 +173,9 @@ describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce 
       parFichier.set(u.file, l);
     }
     console.log(
-      `FOLIO — ${total} entrées citées : ${stats['folio-ok'] ?? 0} prouvées par la desc, ${
+      `FOLIO — ${total} entrées citées en livre extrait : ${stats['folio-ok'] ?? 0} prouvées par la desc, ${
         stats['titre:titre-ok'] ?? 0
-      } par le titre, ${violationsCount(stats)} réfutées, ${noteAuthored.length} à NOTE AUTHORÉE (jamais cliquetées : ${noteAuthored
+      } par le titre, ${(stats['folio-ment'] ?? 0) + (stats['folio-impossible'] ?? 0) + (stats['titre:titre-ment'] ?? 0)} réfutées, ${noteAuthored.length} à NOTE AUTHORÉE (jamais cliquetées : ${noteAuthored
         .map((n) => `${n.key} p.${n.page} « ${n.note} »`)
         .join(' ; ')}), ${unresolved.length} IRRÉSOLUES :\n` +
         [...parFichier]
@@ -148,70 +187,73 @@ describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce 
   });
 });
 
+/** Un livre FORGÉ en mémoire (`LecteurDesFolios`) : les `fichiers` du livre `livre`, sous le texte qu'ils portent. */
+function livreForge(livre: string, fichiers: Record<string, string>): LecteurDesFolios {
+  const parse = new Map(Object.entries(fichiers).map(([fichier, texte]) => [fichier.split(' ')[0], parseChapitre(texte)]));
+  return {
+    lire: (b, ch) => (b === livre ? parse.get(ch) ?? null : null),
+    chapitres: (b) => (b === livre ? [...parse.keys()] : []),
+    textes: (b) => (b === livre ? Object.entries(fichiers).map(([fichier, texte]) => ({ fichier, texte })) : []),
+  };
+}
+
 /**
  * INVARIANCE de la preuve de folio sous ADRESSAGE (#1389 C4) : `citedEntriesOf` est l'HÔTE UNIQUE de
  * la question « qui entre au dénominateur, et avec quel texte ? ». Une entrée qui migre de `desc`
  * inline vers `descRef` doit y entrer AVEC LE MÊME TEXTE, donc recevoir le MÊME verdict — sans quoi
  * l'adressage déplacerait des entrées hors de l'audit en silence (l'évasion que #536 ferme).
  *
- * Fixture SYNTHÉTIQUE (aucune donnée du dépôt n'est lue ni mutée) : le MÊME passage du `Source/`,
- * une fois recopié et une fois adressé.
+ * Fixture FORGÉE (ni donnée ni `Source/` du dépôt) : le MÊME passage d'un chapitre forgé, une fois recopié et une
+ * fois adressé.
  */
-const PASSAGE_TERREUR =
-  "Certaines créatures sont si profondément perturbantes qu'elles parviennent à provoquer une terreur " +
-  'glaçante auprès de leurs adversaires. Lorsque vous rencontrez pour la première fois une créature qui ' +
-  'inspire la *Terreur*, effectuez un Test de Psychologie. Sur un succès, vous ne subissez aucun effet ' +
-  "supplémentaire à cause de la *Terreur*. Sur un échec, vous gagnez autant d'États *Brisé* que l'*Indice* " +
-  'de *Terreur* de la créature, auquel vous rajoutez les DR inférieurs à 0.';
-
-/** L'adresse de ce même passage : LDB 21 § terreur-indice, premier bloc. */
-const ADRESSE_TERREUR = {
+const PASSAGE_FORGE =
+  'Un passage forgé pour le banc des folios, assez long pour localiser son entrée sans ambiguïté dans son livre.';
+const LIVRE_ADRESSE = livreForge('livre-de-base', {
+  '01 - Chapitre forge.md': `# Avant\n\nUn premier paragraphe forgé, qui ouvre la page et précède la section adressée.\n\n<span data-folio="190"></span>\n\n# Passage\n\n${PASSAGE_FORGE}\n\n<span data-folio="191"></span>\n\n# Apres\n\nLa page suivante du chapitre forgé.\n`,
+});
+const ADRESSE_FORGEE = {
   book: 'livre-de-base',
-  ch: '21',
-  parts: [{ kind: 'blocs', sec: 'terreur-indice', secOcc: 1, b0: 0, b1: 0, sum: 'a919b4ef91a1dd3c' }],
+  ch: '01',
+  parts: [fragmentBlocs(LIVRE_ADRESSE.lire('livre-de-base', '01')!, { sec: 'passage', secOcc: 1, b0: 0, b1: 0 })],
 };
-
-const SOURCE_TERREUR = { book: 'livre-de-base', page: 191 };
+const SOURCE_FORGEE = { book: 'livre-de-base', page: 190 };
 
 describe('preuve de folio sur la prose ADRESSÉE — même hôte, même verdict (#1389)', () => {
   it('une entrée adressée entre au dénominateur avec le texte que son adresse RÉSOUT', () => {
-    const inline = citedEntriesOf([{ id: 'sonde-terreur', label: 'Terreur', desc: PASSAGE_TERREUR, source: SOURCE_TERREUR }]);
-    const adressee = citedEntriesOf([{ id: 'sonde-terreur', label: 'Terreur', descRef: ADRESSE_TERREUR, source: SOURCE_TERREUR }]);
+    const inline = citedEntriesOf([{ id: 'sonde', label: 'Passage', desc: PASSAGE_FORGE, source: SOURCE_FORGEE }], LIVRE_ADRESSE);
+    const adressee = citedEntriesOf([{ id: 'sonde', label: 'Passage', descRef: ADRESSE_FORGEE, source: SOURCE_FORGEE }], LIVRE_ADRESSE);
     expect(adressee, "l'entrée adressée sort du dénominateur — la preuve de folio ne la voit plus").toHaveLength(1);
     expect(adressee[0].desc).toBe(inline[0].desc);
-    expect(auditFolio(adressee[0]).verdict).toBe(auditFolio(inline[0]).verdict);
-    expect(auditFolio(adressee[0]).verdict).toBe('folio-ok');
+    expect(auditFolio(adressee[0], LIVRE_ADRESSE).verdict).toBe(auditFolio(inline[0], LIVRE_ADRESSE).verdict);
+    expect(auditFolio(adressee[0], LIVRE_ADRESSE).verdict).toBe('folio-ok');
   });
 
   it('FAIL-CLOSED : une adresse dont l’empreinte diverge LÈVE, elle ne disparaît pas de l’audit', () => {
     const faux = {
-      id: 'sonde-terreur',
-      descRef: { ...ADRESSE_TERREUR, parts: [{ ...ADRESSE_TERREUR.parts[0], sum: '0'.repeat(16) }] },
-      source: SOURCE_TERREUR,
+      id: 'sonde',
+      descRef: { ...ADRESSE_FORGEE, parts: [{ ...ADRESSE_FORGEE.parts[0], sum: '0'.repeat(16) }] },
+      source: SOURCE_FORGEE,
     };
-    expect(() => citedEntriesOf([faux])).toThrow(/empreinte-divergente/);
+    expect(() => citedEntriesOf([faux], LIVRE_ADRESSE)).toThrow(/empreinte-divergente/);
   });
 });
 
 /**
  * TÊTE DE CHAPITRE (#1897) : une desc placée AVANT le premier marqueur de son chapitre est située par
- * CONTINUITÉ (`preMarkerRange`), la même primitive que la voie titre. Fixture SYNTHÉTIQUE sur le
- * `Source/` : ZI `11 - Chat sauvage.md` l.27 (tête, premier marqueur l.47 = 83 ; `10 - Macareux a bec
- * tranchant.md` finit sur 82 ; sommaire du livre `00 - Index.md` l.106).
+ * CONTINUITÉ (`preMarkerRange`), la même primitive que la voie titre : le chapitre précédent finit sur le folio 82, le
+ * premier marqueur du suivant ouvre le 83. Fixture FORGÉE.
  */
-const PASSAGE_DESTABILISANT =
-  "En présence d'une créature Déstabilisante, une créature Instable compte ses Avantages à la fin de " +
-  'chaque Round comme si elle en avait deux de moins. Ses Avantages ne sont pas perdus, seulement ignorés.';
+const PASSAGE_EN_TETE =
+  'Un passage forgé en tête de chapitre, avant tout marqueur de folio, que seule la continuité situe dans le livre.';
+const LIVRE_TETE = livreForge('zoo-imperial', {
+  '10 - Precedent.md': '# Precedent\n\n<span data-folio="81"></span>\n\nLa page 81.\n\n<span data-folio="82"></span>\n\nLa page 82.\n',
+  '11 - Suivant.md': `# Suivant\n\n${PASSAGE_EN_TETE}\n\n<span data-folio="83"></span>\n\nLa page 83.\n`,
+});
 
 describe('preuve de folio en TÊTE de chapitre — située par continuité (#1897)', () => {
   it('une desc avant le premier marqueur de son chapitre reçoit le folio que la partition établit', () => {
-    const r = auditFolio({ book: 'zoo-imperial', page: 82, desc: PASSAGE_DESTABILISANT });
-    expect(r.ranges).toContainEqual({ lo: 82, hi: 82, file: '11 - Chat sauvage.md' });
+    const r = auditFolio({ book: 'zoo-imperial', page: 82, desc: PASSAGE_EN_TETE }, LIVRE_TETE);
+    expect(r.ranges).toEqual([{ lo: 82, hi: 82, file: '11 - Suivant.md' }]);
     expect(r.verdict).toBe('folio-ok');
   });
 });
-
-/** Somme des verdicts réfutants, pour la ligne de compte du skip bruyant. */
-function violationsCount(stats: Record<string, number>): number {
-  return (stats['folio-ment'] ?? 0) + (stats['folio-impossible'] ?? 0) + (stats['titre:titre-ment'] ?? 0);
-}

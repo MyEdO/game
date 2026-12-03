@@ -2,15 +2,23 @@
 // (découpe pure du texte d'un chapitre en sections, au niveau de heading `splitLevel`), `refSpansFor`
 // (plages de ligne des refs `ABBR NN l.X`), `annotateSections` (recoupement section↔refs) et
 // `classifyHole` (ventilation fiche/catalogue/scénario/hors-règle/trou, #604) — toutes PURES ; les refs
-// au folio se résolvent contre un livre de BANC (`avecLivreFixture`). Lancé par `npm run test:raw`.
+// au folio se résolvent contre un livre de BANC (`foliosForges`, lu par `avecLivresForges`). Lancé par `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   sectionsOf, refSpansFor, annotateSections, classifyHole, holesOf, estCampagnePure, plagesCataloguees, bornesDues,
-  markerSplitStub, chapterTitleOf, rendre,
+  markerSplitStub, chapterTitleOf,
 } from './coverage.mjs'
-import { BOOKS, chapterFile, coeurDe, niveauDeSectionDe, readText } from './_lib.mjs'
-import { avecLivreFixture } from './atlasFixture.mjs'
+import { BOOKS, chapterFile, coeurDe, niveauDeSectionDe, texteDuChapitre } from './_lib.mjs'
+import { foliosForges } from './atlasFixture.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { rendreDesarme } from './lib/rendreDesarme.testkit.mjs'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
+
+/** Ce que `juger` rend du VRAI Source, lu dans la porte (`violationsDuLecteur`, `porteDuSource.mjs`). */
+const auDepot = (juger) => violationsDuLecteur((lecteur) => [juger(lecteur)])[0]
+/** Le texte du chapitre `nn` du livre `ab` au VRAI Source. */
+const texteReel = (ab, nn) => auDepot((lecteur) => texteDuChapitre(ab, nn, lecteur).texte)
 
 // #604 (garde de classe) : le seam readText (_lib.mjs) normalise \r\n/\r -> \n AU POINT DE LECTURE --
 // sectionsOf lui-meme reste nu (aucune tolerance interne). Repro root-cause : le '.' de regex exclut
@@ -234,29 +242,29 @@ test('annotateSections : la section "(intro)" (avant le premier H2) est TOUJOURS
 
 // Livre de BANC : le ch.10 porte les folios 132 et 133 (une ancre et une ligne de texte chacun, après
 // le titre), le ch.48 le folio 255, le ch.49 le folio 256.
-const avecFolios = (fn) => avecLivreFixture('LDB', { 10: [132, 133], 48: [255], 49: [256] }, fn)
+const avecFolios = (fn) => avecLivresForges(foliosForges('LDB', { 10: [132, 133], 48: [255], 49: [256] }), fn)
 
-test('refSpansFor (#606) : une ref FOLIO `ABBR NN p.X` credite le meme chapitre que `l.X`, sans throw', () => avecFolios((registre) => {
+test('refSpansFor (#606) : une ref FOLIO `ABBR NN p.X` credite le meme chapitre que `l.X`, sans throw', () => avecFolios((lecteur) => {
   // La graphie folio des fiches de l'Atlas resout la plage de lignes du folio VIA folioRange : de son
   // ancre (l.2) a l'ancre suivante (l.4) -- jamais 0 span silencieux.
   const docs = [{ file: 'talents.md', text: 'LDB 10 p.132 — Table des Talents.' }]
   const stats = { ignoredFolios: 0 }
-  const spans = refSpansFor('LDB', '10', docs, stats, registre)
+  const spans = refSpansFor('LDB', '10', docs, stats, lecteur)
   assert.deepEqual(spans, [{ lo: 2, hi: 4, file: 'talents.md' }])
   assert.equal(stats.ignoredFolios, 0)
 }))
 
-test('refSpansFor (#606) : un folio qui resout vers un AUTRE chapitre (frontiere) est IGNORE proprement, jamais credite au mauvais chapitre', () => avecFolios((registre) => {
+test('refSpansFor (#606) : un folio qui resout vers un AUTRE chapitre (frontiere) est IGNORE proprement, jamais credite au mauvais chapitre', () => avecFolios((lecteur) => {
   // Le folio 255 n'est ancre qu'au ch.48 : cite sous le ch.49, il ne credite rien.
   const docs = [{ file: 'corruption.md', text: 'Mauvais œil (LDB 49 p.255).' }]
   const stats = { ignoredFolios: 0 }
-  const spans = refSpansFor('LDB', '49', docs, stats, registre)
+  const spans = refSpansFor('LDB', '49', docs, stats, lecteur)
   assert.deepEqual(spans, [])
   assert.equal(stats.ignoredFolios, 1)
 }))
 
-test('refSpansFor (#4397) : une ref FOLIO crédite ANCRE PAR ANCRE — `/` et `+` ouvrent une ancre, `-` clôt la plage, le folio d’entre-deux non crédité', () => avecLivreFixture('LDB', { 10: [132, 133, 134] }, (registre) => {
-  const spans = (text) => refSpansFor('LDB', '10', [{ file: 'x.md', text }], {}, registre).map((s) => [s.lo, s.hi])
+test('refSpansFor (#4397) : une ref FOLIO crédite ANCRE PAR ANCRE — `/` et `+` ouvrent une ancre, `-` clôt la plage, le folio d’entre-deux non crédité', () => avecLivresForges(foliosForges('LDB', { 10: [132, 133, 134] }), (lecteur) => {
+  const spans = (text) => refSpansFor('LDB', '10', [{ file: 'x.md', text }], {}, lecteur).map((s) => [s.lo, s.hi])
   assert.deepEqual(spans('LDB 10 p.132/134'), [[2, 4], [6, 8]])
   assert.deepEqual(spans('LDB 10 p.132+134'), [[2, 4], [6, 8]])
   assert.deepEqual(spans('LDB 10 p.132-134'), [[2, 8]])
@@ -358,25 +366,27 @@ test('holesOf (#5330) : une section due qui déborde le `hi` de sa plage se coup
 })
 
 test('holesOf (#5330, disque réel) : aucune section catalogue d’un chapitre à plage ne dépasse le `hi` de sa plage', () => {
-  let aPlage = 0
-  for (const [key, entrees] of plagesCataloguees()) {
-    const [ab, nn] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)]
-    const bornes = bornesDues(ab, nn, entrees)
-    if (!bornes) continue
-    aPlage++
-    const sections = annotateSections(sectionsOf(readText(chapterFile(ab, nn).path), niveauDeSectionDe(ab)), [])
-    for (const s of holesOf(sections, { cat: true, bornes }).filter((h) => h.hole === 'catalogue')) {
-      assert.ok(bornes.some(({ lo, hi }) => s.lo >= lo && s.hi <= hi), `${key} l.${s.lo}-${s.hi - 1} « ${s.title} » déborde sa plage`)
+  const aPlage = auDepot((lecteur) => {
+    let n = 0
+    for (const [key, entrees] of plagesCataloguees()) {
+      const [ab, nn] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)]
+      const bornes = bornesDues(ab, nn, entrees, lecteur)
+      if (!bornes) continue
+      n++
+      const sections = annotateSections(sectionsOf(texteDuChapitre(ab, nn, lecteur).texte, niveauDeSectionDe(ab)), [])
+      for (const s of holesOf(sections, { cat: true, bornes }).filter((h) => h.hole === 'catalogue')) {
+        assert.ok(bornes.some(({ lo, hi }) => s.lo >= lo && s.hi <= hi), `${key} l.${s.lo}-${s.hi - 1} « ${s.title} » déborde sa plage`)
+      }
     }
-  }
+    return n
+  })
   assert.ok(aPlage > 0, 'le registre porte au moins une entrée à plage')
 })
 
 // --- Disque RÉEL : les 3 recettes du DoD #604 ---
 
 test('#604 recette : NADJ 16 « MIDDENBALL » (H3 l.113) ressort nommément comme sa PROPRE section, plus absorbé par LE TORCHON TREMPÉ (H2)', () => {
-  const info = chapterFile('NADJ', '16')
-  const text = readText(info.path)
+  const text = texteReel('NADJ', '16')
   const sections = sectionsOf(text, niveauDeSectionDe('NADJ'))
   const middenball = sections.find((s) => s.title === 'MIDDENBALL')
   assert.ok(middenball, 'MIDDENBALL doit apparaître comme sa propre section (H3, plus jamais absorbé par un H2 voisin)')
@@ -387,8 +397,7 @@ test('#604 recette : NADJ 16 « MIDDENBALL » (H3 l.113) ressort nommément comm
 })
 
 test('#604 recette : MCLB (0 section en H2) obtient de VRAIES sections en H3 adaptatif', () => {
-  const info = chapterFile('MCLB', '2') // Guide du visiteur — 0 H2, 255 H3 (mesuré)
-  const text = readText(info.path)
+  const text = texteReel('MCLB', '2') // Guide du visiteur — 0 H2, 255 H3 (mesuré)
   const h2Sections = sectionsOf(text, 2).filter((s) => !s.isIntro)
   const h3Sections = sectionsOf(text, niveauDeSectionDe('MCLB')).filter((s) => !s.isIntro)
   assert.equal(h2Sections.length, 0, 'confirme l\'angle mort H2 mesuré (#604)')
@@ -403,7 +412,7 @@ test('#604 recette : LDB 10 « Talents » — le niveau déclaré du LDB révèl
   // Cas fondateur mesuré (#604, #606) : le chapitre des Talents s'organise en H3. Au défaut H2 il ne
   // rend que 2 sections — des dizaines de talents deviennent invisibles à la ventilation. Retirer ou
   // baisser le niveau déclaré du LDB fait rougir ICI, pas dans une table recopiée.
-  const text = readText(chapterFile('LDB', '10').path)
+  const text = texteReel('LDB', '10')
   const aveugle = sectionsOf(text, 2).filter((s) => !s.isIntro)
   const declare = sectionsOf(text, niveauDeSectionDe('LDB')).filter((s) => !s.isIntro)
   assert.equal(aveugle.length, 2, 'confirme l\'angle mort H2 mesuré sur LDB 10')
@@ -413,7 +422,7 @@ test('#604 recette : LDB 10 « Talents » — le niveau déclaré du LDB révèl
 test('#604 recette : AU1 02 — un livre H4-dominant perd 45 sections dès qu’on le ramène au H3', () => {
   // AU1 est le seul livre du registre dont les sujets vivent en H4 (mesuré : 4 sections en H3, 49 en
   // H4 sur « Si un regard pouvait tuer »). Passer sa déclaration à 3 rendrait ses rencontres muettes.
-  const text = readText(chapterFile('AU1', '2').path)
+  const text = texteReel('AU1', '2')
   const h3 = sectionsOf(text, 3).filter((s) => !s.isIntro)
   const declare = sectionsOf(text, niveauDeSectionDe('AU1')).filter((s) => !s.isIntro)
   assert.ok(declare.length > 5 * h3.length, `AU1 doit découper plus FIN que le H3 (${declare.length} vs ${h3.length})`)
@@ -424,7 +433,7 @@ test('#454 recette : NADJ 16 « MIDDENBALL » — une section de RÈGLE d’un c
   // transcrits en catalogue) NE SONT PAS des campagnes pures — un trou de section y cache une VRAIE
   // règle. Basculer leur `teneur` en `scenario` à l'atelier reclasserait ces sections en bruit, en
   // silence : la garde est ICI, sur une section RÉELLE, à travers le classifieur de PRODUCTION.
-  const sections = sectionsOf(readText(chapterFile('NADJ', '16').path), niveauDeSectionDe('NADJ'))
+  const sections = sectionsOf(texteReel('NADJ', '16'), niveauDeSectionDe('NADJ'))
   const middenball = sections.find((s) => s.title === 'MIDDENBALL')
   assert.ok(middenball, 'la section de règle doit exister sur le disque')
   assert.equal(classifyHole(0, { isPur: estCampagnePure('NADJ') }), 'trou')
@@ -433,13 +442,12 @@ test('#454 recette : NADJ 16 « MIDDENBALL » — une section de RÈGLE d’un c
 test('#454 recette : ACE — un livre qui alimente les catalogues de RÈGLE n’est pas une campagne pure', () => {
   // ACE 11 est transcrit au catalogue `divin` : des données de RÈGLE, pas une rencontre. Ses sections
   // non transcrites restent donc des candidats trou de règle.
-  assert.ok(chapterFile('ACE', '11'), 'le chapitre de règles cité doit exister')
+  assert.ok(auDepot((lecteur) => chapterFile('ACE', '11', undefined, lecteur)), 'le chapitre de règles cité doit exister')
   assert.equal(classifyHole(0, { isPur: estCampagnePure('ACE') }), 'trou')
 })
 
 test('#604 recette (régression #453) : AA 09 « LES INTÉRIMAIRES DE L\'AVENTURE » reste un chapitre enfoui l.191-502 (AA reste H2, non affecté par la granularité adaptative)', () => {
-  const info = chapterFile('AA', '9')
-  const text = readText(info.path)
+  const text = texteReel('AA', '9')
   const sections = sectionsOf(text, niveauDeSectionDe('AA'))
   const enfoui = sections.find((s) => s.title.includes('INTÉRIMAIRES'))
   assert.ok(enfoui, 'le chapitre enfoui doit toujours être détecté')
@@ -452,9 +460,10 @@ test('#604 recette (régression #453) : AA 09 « LES INTÉRIMAIRES DE L\'AVENTUR
 // Le défaut initial vivait dans le MAILLON entre `classifyHole` (déjà correct) et son consommateur
 // (`HOLE_MARK`/`HOLE_LABEL` sans clé `'hors-regle'`, boucle de comptage sans branche `'hors-regle'`) —
 // invisible des 22 tests PURS ci-dessus, qui n'exercent jamais ce maillon de rendu/comptage. Preuve par
-// le rendu RÉEL du registre complet (`rendre()`), sans lire ni écrire `docs/raw/coverage.md`.
+// le rendu RÉEL du registre complet (`rendre()`, joué par un enfant désarmé : `rendreDesarme`), sans lire ni écrire
+// `docs/raw/coverage.md`.
 let rendu
-const coverageRendu = () => (rendu ??= rendre().get('docs/raw/coverage.md'))
+const coverageRendu = () => (rendu ??= rendreDesarme('scripts/raw/coverage.mjs').get('docs/raw/coverage.md'))
 
 test('#604 intégration (régression juge adversarial) : coverage.md régénéré ne contient AUCUNE ligne `undefined` (chapitre ✅/📖 par ailleurs hors-règle, ex. AA 02/EDOC 13/MDG 03)', async () => {
   const md = coverageRendu()
@@ -551,19 +560,22 @@ test('chapterTitleOf : un nom de fichier ORDINAIRE n\'est jamais réécrit', () 
 // ce qui reste à surveiller, c'est la RÈGLE qui l'avait laissé passer.
 test('#1279 intégration (disque RÉEL) : aucun chapitre écarté en « artefact OCR » ne porte de contenu de source', () => {
   const md = coverageRendu()
-  const menteurs = []
   const sigles = new Set([...BOOKS].map(([ab]) => ab))
-  let livre = null
-  for (const l of md.split('\n')) {
-    if (l.startsWith('## ')) {
-      const h = /^## (.+?) — /.exec(l)
-      livre = h && sigles.has(h[1]) ? h[1] : null
-      continue
+  const menteurs = auDepot((lecteur) => {
+    const trouves = []
+    let livre = null
+    for (const l of md.split('\n')) {
+      if (l.startsWith('## ')) {
+        const h = /^## (.+?) — /.exec(l)
+        livre = h && sigles.has(h[1]) ? h[1] : null
+        continue
+      }
+      const row = /^\| (\d+) \| \*\(artefact OCR\)\* \|/.exec(l)
+      if (!row || !livre) continue
+      const lu = texteDuChapitre(livre, row[1], lecteur)
+      if (lu && !markerSplitStub(lu.texte)) trouves.push(`${livre} ${row[1]} (${lu.fichier})`)
     }
-    const row = /^\| (\d+) \| \*\(artefact OCR\)\* \|/.exec(l)
-    if (!row || !livre) continue
-    const info = chapterFile(livre, row[1])
-    if (info && !markerSplitStub(readText(info.path))) menteurs.push(`${livre} ${row[1]} (${info.path})`)
-  }
+    return trouves
+  })
   assert.deepEqual(menteurs, [], `« artefact OCR » ne se juge QUE sur le contenu — ces chapitres portent de la source :\n${menteurs.join('\n')}`)
 })

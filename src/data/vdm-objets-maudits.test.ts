@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { trappings, type TrappingData } from './index';
+import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 
 /**
  * Objets maudits (VDM 12 l.790-926) — chacun porte un Bienfait, un Méfait et un Déclencheur.
@@ -145,16 +144,24 @@ describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.729-
     ['vitaellum', 'Ghyran', 'Jade'],
   ];
 
-  const CHAPITRE = readFileSync(
-    fileURLToPath(new URL('../../Source/Warhammer v4 - Les Vents de Magie/12 - Artefacts magiques.md', import.meta.url)),
-    'utf8',
-  );
+  /** Les pierres dont la `desc` n'est le segment CONTIGU d'aucun chapitre du livre que cite leur `source.book`, lues
+   *  par la porte du Source (`violationsDesLivres`, #5573) ; la porte attache le livre. */
+  const pierres = PIERRES.map(([id]) => ({ id, desc: byId(id).desc ?? '', book: byId(id).source.book }));
+  const nonContigues = (): string[] =>
+    violationsDesLivres(
+      (chapitres, deLivre) =>
+        deLivre.filter((p) => !chapitres.some((c) => c.texte.includes(p.desc))).map((p) => p.id),
+      { cites: pierres },
+    ).map(({ violation }) => violation);
+
+  it('chaque desc de pierre est un segment CONTIGU du livre cité (règle 5 : copié/collé verbatim)', () => {
+    expect(nonContigues()).toEqual([]);
+  });
 
   for (const [id, vent, college] of PIERRES) {
-    it(`${id} : desc = segment CONTIGU du Source (table des 8 Vents comprise, Vent ${vent} / Collège ${college})`, () => {
+    it(`${id} : desc porte la table des 8 Vents (Vent ${vent} / Collège ${college})`, () => {
       const p = byId(id);
       const desc = p.desc ?? '';
-      expect(CHAPITRE).toContain(desc); // règle 5 : copié/collé verbatim
       for (const [, v, c] of PIERRES) {
         expect(desc).toContain(v);
         expect(desc).toContain(c);

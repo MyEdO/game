@@ -3,17 +3,13 @@
  * de Carrière, espèce) et bornage du périmètre « livre EXTRAIT dans `Source/` » (#1342 L2-a).
  *
  * UNE implémentation, DEUX consommateurs de la marche : la migration `scripts/migrations/
- * 2026-08-23-specs-livres-autorises.mjs` (l.177) et la garde `src/data/refs-migrated.test.ts`.
+ * 2026-08-23-specs-livres-autorises.mjs` et la garde `src/data/specsNommees.testkit.ts`.
  * Une marche dupliquée entre le geste et sa garde, c'est une garde qui mesure autre chose que le geste.
  *
- * Module ESM chargé par Node nu — typé par `skillSpecWalk.d.mts`. Ses imports hors `node:` sont la
- * maison du NUMÉRO DE CHAPITRE (`src/data/schemas/source/decoupe.ts`) et le repli des libellés
- * (`src/lib/normalize.ts`), modules PURS à syntaxe effaçable que le dépôt charge tels quels sous Node
- * nu comme sous vitest.
+ * Module ESM chargé par Node nu — typé par `skillSpecWalk.d.mts`. Le Source s'y lit au lecteur du disque (`LECTEUR_DU_DISQUE`,
+ * `scripts/source/lieux.mjs`) ; le repli des libellés vient de `src/lib/normalize.ts`.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { estNomDExtraction, numeroDuFichier } from '../../../src/data/schemas/source/decoupe.ts';
+import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs';
 import { norm } from '../../../src/lib/normalize.ts';
 
 /** Sentinelle « (Au choix) » : un emplacement de spéc, pas une spéc. */
@@ -57,56 +53,19 @@ export function skillArraysOf(entry) {
   return out;
 }
 
-/** Un chapitre d'extraction est un `NN - ….md` à la racine du dossier du livre. */
-function aDesChapitres(dir) {
-  try { return readdirSync(dir).some((f) => numeroDuFichier(f) != null); } catch { return false; }
-}
-
 /**
- * Ids des livres dont l'extraction EXISTE SUR DISQUE (`books.json#dir` pointant un dossier qui
- * porte des chapitres), mesuré sous `root`. Le `dir` seul ne suffit pas : un clone sans `Source/`
- * rendrait le périmètre vide en silence — d'où `nonExtraits`, la contre-mesure du même passage.
+ * Ids des livres dont l'extraction EXISTE au lecteur du disque (`LECTEUR_DU_DISQUE`, `books.json#dir` dont le dossier porte des
+ * chapitres). Le `dir` seul ne suffit pas : un clone sans `Source/` rendrait le périmètre vide en silence — d'où
+ * `dirManquant`, la contre-mesure du même passage. Une lecture refusée lève.
+ * @param {readonly { id: string, dir?: string | null }[]} books
  */
-export function extractedBooks(books, root) {
+export function extractedBooks(books) {
   const extraits = new Set();
   const dirManquant = [];
   for (const b of books) {
-    const dir = b.dir;
-    if (!dir) continue;
-    const abs = join(root, dir);
-    if (existsSync(abs) && aDesChapitres(abs)) extraits.add(b.id);
+    if (!b.dir) continue;
+    if (LECTEUR_DU_DISQUE.chapitres(b.id).length) extraits.add(b.id);
     else dirManquant.push(b.id);
   }
   return { extraits, dirManquant };
-}
-
-/** Mots-outils français, comptés sur un échantillon de chapitres : mesure du 2026-08-23 sur les 90
- *  dossiers de `Source/` — 10,5 à 21,0 pour les 20 extractions FR, 0,0 pour les 70 VO. */
-const FR_MOTS_OUTILS = /\b(les|des|une|dans|vous|est|sont|avec|pour|qui)\b/gi;
-const FR_SEUIL = 5;
-
-/** Densité de mots-outils FR pour 1000 caractères, sur les 3 premiers fichiers d'extraction d'un
- *  dossier — index COMPRIS : la langue se lit sur ce que le dossier porte, et la FENÊTRE de trois
- *  fichiers est l'oracle (l'écarter décalerait l'échantillon d'un rang, cf. le dossier VO
- *  `Enemy Within Campaign Volume 5`, dont le 4ᵉ fichier est un `03 - Introduction.fr.md`). */
-function densiteFR(dir) {
-  const ech = readdirSync(dir)
-    .filter(estNomDExtraction)
-    .sort()
-    .slice(0, 3)
-    .map((f) => readFileSync(join(dir, f), 'utf8').slice(0, 20000))
-    .join('\n');
-  return (ech.match(FR_MOTS_OUTILS) ?? []).length / Math.max(1, ech.length / 1000);
-}
-
-/** Dossiers d'extraction FR présents sous `Source/`, reconnus au CONTENU (le nom ne dit pas la
- *  langue : `WH4_FR_BI_Livre_Aventure` est FR sans porter aucun préfixe du dépôt). */
-export function frenchSourceDirs(root) {
-  try {
-    return readdirSync(join(root, 'Source'), { withFileTypes: true })
-      .filter((e) => e.isDirectory())
-      .map((e) => `Source/${e.name}`)
-      .filter((d) => aDesChapitres(join(root, d)) && densiteFR(join(root, d)) >= FR_SEUIL)
-      .sort();
-  } catch { return []; }
 }

@@ -5,7 +5,7 @@
  *
  * ENTRÉES :
  *   - `src/data/regles.json`  (le SEUL document écrit)
- *   - `Source/**`             (les chapitres du livre cité, lus par `scripts/source/lecteur-fs.mjs`)
+ *   - `Source/**`             (les chapitres du livre cité, lus par le lecteur reçu : le disque par défaut, `LECTEUR_DU_DISQUE`)
  *   - `src/data/books.json`   (id de livre → dossier d'extraction, via `sigleDe`)
  *
  * TABLE FIGÉE (`ADRESSES`) : les décisions de cette migration, relevées dans l'arbre le 2026-10-05 —
@@ -23,14 +23,14 @@
  * l'entrée (`remplacerAncre`, `scripts/source/reecriture-ancree.mjs`) ; le compte TEXTUEL est
  * confronté au compte STRUCTUREL — divergence = sortie 1.
  *
- * `migrer(brut)` ne lit que le Source sur le disque : `src/data/regles-migration-fidelite.test.ts`
- * la rejoue sur la pré-image.
+ * `migrer(brut, lecteur)` lit le Source par son lecteur, le disque par défaut :
+ * `src/data/regles-migration-fidelite.test.ts` la rejoue sur la pré-image, au lecteur de la porte du Source.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sigleDe } from '../raw/_lib.mjs';
-import { lireChapitre } from '../source/lecteur-fs.mjs';
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { jsonIndente, remplacerAncre } from '../source/reecriture-ancree.mjs';
 import { aligner, estErreur, fragmentBlocs, ouDeLAdresse, unitesDeLAdresse, unitesDuTexte } from '../../src/data/schemas/source/decoupe.ts';
 
@@ -115,10 +115,11 @@ export const ADRESSES = Object.freeze({
  * PROUVE l'adresse figée d'une entrée inline : `{ ref }`, ou `{ erreur }` nominative.
  * @param {{ id: string, desc: string, source: { book: string } }} entree
  * @param {{ ch: string, parts: object[] }} cible
+ * @param {import('../source/lieux.mjs').LecteurDeLivres} [lecteur] le lecteur du Source de la preuve : le disque par défaut
  */
-export function prouver(entree, cible) {
+export function prouver(entree, cible, lecteur = LECTEUR_DU_DISQUE) {
   const livre = entree.source.book;
-  const chapitre = lireChapitre(livre, cible.ch);
+  const chapitre = lecteur.lire(livre, cible.ch);
   if (!chapitre) return { erreur: `${entree.id} → ${livre} ch.${cible.ch} : chapitre introuvable` };
   const ref = { book: livre, ch: cible.ch, parts: cible.parts.map((choix) => fragmentBlocs(chapitre, choix)) };
   const ou = `${entree.id} → ${ouDeLAdresse(ref)}`;
@@ -131,9 +132,10 @@ export function prouver(entree, cible) {
 /**
  * Migre le TEXTE d'un `regles.json` ; sur panne, le texte rendu est l'entrée intacte.
  * @param {string} brut
+ * @param {import('../source/lieux.mjs').LecteurDeLivres} [lecteur] le lecteur du Source des preuves (`prouver`) : le disque par défaut
  * @returns {{ texte: string, gestes: { id: string, adresse: string }[], restantes: string[], echecs: string[] }}
  */
-export function migrer(brut) {
+export function migrer(brut, lecteur = LECTEUR_DU_DISQUE) {
   /** @type {string[]} */
   const echecs = [];
   /** @type {string[]} */
@@ -163,7 +165,7 @@ export function migrer(brut) {
       echecs.push(`${ou} : ${livre ? `livre sans extraction FR (${livre})` : 'sans `source.book`'}`);
       continue;
     }
-    const preuve = prouver(entree, cible);
+    const preuve = prouver(entree, cible, lecteur);
     if (preuve.erreur) {
       echecs.push(`${FICHIER} ${preuve.erreur}`);
       continue;

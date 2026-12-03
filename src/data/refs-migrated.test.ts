@@ -34,7 +34,8 @@ import { especeDApparenceSchema } from './schemas/grammaire/valeurs';
 import { parserSousCatalogue, jugerSousCatalogue } from './schemas/catalogue/references';
 import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import { scanDuCorpus, listerDocuments } from '../../scripts/docs/lib/structures-scan.mjs';
-import { extractedBooks, frenchSourceDirs } from '../../scripts/data/lib/skillSpecWalk.mjs';
+import { violationsDesDossiers } from '../../scripts/source/porteDuSource.mjs';
+import { numeroDuFichier } from './schemas/source/decoupe';
 import { norm } from '../lib/normalize';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
@@ -386,33 +387,22 @@ describe('intégrité des collections nominatives', () => {
 });
 
 describe('Compétences de statbloc, de Carrière et d’espèce — observations nommées (#1342 L2-a)', () => {
-  const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-  const { extraits: EXTRAITS, dirManquant } = extractedBooks(books, ROOT);
   const { nues } = collecteSpecs('skills', LISTES_DE_SPECS, fichiersDeSpecs);
 
-  it('books.json#dir : chaque livre déclaré a son extraction sur disque', () => {
-    expect(EXTRAITS.size).toBeGreaterThan(10);
-    expect(dirManquant, `books.json#dir sans extraction sur disque : ${dirManquant.join(', ')}`).toEqual([]);
-  });
+  // #5552
+  const NON_RECLAMES = [
+    "Source/Boite d'Initiation WFRP 4e Edition VF",
+    'Source/WH4_FR_BI_Livre_Aventure',
+    'Source/WH4_FR_BI_Livre_Ubersreik',
+  ].map((dossier) => ({ dossier, violation: 'non réclamé' }));
 
-  // Le périmètre se DÉDUIT du dossier déclaré par le livre (`dir`) : une extraction FR que personne ne
-  // réclame y serait INVISIBLE. Ce volet la nomme. Les dossiers FR sont reconnus au CONTENU, pas au nom — mesure du 2026-08-23.
-  it('extractions FR de Source/ : chaque dossier est réclamé par un livre de books.json, hors liste nominative', () => {
-    // Trois extractions FR sur disque qu'aucun livre de `books.json` ne porte — mesure du
-    // 2026-08-23, extinction #1459.
-    const NON_RECLAMES = new Set<string>([
-      'Source/Boite d\'Initiation WFRP 4e Edition VF',
-      'Source/WH4_FR_BI_Livre_Aventure',
-      'Source/WH4_FR_BI_Livre_Ubersreik',
+  it('dossiers FR de Source/ : chaque dossier est réclamé par un dir de books.json, et chaque dir porte des chapitres', () => {
+    const reclames = new Set(books.map((b) => b.dir).filter(Boolean));
+    const violations = violationsDesDossiers((dossier, fichiers) => [
+      ...(reclames.has(dossier) ? [] : ['non réclamé']),
+      ...(reclames.has(dossier) && !fichiers.some(({ fichier }) => numeroDuFichier(fichier) != null) ? ['sans chapitre'] : []),
     ]);
-    const dirs = frenchSourceDirs(ROOT);
-    expect(dirs.length).toBeGreaterThan(10);
-    const claimed = new Set(books.map((b) => b.dir).filter(Boolean) as string[]);
-    const orphelins = dirs.filter((d) => !claimed.has(d));
-    const inattendus = orphelins.filter((d) => !NON_RECLAMES.has(d));
-    expect(inattendus, `extraction FR qu'aucun livre de books.json ne réclame — poser son dir, ou nommer ici :\n${inattendus.join('\n')}`).toEqual([]);
-    const perimes = [...NON_RECLAMES].filter((d) => !orphelins.includes(d));
-    expect(perimes, `dossier(s) désormais réclamé(s) — retirer de NON_RECLAMES :\n${perimes.join('\n')}`).toEqual([]);
+    expect(violations).toEqual(NON_RECLAMES);
   });
 
   // LDB 08 l.3327 ; LDB 08 l.3753 ; LDB 08 l.2450

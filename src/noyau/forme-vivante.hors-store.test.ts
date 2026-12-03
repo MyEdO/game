@@ -10,8 +10,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { DescRef } from '../data/schemas/grammaire/valeurs';
-import { books } from '../data';
-import { estLivreExtrait } from '../data/schemas/source/livre-extrait';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 
 const DESC_REF = {
   book: 'ennemi-dans-l-ombre',
@@ -20,7 +19,9 @@ const DESC_REF = {
 } satisfies DescRef;
 const ADAPTE = { book: 'ennemi-dans-l-ombre', page: 14 };
 const TEXTE = 'Le propriétaire essuie un gobelet.';
-const NON_EXTRAIT = books.find((b) => !estLivreExtrait(b))!.id;
+/** Un livre du catalogue SANS extraction (ni `abbr` ni `dir`), posé par la fixture. */
+const NON_EXTRAIT = 'livre-de-fixture-non-extrait';
+const CATALOGUE_NON_EXTRAIT = catalogueAvec({ 'books.json': [{ id: NON_EXTRAIT, type: 'books', label: 'Livre de fixture non extrait' }] as never });
 
 /** Une scène dont l'unique nœud de dialogue et l'unique journal portent `prose`. */
 function scene(noeud: Record<string, unknown>, journal: Record<string, unknown> = noeud): Scene {
@@ -105,9 +106,11 @@ describe('parseProject — forme vivante', () => {
   });
 
   it('T5 : une adresse dans un livre NON extrait est refusée', () => {
-    const r = refus(() => parseProject(projet(scene({ desc: TEXTE, descRef: { ...DESC_REF, book: NON_EXTRAIT } }, MATERIALISE))));
+    const r = refus(() => parseProject(projet(scene({ desc: TEXTE, descRef: { ...DESC_REF, book: NON_EXTRAIT } }, MATERIALISE)), CATALOGUE_NON_EXTRAIT));
     expect(r.cause).toBe('schema');
-    expect(r.fautes.map((f) => f.chemin)).toEqual([[...CHEMIN_NOEUD, 'descRef', 'book']]);
+    expect(r.fautes.map((f) => ({ chemin: f.chemin, message: f.message }))).toEqual([
+      { chemin: [...CHEMIN_NOEUD, 'descRef', 'book'], message: `passage introuvable : le livre « ${NON_EXTRAIT} » n’est pas extrait.` },
+    ]);
   });
 
   it('T8 : `projetVersDepot` rend la forme disque — l’adresse seule', () => {

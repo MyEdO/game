@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { INDEX, ceQuiChange, cheminGit, depotDe, ecartsDuTravail, entreesDe, racineDe, raisonCourte, rebaseEntame, shaDe } from '../guards/lib/gitPorte.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { natureDuChemin } from '../guards/lib/natureDuChemin.mjs'
 
 const GENERATEUR = 'scripts/agents/compat-cli.mjs'
@@ -136,7 +137,7 @@ export async function jouerLesMiroirs(hook) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([cle]) => cle !== 'GIT_INDEX_FILE'))
   try {
     const racine = resolve(racineDe(depotDe(process.cwd(), { env })) ?? process.cwd())
-    const depot = depotDe(racine, { env })
+    const depot = depotDe(racine, { env, porte: porteDeTousLesProjets })
     if (hook === 'post-commit' && (rebaseEntame(depot) || sequenceEnCours(depot))) return
     const marches = await marchesMemoisees(racine)
     try {

@@ -50,7 +50,8 @@ import {
   stemDeFiche, couvertureDe, stemDe, MANIFEST_PATH, etatsDuRapport, RAPPORT as RAPPORT_IMPLEMENTATION,
 } from './build-implemente.mjs'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
-import { pagesDeLAtlasRendues } from './build-catalogs.mjs'
+import { cataloguesRendus, pagesDeLAtlasRendues } from './build-catalogs.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { rendreCible } from '../docs/build-all.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
@@ -167,8 +168,9 @@ const setDe = (table, book) => table.get(book) || new Set()
 
 /** Calcule la réconciliation CODE↔ATLAS. Pur vis-à-vis de l'écriture de fichier (aucun writeFileSync ici).
  *  `registre` = le registre des livres (`books.json` par défaut), `manifestPath` = la dette éditoriale :
- *  les tests en injectent des fixtures, comme la source de catalogues (`catalogues`, `pagesDeLAtlasRendues`). */
-export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWDIR, registre = REGISTRE_LIVRES, manifestPath = MANIFEST_PATH, catalogues, rapportImplementation } = {}) {
+ *  les tests en injectent des fixtures, comme la source de catalogues (`catalogues`, `pagesDeLAtlasRendues`). Le
+ *  Source se lit au lecteur `lecteur` (`LecteurDesFolios`) : celui du disque par défaut, celui de la porte sous test. */
+export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWDIR, registre = REGISTRE_LIVRES, manifestPath = MANIFEST_PATH, lecteur = LECTEUR_DU_DISQUE, catalogues = () => cataloguesRendus(lecteur), rapportImplementation } = {}) {
   const etats = etatsDuRapport(rapportImplementation)
   const books = booksDe(registre)
   const coeurs = coeursDe(registre)
@@ -226,7 +228,7 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
     for (const f of SRC) {
       const rel = f.replace(/\\/g, '/')
       if (!rel.endsWith('.json')) continue
-      for (const c of folioCitationsFromJson(rel, texteDuCode(f), { ...abbrMap, stats: folioStats })) {
+      for (const c of folioCitationsFromJson(rel, texteDuCode(f), { ...abbrMap, stats: folioStats, lecteur })) {
         if (bookOf(c.book)) enSet(codeFolioCh, c.book, chKey(c.ch))
       }
     }
@@ -289,7 +291,7 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
       const book = bookOf(m[1].replace(/\s+/g, ' ').trim())
       if (!book) continue
       const ch = chKey(m[2])
-      const ancres = ancresDuFolio(book, ch, m[3], m[4])
+      const ancres = ancresDuFolio(book, ch, m[3], m[4], lecteur)
       if (!ancres.length) { folioIgnored++; continue }
       piner(book, ch, ancres)
     }

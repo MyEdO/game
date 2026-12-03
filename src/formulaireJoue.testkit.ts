@@ -22,6 +22,7 @@ import {
   videDuNoeud,
 } from './noyau/codex/editFields';
 import { defDe, noeudsAuChemin, ouverts } from './data/schemas/grammaire/descente';
+import { CH, LIVRE, SECTION_REPETEE } from './data/schemas/source/corpusForge.testkit';
 import type { EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 
 // ─── Le champ du schéma ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -333,13 +334,12 @@ const discriminantsJoues = new WeakMap<EcritureJouee[], Set<string>>();
 /** L'ensemble de la partie `out` dans `table`, créé vide. */
 const deLaPartie = <T>(table: WeakMap<EcritureJouee[], Set<T>>, out: EcritureJouee[]): Set<T> => table.get(out) ?? table.set(out, new Set()).get(out)!;
 
-/** Un chapitre du `Source/` versionné dont la première section à table porte une table titrée : le chapitre 13 du
- *  Livre de base (« Localisation »), où une cellule se désigne avec sa table. */
-const CHAPITRE_A_TABLE = { book: 'livre-de-base', ch: '13' } as const;
+/** Un chapitre du corpus forgé dont la première section à table porte une table titrée, où une cellule se désigne
+ *  avec sa table. */
+const CHAPITRE_A_TABLE = { book: LIVRE, ch: CH } as const;
 
-/** Un chapitre du `Source/` versionné où une section à table revient (`secOcc`) : les « Armures » du chapitre 63 du
- *  Livre de base. */
-const CHAPITRE_A_OCCURRENCES = { book: 'livre-de-base', ch: '63', sec: 'armures' } as const;
+/** Un chapitre du corpus forgé où une section à table revient (`secOcc`). */
+const CHAPITRE_A_OCCURRENCES = { book: LIVRE, ch: CH, sec: SECTION_REPETEE } as const;
 
 /** Le fragment `v` est-il une cellule ? */
 const estCellule = (v: unknown): boolean => estObjet(v) && v.kind === 'cellule';

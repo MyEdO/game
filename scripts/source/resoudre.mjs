@@ -6,6 +6,18 @@
 import { resoudreAdresse } from '../../src/data/schemas/source/decoupe.ts'
 import { cheminChapitre, lireChapitre } from './lecteur-fs.mjs'
 
+/** La levée de `resoudreProse` : son `code` (`desc-et-descRef`, `chapitre-introuvable` ou le `CodeErreur` de
+ *  `resoudreAdresse`) et le chemin `ou` du nœud dans son document, à part du message, dont le détail peut citer le
+ *  chapitre (`colonne-inconnue`, `decoupe.ts`). */
+export class ErreurDeResolution extends Error {
+  /** @param {string} code @param {string} detail @param {string | undefined} ou */
+  constructor(code, detail, ou) {
+    super(`${code} : ${detail}`)
+    this.code = code
+    this.ou = ou
+  }
+}
+
 /**
  * Prose d'une entrée.
  * @param {{ desc?: unknown, descRef?: { book: string, ch: string, parts: object[] } }} entree
@@ -19,14 +31,14 @@ export function resoudreProse(entree, lecteur = lireChapitre, ou) {
   const ref = entree?.descRef
   if (typeof entree?.desc === 'string' && ref) {
     const nom = entree.id ?? entree.label
-    throw new Error(`desc-et-descRef : ${ou ? `${ou}${nom ? ` (${nom})` : ''}` : nom ?? '(sans id)'}`)
+    throw new ErreurDeResolution('desc-et-descRef', ou ? `${ou}${nom ? ` (${nom})` : ''}` : nom ?? '(sans id)', ou)
   }
   if (typeof entree?.desc === 'string') return { etat: 'inline', md: entree.desc }
   if (!ref) return { etat: 'absente' }
   const chapitre = lecteur(ref.book, ref.ch)
-  if (!chapitre) throw new Error(`chapitre-introuvable : ${ref.book} ch.${ref.ch}`)
+  if (!chapitre) throw new ErreurDeResolution('chapitre-introuvable', `${ref.book} ch.${ref.ch}`, ou)
   const res = resoudreAdresse(chapitre, ref)
-  if (res.error) throw new Error(`${res.error} : ${res.detail}`)
+  if (res.error) throw new ErreurDeResolution(res.error, res.detail, ou)
   return { etat: 'resolue', md: res.md, folios: res.folios }
 }
 

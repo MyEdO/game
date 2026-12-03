@@ -1,17 +1,13 @@
 // Tests de la bibliothèque de DÉCOUPE (`decoupe.ts`) : recollage des paragraphes coupés par un
 // saut de folio, folio COURANT, occurrences de titres dupliqués, adresse de CELLULE de table,
-// contrôle d'empreinte, montage d'adresse et chargement SOUS NODE NU. Ces tests lisent le VRAI
-// `Source/` — les cas de recette sont cités par `fichier:ligne`. UNE exception, nommée à son site :
-// le prédicat de couverture d'une CELLULE se verrouille sur une fixture (deux tables SANS titre).
+// contrôle d'empreinte, montage d'adresse et chargement SOUS NODE NU. Chaque cas de forme se joue sur
+// un chapitre FORGÉ (`FORGES`, #5573), nommé par la forme qu'il porte ; seuls les invariants de corpus
+// passent par la porte du `Source/` (`violationsDuCorpus`).
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { REGISTRE_LIVRES, estLivreExtrait } from '../../../../scripts/guards/lib/rawRefIntegrity.mjs';
 import { cheminDuDepot } from '../../../../scripts/source/adresses.mjs';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { cheminChapitre as cheminDuLecteur } from '../../../../scripts/source/lecteur-fs.mjs';
-import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
+import { violationsDuCorpus } from '../../../../scripts/source/porteDuSource.mjs';
 import {
   type ChapitreParse, type Fragment, type FragmentBlocs, type FragmentCellule, type Resolu,
   type Section, type TableParse,
@@ -24,55 +20,343 @@ import {
 import { foliosRoulants } from './ancre-vide.ts';
 
 const LDB = 'livre-de-base';
-const EDO = 'ennemi-dans-l-ombre';
 
-const _cache = new Map<string, ChapitreParse>();
+/** Ancre de page folioée de l'extraction : `id` de page 0-based, `data-folio` imprimé. */
+const A = (n: number) => `<span id="page-${n - 1}-0" data-folio="${n}"></span>`;
 
-/** Chemin du fichier de chapitre `NN` d'un livre. */
-function cheminChapitre(bookId: string, ch: string): string {
-  const chemin: string | null = cheminDuLecteur(bookId, ch);
-  if (!chemin) throw new Error(`chapitre introuvable : ${bookId} ch.${ch}`);
-  return cheminDuDepot(chemin);
+/** Les chapitres FORGÉS, un par forme défendue, chacun en lignes LF. */
+const FORGES = {
+  /** Folio qui coupe une phrase mi-mot, folio roulant d'une section à l'autre, montage ; segment ouvert par une
+   *  ligne réduite à une ancre. */
+  psy: [
+    '# **Psychologie forgée**',
+    '',
+    `${A(190)}Une ouverture de chapitre assez longue pour porter le premier folio du banc forgé.`,
+    '',
+    '# **Méfiance (Cible)**',
+    '',
+    'Votre personnage nourrit une défiance tenace envers la *Cible*, un groupe entier, que ce soit les',
+    '',
+    '',
+    `${A(191)}« bateliers », les « colporteurs » ou les « devins ». Il la proclame à chaque rencontre avec eux.`,
+    '',
+    'Lorsque la défiance le tient, votre personnage refuse toute aide offerte par un membre de la *Cible*.',
+    '',
+    '# **Effroi (Indice)**',
+    '',
+    'Un premier passage de l’Effroi, assez long pour être adressable seul dans ce chapitre forgé.',
+    '',
+    'Un second passage de l’Effroi, distinct du premier, qui le suit immédiatement dans sa section.',
+    '',
+    '# **Panique (Indice)**',
+    '',
+    'Un passage de la Panique, assez long lui aussi, posé sur le folio roulant du chapitre forgé.',
+    '',
+    '# **Entre deux voyages**',
+    '',
+    'Un long passage de cette section, qui précède une signature trop courte pour discriminer.',
+    '',
+    '– Ulla Brenner, Voyageuse',
+    '',
+    '## Folio seul',
+    '',
+    'Un paragraphe clos par sa ponctuation, juste avant le saut de page du chapitre forgé.',
+    '',
+    A(192),
+    'paisible. Le segment ouvert par une ancre seule commence à la ligne de son texte.',
+    '',
+  ],
+  /** Trois règles de non-recollage au saut de folio, une par section ; un titre dupliqué que `secOcc` seul
+   *  distingue. */
+  choix: [
+    '# **Choix forgés**',
+    '',
+    '## Serment',
+    '',
+    '*Le passeur jure de veiller sur sa sœur cadette, quoi qu’il lui en coûte.*',
+    '',
+    `${A(30)}**Exemple :** *Une batelière choisit de protéger son frère avant toute autre chose.*`,
+    '',
+    '## Lames et esquives',
+    '',
+    '*Une recrue tire ses premiers points de Compétence de sa vivacité, donc de l’Agilité.*',
+    '',
+    `${A(31)}Les savoir-faire rares exigent un maître, et ne se tentent pas sans formation préalable.`,
+    '',
+    '## Doyen des tanneurs',
+    '',
+    '**Biens :** tablier de cuir, couteau à écharner, bourse garnie',
+    '',
+    `${A(32)}*Respecté et prospère, le doyen veille sur les cuves de toute la rue des tanneurs.*`,
+    '',
+    '### Sur les elfes',
+    '',
+    '« *Ils parlent peu et regardent loin, comme si la ville entière les ennuyait déjà.* »',
+    '',
+    '### Sur les elfes',
+    '',
+    '*« Mon oncle en a croisé un sur la route, et il n’a plus jamais parlé de la forêt. »*',
+    '',
+  ],
+  /** Cellule clé de ligne × en-tête ; ancre qui ouvre la section, table sans span interne. */
+  corruption: [
+    '# TABLEAU D’ALTÉRATIONS PHYSIQUES',
+    '',
+    `${A(184)}Une chair corrompue se reconnaît à ses marques, que le tableau suivant énumère sur un jet de dés.`,
+    '',
+    '| D100 | Description | Effet | | |',
+    '|------|------|------|--|--|',
+    '| 01–05 | Sabots fendus | +1 Agilité | | |',
+    '| 06–10 | Peau d’écailles | +1 Endurance | | |',
+    '',
+    '# TABLEAU D’ALTÉRATIONS MENTALES',
+    '',
+    A(185),
+    '',
+    'Un esprit corrompu se trahit moins vite qu’un corps, mais ses marques durent bien plus longtemps.',
+    '',
+    '| D100 | Description | Effet |',
+    '|---|---|---|',
+    '| 01–05 | Rêves fiévreux | -5 Force Mentale |',
+    '',
+  ],
+  /** Un même bloc est le bloc 1 de deux sections. */
+  talents: [
+    '## Bousculade',
+    '',
+    'Vous savez déséquilibrer un adversaire d’un coup d’épaule bien placé, au plus fort de la mêlée.',
+    '',
+    '**Tests :** Esquive quand une lame vous vise de face',
+    '',
+    '## Contre',
+    '',
+    '**Tests :** Esquive quand une lame vous vise de face',
+    '',
+    'Vous savez renvoyer le coup reçu dans le même souffle, avant que l’adversaire ne se reprenne.',
+    '',
+  ],
+  /** Quatre formes refusées par la garde de bannière : folio capté en rangée, séparateur d'index d'une lettre,
+   *  en-tête réel d'une table à une colonne, bandeau devant une table sans en-têtes (la forme absorbée est `allures`). */
+  bannieres: [
+    '# Folio capté',
+    '',
+    '| | 217 | |',
+    '|--|--|--|',
+    '| Loup | 4 | 30 |',
+    '',
+    '# Index des montures',
+    '',
+    '| A | |',
+    '|--|--|',
+    '| Allures de la monture | 12 |',
+    '',
+    '# Table à une colonne',
+    '',
+    '| Effet | |',
+    '|--|--|',
+    '| Le cavalier lance sa monture au galop | |',
+    '',
+    '# Maladresses',
+    '',
+    '| | TABLEAU DES MALADRESSES MINEURES | |',
+    '|--|--|--|',
+    '| 01-05 | Une étincelle jaillit des doigts | Aucun effet durable |',
+    '| 06-10 | Une odeur de soufre flotte | Aucun effet durable |',
+    '',
+  ],
+  /** #1384 B1 : une table à bannière absorbée, seule de son chapitre, à clés de ligne uniques. */
+  allures: [
+    '# Allures',
+    '',
+    '| | TABLEAU DES ALLURES | |',
+    '|--|--|--|',
+    '| Allure | Pas (mètres) | Galop (mètres) |',
+    '|--|--|--|',
+    '| Lente | 2 | 4 |',
+    '| Vive | 6 | 12 |',
+    '| Folle | 10 | 20 |',
+    '',
+  ],
+  /** #5362 : une rangée de table ouverte par une ancre de page. */
+  ancreDeTable: [
+    '# Le rôle de la guilde',
+    '',
+    'Une introduction de section, assez longue, avant la table ouverte par une ancre de page.',
+    '',
+    '',
+    `${A(158)}| | Nord | Sud |`,
+    '|---|---|---|',
+    '| Portes | 2 | 3 |',
+    '',
+  ],
+  /** #1384 B2 : une seule table, une CLÉ et une cellule non-clé coupées par un `<br>`. */
+  br: [
+    '# Coût des changements de Métier et de Don',
+    '',
+    `${A(49)}| Changement | Coût en PX |`,
+    '|---|---|',
+    '| Abandonner un Métier<br>Terminé | 80 PX |',
+    '| +1 Palier de Don | 80 PX +80 PX par fois où<br>le Don a déjà été pris |',
+    '',
+  ],
+  /** #1739 #1970 : légende `**X**` au-dessus d'une table — prose qui suit, titre numéroté, en-tête vide,
+   *  légende en casse mixte, légende d'une lettre. */
+  legendes: [
+    '# Sacs et coffres',
+    '',
+    'Chaque contenant a sa capacité, que résume la table qui suit ce court paragraphe.',
+    '',
+    '**SACS ET COFFRES**',
+    '',
+    '| Contenant | Capacité |',
+    '|---|---|',
+    '| Besace | 1 |',
+    '| Malle | 6 |',
+    '',
+    '**Besace :** une sacoche de toile qui se porte en bandoulière, pour les petits objets.',
+    '',
+    '### 2 : Choisir la zone',
+    '',
+    '**ZONES TOUCHÉES**',
+    '',
+    '| Jet | Zone |',
+    '|---|---|',
+    '| 01-09 | Tête |',
+    '',
+    '## Posologie',
+    '',
+    '**TAILLE ET POSOLOGIE**',
+    '',
+    '| | |',
+    '|---|---|',
+    '| Minuscule | Une seule dose en vaut dix. |',
+    '| Petite | Une seule dose en vaut deux. |',
+    '',
+    '## Calendrier',
+    '',
+    '**Jour du Gel - Veille de l’an**',
+    '',
+    '| Heure | Usage |',
+    '|---|---|',
+    '| Aube | Feux de veille |',
+    '',
+    '**Jour des Brumes - Fête des ombres**',
+    '',
+    '| Heure | Usage |',
+    '|---|---|',
+    '| Soir | Lanternes voilées |',
+    '',
+    '**Mi-Moisson - Équinoxe des granges**',
+    '',
+    '| Heure | Usage |',
+    '|---|---|',
+    '| Midi | Gerbes liées |',
+    '',
+    '**Longue Nuit - Solstice des neiges**',
+    '',
+    '| Heure | Usage |',
+    '|---|---|',
+    '| Minuit | Cloches muettes |',
+    '',
+    '## Index',
+    '',
+    '**A**',
+    '',
+    '| Nom | Folio |',
+    '|---|---|',
+    '| Auberge du Pont | 12 |',
+    '',
+  ],
+  /** #1739 : une clé de ligne présente dans les DEUX tables titrées d'une section. */
+  rates: [
+    '## Arcanes multiples',
+    '',
+    '**TABLE DES PETITS RATÉS**',
+    '',
+    '| Jet | Effet |',
+    '|---|---|',
+    '| 05 ou moins | Langue pâteuse : vos mots s’empâtent pendant un Round, sans autre suite notable. |',
+    '',
+    '**TABLE DES GRANDS RATÉS**',
+    '',
+    '| Jet | Effet |',
+    '|---|---|',
+    '| 05 ou moins | Babil : vous bredouillez des sons sans suite pendant 1d10 Rounds, sans pouvoir parler. |',
+    '',
+  ],
+  /** Ancres vides enchaînées devant une ancre à texte ; titre `# <ancres>`. */
+  ancres: [
+    'Une ouverture sans ancre, avant le premier folio du chapitre forgé.',
+    '',
+    `${A(8)}${A(9)}${A(10)}Les pensées d’un voyageur ouvrent la page dix, après deux pages sans texte.`,
+    '',
+    `${A(11)}La page onze porte un paragraphe ordinaire, juste avant un titre chargé d’ancres.`,
+    '',
+    `# ${A(12)}${A(13)}${A(14)}Nos voisins`,
+    'La page quatorze commence sous le titre qui porte les trois ancres.',
+  ],
+  /** Ancre vide en fin de la dernière ligne du fichier, sur une rangée de table. */
+  finDeTable: [
+    `${A(159)}Le chemin se poursuit sur cette page, ouverte par son ancre de folio.`,
+    '',
+    '| Jet | Obstacle |',
+    '|---|---|',
+    `| 01 | Un pont effondré barre la route. |${A(160)}`,
+  ],
+  /** Ancre vide en fin de fichier, dans un bloc qui porte aussi l'ancre de sa page. */
+  finDeBloc: [
+    'Un paragraphe sans ancre ouvre la dernière page de la fiche forgée.',
+    '',
+    `${A(377)}| BOURSE | Couronnes |`,
+    '|---|---|',
+    `| Or | 3 |${A(378)}`,
+  ],
+} as const satisfies Record<string, readonly string[]>;
+
+type Forge = keyof typeof FORGES;
+
+/** Texte LF d'un chapitre forgé. */
+const texteDe = (nom: Forge): string => FORGES[nom].join('\n');
+
+/** Ligne 1-based de la `n`-ième ligne du chapitre forgé qui porte `motif`, lue au littéral. */
+function ligneDe(nom: Forge, motif: string, n = 1): number {
+  let vus = 0;
+  const i = FORGES[nom].findIndex((l) => l.includes(motif) && ++vus === n);
+  if (i < 0) throw new Error(`chapitre forgé ${nom} sans ligne ${JSON.stringify(motif)}`);
+  return i + 1;
 }
 
-/** Chaque chapitre de chaque livre extrait : `{ bookId, graphie }`. */
-function chapitresDuCorpus(): { bookId: string; graphie: string }[] {
-  return REGISTRE_LIVRES.filter(estLivreExtrait).flatMap((livre) => listerDossier(cheminDuDepot(livre.dir!))
-    .map((f) => graphieDuFichier(f))
-    .filter((g): g is string => g != null)
-    .map((graphie) => ({ bookId: livre.id, graphie })));
-}
+const _cache = new Map<Forge, ChapitreParse>();
 
-/** Chapitre `NN` d'un livre, lu au disque (CRLF-robuste) et parsé, avec cache. */
-function chapitreDe(bookId: string, ch: string): ChapitreParse {
-  const cle = `${bookId}|${ch}`;
-  const memo = _cache.get(cle);
+/** Chapitre forgé parsé, avec cache. */
+function chapitreDe(nom: Forge): ChapitreParse {
+  const memo = _cache.get(nom);
   if (memo) return memo;
-  const parse = parseChapitre(readFileSync(cheminChapitre(bookId, ch), 'utf8').replace(/\r\n|\r/g, '\n'));
-  _cache.set(cle, parse);
+  const parse = parseChapitre(texteDe(nom));
+  _cache.set(nom, parse);
   return parse;
 }
 
-const sectionOf = (ch: string, slug: string, occ = 1) =>
-  chapitreDe(LDB, ch).sections.find((s) => s.slug === slug && s.occ === occ)!;
+const sectionOf = (nom: Forge, slug: string, occ = 1) =>
+  chapitreDe(nom).sections.find((s) => s.slug === slug && s.occ === occ)!;
 
 /** Fragment forgé, estampillé de son empreinte RÉELLE (`scelle`). */
 const estampille = <T extends Fragment>(chapitre: ChapitreParse, frag: Omit<T, 'sum'>): T =>
   scelle(chapitre, { ...frag, sum: '' } as T);
 
-/** Résout un fragment de blocs du LDB, empreinte posée à la volée. */
-function blocs(ch: string, sec: string, b0: number, b1: number, opts: { secOcc?: number; sum?: string } = {}) {
-  const chapitre = chapitreDe(LDB, ch);
+/** Résout un fragment de blocs d'un chapitre forgé, empreinte posée à la volée. */
+function blocs(nom: Forge, sec: string, b0: number, b1: number, opts: { secOcc?: number; sum?: string } = {}) {
+  const chapitre = chapitreDe(nom);
   const frag = estampille<FragmentBlocs>(chapitre, { kind: 'blocs', sec, secOcc: opts.secOcc ?? 1, b0, b1 });
   return resoudreFragment(chapitre, opts.sum === undefined ? frag : { ...frag, sum: opts.sum });
 }
 
-/** `19 - Corruption.md:118` : `| 01–05 | Pattes d'animaux | +1 Mouvement | | |` */
-const CELL = { kind: 'cellule' as const, sec: 'tableau-de-corruption-physique', secOcc: 1, row: "Pattes d'animaux", col: 'Effet' };
+/** La cellule `Sabots fendus` × `Effet` du chapitre forgé `corruption`. */
+const CELL = { kind: 'cellule' as const, sec: 'tableau-d-alterations-physiques', secOcc: 1, row: 'Sabots fendus', col: 'Effet' };
 
-/** Résout un fragment de cellule du ch.19, empreinte posée à la volée. */
+/** Résout un fragment de cellule du chapitre forgé `corruption`, empreinte posée à la volée. */
 function cellule(over: Partial<Omit<FragmentCellule, 'kind'>> = {}, sum?: string) {
-  const chapitre = chapitreDe(LDB, '19');
+  const chapitre = chapitreDe('corruption');
   const frag = estampille<FragmentCellule>(chapitre, { ...CELL, ...over });
   return resoudreFragment(chapitre, sum === undefined ? frag : { ...frag, sum });
 }
@@ -82,7 +366,7 @@ describe('parseChapitre — blocs, folios, sections', () => {
   // tous ne rendent pas du LF. La découpe ne peut donc pas dépendre des fins de ligne : mêmes
   // sections, mêmes blocs, mêmes folios, mêmes empreintes.
   it('LF et CRLF rendent la MÊME découpe (sections, blocs, folios, empreintes)', () => {
-    const lf = readFileSync(cheminChapitre(LDB, '21'), 'utf8').replace(/\r\n|\r/g, '\n');
+    const lf = texteDe('psy');
     const enLf = parseChapitre(lf);
     const enCrlf = parseChapitre(lf.replace(/\n/g, '\r\n'));
     expect(enLf.sections.length, 'la fixture doit porter plusieurs sections').toBeGreaterThan(5);
@@ -93,161 +377,156 @@ describe('parseChapitre — blocs, folios, sections', () => {
     expect(image(enCrlf)).toEqual(image(enLf));
   });
 
-  // `21 - Psychologie.md:45-48` : le folio coupe la phrase mi-mot (« … comme les » / « « ostlanders » … »).
-  it('recollage : Préjugé (Cible) rend un paragraphe d\'un seul tenant', () => {
-    const sec = sectionOf('21', 'prejuge-cible');
+  it('recollage : une phrase coupée mi-mot par un folio rend un paragraphe d\'un seul tenant', () => {
+    const sec = sectionOf('psy', 'mefiance-cible');
     expect(sec.blocks.length).toBe(2);
-    expect(sec.blocks[0].md).toMatch(/comme les « ostlanders », les « elfes »/);
-    // `21 - Psychologie.md:45` : premier morceau du bloc recollé.
-    expect(sec.blocks[0].line).toBe(45);
+    expect(sec.blocks[0].md).toMatch(/que ce soit les « bateliers », les « colporteurs »/);
+    // Premier morceau du bloc recollé.
+    expect(sec.blocks[0].line).toBe(ligneDe('psy', 'défiance tenace'));
   });
 
-  // `01 - Chapitre 1 - On recherche - aventuriers courageux.md:185-186` : le segment s'ouvre sur une
-  // ligne réduite à un marqueur de folio, le texte commence à la suivante.
+  // Le segment s'ouvre sur une ligne réduite à un marqueur de folio, le texte commence à la suivante.
   it('line : un segment ouvert par un marqueur de folio seul pointe la ligne du texte', () => {
-    const bloc = chapitreDe(EDO, '01').sections.flatMap((s) => s.blocks)
-      .find((b) => b.md.includes("tranquille. Celle-ci s'exécutera docilement"));
-    expect(bloc?.line).toBe(186);
+    const bloc = chapitreDe('psy').sections.flatMap((s) => s.blocks).find((b) => b.md.startsWith('paisible.'));
+    expect(bloc?.line).toBe(ligneDe('psy', 'paisible.'));
+    expect(ligneDe('psy', A(192))).toBe(ligneDe('psy', 'paisible.') - 1);
   });
 
   // `line` est la ligne du fichier où commence `md`, sur tout le corpus extrait.
-  it('line : chaque bloc de chaque chapitre extrait pointe la ligne où commence son texte, en ordre croissant', () => {
-    const ecarts: string[] = [];
-    let blocsVus = 0;
-    for (const { bookId, graphie } of chapitresDuCorpus()) {
-      const lignes = readFileSync(cheminChapitre(bookId, graphie), 'utf8').replace(/\r\n|\r/g, '\n').split('\n');
+  it('line : chaque bloc de chaque chapitre du corpus pointe la ligne où commence son texte, en ordre croissant', () => {
+    expect(violationsDuCorpus(({ texte: md, parse }) => {
+      const lignes = md.split('\n');
       const texte = (n: number) => stripSpans(lignes[n - 1] ?? '').trim();
+      const ecarts: string[] = [];
       let avant = 0;
-      for (const s of chapitreDe(bookId, graphie).sections) {
+      for (const s of parse.sections) {
         for (const b of s.blocks) {
-          blocsVus++;
-          const ou = `${bookId} ch.${graphie}:${b.line}`;
           const ouverture = texte(b.line);
-          if (!ouverture || !b.md.split('\n')[0].startsWith(ouverture)) ecarts.push(`${ou} : n'ouvre pas le texte`);
+          if (!ouverture || !b.md.split('\n')[0].startsWith(ouverture)) ecarts.push(`l.${b.line} : n'ouvre pas le texte`);
           const heading = s.level > 0 && b.line - 1 === s.line;
-          if (b.line > 1 && !heading && texte(b.line - 1)) ecarts.push(`${ou} : la ligne précédente porte du texte`);
-          if (b.line <= avant) ecarts.push(`${ou} : non croissant (précédent ${avant})`);
+          if (b.line > 1 && !heading && texte(b.line - 1)) ecarts.push(`l.${b.line} : la ligne précédente porte du texte`);
+          if (b.line <= avant) ecarts.push(`l.${b.line} : non croissant (précédent ${avant})`);
           avant = b.line;
         }
       }
-    }
-    expect(blocsVus, 'le corpus doit porter des blocs').toBeGreaterThan(30000);
-    expect(ecarts.slice(0, 20), `${ecarts.length} écart(s)`).toEqual([]);
+      return ecarts;
+    })).toEqual([]);
   });
 
-  // `05 - Humains (Reiklanders).md:438-441` : le bloc précédent finit par `…protéger une autre.*` (ponctuation
-  // masquée sous l'emphase) et le suivant OUVRE sur `**Exemple :**` — deux paragraphes logiques.
+  // Le bloc précédent finit sur une ponctuation masquée sous l'emphase et le suivant
+  // OUVRE sur `**Exemple :**`, après un saut de folio — deux paragraphes logiques.
   it('D1 : pas de recollage quand la ponctuation finale est sous l\'emphase et que le suivant ouvre sur `**`', () => {
-    const sec = sectionOf('05', 'choisir-la-motivation');
-    const clotilda = sec.blocks.findIndex((b) => b.md.includes('Clotilda'));
-    expect(clotilda).toBeGreaterThanOrEqual(0);
-    expect(sec.blocks[clotilda].md.endsWith('protéger une autre.*')).toBe(true);
-    expect(sec.blocks[clotilda].md.includes('Ebba')).toBe(false);
-    expect(sec.blocks[clotilda + 1].md.startsWith('**Exemple :** *Ebba')).toBe(true);
+    const sec = sectionOf('choix', 'serment');
+    const passeur = sec.blocks.findIndex((b) => b.md.includes('passeur'));
+    expect(passeur).toBeGreaterThanOrEqual(0);
+    expect(sec.blocks[passeur].md.endsWith('qu’il lui en coûte.*')).toBe(true);
+    expect(sec.blocks[passeur].md.includes('batelière')).toBe(false);
+    expect(sec.blocks[passeur + 1].md.startsWith('**Exemple :** *Une batelière')).toBe(true);
   });
 
-  // `09 - Competences.md:26-30` : discrimine la SEULE règle de ponctuation sous habillage — le bloc
-  // suivant est de la prose nue, seul un `…l'Agilité.*` vu comme terminé empêche la soudure.
+  // Discrimine la SEULE règle de ponctuation sous habillage — le bloc suivant, après un
+  // saut de folio, est de la prose nue : seul un `….*` vu comme terminé empêche la soudure.
   it('D1 : ponctuation terminale sous emphase — coupe même quand le suivant est de la prose nue', () => {
-    const sec = sectionOf('09', 'competences-de-base-et-avancees');
-    const sigrid = sec.blocks.findIndex((b) => b.md.includes('Sigrid'));
-    expect(sec.blocks[sigrid].md.endsWith("l'Agilité.*")).toBe(true);
-    expect(sec.blocks[sigrid + 1].md.startsWith('Les Compétences Avancées')).toBe(true);
+    const sec = sectionOf('choix', 'lames-et-esquives');
+    const recrue = sec.blocks.findIndex((b) => b.md.includes('recrue'));
+    expect(sec.blocks[recrue].md.endsWith('donc de l’Agilité.*')).toBe(true);
+    expect(sec.blocks[recrue + 1].md.startsWith('Les savoir-faire rares')).toBe(true);
   });
 
-  // `08 - Statut.md:262-265` : discrimine la SEULE règle d'ouverture — le bloc précédent
-  // (« **Possessions :** … vêtement de qualité ») ne finit sur AUCUNE ponctuation.
+  // Discrimine la SEULE règle d'ouverture — le bloc précédent ne finit sur AUCUNE
+  // ponctuation, le suivant ouvre sur une emphase après un saut de folio.
   it('D1 : un bloc suivant ouvert par une emphase reste un paragraphe distinct', () => {
-    const sec = sectionOf('08', 'maitre-de-guilde-or-1');
-    const poss = sec.blocks.findIndex((b) => b.md.startsWith('**Possessions :**'));
-    expect(poss).toBeGreaterThanOrEqual(0);
-    expect(/[.!?»”:;]$/.test(sec.blocks[poss].md)).toBe(false);
-    expect(sec.blocks[poss + 1].md.startsWith('*Ambitieux et socialement mobile')).toBe(true);
+    const sec = sectionOf('choix', 'doyen-des-tanneurs');
+    const biens = sec.blocks.findIndex((b) => b.md.startsWith('**Biens :**'));
+    expect(biens).toBeGreaterThanOrEqual(0);
+    expect(/[.!?»”:;]$/.test(sec.blocks[biens].md)).toBe(false);
+    expect(sec.blocks[biens + 1].md.startsWith('*Respecté et prospère')).toBe(true);
   });
 
-  // `19 - Corruption.md:140` : le marqueur `data-folio="185"` ouvre la section, aucun span n'est
-  // INTERNE aux blocs de la table qui suit — sans folio courant, l'adresse rendrait `folios: []`.
+  // Le marqueur `data-folio="185"` ouvre la section, aucun span n'est INTERNE au bloc
+  // de la table qui suit — sans folio courant, l'adresse rendrait `folios: []`.
   it('B : folio courant — une adresse sans span interne rend tout de même son folio', () => {
-    const sec = sectionOf('19', 'tableau-de-corruption-mentale');
+    const sec = sectionOf('corruption', 'tableau-d-alterations-mentales');
     const last = sec.blocks.length - 1;
     expect(sec.blocks[last].folios).toEqual([]);
-    const res = blocs('19', 'tableau-de-corruption-mentale', last, last);
+    const res = blocs('corruption', 'tableau-d-alterations-mentales', last, last);
     expect((res as Resolu).folios).toEqual([185]);
   });
 
   it('B : le folio courant roule d\'une section à l\'autre du chapitre', () => {
-    const terreur = sectionOf('21', 'terreur-indice');
-    expect(terreur.folio).toBe(191);
-    expect((blocs('21', 'terreur-indice', 0, 0) as Resolu).folios).toEqual([191]);
+    const effroi = sectionOf('psy', 'effroi-indice');
+    expect(effroi.folio).toBe(191);
+    expect((blocs('psy', 'effroi-indice', 0, 0) as Resolu).folios).toEqual([191]);
   });
 
-  // `05 - Humains (Reiklanders).md:13` et `05 - Humains (Reiklanders).md:99` : « Sur les nains… » ×4, `secOcc` seul les distingue.
+  // Un même titre revient, `secOcc` seul distingue ses sections.
   it('titres dupliqués : occ=2 résout une section différente d\'occ=1', () => {
-    const s1 = sectionOf('05', 'sur-les-nains', 1);
-    const s2 = sectionOf('05', 'sur-les-nains', 2);
-    expect([s1.line, s2.line]).toEqual([13, 99]);
-    const r1 = blocs('05', 'sur-les-nains', 0, 0, { secOcc: 1 }) as Resolu;
-    const r2 = blocs('05', 'sur-les-nains', 0, 0, { secOcc: 2 }) as Resolu;
-    expect(r1.md).toMatch(/^« \*Ce sont nos alliés/);
-    expect(r2.md).toMatch(/^\*« Ma tante Bessie/);
+    const s1 = sectionOf('choix', 'sur-les-elfes', 1);
+    const s2 = sectionOf('choix', 'sur-les-elfes', 2);
+    expect([s1.line, s2.line]).toEqual([ligneDe('choix', '### Sur les elfes', 1), ligneDe('choix', '### Sur les elfes', 2)]);
+    const r1 = blocs('choix', 'sur-les-elfes', 0, 0, { secOcc: 1 }) as Resolu;
+    const r2 = blocs('choix', 'sur-les-elfes', 0, 0, { secOcc: 2 }) as Resolu;
+    expect(r1.md).toMatch(/^« \*Ils parlent peu/);
+    expect(r2.md).toMatch(/^\*« Mon oncle/);
   });
 });
 
 describe('ancre de page VIDE (`ancreVide`) — ni folio roulant, ni `folios` (CRB)', () => {
   it('`foliosRoulants` : une ancre vaut pour la ligne dont elle précède le texte, posée après du texte pour la suivante ; vide, pour aucune', () => {
-    const A = (n: number) => `<span id="page-${n - 1}-0" data-folio="${n}"></span>`;
     expect(foliosRoulants(['avant', `${A(10)}Texte`, `suite ${A(11)}fin`, 'après', `${A(12)}`, 'douze', `  ${A(13)}${A(14)}Page 14`, `# ${A(15)}Titre`, 'quinze', `${A(16)}`, `${A(17)}dix-sept`, `x ${A(18)}`])).toEqual([null, 10, 10, 11, 12, 12, 14, 14, 15, 15, 17, 17]);
   });
   it('folio de SECTION : celui qui court au bout de la ligne du titre — ancre en tête de la ligne SUIVANTE exclue, ancre de la ligne du titre comprise', () => {
-    const A = (n: number) => `<span id="page-${n - 1}-0" data-folio="${n}"></span>`;
     const { sections } = parseChapitre([`${A(1)}Avant`, '', '# **Titre**', `${A(2)}Suite`, '', `## ${A(3)}**Trois**`, '', 'Corps'].join('\n'));
     expect(sections.map((s) => [s.title, s.folio, s.blocks.map((b) => b.folio)])).toEqual([['', null, [1]], ['Titre', 1, [2]], ['Trois', 3, [3]]]);
   });
-  it('`foliosRoulants` sur le CRB réel : 004 l.75 → 10 ; titre `# <ancres 12-14>` l.109 → 11, l.110 → 14 ; ancre vide en fin de ligne : 032 l.137 → 159, 122 l.89 → 377', () => {
-    const lignes = (ch: string) => readFileSync(cheminChapitre('core-rulebook-5e', ch), 'utf8').replace(/\r\n|\r/g, '\n').split('\n');
-    const l004 = foliosRoulants(lignes('004'));
-    expect([l004[74], l004[108], l004[109], foliosRoulants(lignes('032'))[136], foliosRoulants(lignes('122'))[88]]).toEqual([10, 11, 14, 159, 377]);
+  it('`foliosRoulants` : ancres vides enchaînées → 10 ; titre `# <ancres 12-14>` → 11, ligne suivante → 14 ; ancre vide en fin de ligne → 159, 377', () => {
+    const roulants = (nom: Forge) => foliosRoulants([...FORGES[nom]]);
+    const titre = ligneDe('ancres', 'Nos voisins');
+    expect([
+      roulants('ancres')[ligneDe('ancres', 'Les pensées') - 1], roulants('ancres')[titre - 1], roulants('ancres')[titre],
+      roulants('finDeTable')[ligneDe('finDeTable', A(160)) - 1], roulants('finDeBloc')[ligneDe('finDeBloc', A(378)) - 1],
+    ]).toEqual([10, 11, 14, 159, 377]);
   });
-  const blocDe = (ch: string, trouve: (md: string) => boolean) =>
-    chapitreDe('core-rulebook-5e', ch).sections.flatMap((s) => s.blocks).find((b) => trouve(b.md))!;
-  it('004 l.75 : ancres vides 8 et 9 enchaînées devant l’ancre à texte 10 → folio 10, folios [10]', () => {
-    const b = blocDe('004', (md) => md.startsWith('Being the thoughts'));
-    expect([b.line, b.folio, b.folios]).toEqual([75, 10, [10]]);
+  const blocDe = (nom: Forge, trouve: (md: string) => boolean) =>
+    chapitreDe(nom).sections.flatMap((s) => s.blocks).find((b) => trouve(b.md))!;
+  it('ancres vides 8 et 9 enchaînées devant l’ancre à texte 10 → folio 10, folios [10]', () => {
+    const b = blocDe('ancres', (md) => md.startsWith('Les pensées'));
+    expect([b.line, b.folio, b.folios]).toEqual([ligneDe('ancres', 'Les pensées'), 10, [10]]);
   });
-  it('032 : ancre vide 160 en fin de la dernière ligne du fichier → folios []', () => {
-    expect(blocDe('032', (md) => md.includes('OBSTACLE TABLE')).folios).toEqual([]);
+  it('ancre vide 160 en fin de la dernière ligne du fichier, sur une rangée de table → folios []', () => {
+    expect(blocDe('finDeTable', (md) => md.includes('Un pont effondré')).folios).toEqual([]);
   });
-  it('122 : ancre vide 378 en fin de fichier → folios [377]', () => {
-    expect(blocDe('122', (md) => md.includes('WEALTH')).folios).toEqual([377]);
+  it('ancre vide 378 en fin de fichier, dans un bloc qui porte l’ancre de sa page → folios [377]', () => {
+    expect(blocDe('finDeBloc', (md) => md.includes('BOURSE')).folios).toEqual([377]);
   });
 });
 
 describe('resoudreFragment — cellules, empreinte, bornes', () => {
   it('C : adresse de cellule — clé de ligne × en-tête de colonne', () => {
     const res = cellule() as Resolu;
-    expect(res.md).toBe('+1 Mouvement');
+    expect(res.md).toBe('+1 Agilité');
     expect(res.folios).toEqual([184]);
   });
 
   it('C : la clé de ligne se cherche dans TOUTES les colonnes', () => {
-    expect((cellule({ row: '01–05', col: 'Description' }) as Resolu).md).toBe("Pattes d'animaux");
+    expect((cellule({ row: '01–05', col: 'Description' }) as Resolu).md).toBe('Sabots fendus');
   });
 
   it('C : erreurs structurées — ligne introuvable, colonne inconnue', () => {
-    expect((cellule({ row: 'Pattes de chaise' }) as { error: string }).error).toBe('ligne-introuvable');
+    expect((cellule({ row: 'Sabots de bois' }) as { error: string }).error).toBe('ligne-introuvable');
     expect((cellule({ col: 'Conséquence' }) as { error: string }).error).toBe('colonne-inconnue');
   });
 
   it('C : `findCells` retrouve la cellule dans le chapitre, une seule fois', () => {
-    const hits = findCells(chapitreDe(LDB, '19'), normText('+1 Mouvement'));
+    const hits = findCells(chapitreDe('corruption'), normText('+1 Agilité'));
     expect(hits.length).toBe(1);
-    expect(hits[0].sec).toBe('tableau-de-corruption-physique');
+    expect(hits[0].sec).toBe('tableau-d-alterations-physiques');
   });
 
   it('D : empreinte — une adresse juste passe, une adresse falsifiée est refusée', () => {
-    const ok = blocs('21', 'prejuge-cible', 0, 1);
+    const ok = blocs('psy', 'mefiance-cible', 0, 1);
     expect(estErreur(ok)).toBe(false);
-    const ko = blocs('21', 'prejuge-cible', 0, 1, { sum: '0000000000000000' });
+    const ko = blocs('psy', 'mefiance-cible', 0, 1, { sum: '0000000000000000' });
     expect((ko as { error: string }).error).toBe('empreinte-divergente');
     expect((ko as { detail: string }).detail).toMatch(/texte résolu=/);
   });
@@ -258,21 +537,21 @@ describe('resoudreFragment — cellules, empreinte, bornes', () => {
   });
 
   it('bornes hors limites, fin avant départ et section inconnue', () => {
-    const sec = sectionOf('21', 'prejuge-cible');
+    const sec = sectionOf('psy', 'mefiance-cible');
     const err = (r: unknown) => (r as { error: string }).error;
-    expect(err(blocs('21', 'prejuge-cible', 0, sec.blocks.length))).toBe('bornes-hors-limites');
-    expect(err(blocs('21', 'prejuge-cible', -1, 0))).toBe('bornes-hors-limites');
-    expect(err(blocs('21', 'prejuge-cible', 1, 0))).toBe('fin-avant-depart');
-    expect(err(blocs('21', 'prejuge-cible', 0, 1.5))).toBe('bornes-hors-limites');
-    expect(err(blocs('21', 'section-qui-nexiste-pas', 0, 0))).toBe('section-inconnue');
+    expect(err(blocs('psy', 'mefiance-cible', 0, sec.blocks.length))).toBe('bornes-hors-limites');
+    expect(err(blocs('psy', 'mefiance-cible', -1, 0))).toBe('bornes-hors-limites');
+    expect(err(blocs('psy', 'mefiance-cible', 1, 0))).toBe('fin-avant-depart');
+    expect(err(blocs('psy', 'mefiance-cible', 0, 1.5))).toBe('bornes-hors-limites');
+    expect(err(blocs('psy', 'section-qui-nexiste-pas', 0, 0))).toBe('section-inconnue');
   });
 });
 
 describe('filDuChapitre — mémo par identité', () => {
   it('le mémo du fil tient par IDENTITÉ de chapitre', () => {
-    const chapitre = chapitreDe(LDB, '21');
+    const chapitre = chapitreDe('psy');
     expect(filDuChapitre(chapitre)).toBe(filDuChapitre(chapitre));
-    const jumeau = parseChapitre(readFileSync(cheminChapitre(LDB, '21'), 'utf8').replace(/\r\n|\r/g, '\n'));
+    const jumeau = parseChapitre(texteDe('psy'));
     expect(filDuChapitre(jumeau)).not.toBe(filDuChapitre(chapitre));
     expect(filDuChapitre(jumeau)).toEqual(filDuChapitre(chapitre));
   });
@@ -337,7 +616,8 @@ describe('numéro de chapitre — un ENTIER, une graphie à la largeur de son LI
 
 describe('sumOf — empreinte 64 bits', () => {
   it('rend 16 hex dont les deux moitiés DIFFÈRENT (deux sels distincts)', () => {
-    const sec = sectionOf('21', 'peur-indice');
+    const sec = sectionOf('psy', 'effroi-indice');
+    expect(sec.blocks.length).toBe(2);
     for (const b of sec.blocks) {
       const s = sumOf(b.md);
       expect(s).toMatch(/^[0-9a-f]{16}$/);
@@ -345,68 +625,60 @@ describe('sumOf — empreinte 64 bits', () => {
     }
   });
 
-  it('aucune COLLISION sur les blocs des 16 livres extraits', () => {
+  it('aucune COLLISION sur les blocs du corpus', () => {
     const parSum = new Map<string, string>();
-    let blocsVus = 0;
-    let collisions = 0;
-    for (const { bookId, graphie } of chapitresDuCorpus()) {
-      for (const b of filDuChapitre(chapitreDe(bookId, graphie))) {
-        if (b.kind !== 'bloc' || !b.norm) continue;
-        blocsVus++;
-        const vu = parSum.get(sumOf(b.md));
-        if (vu === undefined) parSum.set(sumOf(b.md), b.norm);
-        else if (vu !== b.norm) collisions++;
-      }
-    }
-    console.log(`empreintes : ${blocsVus} blocs, ${parSum.size} empreintes, ${collisions} collisions`);
-    expect(blocsVus).toBeGreaterThan(20_000);
-    expect(collisions).toBe(0);
+    expect(violationsDuCorpus(({ parse }) => filDuChapitre(parse).flatMap((b) => {
+      if (b.kind !== 'bloc' || !b.norm) return [];
+      const sum = sumOf(b.md);
+      const vu = parSum.get(sum);
+      if (vu === undefined) parSum.set(sum, b.norm);
+      return vu === undefined || vu === b.norm ? [] : [`collision ${sum}`];
+    }))).toEqual([]);
   });
 });
 
 describe('resoudreAdresse — montage de fragments', () => {
-  const chapitre21 = () => chapitreDe(LDB, '21');
-  const fragment21 = (sec: string, b0: number, b1: number) =>
-    estampille<FragmentBlocs>(chapitre21(), { kind: 'blocs', sec, secOcc: 1, b0, b1 });
+  const chapitrePsy = () => chapitreDe('psy');
+  const fragmentPsy = (sec: string, b0: number, b1: number) =>
+    estampille<FragmentBlocs>(chapitrePsy(), { kind: 'blocs', sec, secOcc: 1, b0, b1 });
 
   it('monte 2 fragments d\'un même chapitre, textes joints et folios en union', () => {
     const ref = {
-      book: LDB, ch: '21',
+      book: LDB, ch: '99',
       // Dans l'ordre inverse du livre : à l'endroit, ces deux blocs s'écrivent en UN fragment
       // (`fragments-contigus`).
-      parts: [fragment21('peur-indice', 1, 1), fragment21('peur-indice', 0, 0)],
+      parts: [fragmentPsy('effroi-indice', 1, 1), fragmentPsy('effroi-indice', 0, 0)],
     };
-    const res = resoudreAdresse(chapitre21(), ref);
+    const res = resoudreAdresse(chapitrePsy(), ref);
     expect(estErreur(res)).toBe(false);
-    const sec = sectionOf('21', 'peur-indice');
+    const sec = sectionOf('psy', 'effroi-indice');
     expect((res as Resolu).md).toBe(`${sec.blocks[1].md}\n\n${sec.blocks[0].md}`);
   });
 
   it('refuse un montage de 4 fragments (plafond 3)', () => {
-    const p = [fragment21('peur-indice', 0, 0), fragment21('peur-indice', 1, 1)];
-    const res = resoudreAdresse(chapitre21(), { book: LDB, ch: '21', parts: [...p, ...p] });
+    const p = [fragmentPsy('effroi-indice', 0, 0), fragmentPsy('effroi-indice', 1, 1)];
+    const res = resoudreAdresse(chapitrePsy(), { book: LDB, ch: '99', parts: [...p, ...p] });
     expect((res as { error: string }).error).toBe('montage-hors-plafond');
   });
 
-  // `21 - Psychologie.md` : « – Lieselotte Aderhold, Aventurière » fait 34 caractères normalisés.
+  // Une signature de citation, trop courte pour discriminer.
   it('refuse un fragment de montage trop court pour être discriminant', () => {
-    const court = sectionOf('21', 'entre-deux-aventures').blocks[1];
+    const court = sectionOf('psy', 'entre-deux-voyages').blocks[1];
     expect(normText(court.md).length).toBeLessThan(40);
-    const res = resoudreAdresse(chapitre21(), {
-      book: LDB, ch: '21',
-      parts: [fragment21('peur-indice', 0, 0), fragment21('entre-deux-aventures', 1, 1)],
+    const res = resoudreAdresse(chapitrePsy(), {
+      book: LDB, ch: '99',
+      parts: [fragmentPsy('effroi-indice', 0, 0), fragmentPsy('entre-deux-voyages', 1, 1)],
     });
     expect((res as { error: string }).error).toBe('fragment-trop-court');
   });
 
-  // `10 - Talents.md` : « **Tests :** Corps à corps quand vous vous défendez » est le bloc 1 de
-  // Renversement ET de Riposte — deux places pour un même texte.
+  // Un même bloc `**Tests :** …` vit dans deux sections — deux places pour un même texte.
   it('refuse un fragment de montage dupliqué ailleurs dans le chapitre', () => {
-    const chapitre = chapitreDe(LDB, '10');
+    const chapitre = chapitreDe('talents');
     const frag = (sec: string, b0: number) =>
       estampille<FragmentBlocs>(chapitre, { kind: 'blocs', sec, secOcc: 1, b0, b1: b0 });
     const res = resoudreAdresse(chapitre, {
-      book: LDB, ch: '10', parts: [frag('renversement', 1), frag('riposte', 0)],
+      book: LDB, ch: '99', parts: [frag('bousculade', 1), frag('contre', 1)],
     });
     expect((res as { error: string }).error).toBe('fragment-ambigu');
     expect((res as { detail: string }).detail).toMatch(/2 fois/);
@@ -415,8 +687,8 @@ describe('resoudreAdresse — montage de fragments', () => {
 
 describe('couvertureDe — ce qu’un fragment CITE DÉJÀ (prédicat unique du chevauchement)', () => {
   // Une CELLULE couvre le bloc de SA table. Une section à DEUX tables est le cas qui distingue le
-  // prédicat juste d'une recherche de lignes à travers la section ; banc réel à tables titrées :
-  // CRB 070 (`FragmentCellule.table`, plus bas).
+  // prédicat juste d'une recherche de lignes à travers la section ; banc à tables titrées : la forge
+  // `rates` (`FragmentCellule.table`, plus bas).
   const CHAPITRE = parseChapitre([
     '### Blessures',
     '',
@@ -478,16 +750,16 @@ describe('chargement SOUS NODE NU', () => {
  * BANDEAU comme une rangée devant les en-têtes. `parseTable` l'absorbe SOUS GARDE.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-/** Première table d'un chapitre dont le markdown porte `motif`. */
-function tableAvec(bookId: string, ch: string, motif: string): TableParse {
-  for (const s of chapitreDe(bookId, ch).sections) {
+/** Première table d'un chapitre forgé dont le markdown porte `motif`. */
+function tableAvec(nom: Forge, motif: string): TableParse {
+  for (const s of chapitreDe(nom).sections) {
     for (const b of s.blocks) {
       if (!b.md.includes(motif)) continue;
       const t = parseTable(b.md);
       if (t) return t;
     }
   }
-  throw new Error(`aucun bloc-table portant ${JSON.stringify(motif)} dans ${bookId} ch.${ch}`);
+  throw new Error(`aucun bloc-table portant ${JSON.stringify(motif)} dans le chapitre forgé ${nom}`);
 }
 
 /** Lecture d'AVANT l'absorption : la bannière passée en MINUSCULES, que la garde refuse alors — le
@@ -527,75 +799,61 @@ function pctAdressable(chapitre: ChapitreParse): number {
 }
 
 describe('parseTable — la bannière de table, absorbée SOUS GARDE', () => {
-  it('`15 - Deplacement.md:18` : le bandeau `TABLEAU DES MOUVEMENTS` est absorbé, les en-têtes RÉELS remontent', () => {
-    const t = tableAvec(LDB, '15', 'TABLEAU DES MOUVEMENTS');
-    expect(t.titre).toBe('TABLEAU DES MOUVEMENTS');
-    expect(t.headers).toEqual(['Mouvement', 'Marche (mètres)', 'Course (mètres)']);
-    expect(t.rows[0]).toEqual(['0', '0', '0']);
+  it('un bandeau en MAJUSCULES, suivi de son propre séparateur, est absorbé, les en-têtes RÉELS remontent', () => {
+    const t = tableAvec('allures', 'TABLEAU DES ALLURES');
+    expect(t.titre).toBe('TABLEAU DES ALLURES');
+    expect(t.headers).toEqual(['Allure', 'Pas (mètres)', 'Galop (mètres)']);
+    expect(t.rows[0]).toEqual(['Lente', '2', '4']);
     expect(t.banniereRefusee).toBeUndefined();
   });
 
-  it('`MDG 16 - Bestiaire.md:606` : un FOLIO capté en rangée n’est pas un titre — rien n’est sauté', () => {
-    const t = tableAvec('mer-des-griffes', '16', '| 159 |');
+  it('un FOLIO capté en rangée n’est pas un titre — rien n’est sauté', () => {
+    const t = tableAvec('bannieres', '| 217 |');
     expect(t.titre).toBeUndefined();
-    expect(t.banniereRefusee).toBe('159');
-    expect(t.headers).toContain('159');
+    expect(t.banniereRefusee).toBe('217');
+    expect(t.headers).toContain('217');
   });
 
-  it('`AA 13 … :103` : le séparateur d’index `A` (une seule lettre) n’est pas un titre', () => {
-    const t = tableAvec('aux-armes', '13', 'Actions de la monture');
+  it('le séparateur d’index `A` (une seule lettre) n’est pas un titre', () => {
+    const t = tableAvec('bannieres', 'Allures de la monture');
     expect(t.titre).toBeUndefined();
     expect(t.banniereRefusee).toBe('A');
     expect(t.headers[0]).toBe('A');
   });
 
-  it('`AA 10 … :337` : `| Effet | |` est l’en-tête RÉEL d’une table à UNE colonne — jamais sauté', () => {
-    const t = tableAvec('aux-armes', '10', 'Le Personnage pique un sprint');
+  it('`| Effet | |` est l’en-tête RÉEL d’une table à UNE colonne — jamais sauté', () => {
+    const t = tableAvec('bannieres', 'Le cavalier lance sa monture');
     expect(t.titre).toBeUndefined();
     expect(t.banniereRefusee).toBe('Effet');
     expect(t.headers[0]).toBe('Effet');
-    expect(t.rows[0][0]).toContain('pique un sprint');
+    expect(t.rows[0][0]).toContain('lance sa monture');
   });
 
-  it('`46 - Les regles magiques.md:34` : un bandeau devant une table SANS en-têtes n’est pas absorbé', () => {
+  it('un bandeau devant une table SANS en-têtes n’est pas absorbé', () => {
     // La bannière est en MAJUSCULES et la table a des rangées : les deux premiers volets de la garde
     // l'absorberaient. Le troisième la refuse, parce que la ligne suivante est une DONNÉE (fourchette
     // d100) et non des en-têtes — l'absorber promouvrait `01-05` en en-tête et volerait une rangée.
-    const t = tableAvec(LDB, '46', 'TABLEAU DES INCANTATIONS IMPARFAITES MINEURES');
+    const t = tableAvec('bannieres', 'TABLEAU DES MALADRESSES MINEURES');
     expect(t.titre).toBeUndefined();
-    expect(t.banniereRefusee).toBe('TABLEAU DES INCANTATIONS IMPARFAITES MINEURES');
+    expect(t.banniereRefusee).toBe('TABLEAU DES MALADRESSES MINEURES');
     expect(t.rows[0][0]).toBe('01-05');
     expect(t.headers[0]).toBe('');
   });
 
   it('tout titre absorbé du corpus a au moins 3 lettres (bandeaux de statbloc CAT, FOX, OWL : ADE3 67)', () => {
     const lettres = (s: string) => [...s].filter((c) => /\p{L}/u.test(c)).length;
-    const titres = new Set<string>();
-    for (const { bookId, graphie } of chapitresDuCorpus()) {
-      for (const b of filDuChapitre(chapitreDe(bookId, graphie))) {
-        const titre = b.kind === 'bloc' ? parseTable(b.md)?.titre : undefined;
-        if (titre != null) titres.add(titre);
-      }
-    }
-    expect(titres.size, 'aucun titre absorbé lu : le corpus n’est pas parcouru').toBeGreaterThan(0);
-    const tropCourts = [...titres].filter((t) => lettres(t) < 3).sort();
-    expect(tropCourts, 'titres absorbés de moins de 3 lettres').toEqual([]);
+    expect(violationsDuCorpus(({ parse }) => parse.sections.flatMap((s) => s.blocks
+      .filter((b) => { const titre = parseTable(b.md)?.titre; return titre != null && lettres(titre) < 3; })
+      .map((b) => `${s.slug}#${s.occ} l.${b.line} : titre absorbé de moins de 3 lettres`)))).toEqual([]);
   });
 
   it('CONTRAT POSITIF : l’absorption rend adressables des cellules qui ne l’étaient pas', () => {
-    // Chiffres MESURÉS sur l'arbre (#1384 B1 ; chapitre 61 : #1887 lot 6a), jamais un « ≥ 90 % »
-    // complaisant : les deux lectures du même chapitre sont imprimées, et toutes deux épinglées.
-    for (const m of [
-      { ch: '15', fichier: '15 - Deplacement.md', avant: 28, apres: 64 },
-      { ch: '61', fichier: '61 - Encombrement.md', avant: 72, apres: 100 },
-    ]) {
-      const chapitre = chapitreDe(LDB, m.ch);
-      const avant = pctAdressable(sansAbsorption(chapitre));
-      const apres = pctAdressable(chapitre);
-      console.log(`BANNIÈRE — ${m.fichier} : ${avant} % → ${apres} % des cellules de donnée adressables`);
-      expect(avant, `${m.fichier} : lecture d’AVANT l’absorption`).toBe(m.avant);
-      expect(apres, `${m.fichier} : lecture COURANTE`).toBe(m.apres);
-    }
+    // #1384 B1 ; #1887 lot 6a : la table forgée à bannière, à clés de ligne uniques.
+    // Avant : les en-têtes réels tombent en rangée, les colonnes 1 et 3 n'ont pour en-tête qu'une case
+    // vide — seules les 4 cases de la colonne 2 s'adressent, sur 12 (33 %). Après : les 9 cases (100 %).
+    const chapitre = chapitreDe('allures');
+    expect(pctAdressable(sansAbsorption(chapitre)), 'lecture d’AVANT l’absorption').toBe(33);
+    expect(pctAdressable(chapitre), 'lecture COURANTE').toBe(100);
   });
 });
 
@@ -619,29 +877,24 @@ describe('estSeparateur — la ligne délimiteuse de table, prédicat UNIQUE (#1
   });
 });
 
-/* Rangée de table ouverte par une ancre de page, SITE RÉEL MCLB `10 - ANNEXE III.md:126`
- * (`<span id="page-160-0" data-folio="158"></span>|`), première ligne de la table d'index de la section
- * « Le rôle de la Couronne Rouge » (#5362). */
+/* Rangée de table ouverte par une ancre de page (#5362) : chapitre forgé `ancreDeTable`. */
 describe('estLigneDeTable — la ligne de table, prédicat UNIQUE (#5362)', () => {
   it('une rangée ouverte par une ancre de page est une ligne de table, au brut comme au bloc', () => {
-    const brute = readFileSync(cheminChapitre('middenheim', '10'), 'utf8').replace(/\r\n|\r/g, '\n').split('\n')[125];
+    const ligne = ligneDe('ancreDeTable', A(158));
+    const brute = FORGES.ancreDeTable[ligne - 1];
     expect(brute.startsWith('<span id="page-')).toBe(true);
     expect(estLigneDeTable(brute)).toBe(true);
-    const section = chapitreDe('middenheim', '10').sections.find((s) => s.slug === 'le-role-de-la-couronne-rouge' && s.occ === 1)!;
-    expect(tablesOf(section).map((t) => t.block.line)).toContain(126);
+    const section = sectionOf('ancreDeTable', 'le-role-de-la-guilde');
+    expect(tablesOf(section).map((t) => t.block.line)).toContain(ligne);
   });
 });
 
-/* Le `<br>` de cellule (#1384 B2), sur le SITE RÉEL `07 - Carrieres.md:154`, section
- * « Coût des changements de Carrière et de Talent » : UNE seule table (donc aucune ambiguïté de clé),
- * et elle porte les deux formes à la fois — une CLÉ coupée (`Quitter une Carrière<br>Achevée`) et une
- * CELLULE non-clé coupée (`100 PX +100 PX par fois où<br>le Talent a déjà été pris`). Mesuré le
- * 2026-09-14 sur les 16 livres : 149 clés et 1267 cellules non-clé à `<br>` vivent dans une section à
- * une seule table — aucune fixture n'est nécessaire. */
-const SEC_BR = 'cout-des-changements-de-carriere-et-de-talent';
+/* Le `<br>` de cellule (#1384 B2) : UNE seule table dans sa section (donc aucune
+ * ambiguïté de clé), qui porte les deux formes à la fois — une CLÉ coupée et une CELLULE non-clé coupée. */
+const SEC_BR = 'cout-des-changements-de-metier-et-de-don';
 
 describe('`<br>` de cellule — saut de ligne IMPRIMÉ : absorbé à l’adressage, rendu en `\\n`', () => {
-  const chapitre = () => chapitreDe(LDB, '07');
+  const chapitre = () => chapitreDe('br');
   const frag = (row: string, col: string) =>
     resoudreFragment(
       chapitre(),
@@ -649,53 +902,57 @@ describe('`<br>` de cellule — saut de ligne IMPRIMÉ : absorbé à l’adressa
     );
 
   it('une CLÉ de ligne coupée par un `<br>` est adressable telle qu’elle se LIT', () => {
-    // L'adresse porte la clé IMPRIMÉE (« Quitter une Carrière Achevée »), jamais la balise d'extraction.
-    const res = frag('Quitter une Carrière Achevée', 'Coût en PX');
+    // L'adresse porte la clé IMPRIMÉE, jamais la balise d'extraction.
+    const res = frag('Abandonner un Métier Terminé', 'Coût en PX');
     expect(estErreur(res)).toBe(false);
-    expect((res as Resolu).md).toBe('100 PX');
+    expect((res as Resolu).md).toBe('80 PX');
     expect((res as Resolu).folios).toContain(49);
   });
 
   it('une CELLULE à `<br>` rend le SAUT qu’elle imprime, jamais la balise (règle 5)', () => {
-    const res = frag('+1 Augmentation de Talent', 'Coût en PX');
+    const res = frag('+1 Palier de Don', 'Coût en PX');
     expect(estErreur(res)).toBe(false);
-    expect((res as Resolu).md).toBe('100 PX +100 PX par fois où\nle Talent a déjà été pris');
+    expect((res as Resolu).md).toBe('80 PX +80 PX par fois où\nle Don a déjà été pris');
     expect((res as Resolu).md).not.toContain('<br>');
   });
 
   it('le md d’un fragment de BLOCS ne porte plus de `<br>` sur ses lignes de table (rendu GFM)', () => {
-    const res = blocs('07', SEC_BR, 0, 0);
+    const res = blocs('br', SEC_BR, 0, 0);
     expect(estErreur(res)).toBe(false);
     expect((res as Resolu).md).not.toContain('<br>');
-    expect((res as Resolu).md).toContain('Quitter une Carrière Achevée');
+    expect((res as Resolu).md).toContain('Abandonner un Métier Terminé');
   });
 
   it('ANGLE MORT DIT : `normText` (donc `sumOf`) est AVEUGLE au `<br>` — les deux formes ont la même empreinte', () => {
-    expect(normText('Quitter une Carrière<br>Achevée')).toBe(normText('Quitter une Carrière Achevée'));
+    expect(normText('Abandonner un Métier<br>Terminé')).toBe(normText('Abandonner un Métier Terminé'));
     expect(sumOf('| a<br>b |')).toBe(sumOf('| a b |'));
   });
 });
 
 describe('TITRE de table (#1739) — bannière absorbée, ou légende `**X**` du bloc qui précède', () => {
-  const CRB = 'core-rulebook-5e';
-  const section = (ch: string, slug: string) => chapitreDe(CRB, ch).sections.find((s) => s.slug === slug)!;
+  const section = (slug: string) => sectionOf('legendes', slug);
 
-  it('CRB 088 : la légende `**PACKS AND CONTAINERS**` titre sa table, et la prose qui suit reste dans SA section', () => {
-    const s = section('088', 'packs-and-containers');
-    expect(chapitreDe(CRB, '088').sections.filter((x) => x.slug === 'packs-and-containers')).toHaveLength(1);
-    expect(tablesOf(s).map((t) => [t.table.titre, t.cle])).toEqual([['PACKS AND CONTAINERS', 'packs and containers#1']]);
-    expect(s.blocks.some((b) => b.md.startsWith('**Backpack:**'))).toBe(true);
+  it('la légende `**X**` titre sa table, et la prose qui suit reste dans SA section', () => {
+    const s = section('sacs-et-coffres');
+    expect(chapitreDe('legendes').sections.filter((x) => x.slug === 'sacs-et-coffres')).toHaveLength(1);
+    expect(tablesOf(s).map((t) => [t.table.titre, t.cle])).toEqual([['SACS ET COFFRES', 'sacs et coffres#1']]);
+    expect(s.blocks.some((b) => b.md.startsWith('**Besace :**'))).toBe(true);
   });
 
-  it('CRB 036 : `**HIT LOCATIONS**` titre la table de la section « 2: Determine Hit Location »', () => {
-    const s = section('036', '2-determine-hit-location');
-    expect(tablesOf(s).map((t) => t.table.titre)).toEqual(['HIT LOCATIONS']);
+  it('la légende titre la table d’une section au titre numéroté', () => {
+    const s = section('2-choisir-la-zone');
+    expect(tablesOf(s).map((t) => t.table.titre)).toEqual(['ZONES TOUCHÉES']);
   });
 
-  it('CRB 040 : légende au-dessus d’une table à en-tête VIDE — aucune rangée perdue', () => {
-    const [t] = tablesOf(section('040', 'dosage'));
+  it('légende au-dessus d’une table à en-tête VIDE — aucune rangée perdue', () => {
+    const [t] = tablesOf(section('posologie'));
     expect([t.table.titre, t.table.headers, t.table.rows[0], t.table.banniereRefusee])
-      .toEqual(['CREATURE SIZE AND DOSAGE', ['', ''], ['Tiny', 'A single dose counts as 10 doses.'], undefined]);
+      .toEqual(['TAILLE ET POSOLOGIE', ['', ''], ['Minuscule', 'Une seule dose en vaut dix.'], undefined]);
+  });
+
+  it('les tables partagées entre appelants sont gelées en profondeur : lecture, en-têtes, rangées et chacune', () => {
+    const [{ table }] = tablesOf(section('posologie'));
+    expect([table, table.headers, table.rows, ...table.rows].every((x) => Object.isFrozen(x))).toBe(true);
   });
 
   it('un `**X**` suivi d’une ligne VIDE puis d’un paragraphe n’est pas une légende ; la bannière absorbée prime', () => {
@@ -704,39 +961,39 @@ describe('TITRE de table (#1739) — bannière absorbée, ou légende `**X**` du
   });
 
   // #1739 #1970 : hors CRB, la légende `**X**` au-dessus d'une table est lue comme son titre.
-  const titresDe = (livre: string, ch: string) => chapitreDe(livre, ch).sections.flatMap((s) => tablesOf(s)).map((t) => t.table.titre);
+  const titresDe = (slug: string) => tablesOf(section(slug)).map((t) => t.table.titre);
 
   it.each([
-    'Hexenstag - Jour du Nouvel An',
-    'Geheimnistag - Le Jour des Mystères',
-    "Mittherbst - Équinoxe d'automne",
-    "Mondstille - Solstice d'hiver",
-  ])('ennemi-dans-l-ombre ch.12 : « %s » est lu titre de la table qui suit', (titre) => {
-    expect(titresDe('ennemi-dans-l-ombre', '12')).toContain(titre);
+    'Jour du Gel - Veille de l’an',
+    'Jour des Brumes - Fête des ombres',
+    'Mi-Moisson - Équinoxe des granges',
+    'Longue Nuit - Solstice des neiges',
+  ])('la légende en casse mixte « %s » est lue titre de la table qui suit', (titre) => {
+    expect(titresDe('calendrier')).toContain(titre);
   });
 
-  it('aventures-a-ubersreik-1 ch.25 : « A » est lu titre de la table qui suit', () => {
-    expect(titresDe('aventures-a-ubersreik-1', '25')).toContain('A');
+  it('la légende d’une seule lettre « A » est lue titre de la table qui suit', () => {
+    expect(titresDe('index')).toEqual(['A']);
   });
 });
 
 describe('FragmentCellule.table (#1739) — une clé de ligne ambiguë entre tables se résout dans SA table', () => {
-  const chapitre = () => chapitreDe('core-rulebook-5e', '070');
+  const chapitre = () => chapitreDe('rates');
   const brouillon = (table?: string) =>
-    estampille<FragmentCellule>(chapitre(), { kind: 'cellule', sec: 'multiple-arcane-lores', secOcc: 1, row: '05 or less', col: 'Effect', ...(table ? { table } : {}) });
+    estampille<FragmentCellule>(chapitre(), { kind: 'cellule', sec: 'arcanes-multiples', secOcc: 1, row: '05 ou moins', col: 'Effet', ...(table ? { table } : {}) });
 
-  it('CRB 070 : « 05 or less » est dans les DEUX tables de miscast — sans `table`, ambiguë ; avec, résolue', () => {
+  it('une clé de ligne présente dans les DEUX tables titrées — sans `table`, ambiguë ; avec, résolue', () => {
     expect((resoudreFragment(chapitre(), brouillon()) as { error: string }).error).toBe('ligne-ambigue');
-    expect((resoudreFragment(chapitre(), brouillon('major miscast table#1')) as Resolu).md).toMatch(/^Jibbering/);
-    expect((resoudreFragment(chapitre(), brouillon('minor miscast table#1')) as Resolu).md).toMatch(/^Cloyed Tongue/);
+    expect((resoudreFragment(chapitre(), brouillon('table des grands ratés#1')) as Resolu).md).toMatch(/^Babil/);
+    expect((resoudreFragment(chapitre(), brouillon('table des petits ratés#1')) as Resolu).md).toMatch(/^Langue pâteuse/);
   });
 
   it('`cellRefFor` pose `table` QUAND la clé est ambiguë, et seulement alors', () => {
     const [hit] = findCells(chapitre(), normText(
-      'Jibbering: You gabble unintelligibly for 1d10 Rounds. During this time, you cannot communicate verbally or use the Language Skill, although you may otherwise act normally.'));
-    expect(cellRefFor(chapitre(), hit)).toMatchObject({ row: '05 or less', col: 'Effect', table: 'major miscast table#1' });
-    const [unique] = findCells(chapitreDe(LDB, '19'), normText('+1 Mouvement'));
-    expect(cellRefFor(chapitreDe(LDB, '19'), unique)).not.toHaveProperty('table');
+      'Babil : vous bredouillez des sons sans suite pendant 1d10 Rounds, sans pouvoir parler.'));
+    expect(cellRefFor(chapitre(), hit)).toMatchObject({ row: '05 ou moins', col: 'Effet', table: 'table des grands ratés#1' });
+    const [unique] = findCells(chapitreDe('corruption'), normText('+1 Agilité'));
+    expect(cellRefFor(chapitreDe('corruption'), unique)).not.toHaveProperty('table');
   });
 });
 

@@ -63,10 +63,10 @@ export function ignoresAuthores(racine, ignores) {
 /**
  * `commun` : le dossier git commun du dépôt, sans lequel un arbre À DEMI RETIRÉ (fichier `.git`
  * parti) ne se mesure pas (`depotDeLArbre`) ; il se mesure tel que l'index le restaure
- * (`etatDuDemiRetire`).
+ * (`etatDuDemiRetire`). `porte` : la passe de l'appelant, que l'arbre se mesure ENTIER (`depotDe(cwd, { porte })`).
  * @returns {{ok: boolean, refus: string[], indeterminees: string[], horsMesure: string[], portee?: string}}
  */
-export function mesurerProtectionWorktree(chemin, { snapshot, processus = mesurerProcessusWorktrees, etat = etatDeLArbre, commun, sessions } = {}) {
+export function mesurerProtectionWorktree(chemin, { snapshot, processus = mesurerProcessusWorktrees, etat = etatDeLArbre, commun, sessions, porte } = {}) {
   const refus = []
   const indeterminees = []
   const horsMesure = []
@@ -115,8 +115,8 @@ export function mesurerProtectionWorktree(chemin, { snapshot, processus = mesure
     if (vue.indeterminee && !vue.erreursGlobales.length) indeterminees.push(prefixeDeRefus(vue.code === 'MESURE_PROCESSUS_EXPIREE' ? 'transitoire' : 'panne') + ' ' + citation(vue.indeterminee))
     refus.push(...new Set(indeterminees))
     const demiRetire = !lstatSync(join(chemin, '.git'), { throwIfNoEntry: false })
-    const lu = etat(depotDeLArbre(chemin, commun), { ignores: true, strict: true })
-    const arbres = demiRetire ? etatDuDemiRetire(chemin, commun, lu) : lu
+    const lu = etat(depotDeLArbre(chemin, commun, { porte }), { ignores: true, strict: true })
+    const arbres = demiRetire ? etatDuDemiRetire(chemin, commun, lu, { porte }) : lu
     const sales = arbres.filter((e) => e.etat !== '!!').flatMap((e) => e.chemins)
     if (sales.length) refus.push(prefixeDeRefus('métier') + ' ' + enumeration('modifications non commitées', sales))
     const ignores = ignoresAuthores(chemin, arbres.filter((e) => e.etat === '!!').flatMap((e) => e.chemins))
@@ -192,18 +192,20 @@ const depotParAdministration = (administration, travail, options = {}) =>
  * lirait dans l'arbre restauré (`git help gitignore`, `git help check-ignore`) : le texte de l'index pour
  * les supprimés, le disque pour tout autre présent, suivi ou non ; un absent du disque que la
  * restauration ne rend pas n'y est pas. La copie vit sous `mkdtempSync` d'os.tmpdir(), effacée en
- * finally : l'arbre n'est jamais écrit.
+ * finally : l'arbre n'est jamais écrit. `porte` : la passe de l'appelant, que l'index et ses règles se lisent ENTIERS
+ * (`depotDe(cwd, { porte })`) ; la copie, hors du dépôt, n'est dans aucune zone gardée.
  * @param {string} chemin @param {string} commun @param {{ etat: string, chemins: string[] }[]} etat
+ * @param {{ porte?: object }} [options]
  * @throws {Error} catégorie `validation`, sans dossier d'administration unique
  */
-export function etatDuDemiRetire(chemin, commun, etat) {
+export function etatDuDemiRetire(chemin, commun, etat, { porte } = {}) {
   const estRegle = (rel) => basename(rel) === '.gitignore'
   const restants = etat.filter((e) => e.etat !== ' D')
   const perdues = new Set(etat.filter((e) => e.etat === ' D' && estRegle(e.chemins[0])).map((e) => e.chemins[0]))
   const nonSuivis = restants.filter((e) => e.etat === '??').map((e) => e.chemins[0])
   if (!perdues.size || !nonSuivis.length) return restants
   const administration = administrationExigee(chemin, commun)
-  const depot = depotParAdministration(administration, chemin)
+  const depot = depotParAdministration(administration, chemin, { porte })
   const presentes = [...listerImage(depot, INDEX), ...restants.filter((e) => e.etat === '??' || e.etat === '!!').map((e) => e.chemins[0])]
     .filter((rel) => estRegle(rel) && !perdues.has(rel) && lstatSync(join(chemin, rel), { throwIfNoEntry: false })?.isFile())
   const textes = lireEnLot(depot, INDEX, [...perdues])

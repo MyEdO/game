@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { REGISTRE_LIVRES, livreExtraitDe } from './_lib.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
-import { chapitresParses } from '../source/lecteur-fs.mjs'
+import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../source/lieux.mjs'
 import { MOTIFS_DE_RENVOI, indexerLivre, renvoisDuLivre } from '../../src/data/schemas/source/renvoi.ts'
 
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'renvois-stock.json')
@@ -31,8 +31,9 @@ export const FAMILLES = ['ambigu', 'introuvable']
 export const livresCouverts = (registre = REGISTRE_LIVRES) =>
   registre.filter((b) => livreExtraitDe(b.id, registre) && MOTIFS_DE_RENVOI[b.language])
 
-/** Livre indexé depuis le disque (`scripts/source/lecteur-fs.mjs`). */
-export const livreIndexe = (livre) => indexerLivre(livre.id, livre.language, chapitresParses(livre.id))
+/** Livre indexé au lecteur `lecteur` (`chapitresDuLecteur`, `lieux.mjs`).
+ *  @param {{ id: string, language: string }} livre @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export const livreIndexe = (livre, lecteur = LECTEUR_DU_DISQUE) => indexerLivre(livre.id, livre.language, chapitresDuLecteur(livre.id, lecteur))
 
 /** RÉF d'un renvoi : section porteuse, folio visé, rang dans la section vers ce folio. */
 export const refDeRenvoi = (r) => `${r.slug}#${r.occ} :: p.${r.renvoi.folio} :: rang ${r.rang}`
@@ -45,8 +46,8 @@ export const sitesDuLivre = (dir, livre) =>
     .filter((r) => FAMILLES.includes(r.resolution.niveau))
     .map((r) => ({ famille: r.resolution.niveau, fichier: `${dir}/${r.fichier}`, ref: refDeRenvoi(r) }))
 
-/** Sites de tous les livres couverts. */
-export const scanAll = (livres = livresCouverts()) => livres.flatMap((l) => sitesDuLivre(l.dir, livreIndexe(l)))
+/** Sites de tous les livres couverts, lus au lecteur `lecteur`. */
+export const scanAll = (livres = livresCouverts(), lecteur = LECTEUR_DU_DISQUE) => livres.flatMap((l) => sitesDuLivre(l.dir, livreIndexe(l, lecteur)))
 
 const QUOI =
   'Renvois « page N » du texte de `Source/` que le résolveur `src/data/schemas/source/renvoi.ts` ne départage ' +

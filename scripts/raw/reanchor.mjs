@@ -30,7 +30,6 @@
 //     de la borne de départ vérifiée ici.
 import { sousLEpoque } from '../docs/lib/ecrivain-derives.mjs'
 import { ecrireTexteAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'
-import { listerDossier } from '../guards/lib/lister.mjs'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,18 +42,20 @@ import {
   livreDuSigle,
   normalize,
   refRe as refReDesCitants,
+  texteDuChapitre,
   ELLIPSIS_SENTINEL as SENT,
-  readText,
 } from './_lib.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
-import { pagesDeLAtlasRendues } from './build-catalogs.mjs'
-import { estLigneDeTable, graphieDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { cataloguesRendus, pagesDeLAtlasRendues } from './build-catalogs.mjs'
+import { estLigneDeTable } from '../../src/data/schemas/source/decoupe.ts'
 import { sansBr } from '../../src/data/schemas/source/normalize.ts'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
 import { carteDuFichier, destinEnTexte } from './lib/carte-lignes.mjs'
 import { depotDe, etatDeLArbre, imageDeHead, lireEnLot } from '../guards/lib/gitPorte.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
 import { parUnitesDeCode } from '../../src/lib/ordre.mjs'
 import { alternationDe } from '../../src/lib/regex.ts'
@@ -97,7 +98,7 @@ const refRe = () => new RegExp(`\\b(${ABBR_ALT}) (\\d+) l\\.(\\d+)(${SUFFIXE_DE_
 
 // ---------- index ligne↔offset d'un chapitre source ----------
 // `buildIndex` est PUR (aucun accès fichier) — testable en fixture. `lineIndex` l'enrobe de la
-// résolution réelle (`chapterFile`) + d'un cache par chapitre.
+// lecture d'un chapitre par le LECTEUR reçu (`texteDuChapitre`) + d'un cache par lecteur et par chapitre.
 export function buildIndex(rawLines) {
   const lineStartOffset = []
   let joined = ''
@@ -108,14 +109,16 @@ export function buildIndex(rawLines) {
   }
   return { joined, lineStartOffset, count: rawLines.length }
 }
-const idxCache = new Map()
-function lineIndex(abbr, ch) {
-  const cf = chapterFile(abbr, ch)
+/** Mémo par lecteur PUIS par `livre|fichier` : l'index ligne↔offset d'un chapitre. */
+const _index = new WeakMap()
+function lineIndex(abbr, ch, lecteur) {
+  const cf = texteDuChapitre(abbr, ch, lecteur)
   if (!cf) return null
-  if (idxCache.has(cf.path)) return idxCache.get(cf.path)
-  const res = { ...buildIndex(readText(cf.path).split('\n')), file: cf.file }
-  idxCache.set(cf.path, res)
-  return res
+  if (!_index.has(lecteur)) _index.set(lecteur, new Map())
+  const memo = _index.get(lecteur)
+  const cle = `${abbr}|${cf.fichier}`
+  if (!memo.has(cle)) memo.set(cle, { ...buildIndex(cf.texte.split('\n')), file: cf.fichier })
+  return memo.get(cle)
 }
 export function offsetToLine(off, lso) {
   let lo = 0, hi = lso.length - 1, ans = 0
@@ -187,7 +190,7 @@ export function citantsDuDepot() {
   let depot = null, modifies = null
   return (chemin) => {
     const posix = String(chemin).split('\\').join('/')
-    depot ??= depotDe(process.cwd())
+    depot ??= depotDe(process.cwd(), { porte: porteDeTousLesProjets })
     modifies ??= new Set(etatDeLArbre(depot).map((e) => e.chemins[0]))
     if (!modifies.has(posix)) return null
     return citantDeHead(lireEnLot(depot, imageDeHead(depot), [posix]).get(posix) ?? '')
@@ -285,11 +288,11 @@ const refsDeLaLigne = (ligne) => porterLaLigne(ligne, () => ({ change: false }))
  *  restée celle de SA ligne `HEAD` alignée, que le portage changerait ou ne saurait porter, et égale à aucune réf que la
  *  passe écrit sur son bloc (`ecrites`), est RAPPORTÉE (`LIGNE_MODIFIEE`) ; toute autre réf, ambiguë ou corrigée à la
  *  main, se tait ; jamais réécrite. */
-export function porterSousGarde({ etat, head, ecrites = new Set() }, s, carteDe) {
+export function porterSousGarde({ etat, head, ecrites = new Set() }, s, carteDe, lecteur = LECTEUR_DU_DISQUE) {
   if (etat === 'portee') return { change: false }
-  if (etat === 'porter') return porterSite(s, carteDe)
+  if (etat === 'porter') return porterSite(s, carteDe, lecteur)
   if (!head.some((l) => refsDeLaLigne(l).includes(cleDeRef(s))) || ecrites.has(cleDeRef(s))) return { change: false }
-  const r = porterSite(s, carteDe)
+  const r = porterSite(s, carteDe, lecteur)
   return r.raison || r.change ? { raison: LIGNE_MODIFIEE } : r
 }
 
@@ -327,8 +330,8 @@ export function remapperLesCitants({ racines = RACINES_CITANTES, carteDe = carte
 
 // Porte un site par la carte de son chapitre : `{ texte, change }`, ou la RAISON de le rapporter. Un site au
 // rattachement INCERTAIN (`candidats`) n'est jamais réécrit : rapporté dès qu'un chapitre candidat bouge
-// sous lui, laissé tel quel sinon.
-export function porterSite(s, carteDe) {
+// sous lui, laissé tel quel sinon. Un chapitre sans carte se cherche au `lecteur` (`texteDuChapitre`).
+export function porterSite(s, carteDe, lecteur = LECTEUR_DU_DISQUE) {
   if (s.candidats) {
     const bouge = s.candidats.some(({ abbr, ch }) => {
       const carte = carteDe(abbr, ch)
@@ -339,7 +342,7 @@ export function porterSite(s, carteDe) {
   }
   const carte = carteDe(s.abbr, s.ch)
   return carte ? remapperRef(carte, s.depart, s.suffix || '')
-    : { raison: chapterFile(s.abbr, s.ch) ? 'chapitre absent de HEAD' : 'chapitre introuvable' }
+    : { raison: texteDuChapitre(s.abbr, s.ch, lecteur) ? 'chapitre absent de HEAD' : 'chapitre introuvable' }
 }
 
 // Écart entre l'hôte et un `l.N` nu : sans chiffre ni source nommée, la continuation hérite de l'hôte ;
@@ -483,14 +486,12 @@ export function chapitresDeLaSection(lines, i) {
 }
 
 // ---------- recherche cross-chapitre (suggestion manuelle sur LOW, jamais auto) ----------
-function crossChapter(abbr, head, excludeCh) {
-  const dir = livreDuSigle(abbr)?.dir; if (!dir) return null
-  const files = listerDossier(dir, { absent: 'vide' })
+function crossChapter(abbr, head, excludeCh, lecteur) {
+  const livre = livreDuSigle(abbr); if (!livre?.dir) return null
   const hits = []
-  for (const f of files) {
-    const nn = graphieDuFichier(f)
-    if (nn == null || Number(nn) === Number(excludeCh)) continue
-    const li = lineIndex(abbr, nn); if (!li) continue
+  for (const nn of lecteur.chapitres(livre.id)) {
+    if (Number(nn) === Number(excludeCh)) continue
+    const li = lineIndex(abbr, nn, lecteur); if (!li) continue
     const { occ } = headAnchor(li.joined, head)
     if (occ.length === 1) hits.push({ ch: Number(nn), line: offsetToLine(occ[0], li.lineStartOffset) })
   }
@@ -525,7 +526,9 @@ export function classifyQuote(li, citedStart, rawQuote, findCross) {
 // les réécritures --apply/--remap sur DISQUE (seul effet de bord — pas d'écriture de rapport ici,
 // à charge de l'appelant), et renvoie tally + lignes de rapport + les réfs LOW (pour le cliquet) +
 // les réfs que --remap n'a pas pu porter (`nonRemappees`). `carteDe(abbr, ch)` fournit la carte de
-// lignes d'un chapitre (injectable en banc), `catalogues` la source des catalogues (`pagesDeLAtlasRendues`).
+// lignes d'un chapitre : celle du dépôt git réel (`carteDuChapitre`, HEAD → arbre) ; un banc l'injecte. `lecteur` est celui où se lisent les chapitres cités (`texteDuChapitre`) : le
+// disque par défaut, la porte ou un corpus forgé sous banc (#5573) ; `catalogues` la source des catalogues
+// (`pagesDeLAtlasRendues`), rendus à ce lecteur par défaut (`cataloguesRendus`).
 /** Les constats d'un balayage de pages, vierges. */
 const bilanJetable = () => ({
   tally: { OK: 0, DRIFT: 0, MEDIUM: 0, LOW: 0, RANGE: 0, 'PAST-EOF': 0, 'NO-SOURCE': 0 },
@@ -535,7 +538,7 @@ const bilanJetable = () => ({
   nonRemappees: [],
 })
 
-export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = CLASSES, carteDe = carteDuChapitre, citantDe = citantsDuDepot(), catalogues } = {}) {
+export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = CLASSES, citantDe = citantsDuDepot(), lecteur = LECTEUR_DU_DISQUE, carteDe = carteDuChapitre, catalogues = () => cataloguesRendus(lecteur) } = {}) {
   const DOCS = pagesDeLAtlasRendues(rawDir, { classes }, catalogues)
   const { tally, compte } = bilanJetable()
   const lowRows = []   // [{ fichier: chemin de la FICHE, full, detail }] — un SITE = une unité du cliquet
@@ -557,7 +560,7 @@ export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = 
       // Porte UNE réf (directe ou continuation) par la carte : réécriture planifiée, ou site RAPPORTÉ.
       const remapperSite = (i, site) => {
         const { index, full } = site
-        const r = porterSousGarde(etatDe(i + 1), site, carteDe)
+        const r = porterSousGarde(etatDe(i + 1), site, carteDe, lecteur)
         const raison = r.raison ?? (r.change && !fiche ? 'référence à corriger dans la source de cette page' : null)
         if (raison) {
           rapporter(i, full, raison)
@@ -593,7 +596,7 @@ export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = 
           const lu = c.abbr ? c.ecrit : `${c.ecrit} [${candidats.map((x) => `${x.abbr} ${x.ch}`).join(' | ') || '?'}]`
           if (!candidats.length) { acc.rows.push({ full: lu, status: 'NO-SOURCE', detail: 'réf nue sans chapitre : ni réf à sigle dans son paragraphe, ni en-tête « Sources RAW » dans sa section' }); acc.tally['NO-SOURCE']++; continue }
           const verdicts = candidats.map((x) => {
-            const li = lineIndex(x.abbr, x.ch)
+            const li = lineIndex(x.abbr, x.ch, lecteur)
             return { ...(li ? classifyQuote(li, c.depart, c.citation, null) : { status: 'NO-SOURCE' }), deduit: c.lienDeduit || !!x.deduit }
           })
           const v = ['OK', 'DRIFT', 'MEDIUM', 'LOW'].map((st) => verdicts.find((w) => w.status === st)).find(Boolean) ?? verdicts[0]
@@ -648,7 +651,7 @@ export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = 
 
           if (!rawQuote) {
             // réf de synthèse (sans citation à ancrer) : vérifier la plage + ré-ancrer par diff (--remap)
-            const li = lineIndex(abbr, ch)
+            const li = lineIndex(abbr, ch, lecteur)
             if (!li) { acc.rows.push({ full, status: 'NO-SOURCE', detail: 'chapitre source introuvable' }); acc.tally['NO-SOURCE']++; continue }
             const eof = citedStart > li.count
             if (eof) acc.tally['PAST-EOF']++; else acc.tally.RANGE++
@@ -660,9 +663,9 @@ export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = 
           }
           consumed.add(i)
           acc.compte.quotes++
-          const li = lineIndex(abbr, ch)
+          const li = lineIndex(abbr, ch, lecteur)
           const findCross = (head) => {
-            const xc = crossChapter(abbr, head, ch)
+            const xc = crossChapter(abbr, head, ch, lecteur)
             return xc ? { label: `${abbr} ${xc.ch} l.${xc.line}` } : null
           }
           const r = li ? classifyQuote(li, citedStart, rawQuote, findCross) : { status: 'NO-SOURCE' }

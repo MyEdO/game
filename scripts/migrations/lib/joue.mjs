@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { clotureDImports } from '../../guards/lib/importGraph.mjs';
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs';
-import { exigerLaPorte } from '../../guards/lib/serrureDesProjets.mjs';
+import { envDeRendu, exigerLaPorte } from '../../guards/lib/serrureDesProjets.mjs';
 
 const MIGRATIONS = fileURLToPath(new URL('../', import.meta.url));
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url));
@@ -57,25 +57,35 @@ export function depot(fichiers, copies = []) {
 
 /**
  * Ce que le dépôt jetable doit porter pour qu'une migration échoue sur son CONTRAT et jamais sur une
- * absence de dépôt : sans `Source/`, des migrations sortent 1 sur une extraction introuvable — une
- * raison de dépôt, pas de contrat. COPIE PURE : aucun lien.
- *
- * Ce que les migrations lisent de `Source/`, ce sont les extractions `.md` ; les PDF (lourds,
- * gitignorés) sont écartés de la copie par leur EXTENSION — jamais par le nom de leur dossier.
+ * absence de dépôt. COPIE PURE : aucun lien. `Source/` n'en est pas : il se FORGE (`CHAPITRE_FORGE`, `COMPETENCES_FORGEES`).
  * Les defs d'un registre TS d'art (`src/data/schemas/fonds/defs`, sous `src/data`) sont le catalogue que lit une migration
  * vers son type (#2968 P-art).
  */
-const CORPUS = ['src/data', 'src/scenes', 'projets', 'scripts', 'src/lib/ordre.mjs', 'src/lib/coupeAuMot.mjs', 'src/lib/jsonCanonique.mjs', 'src/lib/objet.mjs', 'src/lib/normalize.ts', 'src/lib/regex.ts', 'src/lib/tableTotale.ts', 'docs/raw', 'Source'];
+const CORPUS = ['src/data', 'src/scenes', 'projets', 'scripts', 'src/lib/ordre.mjs', 'src/lib/coupeAuMot.mjs', 'src/lib/jsonCanonique.mjs', 'src/lib/objet.mjs', 'src/lib/normalize.ts', 'src/lib/regex.ts', 'src/lib/tableTotale.ts', 'docs/raw'];
 
-/** Dépôt jetable sous `os.tmpdir()` portant une COPIE du `CORPUS` de l'arbre. REND sa racine. */
+/** Le `Source/` FORGÉ du dépôt jetable (#5573, design B2, option (ii)) : sous chaque `dir` du registre (`books.json`),
+ *  un chapitre inventé, et le chapitre nommé de `2026-08-23-specs-statbloc-hors-pool.mjs`, dix listes inventées de
+ *  Spécialisations. Aucune prose du Source n'y est recopiée. */
+const CHAPITRE_FORGE = '01 - Forge.md';
+const COMPETENCES_FORGEES = {
+  rel: 'Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md',
+  texte: [...'ABCDEFGHIJ'].map((l) => `**Forge ${l} (CC)** *de base*\n\n**Spécialisations :** Forgée ${l}, Inventée ${l}\n`).join('\n'),
+};
+
+/** Dépôt jetable sous `os.tmpdir()` portant une COPIE du `CORPUS` de l'arbre et son `Source/` forgé. REND sa racine ;
+ *  une fabrication qui lève (refus de la serrure, copie) l'efface avant de lever. */
 export function copieDuCorpus() {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'migr-corpus-'));
-  for (const rel of CORPUS) {
-    exigerLaPorte(path.join(RACINE, rel), porteDeTousLesProjets, 'copieDuCorpus', { ancetres: true });
-    fs.cpSync(path.join(RACINE, rel), path.join(racine, rel), {
-      recursive: true,
-      filter: (src) => path.extname(src).toLowerCase() !== '.pdf',
-    });
+  try {
+    for (const rel of CORPUS) {
+      exigerLaPorte(path.join(RACINE, rel), porteDeTousLesProjets, 'copieDuCorpus', { ancetres: true });
+      fs.cpSync(path.join(RACINE, rel), path.join(racine, rel), { recursive: true });
+    }
+    for (const { dir } of JSON.parse(lireDans(racine, 'src/data/books.json'))) if (dir) pose(racine, path.join(dir, CHAPITRE_FORGE), '# Chapitre forgé\n');
+    pose(racine, COMPETENCES_FORGEES.rel, COMPETENCES_FORGEES.texte);
+  } catch (erreur) {
+    efface(racine);
+    throw erreur;
   }
   return racine;
 }
@@ -110,7 +120,9 @@ export function crees(racine, avant, dossier) {
 }
 
 /** La migration jouée dans le dépôt jetable `racine`, copiée s'il ne la porte pas déjà.
- *  Ses dépendances statiques sont lues depuis l'arbre réel ; les fichiers déjà posés sont conservés.
+ *  Ses dépendances statiques sont lues depuis l'arbre réel ; les fichiers déjà posés sont conservés. L'enfant est l'OUTIL
+ *  joué, jamais un test : il lit le `Source/` forgé de sa copie au lecteur du disque, la zone `Source/` désarmée
+ *  (`envDeRendu`, `serrureDesProjets.mjs`).
  *  REND `{ code, stdout, stderr, sortie }` — `sortie` : les deux flux mis bout à bout. */
 export function joue(racine, migration) {
   const cible = path.join(racine, 'scripts/migrations', migration);
@@ -126,7 +138,7 @@ export function joue(racine, migration) {
     if (!dependancesPosees.has(racine)) dependancesPosees.set(racine, new Set());
     dependancesPosees.get(racine).add(rel.split(path.sep).join('/'));
   }
-  const r = spawnSync(process.execPath, [cible], { cwd: racine, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [cible], { cwd: racine, env: envDeRendu(), encoding: 'utf8' });
   const stdout = r.stdout ?? '';
   const stderr = r.stderr ?? '';
   return { code: r.status, stdout, stderr, sortie: `${stdout}${stderr}` };

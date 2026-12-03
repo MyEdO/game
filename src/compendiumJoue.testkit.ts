@@ -74,7 +74,8 @@ import { campagneDeTest } from './scenes/fixtures/contenuDuCommun';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { cheminsCreditesJoues, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { CORPUS_DISQUE, manifesteDe, texteDuChapitre } from '../scripts/source/prose-source-plugin.mjs';
+import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
+import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { parserSousCatalogue } from './data/schemas/catalogue/references';
 import type { z } from 'zod';
@@ -83,8 +84,8 @@ import type { z } from 'zod';
  *  par son chemin et son message ; la session reste celle d'avant lui (`jouer`). */
 let pannes: string[] = [];
 
-/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du `Source/` versionné, comme
- *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `texteDuChapitre`) ; `s` elle-même si le geste, ou l'atelier qu'il
+/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
+ *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `CORPUS.texte`) ; `s` elle-même si le geste, ou l'atelier qu'il
  *  laisse (`atelierDe`), lève, sa panne consignée (`pannes`). */
 function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompendium {
   let joue: SessionDuCompendium;
@@ -94,7 +95,7 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
     return s;
   }
   const attendu = joue.source.chapitreEnAttente;
-  return attendu ? compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: texteDuChapitre(attendu.book, attendu.ch) }) : joue;
+  return attendu ? compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
 }
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */
@@ -172,8 +173,10 @@ function jouerLeJeu(s: SessionDuCompendium, jeu: Jeu): SessionDuCompendium {
   return suite;
 }
 
-/** Le manifeste du `Source/` versionné, servi comme le pont le sert, et le paquet de la campagne de test. */
-const MANIFESTE = manifesteDe(CORPUS_DISQUE);
+/** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
+const CORPUS = corpusForge();
+/** Le manifeste du corpus du banc, servi comme le pont le sert, et le paquet de la campagne de test. */
+const MANIFESTE = manifesteDe(CORPUS);
 const PAQUETS = [{ fichier: campagneDeTest.fichier, projet: paquetDisqueDuJeu(campagneDeTest) }];
 
 /** L'atelier de la catégorie `categorie` : ouvert sur l'entrée `id` d'un dataset-liste, comme le pont s'ouvre sur une

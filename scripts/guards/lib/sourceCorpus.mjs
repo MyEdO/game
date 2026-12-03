@@ -11,7 +11,7 @@
 // fichier (`sAppliqueA`) ; elle n'interprète pas un texte (aucun AST, aucun verdict).
 // Un chemin est lu UNE fois par worker, quelle que soit la clé (`ENTREES`) ; la liste d'une clé est
 // marchée une fois — la clé est le CONTENU des paramètres (dossiers normalisés en chemin POSIX depuis
-// la racine, extensions, `tests`). Les deux mémos vivent aussi longtemps que le graphe de modules :
+// la racine, extensions, `tests`, zones que la passe laisse exclues, `exigerLaPorte`). Les deux mémos vivent aussi longtemps que le graphe de modules :
 // sous `isolate: false` (`vite.config.ts`), le worker Vitest entier, partagé par tous les fichiers de
 // test qu'il joue.
 //
@@ -120,7 +120,7 @@ export function entreeDe(p, { porte } = {}) {
 /**
  * Fichiers source de `dirs` (absolus, ou relatifs à la racine du dépôt), parcourus RÉCURSIVEMENT
  * en ORDRE TOTAL (`listerArbre`), avec leur texte. Lus UNE fois par clé (dossiers + extensions +
- * `tests`) : un second appel de même clé rend le MÊME tableau, sans toucher le disque.
+ * `tests` + zones exclues par la passe) : un second appel de même clé rend le MÊME tableau, sans toucher le disque.
  * @param {readonly string[]} dirs l'ORDRE compte — il décide de l'ordre du résultat, donc de la clé. Chaque
  *   dossier est normalisé en chemin POSIX depuis la racine AVANT d'entrer dans la clé : absolu et
  *   relatif désignent le même corpus, `src/x/` comme `src/x`. La CASSE n'est pas normalisée — sur
@@ -137,8 +137,8 @@ export function entreeDe(p, { porte } = {}) {
  */
 export function readCorpus(dirs, { exts = EXTENSIONS_DE_SCRIPT, tests = false, porte } = {}) {
   const bases = dirs.map((d) => (isAbsolute(d) ? d : join(ROOT, d)));
-  for (const base of bases) exigerLaPorte(base, porte, 'readCorpus', { ancetres: true });
-  const cle = JSON.stringify([bases.map(posixDepuisRacine), [...exts].sort(), tests]);
+  const exclues = bases.map((base) => exigerLaPorte(base, porte, 'readCorpus', { ancetres: true }).map(({ sous }) => sous).sort());
+  const cle = JSON.stringify([bases.map(posixDepuisRacine), [...exts].sort(), tests, exclues]);
   const memo = CORPUS.get(cle);
   if (memo) return memo;
   const parBase = bases.map((base) => listerArbre(base, { filtre: (nom) => estRetenu(nom, { exts, tests }), porte }));

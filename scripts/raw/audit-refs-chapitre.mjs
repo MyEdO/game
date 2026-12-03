@@ -15,13 +15,14 @@
 //         node scripts/raw/audit-refs-chapitre.mjs "ADE II" 4
 //
 // Vocabulaire RÉUTILISÉ de `_lib.mjs` (source unique) : `refRe`/`ancresDuSuffixe`/
-// `chapterFile`/`bookOf`/`readText`, et la COUTURE d'énumération de l'Atlas. Périmètre de
+// `chapterFile`/`texteDuChapitre`/`bookOf`, et la COUTURE d'énumération de l'Atlas. Périmètre de
 // balayage = les citants (`fichiersCitants(RACINES_CITANTES)`, lib/fichiersCitants.mjs) puis les pages de
 // `docs/raw/` que la couture rend pour l'ACCEPTATION déclarée ci-dessous — ce qui sépare une page d'un
 // rapport ré-généré ou d'une épreuve ne se redit pas ici.
 import { readFileSync } from 'node:fs'
 import { parUnitesDeCode } from '../guards/lib/lister.mjs'
-import { refRe, ancresDuSuffixe, chapterFile, bookOf, readText, pagesDeLAtlas } from './_lib.mjs'
+import { refRe, ancresDuSuffixe, chapterFile, texteDuChapitre, bookOf, pagesDeLAtlas } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
@@ -67,6 +68,47 @@ export function auditChapter(abbr, nn) {
   return byRef
 }
 
+/**
+ * Les lignes du triage d'un chapitre lu au lecteur `lecteur` (celui du disque par défaut), ses réfs rendues par
+ * `audit` ; `null` si le chapitre est introuvable.
+ * @param {string} abbr @param {string} nn
+ * @param {(abbr: string, nn: string) => Map<string, { anchors: number[][], sites: { file: string, row: number, cite: string }[] }>} audit
+ * @param {{ largeur?: number, lecteur?: import('../source/lieux.mjs').LecteurDesFolios }} [options]
+ * @returns {string[] | null}
+ */
+export function triageDuChapitre(abbr, nn, audit, { largeur = 150, lecteur = LECTEUR_DU_DISQUE } = {}) {
+  const cf = chapterFile(abbr, nn, undefined, lecteur)
+  if (!cf) return null
+  const L = /** @type {{ texte: string }} */ (texteDuChapitre(abbr, nn, lecteur)).texte.split('\n')
+  const byRef = audit(abbr, nn)
+  const first = (ref) => Number(/l\.(\d+)/.exec(ref)[1])
+  const refs = [...byRef.keys()].sort((a, b) => first(a) - first(b) || parUnitesDeCode(a, b))
+
+  const lignes = [
+    `# ${abbr} ${nn} — ${cf.path} (${L.length} lignes)`,
+    `# ${refs.length} réf(s) distincte(s), ${[...byRef.values()].reduce((n, v) => n + v.sites.length, 0)} site(s)`,
+    '# VIDE!! = la ligne citée ne porte RIEN · HORS BORNE!! = au-delà du chapitre',
+    '# Le reste se juge À L\'ŒIL : une ligne PLEINE mais étrangère au sujet est une dérive, aucune garde ne la voit.',
+  ]
+  let vides = 0
+  for (const ref of refs) {
+    const { anchors, sites } = /** @type {{ anchors: number[][], sites: { file: string, row: number, cite: string }[] }} */ (byRef.get(ref))
+    lignes.push(`\n=== ${ref}   (${sites.length} site(s))`)
+    for (const [lo, hi] of anchors) {
+      for (const n of lo === hi ? [lo] : [lo, hi]) {
+        if (n < 1 || n > L.length) { lignes.push(`  L${n}: HORS BORNE!!`); vides++; continue }
+        const txt = L[n - 1].trim()
+        if (txt === '') { lignes.push(`  L${n}: VIDE!!`); vides++ }
+        else lignes.push(`  L${n}: ${txt.slice(0, largeur)}`)
+      }
+    }
+    for (const s of sites) lignes.push(`   @ ${s.file}:${s.row}  ${s.cite.slice(0, largeur)}`)
+  }
+  lignes.push(`\n${vides} ancre(s) VIDE!!/HORS BORNE!! — triage, pas un verdict.`)
+  return lignes
+}
+
+/** Le triage du chapitre nommé par la ligne de commande. */
 function main() {
   const argv = process.argv.slice(2)
   const wIdx = argv.indexOf('--largeur')
@@ -76,35 +118,12 @@ function main() {
     console.error('usage : node scripts/raw/audit-refs-chapitre.mjs <ABRÉV> <NN> [--largeur N]')
     process.exit(2)
   }
-  const cf = chapterFile(abbr, nn)
-  if (!cf) {
+  const lignes = triageDuChapitre(abbr, nn, auditChapter, { largeur })
+  if (!lignes) {
     console.error(`chapitre introuvable : ${abbr} ${nn}`)
     process.exit(2)
   }
-  const L = readText(cf.path).split('\n')
-  const byRef = auditChapter(abbr, nn)
-  const first = (ref) => Number(/l\.(\d+)/.exec(ref)[1])
-  const refs = [...byRef.keys()].sort((a, b) => first(a) - first(b) || parUnitesDeCode(a, b))
-
-  console.log(`# ${abbr} ${nn} — ${cf.path} (${L.length} lignes)`)
-  console.log(`# ${refs.length} réf(s) distincte(s), ${[...byRef.values()].reduce((n, v) => n + v.sites.length, 0)} site(s)`)
-  console.log('# VIDE!! = la ligne citée ne porte RIEN · HORS BORNE!! = au-delà du chapitre')
-  console.log('# Le reste se juge À L\'ŒIL : une ligne PLEINE mais étrangère au sujet est une dérive, aucune garde ne la voit.')
-  let vides = 0
-  for (const ref of refs) {
-    const { anchors, sites } = byRef.get(ref)
-    console.log(`\n=== ${ref}   (${sites.length} site(s))`)
-    for (const [lo, hi] of anchors) {
-      for (const n of lo === hi ? [lo] : [lo, hi]) {
-        if (n < 1 || n > L.length) { console.log(`  L${n}: HORS BORNE!!`); vides++; continue }
-        const txt = L[n - 1].trim()
-        if (txt === '') { console.log(`  L${n}: VIDE!!`); vides++ }
-        else console.log(`  L${n}: ${txt.slice(0, largeur)}`)
-      }
-    }
-    for (const s of sites) console.log(`   @ ${s.file}:${s.row}  ${s.cite.slice(0, largeur)}`)
-  }
-  console.log(`\n${vides} ancre(s) VIDE!!/HORS BORNE!! — triage, pas un verdict.`)
+  for (const ligne of lignes) console.log(ligne)
 }
 
 if (import.meta.main) {

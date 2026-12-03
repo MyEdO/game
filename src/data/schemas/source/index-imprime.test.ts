@@ -1,31 +1,16 @@
-// Banc de l'index imprimé (#1887, lot 7) : ses règles sur des fixtures, et sur le CRB RÉEL
-// (`121 - Index.md`) ses INVARIANTS et des cas nommés ; les comptes s'impriment, jamais assertés.
+// Banc de l'index imprimé (#1887, lot 7) : ses règles sur des fixtures forgées, et ses INVARIANTS sur chaque index
+// imprimé du corpus, lu par la porte du Source (#5573) ; les comptes s'impriment, jamais assertés.
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { chapitresParses, cheminChapitre } from '../../../../scripts/source/lecteur-fs.mjs';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { readText } from '../../../../scripts/raw/_lib.mjs';
-import { cheminDuDepot } from '../../../../scripts/source/adresses.mjs';
-import { lireIndexImprime, type EntreeDIndexImprime } from './index-imprime.ts';
-import { indexerLivre, resoudreRenvoi } from './renvoi.ts';
-
-const CRB = 'core-rulebook-5e';
-const md: string = readText(cheminDuDepot(cheminChapitre(CRB, 121)));
-const entrees = lireIndexImprime(md, 'VO');
-const livre = indexerLivre(CRB, 'VO', chapitresParses(CRB));
-
-/** L'entrée unique de ce terme (et de ce qualificatif). */
-function entree(terme: string, qualificatif?: string): EntreeDIndexImprime {
-  const hits = entrees.filter((e) => e.terme === terme && e.qualificatif === qualificatif);
-  expect(hits, `${terme} (${qualificatif ?? '∅'})`).toHaveLength(1);
-  return hits[0];
-}
+import { parseChapitre, titreDuFichier } from './decoupe.ts';
+import { MOTIFS_D_INDEX_IMPRIME, lireIndexImprime, type EntreeDIndexImprime } from './index-imprime.ts';
+import { estLivreExtrait } from './livre-extrait.ts';
+import { indexerLivre, resoudreRenvoi, type LivreIndexe } from './renvoi.ts';
+import { books } from '../../index.ts';
+import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 
 /** Une page d'une entrée résolue comme un renvoi dont la clause et la phrase sont le terme. */
-const resoudre = (e: EntreeDIndexImprime, page: number) =>
-  resoudreRenvoi(livre, { folio: page, fin: null, debut: 0, clause: e.terme, phrase: e.terme });
-
-const paires = entrees.flatMap((e) => e.pages.map((p): [EntreeDIndexImprime, number] => [e, p]));
+const resoudre = (e: EntreeDIndexImprime, page: number, dans: LivreIndexe) =>
+  resoudreRenvoi(dans, { folio: page, fin: null, debut: 0, clause: e.terme, phrase: e.terme });
 
 describe('lireIndexImprime — règles sur fixtures', () => {
   const lire = (lignes: string[]) => lireIndexImprime(lignes.join('\n'), 'VO');
@@ -59,51 +44,74 @@ describe('lireIndexImprime — règles sur fixtures', () => {
   });
 });
 
-describe('lireIndexImprime — CRB `121 - Index.md`', () => {
-  it('invariants : terme non vide, jamais une lettre seule, ligne ≤ fin, toute page portée par un texte du livre', () => {
-    for (const e of entrees) {
-      expect(e.terme.trim(), `l.${e.ligne}`).not.toBe('');
-      expect(/^\p{Lu}$/u.test(e.terme), `l.${e.ligne} ${e.terme}`).toBe(false);
-      expect(e.ligne, e.terme).toBeLessThanOrEqual(e.fin);
-      for (const p of e.pages) expect(livre.parFolio.has(p), `${e.terme} p.${p}`).toBe(true);
-    }
-    const q: Record<string, number> = {};
-    for (const e of entrees) q[e.qualificatif ?? '∅'] = (q[e.qualificatif ?? '∅'] ?? 0) + 1;
-    console.log(`INDEX IMPRIMÉ CRB — ${entrees.length} entrées, ${entrees.filter((e) => e.fin !== e.ligne).length} replis, `
-      + `${new Set(entrees.flatMap((e) => e.pages)).size} pages ; qualificatifs ${JSON.stringify(q)}`);
-  });
+/** Le domaine : chaque livre extrait dont la LANGUE a des motifs d'index (`MOTIFS_D_INDEX_IMPRIME`) ; hors d'elle,
+ *  `lireIndexImprime` lève par construction. */
+const LIVRES_A_MOTIFS = books.filter((b) => estLivreExtrait(b) && b.language != null && MOTIFS_D_INDEX_IMPRIME[b.language])
+  .map((b) => ({ book: b.id, langue: b.language as string }));
 
-  it('cas nommés : repli, première cellule vide, complément en minuscule, Skill nu', () => {
-    expect(entree('Beacon of Righteous Virtue', 'Miracle')).toMatchObject({ pages: [226], ligne: 32, fin: 33 });
-    expect(entree('Halfling (as NPC)')).toMatchObject({ pages: [319], ligne: 162 });
-    expect(entree('Dwarfs (as Characters)')).toMatchObject({ pages: [28] });
-    expect(entree('Art', 'Skill')).toMatchObject({ pages: [111] });
-    expect(entree('Using the Heal', 'Skill')).toMatchObject({ pages: [170], ligne: 323 });
+/** Les violations d'`invariant` sur chaque index imprimé du domaine (le chapitre de titre « Index », `titreDuFichier`),
+ *  lu en entrées et joué contre son livre indexé ; `juges` compte les entrées, pour refuser le vert sur le vide. */
+function violationsDesIndex(invariant: (entrees: EntreeDIndexImprime[], livre: LivreIndexe) => string[]) {
+  let juges = 0;
+  const violations = violationsDesLivres(
+    (chapitres, [{ book, langue }]) =>
+      chapitres.filter((c) => titreDuFichier(c.fichier) === 'Index').flatMap((c) => {
+        const entrees = lireIndexImprime(c.texte, langue);
+        juges += entrees.length;
+        return invariant(entrees, indexerLivre(book, langue, chapitres)).map((v) => `${c.fichier} ${v}`);
+      }),
+    { cites: LIVRES_A_MOTIFS },
+  );
+  return { violations, juges };
+}
+
+describe('lireIndexImprime — invariants de chaque index imprimé du corpus (porte du Source)', () => {
+  it('invariants : terme non vide, jamais une lettre seule, ligne ≤ fin, toute page portée par un texte du livre', () => {
+    const { violations, juges } = violationsDesIndex((entrees, livre) => entrees.flatMap((e) => [
+      ...(e.terme.trim() === '' ? [`l.${e.ligne} : terme vide`] : []),
+      ...(/^\p{Lu}$/u.test(e.terme) ? [`l.${e.ligne} : lettre seule « ${e.terme} »`] : []),
+      ...(e.ligne > e.fin ? [`l.${e.ligne} : fin l.${e.fin} avant la ligne (${e.terme})`] : []),
+      ...e.pages.filter((p) => !livre.parFolio.has(p)).map((p) => `l.${e.ligne} : ${e.terme} p.${p} sans texte au livre`),
+    ]));
+    console.log(`INDEX IMPRIMÉS — ${juges} entrées sur ${LIVRES_A_MOTIFS.length} livre(s) à motifs`);
+    expect(juges, 'aucune entrée d’index imprimé jugée : le domaine est vide').toBeGreaterThan(0);
+    expect(violations).toEqual([]);
   });
 });
 
 describe('resoudreRenvoi — une entrée d’index EST un renvoi', () => {
-  it('invariants : jamais `section-phrase` (phrase = clause) ; une cible ssi le niveau est prouvé', () => {
+  it('invariants, sur chaque index imprimé du corpus : jamais `section-phrase` (phrase = clause) ; une cible ssi le niveau est prouvé', () => {
     const n: Record<string, number> = {};
-    for (const [e, p] of paires) {
-      const r = resoudre(e, p);
+    const { violations, juges } = violationsDesIndex((entrees, livre) => entrees.flatMap((e) => e.pages.flatMap((p) => {
+      const r = resoudre(e, p, livre);
       n[r.niveau] = (n[r.niveau] ?? 0) + 1;
-      expect(r.niveau, `${e.terme} p.${p}`).not.toBe('section-phrase');
       const prouve = ['table', 'section-adjacente', 'section-englobante'].includes(r.niveau);
-      expect(r.cible != null, `${e.terme} p.${p} ${r.niveau}`).toBe(prouve);
-    }
-    console.log(`INDEX IMPRIMÉ CRB — niveaux des ${paires.length} pages d’entrée : ${JSON.stringify(n)}`);
+      return [
+        ...(r.niveau === 'section-phrase' ? [`${e.terme} p.${p} : section-phrase`] : []),
+        ...((r.cible != null) !== prouve ? [`${e.terme} p.${p} : niveau ${r.niveau}, cible ${r.cible == null ? 'absente' : 'présente'}`] : []),
+      ];
+    })));
+    console.log(`INDEX IMPRIMÉS — niveaux des pages d’entrée : ${JSON.stringify(n)}`);
+    expect(juges, 'aucune entrée d’index imprimé jugée : le domaine est vide').toBeGreaterThan(0);
+    expect(violations).toEqual([]);
   });
 
-  it('section-englobante : « Stealth » (p.114, portée par 020 et 021) → Stealth (Ag) basic, grouped', () => {
-    const r = resoudre(entree('Stealth', 'Skill'), 114);
-    expect([r.niveau, r.candidats]).toEqual(['section-englobante', ['020 - Skills.md § Stealth (Ag) basic, grouped']]);
-  });
-
-  it('Skill nu : « Art Skill » p.111 → Art (Dex) ; « Using the Heal Skill » p.170 → Using the Heal Skill', () => {
-    const art = resoudre(entree('Art', 'Skill'), 111);
-    expect([art.niveau, art.cible?.parts[0].sec]).toEqual(['section-englobante', 'art-dex-basic-grouped']);
-    const heal = resoudre(entree('Using the Heal', 'Skill'), 170);
-    expect(heal.cible?.parts[0].sec).toBe('using-the-heal-skill');
+  it('une entrée qualifiée se résout par son TERME seul : section-englobante, au folio partagé comme au folio d’un seul fichier', () => {
+    const [stealth, art, heal] = lireIndexImprime('| Stealth (Skill) 114 | Art Skill 111 | Using the Heal Skill 170 |', 'VO');
+    const fixture = indexerLivre('fixture', 'VO', [
+      { fichier: '01 - Skills.md', parse: parseChapitre([
+        '# <span id="page-1-0" data-folio="111"></span>**Art (Dex) basic, grouped**', '', 'Create works of art.', '',
+        '# <span id="page-2-0" data-folio="114"></span>**Stealth (Ag) basic, grouped**', '', 'Creep unseen.',
+      ].join('\n')) },
+      { fichier: '02 - Talents.md', parse: parseChapitre([
+        '# <span id="page-3-0" data-folio="114"></span>**Shadow**', '', 'Move unheard.', '',
+        '# <span id="page-4-0" data-folio="170"></span>**Using the Heal Skill**', '', 'Bind wounds.',
+      ].join('\n')) },
+    ]);
+    const s = resoudre(stealth, 114, fixture);
+    expect([s.niveau, s.candidats]).toEqual(['section-englobante', ['01 - Skills.md § Stealth (Ag) basic, grouped']]);
+    const a = resoudre(art, 111, fixture);
+    expect([a.niveau, a.cible?.parts[0].sec]).toEqual(['section-englobante', 'art-dex-basic-grouped']);
+    expect(resoudre(heal, 170, fixture).cible?.parts[0].sec).toBe('using-the-heal-skill');
   });
 });
