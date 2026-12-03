@@ -276,6 +276,10 @@ function dedupSubjects(parts: string[]): string[] {
 const lieuEcrit = (r: RefDeLieuEcrite): string =>
   (r.etablissement ? t('codex.lieu.etablissement', { etablissement: r.etablissement.id, lieu: r.lieu.id }) : t('codex.lieu', { lieu: r.lieu.id }));
 
+/** La compagnie que désigne une op du monde, par son id ; absente, celle du groupe. #5753 */
+const compagnieEcrite = (c: { id: string } | undefined): string =>
+  (c ? t('codex.op.compagnie', { compagnie: c.id }) : t('codex.tenant.compagnie'));
+
 /** La faction `f` par son libellé au catalogue `cat`. */
 const factionEcrite = (f: { id: string }, cat: Catalogue): string => refLabel('factions', f, undefined, cat);
 
@@ -565,8 +569,8 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
     case 'poserAttitude': return t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) });
-    case 'changerDeFaction': return o.faction === null ? t('codex.op.changerDeFaction.sansFaction') : t('codex.op.changerDeFaction', { faction: factionEcrite(o.faction, cat) });
-    case 'deplacerCompagnie': return o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux') : t('codex.op.deplacerCompagnie', { lieu: lieuEcrit(o.vers) });
+    case 'changerDeFaction': return o.faction === null ? t('codex.op.changerDeFaction.sansFaction', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.changerDeFaction', { compagnie: compagnieEcrite(o.compagnie), faction: factionEcrite(o.faction, cat) });
+    case 'deplacerCompagnie': return o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.deplacerCompagnie', { compagnie: compagnieEcrite(o.compagnie), lieu: lieuEcrit(o.vers) });
     case 'tirageDeDivinite': return t('codex.op.tirageDeDivinite', { dieux: o.dieux.map((id) => refLabel('gods', { id }, undefined, cat)).join(', '), ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'rollThreshold': return t('codex.op.seuilDeJet', { faces: o.sides });
     case 'rollTable': return t('codex.op.jetSurTable', {

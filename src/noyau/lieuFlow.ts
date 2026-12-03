@@ -2,8 +2,8 @@
  * LE LIEU OÙ SE TIENT LE GROUPE (#3534) : l'arrivée d'un trajet, qui pose le lieu et ouvre son écran sans entrer dans
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
  * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`) ;
- * l'op du monde `deplacerCompagnie`, qui pose la position de la compagnie du groupe, et le choix d'une autre compagnie à
- * jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474).
+ * l'op du monde `deplacerCompagnie`, qui pose la position d'une compagnie, celle du groupe par défaut (#5753), et le choix
+ * d'une autre compagnie à jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474).
  */
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLaPosition, compagnieParId, compagnieTenante, refusDeLaTenue, refusEnRoute } from './compagnies';
+import { avecLaPosition, compagnieDeLOp, compagnieParId, compagnieTenante, refusDeLaCompagnieDeLOp, refusDeLaTenue, refusEnRoute } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
@@ -48,18 +48,22 @@ export const quitterLeLieu = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>) 
 
 type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert'>;
 
-/** Le refus pur de l'op `o` sur l'état `s` : le groupe en route, ou un nœud absent de la carte de l'état ; `null` : elle se
- *  joue. */
-export const refusDuDeplacement = (o: OpDeDeplacement, s: Pick<Jeu, 'travelPlan' | 'worldMap'>): string | null =>
-  refusEnRoute(s) ?? (o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
+/** Le refus pur de l'op `o` sur l'état `s` : une compagnie que la partie n'a pas, la compagnie du groupe en route (son
+ *  trajet, `travelPlan`), ou un nœud absent de la carte de l'état ; `null` : elle se joue. */
+export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert'>): string | null {
+  const compagnie = compagnieDeLOp(o, s);
+  return refusDeLaCompagnieDeLOp(s, compagnie)
+    ?? (compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
+    ?? (o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
+}
 
-/** L'état où l'op `o` s'est jouée : la position de la compagnie du groupe (`avecLaPosition`), l'écran du lieu fermé hors
- *  des lieux ; une op refusée (`refusDuDeplacement`) le laisse tel quel. PUR. */
+/** L'état où l'op `o` s'est jouée : la position de la compagnie qu'elle désigne (`avecLaPosition`), l'écran du lieu fermé
+ *  quand la compagnie du groupe sort des lieux ; une op refusée (`refusDuDeplacement`) le laisse tel quel. PUR. */
 function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert'> {
   if (refusDuDeplacement(o, s) !== null) return { compagnies: s.compagnies, lieuOuvert: s.lieuOuvert };
-  return o.vers === null
-    ? { ...avecLaPosition(s, null), lieuOuvert: false }
-    : { ...avecLaPosition(s, refDeLieuDe(o.vers)), lieuOuvert: s.lieuOuvert };
+  const compagnie = compagnieDeLOp(o, s);
+  const sortDuGroupe = o.vers === null && compagnie === s.compagnieDuGroupe;
+  return { ...avecLaPosition(s, o.vers === null ? null : refDeLieuDe(o.vers), compagnie), lieuOuvert: sortDuGroupe ? false : s.lieuOuvert };
 }
 
 /** Joue l'op `o` sur l'état de la partie. */

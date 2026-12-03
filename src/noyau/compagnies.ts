@@ -65,10 +65,19 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
-/** Le patch qui pose `position` à la compagnie du groupe, seule changée : l'écriture unique de la position du groupe.
- *  MyEdO/game#5474 */
-export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, position })) });
+/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée : l'écriture unique
+ *  de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 */
+export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, position })) });
+
+/** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
+ *  MyEdO/game#5753 */
+export const compagnieDeLOp = (o: { compagnie?: { id: IdDeCompagnie } }, s: Pick<Jeu, 'compagnieDuGroupe'>): IdDeCompagnie =>
+  o.compagnie?.id ?? s.compagnieDuGroupe;
+
+/** Le refus d'une op du monde qui désigne la compagnie `id`, que la partie n'a pas ; `null` : elle l'a. MyEdO/game#5753 */
+export const refusDeLaCompagnieDeLOp = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): string | null =>
+  (compagnieParId(s, id) ? null : t('op.compagnieInconnue', { compagnie: id }));
 
 /** MyEdO/game#5251 */
 export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {

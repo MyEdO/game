@@ -515,8 +515,9 @@ export interface Compagnie {
   label: string;
   reserve: MembreDeLaReserve[];
   position: RefDeLieu | null;
-  /** Absente : aucune faction. Posée par l'op `changerDeFaction` (`noyau/tenueFlow.ts`) ; lue par `factionDuMembre`
-   *  (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 */
+  /** Absente : aucune faction. Posée par l'op `changerDeFaction` qui désigne la compagnie (`noyau/tenueFlow.ts`) ; lue
+   *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md`
+   *  § 3.4 ; MyEdO/game#5753 */
   faction?: Id<'faction'>;
   /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
   richesseVersee?: true;
