@@ -872,7 +872,7 @@ export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: Casca
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
   if (step.fuite) return faitsPrevusDeLaFuite(s, step.fuite);
-  if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result);
+  if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result, catalogueDu(s));
   return faitsAnnonces(s, step, catalogueDu(s));
 }
 
