@@ -1,6 +1,7 @@
 import { fortuneMax } from './talentEffects';
 import type { CauseDuDeces, Combatant } from './types';
-import { basculerHorsDeCombat } from './conditions';
+import type { Applique } from './faits';
+import { basculerHorsDeCombat, COND, hasCondition, poserInconscient, purgerEtats, sortirDeLaRencontre } from './conditions';
 
 /**
  * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
@@ -52,18 +53,22 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** LDB 17 l.29-37 */
-export function sauverParLeDestin(c: Combatant): boolean {
+/** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
+ *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; la sortie des États est émise dans `a`. */
+export function survivreParLeDestin(c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
   const fate = c.fate ?? 0;
   if (c.dead || fate <= 0) return false;
   c.fate = fate - 1;
+  purgerEtats(c, (x) => x.id === COND.hemorragique, a);
   c.wounds.current = Math.max(1, c.wounds.current);
+  if (!hasCondition(c, COND.inconscient)) poserInconscient(c, auteur);
+  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur);
   return true;
 }
 
 /** LDB 17 l.29-37 */
-export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null): boolean {
-  if (sauverParLeDestin(c)) return true;
+export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
+  if (survivreParLeDestin(c, auteur, enRencontre, a)) return true;
   constaterDeces(c, cause, auteur);
   return false;
 }
