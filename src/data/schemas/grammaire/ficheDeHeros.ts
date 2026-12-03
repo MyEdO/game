@@ -5,30 +5,21 @@
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 16 l.421
  */
 import { z } from 'zod';
-import { affinerAvecCatalogues, recordDIds, ref, refs } from './ref';
+import { recordDIds, ref, refOuSpec, refs } from './ref';
 import { charKeySchema, type CountSpec } from './valeurs';
 import { nommerChamps, nommerNoeud } from './meta';
 import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
 import { structureDuDomaine } from './interne/domaine';
+import { listeCle } from './collection-cle';
+import { refKey } from '../../../engine/careerSlots';
+import { listeSansCle } from './liste-sans-cle';
 import type { DiceSpec } from '../../../engine/dice';
 import type { FicheDeHeros } from '../../../engine/heroDeFiche';
 
 const entier = (min: number) => z.number().int().min(min);
 const augmentations = nommerNoeud(entier(0), { nom: 'augmentations' });
-
-/** Augmentations par Compétence : un nombre, ou un nombre par spécialisation. */
-const augmentationsDesCompetences = affinerAvecCatalogues(recordDIds('skill', z.union([nommerNoeud(z.lazy(() => augmentations), { label: 'augmentations' }), nommerNoeud(z.record(z.string().min(1), augmentations), { label: 'augmentations par spécialisation' })])), (lire) => {
-  const specialisations = lire.specialisations('skill');
-  return (v, ctx) => {
-    for (const [id, a] of Object.entries(v)) {
-      if (typeof a === 'number') continue;
-      for (const spec of Object.keys(a)) {
-        const refus = specialisations.refus(id, spec);
-        if (refus) ctx.addIssue({ code: 'custom', path: [id, spec], message: specialisations.message(id, spec, refus, false) });
-      }
-    }
-  };
-});
+/** Une Compétence ou un Talent de la fiche s'y identifie par son id et sa spécialisation (`refKey`). */
+const DESIGNATION = { nom: 'id et spécialisation', de: (r: { id: string; spec?: string }) => refKey(r.id, r.spec) };
 
 /** Le personnage de scène compose ce nœud ; le prétiré en compose les champs à la racine de son entrée, qui n'est pas un
  *  nœud de structure (`structuresLocales.mts`). */
@@ -38,9 +29,9 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   carrieres: recordDIds('career', nommerNoeud(entier(1).max(4), { nom: 'niveau' })),
   initiales: z.record(charKeySchema, z.number().int()),
   charAdvances: z.partialRecord(charKeySchema, entier(1)),
-  skills: augmentationsDesCompetences,
-  talents: z.array(talentRefSchema),
-  trappings: z.array(z.union([dotationDeCatalogueSchema, dotationDeTexteSchema])),
+  skills: listeCle(refOuSpec('skill', { advances: augmentations }), DESIGNATION),
+  talents: listeCle(talentRefSchema, DESIGNATION),
+  trappings: listeSansCle(z.array(z.union([dotationDeCatalogueSchema, dotationDeTexteSchema]))),
   spells: refs('spell'),
   fate: entier(0),
   resilience: entier(0),
@@ -49,7 +40,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   carrieres: { label: 'Parcours de carrière', hint: 'Chaque carrière au Niveau atteint ; la dernière est la carrière actuelle' },
   initiales: { label: 'Caractéristiques initiales', hint: 'La ligne « Initiales » de la fiche' },
   charAdvances: { label: 'Augmentations de Caractéristiques', hint: 'La ligne « Augmentation » de la fiche' },
-  skills: { label: 'Compétences', hint: 'Augmentations de chaque Compétence de la fiche' },
+  skills: { label: 'Compétences', hint: 'Chaque Compétence de la fiche, à sa spécialisation, et ses Augmentations' },
   talents: { label: 'Talents', hint: 'Les Talents de la fiche, à leur nombre pris' },
   trappings: { label: 'Possessions', hint: 'Possessions, armes et armures de la fiche' },
   spells: { label: 'Sorts', hint: 'Sorts et Prières de la fiche' },
@@ -80,7 +71,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     parcours: { carrieres: d.carrieres },
     initiales: d.initiales,
     charAdvances: d.charAdvances,
-    skills: Object.entries(d.skills).flatMap(([id, a]) => (typeof a === 'number' ? [{ id, advances: a }] : Object.entries(a).map(([spec, advances]) => ({ id, spec, advances })))),
+    skills: d.skills,
     talents: d.talents.map(({ id, spec, times }) => ({ id, ...(spec ? { spec } : {}), times: times ?? 1 })),
     trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantite(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantite(t.count) })),
     spells: d.spells,

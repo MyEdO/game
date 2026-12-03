@@ -89,6 +89,10 @@ export const LIVRE_DE_CORRUPTION = {
     mutation('tete-bestiale-ours', 'Ours'), mutation('tete-bestiale-araignee-geante', 'Araignée'),
     { ...mutation('tete-bestiale', 'Tête bestiale'), subTable: 'edoc-tete-bestiale' },
   ],
+  'trappings.json': [{
+    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+    availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
+  }],
 } satisfies LivreDeTest;
 
 export const catalogueDeCorruption = (livre: LivreDeTest = {}) => catalogueDeTest({ ...LIVRE_DE_CORRUPTION, ...livre });

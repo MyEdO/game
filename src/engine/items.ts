@@ -27,13 +27,13 @@ import {
   type PerteSansEquipe,
   type ActiveEffect,
 } from './types';
-import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
+import { bonus, bonusDeForce, baseWithTraits, blessuresReconciliees } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
-import { mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from './corruption';
+import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeBruteDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
@@ -1291,6 +1291,59 @@ export function objetDeSlot(c: Combatant, uid?: string, cat: Catalogue = catalog
 export const peutEtreTenu = (i: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !i.destroyed && !i.inside && !(i.equipped && isWearable(i)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
 
+/** Ajoute à `weapons` les armes de `c` qu'aucun de ses objets ne porte : `profil`, celles de ses Traits
+ *  (`armesDuProfil`), puis les armes naturelles de ses mutations et de ses effets actifs, et la pièce du poste qu'il sert
+ *  en chef. */
+function ajouterLesArmesSansObjet(c: Combatant, weapons: Weapon[], profil: readonly Weapon[], cat: Catalogue): void {
+  weapons.push(...profil);
+  for (const mutation of c.mutations ?? []) for (const op of mutation.passive ?? []) {
+    if (op.op !== 'grantNaturalWeapon') continue;
+    const flat = typeof op.damage === 'number' ? op.damage : 0;
+    weapons.push({
+      hand: 'main',
+      ...armeNaturelleAccordee(op, flat, {
+        uid: uidDArme(`nat-${mutation.id}`, weapons),
+        source: { kind: 'mutation', id: mutation.id },
+      }),
+    });
+  }
+  // LDB 43 l.164 ; LDB 48 l.29
+  for (const e of c.activeEffects ?? []) {
+    if (e.naturalWeapon) weapons.push({ ...e.naturalWeapon, hand: 'main' });
+  }
+  // MDG 12-13
+  if (c.mannedPoste && c.mannedPoste.crewIds?.[0] === c.id) {
+    const w = mannedPosteWeapon(c, c.mannedPoste, cat);
+    if (w) weapons.push(w);
+  }
+}
+
+/** `changer` attache ou détache des mutations de `c`, qui se rapproche ensuite de ce qu'elles dérivent : son loadout
+ *  s'il porte des objets (`recomputeLoadout`), sinon ses armes sans objet (`ajouterLesArmesSansObjet`, les mains nues
+ *  s'il n'en a aucune) et son armure plate à l'écart de PA de mutation (`mutationArmourBonus`) ; puis ses Blessures
+ *  (`blessuresReconciliees`). Rend ce que rend `changer`. LDB 85 l.245 */
+export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, cat: Catalogue = catalogueDuProcessus()): T {
+  const paAvant = LOCALISATIONS_DE_COUP.map((loc) => mutationArmourBonus(c, loc));
+  const change = changer();
+  if (c.items?.length || armureDerivee(c)) recomputeLoadout(c, cat);
+  else {
+    const armes: Weapon[] = [];
+    ajouterLesArmesSansObjet(c, armes, armesDuProfil(c.traits ?? [], cat), cat);
+    c.weapons = armes.length ? armes : [unarmedWeapon(undefined, cat)];
+    LOCALISATIONS_DE_COUP.forEach((loc, i) => {
+      c.armour[loc] = Math.max(0, (c.armour[loc] ?? 0) + mutationArmourBonus(c, loc) - paAvant[i]);
+    });
+  }
+  c.wounds = blessuresReconciliees(c, cat);
+  return change;
+}
+
+/** `c` porte la mutation `m` (`attachMutation`) et s'y rapproche (`rapprocherDesMutations`). Rend l'instance
+ *  attachée. LDB 85 l.245 */
+export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Mutation {
+  return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat), cat);
+}
+
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
 export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const items = c.items ?? [];
@@ -1359,33 +1412,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   }
   const profil = armesDuProfil(c.traits ?? [], cat);
   deciderApparencesDesArmes(trappingDuCatalogue(cat), profil, c.appearanceOverride, c.creatureId, undefined, cat);
-  weapons.push(...profil);
-  for (const mutation of c.mutations ?? []) for (const op of mutation.passive ?? []) {
-    if (op.op !== 'grantNaturalWeapon') continue;
-    const flat = typeof op.damage === 'number' ? op.damage : 0;
-    weapons.push({
-      hand: 'main',
-      ...armeNaturelleAccordee(op, flat, {
-        uid: uidDArme(`nat-${mutation.id}`, weapons),
-        source: { kind: 'mutation', id: mutation.id },
-      }),
-    });
-  }
-  // Armes NATURELLES accordées par un Sort (op `grantNaturalWeapon` — Dent et griffe : Morsure/Arme ;
-  // Incarnation de Wyssan) : attaques ADDITIONNELLES tant que l'effet dure (retirées au recompute
-  // d'expiration, dropExpiredGrantedWeapons). Même injection que Tentacule/Cornes.
-  for (const e of c.activeEffects ?? []) {
-    if (e.naturalWeapon) weapons.push({ ...e.naturalWeapon, hand: 'main' });
-  }
-
-  // Pièce d'artillerie SERVIE (`mannedPoste`, MDG 12-13) : SEUL le CHEF (`crewIds[0]`) DÉRIVE l'arme du poste
-  // comme arme active taguée `mountSide` — comme un Tentacule/une Morsure (dans `weapons`, HORS inventaire). Les
-  // membres SUPPORT (`crewIds[1..]`, Arme d'équipe) occupent la pièce (lien `mannedPoste`, comptés dans l'Indice)
-  // mais ne TIRENT pas → pas d'arme. Le canon reste la pièce de la coque (vérité = la coque). KIND-AGNOSTIQUE.
-  if (c.mannedPoste && c.mannedPoste.crewIds?.[0] === c.id) {
-    const w = mannedPosteWeapon(c, c.mannedPoste, cat);
-    if (w) weapons.push(w);
-  }
+  ajouterLesArmesSansObjet(c, weapons, profil, cat);
 
   // LDB 62 l.28 · LDB 85 l.31 · #1348
   mainsNuesSiDesarme(weapons, setHoldsWeapon || tientUneArme(profil), cat);

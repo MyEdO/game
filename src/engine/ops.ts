@@ -60,7 +60,7 @@ import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedT
 import { caracDuCombattant, evaluer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { rollMutation } from '../data/mutations';
-import { attachMutation, easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
+import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -98,6 +98,7 @@ import {
   itemFromGive,
   giveTrappingLabel,
   recomputeLoadout,
+  attacherLaMutation,
   weaponItem,
   activeLoadout,
   damageString,
@@ -2026,16 +2027,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'rollMutation': {
         // Mutation à DURÉE du Sort (EDOC 13 l.276-277) — même chemin que la Corruption (rollMutation +
-        // attachMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
+        // attacherLaMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
         // propre flux de mutation). Durée du ctx par défaut → ActiveEffect porteur qui la détache à
         // l'expiration ; permanente (`duration:'permanent'` OU ctx sans durée) → aucun porteur (comme grantTrait).
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
-        const m = attachMutation(target, rollMutation(o.table.id, rng), rng);
+        const m = attacherLaMutation(target, rollMutation(o.table.id, rng), rng, cat);
         if (dur.scale !== 'permanent') {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
         }
-        if (target.items?.length) recomputeLoadout(target, cat); // armes/PA naturels de mutation → loadout
         // Libellé FIDÈLE à la durée RÉELLE (jamais « permanente » en dur pour un octroi temporisé,
         // même vocabulaire que les autres effets à durée, cf. `op.psychologieSuspendue`/`op.symptomeSuspendu`
         // « pour la durée »).

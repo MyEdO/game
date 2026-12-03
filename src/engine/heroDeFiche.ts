@@ -38,7 +38,8 @@ export interface FicheDeHeros {
   spells: readonly string[];
   fate: number;
   resilience: number;
-  xp: number;
+  /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
+  xp?: number;
   motivation?: string;
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
@@ -102,7 +103,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id) !== null) - Number(talentCharBonusById(a.id) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
-    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: `Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi (LDB 10 l.18).` };
+    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: `Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi.` }; // LDB 10 l.18
   }
   return { characteristics, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
 }
@@ -141,7 +142,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId): Combatant
     careerSlotChoices: designationsDeLaFiche(fiche),
     reserves: { fate: fiche.fate, resilience: fiche.resilience },
     spells: fiche.spells,
-    xp: fiche.xp,
+    xp: fiche.xp ?? 0,
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,

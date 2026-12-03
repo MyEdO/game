@@ -1244,7 +1244,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
 }
 
 /** Le profil porté du personnage `ent` de la session `s`, s'il porte une fiche (`ficheEditee`, `ficheDuCombattant`) : d'un
- *  PNJ de carrière, le Niveau atteint de sa carrière actuelle et son Statut ; ses Caractéristiques et ses Blessures, ses
+ *  PNJ de carrière, ou créé façon PJ (`heros.carrieres`, #5704), le Niveau atteint de sa carrière actuelle et son Statut ; ses Caractéristiques et ses Blessures, ses
  *  Compétences à la valeur de leur Test, ses Talents, ses possessions et ses mentions, une ligne par nature. */
 function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   const scene = sceneEditee(s);
@@ -1254,7 +1254,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
     return e && nomALEcran(s, e);
   });
   if (!fiche) return [];
-  const actuelle = carriereActuelle(parcoursDe(ent) ?? { carrieres: {} });
+  const actuelle = carriereActuelle(ent.heros ?? parcoursDe(ent) ?? { carrieres: {} });
   const niveau = actuelle && levelsForCareer(actuelle.id).find((l) => l.level === actuelle.niveau);
   const liste = (cle: 'competences' | 'talents' | 'possessions', elements: string[]) => ligne(`profil/${cle}`, t(`ecran.editeur.profil.${cle}`, { liste: elements.join(', ') || t('ecran.editeur.profil.aucun') }));
   return [

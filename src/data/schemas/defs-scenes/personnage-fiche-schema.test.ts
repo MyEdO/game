@@ -45,6 +45,20 @@ describe('sceneEntitySchema — le PNJ créé façon PJ (`heros`, #5704)', () =>
     expect(message).toMatch(/« magie-mineure » au-delà de son Maxi/);
   });
 
+  it('les champs de combat que sa fiche ne lit pas lui sont refusés, chacun à son chemin', () => {
+    expect(fautes({ ...heros, combat: { optionals: [], randomChars: true, skills: [], hiddenUntilCombat: true } }).map(([chemin]) => chemin)).toEqual(['combat.optionals', 'combat.randomChars', 'combat.skills']);
+  });
+
+  it('une Compétence ou un Talent de sa fiche y est unique à son id et sa spécialisation ; une autre spécialisation s’y ajoute', () => {
+    const { skills, talents } = FICHE_DE_HEROS_DE_TEST;
+    expect(fautes({ ...heros, heros: { ...FICHE_DE_HEROS_DE_TEST, skills: [...skills, { id: 'perception', advances: 5 }], talents: [...talents, { id: 'petit' }] } })).toEqual([
+      ['heros.skills.2', '« perception » dupliqué : « id et spécialisation » identifie l’élément dans sa liste, il y est unique.'],
+      ['heros.talents.3', '« petit » dupliqué : « id et spécialisation » identifie l’élément dans sa liste, il y est unique.'],
+      ['heros', 'Talent « petit » au-delà de son Maxi.'],
+    ]);
+    expect(fautes({ ...heros, heros: { ...FICHE_DE_HEROS_DE_TEST, skills: [...skills, { id: 'metier', spec: 'apothicaire', advances: 5 }] } })).toEqual([]);
+  });
+
   it('ses mutations choisies se désignent au catalogue des mutations, quel que soit son porteur', () => {
     expect(fautes({ ...heros, mutations: ['cornes-asymetriques'] })).toEqual([]);
     expect(fautes({ id: 'p', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, mutations: ['cornes-asymetriques'] })).toEqual([]);

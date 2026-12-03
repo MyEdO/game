@@ -34,9 +34,13 @@ import { t } from '../../i18n';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../../data/overrides';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { NAVIRE, navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
+import { levelsForCareer } from '../../data/index';
+import { libelleDuStatut } from '../../engine/money';
 
 /** Le navire du seul catalogue de la suite, sur la base vivante, qui porte le terrain et les matières de la scène que
  *  juge la porte du projet. */
@@ -223,6 +227,53 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     };
     expect(refusDeLaCopie(catalogueAvec({ 'creatures.json': [aTalent], 'talents.json': [talent] }))).toBeNull();
     expect(refusDeLaCopie(catalogueAvec({ 'creatures.json': [aTalent] }))).toContain(TALENT);
+  });
+
+  it('la fiche de héros offre la copie du prétiré du seul catalogue de la session, écrite seule : le corps et ce qu’elle exclut se retirent (#5704)', () => {
+    const PRETIRE = 'pretire-de-la-suite';
+    const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
+      ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
+      xp: 0, motivation: 'Curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+    };
+    const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
+    const s = ouverteSous(cat, bassin({ ...posee, statblock: { type: 'statblock', label: 'P', char: { B: 10 } }, combat: { randomChars: true, hiddenUntilCombat: true } }), 'f');
+    const copie = choixDuChamp('entite', entite(s), ['heros'], cadreDeLaSession(s))!.find((c) => c.libelle === t('ecran.editeur.profil.copie', { fiche: PRETIRE }))!;
+    expect(copie.refus).toBeNull();
+    const ecrite = entite(editer(s, valeur('f', ['heros'], copie.valeur)));
+    expect(ecrite).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: FICHE_DE_HEROS_DE_TEST, combat: { hiddenUntilCombat: true } });
+  });
+
+  it('la fiche de héros écrite sur le seul champ de combat qu’elle exclut retire le combat vidé (#5704)', () => {
+    const s = ouverteSous(undefined, bassin({ ...posee, creature: { id: 'humain' }, combat: { randomChars: true } }), 'f');
+    const copie = choixDuChamp('entite', entite(s), ['heros'], cadreDeLaSession(s))!.find((c) => c.refus === null)!;
+    expect(entite(editer(s, valeur('f', ['heros'], copie.valeur)))).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: copie.valeur });
+  });
+
+  it('un personnage créé façon PJ quitte sa fiche de héros pour un profil personnalisé ou un preset du narratif (#5704)', () => {
+    const PRESET = 'preset-de-la-suite';
+    const heros: SceneEntity = { id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST };
+    const projet = { ...projetDe(bassin(heros)), narratif: { ...emptyNarratif(), presetsPnj: [{ id: PRESET, base: { id: 'humain' } }] } };
+    const s = editer(ouvrirLEdition(projet as ProjetDEdition, { duDepot: true }), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'h' } });
+    const [neuf] = choixDuChamp('entite', entite(s), ['statblock'], cadreDeLaSession(s))!;
+    expect(entite(editer(s, valeur('h', ['statblock'], neuf.valeur)))).toEqual({ id: 'h', kind: 'personnage', pos: heros.pos, statblock: neuf.valeur });
+    expect(entite(editer(s, valeur('h', ['presetId'], PRESET)))).toEqual({ id: 'h', kind: 'personnage', pos: heros.pos, presetId: PRESET });
+  });
+
+  it('les mutations choisies d’un personnage se créent, s’allongent d’un rang et se suppriment au formulaire (#5704)', () => {
+    const [m0, m1] = collectionDuCatalogue('mutations', catalogueDuProcessus()).map((m) => m.id);
+    const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
+    const creees = editer(s, valeur('h', ['mutations'], [m0]));
+    const allongees = editer(creees, valeur('h', ['mutations', 1], m1));
+    const supprimees = editer(allongees, valeur('h', ['mutations'], undefined));
+    expect([entite(creees).mutations, entite(allongees).mutations, entite(supprimees)]).toEqual([[m0], [m0, m1], entite(s)]);
+  });
+
+  it('le profil porté d’un personnage créé façon PJ dit le Niveau atteint de sa carrière actuelle, lu sur sa fiche de héros (#5704)', () => {
+    const [id, niveau] = Object.entries(FICHE_DE_HEROS_DE_TEST.carrieres).slice(-1)[0];
+    const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
+    const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
+    const atteint = levelsForCareer(id).find((l) => l.level === niveau)!;
+    expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.status) }));
   });
 
   it('une option offre les notes de la fiche du seul catalogue de la session ; sous le processus, la courante seule', () => {

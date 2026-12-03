@@ -4,7 +4,7 @@ import { creatureToCombatant, statblockToCombatant, skillsFromBook, spawnEnemy }
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
 import { weaponFromTrait, weaponsFromTraits } from '../../engine/creatureEquip';
 import type { CustomStatblock } from '../../engine/statblock';
-import { buildWeapon, laisserTomber, piecesPorteesA, recomputeLoadout, weaponFromItem } from '../../engine/items';
+import { attacherLaMutation, buildWeapon, laisserTomber, piecesPorteesA, recomputeLoadout, weaponFromItem } from '../../engine/items';
 import { harnacher } from '../mount';
 import { blessingsOf, careerLabelFor, findCareerById, findCreatureById, findSpellById, miraclesOf, names, talentConcrete, type CreatureData } from '../../data';
 import { porteeDuCombattant } from '../apparence/combattant';
@@ -14,6 +14,12 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
+import { makeRNG } from '../../engine/dice';
+import { deFixe } from '../../engine/dice.testkit';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { applyOps } from '../../engine/ops';
+import { tickDurations } from '../../engine/conditions';
+import { mutationById } from '../../data/mutations';
 import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { ficheDEntite, nomDEntite } from './sceneNpc';
@@ -849,5 +855,38 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     expect(mutations(heros)).toEqual(['cornes-asymetriques']);
     expect(heros.weapons.map((w) => w.label)).toContain('Cornes');
     expect(armourPhysiqueAt(heros, 'tete')).toBe(1);
+  });
+
+  it('une créature sans objet s’arme de l’arme naturelle d’une mutation, née avec, choisie ou gagnée en jeu (`attacherLaMutation`)', () => {
+    const at = { x: 0, y: 0 };
+    const deMutation = (c: Combatant) => c.weapons.flatMap((w) => (w.source?.kind === 'mutation' ? [w.source.id] : []));
+    const sb = (traits: CustomStatblock['traits']): CustomStatblock => ({ type: 'statblock', label: 'Mutant', char: { B: 12 }, traits });
+    const nee = spawnEnemy({ statblock: sb([{ id: 'mutation', arg: 'griffes' }]) }, 'ne', at);
+    expect([nee.items ?? [], deMutation(nee)]).toEqual([[], ['griffes']]);
+    const choisie = spawnEnemy({ statblock: sb([]) }, 'choisie', at, { mutations: ['griffes'] });
+    expect([choisie.items ?? [], deMutation(choisie)]).toEqual([[], ['griffes']]);
+    const gagnee = spawnEnemy({ statblock: sb([]) }, 'gagnee', at);
+    attacherLaMutation(gagnee, mutationById('griffes')!, makeRNG(1));
+    expect([gagnee.items ?? [], deMutation(gagnee)]).toEqual([[], ['griffes']]);
+  });
+
+  it('une créature sans objet porte le PA de sa mutation choisie', () => {
+    const chien = (mutations?: string[]) => ficheDEntite(entite({ id: 'chien', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'chien' }, ...(mutations ? { mutations } : {}) }), sansPreset);
+    const cornu = chien(['cornes-asymetriques']);
+    expect(cornu.items ?? []).toEqual([]);
+    expect(armourPhysiqueAt(cornu, 'tete')).toBe(armourPhysiqueAt(chien(), 'tete') + 1);
+  });
+
+  it('une mutation temporisée qui expire rend au porteur, avec ou sans objet, ses armes, son PA et ses Blessures', () => {
+    const etat = (c: Combatant) => ({ armes: c.weapons.map((w) => w.label), armure: { ...c.armour }, blessures: { ...c.wounds }, mutations: mutations(c) });
+    const horreur = ficheDEntite(entite({ id: 'horreur', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'horreur-rose' } }), sansPreset);
+    for (const c of [horreur, ficheDEntite(herboriste(), sansPreset)]) {
+      const avant = etat(c);
+      applyOps(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(83), defaultDurationRounds: 1 });
+      expect(mutations(c)).toEqual(['cornes-asymetriques']);
+      expect(c.weapons.map((w) => w.label)).toContain('Cornes');
+      tickDurations(c);
+      expect(etat(c), c.id).toEqual(avant);
+    }
   });
 });

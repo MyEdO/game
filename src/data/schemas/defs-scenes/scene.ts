@@ -142,7 +142,7 @@ export const PORTEURS_DU_TYPE = {
 /** Le corps d'un personnage, chacun désigné dans son catalogue : une créature du bestiaire (`creature`), une coque
  *  (`vehicule`), un engin de siège (`engin`, `siegeEngines`). Un personnage en porte un au plus (#2968). */
 type CorpsDuPersonnage = 'creature' | 'vehicule' | 'engin';
-const CLES_DU_CORPS = ['creature', 'vehicule', 'engin'] satisfies CorpsDuPersonnage[];
+export const CLES_DU_CORPS = ['creature', 'vehicule', 'engin'] satisfies CorpsDuPersonnage[];
 type PorteurDuType = 'decor' | CorpsDuPersonnage | 'statblock' | 'presetId' | 'heros';
 
 const regleDuType = (kind: string) =>
@@ -325,12 +325,17 @@ type EntityKindId = z.infer<typeof entityKindSchema>;
 /** Une faute CROISÉE d'une entité de scène : le champ où elle se dit, et ce qu'elle dit. */
 export interface FauteDEntite { chemin: readonly (string | number)[]; message: string }
 
+/** Les champs de combat d'un personnage que seul le profil d'un corps ou d'un statbloc lit (`creatureToCombatant`,
+ *  `statblockToCombatant`, `noyau/monde/spawn.ts`), et qu'une fiche de héros n'a pas. */
+export const HORS_DE_LA_FICHE_DE_HEROS = ['optionals', 'randomChars', 'skills'] as const;
+
 /** L'entité que jugent les fautes croisées (`refusDeLEntite`). */
-export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
+export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & { combat?: Partial<Record<(typeof HORS_DE_LA_FICHE_DE_HEROS)[number], unknown>> } & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
 
 /** Les fautes CROISÉES de l'entité `ent` sous `cat`, que le raffinement de sa branche de `sceneEntitySchema` dit au parse,
  *  et que l'éditeur refuse à l'écriture (`sceneAvecLEntite`) : le type NOMMÉ (`porteurAbsent`, #877, #1882) ; d'un
- *  personnage, un corps au plus, une fiche de héros seule et qu'`heroDeFiche` assemble (`refusDeLaFiche`), le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
+ *  personnage, un corps au plus, une fiche de héros seule, qu'`heroDeFiche` assemble (`refusDeLaFiche`) et sans les champs
+ *  de combat qu'elle ne lit pas (`HORS_DE_LA_FICHE_DE_HEROS`), le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
  *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772) et chaque munition du coffre d'un poste que sa
  *  pièce de `cat` charge (`chargeLArme`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
  *  (#1680 ligne 3 : `capDecorAdmis`, le marqueur `volume` de son type sous `cat`, `porteLeMarqueur`).
@@ -346,6 +351,9 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
       if (autres.length) fautes.push({ chemin: ['heros'], message: `fiche de héros EXCLUSIVE — ${autres.map((k) => `« ${k} »`).join(', ')} : un PNJ créé façon PJ n'a ni corps, ni statbloc, ni preset` });
       const fiche = refusDeLaFiche(partDeLaFiche(ent.heros), cat);
       if (fiche) fautes.push({ chemin: ['heros'], message: fiche });
+      for (const k of HORS_DE_LA_FICHE_DE_HEROS) {
+        if (ent.combat?.[k] !== undefined) fautes.push({ chemin: ['combat', k], message: `« combat.${k} » sans effet sur un PNJ créé façon PJ : sa fiche de héros (« heros ») porte son profil entier` });
+      }
     }
     const carriere = refusDuPnjDeCarriere(ent, cat);
     if (carriere) fautes.push({ chemin: ['carrieres'], message: carriere });

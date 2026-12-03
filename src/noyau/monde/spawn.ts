@@ -66,6 +66,7 @@ import {
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
+  attacherLaMutation,
   type TrappingResolver,
   weaponFromItem,
 } from '../../engine/items';
@@ -82,7 +83,7 @@ import { parsePsychTraits } from '../../engine/psychology';
 import { traitCharMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
-import { attachMutation, type Mutation } from '../../engine/corruption';
+import type { Mutation } from '../../engine/corruption';
 import { heroDeLaFiche } from '../../data/pregens';
 import { possessionsAuxDes, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
@@ -180,32 +181,28 @@ function spawnMutations(traits: TraitList | undefined, rng: RNG): Mutation[] {
   return mutations;
 }
 
-/** Le porteur NÉ avec ses mutations les porte comme celui qui les a GAGNÉES en jeu : chaque instance est
- *  attachée par `attachMutation` (`engine/corruption.ts`), graine STABLE dérivée de l'id (déterministe,
- *  rejouable). `weaponsFromTraits` et `blessuresReconciliees` lisent ce porteur. LDB 85 l.245 ; #1853. */
+/** Le porteur NÉ avec ses mutations les porte comme celui qui les a GAGNÉES en jeu : armé de ses Traits
+ *  (`weaponsFromTraits`), chaque instance attachée par `porterLesMutations`, graine STABLE dérivée de l'id
+ *  (déterministe, rejouable). LDB 85 l.245 ; #1853. */
 function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined): void {
   const rng = makeRNG(hashSeed(`mut:${c.id}`));
-  porterLesMutations(c, spawnMutations(traits, rng), rng);
   c.weapons = weaponsFromTraits(c.traits ?? []);
-  c.wounds = blessuresReconciliees(c);
+  porterLesMutations(c, spawnMutations(traits, rng), rng, catalogueDuProcessus());
 }
 
-/** `c` porte chaque mutation de `mutations`, attachée par `attachMutation` sur `rng`. */
-function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: RNG): void {
-  for (const m of mutations) attachMutation(c, m, rng);
-}
-
-/** Les mutations que l'auteur choisit au personnage `c` (`SceneEntity.mutations`), portées après celles de son profil
- *  (`porterLesMutations`), sans tirage ; son loadout et ses Blessures s'y rapprochent comme à la mutation gagnée en jeu
- *  (`finishMutation`, `noyau/corruptionFlow.ts`). #5704 */
+/** Les mutations que l'auteur choisit au personnage `c` (`SceneEntity.mutations`), attachées après celles de son profil
+ *  par `porterLesMutations`, sans tirage. #5704 */
 function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], cat: Catalogue): void {
   porterLesMutations(c, ids.map((id) => {
     const m = mutationById(id);
     if (!m) throw new Error(`spawn : la mutation choisie « ${id} » de « ${c.id} » ne résout aucune entrée (#5704).`);
     return m;
-  }), makeRNG(hashSeed(`mutations-choisies:${c.id}`)));
-  if (c.items?.length) recomputeLoadout(c, cat);
-  c.wounds = blessuresReconciliees(c);
+  }), makeRNG(hashSeed(`mutations-choisies:${c.id}`)), cat);
+}
+
+/** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), sur `rng`. */
+function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: RNG, cat: Catalogue): void {
+  for (const m of mutations) attacherLaMutation(c, m, rng, cat);
 }
 
 /** Compétences d'un statbloc au FORMAT LIVRE (« Langue (Magick) 63 », « Focalisation 65 ») : la
@@ -571,7 +568,7 @@ function equiperDeLInventaire(
 function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
   let n = 0;
   const label = entreeDe('species', fiche.species.id, cat)?.label ?? fiche.species.id;
-  const c = heroDeLaFiche(fiche, { id, label, xp: 0 }, () => `${id}-heros-${n++}`);
+  const c = heroDeLaFiche(fiche, { id, label }, () => `${id}-heros-${n++}`);
   return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
 }
 
