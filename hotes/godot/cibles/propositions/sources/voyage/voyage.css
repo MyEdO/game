@@ -26,7 +26,7 @@
 /* un choix de l'événement : ses cartes côte à côte, la plaque qui commet */
 #evenement .choix{display:flex;gap:12px;height:100%}
 #evenement .plaque.carte{flex:1;width:auto;height:76px}
-#evenement .plaque.commet{width:100%}
+#evenement .plaque:not(.carte){width:100%}
 /* la Chance au pied d'un billet de jet */
 .apercu .chance{display:flex;align-items:center;gap:14px;font-style:normal}
 /* les arrêts de la mer : les paies du conseil et leur règlement */

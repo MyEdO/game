@@ -48,7 +48,7 @@
 #barre .plaque{flex:none}
 #barre .segments b{padding:6px 10px 7px;font-size:13px}
 #barre .croix{position:static}
-#barre .plaque.seule>div{padding:0 9px}
+#barre .plaque:not(.armee)>div{padding:0 9px}
 /* les lots de la barre : le titre, les documents, chaque lot de gestes, à 17 l’un de l’autre */
 #barre .lot-de-gestes{display:flex;align-items:center;gap:8px}
 #barre .medaillon+div{margin-right:9px}
@@ -84,6 +84,7 @@
 #inspecteur .champ>b{height:34px;font-size:15.5px}
 #inspecteur .plan-du-lieu{height:74px;margin:0;display:grid;place-items:center;text-align:center;padding:0 16px;font-style:italic;font-size:13px;line-height:17px;color:#4a3420;border:1px dashed rgba(60,40,20,.55);border-radius:2px}
 #inspecteur .geste{padding-top:7px}
+#inspecteur .geste>.plaque{width:100%}
 #inspecteur [data-place="inspecteur/geste"]{display:flex;flex-direction:column;justify-content:flex-end}
 #inspecteur [data-place="inspecteur/geste"]>.plaque{flex:none}
 #inspecteur .segments b{font-size:11.5px;padding:3px 7px 4px;letter-spacing:.3px}

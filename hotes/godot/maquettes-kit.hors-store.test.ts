@@ -80,14 +80,14 @@ describe('la tête du kit', () => {
     expect(feuilles.find(({ chemin }) => chemin === JETONS)?.texte).toMatch(/:root\{/);
     const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
       .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
-    expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css']);
+    expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css']);
     expect(importe(`${SOURCES}gestes.css`)).toEqual(importe('hotes/kit/kit.css'));
   });
 });
 
 /** Les primitives que le kit des maquettes définit à côté du kit commun ; chaque lot de #5236 en retire sa famille. */
 const DEUX_SOURCES = ['bourse', 'cadre', 'carte', 'cartouche', 'champ', 'clouer', 'colonne', 'defile', 'etiquette',
-  'filet', 'glose', 'issue', 'jauge', 'ligne', 'ligneDeListe', 'nom', 'onglets', 'plaque', 'portrait', 'puce', 'rang',
+  'filet', 'glose', 'issue', 'jauge', 'ligne', 'ligneDeListe', 'nom', 'onglets', 'portrait', 'puce', 'rang',
   'rangDePas', 'rangeeDeBourses', 'reglette', 'ruban', 'rubrique', 'segments', 'separateur', 'signets', 'sousTitre', 'titre'];
 /** Les noms d'export de `exports` que `fichiers` définissent (`const`, `let`, `function`), triés. PURE. */
 const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new Set(fichiers

@@ -71,7 +71,7 @@ const hote = ({ id, classe = '', x, y, l, icone, nom, sous, marque, corps = '', 
    sur sa grille (`colonne`) : les services en plein, qui défilent, `pied` en note sous eux, quel qu'en soit le nombre ;
    `suite` : ce qui suit la note dans le même panneau, à sa place */
 const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => cadre('rail', null, null, null, null, 'bois', `
-  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => plaque(n, { icone: i, armee: !!a, prix: compte })).join(''), note: glose({ texte: pied }) })}${suite}
+  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: glose({ texte: pied }) })}${suite}
 `, { tete: ruban(titre), piece });
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
    `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */
