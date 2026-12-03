@@ -338,7 +338,8 @@ const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Mat
  *  les lignes sous chaque nom (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
- *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. PUR. */
+ *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
+ *  est pas tracée, son trajet reste offert. MyEdO/game#5702 PUR. */
 export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: EcranDuPlan, montres?: readonly IdDeLieu[]): PlanMisEnPage {
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
@@ -358,7 +359,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: E
   const { places, emprise, corps } = mise;
   return {
     lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
-    routes: map.routes.filter((r) => existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
+    routes: map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux, corps, interligne: INTERLIGNE, halo: HALO, emprise, ecran,
