@@ -17,6 +17,7 @@ import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { t } from '../i18n';
+import { DIR8_ORDER } from '../geometry/dir8';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -60,9 +61,21 @@ export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string)
   return filtreDuChoix ?? cible.affects;
 }
 
+/** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */
+const CAPS_DE_POUSSEE = ['loin', ...DIR8_ORDER] as const;
+export type CapDePoussee = (typeof CAPS_DE_POUSSEE)[number];
+export const estCapDePoussee = (id: string): id is CapDePoussee => (CAPS_DE_POUSSEE as readonly string[]).includes(id);
+
+/** Les caps offerts aux poussées au choix du Sort en attente, vides quand il n'en porte aucune. */
+export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
+  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, catalogueDu(s));
+  const auChoix = !!sort && spellEffectOps(sort.effects).some((o) => o.op === 'push' && o.direction === 'auChoix');
+  return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
+}
+
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
-  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'discret' | 'jetsDeTable'
+  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable'
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
@@ -85,6 +98,10 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     // LDB 47
     formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
+    // VDM 09 l.311
+    effetAuChoix: () => sort.effects?.kind === 'choix',
+    // VDM 06 l.427
+    directionDePoussee: () => capsDePousseeEnAttente(s).length > 0,
     // LDB 40 l.42
     discret: () => castInfoIsPrayer(sort) && !!regle('priere-conviction', cat),
     // EDOC 13 l.276

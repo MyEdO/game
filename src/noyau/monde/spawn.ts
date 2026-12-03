@@ -6,6 +6,7 @@ import {
   Combatant,
   Characteristics,
   CHAR_KEYS,
+  type CharKey,
   BodyShape,
   SkillInstance,
   TalentInstance,
@@ -66,6 +67,7 @@ import {
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
+  attacherLaMutation,
   type TrappingResolver,
   weaponFromItem,
 } from '../../engine/items';
@@ -74,15 +76,17 @@ import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { lierLesComposants } from '../../engine/magic';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
-import { blessuresReconciliees, blessuresPosees } from '../../engine/characteristics';
+import { blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
-import { traitCharMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
+import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
-import { attachMutation, type Mutation } from '../../engine/corruption';
+import type { Mutation } from '../../engine/corruption';
+import { heroDeLaFiche } from '../../data/pregens';
+import { possessionsAuxDes, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
 import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
@@ -148,8 +152,10 @@ function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): 
 
 
 /** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 02 l.138-140 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
+const CONSTRUCTION_DE_NUEE: Partial<Characteristics> = { 'capacite-de-combat': 10 };
+
 function applySwarmBuild(chars: Characteristics): Characteristics {
-  chars['capacite-de-combat'] += 10;
+  for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) chars[k as keyof Characteristics] += v;
   return chars;
 }
 
@@ -178,15 +184,28 @@ function spawnMutations(traits: TraitList | undefined, rng: RNG): Mutation[] {
   return mutations;
 }
 
-/** Le porteur NÉ avec ses mutations les porte comme celui qui les a GAGNÉES en jeu : chaque instance est
- *  attachée par `attachMutation` (`engine/corruption.ts`), graine STABLE dérivée de l'id (déterministe,
- *  rejouable). `weaponsFromTraits` et `blessuresReconciliees` lisent ce porteur. LDB 85 l.245 ; #1853. */
+/** Le porteur NÉ avec ses mutations les porte comme celui qui les a GAGNÉES en jeu : armé de ses Traits
+ *  (`weaponsFromTraits`), chaque instance attachée par `porterLesMutations`, graine STABLE dérivée de l'id
+ *  (déterministe, rejouable). LDB 85 l.245 ; #1853. */
 function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined): void {
   const rng = makeRNG(hashSeed(`mut:${c.id}`));
-  const mutations = spawnMutations(traits, rng);
-  for (const m of mutations) attachMutation(c, m, rng);
   c.weapons = weaponsFromTraits(c.traits ?? []);
-  c.wounds = blessuresReconciliees(c);
+  porterLesMutations(c, spawnMutations(traits, rng), rng, catalogueDuProcessus());
+}
+
+/** Les mutations que l'auteur choisit au personnage `c` (`SceneEntity.mutations`), attachées après celles de son profil
+ *  par `porterLesMutations`, sans tirage. #5704 */
+function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], cat: Catalogue): void {
+  porterLesMutations(c, ids.map((id) => {
+    const m = mutationById(id);
+    if (!m) throw new Error(`spawn : la mutation choisie « ${id} » de « ${c.id} » ne résout aucune entrée (#5704).`);
+    return m;
+  }), makeRNG(hashSeed(`mutations-choisies:${c.id}`)), cat);
+}
+
+/** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), sur `rng`. */
+function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: RNG, cat: Catalogue): void {
+  for (const m of mutations) attacherLaMutation(c, m, rng, cat);
 }
 
 /** Compétences d'un statbloc au FORMAT LIVRE (« Langue (Magick) 63 », « Focalisation 65 ») : la
@@ -405,6 +424,29 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   return combattant;
 }
 
+/** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire, que `statblockToCombatant` rend comme
+ *  `creatureToCombatant` rend `c` (#5762) : son profil imprimé (« – » → 0, #2304) ramené au profil de base, ôté de ce
+ *  que le spawn du statbloc réapplique (`traitPassiveMods` de ses Traits, `CONSTRUCTION_DE_NUEE`), les Blessures d'une
+ *  Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences à leur valeur sur ce profil ; ses
+ *  Traits, Talents et sorts, par id. */
+export function statblockDeLaCreature(c: CreatureData): CustomStatblock {
+  const retire = traitCharMods(c.traits);
+  const nuee = isSwarm(c.traits);
+  if (nuee) for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) retire[k as CharKey] = (retire[k as CharKey] ?? 0) + v;
+  const char: CustomStatblock['char'] = {};
+  for (const k of CHAR_KEYS) char[k] = (c.char[k] ?? 0) - (retire[k] ?? 0);
+  const mouvement = traitPassiveMods(c.traits).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
+  if (typeof c.char.M === 'number') char.M = c.char.M - mouvement;
+  if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, c.id)) : c.char.B;
+  return {
+    type: 'statblock', label: c.label, char, traits: c.traits,
+    ...(c.skills.length ? { skills: c.skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id)] ?? 0) })) } : {}),
+    ...(c.talents.length ? { talents: c.talents } : {}),
+    ...(c.spells.length ? { spells: c.spells } : {}),
+    ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
+  };
+}
+
 export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x: number; y: number; z?: number }, appearance?: EntityAppearance, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const poses = sb.traits ?? [];
   const appris = posesApprises(poses, extras);
@@ -547,17 +589,28 @@ function equiperDeLInventaire(
   recomputeLoadout(c, cat);
 }
 
+/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeLaFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
+ *  d'appoint est celui de son espèce. #5704 */
+function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
+  let n = 0;
+  const label = entreeDe('species', fiche.species.id, cat)?.label ?? fiche.species.id;
+  const c = heroDeLaFiche(fiche, { id, label }, () => `${id}-heros-${n++}`, cat);
+  return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+}
+
 export function spawnEnemy(
   porteur: PorteurDeFiche,
   id: string,
   pos: { x: number; y: number; z?: number } | undefined, // z (étage) conservé sur c.pos via les spreads/shorthands ; absente : un assaillant sans case (`serieSubie`)
-  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; resolveTrapping?: TrappingResolver } & SpawnExtras,
+  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; resolveTrapping?: TrappingResolver; mutations?: readonly string[] } & SpawnExtras,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts, cat)
     : porteur.statblock ? statblockToCombatant(porteur.statblock, id, pos, opts?.appearance, opts, cat)
+    : porteur.heros ? ficheDuHeros(porteur.heros, cat, id, pos)
     : ficheDuCorps(porteur, cat, id, pos, opts);
   c.porteurDeFiche = porteur;
+  if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, cat);
   const sorts = sortsDuPnj(c, opts?.spells ?? []);
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
@@ -578,7 +631,7 @@ export function spawnEnemy(
   // Tenue d'auteur (id) → `Combatant.career`, en combat comme en exploration.
   if (a?.tenue) c.career = a.tenue;
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
-  const trappings = (porteur.presetCreature ?? entreeDe('creatures', porteur.ref, cat))?.trappings;
+  const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : (porteur.presetCreature ?? entreeDe('creatures', porteur.ref, cat))?.trappings;
   if (trappings?.length || c.items?.length || Object.keys(opts?.inventaire ?? {}).length) {
     equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings, cat);
   }

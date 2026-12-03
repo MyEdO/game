@@ -186,9 +186,9 @@ export function attachMutation(c: Combatant, tiree: Mutation, rng: RNG, cat: Cat
  *  ap/skillMod/grantNaturalWeapon/apparence — lus EN DIRECT sur `c.mutations` par passiveMods/le
  *  loadout — disparaissent avec elle) et RÉVERSE les grants STRUCTURELS posés à l'attache (Trait, Trait psy,
  *  Talent). Sert la mutation TEMPORISÉE de l'op `rollMutation` (Allure démoniaque « pour toute la durée du
- *  Sort », EDOC 13 l.276-277) ; le chemin CORRUPTION (corruptionFlow → `attachMutation` direct, sans effet
- *  actif porteur) reste PERMANENT, jamais détaché. Le loadout dérivé se recalcule chez l'appelant
- *  (comme pour `attachMutation`), les PB à la couture qui suit (`blessuresReconciliees`). Mute `c`. */
+ *  Sort », EDOC 13 l.276-277) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
+ *  actif porteur) reste PERMANENT, jamais détaché. Armes, PA et Blessures dérivés se rapprochent chez l'appelant
+ *  (`rapprocherDesMutations`, `engine/items.ts`), comme à l'attache. Mute `c`. */
 export function detachMutation(c: Combatant, m: Mutation): void {
   const list = c.mutations ?? [];
   let i = -1;
@@ -219,11 +219,9 @@ export function detachMutation(c: Combatant, m: Mutation): void {
 
 /** Détache les mutations portées par les ActiveEffect EXPIRÉS (op `rollMutation` temporisée) — MIROIR de
  *  `dropExpiredGrantedTraits`, appelé aux MÊMES coutures d'expiration (fin de Round / horloge / dissipation).
- *  Renvoie `true` si au moins une mutation a été détachée (→ l'appelant recalcule le loadout dérivé). */
-export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMutation?: Mutation }[]): boolean {
-  let dropped = false;
-  for (const e of expired) if (e.grantedMutation) { detachMutation(c, e.grantedMutation); dropped = true; }
-  return dropped;
+ *  L'appelant s'y rapproche (`rapprocherDesMutations`, `engine/items.ts`). */
+export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMutation?: Mutation }[]): void {
+  for (const e of expired) if (e.grantedMutation) detachMutation(c, e.grantedMutation);
 }
 
 // ---------------------------------------------------------------------------

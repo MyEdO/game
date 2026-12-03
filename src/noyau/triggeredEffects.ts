@@ -203,24 +203,6 @@ function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon?:
   return effectSourcesOf(actor, resolveTrapping, weapon).filter((s) => !isStatusSource(s)).flatMap((s) => s.effects);
 }
 
-/** Ops d'un déclencheur `trigger` portées par le combattant (Traits/Talents/Atouts), à plat, CHACUNE
- *  AVEC L'ENTITÉ qui la porte (`source`, taguée par `withSource`). Sert à RÉSOUDRE les ops IMPURES
- *  (summon, scheduleRespawn : grille/initiative/horloge) au SITE du trigger — elles sont inertes dans `applyOps`
- *  (moteur pur). GÉNÉRIQUE (pas limité à summon) : l'appelant (state) filtre par `op.op` et dispatche vers le
- *  résolveur idoine (applySummon, scheduleRespawnFromOp).
- *  Sur CE chemin, le `on` de la feuille n'est pas lu : l'op impure se résout au site du porteur, chez
- *  l'appelant (`combatFlow.ts`). Le dispatcher général (`applyTriggeredEffects`) distingue, lui, la
- *  cible `t` du porteur `actor`.
- *
- *  La `source` voyage AVEC l'op parce que ce qu'elle produit (une zone à `crossTest`, une créature)
- *  peut à son tour exiger un jet : c'est d'elle que l'enjeu se dérive (#1262 V2 L6d). L'aplatir en
- *  `GameOp[]` nu perdait le porteur, et le jet se serait ouvert muet. */
-export function triggerEffectOps(actor: Combatant, trigger: EffectTrigger, resolveTrapping: TrappingResolver): { op: GameOp; source?: EffectSource }[] {
-  return effectsOf(actor, resolveTrapping)
-    .filter((e) => e.trigger === trigger)
-    .flatMap((e) => spellEffectOps(e.flow).map((op) => ({ op, ...(e.source ? { source: e.source } : {}) })));
-}
-
 /** Une SOURCE d'effets déclenchés du combattant, AVEC son identité (`key`) et son plafond (`cap`) —
  *  nécessaires aux ATTAQUES GRATUITES (imputation /Round par source ; plafond par source). `stacks` = pions
  *  de la source quand c'est un STATUT (État/psy), injectés dans le `ctx` du dispatch ; absent sinon. */

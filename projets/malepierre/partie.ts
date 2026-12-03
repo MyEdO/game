@@ -12,7 +12,7 @@ import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../
 import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import {
-  apresLeGeste, brouillonDeLaPartie, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
+  apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
   type AdversaireDuCombat, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
@@ -33,19 +33,18 @@ const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 
-/** La partie au groupe `o` tenue par l'hôte : aux brouillons de la graine `graine`, sans ligne de journal écrite. */
-const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>, graine: number): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, graine, brouillons: 0, lignes: 0, jour: null });
+/** La partie au groupe `o` tenue par l'hôte, sans ligne de journal écrite. */
+const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, lignes: 0, jour: null });
 
 /** Une partie neuve aux dés de la graine `graine`, sous le pilotage du projet. */
-export const ouvrir = (graine: number): PartieDeLHote => tenue(ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU.composition.regles, ...PILOTAGE }), JEU, sansPersistance), graine);
+export const ouvrir = (graine: number): PartieDeLHote => tenue(ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU.composition.regles, ...PILOTAGE }), JEU, sansPersistance));
 
 /** La sauvegarde de la partie `o`, datée de `date`. */
 export const sauver = (o: PartieDeLHote, date: string): SaveGame => snapshotSave(o.partie.etat(), date);
 
 /** La partie de la sauvegarde `save`, rouverte aux dés que la sauvegarde a gardés, sous le pilotage du projet. */
 export function recharger(save: SaveGame): PartieDeLHote {
-  const o = rouvrirLaSauvegarde(save, JEU, sansPersistance, 0, PILOTAGE);
-  return tenue(o, o.graine);
+  return tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance, 0, PILOTAGE));
 }
 
 /** L'emplacement où la page garde sa partie. */
@@ -115,7 +114,7 @@ export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagn
  *  créé par le brouillon suivant de la partie mené (`brouillonMene`) ; rend les lignes que le journal écrit. */
 export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
   const journal: Ligne[] = [];
-  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonMene(brouillonDeLaPartie(o.graine, o.brouillons++)), compagnie));
+  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonMene(o.partie.tirerUnBrouillon()), compagnie));
   return journal;
 }
 

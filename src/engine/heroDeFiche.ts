@@ -2,7 +2,7 @@
  * LE HÉROS D'UNE FICHE IMPRIMÉE (prétiré officiel) : Caractéristiques, Compétences, Talents, possessions, sorts et
  * parcours de carrière tels que la fiche les imprime, assemblés par `assemblerLeHeros`, sans aucun tirage.
  */
-import type { Combatant, Characteristics, CharKey, HeroDetails, ItemInstance, SkillInstance } from './types';
+import type { Combatant, Characteristics, CharKey, HeroDetails, ItemInstance, SkillInstance, TalentInstance } from './types';
 import { CHAR_KEYS } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
@@ -38,7 +38,8 @@ export interface FicheDeHeros {
   spells: readonly string[];
   fate: number;
   resilience: number;
-  xp: number;
+  /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
+  xp?: number;
   motivation?: string;
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
@@ -81,15 +82,16 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: Fabr
   ];
 }
 
-/** Le héros de la fiche imprimée `fiche`, sans aucun tirage ; `idNeuf` forge les uids de ses objets. Les
- *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`baseWithTalents`), Augmentations
- *  comprises (LDB 05 l.463). */
-export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+/** Ce que `heroDeFiche` juge de la fiche : son espèce et son parcours (`refusDuParcours`), puis ses Talents, chacun
+ *  sous son Maxi (`acquerirTalent`). */
+type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents'>;
+
+/** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
+function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[] } | { refus: string } {
   const espece = entreeDe('species', fiche.speciesId, cat);
-  if (!espece) throw new Error(`Espèce inconnue : ${fiche.speciesId}`);
+  if (!espece) return { refus: `espèce inconnue « ${fiche.speciesId} »` };
   const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece, cat), cat);
-  if (refus) throw new Error(`Fiche « ${fiche.id} » : ${refus}`);
-  const actuelle = carriereActuelle(fiche.parcours)!;
+  if (refus) return { refus };
 
   // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.494) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `baseWithTalents`.
@@ -101,9 +103,26 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
-    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) throw new Error(`Fiche « ${fiche.id} » : Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi (LDB 10 l.18).`);
+    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: `Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi.` }; // LDB 10 l.18
   }
-  const talents = [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec));
+  return { characteristics, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
+}
+
+/** La faute qui refuse la fiche `fiche` sous `cat` (`acquisDeLaFiche`), `undefined` si `heroDeFiche` l'assemble. */
+export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const acquis = acquisDeLaFiche(fiche, cat);
+  return 'refus' in acquis ? acquis.refus : undefined;
+}
+
+/** Le héros de la fiche imprimée `fiche`, sans aucun tirage ; `idNeuf` forge les uids de ses objets. Les
+ *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`baseWithTalents`), Augmentations
+ *  comprises (LDB 05 l.463) ; lève sur la faute de `refusDeLaFiche`. */
+export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const acquis = acquisDeLaFiche(fiche, cat);
+  if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${acquis.refus}`);
+  const { characteristics, talents } = acquis;
+  const espece = entreeDe('species', fiche.speciesId, cat)!;
+  const actuelle = carriereActuelle(fiche.parcours)!;
 
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
@@ -123,7 +142,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     careerSlotChoices: designationsDeLaFiche(fiche, cat),
     reserves: { fate: fiche.fate, resilience: fiche.resilience },
     spells: fiche.spells,
-    xp: fiche.xp,
+    xp: fiche.xp ?? 0,
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,

@@ -159,7 +159,7 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
     const sansFiche = scene();
     sansFiche.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, label: 'Aubergiste' });
     expect(validateScene([sansFiche]).filter((w) => w.level === 'error').map((w) => `${w.refId} ${w.message}`))
-      .toEqual(['e-1 entité « Aubergiste » › créature : « creature », « vehicule », « engin », « statblock », « presetId » absents — un personnage NOMME sa fiche (bestiaire, coque, engin de siège, statbloc ou preset de PNJ)']);
+      .toEqual(['e-1 entité « Aubergiste » › créature : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents — un personnage NOMME sa fiche (bestiaire, coque, engin de siège, statbloc, preset de PNJ ou fiche de héros)']);
 
     for (const porteur of [
       { creature: { id: REF_CREATURE } },

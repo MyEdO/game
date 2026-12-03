@@ -1,7 +1,7 @@
 /**
  * UNE porte pour la validité d'une spécialisation (#3081) — `refusDeSpec` (`grammaire/ref.ts`). Un même
  * couple (entrée, spécialisation) reçoit le même verdict partout où une donnée le porte : la Compétence
- * au statbloc de `creatures.json`, au statbloc de scène et au profil de PNJ embarqué ; le Talent aux
+ * au statbloc de `creatures.json`, au statbloc de scène, au profil de PNJ embarqué et à la fiche de héros ; le Talent aux
  * mêmes trois sites (`talentRefSchema`) et à la grammaire (`refOuSpec('talent')`). Le statbloc de
  * Talent admet aussi le texte d'instance d'un Talent sans catalogue (#1621).
  * `LDB 09 l.40` ; `LDB 08 l.140`.
@@ -13,6 +13,7 @@ import { customStatblockSchema } from './communs';
 import { entreePartielle } from '../defs/creatures';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { refOuSpec } from '../grammaire/ref';
+import { ficheDeHerosSchema } from '../grammaire/ficheDeHeros';
 import { refusDeSpec as refusSousCat } from '../catalogue/ids';
 import { parserSousCatalogue } from '../catalogue/references';
 import { CATALOGUE_DES_SPECS as CAT, CREEE, FERMEE, LIBELLE, OUVERTE, SANS, SPEC } from '../../specs.testkit';
@@ -52,6 +53,7 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
     it(`Compétence « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à chaque site, une faute au plus`, () => {
       const attendu = refusDeSpec('skill', entree, spec) === null ? 0 : 1;
       for (const [site, fautes] of Object.entries(SITES)) expect(fautes('skills', { id: entree, spec, value: 40 }), site).toHaveLength(attendu);
+      expect(fautesSous(parse(ficheDeHerosSchema, { skills: [{ id: entree, spec, advances: 5 }] }), ['skills', 0]), 'fiche de héros').toHaveLength(attendu);
     });
 
     it(`Talent « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à la grammaire, et aux statblocs avec le texte d’instance`, () => {

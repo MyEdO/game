@@ -3,7 +3,7 @@
  * panneau et chaque motif de carte de son registre y est, au cadre de son type, et chaque jeton `var(--…)` d'un dessin a
  * sa couleur aux teintes de sa famille ou au thème de l'hôte (`Dessin`, `projet/art/theme.tres`), que
  * `projet/scripts/dessin.gd` lit pour le tracer ; les teintes des motifs et du décor de la carte (`decor`, au cadre de la
- * carte, #5630) sont les jetons `--carte-*` du kit (`hotes/kit/kit.css`, #5626), chacun lu par un motif ou par le décor,
+ * carte, #5630) sont les jetons `--carte-*` du kit (`hotes/kit/jetons.css`, #5626), chacun lu par un motif ou par le décor,
  * et chaque jeton du sol, d'un fond de zone semée, d'un aplat ou d'un tracé du décor (`STYLE_DU_SOL`, `SEMIS_DES_MOTIFS`,
  * `STYLES_DES_MOTIFS`, #5696) y a sa teinte ; chaque cadre qu'un style de `projet/art` nomme y est.
  */
@@ -14,11 +14,11 @@ import { describe, expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { CADRE, CADRES, COUCHES_DE_PAYSAGE, DESSINS_DES_MOTIFS, FONDS, ICON_DEFS } from '../../../src/noyau/index';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS } from '../../../src/data/schemas/motifs';
-import { figerLesDessins, KIT_CSS, teintesDuKit } from './dessins';
+import { figerLesDessins, JETONS_CSS, teintesDuKit } from './dessins';
 
 const ART = fileURLToPath(new URL('../projet/art/', import.meta.url));
 const THEME = readFileSync(join(ART, 'theme.tres'), 'utf8');
-const KIT = readFileSync(KIT_CSS, 'utf8');
+const KIT = readFileSync(JETONS_CSS, 'utf8');
 /** Les attributs SVG des fragments du décor que le noyau compose (`decorDuPlan`) : le sol, les fonds des zones semées,
  *  les aplats et les tracés. */
 const ATTRIBUTS_DU_DECOR = [STYLE_DU_SOL, ...Object.values(SEMIS_DES_MOTIFS).map((s) => s.fond), ...Object.values(STYLES_DES_MOTIFS)];

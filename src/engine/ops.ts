@@ -60,7 +60,7 @@ import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedT
 import { caracDuCombattant, evaluer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { rollMutation } from '../data/mutations';
-import { attachMutation, easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
+import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -98,6 +98,7 @@ import {
   itemFromGive,
   giveTrappingLabel,
   recomputeLoadout,
+  attacherLaMutation,
   weaponItem,
   activeLoadout,
   damageString,
@@ -173,6 +174,10 @@ export {
   estNomDOpDuGroupe,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
+  estNomDePoussee,
+  estNomDeRebond,
+  estNomDeTeleportation,
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBourseDuGroupe,
@@ -196,6 +201,7 @@ export {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type NomDOpDuWalkerDeCombat,
   type OpDuNavire,
 } from './faitsDOp';
 
@@ -519,7 +525,7 @@ export function incomingDamageNullified(defender: Combatant, attacker: Combatant
 export type PairedSense = z.output<typeof senseSchema>;
 
 /** Mot RÉSERVÉ de `scheduleRespawn.ref` : la créature DÉFUNTE elle-même, lue par son `creatureId` à la
- *  programmation (`noyau/combatFlow › scheduleRespawnFromOp`). */
+ *  programmation (`noyau/combatFlow › programmerLaReconstitution`). */
 export const SELF_REF = 'self';
 
 export type { GameOp } from '../data/schemas/grammaire/mecanique';
@@ -729,6 +735,19 @@ export interface OpsCtx {
    *  (`durationRounds`, déjà tirée en `rounds`) sur `cible`, ou au point `centreDeZone`. Sans crochet (moteur pur), l'op
    *  reste inerte. */
   onZone?: (op: Extract<GameOp, { op: 'zone' }>, rounds: number, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branchés par la couche state (`noyau/combatFlow.crochetsDInvocation`) : JOUENT l'op `summon`, ou programment l'op
+   *  `scheduleRespawn` à son délai (déjà tiré en `jours`) et à son nombre, pour l'invocateur, `caster` sinon `cible`. Sans
+   *  crochet (moteur pur), l'op reste inerte. #5698 */
+  onInvocation?: (op: Extract<GameOp, { op: 'summon' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  onReconstitution?: (op: Extract<GameOp, { op: 'scheduleRespawn' }>, tirage: { jours: number; nombre: number }, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/combatFlow.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
+   *  rend la distance parcourue en mètres et ce qu'elle heurte. Sans crochet (moteur pur), l'op reste inerte. #5698 */
+  onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
+    lignes: EntreeDuJournal[]; parcourus: number; heurte: 'obstacle' | 'occupant' | null;
+  };
+  /** Branché par la couche state (`noyau/combatFlow.crochetDeTeleportation`) : OUVRE le choix de la case où `cible` se
+   *  téléporte, à `metres` au plus (DR compris). Sans crochet (moteur pur), l'op reste inerte. #5698 */
+  onTeleportation?: (op: Extract<GameOp, { op: 'teleport' }>, metres: number, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
    *  lancée qui manque (LDB 14 l.142 ; #4202). */
   centreDeZone?: { x: number; y: number; z?: number };
@@ -782,6 +801,12 @@ function minutesDHorloge(o: OpDuree, ref: Combatant, ctx: OpsCtx): number | unde
  *  boucle d'`applyOps`. */
 function formuleDuCtx(f: Formula, ref: Combatant, ctx: OpsCtx): number {
   return resolveFormula(f, ref, ctx.rng, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx.sl);
+}
+
+/** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
+function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, ref: Combatant, ctx: OpsCtx): number {
+  const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, ref, ctx)) : 0;
+  return Math.max(0, formuleDuCtx(o.meters, ref, ctx)) + parDR;
 }
 
 /** Durée INTRINSÈQUE portée par l'op (Rounds, sinon horloge depuis `ctx.now`), à défaut celle du
@@ -891,7 +916,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onChoixDeTrait', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2038,16 +2063,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'rollMutation': {
         // Mutation à DURÉE du Sort (EDOC 13 l.276-277) — même chemin que la Corruption (rollMutation +
-        // attachMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
+        // attacherLaMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
         // propre flux de mutation). Durée du ctx par défaut → ActiveEffect porteur qui la détache à
         // l'expiration ; permanente (`duration:'permanent'` OU ctx sans durée) → aucun porteur (comme grantTrait).
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
-        const m = attachMutation(target, rollMutation(o.table.id, rng), rng);
+        const m = attacherLaMutation(target, rollMutation(o.table.id, rng), rng, cat);
         if (dur.scale !== 'permanent') {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
         }
-        if (target.items?.length) recomputeLoadout(target, cat); // armes/PA naturels de mutation → loadout
         // Libellé FIDÈLE à la durée RÉELLE (jamais « permanente » en dur pour un octroi temporisé,
         // même vocabulaire que les autres effets à durée, cf. `op.psychologieSuspendue`/`op.symptomeSuspendu`
         // « pour la durée »).
@@ -2196,12 +2220,33 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'summon':
-      case 'scheduleRespawn':
+        if (ctx.onInvocation) lines.push(...ctx.onInvocation(o, target, ctx));
+        break;
+      case 'scheduleRespawn': {
+        if (!ctx.onReconstitution) break;
+        const declares = desDeclaresDe(o, target, ctx);
+        const de = lecteurDe(iOp, declares);
+        const tire = (champ: 'delai' | 'nombre', f: Formula) => (declares.some((d) => d.champ === champ) ? de(champ) : formuleDuCtx(f, ref, ctx));
+        lines.push(...ctx.onReconstitution(o, { jours: tire('delai', o.delayDays), nombre: Math.max(1, tire('nombre', o.count ?? 1)) }, target, ctx));
+        break;
+      }
+      case 'push': {
+        if (!ctx.onPoussee) break;
+        const poussee = ctx.onPoussee(o, distanceDuCtx(o, ref, ctx), target, ctx);
+        lines.push(...poussee.lignes);
+        // LDB 47 l.479 ; VDM 07 l.465 ; LDB 13 l.159
+        if (o.impact && (poussee.heurte === 'obstacle' || (poussee.heurte === 'occupant' && o.impact.personnages))) {
+          const degats = o.impact.degats === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.degats, ref, ctx);
+          absorber(applyOps(target, [{ op: 'wounds', amount: degats, ignoreTB: false, ignoreAP: false, min: 1 }], ctx));
+        }
+        break;
+      }
+      case 'teleport':
+        if (ctx.onTeleportation) lines.push(...ctx.onTeleportation(o, distanceDuCtx(o, ref, ctx), target, ctx));
+        break;
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':
-      case 'push':
-      case 'teleport':
       case 'chain':
       case 'delayed':
       case 'shipMorale':

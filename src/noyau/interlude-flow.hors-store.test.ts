@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { devisDeCloture, evenementDuJet } from './verdictsDInterlude';
@@ -20,7 +20,6 @@ import { toBrass, fromBrass, formatMoney } from '../engine/money';
 import { partyMoneyTotal, creditBourse, drainGroup } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { setRule, resetRule } from '../engine/policy';
 import { species } from '../data';
 import { setDataset, resetData } from '../data/overrides';
 import { texteDe } from '../engine/journal.testkit';
@@ -145,10 +144,9 @@ describe('Interlude — flux start/end', () => {
   });
 
   it('règle interlude-actif OFF : l’effet interlude est ignoré silencieusement', () => {
-    setRule('interlude-actif', false);
+    banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
     applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 2 }]);
     expect(banc.getState().interlude).toBeNull();
-    resetRule('interlude-actif');
   });
 
   it('interlude-devoir-elfique (défaut) : un elfe ≥3 semaines perd 1 Activité (devoir)', () => {
@@ -163,7 +161,7 @@ describe('Interlude — flux start/end', () => {
   });
 
   it('interlude-devoir-elfique OFF : l’elfe garde son Activité', () => {
-    setRule('interlude-devoir-elfique', false);
+    banc.recomposer(catalogueDuBanc({ 'interlude-devoir-elfique': false }));
     const elf = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'E', seed: 3 });
     elf.species = 'hauts-elfes';
     banc.setState({ party: [elf], interlude: null });
@@ -172,7 +170,6 @@ describe('Interlude — flux start/end', () => {
     const st = banc.getState().interlude!.perHero[elf.id];
     const ev = eventOf(st);
     expect(st.left).toBe(Math.max(0, 3 - perteDe(ev))); // pas de devoir
-    resetRule('interlude-devoir-elfique');
   });
 
   it('le devoir suit le groupe `elfe` de l’espèce (`grantGroups`), pas son id : groupe retiré → pas de devoir', () => {

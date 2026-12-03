@@ -53,4 +53,9 @@ export const icons: IconFamily = [
       `<circle ${K} cx="12" cy="12" r="8.1"/>` +
       `<path ${K} d="M12 8 V16 M8 12 H16"/>`,
   },
+  {
+    id: 'medical/jambe',
+    label: 'Jambe',
+    svg: `<g ${K}><path d="M9 3h6l-1 8h-4zM10 11l1 8h2l1-8M9 19h6v2H9z"/></g>`,
+  },
 ];

@@ -19,9 +19,9 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { ThreatTier } from '../../engine/advantagePool';
 
 /** Un ennemi authoré NOMME sa fiche (`AuMoinsUnPorteurDeFiche`, #1882) : son corps (`creature`, `vehicule`, `engin`),
- *  `statblock` ou `presetId` (`narratif.presetsPnj`, #671), recopiés tels quels sur la `SceneEntity`, avec son parcours
- *  de carrière (`ParcoursDeCarriere`) s'il en a un. */
-export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrieres' | 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> & {
+ *  `statblock`, `presetId` (`narratif.presetsPnj`, #671) ou `heros` (#5704), recopiés tels quels sur la `SceneEntity`, avec
+ *  son parcours de carrière (`ParcoursDeCarriere`) s'il en a un et ses mutations choisies. */
+export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrieres' | 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere' | 'mutations'> & {
   pos: { x: number; y: number };
   appearance?: EntityAppearance;
   inventaire?: SceneEntity['inventaire'];
@@ -98,6 +98,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
       ...(e.engin ? { engin: e.engin } : {}),
       ...(e.statblock ? { statblock: e.statblock } : {}),
       ...(e.presetId !== undefined ? { presetId: e.presetId } : {}),
+      ...(e.heros ? { heros: e.heros } : {}),
     };
     if (e.crewIds) ent.crewIds = e.crewIds;
     if (e.postes) ent.postes = e.postes;
@@ -111,6 +112,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
     if (e.talentsDeCarriere) ent.talentsDeCarriere = e.talentsDeCarriere;
     if (e.competencesDeCarriere) ent.competencesDeCarriere = e.competencesDeCarriere;
     if (e.dotationsDeCarriere) ent.dotationsDeCarriere = e.dotationsDeCarriere;
+    if (e.mutations) ent.mutations = e.mutations;
     const hidden = e.hidden ?? a.hidden ?? false;
     const combat: NonNullable<SceneEntity['combat']> = {};
     if (hidden) combat.hiddenUntilCombat = true;

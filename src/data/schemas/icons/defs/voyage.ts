@@ -163,4 +163,19 @@ export const icons: IconFamily = [
     // Un croissant de lune, posé sur la frise du trajet au km de la nuit.
     svg: `<path ${F} d="M15 3.4 C10.4 3.2 6.6 6.6 6.2 11.1 C5.8 15.6 9.1 19.5 13.6 20 C14.4 20.1 15.2 20 15.9 19.8 C12.5 17.8 10.8 14.8 10.8 11.6 C10.8 8.4 12.4 5.4 15 3.4 Z"/>`,
   },
+  {
+    id: 'voyage/roue',
+    label: 'Roue',
+    svg: `<g ${K}><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 3.500v6.500M12 14v6.500M3.500 12H10M14 12h6.500M6 6l4.500 4.500M13.500 13.500L18 18M6 18l4.500-4.500M13.500 10.500L18 6"/></g>`,
+  },
+  {
+    id: 'voyage/dresse',
+    label: 'Dressé',
+    svg: `<g ${K}><path d="M4 17h13l3-4M6 17a2 2 0 1 0 .1 0M15 17a2 2 0 1 0 .1 0M4 13V8h9v5M13 10h4l3 3"/></g>`,
+  },
+  {
+    id: 'voyage/nerveux',
+    label: 'Nerveux',
+    svg: `<g ${K}><path d="M12 3l2 5 5-2-3 5 5 2-5 2 2 5-5-3-3 4-1-5-5 1 4-4-4-3 5-1z"/></g>`,
+  },
 ];

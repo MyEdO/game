@@ -396,6 +396,12 @@ export function humanizePerSL(p: { every: number; amount: number; onFailure?: bo
   return t(p.onFailure ? 'codex.parDR.echec' : 'codex.parDR', { n: `${p.amount >= 0 ? '+' : '−'}${Math.abs(p.amount)}`, pas });
 }
 
+/** Les mètres qu'une poussée ou une téléportation gagne par DR (`perSL`), ou rien. */
+function distanceParDR(o: Extract<GameOp, { op: 'push' | 'teleport' }>, cat: Catalogue): string {
+  if (!o.perSL) return '';
+  return t('codex.op.distanceParDR', { m: humanizeFormula(o.perSL.metersFormula, cat), pas: o.perSL.every > 1 ? `${o.perSL.every} DR` : 'DR' });
+}
+
 /**
  * Phrase JOUEUR d'une CHUTE (op `fall`) — la hauteur vient de la TABLE, colonne par colonne : rien
  * n'est écrit en dur ici, une bande ou une station de plus s'y lit d'elle-même. Table inconnue de
@@ -561,8 +567,19 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'grantFreeAttack': return t('codex.op.attaqueGratuite');
     case 'interruptFocus': return t('codex.op.focalisationInterrompue');
     case 'breakBlade': return t('codex.op.lameBrisee');
-    case 'push': return t('codex.op.poussee', { distance: deFormule(o.meters, cat) });
-    case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters, cat) });
+    case 'push': {
+      const { impact } = o;
+      const collision = impact
+        ? t(`codex.op.poussee.${impact.personnages ? 'collision' : 'obstacle'}${impact.degats === 'distance' ? '.distance' : ''}` as const, {
+          degats: impact.degats === 'distance' ? '' : humanizeFormula(impact.degats, cat),
+        })
+        : '';
+      return t('codex.op.poussee', {
+        distance: deFormule(o.meters, cat), parDR: distanceParDR(o, cat), collision,
+        direction: o.direction === undefined ? '' : o.direction === 'auChoix' ? t('codex.op.poussee.auChoix') : t('codex.op.poussee.direction', { direction: t(`incantation.direction.${o.direction}`) }),
+      });
+    }
+    case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters, cat), parDR: distanceParDR(o, cat) });
     case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), m: humanizeFormula(o.hopMeters, cat) });
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: CHAR_LABELS[o.rangeChar], ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });

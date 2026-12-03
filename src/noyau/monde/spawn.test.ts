@@ -4,7 +4,7 @@ import { creatureToCombatant, statblockToCombatant, skillsFromBook, spawnEnemy }
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
 import { weaponFromTrait, weaponsFromTraits } from '../../engine/creatureEquip';
 import type { CustomStatblock } from '../../engine/statblock';
-import { buildWeapon, laisserTomber, piecesPorteesA, recomputeLoadout, weaponFromItem } from '../../engine/items';
+import { attacherLaMutation, buildWeapon, laisserTomber, piecesPorteesA, recomputeLoadout, weaponFromItem } from '../../engine/items';
 import { harnacher } from '../mount';
 import { blessingsOf, careerLabelFor, findCareerById, findCreatureById, findSpellById, miraclesOf, names, talentConcrete, type CreatureData } from '../../data';
 import { porteeDuCombattant } from '../apparence/combattant';
@@ -14,6 +14,12 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
+import { makeRNG } from '../../engine/dice';
+import { deFixe } from '../../engine/dice.testkit';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { applyOps } from '../../engine/ops';
+import { tickDurations } from '../../engine/conditions';
+import { mutationById } from '../../data/mutations';
 import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { ficheDEntite, nomDEntite } from './sceneNpc';
@@ -28,6 +34,10 @@ import { tableTotale } from '../../lib/tableTotale';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
+import { heroDeLaFiche } from '../../data/pregens';
+import { estUnHeros } from '../../engine/relations';
+import { listesDeSorts } from '../../engine/sortsDuPnj';
 
 const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc));
 
@@ -795,5 +805,88 @@ describe('les sorts d’un PNJ au spawn : choisis par l’auteur, complétés au
 
   it('une liste imprimée fait foi : ni complétée, ni remplacée par un choix d’auteur (Eusapia)', () => {
     expect(spawnEnemy({ ref: 'eusapia-balacanon' }, 'eusapia', at, { spells: ['choc'] }).spells).toEqual(findCreatureById('eusapia-balacanon')!.spells);
+  });
+});
+
+describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choisies (#5704)', () => {
+  const sansPreset = () => undefined;
+  const entite = (ent: object): SceneEntity => {
+    const lu = parserSousCatalogue(sceneEntitySchema, ent, catalogueDuProcessus());
+    if (!lu.success) throw lu.error;
+    return lu.data as SceneEntity;
+  };
+  const herboriste = (extra: object = {}) => entite({ id: 'herboriste', kind: 'personnage', pos: { x: 0, y: 0 }, heros: FICHE_DE_HEROS_DE_TEST, ...extra });
+  const mutations = (c: Combatant) => (c.mutations ?? []).map((m) => m.id);
+
+  it('sa fiche, par la porte de l’entité : celle de sa fiche de héros, sans en être un, sous le nom tiré d’un anonyme', () => {
+    const ent = herboriste();
+    const c = ficheDEntite(ent, sansPreset);
+    let n = 0;
+    const fiche = heroDeLaFiche(ent.heros!, { id: c.id, label: c.label, xp: 0 }, () => `temoin-${n++}`);
+    expect(estUnHeros(c)).toBe(false);
+    expect(c.kind).toBe('ennemi');
+    expect(c.characteristics).toEqual(fiche.characteristics);
+    expect(c.skills).toEqual(fiche.skills);
+    expect(c.talents).toEqual(fiche.talents);
+    expect([c.career, c.careerLevel]).toEqual(['herboriste', 1]);
+    expect(listesDeSorts(c).length, 'Magie mineure ouvre une liste à quota').toBeGreaterThan(0);
+    expect(c.spells ?? [], 'sa fiche fige ses sorts, même aucun').toEqual([]);
+    expect(c.label).toBe(nomDEntite(ent, sansPreset));
+    expect(c.details?.age).toBeGreaterThan(0);
+  });
+
+  it('ses possessions : celles de sa fiche, la quantité aux dés tirée à la graine de son id', () => {
+    const objets = (c: Combatant, id: string) => (c.items ?? []).filter((i) => i.trappingId === id).length;
+    const c = ficheDEntite(herboriste(), sansPreset);
+    expect([objets(c, 'dague'), objets(c, 'fronde')]).toEqual([1, 1]);
+    expect((c.items ?? []).filter((i) => i.label === 'Herbes séchées')).toHaveLength(2);
+    expect(objets(c, 'bougie')).toBeGreaterThanOrEqual(1);
+    expect(objets(c, 'bougie')).toBeLessThanOrEqual(3);
+    expect(objets(ficheDEntite(herboriste(), sansPreset), 'bougie')).toBe(objets(c, 'bougie'));
+  });
+
+  it('les mutations choisies se posent sur tout porteur, après celles du statbloc, et arment sa fiche', () => {
+    const at = { x: 0, y: 0 };
+    const gobelin = ficheDEntite(entite({ id: 'gob', kind: 'personnage', pos: at, creature: { id: 'gobelin' }, mutations: ['cornes-asymetriques'] }), sansPreset);
+    expect(mutations(gobelin)).toEqual(['cornes-asymetriques']);
+    const sb: CustomStatblock = { type: 'statblock', label: 'Mutant', char: { B: 12 }, traits: [{ id: 'mutation', arg: 'emacie' }] };
+    expect(mutations(spawnEnemy({ statblock: sb }, 'mutant', at, { mutations: ['cornes-asymetriques'] }))).toEqual(['emacie', 'cornes-asymetriques']);
+    const heros = ficheDEntite(herboriste({ mutations: ['cornes-asymetriques'] }), sansPreset);
+    expect(mutations(heros)).toEqual(['cornes-asymetriques']);
+    expect(heros.weapons.map((w) => w.label)).toContain('Cornes');
+    expect(armourPhysiqueAt(heros, 'tete')).toBe(1);
+  });
+
+  it('une créature sans objet s’arme de l’arme naturelle d’une mutation, née avec, choisie ou gagnée en jeu (`attacherLaMutation`)', () => {
+    const at = { x: 0, y: 0 };
+    const deMutation = (c: Combatant) => c.weapons.flatMap((w) => (w.source?.kind === 'mutation' ? [w.source.id] : []));
+    const sb = (traits: CustomStatblock['traits']): CustomStatblock => ({ type: 'statblock', label: 'Mutant', char: { B: 12 }, traits });
+    const nee = spawnEnemy({ statblock: sb([{ id: 'mutation', arg: 'griffes' }]) }, 'ne', at);
+    expect([nee.items ?? [], deMutation(nee)]).toEqual([[], ['griffes']]);
+    const choisie = spawnEnemy({ statblock: sb([]) }, 'choisie', at, { mutations: ['griffes'] });
+    expect([choisie.items ?? [], deMutation(choisie)]).toEqual([[], ['griffes']]);
+    const gagnee = spawnEnemy({ statblock: sb([]) }, 'gagnee', at);
+    attacherLaMutation(gagnee, mutationById('griffes')!, makeRNG(1));
+    expect([gagnee.items ?? [], deMutation(gagnee)]).toEqual([[], ['griffes']]);
+  });
+
+  it('une créature sans objet porte le PA de sa mutation choisie', () => {
+    const chien = (mutations?: string[]) => ficheDEntite(entite({ id: 'chien', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'chien' }, ...(mutations ? { mutations } : {}) }), sansPreset);
+    const cornu = chien(['cornes-asymetriques']);
+    expect(cornu.items ?? []).toEqual([]);
+    expect(armourPhysiqueAt(cornu, 'tete')).toBe(armourPhysiqueAt(chien(), 'tete') + 1);
+  });
+
+  it('une mutation temporisée qui expire rend au porteur, avec ou sans objet, ses armes, son PA et ses Blessures', () => {
+    const etat = (c: Combatant) => ({ armes: c.weapons.map((w) => w.label), armure: { ...c.armour }, blessures: { ...c.wounds }, mutations: mutations(c) });
+    const horreur = ficheDEntite(entite({ id: 'horreur', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'horreur-rose' } }), sansPreset);
+    for (const c of [horreur, ficheDEntite(herboriste(), sansPreset)]) {
+      const avant = etat(c);
+      applyOps(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(83), defaultDurationRounds: 1 });
+      expect(mutations(c)).toEqual(['cornes-asymetriques']);
+      expect(c.weapons.map((w) => w.label)).toContain('Cornes');
+      tickDurations(c);
+      expect(etat(c), c.id).toEqual(avant);
+    }
   });
 });

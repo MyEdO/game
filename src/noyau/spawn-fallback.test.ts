@@ -26,7 +26,7 @@ describe('#1882 — aucune fiche sans porteur : ni profil de repli, ni PNJ gén�
   it('une entité sans porteur qui franchit la porte est un BOGUE, dit par `FicheAbsente` en nommant l’entité', () => {
     const ent = { id: 'badaud', kind: 'personnage', pos: POS, label: 'Badaud', appearance: { species: 'humains-reiklander' } } as SceneEntity;
     expect(() => ficheDEntite(ent, presetPnjById)).toThrow(FicheAbsente);
-    expect(() => ficheDEntite(ent, presetPnjById)).toThrow(/personnage « badaud » : « creature », « vehicule », « engin », « statblock », « presetId » absents/);
+    expect(() => ficheDEntite(ent, presetPnjById)).toThrow(/personnage « badaud » : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents/);
   });
 
   it('un preset irrésoluble sans autre porteur est dit tel quel', () => {

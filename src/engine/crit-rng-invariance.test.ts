@@ -21,7 +21,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
  * ni celui de l'Amputation (LDB 18 l.237) : il les REND en `testFlow` (ou les ARME sur
  * `Trauma.pendingAmputation`), la porte les joue. Leur issue n'est donc PAS déterministe par seed, et
  * n'a pas à l'être : c'est une fenêtre de joueur (Chance = relance). Restent invariants, et ce test les
- * fige : le d100 de SÉVÉRITÉ (`roll`), la RANGÉE atteinte (`entryId`/`label`/`lethal`/`desc`), les
+ * fige : le d100 de SÉVÉRITÉ (`roll`), la RANGÉE atteinte (`critique`/`label`/`desc`), les
  * effets immédiats, les séquelles, et les nœuds RENDUS eux-mêmes (branches + enjeu posé).
  *
  * Référence #1675 : 444 cas identiques et 36 Flows d'amputation actualisés, dont 30 immédiats
@@ -94,10 +94,10 @@ describe('invariance du RNG des Blessures critiques — référence figée AVANT
   });
 
   it('la référence n’est pas vide de substance (elle exercerait sinon un chemin trivial)', () => {
-    const cas = Object.values(REFERENCE) as { ops: unknown[]; traumas: unknown[]; lethal: boolean; label: string }[];
+    const cas = Object.values(REFERENCE) as { ops: unknown[]; traumas: unknown[]; critique: { mortelle: boolean }; label: string }[];
     expect(new Set(cas.map((c) => c.label)).size).toBeGreaterThan(50); // 65 lignes distinctes atteintes
     expect(cas.filter((c) => c.traumas.length).length).toBeGreaterThan(100); // séquelles réellement posées
-    expect(cas.filter((c) => c.lethal).length).toBeGreaterThan(10); // lignes « Mort » atteintes
+    expect(cas.filter((c) => c.critique.mortelle).length).toBeGreaterThan(10); // lignes « Mort » atteintes
     expect(cas.filter((c) => c.ops.length).length).toBeGreaterThan(300);
   });
 });

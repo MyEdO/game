@@ -32,6 +32,8 @@ import {
   dialogueSchema,
   encounterDefSchema,
   faceDAreteSchema,
+  CLES_DU_CORPS,
+  HORS_DE_LA_FICHE_DE_HEROS,
   optionalDeSceneSchema,
   sceneEffectZoneSchema,
   sceneEntitySchema,
@@ -118,6 +120,7 @@ import {
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
 import { ficheDuPersonnage, nomDEntite } from './monde/sceneNpc';
+import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
 import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from './codex/libellesNarratifs';
@@ -126,7 +129,9 @@ import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-s
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
 import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type ProjectDoc, type WorldMap } from './worldMap';
 import type { Warning } from './validateScene';
-import { emptyStatblock, statblockDeLaCreature } from '../data/valeursNeuves';
+import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
+import { partDeLaFiche } from '../data/schemas/grammaire/ficheDeHeros';
+import { refusDeLaFiche } from '../engine/heroDeFiche';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -146,6 +151,7 @@ import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type S
 import { tableTotale } from '../lib/tableTotale';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { estUnNavireAPonts, rectangleDesPonts, refusDePoseDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 
@@ -476,13 +482,17 @@ export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undef
   return sel?.type === 'entity' ? scene.entities.find((e) => e.id === sel.id) : undefined;
 }
 
-/** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est de son schéma
- *  (`sceneEntitySchema`, ids jugés sous `cat`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à
- *  l'enregistrement et à l'essai. */
+/** Les fautes de l'entité `ent` sous son schéma (`sceneEntitySchema`, ids jugés sous `cat`), chacune à son chemin
+ *  (`validateDocument`) ; aucune pour une entité admise. */
+export const fautesDeLEntite = (ent: unknown, cat: Catalogue): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+
+/** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est sans faute
+ *  (`fautesDeLEntite`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à l'enregistrement et à
+ *  l'essai. */
 export const ficheEditee = (ent: SceneEntity, narratif: NarratifBlock, cat: Catalogue): Combatant | undefined =>
-  parserSousCatalogue(sceneEntitySchema, ent, cat).success
-    ? ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat)
-    : undefined;
+  fautesDeLEntite(ent, cat).length
+    ? undefined
+    : ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat);
 
 /** Le cap de l'entité `ent` : le sien, sinon le cap d'identité (`CAP_IDENTITE_PROP`). */
 const capDeLEntite = (ent: SceneEntity): Dir8 => ent.facing ?? CAP_IDENTITE_PROP;
@@ -657,16 +667,37 @@ interface FormulaireDuPorteur<D> {
   /** Les chemins de sa donnée qui se retirent entiers sans s'écrire entiers (`avecLaValeurDuPorteur`) : d'une clé,
    *  l'objet qu'elle porte ; d'un rang, l'élément de sa liste. */
   retraits?: (donnee: D) => CheminsOfferts;
+  /** Les chemins de sa donnée qu'exclut l'écriture de `valeur` au chemin `chemin` : ils s'en retirent avant elle
+   *  (`exclusDuPorteur`). */
+  exclus?: (chemin: readonly Segment[], valeur: unknown) => CheminsOfferts;
   choix?: (donnee: D, chemin: readonly Segment[], cadre: CadreDuPorteur) => readonly ChoixDuContexte[] | undefined;
 }
 
 /** Les champs que le formulaire d'un personnage offre : de son rôle au combat, ses options, ses Compétences, le tirage de
- *  ses Caractéristiques et son embuscade ; son profil personnalisé ; sa contrepartie d'amateur des arts, son marchand, son
- *  jeu de taverne, sa veille des malades, sa faction, son apparence, son animation. */
-const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [['combat', 'optionals'], ['combat', 'skills'], ['combat', 'randomChars'], ['combat', 'hiddenUntilCombat'], ['statblock'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
+ *  ses Caractéristiques et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; sa contrepartie d'amateur
+ *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son apparence, son animation. */
+const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [['combat', 'optionals'], ['combat', 'skills'], ['combat', 'randomChars'], ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
 
-/** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé et son preset. */
-const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId'];
+/** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
+ *  et sa fiche de héros. */
+const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
+
+/** Ce que le formulaire d'un PNJ créé façon PJ (`heros`) n'offre pas : les champs de combat que sa fiche ne lit pas
+ *  (`HORS_DE_LA_FICHE_DE_HEROS`, `refusDeLEntite`). */
+const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.map((k) => ['combat', k]);
+
+/** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
+ *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle
+ *  (`refusDeLEntite`). */
+const EXCLUS_PAR_LA_FICHE_DE_HEROS: CheminsOfferts = [...CLES_DU_CORPS.map((k) => [k]), ...PROFILS_D_AUTEUR.flatMap((k) => (k === 'heros' ? [] : [[k]])), ...HORS_DU_FORMULAIRE_DU_HEROS];
+
+/** Ce qu'exclut l'écriture de `valeur` au chemin `chemin` d'une entité : de sa fiche de héros, ce qu'elle exclut
+ *  (`EXCLUS_PAR_LA_FICHE_DE_HEROS`) ; d'un autre profil d'auteur (`PROFILS_D_AUTEUR`), sa fiche de héros ; rien d'un
+ *  retrait. Seul le personnage porte ces champs : d'une autre entité, l'écriture qu'elles précèdent est refusée. */
+function exclusDeLEntite(chemin: readonly Segment[], valeur: unknown): CheminsOfferts {
+  if (chemin.length !== 1 || valeur === undefined || !PROFILS_D_AUTEUR.includes(chemin[0])) return [];
+  return chemin[0] === 'heros' ? EXCLUS_PAR_LA_FICHE_DE_HEROS : [['heros']];
+}
 
 /** L'apparence d'un PNJ de carrière : chacune de ses clés (`entityAppearanceSchema`), hors de la tenue, que sa carrière
  *  actuelle habille (`refusDuPnjDeCarriere`). */
@@ -679,15 +710,17 @@ const SORTS_CHOISIS = ['combat', 'spells'] as const;
  *  porte un ou si son narratif en déclare ; son dialogue s'il en porte un ou si sa scène en déclare
  *  (`dialoguesDeLaScene`) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations et ses postes (MDG 12) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
+ *  ses Améliorations et ses postes (MDG 12) ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
 function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, catalogue }: CadreDuPorteur): CheminsOfferts {
   const preset = ent.presetId !== undefined || narratif.presetsPnj.length ? [['presetId']] : [];
   const dialogue = ent.dialogueId !== undefined || dialoguesDeLaScene(scene).size ? [['dialogueId']] : [];
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
-  const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche).length && listesDeSorts(fiche).length) ? [SORTS_CHOISIS] : [];
+  const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche) && listesDeSorts(fiche).length) ? [SORTS_CHOISIS] : [];
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
   const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...sorts, ...coque];
+  if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => jsonCanonique(h) === jsonCanonique(c)));
   if (!parcoursDe(ent)) return champs;
   return champs.flatMap((c) => (PROFILS_D_AUTEUR.includes(c[0]) ? [] : c[0] === 'appearance' ? APPARENCE_DU_PNJ_DE_CARRIERE : [c]));
 }
@@ -754,6 +787,15 @@ function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catal
   ];
 }
 
+/** Les fiches de héros qu'un personnage reçoit (`heros`) : la copie de chaque prétiré de `cat` (`ficheDeHerosDuPretire`),
+ *  refusée de la faute qui empêche de l'assembler (`refusDeLaFiche`). */
+function choixDeLaFicheDeHeros(cat: Catalogue): readonly ChoixDuContexte[] {
+  return collectionDuCatalogue('pregens', cat).map((p) => {
+    const fiche = ficheDeHerosDuPretire(p);
+    return { valeur: fiche, libelle: t('ecran.editeur.profil.copie', { fiche: p.label }), refus: refusDeLaFiche(partDeLaFiche(fiche), cat) ?? null };
+  });
+}
+
 /** L'apparence des objets d'un personnage, par objet (`EntityAppearance.apparencesObjets`). */
 const APPARENCES_D_OBJETS = ['appearance', 'apparencesObjets'] as const;
 
@@ -808,13 +850,14 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
 }
 
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
- *  profil personnalisé (`choixDuProfil`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
+ *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
  *  (`armesDEntite`, `equipementDAuteurDe`), d'un sort choisi (`choixDesSorts`), de ses options
  *  (`choixDesOptions`). */
 function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const { narratif } = cadre.projet;
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
+  if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
     const objet = objetDuNarratif(narratif, cadre.catalogue);
@@ -1143,7 +1186,7 @@ const formulairesDesRegistres = tableTotale(Object.keys(FORMULAIRES_DES_REGISTRE
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
  *  contexte (`choixDuPersonnage`) ; d'un décor, ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
-const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema'> } = {
+const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
   prop: { champs: () => [ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
@@ -1174,11 +1217,15 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     schema: sceneEntitySchema,
     champs: (ent, cadre) => FORMULAIRE_DU_TYPE[ent.kind].champs(ent, cadre),
     choix: (ent, chemin, cadre) => FORMULAIRE_DU_TYPE[ent.kind].choix?.(ent, chemin, cadre),
+    exclus: exclusDeLEntite,
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
   scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ...champsDesOffres(['rest'], scene.rest?.offres)] },
-  lieu: { acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu },
+  lieu: {
+    acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
+    exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
+  },
   route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute },
   pose: { acces: { document: 'carte', collection: 'decor.poses' }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: 'decor.zones' }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['lieu']] },
@@ -1309,6 +1356,12 @@ export function formeDuPorteur<S extends SorteDePorteur>(sorte: S, donnee: Donne
 export function retraitsDuPorteur<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S]): CheminsOfferts {
   const formulaire: FormulaireDuPorteur<DonneeDuPorteur[S]> = FORMULAIRES[sorte];
   return formulaire.retraits?.(donnee) ?? [];
+}
+
+/** Les chemins de la donnée du porteur de sorte `sorte` qu'exclut l'écriture de `valeur` au chemin `chemin`
+ *  (`FormulaireDuPorteur.exclus`) ; aucun s'il n'en déclare pas. */
+export function exclusDuPorteur(sorte: SorteDePorteur, chemin: readonly Segment[], valeur: unknown): CheminsOfferts {
+  return FORMULAIRES[sorte].exclus?.(chemin, valeur) ?? [];
 }
 
 /** La clé qui identifie l'élément `element` de la liste de nœud `noeud` (`listeCle`, `collectionDe`) ; `undefined` d'une

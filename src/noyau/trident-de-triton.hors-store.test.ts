@@ -13,7 +13,7 @@ import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
 import { emptyScene } from './monde/scene';
-import { texteDe, jetDe } from '../engine/journal.testkit';
+import { critiquesDeNavireDe, texteDe, jetDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -81,7 +81,7 @@ describe('Naufrageuse (MDG 16 l.327) — coque ennemie, jets résolus', () => {
 
   it('touche critique de coque : les deux Tests, échecs → Voie d’eau 3 puis 1', () => {
     const nav = frapper(cogue(), 44, SEED_COQUE);
-    expect(journal().some((l) => /^Critique navire/.test(l)), 'le Critique est pris par la coque').toBe(true);
+    expect(critiquesDeNavireDe(banc.getState().battle!.log.map((e) => e.entree)), 'le Critique est pris par la coque').not.toHaveLength(0);
     expect(testsDEndurance()).toEqual(['difficile', 'complexe']);
     expect(stacks(nav, 'voie-d-eau')).toBe(4);
   });

@@ -182,4 +182,9 @@ export const icons: IconFamily = [
       `<path ${KF} d="M12 5.2 V9.2"/>` +
       `<path ${F} d="M10.2 9 H13.8 L13.3 12.3 H10.7 Z"/>`,
   },
+  {
+    id: 'scenario/ville',
+    label: 'Ville',
+    svg: `<g ${K}><path d="M4 20V9l2-2 2 2v3h3V6l3-2.500L17 6v6h3v8zM4 20h16M13 9.500h2M7 14h.01M13 14h2"/></g>`,
+  },
 ];

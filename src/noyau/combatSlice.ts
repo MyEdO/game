@@ -329,7 +329,15 @@ import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { declarationDuReglageNomme, type CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
-import { refusDeLaForme, refusDeLaPose, refusDuChoixCritique, refusDuChoixDeCibles, refusDuPasDeSurincantation } from './fenetreDIncantation';
+import {
+  refusDeLaForme,
+  refusDeLaPose,
+  refusDuCapDePoussee,
+  refusDuChoixCritique,
+  refusDuChoixDeCibles,
+  refusDuPasDeSurincantation,
+} from './fenetreDIncantation';
+import { estCapDePoussee } from './reglagesDIncantation';
 import { findSpellById, type SpellData } from '../data/index';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { moveReachFor, tileKey, Pt } from './monde/path';
@@ -2579,6 +2587,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (refuseSi(get, set, (s) => refusDuChoixDeCibles(s, id))) return;
         const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
         set({ pendingCast: { ...pc, choixDeCibles: id } });
+      },
+      effetAuChoix: (oui) => {
+        const pc = get().pendingCast;
+        if (pc) set({ pendingCast: { ...pc, effetAuChoix: oui } });
+      },
+      directionDePoussee: (cap) => {
+        if (refuseSi(get, set, (s) => refusDuCapDePoussee(s, cap)) || !estCapDePoussee(cap)) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'cap de la poussée');
+        set({ pendingCast: { ...pc, directionDePoussee: cap } });
       },
       discret: (discreet) => {
         const pc = get().pendingCast;

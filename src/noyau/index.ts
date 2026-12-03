@@ -61,6 +61,9 @@ export {
   type SujetDuCamp,
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
+export type { CritiqueDuCombattant } from '../engine/critical';
+export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
+export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';
@@ -138,7 +141,6 @@ export {
   weaponGroups,
   type PorteurDeSexe,
   findSpellById,
-  levelsForCareer,
   libelleDAuteur,
   lightLevels,
   lightTones,
@@ -185,6 +187,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   candidatsDuSlot,
   parseRefKey,
@@ -491,6 +494,7 @@ export {
   capsDeLaPose,
   effectZoneRect,
   entiteDeLaSelection,
+  fautesDeLEntite,
   ficheEditee,
   FACES_D_ARETE,
   ficheDePersonnage,
@@ -654,7 +658,11 @@ export {
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
-export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
+export { buildHero, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './creation/brouillon';
+export { fillDraftDefaults } from './creation/defauts';
+export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
+export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
@@ -732,3 +740,5 @@ export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient }
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { statblockDeLaCreature } from './monde/spawn';

@@ -27,7 +27,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     seedBattleRng(1);
     const gobelin = mk({ id: 'g', label: 'Gobelin', weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never });
     const crit = resolveCritique('ldb', gobelin, 'brasD', seq(5), { overkill: 0 });
-    expect(crit.entryId).toBe('choc-au-bras');
+    expect(crit.critique.rangee.id).toBe('choc-au-bras');
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(gobelin, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     expect(log.filter((l) => l.rattache).map((l) => texteDe(l))).toContain('Gobelin lâche Hachoir.');
@@ -57,7 +57,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     seedBattleRng(3);
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', wounds: blessuresDeBase(12) });
     const crit = resolveCritique('ldb', heros, 'tete', seq(78), { overkill: 0 });
-    expect(crit.entryId).toBe('commotion-cerebrale');
+    expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
     applyCriticalToTarget(heros, 'tete', 0, [], banc.setState, { prerolled: crit, get: banc.getState });
     const sonne = heros.conditions.find((x) => x.id === 'sonne')!.value;
     const c = banc.getState().pendingCascade!;

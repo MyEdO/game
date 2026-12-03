@@ -5,6 +5,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { applyStructureCriticalToTarget } from './combatFlow';
+import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../engine/structureCritical';
 
 it('le chemin de combat tire le dé de structure authoré', () => {
   const banc = ouvrirLeBanc();
@@ -18,5 +19,5 @@ it('le chemin de combat tire le dé de structure authoré', () => {
   const int = vi.spyOn(battleRng(), 'int').mockReturnValue(3);
   const critique = applyStructureCriticalToTarget(banc.getState, banc.setState, target, {}, []);
   expect(int).toHaveBeenCalledExactlyOnceWith(1, 6);
-  expect(critique).toMatchObject({ roll: 3, id: 'ebrechee' });
+  expect(critique.critique.rangee).toEqual({ category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'ebrechee' });
 });

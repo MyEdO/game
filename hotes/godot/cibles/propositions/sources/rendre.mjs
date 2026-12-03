@@ -37,12 +37,14 @@
 //   node rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]    l'état `<état>` de l'écran
 //     `maquettes/<écran>.ts` en `<sortie.png>`, sans `--etat` chacun de ses états en `<sortie>-<état>.png`, dessiné par
 //     `rendu.html` dans le format physique `<format>` (`FORMATS`). L'état, une donnée écrite (`maquettes/maquette.ts`),
-//     est posé sur `globalThis.MAQUETTE` avant la page.
+//     est posé sur `globalThis.MAQUETTE` avant la page. Le paquet du kit commun que `rendu.html` charge en premier script
+//     (`paquet-du-kit.ts`, #5236) se construit avant le rendu.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { listerEntrees } from '../../../../../scripts/guards/lib/lister.mjs'
 import { lancerLeNavigateurEpingle } from '../../../../../scripts/recette/navigateur.mjs'
+import { construireLePaquetDuKit } from '../../../../../scripts/web/construire-une-page.mjs'
 import { classe } from './contenus.mjs'
 
 /** La vue `bureau` des vues de la recette, la vue de référence de la recette et des étalons. */
@@ -333,6 +335,11 @@ const format = page ? { ...FORMATS['16:9'], facteur: Number(reste[0] ?? FORMATS[
 if (!format) throw new Error(`rendre.mjs <écran> <sortie.png> --format ${Object.keys(FORMATS).join('|')} [--etat <état>]`)
 const etat = option('--etat')
 const etats = page ? null : await chargerLEcran(cible, etat)
+if (!page) {
+  const rendu = new URL('./rendu.html', import.meta.url)
+  const [, paquet] = /<script src="([^"]+)"/.exec(readFileSync(rendu, 'utf8'))
+  await construireLePaquetDuKit(fileURLToPath(new URL('./paquet-du-kit.ts', import.meta.url)), fileURLToPath(new URL(paquet, rendu)))
+}
 /** Le navigateur épinglé des planches (`lancerLeNavigateurEpingle`). */
 const b = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
 /** Le dossier du relevé `contenu` (`RELEVE_CONTENUS`), un fichier par état, que `contenus.mjs` agrège. */

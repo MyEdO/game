@@ -2828,24 +2828,24 @@
             "on": "target",
             "ops": [
               {
-                "op": "condition",
-                "id": {
-                  "id": "a-terre"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
                 "op": "push",
                 "meters": {
                   "bonusOf": "force-mentale"
+                },
+                "perSL": {
+                  "every": 2,
+                  "metersFormula": {
+                    "bonusOf": "force-mentale"
+                  }
+                },
+                "impact": {
+                  "degats": "distance"
+                }
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
                 }
               }
             ]
@@ -18622,6 +18622,13 @@
             "on": "target",
             "ops": [
               {
+                "op": "push",
+                "meters": {
+                  "bonusOf": "force-mentale"
+                },
+                "direction": "auChoix"
+              },
+              {
                 "op": "condition",
                 "id": {
                   "id": "a-terre"
@@ -18636,21 +18643,6 @@
                 "valuePerSL": {
                   "every": 2,
                   "amount": 1
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "push",
-                "meters": {
-                  "bonusOf": "force-mentale"
                 }
               }
             ]
@@ -19695,23 +19687,24 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
                 "op": "push",
                 "meters": {
                   "bonusOf": "force-mentale"
+                },
+                "perSL": {
+                  "every": 2,
+                  "metersFormula": {
+                    "bonusOf": "force-mentale"
+                  }
+                },
+                "impact": {
+                  "degats": 7,
+                  "personnages": true
                 }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+              },
               {
                 "op": "condition",
                 "id": {
@@ -19729,7 +19722,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Que soufflent les Quatre Vents ! : vous faites apparaître 4 Vortex aléatoires ou choisissez 4 groupes d'ennemis à portée ; la distance de répulsion augmente de (Bonus de Force Mentale) mètres pour chaque +2 DR obtenu, et les ennemis qui impactent un obstacle solide ou un autre personnage subissent 7 Dégâts, modifiés par leur Bonus d'Endurance et leurs Points d'Armure, puis s'immobilisent — quatre Zones d'Effet simultanées, répulsion augmentée par les DR et Dégâts de collision non modélisés, arbitrage MJ."
+                "text": "Que soufflent les Quatre Vents ! : vous faites apparaître 4 Vortex aléatoires ou choisissez 4 groupes d'ennemis à portée — quatre Zones d'Effet simultanées non modélisées, arbitrage MJ."
               }
             ]
           }
@@ -19855,12 +19848,18 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
-                "op": "push",
-                "meters": {
-                  "bonusOf": "force-mentale"
+                "op": "rollTable",
+                "table": {
+                  "id": "vdm-projection-de-la-tornade-de-thorsen"
+                }
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
                 }
               }
             ]
@@ -19874,7 +19873,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Tornade de Thorsen : les cibles touchées sont ensuite projetées dans une direction aléatoire selon les règles du Sort Que soufflent les Quatre Vents !, et la tornade elle-même suit les règles des Vortex aléatoires — direction aléatoire de la projection et déplacement du vortex non modélisés, arbitrage MJ."
+                "text": "Tornade de Thorsen : la tornade suit les règles des Vortex aléatoires et se déplace chaque Round — déplacement du vortex non modélisé, arbitrage MJ."
               }
             ]
           }
@@ -21537,101 +21536,97 @@
     },
     "desc": "Vous exercez votre autorité sur les créatures qui possèdent à la fois les Traits *Mort-vivant* et *Éthéré*. Choisissez l'un des effets suivants :\n\n- Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer.\n- Invoquez un nombre de fantômes (**WFJDR**, page 328) égal à votre DR. Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort. L'invocation d'esprits est interdite par le Collège d'Améthyste.",
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "choix",
-          "invite": "Contraindre les esprits : soumettre les esprits présents à vos ordres (sinon : arracher des fantômes au voile de la mort)",
-          "oui": {
-            "kind": "si",
-            "condition": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "trait",
-                  "ref": {
-                    "id": "mort-vivant"
-                  }
-                },
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "trait",
-                  "ref": {
-                    "id": "ethere"
-                  }
-                }
-              ]
+      "kind": "choix",
+      "invite": "Contraindre les esprits : soumettre les esprits présents à vos ordres (sinon : arracher des fantômes au voile de la mort)",
+      "oui": {
+        "kind": "si",
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "mort-vivant"
+              }
             },
-            "alors": {
-              "kind": "test",
-              "test": {
-                "characteristic": "force-mentale",
-                "opposed": {
-                  "attacker": "force-mentale"
-                }
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Contraindre les esprits : l'esprit vous obéit jusqu'au prochain lever du soleil — vous pouvez lui ordonner de fuir ou de combattre, et seul le Sort Libération de la mort peut le délivrer ; commandement d'une créature non modélisé, arbitrage MJ."
-                    }
-                  ]
-                }
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "ethere"
               }
             }
+          ]
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "opposed": {
+              "attacker": "force-mentale"
+            }
           },
-          "non": {
+          "reussite": {
             "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "summon",
-                      "creature": {
-                        "id": "fantome"
-                      },
-                      "count": 0,
-                      "countPerSL": {
-                        "every": 1,
-                        "amount": 1
-                      }
-                    }
-                  ]
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Contraindre les esprits : l'esprit vous obéit jusqu'au prochain lever du soleil — vous pouvez lui ordonner de fuir ou de combattre, et seul le Sort Libération de la mort peut le délivrer ; commandement d'une créature non modélisé, arbitrage MJ."
                 }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Contraindre les esprits : les fantômes arrachés au voile de la mort ne sont pas sous vos ordres, sauf si vous lancez à nouveau ce Sort ; l'invocation d'esprits est interdite par le Collège d'Améthyste."
-                    }
-                  ]
-                }
-              }
-            ]
+              ]
+            }
           }
         }
-      ]
+      },
+      "non": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "fantome"
+                  },
+                  "count": 0,
+                  "countPerSL": {
+                    "every": 1,
+                    "amount": 1
+                  },
+                  "allyOfCaster": false
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Contraindre les esprits : les fantômes arrachés au voile de la mort ne sont pas sous vos ordres, sauf si vous lancez à nouveau ce Sort ; l'invocation d'esprits est interdite par le Collège d'Améthyste."
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",

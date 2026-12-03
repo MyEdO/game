@@ -1,6 +1,6 @@
 /**
  * Le registre des motifs de carte (`src/data/schemas/motifs/defs`, #5627) : des symboles en variantes figées que l'hôte
- * trace aux teintes du thème, les jetons `--carte-*` de `hotes/kit/kit.css` (#5626).
+ * trace aux teintes du thème, les jetons `--carte-*` de `hotes/kit/jetons.css` (#5626).
  */
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';

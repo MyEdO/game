@@ -174,6 +174,12 @@ export function effectiveMaxWounds(c: Combatant, cat: Catalogue = catalogueDuPro
   return (derive + c.wounds.ecart) * facteur + plats;
 }
 
+/** Blessures d'une créature type de la Nuée `c` : son maximum hors du facteur de Nuée (`partsDesBlessures`). LDB 85 l.253 */
+export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const { derive, plats } = partsDesBlessures(c, cat);
+  return derive + c.wounds.ecart + plats;
+}
+
 /**
  * Réconciliation des Blessures (LDB 05 l.1001, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
  * Les Points perdus se conservent, plancher 0 (LDB 48 l.27) : la part perdue sous 0 par une baisse du

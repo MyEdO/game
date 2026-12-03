@@ -1,4 +1,4 @@
-/* La fiche du héros (`fiche.ts`) : règles de `heros/heros.css` du kit (`main`), polices du kit commun (`hotes/kit/kit.css`). */
+/* La fiche du héros (`fiche.ts`) : règles de `heros/heros.css` du kit (`main`), polices du kit commun (`hotes/kit/jetons.css`). */
 .place-cadre > .cadre.bande > .fond { display: grid; overflow: visible; flex-direction: row; }
 .place-cadre > .cadre.droite > .fond { padding-top: 34px; }
 .droite .rub, .competences .rub { white-space: normal; }

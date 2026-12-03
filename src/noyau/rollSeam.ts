@@ -1302,6 +1302,9 @@ export type TableDoneSpec = TableSpec & {
   result: CascadeTableResult;
   reveal?: RevealEntry;
   outcome?: RecapLine[];
+  /** Les faits que le tirage a appliqués (#4574), posés sur l'étape (`CascadeStep.faits`) ; leurs lignes ne sont pas
+   *  dans `reveal.lines`. */
+  faits?: FaitApplique[];
 };
 
 /**
@@ -1324,6 +1327,7 @@ export function tableStepDone(spec: TableDoneSpec, cat: Catalogue = catalogueDuP
     ...(spec.mutation ? { mutation: spec.mutation } : {}),
     ...(spec.reveal ? { reveal: spec.reveal } : {}),
     ...(spec.outcome ? { outcome: spec.outcome } : {}),
+    ...(spec.faits ? { faits: spec.faits } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   };
   if (tablesPosees().plis[spec.kind]) {
@@ -1676,8 +1680,8 @@ export function pushChoice(set: Set, spec: Declaree<ChoiceSpec>): void {
 }
 
 /** APPEND d'un jet mono à la séquence de combat. */
-export function pushMono(set: Set, spec: Declaree<MonoSpec>): void {
-  pushStep(set, (index) => monoStep(declare(spec, index)), 'combat');
+export function pushMono(set: Set, spec: Declaree<MonoSpec>, cat: Catalogue = catalogueDuProcessus()): void {
+  pushStep(set, (index) => monoStep(declare(spec, index), cat), 'combat');
 }
 
 /** APPEND d'un tirage À POSER à la séquence de combat. */
