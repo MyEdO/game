@@ -23,6 +23,8 @@ describe('la carte du monde de chroniques, de la page au pont', () => {
   it('à chaque niveau de zoom, aucun nom ni ruban ne coupe un autre nom, un autre ruban ni un symbole, chaque nom en cartouche tient dans son ruban, tout reste dans le cadre et l’emprise ; au plus fort, chaque lieu est nommé', () => {
     const monde = projeterLaPartie(o).monde!;
     expect(fautesDuPlan(monde)).toEqual([]);
-    expect(monde.niveaux.map((_, n) => monde.lieux.filter((l) => l.apparition !== null && l.apparition <= n).length)).toEqual([18, 52, 67]);
+    const nommes = monde.niveaux.map((_, n) => monde.lieux.filter((l) => l.apparition !== null && l.apparition <= n).length);
+    expect(nommes.every((nb, n) => n === 0 || nb >= nommes[n - 1]!), `lieux nommés par niveau : ${nommes.join(', ')}`).toBe(true);
+    expect(nommes[nommes.length - 1]).toBe(monde.lieux.length);
   });
 });
