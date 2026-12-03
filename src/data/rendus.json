@@ -4,9 +4,11 @@
     "type": "rendus",
     "label": "Arme blanche",
     "couleur": "#d8d8e0",
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
+    "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
     },
@@ -20,9 +22,11 @@
     "type": "rendus",
     "label": "Coup de poing",
     "couleur": "#c8a080",
+    "impactVisuel": "choc",
     "impactSon": {
       "id": "impact"
     },
+    "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
     },
@@ -35,9 +39,11 @@
     "type": "rendus",
     "label": "Attaque naturelle",
     "couleur": "#b04030",
+    "impactVisuel": "choc",
     "impactSon": {
       "id": "impact"
     },
+    "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
     }
@@ -53,6 +59,7 @@
     "projectile": "fleche",
     "vitesseMs": 45,
     "cloche": 0.12,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -69,6 +76,7 @@
     "projectile": "carreau",
     "vitesseMs": 60,
     "cloche": 0.05,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -86,6 +94,7 @@
     "projectile": "balle",
     "vitesseMs": 150,
     "cloche": 0,
+    "impactVisuel": "choc",
     "impactSon": {
       "id": "impact"
     },
@@ -102,6 +111,7 @@
     "projectile": "pierre",
     "vitesseMs": 30,
     "cloche": 0.2,
+    "impactVisuel": "choc",
     "impactSon": {
       "id": "impact"
     },
@@ -118,6 +128,7 @@
     "projectile": "objet-lance",
     "vitesseMs": 20,
     "cloche": 0.25,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },
@@ -154,6 +165,7 @@
     "projectile": "objet-lance",
     "vitesseMs": 18,
     "cloche": 0.2,
+    "impactVisuel": "choc",
     "impactSon": {
       "id": "impact"
     },
@@ -253,6 +265,7 @@
     "projectile": "carreau",
     "vitesseMs": 70,
     "cloche": 0.05,
+    "impactVisuel": "entaille",
     "impactSon": {
       "id": "tranche"
     },

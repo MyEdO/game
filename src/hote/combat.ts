@@ -3,12 +3,27 @@
  * `areneDuCombat` en pose l'arène par la couture du noyau (`arena`, `avecRencontres`), que le projet fait entrer dans
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
- * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu ; et l'état de chaque
- * combattant de la bataille à son dernier relevé, hors de la vue du groupe (MyEdO/game#5794).
+ * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups, ce qu'ils donnent à voir (`effetsDeLAppel`) et le
+ * journal, pour le rejeu ; et l'état de chaque combattant de la bataille à son dernier relevé, hors de la vue du groupe
+ * (MyEdO/game#5794).
  */
 import {
-  arena, avecRencontres, coupApplique, EVT, porteurEnVue,
-  type AuthoredEnemy, type ChargeDAttaque, type EnnemiSansPosition, type FlowDeScene, type Combatant, type EntreeDuCoup, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
+  arena,
+  avecRencontres,
+  coupApplique,
+  effetsDeLAppel,
+  EVT,
+  porteurEnVue,
+  type AuthoredEnemy,
+  type ChargeDAttaque,
+  type Effet,
+  type FlowDeScene,
+  type Combatant,
+  type EntreeDuCoup,
+  type EntreeDuJournal,
+  type ResultatDeLAppel,
+  type Scene,
+  type EnnemiSansPosition,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
 import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
@@ -17,13 +32,14 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
  *  cible (tir dévié…). */
-export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; critique: boolean; defense: 'parade' | 'esquive' | 'aucune'; sort?: string; coup?: EntreeDuCoup }
+export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
 /** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, le terrain connu (`terrainEnVue`, l'objet du
- *  pas précédent tant qu'il ne change pas), les coups portés, l'actif et l'ordre du round tels que le groupe les voit
+ *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
+ *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
  *  (`ordreEnVue`), l'actif `null` hors de sa vue. */
-export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; actif: string | null; ordre: string[] }
+export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[] }
 export interface IssueDuCombat {
   issue: 'victoire' | 'defaite' | 'impasse';
   pas: Pas[];
@@ -45,14 +61,14 @@ export interface IssueDuCombat {
 /** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
  *  (`MissileResult.hit`) ; un autre sort porte s'il est lancé et non dissipé (`CastResult.cast`). */
 function coupDe(a: ChargeDAttaque): Coup {
-  const base = { de: a.from, vers: a.to, genre: a.kind, defense: a.defense };
+  const base = { de: a.from, vers: a.to, genre: a.kind };
   if (a.kind === 'spell') {
     const r = a.result;
     const touche = a.projectile ? !!a.result.hit : r.cast && !r.dispelled;
-    return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, critique: r.isCritical, sort: a.spell };
+    return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, sort: a.spell };
   }
-  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0, critique: false };
-  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, critique: !!a.result.critical, coup: coupApplique(a.result) };
+  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0 };
+  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: coupApplique(a.result) };
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son
@@ -113,6 +129,7 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
   const groupe = structuredClone(o.partie.etat().party);
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
+  let effets: Effet[] = [];
   const pas: Pas[] = [];
   let vus = 0;
   let combattants: Combatant[] = [];
@@ -131,16 +148,22 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
     const vu = terrainEnVue(e);
     const terrain = precedent && JSON.stringify(precedent.terrain) === JSON.stringify(vu) ? precedent.terrain : vu;
     const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && JSON.stringify(precedent.plateau) === JSON.stringify(plateau);
-    if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0) return;
-    if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0) { precedent.journal.push(...journal); precedent.coups.push(...coups); precedent.etats.push(...etats); }
-    else pas.push({ journal, plateau, terrain, round: b.round, coups, etats, actif, ordre: ordreEnVue(e) });
+    if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
+    if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
+      precedent.journal.push(...journal);
+      precedent.coups.push(...coups);
+      precedent.etats.push(...etats);
+      precedent.effets.push(...effets);
+    } else pas.push({ journal, plateau, terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
     coups = [];
     etats = [];
+    effets = [];
   };
 
   const r = jouerLaRencontre(o, recus, {
     ...ecoute,
     ecouter: (res) => {
+      effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
       for (const e of res.evenements) {
         if (e.type === 'etatGagne') etats.push({ porteur: e.porteur, etat: e.etat });
         if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;

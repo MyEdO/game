@@ -6,6 +6,7 @@
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import type { TerrainEnVue } from '../../src/hote/projection';
+import type { Boite } from '../kit/effets';
 
 /** Ce qu'un habillage sait du plateau qu'il entoure : ses dimensions en cases, le point du dessin d'une coordonnée de
  *  grille (continue, hors de la carte comprise) et la boîte du dessin. */
@@ -20,9 +21,6 @@ export interface CadreDuPlateau {
 export interface Habillage {
   autour?(cadre: CadreDuPlateau): string;
 }
-
-/** Un rectangle du dessin, en pixels. */
-export interface Boite { x: number; y: number; largeur: number; hauteur: number }
 
 /** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer et le
  *  centre au sol d'un pion de `n` cases de côté posé en (x, y). */
