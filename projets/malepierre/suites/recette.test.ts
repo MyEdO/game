@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  brouillonDeLaPartie, exporterLaSauvegarde, flowFromEffects, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
+  brouillonDeLaPartie, exporterLaSauvegarde, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
   type Intention, type ResultatDeLAppel, type SaveGame,
 } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -15,7 +15,7 @@ import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
-import { brouillonMene, leverLeMembre, ouvrir, recharger, sauver } from '../partie';
+import { brouillonMene, leverLeMembre, ouvrir, ouvrirLInterlude, recharger, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { deuxBandes } from './bandes.testkit';
 import { bourg, MARCHAND } from '../bourg';
@@ -237,7 +237,7 @@ describe('recette du projet malepierre', () => {
         const bande = () => membresDeLaCompagnieDuGroupe(o.partie.etat()).filter((h) => !h.dead);
         const aGages = () => bande().filter((h) => h.gages).map((h) => h.id);
         const aGagesALaVeille = aGages();
-        exiger(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', weeks: 1 }]), label: 'Interlude' }), 'interlude');
+        exiger(ouvrirLInterlude(o), 'interlude');
         drainer();
         expect(bande().map((h) => h.wounds.current), 'CRB 044 l.19').toEqual(bande().map((h) => h.wounds.max));
         expect(o.partie.etat().interlude?.phase, 'les achats de l’interlude au bourg (CRB 044 l.23)').toBe('achats');

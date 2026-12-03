@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addCondition, COND, poserInconscientDeSaignement, poserEtatAAuteur } from '../../../../src/engine/conditions';
 import { disponible, nouvellePartie, partir, type Heros } from '../jeu';
-import { causesDEtat, libelleDEtat, poserLesReglesDuRoguelite } from '../noyau';
+import { causesDEtat, poserLesReglesDuRoguelite } from '../noyau';
+import { libelleDEtat } from '../../../../src/hote/journal';
 import { carteDeHeros, causeDEtat, etats } from './pieces';
 import { ecranDeLExpedition } from './lieux';
 

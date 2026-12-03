@@ -3,7 +3,8 @@
  * scène `#combat` de sa page, l'habillage de la destination (`./habillage`), ses pictogrammes, ses libellés d'État et de
  * sort, et son glossaire.
  */
-import { libelleDEtat, nomDeSort, type IssueDuCombat } from '../noyau';
+import type { IssueDuCombat } from '../noyau';
+import { libelleDEtat, nomDeSort } from '../../../../src/hote/journal';
 import { ouvrirLeRejeu as ouvrirLeRejeuDesPions } from '../../../../hotes/pions/rejeu';
 import { gloserDans } from './bulles';
 import { icone } from './pieces';

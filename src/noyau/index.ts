@@ -24,6 +24,7 @@ export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type B
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   effectifDeLaCompagnie,
+  membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   reserveDuGroupe,
@@ -622,7 +623,9 @@ export {
 export {
   engagement,
   herosDuRosterOfferts,
+  intentionDAffectationAuPatron,
   intentionDEngagement,
+  intentionDeCreationDeCompagnie,
   intentionDeRenvoi,
   pretiresOfferts,
   refusDEngagement,

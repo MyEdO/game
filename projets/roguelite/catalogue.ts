@@ -22,7 +22,8 @@ import {
   PRIERE_DE_SOIN,
   ARMURES_DE_LA_FORGE,
 } from './src/jeu';
-import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeSort, nomDeTalent } from './src/noyau';
+import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent } from './src/noyau';
+import { nomDeSort } from '../../src/hote/journal';
 
 export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', import.meta.url));
 

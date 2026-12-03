@@ -24,8 +24,9 @@ import {
   SORTS_MINEURS,
   VIVRES_DU_DEPART,
 } from './index';
-import { sortsDeLaVoie, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, JEU_DU_ROGUELITE } from '../noyau';
+import { sortsDeLaVoie, porterAuNiveau, poserLesReglesDuRoguelite, JEU_DU_ROGUELITE } from '../noyau';
 import { entreeDe, type Catalogue } from '../../../../src/noyau';
+import { nomDeSort } from '../../../../src/hote/journal';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 

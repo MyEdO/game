@@ -9,10 +9,8 @@ import {
   articleDuCatalogue,
   encombrement,
   gabaritDObjet,
-  libelleDEtat,
   maladies,
   nomDeCarriere,
-  nomDeSort,
   sequelles,
   souillure,
   type Combatant,
@@ -27,6 +25,7 @@ import {
   type IconId,
   type Money,
 } from '../noyau';
+import { libelleDEtat, nomDeSort } from '../../../../src/hote/journal';
 import { buste } from '../../../../hotes/pions/figures';
 import { mesureDesBlessures, sequellesDe } from '../../../../hotes/pions/bande';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';

@@ -3,7 +3,7 @@ import { deElide, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, libelleDuStatut, locationLabel, nomDeSource, refLabel,
+  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, findSpellById, formatMoney, fromBrass, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
   type FaitDEtat, type RecapTone, type SujetDuCamp,
@@ -16,6 +16,15 @@ const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
 export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
+
+/** Le libellé d'un État porté (`etats.json`), sa valeur comprise. */
+export const libelleDEtat = (id: string, valeur: number): string => {
+  const nom = conditionLabel(id);
+  return valeur > 1 ? `${nom} ${valeur}` : nom;
+};
+
+/** Le libellé d'un sort ou d'un miracle (`spells.json`). */
+export const nomDeSort = (id: string): string => findSpellById(id)?.label ?? id;
 
 /** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre. */
 export function redigerLEntree(e: EntreeDuJournal): string | null {

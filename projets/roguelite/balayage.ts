@@ -31,7 +31,8 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
-import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, suivreLePlan, type Combatant } from './src/noyau';
+import { combattreEnAuto, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, suivreLePlan, type Combatant } from './src/noyau';
+import { nomDeSort } from '../../src/hote/journal';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   const v = voieDe(h.c.career, h.c);
