@@ -20,7 +20,8 @@
 // bornes et appartenance (`bornesDues`, `sectionDue`) partagées avec `holesOf` de coverage.mjs (#5330).
 // Re-run : node scripts/raw/check-catalogue-complete.mjs (npm run raw:check-catalogue-complete).
 import { sectionsOf, catalogChaptersOf, cleanTitle, pagesLues, plagesCataloguees, bornesDues, sectionDue } from './coverage.mjs'
-import { chapterFile, niveauDeSectionDe, readText } from './_lib.mjs'
+import { niveauDeSectionDe, texteDuChapitre } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { normalizeLoose } from './check-entity-in-chapter.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 // `## [ABBR NN] Titre` — patron STRUCTUREL des blocs catalogue (vérifié #604 : coïncide exactement,
@@ -66,16 +67,17 @@ function splitKey(key) {
  *  (toutes SES sections) — la convention qui justifie `📖` n'a alors aucune preuve structurelle du tout.
  *  Un chapitre dont TOUTES les entrées `enCatalogue` (`plages`) sont à plage ne doit que les sections qui
  *  s'ouvrent dans l'une d'elles ; une entrée sans `from`, ou aucune entrée, le doit en entier.
- *  Accès disque via `chapterFile`/`readText` (comme `classify` dans coverage.mjs) — pas autrement pur. */
-export function scanIncompleteChapters(catalogCh, blocks, plages = plagesCataloguees()) {
+ *  Le Source se lit au lecteur `lecteur` (`texteDuChapitre`, `bornesDues`) : celui du disque par défaut, celui de
+ *  la porte sous test — pas autrement pur. */
+export function scanIncompleteChapters(catalogCh, blocks, plages = plagesCataloguees(), lecteur = LECTEUR_DU_DISQUE) {
   const violations = []
   for (const key of catalogCh) {
     const [ab, nn] = splitKey(key)
     if (!ab) continue
-    const info = chapterFile(ab, nn)
-    if (!info) continue
-    const text = readText(info.path)
-    const bornes = bornesDues(ab, nn, plages.get(key))
+    const lu = texteDuChapitre(ab, nn, lecteur)
+    if (!lu) continue
+    const text = lu.texte
+    const bornes = bornesDues(ab, nn, plages.get(key), lecteur)
     // Exclut les sections `enfoui` (titre de chapitre VOISIN bavé par l'extraction, #454/H1 orné) :
     // ce n'est pas du contenu du chapitre crédité, un catalogue n'a pas à le transcrire (miroir du
     // `.filter(!enfoui)` de `classify` dans coverage.mjs — même artefact, même exclusion).

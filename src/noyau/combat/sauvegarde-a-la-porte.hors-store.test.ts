@@ -21,7 +21,7 @@
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { aiCreatureFreeAttacks, applyAttackResult, applyCast, autoCleave, accorderLAttaqueGratuite, resolveDeviation } from '../combatFlow';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
@@ -600,7 +600,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
 
   /** La 1ʳᵉ frappe d'un Maniement de deux armes, en `aa`, sur une cible à `current` Blessures, jusqu'à l'ouverture de la 2ᵉ. */
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const cible = mk('ennemi', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 07 l.67 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
     const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773

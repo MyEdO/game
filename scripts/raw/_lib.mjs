@@ -11,7 +11,7 @@
 import { existsSync } from 'node:fs'
 import { arbrePrincipal, depotDe } from '../guards/lib/gitPorte.mjs'
 import { listerArbre, listerDossier } from '../guards/lib/lister.mjs'
-import { basename, dirname, join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import chapitresData from './chapitres.json' with { type: 'json' }
 import domainesData from './domaines.json' with { type: 'json' }
@@ -21,10 +21,10 @@ import domainesData from './domaines.json' with { type: 'json' }
 import { normalize, ELLIPSIS_SENTINEL } from '../../src/data/schemas/source/normalize.ts'
 // Le NUMÉRO DE CHAPITRE (prédicat, regex de nom, résolution) vit dans sa maison unique
 // `src/data/schemas/source/decoupe.ts` — module PUR, chargé tel quel par Node nu comme par vitest.
-import { graphieDeChapitre, largeurDeChapitre, numeroDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre, graphieDeChapitre, largeurDeChapitre, numeroDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { nomAscii } from '../source/nom-ascii.mjs'
-import { cheminDuDepot } from '../source/adresses.mjs'
-import { cheminChapitre, readText } from '../source/lecteur-fs.mjs'
+import { readText } from '../source/lecteur-fs.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { livreExtraitDe, REGISTRE_LIVRES } from '../source/registre-livres.mjs'
 // « Livre EXTRAIT » : définition UNIQUE app/outillage, `src/data/schemas/source/livre-extrait.ts` (#1739).
 import { estLivreExtrait } from '../../src/data/schemas/source/livre-extrait.ts'
@@ -426,22 +426,43 @@ export function borneHaute(line, suffix) {
   return Math.max(...refNums(line, suffix))
 }
 
+/** Mémo par lecteur PUIS par livre : le texte de chaque `.md` du livre (`textes`). Un livre lu par un lecteur ne se
+ *  sert jamais à un autre. */
+const _textesDuLecteur = new WeakMap()
+/** Le chapitre `abbr ch` au lecteur `lecteur` (`LecteurDesFolios`, `lieux.mjs`) : le nom de son fichier et
+ *  son texte brut, ou `null`. @param {string} abbr @param {string|number} ch
+ *  @param {import('../source/lieux.mjs').LecteurDesFolios} lecteur
+ *  @returns {{ fichier: string, texte: string } | null} */
+export function texteDuChapitre(abbr, ch, lecteur) {
+  const livre = livreDuSigle(abbr)
+  if (!livre) return null
+  if (!_textesDuLecteur.has(lecteur)) _textesDuLecteur.set(lecteur, new Map())
+  const memo = _textesDuLecteur.get(lecteur)
+  if (!memo.has(livre.id)) memo.set(livre.id, lecteur.textes(livre.id))
+  const textes = memo.get(livre.id)
+  const fichier = fichierDuChapitre(textes.map((t) => t.fichier), ch)
+  return textes.find((t) => t.fichier === fichier) ?? null
+}
+
 // Résout (ABRÉV, NN[, range]) → { path, file, dir } du `.md` chapitre, ou null. Lookup par ENTIER
-// par la résolution canonique `cheminChapitre`, depuis la racine du dépôt.
+// (`fichierDuChapitre`), au lecteur `lecteur` (`texteDuChapitre`) : celui du disque par défaut (`LECTEUR_DU_DISQUE`,
+// `lieux.mjs`), celui de la porte sous test (`violationsDuLecteur`, `porteDuSource.mjs`, #5573), ou un corpus forgé.
+// `path` est relatif à la racine du lecteur (`join(dir, fichier)`).
 // `range` optionnel = { from, to? } route une SOUS-SECTION du chapitre (jamais un second mécanisme) : `from`/
 // `to` sont chacun une ancre — texte de heading Markdown (n'importe quel niveau `#`, markup ignoré) OU
 // `folio:NN` pour un `<span … data-folio="NN">` — bornant un extrait VERBATIM ajouté en `.text` (trim).
 // `to` omis = jusqu'à la fin du fichier. Lève si une ancre est introuvable (fail-fast, jamais un extrait silencieux faux).
 // L'extrait porte ses bornes `lo`/`hi` (lignes 1-based, `hi` EXCLUSIF, comme `sectionsOf`) : la garde de
 // complétude des catalogues mesure une plage par CETTE découpe, jamais par une seconde.
-export function chapterFile(abbr, nn, range) {
+export function chapterFile(abbr, nn, range, lecteur = LECTEUR_DU_DISQUE) {
   const livre = livreDuSigle(abbr)
   if (!livre) return null
-  const path = cheminChapitre(livre.id, nn)
-  if (!path) return null
-  const res = { path, file: basename(path), dir: livre.dir }
+  const lu = texteDuChapitre(abbr, nn, lecteur)
+  if (!lu) return null
+  const path = join(livre.dir, lu.fichier)
+  const res = { path, file: lu.fichier, dir: livre.dir }
   if (!range) return res
-  const lines = readText(cheminDuDepot(path)).split('\n')
+  const lines = lu.texte.split('\n')
   const startIdx = findAnchor(lines, range.from)
   if (startIdx == null) throw new Error(`chapterFile(${abbr} ${nn}) : ancre de départ "${range.from}" introuvable dans ${res.path}`)
   let endIdx = lines.length
@@ -492,38 +513,40 @@ export function folioRangeIn(map, folio, ch = null) {
   return hits[0]
 }
 
-// Registre INJECTABLE (fixture) : le dossier lu est le `dir` de l'entrée du sigle, clé du cache.
-const _folioCache = new Map() // dir -> Map(folio -> [{ ch, lo, hi }])
-export function folioIndexOf(abbr, registre = REGISTRE_LIVRES) {
-  const dir = livreDuSigle(abbr, registre)?.dir
-  if (_folioCache.has(dir)) return _folioCache.get(dir)
-  const chapters = []
-  if (dir) {
-    for (const file of listerDossier(dir, { absent: 'vide' })) {
-      const ch = numeroDuFichier(file)
-      if (ch == null) continue
-      const lines = readText(join(dir, file)).split('\n')
-      chapters.push({ ch, lines })
-    }
+/** Mémo par lecteur PUIS par sigle : l'index des folios d'un livre. Un livre lu par un lecteur ne se sert jamais à un
+ *  autre. */
+const _folioCache = new WeakMap()
+/** L'index des folios du livre `abbr` au lecteur `lecteur` (`textes`, `LecteurDesFolios`) : celui du disque par défaut
+ *  (`LECTEUR_DU_DISQUE`, `lieux.mjs`), celui de la porte sous test, ou un corpus forgé. Seuls les fichiers numérotés
+ *  comptent ; un sigle sans livre extrait rend un index vide.
+ *  @param {string} abbr @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur]
+ *  @returns {Map<number, { ch: number, lo: number, hi: number }[]>} */
+export function folioIndexOf(abbr, lecteur = LECTEUR_DU_DISQUE) {
+  if (!_folioCache.has(lecteur)) _folioCache.set(lecteur, new Map())
+  const memo = _folioCache.get(lecteur)
+  if (!memo.has(abbr)) {
+    const livre = livreDuSigle(abbr)
+    memo.set(abbr, buildFolioMap((livre ? lecteur.textes(livre.id) : []).flatMap(({ fichier, texte }) => {
+      const ch = numeroDuFichier(fichier)
+      return ch == null ? [] : [{ ch, lines: texte.split('\n') }]
+    })))
   }
-  const map = buildFolioMap(chapters)
-  _folioCache.set(dir, map)
-  return map
+  return memo.get(abbr)
 }
 
-// (abbr, folio, ch?, registre?) → { ch, lo, hi } | null | 'ambiguous' (`folioRangeIn`).
-export function folioRange(abbr, folio, ch = null, registre = REGISTRE_LIVRES) {
-  return folioRangeIn(folioIndexOf(abbr, registre), folio, ch)
+// (abbr, folio, ch?, lecteur?) → { ch, lo, hi } | null | 'ambiguous' (`folioRangeIn`).
+export function folioRange(abbr, folio, ch = null, lecteur = LECTEUR_DU_DISQUE) {
+  return folioRangeIn(folioIndexOf(abbr, lecteur), folio, ch)
 }
 
-// (abbr, nn, folioStr, suffix) -> ANCRES `[lo, hi]` de LIGNES dans le fichier-chapitre `nn` (#606, #4397) :
+// (abbr, nn, folioStr, suffix, lecteur?) -> ANCRES `[lo, hi]` de LIGNES dans le fichier-chapitre `nn` (#606, #4397) :
 // une par ancre de folio d'`ancresDuSuffixe`, convertie via `folioRange` (ancres `data-folio`) et résolue
 // DANS le chapitre `nn`. Un folio non ancré ou ancré hors du chapitre `nn` ne crédite rien (frontière de
 // chapitre) ; la fin `-N` non résolue d'une plage la réduit à son premier folio. `[]` = rien de résolu.
-export function ancresDuFolio(abbr, nn, folioStr, suffix, registre = REGISTRE_LIVRES) {
+export function ancresDuFolio(abbr, nn, folioStr, suffix, lecteur = LECTEUR_DU_DISQUE) {
   const wantCh = Number(nn)
   const resolveInCh = (folio) => {
-    const r = folioRange(abbr, folio, wantCh, registre)
+    const r = folioRange(abbr, folio, wantCh, lecteur)
     return !r || r === 'ambiguous' || r.ch !== wantCh ? null : r
   }
   const ancres = []
@@ -553,9 +576,9 @@ export function chapterBoundaryRisk(map, ch, folio) {
   return firstOfNext === folio || firstOfNext === folio + 1
 }
 
-// (abbr, ch, folio) → bool, enrobe `chapterBoundaryRisk` avec `folioIndexOf` (accès disque + cache).
-export function chapterBoundaryRiskFor(abbr, ch, folio, registre = REGISTRE_LIVRES) {
-  return chapterBoundaryRisk(folioIndexOf(abbr, registre), ch, folio)
+// (abbr, ch, folio, lecteur?) → bool, enrobe `chapterBoundaryRisk` avec `folioIndexOf` (lecteur + cache).
+export function chapterBoundaryRiskFor(abbr, ch, folio, lecteur = LECTEUR_DU_DISQUE) {
+  return chapterBoundaryRisk(folioIndexOf(abbr, lecteur), ch, folio)
 }
 
 // Trouve la ligne d'une ancre `from`/`to` de `chapterFile` (heading Markdown normalisé, ou `folio:NN`).

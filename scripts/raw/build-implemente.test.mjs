@@ -12,6 +12,8 @@ import {
   libelleDe, MANIFEST_PATH, ordreDesPuces, registresDeFiches, couvertureDe,
 } from './build-implemente.mjs'
 import { closureOf } from '../guards/lib/importGraph.mjs'
+import { foliosForges } from './atlasFixture.mjs'
+import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -536,6 +538,8 @@ test('folioRangeIn : une page PARTAGÉE (même folio ouvrant deux chapitres) se 
 
 const AA_MAP = { abbrOf: new Map([['aux-armes', 'AA']]), knownIds: new Set(['aux-armes']) }
 const freshStats = () => ({ byBook: new Map(), noAtlas: 0, noPage: 0 })
+/** Livre AA de BANC : le folio 109 ouvre son ch.9, jamais celui du `Source/` du jour. */
+const avecAa = (fn) => avecLivresForges(foliosForges('AA', { 9: [109] }), fn)
 
 test('folioCitationsFromJson : slug inconnu de books.json → fail-fast', () => {
   assert.throws(
@@ -545,21 +549,20 @@ test('folioCitationsFromJson : slug inconnu de books.json → fail-fast', () => 
   )
 })
 
-test('folioCitationsFromJson : slug hors Atlas / folio introuvable → 0 match (jamais inventé), compté', () => {
+test('folioCitationsFromJson : slug hors Atlas / folio introuvable → 0 match (jamais inventé), compté', () => avecAa((lecteur) => {
   const s1 = freshStats()
   assert.equal(folioCitationsFromJson('src/data/x.json',
     '[{ "id": "a", "source": { "book": "lustria", "page": 1 } }]\n',
-    { abbrOf: new Map(), knownIds: new Set(['lustria']), stats: s1 }).length, 0)
+    { abbrOf: new Map(), knownIds: new Set(['lustria']), stats: s1, lecteur }).length, 0)
   assert.equal(s1.noAtlas, 1) // connu mais sans abbr → hors Atlas
   const s2 = freshStats()
   assert.equal(folioCitationsFromJson('src/data/x.json',
     '[{ "id": "a", "source": { "book": "aux-armes", "page": 999999 } }]\n',
-    { ...AA_MAP, stats: s2 }).length, 0)
+    { ...AA_MAP, stats: s2, lecteur }).length, 0)
   assert.equal(s2.byBook.get('AA').notFound, 1)
-})
+}))
 
-test('folioCitationsFromJson : le symbole est l\'entité PORTEUSE, jamais un id de ref emboîtée', () => {
-  // Résolution réelle : AA folio 109 existe (Source/WH - V4 - Aux Armes/09 - LE COMBAT MONTE.md → ch 9).
+test('folioCitationsFromJson : le symbole est l\'entité PORTEUSE, jamais un id de ref emboîtée', () => avecAa((lecteur) => {
   const content = [
     '[',
     '  { "id": "entree",',
@@ -567,15 +570,15 @@ test('folioCitationsFromJson : le symbole est l\'entité PORTEUSE, jamais un id 
     '    "source": { "book": "aux-armes", "page": 109 } }',
     ']',
   ].join('\n')
-  const out = folioCitationsFromJson('src/data/creatures.json', content, { ...AA_MAP, stats: freshStats() })
+  const out = folioCitationsFromJson('src/data/creatures.json', content, { ...AA_MAP, stats: freshStats(), lecteur })
   assert.equal(out.length, 1)
   assert.equal(out[0].book, 'AA')
   assert.equal(out[0].ch, 9)
   assert.equal(out[0].isTs, false)
   assert.equal(out[0].sym, 'entree') // le porteur de la réf, pas l'id emboîté et refermé
-})
+}))
 
-test('folioCitationsFromJson : graphie emboîtée multi-lignes (skill:{id}) → le PORTEUR garde la réf', () => {
+test('folioCitationsFromJson : graphie emboîtée multi-lignes (skill:{id}) → le PORTEUR garde la réf', () => avecAa((lecteur) => {
   const content = [
     '[',
     '  {',
@@ -598,12 +601,12 @@ test('folioCitationsFromJson : graphie emboîtée multi-lignes (skill:{id}) → 
     '  }',
     ']',
   ].join('\n')
-  const out = folioCitationsFromJson('src/data/talents.json', content, { ...AA_MAP, stats: freshStats() })
+  const out = folioCitationsFromJson('src/data/talents.json', content, { ...AA_MAP, stats: freshStats(), lecteur })
   assert.equal(out.length, 1)
   assert.equal(out[0].sym, 'acrobaties-equestres')
-})
+}))
 
-test('folioCitationsFromJson : une réf PORTÉE PAR un objet emboîté reste à cet objet', () => {
+test('folioCitationsFromJson : une réf PORTÉE PAR un objet emboîté reste à cet objet', () => avecAa((lecteur) => {
   const content = [
     '[',
     '  { "id": "parent",',
@@ -612,12 +615,12 @@ test('folioCitationsFromJson : une réf PORTÉE PAR un objet emboîté reste à 
     '    ] }',
     ']',
   ].join('\n')
-  const out = folioCitationsFromJson('src/data/x.json', content, { ...AA_MAP, stats: freshStats() })
+  const out = folioCitationsFromJson('src/data/x.json', content, { ...AA_MAP, stats: freshStats(), lecteur })
   assert.equal(out.length, 1)
   assert.equal(out[0].sym, 'enfant')
-})
+}))
 
-test('folioCitationsFromJson : accolades DANS une prose ne déplacent pas la profondeur', () => {
+test('folioCitationsFromJson : accolades DANS une prose ne déplacent pas la profondeur', () => avecAa((lecteur) => {
   const content = [
     '[',
     '  { "id": "porteur",',
@@ -626,10 +629,10 @@ test('folioCitationsFromJson : accolades DANS une prose ne déplacent pas la pro
     '    "source": { "book": "aux-armes", "page": 109 } }',
     ']',
   ].join('\n')
-  const out = folioCitationsFromJson('src/data/x.json', content, { ...AA_MAP, stats: freshStats() })
+  const out = folioCitationsFromJson('src/data/x.json', content, { ...AA_MAP, stats: freshStats(), lecteur })
   assert.equal(out.length, 1)
   assert.equal(out[0].sym, 'porteur')
-})
+}))
 
 // --- Garde manifest (Sens B, #434) ---
 

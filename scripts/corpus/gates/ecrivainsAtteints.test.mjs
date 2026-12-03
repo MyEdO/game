@@ -480,6 +480,9 @@ const ATTENDU = {
     // pour projeter les args ; son écriture sous `projets/<projet>/dossiers/` vit dans sa seule CLI `ecrire-fiche`,
     // que la gate ne lance pas — le banc lui passe un `dir` jetable d'os.tmpdir().
     'scripts/raw/workflow-args.mjs',
+    // #5573 : acquis par le banc des workflows (`scripts/test/lib/bancWorkflows.mjs`) ; `avecLivresForges` pose ses
+    // livres sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/raw/lib/livreForge.testkit.mjs',
     // +2 le 2026-10-05 (#2280) : `vigie.mjs` garde les verdicts `verte` sous `<arbre principal>/.git/vigie/`
     // par `ecrireJsonAtomique` (`scripts/guards/lib/ecritureJsonAtomique.mjs`), dans le répertoire git COMMUN et non dans
     // l'arbre ; son banc `vigie.test.mjs` écrit lui-même (`mkdirSync` + `writeFileSync` d'un cache tronqué) et
@@ -713,7 +716,6 @@ const ATTENDU = {
     'scripts/raw/build-implemente.test.mjs',
     'scripts/raw/check-code-refs.test.mjs',
     'scripts/raw/check-entity-in-chapter.test.mjs',
-    'scripts/raw/check-folio-continuity.test.mjs',
     // +1 le 2026-09-14 (#1739) : le banc du détecteur du format des extractions écrit — il fabrique
     // des dossiers de livre JETABLES sous `os.tmpdir()` (`mkdtempSync`/`mkdirSync`/`writeFileSync`,
     // retirés par `rmSync`) pour éprouver le chemin DISQUE du détecteur. Aucune écriture DANS
@@ -728,6 +730,10 @@ const ATTENDU = {
     // `os.tmpdir()`, `rmSync` en finally). Aucune écriture DANS l'arbre : même classe que
     // `check-source-format.test.mjs` ci-dessus.
     'scripts/raw/lib/carte-lignes.test.mjs',
+    // #5573 : la fabrique des livres forgés des bancs des gardes du Source pose ses dossiers et fichiers sous un
+    // `mkdtempSync` d'os.tmpdir() (`mkdirSync` + `writeFileSync`), retiré par `rmSync` en finally (`livresForges`,
+    // `avecLivresForges`). Aucune écriture DANS l'arbre : même classe que `check-source-format.test.mjs` ci-dessus.
+    'scripts/raw/lib/livreForge.testkit.mjs',
     // +1 le 2026-09-14 (#1739) : le banc de la lib de lecture des extractions Marker fabrique
     // des dossiers de tranches JETABLES sous `os.tmpdir()` (`mkdtempSync`/`mkdirSync`/`writeFileSync`,
     // retirés par `rmSync`) pour éprouver `mdsDeMarker`/`mdsDeRestitutions` sur le disque. Aucune
@@ -765,6 +771,9 @@ const ATTENDU = {
     'scripts/raw/_lib.test.mjs',
     'scripts/raw/atlasFixture.mjs',
     'scripts/raw/build-atlas-index.test.mjs',
+    // #5573 : le banc du lecteur de chapitres forge son corpus de fixture sous un `mkdtempSync` d'os.tmpdir(), y fait
+    // écrire ses enfants armés et le retire par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/source/lecteur-fs.test.mjs',
     // #2155 : les bancs de `test:raw` lancent git par `scripts/test/gitDeBanc.mjs`, qui tient son env isolé
     // (`envDeDepotForge`) de la primitive ; elle n'écrit que sous `mkdtempSync` de os.tmpdir().
     'scripts/guards/lib/depotGabarit.mjs',
@@ -880,6 +889,9 @@ const ATTENDU = {
     "scripts/guards/lib/renommageResilient.mjs",
     "scripts/migrations/lib/joue.mjs",
     "scripts/ops/knip-exports-ratchet.mjs",
+    // #5573 : acquis par le banc des workflows (`scripts/test/lib/bancWorkflows.mjs`) ; `avecLivresForges` pose ses
+    // livres sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    "scripts/raw/lib/livreForge.testkit.mjs",
     "scripts/raw/reparer-mobilier.mjs",
     "scripts/raw/reparer-titres.mjs",
     "scripts/raw/sonde-titres.mjs",

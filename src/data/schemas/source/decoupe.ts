@@ -735,9 +735,38 @@ export interface TableDeSection { block: Bloc; table: TableParse; legende?: Bloc
 /** Paragraphe LÉGENDE : un seul span gras, tout le bloc (#1739). */
 const LEGENDE = /^\*\*([^*]+)\*\*$/;
 
+/** Les tables d'une section et la norme (`normText`) de chaque case de leurs rangées, au même rang. */
+interface TablesLues { tables: readonly TableDeSection[]; normes: readonly (readonly (readonly string[])[])[] }
+
+/** Mémo par IDENTITÉ de la section parsée : chaque chercheur de case (`rowsMatching`) relit toutes les
+ *  tables de la section, et un balayage de livre en joue des milliers. Partagé par tous les appelants,
+ *  il est GELÉ en profondeur (tableau des tables, chacune, sa lecture, ses en-têtes, ses rangées, normes). */
+const _tables = new WeakMap<Section, TablesLues>();
+
+/** Gèle une table lue : sa lecture, ses en-têtes, ses rangées et chacune. */
+const tableGelee = (t: TableDeSection): TableDeSection => {
+  Object.freeze(t.table.headers);
+  for (const r of t.table.rows) Object.freeze(r);
+  Object.freeze(t.table.rows);
+  Object.freeze(t.table);
+  return Object.freeze(t);
+};
+
+function tablesLues(section: Section): TablesLues {
+  const memo = _tables.get(section);
+  if (memo) return memo;
+  const tables = Object.freeze(lireTables(section).map(tableGelee));
+  const normes = Object.freeze(tables.map((t) => Object.freeze(t.table.rows.map((r) => Object.freeze(r.map(normText))))));
+  const lues = { tables, normes };
+  _tables.set(section, lues);
+  return lues;
+}
+
 /** Tables d'une section, dans l'ordre du document. Le `titre` est la bannière absorbée, sinon la
- *  légende `**X**` du bloc qui précède immédiatement la table. */
-export function tablesOf(section: Section): TableDeSection[] {
+ *  légende `**X**` du bloc qui précède immédiatement la table. Copie du tableau gelé (`_tables`), tables partagées. */
+export const tablesOf = (section: Section): TableDeSection[] => [...tablesLues(section).tables];
+
+function lireTables(section: Section): TableDeSection[] {
   const vus = new Map<string, number>();
   return section.blocks.flatMap((b, i) => {
     const lue = parseTable(b.md);
@@ -761,19 +790,20 @@ interface LigneTrouvee { block: Bloc; table?: string; headers: string[]; row: st
 const caseVautCle = (brute: string, cle: string): boolean => normText(brute) === cle;
 
 /**
- * Lignes d'une section dont une cellule vaut `target` (déjà normalisé, `caseVautCle`), dans la table
+ * Lignes d'une section dont une cellule vaut `target` (déjà normalisé ; normes des cases : `tablesLues`), dans la table
  * de clé `table` si elle est donnée. Une ligne qui répond dans plusieurs de ses colonnes ne compte
  * qu'une fois. Préfiltre des chercheurs, #2253.
  */
 function rowsMatching(section: Section, target: string, table?: string): LigneTrouvee[] {
   const out: LigneTrouvee[] = [];
-  for (const t of tablesOf(section)) {
-    if (table != null && t.cle !== table) continue;
+  const { tables, normes } = tablesLues(section);
+  tables.forEach((t, k) => {
+    if (table != null && t.cle !== table) return;
     t.table.rows.forEach((row, rangee) => {
-      const cols = row.map((c, i) => (caseVautCle(c, target) ? i : -1)).filter((i) => i >= 0);
+      const cols = normes[k][rangee].flatMap((n, i) => (n === target ? [i] : []));
       if (cols.length) out.push({ block: t.block, ...(t.cle == null ? {} : { table: t.cle }), headers: t.table.headers, row, rangee, cols });
     });
-  }
+  });
   return out;
 }
 

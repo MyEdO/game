@@ -40,6 +40,7 @@ import { segmentsDeFusion, tailleDeMarqueur } from '../guards/lib/blocsDeFusion.
 import { renommerResilient } from '../guards/lib/renommageResilient.mjs'
 import { ecrireJsonAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'
 import { lancerDetache } from '../guards/lib/lancerDetache.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { CODE_DIFFERE, CODE_SOURCE_MODIFIEE } from '../guards/lib/codesDeSortie.mjs'
 import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
 import {
@@ -168,7 +169,7 @@ export async function synchroniserPrincipal({ depuis = process.cwd(), env, geste
   const attente = { ...ATTENTE, ...gestes.attente }
   const racine = arbrePrincipal(depotDe(depuis, { env }))
   if (!racine.disponible) return { etat: 'git-indisponible', raison: racine.raison }
-  const depot = depotDe(racine.valeur, { env })
+  const depot = depotDe(racine.valeur, { env, porte: porteDeTousLesProjets })
   const commun = join(racine.valeur, '.git')
   const debut = horloge()
   const cheminDuVerrou = join(commun, 'synchro.verrou')
@@ -787,7 +788,7 @@ const refusEnReprise = (ctx, journal, refus) => interrompre(ctx, journal, `trans
 export async function consommerLaPlage({ depuis = process.cwd(), env, horloge = Date.now, estVivant = estPidVivant, identite = IDENTITE_MESUREE, attente = ATTENTE } = {}) {
   const racine = arbrePrincipal(depotDe(depuis, { env }))
   if (!racine.disponible) throw new GitIndisponible(racine.raison)
-  const depot = depotDe(racine.valeur, { env })
+  const depot = depotDe(racine.valeur, { env, porte: porteDeTousLesProjets })
   const commun = join(racine.valeur, '.git')
   const log = logDuConsommateur(commun, process.pid)
   mkdirSync(dossierDesConsommateurs(commun), { recursive: true })
@@ -910,7 +911,7 @@ export function mesurerPrincipal({ depuis = process.cwd(), visee = null, env, ho
   try {
     const racine = arbrePrincipal(depotDe(depuis, { env, attendre: dormir }))
     if (!racine.disponible) return { etat: 'git-indisponible', mesure: true, raison: racine.raison }
-    const depot = depotDe(racine.valeur, { env, attendre: dormir })
+    const depot = depotDe(racine.valeur, { env, attendre: dormir, porte: porteDeTousLesProjets })
     const commun = join(racine.valeur, '.git')
     const consommateurs = consommateursMesures(commun, horloge, juge)
     const journal = journalEnCours(commun)

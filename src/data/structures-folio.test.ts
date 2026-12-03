@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
+import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 import { structures } from './index';
 
 /**
@@ -25,12 +26,26 @@ const ENTREES = structures;
 const AUX_ARMES = ENTREES.filter((s) => s.source.book === 'aux-armes');
 const ADE_II = ENTREES.filter((s) => s.source.book === 'archives-de-l-empire-2');
 
+/** Le folio VOISIN de la table AA (119↔120) : la plus petite erreur possible. */
+const croise = (page: number) => (page === 119 ? 120 : 119);
+
+let verdicts: Map<string, { declare: string; croise: string }> | undefined;
+/** Les verdicts d'`auditFolio` de chaque entrée aux-armes à `desc`, au folio déclaré et au folio croisé, joués DANS la
+ *  porte du Source (`violationsDesLivres`, patron de `book-source-integrity.test.ts`). Mémoïsé : un seul passage. */
+const verdictsAuxArmes = () => (verdicts ??= new Map(violationsDesLivres(
+  (_, deLivre, lecteur) => deLivre.map(({ id, book, page, desc }) => [id, {
+    declare: auditFolio({ book, page, desc }, lecteur).verdict,
+    croise: auditFolio({ book, page: croise(page), desc }, lecteur).verdict,
+  }] as const),
+  { cites: AUX_ARMES.filter((s) => s.desc).map((s) => ({ id: s.id, book: s.source.book, page: s.source.page, desc: s.desc! })) },
+).map(({ violation }) => violation)));
+
 describe('structures.json — folio de source confronté à l’extraction (#1467 L1b)', () => {
   it('chaque entrée aux-armes déclare le folio où vit sa `desc` (auditFolio → folio-ok)', () => {
     expect(AUX_ARMES.length).toBeGreaterThan(0);
     const verdicts = AUX_ARMES.map((s) => {
       expect(s.desc, `${s.id} : desc absente, la voie verbatim ne peut pas juger`).toBeTruthy();
-      const { verdict } = auditFolio({ book: s.source.book, page: s.source.page, desc: s.desc! });
+      const verdict = verdictsAuxArmes().get(s.id)?.declare;
       return `${s.id} p.${s.source.page} → ${verdict}`;
     });
     const fautifs = verdicts.filter((v) => !v.endsWith('→ folio-ok'));
@@ -41,10 +56,7 @@ describe('structures.json — folio de source confronté à l’extraction (#146
     // Sans ce volet, le test précédent ne prouve rien : un `auditFolio` qui dirait `folio-ok` à
     // tout le monde le passerait aussi. La table AA court sur deux folios voisins — échanger l'un
     // pour l'autre est la plus PETITE erreur possible, et elle doit déjà être vue.
-    const survivants = AUX_ARMES.filter((s) => {
-      const croise = s.source.page === 119 ? 120 : 119;
-      return auditFolio({ book: s.source.book, page: croise, desc: s.desc! }).verdict !== 'folio-ment';
-    });
+    const survivants = AUX_ARMES.filter((s) => verdictsAuxArmes().get(s.id)?.croise !== 'folio-ment');
     expect(survivants.map((s) => s.id), 'entrée(s) que le folio croisé ne réfute PAS').toEqual([]);
     expect(AUX_ARMES.length).toBeGreaterThan(0);
   });

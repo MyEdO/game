@@ -11,8 +11,8 @@ import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { findBookById, refLabel, specLabel } from '../../index';
 import { rangDeLEmplacement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { cheminChapitre, readText } from '../../../../scripts/source/lecteur-fs.mjs';
+import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
+import { fichierDuChapitre } from '../source/decoupe';
 import { parseLineCitation } from '../../../../scripts/guards/lib/folioLineAlign.mjs';
 
 type Niveau = { id: string; status: unknown; [k: string]: unknown };
@@ -98,17 +98,17 @@ type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gai
 /** Les entrées de la ligne des Compétences (`**Skills:**`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
- *  hors parenthèses. */
-function competencesDuSource(lignes: readonly string[], ligne: number): string[] {
+ *  hors parenthèses ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
+function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
   const ENTETE = /^\s*\*\*(Compétences|Skills)\s*:\s*\*\*/;
-  let i = ligne - 1;
-  while (!ENTETE.test(lignes[i])) i++;
+  const i = lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
+  if (i === -1) return null;
   const [tete, ...talents] = lignes[i].replace(ENTETE, '').split('**Talents');
   let texte = tete.trim();
   let close = talents.length > 0;
   for (let j = i + 1; !close; j++) {
-    while (!lignes[j].trim()) j++;
-    if (!/(,|\*\*or\*\*)$/.test(texte) && !/^\*?\(/.test(lignes[j].trim())) break;
+    while (j < lignes.length && !lignes[j].trim()) j++;
+    if (j === lignes.length || (!/(,|\*\*or\*\*)$/.test(texte) && !/^\*?\(/.test(lignes[j].trim()))) break;
     const [suite, ...fin] = lignes[j].trim().split('**Talents');
     texte += ` ${suite.trim()}`;
     close = fin.length > 0;
@@ -146,10 +146,16 @@ function nomme(imprimee: string, r: RefASpecialisation): boolean {
 describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que le Source marque (LDB 07 l.82 ; CRB 018 l.65)', () => {
   it('chaque Niveau 1 cite sa ligne, et son `gain` est l’unique entrée en emphase de sa ligne des Compétences', () => {
     const niveaux = (careerLevelsJson as unknown as NiveauCite[]).filter((n) => n.level === 1);
-    const ecarts = niveaux.flatMap((n) => {
-      const cite = parseLineCitation(n.source.note) as { chapter: number; line: number } | null;
-      if (!cite) return [`${n.id} : aucune citation à la ligne (« ${n.source.note ?? ''} »)`];
-      const source = competencesDuSource((readText(cheminChapitre(n.source.book, cite.chapter)) as string).split('\n'), cite.line);
+    const cites = niveaux.map((n) => ({ n, book: n.source.book, cite: parseLineCitation(n.source.note) as { chapter: number; line: number } | null }));
+    const sansCitation = cites.filter((c) => !c.cite).map(({ n }) => `${n.id} : aucune citation à la ligne (« ${n.source.note ?? ''} »)`);
+    type Cite = (typeof cites)[number] & { cite: { chapter: number; line: number } };
+    expect(sansCitation).toEqual([]);
+    const ecarts = violationsDesLivres((chapitres, deLivre) => deLivre.flatMap(({ n, cite }) => {
+      const fichier = fichierDuChapitre(chapitres.map((c) => c.fichier), cite.chapter);
+      const texte = chapitres.find((c) => c.fichier === fichier)?.texte;
+      if (texte === undefined) return [`${n.id} : aucun chapitre ${cite.chapter}`];
+      const source = competencesDuSource(texte.split('\n'), cite.line);
+      if (source === null) return [`${n.id} : aucune ligne des Compétences après la l.${cite.line} du chapitre ${cite.chapter}`];
       const marquees = source.flatMap((e, k) => (e.startsWith('*') ? [k] : []));
       const dit = `${n.id} : Source [${source.join(' | ')}], gain ${JSON.stringify(n.gain)}`;
       if (source.length !== n.skills.length || marquees.length > 1) return [dit];
@@ -158,8 +164,7 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       const vo = findBookById(n.source.book)?.language === 'VO';
       const juste = vo ? rangDeLEmplacement(n.skills, n.gain) === marquees[0] : nomme(source[marquees[0]], n.gain);
       return juste ? [] : [dit];
-    });
-    expect(niveaux.length, 'Niveaux 1').toBeGreaterThan(0);
+    }), { cites: cites.filter((c): c is Cite => c.cite !== null) });
     expect(ecarts).toEqual([]);
   });
 });

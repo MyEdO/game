@@ -545,7 +545,7 @@ Procédure exacte :
 | 80-89 | Jambe gauche |
 | 90-00 | Jambe droite |
 
-**Les quatre Tableaux des Critiques du Livre de base** (en-tête commun `Lancer | Description | PB | Effets supplémentaires`, de `01-10` à `00`) — **ce sont CES tables que le moteur implémente** (`src/data/criticals.ts`), distinctes du système alternatif d'*Aux Armes* (§ 6 ci-dessous) :
+**Les quatre Tableaux des Critiques du Livre de base** (en-tête commun `Lancer | Description | PB | Effets supplémentaires`, de `01-10` à `00`) — le moteur lit les tables de `criticals.json` par `src/data/schemas/catalogue/criticals.ts`. L'approche alternative d'*Aux Armes* a ses propres tables (§ 6 ci-dessous).
 
 #### Tableau des Critiques — À la Tête (`LDB 18 l.56-80`)
 

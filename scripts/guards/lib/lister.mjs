@@ -125,16 +125,18 @@ export const couvertParPathspec = (chemin, spec) =>
  * @param {{ filtre?: (rel: string) => boolean, descendre?: (rel: string) => boolean,
  *           absent?: 'lever' | 'vide', porte?: object }} [options] `filtre` retient les FICHIERS, `descendre`
  *   autorise l'entrée dans un DOSSIER — les deux reçoivent le chemin relatif POSIX. `porte` : la passe qu'exige
- *   chaque dossier lu sous `projets/` (`listerEntrees`), racine comprise.
+ *   une racine DANS une zone gardée, refusée sans elle ; une zone gardée sous la racine que la passe n'admet pas
+ *   entière n'est pas descendue (`exigerLaPorte`).
  * @returns {string[]}
  */
 export function listerArbre(dir, { filtre, descendre, absent = 'lever', porte } = {}) {
+  const exclues = new Set(exigerLaPorte(resolve(dir), porte, 'listerArbre', { ancetres: true }).map(({ sous }) => sous))
   const out = []
   const marcher = (rel) => {
     for (const { nom, nature } of listerEntrees(rel ? join(dir, rel) : dir, { absent, porte }).entrees) {
       const enfant = rel ? `${rel}/${nom}` : nom
       if (nature === 'directory') {
-        if (!descendre || descendre(enfant)) marcher(enfant)
+        if (!exclues.has(enfant) && (!descendre || descendre(enfant))) marcher(enfant)
       } else if (!filtre || filtre(enfant)) out.push(enfant)
     }
   }

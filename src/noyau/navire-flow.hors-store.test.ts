@@ -47,7 +47,7 @@ import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
 import { faitsDe, nomDeSource } from '../engine/faits';
 import { findSeaHazard } from '../engine/seaPerils';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { setRule, resetRule } from '../engine/policy';
 import { checkBattleOver } from './combatFlow';
@@ -64,6 +64,9 @@ import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+
+/** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
+const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
 
 const seaEvents = catalogueDuBanc()['sea-events.json'];
 
@@ -169,9 +172,11 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
     expect(get().vessel!.wounds!.current).toBe(avant - 4);
   });
 
-  it('une op de navire hors de la cible `navire` lève, nommée', () => {
-    expect(() => applyEffects(get, set, [{ type: 'ops', on: 'groupe', ops: [{ op: 'shipMorale', delta: { sign: 1, dice: { n: 1, sides: 10 } } }] } as never]))
-      .toThrow(/shipMorale ne vise que le navire/);
+  it('une table en ligne dont une rangée ne porte qu’un `delayed` d’op de navire se tire sur le navire, qui le programme (#5663)', () => {
+    const manann = { op: 'manann', delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } };
+    const avant = get().scheduledEffects.length;
+    applyEffects(get, set, [surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'delayed', afterDays: 1, ops: [manann] }] }] }])]);
+    expect(get().scheduledEffects.slice(avant).map(({ flow }) => flow)).toEqual([{ kind: 'effet', effet: expect.objectContaining({ type: 'ops', on: 'navire', ops: [manann] }) }]);
   });
 });
 
@@ -480,10 +485,10 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   });
 
   it('un vivre hors de la liste de la cale est refusé au parse, op comme effet de scène (MDG 14 l.245-252)', () => {
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, vivre: { id: FRAIS } }, get().catalogue).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, vivre: { id: 'tonneau-d-eau-douce' } }, get().catalogue).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', rations: 2, vivre: { id: 'ration' } }, get().catalogue).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', rations: 2 }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', jours: 2, vivre: { id: FRAIS } }, get().catalogue).success).toBe(true);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', jours: 2, vivre: { id: 'tonneau-d-eau-douce' } }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', rations: 2, vivre: { id: 'ration' } }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', rations: 2 }, get().catalogue).success).toBe(false);
     for (const id of ['diligence', 'navire-inconnu']) {
       const r = parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id } }, get().catalogue);
       expect(r.error?.issues).toEqual([expect.objectContaining({
@@ -495,7 +500,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'biscuits-de-mre' }, provisions: 10 }, get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: 'tonneau-d-eau-douce' }, provisions: 10 }, get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'ration' }, provisions: 10 }, get().catalogue).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 3, vivre: { id: 'nourriture-course-journee' } }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', jours: 3, vivre: { id: 'nourriture-course-journee' } }, get().catalogue).success).toBe(false);
   });
 
   it('un effet de navire pose un vivre ET ses rations : l’un sans l’autre est refusé et nomme le champ manquant (MDG 14 l.245-252)', () => {
@@ -510,10 +515,10 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   });
 
   it('une op `provisions` hors de sa forme est refusée au parse, et `jours` sans `vivre` nomme le champ manquant', () => {
-    const sansVivre = parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 3 }, get().catalogue);
+    const sansVivre = parserSousCatalogue(opDeScene, { op: 'provisions', jours: 3 }, get().catalogue);
     expect(sansVivre.success).toBe(false);
     expect(sansVivre.error!.issues.map((i) => i.message).join(' ')).toContain('« vivre »');
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', gateesPct: 50, vivre: { id: BISCUITS } }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', gateesPct: 50, vivre: { id: BISCUITS } }, get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: BISCUITS }, provisions: 'dix' }, get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: BISCUITS }, provisions: { [BISCUITS]: 30 } }, get().catalogue).success).toBe(false);
   });
@@ -1850,8 +1855,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   });
 
   it('un `navireMod` qui évite un péril jusqu’au prochain événement de bord est refusé à la donnée', () => {
-    expect(parserSousCatalogue(gameOpSchema, { op: 'navireMod', evite: ['rocher'], jusqua: 'evenementDeBord' }, get().catalogue).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'navireMod', evite: ['rocher'], jusqua: { jours: 3 } }, get().catalogue).success).toBe(true);
+    expect(parserSousCatalogue(opDeScene, { op: 'navireMod', evite: ['rocher'], jusqua: 'evenementDeBord' }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'navireMod', evite: ['rocher'], jusqua: { jours: 3 } }, get().catalogue).success).toBe(true);
   });
 
   it('Autres voyageurs : le tenir à distance ne change rien', () => {

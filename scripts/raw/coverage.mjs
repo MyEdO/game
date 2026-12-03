@@ -16,19 +16,18 @@
 // ses CHAPITRES (hors-règle, catalogues) dans `scripts/raw/chapitres.json`. Les deux se lisent par les
 // accesseurs de `_lib.mjs` — zéro ligne ici.
 // Sortie : docs/raw/coverage.md  ·  `--check` : comparaison au disque.
-import { existsSync } from 'node:fs'
-import { listerDossier, parUnitesDeCode } from '../guards/lib/lister.mjs'
+import { parUnitesDeCode } from '../guards/lib/lister.mjs'
 import {
   BOOKS,
-  REGISTRE_LIVRES,
   coeurDe,
   chapterFile,
   estHorsRegle,
   livresDeCatalogue,
   motifHorsRegle,
   niveauDeSectionDe,
-  readText,
+  livreDuSigle,
   teneurDe,
+  texteDuChapitre,
   SUFFIXE_DE_LIGNE,
   ancresDuSuffixe,
   ancresDuFolio,
@@ -38,8 +37,9 @@ import {
 import { echapperRegex } from '../../src/lib/regex.ts'
 import { graphieDuFichier, numeroDuFichier, plageDeLigne1, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
-import { idsDeCatalogue, pagesDeLAtlasRendues } from './build-catalogs.mjs'
+import { cataloguesRendus, idsDeCatalogue, pagesDeLAtlasRendues } from './build-catalogs.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 export const RAWDIR = 'docs/raw'
 // Acceptation DÉCLARÉE à la couture (`pagesDeLAtlasRendues`) : tout sauf les rapports générés — l'épreuve
 // datée et les pages d'auteur CITENT des chapitres, et ce qu'elles citent est couvert.
@@ -174,9 +174,9 @@ export function sectionsOf(text, splitLevel = 2) {
 // l'ancre précédente en intervalle continu) — meme granularite appliquee aux refs folio, converties en lignes via
 // `ancresDuFolio` (accès disque UNIQUEMENT si des refs `p.` sont presentes dans `docs`). `stats`
 // (optionnel, `{ ignoredFolios }`) accumule les folios ignores proprement (ancre absente,
-// ambigue, ou resolue vers un AUTRE chapitre — jamais un throw, #606). `registre` (fixture) dit où lire
-// les folios.
-export function refSpansFor(ab, nn, docs, stats, registre = REGISTRE_LIVRES) {
+// ambigue, ou resolue vers un AUTRE chapitre — jamais un throw, #606). `lecteur` (`LecteurDesFolios`) dit où
+// lire les folios.
+export function refSpansFor(ab, nn, docs, stats, lecteur = LECTEUR_DU_DISQUE) {
   const reLine = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
   const rePage = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} p\\.(\\d+)(${SUFFIXE_DE_FOLIO})`, 'g')
   const spans = []
@@ -188,7 +188,7 @@ export function refSpansFor(ab, nn, docs, stats, registre = REGISTRE_LIVRES) {
     }
     rePage.lastIndex = 0
     while ((m = rePage.exec(d.text))) {
-      const ancres = ancresDuFolio(ab, nn, m[1], m[2], registre)
+      const ancres = ancresDuFolio(ab, nn, m[1], m[2], lecteur)
       if (!ancres.length && stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1
       for (const [lo, hi] of ancres) spans.push({ lo, hi, file: d.file })
     }
@@ -239,10 +239,11 @@ export function plagesCataloguees() {
 }
 
 /** Les bornes `[{ lo, hi }]` des plages dues d'un chapitre, par la découpe de `build-catalogs.mjs` ;
- *  `null` = le chapitre entier (aucune entrée, ou une entrée sans `from`). */
-export function bornesDues(ab, nn, entrees = []) {
+ *  `null` = le chapitre entier (aucune entrée, ou une entrée sans `from`). Le chapitre se lit au lecteur `lecteur`
+ *  (`chapterFile`) : celui du disque par défaut, celui de la porte sous test. */
+export function bornesDues(ab, nn, entrees = [], lecteur = LECTEUR_DU_DISQUE) {
   if (!entrees.length || entrees.some((e) => !e.from)) return null
-  return entrees.map(({ from, to }) => chapterFile(ab, nn, { from, to }))
+  return entrees.map(({ from, to }) => chapterFile(ab, nn, { from, to }, lecteur))
 }
 
 /** La borne de `bornes` où la section `s` s'ouvre (`hi` exclusif), ou `undefined`. */
@@ -274,7 +275,7 @@ export function holesOf(annotated, { cat = false, bornes = null, horsRegle = fal
 // `sections` : détail section-granulaire (trous ET chapitres enfouis), calculé quel que soit le mark
 // chapitre — un chapitre ✅ peut enfouir une section SANS AUCUNE réf (#454) : ne JAMAIS gater le détail
 // par le mark chapitre.
-function classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages) {
+function classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages, lecteur) {
   // (l|p) : les deux graphies canoniques de citation d'un chapitre comptent pour sa couverture (#606)
   const re = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} (?:l|p)\\.`, 'g')
   let total = 0, owner = '', ownerN = 0
@@ -291,12 +292,11 @@ function classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages) {
 
   let holes = [], enfoui = []
   const folioStats = { ignoredFolios: 0 }
-  const info = chapterFile(ab, nn)
-  if (info) {
-    const text = readText(info.path)
+  const text = texteDuChapitre(ab, nn, lecteur)?.texte
+  if (text !== undefined) {
     const splitLevel = niveauDeSectionDe(ab)
     const sections = sectionsOf(text, splitLevel)
-    const spans = refSpansFor(ab, nn, docs, folioStats)
+    const spans = refSpansFor(ab, nn, docs, folioStats, lecteur)
     const annotated = annotateSections(sections, spans)
     enfoui = annotated.filter((s) => s.enfoui)
     // #604 : ZÉRO masquage silencieux — un chapitre catalogué ou hors-règle ne supprime pas ses
@@ -304,7 +304,7 @@ function classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages) {
     // à teneur déclarée mais crédité ✅ par des refs de règle embarquées (ex. NADJ 16 « Jeux de taverne »,
     // crédité pour PRÉCISÉMENT ce contenu, #454) n'y perd rien : `isPur` (book-level, PAS
     // `horsRegle`) ventile alors ses sections vides en 'scenario' seulement pour les campagnes PURES.
-    const bornes = bornesDues(ab, nn, plages.get(`${ab} ${Number(nn)}`))
+    const bornes = bornesDues(ab, nn, plages.get(`${ab} ${Number(nn)}`), lecteur)
     holes = holesOf(annotated, { cat, bornes, horsRegle, isPur })
   }
   return { total, owner, ownerN, mark, cat, holes, enfoui, ignoredFolios: folioStats.ignoredFolios }
@@ -315,14 +315,16 @@ const HOLE_LABEL = { catalogue: 'transcrit en catalogue, jamais traité', scenar
 
 /** Les pages LUES par cette acceptation, texte compris (`pagesDeLAtlasRendues` : un catalogue est son
  *  rendu) — source UNIQUE de `check-catalogue-complete` et de leurs bancs. Une page est identifiée par
- *  son chemin RELATIF à l'Atlas : deux cœurs portent le même nom de fiche. */
-export const pagesLues = (rawDir = RAWDIR) => pagesDeLAtlasRendues(rawDir, { classes: CLASSES })
+ *  son chemin RELATIF à l'Atlas : deux cœurs portent le même nom de fiche. Les catalogues se rendent au lecteur du
+ *  Source `lecteur` : celui du disque par défaut, celui de la porte sous test. */
+export const pagesLues = (rawDir = RAWDIR, lecteur = LECTEUR_DU_DISQUE) => pagesDeLAtlasRendues(rawDir, { classes: CLASSES }, () => cataloguesRendus(lecteur))
   .map((p) => ({ file: p.relatif, classe: p.classe, text: p.texte }))
 
-/** Le registre rendu (`path`, `out`) et son journal, sans rien écrire. */
-function rendu(rawDir = RAWDIR) {
+/** Le registre rendu (`path`, `out`) et son journal, sans rien écrire ; le Source se lit au lecteur `lecteur`
+ *  (`LecteurDesFolios`), celui du disque par défaut. */
+function rendu(rawDir = RAWDIR, lecteur = LECTEUR_DU_DISQUE) {
   // Profondeur-conscient : on garde chaque fiche séparée pour compter les refs et trouver la fiche PROPRIÉTAIRE.
-  const docs = pagesLues(rawDir)
+  const docs = pagesLues(rawDir, lecteur)
   // Chapitres crédités par un catalogue : source unique `catalogChaptersOf` (#604 —
   // extraite pour être réutilisée par `check-catalogue-complete.mjs`, jamais une resaisie).
   const catalogCh = catalogChaptersOf(docs)
@@ -360,10 +362,11 @@ function rendu(rawDir = RAWDIR) {
   }
   // ANOMALIE (#1279) : stubs de découpe CITÉS par l'Atlas — des réfs qui pointent dans le vide.
   const stubsCites = []
-  const info0 = (ab, nn) => chapterFile(ab, nn)?.path ?? `${ab} ${nn}`
+  const info0 = (ab, nn) => chapterFile(ab, nn, undefined, lecteur)?.path ?? `${ab} ${nn}`
   for (const [ab, dir] of BOOKS) {
-    if (!existsSync(dir)) { out.push(`## ${ab} — ⚠ dossier introuvable (${dir})`, ''); continue }
-    const files = listerDossier(dir).filter((f) => numeroDuFichier(f) != null)
+    const textes = lecteur.textes(/** @type {{ id: string }} */ (livreDuSigle(ab)).id)
+    if (!textes.length) { out.push(`## ${ab} — ⚠ dossier introuvable (${dir})`, ''); continue }
+    const files = textes.map((t) => t.fichier).filter((f) => numeroDuFichier(f) != null)
     let bOk = 0, bCat = 0, bMid = 0, bHole = 0
     const lines2 = ['| Ch. | Titre | État | refs (propriétaire) |', '|---|---|---|---|']
     const detailBlocks = []
@@ -373,11 +376,11 @@ function rendu(rawDir = RAWDIR) {
       const title = titreDuFichier(f)
       // Le CONTENU tranche (cf. `markerSplitStub`/`chapterTitleOf`) : un nom de fichier `_GoBack` est
       // une ancre Marker, pas un verdict. Seul un stub de découpe sort du registre.
-      const chText = (() => { const i = chapterFile(ab, nn); return i ? readText(i.path) : '' })()
+      const chText = texteDuChapitre(ab, nn, lecteur)?.texte ?? ''
       const shown = chapterTitleOf(title, chText)
       const horsRegle = estHorsRegle(ab, nn) || isFrontMatter(title)
       const narrative = horsRegle || teneurDe(ab) != null
-      const c = classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages)
+      const c = classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages, lecteur)
       // Un stub de découpe sort du registre — MAIS seulement s'il n'est cité par personne. Un stub
       // CITÉ par l'Atlas est une anomalie qui doit HURLER : ses réfs `ABBR NN l.X` pointent dans un
       // fichier sans une ligne de source (mesuré : `LDB 06` « Classes », 6 réfs, fichier vide). Le
@@ -395,9 +398,8 @@ function rendu(rawDir = RAWDIR) {
         // #604 : ZÉRO masquage — le chapitre reste hors du dénominateur chapitre, et ses sections restent
         // dans la ventilation section-granulaire (juste comptées, sans
         // le détail exhaustif — le point d'entrée « ➖ hors-règle » de la ligne ci-dessus reste la preuve).
-        const info = chapterFile(ab, nn)
-        if (info) {
-          const text = readText(info.path)
+        const text = texteDuChapitre(ab, nn, lecteur)?.texte
+        if (text !== undefined) {
           const sections = sectionsOf(text, niveauDeSectionDe(ab))
           gSecHorsRegle += sections.filter((s) => !s.isIntro && !s.enfoui).length
         }

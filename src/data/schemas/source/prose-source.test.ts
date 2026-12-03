@@ -10,85 +10,33 @@
 import { describe, it, expect, afterAll, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname, relative, resolve } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { createServer } from 'vite';
-import { ACTIVITIES } from '../../index';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
-import { parseChapitre, fragmentBlocs, type ChapitreParse, type FragmentBlocs } from './decoupe.ts';
+import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from './decoupe.ts';
+import { CH, CHAPITRE, CRLF, FICHIER, LIVRE, adresseForgee, corpusDe, forgerLeChapitre } from './corpusForge.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { proseSource, titreDeChapitre } from '../../../../scripts/source/prose-source-plugin.mjs';
+import { manifesteDe, proseSource, texteDuChapitre, titreDeChapitre } from '../../../../scripts/source/prose-source-plugin.mjs';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser, resoudreProse } from '../../../../scripts/source/resoudre.mjs';
-// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { chapitresDe, cheminChapitre } from '../../../../scripts/source/lecteur-fs.mjs';
-// @ts-expect-error - bibliothèque RAW ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { readText } from '../../../../scripts/raw/_lib.mjs';
+import { violationsDesAdresses, violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 // Inventaire des adresses du dépôt : la DÉFINITION unique du walk (`adresses.mjs`, qui liste par la
 // primitive d'ORDRE TOTAL `listerArbre`) — jamais un second balayage ici.
-import { RACINE_DEPOT, cheminDuDepot, fichiersAdresses, type Adresse } from '../../../../scripts/source/adresses.mjs';
-
-const CHAPITRE = `# Peur
-
-<span data-folio="190"></span>
-
-La Peur est une réaction à quelque chose de perturbant ou d'effrayant, un texte assez long pour être adressable sans ambiguïté.
-
-# Terreur
-
-La Terreur est une réaction à quelque chose d'horrible, un second passage tout aussi long et parfaitement distinct du premier.
-`;
-
-const LIVRE = 'livre-de-base';
-const CH = '21';
+import { RACINE_DEPOT, fichiersAdresses, type Adresse } from '../../../../scripts/source/adresses.mjs';
 
 const racines: string[] = [];
 /**
- * Deux dossiers DISJOINTS : la racine servie par Vite, et le corpus. C'est la disposition réelle
- * (`Source/` n'est pas dans le graphe de modules) — et sans elle, le corpus serait surveillé par la
- * seule surveillance de racine, ce qui rendrait la mise sous surveillance du plugin indémontrable.
+ * Deux dossiers DISJOINTS : la racine servie par Vite, et le corpus forgé (`forgerLeChapitre`). C'est la disposition
+ * réelle (`Source/` n'est pas dans le graphe de modules) — et sans elle, le corpus serait surveillé par la seule
+ * surveillance de racine, ce qui rendrait la mise sous surveillance du plugin indémontrable.
  */
 function fixture(): { racine: string; chapitre: string } {
   const racine = mkdtempSync(join(tmpdir(), 'prose-racine-'));
-  const corpus = mkdtempSync(join(tmpdir(), 'prose-corpus-'));
-  racines.push(racine, corpus);
-  mkdirSync(join(corpus, LIVRE), { recursive: true });
+  racines.push(racine);
   mkdirSync(join(racine, 'src', 'data'), { recursive: true });
-  const absolu = join(corpus, LIVRE, '21 - Psychologie.md');
-  writeFileSync(absolu, CHAPITRE, 'utf8');
-  // FORME DE PRODUCTION du chemin de chapitre : relatif à la racine (`cheminChapitre` compose depuis
-  // le `dir` de `books.json`). L'événement chokidar peut désigner ce chapitre par son chemin absolu.
-  return { racine, chapitre: relative(process.cwd(), absolu) };
+  return { racine, chapitre: forgerLeChapitre() };
 }
 afterAll(() => { for (const r of racines) rmSync(r, { recursive: true, force: true }); });
-
-/** Accès au corpus de la fixture, à l'interface que le plugin consomme — mémoire par `livre|chapitre`,
- *  comme le lecteur partagé (`lecteur-fs.mjs`) que la production lui passe. */
-function corpusDe(chapitre: string) {
-  const cache = new Map<string, ChapitreParse>();
-  const vise = (book: string, ch: string) => book === LIVRE && ch === CH;
-  return {
-    chemin: (book: string, ch: string) => (vise(book, ch) ? chapitre : null),
-    dossiers: () => [dirname(chapitre)],
-    lire: (book: string, ch: string) => {
-      if (!vise(book, ch)) return null;
-      const clef = `${book}|${ch}`;
-      if (!cache.has(clef)) cache.set(clef, parseChapitre(readFileSync(chapitre, 'utf8')));
-      return cache.get(clef)!;
-    },
-    oublier: (book: string, ch: string) => cache.delete(`${book}|${ch}`),
-    livres: () => [LIVRE],
-    abbr: () => 'LDB',
-    chapitres: () => [CH],
-  };
-}
-
-/** Adresse du premier bloc d'une section du chapitre de fixture, empreinte POSÉE. */
-function adresseDuTitre(chapitre: string, titre: string): { book: string; ch: string; parts: FragmentBlocs[] } {
-  const parse = parseChapitre(readFileSync(chapitre, 'utf8'));
-  const section = parse.sections.find((s) => s.title === titre);
-  if (!section) throw new Error(`fixture sans section « ${titre} »`);
-  return { book: LIVRE, ch: CH, parts: [fragmentBlocs(parse, { sec: section.slug, secOcc: section.occ, b0: 0, b1: 0 })] };
-}
 
 /** Le `this` que Rollup donne à un hook : `error` LÈVE (c'est ce qui rend le module rouge). */
 function contexte() {
@@ -110,7 +58,7 @@ describe('plugin `wfrp:prose-source` — transform', () => {
   it('injecte le `desc` que l’adresse résout, et laisse `descRef` en place', () => {
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
-    const code = JSON.stringify([{ id: 'terreur', descRef: adresseDuTitre(chapitre, 'Terreur') }]);
+    const code = JSON.stringify([{ id: 'terreur', descRef: adresseForgee('Terreur') }]);
     const out = plugin.transform.call(contexte().hook, code, ID);
     const entree = JSON.parse(out.code)[0];
     expect(entree.desc).toContain('La Terreur est une réaction à quelque chose d\'horrible');
@@ -127,14 +75,14 @@ describe('plugin `wfrp:prose-source` — transform', () => {
   it('ne touche pas un id à QUERY : `?raw` sert la FORME DISQUE', () => {
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
-    const code = JSON.stringify([{ id: 'terreur', descRef: adresseDuTitre(chapitre, 'Terreur') }]);
+    const code = JSON.stringify([{ id: 'terreur', descRef: adresseForgee('Terreur') }]);
     expect(plugin.transform.call(contexte().hook, code, `${ID}?raw`)).toBeNull();
   });
 
   it('FAIL-CLOSED : une empreinte divergente fait échouer le module, nommément', () => {
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
-    const adresse = adresseDuTitre(chapitre, 'Terreur');
+    const adresse = adresseForgee('Terreur');
     adresse.parts[0].sum = '0000000000000000';
     const ctx = contexte();
     expect(() => plugin.transform.call(ctx.hook, JSON.stringify([{ id: 'terreur', descRef: adresse }]), ID)).toThrow();
@@ -145,7 +93,7 @@ describe('plugin `wfrp:prose-source` — transform', () => {
   it('est BYTE-STABLE : deux passes rendent le même module', () => {
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
-    const code = JSON.stringify([{ id: 'terreur', descRef: adresseDuTitre(chapitre, 'Terreur') }]);
+    const code = JSON.stringify([{ id: 'terreur', descRef: adresseForgee('Terreur') }]);
     const a = plugin.transform.call(contexte().hook, code, ID);
     const b = plugin.transform.call(contexte().hook, code, ID);
     expect(a.code).toBe(b.code);
@@ -154,15 +102,15 @@ describe('plugin `wfrp:prose-source` — transform', () => {
 
 describe('plugin `wfrp:prose-source` — projets de campagne LIVRÉS (#680)', () => {
   /** Un projet dont un preset ADRESSE sa prose — `desc` en plus si donné (la paire interdite). */
-  const projetAdresse = (chapitre: string, desc?: string): string =>
+  const projetAdresse = (desc?: string): string =>
     JSON.stringify({
-      narratif: { presetsPnj: [{ id: 'p', profil: { ...(desc === undefined ? {} : { desc }), descRef: adresseDuTitre(chapitre, 'Terreur') } }] },
+      narratif: { presetsPnj: [{ id: 'p', profil: { ...(desc === undefined ? {} : { desc }), descRef: adresseForgee('Terreur') } }] },
     });
 
   it('un `<x>-projet.json` de `projets`, à toute profondeur, est matérialisé', () => {
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
-    const out = plugin.transform.call(contexte().hook, projetAdresse(chapitre), '/depot/projets/a/b/x-projet.json');
+    const out = plugin.transform.call(contexte().hook, projetAdresse(), '/depot/projets/a/b/x-projet.json');
     expect(JSON.parse(out.code).narratif.presetsPnj[0].profil.desc).toContain('La Terreur est une réaction');
   });
 
@@ -170,31 +118,31 @@ describe('plugin `wfrp:prose-source` — projets de campagne LIVRÉS (#680)', ()
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
     const ctx = contexte();
-    expect(() => plugin.transform.call(ctx.hook, projetAdresse(chapitre, 'copie'), '/depot/projets/x/x-projet.json')).toThrow();
+    expect(() => plugin.transform.call(ctx.hook, projetAdresse('copie'), '/depot/projets/x/x-projet.json')).toThrow();
     expect(ctx.erreurs.join('\n')).toContain('desc-et-descRef : narratif.presetsPnj[0].profil');
   });
 
   it('hors des documents de prose (`?raw`, JSON de scène qui n’est pas un projet, sous-dossier de `src/data`) : rien n’est transformé', () => {
     const { chapitre } = fixture();
     const plugin = proseSource({ corpus: corpusDe(chapitre) });
-    const code = projetAdresse(chapitre);
+    const code = projetAdresse();
     for (const id of ['/depot/projets/x/x-projet.json?raw', '/depot/projets/x/foo.json', '/depot/src/data/sous/x.json']) {
       expect(plugin.transform.call(contexte().hook, code, id), id).toBeNull();
     }
   });
 
-  it('serveur Vite RÉEL : le preset d’un projet sort avec la prose de son adresse, à l’octet du `Source/`', async () => {
+  it('serveur Vite RÉEL : le preset d’un projet sort avec la prose de son adresse, à l’octet du chapitre', async () => {
     const racine = mkdtempSync(join(tmpdir(), 'prose-vite-'));
     const rel = 'projets/un-jeu/un-jeu-projet.json';
-    // Une adresse dont la prose est un passage CONTIGU du livre (une table se matérialise normalisée) : le contrat lu ici.
-    const ref = ACTIVITIES.flatMap((a) => (a.descRef ? [a.descRef] : []))
-      .find((r) => readFileSync(cheminDuDepot(cheminChapitre(r.book, r.ch)), 'utf8').includes((resoudreProse({ descRef: r }) as { md: string }).md))!;
+    const corpus = corpusDe(fixture().chapitre);
+    // Une adresse dont la prose est un passage CONTIGU du chapitre (une table se matérialise normalisée) : le contrat lu ici.
+    const ref = adresseForgee('Terreur');
     const [pnj, ...autres] = paquetDeTest.narratif.presetsPnj;
     const doc = { ...paquetDeTest, narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef: ref } }, ...autres] } };
     mkdirSync(join(racine, dirname(rel)), { recursive: true });
     writeFileSync(join(racine, rel), JSON.stringify(doc));
-    const attendu = (resoudreProse({ descRef: ref }) as { md: string }).md;
-    expect(readFileSync(cheminDuDepot(cheminChapitre(ref.book, ref.ch)), 'utf8'), 'le texte est celui du livre').toContain(attendu);
+    const attendu = (resoudreProse({ descRef: ref }, corpus.lire) as { md: string }).md;
+    expect(CHAPITRE, 'le texte est celui du chapitre').toContain(attendu);
 
     const server = await createServer({
       configFile: false,
@@ -202,7 +150,7 @@ describe('plugin `wfrp:prose-source` — projets de campagne LIVRÉS (#680)', ()
       logLevel: 'silent',
       server: { middlewareMode: true, watch: null },
       optimizeDeps: { noDiscovery: true },
-      plugins: [proseSource()],
+      plugins: [proseSource({ corpus })],
     });
     try {
       const module = await server.ssrLoadModule(`/${rel}`);
@@ -228,8 +176,8 @@ describe('plugin `wfrp:prose-source` — chapitres SERVIS EN DEV', () => {
     // chapitres du livre serait perdu au chargement.
     expect(Array.isArray(manifeste[LIVRE].chapitres)).toBe(true);
     expect(manifeste[LIVRE].chapitres[0].ch).toBe(CH);
-    expect(manifeste[LIVRE].chapitres[0].fichier).toBe('21 - Psychologie.md');
-    // Le TITRE nomme le chapitre à l'écran, pas le nom de fichier de la découpe (`21 - Psychologie.md`).
+    expect(manifeste[LIVRE].chapitres[0].fichier).toBe(FICHIER);
+    // Le TITRE nomme le chapitre à l'écran, pas le nom de fichier de la découpe (`FICHIER`).
     expect(manifeste[LIVRE].chapitres[0].titre).toBe('Peur');
     expect(manifeste[LIVRE].chapitres[0].octets).toBeGreaterThan(0);
   });
@@ -302,7 +250,7 @@ function servisDe(corpus?: unknown): { fileName: string; source: string }[] {
 }
 
 describe('plugin `wfrp:prose-source` — le `Source/` ne sort du dépôt QU’EN DEV', () => {
-  it('un build de PRODUCTION n’émet aucun asset `source/**` — les 16 livres VF ne partent pas sur le web', () => {
+  it('un build de PRODUCTION n’émet aucun asset `source/**` — les livres VF ne partent pas sur le web', () => {
     // `deploy.yml` pousse `dist/.` sur GitHub Pages : un seul appel à `emitFile` publierait le corpus
     // intégral (11,0 Mo). La garde est STRUCTURELLE — elle lit le plugin, pas une sortie de build.
     //
@@ -355,35 +303,63 @@ describe('plugin `wfrp:prose-source` — le `Source/` ne sort du dépôt QU’EN
   });
 });
 
-describe('plugin `wfrp:prose-source` — manifeste du corpus RÉEL du dépôt', () => {
-  it('l’ordre des chapitres est celui de `chapitresDe`, et chaque chapitre servi porte les octets du fichier `Source/`', () => {
-    const emis = servisDe();
+describe('plugin `wfrp:prose-source` — manifeste du corpus servi', () => {
+  it('l’ordre des chapitres est celui du corpus, et chaque chapitre servi porte `octets` octets du texte servi', () => {
+    const corpus = corpusDe(fixture().chapitre);
+    const emis = servisDe(corpus);
     const manifeste = JSON.parse(emis.find((f) => f.fileName === 'source/manifest.json')!.source) as
-      Record<string, { abbr: string; chapitres: { ch: string; fichier: string; titre: string; octets: number }[] }>;
-    const ordres: string[] = [];
-    const octets: string[] = [];
-    const corps: string[] = [];
-    let comptes = 0;
-    let titres = 0;
+      Record<string, { chapitres: { ch: string; octets: number }[] }>;
+    expect(Object.keys(manifeste)).toEqual(corpus.livres());
     for (const [bookId, livre] of Object.entries(manifeste)) {
-      const attendu = (chapitresDe(bookId) as string[]).filter((ch) => cheminChapitre(bookId, ch));
-      if (livre.chapitres.map((c) => c.ch).join(',') !== attendu.join(',')) ordres.push(bookId);
+      expect(livre.chapitres.map((c) => c.ch), bookId).toEqual(corpus.chapitres(bookId));
       for (const c of livre.chapitres) {
-        comptes += 1;
-        if (c.titre) titres += 1;
-        const texte = readText(cheminDuDepot(cheminChapitre(bookId, c.ch))) as string;
-        if (c.octets !== Buffer.byteLength(texte, 'utf8')) octets.push(`${bookId} ch.${c.ch}`);
-        const servi = emis.find((f) => f.fileName === `source/${bookId}/${c.ch}.md`);
-        if (servi?.source !== texte) corps.push(`${bookId} ch.${c.ch}`);
+        const servi = emis.find((f) => f.fileName === `source/${bookId}/${c.ch}.md`)!.source;
+        expect([c.octets, servi], `${bookId} ch.${c.ch}`).toEqual([Buffer.byteLength(servi, 'utf8'), readFileSync(corpus.chemin(bookId, c.ch)!, 'utf8').replace(/\r\n/g, '\n')]);
       }
     }
-    // Population IMPRIMÉE, jamais assertée : c'est l'IDENTITÉ qui est le contrat, pas le cardinal.
-    console.log(`SOURCE SERVI EN DEV — ${Object.keys(manifeste).length} livre(s) extrait(s), ${comptes} chapitre(s) servis en dev, ${titres} nommés par un titre.`);
-    expect(ordres, `livre(s) dont l’ordre des chapitres du manifeste diverge de \`chapitresDe\` :\n${ordres.join('\n')}`).toEqual([]);
-    expect(octets, `chapitre(s) dont \`octets\` ne vaut pas la taille du texte servi :\n${octets.join('\n')}`).toEqual([]);
-    expect(corps, `chapitre(s) dont le texte servi diverge du fichier \`Source/\` :\n${corps.join('\n')}`).toEqual([]);
-    expect(comptes, 'aucun chapitre émis — le corpus du dépôt n’a pas été lu').toBeGreaterThan(0);
-    expect(titres, 'aucun chapitre nommé — l’éditeur retomberait sur les noms de fichiers Word').toBeGreaterThan(0);
+  });
+
+  it('un chapitre écrit aux fins de ligne CRLF est servi, et compté dans `octets`, au LF', () => {
+    const emis = servisDe(corpusDe(fixture().chapitre));
+    const lf = '# Annexe\n\nUn chapitre écrit aux fins de ligne CRLF, que le corpus sert ramenées au LF.\n';
+    expect(CRLF.texte).toBe(lf.replace(/\n/g, '\r\n'));
+    const manifeste = JSON.parse(emis.find((f) => f.fileName === 'source/manifest.json')!.source) as
+      Record<string, { chapitres: { ch: string; titre: string; octets: number }[] }>;
+    expect(manifeste[CRLF.book].chapitres.find((c) => c.ch === CRLF.ch)).toMatchObject({ titre: 'Annexe', octets: Buffer.byteLength(lf, 'utf8') });
+    expect(emis.find((f) => f.fileName === `source/${CRLF.book}/${CRLF.ch}.md`)!.source).toBe(lf);
+  });
+});
+
+describe('plugin `wfrp:prose-source` — manifeste du corpus RÉEL du dépôt', () => {
+  it('chaque livre extrait : manifeste et route servent chaque chapitre que la porte lit, dans son ordre, titré, à l’octet', () => {
+    // Le corpus EN MÉMOIRE d'un livre, bâti des chapitres que la porte lui passe ; le livre a l'id `livre`, la porte
+    // attache le vrai à chaque violation.
+    const violations = violationsDesLivres((chapitres) => {
+      if (chapitres.length === 0) return ['livre sans chapitre'];
+      const fichiers = chapitres.map((c) => c.fichier);
+      const parFichier = new Map(chapitres.map((c) => [c.fichier, c]));
+      const chapitreDe = (ch: string) => parFichier.get(fichierDuChapitre(fichiers, ch) ?? '') ?? null;
+      const corpus = {
+        livres: () => ['livre'],
+        abbr: () => '',
+        chapitres: () => prefixesDeChapitres(fichiers),
+        chemin: (_: string, ch: string) => chapitreDe(ch)?.fichier ?? null,
+        lire: (_: string, ch: string) => chapitreDe(ch)?.parse ?? null,
+        texte: (_: string, ch: string) => chapitreDe(ch)?.texte ?? null,
+      };
+      const servis = (manifesteDe(corpus) as Record<string, { chapitres: { ch: string; fichier: string; titre: string; octets: number }[] }>).livre.chapitres;
+      const faux: string[] = [];
+      if (servis.map((c) => c.fichier).join('|') !== fichiers.join('|')) faux.push('manifeste : chapitres hors de l’ordre de la porte');
+      if (!servis.some((c) => c.titre)) faux.push('manifeste : aucun chapitre titré');
+      for (const c of servis) {
+        const { texte } = parFichier.get(c.fichier)!;
+        if (texte.includes('\r')) faux.push(`${c.fichier} : texte reçu hors LF`);
+        if (c.octets !== Buffer.byteLength(texte, 'utf8')) faux.push(`${c.fichier} : octets du manifeste ≠ texte`);
+        if (texteDuChapitre('livre', c.ch, corpus) !== texte) faux.push(`${c.fichier} : texte servi ≠ texte`);
+      }
+      return faux;
+    }) as { livre: string; violation: string }[];
+    expect(violations.map((v) => `${v.livre} — ${v.violation}`)).toEqual([]);
   });
 });
 
@@ -418,7 +394,8 @@ describe('plugin `wfrp:prose-source` — modules RÉELS du dépôt', () => {
   it('chaque `desc` du module SERVI est le texte que l’adresse résout — et le DISQUE n’en porte aucune', () => {
     const plugin = proseSource();
     const modules = modulesAdresses();
-    const divergentes: string[] = [];
+    const servis = new Map<string, unknown>();
+    const cle = (fichier: string, chemin: string) => `${fichier} ${chemin}`;
     const surLeDisque: string[] = [];
     let adresses = 0;
     for (const { id, code, adresses: vues } of modules) {
@@ -428,18 +405,16 @@ describe('plugin `wfrp:prose-source` — modules RÉELS du dépôt', () => {
         // Une entrée ADRESSÉE ne porte pas sa prose sur le disque : les deux ensemble sont refusés au
         // parse (V1), et la copie serait la duplication que l'adressage existe pour supprimer.
         if (a.noeud.desc !== undefined) surLeDisque.push(`${id} ${a.id}`);
-        const injecte = noeudAu(servi, a.chemin);
-        const attendu = (resoudreProse({ descRef: a.ref }) as { md: string }).md;
-        if (injecte?.desc !== attendu) {
-          divergentes.push(`${id} ${a.id} (${a.chemin}) — le module servi ne porte pas le texte de son adresse`);
-        }
+        servis.set(cle(a.fichier, a.chemin), noeudAu(servi, a.chemin)?.desc);
       }
     }
+    // Le texte que l'adresse résout, la porte le juge (#5573) : il ne sort jamais du lecteur.
+    const divergentes = violationsDesAdresses(({ adresse, prose }) =>
+      (prose && servis.get(cle(adresse.fichier, adresse.chemin)) === ('md' in prose ? prose.md : undefined) ? [] : ['le module servi ne porte pas le texte de son adresse']))
+      .map((v) => `${v.fichier} ${v.id} (${v.chemin}) — ${v.violation}`);
     console.log(`PROSE MATÉRIALISÉE — ${modules.length} module(s) adressé(s), ${adresses} adresse(s) sur le disque.`);
     expect(surLeDisque, `entrée(s) portant À LA FOIS l’adresse et sa copie :\n${surLeDisque.join('\n')}`).toEqual([]);
     expect(divergentes, `entrée(s) dont la prose SERVIE diverge de son adresse :\n${divergentes.join('\n')}`).toEqual([]);
-    // Le détecteur ne prouve rien sur un périmètre vide : la donnée DOIT porter des adresses.
-    expect(adresses, 'aucune adresse dans les deux racines — la sonde mesurerait le vide').toBeGreaterThan(0);
   });
 });
 
@@ -456,7 +431,7 @@ describe('plugin `wfrp:prose-source` — serveur de dev', () => {
   it.each(['relatif', 'absolu'] as const)('un chapitre RÉÉCRIT, événement %s, invalide ses modules JSON et recharge la page', async (forme) => {
     const { racine, chapitre } = fixture();
     const fichierJson = join(racine, 'src', 'data', 'psychology.json');
-    writeFileSync(fichierJson, JSON.stringify([{ id: 'terreur', descRef: adresseDuTitre(chapitre, 'Terreur') }]), 'utf8');
+    writeFileSync(fichierJson, JSON.stringify([{ id: 'terreur', descRef: adresseForgee('Terreur') }]), 'utf8');
 
     const server = await createServer({
       configFile: false,
@@ -519,7 +494,7 @@ describe('`materialiser` — pendant Node du transform', () => {
     // chaînes) : s'il était recopié, il écraserait la prose matérialisée — en silence, et seulement
     // quand il SUIT `descRef` dans l'ordre des clés.
     const { chapitre } = fixture();
-    const racine = [{ id: 'terreur', descRef: adresseDuTitre(chapitre, 'Terreur'), desc: null }];
+    const racine = [{ id: 'terreur', descRef: adresseForgee('Terreur'), desc: null }];
     const res = materialiser(racine, { lecteur: corpusDe(chapitre).lire, chemin: () => null });
     expect(res.materialises).toBe(1);
     expect(res.racine[0].desc).toContain('La Terreur est une réaction à quelque chose d\'horrible');

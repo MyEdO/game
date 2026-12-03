@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
-import { setRule } from '../engine/policy';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -61,7 +60,7 @@ describe('bordée : chaque coup naît sur la cible vivante (MDG 14 l.128)', () =
   });
 
   for (const graine of [1, 2, 3, 7]) it(`aa, graine ${graine} : le 2e coup frappe une cible à 0 Blessure, sa Localisation est relancée (AA 07 l.25, l.52)`, () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const [premier, second] = bordee(pirate(1, { talents: [{ talentId: 'chanceux', times: 1 }] } as Partial<Combatant>), graine);
     expect(premier).toContain('(Bras droit)');
     expect(second).toMatch(/\(nouvelle Localisation : [^)]+\)/);

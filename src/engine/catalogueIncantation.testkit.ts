@@ -1,4 +1,7 @@
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import localisation from '../data/localisation.json';
+import { datasetDe } from '../data/schemas/datasets';
+import type * as localisationDef from '../data/schemas/defs/localisation';
 
 const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   {
@@ -21,4 +24,7 @@ const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> 
   },
 ];
 
-export const LIVRE_D_INCANTATION = { 'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_D_INCANTATION] };
+export const LIVRE_D_INCANTATION = {
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_D_INCANTATION],
+  'localisation.json': datasetDe<typeof localisationDef>(localisation),
+} satisfies LivreDeTest;

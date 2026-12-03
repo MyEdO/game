@@ -146,7 +146,7 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
   });
 
   it("'aa' : une seule Blessure critique par coup, pour le Chanceux hors Mort subite (AA 07 l.36, l.67)", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     expect(coupQuiDepasse(true, { chanceux: true }).cible.criticalWounds).toBe(1);
   });
 
@@ -303,7 +303,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
   });
 
   it("'aa' : mêmes Blessures, une seule Blessure critique (AA 07 l.42 ; #1595 c.6228496170 Q1)", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const w = nu({ chanceux: true });
     const { res, cible } = coup({ roll: 44, current: w - 1, chanceux: true, ...subi, pieces: [piece(['bacle'], 2)] });
     expect(res.woundsLost).toBe(w);
@@ -349,7 +349,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
 });
 
 describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l.36 ; #1595 c.6226467544)", () => {
-  beforeEach(() => { setRule('combat-aa-blessures', 'aa'); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
 
   const inoffensive = { label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
   const estoc = { ...epee, label: 'Estoc', qualities: [{ id: 'perforante' }] } as Weapon;
@@ -564,7 +564,7 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
 });
 
 describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LDB 46 l.30 ; AA 07 l.36, l.67 ; #1595 c.6219992594)", () => {
-  beforeEach(() => { setRule('combat-aa-blessures', 'aa'); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
 
   /** Le Projectile en Incantation critique sur la cible debout à 20 PB, PA 0, `choix` = l'effet choisi. */
   function projectileDebout(chanceux: boolean, choix: 'critique') {
@@ -677,7 +677,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   });
 
   it("'aa', Incantation critique qui fait passer à 0, appliquée sans fenêtre : `ANIM_ATTACK` émet `critiques: 1` (AA 07 l.36, l.42)", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
     cible.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 07 l.67
@@ -711,7 +711,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
   const aaChanceux = (choix: 'devier' | 'subir'): Coup => ({ roll: 21, double: false, current: 1, chanceux: true, tenu: true, choisir: () => choix, pieces: [piece(['bacle'], 2)] });
 
   it("'aa', Chanceux, passage à 0 dévié : `critiques: 0`, la Bâclée casse", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const { auJet, emis, cible } = emisDuCoup(aaChanceux('devier'));
     expect(auJet.woundsLost, 'le coup fait passer à 0').toBeGreaterThanOrEqual(1);
     expect(journal()).toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
@@ -721,7 +721,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
   });
 
   it("'aa', Chanceux, passage à 0 subi : `critiques: 1`", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const { emis, cible } = emisDuCoup(aaChanceux('subir'));
     expect(cible.criticalWounds).toBe(1);
     expect(emis).toEqual([1]);
@@ -789,7 +789,7 @@ describe('la ligne de touche du journal dit le coup APPLIQUÉ (LDB 18 l.53, l.55
   });
 
   it("'aa' : le Chanceux dévie le Critique de la chute à 0 — les Blessures recomptées à PA−1 (AA 07 l.36 ; LDB 63 l.32)", () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const temoin = joue({ pa: 2, endurance: 10, current: 3, double: false, roll: 21, chanceux: true, tenu: true, choisir: () => 'subir' });
     const r = joue({ pa: 2, endurance: 10, current: 3, double: false, roll: 21, chanceux: true, tenu: true, choisir: () => 'devier' });
     expect(temoin.finale.critiques, "le témoin subit le Critique de la chute à 0").toBe(1);
@@ -944,7 +944,7 @@ describe('la ligne de touche qualifie la Localisation relancée, au jet comme au
     { cause: null, jeu: 'aa', o: { roll: 21, double: false, current: 0, chanceux: true } },
   ] as const;
   for (const { cause, jeu, o } of armes) it(`arme, ${cause ?? 'passage à 0'} en '${jeu}' : aperçu et journal disent la nouvelle Localisation`, () => {
-    if (jeu === 'aa') setRule('combat-aa-blessures', 'aa');
+    if (jeu === 'aa') banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const r = coup(o);
     expect(r.auJet.cause).toBe(cause);
     expect(r.auJet.critLocation, 'la Localisation est relancée à la naissance du coup').toBeDefined();

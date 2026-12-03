@@ -75,7 +75,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe, normalize, pdfRequisDe, readText } from './_lib.mjs'
+import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe, normalize, pdfRequisDe } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { FOLIO_ATTR, foliosRoulants } from '../../src/data/schemas/source/ancre-vide.ts'
@@ -959,24 +960,26 @@ function formesDuTexte({ pages, flux, fichiers, cles, adresse, estTitre, titres 
   return sites
 }
 
-/** Le livre `id` sur le disque : ses fichiers `.md` (liste de découpe) et son gabarit. */
-function livre(id) {
+/** Le livre `id` au lecteur `lecteur` : ses fichiers `.md` (liste de découpe) et son gabarit ; un fichier de la liste
+ *  absent du dossier du livre lève. @param {string} id @param {import('../source/lieux.mjs').LecteurDesFolios} lecteur */
+function livre(id, lecteur) {
   const l = livreExtraitDe(id)
   if (!l) throw new Error(`sonde-titres : aucun livre extrait d'id « ${id} » au registre`)
   const dir = String(l.dir).split('\\').join('/').replace(/\/$/, '')
   const liste = decoupeDe(id)
-  const fichiers = nomsDeLaListe(liste).map((nom, i) => ({
-    nom,
-    page: liste[i].page,
-    pageFin: liste[i].pageFin,
-    lignes: readText(`${dir}/${nom}`).split('\n'),
-  }))
+  const textes = new Map(lecteur.textes(id).map(({ fichier, texte }) => [fichier, texte]))
+  const fichiers = nomsDeLaListe(liste).map((nom, i) => {
+    const texte = textes.get(nom)
+    if (texte === undefined) throw new Error(`sonde-titres : ${dir}/${nom} — fichier de la liste de découpe absent du livre`)
+    return { nom, page: liste[i].page, pageFin: liste[i].pageFin, lignes: texte.split('\n') }
+  })
   return { dir, fichiers, gabarit: gabaritTitreDe(id) }
 }
 
-/** Les sites d'un livre sur le disque : `boites` = le JSON de `pdf-lignes.py` (sinon lu au PDF). */
-export function sondeDuLivre(id, boites = null) {
-  const { dir, fichiers, gabarit } = livre(id)
+/** Les sites d'un livre lu au lecteur `lecteur` : `boites` = le JSON de `pdf-lignes.py` (sinon lu au PDF).
+ *  @param {string} id @param {object[] | null} [boites] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function sondeDuLivre(id, boites = null, lecteur = LECTEUR_DU_DISQUE) {
+  const { dir, fichiers, gabarit } = livre(id, lecteur)
   if (!gabarit) return null
   const brut = boites ?? boitesDuPdf(id)
   return { dir, fichiers, ...classer(brut.map((p) => ({ page: p.page, lignes: lignes(p.boites), cercles: p.cercles ?? [] })), fichiers, gabarit) }
@@ -1001,8 +1004,10 @@ export const sitesNominaux = ({ dir, fichiers, sites }) =>
   }))
 
 /** La MESURE de tous les livres à gabarit de titre : la sonde de chacun, et la phrase de chaque livre
- *  dont le PDF manque. Seule l'absence du PDF est rattrapée. */
-export function mesurerTitres() {
+ *  dont le PDF manque. Seule l'absence du PDF est rattrapée. Les livres se lisent au lecteur `lecteur`
+ *  (`LecteurDesFolios`), celui du disque par défaut.
+ *  @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function mesurerTitres(lecteur = LECTEUR_DU_DISQUE) {
   const mesures = []
   const manque = []
   for (const id of livresATitres()) {
@@ -1012,7 +1017,7 @@ export function mesurerTitres() {
       manque.push(`${id} — NON SONDABLE (${String(e.message).split('\n')[0]})`)
       continue
     }
-    mesures.push(sondeDuLivre(id, boitesDuPdf(id)))
+    mesures.push(sondeDuLivre(id, boitesDuPdf(id), lecteur))
   }
   return { mesures, manque }
 }

@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireChapitre } from '../source/lecteur-fs.mjs';
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { empreinteDeForme } from './lib/formeDAvant.mjs';
@@ -177,7 +177,7 @@ for (const [id, patch] of Object.entries(LDB())) {
 
 /** Le document CRB du chapitre `ch` : une rangée par section titrée d'une fourchette, dans l'ordre du chapitre. */
 function documentDuCrb(id, label, ch, page, note, rangees) {
-  const chapitre = lireChapitre(CRB, ch);
+  const chapitre = LECTEUR_DU_DISQUE.lire(CRB, ch);
   if (!chapitre) throw new Error(`${id} : chapitre ${ch} du CRB introuvable`);
   const entries = chapitre.sections.flatMap((s) => {
     const m = /^(\d\d)-(\d\d)-(.+)$/.exec(s.slug ?? '');

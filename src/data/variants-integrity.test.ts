@@ -10,11 +10,10 @@
  * avec `secondary-ref-integrity.test.ts`). Troisième garde (#564) : deux variantes d'une MÊME entrée ne
  * doivent jamais pouvoir être actives ensemble — `activeVariant` prend la première, silencieusement.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { fileURLToPath } from 'node:url';
 import { citedEntriesOf, auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
 import * as talentsDef from './schemas/defs/talents';
 import * as traitsDef from './schemas/defs/traits';
@@ -24,6 +23,10 @@ import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import { characteristics, skills, traits } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
+import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
+// @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
 
 const DIR = __dirname;
 /** Les datasets `.json` de `src/data`, en ordre total — UN listage pour les sites qui le lisent. */
@@ -56,34 +59,44 @@ describe('variantes en donnée — seuls les datasets à liste blanche (#564 Lot
 });
 
 describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i].source` (#563 Lot 3 item 2)', () => {
-  // Fixture RÉELLE (ZI, folio 23) — même patron que `secondary-ref-integrity.test.ts` : preuve de
-  // câblage contre le vrai corpus, pas un livre inventé. Cf. `folioIntegrity.mjs` note l.241-244 :
-  // une variante est structurellement `{desc, source}` sur le même nœud qu'une entrée, découverte à
-  // toute profondeur SANS extension de `citedEntriesOf`.
-  const VERBATIM =
-    "cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable.";
+  // Livre FORGÉ (`livresForges`) au dossier que le registre déclare pour le livre de la variante : une section à cheval
+  // sur deux folios inventés, prose inventée. Cf. `folioIntegrity.mjs` note l.241-244 : une variante est
+  // structurellement `{desc, source}` sur le même nœud qu'une entrée, découverte à toute profondeur SANS extension de
+  // `citedEntriesOf`.
+  const LIVRE = 'zoo-imperial';
+  const FOLIO = 901;
+  const VERBATIM = 'la bête forgée de ce banc arpente sa page inventée sans jamais rien citer du livre réel.';
+  const forge = livresForges({
+    [livreExtraitDe(LIVRE).dir]: {
+      '01 - Bete forgee.md': [
+        `# <span id="page-1-0" data-folio="${FOLIO}"></span>**BÊTE FORGÉE**`, '', '#### **TRAIT FORGÉ**', '', VERBATIM, '',
+        `<span id="page-2-0" data-folio="${FOLIO + 1}"></span>Une suite inventée.`, '',
+      ].join('\n'),
+    },
+  });
+  afterAll(forge.effacer);
 
   it('desc de variante VERBATIM + folio juste → folio-ok (aucune extension du walk nécessaire)', () => {
     const data = {
       id: 'porteur',
-      variants: [{ when: { rule: 'test-bandes-auto' }, desc: VERBATIM, source: { book: 'zoo-imperial', page: 23 } }],
+      variants: [{ when: { rule: 'test-bandes-auto' }, desc: VERBATIM, source: { book: LIVRE, page: FOLIO } }],
     };
-    const entries = citedEntriesOf(data);
+    const entries = citedEntriesOf(data, forge.lecteur);
     // `citedEntriesOf` (`folioIntegrity.mjs`) chemine par PATH JSON, pas par id du porteur remonté :
     // même comportement que sur les 16 entrées anonymes réelles du dépôt (note l.252-253).
-    expect(entries).toEqual([{ id: 'variants[0]', book: 'zoo-imperial', page: 23, desc: VERBATIM }]);
-    expect(auditFolio(entries[0]).verdict).toBe('folio-ok');
+    expect(entries).toEqual([{ id: 'variants[0]', book: LIVRE, page: FOLIO, desc: VERBATIM }]);
+    expect(auditFolio(entries[0], forge.lecteur).verdict).toBe('folio-ok');
   });
 
-  it('MORSURE — desc de variante ALTÉRÉE d\'un mot → folio-ment (rouge)', () => {
-    const altered = VERBATIM.replace('creusant', 'VOLANT');
-    const entry = { id: 'variants[0]', book: 'zoo-imperial', page: 23, desc: altered };
-    expect(auditFolio(entry).verdict).toBe('desc-introuvable');
+  it('MORSURE — desc de variante ALTÉRÉE d’un mot → desc-introuvable (rouge)', () => {
+    const altered = VERBATIM.replace('arpente', 'SURVOLE');
+    const entry = { id: 'variants[0]', book: LIVRE, page: FOLIO, desc: altered };
+    expect(auditFolio(entry, forge.lecteur).verdict).toBe('desc-introuvable');
   });
 
   it('MORSURE — desc de variante juste mais folio menteur → folio-ment (rouge)', () => {
-    const entry = { id: 'variants[0]', book: 'zoo-imperial', page: 1, desc: VERBATIM };
-    expect(auditFolio(entry).verdict).toBe('folio-ment');
+    const entry = { id: 'variants[0]', book: LIVRE, page: FOLIO - 1, desc: VERBATIM };
+    expect(auditFolio(entry, forge.lecteur).verdict).toBe('folio-ment');
   });
 });
 
@@ -150,48 +163,56 @@ describe('garde-fou « deux variantes jamais actives ensemble » (#564)', () => 
 });
 
 // ── Couverture du « Maxi » republié par Aux Armes, Annexe III (#564) ──────────────────────────────
-const AA_ANNEXE_III = fileURLToPath(
-  new URL('../../Source/WH - V4 - Aux Armes/13 - ANNEXE III NOUVEAUX TALENTS ET TALENTS MIS A JOUR.md', import.meta.url),
-);
-
-/** `label → ligne « Maxi » imprimée` de l'Annexe III, LUE dans le Source (jamais une liste recopiée). */
-function maxiLinesOfAnnexeIII(): Map<string, string> {
+/** `label → ligne « Maxi » imprimée` des chapitres d'un livre, LUE dans le Source (jamais une liste recopiée). */
+function maxiLinesOf(chapitres: { texte: string }[]): Map<string, string> {
   const out = new Map<string, string>();
-  const lines = readFileSync(AA_ANNEXE_III, 'utf8').split(/\r?\n/);
-  let current: string | null = null;
-  for (const line of lines) {
-    const head = /^#{3,4} \*\*(.+?)\*\*\s*$/.exec(line);
-    if (head) { current = head[1].toLocaleLowerCase('fr'); continue; } // le label est de l'AFFICHAGE : la casse ne porte rien
-    const maxi = /^\*\*Maxi :\*\*\s*(.+?)\s*$/.exec(line);
-    if (maxi && current) { out.set(current, maxi[1]); current = null; }
+  for (const { texte } of chapitres) {
+    let current: string | null = null;
+    for (const line of texte.split('\n')) {
+      const head = /^#{3,4} \*\*(.+?)\*\*\s*$/.exec(line);
+      if (head) { current = head[1].toLocaleLowerCase('fr'); continue; } // le label est de l'AFFICHAGE : la casse ne porte rien
+      const maxi = /^\*\*Maxi :\*\*\s*(.+?)\s*$/.exec(line);
+      if (maxi && current) { out.set(current, maxi[1]); current = null; }
+    }
   }
   return out;
 }
 
 describe('couverture du « Maxi » d’Aux Armes Annexe III (#564) — la forme imprimée est PORTÉE en donnée', () => {
-  const maxi = maxiLinesOfAnnexeIII();
-  const carriers = (JSON.parse(readFileSync(join(DIR, 'talents.json'), 'utf8')) as {
+  type Porteur = {
     id: string; label: string; max?: unknown; variants?: { when: { rule: string }; max?: unknown; source?: { book: string } }[];
-  }[]).filter((t) => t.variants?.some((v) => v.source?.book === 'aux-armes'));
+  };
+  const carriers = (JSON.parse(readFileSync(join(DIR, 'talents.json'), 'utf8')) as Porteur[])
+    .filter((t) => t.variants?.some((v) => v.source?.book === 'aux-armes'));
+  /** Chaque porteur, cité par le livre de sa variante AA. */
+  const cites = carriers.map((t) => ({ t, book: t.variants!.find((v) => v.source?.book === 'aux-armes')!.source!.book }));
 
-  it('l’Annexe III est lisible et chaque porteur de variante AA y a son entrée', () => {
+  /** L'écart de la forme EFFECTIVE sous la règle à la ligne « Maxi » imprimée du livre cité, par porteur, joué DANS la
+   *  porte du Source (`violationsDesLivres`, #5573) : `sans-entree` (aucun titre du livre ne porte son label),
+   *  `sans-caracteristique` (la ligne ne nomme aucune Caractéristique de characteristics.json), `different`. */
+  const ecarts = (): string[] =>
+    violationsDesLivres(
+      (chapitres, deLivre) => {
+        const maxi = maxiLinesOf(chapitres);
+        return deLivre.flatMap(({ t }) => {
+          const printed = maxi.get(t.label.toLocaleLowerCase('fr'));
+          if (printed === undefined) return [`${t.id} : sans-entree`];
+          const v = t.variants!.find((x) => x.source?.book === 'aux-armes')!;
+          const effective = 'max' in v ? v.max : t.max;
+          if (/^\d+$/.test(printed)) return effective === Number(printed) ? [] : [`${t.id} : different`];
+          const charId = bonusCharId(printed);
+          if (!charId) return [`${t.id} : sans-caracteristique`];
+          // la CARACTÉRISTIQUE imprimée, pas « un bonusOf quelconque »
+          return JSON.stringify(effective) === JSON.stringify({ bonusOf: charId }) ? [] : [`${t.id} : different`];
+        });
+      },
+      { cites },
+    ).map(({ violation }) => violation);
+
+  it('chaque porteur de variante AA a son entrée imprimée, et son « Maxi » est la forme EFFECTIVE sous la règle', () => {
     expect(carriers.length).toBeGreaterThan(0);
-    expect(carriers.filter((t) => !maxi.has(t.label.toLocaleLowerCase('fr'))).map((t) => t.label)).toEqual([]);
+    expect(ecarts()).toEqual([]);
   });
-
-  for (const t of carriers) {
-    it(`${t.id} — « Maxi : ${maxi.get(t.label.toLocaleLowerCase('fr'))} » (AA) est la forme EFFECTIVE sous la règle`, () => {
-      const printed = maxi.get(t.label.toLocaleLowerCase('fr'))!;
-      const v = t.variants!.find((x) => x.source?.book === 'aux-armes')!;
-      const effective = 'max' in v ? v.max : t.max;
-      if (/^\d+$/.test(printed)) expect(effective).toBe(Number(printed));
-      else {
-        const charId = bonusCharId(printed);
-        expect(charId, `« ${printed} » ne nomme aucune Caractéristique de characteristics.json`).toBeTruthy();
-        expect(effective).toEqual({ bonusOf: charId }); // la CARACTÉRISTIQUE imprimée, pas « un bonusOf quelconque »
-      }
-    });
-  }
 });
 
 // ── Champs republiables : la liste blanche de chaque dataset = ses champs RÉSOLUS (#564 audit) ─────

@@ -11,10 +11,11 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, isAbsolute, join } from 'node:path'
+import { dirname, isAbsolute, join, matchesGlob } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { cheminsIgnores, depotDe } from '../guards/lib/gitPorte.mjs'
+import { violationsDesDossiers } from '../source/porteDuSource.mjs'
 import {
   COEURS_SUITE_EN_LANES,
   arreterGatesSurSignal,
@@ -532,8 +533,13 @@ test('chaque gate porte une RAISON, et chaque écriture fermée porte SA porte',
   }
 })
 
+/** Un motif sous `Source/` est vivant quand un `.md` d'un dossier FR du corpus y répond : le corpus se lit par sa porte
+ *  (`violationsDesDossiers`, #5573), dont l'invariant marque chaque dossier où un fichier répond au motif. */
+const vivantAuSource = (motif) =>
+  violationsDesDossiers((dossier, fichiers) => (fichiers.some(({ fichier }) => matchesGlob(`${dossier}/${fichier}`, motif)) ? [true] : [])).length > 0
+
 const estVivant = (chemin) => {
-  if (chemin.includes('*')) return globSync(chemin, { cwd: RACINE }).length > 0
+  if (chemin.includes('*')) return chemin.startsWith('Source/') ? vivantAuSource(chemin) : globSync(chemin, { cwd: RACINE }).length > 0
   return existsSync(join(RACINE, chemin)) && (!chemin.endsWith('/') || statSync(join(RACINE, chemin)).isDirectory())
 }
 

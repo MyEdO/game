@@ -29,6 +29,7 @@ import { basename } from 'node:path'
 import { cheminDuDepot } from './adresses.mjs'
 import { chapitresDe, cheminChapitre, lireChapitre, oublierChapitre } from './lecteur-fs.mjs'
 import { materialiser } from './resoudre.mjs'
+import { materialiserLeDocument } from './porteDuSource.mjs'
 import { BOOKS, REGISTRE_LIVRES, estLivreExtrait, readText, sigleDe } from '../raw/_lib.mjs'
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
 import { estDocumentDeProse } from '../guards/lib/proseInline.mjs'
@@ -83,11 +84,20 @@ export function titreDeChapitre(chapitre, texte = '') {
   return ''
 }
 
+/** Le texte du chapitre de chemin `chemin` (relatif à la racine, ou absolu) TEL QUE SERVI : fins de ligne ramenées au
+ *  LF (`readText`). @param {string} chemin @returns {string} */
+export const texteServi = (chemin) => readText(cheminDuDepot(chemin))
+
 /** Accès au corpus `Source/` sur le DISQUE : le lecteur PARTAGÉ, sa mémoire, ses dossiers et son index. */
 export const CORPUS_DISQUE = {
   dossiers: () => BOOKS.map(([, dir]) => dir),
   chemin: cheminChapitre,
   lire: lireChapitre,
+  /** @param {string} bookId @param {string} ch @returns {string | null} */
+  texte: (bookId, ch) => {
+    const chemin = cheminChapitre(bookId, ch)
+    return chemin ? texteServi(chemin) : null
+  },
   oublier: oublierChapitre,
   livres: () => REGISTRE_LIVRES.filter(estLivreExtrait).map((b) => b.id),
   abbr: (bookId) => sigleDe(bookId),
@@ -100,8 +110,8 @@ export const CORPUS_DISQUE = {
  * adresse. Les chapitres d'un livre sortent en TABLEAU ORDONNÉ — un objet à clés de
  * chiffres est réordonné par JS (les clés d'index de tableau passent devant, et `'01'` n'en est pas une
  * alors que `'21'` en est une), donc l'ordre d'émission ne survivrait pas au `JSON.parse` du navigateur.
- * L'ordre est celui de `chapitresDe(bookId)`, et `octets` est la taille du texte TEL QUE SERVI (fins de
- * ligne ramenées au LF par `readText`) — d'où la lecture de chaque chapitre.
+ * L'ordre est celui de `corpus.chapitres(bookId)`, et `octets` est la taille du texte TEL QUE SERVI
+ * (`corpus.texte`) — d'où la lecture de chaque chapitre.
  * `titre` vient de `titreDeChapitre` (premier titre de section qui nomme vraiment quelque chose,
  * nettoyé) : le nom de fichier est celui de la DÉCOUPE, pas le titre imprimé qui ouvre la section —
  * c'est le titre qui NOMME le chapitre à l'écran.
@@ -115,7 +125,7 @@ export function manifesteDe(corpus) {
     for (const ch of corpus.chapitres(bookId)) {
       const chemin = corpus.chemin(bookId, ch)
       if (!chemin) continue
-      const texte = readText(cheminDuDepot(chemin))
+      const texte = corpus.texte(bookId, ch)
       const titre = titreDeChapitre(corpus.lire(bookId, ch), texte)
       chapitres.push({ ch, fichier: basename(chemin), titre, octets: Buffer.byteLength(texte, 'utf8') })
     }
@@ -125,16 +135,15 @@ export function manifesteDe(corpus) {
 }
 
 /**
- * Le texte du chapitre `ch` du livre `book` TEL QUE SERVI (fins de ligne ramenées au LF par `readText`), `null` s'il
- * n'existe pas : la réponse de la route `ROUTE` (`servirLaSource`).
+ * Le texte du chapitre `ch` du livre `book` TEL QUE SERVI (`corpus.texte`), `null` s'il n'existe pas : la réponse de la
+ * route `ROUTE` (`servirLaSource`).
  * @param {string} book
  * @param {string} ch
  * @param {typeof CORPUS_DISQUE} [corpus]
  * @returns {string | null}
  */
 export function texteDuChapitre(book, ch, corpus = CORPUS_DISQUE) {
-  const fichier = corpus.chemin(book, ch)
-  return fichier ? readText(cheminDuDepot(fichier)) : null
+  return corpus.texte(book, ch)
 }
 
 /** Texte du manifeste : UNE sérialisation, pour l'unique réponse qui le sert — celle du dev. */
@@ -187,23 +196,24 @@ export function proseSource(options = {}) {
       const propre = normalise(id)
       const marque = propre.indexOf('?')
       // Documents transformés : ceux des `RACINES_PROSE` (`estDocumentDeProse`, `scripts/guards/lib/proseInline.mjs`)
-      // — les catalogues `src/data/<nom>.json` à plat et les projets livrés `<x>-projet.json` de `src/scenes`.
+      // — les catalogues `src/data/<nom>.json` à plat et les projets livrés `<x>-projet.json` de `projets/`.
       if (!estDocumentDeProse(marque === -1 ? propre : propre.slice(0, marque))) return null
       // Un id à QUERY demande une AUTRE forme du fichier, et l'id est vu ici (`vite:json` vient après) :
       // `?raw` sert la FORME DISQUE, celle que le schéma décrit et que `validateDataset` valide.
       if (marque !== -1) return null
+      const surDependance = (chemin, book, ch) => {
+        const clef = normalise(chemin)
+        const vu = dependants.get(clef) ?? { book, ch, ids: new Set() }
+        vu.ids.add(id)
+        dependants.set(clef, vu)
+      }
       let materialise
       try {
-        const res = materialiser(JSON.parse(code), {
-          lecteur: corpus.lire,
-          chemin: corpus.chemin,
-          surDependance: (chemin, book, ch) => {
-            const clef = normalise(chemin)
-            const vu = dependants.get(clef) ?? { book, ch, ids: new Set() }
-            vu.ids.add(id)
-            dependants.set(clef, vu)
-          },
-        })
+        // Le `Source/` du dépôt se lit par sa porte, qui relit le document et exige que `code` soit son texte ; un
+        // corpus injecté (fixture hors dépôt) se lit par son lecteur.
+        const res = options.corpus
+          ? materialiser(JSON.parse(code), { lecteur: corpus.lire, chemin: corpus.chemin, surDependance })
+          : materialiserLeDocument(id, { attendu: code, surDependance })
         if (res.materialises === 0) return null
         materialise = res.racine
       } catch (e) {

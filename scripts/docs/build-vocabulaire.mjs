@@ -21,7 +21,7 @@ import {
   conditionSchema,
   flowSchema,
 } from '../../src/data/schemas/grammaire/mecanique.ts'
-import { estNomDOpDuMonde } from '../../src/engine/faitsDOp.ts'
+import { estNomDAttaquesSubies, estNomDOpDuMonde, estNomDOpDuNavire } from '../../src/engine/faitsDOp.ts'
 import { defDe, enfantsDe, ouverts, valeursAdmises } from '../../src/data/schemas/grammaire/descente.ts'
 import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
 
@@ -370,7 +370,9 @@ function rendu() {
   out += `Les formes ci-dessous sont celles des charges du schéma général. Les porteurs déclarent les champs réservés ou à choix qu’ils admettent.\n\n`
   out += `- Champs réservés : ${CHAMPS_RESERVES.map((n) => `\`${n}\``).join(', ')}.\n`
   out += `- Champs à choix : ${CHAMPS_A_CHOIX.map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops du monde, refusées par toute famille hors du régime \`opsDuMonde\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${Object.keys(OP_DEFS).filter(estNomDOpDuMonde).map((n) => `\`${n}\``).join(', ')}.\n\n`
+  out += `- Ops du monde, refusées par toute famille hors du régime \`opsDuMonde\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${Object.keys(OP_DEFS).filter(estNomDOpDuMonde).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops de navire, refusées par toute famille hors du régime \`opsDuNavire\`, admises dans une feuille de scène à \`on: navire\` (\`REGIMES_DE_SCENE\`) : ${Object.keys(OP_DEFS).filter(estNomDOpDuNavire).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Attaques subies, refusées par toute famille hors du régime \`attaquesSubies\` (\`REGIMES_DE_SCENE\`), seules dans une feuille de scène à cible unique : ${Object.keys(OP_DEFS).filter(estNomDAttaquesSubies).map((n) => `\`${n}\``).join(', ')}.\n\n`
   out += `| Op | Champs | Résolution | Résolveurs | Donnée | Libellé |\n|---|---|---|---|---|---|\n`
   for (const r of [...opRows].sort((a, b) => parLibelle(a.name, b.name))) {
     const resolution = VERDICT.get(r.name) ?? 'hors switch'

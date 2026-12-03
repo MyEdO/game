@@ -1,0 +1,131 @@
+/**
+ * #5663 — une op de NAVIRE (`estNomDOpDuNavire`, `engine/faitsDOp.ts`) n'est exprimable que là où `appliquerAuNavire`
+ * (`noyau/navireOps.ts`) la joue : une feuille de scène à `on: 'navire'`, ses rangées en ligne de `rollTable` et ses
+ * `delayed`, récursivement. L'op `attaquesSubies` n'est exprimable que seule dans une feuille de scène à cible unique.
+ * Les deux classes sont ouvertes par `REGIMES_DE_SCENE` ; tout autre conteneur les refuse au parse. Un témoin par
+ * conteneur, avec son contrôle positif.
+ */
+import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
+import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, REGIMES_DE_SCENE, triggeredEffectSchema } from './mecanique';
+import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
+import { rangee } from '../defs/tables';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
+import { idDeFixture } from '../../idDeFixture.testkit';
+
+const SOURCE = { book: idDeFixture('book', 'livre-de-la-fixture-5663'), page: 1 };
+const COMPETENCE = idDeFixture('skill', 'fixture-competence-5663');
+const CAT = catalogueAvec({
+  'skills.json': [{ id: COMPETENCE, type: 'skills', label: 'Compétence de la fixture', characteristic: 'dexterite', acces: 'base', source: SOURCE }],
+} as never);
+
+type Schema = Parameters<typeof parserSousCatalogue>[0];
+
+/** Les fautes du parse de `valeur` par `schema`, sous le catalogue de la suite, chacune `chemin message`. */
+const fautes = (schema: Schema, valeur: unknown): string[] => {
+  const r = parserSousCatalogue(schema, valeur, CAT);
+  return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+};
+const parse = (schema: Schema, valeur: unknown): boolean => fautes(schema, valeur).length === 0;
+
+/** Une op de navire, et une op que tout conteneur admet (le témoin qu'il est bien formé hors de l'op restreinte). */
+const NAVIRE = { op: 'equipage', delta: 1 };
+const JOUEE = { op: 'heal', amount: 1 };
+const ATTAQUES = { op: 'attaquesSubies', assaillant: { statblock: { type: 'statblock', label: 'Rats', char: { 'capacite-de-combat': 35 } } }, nombre: { dice: { n: 1, sides: 10 } } };
+
+const feuille = (ops: readonly unknown[], on?: unknown) => ({ type: 'ops', ops, ...(on === undefined ? {} : { on }) });
+const effet = (ops: readonly unknown[], on?: unknown) => ({ kind: 'effet', effet: feuille(ops, on) });
+const reussite = (ops: readonly unknown[], on?: unknown) => ({ kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire' }, reussite: effet(ops, on), echec: effet([]) });
+const enLigne = (o: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [o] }] });
+const differee = (o: unknown) => ({ op: 'delayed', afterMinutes: 10, ops: [o] });
+
+/** Le champ `cle` du payload de l'op `op`, dans la famille FERMÉE. */
+const champ = (op: 'tirageDeDivinite' | 'infestation' | 'combatEnMer', cle: string) => (OP_DEFS[op] as unknown as z.ZodObject).shape[cle] as Schema;
+const DE_SCENE = mecaniqueDe(REGIMES_DE_SCENE);
+
+describe('#5663 — une op de navire n’est exprimable que là où `appliquerAuNavire` la joue', () => {
+  const FERMES: { conteneur: string; parse: (o: unknown) => boolean }[] = [
+    { conteneur: 'feuille d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([o])) },
+    { conteneur: 'branche de Test d’un effet déclenché', parse: (o) => parse(triggeredEffectSchema, { trigger: 'onRoundStart', on: 'soi', flow: reussite([o]) }) },
+    { conteneur: 'liste exécutée (`executeesDe`)', parse: (o) => parse(executeesDe(), [o]) },
+    { conteneur: 'souffle de zone d’une scène', parse: (o) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }) },
+    { conteneur: 'rangée `ops` de `tables.json`', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [o] }) },
+    { conteneur: '`consequence` d’une rangée de `tables.json` (jouée une fois par héros)', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [JOUEE], consequence: effet([o], 'navire') }) },
+    { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
+    { conteneur: '`rollTable` en ligne d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([enLigne(o)])) },
+    { conteneur: '`delayed` d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([differee(o)])) },
+    { conteneur: 'feuille de scène sans cible (le groupe)', parse: (o) => parse(effectSchema, feuille([o])) },
+    { conteneur: 'feuille de scène d’un héros', parse: (o) => parse(effectSchema, feuille([o], 'heros')) },
+    { conteneur: 'feuille de scène d’un membre du bord au hasard', parse: (o) => parse(effectSchema, feuille([o], 'membreAuHasard')) },
+    { conteneur: '`rollTable` en ligne d’une feuille de scène du groupe', parse: (o) => parse(effectSchema, feuille([enLigne(o)], 'groupe')) },
+    { conteneur: '`delayed` d’une feuille de scène du groupe', parse: (o) => parse(effectSchema, feuille([differee(o)], 'groupe')) },
+    { conteneur: '`rollTable` d’un `delayed` d’une feuille de scène du groupe', parse: (o) => parse(effectSchema, feuille([differee(enLigne(o))], 'groupe')) },
+    { conteneur: 'liste passive de la famille de scène', parse: (o) => parse(passifsDe(DE_SCENE.gameOp), [o]) },
+  ];
+
+  const OUVERTS: { conteneur: string; parse: (o: unknown) => boolean }[] = [
+    { conteneur: 'feuille de scène du navire', parse: (o) => parse(effectSchema, feuille([o], 'navire')) },
+    { conteneur: '`rollTable` en ligne d’une feuille du navire', parse: (o) => parse(effectSchema, feuille([enLigne(o)], 'navire')) },
+    { conteneur: '`rollTable` imbriqué d’une feuille du navire', parse: (o) => parse(effectSchema, feuille([enLigne(enLigne(o))], 'navire')) },
+    { conteneur: '`delayed` d’une feuille du navire', parse: (o) => parse(effectSchema, feuille([differee(o)], 'navire')) },
+    { conteneur: '`rollTable` d’un `delayed` d’une feuille du navire', parse: (o) => parse(effectSchema, feuille([differee(enLigne(o))], 'navire')) },
+    { conteneur: 'branche de Test d’un Flow de scène', parse: (o) => parse(sceneFlowSchema, reussite([o], 'navire')) },
+    { conteneur: 'Flow joué par `runFlow` (conséquence d’événement de mer, de rangée de table)', parse: (o) => parse(DE_SCENE.flow, effet([o], 'navire')) },
+    { conteneur: '`infestation.chaqueNuit`', parse: (o) => parse(champ('infestation', 'chaqueNuit'), effet([o], 'navire')) },
+  ];
+
+  it.each(FERMES)('$conteneur : admet une op jouée, refuse l’op de navire', ({ parse }) => {
+    expect(parse(JOUEE)).toBe(true);
+    expect(parse(NAVIRE)).toBe(false);
+  });
+
+  it.each(OUVERTS)('$conteneur : admet l’op de navire', ({ parse }) => {
+    expect(parse(NAVIRE)).toBe(true);
+  });
+
+  it('hors d’une famille au régime `opsDuNavire`, le refus se dit à son `op`', () => {
+    expect(fautes(flowSchema, effet([NAVIRE]))).toContain('effet.ops.0.op « equipage » est une op de navire : ce conteneur ne la joue pas.');
+  });
+
+  it('dans une feuille de scène, le refus se dit à l’op que la cible ne joue pas, à toute profondeur jouée en place', () => {
+    const message = '« equipage » ne se joue que sur le navire : sa feuille vise « on: navire ».';
+    expect(fautes(effectSchema, feuille([JOUEE, NAVIRE], 'heros'))).toEqual([`ops.1.op ${message}`]);
+    expect(fautes(effectSchema, feuille([differee(enLigne(NAVIRE))], 'groupe'))).toEqual([`ops.0.ops.0.entries.0.ops.0.op ${message}`]);
+  });
+});
+
+describe('#5663 — `attaquesSubies` n’est exprimable que seule dans une feuille de scène à cible unique', () => {
+  it.each(['heros', 'membreAuHasard'])('feuille de scène à « on: %s » : admise seule', (on) => {
+    expect(fautes(effectSchema, feuille([ATTAQUES], on))).toEqual([]);
+  });
+
+  it('`infestation.surDRNegatif` d’un membre du bord au hasard : admise', () => {
+    expect(parse(champ('infestation', 'surDRNegatif'), effet([ATTAQUES], 'membreAuHasard'))).toBe(true);
+  });
+
+  it('`onVictory` d’une rencontre et `combatEnMer.victoire`, jouées à la sortie de la victoire : admise', () => {
+    expect(parse(sceneFlowSchema, effet([ATTAQUES], 'heros'))).toBe(true);
+    expect(parse(champ('combatEnMer', 'victoire'), effet([ATTAQUES], 'membreAuHasard'))).toBe(true);
+  });
+
+  it('accompagnée dans sa feuille : refusée à ses `ops`', () => {
+    expect(fautes(effectSchema, feuille([ATTAQUES, JOUEE], 'heros'))).toEqual(['ops « attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.']);
+  });
+
+  it.each([undefined, 'groupe', 'navire'])('feuille de scène à « on: %s » : refusée à sa cible', (on) => {
+    expect(fautes(effectSchema, feuille([ATTAQUES], on))).toEqual(['on « attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».']);
+  });
+
+  it.each([
+    { conteneur: 'feuille d’un Flow de catalogue', schema: flowSchema, valeur: (o: unknown) => effet([o], 'heros') },
+    { conteneur: 'liste exécutée (`executeesDe`)', schema: executeesDe(), valeur: (o: unknown) => [o] },
+    { conteneur: 'rangée `ops` de `tables.json`', schema: rangee, valeur: (o: unknown) => ({ min: 1, max: 10, ops: [o] }) },
+    { conteneur: '`tirageDeDivinite.ops`', schema: champ('tirageDeDivinite', 'ops'), valeur: (o: unknown) => [o] },
+    { conteneur: '`delayed` d’une feuille de scène d’un héros', schema: effectSchema, valeur: (o: unknown) => feuille([differee(o)], 'heros') },
+    { conteneur: '`rollTable` en ligne d’une feuille de scène d’un héros', schema: effectSchema, valeur: (o: unknown) => feuille([enLigne(o)], 'heros') },
+  ])('$conteneur : admet une op jouée, refuse `attaquesSubies` à son `op`', ({ schema, valeur }) => {
+    expect(fautes(schema, valeur(JOUEE))).toEqual([]);
+    expect(fautes(schema, valeur(ATTAQUES)).some((f) => /^(\S+\.)?op /.test(f) && f.endsWith('« attaquesSubies » est une op de feuille de scène : ce conteneur ne la joue pas.'))).toBe(true);
+  });
+});

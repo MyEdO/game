@@ -3,7 +3,10 @@ import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../catalogue/navigationDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { effectSchema } from '../defs-scenes/effets';
-import { gameOpSchema } from './mecanique';
+import { mecaniqueDe, REGIMES_DE_SCENE } from './mecanique';
+
+/** Une op de navire ne s'exprime que dans la famille de scène (#5663). */
+const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
 
 const BISCUITS = 'ration-biscuits-de-mer';
 const CONSERVES = 'ration-nourriture-preservee';
@@ -35,8 +38,8 @@ const prefixeProvisions = 'GameOp « provisions » : ';
 
 describe('vivres de cale jugés sous catalogue', () => {
   it.each([
-    ['jours', gameOpSchema, { op: 'provisions', jours: 2, vivre }, prefixeProvisions],
-    ['rations', gameOpSchema, { op: 'provisions', rations: 3, vivre }, prefixeProvisions],
+    ['jours', opDeScene, { op: 'provisions', jours: 2, vivre }, prefixeProvisions],
+    ['rations', opDeScene, { op: 'provisions', rations: 3, vivre }, prefixeProvisions],
     ['setVessel', effectSchema, { ...navire, vivre, provisions: 0 }, ''],
     ['adjustVessel', effectSchema, { ...ajustement, vivre, provisions: 0 }, ''],
   ] as const)('%s accepte le même vivre sous A et le refuse sous B au champ vivre', (_site, schema, valeur, prefixe) => {
@@ -78,19 +81,19 @@ describe('vivres de cale jugés sous catalogue', () => {
 
   it.each([{ gateesPct: 50 }, { eauTonneaux: 2 }])('provisions %j se parse sans vivre et refuse un vivre ajouté', (branche) => {
     const cat = catalogueAvecCale();
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', ...branche }, cat).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', ...branche, vivre }, cat).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', ...branche }, cat).success).toBe(true);
+    expect(parserSousCatalogue(opDeScene, { op: 'provisions', ...branche, vivre }, cat).success).toBe(false);
   });
 
   it('conserve les diagnostics de l’union pour les branches concurrentes et le vivre manquant', () => {
     const cat = catalogueAvecCale(BISCUITS);
-    const concurrence = parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, rations: 3, vivre }, cat);
+    const concurrence = parserSousCatalogue(opDeScene, { op: 'provisions', jours: 2, rations: 3, vivre }, cat);
     expect(concurrence.success ? [] : concurrence.error.issues.map(({ message }) => message)).toContain(
       `${prefixeProvisions}Provisions EXCLUSIVES : « jours » (vivres gagnés), « gateesPct » (part gâtée), « rations » (rations d’un vivre) OU « eauTonneaux » (tonneaux d’eau) — exactement un des quatre.`,
     );
 
     for (const branche of [{ jours: 2 }, { rations: 3 }]) {
-      const incomplet = parserSousCatalogue(gameOpSchema, { op: 'provisions', ...branche }, cat);
+      const incomplet = parserSousCatalogue(opDeScene, { op: 'provisions', ...branche }, cat);
       expect(incomplet.success ? [] : incomplet.error.issues.map(({ message }) => message)).toContain(
         `${prefixeProvisions}Provisions : « jours » et « rations » nomment leur « vivre » (un vivre de la cale, sea-navigation.json longsVoyages.vivresDeCale).`,
       );

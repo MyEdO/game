@@ -18,7 +18,8 @@ export interface Adresse {
 export const RACINE_DEPOT: string;
 export function cheminDuDepot(chemin: string): string;
 export const RACINES_PAR_DEFAUT: string[];
+export const CLE_PAR_DEFAUT: string;
 export function fichiersJsonDe(racineRelative: string, racine?: string): string[];
 export function fichiersJson(racines?: string[], racine?: string): string[];
-export function adressesDuDepot(racines?: string[], racine?: string): Adresse[];
+export function adressesDuDepot(racines?: string[], racine?: string, cle?: string): Adresse[];
 export function fichiersAdresses(racines?: string[], racine?: string): { fichier: string; adresses: Adresse[] }[];

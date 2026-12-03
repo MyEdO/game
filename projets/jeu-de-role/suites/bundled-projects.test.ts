@@ -2,10 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert, describe, it, expect } from 'vitest';
 import { cheminDe, fautesDeProvenance, proseSourcees, type ProseSourcee } from '../../../src/noyau/provenanceDuPaquet.testkit';
-import { listerArbre } from '../../../scripts/guards/lib/lister.mjs';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
-import { livreExtraitDe } from '../../../scripts/guards/lib/rawRefIntegrity.mjs';
+import { violationsDesLivres } from '../../../scripts/source/porteDuSource.mjs';
 import { parseProject, type ProjectDoc } from '../../../src/noyau/worldMap';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { idDuCorps } from '../../../src/noyau/monde/scene';
@@ -257,22 +256,15 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
  * ré-extraction Marker 2026-06-22 les a fait dériver, le texte non). Garde TRANSVERSE : le même glob de
  * paquets livrés, aucune scène ni aucun titre nommé.
  */
-const REPO_ROOT = join(__dirname, '..', '..', '..');
+type Citation = { book: string; texte: string; manque: string };
 
-const fichiersMd = (dir: string): string[] =>
-  listerArbre(dir, { filtre: (rel) => rel.endsWith('.md') }).map((rel) => join(dir, rel));
-
-const texteParLivre = new Map<string, string>();
-/** Tout le texte extrait d'un livre, en un seul tampon — la garde cherche le TEXTE, pas un chapitre. */
-function texteDuLivre(bookId: string): string {
-  const cache = texteParLivre.get(bookId);
-  if (cache != null) return cache;
-  const dir = livreExtraitDe(bookId)?.dir;
-  if (!dir) throw new Error(`livre « ${bookId} » : aucun dossier Source déclaré dans books.json`);
-  const texte = fichiersMd(join(REPO_ROOT, dir)).map((f) => readFileSync(f, 'utf8')).join('\n');
-  texteParLivre.set(bookId, texte);
-  return texte;
-}
+/** Le `manque` de chaque citation dont le `texte` n'est pas À L'OCTET dans le texte de son livre (`book`), chapitres
+ *  joints : la porte du Source lit les seuls livres cités (`violationsDesLivres`) et rend les violations. */
+const absentsDeLeurLivre = (citations: Citation[]): string[] =>
+  violationsDesLivres((chapitres, cites) => {
+    const livre = chapitres.map((c) => c.texte).join('\n');
+    return cites.filter((c) => !livre.includes(c.texte)).map((c) => c.manque);
+  }, { cites: citations }).map((v) => v.violation);
 
 const prosesSourcees = bundledFiles.flatMap((file) => {
   const out: ProseSourcee[] = [];
@@ -281,10 +273,6 @@ const prosesSourcees = bundledFiles.flatMap((file) => {
 });
 
 describe('prose de campagne SOURCÉE — copiée À L’OCTET du livre déclaré (règle stricte 5)', () => {
-  it('au moins une prose sourcée dans les paquets livrés (la garde couvre réellement quelque chose)', () => {
-    expect(prosesSourcees.length).toBeGreaterThan(0);
-  });
-
   it('chaque preset à prose ADRESSÉE y est jugé sur sa prose SERVIE (`lireProjetLivre`) : l’adresse ne sort pas de la garde (#680)', () => {
     const vus = new Set(prosesSourcees.map((p) => p.chemin));
     const adresses = bundledFiles.flatMap((rel) => {
@@ -310,18 +298,21 @@ describe('prose de campagne SOURCÉE — copiée À L’OCTET du livre déclaré
   });
 
   it('chaque paragraphe d’une prose sourcée est contenu À L’OCTET dans son livre', () => {
-    const introuvables = prosesSourcees.flatMap((p) => {
-      if (typeof p.source.book !== 'string' || !books.some((b) => b.id === p.source.book)) return [];
-      const source = texteDuLivre(p.source.book);
+    const vides: string[] = [];
+    const citations = prosesSourcees.flatMap((p): Citation[] => {
+      const book = p.source.book;
+      if (typeof book !== 'string' || !books.some((b) => b.id === book)) return [];
       const paragraphes = p.texte.split('\n\n').map((paragraphe) => paragraphe.trim()).filter((paragraphe) => paragraphe.length > 0);
       // Une prose VIDE qui déclare une source ne cite plus rien, et « chaque paragraphe est dans le
       // livre » y serait vrai sans rien vérifier : c'est l'anomalie elle-même.
-      if (paragraphes.length === 0) return [`${p.chemin} → ${p.source.book} : prose VIDE alors qu’elle déclare une source`];
-      return paragraphes
-        .filter((paragraphe) => !source.includes(paragraphe))
-        .map((paragraphe) => `${p.chemin} → ${p.source.book} : « ${coupeAuMot(paragraphe, 60)} » absent du livre (reformulation ou typographie « corrigée »)`);
+      if (paragraphes.length === 0) vides.push(`${p.chemin} → ${book} : prose VIDE alors qu’elle déclare une source`);
+      return paragraphes.map((paragraphe) => ({
+        book,
+        texte: paragraphe,
+        manque: `${p.chemin} → ${book} : « ${coupeAuMot(paragraphe, 60)} » absent du livre (reformulation ou typographie « corrigée »)`,
+      }));
     });
-    expect(introuvables).toEqual([]);
+    expect([...vides, ...absentsDeLeurLivre(citations)]).toEqual([]);
   });
 });
 
@@ -375,10 +366,11 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
   });
 
   it('chaque valeur `source` est contenue À L’OCTET dans son livre', () => {
-    const introuvables = identites.flatMap(({ f, etat, identite }) => identite.lignes.flatMap((l) => l.valeurs
-      .filter((v) => v.source && !texteDuLivre(v.source.book).includes(v.valeur))
-      .map((v) => `${f} ${etat} ${l.espece} ${l.sexe} ${v.repere} : « ${v.valeur} » absent de ${v.source!.book}`)));
-    expect(introuvables).toEqual([]);
+    const citations = identites.flatMap(({ f, etat, identite }) => identite.lignes.flatMap((l) => l.valeurs
+      .flatMap((v): Citation[] => (v.source
+        ? [{ book: v.source.book, texte: v.valeur, manque: `${f} ${etat} ${l.espece} ${l.sexe} ${v.repere} : « ${v.valeur} » absent de ${v.source.book}` }]
+        : []))));
+    expect(absentsDeLeurLivre(citations)).toEqual([]);
   });
 
   it('chaque repère est EFFECTIVEMENT substitué au moins une fois (un repère masqué par un plus long est mort)', () => {

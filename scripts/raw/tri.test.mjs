@@ -8,6 +8,7 @@ import { livreDuReleve, preparerLivre } from './releve.mjs'
 import { CONSIGNE_DE_TRI, replier, sectionsDuPaquet } from './paquet.mjs'
 import { RAPPEL, adresseDeLaPreuve, fuitesDeLaConsigne, score, verifier } from './tri.mjs'
 import { estErreur, fragmentBlocs, intervalleDe, parseChapitre, resoudreAdresse } from '../../src/data/schemas/source/decoupe.ts'
+import { violationsDuLecteur } from '../source/porteDuSource.mjs'
 
 const chapitre = (fichier, lignes) => ({ fichier, parse: parseChapitre(lignes.join('\n')) })
 const FIXTURE = preparerLivre({
@@ -160,42 +161,55 @@ test('#1887 : garde de fuite — un titre d’écartée de moins de six mots rec
 })
 
 // S5 du juge de design (lot 8) : sur les preuves du rappel, emphase Markdown retirée (ce qu'un agent
-// recopie), chaque preuve dérive une adresse UNIQUE qui résout, ou un refus `preuve-ambigue` nommé.
-const CRB = livreDuReleve('core-rulebook-5e')
+// recopie), chaque preuve dérive une adresse UNIQUE qui résout, ou un refus `preuve-ambigue` nommé. Le CRB se lit dans
+// la porte du Source (`violationsDuLecteur`, `porteDuSource.mjs`) : l'invariant reçoit son lecteur et ne rend que ses écarts.
+const CRB = 'core-rulebook-5e'
 const sansEmphase = (s) => s.replace(/\*\*|\*|_/g, '')
 
 test('#1887 : CRB — chaque preuve du rappel dérive une adresse de bloc qui résout, ou un refus `preuve-ambigue` nommé', (t) => {
-  const bilan = { adressees: 0, ambigues: [] }
-  for (const [id, { termes, attendus }] of Object.entries(RAPPEL_JSON.systemes)) {
-    const sections = new Map(sectionsDuPaquet(CRB, termes).map((it) => [it.ref, it]))
-    for (const a of attendus) {
-      const it = sections.get(a.ref)
-      assert.ok(it, `${id} ${a.ref} : hors du paquet`)
-      const d = adresseDeLaPreuve(CRB, it, sansEmphase(a.preuve))
-      if (d.adresse) {
-        const r = resoudreAdresse(CRB.indexe.chapitres.get(it.fichier), d.adresse)
-        assert.ok(!estErreur(r), `${id} ${a.ref} : l'adresse dérivée ne résout pas`)
-        bilan.adressees++
-      } else {
-        assert.equal(d.refus, 'preuve-ambigue', `${id} ${a.ref} : ${d.refus}`)
-        assert.ok(d.blocs.length > 1)
-        bilan.ambigues.push(`${id} ${a.ref} blocs ${d.blocs.map((b) => `§${b.sec}#${b.secOcc}:${b.idx}`).join(',')}`)
+  const ecarts = violationsDuLecteur((lecteur) => {
+    const crb = livreDuReleve(CRB, lecteur)
+    const bilan = { adressees: 0, ambigues: [] }
+    const fautes = []
+    for (const [id, { termes, attendus }] of Object.entries(RAPPEL_JSON.systemes)) {
+      const sections = new Map(sectionsDuPaquet(crb, termes).map((it) => [it.ref, it]))
+      for (const a of attendus) {
+        const it = sections.get(a.ref)
+        if (!it) {
+          fautes.push(`${id} ${a.ref} : hors du paquet`)
+          continue
+        }
+        const d = adresseDeLaPreuve(crb, it, sansEmphase(a.preuve))
+        if (d.adresse) {
+          if (estErreur(resoudreAdresse(crb.indexe.chapitres.get(it.fichier), d.adresse))) fautes.push(`${id} ${a.ref} : l'adresse dérivée ne résout pas`)
+          bilan.adressees++
+        } else if (d.refus !== 'preuve-ambigue' || d.blocs.length < 2) {
+          fautes.push(`${id} ${a.ref} : ${d.refus} (${d.blocs.length} bloc(s))`)
+        } else bilan.ambigues.push(`${id} ${a.ref} blocs ${d.blocs.map((b) => `§${b.sec}#${b.secOcc}:${b.idx}`).join(',')}`)
       }
     }
-  }
-  t.diagnostic(`adresse dérivée : ${bilan.adressees} ; preuve-ambigue : ${bilan.ambigues.length} ${JSON.stringify(bilan.ambigues)}`)
+    t.diagnostic(`adresse dérivée : ${bilan.adressees} ; preuve-ambigue : ${bilan.ambigues.length} ${JSON.stringify(bilan.ambigues)}`)
+    return fautes
+  }, { cites: [{ book: CRB }] })
+  assert.deepEqual(ecarts, [], ecarts.join('\n'))
 })
 
 test('#1887 : CRB — une preuve DÉGÉNÉRÉE (« e », morceau de mot « nves ») ne dérive aucune adresse', (t) => {
-  const refus = {}
-  for (const { termes } of Object.values(RAPPEL_JSON.systemes)) {
-    for (const it of sectionsDuPaquet(CRB, termes)) {
-      for (const preuve of ['e', 'nves']) {
-        const d = adresseDeLaPreuve(CRB, it, preuve)
-        assert.ok(!d.adresse, `${it.ref} : « ${preuve} » dérive une adresse`)
-        refus[`${preuve} ${d.refus}`] = (refus[`${preuve} ${d.refus}`] ?? 0) + 1
+  const ecarts = violationsDuLecteur((lecteur) => {
+    const crb = livreDuReleve(CRB, lecteur)
+    const refus = {}
+    const fautes = []
+    for (const { termes } of Object.values(RAPPEL_JSON.systemes)) {
+      for (const it of sectionsDuPaquet(crb, termes)) {
+        for (const preuve of ['e', 'nves']) {
+          const d = adresseDeLaPreuve(crb, it, preuve)
+          if (d.adresse) fautes.push(`${it.ref} : « ${preuve} » dérive une adresse`)
+          refus[`${preuve} ${d.refus}`] = (refus[`${preuve} ${d.refus}`] ?? 0) + 1
+        }
       }
     }
-  }
-  t.diagnostic(JSON.stringify(refus))
+    t.diagnostic(JSON.stringify(refus))
+    return fautes
+  }, { cites: [{ book: CRB }] })
+  assert.deepEqual(ecarts, [], ecarts.join('\n'))
 })

@@ -44,14 +44,14 @@ import { Buffer } from 'node:buffer'
 import { spawn as spawnAsync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { normaliserRacine } from '../../port-dev.mjs'
 import { BACKOFFS_MS, MARQUE_REJEU, attendreSync, estEchecDeChargement, rejeux } from './spawnResilient.mjs'
 import { coupeAuMot } from '../../../src/lib/coupeAuMot.mjs'
 import { DEPOT } from './ticketsGh.mjs'
 import { fileURLToPath } from 'node:url'
 import { estObjet } from '../../../src/lib/objet.mjs'
-import { DEPOT as DEPOT_DE_LA_SERRURE, exigerLaPorte } from './serrureDesProjets.mjs'
+import { exigerLaPorte } from './serrureDesProjets.mjs'
 
 /** Borne de présentation de `raisonCourte`. */
 const RAISON_MAX = 200
@@ -291,8 +291,9 @@ const lanceurs = new WeakMap()
  * par interrogation, celui du parent par défaut ; `spawn`/`attendre` :
  * injectables (mesure) ; `enPanne(raison, vu)` : sans lui, une INDISPONIBILITÉ JETTE (`GitIndisponible`),
  * avec lui la lecture la lui confie et rend `null`. `porte` : la passe de la porte des projets
- * (`porteDesProjets.mjs`, #5037) qu'exige une image ou un lot de CE dépôt qui couvre `projets/`
- * (`listerImage`, `lireEnLot`).
+ * (`porteDesProjets.mjs`, #5037) qu'exige une image ou un lot DANS une zone gardée de CE dépôt, et sans laquelle une
+ * image qui la contient l'exclut (`listerImage`, `lireEnLot`, `fichiersDuGrep`, `ecartsDuTravail`, `nonSuivisIgnoresDe`,
+ * `fichiersIgnoresDe`, `fichiersSuivisIgnoresDe`, `etatDeLArbre`, `eolsDe`, `entreesDe`, `shasDuTravail`).
  * @param {string} cwd
  * @param {{ env?: NodeJS.ProcessEnv | (() => NodeJS.ProcessEnv), spawn?: Function, attendre?: Function, enPanne?: (raison: string, vu: ReturnType<typeof indisponible>) => void, porte?: object }} [opts]
  * @returns {Depot}
@@ -312,18 +313,31 @@ function couvertPar(cwd, racine, spec) {
   return resolve(cwd, joker < 0 ? spec : spec.slice(0, spec.lastIndexOf('/', joker) + 1))
 }
 
-/** Refuse que `passerelle` lise sous `projets/` de CE dépôt (`exigerLaPorte`) sans la passe de `depot`
- *  (`depotDe(cwd, { porte })`) : `pathspecs` relatifs à `cwd` (tout l'arbre sans), `rels` depuis la racine. Un dépôt
- *  d'une autre racine (fixture, autre worktree) n'a pas de projets à garder. */
+/** Refuse que `passerelle` lise DANS une zone gardée (`exigerLaPorte`) sans la passe de `depot`
+ *  (`depotDe(cwd, { porte })`) : `pathspecs` relatifs à `cwd` (tout l'arbre sans), `rels` depuis la racine. Rend les
+ *  chemins, depuis la racine, des zones que couvre un pathspec ANCÊTRE et que la passe n'admet pas entières : la lecture
+ *  les exclut (`exclusions`, `horsDesZones`). Hors de tout dépôt, rien à garder. */
 function exigerLaPorteDuDepot(depot, passerelle, { pathspecs, rels }) {
   const hote = lanceurDe(depot)
   if (hote.racine === undefined) hote.racine = racineSurDisque(hote.cwd)
-  if (hote.racine !== DEPOT_DE_LA_SERRURE) return
+  if (hote.racine === null) return []
+  if (rels) {
+    for (const rel of rels) exigerLaPorte(resolve(hote.racine, rel), hote.porte, passerelle)
+    return []
+  }
   const cwd = resolve(hote.cwd)
-  const couverts = rels ? rels.map((rel) => resolve(hote.racine, rel))
-    : pathspecs.length ? pathspecs.map((spec) => couvertPar(cwd, hote.racine, spec)) : [cwd]
-  for (const abs of couverts) exigerLaPorte(abs, hote.porte, passerelle, { ancetres: true })
+  const couverts = pathspecs.length ? pathspecs.map((spec) => couvertPar(cwd, hote.racine, spec)) : [cwd]
+  return [...new Set(couverts.flatMap((abs) => exigerLaPorte(abs, hote.porte, passerelle, { ancetres: true })
+    .map(({ sous }) => relative(hote.racine, join(abs, sous)).split(sep).join('/'))))]
 }
+
+/** Les pathspecs qui excluent les zones `zones` (`exigerLaPorteDuDepot`), depuis la racine (`git help glossary`,
+ *  « exclude ») ; une lecture sans autre pathspec lit alors tout l'arbre hors d'elles. */
+const exclusions = (zones) => zones.map((zone) => `:(top,exclude)${zone}`)
+
+/** Les `chemins` (depuis la racine) hors des zones `zones` : le filtre d'une sous-commande sans magie d'exclusion
+ *  (`ls-tree`). */
+const horsDesZones = (chemins, zones) => chemins.filter((c) => !zones.some((zone) => c === zone || c.startsWith(`${zone}/`)))
 
 /** Le dépôt de `dir` (`depotDe`) dont les PANNES vont à `pannes` (`refusDeGit`) : une lecture rend `null`
  *  pour un objet absent, un code de sortie non nul ou une panne, et la panne reste dite pour un refus
@@ -602,12 +616,13 @@ const CHAMPS_V2 = Object.freeze({ 1: 8, 2: 9, u: 10 })
  * le nouveau puis l'ancien pour une entrée de type 2. `git status` n'a pas de plomberie : le lecteur
  * pose les drapeaux qui priment sur la configuration (`status.showUntrackedFiles`, `status.renames`,
  * `diff.ignoreSubmodules`) et lit l'arbre contre un index RAFRAÎCHI, que `--no-optional-locks` ne
- * réécrit pas (#1806).
+ * réécrit pas (#1806). Les zones que la passe du dépôt n'admet pas sont exclues de l'état (`exigerLaPorteDuDepot`).
  * @param {Depot} depot
  * @returns {{ etat: string, chemins: string[] }[]}
  */
 export function etatDeLArbre(depot, { ignores = false, strict = false } = {}) {
-  const texte = lire(depot, ['--no-optional-locks', 'status', '--porcelain=v2', '-z', '--untracked-files=all', ...(ignores ? ['--ignored=matching'] : []), '--no-renames', '--ignore-submodules=none'])
+  const zones = exigerLaPorteDuDepot(depot, 'etatDeLArbre', { pathspecs: [] })
+  const texte = lire(depot, ['--no-optional-locks', 'status', '--porcelain=v2', '-z', '--untracked-files=all', ...(ignores ? ['--ignored=matching'] : []), '--no-renames', '--ignore-submodules=none', ...(zones.length ? ['--', ...exclusions(zones)] : [])])
   if (strict && texte === null) throw new Error('git status illisible : ' + depot.cwd)
   const champs = (texte ?? '')
     .split('\0').filter(Boolean)
@@ -1327,10 +1342,12 @@ const COLONNES_EOL = /^i\/(\S*)\s+w\/(\S*)\s+attr\/(.*?)\s*\t(.*)$/s
  * de ligne du blob de l'index, du disque, et les attributs déclarés.
  * @param {Depot} depot @param {readonly string[]} chemins
  * @returns {{ index: string, travail: string, attr: string, chemin: string }[]}
- * @throws {Error} enregistrement qui ne suit pas la forme de `COLONNES_EOL`, nommé.
+ * @throws {Error} enregistrement qui ne suit pas la forme de `COLONNES_EOL`, nommé. Le refus de la serrure : des `chemins`
+ *   DANS une zone gardée sans la passe du dépôt ; une zone sous eux que la passe n'admet pas entière est exclue
+ *   (`exigerLaPorteDuDepot`).
  */
 export function eolsDe(depot, chemins) {
-  return enregistrementsDe(depot, ['ls-files', '--eol', '--cached', '--', ...chemins]).map((e) => {
+  return enregistrementsDe(depot, ['ls-files', '--eol', '--cached', '--', ...chemins, ...exclusions(exigerLaPorteDuDepot(depot, 'eolsDe', { pathspecs: chemins }))]).map((e) => {
     const m = COLONNES_EOL.exec(e)
     if (!m) throw new Error(`git ls-files --eol illisible : « ${e} »`)
     return { index: m[1], travail: m[2], attr: m[3], chemin: m[4] }
@@ -1339,10 +1356,12 @@ export function eolsDe(depot, chemins) {
 
 /**
  * Les chemins SUIVIS dont l'arbre de travail s'écarte de l'index (`diff --name-only`, `git help diff`,
- * « git diff [<options>] [--] [<path>...] »), suppressions comprises, sous `pathspecs` (tout l'arbre sans).
+ * « git diff [<options>] [--] [<path>...] »), suppressions comprises, sous `pathspecs` (tout l'arbre sans), hors des zones
+ * que la passe du dépôt n'admet pas (`exigerLaPorteDuDepot`).
  * @param {Depot} depot @param {...string} pathspecs @returns {string[]}
  */
-export const ecartsDuTravail = (depot, ...pathspecs) => enregistrementsDe(depot, ['diff', '--name-only', '--no-renames', '--', ...pathspecs])
+export const ecartsDuTravail = (depot, ...pathspecs) =>
+  enregistrementsDe(depot, ['diff', '--name-only', '--no-renames', '--', ...pathspecs, ...exclusions(exigerLaPorteDuDepot(depot, 'ecartsDuTravail', { pathspecs }))])
 
 /**
  * Les FICHIERS qu'une IMAGE git porte sous `dossiers` (tout l'arbre sans dossier), chemins POSIX complets — l'unique listeur
@@ -1352,18 +1371,20 @@ export const ecartsDuTravail = (depot, ...pathspecs) => enregistrementsDe(depot,
  * rendait un fichier SUPPRIMÉ absent de la pré-image elle-même (#1728).
  * @param {Depot} depot @param {string} arbre @param {...string} dossiers
  * @returns {string[]}
- * @throws {BorneAbsente} la ref `arbre` absente du dépôt. Le refus de la porte des projets : des `dossiers` qui
- *   couvrent `projets/` de ce dépôt sans la passe du dépôt (`exigerLaPorteDuDepot`).
+ * @throws {BorneAbsente} la ref `arbre` absente du dépôt. Le refus de la serrure : des `dossiers` DANS une zone gardée
+ *   de ce dépôt sans la passe du dépôt ; une zone sous eux que la passe n'admet pas entière est exclue de l'image
+ *   (`exigerLaPorteDuDepot`).
  */
 export function listerImage(depot, arbre, ...dossiers) {
   const args = arbre === INDEX || arbre === SUIVI ? ['ls-files', '--cached']
     : arbre === TRAVAIL ? ['ls-files', '--cached', '--others', '--exclude-standard']
       : ['ls-tree', '-r', '--name-only', ...revisionsDe([arbre])]
-  exigerLaPorteDuDepot(depot, 'listerImage', { pathspecs: dossiers })
+  const zones = exigerLaPorteDuDepot(depot, 'listerImage', { pathspecs: dossiers })
   const ref = args[0] === 'ls-tree'
-  const chemins = enregistrementsDe(depot, [...args, '--', ...dossiers], ref ? ['listerImage', [arbre], 'tree'] : undefined)
+  const chemins = ref ? horsDesZones(enregistrementsDe(depot, [...args, '--', ...dossiers], ['listerImage', [arbre], 'tree']), zones)
+    : enregistrementsDe(depot, [...args, '--', ...dossiers, ...exclusions(zones)])
   if (arbre !== SUIVI && arbre !== TRAVAIL) return chemins
-  const perdus = new Set(enregistrementsDe(depot, ['ls-files', '--deleted', '--', ...dossiers]))
+  const perdus = new Set(enregistrementsDe(depot, ['ls-files', '--deleted', '--', ...dossiers, ...exclusions(zones)]))
   return chemins.filter((c) => !perdus.has(c))
 }
 
@@ -1395,13 +1416,15 @@ const PORTEES = new Set(['', '--untracked', '--cached'])
  * match (sortie 1) : `[]`.
  * @param {Depot} depot @param {string[]} portee @param {string} motif
  * @param {readonly string[]} pathspecs @returns {string[]}
- * @throws {BorneAbsente} la ref de `portee` absente du dépôt.
+ * @throws {BorneAbsente} la ref de `portee` absente du dépôt. Le refus de la serrure : des `pathspecs` DANS une zone
+ *   gardée sans la passe du dépôt ; une zone sous eux que la passe n'admet pas entière est exclue (`exigerLaPorteDuDepot`).
  */
 export function fichiersDuGrep(depot, portee, motif, pathspecs) {
   const ref = portee.length === 1 && !PORTEES.has(portee[0]) && !portee[0].startsWith('-')
   if (portee.length > 1 || (portee.length === 1 && !ref && !PORTEES.has(portee[0]))) throw new Error(`fichiersDuGrep : portée « ${portee.join(' ')} » inconnue`)
   const prefixe = ref ? `${revisionsDe(portee)[0]}:` : ''
-  return enregistrementsDe(depot, ['grep', '--no-color', '--full-name', '-l', '-E', '-e', motif, ...portee, '--', ...pathspecs], ref ? ['fichiersDuGrep', portee, 'tree'] : undefined)
+  const zones = exigerLaPorteDuDepot(depot, 'fichiersDuGrep', { pathspecs })
+  return enregistrementsDe(depot, ['grep', '--no-color', '--full-name', '-l', '-E', '-e', motif, ...portee, '--', ...pathspecs, ...exclusions(zones)], ref ? ['fichiersDuGrep', portee, 'tree'] : undefined)
     .map((c) => c.slice(prefixe.length))
 }
 
@@ -1413,7 +1436,7 @@ export function fichiersDuGrep(depot, portee, motif, pathspecs) {
  * @param {readonly string[]} rels @returns {Map<string, string | null>}
  * @throws {Error} un chemin à caractère de contrôle (`porteUnControle`), avant le spawn ; sortie de
  *   `cat-file` qui ne suit pas sa forme `<objet> <type> <taille>`. {BorneAbsente} la ref `arbre`
- *   absente du dépôt. Le refus de la porte des projets : un chemin sous `projets/` de ce dépôt sans la passe du
+ *   absente du dépôt. Le refus de la serrure : un chemin DANS une zone gardée de ce dépôt sans la passe du
  *   dépôt (`exigerLaPorteDuDepot`).
  */
 export function lireEnLot(depot, arbre, rels) {
@@ -1737,20 +1760,21 @@ export function cheminsIgnores(depot, chemins, { suivisCompris = false } = {}) {
 
 // git-scm.com/docs/gitignore ; git-scm.com/docs/git-config
 export function nonSuivisIgnoresDe(depot) {
-  const brut = lireLeLotOuLever(depot, ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z'], {}, 'non suivis ignorés', (s) => !s || s.endsWith('\0'))
+  const zones = exigerLaPorteDuDepot(depot, 'nonSuivisIgnoresDe', { pathspecs: [] })
+  const brut = lireLeLotOuLever(depot, ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z', '--', ...exclusions(zones)], {}, 'non suivis ignorés', (s) => !s || s.endsWith('\0'))
   return new Set(brut.split('\0').filter(Boolean).map((p) => p.replace(/\/$/, '')))
 }
 
-/** Les fichiers ignorés de l'arbre de travail que couvrent les pathspecs, sans réduire les dossiers ignorés à leur nom.
+/** Les fichiers ignorés de l'arbre de travail que couvrent les pathspecs, sans réduire les dossiers ignorés à leur nom, hors
+ * des zones que la passe du dépôt n'admet pas (`exigerLaPorteDuDepot`).
  * @param {Depot} depot @param {...string} pathspecs @returns {string[]} */
 export function fichiersIgnoresDe(depot, ...pathspecs) {
-  return fichiersSousIgnoreDe(depot, '--others', 'fichiers ignorés', pathspecs)
+  return fichiersSousIgnoreDe(depot, '--others', 'fichiers ignorés', [...pathspecs, ...exclusions(exigerLaPorteDuDepot(depot, 'fichiersIgnoresDe', { pathspecs }))])
 }
 
 /** @param {Depot} depot @returns {string[]} */
 export function fichiersSuivisIgnoresDe(depot) {
-  exigerLaPorteDuDepot(depot, 'fichiersSuivisIgnoresDe', { pathspecs: [] })
-  return fichiersSousIgnoreDe(depot, '--cached', 'fichiers suivis ignorés', [])
+  return fichiersSousIgnoreDe(depot, '--cached', 'fichiers suivis ignorés', exclusions(exigerLaPorteDuDepot(depot, 'fichiersSuivisIgnoresDe', { pathspecs: [] })))
 }
 
 function fichiersSousIgnoreDe(depot, mode, lecture, pathspecs) {
@@ -1821,9 +1845,11 @@ export function attributsDe(depot, chemins, nom) {
  * chemins ne passe en argument.
  * @param {Depot} depot @param {string} arbre @param {readonly string[]} chemins @param {{ index?: string | null }} [opts]
  * @returns {Map<string, EntreeDImage>}
- * @throws {GitIndisponible} image illisible ; {BorneAbsente} la ref `arbre` absente du dépôt.
+ * @throws {GitIndisponible} image illisible ; {BorneAbsente} la ref `arbre` absente du dépôt. Le refus de la serrure : un
+ *   chemin (depuis la racine) DANS une zone gardée de ce dépôt sans la passe du dépôt (`exigerLaPorteDuDepot`).
  */
 export function entreesDe(depot, arbre, chemins, { index } = {}) {
+  exigerLaPorteDuDepot(depot, 'entreesDe', { rels: chemins })
   const voulus = new Set(chemins)
   const entrees = new Map()
   if (arbre === INDEX) {
@@ -1889,10 +1915,12 @@ export function contenuDuBlob(depot, sha, { chemin } = {}) {
  * Le SHA de blob de chacun des fichiers `chemins` de l'arbre de travail, tels que git les
  * stockerait (`hash-object --stdin-paths`, filtres du chemin) ; aucun objet n'est écrit.
  * @param {Depot} depot @param {readonly string[]} chemins @returns {Map<string, string>}
- * @throws {GitIndisponible} un fichier illisible, ou git muet.
+ * @throws {GitIndisponible} un fichier illisible, ou git muet. Le refus de la serrure : un chemin (depuis la racine) DANS
+ *   une zone gardée de ce dépôt sans la passe du dépôt (`exigerLaPorteDuDepot`).
  */
 export function shasDuTravail(depot, chemins) {
   if (!chemins.length) return new Map()
+  exigerLaPorteDuDepot(depot, 'shasDuTravail', { rels: chemins })
   const brut = lireLeLotOuLever(depot, ['hash-object', '--stdin-paths'], { entree: chemins.map((c) => `${c}\n`).join('') }, 'hash-object')
   const shas = brut.split('\n').filter(Boolean)
   return new Map(chemins.map((c, i) => [c, shas[i]]))
@@ -2124,16 +2152,17 @@ export const ajouterWorktree = (depot, { chemin, branche, depuis, detache = fals
 function relierArbreADemiRetire(depot, chemin, mesurer) {
   const commun = dossierGitCommun(depot)
   if (!commun.disponible) return commun
-  const avant = mesurer(chemin, { commun: commun.valeur })
+  const { porte } = lanceurDe(depot)
+  const avant = mesurer(chemin, { commun: commun.valeur, porte })
   if (!avant.ok) return indisponible(avant.refus.join(' ; '), { issue: 'refus' })
   let id
   try { id = relierFichierGit(chemin, commun.valeur) } catch (e) { return indisponible('arbre à demi retiré non relié : ' + chemin + ' — ' + (e.code ?? e.message), { issue: 'refus' }) }
   if (id === null) return indisponible('arbre à demi retiré non relié : aucun dossier unique de ' + commun.valeur + '/worktrees ne nomme ' + chemin + '/.git', { issue: 'refus' })
-  const relie = dossierGitCommun(depotDe(chemin))
+  const relie = dossierGitCommun(depotDe(chemin, { porte }))
   if (relie.valeur !== commun.valeur) return indisponible('arbre à demi retiré relié à ' + id + ', mais git n’y lit pas ' + commun.valeur + ' — ' + (relie.raison ?? relie.valeur), { issue: 'refus' })
-  const arbre = depotDe(chemin)
+  const arbre = depotDe(chemin, { porte })
   const etat = etatDeLArbre(arbre, { strict: true })
-  const autres = etatDuDemiRetire(chemin, commun.valeur, etat).filter((e) => e.etat !== '!!')
+  const autres = etatDuDemiRetire(chemin, commun.valeur, etat, { porte }).filter((e) => e.etat !== '!!')
   if (autres.length) return indisponible('arbre à demi retiré relié, mais modifié hors suppressions : ' + autres.map((e) => e.etat + ' ' + e.chemins[0]).slice(0, 5).join(', '), { issue: 'refus' })
   const supprimes = etat.filter((e) => e.etat === ' D')
   if (!supprimes.length) return null
@@ -2142,11 +2171,12 @@ function relierArbreADemiRetire(depot, chemin, mesurer) {
 }
 
 /** Le worktree `chemin`, retiré sans forcer (`worktree remove`) ; À DEMI RETIRÉ, il est relié
- *  d'abord (`relierArbreADemiRetire`). @param {Depot} depot @param {string} chemin */
+ *  d'abord (`relierArbreADemiRetire`). Sa protection se mesure sous la passe de `depot` (`depotDe(cwd, { porte })`).
+ *  @param {Depot} depot @param {string} chemin */
 export function retirerWorktree(depot, chemin, { mesurer = mesurerProtectionWorktree, residu = retirerResiduelVide } = {}) {
   const refusDeReliure = existsSync(chemin) && !existsSync(join(chemin, '.git')) ? relierArbreADemiRetire(depot, chemin, mesurer) : null
   if (refusDeReliure) return refusDeReliure
-  const protection = mesurer(chemin)
+  const protection = mesurer(chemin, { porte: lanceurDe(depot).porte })
   if (!protection.ok) return indisponible(protection.refus.join(' ; '), { issue: 'refus' })
   const vu = ecrire(depot, ['worktree', 'remove', '--', chemin])
   if (!reussi(vu)) return vu

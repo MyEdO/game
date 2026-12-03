@@ -44,20 +44,24 @@ import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type 
 import { detenteur } from './lib/detenteur.testkit';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { CORPUS_DISQUE, manifesteDe, texteDuChapitre } from '../scripts/source/prose-source-plugin.mjs';
+import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
+import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 
-/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du `Source/` versionné, comme
- *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `texteDuChapitre`). */
+/** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
+const CORPUS = corpusForge();
+
+/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
+ *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `CORPUS.texte`). */
 function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
   const joue = editer(s, geste);
   const attendu = joue.source.chapitreEnAttente;
-  return attendu ? editer(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: texteDuChapitre(attendu.book, attendu.ch) }) : joue;
+  return attendu ? editer(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
 }
 
 /** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/pont.ts`, méthode
- *  `ouvrir`) : le manifeste du `Source/` versionné et les entrées des fiches du contenu de test servis. */
+ *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis. */
 const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>): SessionDEdition =>
-  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS_DISQUE), entreesDeFiche: entreesDesFiches(contenu.dossiers) });
+  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) });
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres. */
 type Inspecteur = Pick<ZonesDeLEditeur, 'editeur.inspecteur'>;
@@ -409,6 +413,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   jouerLesVariantes(action, FLUX_DU_DECOR, out);
   const effet = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effet, EFFET_DU_DECOR, out);
+  out.push(...jouerLesChargesDuNavire(effet));
   composerLAdresse(jouerLInspecteur(jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === PROSE_DU_DECOR.effet)), out, [PROSE_DU_DECOR.adresse]), PROSE_DU_DECOR.adresse, out);
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
@@ -538,10 +543,6 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJou
   const typePsy = gesteDuChoix(psy, `${op}type/id`, (v) => typeof v === 'string' && typesACible.has(v));
   jouerLInspecteur(jouer(psy, typePsy), out, [`${op}cible`]);
 
-  const combat = choisir('combatEnMer');
-  const adversaire = gesteDuChoix(combat, `${op}adversaire/id`, (v) => typeof v === 'string' && v !== '');
-  jouerLInspecteur(ecrire(combat, adversaire, 'saisieChoix', out), out, [`${op}adversaire`]);
-
   const avecTexte = jouerLInspecteur(choisir('narrative'), out, [`${op}text`]);
   jouerLInspecteur(avecTexte, out, [`${op}adapteDe`]);
 
@@ -555,6 +556,22 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJou
   jouerLInspecteur(arme, out, ['trigger', 'on/', 'condition', 'attackType', 'coupCritique', 'optional'].map((champ) => effetDArme + champ));
   const flux = ecrire(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'effet'), 'saisieChoix', out, 'kind');
   return [...out, ...ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`)];
+}
+
+/** Les charges qu'une feuille de scène n'admet qu'à `on: 'navire'` (#5663), jouées dans la branche `effet` du flux de
+ *  l'action du décor (`EFFET_DU_DECOR`) : l'adversaire d'un combat en mer. */
+function jouerLesChargesDuNavire(effet: SessionDEdition): EcritureJouee[] {
+  const out: EcritureJouee[] = [];
+  const feuille = EFFET_DU_DECOR.slice(0, -'type'.length);
+  const ops = jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === 'ops'));
+  const designee = jouer(ops, gesteDuChoix(ops, `${feuille}on/forme`, (v) => typeof v === 'string'));
+  const navire = jouer(designee, gesteDuChoix(designee, `${feuille}on`, (v) => v === 'navire'));
+  const avecOp = presser(navire, premierBouton(navire, `${feuille}ops/ajouter`));
+  const op = `${feuille}ops/0/`;
+  const combat = ecrire(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === 'combatEnMer'), 'saisieChoix', out, 'op');
+  const adversaire = gesteDuChoix(combat, `${op}adversaire/id`, (v) => typeof v === 'string' && v !== '');
+  jouerLInspecteur(ecrire(combat, adversaire, 'saisieChoix', out), out, [`${op}adversaire`]);
+  return out;
 }
 
 /** La cible de chaque branche et les deux formes d'échéance d'une feuille d'opérations déjà ouverte. */

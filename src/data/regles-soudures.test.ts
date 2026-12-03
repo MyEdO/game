@@ -7,28 +7,33 @@
  * arrivé à la fiche `fuite` (le +20 au toucher perdait « comme vous lui tournez le dos »).
  *
  * La garde relit le Source : pour toute ligne de la plage citée qui se termine SANS ponctuation
- * finale, la suite (première ligne non vide après le marqueur) doit se retrouver dans la `desc`.
+ * finale, la suite (première ligne non vide après le marqueur) doit se retrouver dans la `desc`. Le Source se lit au
+ * lecteur que rend la porte (`violationsDuLecteur`, #5573) ; le FAIL-CLOSED, à un livre FORGÉ (`avecLivresForges`).
  */
 import { describe, it, expect } from 'vitest';
-import { chapterFile, readText, sigleDe } from '../../scripts/guards/lib/rawRefIntegrity.mjs';
+import type { LecteurDesFolios } from '../../scripts/source/lieux.mjs';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
+import { avecLivresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
+// @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
+import { fichierDuChapitre } from './schemas/source/decoupe';
 import { regles } from './index';
 
-const chapCache = new Map<string, string[] | null>();
-function chapitre(bookId: string, ch: string): string[] | null {
-  const key = `${bookId}#${ch}`;
-  if (!chapCache.has(key)) {
-    const abbr = sigleDe(bookId);
-    const f = abbr ? chapterFile(abbr, ch) : null;
-    chapCache.set(key, f ? readText(f.path).split('\n') : null);
-  }
-  return chapCache.get(key)!;
-}
+type Fiche = { id: string; desc?: string; source: { book: string; note?: string } };
+
+/** Les lignes du chapitre `ch` du livre `bookId` au lecteur `lecteur`, ou `null` (livre non extrait, chapitre absent). */
+const lignesAuLecteur = (lecteur: LecteurDesFolios) => (bookId: string, ch: string): string[] | null => {
+  const textes = lecteur.textes(bookId);
+  const fichier = fichierDuChapitre(textes.map((t) => t.fichier), ch);
+  return textes.find((t) => t.fichier === fichier)?.texte.split('\n') ?? null;
+};
 
 /** Une ligne « propre » finit sur une ponctuation finale, une emphase ou une cellule de tableau. */
 const FIN = /[.!?»:)\]]$|\*$|\|$/;
 
-/** Amputations détectées : `fiche (ligne → suite perdue)`. */
-export function amputations(fiches: typeof regles): string[] {
+/** Amputations détectées au lecteur `lecteur` : `fiche (ligne → suite perdue)`. */
+function amputations(fiches: readonly Fiche[], lecteur: LecteurDesFolios): string[] {
+  const chapitre = lignesAuLecteur(lecteur);
   const out: string[] = [];
   for (const r of fiches) {
     const m = /^\S+\s+(\d+)\s+l\.(\d+)(?:-(\d+))?/.exec(r.source.note ?? '');
@@ -51,13 +56,27 @@ export function amputations(fiches: typeof regles): string[] {
 
 describe('regles.json — aucune fiche n’AMPUTE le RAW à une soudure de folio (#1117)', () => {
   it('toute phrase scindée par un marqueur de folio est RECOLLÉE dans la desc', () => {
-    expect(amputations(regles), 'verbatim mutilé : recoller la phrase et DÉCLARER la soudure en note').toEqual([]);
+    const ampute = violationsDuLecteur((lecteur) => amputations(regles, lecteur));
+    expect(ampute, 'verbatim mutilé : recoller la phrase et DÉCLARER la soudure en note').toEqual([]);
   });
 
   it('FAIL-CLOSED : une fiche amputée synthétique est DÉTECTÉE', () => {
-    const fuite = regles.find((r) => r.id === 'fuite')!;
-    const mutilee = { ...fuite, desc: fuite.desc?.replace(/Comme vous lui tournez le dos.*$/s, "comme d'habitude.") };
-    expect(amputations([mutilee] as typeof regles)).toHaveLength(1);
-    expect(amputations([fuite] as typeof regles)).toEqual([]);
+    // Réf de FIXTURE construite, jamais écrite en graphie canonique (patron `fixtureRef` de `src/raw-ref-integrity.test.ts`).
+    const note = ['LDB', '99', 'l.1-3'].join(' ');
+    const chapitre = [
+      'Une règle inventée se lit ainsi : la cible forgée vous',
+      '',
+      '<span id="page-1-0" data-folio="901"></span>regarde de travers, et le banc le constate.',
+    ].join('\n');
+    const entiere: Fiche = {
+      id: 'fiche-forgee',
+      desc: 'Une règle inventée se lit ainsi : la cible forgée vous regarde de travers, et le banc le constate.',
+      source: { book: 'livre-de-base', note },
+    };
+    const mutilee: Fiche = { ...entiere, desc: 'Une règle inventée se lit ainsi : la cible forgée vous laisse.' };
+    avecLivresForges({ [livreExtraitDe('livre-de-base').dir]: { '99 - Chapitre forge.md': chapitre } }, (lecteur) => {
+      expect(amputations([mutilee], lecteur)).toHaveLength(1);
+      expect(amputations([entiere], lecteur)).toEqual([]);
+    });
   });
 });

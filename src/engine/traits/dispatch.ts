@@ -275,8 +275,8 @@ export function isUnstable(traits: TraitList | undefined): boolean {
 }
 
 /** Insensible à la douleur (LDB 85 l.195) : pénalités de Critiques (hors amputations) ignorées. */
-export function isPainless(traits: TraitList | undefined): boolean {
-  return traitCapability(traits, 'painless');
+export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(traits, 'painless', cat);
 }
 
 

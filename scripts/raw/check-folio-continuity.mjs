@@ -17,10 +17,10 @@
 // Passe 1 SANS stock (#4397, #5451) : tout site mesuré est une régression nominative
 // (`<chapitre extrait> :: <ABBR NN> …`, folios du PDF, suivie du geste) et la sortie est non nulle.
 // Re-run : node scripts/raw/check-folio-continuity.mjs
-import { listerDossier } from '../guards/lib/lister.mjs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { BOOKS, NOTE_DE_PAGE_PARTAGEE, readText } from './_lib.mjs'
+import { BOOKS, NOTE_DE_PAGE_PARTAGEE, livreDuDossier } from './_lib.mjs'
+import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 // Cet instrument juge la FORME de tout ce qui est servi, l'index COMPRIS : son stock le nomme sous
 // son numéro d'extraction (`AA 0 folio -2`). D'où `estNomDExtraction` / `numeroDExtraction`, et non
 // le prédicat de CHAPITRE. Les volets ENTRE fichiers, eux, ne lisent que les chapitres (`numeroDuFichier`).
@@ -50,13 +50,14 @@ export function folioGapsInText(text) {
   return gaps
 }
 
-// Fichiers-chapitre `NN - *.md` d'un dossier de livre, triés, avec leur texte. HELPER de lecture
-// partagé par les deux passes de l'instrument (folios ET ancres sans contenu) : chacune
-// l'appelle pour son propre compte, le corpus est donc lu DEUX fois par exécution du CLI (312
-// fichiers, coût mesuré négligeable devant la CI). Dossier introuvable → Map vide (hors sujet).
-export function chapterTexts(dir) {
-  const files = listerDossier(dir, { absent: 'vide' }).filter(estNomDExtraction)
-  return new Map(files.map((f) => [f, readText(join(dir, f))]))
+// Fichiers-chapitre `NN - *.md` du dossier d'un livre du registre (`livreDuDossier`), lus par `lecteur`
+// (`lieux.mjs`), dans l'ordre du listage, avec leur texte. HELPER de lecture partagé par les deux passes de
+// l'instrument (folios ET ancres sans contenu) : chacune l'appelle pour son propre compte, le corpus est donc lu
+// DEUX fois par exécution du CLI (312 fichiers, coût mesuré négligeable devant la CI). Dossier d'aucun livre → Map
+// vide (hors sujet). @param {string} dir @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] @returns {Map<string, string>}
+export function chapterTexts(dir, lecteur = LECTEUR_DU_DISQUE) {
+  const livre = livreDuDossier(dir)
+  return new Map((livre ? lecteur.textes(livre.id) : []).filter(({ fichier }) => estNomDExtraction(fichier)).map(({ fichier, texte }) => [fichier, texte]))
 }
 
 /** Fichiers-CHAPITRE (index exclu, `numeroDuFichier`) dans l'ordre de leurs numéros, chacun avec ses
@@ -94,9 +95,10 @@ export function ancreOuvreUnContenu(text, ancre) {
 //                       côtés, est légitime (le split Marker suit les titres, pas les pages) ;
 //   `kind:'ligne1'`   — l'en-tête `*Pages PDF a[-b]*` d'un chapitre ancré ne vaut pas exactement la plus
 //                       petite et la plus grande page ancrée.
-export function scanBookDir(abbr, dir) {
+// Le dossier se lit par `lecteur` (`chapterTexts`).
+export function scanBookDir(abbr, dir, lecteur = LECTEUR_DU_DISQUE) {
   const racine = String(dir).split('\\').join('/').replace(/\/$/, '')
-  const texts = chapterTexts(dir)
+  const texts = chapterTexts(dir, lecteur)
   const site = (file) => {
     const nn = numeroDExtraction(file)
     return { abbr, nn, file, fichier: `${racine}/${file}`, ref: `${abbr} ${nn}` }
@@ -141,10 +143,11 @@ export const regressionsDeFolios = (sites) => sites.map((g) => {
   return `${g.fichier} :: ${g.ref} ${quoi}`
 })
 
-/** Balaie tous les livres de `books` (BOOKS par défaut) → sites de folios agrégés. */
-export function scanAllBooks(books = BOOKS) {
+/** Balaie tous les livres de `books` (BOOKS par défaut), lus par `lecteur` → sites de folios agrégés.
+ *  @param {[string, string][]} [books] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function scanAllBooks(books = BOOKS, lecteur = LECTEUR_DU_DISQUE) {
   const out = []
-  for (const [abbr, dir] of books) out.push(...scanBookDir(abbr, dir))
+  for (const [abbr, dir] of books) out.push(...scanBookDir(abbr, dir, lecteur))
   return out
 }
 
@@ -180,13 +183,13 @@ export function emptyFolioAnchorsInText(text) {
   return out
 }
 
-/** Balaie un dossier de livre → `[{ abbr, nn, file, fichier, ref, folio, line }]`. `fichier` = le
- *  CHEMIN du chapitre extrait depuis la racine du dépôt (`Source/<livre>/NN - X.md`, POSIX) — même
+/** Balaie un dossier de livre, lu par `lecteur` (`chapterTexts`) → `[{ abbr, nn, file, fichier, ref, folio, line }]`.
+ *  `fichier` = le CHEMIN du chapitre extrait depuis la racine du dépôt (`Source/<livre>/NN - X.md`, POSIX) — même
  *  nom que `scanBookDir#fichier`, le seul que le stock et la porte de plage partagent. */
-export function scanEmptyFoliosInBook(abbr, dir) {
+export function scanEmptyFoliosInBook(abbr, dir, lecteur = LECTEUR_DU_DISQUE) {
   const racine = String(dir).split('\\').join('/').replace(/\/$/, '')
   const out = []
-  for (const [file, text] of chapterTexts(dir)) {
+  for (const [file, text] of chapterTexts(dir, lecteur)) {
     const nn = numeroDExtraction(file)
     for (const e of emptyFolioAnchorsInText(text)) {
       out.push({ abbr, nn, file, fichier: `${racine}/${file}`, ref: `${abbr} ${nn}`, ...e })
@@ -195,10 +198,11 @@ export function scanEmptyFoliosInBook(abbr, dir) {
   return out
 }
 
-/** Balaie tous les livres de `books` (BOOKS par défaut) → ancres sans contenu agrégées. */
-export function scanAllEmptyFolios(books = BOOKS) {
+/** Balaie tous les livres de `books` (BOOKS par défaut), lus par `lecteur` → ancres sans contenu agrégées.
+ *  @param {[string, string][]} [books] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export function scanAllEmptyFolios(books = BOOKS, lecteur = LECTEUR_DU_DISQUE) {
   const out = []
-  for (const [abbr, dir] of books) out.push(...scanEmptyFoliosInBook(abbr, dir))
+  for (const [abbr, dir] of books) out.push(...scanEmptyFoliosInBook(abbr, dir, lecteur))
   return out
 }
 
@@ -271,9 +275,9 @@ export function assertEmptyFoliosAgainstStock(measured, stock) {
   return { inconnues, restituees, benignesDisparues, malClassees }
 }
 
-/** Passe 1 — continuité des folios, sans stock (#4397, #5451). Retourne `true` si anomalie. */
-export function reportGaps(books = BOOKS) {
-  const sites = scanAllBooks(books)
+/** Passe 1 — continuité des folios des livres lus par `lecteur`, sans stock (#4397, #5451). Retourne `true` si anomalie. */
+export function reportGaps(books = BOOKS, lecteur = LECTEUR_DU_DISQUE) {
+  const sites = scanAllBooks(books, lecteur)
   const parFamille = ['saut', 'jonction', 'doublon', 'ligne1'].map((k) => `${k} ${sites.filter((g) => g.kind === k).length}`).join(', ')
   console.log(`continuité des folios : ${sites.length} site(s) sur ${new Set(sites.map((g) => g.ref)).size} chapitre(s)-réf (${parFamille})`)
   const regressions = regressionsDeFolios(sites)

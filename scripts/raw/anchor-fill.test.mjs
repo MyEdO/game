@@ -17,6 +17,7 @@ import {
   remonter,
   sequencesDeTete,
   planReplace,
+  offsetDesTextes,
 } from './anchor-fill.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { pageCrb } from './lib/fixtures/page-crb.mjs'
@@ -369,4 +370,13 @@ test('planReplace : une ancre à replacer dont la tête n’est pas retrouvée l
   const { plan, texte } = planReplace('01 - X.md', MAL_POSEE, 0, (K) => pages[K], new Set([2]))
   assert.equal(texte, null)
   assert.ok(plan.skipped.some((s) => s.folio === 2 && s.reason === 'ancre à replacer sans tête retrouvée : fichier laissé tel quel'))
+})
+
+// ---------- offsetDesTextes : l'offset d'un livre se dérive des textes de son dossier (#5573) ----------
+
+test('offsetDesTextes : deux ancres d’offsets distincts rendent l’offset instable ; un fichier non numéroté ne compte pas', () => {
+  const chapitre = (pdf, folio) => `*Pages PDF ${pdf + 1}*\n<span id="page-${pdf}-0" data-folio="${folio}"></span>\ntexte\n`
+  const un = { fichier: '01 - Un.md', texte: chapitre(12, 10) }
+  assert.deepEqual(offsetDesTextes([un, { fichier: '02 - Deux.md', texte: chapitre(20, 15) }]), { ok: false, reason: 'offset instable : 2, 5' })
+  assert.deepEqual(offsetDesTextes([un, { fichier: 'Annexe.md', texte: chapitre(20, 15) }]), { ok: true, offset: 2, sampleCount: 1 })
 })

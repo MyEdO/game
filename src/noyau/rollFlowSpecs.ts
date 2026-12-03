@@ -288,7 +288,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, dodge, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
       : finishMelee(attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.location ?? undefined, [], dodge, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
   }
-  return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee', { rng: battleRng(), fige: r.critLocation }, p.location ?? undefined, p.withhold, compo, dmgProxy);
+  return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
+    { rng: battleRng(), fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon `defaultParryWeapon`. Lue par le jet et par sa fenêtre. */
@@ -1893,13 +1894,14 @@ export const FLOWS = paresseux({
           : null)
         : pick4(slot.jet)),
       teste: (_s, slot, actor) => (slot.kind === 'touche' ? designeGaranti(slot.test, slot.test.label) : actor && attackTestOf(actor, backstabWeapon(actor), 'melee')),
-      write: (s, slot, actor, _g, tr, p) => {
+      write: (s, slot, actor, get, tr, p) => {
         if (slot.kind === 'touche') return { jet: jetPose(tr) };
         const t = p ? actorIn(s, p.moverId) : undefined;
-        return actor && t ? { result: rederivePassiveAttack(actor, t, backstabWeapon(actor), tr, 'melee', { rng: battleRng(), fige: slot.result?.critLocation }, undefined, false, frozenDifficulty(slot.result?.attackerDetail)) } : null;
+        return actor && t ? { result: rederivePassiveAttack(actor, t, backstabWeapon(actor), tr, 'melee',
+          { rng: battleRng(), fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(slot.result?.attackerDetail)) } : null;
       },
     },
-    resolve: (s, slot, actor, _get, forced, p) => {
+    resolve: (s, slot, actor, get, forced, p) => {
       if (!actor || !p) return null;
       if (slot.kind === 'touche') {
         // RAW LDB 17 l.68 : avant le jet (jet==null → dé par défaut) OU après un échec. Le choix du dé
@@ -1918,9 +1920,10 @@ export const FLOWS = paresseux({
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68), jamais le dé raté courant.
         const bDie = bestForcedRoll(ad.target);
         const atk2 = forcedTR({ porteur: actor.id, teste: attackTestOf(actor, weapon, 'melee') }, bDie, cibleBrute(ad), Math.max(evaluateTest(bDie, cibleBrute(ad)).sl, 1));
-        return { result: rederivePassiveAttack(actor, target, weapon, atk2, 'melee', { rng: battleRng(), fige: slot.result?.critLocation }, undefined, false, frozenDifficulty(ad)) };
+        return { result: rederivePassiveAttack(actor, target, weapon, atk2, 'melee',
+          { rng: battleRng(), fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad)) };
       }
-      return { result: resolveBackstabAttack(actor, target, battleRng()) };
+      return { result: resolveBackstabAttack(actor, target, battleRng(), get().catalogue) };
     },
     outcome: (slot) => (slot.kind === 'backstab' ? testOutcome(slot.result?.attackerDetail) : testOutcome(slot.jet)),
     bonus: {
@@ -1933,7 +1936,8 @@ export const FLOWS = paresseux({
         const target = p ? actorIn(s, p.moverId) : undefined;
         if (!target) return null;
         const atk2 = bumpSL(hydrateTR(slot.result!.attackerDetail!));
-        return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor), atk2, 'melee', { rng: battleRng(), fige: slot.result!.critLocation }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
+        return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor), atk2, 'melee',
+          { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
       },
     },
   }),

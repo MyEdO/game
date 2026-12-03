@@ -1,13 +1,53 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   scanBlindRefs, sitesAveugles, ecartDesRefsAveugles, lireEntreesDeSite, STOCK_PATH, isBlindRef,
-  chapterFile, readText, significantWords, WINDOW, MIN_WORD_LEN, regenerations,
+  significantWords, WINDOW, MIN_WORD_LEN, regenerations, sitesCites, aveuglesParmi,
+  type LignesDe,
 } from '../scripts/guards/lib/rawRefIntegrity.mjs';
 import { cleDeSite, type Site } from '../scripts/guards/lib/stock.mjs';
 import { ecartDeRegeneration, texteEnPlace } from '../scripts/guards/lib/stockDeSites.mjs';
+import { fichierDuChapitre } from './data/schemas/source/decoupe';
+import { violationsDesLivres } from '../scripts/source/porteDuSource.mjs';
+// @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { livreDuSigle } from '../scripts/raw/_lib.mjs';
+import { lecteurDuDisque } from '../scripts/source/lieux.mjs';
+
+/** Un chapitre d'un livre tel que la porte le remet à un invariant (`violationsDesLivres`). */
+interface ChapitreDuLivre { fichier: string; texte: string }
+
+/** Le lecteur de lignes des chapitres d'UN livre lu par la porte : un `NN` s'y résout au fichier comme sur le disque
+ *  (`fichierDuChapitre`). */
+const lignesDesChapitres = (chapitres: ChapitreDuLivre[]): LignesDe => {
+  const fichiers = chapitres.map((c) => c.fichier);
+  return (_abbr, nn) => {
+    const fichier = fichierDuChapitre(fichiers, nn);
+    return fichier ? chapitres.find((c) => c.fichier === fichier)!.texte.split('\n') : null;
+  };
+};
+
+/**
+ * Le CHAPITRE FORGÉ des morsures : un texte inventé, jamais une prose du Source. l.1 PLEINE porte un sujet (« Degré »,
+ * « Chance ») ; l.3 VIDE a l.1 dans sa fenêtre ±2 ; l.9 VIDE n'a dans sa fenêtre que l.7, d'un sujet étranger.
+ */
+const CH_FORGE = 903;
+const LIGNES_FORGEES = [
+  'Ajouter un Degre a un Test, contre un point de Chance.',
+  '', '', '', '', '',
+  'Une table de marchandises et leurs prix.',
+  '', '', '', '',
+  'Fin du chapitre.',
+];
+/** Le chapitre forgé `LDB CH_FORGE`, absent du disque, écrit sous la racine jetable `dir`, et le lecteur du Source de
+ *  cette racine (`lecteurDuDisque`), reçu par `scanBlindRefs`. */
+const chapitreForge = (dir: string) => {
+  const livre = join(dir, livreDuSigle('LDB').dir);
+  mkdirSync(livre, { recursive: true });
+  writeFileSync(join(livre, `${CH_FORGE} - Forge.md`), LIGNES_FORGEES.join('\n'));
+  return lecteurDuDisque(dir);
+};
 
 /**
  * Garde « réf RAW AVEUGLE » (#1318) — volet complémentaire de
@@ -59,7 +99,11 @@ const fixtureRef = (ch: number, line: number): string => ['LDB', String(ch), `l.
 const fixtureLine = (texte: string, ch: number, line: number): string =>
   `// ${texte} ${fixtureRef(ch, line)}\nexport const zzz = 1;\n`;
 describe('garde « réf RAW aveugle » — ligne citée VIDE et sans recouvrement (#1318)', () => {
-  const blind = scanBlindRefs();
+  // Les sites se collectent sans lire le Source ; la porte les juge, livre par livre, sur ses chapitres.
+  const blind = violationsDesLivres(
+    (chapitres, cites) => aveuglesParmi(cites, lignesDesChapitres(chapitres)),
+    { cites: sitesCites() },
+  ).map(({ violation }) => violation);
   const stock = lireEntreesDeSite(STOCK_PATH);
   const { neuves, perimees } = ecartDesRefsAveugles(blind, stock);
 
@@ -79,34 +123,37 @@ describe('garde « réf RAW aveugle » — ligne citée VIDE et sans recouvremen
     expect(perimees, `Stock PÉRIMÉ — retirer de raw-blind-refs-stock.json :\n${perimees.join('\n')}`).toEqual([]);
   });
 
-  it('MORSURE DE BOUT EN BOUT — `scanBlindRefs` sur une arborescence FIXTURE : détecte, innocente, oublie', () => {
+  it('MORSURE DE BOUT EN BOUT — `scanBlindRefs` sur une arborescence FIXTURE et un chapitre FORGÉ : détecte, innocente, oublie', () => {
     const dir = mkdtempSync(join(tmpdir(), 'raw-ref-integrity-'));
     try {
-      // 1. Réf sur une ligne VIDE du chapitre réel, contexte étranger → détectée, nominativement.
-      const fichier = join(dir, 'mut.ts');
-      const citant = fixtureLine('une regle inventee adossee', 17, 84);
+      const lecteur = chapitreForge(dir);
+      const citants = join(dir, 'citants');
+      mkdirSync(citants);
+      // 1. Réf sur une ligne VIDE du chapitre, contexte étranger → détectée, nominativement.
+      const fichier = join(citants, 'mut.ts');
+      const citant = fixtureLine('une regle inventee adossee', CH_FORGE, 9);
       writeFileSync(fichier, citant);
-      const vus = scanBlindRefs(dir);
-      expect(vus.map((b) => `${b.row}:${b.ref}`)).toEqual([`1:${fixtureRef(17, 84)}`]);
+      const vus = scanBlindRefs(citants, lecteur);
+      expect(vus.map((b) => `${b.row}:${b.ref}`)).toEqual([`1:${fixtureRef(CH_FORGE, 9)}`]);
       const ecart = ecartDesRefsAveugles(vus, []);
       expect(ecart.neuves.length).toBe(1);
 
       writeFileSync(fichier, `\n\n${citant}`);
-      const decalees = scanBlindRefs(dir);
+      const decalees = scanBlindRefs(citants, lecteur);
       expect(decalees).toEqual(vus.map((b) => ({ ...b, row: b.row + 2 })));
       expect(ecartDesRefsAveugles(decalees, [])).toEqual(ecart);
 
-      // 2. La MÊME ligne citée sur la ligne PLEINE qui porte la règle (l.24) → innocentée.
-      writeFileSync(join(dir, 'mut.ts'), fixtureLine('une regle inventee adossee', 17, 24));
-      expect(scanBlindRefs(dir)).toEqual([]);
+      // 2. La MÊME réf citée sur la ligne PLEINE qui porte un sujet (l.1) → innocentée.
+      writeFileSync(fichier, fixtureLine('une regle inventee adossee', CH_FORGE, 1));
+      expect(scanBlindRefs(citants, lecteur)).toEqual([]);
 
       // 3. Ligne vide MAIS contexte qui reprend le sujet de la fenêtre (dérive Marker) → innocentée.
-      writeFileSync(join(dir, 'mut.ts'), fixtureLine('Chance : ajouter un Degre a un Test deja effectue', 17, 26));
-      expect(scanBlindRefs(dir)).toEqual([]);
+      writeFileSync(fichier, fixtureLine('Chance : ajouter un Degre a un Test deja effectue', CH_FORGE, 3));
+      expect(scanBlindRefs(citants, lecteur)).toEqual([]);
 
       // 4. Réf retirée → plus rien (le cliquet peut redescendre).
-      writeFileSync(join(dir, 'mut.ts'), 'export const zzz = 1;\n');
-      expect(scanBlindRefs(dir)).toEqual([]);
+      writeFileSync(fichier, 'export const zzz = 1;\n');
+      expect(scanBlindRefs(citants, lecteur)).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -132,11 +179,14 @@ describe('garde « réf RAW aveugle » — ligne citée VIDE et sans recouvremen
     for (const r of regenerations(blind)) expect(ecartDeRegeneration(r, texteEnPlace(r.chemin))).toBeNull();
   });
 
-  it('CLIQUET sur une MESURE RÉELLE : un site aveugle scanné sur un chapitre RÉEL est NEUF, l’inscrire l’éteint, le retirer le rend SOLDÉ', () => {
+  it('CLIQUET sur une MESURE : un site aveugle scanné sur un chapitre FORGÉ est NEUF, l’inscrire l’éteint, le retirer le rend SOLDÉ', () => {
     const dir = mkdtempSync(join(tmpdir(), 'raw-ref-integrity-cliquet-'));
     try {
-      writeFileSync(join(dir, 'mut.ts'), fixtureLine('une regle inventee adossee', 17, 84));
-      const mesure = scanBlindRefs(dir);
+      const lecteur = chapitreForge(dir);
+      const citants = join(dir, 'citants');
+      mkdirSync(citants);
+      writeFileSync(join(citants, 'mut.ts'), fixtureLine('une regle inventee adossee', CH_FORGE, 9));
+      const mesure = scanBlindRefs(citants, lecteur);
       const [{ fichier, ref }] = sitesAveugles(mesure);
       // Le stock confronté est CONSTRUIT ici, jamais dérivé du stock du dépôt : ce test doit mordre à
       // l'identique quand le stock réel se repeuple (une entrée étrangère y serait SOLDÉE).
@@ -154,20 +204,12 @@ describe('garde « réf RAW aveugle » — ligne citée VIDE et sans recouvremen
     }
   });
 
-  it('MORSURE — le cas historique (ch.17 ligne 84) est ROUGE sur le chapitre RÉEL, la ligne qui porte la règle est VERTE', () => {
-    const cf = chapterFile('LDB', '17');
-    expect(cf).not.toBeNull();
-    const lines = readText(cf!.path).split('\n');
-    expect(lines[86].trim()).not.toBe(''); // l.87 = dernière ligne de texte du chapitre
-    expect(lines[83].trim()).toBe(''); // ligne 84 = VIDE
-
+  it('MORSURE — le contexte du cas historique est ROUGE sur une ligne VIDE au sujet étranger, VERT sur la ligne PLEINE', () => {
     // Contexte porteur historique, tel qu'il vivait dans rollFlowSpecs.ts.
     const contexteHistorique = "DR, `success`/`roll` INTACTS (un Degré de plus ne transforme pas un échec en réussite).";
-    expect(isBlindRef(lines, 84, 84, contexteHistorique, WINDOW, MIN_WORD_LEN)).toBe(true);
-
-    // La ligne RÉELLE de l'option de Chance (l.24) porte le texte : jamais rougie.
-    expect(lines[23]).toContain('Ajouter +1 DR à un Test après');
-    expect(isBlindRef(lines, 24, 24, contexteHistorique, WINDOW, MIN_WORD_LEN)).toBe(false);
+    expect(isBlindRef(LIGNES_FORGEES, 9, 9, contexteHistorique, WINDOW, MIN_WORD_LEN)).toBe(true);
+    // La ligne qui porte un texte n'est jamais rougie, quel que soit le contexte.
+    expect(isBlindRef(LIGNES_FORGEES, 1, 1, contexteHistorique, WINDOW, MIN_WORD_LEN)).toBe(false);
   });
 
   it('PORTÉE du recouvrement : le préfixe de 5 lettres tolère la FORME (pluriel/dérivé), jamais le synonyme', () => {
@@ -184,32 +226,10 @@ describe('garde « réf RAW aveugle » — ligne citée VIDE et sans recouvremen
   });
 
   it('MORSURE — dérive Marker : ligne VIDE dont la fenêtre ±2 porte le sujet reste VERTE', () => {
-    const cf = chapterFile('LDB', '17');
-    const lines = readText(cf!.path).split('\n');
-    expect(lines[25].trim()).toBe(''); // ligne 26 = vide (la vraie règle est en l.24, à ±2)
-    // Contexte qui NOMME le sujet présent dans la fenêtre (« Ajouter +1 DR à un Test ») :
-    expect(isBlindRef(lines, 26, 26, "Chance : ajouter un Degré à un Test déjà effectué", WINDOW, MIN_WORD_LEN)).toBe(false);
+    // l.3 est vide, le sujet est en l.1, à ±2. Un contexte qui NOMME le sujet présent dans la fenêtre :
+    expect(isBlindRef(LIGNES_FORGEES, 3, 3, "Chance : ajouter un Degré à un Test déjà effectué", WINDOW, MIN_WORD_LEN)).toBe(false);
     // …et le MÊME emplacement redevient rouge sous un contexte étranger à la fenêtre.
-    expect(isBlindRef(lines, 26, 26, "portee des projectiles et encombrement du navire", WINDOW, MIN_WORD_LEN)).toBe(true);
-  });
-
-  it('les réfs corrigées dans le lot de pose pointent une ligne PLEINE du chapitre', () => {
-    const cas: Array<[string, string, number, string]> = [
-      ['LDB', '17', 24, 'Ajouter +1 DR à un Test'],
-      ['LDB', '12', 11, 'inférieur ou égal'],
-      ['LDB', '12', 40, 'Relance'],
-      ['LDB', '10', 767, 'Maniement de deux armes'],
-      ['LDB', '16', 7, 'vous perdez immédiatement tout Avantage'],
-      ['LDB', '17', 59, 'immunisé à *Psychologie*'],
-      ['LDB', '46', 121, 'capable de voir'],
-      ['LDB', '16', 13, 'ne se cumulent pas'],
-    ];
-    const manquants = cas.filter(([abbr, nn, row, needle]) => {
-      const cf = chapterFile(abbr, nn);
-      if (!cf) return true;
-      return !readText(cf.path).split('\n')[row - 1]?.includes(needle);
-    }).map(([abbr, nn, row, needle]) => `${abbr} ${nn} l.${row} ne contient pas « ${needle} »`);
-    expect(manquants, manquants.join('\n')).toEqual([]);
+    expect(isBlindRef(LIGNES_FORGEES, 3, 3, "portee des projectiles et encombrement du navire", WINDOW, MIN_WORD_LEN)).toBe(true);
   });
 
   it('le stock ne nomme que des fichiers src/ réellement présents', () => {

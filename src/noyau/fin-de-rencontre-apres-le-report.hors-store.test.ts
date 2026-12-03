@@ -24,7 +24,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
-import { resetRule, setRule } from '../engine/policy';
+import { setRule, resetRule } from '../engine/policy';
 import { applyEffects } from './combatEffects';
 
 let banc: Banc;
@@ -272,8 +272,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
   });
 
   it('(V) le Sort du héros abat le dernier ennemi et met un allié à Destin hors de combat : la victoire attend « Meurs un autre jour », le groupe porte le Destin débité sans champ de rencontre', () => {
-    onTestFinished(() => resetRule('combat-aa-blessures'));
-    setRule('combat-aa-blessures', 'aa'); // AA 07 l.65
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); // AA 07 l.65
     const T2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'heros');
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} } } as never);

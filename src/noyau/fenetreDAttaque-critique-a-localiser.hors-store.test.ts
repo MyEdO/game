@@ -5,11 +5,10 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { createHero } from '../engine/character';
-import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -17,7 +16,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  setRule('combat-aa-blessures', 'aa');
+  banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
 });
 
 /** Le héros attaque une cible à `current` Blessures ; la graine fait rater, puis le résultat est choisi (21, sans double). */

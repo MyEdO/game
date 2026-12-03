@@ -2471,14 +2471,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       retenirSesCoups: attaque('withhold'),
       empoigner: attaque('grapple'),
       localisationDuCritique: (loc) => {
-        const pa = get().pendingAttack;
+        const s = get();
+        const pa = s.pendingAttack;
         // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
-        const battle = get().battle;
+        const battle = s.battle;
         const cible = pa ? inBattleId(battle, pa.targetId) : undefined;
         const attaquant = pa ? inBattleId(battle, pa.attackerId) : undefined;
         if (!battle || !pa || !pa.forcee || !pa.result || !cible || !attaquant) return;
         const victime = victimeDuCoup(battle, cible, pa);
-        if (!coupAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), attackWeaponOf(objetDuNarratif(get().campaignNarratif), get().scene, battle, attaquant, cible, pa), attaquant).compte.relance) return;
+        const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif), s.scene, battle, attaquant, cible, pa);
+        if (!coupAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), arme, attaquant, s.catalogue).compte.relance) return;
         set({ pendingAttack: { ...pa, result: { ...pa.result, critLocation: loc } } });
       },
     },
