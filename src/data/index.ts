@@ -43,7 +43,6 @@ import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
-import type { traitCapabilitiesSchema } from './schemas/defs/traits';
 import type { authoredStakeSchema } from './schemas/grammaire/mecanique';
 import { slugId } from './schemas/slug';
 import { emplacementsDesPieces } from '../engine/classementDeTrait';
@@ -657,11 +656,6 @@ export type DetailColorData = RangeeDe<typeof couleurDesYeux>;
 export type ManeuverDef = EntreeDe<typeof maneuversDef>;
 /** Portée/Souffle d'une manœuvre en mètres (`measureMeters`, `noyau/combatManeuvers`). */
 export type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
-/** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de
- *  résolution de combat, capacités de construction/déplacement/vision : NI un modificateur (`passive`)
- *  NI un effet déclenché (`effects`), mais une règle que le moteur INTERROGE. Édité au Codex. Le
- *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, pas d'ici. */
-export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 /** Trait de créature (LDB 85), son id fermé sur l'union générée (`Id<'trait'>`). */
 export type TraitData = EntreeDe<typeof traitsDef>;
 /** Atout/Défaut d'arme, d'armure ou d'objet. LDB 60 ; LDB 62-63 */
