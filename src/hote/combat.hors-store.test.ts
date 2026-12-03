@@ -3,12 +3,20 @@
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
 import { describe, expect, it } from 'vitest';
-import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
-import { ouvrirLeLancement } from './partie';
+import { areneDuCombat, jouerLeCombat, releveDesPas, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
+import { ouvrirLeLancement, type JeuOuvert } from './partie';
+import { catalogueDeLaPartie } from './contenu';
+import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
+import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from './jouerLeJeu';
+import { elementsDesZones, zonesDeLEtat } from './ecran.testkit';
+import { jouerUnReglage } from './reglages';
+import { reglerUnePreference } from './preferences';
+import { preferenceDef } from '../noyau/preferences';
+import type { Bouton } from './elements';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
-import type { Combatant, FlowDeScene } from '../noyau/index';
+import type { Combatant, FlowDeScene, ResultatDeLAppel } from '../noyau/index';
 
 /** Un brigand en statbloc d'auteur. */
 const BRIGAND: CustomStatblock = {
@@ -72,5 +80,67 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     expect(issue.issue, 'le combat ne va pas à son issue').not.toBe('impasse');
     expect(issue.pas.some((p) => p.coups.length > 0), 'les deux camps n’ont échangé aucun coup').toBe(true);
     expect(issue.groupe).toEqual([]);
+  });
+});
+
+
+/** Le jeu de deux héros sous lequel s'ouvre un scénario du catalogue commun. */
+const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } };
+const CATALOGUE = catalogueDeLaPartie([]);
+
+/** La partie de « La salle et le réduit » à la graine 1, en cadence `manuel`, telle que la tient un hôte sans stockage. */
+function salleEtReduitEnManuel(): PartieDeLHote & { lancement: ResultatDeLAppel } {
+  const ouverte = ouvrirLaPartie(CATALOGUE, JEU_A_DEUX, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine: 1, cadence: 'manuel' }), () => {});
+  return { ...ouverte, lignes: 0, jour: null };
+}
+
+/** Le jeu que le joueur presse à l'écran de `o` : le geste mis en avant de la fenêtre ouverte, sinon la fin du tour
+ *  de l'actif ; `null` sans l'un ni l'autre. */
+function jeuPresse(o: PartieDeLHote): Bouton['jeu'] | null {
+  const zones = zonesDeLEtat(o.partie.etat());
+  const elements = elementsDesZones(zones);
+  const valider = zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.focus && b.refus === null);
+  const fin = elements.find((b): b is Bouton => b.type === 'bouton' && b.id === 'fin-de-tour' && b.refus === null);
+  return (valider ?? fin)?.jeu ?? null;
+}
+
+describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () => {
+  it('le relevé des pas (`releveDesPas`) nourri des résultats de `jouerLeJeu` relève les pas de chaque geste', () => {
+    const o = salleEtReduitEnManuel();
+    try {
+      const { relever, pas } = releveDesPas(o);
+      jouerLeResultat(o, o.lancement, null).resultats.forEach(relever);
+      for (let n = 0; n < 40 && !o.partie.etat().battle?.over; n++) {
+        const jeu = jeuPresse(o);
+        if (!jeu) break;
+        jouerLeJeu(o, jeu, null).resultats.forEach(relever);
+      }
+      expect(pas.length, 'aucun pas relevé').toBeGreaterThan(1);
+      expect(pas.flatMap((p) => p.journal).length, 'aucune entrée de journal relevée').toBeGreaterThan(0);
+      expect(pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
+      expect(new Set(pas.map((p) => p.round)).size, 'les pas ne passent aucun round').toBeGreaterThan(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('basculer de manuel à auto au tour d’un héros (`jouerUnReglage`) : la reprise rendue, remise à l’hôte, mène la rencontre à son issue', () => {
+    const o = salleEtReduitEnManuel();
+    const cadence = preferenceDef('combat-cadence')!.get();
+    try {
+      jouerLeResultat(o, o.lancement, null);
+      const debut = jeuPresse(o);
+      expect(debut && 'type' in debut ? debut.type : null, 'la partie ne s’ouvre pas sur le début du round').toBe('fenetreValider');
+      jouerLeJeu(o, debut!, null);
+      const tour = o.partie.etat().battle!;
+      expect(o.partie.etat().party.some((h) => h.id === tour.order[tour.turn]), 'le tour n’est pas celui d’un héros').toBe(true);
+      const { reprise } = jouerUnReglage(null, {}, { type: 'preference', args: ['combat-cadence', 'auto'] }, o.partie);
+      expect(reprise, 'la bascule de cadence ne rend pas sa reprise').not.toBeNull();
+      jouerLeResultat(o, reprise!, null);
+      expect(o.partie.etat().battle?.over, 'la rencontre ne va pas à son issue').toBe('victoire');
+    } finally {
+      reglerUnePreference(null, 'combat-cadence', cadence);
+      o.partie.fermer();
+    }
   });
 });

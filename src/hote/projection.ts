@@ -1,7 +1,8 @@
 /**
  * LA PROJECTION DE L'ÉTAT D'UNE PARTIE (#2898, plan v3 « La forme » ; #2928 M-i), commune aux hôtes du noyau : ce
  * qu'une vue montre, lu champ par champ par les lecteurs de la surface du noyau (`../noyau/index`), chaque liste
- * tranchée aux bornes que l'hôte fixe (`BornesDeLaProjection`), et les cases atteignables au tour de l'actif. Aucune
+ * tranchée aux bornes que l'hôte fixe (`BornesDeLaProjection`), les cases atteignables au tour de l'actif, et ce que le
+ * clic du champ désigne (`Designation`). Aucune
  * règle ne se calcule ici : un champ est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance :
  * `scripts/docs/build-hote-texte.mjs`). Chaque champ est une donnée, que chaque hôte met en forme à sa façon.
  */
@@ -9,6 +10,8 @@ import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import {
   activeCombatant,
+  CLIC_DU_CHAMP,
+  enTeteDuPorteur,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
@@ -484,6 +487,52 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
 }
 
 export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
+
+/** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, la barre de l'actif ouverte ; hors combat, sans fenêtre
+ *  (`fenetreDuJeu`) ; `null` sinon. */
+export const champDuClic = (etat: EtatPourLaProjection, projection: Pick<Projection, 'combat' | 'exploration'>): typeof CLIC_DU_CHAMP | null =>
+  (projection.combat ? projection.combat.barre.forme === 'ouverte' : projection.exploration && !fenetreDuJeu(etat)) ? CLIC_DU_CHAMP : null;
+
+/** Par case et couche `"x,y,z"`, l'id de l'occupant que le clic du champ désigne : en combat, tout combattant posé, hors
+ *  de combat exclus (`horsCombat`), seuls ceux en vue pendant la désignation d'une personne (`personneChoisie`,
+ *  `combattantEnVue`) ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
+export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Projection, 'fenetre' | 'exploration'>): Record<string, string> {
+  if (!etat.battle) {
+    return Object.fromEntries((projection.exploration?.entites.liste ?? [])
+      .filter((e) => e.genre === 'personnage' && enTeteDuPorteur(etat, e.id))
+      .map((e) => [e.pos.join(','), e.id]));
+  }
+  const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
+  return Object.fromEntries(etat.battle.combatants.flatMap((c) => {
+    if (!c.pos || horsCombat(c) || (choixDunePersonne && !combattantEnVue(etat, c))) return [];
+    return [[`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`, c.id]];
+  }));
+}
+
+/** Par id, la case `[x, y, z]` de chaque cible de `combat` (ses `cibles`, la cible de son aperçu), lue à
+ *  `battle.combatants`. */
+export function casesDesCiblesDe(etat: Jeu, combat: Projection['combat']): Record<string, [number, number, number]> {
+  const vises = new Set([...(combat?.cibles.liste ?? []), combat?.apercu?.cible]);
+  return Object.fromEntries((etat.battle?.combatants ?? []).flatMap((c) => (c.pos && vises.has(c.id) ? [[c.id, [c.pos.x, c.pos.y, c.pos.z ?? 0]]] : [])));
+}
+
+/** Ce qu'un écran désigne au clic : le combat projeté, le verbe du clic du champ (`champDuClic`) et les occupants par
+ *  case (`occupantsEnVue`). */
+export interface Designation {
+  projection: Pick<Projection, 'combat'>;
+  champ: typeof CLIC_DU_CHAMP | null;
+  occupants: Record<string, string>;
+}
+
+/** En combat, le clic du champ sur le combattant `id`, comme Godot le joue (`combat.gd`) : le verbe de `champ`, la case
+ *  où `occupants` le tient, puis l'id ; `null` hors combat, sans champ cliquable ou sans case du combattant. */
+export function clicDuCombattant({ projection, champ, occupants }: Designation, id: string): { type: typeof CLIC_DU_CHAMP; args: [Pt, string] } | null {
+  if (!projection.combat || !champ) return null;
+  const cle = Object.keys(occupants).find((k) => occupants[k] === id);
+  if (!cle) return null;
+  const [x, y, z] = cle.split(',').map(Number);
+  return { type: champ, args: [z ? { x, y, z } : { x, y }, id] };
+}
 
 /**
  * @contrat Vue

@@ -7,7 +7,8 @@ import { describe, it, expect } from 'vitest';
 import { drainer, gestesDessines, table, type Reponse, enFocus } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Bouton, Choix } from '../../../src/hote/elements';
-import { clicDuCombattant, type Suite } from './pont';
+import { type Suite } from './pont';
+import { clicDuCombattant } from '../../../src/hote/projection';
 
 const { appel } = table();
 

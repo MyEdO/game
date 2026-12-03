@@ -652,8 +652,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             bibliothèque sous la composition d'un jeu (règles et modifications), le catalogue que
                             l'hôte remet à la partie),
                             `reglages.ts` (les préférences et les règles maison en zones `reglages.*`, chaque entrée
-                            rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une et
-                            la persiste), `accueil.ts` (les entrées de l'hôte avant toute partie, zone
+                            rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une,
+                            la persiste et rend la reprise de la cadence, que l'hôte remet à son `apresLAppel`),
+                            `accueil.ts` (les entrées de l'hôte avant toute partie, zone
                             `accueil.gestes`), `salon.ts` (`zonesDuSalon` : le salon de la coop en zones `salon.*`,
                             pur de l'état, de l'ouverture que l'hôte tient et du réseau ; les attributions de siège
                             sont les offres du noyau, `siegesOfferts` ; et `lireUnGesteDuSalon`, le geste de salon
