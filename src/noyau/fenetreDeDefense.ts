@@ -20,6 +20,7 @@ import type { RollLineParts } from './ligneDeJet';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { isUnarmed } from '../engine/items';
+import { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 import { refLabel } from '../data';
 import { t } from '../i18n';
 import { libelleDuReglage } from './libelles';
@@ -75,19 +76,19 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const attaquant: Combatant | undefined = porteurParId(s, pd.attackerId);
   const defenseur: Combatant | undefined = porteurParId(s, pd.defenderId);
   if (!attaquant || !defenseur) return null;
+  const cat = catalogueDu(s);
   const jete = !!pd.result;
   // LDB 09 l.207, l.287
-  const substitut = pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense') : null;
-  const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }) } : null;
+  const substitut = pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
+  const social = substitut ? { skillId: substitut.skillId, libelle: refLabelSousCatalogue('skills', { id: substitut.skillId }, undefined, cat) } : null;
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd);
   const ouvert = (m: 'parade' | 'esquive') => !pd.modes || pd.modes.includes(m);
   const dodgeMods = defenseDodgeMods(s, defenseur);
-  const cat = catalogueDu(s);
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, dodgeMods,
-    socialBase: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId })?.base,
+    socialBase: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId }, cat)?.base,
   }, cat);
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: ligneDu(m).target })),

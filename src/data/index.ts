@@ -100,6 +100,8 @@ import {
   type AdvancementRef,
   type PorteurDeSexe,
   type TestDeclare,
+  groupLabel as groupLabelSousCatalogue,
+  groupesLabel as groupesLabelSousCatalogue,
 } from './schemas/catalogue/libelles';
 import {
   choixDeLaFeuilleDId as choixDeLaFeuilleDIdSousCatalogue,
@@ -1420,11 +1422,11 @@ export function findGroupById(id: string | null | undefined): GroupData | undefi
 }
 /** Libellé d'affichage d'un Groupe d'appartenance par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
 export function groupLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? groupeParId(id)?.label : '', id ?? '');
+  return groupLabelSousCatalogue(id, catalogueDuProcessus());
 }
 /** Libellés d'une liste de Groupes, joints comme le Test les décrit (`FlowTest.vsGroups`). */
 export function groupesLabel(ids: readonly string[]): PlayerText {
-  return dataLabel(ids.map(groupLabel).join('/'));
+  return groupesLabelSousCatalogue(ids, catalogueDuProcessus());
 }
 /** Type de Souffle — argument du Trait Souffle et règle du Type, composée par `souffleDuType`
  *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 13 l.237 */

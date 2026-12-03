@@ -38,6 +38,16 @@ export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>, cat: Catal
   return t('ref.sourcePage', { livre: dataLabel(entreeDe('books', ref.book, cat)?.label, ref.book), page: ref.page });
 }
 
+/** Libellé d’un Groupe d’appartenance et repli sur son id. */
+export function groupLabel(id: string | null | undefined, cat: Catalogue): PlayerText {
+  return dataLabel(id ? entreeDe('groups', id, cat)?.label : '', id ?? '');
+}
+
+/** Libellés des Groupes que vise le Test. */
+export function groupesLabel(ids: readonly string[], cat: Catalogue): PlayerText {
+  return dataLabel(ids.map((id) => groupLabel(id, cat)).join('/'));
+}
+
 const etatsParLivre = memoParIdentite((cat: Catalogue) => {
   const index = new Map<string, Set<string>>();
   for (const { id, source } of collectionDuCatalogue('etats', cat)) {

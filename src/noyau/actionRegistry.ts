@@ -91,7 +91,7 @@ export interface ActionGate {
 
 /** Contexte d'évaluation — PUR : l'acteur et son combat suffisent aux prédicats de règle. Les rares
  *  gates de TABLE (coop) lisent `netMode`, jamais le store entier. */
-export interface ActionCtx {
+export interface ActionCtx extends Partial<CatalogueDeLaPartie> {
   active: Combatant;
   battle: BattleState;
   scene: Scene | null;
@@ -247,8 +247,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  case reste dessinée : la faire disparaître privait le joueur de la raison. La méthode visée vient
    *  des ARGS de la case — les mêmes que le verbe `gagnerLAvantage` reçoit. */
   'avantage-sous-plafond': (ctx) =>
-    et(ACTION_GATES['action-libre-hors-frenesie'], ({ active, args }) => {
-      const methode = combatAdvantageSkills(active).find((s) => s.skillId === args?.skillId);
+    et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
+      const { active, args } = contexte;
+      const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
       return methode && active.advantage >= methode.cap
         ? no(t('agate.advantageCapped', { n: methode.cap }))
         : ok;
@@ -423,8 +424,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   /** Méthodes d'Avantage POSSÉDÉES (dédupliquées par Compétence : un Savoir groupé = une case). Le
    *  PLAFOND ne filtre plus ici : il est le verdict d'offre `avantage-sous-plafond`, qui laisse la case
    *  dessinée fermée avec sa raison — une seule source, jamais un filtre muet doublé d'un gate. */
-  'competences-avantage': ({ active }) =>
-    [...new Map(combatAdvantageSkills(active).map((s) => [s.skillId, s])).values()],
+  'competences-avantage': ({ active, state }) =>
+    [...new Map(combatAdvantageSkills(active, catalogueDu(state)).map((s) => [s.skillId, s])).values()],
   /** Attaques de TRAIT qui ARMENT le clic, une cible ou un point à désigner (`attaque-trait`), et attaques IMMÉDIATES,
    *  sans cible (`attaque-zone`) : le tri se lit à la forme de ciblage de leur manœuvre (`attaqueImmediate`). L'attaque
    *  d'ARME est le geste du conduit (`attaque`), jamais une case de la grille. */
@@ -870,11 +871,11 @@ function gesteSurLActif(etat: Jeu, active: Combatant | undefined, def: ActionDef
  * celui de ses gates, sur le combat en cours ; le verbe qu'elle déclare juge ensuite, avec sa route. Une offre de la barre
  * se juge par le geste qui la joue (`refusDuGeste`).
  */
-export function refusDeLOffreHorsDuTour(s: Jeu, actionId: string): string | null {
+export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): string | null {
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
   if (!b || !active) return t('barre.personneNAgit');
-  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime });
+  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue });
   return gate.ok ? null : garanti(gate.reason, actionId, 'raison du refus de l’offre');
 }
 
@@ -951,12 +952,12 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
  * La première entrée qui passe admet le geste ; sinon la raison est celle de la première entrée pertinente que ses gates
  * refusent, à défaut celle de sa désignation.
  */
-export function refusDuGeste(s: Jeu, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: string } {
+export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: string } {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return { refus: barre.raison };
   if (!estVerbeDeLaBarre(g.verbe)) return { refus: t('offre.sansEntree') };
   const lecture: LectureDuVerbe = ARGUMENTS_DE_LA_BARRE[g.verbe];
-  const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s };
+  const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: s.catalogue };
   const defs = ACTIONS.filter((def) => def.run === g.verbe && entreeDesignee(lecture, def, g.args));
   if (!defs.length) return { refus: t('offre.sansEntree') };
   const pertinentes = defs.filter((def) => pertinente(def, base));
@@ -1062,7 +1063,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   const interlude = currentInterludeAction(() => etat);
   const offre = (def: ActionDef, args: ContexteDOffre, p?: ActionPorteur): Offre => ({
     actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label } : {}),
-    icon: def.icon, cost: actionCostLabel(def), args, gate: actionGate(def.id, { ...ctx, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
+    icon: def.icon, cost: actionCostLabel(def), args, gate: actionGate(def.id, { ...ctx, args, catalogue: ctx.state.catalogue }), geste: gesteSurLActif(etat, ctx.active, def, args),
   });
   return ACTIONS.flatMap((def): Offre[] => {
     if (def.surface === 'interlude' && def !== interlude) return [];
