@@ -41,17 +41,6 @@ function enceinte(P: Iso, a: number, h: number, dedans: string, tour: (u: number
     + baieGauche(P, a + 0.6, -1.1, 1.1, 0, h * 0.85) + tour(a, a);
 }
 
-/** Un socle rocheux sous une emprise carrée de demi-côté `a` centrée en `(x, y)`, à `k` unités par unité de sol,
- *  qui descend jusqu'à `bas`. */
-function socle(x: number, y: number, k: number, a: number, bas: number): string {
-  const P = iso(x, y, k), g = x - 2 * a * k, d = x + 2 * a * k, devant = y + a * k;
-  return ombre(x + 4, bas - 3, 2.3 * a * k, 7)
-    + p(poly(P(-a, a), P(a, a), pt(x + 3, bas), pt(x - a * k, bas + 1), pt(g + 5, bas - 5), pt(g - 2, y + 8)), 'roche', W)
-    + p(poly(P(a, a), P(a, -a), pt(d + 2, y + 9), pt(d - 6, bas - 5), pt(x + a * k, bas), pt(x + 3, bas)), 'roche-sombre', W)
-    + p(poly(P(-a, -a), P(a, -a), P(a, a), P(-a, a)), 'roche-clair', W)
-    + ligne(`M${pt(x - a * k, devant - 2)}l3 9M${pt(x + a * k * 0.9, devant)}l-3 8`, 'encre', W * 0.7, 0.5);
-}
-
 /** Un fanion rouge au bout de sa hampe haute de `h`, plantée en `(x, y)`. */
 const fanion = (x: number, y: number, h: number) => ligne(`M${pt(x, y)}v${n(-h)}`, 'encre', W * 1.1)
   + p(poly(pt(x, y - h), pt(x + h * 0.75, y - h * 0.78), pt(x, y - h * 0.5)), 'toit-clair', W * 0.8);
@@ -221,18 +210,18 @@ export const motifs: FamilleDeMotifs = [
     nature: 'symbole',
     label: 'Château',
     variantes: variantes(405, 1, () => {
-      const [x, y, k] = [50, 58, 2.4], P = iso(x, y, k);
+      const [x, y, k] = [50, 70, 2.4], P = iso(x, y, k);
       const donjon = tourCarree(P, -1.4, -1.4, 2.9, 12.5, W) + fanion(x, y - 1.4 * k - 13.4 * k, 9);
-      return socle(x, y, k, 8, 96) + enceinte(P, 6.6, 4.4, donjon, (u, v) => tourCarree(P, u, v, 1.75, 8, W, PIERRE, ARDOISE, 4.6));
+      return enceinte(P, 6.6, 4.4, donjon, (u, v) => tourCarree(P, u, v, 1.75, 8, W, PIERRE, ARDOISE, 4.6));
     }),
   },
   {
     id: 'lieu/tour',
     nature: 'symbole',
     label: 'Tour',
-    variantes: variantes(406, 1, () => rocher(50, 84, 1.75, W) + ombre(60, 64, 16, 4.5)
-      + tourRonde(47, 62, 9.5, 36, W, PIERRE, ARDOISE, 20)
-      + p('M44 66.2v-6.4a3 3 0 0 1 6 0v6.4Z', 'encre') + p('M42.2 40h2v6.4h-2ZM49.6 49h2v6.4h-2Z', 'encre') + fanion(47, 6.4, 5.6)),
+    variantes: variantes(406, 1, () => ombre(60, 76, 16, 4.5)
+      + tourRonde(47, 74, 9.5, 36, W, PIERRE, ARDOISE, 20)
+      + p('M44 78.2v-6.4a3 3 0 0 1 6 0v6.4Z', 'encre') + p('M42.2 52h2v6.4h-2ZM49.6 61h2v6.4h-2Z', 'encre') + fanion(47, 18.4, 5.6)),
   },
   {
     id: 'lieu/monastere',

@@ -15,11 +15,15 @@ export const motifs: FamilleDeMotifs = [
     nature: 'seme',
     label: 'Montagne',
     variantes: variantes(201, 4, (r) => { const h = 62 + r() * 24; return pic(50, 92, 36 + r() * 9, h, 2.6, r, h > 70); }),
+    taille: 0.7,
+    fond: 'fill="var(--carte-roche)" fill-opacity="0.7"',
   },
   {
     id: 'relief/colline',
     nature: 'seme',
     label: 'Colline',
     variantes: variantes(211, 4, colline),
+    taille: 0.5,
+    fond: 'fill="var(--carte-herbe-sombre)" fill-opacity="0.6"',
   },
 ];

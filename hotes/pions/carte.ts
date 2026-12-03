@@ -2,9 +2,9 @@
  * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
  * `src/hote/projection.ts`) dessiné en `<svg>` à l'un de ses niveaux de zoom, cadré sur une fenêtre de son emprise :
  * chaque lieu du plan à sa position, son nom au coin que le plan pose, montré à partir de son niveau d'apparition et
- * suivi de ses lignes, chaque route en segment d'un lieu à l'autre, sur le décor du plan (`DecorDuPlan`) : ses aplats et
- * ses tracés tels que le noyau les compose, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite son
- * dessin, que le projet donne (`MotifsDuProjet`), posé une fois. Un nom en cartouche s'écrit sur le ruban que le plan
+ * suivi de ses lignes, chaque route en segment d'un lieu à l'autre, sur le décor du plan (`DecorDuPlan`) : ses fragments
+ * tels que le noyau les compose, son sol d'abord, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite
+ * son dessin, que le projet donne (`MotifsDuProjet`), posé une fois. Un nom en cartouche s'écrit sur le ruban que le plan
  * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652
  */
