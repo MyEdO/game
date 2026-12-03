@@ -12,7 +12,7 @@ import { cat, choisir, ecrite, montreLaFiche, page, POS, presser } from './page.
 /** Le personnage `id` au statbloc `statblock`, nommé de son libellé. */
 const auStatbloc = (statblock: Statbloc, id = 'pnj-0'): SceneEntity => ({ id, kind: 'personnage', pos: POS, statblock, label: statblock.label });
 /** Le statbloc copié du profil `profil`. */
-const copie = (profil: string): Statbloc => statblockDeLaCreature(entreeDe('creatures', profil, cat)!);
+const copie = (profil: string): Statbloc => statblockDeLaCreature(entreeDe('creatures', profil, cat)!, 'pnj-0');
 /** Les profils dont le statbloc copié est un personnage sans faute. */
 const profils = profilsDuBestiaire().filter((p) => !fautesDeLEntite(auStatbloc(copie(p.id)), cat).length);
 /** Un profil sans faute dont le statbloc a des Compétences et un Trait Arme chiffré sans argument. */

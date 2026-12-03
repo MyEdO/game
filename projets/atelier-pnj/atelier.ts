@@ -7,7 +7,6 @@ import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   CHAR_KEYS,
-  bonusDe,
   careersForSpecies,
   categoryByKey,
   emptyNarratif,
@@ -23,6 +22,7 @@ import {
   newDraft,
   sortsImprimes,
   statblockDeLaCreature,
+  talentMaxById,
   withCareer,
   withSpecies,
   type CharKey,
@@ -218,7 +218,7 @@ export const caracteristiqueDeLaCompetence = (id: string): CharKey => entreeDe('
 /** `ent` en statbloc copié du profil `profil` du bestiaire (`statblockDeLaCreature`), ses options gardées, son
  *  `label` posé : le sien, sinon celui du profil. */
 export function auStatblocDuProfil(ent: SceneEntity, profil: string): SceneEntity {
-  const statblock = statblockDeLaCreature(entreeDe('creatures', profil, CATALOGUE)!);
+  const statblock = statblockDeLaCreature(entreeDe('creatures', profil, CATALOGUE)!, ent.id);
   return { ...sansCorps(ent), statblock, label: ent.label ?? statblock.label };
 }
 
@@ -282,13 +282,10 @@ function auTrait(sb: Statbloc, id: string, plus: number | undefined, poser: bool
   return { ...sb, traits };
 }
 
-/** Le Maxi du Talent `id` pour le personnage `ent` : son nombre, ou le Bonus de la Caractéristique qu'il nomme. */
+/** Le Maxi du Talent `id` pour le personnage `ent` (`talentMaxById`), `undefined` s'il n'en a pas. */
 function maxiDuTalent(ent: SceneEntity, id: string): number | undefined {
-  const max = entreeDe('talents', id, CATALOGUE)?.max;
-  if (typeof max === 'number') return max;
-  if (!max || typeof max !== 'object') return undefined;
   const c = ficheEditee(ent, NARRATIF, CATALOGUE);
-  return c ? bonusDe(c, max.bonusOf, undefined, CATALOGUE) : undefined;
+  return (c && talentMaxById(c, id, undefined, CATALOGUE)) ?? undefined;
 }
 
 /** Les aides de création, par sorte. */
