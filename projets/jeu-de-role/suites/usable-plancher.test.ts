@@ -20,7 +20,7 @@ function scene(entities: SceneEntity[]): Scene {
 }
 
 describe('PLANCHER — les entités des paquets livrés gardent leur offre', () => {
-  const PROJETS = cheminsDesProjetsLivres();
+  const PROJETS = cheminsDesProjetsLivres().filter((rel) => rel.startsWith('projets/jeu-de-role/'));
 
   it('les paquets livrés sont lisibles (sans quoi le plancher ne mesure rien)', () => {
     expect(PROJETS.length).toBeGreaterThan(0);

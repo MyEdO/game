@@ -1,11 +1,10 @@
 /** Le point d'entrée du projet chroniques : sa partie du noyau, dont la sauvegarde (`SaveGame`) est le seul état durable,
- *  ouverte sur la carte du Reikland (`reikland`), et sa projection ; la façade du noyau de sa page (`construire.mjs`). */
+ *  ouverte sur la carte du Reikland de son paquet (`chroniques-projet.json`), et sa projection ; la façade du noyau de sa page (`construire.mjs`). */
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
-import { composerLeJeu } from '../../src/hote/catalogue';
 import { intentionDuGeste } from '../../src/hote/geste';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from '../../src/hote/projection';
-import { emptyNarratif, gesteDeLaisserPasserLeTemps, snapshotSave, type ResultatDeLAppel, type SaveGame } from '../../src/noyau';
-import { reikland } from './reikland';
+import { campagneDuPaquet, gesteDeLaisserPasserLeTemps, paquetDuJeu, snapshotSave, type ResultatDeLAppel, type SaveGame } from '../../src/noyau';
+import chroniquesProjet from './chroniques-projet.json';
 
 export { jourImperial } from '../../src/noyau';
 
@@ -13,13 +12,15 @@ export { jourImperial } from '../../src/noyau';
 const JEU: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, composition: { regles: {} } };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
+/** Le paquet du projet, la carte du Reikland et la scène de rencontre de chacun de ses lieux. MyEdO/game#5631 */
+const CHRONIQUES = campagneDuPaquet(chroniquesProjet, 'chroniques-projet.json');
 
 /** Une partie neuve aux dés de la graine `graine`, sur la carte du Reikland et ses scènes, ouverte à l'écran de campagne,
  *  où le temps passe (`laisserPasserLeTemps`) sans que le groupe soit en scène. */
 export function ouvrir(graine: number): PartieAuGroupe {
-  const { carte, scenes } = reikland(composerLeJeu(JEU.composition));
-  const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: null };
-  return ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance, 0, { campaignDoc, worldMap: carte, screen: 'campaign' });
+  const { id, scenes, worldMap, narratif } = paquetDuJeu(CHRONIQUES);
+  const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
+  return ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance, 0, { campaignDoc, worldMap, screen: 'campaign' });
 }
 
 /** La sauvegarde de la partie `o`, datée de `date`. */
