@@ -25,6 +25,7 @@ import {
   opsSurUnMembre,
   prixDAchat,
   refusDuMontant,
+  fromBrass,
   toBrass,
   unitesDeLObjet,
   unitesDuTrapping,
@@ -388,6 +389,14 @@ export function refusDeLObjet(e: PartieDuRoguelite, h: Heros, id: string): strin
     case 'munition': return (h.c.items ?? []).some((i) => i.trappingId && MUNITIONS[i.trappingId] === objet.id) ? null : 'Aucune de ses armes ne la tire.';
     case 'remede': return provisionsEnVente(e).some((a) => a.id === objet.id) ? null : 'L’hospice n’en vend pas encore.';
   }
+}
+
+/** Le prix de l'objet du catalogue `id` que le hameau remet au héros (`objetDuHameau`), celui de son échoppe
+ *  (`prixAuHameau`), la munition jointe sans prix (`munir`), et pourquoi le héros ne le paierait pas (`refusDAchat`). */
+export function devisDeLObjet(e: PartieDuRoguelite, h: Heros, id: string): { prix: Money; refus: string | null } {
+  const objet = objetDuHameau(id)!;
+  const prix = objet.genre === 'munition' ? fromBrass(0) : prixAuHameau(objet.id);
+  return { prix, refus: refusDAchat(e, h, prix) };
 }
 
 /** Achète au héros `heroId` l'objet du catalogue `id` traduit (`objetDuHameau`), s'il le lui remet (`refusDeLObjet`) :

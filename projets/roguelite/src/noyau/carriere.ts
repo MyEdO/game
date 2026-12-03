@@ -53,6 +53,7 @@ import { articleDuCatalogue, maniement } from './equipement';
 
 export {
   equipementManquant,
+  objetsManquants,
   offreDAchat,
   PAS,
   planDuNiveau,

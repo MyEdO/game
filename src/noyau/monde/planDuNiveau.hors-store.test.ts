@@ -224,6 +224,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
 
   const objets = (c: Combatant, id: string) => (c.items ?? []).filter((i) => i.trappingId === id);
   const ids = (refs: readonly { ref: { id: string } }[]) => refs.map((o) => o.ref.id);
+  const trappings = (c: Combatant) => (c.items ?? []).map((i) => i.trappingId).sort();
 
   it('porterAuNiveau 2 donne l’arme du niveau 2 et porte la seule armure attendue ; un second appel ne donne rien', () => {
     brancher({ 1: [{ id: 'plastron-de-cuir' }], 2: [{ id: 'plastron' }, { id: 'hallebarde' }] });
@@ -231,9 +232,8 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(ids(equipementManquant({ ...c, careerLevel: 2 }))).toEqual(['plastron', 'hallebarde']);
     expect(ids(equipementManquant(c))).toEqual(['plastron-de-cuir']);
     const porte = porterAuNiveau(c, 2, IDS);
-    expect(objets(porte, 'hallebarde')).toHaveLength(1);
+    expect(trappings(porte)).toEqual([...trappings(c), 'hallebarde', 'plastron'].sort());
     expect(objets(porte, 'plastron').map((i) => i.equipped)).toEqual([true]);
-    expect(objets(porte, 'plastron-de-cuir').map((i) => i.equipped)).toEqual([false]);
     expect(equipementManquant(porte)).toEqual([]);
     expect(porterAuNiveau(porte, 2, IDS).items).toEqual(porte.items);
   });
@@ -368,7 +368,6 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
   });
 
   const brouillonDuChasseur = () => fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure: '4e' }, 'humains-reiklander'), 'chasseur'), 'presentation');
-  const trappings = (c: Combatant) => (c.items ?? []).map((i) => i.trappingId).sort();
 
   it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 05 l.572 ; CRB 018 l.77)', () => {
     brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron' }] });
@@ -377,21 +376,20 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(ids(equipementManquant(hero))).toEqual(['hallebarde', 'plastron']);
   });
 
-  it('engagée au niveau 2, une recrue dont la dotation d’initialisation est aussi au plan reçoit le reste du plan, sans l’objet en double', () => {
-    brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron' }] });
+  it('engagée au niveau 2, une recrue dont la dotation d’initialisation est aussi au plan reçoit l’équipement que le plan attend au niveau 2, sans l’objet en double', () => {
+    brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron-de-cuir' }], 2: [{ id: 'plastron' }] });
     const hero = herosDeLEngagement({ brouillon: brouillonDuChasseur(), niveau: 2, initialisation: { designations: [], dotations: [{ ref: { id: 'hallebarde' } }] } }, fabriqueLocale('e'), makeRNG(1));
     expect(hero.careerLevel).toBe(2);
-    expect(objets(hero, 'hallebarde')).toHaveLength(1);
-    expect(objets(hero, 'plastron')).toHaveLength(1);
+    expect(trappings(hero)).toEqual([...trappings(buildHero(brouillonDuChasseur(), fabriqueLocale('b'))), 'hallebarde', 'plastron'].sort());
   });
 
   it('en 5e, l’objet du plan qui couvre une dotation du niveau suivant coche sa case au niveau où il est remis (CRB 018 l.25 ; CRB 048 l.45)', () => {
-    brancher({ 1: [{ id: 'arc' }] });
+    brancher({ 2: [{ id: 'tente' }] });
     const c = chasseur('5e');
     const porte = porterAuNiveau(c, 2, IDS);
     expect(porte.careerLevel).toBe(2);
     expect(porte.xp).toBe(c.xp);
-    expect(porte.casesDeCarriere?.[porte.career ?? '']?.[1]?.dotations).toHaveLength(1);
+    expect(porte.casesDeCarriere?.[porte.career ?? '']?.[2]?.dotations).toHaveLength(1);
     const passage = modeleDe(porte).passage;
     expect(passage.type === 'cases' && casesDuNiveau(porte, porte.career ?? '', 1) === passage.seuils[0]).toBe(true);
   });

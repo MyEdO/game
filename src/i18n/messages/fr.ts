@@ -6111,4 +6111,11 @@ export const fr = {
   'codex.fiche.couleurParEspeceColonneRefchar': 'Couleur par espèce (colonne refChar)',
   'codex.fiche.armes': 'Armes',
   'codex.fiche.armure': 'Armure',
+  // ── PLAN CONSEILLÉ en un clic (`planDuNiveau`, `suivreLePlan`, `src/noyau/monde/planDuNiveau.ts`) et prix dit au joueur.
+  'prix.gratuit': 'gratuit',
+  'plan.nom': 'Le plan conseillé',
+  'plan.suivre': 'Suivre le plan',
+  'plan.objets': '{n} objet{s} · {prix}',
+  'plan.etapes': '{n} étape{s} · {px} PX',
+  'plan.refus.premiereEtape': 'Il faut {px} PX pour sa première étape.',
 } as const;

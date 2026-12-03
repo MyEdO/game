@@ -53,7 +53,7 @@ export {
   type Money,
   type Prix,
 } from '../../../../src/noyau';
-export { deElide } from '../../../../src/i18n';
+export { deElide, t } from '../../../../src/i18n';
 export * from './heros';
 export * from './hameau';
 export * from './soins';

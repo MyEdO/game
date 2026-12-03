@@ -2,8 +2,11 @@
  * Les carrières : avancements et voies des lanceurs, joués par le noyau.
  */
 import {
+  articleDuCatalogue,
   effetEnCombat,
+  gabaritDObjet,
   memeSpecialisation,
+  objetsManquants,
   offreDAchat,
   planDuNiveau,
   prixDuSort,
@@ -13,6 +16,7 @@ import {
   type AchatAuNoyau,
   type CanalDAchat,
   type CibleDuPas,
+  type Money,
   type OffreDeCompetence,
   type Progression,
   type SelectionDuJeu,
@@ -21,7 +25,7 @@ import {
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
 import { PartieDuRoguelite, Heros } from './etat';
 import { auNoyau, heros } from './outils';
-import { acheterUnObjet, panoplie, prendreSesArmes, refusDeLObjet } from './boutiques';
+import { acheterUnObjet, devisDeLObjet, objetDuHameau, panoplie, prendreSesArmes, refusDeLObjet } from './boutiques';
 
 /** Le plus haut niveau de carrière que la salle d'armes ouvre (0 : fermée). */
 export const niveauMaximal = (e: PartieDuRoguelite): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
@@ -45,6 +49,21 @@ function retenuALaSalle(h: Heros): (achat: Exclude<Parameters<SelectionDuJeu>[0]
 export function selectionDuRoguelite(e: PartieDuRoguelite, h: Heros): SelectionDuJeu {
   const retenu = retenuALaSalle(h);
   return (achat) => (achat.genre === 'objet' ? !refusDeLObjet(e, e.heros(h.c.id)!, achat.ref.id) : retenu(achat));
+}
+
+/** Les objets du plan du héros `h` que le hameau lui remet (`selectionDuRoguelite`), dans l'ordre où `suivreLePlan` les
+ *  demande (`objetsManquants`), le manque relu après chacun comme s'il était remis tel que l'échoppe le livre
+ *  (`objetDuHameau`) : chacun avec son libellé, son prix et son refus d'achat (`devisDeLObjet`). MyEdO/game#5601 */
+export function objetsDuPlanAuHameau(e: PartieDuRoguelite, h: Heros): { id: string; label: string; prix: Money; refus: string | null }[] {
+  const retenu = selectionDuRoguelite(e, h);
+  let c = h.c;
+  const objets: { id: string; label: string; prix: Money; refus: string | null }[] = [];
+  for (const ref of objetsManquants(() => c)) {
+    if (!retenu({ genre: 'objet', ref })) continue;
+    objets.push({ id: ref.id, label: articleDuCatalogue(ref.id).label, ...devisDeLObjet(e, h, ref.id) });
+    c = { ...c, items: [...(c.items ?? []), { ...gabaritDObjet(objetDuHameau(ref.id)!.id)!, uid: `devis-${objets.length}` }] };
+  }
+  return objets;
 }
 
 /** Les offres de carrière avec leurs usages dans le roguelite : les Talents que sa sélection retient, celui de la voie

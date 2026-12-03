@@ -506,6 +506,7 @@ export {
   offresDeTalent,
   offreDAchat,
   offreDuPas,
+  objetsManquants,
   PAS,
   planDe,
   planDuNiveau,
