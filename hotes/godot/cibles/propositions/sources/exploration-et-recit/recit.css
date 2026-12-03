@@ -85,7 +85,7 @@
 #affaire .tete{display:flex;justify-content:space-between;align-items:flex-end}
 #affaire .indice{display:flex;align-items:center;gap:10px}
 #affaire .indice .nom-propre{margin-right:6px}
-#affaire .plaque.epingle{flex:none;width:136px;margin-left:auto}
+#affaire .indice>.plaque{flex:none;width:136px;margin-left:auto}
 #affaire .defile{flex:1;margin-top:14px}
 #affaire .lectures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:26px;padding-bottom:12px}
 #affaire .lectures .rub{margin-bottom:7px}

@@ -9,7 +9,7 @@
    `survol` : le seuil survolé porte la bulle des influences du jet, une ligne chacune */
 const camp = ({ cote = '', portrait, nom, carac, seuil, des = ['', ''], regles = false, total = null, dr = null, influences = [], survol = null, reussite = false, critique = false }) => fiche({
   cote, portrait, nom, ligne: carac,
-  rangee: `<div class="des${regles ? ' regles' : ''}" data-primitive="camp"><span class="seuil">≤ ${seuil}${survol === 'seuil' ? raison(influences.join('<br>')) : ''}</span>${des.map((d) => (regles ? `<div class="de-regle">${Kit.d10(d)}${moinsPlus()}</div>` : Kit.d10(d))).join('')}${sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : critique ? 'reussite critique' : reussite ? 'reussite' : '' })}</div>`,
+  rangee: `<div class="des${regles ? ' regles' : ''}" data-primitive="camp"><span class="seuil">≤ ${seuil}${survol === 'seuil' ? raison(influences.join('<br>')) : ''}</span>${des.map((d) => (regles ? `<div class="de-regle">${Kit.d10(d)}${Kit.moinsPlus('', REGLAGE)}</div>` : Kit.d10(d))).join('')}${Kit.sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : critique ? 'critique' : reussite ? 'reussite' : '' })}</div>`,
   issue: total == null ? '' : `<div class="issue ${critique ? 'critique' : reussite ? 'reussite' : 'echec'}" data-primitive="camp">${critique ? etiquette({ texte: 'Critique', teinte: 'or' }) : `<b>${reussite ? 'Réussite' : 'Échec'}</b>`} DR ${dr}</div>`,
 });
 /* qui occupe un camp de la fenêtre, quel que soit son rôle (testeur, cible, lanceur visé, interlocuteur, touché) : les
@@ -64,7 +64,7 @@ const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '',
   'reglage-phrase': phrase && glose({ texte: phrase, cle: 'phrase' }),
 });
 /* un choix exclusif court : une plaque par option, la choisie en laiton plein */
-const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => plaque(libelle, { taille: 'petite', ...o })).join('')}</div>`;
+const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => Kit.plaque(libelle, '', { taille: 'petite', ...o })).join('')}</div>`;
 /* une option qui s'allume ou s'éteint */
 const bascule = (libelle, allumee = false) => `<div class="bascule${allumee ? ' allumee' : ''}" data-primitive="bascule"><i class="fer"><b class="laiton"></b></i><span class="rubrique">${libelle}</span></div>`;
 

@@ -39,10 +39,12 @@ export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = 
   `<${balise} class="cadre bois ${classe}" data-primitive="cadre"><div class="fond ${fond}">${contenu}</div>${tete}${FERRURES}${titre ? ruban(titre) : ''}</${balise}>`;
 
 /** La plaque du kit en bouton : repos laiton, `armee` (l'appel principal), `fermee` (désactivée), `survol` (l'allure du
- *  survol, que la planche montre) ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`, un
- *  nombre à droite du libellé, seul au centre sans libellé ; `titre`, sa bulle. */
-export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, icone = '', numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '' } = {}): string =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}</div></button>`;
+ *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au
+ *  plus ; `gauche` : son contenu à gauche ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`,
+ *  un nombre à droite du libellé, seul au centre sans libellé ; `titre`, sa bulle ; `bulle` : la bulle de son survol,
+ *  montrée ouverte (HTML de l'hôte). */
+export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, icone = '', numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '' } = {}): string =>
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
 
 /** Le médaillon du kit : un rond à pictogramme (`picto`), à sa `taille` ; `ferme` : ce qu'il désigne est fermé ;
  *  `inerte` : un titre, qui ne se presse pas ; `vise` : ce qu'il désigne est visé. */
@@ -61,8 +63,8 @@ export const jauge = (part: number, { teinte = 'cire' as 'cire' | 'or', taille =
 
 type TailleDeRond = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
 /** L'état d'un rond : `ferme` (désactivé), `arme` (l'appel, ou l'écran qu'il ouvre est posé), `survol` (l'allure du survol,
- *  que la planche montre). */
-interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean }
+ *  que la planche montre), `marque` (une image nommée, qui ne se presse pas : une coche, une pastille). */
+interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean; marque?: boolean }
 /** L'habit du rond : sa matière, sa taille et son état. */
 const habitDuRond = (taille: TailleDeRond, { ferme = false, arme = false, survol = false }: EtatDuRond) =>
   `bouton-rond ${ferme ? 'fer ferme' : 'laiton'} ${taille}${arme ? ' arme' : ''}${survol ? ' survol' : ''}`;
@@ -72,9 +74,11 @@ const coeurDuRond = (contenu: string | number, taille: TailleDeRond) =>
 /** Le rond d'un geste à libellé, que le bouton du geste porte. */
 const rondDuGeste = (trace: string, taille: TailleDeRond, etat: EtatDuRond = {}) => `<div class="${habitDuRond(taille, etat)}">${coeurDuRond(trace, taille)}</div>`;
 
-/** Le bouton rond du kit, sans libellé : son pictogramme (`picto`) ou son chiffre, son nom en bulle. */
-export const rondMuet = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string =>
-  `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rondMuet">${coeurDuRond(contenu, taille)}</button>`;
+/** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle ; `marque` : le
+ *  même habit en image nommée, sans geste. */
+export const rond = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string => etat.marque
+  ? `<span class="${habitDuRond(taille, etat)}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(contenu, taille)}</span>`
+  : `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
 
 /** L'outil : un rond et son libellé dessous ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu. */
 export const outil = (trace: string, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>
@@ -83,10 +87,10 @@ export const outil = (trace: string, libelle: string, attrs: string, { ouvert = 
 /** Fermer un panneau : le rond de laiton au pictogramme de fermeture (`interface/fermer`), `moyen` pour l'écran, `petit`
  *  dans un panneau ; la feuille le place. */
 export const croix = (trace: string, attrs: string, taille: 'petit' | 'moyen' = 'moyen'): string =>
-  `<div class="croix" data-primitive="croix">${rondMuet(trace, 'Fermer', attrs, taille)}</div>`;
+  `<div class="croix" data-primitive="croix">${rond(trace, 'Fermer', attrs, taille)}</div>`;
 
-/** Les ronds du coin bas-droit de l'écran (le journal, et le système sous lui). */
-export const coins = (ronds: string): string => `<div class="coins-de-l-ecran" data-primitive="coins">${ronds}</div>`;
+/** Les ronds du coin bas-droit de l'écran (le journal, et le système sous lui) ; `attrs`, ceux de leur pile. */
+export const coins = (ronds: string, attrs = ''): string => `<div class="coins-de-l-ecran" ${attrs} data-primitive="coins">${ronds}</div>`;
 
 /** Quitter un lieu ou un écran : le grand rond du coin bas-gauche, son libellé au-dessus dit où l'on retourne. */
 export const retour = (libelle: string, trace: string, attrs: string): string =>
@@ -101,7 +105,7 @@ export const ouvrir = (libelle: string, trace: string, attrs: string): string =>
 export interface Reglage { dessins: { moins: string; plus: string }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
 /** Régler une quantité : − et +, la valeur réglée (`entre`) entre les deux. */
 export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true }: Reglage): string =>
-  `<div class="moins-plus" data-primitive="moinsPlus">${rondMuet(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rondMuet(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
+  `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
 
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));

@@ -2256,8 +2256,6 @@ export const fr = {
   'cf.ecarteLesPlusPetits': '{name} écarte les plus petits et se déplace librement.',
   'cf.effondrement': "{name} s'effondre, hors de combat.",
   'cf.coqueSansCritique': '{name} est un véhicule, pas un navire : il ne subit pas de Blessure Critique.',
-  'cf.effondrementDeLaPasserelle': "{name} chute de la passerelle qui s'effondre.",
-  'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous, il gît au pied de la case.",
   'cf.critiqueDevieSurLArmure': '{name} dévie le Critique sur son armure (−1 PA, Critique ignoré).',
   'cf.bacleeSeBrise': "L'armure Bâclée de {name} ({loc}) se brise sous le Coup Critique.",
   'cf.critiqueImpenetrable': "L'armure Impénétrable de {name} ({loc}) ignore la Blessure critique du coup impair.",
@@ -4713,7 +4711,11 @@ export const fr = {
   'structCrit.line': 'Critique de Structure : {label}',
   'structCrit.triviale': '{phrase} (Triviale)',
   'structCrit.effondree': '{phrase} — Effondrement !',
+  // L'Effondrement et la chute de passerelle (entrées `effondrementDeStructure`, `chuteDeLaPasserelle`, `redigerLEntree`,
+  // `hote/journal.ts`). AA 10 l.125-127
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
+  'cf.effondrementDeLaPasserelle': "{name} chute de la passerelle qui s'effondre.",
+  'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous, il gît au pied de la case.",
 
   // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
   // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.

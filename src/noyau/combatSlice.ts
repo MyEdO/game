@@ -1827,7 +1827,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const sortieALEntree: Applique = [];
       // Le combattant d'un héros placé, à la position et au camp `pose` que pose l'appelant : le groupe et l'adversaire (#5252).
       const entree = (h: Combatant, pose: Pick<Combatant, 'pos'> & Partial<Pick<Combatant, 'kind'>>): Combatant => {
-        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree), ...pose };
+        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree, get().catalogue), ...pose };
         // Re-dérive les armes ACTIVES depuis les items persistés : une arme usée/détruite au combat
         // précédent (damageTaken/destroyed sur l'ItemInstance) reste usée/détruite (LDB 62 l.135).
         if (c.items?.length) recomputeLoadout(c);
@@ -1863,7 +1863,7 @@ export function createCombatSlice(get: Get, set: Set) {
         .map((m) => ({ m, ent: byEntity.get(m.entityId.id) }))
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
       // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
-      const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree));
+      const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree, get().catalogue));
       // Combat monté (LDB 14) : marquer les montures rideables, basculer les « alliés », puis appairer
       // les couples pré-montés (ridesEntityId → la monture). Le cavalier monte SUR sa monture.
       const idxByEntity = new Map(roster.map((r, i) => [r.ent.id, i]));
@@ -3177,7 +3177,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!battle || !pa) return;
       const lance = garanti(pa.result, pa.combatantId, 'jet de l’Approche');
       const c = inBattleId(battle, pa.combatantId);
-      const src = sourcePsyAuCombat(battle, pa.sourceId);
+      const src = sourcePsyAuCombat(battle, pa.sourceId, get().catalogue);
       set({ pendingApproach: null });
       if (!c) return;
       const ok = lance.success;

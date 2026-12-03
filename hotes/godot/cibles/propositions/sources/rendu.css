@@ -113,7 +113,7 @@
 .scene .postes-de-scene{align-self:stretch;min-height:58px;display:flex;justify-content:center;align-items:center;gap:6px;z-index:1}
 .scene .et{width:100%;padding:8px 12px 9px}
 .scene .et span.position{color:var(--or)}
-.scene .et .plaque{margin-top:7px}
+.scene .et .plaque{margin-top:7px;width:100%}
 #epreuve .fond{display:grid;grid-template-columns:1fr 360px 1fr;padding:22px 20px 0}
 .ost{display:flex;align-items:center;gap:14px;height:108px}
 .ost.droite{flex-direction:row-reverse;text-align:right}
@@ -126,8 +126,7 @@
 #epreuve .milieu .dr{font-family:"Grenze Gotisch";font-weight:600;font-size:24px;line-height:32px;color:#3a1a10;white-space:nowrap}
 #epreuve .milieu p{margin:3px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12}
 #epreuve .gestes{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:9px}
-#epreuve .gestes .plaque{flex:none;width:190px}
-#epreuve .gestes .plaque.large{width:230px}
+#epreuve .gestes .plaque{flex:none;min-width:190px}
 
 /* 4. Lieu, l'interlude : les Activités restantes sous le cartouche, la carte de la ville au milieu, le lieu choisi au
    coin haut-droit ; ses Activités fermées en fer, deux par rang, leur raison au survol */

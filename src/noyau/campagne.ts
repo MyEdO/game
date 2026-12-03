@@ -77,7 +77,7 @@ export function choixDeCampagne(get: Get, set: Set) {
       heros: (heroId) => {
         const p = garanti(get().pendingDesignationHeros, heroId, 'désignation ouverte');
         set((st) => {
-          const couple = coupleDIdentite(st.party.find((h) => h.id === heroId));
+          const couple = coupleDIdentite(st.party.find((h) => h.id === heroId), get().catalogue);
           const { [p.etat]: _ancien, ...autres } = st.identitesFigees;
           return {
             etats: { ...st.etats, [p.etat]: heroId },

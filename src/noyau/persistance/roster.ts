@@ -10,7 +10,8 @@ import type { CreatorDraft } from '../creation/brouillon';
 import { t } from '../../i18n';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
-import { pregens } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Un personnage du roster, tel que sorti du créateur : le héros, sa Richesse initiale (absente du Combatant), et
  *  `draft`, le brouillon EXACT du créateur qui le rouvre sans perte et que le geste engage au groupe, où le noyau
@@ -29,9 +30,9 @@ export const idDeRosterDuMembre = (h: Combatant): string => h.idDeRoster ?? h.id
 
 /** L'id de roster du membre `h` du groupe : celui de son entrée dans `heros`, ou celui de son pré-tiré ; `undefined`
  *  sinon. */
-export function idDeRosterDuHeros(heros: readonly RosterEntry[], h: Combatant): IdDeHerosDuRoster | undefined {
+export function idDeRosterDuHeros(heros: readonly RosterEntry[], h: Combatant, cat: Catalogue = catalogueDuProcessus()): IdDeHerosDuRoster | undefined {
   const id = idDeRosterDuMembre(h);
-  return heros.find((e) => e.hero.id === id)?.hero.id ?? pregens.map((p) => idDuPretire(p.id)).find((p) => p === id);
+  return heros.find((e) => e.hero.id === id)?.hero.id ?? collectionDuCatalogue('pregens', cat).map((p) => idDuPretire(p.id)).find((p) => p === id);
 }
 
 /** Le roster tel que stocké : `version` vaut `FORMAT_ROSTER` (#2404). */

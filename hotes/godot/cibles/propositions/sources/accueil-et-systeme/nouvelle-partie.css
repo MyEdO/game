@@ -10,6 +10,7 @@
 #rail .tourne span{font-size:13.5px;color:#f0e2c2}
 #rail .filet{margin:4px 2px}
 #recruter{position:absolute;width:150px}
+#recruter>.plaque{width:100%}
 #recruter .du-roster{display:flex;justify-content:center;margin-top:9px}
 #recruter .du-roster .outil{width:75px}
 

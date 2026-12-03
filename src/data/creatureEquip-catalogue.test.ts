@@ -80,7 +80,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
         allonge: 'Courte', retire: ['empaleuse'], qualites: [{ id: 'defensive' }],
       } }]);
 
-      ajusterTraitsDuProfil(c, [objet], [], { armureDecriteParLeTrait: false }, catalogueDuProcessus());
+      ajusterTraitsDuProfil(c, [objet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, catalogueDuProcessus());
       recomputeLoadout(c, catalogueDuProcessus());
 
       const arme = c.weapons.find((w) => w.uid === objet.uid)!;
@@ -109,7 +109,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     const c = porteur([crochet], [{ id: 'arme', arg: 'crochet', value: 8, profilDArme: {
       qualites: [{ id: 'defensive' }],
     } }]);
-    ajusterTraitsDuProfil(c, [crochet], [], { armureDecriteParLeTrait: false }, catalogueDuProcessus());
+    ajusterTraitsDuProfil(c, [crochet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, catalogueDuProcessus());
     recomputeLoadout(c, catalogueDuProcessus());
     const arme = c.weapons.find((w) => w.derivedFromItem === crochet.uid)!;
     expect(arme).toMatchObject({ reach: 'Très courte', damage: { plusBF: false, flat: 8, bfInclus: true } });
