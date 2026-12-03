@@ -5,18 +5,9 @@
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
 import type { IdDeMotif } from '../data/schemas/motifs';
-import type {
-  CreatorDraft,
-  DecorDuPlan,
-  GesteDEdition,
-  GesteDuCompendium,
-  GesteDuBrouillon,
-  IdDeCouche,
-  LieuDuPlan,
-  PageDeCreation,
-  SessionDuCompendium,
-} from '../noyau/index';
+import type { CreatorDraft, DecorDuPlan, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, LieuDuPlan, PageDeCreation } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
+import type { SessionDuCompendium } from '../noyau/index';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';

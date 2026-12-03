@@ -97,7 +97,9 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
   });
   const lieux = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
-    const marque = l.symbole ? poseDuSymbole(ref.get(l.symbole)!, motifs, x, y, cote) : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
+    const marque = l.symbole
+      ? poseDuSymbole(ref.get(l.symbole)!, motifs, x, y, cote)
+      : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
     const e = l.apparition !== null && l.apparition <= niveau ? l.etiquette : null;
     const nom = e ? nomPose(l, x, y, e) : '';
     return `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}"><title>${esc(l.nom)}</title>${marque}${nom}</g>`;
