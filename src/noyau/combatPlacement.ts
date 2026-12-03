@@ -7,7 +7,7 @@ import { ligneDeTexte } from '../engine/journal';
 import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import { Scene, isWalkable } from './monde/scene';
+import { Scene, isWalkable, sansLesEntites } from './monde/scene';
 import { Pt, tileKey } from './monde/path';
 import { footprintTiles, footprintN, occupiesTile } from './monde/footprint';
 import { actorIn } from './monde/combatants';
@@ -92,7 +92,7 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
 }
 
 /** Retrait par lot d'entités de scène (un seul `set` + un seul SCENE_DIRTY). No-op si rien à retirer.
- *  FUNNEL PARTAGÉ de toute suppression d'entité : l'assise (`Scene.seatAssignments`) et les appuis
+ *  FUNNEL PARTAGÉ de toute suppression d'entité, qui la retire de ses rencontres (`sansLesEntites`) : l'assise (`Scene.seatAssignments`) et les appuis
  *  (`normaliserLesAppuis`) y sont renormalisés DANS LA MÊME écriture de scène — un meuble ou un PNJ qui disparaît ne
  *  laisse pas sa place derrière lui, ce qui était posé dessus retombe au sol, et aucun appelant n'a à s'en souvenir.
  *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
@@ -101,9 +101,9 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const scene = get().scene;
   if (!scene || !ids.length) return;
   const drop = new Set(ids);
-  const next = scene.entities.filter((e) => !drop.has(e.id));
-  if (next.length === scene.entities.length) return; // aucun id présent → rien à faire
-  const elague: Scene = normaliserLesAppuis({ ...scene, entities: next });
+  const sans = sansLesEntites(scene, drop);
+  if (sans.entities.length === scene.entities.length) return; // aucun id présent → rien à faire
+  const elague: Scene = normaliserLesAppuis(sans);
   const seatAssignments = pruneSeatAssignments(elague, get().party.length);
   const objetsAuSol = Object.fromEntries(Object.entries(get().objetsAuSol).filter(([id]) => !drop.has(id)));
   const fichesDesPnj = get().fichesDesPnj.filter((g) => g.sceneId !== scene.id || !drop.has(g.fiche.id));
