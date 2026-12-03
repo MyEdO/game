@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { partieDuScenario } from './partie.testkit';
-import { gisant, pionsDu, poserLePas } from './rejeu';
+import { dureeDesEffets, gisant, pionsDu, poserLePas } from './rejeu';
 
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
@@ -13,6 +13,15 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
 
   it('se joue jusqu’à une victoire ou une défaite', () => {
     expect(['victoire', 'defaite']).toContain(issue.issue);
+  });
+
+  it('chaque pas relève ce que ses coups donnent à voir (`effetsDeLAppel`) : chaque coup rendu est un coup relevé du même pas, et prend son temps', () => {
+    const rendus = issue.pas.flatMap((p) => p.effets.filter((e) => e.quoi === 'coup').map((e) => ({ p, e })));
+    expect(rendus.length, 'le combat donne des coups à voir').toBeGreaterThan(0);
+    for (const { p, e } of rendus) {
+      expect(p.coups.some((c) => c.vers === e.vers && (e.de === null || c.de === e.de)), `${e.de} → ${e.vers}`).toBe(true);
+      expect(dureeDesEffets(p.effets)).toBeGreaterThan(0);
+    }
   });
 
   it('chaque pas montre le plateau de son terrain et exactement ses pions, chacun à sa case', () => {

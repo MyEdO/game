@@ -2,7 +2,8 @@
  * La planche du kit (#5220) : chaque primitive exportée, à ses tailles et dans ses états, sur bois et sur parchemin, sous
  * l'appel qui la pose ; par feuilles, comme la planche des maquettes (`hotes/godot/cibles/propositions/sources/kit/`).
  * Le kit n'importe rien : ses dessins sont recopiés du catalogue d'icônes (`src/data/schemas/icons/defs/*.ts`, ids en
- * commentaire), ses bustes de ceux des maquettes. `planche.html` la monte ; `npx vite hotes/kit` la sert.
+ * commentaire), ses bustes de ceux des maquettes, les teintes de ses effets du catalogue des rendus (`src/data/rendus.json`).
+ * `planche.html` la monte et en joue les effets (`jouerLesEffets`) ; `npx vite hotes/kit` la sert.
  */
 import {
   cadre,
@@ -27,6 +28,7 @@ import {
   apercuDe,
   type Reglage,
 } from './kit';
+import { calqueDEffets, entaille, PROJECTILES, secouer, VISUELS, type Dessin, type NomDeProjectile, type NomDeVisuel } from './effets';
 import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
@@ -196,5 +198,48 @@ const pages = () => feuille('Pages et survols', 'bois',
   suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
   suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(B.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton', balise: 'div' }), 960), 960)));
 
+/** La teinte de chaque visuel et de chaque projectile sur la planche, celle d'un rendu qui le porte (`rendus.json`). */
+const TEINTES: Record<NomDeVisuel | NomDeProjectile, string> = {
+  'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
+  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20',
+  fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
+  'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f',
+};
+/** La scène d'un effet de la planche, qui le rejoue en boucle (`jouerLesEffets`) ; `secoue` l'ébranle à chaque fois. */
+const effet = (genre: 'visuel' | 'projectile' | 'entaille', nom: string, largeur: number, { secoue = false, primitive = '' } = {}) =>
+  `<div class="scene-d-effet" data-effet="${genre}" data-nom="${nom}"${secoue ? ' data-secoue' : ''}${primitive ? ` data-primitive="${primitive}"` : ''} style="position:relative;width:${largeur}px;height:170px"></div>`;
+
+const effets = () => feuille('Effets', 'parchemin',
+  `<div data-primitive="calqueDEffets">`,
+  suite(...(Object.keys(VISUELS) as NomDeVisuel[]).map((n) => piece(`VISUELS['${n}']`, effet('visuel', n, 130)))),
+  suite(...(Object.keys(PROJECTILES) as NomDeProjectile[]).map((n) => piece(`PROJECTILES['${n}']`, effet('projectile', n, 250)))),
+  suite(piece('entaille(…, false)', effet('entaille', 'touche', 130, { primitive: 'entaille' })), piece('entaille(…, true) · secouer(el, 7)', effet('entaille', 'critique', 130, { secoue: true, primitive: 'secouer' }))),
+  '</div>');
+
 /** La planche entière, ses feuilles l'une sous l'autre. */
-export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages()].join('');
+export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages(), effets()].join('');
+
+/** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
+function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
+  const nom = el.dataset.nom!;
+  const l = el.clientWidth;
+  if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine });
+  if (el.dataset.effet === 'projectile') return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });
+  return entaille(l / 2, 150, { couleur: '#b3261a', echelle: k, graine }, nom === 'critique');
+}
+
+/** Rejoue en boucle chaque effet de la planche posée dans `racine`, chacun sur son calque. */
+export function jouerLesEffets(racine: HTMLElement): void {
+  const k = 1.2;
+  for (const el of racine.querySelectorAll<HTMLElement>('.scene-d-effet')) {
+    const calque = calqueDEffets(el, { x: 0, y: 0, largeur: el.clientWidth, hauteur: el.clientHeight }, Math.min(2, window.devicePixelRatio || 1));
+    let graine = 1;
+    const rejouer = () => {
+      const dessin = dessinDeLaScene(el, k, graine++);
+      calque.poser(dessin);
+      if (el.dataset.secoue !== undefined) setTimeout(() => secouer(el, 7), 80);
+      setTimeout(rejouer, dessin.dureeMs + 700);
+    };
+    rejouer();
+  }
+}

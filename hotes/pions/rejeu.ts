@@ -2,14 +2,16 @@
  * LE REJEU D'UN COMBAT (#5200, #5220), depuis les relevés de l'hôte (`IssueDuCombat`, `src/hote/combat.ts`) : chaque pas
  * posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son apparence projetée, gisant s'il est tombé
  * hors du combat ou Inconscient, estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
- * le joue au kit commun (`ouvrirLeRejeu`) : les coups (fente ou trait, touche, parade, esquive, Critique, sort), l'ordre
- * du round, la vitesse, le journal, les annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
+ * le joue au kit commun (`ouvrirLeRejeu`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot
+ * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), l'ordre du round, la vitesse, le journal, les
+ * annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
  */
 import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait } from '../kit/kit';
+import { calqueDEffets, entaille, PROJECTILES, secouer, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion, type Habillage, type Plateau } from './plateau';
 import { buste, figurine } from './figures';
@@ -76,20 +78,19 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
 
 /** Ce que le projet donne au rejeu de l'`issue` : `suite`, ce que l'issue laisse (le butin), dit sous sa bannière ;
  *  `fin`, qui reprend la main ; l'`habillage` du plateau ; les dessins du cartouche et du bouton du journal
- *  (`icones`) ; ses libellés d'un État porté et d'un sort ; `gloser`, ses bulles sur une ligne du journal. */
+ *  (`icones`) ; `gloser`, ses bulles sur une ligne du journal. */
 export interface RejeuDuProjet {
   issue: IssueDuCombat;
   suite: string;
   fin: () => void;
   habillage: Habillage;
   icones: { combat: string; journal: string };
-  libelleDEtat: (id: string, valeur: number) => string;
-  nomDeSort: (id: string) => string;
   gloser: (el: HTMLElement) => void;
 }
 
-/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse et le minuteur du pas suivant. */
-let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number }) | null = null;
+/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, ceux des effets du
+ *  pas posé, et le calque qui les peint sur le plateau. */
+let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: number[]; calque: CalqueDEffets | null }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -157,16 +158,17 @@ export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0 };
+  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: [], calque: null };
   poserLePasDuRejeu(o.issue.pas[0]);
   mettreALEchelle();
   planifier();
 }
 
-/** La durée d'un pas : le temps de ses coups, un mouvement, ou un battement bref. */
+/** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
   const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
-  const base = p.coups.length ? 380 + p.coups.length * 720 : bouge ? 520 : p.etats.length ? 520 : p.actif !== avant?.actif ? 420 : 160;
+  const effets = dureeDesEffets(p.effets);
+  const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / (rejeu?.vitesse ?? 1);
 }
 
@@ -193,68 +195,186 @@ function animer(el: HTMLElement, classe: 'fente' | 'tire' | 'frappe' | 'esquive'
 
 const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
 
-function flotter(el: HTMLElement | null, texte: string, genre: string) {
+function flotter(el: HTMLElement | null, texte: string, genre: string, couleur = '') {
   if (!el) return;
   const f = document.createElement('span');
   f.className = `flottant ${genre}`;
   f.textContent = texte;
+  if (couleur) f.style.color = couleur;
   el.append(f);
   setTimeout(() => f.remove(), 1500);
 }
 
-/** Un coup : la fente ou le trait, puis l'impact et son issue, écrite. */
-function jouerLeCoup(c: Coup, vitesse: number, nomDeSort: RejeuDuProjet['nomDeSort']) {
-  const de = figureDe(c.de);
-  const vers = figureDe(c.vers);
-  if (!de || !vers) return;
-  const pos = (el: HTMLElement) => [Number(el.dataset.px), Number(el.dataset.py)];
-  const [x0, y0] = pos(de);
-  const [x1, y1] = pos(vers);
-  const impact = 300 / vitesse;
-  const allie = de.classList.contains('camp-ennemi') === vers.classList.contains('camp-ennemi');
-  const annonce = annonceDuCoupSurUnAllie(c, allie);
-  if (annonce) {
+// ─── Les effets d'un pas ──────────────────────────────────────────────────────────────────────────────────────
+
+/** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
+type Effet = Pas['effets'][number];
+type DuCoup = Extract<Effet, { quoi: 'coup' }>;
+/** Le visuel d'une phase, tel que le noyau le nomme (`rendus.json`) : le kit en peint chacun (`VISUELS`), comme chaque
+ *  projectile d'un trajet (`PROJECTILES`). */
+type VisuelDuRendu = NonNullable<NonNullable<DuCoup['arrivee']>['visuel']>;
+
+/** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
+const CRENEAU_MS = 720;
+/** L'arrivée d'un coup sans trajet : au plus fort de la fente. */
+const CONTACT_MS = 300;
+/** La hauteur d'un mètre sur le plateau, celle de la cloche d'un vol. */
+const PIXELS_PAR_METRE = 30;
+/** Le temps entre deux flottants d'un même effet. */
+const ECART_DES_FLOTTANTS_MS = 150;
+
+/** Les millisecondes des effets d'un pas, à la vitesse 1 : un créneau par coup, incantation ou zone, le vol des plus
+ *  longs compris, et le battement des flottants seuls. */
+export const dureeDesEffets = (effets: readonly Effet[]): number => effets.reduce((t, e) => t + creneauDe(e), 0);
+
+/** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'une incantation, le
+ *  battement d'un flottant seul ; rien pour un son ou un déplacement, que le plateau montre déjà. */
+function creneauDe(e: Effet): number {
+  if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet?.dureeS ?? 0) * 1000 - CONTACT_MS);
+  if (e.quoi === 'incantation') return CRENEAU_MS;
+  return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
+}
+
+/** L'échelle d'un pion sur le plateau. */
+const echelleDe = (el: HTMLElement) => Number(el.style.getPropertyValue('--s')) || 1;
+/** Le pied d'un pion sur le plateau. */
+const piedDe = (el: HTMLElement): Point => [Number(el.dataset.px), Number(el.dataset.py)];
+/** L'échelle des effets peints sur un pion d'échelle `s` : à la mesure de sa figurine. */
+const aLaMesure = (s: number) => 1.8 * s;
+
+/** Le calque des effets du rejeu ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
+function calque(): CalqueDEffets {
+  const r = rejeu!;
+  if (r.calque?.toile.isConnected) return r.calque;
+  const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
+  const finesse = Math.min(4096 / plateau!.cadrage.largeur, k * Math.min(2, window.devicePixelRatio || 1));
+  r.calque = calqueDEffets($('.plateau'), plateau!.cadrage, finesse);
+  r.calque.vitesse = r.vitesse;
+  return r.calque;
+}
+
+/** Pose `dessin` sur le calque dans `ms` millisecondes du rejeu. */
+const peindre = (dessin: Dessin, ms: number) => calque().poser(dessin, ms);
+
+/** Joue `faire` dans `ms` millisecondes du rejeu (à la vitesse 1) ; « Passer » et la fermeture l'annulent. */
+function plusTard(ms: number, faire: () => void) {
+  const r = rejeu!;
+  r.minuteurs.push(window.setTimeout(faire, ms / r.vitesse));
+}
+
+/** Le visuel `nom` du rendu, peint au pied `p`, teint de `couleur`, à l'échelle `k`, dans `ms`. */
+const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number) =>
+  peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine }), ms);
+
+/** Les flottants d'un effet sur la figure `el`, l'un après l'autre, dans `ms`. */
+function flottants(el: HTMLElement | null, fs: Extract<Effet, { flottants: unknown }>['flottants'], ms: number) {
+  fs.forEach((f, i) => plusTard(ms + i * ECART_DES_FLOTTANTS_MS, () => flotter(el, f.texte, `${f.genre}${f.critique ? ' critique' : ''}`, f.couleur)));
+}
+
+/** Un coup : le départ et la fente ou le tir de l'attaquant, le vol, puis l'arrivée sur la cible (son visuel, à défaut
+ *  l'entaille d'une touche), la cible frappée ou qui se dérobe, ses flottants ; un Critique fige et ébranle le plateau. */
+function jouerLeCoup(e: DuCoup, t0: number, graine: number) {
+  const vers = figureDe(e.vers);
+  if (!vers) return;
+  const de = e.de === null ? null : figureDe(e.de);
+  const k = aLaMesure(echelleDe(vers));
+  const cible = piedDe(vers);
+  const vol = e.trajet && de ? Math.max(CONTACT_MS, e.trajet.dureeS * 1000) : CONTACT_MS;
+  if (de) {
+    const pied = piedDe(de);
+    if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
+    if (e.trajet) {
+      peindre(PROJECTILES[e.trajet.projectile](pied, cible, { couleur: e.couleur, echelle: k, graine, dureeMs: vol, cloche: e.trajet.hauteurM * PIXELS_PAR_METRE }), t0);
+    }
+    plusTard(t0, () => {
+      if (e.trajet) return animer(de, 'tire');
+      const n = Math.hypot(cible[0] - pied[0], cible[1] - pied[1]) || 1;
+      de.style.setProperty('--fx', `${((cible[0] - pied[0]) / n) * 26}px`);
+      de.style.setProperty('--fy', `${((cible[1] - pied[1]) / n) * 26}px`);
+      de.style.setProperty('--duree', `${560 / rejeu!.vitesse}ms`);
+      animer(de, 'fente');
+    });
+  }
+  const impact = t0 + vol;
+  plusTard(t0, () => vers.classList.add('cible'));
+  plusTard(impact + 500, () => vers.classList.remove('cible'));
+  const touche = e.issue === 'touche' || e.issue === 'critique';
+  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, cible, e.couleur, k, impact, graine + 1);
+  else if (touche) peindre(entaille(cible[0], cible[1], { couleur: '#b3261a', echelle: k, graine: graine + 1 }, e.issue === 'critique'), impact);
+  plusTard(impact, () => {
+    animer(vers, touche ? 'frappe' : 'esquive');
+    if (e.issue !== 'critique') return;
+    calque().figer(110);
+    secouer($('.plateau-cadre'), 7);
+    flotter(vers, 'Critique !', 'critique-mot');
+  });
+  flottants(vers, e.flottants, impact);
+}
+
+/** Une incantation : la canalisation du lanceur, puis, réussie, son arrivée sur la cible ; ses flottants. */
+function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t0: number, graine: number) {
+  const vers = figureDe(e.vers);
+  if (!vers) return;
+  const de = e.de === null ? null : figureDe(e.de);
+  const k = aLaMesure(echelleDe(vers));
+  if (de && e.depart?.visuel) visuel(e.depart.visuel, piedDe(de), e.couleur, k, t0, graine);
+  if (de) plusTard(t0, () => animer(de, 'tire'));
+  const arrivee = t0 + CRENEAU_MS / 2;
+  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, piedDe(vers), e.couleur, k, arrivee, graine + 1);
+  flottants(vers, e.flottants, arrivee);
+}
+
+/** Une zone : le départ de son auteur, le vol jusqu'à son centre, puis sa nappe sur chacune de ses cases. */
+function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
+  const de = e.de === null ? null : figureDe(e.de);
+  const k = aLaMesure(de ? echelleDe(de) : ECHELLE_DES_FIGURINES);
+  const centre = plateau!.centre(e.centre.x, e.centre.y, 1);
+  let arrivee = t0;
+  if (de) {
+    const pied = piedDe(de);
+    if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
+    plusTard(t0, () => animer(de, 'tire'));
+    if (e.trajet) {
+      const vol = Math.max(CONTACT_MS, e.trajet.dureeS * 1000);
+      peindre(PROJECTILES[e.trajet.projectile](pied, centre, { couleur: e.couleur, echelle: k, graine, dureeMs: vol, cloche: e.trajet.hauteurM * PIXELS_PAR_METRE }), t0);
+      arrivee += vol;
+    }
+  }
+  const nappe = e.nappe?.visuel;
+  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
+}
+
+/** Joue les effets d'un pas, chacun dans son créneau, à la suite. */
+function jouerLesEffets(effets: readonly Effet[]) {
+  let t = 0;
+  effets.forEach((e, i) => {
+    const graine = (rejeu!.i + 1) * 101 + i * 7;
+    if (e.quoi === 'coup') jouerLeCoup(e, t, graine);
+    else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
+    else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
+    else if (e.quoi === 'flottant' && e.sur !== null) flottants(figureDe(e.sur), [e.flottant], t);
+    t += creneauDe(e);
+  });
+}
+
+/** Annonce les coups d'arme portés sur une figure de leur propre camp : le fait sur l'attaquant, la cause en ruban. */
+function annoncerLesCoupsSurUnAllie(coups: readonly Coup[]) {
+  for (const c of coups) {
+    const de = figureDe(c.de);
+    const vers = figureDe(c.vers);
+    if (!de || !vers) continue;
+    const annonce = annonceDuCoupSurUnAllie(c, de.classList.contains('camp-ennemi') === vers.classList.contains('camp-ennemi'));
+    if (!annonce) continue;
     if (annonce.flash) flotter(de, annonce.flash, 'sur-allie');
     $('#tour').innerHTML = `<span class="ruban gothique">${esc(annonce.ruban)}</span>`;
   }
-  vers.classList.add('cible');
-  setTimeout(() => vers.classList.remove('cible'), impact + 500 / vitesse);
-  if (c.genre === 'distance' || c.genre === 'spell') {
-    const t = document.createElement('i');
-    t.className = `trait ${c.genre}`;
-    t.style.cssText = `left:${x0}px;top:${y0 - 50}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px;--duree:${impact}ms;--angle:${Math.atan2(y1 - y0, x1 - x0)}rad`;
-    de.parentElement!.append(t);
-    setTimeout(() => t.remove(), impact + 60);
-    animer(de, 'tire');
-  } else {
-    const n = Math.hypot(x1 - x0, y1 - y0) || 1;
-    de.style.setProperty('--fx', `${((x1 - x0) / n) * 26}px`);
-    de.style.setProperty('--fy', `${((y1 - y0) / n) * 26}px`);
-    de.style.setProperty('--duree', `${560 / vitesse}ms`);
-    animer(de, 'fente');
-  }
-  setTimeout(() => {
-    if (c.touche && allie && c.genre === 'spell') {
-      flotter(vers, c.sort ? nomDeSort(c.sort) : 'Sort', 'etat');
-    } else if (c.touche) {
-      animer(vers, 'frappe');
-      flotter(vers, c.blessures ? `−${c.blessures}` : 'Touché', c.critique ? 'degat critique' : 'degat');
-      if (c.critique) setTimeout(() => flotter(vers, 'Critique !', 'critique-mot'), 120);
-    } else if (c.genre === 'spell') {
-      flotter(de, 'Échec', 'evite');
-    } else {
-      flotter(vers, c.defense === 'parade' ? 'Paré' : c.defense === 'esquive' ? 'Esquivé' : 'Raté', 'evite');
-      animer(vers, 'esquive');
-    }
-  }, impact);
 }
 
 /** Pose un pas du rejeu ouvert, chaque pion avec sa jauge de Blessures et sa marque d'actif ; `anime` faux le pose sans
- *  jouer ses coups (« Passer »). */
+ *  jouer ses effets (« Passer »). */
 function poserLePasDuRejeu(p: Pas, anime = true) {
   const r = rejeu!;
   const pions = pionsDuPlateau(p);
-  const vitesse = r.vitesse;
   plateau = poserLePas($('.plateau'), p, r.habillage);
   for (const q of pions) {
     const el = figureDe(q.id)!;
@@ -265,11 +385,6 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
     el.classList.toggle('actif', q.id === p.actif);
     (el.querySelector('.pv-fig i') as HTMLElement).style.width = `${(100 * q.pv) / Math.max(1, q.max)}%`;
   }
-  if (anime) {
-    p.coups.forEach((c, k) => setTimeout(() => jouerLeCoup(c, vitesse, r.nomDeSort), (k * 720) / vitesse));
-    const apres = (p.coups.length * 720 + 200) / vitesse;
-    p.etats.forEach((e, k) => setTimeout(() => flotter(figureDe(e.porteur), r.libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
-  }
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {
@@ -279,6 +394,10 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
   $('#round').textContent = `Round ${p.round}`;
   $('#tour').innerHTML = actif ? `<span class="ruban gothique">${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}</span>` : '';
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
+  if (anime) {
+    jouerLesEffets(p.effets);
+    annoncerLesCoupsSurUnAllie(p.coups);
+  }
   const parId = new Map(pions.map((q) => [q.id, q]));
   $('.ordre').innerHTML = p.ordre.map((id) => parId.get(id)).filter((q): q is PionDuPlateau => !!q).map((q) => {
     return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(q, q.camp), q.camp, { taille: 'petit' })}</li>`;
@@ -306,10 +425,20 @@ function terminerLeRejeu() {
   $('#combat-fin').focus();
 }
 
-/** Pose le dernier pas sans jouer ses coups, et l'issue. */
+/** Annule les effets à venir du rejeu ouvert et retire leur calque. */
+function arreterLesEffets() {
+  const r = rejeu!;
+  r.minuteurs.forEach(clearTimeout);
+  r.minuteurs = [];
+  r.calque?.toile.remove();
+  r.calque = null;
+}
+
+/** Pose le dernier pas sans jouer ses effets, et l'issue. */
 function passer() {
   if (!rejeu) return;
   clearTimeout(rejeu.minuteur);
+  arreterLesEffets();
   for (let i = rejeu.i + 1; i < rejeu.issue.pas.length; i++) poserLePasDuRejeu(rejeu.issue.pas[i], false);
   rejeu.i = rejeu.issue.pas.length - 1;
   terminerLeRejeu();
@@ -320,6 +449,7 @@ export function fermerLeRejeu() {
   if (!rejeu) return;
   if (!$('#combat-fin-place').innerHTML) return passer();
   clearTimeout(rejeu.minuteur);
+  arreterLesEffets();
   const { fin, scene: ecran } = rejeu;
   rejeu = null;
   ecran.hidden = true;
@@ -334,6 +464,7 @@ export function cliquerDansLeRejeu(cible: Element): boolean {
     if (n === 0) passer();
     else {
       rejeu.vitesse = n;
+      if (rejeu.calque) rejeu.calque.vitesse = n;
       rejeu.scene.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('armee', b === v));
       planifier();
     }

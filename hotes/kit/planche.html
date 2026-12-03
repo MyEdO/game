@@ -29,9 +29,10 @@
 <script type="module">
   import { poserLesTextures } from './kit.ts';
   import { installerLesSurvols } from './survols.ts';
-  import { planche } from './planche.ts';
+  import { jouerLesEffets, planche } from './planche.ts';
   poserLesTextures();
   document.getElementById('planche').innerHTML = planche();
+  jouerLesEffets(document.getElementById('planche'));
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
 </script>
 </body>
