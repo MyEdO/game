@@ -2,7 +2,7 @@
  * LA MARQUE DES PRIMITIVES DES MAQUETTES (#4585, règle 2 de `docs/plans/2026-11-21-maquettes-en-donnees.md`) : seule
  * une primitive du kit écrit `data-primitive` (la racine qu'elle émet) ou `data-emplacement` (ce qu'elle laisse remplir),
  * que le relevé `brut` de `rendre.mjs` lit. Le kit (`KIT`, #5236) : le kit commun `hotes/kit`, et les fichiers de
- * `cibles/propositions/sources/` où vivent les primitives que les lots de #5236 n'y ont pas encore portées. Toute écriture
+ * `cibles/propositions/sources/` qui écrivent une primitive. Toute écriture
  * de l'une de ces marques ailleurs sous `sources/` ou `hotes/kit` est refusée. `rendu.html` charge le paquet du kit
  * commun avant `gestes.js`.
  */
