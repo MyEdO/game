@@ -1,12 +1,14 @@
-/** La carte du Reikland du projet, jugée par ses seules gardes génériques, sur chacune de ses entrées. MyEdO/game#5584 */
+/** La carte du Reikland du paquet du projet, jugée par ses seules gardes génériques, sur chacune de ses entrées.
+ *  MyEdO/game#5584 ; MyEdO/game#5631 */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { documentDeProjet, emptyNarratif } from '../../../src/noyau';
+import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../../src/data/schemas/grammaire/valeurs';
 import { parseProject } from '../../../src/noyau/worldMap';
-import { reikland } from '../reikland';
+import chroniquesProjet from '../chroniques-projet.json';
 
 const cat = composerLeJeu({ regles: {} });
-const { carte, scenes } = reikland(cat);
+const { scenes, worldMap } = parseProject(structuredClone(chroniquesProjet), cat);
+const carte = worldMap!;
 
 describe('la carte du Reikland', () => {
   it('chaque lieu est un lieu du Codex des lieux', () => {
@@ -42,8 +44,19 @@ describe('la carte du Reikland', () => {
     expect(isoles).toEqual([]);
   });
 
-  it('le schéma du projet valide la carte et ses scènes', () => {
-    const doc = documentDeProjet({ id: 'chroniques', type: 'projet', label: 'Chroniques', versionContenu: 1, maison: 'la carte du Reikland du projet chroniques, MyEdO/game#5584' }, scenes, { worldMap: carte, narratif: emptyNarratif() });
-    expect(() => parseProject(doc, cat)).not.toThrow();
+  it('le schéma du projet valide le paquet, sa carte et ses scènes', () => {
+    expect(() => parseProject(structuredClone(chroniquesProjet), cat)).not.toThrow();
+  });
+
+  it('la carte porte son décor : des zones et des tracés, chacun d’un motif du registre', () => {
+    const decor = carte.decor!;
+    expect(decor.zones.length).toBeGreaterThan(0);
+    expect(decor.traces.length).toBeGreaterThan(0);
+    const fautifs = [
+      ...decor.poses.filter((p) => !idDeMotifPoseSchema.safeParse(p.motif).success),
+      ...decor.zones.filter((z) => !idDeMotifDeZoneSchema.safeParse(z.motif).success),
+      ...decor.traces.filter((t) => !idDeMotifDeTraceSchema.safeParse(t.motif).success),
+    ];
+    expect(fautifs.map((e) => e.id)).toEqual([]);
   });
 });
