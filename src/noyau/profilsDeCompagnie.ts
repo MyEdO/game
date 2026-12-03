@@ -7,6 +7,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDuBudget, type BudgetDEngagement } from './creation/engagement';
+import { t } from '../i18n';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import type { IdDeProfil } from './designations';
 
@@ -36,18 +37,18 @@ export type ProfilsDeCompagnie = Readonly<Record<IdDeProfil, ProfilDeCompagnie>>
  *  (`especesQuiOffrent`), plan d'une autre carrière, budget refusé
  *  (`refusDuBudget`) ; `null` si elle est admise. */
 function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
-  if (!entreeDe('careers', r.carriere, cat)) return `carrière inconnue : ${r.carriere}`;
-  if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return `espèce inconnue : ${r.espece}`;
+  if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
+  if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
   const offrent = especesQuiOffrent(newDraft(0), r.carriere);
-  if (r.espece === undefined && offrent.length === 0) return `aucune espèce n'offre la carrière « ${r.carriere} »`;
-  if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return `l'espèce « ${r.espece} » n'offre pas la carrière « ${r.carriere} »`;
+  if (r.espece === undefined && offrent.length === 0) return t('profil.aucuneEspece', { carriere: r.carriere });
+  if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return t('profil.especeSansCarriere', { espece: r.espece, carriere: r.carriere });
   if (r.plan !== undefined) {
     const plan = entreeDe('plansDeCarriere', r.plan, cat);
-    if (!plan) return `plan de carrière inconnu : ${r.plan}`;
-    if (plan.carriere.id !== r.carriere) return `le plan « ${r.plan} » ne vise pas la carrière « ${r.carriere} »`;
+    if (!plan) return t('profil.planInconnu', { plan: r.plan });
+    if (plan.carriere.id !== r.carriere) return t('profil.planHorsCarriere', { plan: r.plan, carriere: r.carriere });
   }
   const refus = refusDuBudget(r.budget);
-  return refus === null ? null : `carrière « ${r.carriere} » : ${refus}`;
+  return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus });
 }
 
 /** Ce qui refuse le profil `p` sous `cat` : une recrue refusée (`refusDeLaRecrue`), un effectif non entier, nul ou
@@ -55,7 +56,7 @@ function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
  *  (`refusDuTermeDeBareme`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie, cat: Catalogue): string | null {
   return p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null)
-    ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : `effectif hors de 1 à ${p.recrues.length} recrues ou non entier : ${p.effectif}`)
-    ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : `période non entière ou non positive : ${p.periode}`)
+    ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))
+    ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : t('profil.periode', { periode: p.periode }))
     ?? refusDuTermeDeBareme(p.recompense);
 }

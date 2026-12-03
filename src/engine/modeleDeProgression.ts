@@ -5,6 +5,7 @@
  * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138
  */
 import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
 import type { Combatant } from './types';
 
 export type CleDeProgression = '4e' | '5e';
@@ -139,12 +140,14 @@ export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.k
 const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
   garanti(Object.values(MODELES_DE_PROGRESSION).map((m) => m.recompenses[bareme]).find((r) => r !== undefined), bareme, 'poste du barème');
 
-/** Ce qui refuse le terme de barème `t` : une `valeur` posée sur un poste fixe, ou absente, non entière ou hors de la
+/** Ce qui refuse le terme de barème `terme` : une `valeur` posée sur un poste fixe, ou absente, non entière ou hors de la
  *  fourchette du poste ; `null` s'il est admis. */
-export function refusDuTermeDeBareme(t: TermeDeBareme): string | null {
-  const r = recompenseDuPoste(t.bareme);
-  if (typeof r === 'number') return t.valeur === undefined ? null : `le poste « ${t.bareme} » vaut ${r} PX : aucune valeur à choisir.`;
-  return t.valeur !== undefined && Number.isInteger(t.valeur) && t.valeur >= r[0] && t.valeur <= r[1] ? null : `le poste « ${t.bareme} » exige une valeur entière entre ${r[0]} et ${r[1]} PX.`;
+export function refusDuTermeDeBareme(terme: TermeDeBareme): string | null {
+  const r = recompenseDuPoste(terme.bareme);
+  if (typeof r === 'number') return terme.valeur === undefined ? null : t('bareme.posteFixe', { poste: terme.bareme, px: r });
+  return terme.valeur !== undefined && Number.isInteger(terme.valeur) && terme.valeur >= r[0] && terme.valeur <= r[1]
+    ? null
+    : t('bareme.horsFourchette', { poste: terme.bareme, min: r[0], max: r[1] });
 }
 
 /** Les PX du terme de barème `t` pour `hero` : le poste lu sur son modèle, sa `valeur` choisie s'il est une fourchette ; un
