@@ -6,10 +6,13 @@ import { deDuParse, ecartsDeCouverture, effetSigneSchema, maisonSchema, plageOuv
 import { listeCle } from '../grammaire/collection-cle';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { facesDuDe } from '../../../engine/tables';
-import { flowSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
 
 export const file = 'sea-events.json';
 export const famille = 'config';
+
+/** La `consequence` d'une rangée, jouée par `runFlow` (`noyau/seaVoyageFlow.ts`) : ses ops du monde s'y jouent. #5650 */
+const consequenceDeRangee = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
 /** `ManannFactor` (`src/engine/seaVoyage.ts`). */
 const manannFactor = nommerChamps(z.strictObject({
@@ -37,7 +40,7 @@ const seaEventDef = nommerChamps(z.strictObject({
   relache: z.literal(true).optional(),
   infligeUsure: z.literal(true).optional(),
   taillePortMax: z.number().int().min(1).optional(),
-  consequence: flowSchema.optional(),
+  consequence: consequenceDeRangee.optional(),
   liaisonEquipage: z.string().min(1).optional(),
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
@@ -63,7 +66,7 @@ const fastVoyagePalier = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   desc: z.string(),
-  consequence: flowSchema.optional(),
+  consequence: consequenceDeRangee.optional(),
   source: sourceRefSchema,
 }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),

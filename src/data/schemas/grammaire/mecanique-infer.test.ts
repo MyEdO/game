@@ -1,10 +1,11 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, effectOpSchema, flowSchema, gameOpSchema, mecaniqueDe, passifsDe, type Condition } from './mecanique';
+import { conditionSchema, flowSchema, gameOpSchema, mecaniqueDe, passifsDe, REGIMES_DU_MONDE, type Condition } from './mecanique';
 import type { EffectOp, FlowTest } from '../../../engine/flowCore';
 import type { GameOp } from '../../../engine/ops';
 
-type EffectOpAuteur = z.output<typeof effectOpSchema>;
+const feuilleDeScene = mecaniqueDe(REGIMES_DU_MONDE).effectOp;
+type EffectOpAuteur = z.output<typeof feuilleDeScene>;
 type OpAuteur = z.output<typeof gameOpSchema>;
 
 describe('grammaire — opérations et effets d’auteur', () => {

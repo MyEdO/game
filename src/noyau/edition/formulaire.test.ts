@@ -85,7 +85,7 @@ import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { CONDITION_TOUJOURS, recast, statblockDeLaCreature } from '../../data/valeursNeuves';
 import { DIFFICULTY_LABELS } from '../../engine/types';
-import type { GameOp } from '../../engine/ops';
+import { estNomDOpDuMonde, type GameOp } from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
@@ -208,7 +208,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes.map((v) => v.cle).sort()).toEqual(Object.keys(OP_DEFS).sort());
+    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue aucune op du monde').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o)).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
     expect(variantes.find((v) => v.cle === 'corruption')!.valeur).toEqual(newOp('corruption'));
@@ -879,7 +879,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/gate<kind=${kind}>/who`, 'variantes']),
       ['zone/onCross/0<op=condition>/resolveWindow', 'variantes'],
       ['zone/onCross/0<op=navireMod>/jusqua', 'variantes'],
-      ...['infestation>/chaqueNuit<kind=effet>/effet', 'aura>/passive/0<op=augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
+      ...['infestation>/chaqueNuit<kind=effet>/effet', 'infestation>/chaqueNuit<kind=effet>/effet/ops/0<op=aura>/passive/0<op=augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
       ...effets.flatMap((parts) => [[parts, 'ajouter'], [`${parts}/0`, 'variantes']]),
     ]);
     expect(Object.keys(attendues)).toHaveLength(16);
