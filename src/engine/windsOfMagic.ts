@@ -20,8 +20,7 @@ import type { Combatant } from './types';
 import type { ModLine } from './combat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { deDeTirageDe } from '../data/schemas/rangees';
-import * as vents from '../data/schemas/defs/vents-tourbillonnants';
+import { deDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
 import { effectiveTalents } from './talentEffects';
 
 /** Modificateur (LDB 46 l.183-190) pour un jet donné — lecture LIVE de la donnée éditable. */
@@ -43,7 +42,7 @@ export function windsModLine(winds: WindsRoll | null | undefined, cat: Catalogue
 
 /** Tirage de la force des Vents (LDB 46 l.183-190). */
 export function rollWindsOfMagic(rng: RNG, cat: Catalogue = catalogueDuProcessus()): WindsRoll {
-  const roll = rollDice(deDeTirageDe<typeof vents>(cat[vents.file]), rng);
+  const roll = rollDice(deDesVents(cat), rng);
   return { roll, mod: windsModFromRoll(roll, cat) };
 }
 
