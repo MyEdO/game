@@ -27,7 +27,7 @@ import { marquerProduit } from './interne/produits';
 import { categorieAPool, trousDeLEnjeu } from '../catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { issueDeTable } from '../catalogue/effectTables';
-import { messageRecurrenceHorloge, SELF_REF, type Formula } from '../../../engine/ops';
+import { estNomDOpDuMonde, estOpDuMonde, messageRecurrenceHorloge, SELF_REF, type Formula } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
   ARG_TEMPLATE,
@@ -421,8 +421,13 @@ const posePsyExecutee = nommerChamps(z.strictObject({
 
 type LiensChampsDOps<O, P, F, D> = {
   op: () => z.ZodType<O>;
+  /** Les ops d'un conteneur imbriqué que joue la feuille de scène `ops` (`applyEffects`, `runFlow`) : ouvert aux ops du
+   *  monde (`REGIMES_DU_MONDE`), quelle que soit la famille qui le porte. #5650 */
+  opJoueeEnScene: () => z.ZodType<O>;
   passifs: () => z.ZodType<P>;
   flow: () => z.ZodType<F>;
+  /** Le Flow d'un conteneur imbriqué joué par `runFlow` ou `applyEffects` : ouvert aux ops du monde. #5650 */
+  flowJoueEnScene: () => z.ZodType<F>;
   declenche: () => z.ZodType<D>;
 };
 
@@ -741,8 +746,9 @@ const DECLARATIONS_D_OPS = {
   /** `money` — mouvement de la bourse PERSONNELLE de la cible. La charge porte son NOM (`montant`),
    *  comme toute autre action du vocabulaire (`px.amount`, `givePossession.ref`) : elle n'est jamais
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
-   *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. */
-  money: nommerChamps(z.strictObject({ op: z.literal('money'), montant: montantSchema, groupe: z.union([z.literal(true), porteeDeCotisationSchema]).optional() }), { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
+   *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. `groupe` en fait une op du MONDE
+   *  (`estOpDeLaBourseDuGroupe`) : champ réservé, admis par `REGIMES_DU_MONDE`. */
+  money: declarerPayload({ op: z.literal('money'), montant: montantSchema, groupe: reserve(z.union([z.literal(true), porteeDeCotisationSchema]).optional()) }, { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
   /** `px` — PX crédités aux héros visés, la moitié à leurs Hommes de main (op du monde, `crediterLesPx` du noyau).
    *  CRB 047 l.9 ; LDB 51 l.232-249 ; CRB 076 l.127-138 ; PDT 13 l.5 ; LDB 75 l.11 */
   px: nommerChamps(z.strictObject({ op: z.literal('px'), amount: formulaSchema }), { op: { label: "opération" }, amount: { label: "PX" , texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -1220,9 +1226,13 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
 }), (lire) => {
   const catalogue = lire.catalogueLu('table');
   return (o, ctx) => {
-    if (!o.memoriser) return;
     const table = entreeDe('effectTables', o.table.id, catalogue());
-    if (table && !issueDeTable(table)) ctx.addIssue({
+    if (!table) return;
+    // `tirerLaTable` (`engine/ops.ts`) ne rend que les `ops` des rangées, appliquées par `applyOps`. #5650
+    if (table.entries.some((r) => r.consequence !== undefined || r.ops.some(estOpDuMonde))) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.',
+    });
+    if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
     });
   };
@@ -1279,9 +1289,9 @@ const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, 
     op: z.literal('infestation'),
     test: z.lazy(() => testFixeDEquipageSchema),
     ...cibleEtendueSchema.shape,
-    chaqueNuit: liens.flow(),
+    chaqueNuit: liens.flowJoueEnScene(),
     /** MDG 15 l.161, l.176 */
-    surDRNegatif: liens.flow().optional(),
+    surDRNegatif: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, test: { label: "Test d’équipage" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), chaqueNuit: { label: "chaque nuit" }, surDRNegatif: { label: "sur une étape à DR négatif" } }), 'declarationsDOpsRecursives', 'infestation'),
   /** `combatEnMer` — MDG 15 l.136-139, l.142-143, l.165-168 */
   combatEnMer: marquerProduit(nommerChamps(z.strictObject({
@@ -1291,7 +1301,7 @@ const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, 
       optionals: nommerNoeud(listeSansCle(z.array(traitInstanceSchema).min(1)).optional(), { nom: 'Traits facultatifs' }),
     }),
     repousseAPct: z.number().int().min(1).max(99).optional(),
-    victoire: liens.flow().optional(),
+    victoire: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, adversaire: { label: "adversaire" }, repousseAPct: { label: "repoussé à (% des Blessures)" }, victoire: { label: "sur la victoire" } }), 'declarationsDOpsRecursives', 'combatEnMer'),
   intoxicate: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('intoxicate'),
@@ -1324,7 +1334,7 @@ const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, 
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`), puis `ops` jouées sur chaque héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
-  tirageDeDivinite: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('tirageDeDivinite'), dieux: refs('god', { min: 1 }), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, dieux: { label: "dieux tirables", texte: { regime: "technique" } }, ops: { label: "opérations des dévots" } }), 'declarationsDOpsRecursives', 'tirageDeDivinite'),
+  tirageDeDivinite: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('tirageDeDivinite'), dieux: refs('god', { min: 1 }), ops: executeesDe(liens.opJoueeEnScene()) }), { op: { label: "opération"  }, dieux: { label: "dieux tirables", texte: { regime: "technique" } }, ops: { label: "opérations des dévots" } }), 'declarationsDOpsRecursives', 'tirageDeDivinite'),
   delayed: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('delayed'),
     afterMinutes: formulaSchema.optional(),
@@ -1334,7 +1344,7 @@ const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, 
     forMinutes: formulaSchema.optional(),
     forHours: formulaSchema.optional(),
     forDays: formulaSchema.optional(),
-    ops: executeesDe(liens.op()),
+    ops: executeesDe(liens.opJoueeEnScene()),
   }), { op: { label: "opération"  }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDuration: { label: "après la durée" }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed'),
   zone: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('zone'),
@@ -1461,8 +1471,10 @@ const CATALOGUE_DES_DECLARATIONS_D_OPS = {
   ...DECLARATIONS_D_OPS,
   ...declarationsDOpsRecursives({
     op: () => z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema),
+    opJoueeEnScene: () => z.lazy((): z.ZodType<GameOpAuteur> => DU_MONDE.gameOp),
     passifs: () => passifsDe(undefined, OBJETS_DU_PROJET),
     flow: () => z.lazy((): z.ZodType<FlowAuteur> => flowSchema),
+    flowJoueEnScene: () => z.lazy((): z.ZodType<FlowAuteur> => DU_MONDE.flow),
     declenche: () => z.lazy((): z.ZodType<EffetDeclencheAuteur> => triggeredEffectSchema),
   }),
 };
@@ -1514,9 +1526,17 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
-/** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé ou une
- *  Condition réservée absents sont REFUSÉS, une formule absente est générale. */
-export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition, 'admis'> & RegimeDeFormule>>;
+/** Régime des ops du MONDE (`estNomDOpDuMonde`, `engine/faitsDOp.ts`) : `admis` ouvre la famille aux ops que seuls la
+ *  feuille de scène `ops` et la rangée de table d'intermède jouent (`jouerLesOpsDuMonde`). #5650 */
+type RegimeDesOpsDuMonde = { opsDuMonde: 'admis' };
+
+/** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée
+ *  ou les ops du monde absents sont REFUSÉS, une formule absente est générale. */
+export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition, 'admis'> & RegimeDeFormule & RegimeDesOpsDuMonde>>;
+
+/** Les régimes d'un conteneur que joue un chemin des ops du monde (`noyau/opsDuMonde.ts`) : les ops du monde nommées et
+ *  la bourse du groupe (`money.groupe`). #5650 */
+export const REGIMES_DU_MONDE = { opsDuMonde: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
 
@@ -2511,8 +2531,11 @@ function nommerCleRefusee(issue: z.core.$ZodIssue, refus: CleRefusee): z.core.$Z
   return cles.length ? [auChamp, { ...issue, keys: cles, message: `Clés non reconnues : « ${cles.join(' », « ')} ».` }] : [auChamp];
 }
 
+/** L'union des ops de `charges` ; hors du régime `opsDuMonde` (`monde` faux), une op du monde nommée n'y est ni offerte
+ *  ni admise : elle est refusée nommément. #5650 */
 function unionDesOps<D extends Readonly<Record<string, z.ZodType>>>(
   charges: D,
+  monde: boolean,
   groupe?: {
     particulieres: readonly (keyof D & string)[];
     schema: z.ZodType<z.output<D[keyof D]>>;
@@ -2523,6 +2546,11 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>>(
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
   const partagee = (v: unknown) => groupe !== undefined && estObjet(v) && !groupe.particulieres.some(op => op === v.op);
   const lire = (v: unknown, ctx: z.RefinementCtx) => {
+    if (!monde && estObjet(v) && typeof v.op === 'string' && estNomDOpDuMonde(v.op)) {
+      marquerOpAtteinte(ctx);
+      ctx.addIssue({ code: 'custom', path: ['op'], message: `« ${v.op} » est une op du monde : ce conteneur ne la joue pas.` });
+      return z.NEVER;
+    }
     const charge = chargeDe(v);
     // Le même contexte garde les repères et la charge pour l'ouvreur de portée englobant.
     if (charge && groupe && partagee(v)) return groupe.lire(v, ctx);
@@ -2560,7 +2588,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>>(
   const enfants = groupe ? [
     { noeud: groupe.schema, segment: '' },
     ...groupe.particulieres.map(op => ({ noeud: charges[op], segment: '^' + op })),
-  ] : Object.entries(charges).map(([op, noeud]) => ({ noeud, segment: '^' + op }));
+  ] : Object.entries(charges).filter(([op]) => monde || !estNomDOpDuMonde(op)).map(([op, noeud]) => ({ noeud, segment: '^' + op }));
   declarerEnfants(union, enfants, valeur => {
     const charge = chargeDe(valeur);
     return charge && (!groupe || !partagee(valeur)) ? [charge] : [];
@@ -2703,12 +2731,13 @@ function construire<R extends Regimes>(regimes: R) {
   const opDefs = payloadsDe(regimes);
   const condition = conditionDe(regimes);
   const { attrMod: _blessures, moveMod: _mouvement, ...autresOps } = opDefs;
-  const commun = { particulieres: ['attrMod', 'moveMod'], ...unionDesOps(autresOps) } as const;
-  const { schema: gameOp } = unionDesOps(opDefs, commun);
+  const monde = regimes.opsDuMonde === 'admis';
+  const commun = { particulieres: ['attrMod', 'moveMod'], ...unionDesOps(autresOps, monde) } as const;
+  const { schema: gameOp } = unionDesOps(opDefs, monde, commun);
   const attrModPassif = regimes.formule === 'peche' ? payloadAuPeche(modDAttributPassifSchema, 'attrMod') : modDAttributPassifSchema;
   nommerNoeud(attrModPassif, { label: OP_LABEL.attrMod }).register(diagnosticsDeCharge, { cleRefusee: cleRefuseeDuModPassif });
   const moveModPassif = nommerNoeud(modDeMouvementPassifSchema, { label: OP_LABEL.moveMod });
-  const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, commun);
+  const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, monde, commun);
   const effectOp = effetDOperations(gameOp);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/flowCore::INDICE_TEMPLATE`) — accepté AU PARSE
@@ -2826,7 +2855,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule'];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', 'opsDuMonde'];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -2847,6 +2876,8 @@ export function famillesConstruites(): readonly FamilleMecanique[] {
 }
 
 const FERMEE = mecaniqueDe({});
+/** La famille des conteneurs que joue un chemin des ops du monde (`REGIMES_DU_MONDE`). #5650 */
+const DU_MONDE = mecaniqueDe(REGIMES_DU_MONDE);
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;
 export const gameOpSchema: z.ZodType<GameOpAuteur> = FERMEE.gameOp;
 
@@ -2906,8 +2937,9 @@ type AuPeche<O> = O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } :
 /** Liste d'ops EXÉCUTÉE au dialecte du Péché (régime `formule: 'peche'`), portée par une rangée de `miscast.json` : le
  *  moteur la lit par `gameOpSchema` après avoir lié le Péché (`engine/miscast.ts`). LDB 40 l.46 */
 export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche' }).gameOp);
-export const effectOpSchema: SchemaDeFeuilleAuteur = FERMEE.effectOp;
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;
+/** La feuille `ops` de scène : les GameOp ciblées, ops du monde comprises. #5650 */
+export const effectOpDuMondeSchema = DU_MONDE.effectOp;
 export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
 export const travelTableEntrySchema = FERMEE.travelTableEntry;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;

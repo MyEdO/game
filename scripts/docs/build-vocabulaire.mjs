@@ -12,7 +12,16 @@ import { loadSource, readSchemaUnionMembers, renderFields } from './lib/jsdocUni
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { mesurerCanaux } from './lib/canauxMecaniques.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
-import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, CONDITIONS_RESERVEES, OP_DEFS, conditionSchema, flowSchema } from '../../src/data/schemas/grammaire/mecanique.ts'
+import {
+  CHAMPS_A_CHOIX,
+  CHAMPS_RESERVES,
+  CONDITIONS_RESERVEES,
+  OP_DEFS,
+  REGIMES_DU_MONDE,
+  conditionSchema,
+  flowSchema,
+} from '../../src/data/schemas/grammaire/mecanique.ts'
+import { estNomDOpDuMonde } from '../../src/engine/faitsDOp.ts'
 import { defDe, enfantsDe, ouverts, valeursAdmises } from '../../src/data/schemas/grammaire/descente.ts'
 import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
 
@@ -360,7 +369,8 @@ function rendu() {
   out += `\n## GameOp — les ${opRows.length} opérations\n\n`
   out += `Les formes ci-dessous sont celles des charges du schéma général. Les porteurs déclarent les champs réservés ou à choix qu’ils admettent.\n\n`
   out += `- Champs réservés : ${CHAMPS_RESERVES.map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Champs à choix : ${CHAMPS_A_CHOIX.map((n) => `\`${n}\``).join(', ')}.\n\n`
+  out += `- Champs à choix : ${CHAMPS_A_CHOIX.map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops du monde, refusées par toute famille hors du régime \`opsDuMonde\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${Object.keys(OP_DEFS).filter(estNomDOpDuMonde).map((n) => `\`${n}\``).join(', ')}.\n\n`
   out += `| Op | Champs | Résolution | Résolveurs | Donnée | Libellé |\n|---|---|---|---|---|---|\n`
   for (const r of [...opRows].sort((a, b) => parLibelle(a.name, b.name))) {
     const resolution = VERDICT.get(r.name) ?? 'hors switch'

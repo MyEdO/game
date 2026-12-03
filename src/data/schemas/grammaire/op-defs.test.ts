@@ -4,10 +4,10 @@
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique';
+import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe, REGIMES_DU_MONDE } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
-import { applyOps, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
+import { applyOps, estNomDOpDuMonde, messageRecurrenceHorloge, SELF_REF, type GameOp } from '../../../engine/ops';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
@@ -300,10 +300,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     }
   });
 
-  it('le parse expose chaque charge stricte du registre sous son discriminant', () => {
-    const catalogue = unionDuNoeud(gameOpSchema);
+  it.each([
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpDuMonde(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: () => true },
+  ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
+    const { gameOp, opDefs } = mecaniqueDe(regimes);
+    const catalogue = unionDuNoeud(gameOp);
     expect(catalogue?.discriminant).toBe('op');
-    const charges = Object.entries(OP_DEFS);
+    const charges = Object.entries(opDefs).filter(([op]) => offertes(op));
     expect(catalogue?.variantes).toHaveLength(charges.length);
     expect(new Map(catalogue?.variantes.map(({ cle, noeud }) => [cle, noeud]))).toEqual(new Map(charges));
     for (const [op, noeud] of charges) {
