@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { findVehicleById, props, vehicles } from '../../data';
-import { resetData, setDataset } from '../../data/overrides';
+import { catalogueDuBanc } from '../banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sceneCombatModifiers, entityBlockedAt } from './sceneRules';
 import { Scene, SceneEntity, emptyScene, isWalkable } from './scene';
 import { attackModifiers, defenseModifiers, combineMods } from '../../engine/combat';
@@ -149,14 +150,16 @@ describe('isWalkable — intègre l’empreinte des décors', () => {
   it('une case libre reste walkable', () => {
     expect(isWalkable(scene, 0, 0)).toBe(true);
   });
-  it('la solidité se lit au catalogue VIVANT des décors : une charrette rendue non solide à l’atelier libère ses cases', () => {
-    try {
-      expect(isWalkable(scene, 1, 0)).toBe(false);
-      setDataset('props', props.map((p) => (p.id === 'charrette' ? { ...p, solid: false } : p)));
-      expect(isWalkable(scene, 1, 0)).toBe(true);
-    } finally {
-      resetData();
-    }
+  it('la solidité sous A, B puis A fait varier l’empreinte sur le même tableau d’entités', () => {
+    const base = catalogueDuBanc();
+    const caisse = entreeDe('props', 'charrette', base)!;
+    const livre = livreDe(base);
+    const solide = catalogueDeTest({ ...livre, 'props.json': [caisse] });
+    const passable = catalogueDeTest({ ...livre, 'props.json': [{ ...caisse, solid: false }] });
+    const marcher = (cat: typeof solide) => [1, 2].map((x) => isWalkable(scene, x, 0, 0, undefined, cat));
+    expect(marcher(solide)).toEqual([false, false]);
+    expect(marcher(passable)).toEqual([true, true]);
+    expect(marcher(solide)).toEqual([false, false]);
   });
 });
 
@@ -189,15 +192,13 @@ describe('isWalkable — #791 le blocage d’un prop ne s’applique qu’à SA 
 
 describe('entityBlockedAt — une coque terrestre hors de ses ponts bloque ses cases (#4471)', () => {
   it('la pose des ponts suit les dimensions de la carte, même tableau d’entités : posée elle se marche, hors carte elle bloque', () => {
-    const ponts = findVehicleById('barge-fluviale')!.ponts!;
-    try {
-      setDataset('vehicles', vehicles.map((v) => (v.id === 'charrette' ? { ...v, ponts } : v)));
-      const entities: SceneEntity[] = [{ id: 'char', kind: 'personnage', vehicule: { id: 'charrette' }, pos: { x: 6, y: 2 }, facing: 'E' }];
-      const grande: Scene = { ...emptyScene('grande', 30, 12), entities };
-      const petite: Scene = { ...grande, dimensions: { w: 8, h: 12 } };
-      expect([entityBlockedAt(grande, 6, 2, 0), entityBlockedAt(petite, 6, 2, 0), entityBlockedAt(grande, 6, 2, 0)]).toEqual([false, true, false]);
-    } finally {
-      resetData();
-    }
+    const base = catalogueDuBanc();
+    const charrette = entreeDe('vehicles', 'charrette', base)!;
+    const ponts = entreeDe('vehicles', 'barge-fluviale', base)!.ponts!;
+    const cat = catalogueDeTest({ ...livreDe(base), 'vehicles.json': [{ ...charrette, ponts }] });
+    const entities: SceneEntity[] = [{ id: 'char', kind: 'personnage', vehicule: { id: 'charrette' }, pos: { x: 6, y: 2 }, facing: 'E' }];
+    const grande: Scene = { ...emptyScene('grande', 30, 12), entities };
+    const petite: Scene = { ...grande, dimensions: { w: 8, h: 12 } };
+    expect([entityBlockedAt(grande, 6, 2, 0, cat), entityBlockedAt(petite, 6, 2, 0, cat), entityBlockedAt(grande, 6, 2, 0, cat)]).toEqual([false, true, false]);
   });
 });

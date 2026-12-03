@@ -260,7 +260,7 @@
   const carteDe = (c) => {
     const lignes = c.detail.map(ligneDeCarte);
     const marque = !c.marque ? '' : c.marque.valeur === undefined ? echapper(c.marque.nom) : `${c.marque.valeur < 0 ? signe(c.marque.valeur) : c.marque.valeur} ${echapper(c.marque.nom)}`;
-    return carte(echapper(c.nom ?? qui(c.qui).nom), lignes.join(`${separateur('median')}<br>`), { armee: !!c.choisie, fermee: !!c.refus, refus: c.refus && c.survol ? echapper(c.refus) : '', classe: c.funeste ? 'funeste' : '', marque, portrait: c.qui ? portrait(qui(c.qui).buste, { camp: campDe(c.qui) }) : '' });
+    return Kit.carte({ nom: echapper(c.nom ?? qui(c.qui).nom), sous: lignes.join(`${separateur('median')}<br>`), attrs: '', armee: !!c.choisie, fermee: !!c.refus, bulle: c.refus && c.survol ? raison(echapper(c.refus)) : '', funeste: !!c.funeste, marque, portrait: c.qui ? portrait(qui(c.qui).buste, { camp: campDe(c.qui) }) : '' });
   };
   /* au-delà de trois cartes, la liste se pagine par trois, à la page de la carte choisie (`../dispositions.md`, « Débordement ») */
   const PAR_PAGE = 3;
@@ -294,11 +294,9 @@
   const sorteDe = (f) => (f.autre?.role === 'testeur' ? 'Test opposé' : 'Test simple');
   const difficulteDe = (c) => (c.difficulte ? `${separateur('median')}${echapper(c.difficulte.nom)} ${signe(c.difficulte.valeur)}` : '');
   const jourDuVoyage = () => (etat.titre?.jourDeVoyage ? `${separateur('median')}${jourDe(etat.titre.jourDeVoyage, etat.decor)}` : '');
-  /* une carte du centre, à la hauteur d'une bande : son nom, sa valeur ou son détail ; `armee`, la choisie */
-  const carteCourte = (nom, sous, o = {}) => carte(nom, sous, { classe: 'courte', ...o });
   /* une carte de choix au centre : son nom, la valeur qui décide (un seuil, un prix, une mesure) ; tout son détail au survol */
   const valeurDeCarte = (l) => (typeof l === 'string' ? '' : 'seuil' in l && !('contre' in l) ? `≤ ${l.seuil}` : ligneDeCarte(l));
-  const carteDuCentre = (c) => carteCourte(echapper(c.nom), c.detail.map(valeurDeCarte).filter(Boolean).join(separateur('median')), { armee: !!c.choisie, detail: c.detail.map(ligneDeCarte).join(separateur('median')) });
+  const carteDuCentre = (c) => Kit.carte({ nom: echapper(c.nom), sous: c.detail.map(valeurDeCarte).filter(Boolean).join(separateur('median')), attrs: '', courte: true, armee: !!c.choisie, bulle: raison(c.detail.map(ligneDeCarte).join(separateur('median')), { survolee: false }) });
   const regles = (liste) => liste.map((r) => regle(r.libelle, optionsDu(r)));
   /* le lot qu'un Marchandage traite */
   const lotMarchande = (l) => `${echapper(l.nom)}${separateur('median')}${l.enc} Enc`;
@@ -327,7 +325,7 @@
     },
     defense: (c, f) => reglage({
       sous: porte(c.porte), mot: sorteDe(f),
-      cartes: c.reactions.map((r, k) => carteCourte(echapper(r.nom), `≤ ${r.seuil}`, { armee: k === c.tenue })),
+      cartes: c.reactions.map((r, k) => Kit.carte({ nom: echapper(r.nom), sous: `≤ ${r.seuil}`, attrs: '', courte: true, armee: k === c.tenue })),
       lignes: ['', ...(c.sociale ? ['', regle('À la place de Corps à corps', modif(echapper(c.sociale)))] : regles(c.reglages))],
     }),
     choix: (c, f) => {
@@ -376,7 +374,7 @@
     },
     marchandage: (c, f) => reglage({
       sous: `${lotMarchande(c.lot)}${separateur('median')}estimation ${prix(c.estimation)}`, mot: sorteDe(f),
-      cartes: c.enjeux.map((e) => carteCourte(echapper(e.issue), e.enPlus ? `${e.pourcent} % de plus` : `${signe(e.pourcent)} %`)),
+      cartes: c.enjeux.map((e) => Kit.carte({ nom: echapper(e.issue), sous: e.enPlus ? `${e.pourcent} % de plus` : `${signe(e.pourcent)} %`, attrs: '', courte: true })),
     }),
     /* le Test d'équipage avant le dé (MDG 14 l.13) : ni simple, ni opposé, ni étendu (`../voyage.md`, « À valider ») */
     equipage: (c) => reglage({
@@ -1297,13 +1295,13 @@
     reserves: (b) => `<div class="etats">${[['Eau douce', `${milliers(b.eau)} L`], ['Vivres de l’équipage', pluriel(b.vivres, 'ration')], ['Salissures', aucune(b.salissures)], ['Avaries', aucune(b.avaries)]].map(([l, v]) => `<div class="etat-n"><span class="rubrique">${l}</span><b class="chiffres">${v}</b></div>`).join('')}</div>`,
     livre: (b) => `<p class="livre" data-texte="texte du livre">${echapper(b.texte)}</p>`,
     cale: (b) => mesureDe({ nom: 'Cale', valeur: b.porte, sur: b.capacite, teinte: 'or' }),
-    lots: (b) => `${filet()}${rubrique({ texte: 'Lots en cale' })}<div class="cartes">${b.lots.map((l) => carte(echapper(l.nom), `${l.enc} Enc`, { armee: !!l.choisi, classe: 'courte' })).join('')}</div>`,
-    deplacer: (b) => `${filet()}${rubrique({ texte: `Déplacer ${echapper(b.lot)} vers`, note: 'les porteurs qui sont là où est le navire' })}<div class="cartes">${b.vers.map((v) => carte(echapper(v.nom), `de ${prenomDe(v.de)}${separateur('median')}${v.porte} / ${v.charge} Enc`, { armee: !!v.choisi, portrait: portrait(v.genre, { taille: 'petit' }) })).join('')}
+    lots: (b) => `${filet()}${rubrique({ texte: 'Lots en cale' })}<div class="cartes">${b.lots.map((l) => Kit.carte({ nom: echapper(l.nom), sous: `${l.enc} Enc`, attrs: '', courte: true, armee: !!l.choisi })).join('')}</div>`,
+    deplacer: (b) => `${filet()}${rubrique({ texte: `Déplacer ${echapper(b.lot)} vers`, note: 'les porteurs qui sont là où est le navire' })}<div class="cartes">${b.vers.map((v) => Kit.carte({ nom: echapper(v.nom), sous: `de ${prenomDe(v.de)}${separateur('median')}${v.porte} / ${v.charge} Enc`, attrs: '', armee: !!v.choisi, portrait: portrait(v.genre, { taille: 'petit' }) })).join('')}
       <div class="quantite">${Kit.moinsPlus(`<b class="chiffres">${b.quantite.valeur} Enc</b>`, { ...REGLAGE, plus: b.quantite.valeur < Math.min(b.quantite.sur, b.quantite.place) })}<span class="rubrique">sur ${b.quantite.sur}${separateur('median')}${b.quantite.place} de place</span>${Kit.plaque('Déplacer', '', { armee: true })}</div></div>`,
     aBord: (b) => `${filet()}${rubrique({ texte: 'À bord', fin: `<b class="chiffres">${b.porte} / ${b.capacite} Enc</b>` })}${b.possessions.map((x) => `<div class="embarquee">${portrait(x.genre, { taille: 'petit' })}<div class="qui">${nom({ texte: echapper(x.nom), taille: 'grand' })}${sousTitre({ texte: `${echapper(x.modele)} ${de(prenomDe(x.de))}${separateur('median')}${x.enc} Enc à bord` })}</div>${Kit.plaque('Débarquer', '')}</div>`).join('')}`,
     lieu: (b) => `<div class="ou"><div class="l"><span class="rubrique">Se trouve</span><b>${echapper(b.ou)}</b></div><div class="plaques">${b.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal, fermee: !!g.refus, bulle: g.refus && g.survol ? raison(echapper(g.refus)) : '' })).join('')}</div></div>`,
     embarquer: (b, d) => { const n = b.navires.find((x) => x.choisi);
-      return `${filet()}${rubrique({ texte: 'Embarquer sur', note: 'les navires du groupe qui ont la place' })}<div class="cartes">${b.navires.map((x) => carte(echapper(x.nom), `${echapper(x.modele)}${separateur('median')}${x.porte} / ${x.capacite} Enc à bord`, { armee: !!x.choisi, portrait: portrait('navire', { taille: 'petit' }) })).join('')}
+      return `${filet()}${rubrique({ texte: 'Embarquer sur', note: 'les navires du groupe qui ont la place' })}<div class="cartes">${b.navires.map((x) => Kit.carte({ nom: echapper(x.nom), sous: `${echapper(x.modele)}${separateur('median')}${x.porte} / ${x.capacite} Enc à bord`, attrs: '', armee: !!x.choisi, portrait: portrait('navire', { taille: 'petit' }) })).join('')}
         <div class="quantite"><span class="rubrique">${echapper(d.possession.nom)} et sa charge${separateur('median')}${b.charge} Enc</span>${Kit.plaque(`Embarquer sur ${echapper(n.nom)}`, '', { armee: true })}</div></div>`; },
     abandon: (b) => `${filet()}${rubrique({ texte: `Abandonner ${echapper(b.nom)}` })}<div class="plaques confirme">${Kit.plaque('Confirmer l’abandon', '', { armee: true })}${Kit.plaque('Annuler', '')}</div>`,
   };

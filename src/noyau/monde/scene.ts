@@ -32,6 +32,8 @@ import type { wallSideSchema } from '../../data/schemas/defs-scenes/communs';
 // STRUCTURE, lue au dataset — même couture que `lineOfSight.ts`. `src/data` n'importe pas le noyau
 // (`scripts/guards/lib/couches.mjs`), donc pas de cycle.
 import { findStructureById, semencesDeScene } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile as metresParCaseDeScene } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
@@ -529,8 +531,8 @@ export function startOf(scene: Scene): Pt | null {
   return e.z ? { x: e.pos.x, y: e.pos.y, z: e.z } : { x: e.pos.x, y: e.pos.y };
 }
 
-export function tileAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z = 0): Terrain {
-  if (x < 0 || y < 0 || x >= scene.dimensions.w || y >= scene.dimensions.h) return terrainHorsGrille();
+export function tileAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z = 0, cat: Catalogue = catalogueDuProcessus()): Terrain {
+  if (x < 0 || y < 0 || x >= scene.dimensions.w || y >= scene.dimensions.h) return terrainHorsGrille(cat);
   // Aucun repli de tuile : le schéma exige `tiles.length === w×h` sur chaque couche (#1789), donc
   // toute case DANS la grille porte son terrain.
   return layerTiles(scene, z)[y * scene.dimensions.w + x];
@@ -547,16 +549,16 @@ export function heightAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number,
 
 /** La couche `z` a-t-elle un plancher en (x,y) : une tuile présente (`estAbsent`) et non effondrée (`tileCollapsed`).
  *  PUR. */
-function plancherPresent(scene: SceneDuVolume, x: number, y: number, z: number): boolean {
-  return !estAbsent(tileAt(scene, x, y, z)) && !tileCollapsed(scene, x, y, z);
+function plancherPresent(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): boolean {
+  return !estAbsent(tileAt(scene, x, y, z, cat), cat) && !tileCollapsed(scene, x, y, z);
 }
 
 /** Le plafond (m) de la case `p` : le plus bas des planchers (`plancherPresent`) posés plus haut que son sol sur une
  *  couche au-dessus de la sienne, dans sa colonne ; `Infinity` à ciel ouvert. PUR. */
-export function plafondDe(scene: SceneDuVolume, p: Pt): number {
+export function plafondDe(scene: SceneDuVolume, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
   const sol = heightAt(scene, p.x, p.y, p.z ?? 0);
   const dessus = scene.layers
-    .filter((l) => l.z > (p.z ?? 0) && plancherPresent(scene, p.x, p.y, l.z))
+    .filter((l) => l.z > (p.z ?? 0) && plancherPresent(scene, p.x, p.y, l.z, cat))
     .map((l) => heightAt(scene, p.x, p.y, l.z))
     .filter((h) => h > sol);
   return Math.min(Infinity, ...dessus);
@@ -588,8 +590,8 @@ export function isCrenellated(scene: SceneDuVolume, x: number, y: number, z = 0)
 
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
  *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }): boolean {
-  return isWalkable(scene, pt.x, pt.y, pt.z ?? 0);
+export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
 }
 
 /** Le rectangle de cases où se joue la scène : sa `zoneJouable`, sinon toute la grille. Seule borne du monde jouable
@@ -606,22 +608,22 @@ export function dansLaZoneJouable(scene: Pick<Scene, 'dimensions' | 'zoneJouable
 
 /** Une créature peut-elle se tenir en (x,y,z) pour le JEU : sol praticable (`solPraticable`) dans la zone jouable
  *  (`dansLaZoneJouable`). Le rendu et l'auteur, qui bâtissent aussi le dehors, lisent `solPraticable`. */
-export function isWalkable(scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>, x: number, y: number, z = 0, swim?: ReadonlySet<string>): boolean {
-  return solPraticable(scene, x, y, z, swim) && dansLaZoneJouable(scene, x, y);
+export function isWalkable(scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>, x: number, y: number, z = 0, swim: ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return solPraticable(scene, x, y, z, swim, cat) && dansLaZoneJouable(scene, x, y);
 }
 
 /** Le sol de (x,y,z) porte-t-il une créature, physiquement, sur toute la grille (zone jouable ignorée) ? Lu par le
  *  rendu et les outils d'auteur ; le jeu lit `isWalkable`. */
-export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0, swim?: ReadonlySet<string>): boolean {
+export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0, swim: ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (z > 0 && tileCollapsed(scene, x, y, z)) return false; // passerelle effondrée → plus marchable
-  if (entityBlockedAt(scene, x, y, z)) return false; // empreinte multi-cases d'un décor (foot {w,h}), SA couche seulement
+  if (entityBlockedAt(scene, x, y, z, cat)) return false; // empreinte multi-cases d'un décor (foot {w,h}), SA couche seulement
   // Impassabilité de la MASSE = le TERRAIN (bloc plein `mur` = walkable:false) ; le sol du TUNNEL (`pierre`)
   // reste marchable, la herse INTACTE barrant la bouche via `wallBetween`. Aucune règle « rempart » ici.
   // `swim` : terrains d'ÉLECTION du mover (op passive `offTerrainMod` — `eau` pour Aquatique/Amphibie/
   // Créature marine) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
   // vitesse dans l'eau ») ; absent (exploration/décor) → walkabilité de terrain nue, byte-identique.
-  const t = tileAt(scene, x, y, z);
-  return terrainWalkable(t) || (swim !== undefined && swim.has(t));
+  const t = tileAt(scene, x, y, z, cat);
+  return terrainWalkable(t, cat) || (swim !== undefined && swim.has(t));
 }
 
 /** Extrémités A,B (coins de GRILLE, ±0.5) de l'arête d'un segment — l'aiguillage UNIQUE N/E/`\`/`/`
@@ -642,10 +644,10 @@ export function wallEnds(w: Pick<WallSeg, 'x' | 'y' | 'side'>): [Pt, Pt] {
  *  sol sur sa couche ; sans sol de part et d'autre, le plus bas sol de sa couche ; sur une couche sans sol, sa case. Un
  *  mur contre une volée reste debout sur le sol d'en bas ; le mur du pourtour d'un étage, sur son plancher, non sur le
  *  vide d'à côté ; celui qui borde une trémie, au niveau de son étage. */
-export function piedDeLArete(scene: Pick<Scene, 'dimensions' | 'layers'>, seg: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>): number {
+export function piedDeLArete(scene: Pick<Scene, 'dimensions' | 'layers'>, seg: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>, cat: Catalogue = catalogueDuProcessus()): number {
   const z = seg.z ?? 0;
   const solsDe = (cases: readonly Pt[]) => cases
-    .filter(({ x, y }) => x >= 0 && y >= 0 && x < scene.dimensions.w && y < scene.dimensions.h && !estAbsent(tileAt(scene, x, y, z)))
+    .filter(({ x, y }) => x >= 0 && y >= 0 && x < scene.dimensions.w && y < scene.dimensions.h && !estAbsent(tileAt(scene, x, y, z, cat), cat))
     .map(({ x, y }) => heightAt(scene, x, y, z));
   const bords = solsDe(casesDeFace(seg, 'les-deux'));
   if (bords.length) return Math.min(...bords);
@@ -688,17 +690,18 @@ export type Atterrissage =
  */
 export function surfaceDAtterrissage(
   scene: Scene, x: number, y: number, hauteurDepart: number, mode: 'pas-ou-chute' | 'chute' = 'pas-ou-chute',
-  appuiAdmissible?: (appui: Pt) => boolean,
+  appuiAdmissible: ((appui: Pt) => boolean) | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): Atterrissage {
   let best: { z: number; h: number } | null = null;
   for (const layer of scene.layers) {
-    if (!plancherPresent(scene, x, y, layer.z)) continue;
+    if (!plancherPresent(scene, x, y, layer.z, cat)) continue;
     const h = heightAt(scene, x, y, layer.z);
     if (mode === 'chute' ? h >= hauteurDepart : h > hauteurDepart + STEP_MAX_M) continue;
     if (appuiAdmissible && !appuiAdmissible({ x, y, z: layer.z })) continue;
     if (!best || h > best.h || (h === best.h && layer.z > best.z)) best = { z: layer.z, h };
   }
-  return best && isWalkable(scene, x, y, best.z) ? { kind: 'surface', to: { x, y, z: best.z }, hauteur: best.h } : { kind: 'aucune-surface' };
+  return best && isWalkable(scene, x, y, best.z, undefined, cat) ? { kind: 'surface', to: { x, y, z: best.z }, hauteur: best.h } : { kind: 'aucune-surface' };
 }
 
 /** ARÊTE cardinale d'une case, côté MONDE (N = vers y−1, E = vers x+1…) : QUEL des quatre bords d'une
@@ -1058,10 +1061,10 @@ export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks?: 
  *  et filtrées sur la marchabilité du terrain (`terrainWalkable`/`tileAt`). Quand la structure portant la
  *  passerelle est abattue, ces tuiles s'effondrent (cf. `collapseStructure`). Ne renvoie QUE celles
  *  réellement praticables (la passerelle réelle) ; les arêtes obliques (`\\`,`/`) n'ont pas de voisine. */
-export function parapetTilesAbove(scene: Scene, seg: { x: number; y: number; side: WallSide; z?: number }): { x: number; y: number; z: number }[] {
+export function parapetTilesAbove(scene: Scene, seg: { x: number; y: number; side: WallSide; z?: number }, cat: Catalogue = catalogueDuProcessus()): { x: number; y: number; z: number }[] {
   const z = (seg.z ?? 0) + 1;
   return casesDeFace(seg, 'les-deux')
-    .filter((c) => terrainWalkable(tileAt(scene, c.x, c.y, z)))
+    .filter((c) => terrainWalkable(tileAt(scene, c.x, c.y, z, cat), cat))
     .map((c) => ({ x: c.x, y: c.y, z }));
 }
 
