@@ -12,12 +12,13 @@ import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
 import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { rule } from './policy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel, findGroupById, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -521,8 +522,8 @@ export function difficulteDEntreeEnFrenesie(): Difficulty {
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
 
 /** Valeur de Test de Calme (`testValue`, États compris, LDB 16 l.125). */
-export function calmeValue(c: Combatant): number {
-  return testValue(c, CALME);
+export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return testValue(c, CALME, undefined, cat);
 }
 
 /** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR`. LDB 21 l.25 ;
@@ -731,13 +732,13 @@ export interface CiblesAcquises {
 }
 
 /** Les Cibles des Groupes `ids` dans l'ordre de `groups.json`, `parDefaut` par défaut. */
-const ciblesOrdonnees = (ids: readonly string[], parDefaut: string): CiblesAcquises =>
-  ({ candidats: selonLOrdreDesGroupes(ids).map((id) => ciblePsy.groupe(id)), parDefaut: ciblePsy.groupe(parDefaut) });
+const ciblesOrdonnees = (ids: readonly string[], parDefaut: string, cat: Catalogue): CiblesAcquises =>
+  ({ candidats: selonLOrdreDesGroupes(ids, cat).map((id) => ciblePsy.groupe(id)), parDefaut: ciblePsy.groupe(parDefaut) });
 
 /** Les Cibles des Groupes `ids` dans l'ordre de `groups.json`, la première par défaut ; `undefined` sans Groupe. */
-function ciblesDeGroupes(ids: readonly string[]): CiblesAcquises | undefined {
-  const [premier] = selonLOrdreDesGroupes(ids);
-  return premier === undefined ? undefined : ciblesOrdonnees(ids, premier);
+function ciblesDeGroupes(ids: readonly string[], cat: Catalogue): CiblesAcquises | undefined {
+  const [premier] = selonLOrdreDesGroupes(ids, cat);
+  return premier === undefined ? undefined : ciblesOrdonnees(ids, premier, cat);
 }
 
 /** L'individu `id`, seule Cible offerte. */
@@ -746,34 +747,36 @@ const seulIndividu = (id: string): CiblesAcquises => ({ candidats: [ciblePsy.ind
 /** Les Cibles de l'Animosité que `porteur` acquiert envers `tueur`, lues sur les Races (`racesDe`) de
  *  l'appartenance du porteur et de la vue perçue du tueur (`groupesPercus`), dans l'ordre de `groups.json`. PUR.
  *  ADE II 09 l.15 ; Q16 A, #3045 */
-export function ciblesDAnimositeAcquise(porteur: PorteurDeGroupes, tueur: PorteurDeGroupes & { readonly id: string }): CiblesAcquises {
-  const percus = selonLOrdreDesGroupes(groupesPercus(tueur));
-  const races = racesDe(percus);
-  if (!races.length) return ciblesDeGroupes(percus) ?? seulIndividu(tueur.id);
+export function ciblesDAnimositeAcquise(porteur: PorteurDeGroupes, tueur: PorteurDeGroupes & { readonly id: string }, cat: Catalogue = catalogueDuProcessus()): CiblesAcquises {
+  const percus = selonLOrdreDesGroupes(groupesPercus(tueur, cat), cat);
+  const races = racesDe(percus, cat);
+  if (!races.length) return ciblesDeGroupes(percus, cat) ?? seulIndividu(tueur.id);
   const sousGroupes = percus.filter((g) => !races.includes(g));
-  if (races.some((r) => racesDe(groupesDe(porteur)).includes(r))) return ciblesDeGroupes(sousGroupes) ?? seulIndividu(tueur.id);
-  return ciblesOrdonnees(percus, races[0]);
+  const racesDuPorteur = racesDe(groupesDe(porteur, cat), cat);
+  if (races.some((r) => racesDuPorteur.includes(r))) return ciblesDeGroupes(sousGroupes, cat) ?? seulIndividu(tueur.id);
+  return ciblesOrdonnees(percus, races[0], cat);
 }
 
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 09 l.9 ; #3045 */
-export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[]): CiblesAcquises | undefined {
-  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonus(effectiveChar(c, 'force-mentale'))) return undefined;
+export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[], cat: Catalogue = catalogueDuProcessus()): CiblesAcquises | undefined {
+  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonus(effectiveChar(c, 'force-mentale', cat))) return undefined;
   const frequence = new Map<string, number>();
-  for (const s of terreurs) for (const g of selonLOrdreDesGroupes(s.groupes)) frequence.set(g, (frequence.get(g) ?? 0) + 1);
+  for (const s of terreurs) for (const g of selonLOrdreDesGroupes(s.groupes, cat)) frequence.set(g, (frequence.get(g) ?? 0) + 1);
   const max = Math.max(0, ...frequence.values());
-  const recente = selonLOrdreDesGroupes(terreurs[terreurs.length - 1]?.groupes ?? []);
+  const recente = selonLOrdreDesGroupes(terreurs[terreurs.length - 1]?.groupes ?? [], cat);
   const frequentes = [...frequence].filter(([, n]) => n === max).map(([g]) => g);
-  return recente[0] === undefined ? ciblesDeGroupes(frequentes) : ciblesOrdonnees([...recente, ...frequentes], recente[0]);
+  return recente[0] === undefined ? ciblesDeGroupes(frequentes, cat) : ciblesOrdonnees([...recente, ...frequentes], recente[0], cat);
 }
 
 /** La règle optionnelle de l'acquisition psychologique est-elle active ? ADE II 09 */
-export const acquisitionPsychoActive = (): boolean => !!rule('psycho-acquisition-optionnelle');
+export const acquisitionPsychoActive = (cat: Catalogue = catalogueDuProcessus()): boolean => regle('psycho-acquisition-optionnelle', cat) === true;
 
 /** Le Test de Calme seedé, à la difficulté `difficulte`, d'une acquisition de Trait psy ; `null` règle éteinte.
  *  PUR. ADE II 09 l.15, l.21 */
-export function calmeDAcquisition(c: Combatant, difficulte: Difficulty, rng: RNG): JetPose | null {
-  return acquisitionPsychoActive() ? jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c), difficulte, rng)) : null;
+export function calmeDAcquisition(c: Combatant, difficulte: Difficulty, rng: RNG, cat: Catalogue = catalogueDuProcessus()): JetPose | null {
+  if (!acquisitionPsychoActive(cat)) return null;
+  return jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c, cat), difficulte, rng, undefined, getTestPolicy(cat)));
 }
 
 /** Les Traits psy qu'une acquisition pose. ADE II 09 l.9, l.15 ; LDB 21 l.93 */
