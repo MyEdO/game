@@ -48,6 +48,7 @@ import {
   type OffreDeCarac,
   type OffreDeTalent,
   type RefDesignee,
+  type Catalogue,
 } from '../../../../src/noyau';
 import { articleDuCatalogue, maniement } from './equipement';
 
@@ -221,9 +222,9 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
   return spells.filter((s) => talentOuvre({ kind, spec }, s) && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
-/** Les possessions sélectionnées par le profil de recrutement, avec les branches tirées à la graine `graine`. */
-export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number) {
-  const dotations = levelsForCareer(c.career ?? '').filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
+/** Les possessions sélectionnées par le profil de recrutement, sous le catalogue `cat`, avec les branches tirées à la graine `graine`. */
+export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number, cat: Catalogue) {
+  const dotations = levelsForCareer(c.career ?? '', cat).filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {

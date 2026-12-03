@@ -3,14 +3,14 @@
  * (MyEdO/game#5745).
  */
 import { describe, expect, it } from 'vitest';
-import { careersForSpecies, cheminLisible, entreeDe, fautesDeLEntite } from './index';
+import { careersForSpecies, cheminLisible, entreeDe, fautesDeLEntite, type Faute } from './index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../data/schemas/grammaire/ficheDeHeros.testkit';
 
 const cat = catalogueDuProcessus();
 const heros = { id: 'p', kind: 'personnage', pos: { x: 0, y: 0 }, heros: FICHE_DE_HEROS_DE_TEST };
-const fautes = (ent: object) => fautesDeLEntite(ent, cat).map((f) => [f.chemin.join('.'), f.message]);
+const fautes = (ent: object) => fautesDeLEntite(ent, cat).map((f: Faute) => [f.chemin.join('.'), f.message]);
 
 describe('fautes d’une entité de scène à la porte', () => {
   it('une entité admise n’a aucune faute', () => {
