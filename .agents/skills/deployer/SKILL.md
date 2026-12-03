@@ -42,6 +42,13 @@ gh run list --workflow=deploy.yml -L 1
 Depuis un fil de projet cloud, sans `gh workflow` : l'outil GitHub `actions_run_trigger` (`run_workflow`, workflow
 `deploy.yml`, la ref, `inputs: { cible }`).
 
+## Pages web des projets 2D (`pages.yml`)
+
+https://myedo.github.io/game/ : l'accueil et la page de chaque projet de `PAGES` (`scripts/web/accueil/accueil.ts`),
+construits par `node scripts/web/construire-le-site.mjs` sous `dist/site/`. `pages.yml` les publie sur GitHub Pages à
+chaque push sur `main`, sans accord à demander : seul le dépôt committé part, jamais une illustration des livres. Le
+réglage du dépôt Settings → Pages → Source vaut « GitHub Actions ».
+
 ## Exécutable de bureau
 
 `bureau.yml` fabrique l'exécutable de bureau de l'hôte Godot sous Linux et sous Windows (`npm run jeu-de-role:bureau`, qui lui

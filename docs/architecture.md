@@ -349,7 +349,9 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
                             du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
-                            lue par l'exception `outillage` de la ligne de `COUCHES` du projet
+                            lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
+                            des pages des projets (`construire-le-site.mjs`, accueil sous `accueil/`, #5804),
+                            publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),
