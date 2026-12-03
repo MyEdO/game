@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  brouillonDeLaPartie, exporterLaSauvegarde, flowFromEffects, horlogeVirtuelle, lireSave, marchandEnVue, totalDesBourses,
+  brouillonDeLaPartie, exporterLaSauvegarde, flowFromEffects, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
   type Intention, type ResultatDeLAppel, type SaveGame,
 } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -178,7 +178,7 @@ describe('recette du projet malepierre', () => {
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
-    it(`graine ${attendu.graine} : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, morts relevés, une semaine de nuits au repos, vente du butin, recrue à gages, interlude — et revient de la sauvegarde`, () => {
+    it(`graine ${attendu.graine} : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
       const { o, adversaire } = deuxBandes(attendu.graine, attendu.effectifs);
       /** Les jetons que programme le résultat `r` repris jusqu'au dernier, comme l'hôte vide son horloge. */
       const vider = (r: ResultatDeLAppel) => horlogeVirtuelle((id) => o.jetons.programmes(o.jetons.reprendre(id)), o.jetons.programmes(r)).vider();
@@ -193,11 +193,11 @@ describe('recette du projet malepierre', () => {
         vider(o.partie.relever());
         expect(o.partie.etat().pendingCascade, 'une cascade reste ouverte').toBeNull();
       };
-      const releves: string[] = [];
-      /** Les morts du groupe relevés de la compagnie (`renvoyerLesHeros`). */
+      const releves: Combatant[] = [];
+      /** Les morts du groupe relevés de la compagnie (`renvoyerLesHeros`), tels qu'à leur relève. */
       const releverLesMorts = () => {
-        const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
-        if (morts.length) exiger(o.partie.renvoyerLesHeros(morts, 'compagnie'), 'renvoi des morts');
+        const morts = o.partie.etat().party.filter((h) => h.dead);
+        if (morts.length) exiger(o.partie.renvoyerLesHeros(morts.map((h) => h.id), 'compagnie'), 'renvoi des morts');
         expect(o.partie.etat().party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
         releves.push(...morts);
       };
@@ -222,23 +222,11 @@ describe('recette du projet malepierre', () => {
         expect(possessionsAdverses.filter((p, i) => porteurs[i] !== undefined && porteurs[i] !== premier && porteurs[i] !== p.porteur), 'une possession des vaincus portée ni par le premier héros ni par son porteur').toEqual([]);
 
         releverLesMorts();
-        const veille = o.partie.etat();
-        const etapes = new Set<string>();
-        for (let nuit = 1; nuit <= 7; nuit++) {
-          envoyer({ type: 'ouvrirLeRepos', args: [] }, `repos de la nuit ${nuit}`);
-          envoyer({ type: 'fenetreValider', args: ['repos'] }, `nuit ${nuit}`);
-          for (const p of o.partie.etat().pendingCascade?.participants ?? []) etapes.add(p.kind);
-          drainer();
-          expect(o.partie.etat().lastNightDay, `la nuit ${nuit} n’est pas dormie`).toBe(dayIndex(o.partie.etat().gameTime));
-        }
-        const semaine = o.partie.etat();
-        expect(dayIndex(semaine.gameTime) - dayIndex(veille.gameTime), 'sept aubes passées').toBe(7);
-        expect(semaineCourante(semaine), 'la semaine passée').toBeGreaterThan(semaineCourante(veille));
-        expect(etapes.has('faim'), 'la faim de la semaine jouée par ses étapes').toBe(true);
-        expect(semaine.party.some((h) => (h.fate ?? 0) < destinAvant.get(h.id)!), 'un Destin dépensé de la bataille à la fin de la semaine').toBe(attendu.destinDepense);
+        envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
+        envoyer({ type: 'fenetreValider', args: ['repos'] }, 'la nuit qui suit la bataille');
+        drainer();
+        expect(o.partie.etat().lastNightDay, 'la nuit n’est pas dormie').toBe(dayIndex(o.partie.etat().gameTime));
         releverLesMorts();
-        expect(releves.length, 'les morts relevés').toBe(attendu.morts);
-        for (const h of o.partie.etat().party.slice(1)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toEqual({ payeeJusqua: semaineCourante(semaine) });
 
         exiger(o.partie.entrer({ scene: bourg() }), 'entrée au bourg');
         envoyer({ type: 'jouerAction', args: [MARCHAND, 'commercer'] }, 'échoppe');
@@ -259,9 +247,26 @@ describe('recette du projet malepierre', () => {
         expect(o.partie.etat().party.find((h) => h.id === recrue.id), 'la recrue à gages, liée au chef').toMatchObject({ gages: { payeeJusqua: semaineCourante(o.partie.etat()) }, patron: premier });
 
         expect(o.partie.etat().party.some((h) => h.wounds.current < h.wounds.max), 'aucun blessé avant l’interlude : la graine ne prouve rien').toBe(true);
+        const veille = o.partie.etat();
+        const bande = () => membresDeLaCompagnieDuGroupe(o.partie.etat()).filter((h) => !h.dead);
+        const aGages = () => bande().filter((h) => h.gages).map((h) => h.id);
+        const aGagesALaVeille = aGages();
         exiger(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', weeks: 1 }]), label: 'Interlude' }), 'interlude');
         drainer();
-        expect(o.partie.etat().party.map((h) => h.wounds.current), 'CRB 044 l.19').toEqual(o.partie.etat().party.map((h) => h.wounds.max));
+        expect(bande().map((h) => h.wounds.current), 'CRB 044 l.19').toEqual(bande().map((h) => h.wounds.max));
+        expect(o.partie.etat().interlude?.phase, 'les achats de l’interlude au bourg (CRB 044 l.23)').toBe('achats');
+        envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'fin des achats');
+        envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'clôture de l’interlude');
+        drainer();
+        releverLesMorts();
+        expect(releves.length, 'les morts relevés').toBe(attendu.morts);
+        const semaine = o.partie.etat();
+        expect(semaine.interlude, 'l’interlude clos').toBeNull();
+        expect(dayIndex(semaine.gameTime) - dayIndex(veille.gameTime), 'huit aubes passées (CRB 038 l.214)').toBe(8);
+        expect(semaineCourante(semaine), 'la semaine passée').toBeGreaterThan(semaineCourante(veille));
+        expect([...membresDeLaCompagnieDuGroupe(semaine), ...releves].some((h) => (h.fate ?? 0) < destinAvant.get(h.id)!), 'un Destin dépensé de la bataille, morts relevés compris').toBe(attendu.destinDepense);
+        expect(aGages(), 'un membre à gages parti, impayé').toEqual(aGagesALaVeille);
+        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toEqual({ payeeJusqua: semaineCourante(semaine) });
 
         const s = o.partie.etat();
         const rechargee = recharger(relue(sauver(o, DATE)));

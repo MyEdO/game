@@ -77,6 +77,7 @@ export const JEUX_DU_PARCOURS = {
   inventaire: { inventaire: ['--scenario', 'porte-close'] },
   creation: { creation: ['--scenario', 'marche-equipement'] },
   campagne: { campagne: [] },
+  carte: { carte: [] },
   roster: { roster: [] },
   reglages: { reglages: [] },
   editeur: { editeur: [] },
