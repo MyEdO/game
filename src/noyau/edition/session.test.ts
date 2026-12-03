@@ -1695,6 +1695,12 @@ describe('l’historique de l’éditeur tient le projet et sa scène montrée (
     const charge = jouer(ouvrirLEdition(p, { duDepot: false }), { geste: 'planche' }, vers('b'), { geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
     expect([charge.calques.scenes.a?.[0]?.calage, charge.calques.scenes.b, calqueOuvert(charge)]).toEqual([{ tx: -0.5, ty: -0.5, scale: 0.04, rotateDeg: 0 }, undefined, undefined]);
   });
+
+  it('le calque neuf se pose sur la scène renommée pendant le chargement de sa planche, sous son nouvel identifiant', () => {
+    const p = { scenes: [emptyScene('a', 4, 4)], narratif: NARRATIF_VIDE } as ProjetDEdition;
+    const charge = jouer(ouvrirLEdition(p, { duDepot: false }), { geste: 'planche' }, { geste: 'identifier', id: 'zz' }, { geste: 'chargement', image: { largeur: 100, hauteur: 100 } });
+    expect([Object.keys(charge.calques.scenes), calqueOuvert(charge)?.calage.scale]).toEqual([['zz'], 0.04]);
+  });
 });
 
 describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)', () => {

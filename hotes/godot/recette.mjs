@@ -2832,7 +2832,7 @@ async function parcoursEditeur() {
   }
   /** Le calque de référence de la carte du monde (#5630 point 8), sur la carte décorée rouverte : « Charger une
    *  planche… » remplie d'une planche quadrillée, posée sur le plan (`calque.sur` `carte`) ; à trois tailles de la
-   *  fenêtre, le cadre du plan garde le rapport de la carte et un carré de la planche reste carré à l'écran ; « Caler par
+   *  fenêtre, le cadre du plan garde le rapport de la carte et un carré de la planche, mesuré sur ce cadre publié, y reste carré ; « Caler par
    *  deux points », un point de l'image cliqué sur lui-même puis un second, dix centièmes plus loin, vingt centièmes plus
    *  loin : la planche s'étire du double, la part de la largeur qu'elle couvre doublée ; « Dessous », « Visible »
    *  décochée, « Retirer le calque » : plus de calque. */
@@ -2875,7 +2875,7 @@ async function parcoursEditeur() {
     await capturer('5630-calque-3-cale')
     await cliquerAuPanneau({ element: 'bouton/calque/dessous' })
     await waitFor(session, 'globalThis.wfrpEcran?.editeur?.calque?.dessus === false')
-    noter('« Dessous » : le calque passe sous le décor et les lieux')
+    noter('« Dessous » : le calque servi dessous (`dessus` faux), son rang sous le décor se lit sur la capture')
     await capturer('5630-calque-4-dessous')
     await cliquerAuPanneau({ element: 'bouton/calque/visible' })
     await waitFor(session, 'globalThis.wfrpEcran?.editeur?.calque === null && wfrpEcran.editeur.calque_pose === false')

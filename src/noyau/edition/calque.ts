@@ -1,7 +1,7 @@
 /**
  * LE CALQUE DE RÉFÉRENCE D'UN PLAN (#830, #3508, #5630) : une planche que l'auteur pose sur le plan qu'il édite pour la
  * décalquer, la couche d'une scène, un plan pour chaque niveau (retour user 2026-07-25), ou la carte du monde du projet.
- * Aide d'auteur, jamais une donnée de scène : aucun export ne la porte, l'hôte la garde chez lui (`CalquesStockes`). Son
+ * Aide d'auteur, jamais une donnée du projet : aucun export ne la porte, l'hôte la garde chez lui (`CalquesStockes`). Son
  * calage envoie un pixel de l'image sur un point du repère du plan, isotrope (`REPERES_DU_CALQUE`) : la planche reste
  * sur ses cases quand la vue tourne, et un carré de l'image reste carré sur la carte.
  */

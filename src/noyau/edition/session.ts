@@ -384,7 +384,8 @@ function allerALaScene(s: SessionDEdition, id: string): SessionDEdition {
   return { ...remiseAZero(s), historique: poser(s.historique, { ...cran, sceneId: id }, false) };
 }
 
-/** Renomme la scène éditée et ses références en une fois dans chaque cran, scène montrée et calques compris.
+/** Renomme la scène éditée et ses références en une fois dans chaque cran, scène montrée, calques et planche qui se
+ *  charge compris.
  *  Telle quelle sous un identifiant vide ou pris par une racine d'un cran. */
 function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
   const ancien = idDeLaSceneEditee(s);
@@ -397,9 +398,11 @@ function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
     sceneId: sceneRenommeeDans(c.sceneId),
   });
   const { [ancien]: siens, ...autres } = s.calques.scenes;
+  const c = s.chargement;
   return {
     ...s,
     historique: { ...reecrire(s.historique, renommer), present: renommer(s.historique.present) },
+    ...(c?.sur === 'scene' ? { chargement: { ...c, sceneId: sceneRenommeeDans(c.sceneId) } } : {}),
     ...(siens ? { calques: { ...s.calques, scenes: { ...autres, [nouveau]: siens } } } : {}),
   };
 }
@@ -749,7 +752,7 @@ const avecLeCalque = (s: SessionDEdition, e: EmplacementDuCalque, calque: Calque
  *  son emplacement (`caler`) ; le calque calé au second nœud. Telle quelle sans calque. */
 function caleeAuPoint(s: SessionDEdition, f: PointDeCarte['f']): SessionDEdition {
   const e = emplacementOuvert(s);
-  const calque = e && repereDu(e).calque(s.calques, e);
+  const calque = calqueOuvert(s);
   if (!e || !calque) return s;
   const pas = caler(s.calage, calque, repereDu(e), f);
   return { ...s, calage: pas.progress, ...(pas.transform ? { calques: avecLeCalque(s, e, { ...calque, calage: pas.transform }) } : {}) };
