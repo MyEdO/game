@@ -2235,7 +2235,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         } : {}),
         ...(depot ? { depot } : {}),
         ...('edition' in e && (e.edition as GesteDEdition).geste === 'tester' ? { essai: true } : {}),
-        ...(charge ? { planche: { image: cheminDeLaPlanche(projetEdite(session).id, charge.sceneId, charge.z) } } : {}),
+        ...(charge ? { planche: { image: cheminDeLaPlanche(projetEdite(session).id, charge) } } : {}),
         ...(demande ? { chapitre: demande } : {}),
         ...(memoire ? { memoire } : {}),
       };

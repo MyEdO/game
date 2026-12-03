@@ -1193,6 +1193,13 @@ export const fr = {
   'ecran.editeur.calque.calage.image2': 'Cliquez un 2ᵉ coin repérable sur l’image, loin du premier',
   'ecran.editeur.calque.calage.tile2': 'Cliquez l’intersection de la grille qui correspond à ce 2ᵉ coin',
   'ecran.editeur.calque.retirer': 'Retirer le calque',
+  'ecran.editeur.calque.carte': 'Calque de référence · carte du monde',
+  'ecran.editeur.calque.carte.aucun': 'Décalquer une carte (image locale) sur la carte du monde.',
+  'ecran.editeur.calque.carte.echelle': 'L’image couvre {pourcent} % de la largeur de la carte',
+  'ecran.editeur.calque.carte.image1': 'Cliquez un 1ᵉʳ point repérable sur l’image (ville, confluent)',
+  'ecran.editeur.calque.carte.tile1': 'Cliquez le point de la carte qui correspond à ce point',
+  'ecran.editeur.calque.carte.image2': 'Cliquez un 2ᵉ point repérable sur l’image, loin du premier',
+  'ecran.editeur.calque.carte.tile2': 'Cliquez le point de la carte qui correspond à ce 2ᵉ point',
   // Qui tient la main d'une fenêtre (`ProprietaireDeLaFenetre`, `src/hote/projection.ts`), dit par l'hôte texte
   // (`hotes/texte/vue.ts`) : sans propriétaire, à tous les sièges, à un porteur que l'état ne nomme pas.
   'ecran.proprietaire.aucun': 'l’hôte',
