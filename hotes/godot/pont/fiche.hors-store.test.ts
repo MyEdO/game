@@ -89,7 +89,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect([profil[0].jeu, profil[profil.length - 1].jeu], 'le Mouvement et les Blessures renvoient chacun à son entrée')
       .toEqual([{ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'mouvement' } }, { compendium: { geste: 'suivre', categorie: 'characteristics', id: 'blessure' } }]);
 
-    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions']);
+    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions', 'Progression']);
     const competences = puces(s, 'competences');
     expect(competences.length, 'chacune de ses Compétences, une par spécialisation').toBe(18);
     expect(competences.map((p) => p.libelle), 'par nom').toEqual(competences.map((p) => p.libelle).sort((a, b) => a.localeCompare(b, 'fr')));

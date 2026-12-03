@@ -4,6 +4,8 @@ import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
+import type { CharKey } from '../../src/engine/types';
+import { careers } from '../../src/data';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { CLIC_DU_CHAMP, creerPartie, etatInitialDuJeu, type EtatDeJeu } from '../../src/noyau/index';
@@ -144,6 +146,21 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     e.cliquer(geste('ranger/0'));
     expect(e.panneau()).toEqual({ fiche: { porteur: id, objet: rangee } });
     expect(geste('contenant')).not.toBeNull();
+  });
+
+  it('la fiche d’un héros : sa progression montre ses offres, un clic achète', () => {
+    const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: careers[0].id, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
+    const o = auBourg({ lieuOuvert: false, party: [heros] });
+    const e = ecran(o);
+    e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
+    const section = () => e.racine.querySelector<HTMLElement>('[data-zone="fiche.sections"] [data-id="section/progression"]')!;
+    expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
+    const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
+    const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
+    e.cliquer(offre.querySelector<HTMLElement>('[data-id="acheter"]'));
+    const h = o.partie.etat().party[0];
+    expect(h.xp).toBeLessThan(10_000);
+    expect(h.charAdvances?.[carac] ?? 0).toBeGreaterThan(0);
   });
 
   it('la création d’un héros, page après page, jusqu’à son engagement au groupe', () => {
