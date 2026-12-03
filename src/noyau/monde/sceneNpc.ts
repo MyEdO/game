@@ -116,7 +116,9 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   const anonyme = individuAnonyme(ent, cat);
-  if (anonyme) c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
+  if (anonyme && cat['details.json'] && cat['eyes.json'] && cat['hairs.json']) {
+    c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
+  }
   return c;
 }
 

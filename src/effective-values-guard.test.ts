@@ -35,12 +35,6 @@ const CHAR_ACCESS_EXEMPT: { file: string; match: string; count: number; reason: 
     count: 2,
     reason: "champ `characteristics: CharKey[]` d'un NIVEAU de carrière (CareerLevel), pas un Combatant.",
   },
-  {
-    file: 'src/noyau/creation/brouillon.ts',
-    match: 'draftLevel(d)?.characteristics',
-    count: 1,
-    reason: "champ `characteristics: CharKey[]` d'un NIVEAU de carrière (CareerLevel), pas un Combatant.",
-  },
 ];
 
 describe('garde-fou lecteurs canoniques carac/compétence à l’affichage (#498)', () => {

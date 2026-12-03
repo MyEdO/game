@@ -63,7 +63,16 @@ import {
   porteurDeLEspece,
   type PorteurDArme,
 } from '../../engine/trappingChoices';
-import { refKey, talentMaxReached, acquerirTalent, type PorteurDeTalents, skillSlots, talentSlots, statutOuRefus } from '../../engine/careerSlots';
+import {
+  refKey,
+  talentMaxReached,
+  acquerirTalent,
+  type PorteurDeTalents,
+  availableChars,
+  skillSlots,
+  talentSlots,
+  statutOuRefus,
+} from '../../engine/careerSlots';
 import {
   careersForSpecies,
   carrieresTirables,
@@ -304,8 +313,10 @@ export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalog
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
  *  (« CT », « F »… ; cf. le champ characteristics de CareerLevelData). SOURCE UNIQUE
  *  partagée par la grille d'allocation et `validateStep` (plus de re-dérivation divergente). */
-export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CharKey[] =>
-  draftLevel(d, undefined, cat)?.characteristics ?? [];
+export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CharKey[] => {
+  const niveau = draftLevel(d, 1, cat);
+  return niveau ? availableChars([niveau], 1) : [];
+};
 
 // ── 1) Espèce ──
 type FiltreDEspece = { especes: readonly string[]; carriere: string };
