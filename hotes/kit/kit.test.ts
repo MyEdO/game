@@ -78,7 +78,7 @@ describe('les primitives du kit', () => {
     const choisie = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: 'data-id="b"', choisie: true, corps: '<p>13 / 13</p>' })).querySelector('button')!;
     expect([choisie.getAttribute('aria-pressed'), choisie.classList.contains('choisie'), choisie.classList.contains('armee')]).toEqual(['true', true, false]);
     expect(choisie.querySelector('.qui > .c + .corps-de-carte > p')?.textContent).toBe('13 / 13');
-    const fermee = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, refus: 'Il attend au hameau.' })).querySelector('button')!;
+    const fermee = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.' })).querySelector('button')!;
     expect([fermee.disabled, fermee.dataset.bulle, fermee.getAttribute('aria-pressed')]).toEqual([true, 'Il attend au hameau.', 'false']);
   });
 

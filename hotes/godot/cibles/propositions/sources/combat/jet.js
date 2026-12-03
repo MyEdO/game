@@ -64,7 +64,7 @@ const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '',
   'reglage-phrase': phrase && glose({ texte: phrase, cle: 'phrase' }),
 });
 /* un choix exclusif court : une plaque par option, la choisie en laiton plein */
-const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => plaque(libelle, { taille: 'petite', ...o })).join('')}</div>`;
+const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => Kit.plaque(libelle, '', { taille: 'petite', ...o })).join('')}</div>`;
 /* une option qui s'allume ou s'éteint */
 const bascule = (libelle, allumee = false) => `<div class="bascule${allumee ? ' allumee' : ''}" data-primitive="bascule"><i class="fer"><b class="laiton"></b></i><span class="rubrique">${libelle}</span></div>`;
 

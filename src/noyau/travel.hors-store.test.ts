@@ -18,7 +18,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
-import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
+import { devisDeTrajet, hoursTravelledToday, refusDOuvrirLaCarte } from './travelFlow';
 import { t } from '../i18n';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis, trajetsDepuis } from './carteEnVue';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
@@ -425,7 +425,7 @@ describe('le trajet hors-piste (`MapRoute.horsPiste`), MyEdO/game#5702', () => {
   const duree = (carte: WorldMap) => {
     setup(carte);
     const st = banc.getState();
-    return devisDeTrajet(st, st.worldMap!.routes[0], lieuDeTest('pa'), 'pied').plan!.travelMinutes;
+    return devisDeTrajet(st, st.party, hoursTravelledToday(st), st.worldMap!.routes[0], lieuDeTest('pa'), 'pied').plan!.travelMinutes;
   };
 
   it('n’est pas tracé sur le plan de la carte, mais reste offert parmi les trajets', () => {
@@ -445,7 +445,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
   const nuitsConsommees = (h: Combatant): number => {
     setup(map({ km: 90 }), [h]);
     const st = banc.getState();
-    const devis = devisDeTrajet(st, st.worldMap!.routes[0], lieuDeTest('pa'), 'pied');
+    const devis = devisDeTrajet(st, st.party, hoursTravelledToday(st), st.worldMap!.routes[0], lieuDeTest('pa'), 'pied');
     expect(devis.plan?.days).toBe(4); // 24 + 24 + 24 + 18 km : trois nuits en route
     banc.getState().partirEnVoyage('r1', 'pied');
     let garde = 0;

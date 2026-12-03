@@ -1,0 +1,167 @@
+/**
+ * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE, À ZÉRO SIÈGE (MyEdO/game#5753 ; plan `docs/plans/2026-12-03-tour-de-campagne.md`
+ * § 3.8) : trois compagnies de l'IA de cinq membres, de deux factions hostiles, jouent trois tours ; au troisième, la
+ * guilde et la ligue se rencontrent en E, rencontre jouée en `auto` dans sa partie dérivée et rendue au monde : les morts
+ * et les Blessures reviennent aux réserves, le vainqueur prend le lieu, la compagnie du groupe et la scène du monde ne
+ * bougent pas ; l'issue, la prise et la clôture s'écrivent au journal. Une sauvegarde prise rencontre en attente, rouverte,
+ * rejoue la rencontre à l'identique ; la même graine rejoue le même tour ; un rapport faux (autre lieu, membre ajouté,
+ * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé.
+ *
+ * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
+ * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
+import { jouerLeTourDeCampagne, type RencontreJouee } from './tour';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { tenantDe } from '../engine/factions';
+import { buildScene } from '../noyau/mapSpec';
+import { lancementDuProjet } from '../noyau/lancementDeScenario';
+import { engage } from '../noyau/creation/engagement.testkit';
+import { emptyNarratif } from '../noyau/monde/campaignNarratif';
+import { lireSave, snapshotSave } from '../noyau/persistance/save';
+import { compagnieParId } from '../noyau/compagnies';
+import { rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import type { GameOp } from '../engine/ops';
+import type { WorldMap } from '../noyau/worldMap';
+import type { Scene } from '../noyau/monde/scene';
+import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
+import type { Id } from '../data/schemas/grammaire/ref';
+
+const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
+const LIEUX = [A, B, C, D, E];
+const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
+/** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
+const CONQUERANTS: ProfilDeCompagnie = {
+  effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
+  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
+};
+const JEU: JeuOuvert = {
+  tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
+  profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE, composition: { regles: {} },
+};
+
+/** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse`. */
+const sceneDu = (lieu: string): Scene => buildScene({
+  id: `scene-${lieu}`, label: lieu, size: [12, 12], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [9, 9] },
+  encounters: [{ id: REGLAGE.rencontre, adversaire: { id: 'adverse' } }],
+});
+
+/** La chaîne A-B-C-D-E, 4 km à pied d'un lieu au suivant ; A à D tenus par la guilde, E par personne. */
+const carte = (): WorldMap => ({
+  id: 'carte-du-tour', label: 'Carte du tour',
+  places: LIEUX.map((id, i) => ({ id, label: `Lieu ${i}`, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === E ? {} : { tenant: { faction: { id: GUILDE } } }) })),
+  routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'] })),
+});
+
+let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
+beforeAll(() => {
+  bibliotheque = bibliothequeDeLHote();
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS });
+});
+afterAll(() => remplacerLaBibliotheque(bibliotheque));
+
+/** Crée la compagnie `label` pilotée sous les conquérants, y recrute cinq membres `<prefixe>1` à `<prefixe>5`, la pose à
+ *  `lieu` et la rallie à `faction`, par les ops du monde d'un Flow de la scène courante. */
+function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, faction: string): string {
+  o.partie.etat().creerLaCompagnie(label, 'conquerants');
+  const { compagnies } = o.partie.etat();
+  const id = compagnies[compagnies.length - 1].id;
+  for (let i = 1; i <= 5; i++) o.partie.etat().recruterLeHeros(engage(`${prefixe}${i}`), id);
+  const ops = [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }] as GameOp[];
+  o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
+  return id;
+}
+
+/** La partie du tour lancée sur la carte, le groupe vide : G1 (guilde) en B, G2 (guilde) en A, L1 (ligue) en E. */
+function partieDuTour(graine: number = ENTREES.graine) {
+  const scenes = LIEUX.map(sceneDu);
+  const o = ouvrirLeLancement({ ...ENTREES, graine }, JEU, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return { o, g1: poser(o, 'Guilde 1', 'g', B, GUILDE), g2: poser(o, 'Guilde 2', 'h', A, GUILDE), l1: poser(o, 'Ligue 1', 'l', E, LIGUE) };
+}
+
+/** Ce que le monde de `o` garde d'un tour : compagnies, possessions, tenants, tour, scène et prochain id. */
+const etatDuMonde = (o: PartieAuGroupe) => {
+  const { compagnies, possessions, tenants, tourDeCampagne, scene, prochainId } = o.partie.etat();
+  return structuredClone({ compagnies, possessions, tenants, tourDeCampagne, scene: scene?.id, prochainId });
+};
+/** La rencontre jouée sans ses pas (`RencontreJouee`) : ce qui se compare d'un rejeu à l'autre. */
+const sansPas = ({ pas: _, ...r }: RencontreJouee) => r;
+
+describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#5753)', () => {
+  it('trois tours : la rencontre de la guilde et de la ligue en E se joue dans sa partie dérivée et revient au monde', () => {
+    const { o, g1, l1 } = partieDuTour();
+    try {
+      const groupeAvant = structuredClone(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe));
+      const sceneAvant = o.partie.etat().scene?.id;
+      expect(jouerLeTourDeCampagne(o, JEU), 'tour 1').toEqual([]);
+      expect(jouerLeTourDeCampagne(o, JEU), 'tour 2').toEqual([]);
+      const reserves = (ids: string[]) => ids.map((id) => compagnieParId(o.partie.etat(), id)!.reserve);
+      const avant = structuredClone(reserves([g1, l1]));
+      const jouees = jouerLeTourDeCampagne(o, JEU);
+      expect(jouees.map((r) => [r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 3').toEqual([[{ lieu: E }, [g1, l1]]]);
+      const [{ issue, rapport, pas }] = jouees;
+      expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
+      expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
+      const apres = reserves([g1, l1]);
+      expect(apres, 'les réserves du monde sont celles du rapport').toEqual(rapport.compagnies.map((c) => c.reserve));
+      const blessures = (r: typeof apres) => r.flat().map((m) => [m.heros.id, m.heros.wounds.current, !!m.heros.dead]);
+      expect(blessures(apres), 'morts et Blessures reviennent au monde').not.toEqual(blessures(avant));
+      const vainqueur = issue === 'victoire' ? GUILDE : LIGUE;
+      expect(tenantDe(o.partie.etat(), { lieu: E }), 'le vainqueur prend E, tenu par personne').toEqual({ faction: { id: vainqueur } });
+      expect(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe), 'la compagnie du groupe').toEqual(groupeAvant);
+      expect([o.partie.etat().scene?.id, o.partie.etat().party], 'la scène et le groupe du monde').toEqual([sceneAvant, []]);
+      expect(o.partie.etat().tourDeCampagne, 'le tour est clos').toMatchObject({ numero: 4, rencontres: [] });
+      const faits = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+      expect(faits.slice(-3).map((f) => f.genre), 'l’issue, la prise puis la clôture au journal').toEqual(['issue', 'prise', 'cloture']);
+      expect(faits[faits.length - 2], 'la prise de E').toMatchObject({ genre: 'prise', numero: 3, lieu: { id: E }, tenant: { id: vainqueur } });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une sauvegarde prise rencontre en attente, rouverte, rejoue le tour à l’identique ; la même graine rejoue le même tour ; un rapport faux est refusé', () => {
+    const { o } = partieDuTour();
+    const autre = partieDuTour();
+    let rouverte: PartieAuGroupe | null = null;
+    try {
+      for (let i = 0; i < 2; i++) jouerLeTourDeCampagne(o, JEU);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend').toHaveLength(1);
+      const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z')), null);
+      if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
+      rouverte = rouvrirLaSauvegarde(save, JEU, () => {});
+      const r = rouverte;
+
+      const enAttente = etatDuMonde(r);
+      const refuse = (rapport: RapportDeRencontre, quoi: string) => {
+        expect(r.partie.rendreLaRencontre(rapport).issue, quoi).toBe('refusee');
+        expect(etatDuMonde(r), quoi).toEqual(enAttente);
+      };
+      const vrai = rapportDeLaRencontre(r.partie.etat(), 'victoire');
+      refuse({ ...vrai, lieu: { lieu: A } }, 'un rapport d’un autre lieu');
+      const [premiere, ...suite] = vrai.compagnies;
+      const intrus = { ...premiere.reserve[0], heros: { ...premiere.reserve[0].heros, id: 'intrus' } };
+      refuse({ ...vrai, compagnies: [{ ...premiere, reserve: [...premiere.reserve, intrus] }, ...suite] }, 'un membre ajouté');
+      const [seconde, ...reste] = suite;
+      const [passe, ...restants] = premiere.reserve;
+      refuse({ ...vrai, compagnies: [{ ...premiere, reserve: restants }, { ...seconde, reserve: [...seconde.reserve, passe] }, ...reste] }, 'un membre passé d’une compagnie à l’autre');
+      refuse({ ...vrai, compagnies: [premiere, { ...seconde, reserve: [...seconde.reserve, passe] }, ...reste] }, 'un membre dans deux réserves');
+
+      const deO = jouerLeTourDeCampagne(o, JEU).map(sansPas);
+      expect(jouerLeTourDeCampagne(r, JEU).map(sansPas), 'la save rouverte rejoue le même rapport').toEqual(deO);
+      expect(etatDuMonde(r), 'et le même état').toEqual(etatDuMonde(o));
+      for (let i = 0; i < 2; i++) jouerLeTourDeCampagne(autre.o, JEU);
+      expect(jouerLeTourDeCampagne(autre.o, JEU).map(sansPas), 'la même graine rejoue le même tour').toEqual(deO);
+      expect(etatDuMonde(autre.o)).toEqual(etatDuMonde(o));
+    } finally {
+      o.partie.fermer();
+      autre.o.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+});

@@ -332,6 +332,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  jour franchi (`avancerLeTemps`). Refus DIT en combat, sous une fenêtre qui tient la main, et d'une durée qui
    *  n'est pas un nombre entier de minutes, au moins une (`refusDeLaisserPasserLeTemps`). */
   laisserPasserLeTemps: (minutes: number) => void;
+  /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
+   *  révélation. Refus DIT (`refusDOrdonner`). MyEdO/game#5753 */
+  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
+   *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
+  resoudreLeTour: () => void;
   /** Retire l'aperçu armé par un premier clic (`battle.preview`). */
   effacerLApercu: () => void;
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,

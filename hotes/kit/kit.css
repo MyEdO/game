@@ -1,8 +1,9 @@
 /* Le kit d'interface web commun (#5220) : sa tête (`jetons.css`, polices, jetons de teinte, matières), ses ronds
-   (`ronds.css`), puis chaque pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
+   (`ronds.css`), sa plaque et sa carte (`plaques.css`), puis chaque pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
    cotes et teintes dans `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
 @import url(jetons.css);
 @import url(ronds.css);
+@import url(plaques.css);
 
 /* le cadre de chêne ferré, ses ferrures, ses clous */
 .cadre{position:absolute;border-radius:5px;padding:9px;box-shadow:0 14px 34px var(--ombre),0 2px 0 var(--reflet) inset,0 -2px 0 var(--ombre) inset,0 0 0 1px var(--contour)}
@@ -194,67 +195,6 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .pas.clous>i{width:9px;height:9px;transform:none;border-radius:50%;border:1px solid var(--laiton-ombre);background:radial-gradient(circle at 36% 30%,var(--or-eclat),var(--or-moyen) 70%);box-shadow:0 1px 2px var(--brou)}
 .pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
 .pas.clous>i:nth-child(5){margin-right:4px}
-
-/* la plaque : moyenne ou petite ; repos, survol (l'allure montrée, ou le pointeur dessus), armée, fermée */
-.plaque{position:relative;flex:1;height:40px;min-height:40px;padding:2px;border-radius:3px;box-shadow:0 3px 6px var(--ombre-forte),0 0 0 1px var(--contour)}
-.plaque>div{height:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;border-radius:2px;background:radial-gradient(120% 140% at 50% 0%,var(--chene),var(--chene-nuit) 75%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 1px 0 var(--reflet);font-family:"Fell SC";font-size:15px;letter-spacing:1px;color:var(--or);white-space:nowrap}
-.plaque.petite{height:28px;min-height:28px}
-.plaque.petite>div{font-size:13px}
-.plaque.appel{height:52px;min-height:52px}
-.plaque.appel>div{font-size:18px;letter-spacing:1.4px;gap:12px}
-.plaque.geste>div{padding:0 4px;white-space:normal;text-align:center;font-size:13px;line-height:12px;letter-spacing:.3px}
-.plaque .numero{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--lit);box-shadow:0 0 0 1px var(--filet-or-vif);font-family:"Fell SC";font-size:12px;letter-spacing:0;color:var(--ivoire)}
-.plaque:is(.survol,:hover:enabled){box-shadow:0 3px 6px var(--ombre-forte),0 0 0 1px var(--contour),0 0 8px var(--halo)}
-.plaque:is(.survol,:hover:enabled)>div{color:var(--or-eclat);box-shadow:inset 0 0 0 1px var(--filet-or-vif),inset 0 1px 0 var(--reflet)}
-.plaque.armee{box-shadow:0 2px 4px var(--ombre-forte),0 0 0 1px var(--contour),0 0 14px var(--halo)}
-.plaque.armee>div{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre),inset 0 1px 0 var(--reflet-vif)}
-.plaque.fermee{box-shadow:0 2px 4px var(--ombre),0 0 0 1px var(--noir)}
-.plaque.fermee>div{background:radial-gradient(120% 140% at 50% 0%,var(--fer-mat),var(--fer-sombre) 75%);color:var(--eteint);box-shadow:inset 0 0 0 1px var(--ombre-forte)}
-.plaque .prix{margin-left:auto;font-size:12.5px}
-.plaque .prix.seul{margin-left:0}
-/* la carte : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand la carte est
-   étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée à parts égales ; une rangée `liste` se lit
-   une ligne par carte */
-.plaque.carte{flex:1 1 0;min-width:200px;max-width:262px;height:92px;min-height:0}
-/* la carte courte, à la hauteur d'une bande : son nom et la valeur qui décide sur une ligne */
-.plaque.carte.courte{height:26px}
-.plaque.carte>div{justify-content:flex-start;gap:13px;padding:0 13px;text-align:left}
-.plaque.carte .qui{flex:1 1 0;min-width:0}
-/* la marque, sur sa ligne sous le portrait et le texte, de toute la largeur intérieure ; en liste, à la suite du texte */
-.plaque.carte>div{flex-wrap:wrap;align-content:center;row-gap:6px}
-.plaque.carte .marque-de-carte{flex:0 0 100%;display:flex}
-.cartes.liste>.carte>div{flex-wrap:nowrap}
-.cartes.liste>.carte .marque-de-carte{flex:none}
-.cartes.liste>.carte:has(.marque-de-carte) .qui{flex:0 1 auto}
-.plaque.carte :is(.n,.c){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
-.plaque.carte .c{-webkit-line-clamp:3}
-.plaque.carte .n{font-size:16px;line-height:19px;letter-spacing:.3px;color:var(--ivoire)}
-.plaque.carte .c{font-family:"Spectral";font-size:13px;letter-spacing:0;line-height:16px;color:var(--creme-2)}
-.cartes{flex:1 1 0;display:flex;justify-content:center;gap:9px;min-width:0}
-.cartes.liste{flex-direction:column;gap:5px}
-.cartes.liste>.carte{flex:none;max-width:none;height:36px}
-.cartes.liste>.carte .portrait{display:none}
-.cartes.liste>.carte .qui{flex:1;display:flex;align-items:baseline;gap:12px}
-.cartes.liste>.carte .c{flex:1;min-width:0}
-.plaque.carte .c .separateur:has(+br),.cartes.liste>.carte .c br{display:none}
-.cartes.liste>.carte .c .separateur:has(+br){display:contents}
-.cartes.liste>.carte :is(.n,.c){-webkit-line-clamp:1}
-.plaque.carte.armee .n{color:var(--encre)}
-.plaque.carte.armee .c{color:var(--encre-2)}
-.plaque.carte.fermee :is(.n,.c){color:var(--eteint)}
-/* la carte à corps (une mesure, une ligne d'état sous le sous-titre) : sa hauteur suit, son nom et son sous-titre sur
-   une ligne, tronqués par points de suspension ; la marge intérieure rend les 6 px du cadre */
-.plaque.carte.a-corps{height:auto;min-height:92px}
-.plaque.carte.a-corps>div{padding:7px 6px;gap:10px}
-.plaque.carte.a-corps :is(.n,.c){display:block;white-space:nowrap;text-overflow:ellipsis}
-.plaque.carte .corps-de-carte{display:grid;gap:2px;margin-top:3px}
-/* la carte choisie, celle que l'écran sert, distincte de l'armée : fond or sourd, bordure de laiton de 2, halo */
-.plaque.carte.choisie{box-shadow:0 3px 6px var(--ombre-forte),0 0 0 1px var(--contour),0 0 16px var(--halo-vif)}
-.plaque.carte.choisie>div{background:linear-gradient(180deg,rgba(168,132,47,.55),rgba(74,52,16,.75));box-shadow:inset 0 0 0 2px var(--laiton)}
-/* hors de combat : le portrait éteint ; en retrait (au séjour) : le fond de vert-de-gris, le portrait voilé */
-.plaque.carte.hors .portrait>div{filter:grayscale(.8) brightness(.6)}
-.plaque.carte.retrait>div{background:linear-gradient(180deg,rgba(92,118,112,.5),rgba(24,38,38,.78));box-shadow:inset 0 0 0 1px rgba(196,222,206,.5)}
-.plaque.carte.retrait.fermee .portrait>div{filter:saturate(.7) brightness(.82)}
 
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
 .filet{display:flex;align-items:center;color:var(--creme-2)}
