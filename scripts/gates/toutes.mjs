@@ -620,6 +620,21 @@ export const ECRIT_LU = {
       '(`hotes/godot/lot-de-recettes.mjs`, #3945) en natif sur son entrée (`projets/jeu-de-role/godot.ts`) ; mêmes ' +
       'écritures que `godot:recette`, ses journaux sous `dist/jeu-de-role-recettes/`, que git ignore et qu’aucune gate ne lit',
   },
+  'chroniques:recette': {
+    ecrit: [],
+    ecritFerme: {
+      'hotes/godot/projet/modeles/':
+        'le même dépôt que `godot:recette` (`deposerLesAssets` par `preparerLePilotage`) : un `<id>.glb` absent ou de ' +
+        'somme fausse, par temporaire exclusif puis renommage ; `chroniques:recette` suit `jeu-de-role:recette` dans le ' +
+        'job `jeu-de-role-recette` de ci.yml et dans la lane `types` du rejeu local (`LANE_LOCALE_DE_JOB`), une SÉRIE',
+    },
+    ...lectureDesZones(['chroniques'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    raison:
+      'Le lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`, #5631) joue ses jeux par `jouerLeLot` ' +
+      '(`hotes/godot/lot-de-recettes.mjs`, #3945) en natif sur son entrée (`projets/chroniques/godot.ts`) ; ' +
+      'mêmes écritures que `godot:recette`, ses journaux et captures sous `dist/chroniques-recettes/`, que git ignore et ' +
+      'qu’aucune gate ne lit',
+  },
   'roguelite:construire': {
     ecrit: [],
     ecritFerme: {

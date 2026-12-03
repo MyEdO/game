@@ -137,8 +137,8 @@ export const LANE_LOCALE_DE_JOB = {
   'jeu-de-role-recette': {
     lane: 'types',
     raison:
-      '`jeu-de-role:construire` et `jeu-de-role:recette` (#4936) ont leur job pour raccourcir le chemin critique de la ' +
-      'CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
+      '`jeu-de-role:construire`, `jeu-de-role:recette` (#4936) et `chroniques:recette` (#5631) ont leur job pour ' +
+      'raccourcir le chemin critique de la CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
   },
   'godot-recette': {
     lane: 'types',

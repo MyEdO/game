@@ -139,7 +139,7 @@ export const COUCHES = Object.freeze({
   }),
   malepierre: ligneDeProjet('projets/malepierre'),
   chroniques: ligneDeProjet('projets/chroniques', {
-    affichages: ['pions', 'kit'],
+    affichages: ['pions', 'kit', 'godot'],
     outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   scenes: {

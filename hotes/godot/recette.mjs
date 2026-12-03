@@ -110,6 +110,9 @@
 //   son bouton ; « Quitter la partie » rend le menu, le pont sans partie ; la page rechargée, « Reprendre » montre
 //   l'emplacement 1 et l'automatique gardé en quittant, l'emplacement 1 chargé rend la partie, son groupe et sa scène ;
 //   quittée, « Jouer » de nouveau, un pré-tiré recruté, la campagne relancée sans recharger la page.
+// - `carte` (#5631) : « Jouer », le premier pré-tiré recruté, la campagne (`--campagne <id>`, sinon la première remise au
+//   pont) lancée, ses fenêtres fermées à l'Entrée ; « Carte du monde » montre le plan de sa carte, ses lieux, ses routes
+//   et son décor, capturé.
 // - `roster` (#3009) : un héros créé et engagé par le pont, sans l'écran, la partie quittée ; la page rechargée,
 //   « Jouer » le montre au roster ; « Recruter » de sa carte le fait entrer au groupe sous l'id que le roster garde, son
 //   recrutement refusé ensuite ; la première campagne remise au pont lancée avec lui, puis quittée, il reste au roster ; « Exporter » en
@@ -326,7 +329,7 @@ poserLEntree(o.entree)
 if (o.statique && o.modeles) throw new Error('--statique sert les modèles déposés dans l’export : --modeles hors de propos')
 if (!o.web === !o.natif || !o.captures || (o.rendu && !o.natif)) throw new Error('usage : node hotes/godot/recette.mjs (--web <dossier de l’export> | --natif [--rendu <méthode>]) --captures <dossier> [--parcours <nom>] ; les parcours : l’en-tête du fichier')
 if (o.parcours === 'atelier' && o.modeles && !(o.base && o.element && o.reexport)) throw new Error('--parcours atelier avec --modeles <dossier neuf> attend --base, --element et --reexport <dossier de production>')
-if (o.campagne !== undefined && o.parcours !== 'campagne') throw new Error('--campagne <id> nomme la campagne que lance le parcours campagne, et lui seul')
+if (o.campagne !== undefined && !['campagne', 'carte'].includes(o.parcours)) throw new Error('--campagne <id> nomme la campagne que lancent les parcours campagne et carte, et eux seuls')
 if (o.parcours === 'cadrages' && !o.vues) throw new Error('--parcours cadrages attend --vues <fichier JSON des vues nommées>')
 if (o.parcours === 'bord' && !o.route) throw new Error('--parcours bord attend --route <route.json> (`hotes/godot/recettes/route-a-bord.hors-store.test.ts`)')
 if (o.parcours === 'composition' && !(o.modeles && o.base && o.piece)) throw new Error('--parcours composition attend --modeles <dossier neuf>, --base et --piece <production skinnée>')
@@ -2167,6 +2170,18 @@ async function parcoursCampagne() {
   v = await lancerLaCampagne(campagne)
   noter(`seconde partie sans recharger : scène ${v.projection.scene.nom}`)
   await capturer('3009-campagne-7-seconde-partie')
+}
+
+async function parcoursCarte() {
+  const v = await ouvrirAuGroupe()
+  await recruterLePretire(0)
+  await lancerLaCampagne(o.campagne ?? premiereCampagne(v))
+  await fermerLesFenetres()
+  await cliquerBouton('Carte du monde')
+  await attendreLaVue("v.projection.fenetre?.cle === 'carteDuMonde'")
+  const plan = zone(await vue(), 'fenetre.corps').find((e) => e.type === 'plan')
+  noter(`carte du monde : ${plan.points.length} lieux, ${plan.traits.length} routes, décor de ${plan.decor.fragments.length} fragments et ${plan.decor.poses.length} poses ; ici ${plan.points.filter((p) => p.ton === 'alerte').map((p) => p.nom).join(', ')}`)
+  await capturer('carte-du-monde')
 }
 
 /** La suite que rend la méthode `methode` du pont, appelée dans la page sans passer par l'écran ; son refus lève. */
@@ -4607,6 +4622,7 @@ const PARCOURS = {
   inventaire: parcoursInventaire,
   creation: parcoursCreation,
   campagne: parcoursCampagne,
+  carte: parcoursCarte,
   roster: parcoursRoster,
   editeur: parcoursEditeur,
   compendium: parcoursCompendium,
