@@ -22,7 +22,10 @@ const PERIODE = 60;
 const RECOMPENSE = 100;
 const PLAN_A = 'plan-pilote-a';
 const PLAN_B = 'plan-pilote-b';
+/** Une carrière qu'aucune espèce n'offre. */
+const ORPHELINE = 'carriere-sans-espece';
 const CATALOGUE = catalogueAvec({
+  'careers.json': [{ id: ORPHELINE, type: 'careers' as const, label: ORPHELINE, class: { id: 'citadins' as const }, source: { book: 'livre-de-base' as const, page: 1 } }],
   'plans-de-carriere.json': ([[PLAN_A, 'soldat'], [PLAN_B, 'chasseur']] as const).map(([id, carriere]) => ({
     id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id: carriere },
     talents: {}, competences: {}, caracteristiques: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
@@ -93,6 +96,13 @@ describe('le tour d’une compagnie de l’IA', () => {
     g().fenetreFermer('marchand');
     g().avancerLeTemps(1);
     expect(lire()).toEqual([1, t0 + 2 * PERIODE]);
+  });
+
+  it('une recrue que le recrutement refuse ne bloque pas la suivante', () => {
+    const { banc, g, membres } = ouvrir();
+    banc.setState({ profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{ ...recrue(ORPHELINE, PLAN_A), espece: undefined, plan: undefined }, recrue('chasseur', PLAN_B)] } } });
+    g().avancerLeTemps(PERIODE);
+    expect(fiches(membres())).toEqual([['chasseur', PLAN_B]]);
   });
 
   it('un membre mort se remplace par une recrue de sa carrière', () => {

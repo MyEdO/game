@@ -324,9 +324,14 @@ function tirageDEspece(d: CreatorDraft, rng: RNG): TirageDEspece;
 function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece): TirageDEspece | null;
 function tirageDEspece(d: CreatorDraft, rng: RNG, filtre?: FiltreDEspece): TirageDEspece | null {
   const offertes = especesOffertes(d);
-  const admissibles = filtre && new Set(offertes.map((s) => s.id).filter((id) =>
-    filtre.especes.includes(id) && carrieresOffertes(withSpecies(d, id)).some((c) => c.id === filtre.carriere)));
+  const admissibles = filtre && new Set(especesQuiOffrent(d, filtre.carriere).map((s) => s.id).filter((id) => filtre.especes.includes(id)));
   return rollSpecies(rng, offertes, admissibles);
+}
+
+/** Les espèces offertes au brouillon `d` (`especesOffertes`) qui offrent la carrière `carriere` (`carrieresOffertes`).
+ *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
+export function especesQuiOffrent(d: CreatorDraft, carriere: string): SpeciesData[] {
+  return especesOffertes(d).filter((s) => carrieresOffertes(withSpecies(d, s.id)).some((c) => c.id === carriere));
 }
 
 export function rollDraftSpecies(d: CreatorDraft): CreatorDraft {
