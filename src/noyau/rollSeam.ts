@@ -1676,8 +1676,8 @@ export function pushChoice(set: Set, spec: Declaree<ChoiceSpec>): void {
 }
 
 /** APPEND d'un jet mono à la séquence de combat. */
-export function pushMono(set: Set, spec: Declaree<MonoSpec>): void {
-  pushStep(set, (index) => monoStep(declare(spec, index)), 'combat');
+export function pushMono(set: Set, spec: Declaree<MonoSpec>, cat: Catalogue = catalogueDuProcessus()): void {
+  pushStep(set, (index) => monoStep(declare(spec, index), cat), 'combat');
 }
 
 /** APPEND d'un tirage À POSER à la séquence de combat. */

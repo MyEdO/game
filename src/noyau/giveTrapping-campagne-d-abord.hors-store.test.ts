@@ -131,6 +131,14 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
       }]),
     },
     {
+      entree: 'une opération récurrente hors combat',
+      donner: (op: DonPrive) => {
+        jouer([{ op: 'perRound', ops: [op] }]);
+        expect(objetPriveRecu()).toBeUndefined();
+        banc.getState().avancerLeTemps(1);
+      },
+    },
+    {
       entree: 'la reprise après un dé',
       donner: (op: DonPrive) => {
         jouer([
