@@ -8,7 +8,7 @@ import { buildHero, draftLevel, draftStatus, draftWealth, newDraft, withCareer, 
 import { fillDraftDefaults } from './defauts';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
-import { carriereDeLEngagement, herosDeLEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
+import { carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
 import { prixDAchat } from '../merchantFlow';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import type { PlanDeCarriere } from '../../data/index';
@@ -179,7 +179,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
   });
 });
 
-describe('remplacement : la Bourse du remplacé plus celle du héros bâti', () => {
+describe('remplacement : la Bourse du remplacé, plus celle du héros bâti quand il est un autre héros', () => {
   it('un remplaçant Marchand au niveau 1 garde la Bourse du remplacé plus la dotation d’argent de sa carrière', () => {
     banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'a' });
     const bourseDeA = toBrass(bourseOf(banc.getState().party[0]));
@@ -190,5 +190,15 @@ describe('remplacement : la Bourse du remplacé plus celle du héros bâti', () 
     banc.getState().remplacerLeHeros('a', engage);
     const z = banc.getState().party.find((h) => h.id === 'z')!;
     expect(toBrass(bourseOf(z))).toBe(bourseDeA + dotation);
+  });
+
+  it('édition en place d’un marchand : la Bourse ne change pas', () => {
+    const d = brouillon('4e', 'marchand');
+    banc.getState().recruterLeHeros({ brouillon: d, id: 'a' });
+    const avant = toBrass(bourseOf(banc.getState().party[0]));
+    const i = intentionDEngagement(d, 'a' as never, 'a');
+    banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
+    banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
+    expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(avant);
   });
 });
