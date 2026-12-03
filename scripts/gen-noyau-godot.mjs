@@ -32,6 +32,7 @@ export const FAMILLES = [
   { classe: 'PieceDeToit', module: 'src/noyau/monde/piecesDeToit.ts', type: 'PieceDeToit' },
   { classe: 'Position', module: 'src/noyau/monde/aretes.ts', type: 'PositionDansLOuverture' },
   { classe: 'TypeDeSaisie', module: 'src/hote/elements.ts', type: 'Saisie', champ: 'type' },
+  { classe: 'SorteDeCalque', module: 'src/hote/editeur.ts', type: 'CalqueAffiche', champ: 'sur' },
 ]
 
 /** Le module des méthodes du pont, dont les retours portent les zones de la vue, celui des éléments, et celui des zones

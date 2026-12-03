@@ -42,6 +42,10 @@ export async function releverLesGains(session) {
   return true
 }
 
+/** La fenêtre de la page portée à `largeur` sur `hauteur` pixels, à deviceScaleFactor 1, comme à son ouverture. */
+export const fenetre = (session, largeur, hauteur) =>
+  session.rpc('Emulation.setDeviceMetricsOverride', { width: largeur, height: hauteur, deviceScaleFactor: 1, mobile: false })
+
 /** Ce que rend à `entree` le rappel que Godot expose sous `nom` (`Transport.exposer`), une fonction de la page. */
 export const rappeler = (session, nom, entree) =>
   evaluate(session, `new Promise((rendre) => globalThis[${JSON.stringify(nom)}](${JSON.stringify(entree)}, rendre))`, { timeoutMs: FIL_DE_LA_PAGE_MS })

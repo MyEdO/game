@@ -159,7 +159,9 @@
 //   l'image, son coin comme son nœud, et le centre de la case quatre plus loin comme second point, le coin de la case
 //   huit plus loin comme son nœud : la planche s'étire du double, son échelle dite en pixels par case moitié de celle
 //   d'avant.
-//   « Ajouter une couche » édite la couche 1, sans calque. Au menu Fichier, « Carte du monde » (#3606 M5) montre son plan à côté du
+//   « Ajouter une couche » édite la couche 1, sans calque. En fin de parcours, sur la carte du monde décorée (#5630), une
+//   planche chargée se pose sur son plan, carrée à l'écran à trois tailles de la fenêtre, se cale en quatre clics (la
+//   part de la largeur couverte doublée), passe dessous, se cache, se retire. Au menu Fichier, « Carte du monde » (#3606 M5) montre son plan à côté du
 //   panneau : l'outil Lieu, un clic au large y pose un lieu, « Ajouter un lieu » un second ; l'outil Sélection, le premier
 //   glissé au large, « Annuler » une fois le rend à sa place ; l'outil Chemin, le premier tiré jusqu'au second les relie ;
 //   l'outil Sélection, un clic sur la route la choisit, « Depuis » le second l'oriente, son refus s'écrit au formulaire ;
@@ -2828,6 +2830,61 @@ async function parcoursEditeur() {
     noter(`le jeu rechargé, l’éditeur rouvert, « Carte du monde » : ${planDeLaCarte(ed).decor.fragments.length} fragments et ${planDeLaCarte(ed).decor.poses.length} poses, le décor identique`)
     await capturer('5630-decor-3-rouverte')
   }
+  /** Le calque de référence de la carte du monde (#5630 point 8), sur la carte décorée rouverte : « Charger une
+   *  planche… » remplie d'une planche quadrillée, posée sur le plan (`calque.sur` `carte`) ; à trois tailles de la
+   *  fenêtre, le cadre du plan garde le rapport de la carte et un carré de la planche reste carré à l'écran ; « Caler par
+   *  deux points », un point de l'image cliqué sur lui-même puis un second, dix centièmes plus loin, vingt centièmes plus
+   *  loin : la planche s'étire du double, la part de la largeur qu'elle couvre doublée ; « Dessous », « Visible »
+   *  décochée, « Retirer le calque » : plus de calque. */
+  const etapeDuCalqueDeLaCarte = async () => {
+    const planche = join(depot, 'planche-de-la-carte.png')
+    ecrirePlanche(planche)
+    await lieu.choisirLeFichier(session, planche, () => cliquerAuPanneau({ element: 'bouton/calque/charger' }))
+    await waitFor(session, `globalThis.wfrpEcran?.editeur?.calque_pose === true && wfrpEcran.editeur.calque?.sur === 'carte' && wfrpEcran.editeur.zones['editeur.calque'].some((l) => l.id === 'calque/echelle')`, { timeoutMs: 30000 })
+    let ed = await editeur()
+    const ligneDuCalque = (id) => ed.zones['editeur.calque'].find((l) => l.id === id)?.texte
+    const couvre = () => Number(/([\d.,]+)\s*%/.exec(ligneDuCalque('calque/echelle'))[1].replace(',', '.'))
+    /** La largeur sur la hauteur, à l'écran, de la planche carrée posée sur le cadre publié du plan. */
+    const carreALEcran = () => {
+      const [a, b, , d] = ed.calque.coins
+      return Math.hypot((b.x - a.x) * ed.plan.largeur, (b.y - a.y) * ed.plan.hauteur) / Math.hypot((d.x - a.x) * ed.plan.largeur, (d.y - a.y) * ed.plan.hauteur)
+    }
+    assert.equal(ligneDuCalque('calque'), 'Calque de référence · carte du monde', 'la tête du calque dit la carte du monde')
+    assert.ok(Math.abs(carreALEcran() - 1) < 0.01, `posée, la planche carrée reste carrée à l’écran : ${carreALEcran()}, coins ${JSON.stringify(ed.calque.coins)}, cadre ${cadreEnTexte(ed.plan)}`)
+    noter(`« Charger une planche… » sur la carte : ${ligneDuCalque('calque')}, coins ${JSON.stringify(ed.calque.coins)}, ${ligneDuCalque('calque/opacite')}, ${ligneDuCalque('calque/echelle')}, dessus : ${ed.calque.dessus}`)
+    await capturer('5630-calque-1-pose')
+    for (const [largeur, hauteur] of [[FENETRE[2], 1000], [1900, FENETRE[3]], [FENETRE[2], FENETRE[3]]]) {
+      await marquer()
+      await lieu.fenetre(session, largeur, hauteur)
+      await nouvelEcran()
+      ed = await editeur()
+      const rapport = ed.plan.largeur / ed.plan.hauteur
+      assert.ok(Math.abs(rapport - 100 / 64) < 0.01, `fenêtre ${largeur} × ${hauteur} : le cadre du plan garde le rapport de la carte, ${cadreEnTexte(ed.plan)}`)
+      assert.ok(Math.abs(carreALEcran() - 1) < 0.01, `fenêtre ${largeur} × ${hauteur} : la planche carrée reste carrée à l’écran, ${carreALEcran()}`)
+      noter(`fenêtre ${largeur} × ${hauteur} : cadre du plan ${cadreEnTexte(ed.plan)} (rapport ${rapport.toFixed(4)}), carré de la planche à l’écran ${carreALEcran().toFixed(4)}`)
+      await capturer(`5630-calque-2-fenetre-${largeur}x${hauteur}`)
+    }
+    const avantLeCalage = couvre()
+    await cliquerAuPanneau({ element: 'bouton/calque/caler' })
+    for (const point of [[0.2, 0.5], [0.2, 0.5], [0.3, 0.5], [0.4, 0.5]]) await cliquerPoint(...auPlan(ed, point))
+    await waitFor(session, `!(globalThis.wfrpEcran?.editeur?.zones['editeur.calque'] ?? []).some((l) => l.id === 'calque/calage')`)
+    ed = await editeur()
+    assert.ok(Math.abs(couvre() / avantLeCalage - 2) < 0.04, `calée, la planche s’étire du double : ${avantLeCalage} puis ${couvre()} % de la largeur`)
+    assert.ok(Math.abs(carreALEcran() - 1) < 0.01, `calée, la planche carrée reste carrée à l’écran : ${carreALEcran()}`)
+    noter(`« Caler par deux points » sur la carte, (0.2, 0.5) sur lui-même, (0.3, 0.5) sur (0.4, 0.5) : ${avantLeCalage} % puis ${ligneDuCalque('calque/echelle')}, coins ${JSON.stringify(ed.calque.coins)}`)
+    await capturer('5630-calque-3-cale')
+    await cliquerAuPanneau({ element: 'bouton/calque/dessous' })
+    await waitFor(session, 'globalThis.wfrpEcran?.editeur?.calque?.dessus === false')
+    noter('« Dessous » : le calque passe sous le décor et les lieux')
+    await capturer('5630-calque-4-dessous')
+    await cliquerAuPanneau({ element: 'bouton/calque/visible' })
+    await waitFor(session, 'globalThis.wfrpEcran?.editeur?.calque === null && wfrpEcran.editeur.calque_pose === false')
+    noter('« Visible » décochée : le calque caché, plus rien de posé')
+    await capturer('5630-calque-5-cache')
+    await cliquerAuPanneau({ element: 'bouton/calque/retirer' })
+    await waitFor(session, `(globalThis.wfrpEcran?.editeur?.zones['editeur.calque'] ?? []).some((l) => l.id === 'calque/aucun')`)
+    noter(`« Retirer le calque » : ${(await editeur()).zones['editeur.calque'].find((l) => l.id === 'calque/aucun').texte}`)
+  }
   let e = await editeur()
   assert.equal(boutonDeLEditeur(e, 'couche/0')?.presse, true, 'la carte s’ouvre sur sa couche 0')
   assert.equal(boutonDeLEditeur(e, 'enregistrer')?.refus, 'Rien à enregistrer', 'la carte s’ouvre telle que le dépôt la sert')
@@ -3640,6 +3697,7 @@ async function parcoursEditeur() {
   noter(`« Tester la scène » : partie ouverte sur ${v.projection.scene.nom}, ${Object.keys((await ecran()).cases).length} cases`)
   await capturer('3508-l7-2-essai')
   await etapeDuDecor()
+  await etapeDuCalqueDeLaCarte()
 }
 
 /** La page ouverte de la création : son titre. */
