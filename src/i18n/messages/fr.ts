@@ -1341,6 +1341,8 @@ export const fr = {
   'party.title': "Votre groupe d'aventuriers",
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
   'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
+  'party.niveauEtBudget': 'Un héros s’engage à un niveau ou par un budget, pas les deux.',
+  'party.planHorsCarriere': 'Aucun plan de carrière « {plan} » ne vise la carrière « {carriere} ».',
   'party.back.menu': '← Menu',
   'party.back.quit': '← Quitter',
   'party.campaign.change': 'Changer',

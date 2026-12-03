@@ -7,9 +7,14 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { buildHero, draftLevel, draftStatus, draftWealth, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
 import { fillDraftDefaults } from './defauts';
 import { buildAdvancementView } from '../monde/advancement';
-import { HORS_COMBAT } from '../monde/planDuNiveau';
+import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
+import { carriereDeLEngagement, herosDeLEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
+import { prixDAchat } from '../merchantFlow';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import type { PlanDeCarriere } from '../../data/index';
 import { bourseOf } from '../../engine/bourse';
-import { toBrass } from '../../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../../engine/money';
+import { gagesHebdo } from '../../engine/gages';
 import type { CleDeProgression } from '../../engine/modeleDeProgression';
 import type { Combatant } from '../../engine/types';
 import { careerLabelFor } from '../../data';
@@ -19,6 +24,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { texteDe } from '../../engine/journal.testkit';
+import { makeRNG } from '../../engine/dice';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -82,5 +88,107 @@ describe('entrée d’un héros au niveau N', () => {
     appliquerLIntentionDUnSiege(banc.getState, 1, 'remplacerLeHeros', ['g1', { brouillon: d, id: 'g1', niveau: 4 }], (texte) => { refusDuRemplacement = texte; });
     expect(refusDuRemplacement).toBe(refus);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
+  });
+});
+
+/** Un plan de test `id` de la carrière `carriere` : un seul objet, une hallebarde au niveau 1, que le plan par défaut du
+ *  chasseur ne vise pas. */
+const planDeTest = (id: string, carriere: string): PlanDeCarriere => ({
+  id, type: 'plans-de-carriere', label: 'Plan de test', maison: 'Plan de test.', carriere: { id: carriere },
+  talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }] },
+  competences: { 1: [{ id: 'perception' }], 2: [{ id: 'calme' }] },
+  caracteristiques: { 1: ['agilite'], 2: ['capacite-de-tir'] },
+  equipement: { 1: [{ id: 'hallebarde' }] },
+} as PlanDeCarriere);
+const VARIANTE = planDeTest('chasseur-variante', 'chasseur');
+const PLAN = VARIANTE.id as never;
+/** Un plan de test d'une autre carrière. */
+const AUTRE = planDeTest('alchimiste-variante', 'alchimiste');
+
+describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
+  beforeEach(() => banc.recomposer(catalogueAvec({ 'plans-de-carriere.json': [VARIANTE, AUTRE] })));
+
+  /** Le budget de test : 5000 PX, et l'argent d'une hallebarde plus `reliquat` sous de cuivre. */
+  const budget = (reliquat: number) => ({ px: 5000, argent: fromBrass(toBrass(prixDAchat('hallebarde')!) + reliquat) });
+
+  it('le plan engagé se pose sur le héros et son plan le suit', () => {
+    banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'n3', plan: PLAN, budget: budget(0) });
+    const h = banc.getState().party.find((x) => x.id === 'n3')!;
+    expect(h.planDeCarriere).toBe(VARIANTE.id);
+    expect(planDe(h)?.id).toBe(VARIANTE.id);
+    expect((h.items ?? []).filter((i) => i.trappingId === 'hallebarde')).toHaveLength(1);
+  });
+
+  it.each([AUTRE.id, 'plan-inconnu'])('un plan qui ne vise pas la carrière du brouillon (%s) se refuse sans consommer d’id', (plan) => {
+    const d = brouillon('4e', 'chasseur');
+    const avant = banc.getState().prochainId;
+    banc.getState().recruterLeHeros({ brouillon: d, plan: plan as never });
+    const s = banc.getState();
+    expect(s.party).toEqual([]);
+    expect(s.prochainId).toBe(avant);
+    expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.planHorsCarriere', { plan, carriere: careerLabelFor({ career: 'chasseur' }) }));
+  });
+
+  it('un budget relève de la décision de groupe', () => {
+    banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
+    const avant = banc.getState().prochainId;
+    let refus: string | undefined;
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: brouillon('4e', 'chasseur'), id: 'g1', budget: budget(0) }], (texte) => { refus = texte; });
+    expect(refus).toBe(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
+    expect(banc.getState().party).toEqual([]);
+    expect(banc.getState().prochainId).toBe(avant);
+  });
+
+  it('un budget exclut un niveau : posés ensemble, ils se refusent sans consommer d’id', () => {
+    const avant = banc.getState().prochainId;
+    banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), niveau: 2, budget: budget(0) });
+    const s = banc.getState();
+    expect(s.party).toEqual([]);
+    expect(s.prochainId).toBe(avant);
+    expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.niveauEtBudget'));
+  });
+
+  it('une recrue au budget paie ses gages au Statut du niveau atteint, lu sans consommer d’id ; elle reçoit la Richesse de ce niveau plus le reliquat de son argent (LDB 05 l.574-580)', () => {
+    const d = brouillon('4e', 'chasseur');
+    const engage: HerosEngage = { brouillon: d, id: 'n3', plan: PLAN, budget: budget(5) };
+    const niveau = niveauDeLEngagement(engage);
+    expect(niveau).toBeGreaterThan(1);
+    expect(draftStatus(d, niveau)).not.toEqual(draftStatus(d, 1));
+    const cout = gagesHebdo({ career: 'chasseur', careerLevel: niveau });
+    expect(gagesHebdo(carriereDeLEngagement(engage))).toEqual(cout);
+
+    const avant = banc.getState().prochainId;
+    banc.getState().recruterLeHeros(engage, undefined, { aGages: true });
+    expect(banc.getState().prochainId).toBe(avant);
+    expect(texteDe(banc.getState().journal.slice(-1)[0])).toBe(t('bourse.montantRefuse', { cost: formatMoney(cout) }));
+
+    banc.getState().recruterLeHeros(engage);
+    const h = banc.getState().party.find((x) => x.id === 'n3')!;
+    expect(h.careerLevel).toBe(niveau);
+    expect(toBrass(bourseOf(h))).toBe(toBrass(draftWealth(d, niveau).montant) + 5);
+  });
+
+  it('un remplaçant au budget garde la Bourse du remplacé plus le reliquat de son argent', () => {
+    banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'a' });
+    const bourseDeA = toBrass(bourseOf(banc.getState().party[0]));
+    expect(bourseDeA).toBeGreaterThan(0);
+    banc.getState().remplacerLeHeros('a', { brouillon: brouillon('4e', 'chasseur'), id: 'z', plan: PLAN, budget: budget(5) });
+    const z = banc.getState().party.find((h) => h.id === 'z')!;
+    expect((z.items ?? []).filter((i) => i.trappingId === 'hallebarde')).toHaveLength(1);
+    expect(toBrass(bourseOf(z))).toBe(bourseDeA + 5);
+  });
+});
+
+describe('remplacement : la Bourse du remplacé plus celle du héros bâti', () => {
+  it('un remplaçant Marchand au niveau 1 garde la Bourse du remplacé plus la dotation d’argent de sa carrière', () => {
+    banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'a' });
+    const bourseDeA = toBrass(bourseOf(banc.getState().party[0]));
+    const engage: HerosEngage = { brouillon: brouillon('4e', 'marchand'), id: 'z' };
+    const dotation = toBrass(bourseOf(herosDeLEngagement(engage, fabriqueLocale('essai'), makeRNG(1))));
+    expect(bourseDeA).toBeGreaterThan(0);
+    expect(dotation).toBeGreaterThan(0);
+    banc.getState().remplacerLeHeros('a', engage);
+    const z = banc.getState().party.find((h) => h.id === 'z')!;
+    expect(toBrass(bourseOf(z))).toBe(bourseDeA + dotation);
   });
 });

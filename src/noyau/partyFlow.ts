@@ -81,7 +81,7 @@ import { skillCharacteristicById } from '../engine/character';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { toMoney, Money, formatMoney, toBrass } from '../engine/money';
+import { add, toMoney, Money, formatMoney, toBrass } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
@@ -1353,7 +1353,7 @@ export function transfererLeReserviste(s: Jeu, set: Set, heroId: string, compagn
  *  place → préserve l'index/ordre) et à SON rang (`net.rangs`) ; refusé par `refusDeComposerLeHeros`, la possession
  *  passe du siège qui décide (`decidingSeat`, qui possède `heroId`) au remplaçant (l'ancien id est libéré).
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
- *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé (un remplacement n'est pas un recrutement) ; un id
+ *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé plus ce que sa propre Bourse porte déjà, sans Richesse de départ ; un id
  *  déjà placé est refusé et dit (`refusDejaPlace`). */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): void {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1366,7 +1366,8 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   const memeHeros = verdict.id === heroId;
   const refus = memeHeros ? (sortant.deces ? t('pf.herosDecede') : null) : refusDejaPlace(s, verdict.id);
   if (compositionRefusee(get, set, refus)) return;
-  const bati = withBourseMoney(herosDeLEngagement(heros, s.forgerUnId, battleRng()), bourseOf(sortant), s.forgerUnId, s.catalogue);
+  const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng());
+  const bati = withBourseMoney(engage, add(bourseOf(sortant), bourseOf(engage)), s.forgerUnId, s.catalogue);
   const patron = memeHeros ? sortant.patron : undefined;
   const { heros: remplace, successionDeDestinee } = memeHeros ? {
     heros: {
