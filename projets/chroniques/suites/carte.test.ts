@@ -44,6 +44,10 @@ describe('la carte du Reikland', () => {
     expect(isoles).toEqual([]);
   });
 
+  it('aucune route n’est une liaison déduite à vol d’oiseau : chacune suit un chemin ou un cours d’eau relevé. MyEdO/game#5702', () => {
+    expect(carte.routes.filter((r) => /vol d[’']oiseau/.test(r.provenances?.km?.maison ?? '')).map((r) => r.id)).toEqual([]);
+  });
+
   it('le schéma du projet valide le paquet, sa carte et ses scènes', () => {
     expect(() => parseProject(structuredClone(chroniquesProjet), cat)).not.toThrow();
   });

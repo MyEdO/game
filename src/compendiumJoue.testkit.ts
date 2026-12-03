@@ -153,7 +153,7 @@ const BANC: BancDuFormulaire<SessionDuCompendium, ZonesDuCompendium, GesteDuComp
   geste: (z, s, recu) => {
     if (!('compendium' in recu)) return gesteDuCompendium(z, s, recu);
     const b = boutonDuCompendium(z, recu.compendium);
-    return b && !b.refus ? recu.compendium : undefined;
+    return b && !b.refus && recu.compendium ? recu.compendium : undefined;
   },
   jouer,
   porteur: (s) => s.atelier ? { cle: s.atelier.categorie, donnee: s.atelier.entree, chemin: [] } : undefined,

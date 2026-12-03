@@ -411,7 +411,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
           const catalogue: DotationResolue[] = [];
           for (const { ref, ...dotation } of dotations) {
             const objet = parserSousCatalogue(objetDeCatalogueSchema, ref, s.catalogue);
-            if (!objet.success || !gabaritDObjet(objet.data.id)) {
+            if (!objet.success || !gabaritDObjet(objet.data.id, undefined, undefined, s.catalogue)) {
               refus = t('coop.intentRefused');
               return 'refusee';
             }
@@ -421,7 +421,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         }
         if (demandes.size) set(patchAvecIdsNeufs(s, (idNeuf) => {
           const porteurs = new Map(Array.from(demandes, ([heros, dotations]) =>
-            [heros.id, recevoirLesObjetsDuCatalogue(heros, dotations, idNeuf).heros] as const));
+            [heros.id, recevoirLesObjetsDuCatalogue(heros, dotations, idNeuf, s.catalogue).heros] as const));
           return ecrireActeur(s, [...porteurs.keys()], (heros) => porteurs.get(heros.id)!);
         }));
         return 'appliquee';

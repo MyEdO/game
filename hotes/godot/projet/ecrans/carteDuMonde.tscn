@@ -5,13 +5,27 @@
 
 [node name="Monde" instance=ExtResource("1_monde")]
 
-[node name="Plan" type="VBoxContainer" parent="Cadre/Marges/Colonne/Contenu"]
+[node name="Carte" type="HBoxContainer" parent="Cadre/Marges/Colonne/Contenu"]
 size_flags_vertical = 3
+theme_type_variation = &"Colonnes"
 
-[node name="Zone" type="Node" parent="Cadre/Marges/Colonne/Contenu/Plan"]
+[node name="Plan" type="VBoxContainer" parent="Cadre/Marges/Colonne/Contenu/Carte"]
+size_flags_horizontal = 3
+
+[node name="Zone" type="Node" parent="Cadre/Marges/Colonne/Contenu/Carte/Plan"]
 script = ExtResource("2_zone")
 source = "fenetre.corps"
 ids = PackedStringArray("carte/plan")
+
+[node name="Trajets" type="VBoxContainer" parent="Cadre/Marges/Colonne/Contenu/Carte"]
+theme_type_variation = &"PileSerree"
+
+[node name="Zone" type="Node" parent="Cadre/Marges/Colonne/Contenu/Carte/Trajets" node_paths=PackedStringArray("masque")]
+script = ExtResource("2_zone")
+source = "fenetre.corps"
+ids = PackedStringArray("trajet/")
+formes = PackedStringArray("entite:trajet")
+masque = NodePath("..")
 
 [node name="Reprise" type="HBoxContainer" parent="Cadre/Marges/Colonne/Contenu"]
 

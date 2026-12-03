@@ -28,17 +28,16 @@ import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentIn
 import {
   SpeciesData,
   CareerLevelData,
-  findSpeciesById,
-  findCareerById,
-  levelsForCareer,
   byId,
-  tailleDuTalent,
   specPoolOf,
   findTalentById,
   tableDeTalents,
   findSpellById,
   type AdvancementRef,
 } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer, tailleDuTalent } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -469,15 +468,15 @@ function acheverLeNiveau(hero: Combatant, careerId: string, levels: readonly Car
   designerLeTalentDeCarriere(hero, careerId, levels, niveau, talent);
 }
 
-export function createHero(opts: CreateHeroOptions): Combatant {
-  const trouvee = opts.espece ?? findSpeciesById(opts.speciesId);
+export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const trouvee = opts.espece ?? entreeDe('species', opts.speciesId, cat);
   if (!trouvee) throw new Error(`Espèce inconnue : ${opts.speciesId}`);
   const sp = structuredClone(trouvee); // #2097
-  const levels = levelsForCareer(opts.careerId);
+  const levels = levelsForCareer(opts.careerId, cat);
   const level = levels.find((l) => l.level === 1);
   const specChoices = opts.specChoices ?? {};
   const niveau = opts.careerLevel ?? 1;
-  if (!findCareerById(opts.careerId)) throw new Error(`Carrière inconnue : ${opts.careerId}`);
+  if (!entreeDe('careers', opts.careerId, cat)) throw new Error(`Carrière inconnue : ${opts.careerId}`);
   if (!levels.some((l) => l.level === niveau)) throw new Error(`Niveau ${niveau} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
 
   // 3) Attributs : base d'espèce + 2d10 (rang 0 : sans relance, LDB 05 l.341), ou saisie manuelle.
@@ -548,8 +547,8 @@ export function createHero(opts: CreateHeroOptions): Combatant {
   //    `opts.trappingChoices` avant `doterLePorteur`.
   const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
   const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
-  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau), ...enSus], opts.trappingChoices ?? {});
-  const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet({ species: opts.speciesId, career: opts.careerId }));
+  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
+  const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet({ species: opts.speciesId, career: opts.careerId }, cat), undefined, cat);
   const id = opts.id ?? opts.idNeuf('hero');
 
   // Destin / Résilience
@@ -599,8 +598,8 @@ export function createHero(opts: CreateHeroOptions): Combatant {
     details: opts.details,
     motivation: opts.motivation,
     apparence: opts.apparence,
-  });
-  for (const i of opts.dotationsDuNiveauSuivant ?? []) cocherLaDotationDeRang(hero, i);
+  }, cat);
+  for (const i of opts.dotationsDuNiveauSuivant ?? []) cocherLaDotationDeRang(hero, i, cat);
   return hero;
 }
 
@@ -636,7 +635,7 @@ export interface HerosResolu {
 
 /** Le héros des valeurs résolues `r`, sans tirage : Traits d'espèce, Taille, Blessures, effets d'acquisition des
  *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. */
-export function assemblerLeHeros(r: HerosResolu): Combatant {
+export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
   // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE2 « Ogres
   // et Mutations » l.708 « Un Lourd Fardeau ») : résolu et posé sur `Combatant.traits` (MÊME résolution
@@ -644,7 +643,7 @@ export function assemblerLeHeros(r: HerosResolu): Combatant {
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k]) });
 
   // Taille (LDB 85 l.344-354) — portée par `TalentData.size` (#572) : `sizeFromTalents` sur les talents, sinon Moyenne.
-  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), tailleDuTalent) ?? 'moyenne';
+  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
 
   const { fate: _destin, ...horsDestin } = r.reserves;
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -653,14 +652,14 @@ export function assemblerLeHeros(r: HerosResolu): Combatant {
     kind: 'heros',
     species: sp.id,
     career: r.career,
-    groups: groupsFor({ speciesId: sp.id }), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ speciesId: sp.id }, cat), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
     size,
     characteristics: r.characteristics,
     advantage: 0,
     conditions: [],
     weapons: [],
     armour: emptyArmour(),
-    items: armuresRapides(r.items),
+    items: armuresRapides(r.items, cat),
     ...(r.mentions ? { mentions: r.mentions } : {}),
     skills: r.skills,
     talents: r.talents,
@@ -683,16 +682,16 @@ export function assemblerLeHeros(r: HerosResolu): Combatant {
 
   // Blessures du profil (LDB 05 l.1001), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
   // Chance et Détermination.
-  const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures) };
-  appliquerAcquisitions(hero);
-  hero.fortune = fortuneMax(hero);
-  hero[modeleDe(hero).reserves.determination] = resolveMax(hero);
+  const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
+  appliquerAcquisitions(hero, cat);
+  hero.fortune = fortuneMax(hero, cat);
+  hero[modeleDe(hero).reserves.determination] = resolveMax(hero, cat);
 
   // Sorts appris, après les Bénédictions déjà octroyées par `applyTalentAcquisition`.
   const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));
   if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
 
-  recomputeLoadout(hero); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
+  recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
   return hero;
 }
 

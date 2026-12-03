@@ -11,11 +11,12 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { PregenDef } from './index';
 import { partDeLaFiche, possessionsAuxDes, type FicheDeHerosEcrite, type IdentiteDeLaFiche } from './schemas/grammaire/ficheDeHeros';
 import type { EntreeVivante } from './schemas/datasets';
-import { pregens } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 
 /** Le héros de la fiche de héros `d` sous l'identité `identite` (`heroDeFiche`). */
-export function heroDeLaFiche(d: FicheDeHerosEcrite, identite: IdentiteDeLaFiche, idNeuf: FabriqueDId): Combatant {
-  return heroDeFiche({ ...partDeLaFiche(d), ...identite }, idNeuf);
+export function heroDeLaFiche(d: FicheDeHerosEcrite, identite: IdentiteDeLaFiche, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  return heroDeFiche({ ...partDeLaFiche(d), ...identite }, idNeuf, cat);
 }
 
 /** L'identité imprimée du prétiré `d`. */
@@ -28,23 +29,23 @@ const identiteDuPretire = (d: EntreeVivante<PregenDef>): IdentiteDeLaFiche => ({
   apparence: { sex: d.sex },
 });
 
-const heroDuPretire = (d: EntreeVivante<PregenDef>, idNeuf: FabriqueDId): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf);
+const heroDuPretire = (d: EntreeVivante<PregenDef>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
 
 /** Le héros du prétiré `id` ; lève si `pregens.json` ne le porte pas. */
-export function pretire(idNeuf: FabriqueDId, id: string): Combatant {
-  const d = pregens.find((p) => p.id === id);
+export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const d = entreeDe('pregens', id, cat);
   if (!d) throw new Error(`Prétiré « ${id} » introuvable (pregens.json).`);
-  return heroDuPretire(d, idNeuf);
+  return heroDuPretire(d, idNeuf, cat);
 }
 
 /** Les héros de tous les prétirés, dans l'ordre de `pregens.json`. */
-export function pretires(idNeuf: FabriqueDId): Combatant[] {
-  return pregens.map((d) => heroDuPretire(d, idNeuf));
+export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return collectionDuCatalogue('pregens', cat).map((d) => heroDuPretire(d, idNeuf, cat));
 }
 
 /** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`). */
-export function possessionsTireesDuPretire(d: EntreeVivante<PregenDef>, rng: RNG, idNeuf: FabriqueDId): ItemInstance[] {
-  return buildInventory(possessionsAuxDes(d), rng, idNeuf);
+export function possessionsTireesDuPretire(d: EntreeVivante<PregenDef>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  return buildInventory(possessionsAuxDes(d), rng, idNeuf, undefined, undefined, cat);
 }
 
 /** La Richesse de départ imprimée du prétiré `d`, tirée sur `rng`. */

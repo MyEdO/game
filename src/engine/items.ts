@@ -1609,7 +1609,7 @@ export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = 
 /** Coche la dotation de carrière de chaque objet de `recus` (`cocherLaDotation`), lu dans l'armure d'une pièce qui le
  *  remplace (`bandeDe`). CRB 018 l.25 ; #4208 */
 export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
-  for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId, cat)?.id ?? it.trappingId));
+  for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId, cat)?.id ?? it.trappingId), cat);
 }
 
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur

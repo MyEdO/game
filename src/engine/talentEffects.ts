@@ -27,7 +27,8 @@
  * par l'espèce. Les autres talents (combat, social…) sont hors périmètre.
  */
 import type { Combatant, CharKey, TalentInstance } from './types';
-import { findTalentById, findTraitById, blessingsOf } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe } from './modeleDeProgression';
 import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
@@ -47,8 +48,8 @@ export {
  * Caractéristique « +5 de départ » conférée par un talent (clé courte), sinon null, par `id`.
  * Lit le premier `charMod{characteristic, mod}` dont `characteristic` est une CharKey dans `passive` du talent.
  */
-export function talentCharBonusById(talentId: string): CharKey | null {
-  for (const op of findTalentById(talentId)?.passive ?? []) {
+export function talentCharBonusById(talentId: string, cat: Catalogue = catalogueDuProcessus()): CharKey | null {
+  for (const op of entreeDe('talents', talentId, cat)?.passive ?? []) {
     if (op.op === 'charMod') return op.characteristic;
   }
   return null;
@@ -62,18 +63,18 @@ export function talentCharBonusById(talentId: string): CharKey | null {
  * Les Blessures suivent le Talent à la réconciliation (`blessuresReconciliees`) ; Chance et Détermination
  * sont recalculées par l'appelant (fortuneMax / resolveMax).
  */
-export function applyTalentAcquisition(hero: Combatant, talentId: string, spec?: string): void {
+export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
   // LDB 10 l.105-109 ; LDB 41 l.5
-  if (findTalentById(talentId)?.specsSource === 'cultBlessings' && spec) {
-    const six = blessingsOf(spec).filter((b) => !(hero.spells ?? []).includes(b));
+  if (entreeDe('talents', talentId, cat)?.specsSource === 'cultBlessings' && spec) {
+    const six = (entreeDe('gods', spec, cat)?.blessings ?? []).filter((b) => !(hero.spells ?? []).includes(b));
     if (six.length) hero.spells = [...(hero.spells ?? []), ...six];
   }
 }
 
 /** `applyTalentAcquisition` de chaque Talent du porteur, une fois par acquisition (`times`) : assemblage
  *  d'un héros (`assemblerLeHeros`) comme spawn d'une créature ou d'un statbloc (`noyau/monde/spawn.ts`). */
-export function appliquerAcquisitions(porteur: Combatant): void {
-  for (const t of porteur.talents ?? []) for (let i = 0; i < (t.times ?? 1); i++) applyTalentAcquisition(porteur, t.talentId, t.spec);
+export function appliquerAcquisitions(porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  for (const t of porteur.talents ?? []) for (let i = 0; i < (t.times ?? 1); i++) applyTalentAcquisition(porteur, t.talentId, t.spec, cat);
 }
 
 /** Σ des `attrMods{attr}` d'effets ACTIFS (op `attrMod` exécutée — buff temporaire, ext. consommables) —
@@ -89,21 +90,21 @@ const champDeLaReserve = (hero: Combatant, attr: Reserve): Reserve => (attr === 
 
 /** Maximum de la réserve `champ` : sa base (Fortune : `baseDeLaFortune` ; Détermination : la Résilience), plus les
  *  `attrMod` passifs de tout porteur (Chanceux, Obstiné, LDB 10) et les effets actifs qui la gonflent. */
-function maxDeLaReserve(hero: Combatant, champ: Reserve): number {
+function maxDeLaReserve(hero: Combatant, champ: Reserve, cat: Catalogue): number {
   const base = champ === 'fortune' ? (hero[modeleDe(hero).reserves.baseDeLaFortune] ?? 0) : resilienceDe(hero);
   return (['fortune', 'resolve'] as const)
     .filter((attr) => champDeLaReserve(hero, attr) === champ)
-    .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero), attr, hero) + activeAttrSum(hero, attr), base);
+    .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero) + activeAttrSum(hero, attr), base);
 }
 
 /** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.160 ; CRB 116 l.35 */
-export function fortuneMax(hero: Combatant): number {
-  return maxDeLaReserve(hero, 'fortune');
+export function fortuneMax(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return maxDeLaReserve(hero, 'fortune', cat);
 }
 
 /** Maximum de Détermination. LDB 17 l.53 ; CRB 116 l.35 */
-export function resolveMax(hero: Combatant): number {
-  return maxDeLaReserve(hero, modeleDe(hero).reserves.determination);
+export function resolveMax(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return maxDeLaReserve(hero, modeleDe(hero).reserves.determination, cat);
 }
 
 /** Résilience de `hero`. LDB 17 l.49-53 ; CRB 116 l.35 */
@@ -138,14 +139,14 @@ export function reservesPropres(hero: Combatant): { resilience: number | null; d
 }
 
 /** Maximum de chaque réserve de `hero`, par champ. */
-export function maximaDesReserves(hero: Combatant): Partial<Record<Reserve, number>> {
-  return { fortune: fortuneMax(hero), [modeleDe(hero).reserves.determination]: resolveMax(hero) };
+export function maximaDesReserves(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): Partial<Record<Reserve, number>> {
+  return { fortune: fortuneMax(hero, cat), [modeleDe(hero).reserves.determination]: resolveMax(hero, cat) };
 }
 
 /** Reporte sur chaque réserve de `hero` la hausse de son maximum depuis `avant` (`maximaDesReserves` pris avant
  *  l'achat) : Chanceux, Obstiné, LDB 10 l.160. */
-export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record<Reserve, number>>): void {
-  for (const [champ, max] of Object.entries(maximaDesReserves(hero)) as [Reserve, number][]) {
+export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record<Reserve, number>>, cat: Catalogue = catalogueDuProcessus()): void {
+  for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as [Reserve, number][]) {
     hero[champ] = (hero[champ] ?? 0) + max - (avant[champ] ?? 0);
   }
 }
@@ -157,9 +158,9 @@ export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record
  * se reporte sur la compétence ajoutée (« Métier (Forgeron) ») ; sans spec à reporter, l'emplacement `choix` de l'op
  * reste ouvert (joker de groupe).
  */
-export function competencesAjouteesPar(t: Pick<TalentInstance, 'talentId' | 'spec'>): RefASpecialisation[] {
+export function competencesAjouteesPar(t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
   const out: RefASpecialisation[] = [];
-  for (const op of findTalentById(t.talentId)?.passive ?? []) {
+  for (const op of entreeDe('talents', t.talentId, cat)?.passive ?? []) {
     if (op.op !== 'grantCareerSkill') continue;
     // Emplacement `choix` de l'op DÉSIGNÉ par la spec concrète du talent (Maître artisan (Forgeron)).
     if (t.spec && op.skill.choix != null) out.push({ id: op.skill.id, spec: t.spec });
@@ -170,15 +171,15 @@ export function competencesAjouteesPar(t: Pick<TalentInstance, 'talentId' | 'spe
 }
 
 /** Compétences ajoutées aux listes de carrière par les talents possédés (`competencesAjouteesPar`). */
-export function careerSkillAdditions(hero: Combatant): RefASpecialisation[] {
-  return hero.talents.flatMap(competencesAjouteesPar);
+export function careerSkillAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
+  return hero.talents.flatMap((t) => competencesAjouteesPar(t, cat));
 }
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
  *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
-export function talentsAjoutesPar(talentId: string): RefASpecialisation[] {
+export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
   const out: RefASpecialisation[] = [];
-  for (const op of findTalentById(talentId)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
+  for (const op of entreeDe('talents', talentId, cat)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
   return out;
 }
 
@@ -187,10 +188,10 @@ export function talentsAjoutesPar(talentId: string): RefASpecialisation[] {
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
  * MDG 07 l.252 — Marque de Khorne) : l'op `grantCareerTalent` (data-driven, par id) sur les deux sources.
  */
-export function careerTalentAdditions(hero: Combatant): RefASpecialisation[] {
-  const out = hero.talents.flatMap((t) => talentsAjoutesPar(t.talentId));
+export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
+  const out = hero.talents.flatMap((t) => talentsAjoutesPar(t.talentId, cat));
   for (const tr of hero.traits ?? []) {
-    for (const op of findTraitById(tr.id)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
+    for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
   }
   return out;
 }
@@ -198,11 +199,11 @@ export function careerTalentAdditions(hero: Combatant): RefASpecialisation[] {
 /** Ajouts de carrière DÉPLIÉS en références désignées : un ajout à `choix` couvre son pool (LDB 10 l.467/745 ;
  *  EDOC 13 l.524). Lecture UNIQUE des ajouts, Compétences (`competenceEnCarriere`) comme Talents
  *  (`talentsAjoutesALaCarriere`). */
-export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skill' | 'talent'): RefDesignee[] {
+export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skill' | 'talent', cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   return ajouts.flatMap((a): RefDesignee[] =>
     a.choix == null
       ? [{ id: a.id, ...(a.spec != null ? { spec: a.spec } : {}) }]
-      : wildcardSpecs({ optionId: a.id, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}) }, kind).map((spec) => ({ id: a.id, spec })),
+      : wildcardSpecs({ optionId: a.id, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}) }, kind, cat).map((spec) => ({ id: a.id, spec })),
   );
 }
 
@@ -212,8 +213,8 @@ function ajoutCouvre(ajouts: RefDesignee[], id: string, spec: string | undefined
 }
 
 /** LDB 10 l.70, l.745, l.891 */
-export function competencesAjouteesALaCarriere(hero: Combatant): RefDesignee[] {
-  return deplierAjouts(careerSkillAdditions(hero), 'skill');
+export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  return deplierAjouts(careerSkillAdditions(hero, cat), 'skill', cat);
 }
 
 /** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.745) : un emplacement cumulé la couvre
@@ -224,16 +225,17 @@ export function competenceEnCarriere(
   designations: Record<string, string>,
   skillId: string,
   spec: string | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { statut: InCareerStatus | 'ajout'; remise: number } {
-  const statut = inCareerStatus(slots, designations, skillId, spec);
-  const ajoutee = ajoutCouvre(competencesAjouteesALaCarriere(hero), skillId, spec);
+  const statut = inCareerStatus(slots, designations, skillId, spec, undefined, cat);
+  const ajoutee = ajoutCouvre(competencesAjouteesALaCarriere(hero, cat), skillId, spec);
   return { statut: statut ?? (ajoutee ? 'ajout' : null), remise: ajoutee && statut != null ? 5 : 0 };
 }
 
 /** Talents AJOUTÉS à la carrière, dépliés (`deplierAjouts`). Source UNIQUE des rangées d'avancement et de
  *  l'achat (`talentEnCarriere`). */
-export function talentsAjoutesALaCarriere(hero: Combatant): RefDesignee[] {
-  return deplierAjouts(careerTalentAdditions(hero), 'talent');
+export function talentsAjoutesALaCarriere(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  return deplierAjouts(careerTalentAdditions(hero, cat), 'talent', cat);
 }
 
 /** Statut « en carrière » d'un Talent (LDB 07 l.103) : un emplacement du niveau courant le couvre
@@ -245,8 +247,9 @@ export function talentEnCarriere(
   talentId: string,
   spec: string | undefined,
   allSlotsForUniqueness: CareerSlot[] = slots,
+  cat: Catalogue = catalogueDuProcessus(),
 ): InCareerStatus | 'ajout' {
-  const statut = inCareerStatus(slots, designations, talentId, spec, allSlotsForUniqueness);
+  const statut = inCareerStatus(slots, designations, talentId, spec, allSlotsForUniqueness, cat);
   if (statut) return statut;
-  return ajoutCouvre(talentsAjoutesALaCarriere(hero), talentId, spec) ? 'ajout' : null;
+  return ajoutCouvre(talentsAjoutesALaCarriere(hero, cat), talentId, spec) ? 'ajout' : null;
 }

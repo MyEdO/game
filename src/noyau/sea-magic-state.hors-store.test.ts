@@ -9,6 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit } from './cascade.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 
@@ -131,7 +132,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       banc.getState().jetValider('focalisation');
       // Le contrecoup est une ÉTAPE à table : elle se joue, et ce qu'elle rend au joueur vit sur elle
       // (révélation) autant qu'au journal.
-      return draineEtLit(banc.getState).join('\n');
+      return draineEtLit(banc.getState, texteRedige).join('\n');
     }
 
     it('SANS Harmonisation, en mer : Focalisation Critique de Vie → Imparfaite MAJEURE (au lieu de Mineure)', () => {

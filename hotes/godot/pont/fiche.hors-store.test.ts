@@ -33,7 +33,7 @@ const armes = (s: Suite): Entite[] => sectionDeLaFiche(s.vue, 'attaques') as Ent
 /** Le nom que la fiche du Compendium donne à l'entrée que renvoie le jeu `jeu` d'un terme, ouvert sur elle comme
  *  l'hôte l'ouvre (`{ ouvrir }`, sa cible) ; `null` pour un jeu qui ne renvoie pas au Compendium. */
 const ouvertSur = (jeu: Jeu | null): string | null => {
-  if (jeu === null || !('compendium' in jeu) || jeu.compendium.geste !== 'suivre') return null;
+  if (jeu === null || !('compendium' in jeu) || jeu.compendium?.geste !== 'suivre') return null;
   const { geste: _, ...cible } = jeu.compendium;
   const r = appel('compendium', { ouvrir: true, ...cible });
   expect(r.ok, JSON.stringify(r).slice(0, 300)).toBe(true);
@@ -89,7 +89,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect([profil[0].jeu, profil[profil.length - 1].jeu], 'le Mouvement et les Blessures renvoient chacun à son entrée')
       .toEqual([{ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'mouvement' } }, { compendium: { geste: 'suivre', categorie: 'characteristics', id: 'blessure' } }]);
 
-    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions']);
+    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions', 'Progression']);
     const competences = puces(s, 'competences');
     expect(competences.length, 'chacune de ses Compétences, une par spécialisation').toBe(18);
     expect(competences.map((p) => p.libelle), 'par nom').toEqual(competences.map((p) => p.libelle).sort((a, b) => a.localeCompare(b, 'fr')));

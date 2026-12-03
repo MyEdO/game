@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, gatingDeStatutSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
-import { mecaniqueDe, passifsDe, testFixeSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, testFixeSchema } from '../grammaire/mecanique';
 import { idDe, ref, refs } from '../grammaire/ref';
 
 export const file = 'psychology.json';
@@ -13,10 +13,11 @@ const doc = document(
   'psychology',
   famille,
   {
-    passive: passifsDe().optional(),
+    /** L'attaque d'Arme gratuite « disponible » de l'État psy, plafonnée par `plafondsDesGratuitesDArme` (`noyau/combatManeuvers.ts`). LDB 21 l.33 */
+    passive: passifsDe(mecaniqueDe({ attaquesGratuites: 'admis' }).gameOp).optional(),
     /** Effets d'une affliction : seuls à lire son instance (`endPsych.instance`) et sa Cible en vue (Condition
      *  `cibleEnVue`). LDB 21 l.19, l.39, l.48 */
-    effects: z.array(mecaniqueDe({ 'endPsych.instance': 'admis', 'condition.cibleEnVue': 'admis' }).triggeredEffect).optional(),
+    effects: z.array(mecaniqueDe({ 'endPsych.instance': 'admis', 'condition.cibleEnVue': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
     psychImmune: z.boolean().optional(),
     cibles: z.array(varianteDeCibleSchema).min(1).optional(),
@@ -91,6 +92,13 @@ const doc = document(
     exiges: ['desc', 'source'],
     // `psychImmune` : sous-liste marquée de `traits.json › capabilities.psychType` ; `becomes` : de l'op `beginPsych`.
     espace: { marqueurs: ['psychImmune', 'becomes'] },
+    // `plafondsDesGratuitesDArme` (`noyau/combatManeuvers.ts`) ne joue que l'attaque gratuite « proposée ». #5676
+    affinerEntree: (entree) => entree.superRefine((valeur, ctx) => {
+      (valeur as { passive?: readonly { op: string; when?: string }[] }).passive?.forEach((o, i) => {
+        if (o.op === 'grantFreeAttack' && o.when !== 'available')
+          ctx.addIssue({ code: 'custom', path: ['passive', i, 'when'], message: 'L’attaque gratuite passive d’un État psychologique ne se joue que « proposée ».' });
+      });
+    }),
   },
 );
 

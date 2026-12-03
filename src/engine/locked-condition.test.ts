@@ -18,7 +18,8 @@ import { t } from '../i18n';
 import { applyOps } from './ops';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { spellOps } from './flowCore';
-import { miscastTableRows, rollMiscast } from './miscast';
+import { miscastTableRows } from './miscast';
+import { tirerAuDe } from './miscast.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as etatsSchema } from '../data/schemas/defs/etats';
 import { etats, findConditionById } from '../data';
@@ -168,7 +169,7 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
     // Adressée PAR ID stable (le libellé est de l'affichage — et il est HOMONYME entre les jeux LDB et VDM).
     const ligne = miscastTableRows('miscast-mineure', catalogueDuProcessus()).find((e) => e.id === 'mineure-tenue-indisciplinee');
     if (!ligne) throw new Error('ligne « mineure-tenue-indisciplinee » absente de miscast-mineure');
-    const { ops } = rollMiscast('mineure', desDuTest, 0, undefined, ligne.min, catalogueDuProcessus());
+    const { ops } = tirerAuDe('mineure', ligne.min);
     expect(ops.find((o) => o.op === 'condition')).toMatchObject({ id: { id: 'empetre' } });
     // Résolution du 1d10×5 (multiple de 5, borné 5..50) via applyOps.
     for (let i = 0; i < 20; i++) {

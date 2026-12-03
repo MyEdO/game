@@ -7,7 +7,7 @@
  *       siège humain tient.
  * Aucun des deux côtés ne lit `humanControlled` (affordance LOCALE — « qui a la main devant CET
  * écran ») : chez l'hôte, le héros d'un INVITÉ est collecté, ses Tests d'entretien (Résistance à
- * l'Empoisonné, perte de sang AA, effort soutenu, prolongation de sort) deviennent des étapes à son siège
+ * l'Empoisonné, effort soutenu, prolongation de sort) deviennent des étapes à son siège
  * et son opt-in de fin de Round (« Vous pouvez… ») lui est offert. `surfaceOf` (`rollSeam`) est
  * SEAT-AGNOSTIQUE : le porteur d'un autre siège surface aussi.
  *
@@ -18,9 +18,10 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { openRoundEndCascade } from './combatFlow';
+import { advanceTurn, openRoundEndCascade } from './combatFlow';
+import { ouvrirLeTestDePerteDeSang } from './combat/turnHooks';
 import { runCombatHooks } from './combatHooks';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { createHero } from '../engine/character';
@@ -134,13 +135,15 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
 
   it('Perte de sang AA (AA 07 l.5) : l’Inconscience n’est pas prononcée inline, le Test devient une étape', () => {
     seedBattleRng(4);
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = setupCoop();
-    H.characteristics.endurance = 10; // BE 1 : 1 Round à 0 n’excède pas BE (LDB 18 l.15), `tick-death` le laisse conscient
+    H.characteristics.endurance = 10;
     H.wounds.current = 0;
     poserEtatAAuteur(H, COND.hemorragique, 1, null);
 
-    franchitLeRound();
+    const b = g().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingRoundStart: null });
+    advanceTurn(g, banc.setState);
 
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
     expect(hasCondition(h, COND.inconscient), 'l’hôte ne fait pas tomber le héros de l’invité sans fenêtre').toBe(false);
@@ -153,7 +156,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
 
   it('Perte de sang AA, à 0 PB depuis plus de BE Rounds : `tick-death` (LDB 18 l.15 ; #1595 c.6219559935) le fait tomber, pas de Test', () => {
     seedBattleRng(4);
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = setupCoop();
     H.characteristics.endurance = 1; // BE 0 : dès le 1er Round à 0
     H.wounds.current = 0;
@@ -242,12 +245,13 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     (s.base ?? 0) + (s.mods ?? []).reduce((t, m) => t + m.value, 0);
 
   it('Perte de sang AA (AA 07 l.5) : cible INCHANGÉE (`testValue`), base NUE et États en lignes nommées', () => {
-    setRule('combat-aa-blessures', 'aa');
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = porteurCharge();
     H.wounds.current = 0;
     poserEtatAAuteur(H, COND.hemorragique, 1, null);
 
-    const step = collectHeroRoundEndUpkeep(g, H).find((s) => s.kind === 'hemorragieInconscient')!;
+    expect(ouvrirLeTestDePerteDeSang(g, banc.setState, H)).toBe(true);
+    const step = etapes().find((s) => s.kind === 'hemorragieInconscient')!;
     expect(step, 'l’étape est produite').toBeTruthy();
     expect(step.target, 'CIBLE inchangée : celle du montage manuscrit (`base: res, target: res`)').toBe(testValue(H, { skill: { id: 'resistance' } }));
     expect(step.base, 'la base n’est plus la valeur fondue : c’est le Niveau de Compétence NU').toBeGreaterThan(step.target!);

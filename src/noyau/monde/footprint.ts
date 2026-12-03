@@ -3,7 +3,7 @@
  * « 1 case = 2 mètres … Les créatures plus grandes peuvent occuper 2, 4 ou même plus de cases
  * sur la carte, en fonction de leur trait Taille (voir page 342). » Le canon n'imprime AUCUNE barre
  * par catégorie : les 7 valeurs sont une extrapolation MAISON, sortie en donnée éditable
- * (`src/data/sizes.json::footprintSide`, lue par `sizeFootprintSide`).
+ * (`sizes.json::footprintSide`).
  *
  * Géométrie de grille, pas une règle testée. Convention d'ANCRAGE : `pos` = coin Nord-Ouest
  * (min x, min y) de l'empreinte, qui s'étend vers +x/+y. Une créature 1×1 garde sa sémantique
@@ -13,10 +13,10 @@
  * de DÉCOR (`propFootTiles`) LISENT le catalogue app-owned `props.json` (`../data`),
  * vérité unique de l'empreinte d'un prop — ce module n'est donc pas sans dépendance de données.
  */
-import { findCreatureById, findPropById, findSiegeEngineById, findVehicleById, tailleDuProfil } from '../../data';
+import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { decalageDuCalage, empreinteDuProp, offsetAncre } from '../../data/schemas/props.types';
 import type { Dir8 } from '../../geometry/dir8';
-import { effectiveSize, sizeFootprintSide, type SizeCategory } from '../../engine/size';
+import { effectiveSize, type SizeCategory } from '../../engine/size';
 import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Pt } from './path';
@@ -27,19 +27,19 @@ import { chebyshev } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Côté N de l'empreinte carrée pour une Taille créature (défaut Moyenne = 1). */
-export function sizeFootprint(size?: SizeCategory): number {
-  return sizeFootprintSide(effectiveSize(size));
+export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return cat['sizes.json'].footprintSide[effectiveSize(size)];
 }
 
 /** Côté N de l'empreinte d'une ENTITÉ — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille de la Taille
  *  créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 12, qui occupe N cases sans
  *  être une créature) prime ; sinon dérivée de la Taille créature (`size`). Un navire n'a donc PAS de `size`
  *  (→ aucune Peur de Taille / Piétinement / ×Dégâts) tout en occupant ses cases. */
-export function footprintN(c: { size?: SizeCategory; footprint?: number }): number {
-  return c.footprint ?? sizeFootprint(c.size);
+export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number {
+  return c.footprint ?? sizeFootprint(c.size, cat);
 }
 
 /** Tuiles occupées par une empreinte carrée de côté `n` ancrée en `pos` (coin NO). Renvoie n×n tuiles. */
@@ -65,8 +65,8 @@ export function occupiesTile(pos: Pt, n: number, x: number, y: number): boolean 
  * parce qu'une lampe calée sur un autre point que sa propre géométrie s'en détacherait dès la première empreinte
  * non 1×1 — mesuré à 1,414 m sur une empreinte 2×2 (#1680 ligne 5). PURE.
  */
-export function ancreDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' | 'calage'>, mpt: number): { x: number; y: number } {
-  const prop = findPropById(ent.decor?.id);
+export function ancreDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' | 'calage'>, mpt: number, cat: Catalogue = catalogueDuProcessus()): { x: number; y: number } {
+  const prop = entreeDe('props', ent.decor?.id, cat);
   const { offX, offY } = decorFootGeometry(empreinteDuProp(prop, ent.facing, mpt));
   const decalage = decalageDuCalage(prop, ent.facing, mpt, ent.calage);
   return { x: ent.pos.x + offX + decalage.x, y: ent.pos.y + offY + decalage.y };
@@ -81,8 +81,8 @@ export function ancreDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' |
  * (#1509 — une table 2×1 au cap E couvre 1×2). Ce que cette fonction rend, c'est une ÉTENDUE ; elle ne
  * dit RIEN de la porte de blocage (`sceneRules` `entityBlockedAt`).
  */
-export function propFootTiles(ref: string | undefined, pos: Pt, facing: Dir8 | undefined, mpt: number): Pt[] {
-  const { w, h } = empreinteDuProp(findPropById(ref), facing, mpt);
+export function propFootTiles(ref: string | undefined, pos: Pt, facing: Dir8 | undefined, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  const { w, h } = empreinteDuProp(entreeDe('props', ref, cat), facing, mpt);
   const out: Pt[] = [];
   for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ x: pos.x + dx, y: pos.y + dy });
   return out;
@@ -90,31 +90,32 @@ export function propFootTiles(ref: string | undefined, pos: Pt, facing: Dir8 | u
 
 /** Catégorie de Taille d'une entité de scène (créature posée) : champ explicite du statbloc, sinon
  *  celle de son profil (`tailleDuProfil` : statbloc ou créature du bestiaire). */
-export function entitySize(ent: { creature?: { id: string }; statblock?: CustomStatblock }): SizeCategory {
-  const creature = ent.creature && findCreatureById(ent.creature.id);
+export function entitySize(ent: { creature?: { id: string }; statblock?: CustomStatblock }, cat: Catalogue = catalogueDuProcessus()): SizeCategory {
+  const creature = entreeDe('creatures', ent.creature?.id, cat);
   return tailleDuProfil({
     size: ent.statblock?.size,
     traits: ent.statblock?.traits ?? creature?.traits,
     talents: ent.statblock?.talents ?? creature?.talents,
-  });
+  }, cat);
 }
 
 /** L'empreinte que la fiche d'un corps déclare, celle que `ficheDuCorps` pose au combattant : coque (`hull.footprint`),
  *  engin de siège (`siegeFootprint`). */
-function empreinteDeLaFiche(ent: Pick<SceneEntity, 'vehicule' | 'engin'>): number | undefined {
-  if (ent.vehicule) return findVehicleById(ent.vehicule.id)?.hull?.footprint;
-  if (ent.engin) return findSiegeEngineById(ent.engin.id)?.siegeFootprint;
+function empreinteDeLaFiche(ent: Pick<SceneEntity, 'vehicule' | 'engin'>, cat: Catalogue): number | undefined {
+  if (ent.vehicule) return entreeDe('vehicles', ent.vehicule.id, cat)?.hull?.footprint;
+  if (ent.engin) return entreeDe('siegeEngines', ent.engin.id, cat)?.siegeFootprint;
   return undefined;
 }
 
 /** Le côté de l'empreinte d'un corps de scène (`footprintN`), celui de son combattant. */
-export const coteDeLEmpreinte = (ent: SceneEntity): number => footprintN({ size: entitySize(ent), footprint: empreinteDeLaFiche(ent) });
+export const coteDeLEmpreinte = (ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
+  footprintN({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat);
 
 /** Les cases d'une entité de scène : l'empreinte dérivée au cap pour un DÉCOR (`propFootTiles`, la
  *  couture unique de la marchabilité et de la ligne de vue), sinon le carré de `coteDeLEmpreinte`. */
-export function entiteFootTiles(ent: SceneEntity, mpt: number): Pt[] {
-  if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent.facing, mpt);
-  return footprintTiles(ent.pos, coteDeLEmpreinte(ent));
+export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent.facing, mpt, cat);
+  return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
 }
 
 /**
@@ -167,9 +168,9 @@ export function footprintsOverlap(aPos: Pt, an: number, bPos: Pt, bn: number): b
  * (`verticalTiles` sur `pos.h`, à l'échelle `sceneMetresPerTile` de `scene`) ; `Infinity` si l'un n'est pas posé.
  * Mesure de la PORTÉE. LDB 15 l.12.
  */
-export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant): number {
+export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
-  const horizontal = footprintChebyshev(a.pos, footprintN(a), b.pos, footprintN(b));
+  const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
   const vertical = verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }
@@ -180,8 +181,8 @@ const ancreDeLaScene = (c: Pick<Combatant, 'bodyShape' | 'surSesPonts'>): boolea
 
 /** Le corps de `c` est-il porté par la scène, qui tient ses cases et ne le déplace pas : une ancre de la scène
  *  (`ancreDeLaScene`), ou une coque terrestre, que l'index de la scène bloque (`aUnCorpsSolide`, #4471) ? */
-export const porteParLaScene = (c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'surSesPonts'>): boolean =>
-  ancreDeLaScene(c) || (isVehicle(c) && estCoqueTerrestre(c.creatureId));
+export const porteParLaScene = (c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'surSesPonts'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  ancreDeLaScene(c) || (isVehicle(c) && estCoqueTerrestre(c.creatureId, cat));
 
 /** L'entité `e` est-elle une coque terrestre (`hull.propulsion`) que `scene` porte, hors d'une pose par ses ponts
  *  (`rectangleDesPontsPoses`, #4471) ? */
@@ -203,8 +204,8 @@ function pairesDeCases(aPos: Pt, an: number, bPos: Pt, bn: number): { ta: Pt; tb
 }
 
 /** Les paires de cases EN REGARD de deux corps : celles à la plus petite distance de Chebyshev (`footprintChebyshev`). */
-export function pairesEnRegard(a: Corps, b: Corps): [Pt, Pt][] {
-  const an = footprintN(a), bn = footprintN(b);
+export function pairesEnRegard(a: Corps, b: Corps, cat: Catalogue = catalogueDuProcessus()): [Pt, Pt][] {
+  const an = footprintN(a, cat), bn = footprintN(b, cat);
   const d = footprintChebyshev(a.pos, an, b.pos, bn);
   return pairesDeCases(a.pos, an, b.pos, bn).filter((p) => p.d === d).map((p) => [p.ta, p.tb]);
 }
@@ -212,8 +213,8 @@ export function pairesEnRegard(a: Corps, b: Corps): [Pt, Pt][] {
 /** Distance horizontale de contact : la plus petite distance de Chebyshev entre une case de chaque empreinte que
  *  nulle arête ne sépare pour le coup (`wallOnSight` sous `areteSepareLeCoupEntre`, à la couche la plus haute des deux) ; `Infinity` s'il n'y en a aucune.
  *  Une ancre de la scène (`ancreDeLaScene`) n'est séparée de personne par une arête. LDB 13 l.94 ; LDB 13 l.114. */
-function horizontalDeContact(scene: Scene | null, a: Combatant, b: Combatant, aPos: Pt, bPos: Pt): number {
-  const an = footprintN(a), bn = footprintN(b);
+function horizontalDeContact(scene: Scene | null, a: Combatant, b: Combatant, aPos: Pt, bPos: Pt, cat: Catalogue): number {
+  const an = footprintN(a, cat), bn = footprintN(b, cat);
   if (!scene?.walls?.length || ancreDeLaScene(a) || ancreDeLaScene(b)) return footprintChebyshev(aPos, an, bPos, bn);
   const z = Math.max(aPos.z ?? 0, bPos.z ?? 0);
   let best = Infinity;
@@ -231,9 +232,9 @@ function plafondDeLEmpreinte(scene: Scene, p: Pt, n: number): number {
  *  `Infinity` quand le plafond du plus bas (`plafondDeLEmpreinte`, lu à la scène) n'est pas plus haut que le sol du
  *  plus haut, ou quand une arête les sépare pour le coup (`horizontalDeContact`). La séparation verticale se lit à
  *  l'échelle `sceneMetresPerTile` de `scene`. Sans scène, ni plafond ni arête. LDB 13 l.114 ; LDB 15 l.12. */
-export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatant): number {
+export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   const [bas, posBas, posHaut] = (a.pos.h ?? 0) <= (b.pos.h ?? 0) ? [a, a.pos, b.pos] : [b, b.pos, a.pos];
-  if (scene && plafondDeLEmpreinte(scene, posBas, footprintN(bas)) <= (posHaut.h ?? 0)) return Infinity;
-  return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
+  if (scene && plafondDeLEmpreinte(scene, posBas, footprintN(bas, cat)) <= (posHaut.h ?? 0)) return Infinity;
+  return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos, cat), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
 }

@@ -26,6 +26,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -89,7 +90,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     imposerLesD100(99, 63);
     prier();
     expect(critiques()).toBe(CRITIQUES);
-    expect(s().journal.map((l) => texteDe(l)).join('\n')).toContain(COLERE.avertissement);
+    expect(s().journal.map((l) => texteRedige(l)).join('\n')).toContain(COLERE.avertissement);
     expect(s().pendingCast).toBeNull();
     expect(s().pendingCascade).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
@@ -108,7 +109,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     monte();
     imposerLesD100(99, 63);
     applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'soeur' }]);
-    expect(s().journal.map((l) => texteDe(l)).join('\n'), 'la prière part : sa Maladresse appelle la Colère').toContain(COLERE.avertissement);
+    expect(s().journal.map((l) => texteRedige(l)).join('\n'), 'la prière part : sa Maladresse appelle la Colère').toContain(COLERE.avertissement);
     expect(critiques()).toBe(CRITIQUES);
   });
 
@@ -160,7 +161,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     expect(heberge()?.conditions.map((c) => c.id)).toContain('sonne');
     s().fenetreFermer('cascade');
     expect(s().pendingCascade).toBeNull();
-    expect(s().journal.map((l) => texteDe(l)).join('\n')).toContain(COLERE.vision);
+    expect(s().journal.map((l) => texteRedige(l)).join('\n')).toContain(COLERE.vision);
     expect(s().pnjsHeberges).toEqual([]);
     expect(refusDeSauvegarde(s(), 0)).toBeNull();
   });

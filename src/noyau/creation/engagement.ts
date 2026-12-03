@@ -5,26 +5,28 @@
  */
 import { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
 import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import type { Money } from '../../engine/money';
 import type { PorteurDeStatut } from '../../engine/social';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
-import type { IdDePretire } from '../designations';
+import type { IdDeCompagnie, IdDeHerosPlace, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
-import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
+import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree, type OptionsDeRecrutement } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
-import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
@@ -66,7 +68,8 @@ interface EngagementDuBrouillon {
 export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire };
 
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
-const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id) => validateStep(d, id)).find((e) => e !== null) ?? null;
+const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
+  stepIds(d).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
  *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
@@ -75,21 +78,22 @@ const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id)
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+  const cat = catalogueDu(s);
   if ('pretire' in h) {
-    const def = pregens.find((p) => p.id === h.pretire);
+    const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
   }
-  const refus = refusDuBrouillon(h.brouillon);
+  const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
-  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau)) {
-    return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
+  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) {
+    return { refus: t('party.niveauHorsCarriere', { carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat), niveau: h.niveau }) };
   }
   if (h.niveau !== undefined && h.budget) return { refus: t('party.niveauEtBudget') };
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
   if (refusB) return { refus: refusB };
-  if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, catalogueDuProcessus())?.carriere.id !== h.brouillon.careerId) {
-    return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: careerLabelFor({ career: h.brouillon.careerId }) }) };
+  if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, cat)?.carriere.id !== h.brouillon.careerId) {
+    return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
@@ -99,53 +103,53 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
  *  (`armuresRapides`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 */
-export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG): Combatant {
+export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
-    const hero = pretire(idNeuf, h.pretire);
-    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng, idNeuf)]);
-    recomputeLoadout(hero);
+    const hero = pretire(idNeuf, h.pretire, cat);
+    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), rng, idNeuf, cat)], cat);
+    recomputeLoadout(hero, cat);
     return hero;
   }
-  return herosDuBrouillon(h, idNeuf);
+  return herosDuBrouillon(h, idNeuf, cat);
 }
 
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
  *  niveau de son engagement (`porterAuNiveau`). MyEdO/game#5303 ; MyEdO/game#5601 */
-function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId): Combatant {
-  let hero = buildHero(h.brouillon, idNeuf, h.id);
+function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
+  let hero = buildHero(h.brouillon, idNeuf, h.id, cat);
   if (h.plan !== undefined) hero = { ...hero, planDeCarriere: h.plan };
   for (const { niveau, ref } of h.initialisation?.designations ?? []) {
     const verdict = designationDeCompetence(hero, niveau, ref);
     if ('heros' in verdict) hero = verdict.heros;
   }
-  hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf);
-  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf);
+  hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
+  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, cat);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
 /** Le Niveau de carrière où entre le brouillon engagé `h` : celui que son budget atteint, lu d'un essai de son héros
  *  sur une fabrique jetable (#2907), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
-export function niveauDeLEngagement(h: EngagementDuBrouillon): number {
-  return h.budget ? (herosDuBrouillon(h, fabriqueLocale('essai')).careerLevel ?? 1) : h.niveau ?? 1;
+export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): number {
+  return h.budget ? (herosDuBrouillon(h, fabriqueLocale('essai'), cat).careerLevel ?? 1) : h.niveau ?? 1;
 }
 
 /** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré, ou celle du
  *  brouillon au Niveau où il entre (`niveauDeLEngagement`). MyEdO/game#5222 ; MyEdO/game#5601 */
-export function carriereDeLEngagement(h: HerosEngage): PorteurDeStatut {
+export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): PorteurDeStatut {
   if ('pretire' in h) {
-    const actuelle = carriereActuelle(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'));
+    const actuelle = carriereActuelle(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'));
     return { career: actuelle?.id, careerLevel: actuelle?.niveau };
   }
-  return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h) };
+  return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
  *  `rng`, ou celle du brouillon au Statut du niveau où il entre (`niveauDeLEngagement`, `draftWealth`). LDB 05 l.574 ;
  *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 */
-export function richesseDeLEngagement(h: HerosEngage, rng: RNG): Money {
-  if ('pretire' in h) return richesseDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng);
-  return draftWealth(h.brouillon, niveauDeLEngagement(h)).montant;
+export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Money {
+  if ('pretire' in h) return richesseDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), rng);
+  return draftWealth(h.brouillon, niveauDeLEngagement(h, cat), cat).montant;
 }
 
 /** Un pré-tiré tel que le groupe le recrute : son nom, son espèce, sa carrière en cours, l'intention qui le recrute,
@@ -161,11 +165,12 @@ export interface PretireOffert {
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
 export function pretiresOfferts(s: EtatDeLEntree): PretireOffert[] {
-  return pregens.map((d) => ({
+  const cat = catalogueDu(s);
+  return collectionDuCatalogue('pregens', cat).map((d) => ({
     id: d.id,
     nom: d.label,
-    espece: findSpeciesById(d.species.id)?.label ?? null,
-    carriere: careerLabelFor({ career: carriereActuelle(d)?.id, appearance: { sex: d.sex } }),
+    espece: entreeDe('species', d.species.id, cat)?.label ?? null,
+    carriere: carriereDansLeCatalogue({ career: carriereActuelle(d)?.id, appearance: { sex: d.sex } }, cat),
     recrutement: { type: 'recruterLeHeros', args: [{ pretire: d.id }] },
     refus: refusDeRecruter(s, { pretire: d.id }),
   }));
@@ -185,13 +190,14 @@ export interface HerosDuRosterOffert {
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
  *  de son héros, que le roster garde. */
 export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
+  const cat = catalogueDu(s);
   return roster.map((e) => {
     const engage: HerosEngage = { brouillon: e.draft, id: e.hero.id };
     return {
       id: e.hero.id,
       nom: e.hero.label,
-      espece: findSpeciesById(e.hero.species)?.label ?? null,
-      carriere: e.hero.career ? careerLabelFor(e.hero) : null,
+      espece: entreeDe('species', e.hero.species, cat)?.label ?? null,
+      carriere: e.hero.career ? carriereDansLeCatalogue(e.hero, cat) : null,
       recrutement: { type: 'recruterLeHeros', args: [engage] },
       refus: refusDeRecruter(s, engage),
     };
@@ -205,8 +211,8 @@ export const refusDUnNouveauHeros = (s: EtatDeLEntree): string | null => refusDE
 /** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
  *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: EtatDeLEntree & Pick<Jeu, 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
-  return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d);
+export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, heroId?: string): string | null {
+  return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d, catalogueDu(s));
 }
 
 /** Ce que l'engagement de `d` écrit au roster : le héros (l'id `heroId` conservé en édition, sinon un id neuf de
@@ -220,10 +226,18 @@ export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId
 /** L'intention qui fait entrer un brouillon engagé au groupe. */
 export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' | 'remplacerLeHeros' }>;
 
-/** L'intention qui fait entrer au groupe le brouillon `d`, son entrée de roster sous l'id `idDeLEntree` : le héros
- *  ajouté sous cet id (`recruterLeHeros`), ou, en édition, en place du héros `heroId`, qui garde son id et désigne son
- *  entrée par `idDeRoster` quand elle porte un autre id (`remplacerLeHeros`). */
-export function intentionDEngagement(d: CreatorDraft, idDeLEntree: IdDeHerosDuRoster, heroId?: string): IntentionDEngagement {
+/** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
+ *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options`. */
+export type EntreeDeLEngagement =
+  | { idDeLEntree: IdDeHerosDuRoster; heroId?: string }
+  | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement };
+
+/** L'intention qui fait entrer le brouillon `d` par `entree` : levé dans sa compagnie sous un id neuf, ou ajouté au groupe
+ *  sous l'id de son entrée de roster (`recruterLeHeros`), ou, en édition, en place du héros `heroId`, qui garde son id et
+ *  désigne son entrée par `idDeRoster` quand elle porte un autre id (`remplacerLeHeros`). */
+export function intentionDEngagement(d: CreatorDraft, entree: EntreeDeLEngagement): IntentionDEngagement {
+  if ('compagnie' in entree) return { type: 'recruterLeHeros', args: [{ brouillon: d }, entree.compagnie, entree.options] };
+  const { idDeLEntree, heroId } = entree;
   if (!heroId) return { type: 'recruterLeHeros', args: [{ brouillon: d, id: idDeLEntree }] };
   return { type: 'remplacerLeHeros', args: [heroId, { brouillon: d, id: heroId, ...(idDeLEntree === heroId ? {} : { idDeRoster: idDeLEntree }) }] };
 }
@@ -231,4 +245,14 @@ export function intentionDEngagement(d: CreatorDraft, idDeLEntree: IdDeHerosDuRo
 /** L'intention qui renvoie du groupe le héros `heroId`. */
 export function intentionDeRenvoi(heroId: string): Intention {
   return { type: 'renvoyerLeHeros', args: [heroId] };
+}
+
+/** L'intention qui lie le héros `heroId` à son patron `patronId`, ou l'en délie (`null`). */
+export function intentionDAffectationAuPatron(heroId: IdDeHerosPlace, patronId: IdDeHerosPlace | null): Extract<Intention, { type: 'affecterAuPatron' }> {
+  return { type: 'affecterAuPatron', args: [heroId, patronId] };
+}
+
+/** L'intention qui crée une compagnie nommée `label`. */
+export function intentionDeCreationDeCompagnie(label: string): Extract<Intention, { type: 'creerLaCompagnie' }> {
+  return { type: 'creerLaCompagnie', args: [label] };
 }

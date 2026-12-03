@@ -7,7 +7,9 @@
  */
 import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
-import { levelsForCareer } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import {
   acquerirTalent,
   availableChars,
@@ -69,20 +71,20 @@ export function carriereActuelle(p: ParcoursDeCarriere): { id: string; niveau: n
  *  ceux des emplacements du Niveau (`talentSlots`), et ceux qu'ajoute un Talent choisi à un Niveau antérieur
  *  (`talentsAjoutesPar`, LDB 10 l.467). `choisis` : les Talents choisis de la carrière dont c'est le premier Niveau
  *  qui les offre ; `refuses`, ceux qu'aucun n'offre. */
-export function talentsDuParcours(p: ParcoursDeCarriere): { niveaux: Record<string, { offerts: string[]; choisis: RefDesignee[] }[]>; refuses: { carriere: string; ref: RefDesignee }[] } {
+export function talentsDuParcours(p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): { niveaux: Record<string, { offerts: string[]; choisis: RefDesignee[] }[]>; refuses: { carriere: string; ref: RefDesignee }[] } {
   const ajoutes: string[] = [];
   const niveaux: Record<string, { offerts: string[]; choisis: RefDesignee[] }[]> = {};
   const refuses: { carriere: string; ref: RefDesignee }[] = [];
   for (const [id, niveau] of Object.entries(p.carrieres)) {
-    const levels = levelsForCareer(id);
+    const levels = levelsForCareer(id, cat);
     let restants = [...(p.talentsDeCarriere?.[id] ?? [])];
     niveaux[id] = [];
     for (let n = 1; n <= niveau; n++) {
-      const slots = talentSlots(levels, n);
-      const choisis = restants.filter((r) => slots.some((s) => slotCovers(s, r.id, r.spec)) || ajoutes.includes(refKey(r.id, r.spec)));
+      const slots = talentSlots(levels, n, cat);
+      const choisis = restants.filter((r) => slots.some((s) => slotCovers(s, r.id, r.spec, cat)) || ajoutes.includes(refKey(r.id, r.spec)));
       restants = restants.filter((r) => !choisis.includes(r));
-      niveaux[id].push({ offerts: [...new Set([...slots.flatMap(candidatsDuSlot), ...ajoutes])], choisis });
-      ajoutes.push(...choisis.flatMap((r) => deplierAjouts(talentsAjoutesPar(r.id), 'talent')).map((r) => refKey(r.id, r.spec)));
+      niveaux[id].push({ offerts: [...new Set([...slots.flatMap((s) => candidatsDuSlot(s, cat)), ...ajoutes])], choisis });
+      ajoutes.push(...choisis.flatMap((r) => deplierAjouts(talentsAjoutesPar(r.id, cat), 'talent', cat)).map((r) => refKey(r.id, r.spec)));
     }
     refuses.push(...restants.map((ref) => ({ carriere: id, ref })));
   }
@@ -93,13 +95,13 @@ export function talentsDuParcours(p: ParcoursDeCarriere): { niveaux: Record<stri
  *  chaque Compétence de `refs` sur le premier emplacement libre qui la couvre (`freeSlotFor`), sauf celle qu'une entrée
  *  sans choix des Niveaux 1 à `niveau` couvre déjà (`inCareerStatus` `explicit`) ; `refusees`, celles qu'aucun ne prend.
  *  LDB 07 l.124. */
-export function designationsDeCarriere(carriere: string, niveau: number, refs: readonly RefDesignee[]): { designations: Record<string, string>; refusees: RefDesignee[] } {
-  const slots = skillSlots(levelsForCareer(carriere), niveau);
+export function designationsDeCarriere(carriere: string, niveau: number, refs: readonly RefDesignee[], cat: Catalogue = catalogueDuProcessus()): { designations: Record<string, string>; refusees: RefDesignee[] } {
+  const slots = skillSlots(levelsForCareer(carriere, cat), niveau, cat);
   const designations: Record<string, string> = {};
   const refusees: RefDesignee[] = [];
   for (const r of refs) {
-    if (inCareerStatus(slots, designations, r.id, r.spec) === 'explicit') continue;
-    const slot = freeSlotFor(slots, designations, r.id, r.spec);
+    if (inCareerStatus(slots, designations, r.id, r.spec, undefined, cat) === 'explicit') continue;
+    const slot = freeSlotFor(slots, designations, r.id, r.spec, undefined, cat);
     if (slot) designations[slot.key] = refKey(r.id, r.spec);
     else refusees.push(r);
   }
@@ -112,10 +114,10 @@ const fluxDuPnj = (id: string, carriere: string, quoi: string): RNG => makeRNG(h
 
 /** Les choix de dotation `choisis` complétés sur `rng` : chaque emplacement de `dotations` non choisi reçoit une de
  *  ses valeurs pour le porteur `porteur` (`valeursDeLEmplacement`). */
-function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, rng: RNG): ChoixDeDotation {
+function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, rng: RNG, cat: Catalogue): ChoixDeDotation {
   const complets: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {
-    const v = choisis[e.adresse] ?? tirerUn(valeursDeLEmplacement(e, porteur), rng);
+    const v = choisis[e.adresse] ?? tirerUn(valeursDeLEmplacement(e, porteur, cat), rng);
     if (v !== undefined) complets[e.adresse] = v;
   }
   return complets;
@@ -124,27 +126,27 @@ function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0],
 /** Le refus du parcours `p` du porteur `porteur`, `undefined` s'il est admis : une carrière à un Niveau
  *  qu'elle n'a pas, un Talent qu'aucun Niveau atteint n'offre, une Compétence sans emplacement à choix libre qui la
  *  couvre, un choix de dotation hors des emplacements de la carrière actuelle ou de leurs valeurs. */
-export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme): string | undefined {
+export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const ids = Object.keys(p.carrieres);
   if (!ids.length) return t('parcours.refus.vide');
   for (const [id, niveau] of Object.entries(p.carrieres)) {
-    if (!levelsForCareer(id).some((l) => l.level === niveau)) return t('parcours.refus.niveau', { carriere: id, niveau });
+    if (!levelsForCareer(id, cat).some((l) => l.level === niveau)) return t('parcours.refus.niveau', { carriere: id, niveau });
   }
   const absente = Object.keys(p.talentsDeCarriere ?? {}).find((id) => !ids.includes(id));
   if (absente) return t('parcours.refus.talentsHorsParcours', { carriere: absente });
-  const [refuse] = talentsDuParcours(p).refuses;
+  const [refuse] = talentsDuParcours(p, cat).refuses;
   if (refuse) return t('parcours.refus.talent', { ref: refKey(refuse.ref.id, refuse.ref.spec), carriere: refuse.carriere });
   for (const [id, refs] of Object.entries(p.competencesDeCarriere ?? {})) {
     if (!ids.includes(id)) return t('parcours.refus.competencesHorsParcours', { carriere: id });
-    const [r] = designationsDeCarriere(id, p.carrieres[id], refs).refusees;
+    const [r] = designationsDeCarriere(id, p.carrieres[id], refs, cat).refusees;
     if (r) return t('parcours.refus.competence', { competence: refKey(r.id, r.spec), carriere: id });
   }
   const actuelle = carriereActuelle(p)!;
-  const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau)).map((e) => [e.adresse as string, e]));
+  const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]));
   for (const [adresse, v] of Object.entries(p.dotationsDeCarriere ?? {})) {
     const e = emplacements.get(adresse);
     if (!e) return t('parcours.refus.emplacement', { adresse, carriere: actuelle.id, niveau: actuelle.niveau });
-    if (!valeursDeLEmplacement(e, porteur).includes(v)) return t('parcours.refus.valeur', { valeur: v, adresse });
+    if (!valeursDeLEmplacement(e, porteur, cat).includes(v)) return t('parcours.refus.valeur', { valeur: v, adresse });
   }
   return undefined;
 }
@@ -153,7 +155,7 @@ export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme): s
  *  Talents et Compétences d'une carrière absente ou que ses Niveaux n'offrent plus, les choix de dotation hors des
  *  emplacements de la carrière actuelle ou de leurs valeurs. Ce que l'éditeur écrit après une carrière retirée ou un
  *  Niveau changé. */
-export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme): ParcoursDeCarriere {
+export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): ParcoursDeCarriere {
   const garder = <T>(parCarriere: Readonly<Record<string, readonly T[]>> | undefined, admis: (id: string, refs: readonly T[]) => T[]) => {
     const out = Object.fromEntries(Object.entries(parCarriere ?? {}).flatMap(([id, refs]) => {
       const gardes = id in p.carrieres ? admis(id, refs) : [];
@@ -162,17 +164,17 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme): 
     return Object.keys(out).length ? out : undefined;
   };
   const actuelle = carriereActuelle(p);
-  const { refuses } = talentsDuParcours(p);
-  const emplacements = new Map(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau)).map((e) => [e.adresse as string, e]) : []);
+  const { refuses } = talentsDuParcours(p, cat);
+  const emplacements = new Map(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]) : []);
   const dotations = Object.fromEntries(Object.entries(p.dotationsDeCarriere ?? {}).filter(([a, v]) => {
     const e = emplacements.get(a);
-    return e !== undefined && valeursDeLEmplacement(e, porteur).includes(v);
+    return e !== undefined && valeursDeLEmplacement(e, porteur, cat).includes(v);
   }));
   return {
     carrieres: p.carrieres,
     talentsDeCarriere: garder(p.talentsDeCarriere, (id, refs) => refs.filter((t) => !refuses.some((r) => r.carriere === id && r.ref === t))),
     competencesDeCarriere: garder(p.competencesDeCarriere, (id, refs) => {
-      const refusees = new Set(designationsDeCarriere(id, p.carrieres[id], refs).refusees);
+      const refusees = new Set(designationsDeCarriere(id, p.carrieres[id], refs, cat).refusees);
       return refs.filter((r) => !refusees.has(r));
     }),
     dotationsDeCarriere: Object.keys(dotations).length ? dotations : undefined,
@@ -184,45 +186,45 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme): 
  *  carrière, +5 à chaque Caractéristique et Compétence disponible (R1, R2), au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux 1 à N ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Mute `c`. */
-export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere): void {
+export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
   for (const [id, niveau] of carrieres) {
-    const levels = levelsForCareer(id);
+    const levels = levelsForCareer(id, cat);
     for (let n = 1; n <= niveau; n++) for (const k of new Set(availableChars(levels, n))) c.characteristics[k] += 5;
   }
   // Compétences ajoutées par un Talent : `rang` de la carrière où il est pris (-1 : tenu avant le parcours), `niveau`.
   const rngAjouts = fluxDuPnj(c.id, '', 'ajouts');
-  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill'), rngAjouts);
-  const ajouts = c.talents.flatMap(competencesAjouteesPar).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
-  const { niveaux } = talentsDuParcours(p);
+  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill', cat), rngAjouts);
+  const ajouts = c.talents.flatMap((t) => competencesAjouteesPar(t, cat)).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
+  const { niveaux } = talentsDuParcours(p, cat);
   for (const [rang, [id]] of carrieres.entries()) {
-    const levels = levelsForCareer(id);
+    const levels = levelsForCareer(id, cat);
     const rngTalents = fluxDuPnj(c.id, id, 'talents');
     for (const [i, { choisis }] of niveaux[id].entries()) {
-      const tire = choisis.length ? undefined : talentTire(c, talentSlots(levels, i + 1), talentsAjoutesALaCarriere(c), rngTalents);
+      const tire = choisis.length ? undefined : talentTire(c, talentSlots(levels, i + 1, cat), talentsAjoutesALaCarriere(c, cat), rngTalents, cat);
       for (const t of tire ? [tire] : choisis) {
         const tenus = c.talents.length;
-        if (!acquerirTalent(c, t)) continue;
-        if (c.talents.length > tenus) ajouts.push(...competencesAjouteesPar(c.talents[tenus]).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang, niveau: i + 1 })));
-        applyTalentAcquisition(c, t.id, t.spec);
+        if (!acquerirTalent(c, t, cat)) continue;
+        if (c.talents.length > tenus) ajouts.push(...competencesAjouteesPar(c.talents[tenus], cat).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang, niveau: i + 1 })));
+        applyTalentAcquisition(c, t.id, t.spec, cat);
       }
     }
   }
   for (const [rang, [id, niveau]] of carrieres.entries()) {
-    const levels = levelsForCareer(id);
-    const slots = skillSlots(levels, niveau);
-    const { designations } = designationsDeCarriere(id, niveau, p.competencesDeCarriere?.[id] ?? []);
+    const levels = levelsForCareer(id, cat);
+    const slots = skillSlots(levels, niveau, cat);
+    const { designations } = designationsDeCarriere(id, niveau, p.competencesDeCarriere?.[id] ?? [], cat);
     const rngCompetences = fluxDuPnj(c.id, id, 'competences');
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
       const pris = prisParLesAutres(s, slots, designations);
-      const k = tirerUn(candidatsDuSlot(s).filter((x) => !pris.has(x)), rngCompetences);
+      const k = tirerUn(candidatsDuSlot(s, cat).filter((x) => !pris.has(x)), rngCompetences);
       if (k) designations[s.key] = k;
     }
     const premierNiveau = new Map<string, number>();
     const poser = (k: string, depuis: number) => premierNiveau.set(k, Math.min(depuis, premierNiveau.get(k) ?? depuis));
     for (const s of slots) {
-      const k = s.needsChoice ? designations[s.key] : candidatsDuSlot(s)[0];
+      const k = s.needsChoice ? designations[s.key] : candidatsDuSlot(s, cat)[0];
       if (k) poser(k, s.level);
     }
     for (const a of ajouts) if (a.rang <= rang) poser(refKey(a.ref.id, a.ref.spec), a.rang === rang ? a.niveau : 1);
@@ -232,20 +234,22 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere): void {
   c.career = actuelle.id;
   c.careerLevel = actuelle.niveau;
   c.careerHistory = Object.keys(p.carrieres);
-  const dotations = dotationsDuPnj(actuelle.id, actuelle.niveau);
+  const dotations = dotationsDuPnj(actuelle.id, actuelle.niveau, cat);
   const rngDotations = fluxDuPnj(c.id, actuelle.id, 'dotations');
   let n = 0;
-  const dote = doterLePorteur(resolveTrappingChoices(dotations, choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, rngDotations)), rngDotations, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c));
+  const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, rngDotations, cat);
+  const resolues = resolveTrappingChoices(dotations, choix, cat);
+  const dote = doterLePorteur(resolues, rngDotations, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
   c.items = [...(c.items ?? []), ...dote.items];
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];
-  c.wounds = blessuresReconciliees(c);
+  c.wounds = blessuresReconciliees(c, cat);
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut
  *  (`statusIncome`), tirée sur la graine de son id, dans sa Bourse. EDO 11 l.42-46, LDB 08 l.114-118. Mute `c`. */
-export function argentDuPnj(c: Combatant): void {
+export function argentDuPnj(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   if (toBrass(bourseOf(c)) > 0) return;
-  const bourse = ensureBourseInstance(c, () => `${c.id}-bourse`);
-  const { tier, standing } = actorStatus(c);
+  const bourse = ensureBourseInstance(c, () => `${c.id}-bourse`, cat);
+  const { tier, standing } = actorStatus(c, cat);
   if (bourse) bourse.money = statusIncome(tier, standing, makeRNG(hashSeed(`argent:${c.id}`)));
 }

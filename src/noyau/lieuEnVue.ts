@@ -10,7 +10,7 @@
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { lieuDuGroupe, serviceIcon, type ResolvedPlaceService } from './worldMap';
-import { planDepuis, trajetsDepuis, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
+import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
 import { refusAQuai } from './portFlow';
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDuService, servicesDuLieu } from './lieuFlow';
@@ -33,7 +33,7 @@ export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuSer
 
 /** L'écran du lieu : son nom, sa description, quand il en a une, le plan de la carte vu d'ici et le geste qui ouvre
  *  la carte, ses services, ses points d'intérêt, ses trajets. */
-export interface LieuEnVue { nom: string; prose: string | null; plan: PlanDeLaCarte; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
+export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
 
 /** Ce qu'on fait au service `svc` du lieu (`gestesOfferts`), chaque geste refusé par la raison de sa fermeture tant que
  *  son accès réservé le ferme (`refusDuService`). */
@@ -79,5 +79,5 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
   const trajets = trajetsDepuis(s, s.worldMap, ici);
   const prose = ici.prose ? nommer(ici.prose, identitesResolues(s)) : null;
-  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, trajets), carte, services, pointsDInteret, trajets };
+  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU), carte, services, pointsDInteret, trajets };
 }

@@ -10,6 +10,9 @@
  * que l'hôte pose sur le monde, et le calque du plan ouvert, à l'affichage du calque (`calqueAffiche`), avec la planche
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel as libelleDeRefAuCatalogue, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import {
   calqueOuvert,
   emplacementOuvert,
@@ -135,26 +138,21 @@ import {
   objetsInstanciablesDuProjet,
   candidatsDuSlot,
   carriereActuelle,
-  careers,
   designationsDeCarriere,
   dotationsDuPnj,
   emplacementsDeDotation,
   estEmplacementRacine,
   ficheDuCombattant,
-  findCareerById,
-  levelsForCareer,
   libelleDeLaValeur,
   parcoursDe,
   parcoursRetouche,
   parseRefKey,
   prisParLesAutres,
   refKey,
-  refLabel,
   skillSlots,
   sousEmplacementActif,
   talentsDuParcours,
   porteurDuProfil,
-  trappingRefLabel,
   valeursDeLEmplacement,
   type EmplacementDeDotation,
   type ParcoursDeCarriere,
@@ -177,6 +175,7 @@ import {
   LARGEUR_DU_SYMBOLE,
   lieuDuPlan,
   DECOR_DU_PLAN_VIDE,
+  EMPRISE_ENTIERE,
   decorDuPlan,
   surligneDuDecor,
   type DecorDeCarte,
@@ -713,15 +712,15 @@ export interface ZonesDeLEditeur {
    * chaque point est un lieu à sa position exacte (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`, dans le cadre 0..1),
    * le lieu sélectionné en `alerte`, et chaque trait une route, la sélectionnée en `reussite` ; pendant qu'une route
    * se tire à l'outil Chemin, le point `brouillon/route`, sans nom, au bout du pointeur et le trait `brouillon/route`
-   * qui l'y mène depuis son lieu de départ, en `reussite` ; son `rapport`, celui du cadre de la carte (`CADRE`) que l'hôte
-   * garde à l'écran ; son `decor` (`decorDuPlan`) ; pendant qu'un contour ou un
+   * qui l'y mène depuis son lieu de départ, en `reussite` ; son `cadre`, celui de la carte (`CADRE`) que l'hôte
+   * garde à l'échelle uniforme, montré entier (`EMPRISE_ENTIERE`), chaque nom sous son lieu ; son `decor` (`decorDuPlan`) ; pendant qu'un contour ou un
    * tracé s'esquisse à un outil du décor, son `esquisse` (`EsquisseDuPlan`). Les gestes du pointeur sur ce plan
    * (`{ geste: appui | glisse | relache, point }`) portent `point.f`, le point du cadre multiplié par
    * les `unites` du `Plan` (`UNITES_DU_PLAN_DE_CARTE`), et `point.case`, sa partie entière (`PointDeCarte`) ; vide sur
    * un autre document.
    * Le plan d'un lieu ouvert (`{ geste: 'planDuLieu', lieu }`) le remplace et reçoit le pointeur, aux mêmes `unites` :
    * `lieu/plan`, un `Plan` sans trait dont chaque point est un point d'intérêt du lieu à sa position (`PlacePoi.pos` ÷
-   * `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, de `rapport` nul : il remplit sa place
+   * `UNITES_DU_PLAN_DE_CARTE`), le désigné en `alerte`, de `cadre` nul : il remplit sa place
    */
   'editeur.carte': Plan[];
 }
@@ -1180,25 +1179,26 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
  *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`). */
 function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
-  const fiche = ficheDePersonnage(ent.creature?.id, s.catalogue);
+  const cat = s.catalogue;
+  const fiche = ficheDePersonnage(ent.creature?.id, cat);
   if (ent.statblock || ent.presetId || !fiche) return [];
   const p: ParcoursDeCarriere = parcoursDe(ent) ?? { carrieres: {} };
-  const porteur = porteurDuProfil(fiche);
-  const ecrire = (q: ParcoursDeCarriere): GesteDEdition => ({ geste: 'entite', patch: { parcours: parcoursRetouche(q, porteur) } });
+  const porteur = porteurDuProfil(fiche, cat);
+  const ecrire = (q: ParcoursDeCarriere): GesteDEdition => ({ geste: 'entite', patch: { parcours: parcoursRetouche(q, porteur, cat) } });
   const actuelle = carriereActuelle(p);
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
   const tiree = (id: string, choisi: boolean, jeu: GesteDEdition) => boutonDEdition(`${id}/tiree`, t('ecran.editeur.carriere.tiree'), jeu, choisi);
-  const parTalents = talentsDuParcours(p).niveaux;
+  const parTalents = talentsDuParcours(p, cat).niveaux;
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
-    const levels = levelsForCareer(id);
+    const levels = levelsForCareer(id, cat);
     const cle = `carriere/${id}`;
     const talents = p.talentsDeCarriere?.[id] ?? [];
     const competences = p.competencesDeCarriere?.[id] ?? [];
-    const slots = skillSlots(levels, niveau);
-    const { designations } = designationsDeCarriere(id, niveau, competences);
+    const slots = skillSlots(levels, niveau, cat);
+    const { designations } = designationsDeCarriere(id, niveau, competences, cat);
     const sans = <T>(table: Readonly<Record<string, T>> | undefined, cle: string) => Object.fromEntries(Object.entries(table ?? {}).filter(([c]) => c !== cle));
     return [
-      choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: findCareerById(id)!.label }), [
+      choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [
         ...levels.map((l) => boutonDEdition(`${cle}/niveau/${l.level}`, t('ecran.editeur.carriere.niveau', { n: l.level, niveau: l.label }), ecrire({ ...p, carrieres: { ...p.carrieres, [id]: l.level } }), l.level === niveau)),
         boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) })),
       ]),
@@ -1207,7 +1207,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         return choix(`${cle}/talents/${l.level}`, t('ecran.editeur.carriere.talents', { n: l.level }), offerts.map((k) => {
           const pris = talents.some((r) => refKey(r.id, r.spec) === k);
           const autres = talents.filter((r) => refKey(r.id, r.spec) !== k);
-          return boutonDEdition(`${cle}/talents/${l.level}/${k}`, refLabel('talents', parseRefKey(k)), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
+          return boutonDEdition(`${cle}/talents/${l.level}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
         }), 'liste');
       }),
       ...slots.filter((sl) => sl.needsChoice).map((sl) => {
@@ -1219,7 +1219,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         const id_ = `${cle}/competence/${sl.key}`;
         return choix(id_, sl.entry, [
           tiree(id_, !designee, poser(autres)),
-          ...candidatsDuSlot(sl).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, refLabel('skills', parseRefKey(k)), poser([...autres, parseRefKey(k)]), k === designee)),
+          ...candidatsDuSlot(sl, cat).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
         ], 'liste');
       }),
     ];
@@ -1230,16 +1230,16 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const sous = sousEmplacementActif(e, choisis);
     const id = `carriere/dotation/${e.adresse}`;
     const poser = (x?: number | string) => ecrire({ ...p, dotationsDeCarriere: { ...Object.fromEntries(Object.entries(choisis).filter(([a]) => a !== e.adresse)), ...(x === undefined ? {} : { [e.adresse]: x }) } });
-    return [choix(id, e.sorte === 'branches' ? t('ecran.editeur.carriere.dotation') : trappingRefLabel(e.ref), [
+    return [choix(id, e.sorte === 'branches' ? t('ecran.editeur.carriere.dotation') : trappingRefLabel(e.ref, cat), [
       tiree(id, v === undefined, poser()),
-      ...valeursDeLEmplacement(e, porteur).map((x) => boutonDEdition(`${id}/${x}`, libelleDeLaValeur(e, x), poser(x), v === x)),
+      ...valeursDeLEmplacement(e, porteur, cat).map((x) => boutonDEdition(`${id}/${x}`, libelleDeLaValeur(e, x, cat), poser(x), v === x)),
     ], 'liste'), ...(sous ? dotation(sous) : [])];
   };
   return [
     ...etapes,
-    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), careers.filter((c) => !(c.id in p.carrieres))
+    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres))
       .map((c) => boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres: { ...p.carrieres, [c.id]: 1 }, dotationsDeCarriere: undefined }), false, refusDeTenue)), 'liste'),
-    ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau)).filter(estEmplacementRacine).flatMap(dotation) : []),
+    ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).filter(estEmplacementRacine).flatMap(dotation) : []),
   ];
 }
 
@@ -1255,7 +1255,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
   });
   if (!fiche) return [];
   const actuelle = carriereActuelle(ent.heros ?? parcoursDe(ent) ?? { carrieres: {} });
-  const niveau = actuelle && levelsForCareer(actuelle.id).find((l) => l.level === actuelle.niveau);
+  const niveau = actuelle && levelsForCareer(actuelle.id, s.catalogue).find((l) => l.level === actuelle.niveau);
   const liste = (cle: 'competences' | 'talents' | 'possessions', elements: string[]) => ligne(`profil/${cle}`, t(`ecran.editeur.profil.${cle}`, { liste: elements.join(', ') || t('ecran.editeur.profil.aucun') }));
   return [
     ...(niveau ? [ligne('profil/statut', t('ecran.editeur.profil.statut', { niveau: niveau.label, statut: libelleDuStatut(niveau.status) }))] : []),
@@ -2356,8 +2356,8 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
   return {
     lieux: [
-      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), [])),
-      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false, trajets: [] }] : []),
+      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id))),
+      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false }] : []),
     ],
     routes: [
       ...carte.routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: choisi('route', r.id) })),
@@ -2374,7 +2374,7 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
 const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>): Plan => {
   const services = placeServices(lieu);
   return {
-    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, rapport: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
+    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null,
     points: (lieu.poi ?? []).map((p) => ({ type: 'point', id: p.id, nom: nomDuPoi(p, services), x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ton: p.id === poi ? 'alerte' : 'neutre', elements: [] })),
   };
 };
@@ -2392,7 +2392,7 @@ function zonesDeLaCarte(s: SessionDEdition): Partial<ZonesDeLEditeur> {
     'editeur.titre': [ligne('carte', carte.label || carte.id)],
     'editeur.outils': [choix('outils', t('ecran.editeur.outils'), outils)],
     'editeur.options': options(s),
-    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s), () => []), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
+    'editeur.carte': [plan ? planDuLieu(plan) : { ...planDeLaCarte('carte/plan', planDeLEdition(s)), unites: UNITES_DU_PLAN_DE_CARTE, esquisse: esquisseDeLaSession(s), surligne: surligneDeLaSession(s) }],
     'editeur.calque': zoneDuCalque(s),
   };
 }

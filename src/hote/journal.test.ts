@@ -3,6 +3,10 @@ import { applyOps } from '../engine/ops';
 import { entreeDeDonnee } from '../engine/journal';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
@@ -234,5 +238,45 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
     const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { id: 'echec' } };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère des dieux (#4574)', () => {
+  const cataloguePour = (vdm: boolean) => {
+    const livre = livreDe(catalogueDuProcessus());
+    return catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': vdm } });
+  };
+  const LDB = cataloguePour(false);
+  const VDM = cataloguePour(true);
+  /** La ligne du tirage que le moteur rend pour ce dé posé. */
+  const ligne = (...args: Parameters<typeof tirerAuDe>): string | null => redigerLEntree({ sorte: 'fiasco', tirage: tirerAuDe(...args).tirage });
+
+  it('chaque gravité dit sa table, son jet et sa rangée (LDB 46 l.34-80 ; LDB 40 l.46, l.52-89)', () => {
+    expect(ligne('mineure', 7, LDB)).toBe('Incantation Imparfaite Mineure (7) : Lait caillé');
+    expect(ligne('majeure', 12, LDB)).toBe('Incantation Imparfaite Majeure (12) : Choc aethyrique');
+    expect(ligne('colere', 7, LDB, { peche: 1 })).toBe('Colère des dieux (17) : Prouvez votre dévotion');
+  });
+
+  it('la rangée dite est celle de la table du jet, quelle que soit la règle en vigueur (VDM 02 l.218-263)', () => {
+    const vdm = rollMiscast('majeure', 0, undefined, { tableId: 'miscast-majeure-vdm', roll: 12 }, LDB).tirage;
+    expect(redigerLEntree({ sorte: 'fiasco', tirage: vdm })).toBe('Incantation Imparfaite Majeure (12) : Marche de la mort');
+    const ldb = rollMiscast('majeure', 0, undefined, { tableId: 'miscast-majeure', roll: 12 }, VDM).tirage;
+    expect(redigerLEntree({ sorte: 'fiasco', tirage: ldb })).toBe('Incantation Imparfaite Majeure (12) : Choc aethyrique');
+  });
+
+  it('une rangée que le Codex ne connaît plus se dit par son id, et un tirage est au ton neutre', () => {
+    const orpheline: EntreeDuJournal = { sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'rangee-supprimee' } } };
+    expect(redigerLEntree(orpheline)).toBe('Incantation Imparfaite Mineure (7) : rangee-supprimee');
+    expect(tonDeLEntree(orpheline)).toBe('neutre');
+  });
+
+  it('la forme refuse une gravité hors vocabulaire, une rangée sans sa table, une chaîne en entrée rédigée', () => {
+    // @ts-expect-error une gravité hors du vocabulaire fermé
+    const gravite: TirageDeFiasco = { gravite: 'critique', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'mineure-lait-caille' } };
+    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const rangee: TirageDeFiasco = { gravite: 'mineure', jet: 7, rangee: 'mineure-lait-caille' };
+    // @ts-expect-error une phrase composée ne se pose pas sur une entrée `fiasco`
+    const phrase: EntreeDuJournal = { sorte: 'fiasco', tirage: 'Incantation Imparfaite Mineure (7) : Lait caillé' };
+    expect([gravite, rangee, phrase]).toHaveLength(3);
   });
 });

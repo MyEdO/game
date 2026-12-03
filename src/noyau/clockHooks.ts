@@ -13,14 +13,14 @@
  */
 import { fireTriggers, effectSourcesOf } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import type { EffectTrigger } from '../engine/flowCore';
+import type { DECLENCHEURS_DE_L_HORLOGE } from '../engine/flowCore';
 import type { RNG } from '../engine/dice';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 
 /** Déclencheurs portés par l'HORLOGE de campagne (≠ cycle de combat). */
-export type ClockTrigger = Extract<EffectTrigger, 'onDayStart' | 'onWake'>;
+export type ClockTrigger = (typeof DECLENCHEURS_DE_L_HORLOGE)[number];
 
 /**
  * Déclenche `trigger` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →

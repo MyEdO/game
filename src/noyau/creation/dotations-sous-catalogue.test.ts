@@ -1,0 +1,207 @@
+import { expect, it } from 'vitest';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { casesDuNiveau } from '../../engine/casesDeCarriere';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { makeRNG } from '../../engine/dice';
+import { fabriqueLocale } from '../../engine/fabriqueDId';
+import { porterAuParcours } from '../../engine/pnjDeCarriere';
+import { itemFromTrappingById } from '../../engine/items';
+import { ouvrirLeBanc } from '../banc.testkit';
+import { equiperDuPlan } from '../monde/planDuNiveau';
+import { remettreEtPorter } from '../remiseDObjets';
+import { dotationsDuBrouillon, newDraft } from './brouillon';
+import { herosDeLEngagement, verdictDEngagement } from './engagement';
+
+const vide = catalogueDeTest({});
+const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-privee-dotation', undefined, vide);
+const CLASSE = idDeFixtureSousCatalogue('classe', 'classe-privee-dotation', undefined, vide);
+const SOURCE = { book: 'livre-de-base', page: 294 };
+const MANTEAU = idDeFixtureSousCatalogue('trapping', 'manteau-prive-dotation', undefined, vide);
+const CUIRASSE = idDeFixtureSousCatalogue('trapping', 'cuirasse-privee-dotation', undefined, vide);
+
+type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
+type Armure = Extract<Objet, { categorie: 'armor' }>;
+type Niveau = NonNullable<LivreDeTest['careerLevels.json']>[number];
+
+const armure = (id: string, pa: number): Armure => ({
+  id, type: 'trappings', label: id, categorie: 'armor', subType: null,
+  availability: null, qualities: [], price: null, source: SOURCE, pa, loc: 'Corps',
+});
+
+const niveau = (level: number, trappings: Niveau['trappings']): Niveau => ({
+  id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE,
+  career: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
+  status: { tier: 'argent', standing: 1 }, trappings,
+});
+
+const mainsNues: Objet = {
+  id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+  availability: null, qualities: [], price: null, source: SOURCE, unarmed: true, damage: { plusBF: true, flat: 0 },
+};
+
+const livre: LivreDeTest = {
+  'classes.json': [{
+    id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.',
+    source: SOURCE, trappings: [{ id: MANTEAU }],
+  }],
+  'careers.json': [{
+    id: CARRIERE, type: 'careers', label: 'Carrière de test', desc: 'Carrière de test.',
+    source: SOURCE, class: { id: CLASSE },
+  }],
+  'trappings.json': [mainsNues, armure(MANTEAU, 1), armure(CUIRASSE, 2)],
+};
+
+const a = catalogueDeTest({
+  ...livre,
+  'careerLevels.json': [niveau(1, []), niveau(2, [{ id: CUIRASSE }])],
+});
+const b = catalogueDeTest({ ...livre, 'careerLevels.json': [niveau(1, [])] });
+
+it('compose la dotation de classe et celle du niveau suivant choisi dans le catalogue du brouillon', () => {
+  const d = { ...newDraft(3), careerId: CARRIERE, dotationsDuNiveauSuivant: [0] };
+  expect(dotationsDuBrouillon(d, a)).toEqual([{ id: MANTEAU }, { id: CUIRASSE }]);
+  expect(dotationsDuBrouillon(d, b)).toEqual([{ id: MANTEAU }]);
+  expect(dotationsDuBrouillon(d, a)).toEqual([{ id: MANTEAU }, { id: CUIRASSE }]);
+});
+
+it('coche seulement le niveau suivant du catalogue reçu quand le même héros reçoit le même objet', () => {
+  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  for (const [cat, cases] of [[a, 1], [b, 0], [a, 1]] as const) {
+    const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], fabriqueLocale('dotation'), cat);
+    expect(dote.items).toEqual([expect.objectContaining({ trappingId: CUIRASSE, equipped: true })]);
+    expect(casesDuNiveau(dote, CARRIERE, 1)).toBe(cases);
+    expect(casesDuNiveau(heros, CARRIERE, 1)).toBe(0);
+  }
+});
+
+it('résout le conflit de port avec les qualités du catalogue qui remet les dotations', () => {
+  const qualite = idDeFixtureSousCatalogue('quality', 'renfort-prive-dotation', undefined, vide);
+  const cuirasse: Armure = { ...armure(CUIRASSE, 2), qualities: [{ id: 'flexible' }, { id: qualite }] };
+  const avecRenfort = catalogueDeTest({
+    ...livre,
+    'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse],
+    'qualities.json': [{
+      id: qualite, type: 'qualities', label: 'Renfort', polarite: 'atout', subType: 'objet',
+      desc: 'Qualité de test.', source: SOURCE, capabilities: { beats: ['flexible'] },
+    }],
+  });
+  const sansRenfort = catalogueDeTest({ ...livre, 'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse] });
+  const id = fabriqueLocale('dotation');
+  const manteau = itemFromTrappingById(MANTEAU, id, undefined, undefined, avecRenfort)!;
+  const heros = combattantDeTest({ kind: 'heros', items: [{ ...manteau, equipped: true }] });
+  for (const [cat, gardeLeManteau] of [[avecRenfort, false], [sansRenfort, true], [avecRenfort, false]] as const) {
+    const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], id, cat);
+    expect(dote.items?.map((objet) => [objet.trappingId, objet.equipped]))
+      .toEqual([[MANTEAU, gardeLeManteau], [CUIRASSE, true]]);
+  }
+});
+
+it('remet et porte l’équipement d’un plan que seul le catalogue de la partie contient', () => {
+  const id = idDeFixtureSousCatalogue('planDeCarriere', 'plan-prive-dotation', undefined, vide);
+  const avecPlan = catalogueDeTest({
+    ...livre,
+    'plans-de-carriere.json': [{
+      id, type: 'plans-de-carriere', label: 'Plan privé', maison: 'Plan de test.',
+      carriere: { id: CARRIERE }, talents: {}, competences: {}, caracteristiques: {},
+      equipement: { 2: [{ id: CUIRASSE }] },
+    }],
+  });
+  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 2, planDeCarriere: id });
+  for (const [cat, dote] of [[avecPlan, true], [b, false], [avecPlan, true]] as const) {
+    const resultat = equiperDuPlan(heros, fabriqueLocale('plan'), cat);
+    expect(resultat.remise).toEqual(dote ? [{ ref: { id: CUIRASSE } }] : []);
+    if (dote) expect(resultat.heros.items).toEqual([expect.objectContaining({ trappingId: CUIRASSE, equipped: true })]);
+  }
+});
+
+it('coche une possession acquise si elle figure au niveau suivant dans le catalogue actif', () => {
+  const id = idDeFixtureSousCatalogue('creature', 'bete-privee-dotation', undefined, vide);
+  const avecBete = catalogueDeTest({ ...livre, 'careerLevels.json': [
+    niveau(1, []), niveau(2, [{ id, type: 'creature' }]),
+  ] });
+  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const banc = ouvrirLeBanc({ catalogue: avecBete, etat: { party: [heros] } });
+  for (const [cat, cases] of [[avecBete, 1], [b, 0], [avecBete, 1]] as const) {
+    banc.recomposer(cat);
+    banc.setState({ party: [heros], possessions: [] });
+    const uid = banc.actions.ajouterLaPossession({
+      nature: 'bete', ownerId: heros.id, location: { kind: 'avec-son-proprietaire' }, ref: { id }, items: [],
+    });
+    expect(banc.getState().possessions).toEqual([expect.objectContaining({ uid, ref: { id } })]);
+    expect(casesDuNiveau(banc.getState().party[0], CARRIERE, 1)).toBe(cases);
+    expect(casesDuNiveau(heros, CARRIERE, 1)).toBe(0);
+  }
+});
+
+it('juge et porte le parcours d’un PNJ à un niveau du seul catalogue transmis', () => {
+  const creature = idDeFixtureSousCatalogue('creature', 'pnj-prive-de-carriere', undefined, vide);
+  const source: LivreDeTest = {
+    ...livre,
+    'creatures.json': [{
+      id: creature, type: 'creatures', label: 'PNJ de test', source: SOURCE, title: null, folder: null,
+      char: { force: 30, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [],
+      spells: [], grantGroups: [], appearance: { species: 'humain' },
+    }],
+  };
+  const avecNiveau = catalogueDeTest({
+    ...source, 'careerLevels.json': [niveau(1, []), { ...niveau(2, [{ id: CUIRASSE }]), characteristics: ['force'] }],
+  });
+  const sansNiveau = catalogueDeTest({ ...source, 'careerLevels.json': [niveau(1, [])] });
+  const parcours = { carrieres: { [CARRIERE]: 2 } };
+  const entite = { id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: creature }, ...parcours };
+  for (const [cat, admis] of [[avecNiveau, true], [sansNiveau, false], [avecNiveau, true]] as const) {
+    const resultat = parserSousCatalogue(sceneEntitySchema, entite, cat);
+    expect(resultat.success).toBe(admis);
+    if (!resultat.success) {
+      expect(resultat.error.issues).toEqual([
+        expect.objectContaining({ code: 'custom', path: ['carrieres'], message: `La carrière « ${CARRIERE} » n’a pas de Niveau 2.` }),
+      ]);
+      continue;
+    }
+    const pnj = combattantDeTest({ id: entite.id });
+    const force = pnj.characteristics.force;
+    porterAuParcours(pnj, parcours, cat);
+    expect(pnj.characteristics.force).toBe(force + 5);
+    expect(pnj.items).toContainEqual(expect.objectContaining({ trappingId: CUIRASSE }));
+  }
+});
+
+it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', () => {
+  const pretire = 'pretire-prive-dotation';
+  const espece = idDeFixtureSousCatalogue('species', 'espece-privee-dotation', undefined, vide);
+  const colonne = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-privee-dotation', 'colonne', vide);
+  const caracteristiques = combattantDeTest().characteristics;
+  const source: LivreDeTest = {
+    ...livre,
+    'careerLevels.json': [niveau(1, [])],
+    'species.json': [{
+      id: espece, type: 'species', label: 'Espèce de test', family: 'Espèce de test', refChar: 'humain',
+      refCareer: colonne, movement: 4, fate: { fate: 2, resilience: 1, extra: 0 }, baseChar: caracteristiques,
+      skills: [], talents: [], grantGroups: [], source: SOURCE,
+    }],
+  };
+  const avecPretire = catalogueDeTest({
+    ...source,
+    'pregens.json': [{
+      id: pretire, type: 'pregens', label: 'Prétiré privé', source: SOURCE, desc: 'Fiche de test.',
+      species: { id: espece }, carrieres: { [CARRIERE]: 1 }, initiales: caracteristiques,
+      charAdvances: {}, skills: [], talents: [], trappings: [{ id: CUIRASSE }], spells: [],
+      fate: 2, resilience: 1, xp: 0, motivation: 'Curiosité', age: 30, sex: 'M',
+      richesse: { monnaie: 'brass', count: { fixed: 1 } },
+    }],
+  });
+  const sansPretire = catalogueDeTest(source);
+  const engagement = { pretire };
+  const banc = ouvrirLeBanc({ catalogue: avecPretire });
+  for (const [cat, admis] of [[avecPretire, true], [sansPretire, false], [avecPretire, true]] as const) {
+    banc.recomposer(cat);
+    const verdict = verdictDEngagement(banc.getState(), engagement);
+    expect('id' in verdict).toBe(admis);
+    if (!admis) continue;
+    const heros = herosDeLEngagement(engagement, fabriqueLocale('pretire'), makeRNG(1), cat);
+    expect(heros).toMatchObject({ species: espece, career: CARRIERE });
+    expect(heros.items).toContainEqual(expect.objectContaining({ trappingId: CUIRASSE }));
+  }
+});

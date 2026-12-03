@@ -1,5 +1,6 @@
 /** LDB 13 l.45-47 */
 import type { Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, spellOps } from '../engine/flowCore';
 import {
@@ -76,10 +77,10 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
 }
 
 /** LDB 16 l.105 ; LDB 18 l.15, l.34 */
-function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
-  const { died, log } = bleedDeathRoll(c, battleRng());
-  const lignes = died ? log : [...log, ...tickDeath(c)];
-  if (!died && !inDeathCondition(c)) return lignes;
+function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
+  const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
+  const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
+  if (!died && !inDeathCondition(c, catalogue)) return lignes;
   const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null) ? 'upkeep.fateSaved' : 'upkeep.succumb';
   return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
@@ -143,7 +144,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
           return MAIN_RENDUE;
         }
       }
-      if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c));
+      if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
       set(touchActors(get()));
     }
     if (!roundActif) break;

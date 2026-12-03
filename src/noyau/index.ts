@@ -24,6 +24,7 @@ export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type B
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   effectifDeLaCompagnie,
+  membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   reserveDuGroupe,
@@ -50,6 +51,7 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
+export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';
@@ -108,7 +110,6 @@ export {
   bandeDe,
   byId,
   careerLabelFor,
-  careers,
   characteristics,
   conditionLabel,
   diseaseLabel,
@@ -127,7 +128,6 @@ export {
   trappingsInstanciables,
   weaponGroups,
   type PorteurDeSexe,
-  findCareerById,
   findSpellById,
   levelsForCareer,
   libelleDAuteur,
@@ -140,7 +140,6 @@ export {
   seasonLabel,
   siegeEngines,
   structureAppearances,
-  trappingRefLabel,
 } from '../data';
 export {
   ammoFamily,
@@ -502,7 +501,7 @@ export {
 export { lumiereDeLaScene, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, porteurEnVue, visionDuMonde, type VisionDuMonde } from './visionDuGroupe';
-export { marquesDesEtats, type MarqueDEtat } from './marquesDesEtats';
+export { marquesDesEtats, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
@@ -556,13 +555,17 @@ export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
+  EMPRISE_ENTIERE,
   carteEnVue,
   lieuDuPlan,
   mondeEnVue,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
+  type Etiquette,
   type LieuDuPlan,
+  type LieuMisEnPage,
+  type LigneSousLeNom,
   type PlanDeLaCarte,
   type PlanMisEnPage,
   type TenantEnVue,
@@ -622,7 +625,9 @@ export {
 export {
   engagement,
   herosDuRosterOfferts,
+  intentionDAffectationAuPatron,
   intentionDEngagement,
+  intentionDeCreationDeCompagnie,
   intentionDeRenvoi,
   pretiresOfferts,
   refusDEngagement,

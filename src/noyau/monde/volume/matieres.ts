@@ -5,25 +5,28 @@
  * VISIBLE d'un id absent (`./missing`). Une seule résolution, que lit tout hôte du noyau.
  */
 import { terrainEntree } from '../terrain';
-import { matieresDe } from '../../../data';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue, EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
+import { matieresDuCatalogue } from '../../../data/schemas/catalogue/matieres';
 import { hash32 } from '../../../lib/hash';
-import type { TerrainDef } from '../../../data';
 import type { DetailRecipe, MaterialRef, PropMaterialData, ReliefMaterialDef, RoofMaterialDef } from '../../../data/schemas/materials.types';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { catalogEntry, MISSING_ID, MISSING_LABEL, MISSING_TONE, MISSING_TONE_DARK } from './missing';
 import { facadeStructureAppearance, wallPartColor } from './structures';
 import type { WallPart } from '../../../data/schemas/structureAppearance.types';
 
+type TerrainDef = EntreeVivante<EntreeDuDataset<'terrains'>>;
+
 /** Le nom d'une matière dans le volume : son domaine et son id. */
 export const nomDeMatiere = ({ domain, id }: MaterialRef): string => `${domain}--${id}`;
 
 /** Les noms des matières de décor du monde (domaine `prop` de `materials.json`), dont un modèle 3D habille ses surfaces. */
-export const matieresDeDecor = (): string[] => matieresDe('prop').map(({ id }) => nomDeMatiere({ domain: 'prop', id }));
+export const matieresDeDecor = (cat: Catalogue = catalogueDuProcessus()): string[] => matieresDuCatalogue('prop', cat).map(({ id }) => nomDeMatiere({ domain: 'prop', id }));
 
 /** Entrée de REPLI VISIBLE (#877) : un terrain au ton d'alarme, jamais l'apparence d'un autre terrain.
  *  `stops` VIDE : le repli ne porte aucun dégradé, son ton d'alarme suffit. Infranchissable et de priorité nulle : le
  *  repli ne déborde sur aucun voisin et n'ouvre aucun passage que la donnée n'a pas authorisé. */
-const TERRAIN_MANQUANT: EntreeVivante<TerrainDef> = {
+const TERRAIN_MANQUANT: TerrainDef = {
   id: MISSING_ID,
   type: 'terrains',
   label: MISSING_LABEL,
@@ -36,8 +39,8 @@ const TERRAIN_MANQUANT: EntreeVivante<TerrainDef> = {
 
 /** Terrain par id ; id absent du dataset → repli VISIBLE + avertissement DEV. Le seul accès du rendu
  *  au dataset : `swatch`, `detail` et `gradient` en sortent tous, donc du MÊME repli. */
-export function terrainDef(id: string): EntreeVivante<TerrainDef> {
-  return catalogEntry(terrainEntree, id, 'terrain', TERRAIN_MANQUANT);
+export function terrainDef(id: string, cat: Catalogue = catalogueDuProcessus()): TerrainDef {
+  return catalogEntry((cle) => terrainEntree(cle, cat), id, 'terrain', TERRAIN_MANQUANT);
 }
 
 /** Entrée de REPLI VISIBLE (#877) : un relief au ton d'alarme, jamais l'apparence d'un autre matériau. */
@@ -52,11 +55,9 @@ const RELIEF_MANQUANT: EntreeVivante<ReliefMaterialDef> = {
   shadeDark: 1,
 };
 
-/** Matériau de relief par id ; id absent du registre → repli VISIBLE + avertissement DEV. Résolution
- *  VIVANTE (`matieresDe`) : le document se mute en place à l'édition, un index cuit à l'import servirait
- *  encore l'ancien relief. */
-export function reliefMaterial(id: string): EntreeVivante<ReliefMaterialDef> {
-  return catalogEntry((cle) => matieresDe('relief').find((m) => m.id === cle), id, 'relief', RELIEF_MANQUANT);
+/** Matériau de relief par id dans le catalogue reçu ; id absent → repli VISIBLE + avertissement DEV. */
+export function reliefMaterial(id: string, cat: Catalogue = catalogueDuProcessus()): EntreeVivante<ReliefMaterialDef> {
+  return catalogEntry((cle) => matieresDuCatalogue('relief', cat).find((m) => m.id === cle), id, 'relief', RELIEF_MANQUANT);
 }
 
 /** Entrée de REPLI VISIBLE (#877) : une matière de décor au ton d'alarme, jamais l'apparence d'un autre matériau. Sa
@@ -72,10 +73,9 @@ const DECOR_MANQUANT: EntreeVivante<PropMaterialData> = {
   metalness: 0,
 };
 
-/** Matériau de décor par id ; id absent du registre → repli VISIBLE + avertissement DEV. Résolution VIVANTE
- *  (`matieresDe`), comme `reliefMaterial`. */
-export function propMaterial(id: string): EntreeVivante<PropMaterialData> {
-  return catalogEntry((cle) => matieresDe('prop').find((m) => m.id === cle), id, 'matière de décor', DECOR_MANQUANT);
+/** Matériau de décor par id dans le catalogue reçu ; id absent → repli VISIBLE + avertissement DEV. */
+export function propMaterial(id: string, cat: Catalogue = catalogueDuProcessus()): EntreeVivante<PropMaterialData> {
+  return catalogEntry((cle) => matieresDuCatalogue('prop', cat).find((m) => m.id === cle), id, 'matière de décor', DECOR_MANQUANT);
 }
 
 /** Entrée de REPLI VISIBLE (#877) : une couverture au ton d'alarme sur tous ses pans, jamais l'apparence d'un
@@ -92,11 +92,9 @@ const COUVERTURE_MANQUANTE: EntreeVivante<RoofMaterialDef> = {
   line: MISSING_TONE_DARK,
 };
 
-/** Matériau de toit par id ; id absent du registre → repli VISIBLE + avertissement DEV. Résolution
- *  VIVANTE (`matieresDe`) : le document se mute en place à l'édition, un index cuit à l'import servirait
- *  encore l'ancienne couverture. */
-export function roofMaterial(id: string): EntreeVivante<RoofMaterialDef> {
-  return catalogEntry((cle) => matieresDe('roof').find((m) => m.id === cle), id, 'toiture', COUVERTURE_MANQUANTE);
+/** Matériau de toit par id dans le catalogue reçu ; id absent → repli VISIBLE + avertissement DEV. */
+export function roofMaterial(id: string, cat: Catalogue = catalogueDuProcessus()): EntreeVivante<RoofMaterialDef> {
+  return catalogEntry((cle) => matieresDuCatalogue('roof', cat).find((m) => m.id === cle), id, 'toiture', COUVERTURE_MANQUANTE);
 }
 
 /** ÉPAISSEUR (m) par défaut d'une planche de rive, quand la def n'en porte pas — MÊME calibrage que les
@@ -113,8 +111,8 @@ export function roofFasciaThickM(mat: EntreeVivante<RoofMaterialDef>): number {
  *  cardinal : c'est la lumière qui creuse les versants. `soffite` et `fascia` gardent la leur — ce sont des PARTIES
  *  distinctes (dessous débordant, planche de rive), pas deux orientations d'une même couverture. Un matériau sans
  *  aucune teinte de pente (les teintes de pente sont optionnelles, `RoofMaterialDef`) peint au ton d'alarme (#877). */
-function couleurDeCouverture(id: string, part: string | undefined): string {
-  const sh = roofMaterial(id);
+function couleurDeCouverture(id: string, part: string | undefined, cat: Catalogue): string {
+  const sh = roofMaterial(id, cat);
   if (part === 'soffite') return sh.soffite ?? sh.N ?? MISSING_TONE;
   if (part === 'fascia') return sh.fascia ?? sh.line ?? sh.N ?? MISSING_TONE;
   return sh.N ?? MISSING_TONE;
@@ -123,24 +121,24 @@ function couleurDeCouverture(id: string, part: string | undefined): string {
 /** Couleur de base d'une matière : le `swatch` d'un terrain ; la face d'un relief, le dessus de pente d'une rampe qui en
  *  porte un ; la couleur d'un matériau de décor ; la couleur de la partie d'une apparence de mur (`wallPartColor`) ; la
  *  teinte d'une couverture (`couleurDeCouverture`). */
-export function couleurDeMatiere({ domain, id, part }: MaterialRef): string {
+export function couleurDeMatiere({ domain, id, part }: MaterialRef, cat: Catalogue = catalogueDuProcessus()): string {
   switch (domain) {
-    case 'terrain': return terrainDef(id).swatch;
-    case 'prop': return propMaterial(id).color;
-    case 'structure': return wallPartColor(facadeStructureAppearance(id), part as WallPart);
-    case 'roof': return couleurDeCouverture(id, part);
+    case 'terrain': return terrainDef(id, cat).swatch;
+    case 'prop': return propMaterial(id, cat).color;
+    case 'structure': return wallPartColor(facadeStructureAppearance(id, cat), part as WallPart, cat);
+    case 'roof': return couleurDeCouverture(id, part, cat);
     case 'relief': {
-      const m = reliefMaterial(id);
+      const m = reliefMaterial(id, cat);
       return (part === 'ramp' ? m.slopeTop : undefined) ?? m.face;
     }
   }
 }
 
 /** Recette de détail d'une matière, prise à sa def ; une matière de relief, de toit ou de décor n'en porte aucune. */
-export function recetteDeMatiere({ domain, id }: MaterialRef): DetailRecipe | undefined {
+export function recetteDeMatiere({ domain, id }: MaterialRef, cat: Catalogue = catalogueDuProcessus()): DetailRecipe | undefined {
   switch (domain) {
-    case 'terrain': return terrainDef(id).detail;
-    case 'structure': return facadeStructureAppearance(id).detail;
+    case 'terrain': return terrainDef(id, cat).detail;
+    case 'structure': return facadeStructureAppearance(id, cat).detail;
     case 'relief': case 'roof': case 'prop': return undefined;
   }
 }

@@ -21,8 +21,8 @@ import { travelVehicles, travelModeLabels } from '../engine/travel';
 import { consolidateAmputations, traumaById, avecSequelles } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { mutationTableIds, mutationTablePlayerLabel, mutationTableRows, type MutationTable } from '../data/mutations';
-import { rollMiscast, miscastRowAt } from '../engine/miscast';
-import { makeRNG } from '../engine/dice';
+import { miscastRowAt } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { tableStepDef, tableStepIds } from './cascade';
 import { stageWeatherRows } from './travelFlow';
@@ -187,19 +187,21 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
 
   it('une rangée d’Incantation Imparfaite ÉDITÉE : `rollMiscast` joue la NOUVELLE, comme `miscastRowAt`', () => {
     // `RUNTIME_ROWS` dépliait les rangées (ops closées, Tests) une fois à l'import : `rollMiscast`
-    // servait le libellé d'AVANT pendant que `miscastRowAt` servait déjà le nouveau.
+    // servait les ops d'AVANT pendant que `miscastRowAt` servait déjà les nouvelles.
     const rangees = datasetArray('imparfaiteMineure');
     const premiere = rangees[0];
     const de = premiere.min;
     if (de === null) throw new Error('miscast-mineure : la première rangée a une borne basse ouverte');
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus()).label).toBe(premiere.label);
+    const ops = rangees.find((r) => r.ops?.length)?.ops;
+    if (!ops) throw new Error('miscast-mineure : aucune rangée à ops');
+    expect(tirerAuDe('mineure', de).ops).toEqual([]);
 
-    setDataset('imparfaiteMineure', rangees.map((r) => (r.id === premiere.id ? { ...r, label: 'Contrecoup révisé QC' } : r)));
+    setDataset('imparfaiteMineure', rangees.map((r) => (r.id === premiere.id ? { ...r, ops } : r)));
     banc.recomposerSurLaBase();
 
     const cat = banc.getState().catalogue;
-    expect(miscastRowAt('miscast-mineure', de, cat).label).toBe('Contrecoup révisé QC');
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, cat).label).toBe('Contrecoup révisé QC');
+    expect(miscastRowAt('miscast-mineure', de, cat).ops).toEqual(ops);
+    expect(tirerAuDe('mineure', de, cat).ops).toHaveLength(ops.length);
   });
 
   it('un véhicule de voyage ÉDITÉ ou NEUF : `travelVehicles` et les libellés de mode le servent', () => {

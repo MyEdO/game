@@ -1931,7 +1931,7 @@
     "type": "stakes",
     "label": "Perte de sang",
     "cascade": "combat",
-    "template": "Échec : État Inconscient. Réussite : vous tenez bon ce Round — le Test revient au suivant tant que l’Hémorragie dure.",
+    "template": "Échec : État Inconscient. Réussite : vous restez conscient. Si vous saignez toujours à 0 Blessure à la fin de votre prochain Tour, refaites le Test.",
     "form": "descripteur",
     "rule": {
       "id": "inconscient",

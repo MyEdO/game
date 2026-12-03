@@ -40,10 +40,6 @@ import { crediterLesPx } from './partyFlow';
 import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 
-/** L'op du monde `o` se joue-t-elle sur les héros que la liste vise (`ContexteDuMonde.heros`) : de l'intermède ou des
- *  PX ? */
-export const seJoueSurLesHerosVises = (o: GameOp): boolean => estOpDIntermede(o) || estOpDePx(o);
-
 /** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue et du déplacement se
  *  jouent sans. */
 export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || estOpDeDeplacement(o));

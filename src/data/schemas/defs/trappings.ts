@@ -28,10 +28,10 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { flowHasFreeAttack, flowHasImpureOp, flowHasOpADe, flowHasTest } from '../../../engine/flowCore';
+import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
-import { effetsDArmeDe, flowSchema, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
 import { manieAussiSchema, perteSansEquipeSchema, qualiteDObjetRefSchema, weaponSchema, type QualiteDObjetRef } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -106,18 +106,15 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
   const rang = site.chemin[branche.chemin.length];
   const effet = Array.isArray(branche.valeur) && typeof rang === 'number' ? branche.valeur[rang] : undefined;
   if (!estObjet(effet)) return;
-  const resultat = flowSchema.safeParse(effet.flow);
+  const resultat = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.safeParse(effet.flow);
   if (!resultat.success) return;
   const flow = resultat.data;
+  // Joué par `resolveFreeAttacks`, qui offre l'effet facultatif, aux seuls déclencheurs que la grammaire admet.
+  if (flowHasFreeAttack(flow)) return;
   const { trigger, optional } = effet;
-  if (flowHasFreeAttack(flow)) {
-    if (trigger !== 'onHit' && trigger !== 'onCharged')
-      return 'Ce déclencheur n’ouvre pas d’attaque gratuite pour la référence d’objet de campagne.';
-    return;
-  }
   const avecFenetre = flowHasTest(flow);
-  if (trigger === 'onDayStart' || trigger === 'onWake') {
-    if (optional === true || avecFenetre || flowHasImpureOp(flow) || flowHasOpADe(flow))
+  if ((DECLENCHEURS_DE_L_HORLOGE as readonly unknown[]).includes(trigger)) {
+    if (optional === true || avecFenetre)
       return 'Une référence d’objet de campagne à l’horloge exige un flux exécutable sans fenêtre.';
     return;
   }
@@ -128,7 +125,7 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 });
 
 /** #2967 */
-const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowSchema), OBJETS_DU_PROJET, (branche, site) => {
+const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche, site) => {
   const refus = refusDeLObjetHorsInventaire(branche.parent?.valeur);
   if (refus) return refus;
   const chemin = site.chemin.slice(branche.chemin.length);

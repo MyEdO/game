@@ -8,7 +8,9 @@ import reactionAuStatutJson from '../data/reaction-au-statut.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as capricieux from '../data/schemas/defs/tableau-capricieux';
 import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
-import { findCareerById, levelsForCareer } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
@@ -26,9 +28,9 @@ export interface PorteurDeStatut {
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
 /** Statut TENU : celui du niveau de carrière atteint (`CareerLevelData.status`), brique d'`actorStatus`. LDB 08 l.9 */
-export function statutTenu(c: PorteurDeStatut): Status {
-  const levels = levelsForCareer(c.career ?? '');
-  const lvl = findCareerById(c.career ?? '') ? levels[Math.max(0, (c.careerLevel ?? 1) - 1)] : undefined;
+export function statutTenu(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
+  const levels = levelsForCareer(c.career ?? '', cat);
+  const lvl = entreeDe('careers', c.career, cat) ? levels[Math.max(0, (c.careerLevel ?? 1) - 1)] : undefined;
   return lvl ? lvl.status : STATUT_SANS_CARRIERE;
 }
 
@@ -50,9 +52,9 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
 
 /** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs, puis des Échelons perdus
  *  (`echelonMod`), jusqu'au plus bas. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ; CRB 048 l.206 */
-export function actorStatus(c: PorteurDeStatut): Status {
+export function actorStatus(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
   const effets = c.activeEffects ?? [];
-  const { tier, standing } = decalerLeStatut(statutTenu(c), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  const { tier, standing } = decalerLeStatut(statutTenu(c, cat), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
   const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effets.reduce((s, e) => s + (e.echelonMod ?? 0), 0));
   return { tier: ECHELONS_DE_STATUT[rang], standing };
 }

@@ -83,7 +83,6 @@ import {
   celestialHouses,
   SpeciesData,
   CareerLevelData,
-  trappingRefLabel,
   type AdvancementRef,
   type CareerData,
   type JetDeCarriere,
@@ -93,6 +92,8 @@ import {
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
+import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { levelsForCareer as niveauxAuCatalogue } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -307,8 +308,8 @@ export const draftPorteur = (d: CreatorDraft): PorteurDArme => {
   return sp ? porteurDeLEspece(sp) : {};
 };
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
-export const draftLevel = (d: CreatorDraft, niveau = 1): CareerLevelData | undefined =>
-  levelsForCareer(d.careerId).find((l) => l.level === niveau);
+export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): CareerLevelData | undefined =>
+  niveauxAuCatalogue(d.careerId, cat).find((l) => l.level === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
  *  (« CT », « F »… ; cf. le champ characteristics de CareerLevelData). SOURCE UNIQUE
@@ -478,8 +479,8 @@ export function gainDuProchainJet(d: CreatorDraft): Gain {
 }
 
 /** Les dotations du Niveau 2 de la carrière du brouillon, au choix d'un jet de carrière gardé. CRB 013 l.11-13 */
-export const dotationsDuNiveauSuivantOffertes = (d: CreatorDraft): readonly TrappingRef[] =>
-  levelsForCareer(d.careerId).find((l) => l.level === 2)?.trappings ?? [];
+export const dotationsDuNiveauSuivantOffertes = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): readonly TrappingRef[] =>
+  niveauxAuCatalogue(d.careerId, cat).find((l) => l.level === 2)?.trappings ?? [];
 /** Retient ou rend la dotation du Niveau 2 de rang `i` : retenue, elle se rend ; sinon elle se retient tant que le gain du
  *  jet de carrière gardé a de la place — au-delà, le brouillon est INCHANGÉ. CRB 013 l.11-15 */
 export function withDotationDuNiveauSuivant(d: CreatorDraft, i: number): CreatorDraft {
@@ -871,15 +872,15 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
 const STATUT_SANS_NIVEAU: Status = { tier: 'bronze', standing: 0 };
 
 /** Le Statut du niveau `niveau` de la carrière choisie, le premier par défaut, ou `STATUT_SANS_NIVEAU`. */
-export function draftStatus(d: CreatorDraft, niveau = 1): Status {
-  const lvl = draftLevel(d, niveau);
+export function draftStatus(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): Status {
+  const lvl = draftLevel(d, niveau, cat);
   return lvl ? lvl.status : STATUT_SANS_NIVEAU;
 }
 /** La bourse — faces et montant d'UN tirage au Statut du niveau `niveau` (le premier par défaut ; le niveau atteint
  *  d'un héros qui entre au-delà, ZI 14 l.57-62), terme fixe de la procédure compris (CRB 016 l.15-21), PUR/déterministe (`d.seed`), jamais une relance (LDB 05 :
  *  un seul jet). La ceinture d'agentivité (`wealthRoll`, geste requis avant affichage) vit dans l'UI. */
-export function draftWealth(d: CreatorDraft, niveau = 1): TirageDeRichesse {
-  const statut = draftStatus(d, niveau);
+export function draftWealth(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): TirageDeRichesse {
+  const statut = draftStatus(d, niveau, cat);
   return rollInitialWealth(statut, fluxDeCreation(d.seed, 'bourse'), procedureDe(d).richesse[statut.tier]);
 }
 /** Pose le geste « Tirer aux dés » de la bourse — FIGÉ (aucune relance, LDB 05 l.578 n'en offre
@@ -893,16 +894,16 @@ export function rollDraftWealth(d: CreatorDraft): CreatorDraft {
  *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 /** Les dotations du brouillon : celles de sa classe et de son Niveau 1, puis celles du Niveau 2 retenues
  *  (`dotationsDuNiveauSuivant`) — la liste que `createHero` dote. LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
-export function dotationsDuBrouillon(d: CreatorDraft): TrappingRef[] {
-  const offertes = dotationsDuNiveauSuivantOffertes(d);
-  return [...dotationsDuHeros(d.careerId), ...d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
+export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+  const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
+  return [...dotationsDuHeros(d.careerId, 1, cat), ...d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
 }
 
-export function unresolvedTrappingSlots(d: CreatorDraft): string[] {
-  if (!draftLevel(d)) return [];
-  return emplacementsDeDotation(dotationsDuBrouillon(d))
+export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string[] {
+  if (!draftLevel(d, 1, cat)) return [];
+  return emplacementsDeDotation(dotationsDuBrouillon(d, cat))
     .filter((e) => estEmplacementRacine(e) && !emplacementTranche(e, d.trappingChoices ?? {}))
-    .map((e) => trappingRefLabel(e.ref));
+    .map((e) => trappingRefLabel(e.ref, cat));
 }
 
 /** Option `v` de l'emplacement de dotation `adresse` (`ChoixDeDotation`). */
@@ -989,7 +990,7 @@ export function etapeDeRang(d: Pick<CreatorDraft, 'procedure'>, i: number): Step
 
 // ── Validation par étape ──
 /** Contexte dérivé du brouillon, calculé UNE fois par validation et passé à l'étape. */
-interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level: ReturnType<typeof draftLevel> }
+interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level: ReturnType<typeof draftLevel>; cat: Catalogue }
 
 /**
  * Validateurs PAR étape — table TOTALE `Record<StepId, …>` : ajouter une étape à `StepId` force
@@ -1030,9 +1031,9 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (!sp) return t('crea.choisirRace');
     return messageDesCompetencesDeRace(d) ?? messageDesTalentsDeRace(d) ?? messageDesCompetencesDeCarriere(d) ?? careerTalentMessage(d) ?? messageDeMagieMineure(d);
   },
-  trappings: ({ d }) => {
+  trappings: ({ d, cat }) => {
     if (!d.wealthRoll) return t('crea.tirerBourse');
-    const unresolved = unresolvedTrappingSlots(d);
+    const unresolved = unresolvedTrappingSlots(d, cat);
     if (unresolved.length) return t('crea.choisirOption', { option: unresolved[0] });
     return null;
   },
@@ -1043,14 +1044,14 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   presentation: () => null,
 };
 
-export function validateStep(d: CreatorDraft, id: StepId): string | null {
-  return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d), level: draftLevel(d) });
+export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d), level: draftLevel(d, 1, cat), cat });
 }
 
 // ── Construction finale ──
 /** Le héros que bâtit le brouillon `d`, sous l'id `id` (absent : un id neuf de `idNeuf`) ; `idNeuf` forge aussi les uids de
  *  ses objets (`createHero`). */
-export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id?: string): Combatant {
+export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = draftSpecies(d);
   if (!sp) throw new Error('Aucune race choisie'); // page blanche : previewHero catch → fiche grisée
   const proc = procedureDe(d);
@@ -1103,7 +1104,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id?: string): Co
     apparence: d.apparence,
     id,
     idNeuf,
-  });
+  }, cat);
   if (d.star) hero.star = d.star;
   return hero;
 }

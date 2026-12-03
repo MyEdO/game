@@ -38,7 +38,7 @@ import { testValue, skillBaseValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
-import { isFrenzied, sourceCombattant, vise } from '../engine/psychology';
+import { sourceCombattant, vise } from '../engine/psychology';
 import {
   armeDesTentacules,
   attaqueDeCle,
@@ -50,7 +50,7 @@ import {
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
-import { findTalentById, findPsychologyById, combatStakeRef, dataLabel, type ManeuverDef, type ManeuverMeasure } from '../data';
+import { findPsychologyById, combatStakeRef, dataLabel, type ManeuverDef, type ManeuverMeasure } from '../data';
 import { startCascade } from './cascade';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
@@ -78,7 +78,6 @@ import { opSansObjet } from '../engine/ops';
 import { spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
-import { effectiveTalents } from '../engine/talentEffects';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
@@ -127,7 +126,7 @@ export function applyManeuverEffects(
   const wl = before - tgt.wounds.current;
   if (wl > 0) floatDamage(tgt, wl);
   const consequences: Applique = [];
-  if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences);
+  if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, get().catalogue);
   lines.push(...consequences);
   const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
   if (pull && pull.length) lines.push(...pull);
@@ -231,14 +230,11 @@ export interface AttackOption {
 }
 
 /** Plafonds /Round des sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`)
- *  sur SON tour — Talents (`cap` = niveau du talent) ET États PSY (1). L'état Frénésie porte LUI-MÊME son
- *  `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME donnée ; le frappeur la joue par l'offre `arme`. */
+ *  sur SON tour : les États PSY (1), seuls passifs que la grammaire ouvre à l'attaque gratuite (`defs/psychology.ts`).
+ *  L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME donnée ; le frappeur la
+ *  joue par l'offre `arme`. */
 function plafondsDesGratuitesDArme(c: Combatant): number[] {
   const out: number[] = [];
-  for (const t of effectiveTalents(c))
-    for (const op of findTalentById(t.talentId)?.passive ?? [])
-      if (op.op === 'grantFreeAttack' && op.when === 'available' && (op.activeIf !== 'frenzied' || isFrenzied(c)))
-        out.push(t.times ?? 1);
   for (const p of c.psychState ?? [])
     for (const op of findPsychologyById(p.type)?.passive ?? [])
       if (op.op === 'grantFreeAttack' && op.when === 'available')

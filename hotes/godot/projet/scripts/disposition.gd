@@ -75,9 +75,9 @@ extends Node
 ## (`lieu/services`), ses services (`service/` : le fond de leur vignette, leur icône, le boniment de leur hôte, ce
 ## qu'on y fait) et les points d'intérêt de son plan qui mènent à une scène (`poi/`, chacun le choix `ecranDuLieu`
 ## `entrer`), en cartes ; la carte (`projet/ecrans/carteDuMonde.tscn`),
-## son plan (`carte/plan` : chaque lieu visible, ici en `alerte`, sous chaque destination le départ du trajet qui y
-## mène, le même élément qu'à l'écran du lieu, et chaque route entre deux lieux visibles, celles qui partent d'ici et
-## sont ouvertes en `reussite`), puis la reprise d'un voyage interrompu. L'échoppe (`projet/ecrans/marchand.tscn`, lue
+## son plan (`carte/plan` : chaque lieu visible, ici en `alerte`, son nom au coin que le noyau pose, et chaque route
+## entre deux lieux visibles, celles qui partent d'ici et sont ouvertes en `reussite`), à sa droite les trajets qui
+## partent d'ici (`trajet/`, en `trajet`, les mêmes qu'à l'écran du lieu), puis la reprise d'un voyage interrompu. L'échoppe (`projet/ecrans/marchand.tscn`, lue
 ## par `marchandEnVue`, `src/noyau/marchandEnVue.ts`) montre côte à côte l'étal rangé par famille (`etal/` : chaque
 ## article à son prix, pressé tant que le panier en tient) et le comptoir : le panier (`panier` : chaque ligne qui en
 ## ôte une unité, puis le paiement de son total, refusé avec sa raison), les possessions de chaque héros (`vente/` :

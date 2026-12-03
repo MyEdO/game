@@ -59,6 +59,8 @@ import {
   type Scene,
   type CarteEnVue,
   type PlanMisEnPage,
+  type Etiquette,
+  type LieuMisEnPage,
   type Catalogue,
   type DayPhaseId,
   type ImperialDate,
@@ -84,6 +86,12 @@ import {
   type Pt,
   type VehiculeDuCombattant,
 } from '../noyau/index';
+
+/** Le nom posé du lieu `l` montré au niveau de zoom d'indice `niveau` : son `etiquette` à partir de son niveau
+ *  d'apparition, `null` avant lui ou masqué. Le même pour tout hôte (`hotes/pions/carte.ts`, `pointDuLieu`). PUR. */
+export function etiquetteAuNiveau(l: Pick<LieuMisEnPage, 'etiquette' | 'apparition'>, niveau: number): Etiquette | null {
+  return l.apparition !== null && l.apparition <= niveau ? l.etiquette : null;
+}
 
 /** Un combattant projeté. */
 export interface CombattantProjete {

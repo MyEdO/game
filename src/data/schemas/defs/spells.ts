@@ -12,6 +12,7 @@ import { formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammai
 import { conditionSchema, mecaniqueDe, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { messagePorteSansDuree } from '../../../engine/ops';
+import { isEffectOp, isFlowNode, walkFlow, type Flow } from '../../../engine/flowCore';
 
 export const file = 'spells.json';
 export const famille = 'entite';
@@ -112,6 +113,25 @@ const ritualSchema = nommerChamps(z.strictObject({
   consequences: { label: 'Conséquences' },
 });
 
+/** La zone d'un sort est posée par `placeSpellZone` (`noyau/combatFlow.ts`), qui lit la première zone des feuilles
+ *  `on: caster` et lui donne la durée du sort : une zone par sort, sans `durationRounds`, dans une feuille `on: caster` de
+ *  premier niveau, jouée quelle que soit l'issue d'un Test. #5676 */
+function refuserLaZoneHorsDuSort(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+  let zones = 0;
+  walkFlow(flow, (noeud, chemin) => {
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
+    const feuille = noeud.effet;
+    const premierNiveau = chemin.length === 0 || (chemin.length === 2 && chemin[0] === 'etapes');
+    feuille.ops.forEach((o, i) => {
+      if (o.op !== 'zone') return;
+      const path = [...chemin, 'effet', 'ops', i];
+      if (++zones > 1) ctx.addIssue({ code: 'custom', path, message: 'un sort pose une seule zone.' });
+      if (o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
+      if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: 'la zone d’un sort se pose depuis une feuille « on: caster » de premier niveau.' });
+    });
+  });
+}
+
 // ── Champs d'où dérive SpellData (src/data/index.ts) ───────────────────────────────────────────────────────────────
 /** Champs PROPRES d'une entrée de `spells.json` — l'enveloppe (id/label/desc/source/alsoIn/variants)
  *  est posée par `document()`. */
@@ -141,8 +161,10 @@ const champs = {
   /** #3666 */
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
-  /** Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge (VDM 10 l.327-330). */
-  effects: mecaniqueDe({ 'grantPsychTrait.envers': 'admis', 'grantPsychTrait.resistanceSiAmis': 'admis', 'grantPsychTrait.durationHours': 'admis', 'grantPsychTrait.durationWeeks': 'admis' }).flow.optional(),
+  /** Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge (VDM 10 l.327-330) ; l'op
+   *  différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`) ; la zone est celle du sort (`refuserLaZoneHorsDuSort`). */
+  effects: mecaniqueDe({ 'grantPsychTrait.envers': 'admis', 'grantPsychTrait.resistanceSiAmis': 'admis', 'grantPsychTrait.durationHours': 'admis', 'grantPsychTrait.durationWeeks': 'admis', opsDifferees: 'admis', zones: 'admis' }).flow
+    .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLaZoneHorsDuSort(v, ctx); }).optional(),
 };
 
 /**

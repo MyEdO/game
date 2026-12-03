@@ -14,6 +14,7 @@ import {
   CADRE,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
+  EMPRISE_ENTIERE,
   testSkillLabel,
   DESSINS_DES_PARTS,
   findSpellById,
@@ -58,6 +59,14 @@ import {
   gestesDeLObjet,
   libelleDuDepot,
   porteurParId,
+  membreParId,
+  placeDuHeros,
+  buildAdvancementView,
+  niveauSuivant,
+  offresDeCarac,
+  offresDeCompetence,
+  offresDeTalent,
+  refKey,
   locationLabel,
   refLabel,
   TITRE_DE_LA_NUIT,
@@ -74,7 +83,9 @@ import {
   type IconId,
   type IdDeCouche,
   type LieuDuPlan,
+  type LieuMisEnPage,
   type PlanDeLaCarte,
+  type PlanMisEnPage,
   type FicheDuPorteur,
   type GesteAChoix,
   type GesteDuNoyau,
@@ -96,7 +107,7 @@ import {
 } from '../noyau/index';
 import { elision, estUneCle, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { ordreEnVue, type Projection } from './projection';
+import { etiquetteAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
 import { libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
@@ -105,6 +116,7 @@ import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
+  bouton,
   elementsDesGestes,
   ligne,
   resume,
@@ -128,6 +140,7 @@ import {
   type Touche,
   TOUCHES_RAPIDES,
 } from './elements';
+import { zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
 /**
  * @contrat Vue
@@ -135,7 +148,9 @@ import {
  *
  * Une zone vide n'a rien à montrer : hors combat, les zones `combat.*` ; en combat, `exploration.gestes` ; sans
  * fenêtre, les zones `fenetre.*` ; sans conversation, ou sous une fenêtre, les zones `dialogue.*` ; sans fiche, les
- * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`.
+ * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`. Le Compendium que
+ * l'hôte tient en panneau (`PanneauDeLHote`) ajoute ses zones (`ZonesDuCompendium`, sans atelier :
+ * `zonesDeConsultation`) et `compendium.gestes` ; sans lui, elles sont absentes.
  *
  * Chaque élément porte son `type` (sa forme de donnée, jamais une fenêtre), son `id`, stable dans sa zone, son `ton`
  * quand il dit un texte (`neutre`, `reussite`, `echec`, `alerte` : une variation du thème de l'hôte) et ses textes,
@@ -158,7 +173,7 @@ import {
  * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
  * le porte aussi.
  */
-export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
+export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDuCompendium> {
   /** le titre de la fenêtre qui tient la main. */
   'fenetre.titre': Ligne[];
   /** l'étape de séquence quand elle n'est pas le titre, et le nom de qui tient la main quand aucun jet du corps ne
@@ -286,7 +301,10 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
    * description au détail ; Possessions, chaque possession en bouton qui la nomme, son nombre quand il y en a
    * plusieurs, les équipées d'abord (une arme : tenue dans le set actif) ; il la choisit, `{ fiche }` portant son
    * `objet`, la choisie pressée la laisse ; puis une puce par nature de ses mentions (`mention/<nature>`), la nature
-   * au libellé, ses mentions et leur nombre en valeur.
+   * au libellé, ses mentions et leur nombre en valeur ; Progression, d'un membre du groupe : ses PX en puce, puis
+   * chaque groupe d'offres de sa vue d'avancement sous son titre en ligne (`groupe/<groupe>`), Caractéristiques,
+   * Compétences, Talents, Niveau suivant, chaque offre en entité : ses points, son coût, puis le bouton qui joue son
+   * achat, refusé avec sa raison.
    */
   'fiche.sections': Entite[];
   /** le livre et la page du profil dont le combattant est l'instance, en puce qui ouvre le Compendium sur ce livre
@@ -302,6 +320,9 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
    * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter.
    */
   'fiche.objet': Entite[];
+  /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
+   *  ouvert. */
+  'compendium.gestes'?: Bouton[];
 }
 
 type Combat = NonNullable<Projection['combat']>;
@@ -525,43 +546,54 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
 }
 
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes avec ses jours de
- *  route, fermé avec sa raison. Le même élément part du lieu (`ecranDuLieu`) et de la carte (`trajetsDeLaCarte`). */
+ *  route, fermé avec sa raison (`trajetEnEntite`). */
 const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
   valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), m.geste, m.refus)),
 });
 
 /** Le lieu `l` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui : sa position,
- *  son symbole, et le rang du cartouche de son nom quand il porte un nom. */
-const pointDuLieu = (l: LieuDuPlan, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
+ *  son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, son nom posé au premier niveau
+ *  (`etiquetteAuNiveau`) et ses lignes quand il porte un nom, aucun sinon. */
+const pointDuLieu = (l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
   type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
   ...(l.symbole && { symbole: l.symbole }),
   ...(l.bandeau && nom && { bandeau: l.bandeau }),
+  ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null, lignes: nom ? l.lignes : [] }),
 });
 
-/** La largeur sur la hauteur du cadre d'un plan de la carte du monde (`CADRE`). */
-const RAPPORT_DE_LA_CARTE = CADRE.w / CADRE.h;
+/** Le cadre d'un plan de la carte du monde (`CADRE`), ce qu'il en montre, la typographie de ses noms et la boîte où
+ *  il se montre : ceux que le noyau met en page (`PlanMisEnPage`), sinon le cadre entier, chaque nom sous son point,
+ *  sans boîte. */
+const miseEnPageDeLaCarte = (plan: PlanDeLaCarte | PlanMisEnPage): Pick<Plan, 'cadre' | 'emprise' | 'noms' | 'ecran'> => ('emprise' in plan
+  ? { cadre: plan.cadre, emprise: plan.emprise, noms: { corps: plan.corps, interligne: plan.interligne, halo: plan.halo }, ecran: plan.ecran }
+  : { cadre: { w: CADRE.w, h: CADRE.h }, emprise: EMPRISE_ENTIERE, noms: null, ecran: null });
 
 /** Le plan de la carte en élément : chaque lieu à sa place (`pointDuLieu`), celui du groupe en `alerte`, chaque route
- *  qui part d'ici en `reussite`, et son décor ; sous chaque lieu, `sous`. */
-export const planDeLaCarte = (id: string, plan: PlanDeLaCarte, sous: (l: LieuDuPlan) => Element[]): Plan => ({
+ *  qui part d'ici en `reussite`, et son décor, à sa mise en page (`miseEnPageDeLaCarte`). */
+export const planDeLaCarte = (id: string, plan: PlanDeLaCarte | PlanMisEnPage): Plan => ({
   type: 'plan', id,
-  points: plan.lieux.map((l) => pointDuLieu(l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', sous(l))),
+  points: plan.lieux.map((l) => pointDuLieu(l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', [])),
   traits: plan.routes.map((r) => ({ id: r.route, de: r.de, vers: r.vers, ton: r.depuisIci ? 'reussite' : 'neutre' })),
-  rapport: RAPPORT_DE_LA_CARTE,
+  ...miseEnPageDeLaCarte(plan),
   symbole: plan.symbole,
   decor: plan.decor,
   esquisse: null,
   surligne: null,
 });
 
-/** La carte du monde ouverte (`Projection.carte`) : son plan (`planDeLaCarte`), sous chaque lieu le départ de chaque trajet
- *  qui y mène (`departDuTrajet`) ; puis la reprise d'un voyage interrompu. */
+/** Un trajet qui part d'ici en entité `trajet/<route>` : sa destination et son départ (`departDuTrajet`). Le même
+ *  élément part du lieu (`ecranDuLieu`) et de la carte (`trajetsDeLaCarte`). */
+const trajetEnEntite = (tr: TrajetEnVue): Entite => ({ type: 'entite', id: `trajet/${tr.route}`, ton: 'neutre', nom: tr.vers, elements: [departDuTrajet(tr)] });
+
+/** La carte du monde ouverte (`Projection.carte`) : son plan (`planDeLaCarte`), hors de lui chaque trajet qui part
+ *  d'ici (`trajetEnEntite`) ; puis la reprise d'un voyage interrompu. */
 function trajetsDeLaCarte(p: Projection): Element[] {
   const c = p.carte;
   if (!c) return [];
   return [
-    planDeLaCarte('carte/plan', c.plan, (l) => l.trajets.map(departDuTrajet)),
+    planDeLaCarte('carte/plan', c.plan),
+    ...c.trajets.map(trajetEnEntite),
     ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre, null)] : []),
   ];
 }
@@ -578,7 +610,7 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
   return [
     ligne('lieu/date', jourImperial(p.temps.date)),
     ...(l.prose ? [ligne('lieu/description', l.prose)] : []),
-    planDeLaCarte('lieu/plan', l.plan, () => []),
+    planDeLaCarte('lieu/plan', l.plan),
     boutonDeGeste('lieu/carte', l.carte.libelle, l.carte.geste, l.carte.refus),
     ...(l.services.length || l.pointsDInteret.length ? [ligne('lieu/services', t('ecran.lieu.services'))] : []),
     ...l.services.map((svc): Entite => ({
@@ -594,7 +626,7 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
       type: 'entite', id: `poi/${id}`, ton: 'neutre', nom, elements: [boutonDeGeste(g.id, g.libelle, g.geste, g.refus)],
     })),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
-    ...l.trajets.map((tr): Entite => ({ type: 'entite', id: `trajet/${tr.route}`, ton: 'neutre', nom: tr.vers, elements: [departDuTrajet(tr)] })),
+    ...l.trajets.map(trajetEnEntite),
   ];
 }
 
@@ -904,11 +936,11 @@ function friseDuVoyage(v: Voyage): Plan {
   const nuit: Icone = { type: 'icone', id: 'nuit', icone: 'voyage/nuit-passee' };
   const faits = [point('depart', v.de, 0, 'neutre'), ...v.journees.map((j, i) => point(`nuit/${i}`, '', j.jusqua, 'neutre', [nuit])), point('ici', '', v.fait, 'reussite')];
   const points = [...faits, point('arrivee', v.vers, v.km, 'neutre')];
-  return { type: 'plan', id: 'voyage/frise', rapport: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
+  return { type: 'plan', id: 'voyage/frise', cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
 }
 
-/** La carte du trajet, en plan : chaque lieu que la carte montre, nommé s'il est le départ ou l'arrivée du trajet,
- *  l'arrivée en `reussite`, chaque route
+/** La carte du trajet, en plan mis en page sur ses deux bouts : chaque lieu que la carte montre, nommé s'il est le
+ *  départ ou l'arrivée du trajet, l'arrivée en `reussite`, chaque route
  *  en `neutre` ; quand elle montre les deux bouts du trajet, là où est le groupe sur sa route (`ici`, en `alerte`) et
  *  la part faite de cette route en `alerte` ; le décor de la carte. */
 function carteDuVoyage(v: Voyage): Plan {
@@ -918,12 +950,12 @@ function carteDuVoyage(v: Voyage): Plan {
   const nom = (id: string) => (id === v.depart ? v.de : id === v.arrivee ? v.vers : '');
   const lieux = v.carte.lieux.map((l) => pointDuLieu(l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
   const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, ton: 'neutre' as const }));
-  if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, rapport: RAPPORT_DE_LA_CARTE, symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
+  if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, ...miseEnPageDeLaCarte(v.carte), symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
   return {
     type: 'plan', id: 'voyage/carte',
     points: [...lieux, { type: 'point', id: 'ici', nom: '', x: de.x + (vers.x - de.x) * part, y: de.y + (vers.y - de.y) * part, ton: 'alerte', elements: [] }],
     traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', ton: 'alerte' }],
-    rapport: RAPPORT_DE_LA_CARTE,
+    ...miseEnPageDeLaCarte(v.carte),
     symbole: v.carte.symbole,
     decor: v.carte.decor,
     esquisse: null,
@@ -1418,6 +1450,7 @@ const SECTIONS_DU_STATBLOC = {
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
+  progression: 'ecran.statbloc.progression',
 } as const;
 
 /** Une entrée nommée du profil en puce (`terme`), le premier paragraphe de sa description au détail. */
@@ -1429,8 +1462,9 @@ const entrees = (id: string, liste: readonly EntreeDeLaFiche[]): Puce[] => liste
  *  porte ; ses Traits et ses Mutations ; ses Compétences, la valeur de leur Test, leur Caractéristique et leurs
  *  Augmentations au détail, par nom ; ses Talents et leur niveau ; ses sorts ; ses prières ; chacune de ses
  *  possessions en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`) ; la choisie, pressée,
- *  se laisse ; puis ses mentions, une puce par nature. Le premier paragraphe d'une description au détail. */
-function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
+ *  se laisse ; puis ses mentions, une puce par nature ; la progression d'un membre du groupe (`progressionDeLaFiche`).
+ *  Le premier paragraphe d'une description au détail. */
+function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   return {
     attaques: f.armes.map((a, i) => ({
@@ -1465,7 +1499,42 @@ function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<key
         }),
       ...f.mentions.map((m) => puce(`mention/${m.nature}`, m.titre, m.mentions.map((x) => (x.nombre > 1 ? t('ecran.fiche.possession', { libelle: x.libelle, nombre: x.nombre }) : x.libelle)).join(', '))),
     ],
+    progression: progressionDeLaFiche(etat, f.id),
   };
+}
+
+/** Une offre de la vue d'avancement en entité de nom `nom` : ses points en puce quand elle en a (`points`, `null` :
+ *  aucun), son coût en PX, puis le bouton `libelle` qui joue son geste, refusé avec sa raison. */
+const entiteDOffre = (id: string, nom: string, points: { cle: 'augmentations' | 'pris'; valeur: number } | null, cout: number | null, o: GesteFermable, libelle: string): Entite => ({
+  type: 'entite', id, ton: 'neutre', nom, elements: [
+    ...(points ? [puce('points', t(`ecran.progression.${points.cle}`), String(points.valeur))] : []),
+    puce('cout', t('ecran.progression.cout'), cout === null ? null : t('ecran.px', { px: cout })),
+    boutonDeGeste('acheter', libelle, o.geste, o.refus),
+  ],
+});
+
+/** La progression du héros `id` de la compagnie (`placeDuHeros`), lu en jeu (`membreParId`), vide pour un autre
+ *  porteur : ses PX, puis les offres de
+ *  sa vue d'avancement (`buildAdvancementView`), chaque groupe sous son titre : ses Caractéristiques
+ *  (`offresDeCarac`), ses Compétences (`offresDeCompetence`) et ses Talents (`offresDeTalent`) de carrière, chacun en
+ *  entité qui l'achète (`entiteDOffre`), et le niveau suivant de sa carrière (`niveauSuivant`), qui y passe. */
+function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
+  const heros = placeDuHeros(etat, id) && membreParId(etat, id);
+  if (!heros) return [];
+  const vue = buildAdvancementView(etat, heros);
+  const acheter = t('ecran.progression.acheter');
+  const groupe = (cle: string, titre: string, offres: Entite[]): Element[] => (offres.length ? [ligne(`groupe/${cle}`, titre), ...offres] : []);
+  const suivant = niveauSuivant(vue);
+  return [
+    puce('experience', t('ecran.experience'), String(vue.xp)),
+    ...groupe('caracteristiques', t('ecran.progression.caracteristiques'), offresDeCarac(vue).map((o) =>
+      entiteDOffre(`carac/${o.id}`, o.label, { cle: 'augmentations', valeur: o.points }, o.cout, o, acheter))),
+    ...groupe('competences', t('ecran.statbloc.competences'), offresDeCompetence(vue).map((o) =>
+      entiteDOffre(`competence/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'augmentations', valeur: o.points }, o.cout, o, acheter))),
+    ...groupe('talents', t('ecran.statbloc.talents'), offresDeTalent(vue).map((o) =>
+      entiteDOffre(`talent/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'pris', valeur: o.possede }, o.cout, o, acheter))),
+    ...groupe('niveau', t('ecran.progression.niveau'), suivant ? [entiteDOffre('niveau', suivant.label, null, suivant.cost, suivant, t('ecran.progression.passer'))] : []),
+  ];
 }
 
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
@@ -1539,7 +1608,7 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
 function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLEcran, 'fiche.porteur' | 'fiche.gestes' | 'fiche.profil' | 'fiche.sections' | 'fiche.source' | 'fiche.objet'> {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
   if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
-  const sections = sectionsDeLaFiche(f, ouverte);
+  const sections = sectionsDeLaFiche(etat, f, ouverte);
   return {
     'fiche.porteur': [porteurDeLaFiche(etat, f)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
@@ -1552,7 +1621,7 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
 }
 
 /** Les zones de l'écran de la partie `etat`, de sa projection `p`, de la fenêtre qui tient la main `fenetre`, du
- *  panneau que l'hôte tient ouvert `panneau` : la fiche ou la création (`zonesDeLaCreation`), du roster `roster` que
+ *  panneau que l'hôte tient ouvert `panneau` : la fiche, la création (`zonesDeLaCreation`) ou le Compendium, du roster `roster` que
  *  l'hôte montre au groupe à composer et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
  *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
 export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
@@ -1599,6 +1668,10 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
+    ...(panneau && 'compendium' in panneau ? {
+      ...zonesDeConsultation(panneau.compendium.session),
+      'compendium.gestes': [bouton('fermer', t('ecran.compendium.fermer'), { compendium: null })],
+    } : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };
 }
