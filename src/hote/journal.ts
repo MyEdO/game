@@ -6,7 +6,7 @@ import {
   CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  type CritiqueDuCombattant, type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -40,6 +40,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'incantation': return texteDeLIncantation(e);
     case 'focalisation': return texteDeLaFocalisation(e);
     case 'fiasco': return texteDuTirage(e.tirage);
+    case 'critique': return texteDuCritique(e.critique);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -254,6 +255,15 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
 const texteDuTirage = (f: TirageDeFiasco): string =>
   t('fiasco.tirage', { gravite: t(LIBELLE_DE_GRAVITE[f.gravite]), jet: f.jet, rangee: refLabel(f.rangee.category, { id: f.rangee.id }) });
 
+/** La phrase ponctuée une fois : un point, sauf si elle finit déjà sur une ponctuation forte. */
+const ponctuee = (phrase: string): string => (/[!?…]$/.test(phrase) ? phrase : `${phrase}.`);
+
+/** La ligne d'une Blessure critique : sa Localisation, sa rangée, sa létalité. LDB 18 l.53 ; AA 07 l.32 */
+function texteDuCritique(c: CritiqueDuCombattant): string {
+  const phrase = t('critique.ligne', { lieu: locationLabel(c.localisation, c.forme), rangee: refLabel(c.rangee.category, { id: c.rangee.id }) });
+  return ponctuee(c.mortelle ? t('critique.mortelle', { phrase }) : phrase);
+}
+
 /** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
@@ -275,10 +285,9 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   const damage = chiffres.degats * (touche.siege ?? 1);
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
   const phrase = sansPrise || transferee ? localisee : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - chiffres.blessures, mitigation: libelleDeMitigation(touche), blessures: chiffres.blessures });
-  const marquee = chiffres.critique ? t('touche.critique', { phrase }) : phrase;
-  const ponctuee = /[!?…]$/.test(marquee) ? marquee : `${marquee}.`;
+  const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.159
-  return sansPrise === 'empoignade' ? `${ponctuee} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : ponctuee;
+  return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;
 }
 
 /** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.106, l.116 ; LDB 43 l.107 ; LDB 47 l.277 */
@@ -319,12 +328,12 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 }
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
- *  pour un dé et pour un tirage. */
+ *  pour un dé, pour un tirage et pour une Blessure critique. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': return 'neutre';
   }
 }
 
