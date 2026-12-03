@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,11 +52,16 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.188 */
   it.each([
-    { malaisePoseLEtat: false, etats: [], avantage: 3 },
-    { malaisePoseLEtat: true, etats: [{ id: 'extenue', value: 1 }], avantage: 0 },
-  ])('le soin du repos réconcilie le Malaise sous le catalogue reçu ($malaisePoseLEtat)', ({ malaisePoseLEtat, etats, avantage }) => {
+    { malaisePoseLEtat: false, avantageDeGroupe: false, etats: [], avantage: 3 },
+    { malaisePoseLEtat: true, avantageDeGroupe: false, etats: [{ id: 'extenue', value: 1 }], avantage: 0 },
+    { malaisePoseLEtat: true, avantageDeGroupe: true, etats: [{ id: 'extenue', value: 1 }], avantage: 3 },
+  ])('réconcilie le Malaise ($malaisePoseLEtat) avec Avantage de groupe ($avantageDeGroupe)', ({
+    malaisePoseLEtat, avantageDeGroupe, etats, avantage,
+  }) => {
     const fatigue = idDeFixtureSousCatalogue('etat', 'extenue', undefined, catalogueDeTest({}));
     const catalogue = catalogueDeTest({
+      'reglesOptionnelles.json': REGLES_DES_FLUX.filter(({ id }) => id === 'combat-aa-avantage-groupe'),
+      regles: { 'combat-aa-avantage-groupe': avantageDeGroupe },
       'etats.json': [{
         type: 'etats', id: fatigue, label: 'Exténué', marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 },
       }],

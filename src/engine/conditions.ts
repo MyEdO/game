@@ -239,7 +239,7 @@ export function poserEtatAAuteur(
 
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  if (!groupAdvantage(cat)) c.advantage = 0; // LDB 16 l.7
+  if (c.advantage !== 0 && !groupAdvantage(cat)) c.advantage = 0; // LDB 16 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
@@ -1321,7 +1321,7 @@ export function loseWounds(c: Combatant, amount: number, auteur: string | null, 
   const perdues = Math.min(amount, c.wounds.current);
   basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat);
   const avantage = c.advantage ?? 0;
-  if (!groupAdvantage(cat)) {
+  if (avantage !== 0 && !groupAdvantage(cat)) {
     c.advantage = 0; // LDB 14 l.219
     if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }

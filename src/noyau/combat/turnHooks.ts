@@ -6,7 +6,7 @@
 import { nomDe } from '../../engine/nom';
 import { rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
 import { battleRng } from '../battleRng';
-import { ev } from '../combatLog';
+import { ev, evDEtat } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat, stacks,
 } from '../../engine/conditions';
@@ -82,15 +82,16 @@ export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): b
   }
   const cible = testValue(c, RESISTANCE, undefined, catalogue);
   const resultat = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-  battle.log.push(ev('etat', appliquerLeTestDePerteDeSang(c, resultat.success, catalogue), c.id));
+  const texte = appliquerLeTestDePerteDeSang(c, resultat.success, catalogue);
+  battle.log.push(resultat.success ? ev('detail', ligneDeTexte(texte), c.id) : evDEtat(COND.inconscient, texte, c.id));
   return false;
 }
 
 /** AA 07 l.5 */
-function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, catalogue: Catalogue): EntreeDuJournal {
-  if (success) return ligneDeTexte(t('cond.aaBleedHold', { name: nomDe(c) }));
+function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, catalogue: Catalogue): string {
+  if (success) return t('cond.aaBleedHold', { name: nomDe(c) });
   poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue);
-  return ligneDeTexte(t('cond.hemorragieInconscient', { name: nomDe(c) }));
+  return t('cond.hemorragieInconscient', { name: nomDe(c) });
 }
 
 // ============================================================================================
@@ -149,7 +150,7 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const ligne = appliquerLeTestDePerteDeSang(hero, step.result.success, get().catalogue);
       set(touchActors(get()));
-      return { applique: [ligne] };
+      return { applique: [ligneDeTexte(ligne)] };
     },
     // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
     testDAgir: (_get, _set, step, hero) => {

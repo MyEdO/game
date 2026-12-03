@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import type { UpkeepDeferTest } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, tickDisease } from './disease';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 
@@ -17,6 +17,7 @@ const sonne = { id: idDeFixtureSousCatalogue('etat', 'sonne', undefined, VIDE) }
 const vers = idDeFixtureSousCatalogue('symptome', 'vers-du-reik', undefined, VIDE);
 
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX.filter(({ id }) => id === 'combat-aa-avantage-groupe'),
   'etats.json': [
     { type: 'etats', id: inconscient.id, label: 'Inconscient', nonCumulable: true, marqueCouleur: '#6a6a90', source: ldb },
     { type: 'etats', id: sonne.id, label: 'Sonné', marqueCouleur: '#6a6a90', source: ldb },
