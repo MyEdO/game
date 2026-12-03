@@ -2,14 +2,16 @@ import type { Combatant, Weapon } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { Scene } from '../monde/scene';
 import { isOutOfAction } from '../../engine/conditions';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isEngagedWith } from '../../engine/engagement';
 import { outnumberMod, type ModLine } from '../../engine/combat';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
 import { isInanimate } from '../../engine/structures';
 import { distanceDeContact } from '../monde/footprint';
 
-function compteDansLeCombat(c: Combatant): boolean {
-  return !isOutOfAction(c) && !isInanimate(c);
+function compteDansLeCombat(c: Combatant, cat: Catalogue): boolean {
+  return !isOutOfAction(c, cat) && !isInanimate(c);
 }
 
 interface UniteDeCombat {
@@ -18,13 +20,13 @@ interface UniteDeCombat {
 }
 
 /** Arbitrage #4202 ; LDB 14 l.181-182. */
-function unitesDuSurnombre(combattants: readonly Combatant[], ...acteursDuDuel: Combatant[]) {
+function unitesDuSurnombre(combattants: readonly Combatant[], cat: Catalogue, ...acteursDuDuel: Combatant[]) {
   const parId = new Map(combattants.map((c) => [c.id, c]));
   for (const c of acteursDuDuel) parId.set(c.id, c);
   const parRepresentant = new Map<string, UniteDeCombat>();
   const parMembre = new Map<string, UniteDeCombat>();
   for (const c of parId.values()) {
-    if (!compteDansLeCombat(c)) continue;
+    if (!compteDansLeCombat(c, cat)) continue;
     const cavalier = c.riderId ? parId.get(c.riderId) : undefined;
     const representant = cavalier ?? c;
     const unite = parRepresentant.get(representant.id) ?? { representant, membres: [] };
@@ -46,7 +48,7 @@ interface Surnombre {
 }
 
 /** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; arbitrage #4202. */
-function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat): Surnombre | null {
+function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat, cat: Catalogue): Surnombre | null {
   if (attaquant.representant.kind === cible.representant.kind) return null;
 
   // L'attaque crée le lien de la paire évaluée ; les renforts se lisent par leurs liens déjà posés.
@@ -60,54 +62,54 @@ function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCom
   if (attaquants < 2 * defenseurs.length) return null;
 
   const effectifDefense = defenseurs.reduce((effectif, { representant }) =>
-    effectif + 1 + (compteDansLeCombat(representant) ? outnumberCountBonus(representant) : 0), 0);
+    effectif + 1 + (compteDansLeCombat(representant, cat) ? outnumberCountBonus(representant, cat) : 0), 0);
   const mod = outnumberMod(Math.floor(attaquants / effectifDefense));
   return mod ? { attaquants, defenseurs: effectifDefense, mod } : null;
 }
 
 /** Surnombre de l'attaque résolue ou envisagée. LDB 13 l.171 ; LDB 14 l.110 */
-export function surnombreDeLAttaque(combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant): ModLine | null {
-  const { unites, parMembre } = unitesDuSurnombre(combattants, attaquant, cible);
+export function surnombreDeLAttaque(combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+  const { unites, parMembre } = unitesDuSurnombre(combattants, cat, attaquant, cible);
   const offensive = parMembre.get(attaquant.id);
   const defensive = parMembre.get(cible.id);
-  return offensive && defensive ? surnombreDuDuel(unites, offensive, defensive)?.mod ?? null : null;
+  return offensive && defensive ? surnombreDuDuel(unites, offensive, defensive, cat)?.mod ?? null : null;
 }
 
 /** Surnombre subi dans un Engagement existant. LDB 14 l.110 */
-export function surnombreSubi(combattants: readonly Combatant[], cible: Combatant): Surnombre | null {
-  const { unites, parMembre } = unitesDuSurnombre(combattants, cible);
+export function surnombreSubi(combattants: readonly Combatant[], cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Surnombre | null {
+  const { unites, parMembre } = unitesDuSurnombre(combattants, cat, cible);
   const defensive = parMembre.get(cible.id);
   if (!defensive) return null;
   let surnombre: Surnombre | null = null;
   for (const adversaire of unites) {
     if (!unitesEngagees(defensive, adversaire)) continue;
-    const courant = surnombreDuDuel(unites, adversaire, defensive);
+    const courant = surnombreDuDuel(unites, adversaire, defensive, cat);
     if (courant && (!surnombre || courant.attaquants > surnombre.attaquants)) surnombre = courant;
   }
   return surnombre;
 }
 
 /** Les combattants posés et au contact de la cible. ZI 13 l.193 ; arbitrage #4202. */
-export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind']): Combatant[] {
-  return combattants.filter((c) => c.kind === kind && !c.riderId && compteDansLeCombat(c) && c.pos && distanceDeContact(scene, c, cible) <= 1);
+export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind'], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return combattants.filter((c) => c.kind === kind && !c.riderId && compteDansLeCombat(c, cat) && c.pos && distanceDeContact(scene, c, cible, cat) <= 1);
 }
 
 /** Les alliés (même `kind`) posés au contact de `c`, lui exclu. */
-export function alliesAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], c: Combatant): Combatant[] {
-  return auContactParmi(scene, combattants, c, c.kind).filter((a) => a.id !== c.id);
+export function alliesAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return auContactParmi(scene, combattants, c, c.kind, cat).filter((a) => a.id !== c.id);
 }
 
 /** Le décompte d'`auContactParmi`. */
-export function effectifAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind']): number {
-  return auContactParmi(scene, combattants, cible, kind).length;
+export function effectifAuContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind'], cat: Catalogue = catalogueDuProcessus()): number {
+  return auContactParmi(scene, combattants, cible, kind, cat).length;
 }
 
 /** Le bouclier du binôme de `c` (ZI 13 l.193) : celui que tient un allié au contact (`auContactParmi`) quand `c` tient
  *  une arme dont c'est le `bouclierDEquipe`, ou celui que `c` tient au contact d'un allié qui tient une telle arme.
  *  `undefined` hors binôme. */
-export function bouclierDuBinome(scene: Scene | null, combattants: readonly Combatant[], c: Combatant): Weapon | undefined {
-  if (isOutOfAction(c) || isInanimate(c) || !c.pos) return undefined;
-  const allies = alliesAuContactParmi(scene, combattants, c);
+export function bouclierDuBinome(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  if (!compteDansLeCombat(c, cat) || !c.pos) return undefined;
+  const allies = alliesAuContactParmi(scene, combattants, c, cat);
   for (const arme of c.weapons) {
     const id = arme.bouclierDEquipe?.id;
     const tenu = id && allies.flatMap((a) => a.weapons).find((w) => w.trappingId === id);
@@ -118,6 +120,6 @@ export function bouclierDuBinome(scene: Scene | null, combattants: readonly Comb
 
 /** `bouclierDuBinome` parmi les combattants de la bataille en cours : le paramètre des défenses (`protectriceAP`,
  *  `rangedDefenseModes`) et des refus de Course et de Fuite. */
-export function bouclierDuBinomeEnJeu(s: Pick<Jeu, 'scene' | 'battle'>, c: Combatant): Weapon | undefined {
-  return s.battle ? bouclierDuBinome(s.scene, s.battle.combatants, c) : undefined;
+export function bouclierDuBinomeEnJeu(s: Pick<Jeu, 'scene' | 'battle'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  return s.battle ? bouclierDuBinome(s.scene, s.battle.combatants, c, cat) : undefined;
 }
