@@ -7,7 +7,7 @@ export type EntreeDeCompte = { readonly occurrences: number } & Readonly<Record<
 
 /** Un volet SOUS LA PORTE des comptes : son porteur quand un stock le porte, son nom, l'identité d'un site, la cible qui
  *  solde sa naissance ou sa hausse, son compte, les sites nés qu'il apparie à un disparu (`renommages`, rendus par leur
- *  `site`), et, pour un PLANCHER, ce qu'il tient (`tient`) et son juge (`cede`), qui remplace la règle de naissance et
+ *  `site`), les sites qu'il ADMET hors stock (`admis`), et, pour un PLANCHER, ce qu'il tient (`tient`) et son juge (`cede`), qui remplace la règle de naissance et
  *  de hausse. */
 export type VoletSousLaPorte = {
   readonly porteur?: string;
@@ -16,6 +16,7 @@ export type VoletSousLaPorte = {
   readonly cible: (cle: string, e: EntreeDeCompte) => string;
   readonly nombre: (e: EntreeDeCompte) => number;
   readonly renommages?: (base: readonly EntreeDeCompte[], tete: readonly EntreeDeCompte[]) => ReadonlySet<string>;
+  readonly admis?: (e: EntreeDeCompte) => boolean;
   readonly plancher?: {
     readonly tient: (e: EntreeDeCompte) => boolean;
     readonly cede: (base: readonly EntreeDeCompte[], tete: readonly EntreeDeCompte[]) => string[];
@@ -39,6 +40,7 @@ export function renommagesDeStructure(base: readonly EntreeDeStructure[], tete: 
 export const STRUCTURES_LOCALES: Omit<VoletSousLaPorte, 'cible'> & {
   readonly cible: (cle: string, e: unknown) => string;
   readonly renommages: NonNullable<VoletSousLaPorte['renommages']>;
+  readonly admis: (e: { readonly classe?: unknown }) => boolean;
 };
 export const SOUS_LA_PORTE: readonly VoletSousLaPorte[];
 export const HISTOIRE_DE_COMPTE: RegExp;

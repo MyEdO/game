@@ -123,7 +123,8 @@ export function renommagesDeStructure(base, tete) {
 }
 
 /** Le volet des STRUCTURES LOCALES (#3012) : un site par nœud de schéma, sans compte, mesuré par `sitesDeStructure`
- *  (`structuresLocales.mts`) ; un site né que `renommages` apparie à un disparu n'est pas une naissance. */
+ *  (`structuresLocales.mts`) ; un site né que `renommages` apparie à un disparu n'est pas une naissance ; un site de
+ *  classe `A`, structure du domaine (#5630), est admis hors stock. */
 export const STRUCTURES_LOCALES = Object.freeze({
   porteur: PORTEURS.STRUCTURES_LOCALES,
   nom: 'STRUCTURES_LOCALES',
@@ -133,6 +134,7 @@ export const STRUCTURES_LOCALES = Object.freeze({
     ? 'Typer le nœud : un `z.unknown()`, `z.any()` ou `z.custom()` ne valide rien.'
     : 'Composer un nœud PARTAGÉ de la grammaire (src/data/schemas/grammaire/) au lieu d’une structure locale au def.'),
   renommages: renommagesDeStructure,
+  admis: (e) => e.classe === 'A',
 })
 
 /** Volets jugés par `jugerLesComptes` dans `scripts/guards/lib/corpusDesComptes.mts`. */

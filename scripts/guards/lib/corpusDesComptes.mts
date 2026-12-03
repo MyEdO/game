@@ -101,22 +101,29 @@ const comptesDeLaRacine = (root: string): Comptes =>
 /**
  * Le REFUS de la plage `base` → `tete`, une ligne par site, sur chaque volet de `SOUS_LA_PORTE` (`occurrencesStock.mjs`) :
  * le juge propre d'un PLANCHER (`plancher.cede`), sinon un site NEUF ou un site dont le compte MONTE (`ecartsDeStock`, la tête
- * comme observé, la base comme stock). Un site né que le volet apparie à un disparu (`renommages`) n'est pas neuf. PURE.
+ * comme observé, la base comme stock). Un site né que le volet apparie à un disparu (`renommages`) n'est pas neuf. Un site
+ * que le volet ADMET (`admis`) sort du compte, à la base comme à la tête, et se refuse quand son site est au stock à la
+ * base : une marque ne solde aucune dette. PURE.
  */
 export function refusDesComptes(base: Comptes, tete: Comptes): string[] {
   return SOUS_LA_PORTE.flatMap((c) => {
     const [avant, apres] = [base.get(c.nom) ?? [], tete.get(c.nom) ?? []];
     if (c.plancher) return c.plancher.cede(avant, apres).map((l) => `${c.nom} : ${l}`);
-    const renommes = c.renommages?.(avant, apres) ?? new Set<string>();
+    const admis = c.admis ?? (() => false);
+    const [stock, observe] = [avant.filter((e) => !admis(e)), apres.filter((e) => !admis(e))];
+    const dette = new Set(stock.map(c.site));
+    const blanchis = apres.filter((e) => admis(e) && dette.has(c.site(e)))
+      .map((e) => `${c.nom} : ${c.site(e)} — au stock à la base, admis à la tête : une marque ne solde aucune dette.`);
+    const renommes = c.renommages?.(stock, observe) ?? new Set<string>();
     const { neuves, accrues } = ecartsDeStock({
-      observe: apres.filter((e) => !renommes.has(c.site(e))),
-      stock: avant,
+      observe: observe.filter((e) => !renommes.has(c.site(e))),
+      stock,
       cle: c.site,
       nombre: c.nombre,
       cible: c.cible,
       remede: { neuve: remedeDeNaissance(c.cible) },
     });
-    return [...neuves, ...accrues].map((l) => `${c.nom} : ${l}`);
+    return [...blanchis, ...[...neuves, ...accrues].map((l) => `${c.nom} : ${l}`)];
   });
 }
 
