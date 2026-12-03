@@ -1,0 +1,106 @@
+/**
+ * LE PILOTE DES COMPAGNIES DE L'IA (MyEdO/game#5214, design v3 D4) : le temps qui passe hors combat fait jouer à chaque
+ * compagnie pilotée un tour par période échue (`jouerLesToursDesCompagnies`), sa récompense reçue par ses membres, puis sa
+ * recrue suivante engagée par budget et plan et le plan suivi par chacun ; un tour que le combat ou l'étal ouvert empêche
+ * attend l'entretien suivant, et la date du dernier tour garde le reste d'une période partielle.
+ *
+ * Plans de carrière et profil DÉCLARÉS par la suite.
+ */
+import { describe, expect, it } from 'vitest';
+import { ouvrirLeBanc } from './banc.testkit';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { ECHOPPE, ouvrirLeBancDuPlan } from './delegationDuPlan.testkit';
+import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
+import type { Combatant } from '../engine/types';
+import type { Jeu } from './etat';
+import type { Id } from '../data/schemas/grammaire/ref';
+
+const PERIODE = 60;
+/** La récompense d'une période : une bonne séance. LDB 51 l.234 */
+const RECOMPENSE = 100;
+const PLAN_A = 'plan-pilote-a';
+const PLAN_B = 'plan-pilote-b';
+const CATALOGUE = catalogueAvec({
+  'plans-de-carriere.json': ([[PLAN_A, 'soldat'], [PLAN_B, 'chasseur']] as const).map(([id, carriere]) => ({
+    id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id: carriere },
+    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
+  })),
+} as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+
+const recrue = (carriere: string, plan: string): RecrueDuProfil => ({
+  carriere: carriere as Id<'career'>, espece: 'humains-reiklander', plan: plan as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
+});
+const PROFIL: ProfilDeCompagnie = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
+
+/** Le banc sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du banc. */
+function ouvrir() {
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+  const g = banc.getState;
+  g().creerLaCompagnie('Bande', 'pillards');
+  const id = g().compagnies[g().compagnies.length - 1].id;
+  return {
+    banc, g, t0: g().gameTime,
+    membres: (): Combatant[] => effectifDeLaCompagnie(g(), id),
+    dernierTour: () => compagnieParId(g(), id)?.pilotage?.dernierTour,
+  };
+}
+
+/** Les PX que la récompense de la compagnie « Bande » a crédités à `h`, lus au journal. */
+const pxRecus = (s: Jeu, h: Combatant): number => s.journal
+  .flatMap((e) => (e.sorte === 'fait' && e.source === 'Bande' && e.fait.genre === 'px' && e.fait.cible === h.id ? [e.fait.valeur] : []))
+  .reduce((a, b) => a + b, 0);
+/** Les points d'Augmentation d'Endurance de `h`, que le plan de la suite achète. */
+const endurance = (h: Combatant): number => h.charAdvances?.endurance ?? 0;
+/** Carrière et plan de chaque membre. */
+const fiches = (hs: readonly Combatant[]) => hs.map((h) => [h.career, h.planDeCarriere]);
+
+describe('le tour d’une compagnie de l’IA', () => {
+  it('trois périodes : chaque tour récompense les membres, engage la recrue suivante par budget et plan, puis suit le plan', () => {
+    const { g, t0, membres, dernierTour } = ouvrir();
+    g().avancerLeTemps(PERIODE);
+    expect([fiches(membres()), dernierTour()]).toEqual([[['soldat', PLAN_A]], t0 + PERIODE]);
+    const enduranceDeA = endurance(membres()[0]);
+    g().avancerLeTemps(2 * PERIODE);
+    const [a, b] = membres();
+    expect(fiches(membres())).toEqual([['soldat', PLAN_A], ['chasseur', PLAN_B]]);
+    expect([pxRecus(g(), a), pxRecus(g(), b)], 'A reçoit les récompenses des 2e et 3e tours, B celle du 3e').toEqual([2 * RECOMPENSE, RECOMPENSE]);
+    expect([endurance(a) > enduranceDeA, endurance(b) > 0], 'chacun dépense ses PX par son plan').toEqual([true, true]);
+    expect(dernierTour()).toBe(t0 + 3 * PERIODE);
+  });
+
+  it('une période partielle reste due : le dernier tour avance de périodes entières', () => {
+    const { g, t0, membres, dernierTour } = ouvrir();
+    g().avancerLeTemps(PERIODE + PERIODE / 2);
+    expect([membres().length, dernierTour()]).toEqual([1, t0 + PERIODE]);
+    g().avancerLeTemps(PERIODE / 2);
+    expect([membres().length, dernierTour()]).toEqual([2, t0 + 2 * PERIODE]);
+  });
+
+  it('l’étal ouvert diffère le tour, sa date gardée ; l’entretien suivant le rattrape', () => {
+    const { banc } = ouvrirLeBancDuPlan(0, false);
+    const g = banc.getState;
+    banc.setState({ profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [{ ...recrue('soldat', PLAN_A), plan: undefined }] } } });
+    g().creerLaCompagnie('Bande', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    const t0 = g().gameTime;
+    const lire = () => [effectifDeLaCompagnie(g(), id).length, compagnieParId(g(), id)?.pilotage?.dernierTour];
+    g().ouvrirLaBoutique(ECHOPPE);
+    g().avancerLHorloge(PERIODE);
+    g().avancerLeTemps(PERIODE);
+    expect([!!g().merchant, ...lire()]).toEqual([true, 0, t0]);
+    g().fenetreFermer('marchand');
+    g().avancerLeTemps(1);
+    expect(lire()).toEqual([1, t0 + 2 * PERIODE]);
+  });
+
+  it('un membre mort se remplace par une recrue de sa carrière', () => {
+    const { banc, g, membres } = ouvrir();
+    g().avancerLeTemps(2 * PERIODE);
+    const [a] = membres();
+    banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(PERIODE);
+    expect(fiches(membres().filter((h) => !h.dead))).toEqual([['chasseur', PLAN_B], ['soldat', PLAN_A]]);
+  });
+});

@@ -1,7 +1,8 @@
 /**
- * Défauts de recette du créateur (DEV, #518) — PUR : applique étape par étape des choix VALIDES
+ * Défauts de la création (#518) — PUR : applique étape par étape des choix VALIDES
  * jusqu'à `upto` incluse, en réutilisant les gestes/dérivations de `brouillon.ts` (jamais un chemin
- * parallèle). Consommé par `__wfrp.fillCreatorDefaults` de l'hôte — jamais appelé au flux joueur réel.
+ * parallèle). Consommé par le pilote des compagnies de l'IA, qui complète ainsi le brouillon de ses recrues
+ * (`piloteDesCompagnies.ts`), et par les bancs de test.
  */
 import {
   type CreatorDraft,
