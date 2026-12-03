@@ -6138,11 +6138,6 @@ export const fr = {
   'codex.fiche.armure': 'Armure',
   // ── PLAN CONSEILLÉ en un clic (`planDuNiveau`, `suivreLePlan`, `src/noyau/monde/planDuNiveau.ts`) et prix dit au joueur.
   'prix.gratuit': 'gratuit',
-  'plan.nom': 'Le plan conseillé',
-  'plan.suivre': 'Suivre le plan',
-  'plan.objets': '{n} objet{s} · {prix}',
-  'plan.etapes': '{n} étape{s} · {px} PX',
-  'plan.refus.premiereEtape': 'Il faut {px} PX pour sa première étape.',
   // ── La page du projet malepierre (MyEdO/game#5205) ; la bande adverse, valeur d'adaptation (MyEdO/game#5203). ──
   'malepierre.onglet.partie': 'La partie',
   'malepierre.onglet.bande': 'La bande',
@@ -6152,4 +6147,9 @@ export const fr = {
   'malepierre.interlude': 'Interlude',
   'malepierre.solde': 'Solde de la bataille',
   'malepierre.bandeAdverse': 'Bande adverse',
+  'plan.nom': 'Le plan conseillé',
+  'plan.suivre': 'Suivre le plan',
+  'plan.objets': '{n} objet{s} · {prix}',
+  'plan.etapes': '{n} étape{s} · {px} PX',
+  'plan.refus.premiereEtape': 'Il faut {px} PX pour sa première étape.',
 } as const;

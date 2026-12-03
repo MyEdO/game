@@ -23,7 +23,8 @@ import {
  *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7). Sa
  *  composition : création, carrières et PX de la 5e, combat de la 4e. MyEdO/game#5201. CRB 005 l.13 */
 const JEU: JeuOuvert & JeuQuiSauvegarde = {
-  id: 'malepierre', tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, tientUneReserve: true,
+  id: 'malepierre',
+  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, composition: { regles: { 'creation-5e': true } },
 };
 /** La V1 se joue en cadence automatique, sans dés fixés : « pions en automatique. Le combat manuel sera géré plus
