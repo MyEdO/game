@@ -9,7 +9,7 @@ import { departDeLaCarte, drainer, suiteDe, table, gestesDessines } from './pont
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
-import { etiquetteAuNiveau } from '../../../src/hote/projection';
+import { etiquetteAuNiveau, marqueAuNiveau } from '../../../src/hote/projection';
 import type { Bouton, Choix, Element, Entite, Ligne, Plan } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
 
@@ -69,13 +69,15 @@ describe('le voyage par le pont', () => {
     expect(plan.traits.map((tr) => [tr.id, tr.ton]), 'chaque route, celles qui partent d’ici distinguées').toEqual([['r-piste', 'reussite'], ['r-grandroute', 'reussite'], ['r-longue', 'neutre']]);
   });
 
-  it('la carte du monde de commerce-fluvial : pour le même état, le plan du pont et la page des pions reçoivent la même emprise, le même cadre, les mêmes corps et le même nom posé de chaque lieu au premier niveau', () => {
+  it('la carte du monde de commerce-fluvial : pour le même état, le plan du pont et la page des pions reçoivent la même emprise, le même cadre, les mêmes corps et le même nom posé et le même symbole à la même échelle de chaque lieu au premier niveau (#5728)', () => {
     const p = partie('commerce-fluvial');
     const suite = p.jouer(carte(p.suite), 'carteDuMonde');
     const plan = parId(suite.vue.zones['fenetre.corps'])['carte/plan'] as Plan;
     const monde = suite.vue.projection.monde!;
     expect({ cadre: plan.cadre, emprise: plan.emprise, noms: plan.noms }).toEqual({ cadre: monde.cadre, emprise: monde.emprise, noms: { corps: monde.corps, interligne: monde.interligne, halo: monde.halo } });
-    expect(plan.points.map((pt) => [pt.id, pt.etiquette, pt.lignes])).toEqual(monde.lieux.map((l) => [l.id, etiquetteAuNiveau(l, 0), l.lignes]));
+    expect(plan.points.map((pt) => [pt.id, pt.etiquette, pt.symbole && { symbole: pt.symbole, echelle: pt.echelle ?? 1 }, pt.lignes]))
+      .toEqual(monde.lieux.map((l) => [l.id, etiquetteAuNiveau(l, 0), marqueAuNiveau(monde, l, 0) ?? undefined, l.lignes]));
+    expect(plan.points.filter((pt) => pt.echelle).length, 'des symboles réduits').toBeGreaterThan(0);
     expect(plan.points.filter((pt) => pt.etiquette).length, 'des noms posés').toBeGreaterThan(0);
   });
 

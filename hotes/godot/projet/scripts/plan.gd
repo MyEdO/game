@@ -5,15 +5,16 @@
 ## couleur de son ton (`font_color` de la variation du thème qui porte ce nom), à l'épaisseur du thème (`epaisseur` de `Plan`) et au rayon de son ton (`rayon` de la
 ## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
 ## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du cadre
-## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Un point dont le noyau pose le nom (`etiquette`, sur un plan à
-## `noms`, #5644) le montre au coin et au corps qu'il donne (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), réduit
-## pour tenir dans la largeur qu'il lui mesure (`corps_dans_la_place`), ses lignes sous lui, ou ne le montre pas
+## (`MiseEnPage.cote_du_symbole`) fois son `echelle` (1 sans elle), au lieu de son rond. Un point dont le noyau pose
+## le nom (`etiquette`, sur un plan à `noms`, #5644) le montre au coin et au corps qu'il donne
+## (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), réduit pour tenir dans la largeur qu'il lui mesure
+## (`corps_dans_la_place`), ses lignes sous lui, ou ne le montre pas
 ## (`etiquette` nulle) : le nom à la police de carte du thème de portée
 ## `art/noms_de_carte.tres` (`NomDeCarte`), sous son halo (`halo`, au `font_outline_color` de `Label`), les lignes à celle
 ## de leur genre (`tenant`, `compagnie`) ; celui d'un point à `bandeau` (le rang du cartouche de son nom, `ville` ou
-## `capitale`) en capitales, centré sur le ruban de son rang (`ruban` de sa variation). Sous tout autre point, sous son
-## symbole s'il en a un, son composant (`point`), que la zone imbriquée du plan dessine, posé par
-## `MiseEnPage.sous_le_point`. Sous les traits et les
+## `capitale`) en capitales, centré sur le ruban de son rang (`ruban` de sa variation). Sous tout autre point, sous sa
+## marque (son symbole à son échelle, ou son rond), son composant (`point`), que la zone imbriquée du plan dessine,
+## posé par `MiseEnPage.sous_le_point`. Sous les traits et les
 ## points, le `decor` de la carte (`DecorDuPlan`, `src/noyau/decorDeCarte.ts`, #5630), tel que le noyau le compose : ses
 ## fragments (aplats puis tracés) tracés ensemble au cadre de la famille `decor` (`Dessin.tracer`) sur le cadre 0..1 du
 ## plan, puis chaque pose, du haut vers le bas, au dessin de son `symbole` de la famille `motif` (`Dessin.trace`), centrée
@@ -134,7 +135,7 @@ func _notification(quoi: int) -> void:
 				continue
 			var taille := composant.get_combined_minimum_size()
 			var centre := _place(p)
-			var rayon := MiseEnPage.rayon_du_symbole(_echelle().x, symbole, _famille().largeur, _famille().hauteur) if p.has("symbole") else float(_rayon(p.ton))
+			var rayon := MiseEnPage.rayon_de_la_marque(_marque(p).size.y)
 			fit_child_in_rect(composant, Rect2(MiseEnPage.sous_le_point(centre, rayon, taille.x, taille.y, size.x, size.y), taille))
 
 
@@ -166,9 +167,10 @@ func _draw() -> void:
 		_dessiner_l_esquisse()
 
 
-## La marque du point `p` dans le contrôle : son symbole (`MiseEnPage.cote_du_symbole`), sinon le carré de son rond.
+## La marque du point `p` dans le contrôle : son symbole (`MiseEnPage.cote_du_symbole`) à son `echelle` (1 sans elle,
+## `MiseEnPage.taille_du_symbole`), sinon le carré de son rond.
 func _marque(p: Dictionary) -> Rect2:
-	var cote := MiseEnPage.cote_du_rond(float(_rayon(p.ton))) if not p.has("symbole") else MiseEnPage.cote_du_symbole(_echelle().x, symbole, _famille().largeur, _famille().hauteur)
+	var cote := MiseEnPage.cote_du_rond(float(_rayon(p.ton))) if not p.has("symbole") else MiseEnPage.taille_du_symbole(MiseEnPage.cote_du_symbole(_echelle().x, symbole, _famille().largeur, _famille().hauteur), float(p.get("echelle", 1.0)))
 	return Rect2(MiseEnPage.coin_du_centre(_place(p), cote.x, cote.y), cote)
 
 
@@ -286,7 +288,7 @@ func _dessiner_le_decor() -> void:
 	var cote := MiseEnPage.cote_du_symbole(_echelle().x, symbole, symboles.largeur, symboles.hauteur)
 	var echelle := MiseEnPage.echelle_de_dessin(cote.x, cote.y, symboles.largeur, symboles.hauteur)
 	for pose in decor.poses:
-		var taille := MiseEnPage.taille_de_la_pose(cote, float(pose.echelle))
+		var taille := MiseEnPage.taille_du_symbole(cote, float(pose.echelle))
 		var rect := Rect2(MiseEnPage.coin_du_centre(_au_plan(float(pose.x), float(pose.y)), taille.x, taille.y), taille)
 		if pose.miroir:
 			rect = Rect2(rect.end.x, rect.position.y, -rect.size.x, rect.size.y)
