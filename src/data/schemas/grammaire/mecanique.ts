@@ -520,6 +520,10 @@ export const tenantDesigneSchema = z.union([
 ]);
 export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
 
+/** La compagnie de la partie qu'une op du monde désigne : son id, forgé en partie (`forgerUnId('compagnie')`), hors de
+ *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
+const compagnieDeLaPartieSchema = ref(z.string());
+
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
  * vérifié sur toutes les occurrences réelles de l'op dans les 2 racines authorées. Une entrée est un
@@ -804,11 +808,12 @@ const DECLARATIONS_D_OPS = {
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
   poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
-  /** La faction de la compagnie du groupe ; `null` : elle quitte la sienne. #5474 */
-  changerDeFaction: nommerChamps(z.strictObject({ op: z.literal('changerDeFaction'), faction: ref('faction').nullable() }), { op: { label: "opération" }, faction: { label: "faction" } }),
-  /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie du groupe,
-   *  `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 */
-  deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, vers: { label: "vers" } }),
+  /** La faction de la compagnie `compagnie` (absente : la compagnie du groupe) ; `null` : elle quitte la sienne. #5474 ;
+   *  #5753 */
+  changerDeFaction: nommerChamps(z.strictObject({ op: z.literal('changerDeFaction'), compagnie: compagnieDeLaPartieSchema.optional(), faction: ref('faction').nullable() }), { op: { label: "opération" }, compagnie: { label: "compagnie" }, faction: { label: "faction" } }),
+  /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie `compagnie`
+   *  (absente : la compagnie du groupe), `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 ; #5753 */
+  deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), compagnie: compagnieDeLaPartieSchema.optional(), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, compagnie: { label: "compagnie" }, vers: { label: "vers" } }),
   /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
    *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
   /** CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
@@ -2478,8 +2483,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   changerDeTenant: 'Changer le tenant d’un lieu',
   presenceDeFaction: 'Présence d’une faction en un lieu',
   poserAttitude: 'Attitude d’une faction envers une autre',
-  changerDeFaction: 'Changer la faction de la compagnie du groupe',
-  deplacerCompagnie: 'Déplacer la compagnie du groupe',
+  changerDeFaction: 'Changer la faction d’une compagnie',
+  deplacerCompagnie: 'Déplacer une compagnie',
   perteDeBourse: 'Perte d’une part de la bourse (intermède)',
   revenusDIntermede: 'Revenus de l’intermède (±%)',
   revenusInterdits: 'Revenus interdits pendant l’intermède',

@@ -109,6 +109,40 @@ describe('#5474 — `deplacerCompagnie`', () => {
   });
 });
 
+describe('#5753 — `deplacerCompagnie` désigne une compagnie de la partie (`compagnie`)', () => {
+  const deplacerLa = (compagnie: string, vers: RefDeLieuEcrite | null): GameOp => ({ op: 'deplacerCompagnie', compagnie: { id: compagnie }, vers });
+
+  it('pose la position de la compagnie désignée seule ; celle du groupe et l’écran du lieu intacts', () => {
+    const { candidats } = deuxCompagnies(g);
+    banc.setState({ lieuOuvert: true });
+    jouer(deplacerLa(candidats, { lieu: { id: HAMEAU } }));
+    expect(compagnieParId(g(), candidats)?.position).toEqual({ lieu: HAMEAU });
+    expect(positionDuGroupe(g())).toEqual({ lieu: BOURG });
+    jouer(deplacerLa(candidats, null));
+    expect(compagnieParId(g(), candidats)?.position).toBeNull();
+    expect(positionDuGroupe(g())).toEqual({ lieu: BOURG });
+    expect(g().lieuOuvert).toBe(true);
+  });
+
+  it('le trajet du groupe ne la retient pas', () => {
+    const { candidats } = deuxCompagnies(g);
+    g().partirEnVoyage('r1', 'pied');
+    expect(refusDe(deplacerLa(candidats, { lieu: { id: HAMEAU } }))).toBeNull();
+    jouer(deplacerLa(candidats, { lieu: { id: HAMEAU } }));
+    expect(compagnieParId(g(), candidats)?.position).toEqual({ lieu: HAMEAU });
+  });
+
+  it('refuse une compagnie que la partie n’a pas ; jouée quand même, elle laisse les compagnies intactes', () => {
+    deuxCompagnies(g);
+    const op = deplacerLa('fantome', { lieu: { id: HAMEAU } });
+    expect(refusDe(op)).toBe(t('op.compagnieInconnue', { compagnie: 'fantome' }));
+    const { compagnies, lieuOuvert } = g();
+    runFlow(g, banc.setState, { kind: 'effet', effet: { type: 'ops', ops: [op] } });
+    expect(g().compagnies).toEqual(compagnies);
+    expect(g().lieuOuvert).toBe(lieuOuvert);
+  });
+});
+
 describe('#5474 — un Flow joué lit la position de l’état (`position`, `conditionCtxDe`)', () => {
   /** Joue `si condition alors drapeau` et rend le drapeau. */
   const vraie = (condition: Condition): boolean => {

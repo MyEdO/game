@@ -27,7 +27,7 @@ describe('#5252 — le Destin d’un héros adverse se tranche sans siège', () 
     get().recruterLeHeros(engage('b1'));
     get().recruterLeHeros(engage('c1'), candidats);
     get().lancerLaScene(clairiere());
-    get().lancerLeCombat('duel', undefined, { adversaire: { compagnie: candidats, membres: ['c1'] } });
+    get().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: candidats, membres: ['c1'] }] } });
     banc.abandonner();
     expect(cadence()).toBe('manuel');
     const membre = () => get().battle!.combatants.find((c) => c.id === 'c1')!;
