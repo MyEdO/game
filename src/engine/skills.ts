@@ -390,7 +390,7 @@ export interface SupportDetail {
  *  La provenance ne porte QUE des ids : le moteur est pur, et le NOM se résout au RENDU (couture
  *  unique) — un résolveur à fournir par appelant s'oublie, et l'écran affiche
  *  alors l'id brut (recette B3a). */
-export function soutienMod(support: SupportDetail | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
+export function soutienMod(support?: SupportDetail, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
   if (!support || support.count <= 0) return undefined;
   return {
     label: refLabel('regles', RULE_REF.soutien, undefined, cat),
