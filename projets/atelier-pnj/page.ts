@@ -1,9 +1,12 @@
 /** La page de l'Atelier des PNJ : chaque geste écrit l'entité personnage du PNJ par la façade (`atelier.ts`), et la
  *  fiche montrée est toujours celle que rend le noyau pour elle (`ficheDuPersonnage`), ou ses fautes. Modes de création
  *  (profil du bestiaire, PNJ de carrière, façon PJ, statbloc), aides de création, options, Mes PNJ, troupe, export, import,
- *  conversion d'un export v1, impression et copies.
- *  MyEdO/game#5705 */
+ *  conversion d'un export v1, impression et copies ; la rencontre de deux camps de Mes PNJ, jouée par la façade
+ *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
+ *  MyEdO/game#5705, MyEdO/game#5706 */
+import { graineDEntropie } from '../../src/hote/entropie';
 import { cadre, esc, plaque } from '../../hotes/kit/kit';
+import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { segments, champ } from '../../hotes/kit/saisies';
 import { rubrique, sousTitre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
@@ -30,6 +33,8 @@ import {
   especesDuProfil,
   faconPJ,
   ficheDuPersonnage,
+  ICON_DEFS,
+  jouerLaRencontre,
   libelleDe,
   mutationsDuCatalogue,
   niveauxDeLaCarriere,
@@ -38,14 +43,18 @@ import {
   possessionsDuCatalogue,
   prixDeLaPossession,
   profilsDuBestiaire,
+  refLabel,
   refusDesAides,
   sortsAChoisir,
   talentsDuCatalogue,
+  texteDeLEtat,
   traitsDuCatalogue,
   varie,
   statblocDe,
   type AidesChoisies,
+  type CampsDeLaRencontre,
   type CleDuProfil,
+  type IssueDuCombat,
   type CodexItem,
   type Faute,
   type Choix,
@@ -95,6 +104,25 @@ interface Etat {
   niveauDAide: number;
   /** Le statbloc avant les aides appliquées, et ces aides : réappliquer une aide repart de lui. */
   aides?: { base: Statbloc; choisies: AidesChoisies };
+  /** Les deux camps de la rencontre, composés de Mes PNJ, un même PNJ pouvant y entrer plusieurs fois ; non gardés au
+   *  document. */
+  camps: { allies: SceneEntity[]; ennemis: SceneEntity[] };
+}
+
+/** Les camps d'une rencontre et leur titre. */
+const CAMPS: [keyof CampsDeLaRencontre, string][] = [['allies', 'Alliés'], ['ennemis', 'Ennemis']];
+
+/** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp lus au dernier pas : nom,
+ *  Blessures restantes sur leur maximum, États ; un camp absent de ce pas est hors de vue. */
+function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, valeur: number) => string): string {
+  const { plateau } = issue.pas[issue.pas.length - 1];
+  const survivants = (camp: 'heros' | 'ennemi') => {
+    const duCamp = plateau.filter((c) => c.camp === camp);
+    if (!duCamp.length) return 'hors de vue';
+    return duCamp.filter((c) => !c.horsCombat)
+      .map((c) => `${c.nom} (${Math.max(0, c.pb[0])}/${c.pb[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => libelleDEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
+  };
+  return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${survivants('heros')}. Survivants ennemis : ${survivants('ennemi')}.`;
 }
 
 /** La capacité de téléchargement d'un artefact claude.ai. */
@@ -143,14 +171,17 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 /** Les profils du bestiaire en options. */
 const profils = (): Choix[] => profilsDuBestiaire().map((p: CodexItem) => ({ id: p.id, label: p.label, group: p.group }));
 
-/** La page de l'atelier sous `racine`. */
-export function demarrer(racine: HTMLElement): void {
+/** La page de l'atelier sous `racine` ; `tirerUneGraine` tire la graine de chaque rencontre lancée. */
+export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
+  racine.innerHTML = '<div class="vue"></div><div class="combat" hidden></div>';
+  const vue = racine.querySelector<HTMLElement>('.vue')!;
+  const combat = racine.querySelector<HTMLElement>('.combat')!;
   const premier = profilsDuBestiaire()[0].id;
   const lu = chargerMesPnj();
   const e: Etat = {
     ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', rencontre: '', mes: lu.pnj, recherche: '', choisis: new Set(), message: lu.refus.join('\n'),
-    aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
+    aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, camps: { allies: [], ennemis: [] },
   };
 
   /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche. */
@@ -290,13 +321,47 @@ export function demarrer(racine: HTMLElement): void {
       groupes.set(g, [...(groupes.get(g) ?? []), [i, p, n]]);
     });
     return [...groupes].sort(([a], [b]) => a.localeCompare(b)).map(([g, ps]) => `<section class="rencontre" data-rencontre="${esc(g)}">${rubrique({ texte: esc(g || 'Sans rencontre') })}${ps.map(([i, , n]) => `<div class="garde" data-i="${i}">${
-      coche(n, `data-a="choisir" data-i="${i}"`, e.choisis.has(i))} ${plaque('Ouvrir', `data-a="ouvrir" data-i="${i}"`, { taille: 'petite' })} ${plaque('Supprimer', `data-a="supprimer" data-i="${i}"`, { taille: 'petite' })}</div>`).join('')}</section>`).join('') || '<p class="message">Aucun PNJ gardé.</p>';
+      coche(n, `data-a="choisir" data-i="${i}"`, e.choisis.has(i))} ${plaque('Ouvrir', `data-a="ouvrir" data-i="${i}"`, { taille: 'petite' })} ${plaque('Supprimer', `data-a="supprimer" data-i="${i}"`, { taille: 'petite' })} ${
+      CAMPS.map(([camp, titre]) => plaque(`Aux ${titre.toLowerCase()}`, `data-a="auCamp" data-camp="${camp}" data-i="${i}"`, { taille: 'petite' })).join(' ')}</div>`).join('')}</section>`).join('') || '<p class="message">Aucun PNJ gardé.</p>';
+  }
+
+  /** Pourquoi la rencontre ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un PNJ. */
+  const refusDeLancer = (): string | undefined => {
+    const vides = CAMPS.filter(([camp]) => !e.camps[camp].length).map(([, titre]) => titre.toLowerCase());
+    return vides.length ? `Ajoutez au moins un PNJ ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
+  };
+
+  /** Le panneau de la rencontre : chaque camp et ses PNJ, chacun retirable, et le bouton qui la lance, ou pourquoi il
+   *  ne la lance pas. */
+  function rencontre(): string {
+    const refus = refusDeLancer();
+    const camps = CAMPS.map(([camp, titre]) => `<div class="camp" data-camp="${camp}">${rubrique({ texte: esc(titre) })}${
+      e.camps[camp].map((ent, r) => `<div class="engage">${esc(nomDe(ent))} ${plaque('Retirer', `data-a="retirerDuCamp" data-camp="${camp}" data-r="${r}"`, { taille: 'petite' })}</div>`).join('') || '<p class="message">Aucun PNJ.</p>'}</div>`).join('');
+    return `<section class="camps">${rubrique({ texte: 'Rencontre' })}<div class="les-camps">${camps}</div>${
+      plaque('Lancer la rencontre', 'data-a="lancer"', { armee: true, fermee: !!refus })}${refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : ''}</section>`;
+  }
+
+  /** Joue la rencontre des camps à une graine tirée et la rejoue par les pions, la main rendue à l'atelier à sa fin ;
+   *  une impasse se dit sans rejeu. */
+  function lancer(): void {
+    const issue = jouerLaRencontre(e.camps, tirerUneGraine());
+    if (issue.issue === 'impasse') {
+      e.message = 'La rencontre s’est enlisée sans issue : aucun rejeu à montrer.';
+      return montrer();
+    }
+    vue.hidden = true;
+    ouvrirLeRejeu(combat, {
+      issue, suite: suiteDeLaRencontre(issue, texteDeLEtat), habillage: {},
+      fin: () => { vue.hidden = false; montrer(); },
+      icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
+      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+    });
   }
 
   /** Redessine la page. */
   function montrer(): void {
     const r = ficheDuPersonnage(e.ent);
-    racine.innerHTML = cadre(
+    vue.innerHTML = cadre(
       `<div class="barre">${[
         plaque('Garder', 'data-a="garder"', { armee: true }),
         champ('Troupe', 'min="2" max="30" data-a="nombre"', { valeur: '5', nature: 'nombre' }),
@@ -307,6 +372,7 @@ export function demarrer(racine: HTMLElement): void {
       ].join('')}</div><p class="message" role="status">${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
       <div class="atelier-corps"><div class="formulaire">${formulaire()}</div><div class="fiche">${'fiche' in r ? ficheEnHtml(r.fiche) : fautes(r.fautes)}</div></div>
       <section class="mes-pnj">${rubrique({ texte: 'Mes PNJ' })}${champ('', 'data-a="recherche"', { valeur: e.recherche, attente: 'Chercher un nom, une rencontre, une note' })}<div class="liste">${mesPnj()}</div></section>
+      ${rencontre()}
       <div class="impression"></div>`,
       { ruban: 'Atelier des PNJ', classe: 'atelier' },
     );
@@ -483,6 +549,9 @@ export function demarrer(racine: HTMLElement): void {
         break;
       }
       case 'choisir': if ((el as HTMLInputElement).checked) e.choisis.add(i); else e.choisis.delete(i); return;
+      case 'auCamp': e.camps[el.dataset.camp as keyof CampsDeLaRencontre].push(e.mes[i].entite); break;
+      case 'retirerDuCamp': e.camps[el.dataset.camp as keyof CampsDeLaRencontre].splice(Number(el.dataset.r), 1); break;
+      case 'lancer': return lancer();
       case 'ouvrir': ouvrir(e.mes[i]); break;
       case 'supprimer':
         e.mes.splice(i, 1);
@@ -536,6 +605,7 @@ export function demarrer(racine: HTMLElement): void {
   }
 
   racine.addEventListener('click', (ev) => {
+    if (rejeuOuvert()) return void cliquerDansLeRejeu(ev.target as Element);
     const el = (ev.target as HTMLElement).closest<HTMLElement>('button[data-a]');
     if (el) geste(el.dataset.a!, el);
   });
