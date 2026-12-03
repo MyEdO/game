@@ -27,6 +27,7 @@ import { aiCreatureFreeAttacks, applyAttackResult, applyCast, autoCleave, accord
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { setRule } from '../../engine/policy';
+import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { emptyScene } from '../monde/scene';
 import { stepInteraction } from '../cascade';
 import type { CascadeStep } from '../pendings';
@@ -426,7 +427,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     return vus;
   };
 
-  beforeEach(() => setRule('combat-deviation-critique', true)); // la fenêtre de Déviation existe (règle optionnelle)
+  beforeEach(() => reglerLaPartie('combat-deviation-critique', true)); // la fenêtre de Déviation existe (règle optionnelle)
 
   /** Les étapes de DÉVIATION de la séquence (même lecture que `deviation-paths.hors-store.test.ts:67`). */
   const etapesDeviation = (): CascadeStep[] =>

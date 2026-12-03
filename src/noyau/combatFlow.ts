@@ -2818,15 +2818,15 @@ export function previewCritEntry(target: Combatant, crit: CriticalResolved, orig
 /** Dévier 1 PA pour IGNORER le Critique (LDB 63 l.30) : sacrifie 1 PA à `location`. RETOURNE false si
  *  aucune PA sacrifiable → la Déviation n'a pas lieu. Les Blessures du coup à PA−1 sont celles de son compte
  *  (`planifierLesCritiques`). */
-function deflectCrit(target: Combatant, location: HitLocation, log: EntreeDuJournal[]): FaitDObjet | null {
-  const fait = damageArmour(target, location);
+function deflectCrit(target: Combatant, location: HitLocation, log: EntreeDuJournal[], cat: Catalogue): FaitDObjet | null {
+  const fait = damageArmour(target, location, cat);
   if (fait) log.push(ligneDeTexte(tr('cf.critiqueDevieSurLArmure', { name: nomDe(target) })));
   return fait;
 }
 
 /** « Dévier » tranché à une fenêtre (`deflectCrit`) : le fait d'objet de l'armure va à l'étape que la reprise valide. */
-function devierALaReprise(target: Combatant, location: HitLocation, log: EntreeDuJournal[]): boolean {
-  const fait = deflectCrit(target, location, log);
+function devierALaReprise(target: Combatant, location: HitLocation, log: EntreeDuJournal[], cat: Catalogue): boolean {
+  const fait = deflectCrit(target, location, log, cat);
   if (fait) versLaReprise([fait]);
   return !!fait;
 }
@@ -2856,11 +2856,11 @@ function applyCritAndFinalize(
  */
 function autoDeviate(
   set: SetFn, target: Combatant, location: HitLocation,
-  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean,
+  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean, cat: Catalogue,
 ): boolean {
-  if (!rule('combat-deviation-critique')) return false;
-  if (!deviatableArmourAt(target, location)) return false;
-  const armure = deflectCrit(target, location, log);
+  if (!regle('combat-deviation-critique', cat)) return false;
+  if (!deviatableArmourAt(target, location, cat)) return false;
+  const armure = deflectCrit(target, location, log, cat);
   if (!armure) return false;
   if (heroConcerned)
     pushReveal(set, {
@@ -2935,8 +2935,8 @@ function reprendreLeCritiqueSuspendu(get: Get, set: SetFn, etapeId: string): Com
 }
 
 /** LDB 60 l.50. */
-function breakBacleArmour(target: Combatant, loc: HitLocation, log: EntreeDuJournal[]): void {
-  if (casserLaPieceBaclee(target, loc)) log.push(ligneDeTexte(tr('cf.bacleeSeBrise', { name: nomDe(target), loc: locationLabel(loc, target.bodyShape) })));
+function breakBacleArmour(target: Combatant, loc: HitLocation, log: EntreeDuJournal[], cat: Catalogue): void {
+  if (casserLaPieceBaclee(target, loc, cat)) log.push(ligneDeTexte(tr('cf.bacleeSeBrise', { name: nomDe(target), loc: locationLabel(loc, target.bodyShape) })));
 }
 
 /** « Arme possédant une lame » (Piège-lame, LDB 62 l.278) — flag maison éditable (le RAW ne liste
@@ -2972,17 +2972,17 @@ export function applyCoupCritiqueSec(
   if (!entree) return;
   const loc = critWoundLocation(battleRng(), victim.bodyShape, undefined, cat); // LDB 18 l.53.
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
-  if (!sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc).critiques.length) {
+  if (!sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc, cat).critiques.length) {
     log.push(ligneDeTexte(tr('cf.critiqueImpenetrable', { name: nomDe(victim), loc: locationLabel(loc, victim.bodyShape) })));
-    breakBacleArmour(victim, loc, log);
+    breakBacleArmour(victim, loc, log, cat);
     return;
   }
   // B. de Sauvagerie (LDB 41) : l'attaquant à l'origine du double tire deux lancers de Critique.
   const heroConcerned = victim.kind === 'heros' || auteur?.kind === 'heros';
   const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: auteur ? critRollTwiceFor(auteur, cat) : undefined };
-  const deviable = !!rule('combat-deviation-critique') && deviatableArmourAt(victim, loc);
+  const deviable = regle('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
-    if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned)) { breakBacleArmour(victim, loc, log); return; }
+    if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned, cat)) { breakBacleArmour(victim, loc, log, cat); return; }
   } else if (deviable) {
     // Porteur blindé TENU : on SUSPEND pour son choix Dévier/Subir (étape `self`, Critique « sec » pré-tiré).
     const { crit } = resolveCritSeverity(victim, loc, 0, c2.critTwice, undefined, { get });
@@ -2995,7 +2995,7 @@ export function applyCoupCritiqueSec(
     return;
   }
   const issue = applyCritAndFinalize(get, set, victim, loc, 0, entree.origine, log, c2, auteur, avantLeCoup);
-  breakBacleArmour(victim, loc, log); // LDB 60 l.50
+  breakBacleArmour(victim, loc, log, cat); // LDB 60 l.50
   apresLeCritiqueDe({ get, set, auteur, cible: victim, lieu: loc, log, arme: ctx.weaponObj })(issue, entree.origine); // #316
 }
 
@@ -3098,14 +3098,17 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
   const relance = relancee !== undefined;
   const loc = relancee ?? mres.location ?? 'corps';
   const aPleinesPA = (): number => evaluateMissile(caster, cible, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
-  const woundsLost = relance ? aPleinesPA() : (mres.woundsLost ?? 0);
-  const blessures = n === 0 && !relance ? woundsLost
-    : woundsLost + Math.max(0, (evaluateMissile(caster, apresDeviations(cible, loc, n, { casse: relance }), spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0) - aPleinesPA());
+  let blessures = relance ? aPleinesPA() : (mres.woundsLost ?? 0);
+  if (n !== 0 || relance) {
+    const devie = apresDeviations(cible, loc, n, { casse: relance }, cat);
+    const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
+    blessures += Math.max(0, recalculees - aPleinesPA());
+  }
   const compte = critiquesDuCoup(cible, {
     coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
   }, undefined, cat);
   return {
-    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n), loc) : compte,
+    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, undefined, cat), loc, cat) : compte,
     lieu: loc, coupCritique: compte.critiques.some((c) => estUnCoupCritique(c.origine)),
   };
 }
@@ -3186,7 +3189,8 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
     const lieu = compte.lieu;
     // La casse suit le Coup Critique : l'entrée qui le porte voit encore sa pièce (`appliquerLesCritiques`).
     const casse = compte.coupCritique && !compte.compte.critiques.slice(plan.length).some((c) => estUnCoupCritique(c.origine));
-    const deviable = regime.fenetre && !!rule('combat-deviation-critique') && deviatableArmourAt(apresDeviations(target, lieu, devies(), { casse }), lieu);
+    const deviable = regime.fenetre && regle('combat-deviation-critique', cat)
+      && deviatableArmourAt(apresDeviations(target, lieu, devies(), { casse }, cat), lieu, cat);
     if (deviable && !tenu) { plan.push({ deviation: 'devier', auto: true }); continue; }
     if (!regime.fenetre || (p.sousAttaque && !tenu) || !(deviable || critSeverityInSeam(p.twice, cat))) { plan.push({}); continue; }
     return { plan, compte, fenetre: { entree, lieu, deviable } };
@@ -3195,7 +3199,8 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
 }
 
 /** L'Atout Taille entame l'armure du coup : LDB 62 l.307. */
-const entameLArmure = (res: AttackResult, arme: Weapon): boolean => toucheAvecPrise(res) && hasQuality(arme, 'taille');
+const entameLArmure = (res: AttackResult, arme: Weapon, cat: Catalogue): boolean =>
+  toucheAvecPrise(res) && hasQuality(arme, 'taille', cat);
 
 /**
  * LES FAITS AU JET d'une touche d'arme (#4574), ceux que son application posera. La touche passe d'abord par les
@@ -3234,7 +3239,9 @@ export function faitsAuJet(
   const { compte, lieu, coupCritique } = d.compte;
   if (d.fenetre) return [localisation(lieu), ...tiers, ...avantages];
   const devies = d.plan.filter((x) => x.deviation === 'devier').length;
-  const taille = entameLArmure(res, arme) ? damageArmour(structuredClone(apresDeviations(cible, lieu, devies, { casse: coupCritique })), lieu) : null;
+  const taille = entameLArmure(res, arme, cat)
+    ? damageArmour(structuredClone(apresDeviations(cible, lieu, devies, { casse: coupCritique }, cat)), lieu, cat)
+    : null;
   return [localisation(lieu), ...blessures(cible, Math.min(compte.blessures, cible.wounds.current)), ...(taille ? [taille] : []), ...tiers, ...avantages];
 }
 
@@ -3263,12 +3270,13 @@ interface ApplicationDesCritiques {
  *  Rend `infligees`, le nombre de Blessures critiques appliquées : LDB 63 l.30, l.32. */
 function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: number; infligees: number } {
   const { target, log, ctx } = a;
+  const cat = a.get().catalogue;
   const { compte, lieu, coupCritique } = a.compte;
   const heroConcerne = target.kind === 'heros' || ctx.attackerKind === 'heros';
-  if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, a.get().catalogue);
+  if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, cat);
   // LDB 60 l.50 ; #1595 c.6225326419 : la casse suit le Coup Critique, dévié, subi ou ignoré.
   let bacle = coupCritique;
-  const casse = (): void => { if (bacle) breakBacleArmour(target, lieu, log); bacle = false; };
+  const casse = (): void => { if (bacle) breakBacleArmour(target, lieu, log, cat); bacle = false; };
   if (!compte.critiques.some((c) => estUnCoupCritique(c.origine))) casse();
   let issue: IssueDuCritique | undefined;
   let lancerDuTableau: number | undefined;
@@ -3281,8 +3289,8 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     // Les faits de la décision de rang `i` vont au rang `i` de la reprise (`recueillirLaReprise`).
     if (faitsDeLaReprise) faitsDeLaReprise.rang = i;
     const devie = decision.deviation === 'devier' && (decision.auto
-      ? autoDeviate(a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne)
-      : devierALaReprise(target, lieu, log));
+      ? autoDeviate(a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne, cat)
+      : devierALaReprise(target, lieu, log, cat));
     if (!devie) {
       // « Subir » applique LA Blessure déjà montrée, sans la re-révéler ; le Critique d'une fenêtre sans voies
       // (pose du dé, #942 L4) garde sa révélation.
@@ -3631,7 +3639,8 @@ function appliquerLaTouche(
     if (target.singingShanty) critLog.push(...endShanty(get, target));
   }
   // LDB 62 l.307.
-  if (entameLArmure(res, weapon)) damageArmour(target, lieu);
+  const cat = get().catalogue;
+  if (entameLArmure(res, weapon, cat)) damageArmour(target, lieu, cat);
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif), attacker, weapon) : undefined;
   // Tir avec une arme à Recharge → DÉCHARGÉE après le coup (LDB 62 l.335) : un Test étendu de Projectiles est
@@ -5395,15 +5404,16 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
     return;
   }
   const log: EntreeDuJournal[] = [];
-  if (deviate) devierALaReprise(target, dev.location, log); // −1 PA, Critique ignoré
+  const cat = get().catalogue;
+  if (deviate) devierALaReprise(target, dev.location, log, cat); // LDB 63 l.30
   else {
     const auteur = dev.ctx.attackerId ? porteurParId(get(), dev.ctx.attackerId) : undefined;
     const issue = applyCritAndFinalize(get, set, target, dev.location, dev.overkill, dev.origine, log, dev.ctx, auteur, avantLeCoup, dev.crit, true); // Subir : Critique pré-tiré
     apresLeCritiqueDe({ get, set, auteur, cible: target, lieu: dev.location, log, arme: dev.ctx.weaponObj })(issue, dev.origine); // #316
   }
-  if (estUnCoupCritique(dev.origine)) breakBacleArmour(target, dev.location, log); // LDB 60 l.50
+  if (estUnCoupCritique(dev.origine)) breakBacleArmour(target, dev.location, log, cat); // LDB 60 l.50
   const consequences: Applique = [];
-  if (target.wounds.current <= 0 && !target.dead) applyZeroWounds(target, dev.ctx.attackerId ?? null, consequences, get().catalogue); // LDB 18 l.15
+  if (target.wounds.current <= 0 && !target.dead) applyZeroWounds(target, dev.ctx.attackerId ?? null, consequences, cat); // LDB 18 l.15
   log.push(...consequences);
   cloreLaReprise(get, set, target, log, dev.attackerId);
 }
