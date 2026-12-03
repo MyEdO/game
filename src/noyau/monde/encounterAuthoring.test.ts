@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildEncounter, buildEncounters, type AuthoredEnemy } from './encounterAuthoring';
+import { buildEncounter, buildEncounters, CHAMPS_DE_L_ENTITE, CHAMPS_DU_COMBAT, ennemiAuthoreDe, type AuthoredEnemy } from './encounterAuthoring';
+import type { SceneEntity } from './scene';
 import { flowFromEffects } from './flow';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 
@@ -125,5 +126,40 @@ describe('#1882 — un ennemi authoré NOMME sa fiche', () => {
       [undefined, sb, undefined],
       [undefined, undefined, 'baron'],
     ]);
+  });
+});
+
+describe('MyEdO/game#5786 — l’ennemi authoré d’une entité personnage, inverse de `buildEncounter`', () => {
+  /** Une entité qui porte chaque champ que l'ennemi authoré partage avec elle, rôle de combat compris. */
+  const ENTITE: SceneEntity = {
+    id: 'pnj-de-la-fixture', kind: 'personnage', pos: { x: 4, y: 7 },
+    creature: { id: 'creature-de-la-fixture' }, vehicule: { id: 'coque-de-la-fixture' }, engin: { id: 'engin-de-la-fixture' },
+    statblock: { type: 'statblock', label: 'Statbloc de la fixture', char: { B: 9 } }, presetId: 'preset-de-la-fixture',
+    heros: FICHE_DE_HEROS_DE_TEST, crewIds: ['equipage-de-la-fixture'], postes: [{ engin: { id: 'piece-de-la-fixture' }, crewIds: ['equipage-de-la-fixture'] }],
+    upgrades: [{ id: 'amelioration-de-la-fixture' }], appearance: { species: 'humains' }, inventaire: { 'objet-de-la-fixture': false },
+    facing: 'NE', label: 'Personnage de la fixture', anim: 'priere', carrieres: { 'carriere-de-la-fixture': 2 },
+    talentsDeCarriere: { 'carriere-de-la-fixture': [{ id: 'talent-de-la-fixture' }] },
+    competencesDeCarriere: { 'carriere-de-la-fixture': [{ id: 'competence-de-la-fixture' }] },
+    dotationsDeCarriere: { 'adresse-de-la-fixture': 1 }, mutations: ['mutation-de-la-fixture'],
+    combat: {
+      optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true,
+      skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], hiddenUntilCombat: true,
+    },
+  };
+
+  it('la fixture porte chaque champ des deux listes', () => {
+    expect(CHAMPS_DE_L_ENTITE.filter((c) => ENTITE[c] === undefined), 'champs de l’entité absents de la fixture').toEqual([]);
+    expect(Object.values(CHAMPS_DU_COMBAT).filter((c) => ENTITE.combat?.[c] === undefined), 'champs du combat absents de la fixture').toEqual([]);
+  });
+
+  it('entité → ennemi authoré → `buildEncounter` rend l’entité de départ, hors son id et sa position', () => {
+    const { entities: [rendue] } = buildEncounter({ id: 'aller-retour', enemies: [{ ...ennemiAuthoreDe(ENTITE), pos: { x: 0, y: 0 } }] });
+    const { id: _id, pos: _pos, ...attendue } = ENTITE;
+    const { id: _idRendu, pos: _posRendu, ...obtenue } = rendue;
+    expect(obtenue).toEqual(attendue);
+  });
+
+  it('une entité personnage qui ne nomme aucune fiche lève', () => {
+    expect(() => ennemiAuthoreDe({ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 }, label: 'Badaud' })).toThrow(/NOMME sa fiche/);
   });
 });

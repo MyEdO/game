@@ -87,9 +87,8 @@ describe('la tête du kit', () => {
 
 /** Les primitives que le kit des maquettes définit à côté du kit commun ; chaque lot de #5236 en retire sa famille. */
 const DEUX_SOURCES = ['bourse', 'cadre', 'carte', 'cartouche', 'champ', 'clouer', 'colonne', 'defile', 'etiquette',
-  'filet', 'glose', 'issue', 'jauge', 'ligne', 'ligneDeListe', 'medaillon', 'moinsPlus', 'nom', 'onglets',
-  'plaque', 'portrait', 'puce', 'rang', 'rangDePas', 'rangeeDeBourses', 'reglette', 'reserves', 'ruban', 'rubrique', 'sceau',
-  'segments', 'separateur', 'signets', 'sousTitre', 'titre'];
+  'filet', 'glose', 'issue', 'jauge', 'ligne', 'ligneDeListe', 'nom', 'onglets', 'plaque', 'portrait', 'puce', 'rang',
+  'rangDePas', 'rangeeDeBourses', 'reglette', 'ruban', 'rubrique', 'segments', 'separateur', 'signets', 'sousTitre', 'titre'];
 /** Les noms d'export de `exports` que `fichiers` définissent (`const`, `let`, `function`), triés. PURE. */
 const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new Set(fichiers
   .flatMap(({ texte }) => [...texte.matchAll(/\b(?:const|let|function)\s+(\w+)/g)].map(([, n]) => n ?? '')))]
