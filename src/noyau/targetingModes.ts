@@ -209,7 +209,7 @@ export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardC
 const HARMFUL_TARGET_OPS = new Set<string>([
   'condition', 'wounds', 'corruption', 'lifeSteal', 'suffocate', 'senseLoss', 'loseTurn',
   'breakBlade', 'damageArmour', 'damageWornGear', 'armourPierce', 'reduceToZero', 'castPenalty', 'suppressTalents',
-  'deityBan', 'prayerForAction',
+  'deityBan', 'prayerForAction', 'push',
 ]);
 /** Ops « cible » BÉNÉFIQUES-SANS-AMBIGUÏTÉ → buff sur allié/soi. Liste tenue EXHAUSTIVE au même titre
  *  que HARMFUL_TARGET_OPS (recensement du catalogue `GameOp`, engine/ops.ts) POUR LES OPS DONT LE SIGNE
@@ -232,15 +232,14 @@ const HELPFUL_TARGET_OPS = new Set<string>([
 export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
 
 /** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel sur les 243 sorts) :
- *  Projectile / Test opposé / Souffle / Poussée, ou un op « cible » NOCIF → 'ennemi' (ciblable sur
+ *  Projectile / Test opposé / Souffle / Attaques en chaîne, ou un op « cible » NOCIF → 'ennemi' (ciblable sur
  *  l'ennemi, réticule + interdit hors portée comme le tir) ; un op « cible » BÉNÉFIQUE seul → 'allie' ; sinon
  *  (narratif, mixte, sans op de cible) → 'tout' (réticule permissif des deux côtés). La SOURCE est
  *  l'effet canon du sort (spells.json), pas une heuristique de mots-clés sur la description. */
 export function spellAffinity(spell: NonNullable<ReturnType<typeof findSpellById>>): SpellAffinity {
   if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
-  // Poussée/Attaques en chaîne portent leur effet positionnel en op `on:'caster'` (push/chain) — invisible
-  // au scan 'target' mais OFFENSIF (repousse/rebondit sur l'ennemi) → ciblage ennemi. teleport reste neutre ('tout').
-  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'push' || o.op === 'chain')) return 'ennemi';
+  // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
+  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const ops = spellOps(spell.effects, 'target').map((o) => o.op);
   if (ops.some((o) => HARMFUL_TARGET_OPS.has(o))) return 'ennemi';
   if (ops.some((o) => HELPFUL_TARGET_OPS.has(o))) return 'allie';

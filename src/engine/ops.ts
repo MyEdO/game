@@ -173,6 +173,8 @@ export {
   estNomDOpDuGroupe,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
+  estNomDeRebond,
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBourseDuGroupe,
@@ -196,6 +198,7 @@ export {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type NomDOpDuWalkerDeCombat,
   type OpDuNavire,
 } from './faitsDOp';
 

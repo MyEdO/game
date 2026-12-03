@@ -37,6 +37,8 @@ import {
   estNomDOpDifferee,
   estNomDOpDuGroupe,
   estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
+  estNomDeRebond,
   estOpDuMonde,
   messageRecurrenceHorloge,
   opsJoueesEnPlace,
@@ -46,6 +48,7 @@ import {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type NomDOpDuWalkerDeCombat,
 } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
@@ -54,6 +57,7 @@ import {
   DECLENCHEURS_SANS_STORE,
   INDICE_TEMPLATE,
   flowHasFreeAttack,
+  flowHasImpureOp,
   flowHasOpADe,
   isEffectOp,
   isFlowNode,
@@ -1593,7 +1597,7 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
 type RegimeDeFormule = { formule: 'peche' };
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
- *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 */
+ *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 #5698 */
 const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
   opsDesHerosVises: { estNom: estNomDOpDesHerosVises, genre: 'une op du monde' },
@@ -1612,6 +1616,10 @@ const OPS_A_CHEMIN_RESTREINT = {
   attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
   /** Marqueurs des Flows que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne les admet. */
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
+  /** Jouées par un crochet du walker de combat (`applyLeafOps`, `noyau/combatEffects.ts`). */
+  opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
+  /** Déclaré par `applyCast` (`noyau/combatFlow.ts`) sur la touche d'un Projectile magique. */
+  rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
 } as const;
 type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;
 const CLASSES_RESTREINTES = Object.keys(OPS_A_CHEMIN_RESTREINT) as ClasseRestreinte[];
@@ -1628,6 +1636,8 @@ type NomsDesClasses = {
   zones: 'zone';
   attaquesGratuites: 'grantFreeAttack';
   marqueursDeCombat: NomDeMarqueurDeCombat;
+  opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
+  rebonds: 'chain';
 };
 /** La sortie de l'union des ops `D` au régime `R` : sans les ops qu'il refuse. */
 type SortieDesOps<D extends Readonly<Record<string, z.ZodType>>, R> = Exclude<z.output<D[keyof D]>, { op: OpsRefusees<R> }>;
@@ -1651,11 +1661,11 @@ export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admi
 export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
 
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
- *  zone, posée à sa durée par le walker de combat (`crochetDeZone`) hors des déclencheurs tirés sans store
- *  (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux déclencheurs
- *  `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette énumération, restent
- *  à la famille fermée. #5676 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
+ *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
+ *  déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
+ *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette
+ *  énumération, restent à la famille fermée. #5676 #5698 */
+export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
 
@@ -2862,6 +2872,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
     // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
     if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
+    else if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur se tire sans store, où aucun crochet ne la joue.` });
   }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" } }), 'construire', 'triggeredEffect');
 }
 
