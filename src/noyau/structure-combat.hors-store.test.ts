@@ -25,7 +25,7 @@ import { stepInteraction } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { findTableEntry } from '../engine/tables';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
-import { lireCritiqueDeStructure } from '../engine/structureCritical';
+import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure } from '../engine/structureCritical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
@@ -39,7 +39,7 @@ import type { AttackResult } from '../engine/combat';
 import { effectiveWeapon } from '../engine/weaponDamage';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { critiquesDeStructureDe, donneeDe, texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,6 +94,17 @@ const sansDouble: TestResult = { roll: 6, target: 70, success: true, sl: 5, isDo
 
 /** La structure `id` telle que l'état du jeu la porte (absente = retirée du combat). */
 const live = (id: string): Combatant | undefined => banc.getState().battle!.combatants.find((c) => c.id === id);
+
+/** Les Blessures que les faits de `entrees` disent sur `id`, dans leur ordre. */
+const blessuresDe = (entrees: readonly EntreeDuJournal[], id: string): number[] =>
+  entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === id ? [e.fait.valeur] : []));
+
+/** Les Blessures que la rangée `id` de la table des Critiques de Structure retire. */
+const blessuresDeLaRangee = (id: string): number =>
+  tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.wounds ?? 0;
+
+/** La dernière étape de Critique de Structure de la cascade courante. */
+const etapeDuCritique = () => (banc.getState().pendingCascade?.participants ?? []).filter((p) => p.table?.tableId === STRUCTURE_CRIT_TABLE).slice(-1)[0]!;
 
 /** Étapes de Critique de Structure empilées dans la cascade courante. */
 const etapesDeCritique = (): number =>
@@ -230,7 +241,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
     const { S, H } = start('mur-en-pierre');
     const log: EntreeDuJournal[] = [];
     const before = S!.wounds.current;
-    expect(applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 98 }).destroyed).toBe(true);
+    expect(applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 98 }).critique.effondree).toBe(true);
     expect(S!.wounds.current).toBe(before);
     expect(S!.criticalWounds).toBe(1);
     collapseStructure(banc.getState, banc.setState, S!);
@@ -241,7 +252,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
   it("ligne à Blessures (forcedRoll 40, Secouée = 1) → 1 Blessure retirée, comptée au cumul, Structure gardée", () => {
     const { S, H } = start('mur-en-pierre');
     const before = S!.wounds.current;
-    expect(applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 40 }).destroyed).toBe(false);
+    expect(applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 40 }).critique.effondree).toBeUndefined();
     expect(S!.wounds.current).toBe(before - 1);
     expect(S!.criticalWounds).toBe(1);
   });
@@ -262,8 +273,8 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
     expect(stepInteraction(step)).toBe('affichage'); // dé déjà tiré (le coup est résolu) → l'étape MONTRE
     expect(step.table!.tableId).toBe(STRUCTURE_CRIT_TABLE);
     expect(step.table!.result).toMatchObject({ roll: 40, die: 40, id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 40).id });
-    // La ligne affichée est celle du MOTEUR (source unique du formatage), pas une reformulation.
-    expect(step.table!.result!.lines[0]).toBe(lireCritiqueDeStructure(40, banc.getState().catalogue).log[0]);
+    // Le verdict de l'étape est le libellé de la rangée tirée ; le journal rédige le Critique depuis sa donnée.
+    expect(step.table!.result!.lines).toEqual([findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 40).label]);
   });
 
   it('le catalogue de la partie règle la sévérité, la rangée appliquée et l’enjeu affiché', () => {
@@ -284,11 +295,11 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
     const before = S!.wounds.current;
     const issue = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { overkill: 1, forcedRoll: 30 });
     const step = banc.getState().pendingCascade!.participants.find((s) => s.table?.tableId === STRUCTURE_CRIT_TABLE)!;
-    expect(issue).toMatchObject({ id: 'secouee', label: 'Impact du catalogue témoin', roll: 40 });
+    expect(issue.critique).toEqual({ rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'secouee' } });
     expect(S!.wounds.current).toBe(before - 4);
-    expect(step.table!.result).toMatchObject({ id: issue.id, roll: 30, die: 40 });
-    expect(step.table!.result!.lines[0]).toContain(issue.label);
-    expect(step.stake).toMatchObject({ key: { entryCategory: 'structureCriticals', entryId: issue.id } });
+    expect(step.table!.result).toMatchObject({ id: issue.critique.rangee.id, roll: 30, die: 40 });
+    expect(step.table!.result!.lines).toEqual(['Impact du catalogue témoin']);
+    expect(step.stake).toMatchObject({ key: { entryCategory: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, entryId: issue.critique.rangee.id } });
     expect(lireCritiqueDeStructure(40, avant).wounds).toBe(1);
   });
 
@@ -337,7 +348,7 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
     it(`mode '${mode}' : contrôle, un Critique au dé 96 l'effondre (retrait et brèche)`, () => {
       regimeDesBlessures(mode);
       const s = porteAZero(4, 4);
-      expect(applyStructureCriticalToTarget(banc.getState, banc.setState, s, {}, [], { forcedRoll: 96 }).destroyed).toBe(true);
+      expect(applyStructureCriticalToTarget(banc.getState, banc.setState, s, {}, [], { forcedRoll: 96 }).critique.effondree).toBe(true);
       checkBattleOver(banc.getState, banc.setState);
       expect(live(s.id), 'retirée du combat').toBeUndefined();
       expect(structureIsDown(banc.getState().scene!, seg)).toBe(true);
@@ -371,7 +382,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     S!.wounds.current = 0;
     const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: Math.max(0, 6 - 2), forcedRoll: 60 });
     expect(derniereEtape().result).toMatchObject({ roll: 60, die: 100 });
-    expect(outcome.destroyed).toBe(true);
+    expect(outcome.critique.effondree).toBe(true);
   });
 
   it("'aa' : Structure déjà à 0, un coup de 3, dé naturel 70 → dé effectif 100, Effondrement", () => {
@@ -380,7 +391,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     S!.wounds.current = 0;
     const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 3, forcedRoll: 70 });
     expect(derniereEtape().result).toMatchObject({ roll: 70, die: 100 });
-    expect(outcome.destroyed).toBe(true);
+    expect(outcome.critique.effondree).toBe(true);
   });
 
   it("'aa', filet d'applyCriticalToTarget : son dépassement atteint la déclaration", () => {
@@ -401,7 +412,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     expect(derniereEtape().result).toMatchObject({ roll: 10, die: 1, id: 'ebrechee' });
     const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 100 });
     expect(derniereEtape().result).toMatchObject({ roll: 100, die: 80, id: 'pluie-d-echardes' });
-    expect(outcome.destroyed).toBe(false);
+    expect(outcome.critique.effondree).toBeUndefined();
   });
 
   for (const overkill of [2, 3]) {
@@ -411,7 +422,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
       S!.wounds.current = 0;
       const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill, forcedRoll: 98 });
       expect(derniereEtape().result).toMatchObject({ roll: 98, die: 98, id: 'effondrement' });
-      expect(outcome.destroyed).toBe(true);
+      expect(outcome.critique.effondree).toBe(true);
     });
   }
 
@@ -455,8 +466,7 @@ describe('Structures de siège — retrait à UNE couture, filet compris (AA 10 
 
 describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17 ; AA 07 l.36)', () => {
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: 2, isCritical: false, isFumble: false };
-  const critiquesAuJournal = (): number =>
-    (banc.getState().battle?.log ?? []).filter((e) => texteDe(e.entree).includes('Critique de Structure')).length;
+  const critiquesAuJournal = (): number => critiquesDeStructureDe((banc.getState().battle?.log ?? []).map((e) => e.entree)).length;
   const lancer = (H: Combatant, S: Combatant, lost: number): void => {
     const spell = findSpellById('flechette')!;
     applyCast(banc.getState, banc.setState, H, [S], spell, { ...evaluateMissile(H, S, spell, cr), hit: true, woundsLost: lost }, true);
@@ -476,6 +486,71 @@ describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17
       expect(critiquesAuJournal(), 'contrôle : à 0, tout coup qui touche est un Critique').toBe(1);
     });
   }
+
+  it('à 0 Blessure, le Critique d’une rangée à Blessures n’en dit aucune : ni au journal ni sur l’étape (AA 10 l.114)', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { S, H } = start('porte', { seed });
+      lancer(H, S!, S!.wounds.current + 5);
+      banc.setState({ pendingCascade: null });
+      const n0 = banc.getState().battle!.log.length;
+      lancer(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, live(S!.id)!, 3);
+      const entrees = banc.getState().battle!.log.slice(n0).map((e) => e.entree);
+      const [critique] = critiquesDeStructureDe(entrees);
+      if (!critique || blessuresDeLaRangee(critique.rangee.id) === 0) continue;
+      expect(live(S!.id)!.wounds.current).toBe(0);
+      expect(blessuresDe(entrees, S!.id), 'journal').toEqual([]);
+      expect(etapeDuCritique().faits ?? [], 'étape').toEqual([]);
+      return;
+    }
+    throw new Error('aucune graine ne tire une rangée à Blessures sur la Structure à 0');
+  });
+});
+
+describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, rattachées à sa ligne (AA 10 l.114 ; LDB 18 l.53 ; AA 07 l.40 ; #4574)', () => {
+  const heros = (H: Combatant) => ({ attackerId: H.id, attackerKind: 'heros' as const });
+  /** Le Critique que le filet d'`applyCriticalToTarget` tire sur une Structure à `restantes` Blessures, à la première
+   *  graine dont la rangée retire au moins `auMoins` Blessures. */
+  function critiqueParLeFilet(restantes: number, auMoins: number) {
+    for (let seed = 1; seed <= 400; seed++) {
+      const { S, H } = start('porte', { seed });
+      S!.wounds.current = restantes;
+      seedBattleRng(seed);
+      const log: EntreeDuJournal[] = [];
+      applyCriticalToTarget(S!, 'corps', 0, log, banc.setState, { get: banc.getState, ctx: heros(H) });
+      const [critique] = critiquesDeStructureDe(log);
+      const rangee = critique ? blessuresDeLaRangee(critique.rangee.id) : 0;
+      if (rangee >= auMoins) return { S: S!, log, rangee };
+    }
+    throw new Error(`aucune graine ne tire une rangée à ${auMoins} Blessure(s) ou plus`);
+  }
+
+  it('à 5 Blessures, le fait vaut les Blessures de la rangée, au journal et sur l’étape', () => {
+    const { S, log, rangee } = critiqueParLeFilet(5, 1);
+    expect(rangee, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
+    expect(blessuresDe(log, S.id)).toEqual([-rangee]);
+    expect(S.wounds.current).toBe(5 - rangee);
+    expect(etapeDuCritique().faits?.flatMap((f) => (f.genre === 'blessures' ? [f.valeur] : []))).toEqual([-rangee]);
+  });
+
+  it('à 1 Blessure, une rangée qui en retire davantage n’en dit qu’une', () => {
+    const { S, log, rangee } = critiqueParLeFilet(1, 2);
+    expect(rangee).toBeGreaterThan(1);
+    expect(blessuresDe(log, S.id)).toEqual([-1]);
+    expect(S.wounds.current).toBe(0);
+    expect(etapeDuCritique().faits?.flatMap((f) => (f.genre === 'blessures' ? [f.valeur] : []))).toEqual([-1]);
+  });
+
+  it('le journal dit le Critique, puis ses faits et sa note rattachés ; la révélation dit le Critique et sa note, l’étape porte les faits', () => {
+    const { S, H } = start('mur-en-pierre');
+    const log: EntreeDuJournal[] = [];
+    const issue = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), log, { forcedRoll: 65 });
+    expect(log.map((e) => [e.sorte, !!e.rattache])).toEqual([['critiqueDeStructure', false], ['fait', true], ['ligne', true]]);
+    expect(critiquesDeStructureDe(log)).toEqual([issue.critique]);
+    expect(texteDe(log[2])).toBe(issue.note);
+    const etape = banc.getState().pendingCascade!.participants.find((p) => p.table?.tableId === STRUCTURE_CRIT_TABLE)!;
+    expect(etape.reveal!.lines).toEqual([log[0], log[2]]);
+    expect(etape.faits).toEqual([donneeDe(log[1])]);
+  });
 });
 
 describe('Structures de siège — CHEMIN DE CLIC joueur (overlay d’arête → cliquerLaCase → brèche)', () => {

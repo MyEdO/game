@@ -1,43 +1,38 @@
 import { findTableEntry } from './tables';
-import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
+import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import type { CodexTarget } from './ruleRefs';
+
+/** La catégorie Codex des rangées de Critique de Structure : celle du tirage, de la table à tirer et de l'enjeu. AA 10 l.116-127 */
+export const CATEGORIE_DES_CRITIQUES_DE_STRUCTURE = 'structureCriticals' satisfies CleCodex;
+
+/** Un Critique de Structure tel que le journal le dit : sa rangée désignée au Codex, Triviale ou Effondrement gelés au
+ *  tirage (#4574). AA 10 l.116-127 */
+export interface CritiqueDeStructure { rangee: CodexTarget; triviale?: true; effondree?: true }
 
 export interface StructureCriticalResolved {
-  entry: EntreeDuDataset<'structureCriticals'>;
-  /** id STABLE du Critique (slug) — pour toute logique/réf ; `label` reste l'affichage. */
-  id: string;
-  label: string;
-  /** Jet d100 effectif. */
-  roll: number;
+  critique: CritiqueDeStructure;
   /** AA 10 l.116-127 */
   wounds: number;
-  /** « Effondrement » (96+) : la Structure entière s'écroule → destruction (BRÈCHE côté appelant). */
-  destroyed: boolean;
   /** Effets verbatim sur les PERSONNES (débris, Tests d'Athlétisme, couvert) — journalisés, non simulés ici. */
   note: string;
-  log: string[];
 }
 
 /** AA 10 l.116-127 */
 export function lireCritiqueDeStructure(roll: number, cat: Catalogue): StructureCriticalResolved {
   const entry = findTableEntry(tableDesCritiquesDeStructure(cat), roll);
-  const extra = entry.wounds ?? 0;
-  const wounds = entry.destroyed ? 0 : Math.max(0, extra);
-  const log = [
-    t('structCrit.line', {
-      label: entry.label,
-      suite: entry.trivial ? t('structCrit.fragTrivial') : extra ? t('structCrit.fragWounds', { n: extra }) : '',
-      collapse: entry.destroyed ? t('structCrit.fragCollapse') : '',
-    }),
-  ];
-  return { entry, id: entry.id, label: entry.label, roll, wounds, destroyed: !!entry.destroyed, note: entry.note, log };
+  const critique: CritiqueDeStructure = {
+    rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: entry.id },
+    ...(entry.trivial ? { triviale: true as const } : {}),
+    ...(entry.destroyed ? { effondree: true as const } : {}),
+  };
+  return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.wounds ?? 0), note: entry.note };
 }
 
-/** Ligne de journal de l'Effondrement d'une Structure (AA 10 l.127) → BRÈCHE franchissable. Construite dans la
- *  couche MOTEUR (comme les `log` de `shipCritical`) pour que la narration ne soit pas un littéral FR brut
- *  dans `noyau/combatFlow` (garde-fou i18n). */
+/** Ligne de journal de l'Effondrement d'une Structure. AA 10 l.127 */
 export function structureCollapseLog(name: PlayerText): string {
   return t('structCrit.collapse', { name });
 }
