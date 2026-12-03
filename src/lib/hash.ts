@@ -2,9 +2,10 @@
  * Hash 32 bits déterministe (FNV-1a) + flux pseudo-aléatoire semé — PURS, stables inter-plateformes
  * (arithmétique entière 32 bits via `Math.imul`, zéro état de module, zéro entropie).
  *
- * INVARIANT (Lot 0 rendu) : le seed d'un détail de surface est TOUJOURS dérivé de l'identité MONDE de
- * l'élément — ex. `hash32('tint', x, y, z)` de `tintVarFactor` — et JAMAIS stocké : recharger/rejouer la
- * scène redonne exactement le même rendu.
+ * INVARIANT (Lot 0 rendu) : le seed d'un détail de surface est dérivé de l'identité MONDE de l'élément — ex.
+ * `hash32('tint', x, y, z)` de `tintVarFactor` —, ou est la GRAINE que l'élément porte, posée à sa création par
+ * `hash32` de son id et seule à semer son détail (`Zone.graine` du décor de carte, MyEdO/game#5630) : recharger/rejouer
+ * redonne exactement le même rendu, et changer ce qu'il montre sans changer sa graine ne déplace rien.
  */
 
 /** FNV-1a 32 bits sur la concaténation des parts. Un séparateur est haché ENTRE les parts pour que

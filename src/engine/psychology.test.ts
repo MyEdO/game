@@ -1,5 +1,5 @@
 import { idsDeTest } from './idsDeTest.testkit';
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   parsePsychTraits,
   peurTerreurFromSize,
@@ -16,12 +16,12 @@ import {
   sourceCombattant,
 } from './psychology';
 import { makeRNG } from './dice';
-import { setRule, resetRule } from './policy';
+import { catalogueDu } from './catalogueDu';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 describe('Psychologie (pur)', () => {
@@ -130,21 +130,34 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
     ...p,
   }) as unknown as Combatant);
 
-  afterEach(() => resetRule('psycho-acquisition-optionnelle'));
+  const livre = livreDe(catalogueDu({}));
+  const catalogueDAcquisition = (active: boolean) => catalogueDeTest({
+    ...livre,
+    regles: { ...livre.regles, 'psycho-acquisition-optionnelle': active },
+  });
 
   it('le Test de Calme d’acquisition est INERTE tant que la règle est éteinte (défaut)', () => {
     const c = mk();
-    expect(calmeDAcquisition(c, 'intermediaire', fixed(100))).toBeNull();
-    expect(calmeDAcquisition(c, 'accessible', fixed(100))).toBeNull();
+    const cat = catalogueDAcquisition(false);
+    expect(calmeDAcquisition(c, 'intermediaire', fixed(100), cat)).toBeNull();
+    expect(calmeDAcquisition(c, 'accessible', fixed(100), cat)).toBeNull();
   });
 
   it('Animosité sur Destin : Calme Intermédiaire (+0) (ADE II 09 l.15) ; Ambition irréalisable : Calme Accessible (+20) (l.21)', () => {
-    setRule('psycho-acquisition-optionnelle', true);
     const c = mk();
-    expect(calmeDAcquisition(c, 'intermediaire', fixed(50))!.target).toBe(calmeValue(c));
-    expect(calmeDAcquisition(c, 'accessible', fixed(50))!.target).toBe(calmeValue(c) + 20);
-    expect(calmeDAcquisition(c, 'accessible', fixed(100))!.success).toBe(false);
-    expect(calmeDAcquisition(c, 'accessible', fixed(1))!.success).toBe(true);
+    const cat = catalogueDAcquisition(true);
+    expect(calmeDAcquisition(c, 'intermediaire', fixed(50), cat)!.target).toBe(calmeValue(c, cat));
+    expect(calmeDAcquisition(c, 'accessible', fixed(50), cat)!.target).toBe(calmeValue(c, cat) + 20);
+    expect(calmeDAcquisition(c, 'accessible', fixed(100), cat)!.success).toBe(false);
+    expect(calmeDAcquisition(c, 'accessible', fixed(1), cat)!.success).toBe(true);
+  });
+
+  it('le Calme d’acquisition utilise les bandes automatiques de la partie', () => {
+    const cat = catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'inverted' },
+    });
+    expect(calmeDAcquisition(mk(), 'intermediaire', fixed(96), cat)).toMatchObject({ roll: 96, success: true });
   });
 
   it('Trauma : Hostilité (Animosité) ou Haine envers un Groupe, ou une Phobie, sans défaut (LDB 21 l.93 ; arbitrage du 2026-11-18)', () => {

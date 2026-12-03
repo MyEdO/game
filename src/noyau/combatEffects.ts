@@ -2561,19 +2561,21 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   ambitionLost: {
     group: 'Afflictions', label: libelleEffet('ambitionLost'), icon: 'journal/ambition-brisee',
     make: () => ({ type: 'ambitionLost', heroId: '' }),
-    refusDOuverture: (e, s) => (acquisitionPsychoActive() ? refusSansHeros(s, e.heroId) : t('eff.ambitionOptionEteinte')),
+    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) =>
+      (acquisitionPsychoActive(catalogueDu(s)) ? refusSansHeros(s, e.heroId) : t('eff.ambitionOptionEteinte')),
     apply: (e, env) => {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
       if (!cible) return;
       const difficulte: Difficulty = 'accessible';
-      const calme = calmeDAcquisition(cible, difficulte, battleRng());
+      const cat = env.get().catalogue;
+      const calme = calmeDAcquisition(cible, difficulte, battleRng(), cat);
       if (!calme) return;
       const line: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: CALME, difficulte }, roll: calme.roll, cible: calme.target, dr: calme.sl }, reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
       env.get().ecrireAuJournal(line);
       if (calme.success) return;
       env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });
-      ouvrirLeTrauma(env.set, cible);
+      ouvrirLeTrauma(env.set, cible, cat);
     },
   },
   inflictPsychology: {

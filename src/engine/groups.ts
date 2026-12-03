@@ -9,24 +9,15 @@
  * Cf. spec : docs/superpowers/specs/2026-06-07-psychologie-design.md (§3).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDeSpecSource } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, ConditionInstance } from './types';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { resoutEnEntree } from '../data/schemas/grammaire/sourcesDeSpecs';
+import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
-import {
-  findCareerById,
-  findClassById,
-  findConditionById,
-  findGroupById,
-  findTalentById,
-  findTraitById,
-  groups,
-  SPEC_SOURCES,
-  type CreatureData,
-  type SpecsSource,
-} from '../data';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 12 l.56, l.181. */
 const GROUPE_DES_MUTANTS = 'mutants';
@@ -41,7 +32,7 @@ const GROUPE_DES_MALADES = 'maladie';
  *  bestiaire (`CreatureData.grantGroups`, puis ceux de son `genre`, de genre en genre) ∪ extras
  *  (déjà des ids — `groups` d'un statbloc, saisie d'éditeur). Dédupliqué par id EXACT, ordre stable. */
 export function groupsFor(
-  src: { speciesId?: string; creature?: Pick<CreatureData, 'grantGroups' | 'genre'>; extras?: readonly string[] },
+  src: { speciesId?: string; creature?: Pick<EntreeDuDataset<'creatures'>, 'grantGroups' | 'genre'>; extras?: readonly string[] },
   cat: Catalogue = catalogueDuProcessus(),
 ): string[] {
   const out: string[] = [];
@@ -88,17 +79,16 @@ export function poserLeLecteurDeFaction(fn: LecteurDeFaction | undefined): Lecte
 /** La faction dont `c` est membre : la réponse du lecteur posé, sinon la sienne. */
 const factionDe = (c: PorteurDeGroupes): Id<'faction'> | undefined => (lecteurDeFaction ? lecteurDeFaction(c) : c.faction);
 
-/** Groupes de l'entrée que nomme la `valeur` (`spec` d'un Talent, `arg` d'un Trait) dans le registre de sa
- *  définition (`SPEC_SOURCES[specsSource].entree`), si la définition porte `grantSpecGroups`. */
-function groupesDeLaValeur(def: { specsSource?: SpecsSource; grantSpecGroups?: true } | undefined, valeur: string | undefined): readonly string[] | undefined {
-  if (!valeur || !def?.grantSpecGroups || !def.specsSource) return undefined;
-  return SPEC_SOURCES[def.specsSource].entree(valeur)?.grantGroups as readonly string[] | undefined;
+/** Groupes de l'entrée que nomme la spécialisation d'une définition qui porte `grantSpecGroups`. */
+function groupesDeLaValeur(def: { specsSource?: SpecsSource; grantSpecGroups?: true } | undefined, valeur: string | undefined, cat: Catalogue): readonly string[] | undefined {
+  if (!valeur || !def?.grantSpecGroups || !def.specsSource || !resoutEnEntree(def.specsSource)) return undefined;
+  return entreeDeSpecSource(def.specsSource, valeur, cat)?.grantGroups as readonly string[] | undefined;
 }
 
 /** Groupes qu'accorde un Trait porté : ceux de sa définition (`capabilities.grantGroups`) et ceux de son `arg`. */
-function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>): string[] {
-  const def = findTraitById(t.id);
-  return [...(def?.capabilities?.grantGroups ?? []), ...(groupesDeLaValeur(def, t.arg) ?? [])];
+function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>, cat: Catalogue): string[] {
+  const def = entreeDe('traits', t.id, cat);
+  return [...(def?.capabilities?.grantGroups ?? []), ...(groupesDeLaValeur(def, t.arg, cat) ?? [])];
 }
 
 /** Groupes EFFECTIFS d'un porteur, lus en direct : Groupes DÉCLARÉS (`Combatant.groups`) ∪ Traits portés
@@ -107,25 +97,25 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>): string[] {
  *  `spec`) ∪ États portés (`EtatData.grantGroups`) ∪ Maladie pour le porteur d'une maladie déclarée ∪ Mutants
  *  pour le porteur d'au moins une mutation ∪ Cavalerie pour le combattant monté. Dédupliqué par id EXACT,
  *  ordre stable. */
-export function groupesDe(c: PorteurDeGroupes): string[] {
+export function groupesDe(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
   const out: string[] = [];
   const pushAll = (gs?: readonly string[]) => {
     for (const g of gs ?? []) if (!out.includes(g)) out.push(g);
   };
   pushAll(c.groups);
-  for (const t of c.traits ?? []) pushAll(groupesDuTrait(t));
+  for (const t of c.traits ?? []) pushAll(groupesDuTrait(t, cat));
   if (c.career) {
-    const career = findCareerById(c.career);
+    const career = entreeDe('careers', c.career, cat);
     pushAll(career?.grantGroups);
-    pushAll(findClassById(career?.class.id)?.grantGroups);
+    pushAll(entreeDe('classes', career?.class.id, cat)?.grantGroups);
   }
-  pushAll(entreeDe('factions', factionDe(c), catalogueDuProcessus())?.grantGroups);
-  for (const t of effectiveTalents(c)) {
-    const def = findTalentById(t.talentId);
+  pushAll(entreeDe('factions', factionDe(c), cat)?.grantGroups);
+  for (const t of effectiveTalents(c, cat)) {
+    const def = entreeDe('talents', t.talentId, cat);
     pushAll(def?.grantGroups);
-    pushAll(groupesDeLaValeur(def, t.spec));
+    pushAll(groupesDeLaValeur(def, t.spec, cat));
   }
-  for (const e of c.conditions ?? []) pushAll(findConditionById(e.id)?.grantGroups);
+  for (const e of c.conditions ?? []) pushAll(entreeDe('etats', e.id, cat)?.grantGroups);
   if (c.diseases?.some(maladieDeclaree)) pushAll([GROUPE_DES_MALADES]);
   if (c.mutations?.length) pushAll([GROUPE_DES_MUTANTS]);
   if (c.mountId) pushAll([GROUPE_DE_LA_CAVALERIE]);
@@ -134,29 +124,30 @@ export function groupesDe(c: PorteurDeGroupes): string[] {
 
 /** Vue PERÇUE des Groupes d'un porteur, celle que lit l'observateur : ses Groupes effectifs moins ceux de ses
  *  Traits dissimulés (`hiddenGroupsOf`). `groupesPercus ⊆ groupesDe`. */
-export function groupesPercus(c: PorteurDeGroupes): string[] {
-  const caches = hiddenGroupsOf(c);
-  return groupesDe(c).filter((g) => !caches.includes(g));
+export function groupesPercus(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const caches = hiddenGroupsOf(c, cat);
+  return groupesDe(c, cat).filter((g) => !caches.includes(g));
 }
 
 /** Ids de Groupe accordés par un Trait porté DISSIMULÉ (`TraitInstance.hidden`, arbitrage `maison`
  *  MDG 07 l.250 ; `groupesDuTrait`), lus en direct sur `c.traits` : `groupesPercus` les retire des Groupes
  *  effectifs. */
-export function hiddenGroupsOf(c: Pick<PorteurDeGroupes, 'traits'>): string[] {
+export function hiddenGroupsOf(c: Pick<PorteurDeGroupes, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const out: string[] = [];
   for (const t of c.traits ?? []) {
     if (!t.hidden) continue;
-    for (const g of groupesDuTrait(t)) if (!out.includes(g)) out.push(g);
+    for (const g of groupesDuTrait(t, cat)) if (!out.includes(g)) out.push(g);
   }
   return out;
 }
 
 /** Les ids de `ids` que connaît `groups.json`, dans son ordre ; un id inconnu se retire. */
-export const selonLOrdreDesGroupes = (ids: readonly string[]): string[] => groups.map((g) => g.id).filter((id) => ids.includes(id));
+export const selonLOrdreDesGroupes = (ids: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] =>
+  collectionDuCatalogue('groups', cat).map((g) => g.id).filter((id) => ids.includes(id));
 
 /** Les Races (`GroupData.race`) parmi `groupIds`, dans leur ordre. ADE II 09 l.15 ; #3045 */
-export function racesDe(groupIds: readonly string[]): string[] {
-  return groupIds.filter((g) => findGroupById(g)?.race);
+export function racesDe(groupIds: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] {
+  return groupIds.filter((g) => entreeDe('groups', g, cat)?.race);
 }
 
 /** La Cible d'un Trait psy (déjà un id de Groupe, cf. `psych/registry.ts`) correspond-elle à l'un des
@@ -168,14 +159,14 @@ export function racesDe(groupIds: readonly string[]): string[] {
  *  sur la donnée du Groupe visé ; tout Groupe-cible retranche ensuite les porteurs de ses `exceptGroups`
  *  (`vivant` = tout sauf Mort-vivant et Démon ; `animaux-sauvages` = Bête sauf Animaux domestiques et
  *  Monstres). Un Groupe déjà traversé sur le chemin (cycle d'`inclut` ou d'`exceptGroups`) ne correspond pas. */
-export function groupMatch(cibleId: string, groupIds: readonly string[]): boolean {
-  return correspond(cibleId, groupIds, []);
+export function groupMatch(cibleId: string, groupIds: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return correspond(cibleId, groupIds, [], cat);
 }
 
-function correspond(cibleId: string, groupIds: readonly string[], chemin: readonly string[]): boolean {
+function correspond(cibleId: string, groupIds: readonly string[], chemin: readonly string[], cat: Catalogue): boolean {
   if (chemin.includes(cibleId)) return false;
   const suite = [...chemin, cibleId];
-  const cible = findGroupById(cibleId);
-  const membre = cible?.matchesAll || (cible?.inclut ? cible.inclut.some((g) => correspond(g, groupIds, suite)) : groupIds.includes(cibleId));
-  return membre && !(cible?.exceptGroups ?? []).some((g) => correspond(g, groupIds, suite));
+  const cible = entreeDe('groups', cibleId, cat);
+  const membre = cible?.matchesAll || (cible?.inclut ? cible.inclut.some((g) => correspond(g, groupIds, suite, cat)) : groupIds.includes(cibleId));
+  return membre && !(cible?.exceptGroups ?? []).some((g) => correspond(g, groupIds, suite, cat));
 }

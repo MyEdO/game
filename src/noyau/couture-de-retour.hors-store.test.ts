@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { engage } from './creation/engagement.testkit';
@@ -12,7 +12,6 @@ import { finalizeBattle } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { seedBattleRng, battleRng } from './battleRng';
-import { setRule, resetRule } from '../engine/policy';
 import { contractDisease } from '../engine/disease';
 import { traumaById, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { d10 } from '../engine/dice';
@@ -98,26 +97,26 @@ describe('coutures du héros en combat (#2312)', () => {
   });
 
   it('les handlers tirent leurs dés comme le corps de base : flux RNG inchangé', () => {
-    setRule('psycho-acquisition-optionnelle', true);
-    try {
-      let id = combat(); seedBattleRng(4242); jouer({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id });
-      const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
-      combat(); seedBattleRng(4242);
-      expect(nouvD).toEqual([contractDisease('vers-de-carie', battleRng()), tirages()]);
+    const cat = catalogueDuBanc({ 'psycho-acquisition-optionnelle': true });
+    banc.recomposer(cat);
+    let id = combat(); seedBattleRng(4242); jouer({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id });
+    const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
+    combat(); seedBattleRng(4242);
+    expect(nouvD).toEqual([contractDisease('vers-de-carie', battleRng()), tirages()]);
 
-      id = combat(); seedBattleRng(4242); jouer({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id });
-      const nouvT = [cbt(id).traumas, tirages()];
-      id = combat(); seedBattleRng(4242);
-      const be = Math.floor(effectiveChar(grp(id), 'endurance') / 10);
-      expect(nouvT).toEqual([avecSequelles([], [traumaById(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be, d10: d10(battleRng()) }, 'brasD')]), tirages()]);
+    id = combat(); seedBattleRng(4242); jouer({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id });
+    const nouvT = [cbt(id).traumas, tirages()];
+    id = combat(); seedBattleRng(4242);
+    const be = Math.floor(effectiveChar(grp(id), 'endurance') / 10);
+    expect(nouvT).toEqual([avecSequelles([], [traumaById(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be, d10: d10(battleRng()) }, 'brasD')]), tirages()]);
 
-      for (const graine of [1, 2, 3, 5, 8]) {
-        id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
-        const nouvA = tirages();
-        id = combat(); seedBattleRng(graine); calmeDAcquisition(grp(id), 'accessible', battleRng());
-        expect(nouvA).toEqual(tirages());
-      }
-    } finally { resetRule('psycho-acquisition-optionnelle'); }
+    for (const graine of [1, 2, 3, 5, 8]) {
+      id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
+      const nouvA = tirages();
+      id = combat(); seedBattleRng(graine);
+      expect(calmeDAcquisition(grp(id), 'accessible', battleRng(), cat)).not.toBeNull();
+      expect(nouvA).toEqual(tirages());
+    }
   });
 
   it('faim, soif et Chance gagnée en combat reviennent au groupe à finalizeBattle', () => {

@@ -30,6 +30,8 @@ import { schema as groupsSchema } from '../data/schemas/defs/groups';
 import groupsJson from '../data/groups.json';
 import { ciblePsy } from './psych/ciblage';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { brancherLeCatalogue } from './policy';
 import { bibliothequeAvecLaConfrerie, CONFRERIE, GROUPE_DE_LA_CONFRERIE, LIGUE } from './factionsDeTest.testkit';
@@ -316,6 +318,19 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
   it('un Talent porté accorde ses `grantGroups` ; un Talent sans Groupe, rien', () => {
     expect(groupesDe({ talents: [{ talentId: talentAGroupes!.id }] })).toEqual(talentAGroupes!.grantGroups);
     expect(groupesDe({ talents: [{ talentId: talentSansGroupe!.id }] })).toEqual([]);
+  });
+
+  it('un Trait octroie un Talent dont les Groupes sont lus dans le même catalogue', () => {
+    const origine = catalogueDuProcessus();
+    const vol = entreeDe('traits', 'vol', origine)!;
+    const octroi = entreeDe('traits', 'marque-de-khorne', origine)!.passive!.find((op) => op.op === 'grantTalent')!;
+    const talent = entreeDe('talents', octroi.talent.id, origine)!;
+    const grantGroups = talentAGroupes!.grantGroups;
+    const cat = catalogueDeTest({
+      'traits.json': [{ ...vol, passive: [octroi] }],
+      'talents.json': [{ ...talent, grantGroups }],
+    });
+    expect(groupesDe({ traits: [{ id: vol.id }] }, cat)).toEqual(grantGroups);
   });
 
   it('la spécialisation d’un Talent qui nomme un Domaine porteur accorde ses Groupes ; sans spécialisation, aucun', () => {

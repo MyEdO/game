@@ -1,6 +1,5 @@
 /**
- * Builder UNIQUE d'un OBJET INANIMÉ comme `Combatant` — module FEUILLE (n'importe QUE `types` + `items`,
- * zéro `ops`/`combat`/`structures`/`vehicle` → aucun cycle). Source de vérité du squelette npc inerte,
+ * Builder UNIQUE d'un OBJET INANIMÉ comme `Combatant`. Source de vérité du squelette npc inerte,
  * partagée par les trois saveurs d'objet inanimé (le modèle « OBJET INANIMÉ généralisé ») :
  *  - **structure** de siège (ADE II 8, porte/mur) — DESTRUCTIBLE : profil à PV {E,B} ;
  *  - **véhicule**-coque (navire/chariot/barge, MDG 12-13) — DESTRUCTIBLE : profil à PV {E,B} ;
@@ -15,6 +14,8 @@ import type { Combatant, Characteristics, BodyShape } from './types';
 import type { TraitList } from './statEntry';
 import { emptyArmour } from './items';
 import { blessuresPosees } from './characteristics';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 const ZERO_CHARS: Characteristics = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };
 
@@ -46,7 +47,7 @@ export interface InanimateSpec {
 /** Construit le `Combatant` transitoire d'un objet inanimé : `kind:'pnj'`, caractéristiques nulles sauf
  *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`psychImmune`, `movement:0`, pas
  *  d'arme). C'est la SOURCE UNIQUE du squelette — `structureCombatant`/`vehicleCombatant` le paramètrent. */
-export function inanimateCombatant(s: InanimateSpec): Combatant {
+export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id: s.id,
     label: s.label,
@@ -63,7 +64,7 @@ export function inanimateCombatant(s: InanimateSpec): Combatant {
     psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
   };
-  const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0) };
+  const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0, undefined, cat) };
   if (s.traits) c.traits = s.traits;
   if (s.footprint != null) c.footprint = s.footprint;
   if (s.inert) c.inert = true;

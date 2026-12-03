@@ -42,6 +42,8 @@ import {
   type SorteDePorteur,
 } from '../sceneEditLecture';
 import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
+import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
+import type { NatureDeMotif } from '../../data/schemas/motifs/types';
 import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import seaEventsJson from '../../data/sea-events.json';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
@@ -838,11 +840,20 @@ function saisiesDesFormulaires(): Map<string, string> {
  *  de sa sorte de porteur. */
 const segmentsDe = (chemin: string): Segment[] => chemin.replace(/<[^>]*>|\{\d*\}/g, '').split('/').slice(1).map((s) => (/^\d+$/.test(s) ? Number(s) : s));
 
-/** La carte où vivent les porteurs de la carte de `PORTEURS` : deux lieux, reliés par une route à pied et en diligence. */
+/** Le premier motif du registre de la nature `nature` (`NATURE_DES_MOTIFS`). */
+const motifDeNature = <N extends NatureDeMotif>(nature: N) => (Object.keys(NATURE_DES_MOTIFS) as IdDeMotif[]).find((id): id is IdDeMotifDe<N> => estDeNature(id, nature))!;
+
+/** La carte où vivent les porteurs de la carte de `PORTEURS` : deux lieux, reliés par une route à pied et en diligence, et
+ *  une pose, une zone semée et un tracé du décor. */
 const CARTE_DES_PORTEURS: WorldMap = {
   ...emptyWorldMap('monde'),
   places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' } }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 's' } }],
   routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied', 'diligence'] }],
+  decor: {
+    poses: [{ id: 'pose-0', motif: motifDeNature('seme'), pos: { x: 30, y: 30 } }],
+    zones: [{ id: 'zone-0', motif: motifDeNature('seme'), contour: [{ x: 10, y: 10 }, { x: 20, y: 10 }, { x: 15, y: 20 }], graine: 1 }],
+    traces: [{ id: 'trace-0', motif: motifDeNature('trace'), points: [{ x: 10, y: 50 }, { x: 40, y: 60 }] }],
+  },
 };
 
 /** Les données de chaque sorte de porteur que descend `saisiesDesFormulaires` : la table est totale. */
@@ -858,6 +869,9 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   scene: [emptyScene('s', 4, 4)],
   lieu: CARTE_DES_PORTEURS.places,
   route: CARTE_DES_PORTEURS.routes,
+  pose: CARTE_DES_PORTEURS.decor!.poses,
+  etendue: CARTE_DES_PORTEURS.decor!.zones,
+  trace: CARTE_DES_PORTEURS.decor!.traces,
   carte: [CARTE_DES_PORTEURS],
   projet: [{ id: 'projet' }],
   affaires: [{ id: 'aff', titre: 'La route' }],

@@ -5,13 +5,17 @@ import {
   mightFromRelation, estimateMightFromAspects, warMachineMight, normalizeMights,
   mightReduction, rollMightTest, resolveClash,
   battleOutcome, isDestroyed, gapDifficulty, roundToStep,
-  battleHazard, clampMight, MIGHT_MODIFIERS, POWER_ESTIMATE,
-  STRUCTURES, BATTLE_HAZARDS,
+  battleHazard, clampMight, deDAleaDeBataille,
   rallyHealAmount, initHoldState, resolveHoldRound, holdEnemyBonus, INSPIRE_BONUS,
 } from './massBattle';
 import { desEnSuite } from './dice.testkit';
 import { facesDuDe } from './tables';
-import { massBattleHazardsDie } from '../data';
+import { catalogueDu } from './catalogueDu';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const livre = livreDe(catalogueDu({}));
+const cat = catalogueDeTest(livre);
 
 /** RNG déterministe : renvoie tour à tour les d100 fournis (bornés à [min,max]). */
 function seqRNG(...vals: number[]): RNG {
@@ -20,21 +24,34 @@ function seqRNG(...vals: number[]): RNG {
 
 describe('Puissance de Bataille — estimation (ADE II 08 l.24-47)', () => {
   it('table de force relative (l.28-32) : couple {allié, ennemi}', () => {
-    expect(mightFromRelation('egale')).toEqual({ allie: 50, ennemi: 50 });
-    expect(mightFromRelation('insignifiante')).toEqual({ allie: 30, ennemi: 70 });
-    expect(mightFromRelation('ecrasante')).toEqual({ allie: 70, ennemi: 30 });
-    expect(POWER_ESTIMATE).toHaveLength(5);
+    expect(mightFromRelation('egale', cat)).toEqual({ allie: 50, ennemi: 50 });
+    expect(mightFromRelation('insignifiante', cat)).toEqual({ allie: 30, ennemi: 70 });
+    expect(mightFromRelation('ecrasante', cat)).toEqual({ allie: 70, ennemi: 30 });
+    expect(collectionDuCatalogue('massBattlePowerEstimate', cat)).toHaveLength(5);
   });
 
   it('méthode des aspects (l.34-47) : 30 + Σ modificateurs', () => {
     // Chevaliers Panthères : Bien équipée (+10) + Vétérans (+10) → 50 (exemple l.48).
-    expect(estimateMightFromAspects(['bien-equipee', 'unites-veterans'])).toBe(50);
+    expect(estimateMightFromAspects(['bien-equipee', 'unites-veterans'], [], {}, cat)).toBe(50);
     // Orcs Vétérans (+10) → 40 (exemple l.48).
-    expect(estimateMightFromAspects(['unites-veterans'])).toBe(40);
+    expect(estimateMightFromAspects(['unites-veterans'], [], {}, cat)).toBe(40);
     // Aucun aspect → base 30 (l.34).
-    expect(estimateMightFromAspects([])).toBe(30);
-    expect(MIGHT_MODIFIERS.find((m) => m.id === 'taille-monstrueuse')!.mod).toBe(30);
-    expect(MIGHT_MODIFIERS.find((m) => m.id === 'mal-equipee')!.mod).toBe(-10);
+    expect(estimateMightFromAspects([], [], {}, cat)).toBe(30);
+    expect(entreeDe('massBattleMightModifiers', 'taille-monstrueuse', cat)?.mod).toBe(30);
+    expect(entreeDe('massBattleMightModifiers', 'mal-equipee', cat)?.mod).toBe(-10);
+  });
+
+  it('lit les forces et les aspects dans le catalogue reçu et retrouve la force égale par id', () => {
+    const table = livre['mass-battle.json']!;
+    const egale = entreeDe('massBattlePowerEstimate', 'egale', cat)!;
+    const aspect = entreeDe('massBattleMightModifiers', 'bien-equipee', cat)!;
+    const variante = catalogueDeTest({ 'mass-battle.json': {
+      ...table,
+      powerEstimate: [{ ...egale, allie: 52, ennemi: 48 }, ...table.powerEstimate.filter((r) => r.id !== egale.id)],
+      mightModifiers: [{ ...aspect, mod: 14 }],
+    } });
+    expect(mightFromRelation('inconnue', variante)).toEqual({ allie: 52, ennemi: 48 });
+    expect(estimateMightFromAspects(['bien-equipee'], [], {}, variante)).toBe(44);
   });
 
   it('machines de guerre et Puissance (l.302-304)', () => {
@@ -64,7 +81,7 @@ describe('Test spectaculaire de Puissance (l.120)', () => {
   });
 
   it('un Test NON opposé jette d100 ≤ Puissance', () => {
-    const t = rollMightTest('army-Alliés', 60, 0, seqRNG(34));
+    const t = rollMightTest('army-Alliés', 60, 0, seqRNG(34), cat);
     expect(t.roll).toBe(34);
     expect(t.success).toBe(true);
     expect(t.sl).toBe(3); // dizaines(60) − dizaines(34) = 6 − 3
@@ -72,7 +89,7 @@ describe('Test spectaculaire de Puissance (l.120)', () => {
 
   it('affrontement simultané : chaque armée réduit l\'adverse de 10 + son DR (min 5)', () => {
     // Allié 60 → jette 34 (DR +3) ; Ennemi 40 → jette 55 (échec, DR −1 : dizaines 4 − 5).
-    const c = resolveClash({ allie: 'army-Alliés', ennemi: 'army-Ennemis' }, 60, 40, { rng: seqRNG(34, 55) });
+    const c = resolveClash({ allie: 'army-Alliés', ennemi: 'army-Ennemis' }, 60, 40, { rng: seqRNG(34, 55) }, cat);
     expect(c.allyTest.sl).toBe(3);
     expect(c.enemyTest.sl).toBe(-1);
     expect(c.enemyLoss).toBe(13); // 10 + 3
@@ -162,10 +179,10 @@ describe('Issue de la bataille (l.124) & aléa (l.309)', () => {
   });
 
   it('facteur environnemental 1d10 (l.311-322) + tables verbatim', () => {
-    expect(BATTLE_HAZARDS).toHaveLength(facesDuDe(massBattleHazardsDie()));
-    expect(battleHazard(1).label).toBe('Tempête');
-    expect(battleHazard(10).label).toBe('Peur');
-    expect(STRUCTURES.find((s) => s.id === 'mur-en-pierre')).toMatchObject({ be: 12, wounds: 40 });
+    expect(collectionDuCatalogue('massBattleHazards', cat)).toHaveLength(facesDuDe(deDAleaDeBataille(cat)!));
+    expect(battleHazard(1, cat).label).toBe('Tempête');
+    expect(battleHazard(10, cat).label).toBe('Peur');
+    expect(entreeDe('massBattleStructures', 'mur-en-pierre', cat)).toMatchObject({ be: 12, wounds: 40 });
   });
 
   it('clampMight borne et arrondit', () => {

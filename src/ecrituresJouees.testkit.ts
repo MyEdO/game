@@ -36,6 +36,7 @@ import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEdi
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import { jeuDuFormulaire, marcher, type BancDuFormulaire } from './formulaireJoue.testkit';
 import { psychologies } from './data';
+import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
 import { auChemin, estObjet } from './lib/objet.mjs';
@@ -586,12 +587,14 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string):
  *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
  *  ses types (`jouerLesVariantes`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal
  *  (`composerLAdresse`) ; une embuscade sur une scène à points d'entrée, chaque sens de la route ; une route que la
- *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte. Chacun joué à son inspecteur (`jouerLInspecteur`). */
+ *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte ; son décor (`ecrituresDuDecor`). Chacun joué à son
+ *  inspecteur (`jouerLInspecteur`). */
 export function ecrituresDeLaCarte(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const carte = presser(narratifMisEnPlace(), 'document/carte');
   identifierChaque(carte, out);
   let s = jouerLInspecteur(carte, out);
+  ecrituresDuDecor(s, out);
   const depart = projetEdite(s).worldMap!.places[0];
   const lieuNeuf = cree(s, cliquer(presser(s, 'outil/lieu'), 85, 15), 'lieu', out);
   ecrire(lieuNeuf, gesteDuChoix(lieuNeuf, 'valeur/port/ajouter', (v) => estObjet(v) && typeof v.ref === 'string'), 'saisieChoix', out, 'ref');
@@ -653,6 +656,43 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const rouverte = presser(retiree, 'document/carte');
   out.push({ avant: documentDu(retiree, 'carte'), apres: documentDu(rouverte, 'carte'), chemin: [], valeur: documentDu(rouverte, 'carte'), saisie: 'bouton' });
   return avecModele('carte', out);
+}
+
+/** La session `s` où le pointeur appuie au point `(x, y)` du plan, glisse jusqu'à `(x2, y2)` et y relâche. */
+const glisserDe = (s: SessionDEdition, x: number, y: number, x2: number, y2: number): SessionDEdition =>
+  jouer(jouer(jouer(s, { geste: 'appui', point: point(x, y) }), { geste: 'glisse', point: point(x2, y2) }), { geste: 'relache', point: point(x2, y2) });
+
+/** La session `s` où l'outil actif clique chacun des `points` du plan, dans l'ordre. */
+const cliquerChaque = (s: SessionDEdition, points: readonly (readonly [number, number])[]): SessionDEdition =>
+  points.reduce((suite, [x, y]) => cliquer(suite, x, y), s);
+
+/** Le glissé, joué de la session `s` en `suite`, du porteur sélectionné de `s` : l'écriture du champ `champ` de sa donnée. */
+function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], out: EcritureJouee[]): SessionDEdition {
+  const porteur = porteurChoisi(suite)!;
+  const apres = porteurDu(suite, porteur)!;
+  out.push({ avant: documentDu(s, porteur.sorte), apres: documentDu(suite, porteur.sorte), chemin: [...apres.chemin, ...champ], valeur: auChemin(apres.donnee, champ), saisie: 'bouton' });
+  return suite;
+}
+
+/** Les écritures du décor de la carte du monde de la session `s`, au-dessous des lieux et des routes du projet de test :
+ *  une pose posée à l'outil Motif, au second motif de ses options, qui crée le décor ; une zone semée fermée sur son
+ *  premier sommet à l'outil Étendue, à un motif semé de ses options, sa densité jouée avant que son motif change ; un tracé fini sur son dernier point à l'outil Tracé ; chacun joué à son inspecteur ; puis à
+ *  la sélection, la pose, un sommet de la zone et un point du tracé glissés. #5630 */
+function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
+  const aMotif = presser(s, 'outil/motif');
+  const motifs = boutonsDe(aMotif, 'motif/');
+  const avecPose = cree(s, cliquer(presser(aMotif, motifs[1]), 50, 80), 'pose', out);
+  out.push({ avant: documentDu(s, 'carte'), apres: documentDu(avecPose, 'carte'), chemin: ['decor'], valeur: projetEdite(avecPose).worldMap!.decor, saisie: 'bouton' });
+  let d = jouerLInspecteur(avecPose, out);
+  const aEtendue = presser(d, 'outil/etendue');
+  const semee = presser(aEtendue, boutonsDe(aEtendue, 'motif/').find((id) => NATURE_DES_MOTIFS[id.slice('motif/'.length) as IdDeMotif] === 'seme')!);
+  const zone = cree(d, cliquerChaque(semee, [[20, 65], [40, 65], [30, 90], [20, 65]]), 'etendue', out);
+  d = jouerLInspecteur(jouerLInspecteur(zone, out, ['valeur/densite']), out);
+  d = jouerLInspecteur(cree(d, cliquerChaque(presser(d, 'outil/trace'), [[60, 65], [90, 90], [90, 90]]), 'trace', out), out);
+  d = presser(d, 'outil/select');
+  d = glisse(d, glisserDe(d, 50, 80, 55, 85), ['pos'], out);
+  d = glisse(d, glisserDe(d, 40, 65, 45, 60), ['contour'], out);
+  glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */

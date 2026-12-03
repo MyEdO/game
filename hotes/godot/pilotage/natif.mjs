@@ -247,6 +247,9 @@ export const recharger = (session) => session.recharger()
 /** Ce que rend à `entree` le rappel que Godot expose sous `nom` (`Transport.exposer`), appelé par le pilote. */
 export const rappeler = (session, nom, entree) => session.commander({ rappel: nom, entree })
 
+/** La fenêtre du jeu portée à `largeur` sur `hauteur` pixels. */
+export const fenetre = (session, largeur, hauteur) => session.commander({ fenetre: { largeur, hauteur } })
+
 /** Le fichier `chemin` donné au choix de fichier que `presser()` ouvre. */
 export async function choisirLeFichier(session, chemin, presser) {
   await presser()

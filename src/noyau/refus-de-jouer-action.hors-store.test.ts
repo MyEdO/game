@@ -31,7 +31,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => { resetRule('interlude-actif'); resetRule('priere-petites'); resetRule('psycho-acquisition-optionnelle'); });
+afterEach(() => { resetRule('interlude-actif'); resetRule('priere-petites'); });
 
 const SOEUR = 'soeur';
 /** La sœur soignante : Guérison sur sa fiche, et le Talent Chirurgie s'il est demandé. */
@@ -183,13 +183,13 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['exposureNight', { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['waterExposure', { type: 'waterExposure', mode: 'ingestion', target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['inflictPsychology', { type: 'inflictPsychology', kind: 'peur', indice: 1, label: 'Vision', target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
-    ['ambitionLost', { type: 'ambitionLost' }, () => { setRule('psycho-acquisition-optionnelle', false); return {}; }, null, () => t('eff.ambitionOptionEteinte')],
+    ['ambitionLost', { type: 'ambitionLost' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': false })); return {}; }, null, () => t('eff.ambitionOptionEteinte')],
     ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
     ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
     ['moveEntity', { type: 'moveEntity', id: { id: 'statue' }, to: { x: 3, y: 3 } }, () => ({}), null, () => t('eff.entiteAbsente', { id: 'statue' })],
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, () => t('eff.aucunDialogue')],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],
-    ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { setRule('psycho-acquisition-optionnelle', true); return {}; }, null, () => t('eff.aucuneCible')],
+    ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true })); return {}; }, null, () => t('eff.aucuneCible')],
     ['inflictTrauma', { type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],
     ['giveSin', { type: 'giveSin', amount: 1, heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],
     ['givePossession', { type: 'givePossession', nature: 'bete', ref: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],

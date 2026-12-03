@@ -20,6 +20,7 @@ extends SceneTree
 ##   chaque portrait demandé est photographié (`StudioDePortraits.au_repos`), `portraits` millisecondes à l'horloge au plus ;
 ## - `fichier` : le chemin que rend le choix de fichier ouvert (`TransportDuProcessus._choisir_un_chemin`), attendu,
 ##   ou, sous ce dossier, le nom que le choix propose ; rend ce chemin, le fichier lu ou écrit ;
+## - `fenetre` (`{ largeur, hauteur }`) : la fenêtre portée à cette taille ;
 ## - `quitter` : le code de sortie, après la ligne `[pilote] fin`.
 ## Une commande rend `true`, la réponse de son rappel, ou `{ erreur }`.
 
@@ -113,6 +114,9 @@ func _jouer(commande: Dictionary) -> void:
 		_capturer(id, commande.capture, int(commande.portraits))
 	elif commande.has("fichier"):
 		_choisir(id, commande.fichier)
+	elif commande.has("fenetre"):
+		root.size = Vector2i(int(commande.fenetre.largeur), int(commande.fenetre.hauteur))
+		_rendus.append([id, true])
 	elif commande.has("quitter"):
 		_finir(int(commande.quitter))
 	else:

@@ -1,8 +1,8 @@
 /**
- * LE CALAGE DEUX POINTS D'UN CALQUE DE RÉFÉRENCE (#830, #3508), une planche de livre décalquée dans l'éditeur de carte :
- * géométrie pure. Le calque se pose par une similitude (translation, échelle uniforme, rotation) qui se déduit de deux
- * points repérés sur l'image et du nœud de grille qui correspond à chacun. Le repère d'arrivée est celui que nomme
- * `tileCenterOf` : l'écran du canevas web, ou la carte elle-même pour l'éditeur Godot (`./calque`).
+ * LE CALAGE DEUX POINTS D'UN CALQUE DE RÉFÉRENCE (#830, #3508), une planche décalquée dans l'éditeur : géométrie pure.
+ * Le calque se pose par une similitude (translation, échelle uniforme, rotation) qui se déduit de deux points repérés
+ * sur l'image et du nœud qui correspond à chacun. Le repère d'arrivée est celui que nomme `tileCenterOf`, le repère du
+ * plan édité (`REPERES_DU_CALQUE`, `./calque`).
  *
  * Rotation verrouillée par défaut (retour user 2026-07-25) : sans `allowRotation`, seules la translation et l'échelle
  * se résolvent (`computeLockedTransform`) ; avec, la similitude complète (`computeTransform`).
@@ -13,9 +13,9 @@ export interface CalibPoint {
   y: number;
 }
 
-/** Un point de repère : sa position en pixels de l'image (origine au coin haut-gauche) et le nœud de grille qu'il
- *  désigne, un coin de case et jamais son centre (les murs vivent sur les arêtes) : demi-entier dans le repère des cases
- *  (`nearestNode`). */
+/** Un point de repère : sa position en pixels de l'image (origine au coin haut-gauche) et le nœud du repère d'arrivée
+ *  qu'il désigne : sur une scène, un coin de case et jamais son centre (les murs vivent sur les arêtes), demi-entier
+ *  dans le repère des cases (`nearestNode`) ; sur la carte du monde, le point touché. */
 export interface CalibPick {
   img: CalibPoint;
   tile: { x: number; y: number };
