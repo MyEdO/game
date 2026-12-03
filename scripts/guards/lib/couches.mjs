@@ -143,9 +143,12 @@ export const COUCHES = Object.freeze({
     affichages: ['godot'],
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
-  malepierre: ligneDeProjet('projets/malepierre'),
+  malepierre: ligneDeProjet('projets/malepierre', {
+    affichages: ['pions', 'kit'],
+    outillage: { 'projets/malepierre/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+  }),
   chroniques: ligneDeProjet('projets/chroniques', {
-    affichages: ['pions', 'kit', 'godot'],
+    affichages: ['pions', 'kit'],
     outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   scenes: {

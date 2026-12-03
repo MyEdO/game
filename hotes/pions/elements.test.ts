@@ -1,0 +1,278 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
+import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
+import { toBrass } from '../../src/engine/money';
+import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
+import type { CharKey } from '../../src/engine/types';
+import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
+import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
+import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { CLIC_DU_CHAMP, creerPartie, etatInitialDuJeu, type EtatDeJeu } from '../../src/noyau/index';
+import { avecLaPosition } from '../../src/noyau/compagnies';
+import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
+import { composerLeJeu } from '../../src/hote/catalogue';
+import { catalogueDeLaPartie } from '../../src/hote/contenu';
+import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
+import type { CompendiumOuvert, Formulaire, Jeu, PanneauDeLHote, Saisie } from '../../src/hote/elements';
+import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { tenueDesJetons } from '../../src/hote/partie';
+import { fenetreADessiner } from '../../src/hote/gestes';
+import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
+import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
+import { ICON_DEFS } from '../../src/data/schemas/icons';
+import { DESSINS_DES_MOTIFS } from '../../src/data/schemas/motifs';
+import { appelDuFormulaire, brancherLesElements, dessinerLesElements, dessinerLesZones, type DessinsDeLHote } from './elements';
+
+/** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
+const DESSINS: DessinsDeLHote = {
+  icone: (id) => ICON_DEFS[id]?.svg ?? '',
+  fond: (id) => `<svg data-fond="${id}"></svg>`,
+  paysage: (couches) => `<svg data-paysage="${couches.join(' ')}"></svg>`,
+  portrait: (id) => `<i data-combattant="${id}"></i>`,
+  motifs: { largeur: 100, hauteur: 100, dessins: DESSINS_DES_MOTIFS },
+  decor: { largeur: 100, hauteur: 64 },
+};
+
+const LIEU = lieuDeTest('bourg');
+
+/** La partie au bourg : un héros riche (une besace, une dague, une cape) près du colporteur (`sceneDuColporteur`),
+ *  l'auberge du lieu, l'écran du lieu ouvert ; `etat` complète l'état de départ. */
+function auBourg(etat: Partial<EtatDeJeu> = {}): PartieDeLHote {
+  const items = [objetDeTest('besace'), objetDeTest('dague'), objetDeTest('cape')];
+  const hero = withBourseMoney(combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', items }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
+  const scene = sceneDuColporteur();
+  const partie = creerPartie({
+    ...etatInitialDuJeu(), screen: 'campaign', party: [{ ...hero, pos: { x: 1, y: 1 } }], partyPos: { x: 1, y: 1 }, ...avecLaPosition(etatInitialDuJeu(), { lieu: LIEU }), scene, lieuOuvert: true,
+    worldMap: { id: 'carte', label: 'Carte', routes: [], places: [{ id: LIEU, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 4, scene: { id: scene.id }, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, label: 'Auberge' }] }] },
+    ...etat,
+  }, { graine: 7, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
+  return { partie, jetons: tenueDesJetons(partie), lignes: 0, jour: null };
+}
+
+/** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`). */
+function ecran(o: PartieDeLHote) {
+  const racine = document.createElement('div');
+  let panneau: PanneauDeLHote = null;
+  let erreur: unknown = null;
+  const rendre = () => {
+    racine.innerHTML = dessinerLesZones(zonesDeLEtat(o.partie.etat(), panneau), DESSINS);
+  };
+  brancherLesElements(racine, (jeu) => {
+    try {
+      panneau = jouerLeJeu(o, jeu, panneau).panneau;
+    } catch (e) {
+      erreur = e;
+    }
+    rendre();
+  });
+  rendre();
+  /** Les éléments rendus qui jouent un jeu dont le JSON vérifie `quoi`. */
+  const jouant = (quoi: (jeu: Jeu) => boolean) => [...racine.querySelectorAll<HTMLElement>('[data-jeu]')].filter((e) => quoi(JSON.parse(e.dataset.jeu!) as Jeu));
+  /** Clique `cible`, puis lève l'erreur que son jeu a levée. */
+  const cliquer = (cible: HTMLElement | null | undefined) => {
+    expect(cible, 'élément rendu').toBeTruthy();
+    cible!.click();
+    if (erreur) throw erreur;
+  };
+  const appel = (verbe: string, ...args: unknown[]) => (jeu: Jeu) => 'type' in jeu && jeu.type === verbe && args.every((a, i) => jeu.args[i] === a);
+  return { racine, jouant, cliquer, appel, panneau: () => panneau };
+}
+
+describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
+  it('l’échoppe d’un marchand de la scène : acheter puis vendre, la bourse change', () => {
+    const o = auBourg();
+    const e = ecran(o);
+    const bourse = () => toBrass(bourseOf(o.partie.etat().party[0]));
+    e.cliquer(e.racine.querySelector<HTMLElement>('[data-id="fenetreFermer@ecranDuLieu"]'));
+    e.cliquer(e.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0]);
+    expect(o.partie.etat().merchant).not.toBeNull();
+    const avant = bourse();
+    e.cliquer(e.jouant(e.appel('fenetreChoisir', 'marchand', 'ajouterAuPanier'))[0]);
+    e.cliquer(e.jouant(e.appel('fenetreChoisir', 'marchand', 'payer'))[0]);
+    const apresAchat = bourse();
+    expect(apresAchat).toBeLessThan(avant);
+    const rangees = new Set(o.partie.etat().party[0].items!.filter((i) => !i.equipped).map((i) => i.uid));
+    e.cliquer(e.jouant((j) => e.appel('fenetreChoisir', 'marchand', 'ajouterALaVente')(j) && 'type' in j && rangees.has(j.args[2] as string))[0]);
+    e.cliquer(e.racine.querySelector<HTMLElement>('[data-element="bouton"][data-id="vendre"]'));
+    expect(bourse()).toBeGreaterThan(apresAchat);
+  });
+
+  it('une nuit à l’auberge : le repos ouvert puis validé, la nuit avance', () => {
+    const o = auBourg();
+    const e = ecran(o);
+    const nuit = o.partie.etat().lastNightDay;
+    e.cliquer(e.jouant(e.appel('ouvrirLeRepos', 'auberge'))[0]);
+    e.cliquer(e.jouant(e.appel('fenetreValider', 'repos'))[0]);
+    expect(o.partie.etat().lastNightDay).toBeGreaterThan(nuit ?? -1);
+  });
+
+  it('l’interlude ouvert, son dé fixé par le formulaire, puis clos par ses gestes', () => {
+    const o = auBourg({ lieuOuvert: false });
+    o.partie.etat().ouvrirLInterlude(1);
+    const e = ecran(o);
+    const fixer = e.racine.querySelector<HTMLFormElement>('[data-zone="fenetre.gestes"] form[data-verbe="jetImposerLeResultat"]')!;
+    fixer.querySelector<HTMLInputElement>('[data-saisie="saisieNombre"] input')!.value = '42';
+    e.cliquer(fixer.querySelector<HTMLElement>('[data-a="formulaire"]'));
+    expect([...e.racine.querySelectorAll('[data-zone="fenetre.corps"] [data-element="jet"] [data-primitive="d10"]')].map((d) => d.getAttribute('aria-label'))).toContain('42');
+    for (let n = 0; o.partie.etat().interlude && n < 20; n++) e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee, [data-zone="fenetre.corps"] .plaque.armee'));
+    expect(o.partie.etat().interlude).toBeFalsy();
+  });
+
+  it('la fiche d’un héros : ouverte, une possession choisie, ôtée puis portée, une autre rangée', () => {
+    const o = auBourg({ lieuOuvert: false });
+    const e = ecran(o);
+    const id = o.partie.etat().party[0].id;
+    const objet = (uid: string) => o.partie.etat().party[0].items!.find((i) => i.uid === uid)!;
+    const geste = (gid: string) => e.racine.querySelector<HTMLElement>(`[data-zone="fiche.objet"] [data-id="${gid}"]`);
+    /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
+    const choisir = (gid: string): string => {
+      for (const { uid } of o.partie.etat().party[0].items!) {
+        e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === uid)[0]);
+        if (geste(gid) && !geste(gid)!.hasAttribute('disabled')) return uid;
+      }
+      throw new Error(`aucune possession à ${gid}`);
+    };
+    e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === id && j.fiche.objet === undefined)[0]);
+    expect(e.panneau()).toEqual({ fiche: { porteur: id } });
+    const portee = choisir('porter');
+    const avant = objet(portee).equipped;
+    e.cliquer(geste('porter'));
+    expect(objet(portee).equipped).toBe(!avant);
+    e.cliquer(geste('porter'));
+    expect(objet(portee).equipped).toBe(avant);
+    const rangee = choisir('ranger/0');
+    expect(geste('contenant')).toBeNull();
+    e.cliquer(geste('ranger/0'));
+    expect(e.panneau()).toEqual({ fiche: { porteur: id, objet: rangee } });
+    expect(geste('contenant')).not.toBeNull();
+  });
+
+  describe('une carrière de fixture', () => {
+    const { carriere, talent } = poserLaCarriereDeTest('fiche-web');
+
+    it('la fiche d’un héros : sa progression montre ses offres, un clic achète', () => {
+      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
+      const o = auBourg({ lieuOuvert: false, party: [heros] });
+      const e = ecran(o);
+      e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
+      const section = () => e.racine.querySelector<HTMLElement>('[data-zone="fiche.sections"] [data-id="section/progression"]')!;
+      expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
+      const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
+      const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
+      e.cliquer(offre.querySelector<HTMLElement>('[data-id="acheter"]'));
+      const h = o.partie.etat().party[0];
+      expect(h.xp).toBeLessThan(10_000);
+      expect(h.charAdvances?.[carac] ?? 0).toBeGreaterThan(0);
+    });
+
+    it('la fiche d’un héros au Compendium : une puce du profil ouvre son entrée, un renvoi se suit, « Fermer » rend la fiche', () => {
+      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, pos: { x: 1, y: 1 } });
+      const e = ecran(auBourg({ lieuOuvert: false, party: [heros] }));
+      const fiche = { fiche: { porteur: heros.id } };
+      /** Le renvoi au Compendium que joue l'élément `el`. */
+      const renvoi = (el: HTMLElement) => (JSON.parse(el.dataset.jeu!) as { compendium: { geste: 'suivre'; categorie: string; id: string } }).compendium;
+      const suivant = (zone: string, id: string) => e.jouant((j) => 'compendium' in j && j.compendium?.geste === 'suivre' && j.compendium.id === id)
+        .find((el) => el.closest(`[data-zone="${zone}"]`));
+      const montree = () => (e.panneau() as { compendium: CompendiumOuvert }).compendium.session.montree?.id;
+      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="compendium.gestes"] [data-id="fermer"]'));
+      e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
+
+      const puce = e.racine.querySelector<HTMLElement>('[data-zone="fiche.profil"] [data-jeu]')!;
+      e.cliquer(puce);
+      expect(e.panneau()).toMatchObject({ compendium: { fiche: fiche.fiche } });
+      expect(montree(), 'l’entrée de la puce').toBe(renvoi(puce).id);
+      expect(e.racine.querySelector('[data-zone="fiche.profil"]'), 'la fiche cède la place').toBeNull();
+      expect(e.racine.querySelector('[data-zone="compendium.fiche"] [data-id="tete"]'), 'la fiche de l’entrée').not.toBeNull();
+      fermer();
+      expect(e.panneau()).toEqual(fiche);
+
+      e.cliquer(suivant('fiche.porteur', carriere));
+      expect(montree(), 'la carrière').toBe(carriere);
+      e.cliquer(suivant('compendium.fiche', talent));
+      expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
+      fermer();
+      expect(e.panneau()).toEqual(fiche);
+      expect(e.racine.querySelector('[data-zone="fiche.profil"]'), 'la fiche rouverte').not.toBeNull();
+    });
+  });
+
+  it('la création d’un héros, page après page, jusqu’à son engagement au groupe', () => {
+    const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
+    const e = ecran(o);
+    /** Les éléments posés à même le corps de la page. */
+    const corps = () => [...e.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
+    const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
+    const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
+    const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
+    const suivante = () => e.racine.querySelector<HTMLElement>('[data-zone="creation.gestes"] [data-id="suivante"]');
+    /** Le premier choix sans valeur tenue, à sa première valeur libre ; à défaut, le premier bouton libre. */
+    const aTrancher = () => {
+      const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
+      return ouvert ? valeurs(ouvert).find(libre) : corps().find((c) => c.dataset.element === 'bouton' && libre(c));
+    };
+    e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="groupe.gestes"] [data-id="creation"]'));
+    for (let page = 0; page < 12 && suivante(); page++) {
+      for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
+        const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
+        if (tirage) e.cliquer(tirage);
+      }
+      const augmentation = choix().find((c) => c.dataset.id!.startsWith('augmentation/'));
+      if (augmentation) e.cliquer(valeurs(augmentation).find((b) => b.textContent === '5'));
+      const destin = choix().find((c) => c.dataset.id === 'destin');
+      if (destin) e.cliquer(valeurs(destin).reverse()[0]);
+      for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) e.cliquer(aTrancher());
+      e.cliquer(suivante());
+    }
+    e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
+    expect(o.partie.etat().party).toHaveLength(2);
+    expect(e.panneau()).toBeNull();
+  });
+
+  it('un appel qui demande un héros (`heros_a_creer`) ouvre la création, comme « Nouveau héros » ; rejoué, la laisse telle quelle', () => {
+    const catalogue = catalogueDeLaPartie([]);
+    const ouverte = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'effets-scriptes', { graine: 7 }), () => {});
+    const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
+    const e = ecran(o);
+    for (let n = 0; fenetreADessiner(o.partie.etat()) && n < 20; n++) e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee'));
+    jouerLeJeu(o, { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 6 }] }, null);
+    const signer = zonesDeLEtat(o.partie.etat())['exploration.gestes'].find((b) => b.libelle.startsWith('Avis d’enrôlement'));
+    expect(signer, 'à portée, l’avis offre son geste d’exploration').toBeDefined();
+    const groupe = o.partie.etat().party.map((h) => h.id);
+    const { panneau } = jouerLeJeu(o, signer!.jeu, null);
+    expect(panneau && 'creation' in panneau ? panneau.creation.page : null, 'la création ouverte à sa première page').toBe('species');
+    expect(o.partie.etat().party.map((h) => h.id), 'la partie n’a pas changé de groupe').toEqual(groupe);
+    expect(jouerLeJeu(o, signer!.jeu, panneau).panneau, 'rejoué, la création ouverte reste telle quelle').toBe(panneau);
+    o.partie.fermer();
+  });
+});
+
+/** Le formulaire du verbe `verbe` sur les saisies `champs`, rendu dans un conteneur. */
+function formulaireRendu(verbe: string, champs: Saisie[]): HTMLElement {
+  const f: Formulaire = { type: 'formulaire', id: 'f', libelle: 'Jouer', verbe, champs, focus: false, refus: null };
+  const racine = document.createElement('div');
+  racine.innerHTML = dessinerLesElements([f], DESSINS);
+  return racine.querySelector<HTMLElement>('form')!;
+}
+
+/** Une saisie de texte `nom`, optionnelle ou requise, à la valeur `valeur`. */
+const texte = (nom: string, optionnel: boolean, valeur = ''): Saisie => ({ type: 'saisieTexte', id: nom, ton: 'neutre', nom, optionnel, libelle: nom, valeur });
+
+describe('les saisies d’un formulaire lues comme Godot les lit (`saisie.gd`)', () => {
+  it('une saisie objet : un champ optionnel vide en est absent, un champ requis vide vaut null', () => {
+    const objet: Saisie = { type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'patch', champs: [texte('libre', true), texte('requis', false), texte('dit', true, 'oui')] };
+    expect(appelDuFormulaire(formulaireRendu('verbe', [objet]))).toEqual({ type: 'verbe', args: [{ requis: null, dit: 'oui' }] });
+  });
+
+  it('une saisie JSON illisible part null, que le noyau refuse en nommant l’argument', () => {
+    const o = auBourg({ lieuOuvert: false });
+    o.partie.etat().ouvrirLInterlude(1);
+    const fixer = zonesDeLEtat(o.partie.etat())['fenetre.gestes'].find((f): f is Formulaire => f.type === 'formulaire' && f.verbe === 'jetImposerLeResultat')!;
+    const champs = fixer.champs.map((c): Saisie => (c.type === 'saisieNombre' ? { ...c, type: 'saisieJson', valeur: '' } : c));
+    const form = formulaireRendu(fixer.verbe, champs);
+    form.querySelector<HTMLInputElement>('[data-saisie="saisieJson"] input')!.value = '{illisible';
+    const appel = appelDuFormulaire(form);
+    expect(appel.args[champs.findIndex((c) => c.type === 'saisieJson')], 'la saisie illisible part null').toBeNull();
+    expect(() => jouerLeJeu(o, appel, null)).toThrow(/jetImposerLeResultat : roll : /);
+  });
+});

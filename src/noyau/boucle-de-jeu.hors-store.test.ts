@@ -26,7 +26,7 @@ import { combatValue, resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
 import type { AttackResult } from '../engine/combat';
 import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { loadWeapon, unloadWeapon, setReloadProgress, recomputeLoadout, itemFromTrappingById } from '../engine/items';
 import { garanti } from '../lib/garanti';
 import { loadRegister, weaponLoaded, reloadProgressOf } from '../engine/weaponLoad';
@@ -490,7 +490,7 @@ describe('Boucle de jeu (store)', () => {
     // Régression : un héros crité en DÉFENSE → applyAttackResult empile l'étape 'deviation' et suspend ;
     // jetValider('defense') doit avancer le curseur HORS de l'étape défense (pendingDefense déjà nulle), sinon le
     // pilote Auto-combat boucle dessus (jetValider('defense') no-op) = soft-lock vécu.
-    setRule('combat-deviation-critique', true);
+    reglerLaPartie('combat-deviation-critique', true);
     seedBattleRng(424242);
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [hero] });
@@ -520,7 +520,6 @@ describe('Boucle de jeu (store)', () => {
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
     expect(cur?.kind).toBe('deviation'); // le curseur a QUITTÉ l'étape défense orpheline
     expect(st.pendingDefense).toBeNull();
-    resetRule('combat-deviation-critique');
   });
 
   it('Maladresse — « agir en dernier » (21-40) ne dure qu’UN Round (ordre canonique restauré)', () => {

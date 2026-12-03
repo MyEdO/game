@@ -9,7 +9,8 @@
  * fin, sa sortie en focus), puis, chacun sur un pont neuf, le premier document de la liasse de `liasse-de-documents` lu, et
  * dans `magie` la Fléchette choisie parmi les sorts de l'actif, la fiche du lanceur, sa fenêtre d'incantation avant puis après le jet et un pas
  * de Surincantation alloué, la création d'un héros ouverte dans `marche-equipement` (la race avant puis après son d100,
- * la carrière tirée, les Caractéristiques en 100 points, chacune en liste), la carte du monde, la même carte sous un
+ * la carrière tirée, les Caractéristiques en 100 points, chacune en liste), la carte du monde, celle de
+ * `commerce-fluvial` (`CARTE_DE_COMMERCE_FLUVIAL`), la même carte sous un
  * décor d'essai (`VOYAGE_SOUS_DECOR` : une forêt semée, un lac, une rivière, une montagne posée, #5630), la journée de route arrêtée aux jets des héros puis ces jets tombés, et le récit d'une arrivée dans `voyage`, puis dans `bataille-de-masse` l'entre-deux-aventures
  * (un onglet par héros), les Scènes du premier Round de la bataille et l'entre-deux-Rounds, dans
  * `entre-deux-aventures` les formulaires d'ouvrage et de dépôt du forgeron, et un formulaire de chaque saisie près d'un
@@ -47,7 +48,6 @@ import {
   type Formulaire,
   type Jeu,
   type Ligne,
-  type Plan,
   type Saisie,
 } from '../../../src/hote/elements';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from '../../../src/hote/gestes';
@@ -187,6 +187,10 @@ export function renoncerAuChoixDInterlude(vue: Suite['vue']): Bouton | undefined
   return choix?.valeurs.find(({ jeu, refus }) => !refus && 'type' in jeu && jeu.type === geste.verbe
     && jeu.args[2] === 'non' && jeu.args[3] === etape.id);
 }
+
+/** Le titre de la vue de la carte du monde de `commerce-fluvial` (27 lieux), que lit la recette de ses noms
+ *  (`projet/recettes/noms-de-la-carte.gd`, #5644). */
+const CARTE_DE_COMMERCE_FLUVIAL = 'carte du monde de commerce-fluvial, chaque nom au coin que le noyau pose';
 
 /** Le décor d'essai de la carte du voyage (#5630) : une forêt de sapins semée entre Weiler et Federholz, un lac, la
  *  rivière qui en sort vers le sud, une montagne posée à l'est. */
@@ -389,8 +393,8 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   const carteDecoree = viderLesFenetres(sousDecor.jouer, sousDecor.jouer('demarrer', { scenario: VOYAGE_SOUS_DECOR.id, graine: 7 }));
   figer(sousDecor, 'carte-du-monde-decor', 'carte du monde sous son décor', sousDecor.jouer('jouer', carteDecoree.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu));
   sousDecor.fermer();
-  const plan = s.vue.zones['fenetre.corps'].find((e): e is Plan => e.type === 'plan')!;
-  s = voyage.jouer('jouer', plan.points.flatMap((p) => p.elements).find((e): e is Choix => e.id === 'r-grandroute')!.valeurs[0].jeu);
+  const trajet = s.vue.zones['fenetre.corps'].find((e): e is Entite => e.id === 'trajet/r-grandroute')!;
+  s = voyage.jouer('jouer', trajet.elements.find((e): e is Choix => e.id === 'r-grandroute')!.valeurs[0].jeu);
   figer(voyage, 'voyage-jets', 'voyage : la journée arrêtée aux jets des héros', s);
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'recit/issue'); pas++) {
     if (pas > 80) throw new Error(`aucun récit de voyage après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
@@ -408,6 +412,11 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   s = voyage.jouer('jouer', article.jeu);
   figer(voyage, 'echoppe-panier', 'échoppe : un article au panier, son total à payer', s);
   voyage.fermer();
+
+  const fluvial = unPont([]);
+  s = viderLesFenetres(fluvial.jouer, fluvial.jouer('demarrer', { scenario: 'commerce-fluvial', graine: 7 }));
+  figer(fluvial, 'carte-commerce-fluvial', CARTE_DE_COMMERCE_FLUVIAL, fluvial.jouer('jouer', s.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu));
+  fluvial.fermer();
 
   const repit = unPont([]);
   s = repit.jouer('demarrer', { scenario: 'bataille-de-masse', graine: 7 });

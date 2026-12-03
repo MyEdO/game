@@ -8,6 +8,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createHero } from '../engine/character';
+import { nomDe } from '../engine/nom';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { BattleState } from './etat';
@@ -16,11 +17,14 @@ import { desDuTest } from '../engine/dice.testkit';
 import { applyCriticalToTarget } from './combatFlow';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { estUneVraieArme } from '../engine/items';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLeJournal, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gestesDExploration } from './gestesDExploration';
 import { ACTION_RAMASSER, estUtilisable } from './monde/usable';
+import { DESIGNATIONS } from './designations';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refusDePoser } from './objetsAuSol';
 import { t } from '../i18n';
 
@@ -67,6 +71,29 @@ describe('poser un objet au sol et le ramasser', () => {
     expect(objetsDe(leader).find((i) => i.uid === sac.uid), 'le meneur le reçoit, libre').toEqual({ ...sac, equipped: false, inside: undefined });
     expect(objetsDe(leader).find((i) => i.uid === range.uid)?.inside, 'son contenu y est toujours rangé').toBe(sac.uid);
     expect([decorsAuSol(), banc.getState().objetsAuSol, banc.getState().scene!.entities.some((e) => e.id === decor.id)], 'le décor sort avec son entrée').toEqual([[], {}, false]);
+  });
+
+  it('la pose, la désignation et le ramassage nomment le même objet sous le catalogue du jeu', () => {
+    const { a, sac } = partie();
+    const entree = entreeDe('trappings', sac.trappingId, banc.getState().catalogue)!;
+    const sous = (label: string) => catalogueDeTest({ 'trappings.json': [{ ...entree, label }] });
+    const labelDeLaPose = 'Besace des roseaux';
+    banc.setState({ catalogue: sous(labelDeLaPose) });
+    banc.getState().poserLObjet(sac.uid);
+    const [decor] = decorsAuSol();
+    expect(decor.label).toBe(labelDeLaPose);
+    const designation = DESIGNATIONS.IdDObjetRamassable;
+    expect(designation.nom(banc.getState())(sac.uid)).toBe(labelDeLaPose);
+
+    const labelDuRamassage = 'Besace de la rive';
+    banc.setState({ catalogue: sous(labelDuRamassage) });
+    expect(designation.lire(banc.getState())).toContain(sac.uid);
+    expect(designation.nom(banc.getState())(sac.uid)).toBe(labelDuRamassage);
+    const journal = capterLeJournal(banc);
+    banc.getState().jouerAction(decor.id, ACTION_RAMASSER);
+    expect(journal).toContain(t('cs.pickup', { name: nomDe(a), label: labelDuRamassage }));
+    expect(objetsDe(a.id).find((i) => i.uid === sac.uid)?.trappingId).toBe(sac.trappingId);
+    expect(decorsAuSol()).toEqual([]);
   });
 
   it('une Bourse ramassée par un héros qui a la sienne s’y verse : il n’en porte qu’une', () => {

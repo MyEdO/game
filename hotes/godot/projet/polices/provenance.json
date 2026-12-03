@@ -52,5 +52,19 @@
     "sha256_source": "bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e",
     "licence": "OFL-1.1 (LICENSE-EBGaramond.txt)",
     "traitement": "fonttools 4.55.3 : pyftsubset --unicodes=\"U+0020-024F,U+2000-206F,U+20AC,U+2212\" --layout-features='*' --layout-features-=init,fina ; ascendante (hhea, OS/2 typo et win) portée à 1069 pour 1000, celle des replis Noto : Godot prend la plus haute de la chaîne pour la hauteur de ligne ; sa notice ne déclare aucun Reserved Font Name"
+  },
+  "CarteVieuxMonde-Regular.ttf": {
+    "sha256": "e5d1373d8b336cbbe1db3ff390e56b47cde75fdd708110ce30dd3dd42eb60b4f",
+    "source": "https://github.com/google/fonts/tree/main/ofl/imfellenglish (IMFeENrm28P.ttf, IM FELL English Roman), celle de la page : hotes/kit/polices/IMFeENrm28P.ttf",
+    "sha256_source": "fe9705bbde51af802719246d4608d08d37bde956ab99d9a590da996a5221a24c",
+    "licence": "OFL-1.1 (LICENSE-IMFell.txt)",
+    "traitement": "fonttools 4.55.3 : ascendante (hhea, OS/2 typo et win) portée à 2190 pour 2048, au-dessus de celle des replis Noto (1069 pour 1000) : Godot prend la plus haute de la chaîne pour la hauteur de ligne ; version modifiée, donc renommée (name 1, 3, 4, 6, 16 : Carte Vieux Monde) hors du Reserved Font Name « IM FELL English Roman » que déclare sa notice (name 0 ; OFL-1.1, condition 3)"
+  },
+  "CarteVieuxMonde-Italic.ttf": {
+    "sha256": "bec20486ee59205e68eb3442c6293a7725c60b61e4998c4af7e3b99d1193bf4b",
+    "source": "https://github.com/google/fonts/tree/main/ofl/imfellenglish (IMFeENit28P.ttf, IM FELL English Italic), celle de la page : hotes/kit/polices/IMFeENit28P.ttf",
+    "sha256_source": "47cd75dce54b1f2e0831359d22d5e688f519d68ae45706b664fd310fd0e3ccf7",
+    "licence": "OFL-1.1 (LICENSE-IMFell.txt)",
+    "traitement": "fonttools 4.55.3 : ascendante (hhea, OS/2 typo et win) portée à 2190 pour 2048, au-dessus de celle des replis Noto (1069 pour 1000) : Godot prend la plus haute de la chaîne pour la hauteur de ligne ; version modifiée, donc renommée (name 1, 3, 4, 6, 16 : Carte Vieux Monde) hors du Reserved Font Name « IM FELL English Italic » que déclare sa notice (name 0 ; OFL-1.1, condition 3)"
   }
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -6,13 +6,12 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { doAttack } from './combatFlow';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 
 // LDB 21 l.33 ; LDB 85 l.41-43 — #4011 (G4).
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => resetRule('combat-deviation-critique'));
 const g = () => banc.getState();
 
 /** Ce qui tient la main après la défense de l'Action d'un Frénétique, à son tour, contre un héros surfacé. */
@@ -27,7 +26,7 @@ function jouer(fenetre: Fenetre) {
   H.wounds = blessuresDeBase(200, 200, H);
   if (fenetre === 'assautFeroce') { E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }]; E.advantage = 3; }
   if (fenetre === 'sauvegarde') H.traits = [...(H.traits ?? []), { id: 'protection', value: 6 }];
-  if (fenetre === 'deviation') { setRule('combat-deviation-critique', true); H.armour = { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 }; }
+  if (fenetre === 'deviation') { reglerLaPartie('combat-deviation-critique', true); H.armour = { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 }; }
   banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) } });
   if (fenetre === 'deviation') imposerLesD100(11, 23, 11, 23, 11, 23, 11, 23);
   else imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23, 20, 23, 20, 23);

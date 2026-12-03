@@ -12,16 +12,17 @@
  * l'éditeur et le jeu retirent l'appui qui ne tient plus dans la mutation même (`normaliserLesAppuis`) : l'objet
  * retombe sur le sol de sa case. PUR.
  */
-import { findPropById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { calageDuDecalage, dessusSous, empreinteDuProp, offsetAncre, type Calage } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
 import { heightAt, sceneMetresPerTile, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
 
 /** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus. */
-function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number): number | undefined {
-  const a = ancreDuDecor(support, mpt);
+function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
+  const a = ancreDuDecor(support, mpt, cat);
   // LE site de conversion cases → mètres de l'appui (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-  return dessusSous(findPropById(support.decor?.id), support.facing, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
+  return dessusSous(entreeDe('props', support.decor?.id, cat), support.facing, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
 }
 
 const entite = (scene: SceneDuVolume, id: string): SceneEntity | undefined => scene.entities.find((e) => e.id === id);
@@ -34,14 +35,14 @@ export interface FauteDAppui {
 }
 
 /** La faute de l'appui de `ent` ; `undefined` s'il n'est posé sur rien ou si son appui tient. */
-export function fauteDAppui(scene: SceneDuVolume, ent: SceneEntity): FauteDAppui | undefined {
+export function fauteDAppui(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): FauteDAppui | undefined {
   if (!ent.sur) return undefined;
   const support = entite(scene, ent.sur);
   const faute = (f: FauteDAppui['faute']): FauteDAppui => ({ faute: f, support: ent.sur! });
   if (support?.kind !== 'prop') return faute('support');
   if ((support.z ?? 0) !== (ent.z ?? 0)) return faute('couche');
   const mpt = sceneMetresPerTile(scene);
-  if (dessusA(support, ancreDuDecor(ent, mpt), mpt) === undefined) return faute('dessus');
+  if (dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat) === undefined) return faute('dessus');
   if (portePar(scene, support, ent.id)) return faute('cycle');
   return undefined;
 }
@@ -58,31 +59,31 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
 
 /** Le PIED d'un décor, en mètres : le dessus de son support à l'aplomb de son ancre quand son appui tient, sinon le sol
  *  de sa case. */
-export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity): number {
-  const support = ent.sur && !fauteDAppui(scene, ent) ? entite(scene, ent.sur) : undefined;
+export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {
+  const support = ent.sur && !fauteDAppui(scene, ent, cat) ? entite(scene, ent.sur) : undefined;
   if (!support) return heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
   const mpt = sceneMetresPerTile(scene);
-  return piedDuDecor(scene, support) + dessusA(support, ancreDuDecor(ent, mpt), mpt)!;
+  return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)!;
 }
 
 /** Le décor de la couche `z` dont le dessus est le plus haut à l'aplomb du point `p` (cases), hors du décor `pose` et de
  *  ce qu'il porte : celui sur lequel `pose` se poserait en `p`. */
-export function appuiSous(scene: Scene, p: { x: number; y: number }, z: number, pose: string | undefined): SceneEntity | undefined {
+export function appuiSous(scene: Scene, p: { x: number; y: number }, z: number, pose: string | undefined, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
   const mpt = sceneMetresPerTile(scene);
   let meilleur: { e: SceneEntity; haut: number } | undefined;
   for (const e of scene.entities) {
     if (e.kind !== 'prop' || (e.z ?? 0) !== z || (pose !== undefined && portePar(scene, e, pose))) continue;
-    const dessus = dessusA(e, p, mpt);
+    const dessus = dessusA(e, p, mpt, cat);
     if (dessus === undefined) continue;
-    const haut = piedDuDecor(scene, e) + dessus;
+    const haut = piedDuDecor(scene, e, cat) + dessus;
     if (!meilleur || haut > meilleur.haut) meilleur = { e, haut };
   }
   return meilleur?.e;
 }
 
 /** La scène où chaque appui qui ne tient plus est retiré (l'objet retombe au sol) ; la même référence si tous tiennent. */
-export function normaliserLesAppuis(scene: Scene): Scene {
-  const fautifs = new Set(scene.entities.filter((e) => fauteDAppui(scene, e)).map((e) => e.id));
+export function normaliserLesAppuis(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const fautifs = new Set(scene.entities.filter((e) => fauteDAppui(scene, e, cat)).map((e) => e.id));
   if (!fautifs.size) return scene;
   return { ...scene, entities: scene.entities.map((e) => (fautifs.has(e.id) ? sansAppui(e) : e)) };
 }
@@ -94,9 +95,9 @@ function sansAppui(e: SceneEntity): SceneEntity {
 
 /** La case et le calage qui posent l'ancre du décor `ent` au point `a` (cases continues) : la case de l'empreinte dont le
  *  centre est le plus proche du point, bornée à la carte, et le calage borné à son jeu libre (`calageDuDecalage`). */
-export function poseDeLAncre(scene: Scene, ent: SceneEntity, a: { x: number; y: number }): { pos: { x: number; y: number }; calage: Calage } {
+export function poseDeLAncre(scene: Scene, ent: SceneEntity, a: { x: number; y: number }, cat: Catalogue = catalogueDuProcessus()): { pos: { x: number; y: number }; calage: Calage } {
   const mpt = sceneMetresPerTile(scene);
-  const prop = findPropById(ent.decor?.id);
+  const prop = entreeDe('props', ent.decor?.id, cat);
   const milieu = offsetAncre(empreinteDuProp(prop, ent.facing, mpt));
   const borne = (v: number, n: number) => Math.max(0, Math.min(n - 1, Math.round(v)));
   const pos = { x: borne(a.x - milieu.x, scene.dimensions.w), y: borne(a.y - milieu.y, scene.dimensions.h) };
@@ -105,13 +106,13 @@ export function poseDeLAncre(scene: Scene, ent: SceneEntity, a: { x: number; y: 
 
 /** `apres` où chaque décor que `id` porte dans `avant`, de proche en proche, a suivi son ancre du même déplacement
  *  (`poseDeLAncre`), son appui gardé : une table qu'on pousse emporte sa lettre. */
-export function emporterLesObjets(avant: Scene, apres: Scene, id: string): Scene {
+export function emporterLesObjets(avant: Scene, apres: Scene, id: string, cat: Catalogue = catalogueDuProcessus()): Scene {
   const mpt = sceneMetresPerTile(avant);
   const porteur = entite(avant, id);
   const deplace = entite(apres, id);
   if (porteur?.kind !== 'prop' || !deplace) return apres;
-  const de = ancreDuDecor(porteur, mpt);
-  const vers = ancreDuDecor(deplace, mpt);
+  const de = ancreDuDecor(porteur, mpt, cat);
+  const vers = ancreDuDecor(deplace, mpt, cat);
   const dx = vers.x - de.x, dy = vers.y - de.y;
   const portes = new Set(avant.entities.filter((e) => e.id !== id && portePar(avant, e, id)).map((e) => e.id));
   if ((!dx && !dy) || !portes.size) return apres;
@@ -119,8 +120,8 @@ export function emporterLesObjets(avant: Scene, apres: Scene, id: string): Scene
     ...apres,
     entities: apres.entities.map((e) => {
       if (!portes.has(e.id)) return e;
-      const a = ancreDuDecor(e, mpt);
-      const { pos, calage } = poseDeLAncre(apres, e, { x: a.x + dx, y: a.y + dy });
+      const a = ancreDuDecor(e, mpt, cat);
+      const { pos, calage } = poseDeLAncre(apres, e, { x: a.x + dx, y: a.y + dy }, cat);
       const { calage: _ancien, ...reste } = e;
       return { ...reste, pos, ...(calage.x || calage.y ? { calage } : {}) };
     }),

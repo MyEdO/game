@@ -5,7 +5,20 @@
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
 import type { IdDeMotif } from '../data/schemas/motifs';
-import type { CreatorDraft, DecorDuPlan, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, LieuDuPlan, PageDeCreation } from '../noyau/index';
+import type {
+  CreatorDraft,
+  DecorDuPlan,
+  Etiquette,
+  GesteDEdition,
+  GesteDuCompendium,
+  GesteDuBrouillon,
+  IdDeCouche,
+  LieuDuPlan,
+  LigneSousLeNom,
+  PageDeCreation,
+  PlanMisEnPage,
+  SessionDuCompendium,
+} from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -82,9 +95,13 @@ export interface FicheOuverte { porteur: string; objet?: string }
 /** La création d'un héros qu'un hôte tient : son brouillon et la page ouverte. Un état de l'hôte, jamais de la partie. */
 export interface CreationOuverte { brouillon: CreatorDraft; page: PageDeCreation }
 
-/** Le panneau qu'un hôte tient ouvert par-dessus la partie, un seul à la fois : la fiche d'un combattant ou la
- *  création d'un héros ; `null` sans panneau. */
-export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuverte } | null;
+/** Le Compendium qu'un hôte tient en panneau : sa session, et la fiche d'où un renvoi l'a ouvert, que sa fermeture
+ *  rouvre (`null` sans elle). Un état de l'hôte, jamais de la partie. */
+export interface CompendiumOuvert { session: SessionDuCompendium; fiche: FicheOuverte | null }
+
+/** Le panneau qu'un hôte tient ouvert par-dessus la partie, un seul à la fois : la fiche d'un combattant, la
+ *  création d'un héros ou le Compendium ; `null` sans panneau. */
+export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuverte } | { compendium: CompendiumOuvert } | null;
 
 /** Un geste de la création : l'ouvrir sur un brouillon neuf, jouer un geste de son brouillon, aller à une page,
  *  engager le héros dans le groupe. */
@@ -103,12 +120,13 @@ export type EntreeDeLAccueil = 'jouer' | 'reprendre' | 'salon' | 'combat' | 'ate
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
  *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : la ferme), un
- *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, l'id du scénario de test à démarrer
+ *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
+ *  le ferme), l'id du scénario de test à démarrer
  *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
  *  roster de l'hôte (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' };
 
 /**
  * @contrat Vue
@@ -212,8 +230,14 @@ export interface Curseur {
 
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
  *  qui se posent sous lui ; son symbole (`symbole`, clé de `DESSINS_DES_MOTIFS`, absent : un cercle) et le rang du
- *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`. */
-export interface PointDuPlan { type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; bandeau?: LieuDuPlan['bandeau'] }
+ *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`.
+ *  Sur un plan dont le noyau pose les noms (`Plan.noms`), son symbole et son échelle au premier niveau (`marqueAuNiveau` :
+ *  `echelle`, en largeurs de `Plan.symbole`, absente : 1), son nom posé à ce niveau (`etiquette`, `etiquetteAuNiveau` :
+ *  `null`, masqué) et les lignes sous lui (`lignes`), ceux de son `LieuMisEnPage` ; absents, son nom se pose sous lui. */
+export interface PointDuPlan {
+  type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; echelle?: number; bandeau?: LieuDuPlan['bandeau'];
+  etiquette?: Etiquette | null; lignes?: LigneSousLeNom[];
+}
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */
 export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }
@@ -230,10 +254,19 @@ export interface Plan {
   points: PointDuPlan[];
   traits: TraitDuPlan[];
   unites?: number;
-  /** La largeur sur la hauteur de son cadre, que l'hôte garde en le centrant dans la place qu'il lui donne : un carré
-   *  du cadre reste carré à l'écran (`CADRE` pour un plan de la carte du monde) ; `null` pour un plan schématique qui
-   *  remplit sa place. */
-  rapport: number | null;
+  /** Les côtés de son cadre (`CADRE` pour un plan de la carte du monde), que l'hôte garde à l'échelle uniforme en
+   *  centrant son `emprise` dans la place qu'il lui donne : un carré du cadre reste carré à l'écran ; `null` pour un
+   *  plan schématique dont l'emprise remplit sa place. */
+  cadre: PlanMisEnPage['cadre'] | null;
+  /** La part du cadre qu'il montre, en fractions de sa largeur et de sa hauteur (`PlanMisEnPage.emprise`) ; le cadre
+   *  entier (`EMPRISE_ENTIERE`) sur un plan dont le noyau ne la mesure pas. */
+  emprise: PlanMisEnPage['emprise'];
+  /** Le corps d'une ligne sous un nom (fraction de la largeur du plan), l'interligne (en corps) et le halo du texte
+   *  (fraction du corps) des noms que le noyau pose (`PlanMisEnPage`) ; `null` : chaque nom se pose sous son point. */
+  noms: Pick<PlanMisEnPage, 'corps' | 'interligne' | 'halo'> | null;
+  /** La boîte, en pixels, que l'hôte lui donne au moins (`PlanMisEnPage.ecran`), celle où le noyau mesure le corps de
+   *  ses noms ; `null` : la place que son panneau lui donne. */
+  ecran: PlanMisEnPage['ecran'] | null;
   symbole: number;
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;

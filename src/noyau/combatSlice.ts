@@ -1728,7 +1728,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (refuseParSonEntree(get, set, 'ramassage', active, battle, { entityId, pickKey: key })) return;
       const scene = s.scene!;
       const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop');
-      const pickable = ent && entityPickables(ent, s.flags, objetDuNarratif(s.campaignNarratif), s.objetsAuSol).find((p) => p.key === key);
+      const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
+      const pickable = ent && entityPickables(ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, t('pf.ramasserInconnu'));
       if (!active.pos || !aPorteeDe(active.pos, ent)) return void refuserGesteDuSiege(get, set, t('pf.ramasserHorsDePortee', { item: pickable.label }));
       if (s.objetsAuSol[entityId]) {
@@ -1754,7 +1755,8 @@ export function createCombatSlice(get: Get, set: Set) {
       set((s) => ({ flags: { ...s.flags, [cleFeuilleRamassee(entityId, action.id, idx)]: true } }));
       // Pool de ramassables vidé : `consume` → le décor disparaît ; sinon il reste (ses Effets non-objet
       // — journal/document — restent fouillables en exploration ; pas de sens à les grappiller en combat).
-      if (entityPickables(ent, get().flags, objetDuNarratif(get().campaignNarratif), get().objetsAuSol).length === 0 && action.consume) {
+      const apres = get();
+      if (action.consume && entityPickables(ent, apres.flags, objetDuNarratif(apres.campaignNarratif, apres.catalogue), apres.objetsAuSol, apres.catalogue).length === 0) {
         removeEntity(get, set, entityId);
         set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ev('objet', ligneDeTexte(t('cs.pickup', { name: nomDe(active), label })), active.id)] } });
       } else {

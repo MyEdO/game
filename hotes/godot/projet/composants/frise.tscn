@@ -21,10 +21,20 @@ script = ExtResource("2_liaison")
 champ = "traits"
 propriete = &"traits"
 
-[node name="rapport" type="Node" parent="."]
+[node name="cadre" type="Node" parent="."]
 script = ExtResource("2_liaison")
-champ = "rapport"
-propriete = &"rapport"
+champ = "cadre"
+propriete = &"cotes_du_cadre"
+
+[node name="emprise" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "emprise"
+propriete = &"emprise"
+
+[node name="noms" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "noms"
+propriete = &"noms"
 
 [node name="Zone" type="Node" parent="."]
 script = ExtResource("3_zone")

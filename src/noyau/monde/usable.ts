@@ -25,6 +25,8 @@
  */
 import { t, type MsgKey } from '../../i18n';
 import { actionNommeeAuCatalogue } from '../../data/schemas/defs-scenes/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { itemLabel } from '../../engine/items';
 import type { ItemInstance } from '../../engine/types';
 import { placesJouables } from './seating';
@@ -46,9 +48,9 @@ export const ACTION_RAMASSER = 'ramasser';
 
 /** Ce que le décor `ent` donne à ramasser d'objet posé au sol : l'objet de son lot, par son uid ; son contenu part avec
  *  lui. Vide pour un décor sans objet au sol. */
-export function objetDuSol(ent: SceneEntity, objetsAuSol: EtatDesOffres['objetsAuSol'] = {}): { key: string; label: string }[] {
+export function objetDuSol(ent: SceneEntity, objetsAuSol: EtatDesOffres['objetsAuSol'] = {}, cat: Catalogue = catalogueDuProcessus()): { key: string; label: string }[] {
   const objet = objetsAuSol[ent.id]?.[0];
-  return objet ? [{ key: objet.uid, label: itemLabel(objet) }] : [];
+  return objet ? [{ key: objet.uid, label: itemLabel(objet, cat) }] : [];
 }
 
 /** Id CANONIQUE de l'action de fouille — celui que la migration de scène a posé sur tout ancien
@@ -146,7 +148,7 @@ export function actionsDe(scene: Scene, ent: SceneEntity, { flags = {}, objetsAu
   // géométrie du TYPE — deux faits, deux gardes, aucune ne redit l'autre.
   if (ent.usable?.assise && placesJouables(scene, ent.id).length)
     out.push({ id: 'sasseoir', label: t('usable.sasseoir'), origine: 'assise' });
-  if (objetDuSol(ent, objetsAuSol).length) out.push({ id: ACTION_RAMASSER, label: t('usable.ramasser'), origine: 'objet-pose' });
+  if (objetsAuSol[ent.id]?.[0]) out.push({ id: ACTION_RAMASSER, label: t('usable.ramasser'), origine: 'objet-pose' });
   return out;
 }
 

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/zone.gd" id="3_zone"]
 
 [node name="Plan" type="Container"]
+clip_contents = true
 custom_minimum_size = Vector2(480, 310)
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -30,10 +31,25 @@ script = ExtResource("2_liaison")
 champ = "decor"
 propriete = &"decor"
 
-[node name="rapport" type="Node" parent="."]
+[node name="cadre" type="Node" parent="."]
 script = ExtResource("2_liaison")
-champ = "rapport"
-propriete = &"rapport"
+champ = "cadre"
+propriete = &"cotes_du_cadre"
+
+[node name="emprise" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "emprise"
+propriete = &"emprise"
+
+[node name="noms" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "noms"
+propriete = &"noms"
+
+[node name="ecran" type="Node" parent="."]
+script = ExtResource("2_liaison")
+champ = "ecran"
+propriete = &"ecran"
 
 [node name="Zone" type="Node" parent="."]
 script = ExtResource("3_zone")

@@ -8,6 +8,10 @@
 import { ligneDeTexte } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { OpsCtx } from '../engine/ops';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 import { itemLabel, laisserTomber } from '../engine/items';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
@@ -34,41 +38,43 @@ const DECOR_DE_L_OBJET_AU_SOL = 'bourse';
 const objetsDe = (c: Carrier): ItemInstance[] => (c.kind === 'heros' ? (c.hero.items ?? []) : c.possession.items);
 
 /** Le nom d'un porteur. */
-export const nomDuPorteur = (c: Carrier): string => (c.kind === 'heros' ? nomDe(c.hero) : possessionLabel(c.possession));
+export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()): string => (c.kind === 'heros' ? nomDe(c.hero) : possessionLabel(c.possession, cat));
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
  *  groupe, ni une possession qui le suit (`porteurLocalise`, MyEdO/game#5251, MyEdO/game#5474) ; une arme
  *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur. */
-export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'scene'>, uid: string): string | null {
+export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'scene'> & Partial<CatalogueDeLaPartie>, uid: string): string | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
   const porteurId = porteurDeLObjet(s, uid);
   const porteur = porteurId ? resolveCarrier(s, porteurId) : undefined;
   if (!porteur) return t('pf.objetSansPorteur');
   const objet = objetsDe(porteur).find((i) => i.uid === uid)!;
-  if (!s.scene) return t('pf.poserSansScene', { item: itemLabel(objet) });
+  const cat = catalogueDu(s);
+  if (!s.scene) return t('pf.poserSansScene', { item: itemLabel(objet, cat) });
   const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
-  if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return t('pf.poserHorsDuGroupe', { from: nomDuPorteur(porteur), item: itemLabel(objet) });
-  if (objet.conjured) return t('pf.poserConjure', { item: itemLabel(objet) });
+  if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return t('pf.poserHorsDuGroupe', { from: nomDuPorteur(porteur, cat), item: itemLabel(objet, cat) });
+  if (objet.conjured) return t('pf.poserConjure', { item: itemLabel(objet, cat) });
   return null;
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, `null` s'il se pose : la barre fermée (`etatDeLaBarre`) ; il
  *  n'est pas à l'actif ; une arme conjurée. */
-function refusDePoserEnCombat(s: Jeu, uid: string): string | null {
+function refusDePoserEnCombat(s: JeuDuNoyau, uid: string): string | null {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return barre.raison;
   const objet = (barre.active.items ?? []).find((i) => i.uid === uid);
   if (!objet) return t('cs.poserHorsDuTour', { name: nomDe(barre.active) });
-  if (objet.conjured) return t('pf.poserConjure', { item: itemLabel(objet) });
+  if (objet.conjured) return t('pf.poserConjure', { item: itemLabel(objet, s.catalogue) });
   return null;
 }
 
 /** Fait naître à la case `pos` le décor qui montre le lot `lot` (son objet en tête, nommé par lui) et l'y range dans
  *  `objetsAuSol` : seul écrivain d'un objet au sol. */
 export function deposerAuSol(get: Get, set: Set, lot: ItemInstance[], pos: Pt): void {
-  const decor: SceneEntity = { id: get().forgerUnId('depot-au-sol'), kind: 'prop', decor: { id: DECOR_DE_L_OBJET_AU_SOL }, label: itemLabel(lot[0]), pos: { x: pos.x, y: pos.y }, ...(pos.z ? { z: pos.z } : {}) };
+  const { catalogue, forgerUnId } = get();
+  const decor: SceneEntity = { id: forgerUnId('depot-au-sol'), kind: 'prop', decor: { id: DECOR_DE_L_OBJET_AU_SOL }, label: itemLabel(lot[0], catalogue), pos: { x: pos.x, y: pos.y }, ...(pos.z ? { z: pos.z } : {}) };
   set((e) => ({ scene: { ...e.scene!, entities: [...e.scene!.entities, decor] }, objetsAuSol: { ...e.objetsAuSol, [decor.id]: lot } }));
   bus.emit(EVT.SCENE_DIRTY);
 }
@@ -91,7 +97,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
   set((e) => ecrireLesPorteurs(e, { [porteurId]: (items) => sansLeLot(items, lot) }));
   deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);
-  journaliser(get, set, [ligneDeTexte(t('pf.poser', { from: nomDuPorteur(porteur), item: itemLabel(objet) }))], 'objet', { actorId: porteurId });
+  journaliser(get, set, [ligneDeTexte(t('pf.poser', { from: nomDuPorteur(porteur, s.catalogue), item: itemLabel(objet, s.catalogue) }))], 'objet', { actorId: porteurId });
 }
 
 /** Dépose seul à la case `pos`, libre, l'objet `objet` qui a déjà quitté son porteur (`laisserTomber`). */
@@ -109,9 +115,10 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
 /** `c` lâche au sol le bouclier du binôme qu'il tient (`bouclierDuBinomeEnJeu`) par le chemin du désarmement
  *  (`laisserTomber`, `crochetDuSol`) : la fuite forcée l'emporte sur le binôme. ZI 13 l.193 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
-  const bouclier = bouclierDuBinomeEnJeu(get(), c);
+  const jeu = get();
+  const bouclier = bouclierDuBinomeEnJeu(jeu, c);
   if (!bouclier || !c.weapons.includes(bouclier)) return;
-  const tombe = laisserTomber(c, bouclier, get().forgerUnId);
+  const tombe = laisserTomber(c, bouclier, jeu.forgerUnId, jeu.catalogue);
   if (tombe) crochetDuSol(get, set).onLacher(c, tombe);
   get().battle!.log.push(ev('fuite', ligneDeTexte(t('cf.bouclierLacheEnFuyant', { name: nomDe(c), weapon: bouclier.label })), c.id));
 }
@@ -119,19 +126,20 @@ export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void
 /** Remet le lot du décor `entityId` au combattant `receveurId` (`avecLeLot` : une Bourse rejoint la sienne) et retire le
  *  décor (`removeEntity`, qui retire son entrée d'`objetsAuSol`). Rend le nom de l'objet. */
 export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: string): string {
-  const lot = get().objetsAuSol[entityId];
+  const { catalogue, objetsAuSol } = get();
+  const lot = objetsAuSol[entityId];
   set((e) => ecrireLesPorteurs(e, { [receveurId]: (items) => avecLeLot(items, lot, true) }));
   removeEntity(get, set, entityId);
-  return itemLabel(lot[0]);
+  return itemLabel(lot[0], catalogue);
 }
 
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
  *  ramasse : le décor ne montre pas cet objet posé au sol (un décor authoré se fouille, `jouerAction`) ; le groupe n'est
  *  pas à sa portée (`aPorteeDe`) ; le receveur n'est pas un héros du groupe. */
-export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'>, entityId: string, key: string, receveurId: string | undefined): string | null {
+export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): string | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return t('pf.ramasserInconnu');
-  if (!aPorteeDe(s.partyPos, ent)) return t('pf.ramasserHorsDePortee', { item: itemLabel(s.objetsAuSol[entityId][0]) });
+  if (!aPorteeDe(s.partyPos, ent)) return t('pf.ramasserHorsDePortee', { item: itemLabel(s.objetsAuSol[entityId][0], s.catalogue) });
   if (!s.party.some((h) => h.id === receveurId)) return t('pf.ramasserSansHeros');
   return null;
 }

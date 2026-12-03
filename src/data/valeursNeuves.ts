@@ -2,12 +2,14 @@
  * VALEURS NEUVES DE L'ATELIER (#3059) qui ne lisent que les schémas et la donnée : la Condition
  * convertie à un type (`recast`), les blocs neufs d'un Flow
  * authoré (`noeudTestNeuf`, `blocNeuf`), le statbloc personnalisé neuf (`emptyStatblock`) et celui copié d'une créature
- * (`statblockDeLaCreature`). Le défaut d'une union fermée est son PREMIER membre, lu au
+ * (`statblockDeLaCreature`), la fiche de héros copiée d'un prétiré (`ficheDeHerosDuPretire`). Le défaut d'une union fermée est son PREMIER membre, lu au
  * schéma. Les fabriques qui lisent le moteur ou le monde vivent au noyau (`noyau/valeursNeuves.ts`).
  */
+import { tableTotale } from '../lib/tableTotale';
 import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
-import { factionSemee, objetSeme, semencesDeScene, type CreatureData } from './index';
+import { factionSemee, objetSeme, semencesDeScene, type CreatureData, type PregenDef } from './index';
+import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
 import { hitLocationSchema } from './schemas/grammaire/valeurs';
@@ -88,6 +90,11 @@ export function statblockDeLaCreature(c: CreatureData): CustomStatblock {
     ...(c.talents.length ? { talents: c.talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
   };
+}
+
+/** Fiche de héros COPIÉE du prétiré `p` : chacun des champs de `ficheDeHerosSchema`, sans son identité. #5704 */
+export function ficheDeHerosDuPretire(p: PregenDef): FicheDeHerosEcrite {
+  return tableTotale(Object.keys(ficheDeHerosSchema.shape) as (keyof FicheDeHerosEcrite)[], (k) => p[k]) as FicheDeHerosEcrite;
 }
 
 /** Nœud `test` NEUF : la compétence est la seule saisie laissée à l'auteur (sentinelle vide). Un nœud de

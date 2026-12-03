@@ -17,6 +17,7 @@ import { resolveMelee } from '../engine/combat';
 import { applyOps, type GameOp } from '../engine/ops';
 import { COND, hasCondition, poserEtatAAuteur, removeCondition, sortirDeLaRencontre, sourceDeLEtat } from '../engine/conditions';
 import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { resolveWeaponArea } from './combatArea';
 import { zonesRoundTick } from './monde/zones';
 import { applyManeuverEffects } from './combatManeuvers';
@@ -233,7 +234,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   for (const issue of ['survivre', 'accepter'] as const) {
     it(`le Destin (« ${issue} ») du héros frappé à mort : l’auteur est l’assaillant du coup : LDB 17 l.31`, () => {
-      setRule('combat-deviation-critique', false);
+      reglerLaPartie('combat-deviation-critique', false);
       const { H, E } = duel('ennemi');
       H.fate = 2;
       H.important = true;
@@ -284,7 +285,7 @@ describe('#5347 — une bascule, une émission', () => {
   });
 
   it('le héros dont le Destin est en suspens n’est pas constaté ; « Comment ça a pu rater ? » efface le coup : LDB 17 l.32', () => {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const { H, E } = duel('ennemi');
     H.fate = 2;
     H.important = true;

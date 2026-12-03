@@ -1200,7 +1200,7 @@ export function evaluateMissile(
   const bfm = bonus(effectiveChar(caster, 'force-mentale', cat));
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.
-  const totalAP = effectiveArmourAt(target, loc); // PA portés + temporisés (Armure Aethyrique)
+  const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   const dom = domainMissileMods(target, spell, loc, totalAP, cat);
   const damage = (spellDmg?.damage ?? 0) + missileDamageSL(sl, overcastDamageSteps, overcastSourceOf(spell), cat) + bfm + dom.bonusDamage;
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).

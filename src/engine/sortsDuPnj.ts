@@ -33,10 +33,12 @@ export interface ListeDeSorts {
   admet: (sp: SpellData) => boolean;
 }
 
-/** Les sorts que le profil du porteur `p` imprime. */
-export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = catalogueDuProcessus()): readonly string[] {
-  if (!p) return [];
-  return p.statblock?.spells ?? p.presetCreature?.spells ?? entreeDe('creatures', p.ref, cat)?.spells ?? [];
+/** Les sorts que le profil du porteur `p` imprime, `undefined` s'il n'en fige aucun : une fiche de héros fige les siens,
+ *  même aucun (#5704). */
+export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = catalogueDuProcessus()): readonly string[] | undefined {
+  if (p?.heros) return p.heros.spells;
+  const imprimes = p && (p.statblock?.spells ?? p.presetCreature?.spells ?? entreeDe('creatures', p.ref, cat)?.spells);
+  return imprimes?.length ? imprimes : undefined;
 }
 
 /** Le quota d'un Talent de lanceur de `c` : le Bonus de Force Mentale pour Magie mineure, un Miracle pour Invocation,
@@ -148,7 +150,7 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
 export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
   const connus = choisis.filter((id) => entreeDe('spells', id, cat));
   if (!connus.length) return undefined;
-  if (sortsImprimes(c.porteurDeFiche, cat).length) return t('sortsDuPnj.refus.imprimes');
+  if (sortsImprimes(c.porteurDeFiche, cat)) return t('sortsDuPnj.refus.imprimes');
   return repartir(listesDeSorts(c, cat), connus, cat).refus;
 }
 
@@ -158,7 +160,7 @@ export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], c
  *  sur la graine de l'id de `c`. */
 export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] {
   const connus = [...(c.spells ?? [])];
-  if (sortsImprimes(c.porteurDeFiche, cat).length) return connus;
+  if (sortsImprimes(c.porteurDeFiche, cat)) return connus;
   const listes = listesDeSorts(c, cat);
   const { pris, admis } = repartir(listes, choisis, cat);
   for (const id of admis) if (!connus.includes(id)) connus.push(id);

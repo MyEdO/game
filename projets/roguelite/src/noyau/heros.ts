@@ -14,7 +14,6 @@ import {
   type RubriqueDeCreation,
   careerLabelFor,
   characteristics,
-  conditionLabel,
   refLabel,
   skills,
   type PorteurDeSexe,
@@ -191,9 +190,3 @@ export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
     ...(e.id === 'inconscient' && c.wounds.current <= 0 ? ['À 0 Blessure.'] : []),
   ];
 }
-
-/** Libellé d'un État porté (`etats.json`), sa valeur comprise. */
-export const libelleDEtat = (id: string, valeur: number): string => {
-  const nom = conditionLabel(id);
-  return valeur > 1 ? `${nom} ${valeur}` : nom;
-};

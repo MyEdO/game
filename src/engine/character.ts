@@ -28,8 +28,6 @@ import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentIn
 import {
   SpeciesData,
   CareerLevelData,
-  byId,
-  tailleDuTalent,
   specPoolOf,
   findTalentById,
   tableDeTalents,
@@ -38,7 +36,7 @@ import {
 } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, tailleDuTalent } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -75,17 +73,17 @@ import { cocherLaDotationDeRang } from './casesDeCarriere';
 
 /** Caractéristique d'une Compétence (skills.json) par `id` STABLE — LDB 09 : valeur de Test =
  *  Caractéristique + avances. (≠ re-lookup par libellé — multilangue-safe.) */
-export function skillCharacteristicById(id: string): CharKey {
-  const data = byId('skill', id);
+export function skillCharacteristicById(id: string, cat: Catalogue = catalogueDuProcessus()): CharKey {
+  const data = entreeDe('skills', id, cat);
   return data?.characteristic ?? 'dexterite'; // CharKey stable portée par la donnée (repli prudent)
 }
 
 /** `adv` Augmentations à la Compétence `ref` de `skills` : l'instance de même (id, spec) les gagne, sinon une instance
  *  neuve les porte. LDB 09 l.42 */
-export function augmenterLaCompetence(skills: SkillInstance[], { id, spec }: RefDesignee, adv: number): void {
+export function augmenterLaCompetence(skills: SkillInstance[], { id, spec }: RefDesignee, adv: number, cat: Catalogue = catalogueDuProcessus()): void {
   const existing = skills.find((s) => s.id === id && memeSpecialisation(s.spec, spec));
   if (existing) existing.advances += adv;
-  else skills.push({ id, spec, characteristic: skillCharacteristicById(id), advances: adv });
+  else skills.push({ id, spec, characteristic: skillCharacteristicById(id, cat), advances: adv });
 }
 
 /** « Répartissez 40 Points d'Augmentations entre vos huit Compétences de départ » (LDB 05 l.535). */
@@ -644,7 +642,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k]) });
 
   // Taille (LDB 85 l.344-354) — portée par `TalentData.size` (#572) : `sizeFromTalents` sur les talents, sinon Moyenne.
-  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), tailleDuTalent) ?? 'moyenne';
+  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
 
   const { fate: _destin, ...horsDestin } = r.reserves;
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -653,7 +651,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     kind: 'heros',
     species: sp.id,
     career: r.career,
-    groups: groupsFor({ speciesId: sp.id }), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ speciesId: sp.id }, cat), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
     size,
     characteristics: r.characteristics,
     advantage: 0,
@@ -683,10 +681,10 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
 
   // Blessures du profil (LDB 05 l.1001), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
   // Chance et Détermination.
-  const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures) };
-  appliquerAcquisitions(hero);
-  hero.fortune = fortuneMax(hero);
-  hero[modeleDe(hero).reserves.determination] = resolveMax(hero);
+  const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
+  appliquerAcquisitions(hero, cat);
+  hero.fortune = fortuneMax(hero, cat);
+  hero[modeleDe(hero).reserves.determination] = resolveMax(hero, cat);
 
   // Sorts appris, après les Bénédictions déjà octroyées par `applyTalentAcquisition`.
   const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));

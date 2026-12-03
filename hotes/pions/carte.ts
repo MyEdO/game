@@ -1,14 +1,15 @@
 /**
  * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
  * `src/hote/projection.ts`) dessiné en `<svg>` à l'un de ses niveaux de zoom, cadré sur une fenêtre de son emprise :
- * chaque lieu du plan à sa position, son nom au coin que le plan pose, montré à partir de son niveau d'apparition et
- * suivi de ses lignes, chaque route en segment d'un lieu à l'autre, sur le décor du plan (`DecorDuPlan`) : ses fragments
- * tels que le noyau les compose, son sol d'abord, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite
+ * chaque lieu du plan à sa position, son symbole entier et son nom au coin que le plan pose à partir de son niveau
+ * d'apparition, son symbole réduit avant lui, le nom suivi de ses lignes et dessiné après toutes les marques des lieux,
+ * chaque route en segment d'un lieu à l'autre,
+ * sur le décor du plan (`DecorDuPlan`) : ses fragments tels que le noyau les compose, son sol d'abord, ses poses à l'échelle de la carte. Un lieu ou une pose à symbole cite
  * son dessin, que le projet donne (`MotifsDuProjet`), posé une fois. Un nom en cartouche s'écrit sur le ruban que le plan
  * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
- * MyEdO/game#5652
+ * MyEdO/game#5652, MyEdO/game#5728
  */
-import type { Projection } from '../../src/hote/projection';
+import { etiquetteAuNiveau, marqueAuNiveau, type Projection } from '../../src/hote/projection';
 import { esc } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -21,6 +22,26 @@ const ANCRE = { debut: 'start', milieu: 'middle', fin: 'end' } as const;
 /** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
  *  (`CADRE_DES_MOTIFS`, `DESSINS_DES_MOTIFS`). */
 export interface MotifsDuProjet { largeur: number; hauteur: number; dessins: Readonly<Record<string, string>> }
+
+/** Le `<use>` du dessin d'id `id`, large de `l` au cadre des motifs `motifs`, centré sur `x`, `y`, retourné autour de
+ *  son axe en `miroir`. */
+export const poseDuSymbole = (id: string, motifs: MotifsDuProjet, x: number, y: number, l: number, miroir = false): string => {
+  const h = (l * motifs.hauteur) / motifs.largeur;
+  return `<use class="symbole" href="#${esc(id)}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"${miroir ? ` transform="matrix(-1 0 0 1 ${2 * x} 0)"` : ''}/>`;
+};
+
+/** L'id de chaque dessin que citent les clés `cles` (`<motif>/<n>`), posé une fois : `<prefixe>motif-<rang>`. */
+export const refDesMotifs = (cles: readonly string[], prefixe: string): ReadonlyMap<string, string> =>
+  new Map([...new Set(cles)].map((cle, n) => [cle, `${prefixe}motif-${n}`]));
+
+/** Le `<symbol>` de chaque dessin de `ref` (sa clé `<motif>/<n>` vers son id), au cadre des motifs `motifs`. */
+export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet): string =>
+  [...ref].map(([cle, id]) => `<symbol id="${esc(id)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`).join('');
+
+/** Le groupe du décor `decor` d'un plan au cadre `L` × `H` : ses fragments tels quels, puis chaque pose à la largeur
+ *  `cote` d'un symbole à son échelle, citant son dessin par `ref`. */
+export const groupeDuDecor = (decor: MondeAMontrer['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
+  `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
 
 /** Ce que la page montre du plan : l'indice de son niveau de zoom (`MondeAMontrer.niveaux`) et le centre de sa fenêtre,
  *  en fractions du plan. */
@@ -52,11 +73,9 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
   const { niveau } = bornerLaVue(monde, vue);
   const z = monde.niveaux[niveau];
   const cote = (monde.symbole * L) / z;
-  const haut = (cote * motifs.hauteur) / motifs.largeur;
   const corps = (monde.corps * L) / z;
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
-  const symboles = [...new Set([...monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])), ...monde.decor.poses.map((p) => p.symbole)])];
-  const ref = new Map(symboles.map((cle, n) => [cle, `motif-${n}`]));
+  const ref = refDesMotifs([...monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])), ...monde.decor.poses.map((p) => p.symbole)], '');
   /** Le corps `c` et son halo, en style d'un `<tspan>`. */
   const style = (c: number) => `font-size:${c}px;stroke-width:${monde.halo * c}px`;
   /** Le nom posé `e` du lieu `l` à la position `x`, `y` : son ruban s'il est en cartouche, son nom (à la largeur que le
@@ -72,27 +91,28 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
       + l.lignes.map((g, i) => `<tspan class="${g.genre}" x="${ex}" dy="${i ? corps * monde.interligne : sousLeNom}" style="${style(corps)}">${esc(g.nom)}</tspan>`).join('')
       + '</text>';
   };
-  /** Une pose du décor, à la largeur d'un symbole à son échelle sur la carte, retournée autour de son axe en miroir. */
-  const poses = monde.decor.poses.map((p) => {
-    const [x, y, l] = [p.x * L, p.y * H, monde.symbole * L * p.echelle];
-    const h = (l * motifs.hauteur) / motifs.largeur;
-    return `<use href="#${ref.get(p.symbole)}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"${p.miroir ? ` transform="matrix(-1 0 0 1 ${2 * x} 0)"` : ''}/>`;
-  });
   const routes = monde.routes.map((r) => {
     const [x1, y1] = point.get(r.de)!;
     const [x2, y2] = point.get(r.vers)!;
     return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
-  const lieux = monde.lieux.map((l) => {
+  /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
+  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}">${contenu}</g>`;
+  /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
+   *  sans symbole. */
+  const marques = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
-    const marque = l.symbole
-      ? `<use class="symbole" href="#${ref.get(l.symbole)}" x="${x - cote / 2}" y="${y - haut / 2}" width="${cote}" height="${haut}"/>`
+    const m = marqueAuNiveau(monde, l, niveau);
+    const marque = m
+      ? poseDuSymbole(ref.get(m.symbole)!, motifs, x, y, cote * m.echelle)
       : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
-    const e = l.apparition !== null && l.apparition <= niveau ? l.etiquette : null;
-    const nom = e ? nomPose(l, x, y, e) : '';
-    return `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}"><title>${esc(l.nom)}</title>${marque}${nom}</g>`;
+    return noeud(l, `<title>${esc(l.nom)}</title>${marque}`);
   });
-  const defs = symboles.map((cle) => `<symbol id="${ref.get(cle)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`);
+  /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
+  const noms = monde.lieux.flatMap((l) => {
+    const e = etiquetteAuNiveau(l, niveau);
+    return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
+  });
   return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
-    + `<defs>${defs.join('')}</defs><g class="decor">${monde.decor.fragments.join('')}${poses.join('')}</g><g class="routes">${routes.join('')}</g><g class="lieux">${lieux.join('')}</g></svg>`;
+    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g><g class="lieux">${marques.join('')}</g><g class="noms">${noms.join('')}</g></svg>`;
 }

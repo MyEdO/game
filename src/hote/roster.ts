@@ -104,7 +104,7 @@ export function engagerLeHeros(
   const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
   const entree = engagement(d, idDuRoster, edite && idDeRosterDuHeros(chargerLeRoster(stockage), edite));
   ajouterAuRoster(stockage, entree);
-  return { intention: intentionDEngagement(d, entree.hero.id, heroId) };
+  return { intention: intentionDEngagement(d, { idDeLEntree: entree.hero.id, heroId }) };
 }
 
 /** Retire du roster de `stockage` l'entrée du héros `heroId`. */

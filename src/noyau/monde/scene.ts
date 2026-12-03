@@ -19,6 +19,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { z } from 'zod';
 import type { InventaireDAuteur, OptionalDeScene, ReliefDefaults, restPlacesSchema, SceneRoofDefaults, Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
   ambianceSchema, architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
@@ -104,6 +105,12 @@ export interface SceneEntity {
   faction?: { id: Id<'faction'> };
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
+  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;
+   *  son parcours de carrière y vit (`heros.carrieres`). #5704 */
+  heros?: FicheDeHerosEcrite;
+  /** PERSONNAGE : les mutations que l'auteur lui choisit (`mutations.json`), posées au spawn après celles de son
+   *  statbloc (`spawnEnemy`). #5704 */
+  mutations?: string[];
   /** Id d'un preset de PNJ nommé du bloc `narratif.presetsPnj` (#671). Présent = l'entité est
    *  INSTANCIÉE « base globale + surcharges embarquées » (le preset porte `base`/`profil`/`apparence`),
    *  et non depuis son corps ou `statblock` — frontière RÉFÉRENCE vs NARRATIF (le PNJ nommé vit dans le
