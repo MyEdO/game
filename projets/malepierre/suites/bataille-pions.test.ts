@@ -4,9 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import { gisant, pionsDu, poserLePas } from '../../../hotes/pions/rejeu';
 import { livrerBataille } from '../bataille';
-import { deuxBandes } from './bandes.testkit';
+import { deuxBandes, sousLaCadence } from './bandes.testkit';
 
 describe('la bataille des ruines posée pas à pas sur le plateau des pions', () => {
+  sousLaCadence('auto');
+
   it('chaque pas montre exactement ses pions ; au dernier, chaque vaincu est dessiné gisant ou sorti selon son état', () => {
     const { o, adversaire } = deuxBandes(1, [15, 15]);
     const issue = (() => {

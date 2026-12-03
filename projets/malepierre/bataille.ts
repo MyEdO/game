@@ -1,5 +1,5 @@
-/** LA BATAILLE de deux bandes (MyEdO/game#5203), jouée par le combat commun (`jouerLeCombat`, `src/hote/combat.ts`), et
- *  ses PX (MyEdO/game#5204). */
+/** LA BATAILLE de deux bandes (MyEdO/game#5203) : son entrée, sa partie jouée par le combat commun en cadence `auto`
+ *  (`jouerLeCombat`, `src/hote/combat.ts`), et ses PX (MyEdO/game#5204). */
 import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';
@@ -26,11 +26,17 @@ function chefDe(o: PartieAuGroupe, adversaire: AdversaireDuCombat): string {
 /** L'issue de la bataille et `chefAdverse`, le chef de la bande adverse tel qu'il était à l'entrée. */
 export type IssueDeLaBataille = IssueDuCombat & { chefAdverse: string };
 
-/** Le groupe de `o` entre dans les ruines et y affronte la bande `adversaire` jusqu'à l'issue, `ecoute` répondant aux
- *  choix et recevant les reprises de l'horloge (`jouerLeCombat`) ; la victoire rapporte l'objectif principal. */
-export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat, ecoute?: Omit<EcouteDeLaRencontre, 'ecouter'>): IssueDeLaBataille {
+/** Le groupe de `o` entre dans les ruines contre la bande `adversaire` : le résultat de l'entrée, et `chefAdverse`, le
+ *  chef de la bande tel qu'il était à l'entrée ; la victoire rapportera l'objectif principal. */
+export function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat): { entree: ResultatDeLAppel; chefAdverse: string } {
   const chefAdverse = chefDe(o, adversaire);
-  const entree = o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, adversaire, onVictory: PX_DE_LA_VICTOIRE } });
+  return { entree: o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, adversaire, onVictory: PX_DE_LA_VICTOIRE } }), chefAdverse };
+}
+
+/** Le groupe de `o` entre en bataille contre la bande `adversaire` (`entrerEnBataille`) et l'y affronte jusqu'à
+ *  l'issue, `ecoute` répondant aux choix et recevant les reprises de l'horloge (`jouerLeCombat`). */
+export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat, ecoute?: Omit<EcouteDeLaRencontre, 'ecouter'>): IssueDeLaBataille {
+  const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
   return { ...jouerLeCombat(o, [entree], ecoute), chefAdverse };
 }
 

@@ -1,12 +1,14 @@
 /** La page du projet malepierre, jouée en local (MyEdO/game#5205) : la partie de sa façade (`partie.ts`) dessinée par
  *  les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
- *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`, `livrerBataille`), rejouée par les pions
- *  (`ouvrirLeRejeu`), soldée à la fin du rejeu, ses morts et la bande adverse renvoyés ; la nuit, le bourg, l'interlude ;
- *  la sauvegarde gardée dans le stockage du navigateur et reprise. */
+ *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), livrée en cadence `auto` puis rejouée par les
+ *  pions (`livrerBataille`, `ouvrirLeRejeu`), jouée au clic en cadence `manuel` ou `rapide` (`entrerEnBataille`,
+ *  `ouvrirLeCombatTenu`), soldée à sa fin, ses morts et la bande adverse renvoyés ; la nuit, le bourg, l'interlude ;
+ *  les préférences et la sauvegarde gardées dans le stockage du navigateur et reprises. */
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
+import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
@@ -16,6 +18,7 @@ import {
   gesteDuRepos,
   ICON_DEFS,
   membresDeLaCompagnieDuGroupe,
+  preferenceDef,
   refLabel,
   texteDeLEtat,
   totalDesBourses,
@@ -24,9 +27,10 @@ import {
 } from '../../src/noyau';
 import { esc, glose, onglets, plaque } from '../../hotes/kit/kit';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
+import { ouvrirLeCombatTenu } from '../../hotes/pions/combatTenu';
 import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from '../../hotes/pions/elements';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
-import { livrerBataille, solderLaBataille } from './bataille';
+import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import { ecranDe, garder, leverLaBandeAdverse, leverLeMembre, ouvrir, ouvrirLInterlude, renvoyerLaBandeAdverse, reprendre } from './partie';
 
@@ -51,9 +55,10 @@ const GESTES = {
 } as const satisfies Record<string, MsgKey>;
 type Geste = keyof typeof GESTES;
 
-/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine` et la joue au clic ; `stockage` garde sa
- *  sauvegarde. */
+/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine`, aux préférences que `stockage` garde, et la joue
+ *  au clic ; `stockage` garde sa sauvegarde. */
 export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine: number): void {
+  chargerLesPreferences(stockage);
   let o: PartieDeLHote = ouvrir(graine);
   let panneau: PanneauDeLHote = null;
   let onglet: Onglet = 'partie';
@@ -114,11 +119,17 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     resoudre(renvoyerLaBandeAdverse(o, adversaire));
   });
 
-  /** Lève une bande adverse à l'effectif vivant du groupe et la combat ; le rejeu montre la bataille. */
+  /** Lève une bande adverse à l'effectif vivant du groupe et la combat : en cadence `auto`, le rejeu montre la bataille
+   *  livrée ; sinon, elle se joue au clic dans l'écran tenu. */
   const livrer = (): void => {
     const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
     const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
     lignes = [...lignes, ...journal];
+    if (preferenceDef('combat-cadence')!.get() !== 'auto') {
+      const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
+      ouvrirLeCombatTenu(combat, o, [entree], { habillage: {}, dessins: DESSINS, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
+      return;
+    }
     const issue = livrerBataille(o, adversaire);
     ouvrirLeRejeu(combat, {
       issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},

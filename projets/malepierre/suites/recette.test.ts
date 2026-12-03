@@ -18,7 +18,7 @@ import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { brouillonMene, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
-import { deuxBandes } from './bandes.testkit';
+import { deuxBandes, sousLaCadence } from './bandes.testkit';
 import { bourg, MARCHAND } from '../bourg';
 import { livrerBataille, solderLaBataille } from '../bataille';
 import { ruines } from '../ruines';
@@ -68,6 +68,8 @@ const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
 const GRAINE_DE_LA_BOUCLE = 1;
 
 describe('recette du projet malepierre', () => {
+  sousLaCadence('auto');
+
   poserLaTableDesSites();
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);

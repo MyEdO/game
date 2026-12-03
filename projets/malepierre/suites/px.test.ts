@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Combatant } from '../../../src/engine/types';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { livrerBataille, solderLaBataille } from '../bataille';
-import { deuxBandes } from './bandes.testkit';
+import { deuxBandes, sousLaCadence } from './bandes.testkit';
 
 /** Les PX de chaque héros des deux bandes de `o`, par id. */
 const pxDes = (o: PartieAuGroupe): Map<string, number> => {
@@ -34,6 +34,8 @@ function bataille(graine: number, effectifs: readonly [number, number]) {
 }
 
 describe('les PX de la bataille des ruines', () => {
+  sousLaCadence('auto');
+
   it('graine 4, victoire, le chef adverse mis hors de combat par un Homme de main : 50 au chef du groupe, puis la survie et 15 ; la moitié à ses Hommes de main ; rien à la bande vaincue', () => {
     const { issue, groupe, auteurs, adversaire, apresLIssue, apresLeSolde } = bataille(4, [3, 2]);
     expect(issue).toBe('victoire');
