@@ -20,10 +20,15 @@ export function critTableKeyFor(location: HitLocation): CritTableKey {
   return 'bras';
 }
 
+export function indiceDeCritique(jeu: JeuDeCritique, key: CritTableKey, docs: readonly CritDoc[]): number {
+  const indice = docs.findIndex((doc) => doc.jeu === jeu && doc.localisation === key);
+  if (indice === -1) throw new Error(`critiqueDoc : aucun tableau « ${jeu} » pour la Localisation « ${key} » dans criticals.json.`);
+  return indice;
+}
+
 export function critiqueDoc(jeu: JeuDeCritique, key: CritTableKey, cat: Catalogue): CritDoc {
-  const doc = cat['criticals.json']?.find((d) => d.jeu === jeu && d.localisation === key);
-  if (!doc) throw new Error(`critiqueDoc : aucun tableau « ${jeu} » pour la Localisation « ${key} » dans criticals.json.`);
-  return doc;
+  const docs = cat['criticals.json'] ?? [];
+  return docs[indiceDeCritique(jeu, key, docs)];
 }
 
 /** LDB 18 l.53 ; AA 07 l.32. */

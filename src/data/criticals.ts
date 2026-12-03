@@ -3,7 +3,7 @@ import type { FlowTestNode } from '../engine/flowCore';
 import criticalsJson from './criticals.json';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
-  critTableKeyFor, critiqueDie as critiqueDieSousCatalogue, critiqueDoc as critiqueDocSousCatalogue,
+  critTableKeyFor, critiqueDie as critiqueDieSousCatalogue, indiceDeCritique,
   type CritDoc, type CritEntry, type CritTableKey, type JeuDeCritique,
 } from './schemas/catalogue/criticals';
 import { datasetDe } from './schemas/datasets';
@@ -28,7 +28,7 @@ export function critiqueEntries(docId: string): CritTable {
 }
 
 export function critiqueDoc(jeu: JeuDeCritique, key: CritTableKey): CritDoc {
-  return critiqueDocSousCatalogue(jeu, key, catalogueDuProcessus());
+  return CRITIQUE_DOCS[indiceDeCritique(jeu, key, CRITIQUE_DOCS)];
 }
 
 export function critiqueDie(jeu: JeuDeCritique, key: CritTableKey): DeDeTable {
