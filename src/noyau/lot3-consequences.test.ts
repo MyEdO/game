@@ -9,21 +9,21 @@ const hero = (id: string, current: number): Combatant =>
   combattantDeTest({ id, label: id, kind: 'heros', dead: false, wounds: blessuresDeBase(20, current) });
 
 describe('EffectOp hors combat (Effect `ops` : wounds / condition — vocabulaire des sorts)', () => {
-  it('wounds on=party : chaque héros vivant perd `amount` PB', () => {
+  it('wounds on=groupe : chaque héros vivant perd `amount` PB', () => {
     const { getState, setState } = ouvrirLeBanc({ etat: { party: [hero('A', 12), hero('B', 5)] } });
     applyEffects(getState, setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 8 }] }]);
     expect(getState().party[0].wounds.current).toBe(4);
     expect(getState().party[1].wounds.current).toBe(0); // À Terre via loseWounds
   });
 
-  it('wounds on=hero : seul le héros désigné est touché', () => {
+  it('wounds on=heros : seul le héros désigné est touché', () => {
     const { getState, setState } = ouvrirLeBanc({ etat: { party: [hero('A', 12), hero('B', 12)] } });
     applyEffects(getState, setState, [{ type: 'ops', on: 'heros', heroId: 'B', ops: [{ op: 'wounds', amount: 5 }] }]);
     expect(getState().party[0].wounds.current).toBe(12);
     expect(getState().party[1].wounds.current).toBe(7);
   });
 
-  it('condition on=party : pose l’État sur tout le groupe (valeur par défaut 1)', () => {
+  it('condition on=groupe : pose l’État sur tout le groupe (valeur par défaut 1)', () => {
     const { getState, setState } = ouvrirLeBanc({ etat: { party: [hero('A', 12), hero('B', 12)] } });
     applyEffects(getState, setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] }]);
     expect(hasCondition(getState().party[0], 'en-flammes')).toBe(true);

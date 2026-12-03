@@ -164,10 +164,10 @@
   {
     "id": "actorIn",
     "type": "primitives.manifest",
-    "label": "actorIn/acteursEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
+    "label": "actorIn/acteursEnJeu/groupeEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
     "fichier": "src/noyau/monde/combatants.ts",
-    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report les héros placés (groupe et réserves des compagnies) et la file hors d'eux, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; écriture par id dans le groupe, les réserves des compagnies ET la file de combat",
-    "perimetre": "toute résolution d'acteur ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860, #5251, #5252)",
+    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report les héros placés (groupe et réserves des compagnies) et la file hors d'eux, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; le groupe engagé (`party`) lu parmi eux, jamais une réserve ni l'adversaire ; écriture par id dans le groupe, les réserves des compagnies ET la file de combat",
+    "perimetre": "toute résolution d'acteur ; tout « groupe » d'un Effet ou d'un Test de scène ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860, #5204, #5251, #5252)",
     "verrou": "in-battle-find-guard.test.ts"
   },
   {

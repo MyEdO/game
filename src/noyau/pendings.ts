@@ -5,7 +5,19 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
-import type { Availability, CharKey, Difficulty, HitLocation, Weapon, FireArc, Combatant, EffectSource, ContexteDeTest, Main } from '../engine/types';
+import type {
+  Availability,
+  CharKey,
+  Difficulty,
+  HitLocation,
+  Weapon,
+  FireArc,
+  Combatant,
+  EffectSource,
+  ContexteDeTest,
+  Main,
+  ItemInstance,
+} from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { PorteurDeFiche } from '../engine/statblock';
@@ -47,15 +59,24 @@ import type { IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDInt
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
 export type CrewRoleRoll = { roll: number; target: number; sl: number; sansJet?: undefined } | EchecSansJet;
 
-/** Une ligne de butin d'équipement (giveTrapping) ATTRIBUABLE par portrait — partagée entre
- *  l'écran de victoire et la fenêtre de loot (fouille/Test/dialogue). `magic` = qualités cachées
- *  ou ajoutées, révélables par Évaluation. L'Effet d'origine est conservé tel quel. Elle se désigne par son `uid`,
- *  posé à sa création (`gearFromEffects`). */
-export interface LootGear {
+/** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
+ *  (fouille/Test/dialogue). `magic` = qualités cachées ou ajoutées, révélables par Évaluation. Elle se désigne par son
+ *  `uid`, posé à sa création, et se livre par `livrerLeButin` : un objet NEUF (`effect`, l'Effet `giveTrapping`
+ *  d'origine conservé tel quel, `gearFromEffects`) ou une instance qui CHANGE DE PORTEUR (`transfert`,
+ *  `butinDesVaincus`). */
+export type LootGear = {
   uid: IdDeLigneDeButin;
   label: string;
   magic: boolean;
-  effect: Extract<Effect, { type: 'giveTrapping' }>;
+} & (
+  | { effect: Extract<Effect, { type: 'giveTrapping' }>; transfert?: undefined }
+  | { transfert: TransfertDeButin; effect?: undefined }
+);
+/** Le lot (`lotDeLObjet` : l'objet en tête, puis son contenu) que le combattant `porteur` laisse au butin, figé à sa
+ *  création : la ligne le porte, car un porteur retiré de la scène ne laisse aucune autre copie. */
+export interface TransfertDeButin {
+  porteur: string;
+  lot: ItemInstance[];
 }
 /** Butin HORS victoire (fouille d'un décor, branche de Test, dialogue…) : fenêtre d'attribution
  *  « qui l'emporte ? » — même brique que l'écran de victoire. `gold` est DÉJÀ crédité à la bourse
