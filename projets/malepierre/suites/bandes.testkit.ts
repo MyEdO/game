@@ -43,8 +43,8 @@ export function brouillonMene(d: CreatorDraft): CreatorDraft {
 }
 
 /** La partie de la graine `graine` et ses deux bandes : `groupe` recrues au groupe, puis `adverses` dans la compagnie
- *  « Bande adverse », chaque bande par son chef puis ses membres à gages ; `adversaire`, la bande adverse entière telle
- *  qu'une rencontre la nomme. */
+ *  « Bande adverse », chaque bande par son chef puis ses membres à gages, liés à lui (`affecterAuPatron`) ;
+ *  `adversaire`, la bande adverse entière telle qu'une rencontre la nomme. */
 export function deuxBandes(graine: number, [groupe, adverses]: readonly [number, number]): { o: PartieAuGroupe; adversaire: AdversaireDuCombat } {
   const o = ouvrir(graine);
   /** Le geste `intention` joué, puis les jetons qu'il programme repris jusqu'au dernier, comme l'hôte vide son horloge
@@ -62,5 +62,8 @@ export function deuxBandes(graine: number, [groupe, adverses]: readonly [number,
   for (let i = 0; i < groupe; i++) recruter(i, i === 0);
   for (let i = groupe; i < groupe + adverses; i++) recruter(i, i === groupe, compagnie);
   const membres = o.partie.etat().compagnies.find((c) => c.id === compagnie)!.reserve.map((m) => m.heros.id);
+  for (const [chef, ...suite] of [o.partie.etat().party.map((h) => h.id), membres]) {
+    for (const id of suite) exiger({ type: 'affecterAuPatron', args: [id, chef!] }, `lien de ${id}`);
+  }
   return { o, adversaire: { compagnie, membres } };
 }
