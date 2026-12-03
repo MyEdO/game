@@ -50,6 +50,7 @@ import {
   payWithAllocation,
   payFromGroup,
   porteursDeLaCotisation,
+  cotisationDeLaCompagnie,
   soloPayer,
   creditBourse,
   totalDesBourses,
@@ -89,7 +90,6 @@ import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -99,7 +99,7 @@ import type { SelectionDuJeu } from './monde/planDuNiveau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
-import { compagnieDeLaPlace, herosHorsScene, membreParId, placeDuHeros, type EtatDesCompagnies } from './compagnies';
+import { compagnieDeLaPlace, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
@@ -109,7 +109,7 @@ type LigneDeStock = { id: string; qty: number };
 export interface MerchantState {
   entityId: string;
   /** La compagnie qui visite l'échoppe, posée par l'ouverture : ses porteurs paient, reçoivent et cotisent
-   *  (`cotisationDeLaVisite`). MyEdO/game#5214 */
+   *  (`porteursDeLaVisite`). MyEdO/game#5214 */
   compagnie: IdDeCompagnie;
   archetype: string;
   settlement: Settlement;
@@ -270,7 +270,7 @@ export interface ContexteDAchat {
   party: Combatant[];
   payeur: Combatant | null;
   bourse: Money;
-  /** Qui cotise à la visite (`cotisationDeLaVisite`). */
+  /** Qui cotise à la visite (`cotisationDeLaCompagnie`). */
   cotisation: Cotisation | undefined;
   /** Facteur de prix en vigueur pour cet article. */
   facteurRegional?: (articleId: string) => number;
@@ -279,10 +279,11 @@ export interface ContexteDAchat {
   rabaisDIntermede?: RabaisDIntermede;
 }
 
-/** Titulaires d'un rabais utilisable à ce stade de l'intermède. CRB 044 l.23 ; CRB 047 l.41 */
-export function titulairesDuRabaisDIntermede(s: Jeu): Combatant[] {
+/** Titulaires, parmi les porteurs de la visite `m` (`porteursDeLaVisite`), d'un rabais utilisable à ce stade de
+ *  l'intermède. CRB 044 l.23 ; CRB 047 l.41 ; MyEdO/game#5214 */
+export function titulairesDuRabaisDIntermede(s: Jeu, m: MerchantState): Combatant[] {
   if (s.interlude?.phase !== 'achats') return [];
-  return s.party.filter((h) => !h.dead && effetActif(h, EFFET_DU_RABAIS_D_INTERMEDE));
+  return porteursDeLaVisite(s, m).filter((h) => !h.dead && effetActif(h, EFFET_DU_RABAIS_D_INTERMEDE));
 }
 
 /** Retire le droit des héros qui viennent de l'employer ou de quitter la période des achats. */
@@ -296,19 +297,18 @@ export function sansRabaisDIntermede(s: Jeu, ids: readonly string[], cat: Catalo
 }
 
 function beneficiaireDuRabais(s: Jeu, m: MerchantState): Combatant | undefined {
-  return m.selectionRabais && titulairesDuRabaisDIntermede(s).find((h) => h.id === m.selectionRabais?.beneficiaireId);
+  return m.selectionRabais && titulairesDuRabaisDIntermede(s, m).find((h) => h.id === m.selectionRabais?.beneficiaireId);
 }
 
-/** La cotisation d'une visite de la compagnie `compagnie` : pour la compagnie du groupe, la portée du marchand (sans
- *  portée, son groupe engagé) ; pour toute autre, son effectif (`effectifDeLaCompagnie`), qui n'a pas de groupe engagé.
- *  MyEdO/game#5214 */
-function cotisationDeLaVisite(s: EtatDesCompagnies, compagnie: IdDeCompagnie, portee: PorteeDeCotisation | undefined): Cotisation | undefined {
-  return compagnie === s.compagnieDuGroupe ? portee : { compagnie };
+/** Les porteurs de la visite `m` : ceux de la cotisation de sa compagnie (`cotisationDeLaCompagnie`), à la portée du
+ *  marchand. Le lecteur UNIQUE des acteurs de l'étal pendant la visite. MyEdO/game#5214 */
+export function porteursDeLaVisite(s: Jeu, m: MerchantState): Combatant[] {
+  return porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee));
 }
 
 export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalogueDuProcessus()): ContexteDAchat {
   const ent = entiteDuMarchand(s, m);
-  const cotisation = cotisationDeLaVisite(s, m.compagnie, ent?.merchant?.portee);
+  const cotisation = cotisationDeLaCompagnie(s, m.compagnie, ent?.merchant?.portee);
   const party = porteursDeLaCotisation(s, cotisation);
   const payeur = m.payeur === undefined ? null : garanti(membreParId(s, m.payeur), m.payeur, 'payeur du panier');
   const beneficiaire = beneficiaireDuRabais(s, m);
@@ -443,7 +443,7 @@ function titulairesPourLeMarche(s: Jeu, m: MerchantState, cat: Catalogue): Comba
     const licence: TrappingData | undefined = entreeDe('trappings', id, cat);
     return licence?.licenceDeGuilde;
   });
-  return s.party.filter((hero) => tenuParUnHumain(s, hero.id) && licencesIdentifiees.some(({ id }) => objetDuTrapping(hero, id)));
+  return porteursDeLaVisite(s, m).filter((hero) => tenuParUnHumain(s, hero.id) && licencesIdentifiees.some(({ id }) => objetDuTrapping(hero, id)));
 }
 
 function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, ligne: LigneDeStock, cat: Catalogue, demandeALaGuilde?: DemandeALaGuilde): LigneDAchat {
@@ -574,7 +574,7 @@ function computeFreshStockLines(
   compagnie: IdDeCompagnie,
 ): { stock: LigneDeStock[]; tested: StockLine[]; echecs: EchecDeDisponibilite[] } {
   const cat = s.catalogue;
-  const party = porteursDeLaCotisation(s, cotisationDeLaVisite(s, compagnie, ent?.merchant?.portee));
+  const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie, ent?.merchant?.portee));
   const guild = !!marketRule(ent, 'guild', cat);
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
   // Le rayon de l'entité (#5219) remplace le catalogue de l'archétype, unités comprises, et tout y est garanti.
@@ -740,7 +740,7 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
   const svc = echoppesDuLieu(get(), compagnie).find((x) => x.id === echoppeId);
   if (!ici) return void refuserGeste(get, set, t('mf.boutiqueSansLieu'));
   if (!svc) return void refuserGeste(get, set, t('mf.boutiqueInconnue', { service: echoppeId }));
-  const ferme = refusDuService(get(), svc);
+  const ferme = refusDuService(get(), svc, compagnie);
   if (ferme !== null) return void refuserGeste(get, set, ferme);
   openMerchantByArchetype(get, set, placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id }), compagnie, svc.merchantArchetype, ici, undefined, svc.backdrop);
 }
@@ -752,7 +752,7 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
 export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJeu {
   const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, heroId), heroId, 'héros placé'));
   const ici = lieuDuGroupe(s, compagnie);
-  const offres = ici ? echoppesDuLieu(s, compagnie).filter((svc) => refusDuService(s, svc) === null).flatMap((svc) => {
+  const offres = ici ? echoppesDuLieu(s, compagnie).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
     const arch = entreeDe('merchants', svc.merchantArchetype, s.catalogue);
     if (!arch) return [];
     const entityId = placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id });
@@ -1028,11 +1028,11 @@ export function exemplaireCede(hero: Combatant, trappingId: string): IdDObjet {
  *  commerce ordinaire, ou sans prix listé chiffré). */
 export interface OptionDeTroc { heroId: string; trappingId: string; label: string; count: number; refus: string | null }
 
-/** Biens cédables au Troc (LDB 59 l.64-76) par (héros hors scène, trapping) — SOURCE UNIQUE de l'écran de Troc et du
- *  choix `marchand.trocCeder`. MyEdO/game#5251 */
-export function optionsDeTroc(s: Jeu, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): OptionDeTroc[] {
+/** Biens cédables au Troc (LDB 59 l.64-76) par (membre de la compagnie de la visite `m`, trapping) — SOURCE UNIQUE de
+ *  l'écran de Troc et du choix `marchand.trocCeder`. MyEdO/game#5251 ; MyEdO/game#5214 */
+export function optionsDeTroc(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): OptionDeTroc[] {
   const out: OptionDeTroc[] = [];
-  for (const h of herosHorsScene(s)) {
+  for (const h of effectifDeLaCompagnie(s, m.compagnie)) {
     const ids = new Set((h.items ?? []).flatMap((it) => (it.trappingId && !isHeld(h, it) ? [it.trappingId] : [])));
     for (const trappingId of ids) {
       const trapping = resolveTrapping(trappingId);
@@ -1191,10 +1191,11 @@ export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTr
   return refusDeBourse(hero, coutDeReparation(item, resolveTrapping), 'mf.bourseInsuffisantePourLaReparation', { label: item.label });
 }
 
-/** Chaque objet abîmé d'un héros hors scène (`herosHorsScene`, MyEdO/game#5251), avec ce qui refuse de le réparer : une
- *  arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur (`refusDeReparation`). */
-export function objetsAReparer(s: Jeu, resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
-  return herosHorsScene(s).flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
+/** Chaque objet abîmé d'un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), avec ce qui
+ *  refuse de le réparer : une arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur
+ *  (`refusDeReparation`). */
+export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
+  return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
     hero, item, refus: isRepairable(item) ? refusDeReparation(hero, item, resolveTrapping) : t('mf.irreparable', { label: item.label }),
   })));
 }
@@ -1217,11 +1218,11 @@ function reparerLObjet(get: Get, set: Set, uid: string): void {
   get().ecrireAuJournal(ligneDeTexte(msg('mf.reparationFaite', { label: item.label })));
 }
 
-/** Ouvre le Marchandage du meilleur négociateur du groupe (Soutien, LDB 12) contre `opposant`, pour
+/** Ouvre le Marchandage du meilleur des négociateurs `negociateurs` (Soutien, LDB 12) contre `opposant`, pour
  *  `contrepartie` — porte UNIQUE des deux contreparties (marchand, billet). */
-export function ouvrirMarchandage(get: Get, set: Set, contrepartie: ContrepartieDeMarchandage, opposant: OpposantDeMarchandage): void {
-  const { party, catalogue: cat } = get();
-  const best = partyAssisted(party, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, undefined, undefined, cat); if (!best) return; // Soutien (LDB 12) : conseillers du groupe
+export function ouvrirMarchandage(get: Get, set: Set, contrepartie: ContrepartieDeMarchandage, opposant: OpposantDeMarchandage, negociateurs: Combatant[]): void {
+  const cat = get().catalogue;
+  const best = partyAssisted(negociateurs, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, undefined, undefined, cat); if (!best) return; // Soutien (LDB 12) : conseillers du groupe
   set({ pendingBargain: {
     playerId: best.actor.id, playerName: nomDe(best.actor),
     contrepartie, opposant,
@@ -1239,15 +1240,13 @@ export function ouvrirMarchandage(get: Get, set: Set, contrepartie: Contrepartie
  * Texte du refus de Marchandage pour le `mode` demandé, ou `null` si le Test peut être lancé.
  * LDB 59 l.7, l.43
  */
-export function refusDeMarchandage(
-  s: Pick<Jeu, 'scene' | 'party'>, m: MerchantState, mode: ModeDeMarche, cat: Catalogue = catalogueDuProcessus(),
-): string | null {
+export function refusDeMarchandage(s: Jeu, m: MerchantState, mode: ModeDeMarche, cat: Catalogue = catalogueDuProcessus()): string | null {
   const mkt = marketRule(s.scene?.entities.find((e) => e.id === m.entityId), 'marketMode', cat) as string;
   if (mkt === 'sans-marchandage' || mkt === 'simplifie') return t('mf.marchandageOte');
   if (m.soured) return t('mf.marchandMefiant');
   if (m.bargainLocked) return t('mf.marchandageVerrouille');
   if (mode === 'achat' ? m.bargainBuy : m.bargainSell) return t('mf.dejaMarchande');
-  return partyAssisted(s.party, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, undefined, undefined, cat) ? null : t('mf.sansNegociateur');
+  return partyAssisted(porteursDeLaVisite(s, m), { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, undefined, undefined, cat) ? null : t('mf.sansNegociateur');
 }
 
 function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
@@ -1257,7 +1256,7 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   // L'ouverture refuse un archétype inconnu (`openMerchantByArchetype`) : ouvert, il est garanti.
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'marchandage');
   // Le marchand est un PNJ de scène : sa fiche porte le portrait de la ligne adverse.
-  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: ficheDuPnjDeScene(s, m.entityId) });
+  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: ficheDuPnjDeScene(s, m.entityId) }, porteursDeLaVisite(s, m));
 }
 
 /** « Conclure » le Marchandage : fige l'issue sur sa contrepartie — les prix de la visite du marchand

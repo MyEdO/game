@@ -3,7 +3,8 @@
  * le groupe ailleurs, ouvre la boutique de ce lieu par le verbe du joueur (`ouvrirLaBoutique(echoppe, compagnie)`) et y
  * achète par les choix de l'échoppe : ses porteurs paient, reçoivent et font la Disponibilité de l'étal, dont le stock
  * s'épuise. Le lecteur des achats au lieu (`selectionDuLieu`) lit le stock en vigueur, celui d'un lieu jamais visité
- * compris.
+ * compris. Pendant la visite, chaque acteur de l'étal (négociateur, vendeur, troqueur, réparé) et l'accès du service se
+ * lisent sur la compagnie qui visite, jamais sur le groupe.
  *
  * Carte, scènes, échoppe et article DÉCLARÉS par la suite.
  */
@@ -25,6 +26,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { availabilitySearchBonus } from '../engine/disponibilite';
 import { lignesDAchat, selectionDuLieu } from './merchantFlow';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { porteurDeLObjet } from './monde/carrier';
+import { itemFromTrappingById } from '../engine/items';
+import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
@@ -43,16 +48,20 @@ const Y = lieuDeTest('hameau');
 const ECHOPPE = etablissementDeTest('echoppe');
 const ETAL = placeServiceMerchantId({ lieu: X, etablissement: ECHOPPE });
 
-const carte = (): WorldMap => ({
-  id: 'carte', label: 'Carte', routes: [],
-  places: [
-    {
-      id: X, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' }, taille: 3,
-      services: [{ id: ECHOPPE, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'L’échoppe' }],
-    },
-    { id: Y, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-hameau' } },
-  ],
-});
+/** La carte de la suite ; l'échoppe du Bourg, `reservee`, n'ouvre qu'à qui se tient au Bourg. */
+const carte = (reservee: boolean): WorldMap => {
+  const echoppe = { id: ECHOPPE, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'L’échoppe' };
+  return {
+    id: 'carte', label: 'Carte', routes: [],
+    places: [
+      {
+        id: X, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' }, taille: 3,
+        services: [reservee ? { ...echoppe, when: { kind: 'position', lieu: { lieu: { id: X } } }, refus: { texte: 'Réservée' } } : echoppe],
+      },
+      { id: Y, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-hameau' } },
+    ],
+  };
+};
 
 function scene(id: string): Scene {
   const s = emptyScene('scene-test', 6, 6);
@@ -72,10 +81,10 @@ const unites = (id: string, article: string) => (heros(id).items ?? []).filter((
 
 /** Le groupe `a1` et la compagnie `B` formée au Bourg avec `b1` en réserve ; le groupe passe au Hameau. Chaque héros
  *  tient 100 CO et la carrière `carrieres[id]`, sinon une carrière sans rapport avec le commerce. */
-function ouvrir(carrieres: Record<string, string> = {}): IdDeCompagnie {
+function ouvrir(carrieres: Record<string, string> = {}, reservee = false): IdDeCompagnie {
   resetSceneRegistry();
   banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
-  g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(), projet: null });
+  g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(reservee), projet: null });
   g().recruterLeHeros(engage('a1'));
   g().creerLaCompagnie('Bande du bourg');
   const B = g().compagnies[g().compagnies.length - 1].id;
@@ -95,6 +104,8 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
     const enStock = garanti(g().merchant!.stock.find((l) => l.id === ARTICLE), ARTICLE, 'article en stock').qty;
     const [avantB, avantA] = [bourse('b1'), bourse('a1')];
     g().fenetreChoisir('marchand', 'payeur', 'b1');
+    expect(g().merchant?.payeur).toBe('b1');
+    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'payeur').valeurs?.map((v) => v.valeur)).toEqual([null, 'b1']);
     g().fenetreChoisir('marchand', 'ajouterAuPanier', ARTICLE);
     g().fenetreChoisir('marchand', 'payer', true);
     g().fenetreFermer('marchand');
@@ -125,6 +136,10 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
     const lignes = lignesDAchat(g(), g().merchant!, g().catalogue);
     expect(lignes.length).toBeGreaterThan(0);
     for (const l of lignes) expect(selection(objet(l.id)), l.id).toBe(l.refus === null);
+    const ouverts = new Set(lignes.map((l) => l.id));
+    const absents = trappingsEnVente(CATALOGUE).filter((t) => t.categorie === 'trapping' && !ouverts.has(t.id));
+    expect(absents.length, 'un objet du catalogue de l’archétype hors du stock ouvert').toBeGreaterThan(0);
+    for (const t of absents) expect(selection(objet(t.id)), t.id).toBe(false);
   });
 
   it('`selectionDuLieu` saute l’objet hors stock et retient le suivant en stock', () => {
@@ -142,5 +157,36 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
   it('`selectionDuLieu` écarte l’objet que la bourse du héros ne paie pas', () => {
     banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     expect(selectionDuLieu(g(), 'b1')(objet(ARTICLE))).toBe(false);
+  });
+});
+
+/** Les porteurs des objets que le choix `axe` de l'échoppe ouverte propose. */
+const porteursProposes = (axe: 'ajouterALaVente' | 'trocCeder' | 'reparer') =>
+  new Set((reglageDuChoixDeFenetre(g(), 'marchand', axe).valeurs ?? []).map((v) => porteurDeLObjet(g(), String(v.valeur))));
+
+describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses acteurs sur elle (MyEdO/game#5214)', () => {
+  let B: IdDeCompagnie;
+  beforeEach(() => {
+    B = ouvrir();
+    banc.setState((s) => ecrireActeur(s, ['a1', 'b1'], (h) => ({
+      ...h, items: [...(h.items ?? []), { ...itemFromTrappingById(ARTICLE, idsDeTest, undefined, undefined, CATALOGUE)!, uid: `objet-${h.id}`, damageTaken: 1 }],
+    })));
+  });
+
+  it('le négociateur du Marchandage est un membre de la compagnie qui visite', () => {
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    g().fenetreChoisir('marchand', 'marchander', 'achat');
+    expect(g().pendingBargain?.playerId).toBe('b1');
+  });
+
+  it('la vente, le Troc et la réparation proposent les objets des membres de la compagnie qui visite', () => {
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    expect([porteursProposes('ajouterALaVente'), porteursProposes('trocCeder'), porteursProposes('reparer')]).toEqual([new Set(['b1']), new Set(['b1']), new Set(['b1'])]);
+  });
+
+  it('l’accès réservé du service se juge sur la compagnie qui visite', () => {
+    B = ouvrir({}, true);
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    expect(g().merchant?.compagnie).toBe(B);
   });
 });

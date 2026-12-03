@@ -124,7 +124,7 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
   const { campaignNarratif } = get();
   const vendeur = pnjAuPreset(offre.vendeurPresetId, `vendeur-${offre.cle}`, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif));
   if (!vendeur) return;
-  ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }), portrait: vendeur });
+  ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }), portrait: vendeur }, get().party);
 }
 
 export function creerActionsDuBillet(get: Get, set: Set) {

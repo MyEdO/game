@@ -27,7 +27,7 @@ import {
   type ServiceDHebergement,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { condCtx } from './bourseFlow';
+import { conditionCtxDe } from './bourseFlow';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -75,9 +75,10 @@ export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPart
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu (son accès réservé, `refusDAcces`), ou `null` : il est ouvert. */
-export function refusDuService(s: Jeu, svc: ResolvedPlaceService): string | null {
-  return svc.acces ? refusDAcces(svc.acces, condCtx(() => s)) : null;
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe (son accès
+ *  réservé, `refusDAcces`, sous la `conditionCtxDe` de la compagnie), ou `null` : il lui est ouvert. MyEdO/game#5214 */
+export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
+  return svc.acces ? refusDAcces(svc.acces, conditionCtxDe(s, compagnie)) : null;
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne

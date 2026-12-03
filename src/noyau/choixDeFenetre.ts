@@ -8,7 +8,7 @@
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { effectifDeLaCompagnie, herosHorsScene, membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
@@ -148,7 +148,7 @@ const caseDuHeros = (axe: AxeDuHerosDeLaSeance, cases = caseDeLaSeance) => regla
 const article = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id, cat), id, 'article du marchand').label);
 /** La seule valeur d'un geste qui vide (`axe`) tant que `plein` : `true`. */
 const vider = (axe: 'viderLePanier' | 'viderLaVente', plein: (m: MerchantState) => boolean) => reglage('marchand', axe, (s) => (s.merchant && plein(s.merchant) ? [ouverte(true, libelleDuChoix('marchand', axe))] : []));
-/** Chaque objet d'un héros hors scène (`herosHorsScene`, MyEdO/game#5251) que `retenu` garde, l'échoppe ouverte, fermé par la raison de `refus`. */
+/** Chaque objet d'un membre de la compagnie de l'échoppe ouverte (MyEdO/game#5251 ; MyEdO/game#5214) que `retenu` garde, fermé par la raison de `refus`. */
 const objetsALEchoppe = (
   axe: AxeDe<'marchand'>,
   retenu: (it: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue) => boolean,
@@ -157,7 +157,7 @@ const objetsALEchoppe = (
   const m = s.merchant;
   if (!m) return [];
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  return herosHorsScene(s).flatMap((h) => (h.items ?? [])
+  return effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => (h.items ?? [])
     .filter((it) => retenu(it, m, resolveTrapping, cat))
     .map((it) => ouverte(it.uid, itemLabel(it, cat), refus(it, resolveTrapping, s, cat))));
 });
@@ -387,8 +387,8 @@ export const OUVERTS_DU_CHOIX = {
       const { total } = devisDuPanier(m, contexte, cat);
       return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...effectifDeLaCompagnie(s, m.compagnie).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
     }, (s) => s.merchant?.payeur ?? null),
-    beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s) => {
-      const titulaires = titulairesDuRabaisDIntermede(s);
+    beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s, m) => {
+      const titulaires = titulairesDuRabaisDIntermede(s, m);
       return titulaires.length
         ? [ouverte(null, t('valeur.rabais.aucun')), ...titulaires.map((h) => ouverte(h.id, nomDuMembre(s, h)))]
         : [];
@@ -402,9 +402,9 @@ export const OUVERTS_DU_CHOIX = {
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
     marchander: aLEchoppe('marchander', (s, m, cat) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeMarchandage(s, m, mode, cat)))),
     chercher: aLEchoppe('chercher', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'chercher'), refusDeRecherche(s, m, cat))]),
-    reparer: aLEchoppe('reparer', (s, _m, cat) => objetsAReparer(s, objetDuNarratif(s.campaignNarratif, cat)).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
+    reparer: aLEchoppe('reparer', (s, m, cat) => objetsAReparer(s, m, objetDuNarratif(s.campaignNarratif, cat)).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
     // LDB 59 l.64-76
-    trocCeder: aLEchoppe('trocCeder', (s, _m, cat) => optionsDeTroc(s, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
+    trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
       return ouverte(exemplaireCede(hero, o.trappingId), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
     }), (s) => {
