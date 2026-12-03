@@ -4,7 +4,8 @@
  * de vue).
  */
 import { describe, expect, it } from 'vitest';
-import { findPropById } from '../../data';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { PropData } from '../../data/schemas/props.types';
 import { calageDuDecalage, decalageDuCalage, dessusSous } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
 import { tileBlocksSight } from './lineOfSight';
@@ -17,9 +18,44 @@ const decor = (id: string, ref: string, x: number, y: number, plus: Partial<Scen
 const scene = (entities: SceneEntity[], metresPerTile?: number): Scene =>
   ({ ...emptyScene('pose-du-decor', 6, 4), entities, ...(metresPerTile ? { metresPerTile } : {}) });
 
-describe('calage d’un décor dans le jeu libre de son empreinte', () => {
-  const coffre = findPropById('coffre');
+type Primitive = PropData['volume']['primitives'][number];
 
+const boite = (xM: number, yM: number, hauteur: number, centreX = 0): Primitive => ({
+  kind: 'box',
+  center: { xM: centreX, yM: 0, hM: hauteur / 2 },
+  size: { xM, yM, hM: hauteur },
+  material: 'bois-chene',
+});
+
+const avecVolume = (id: PropData['id'], ...primitives: Primitive[]): PropData => ({
+  id,
+  type: 'props',
+  label: id,
+  volume: { capIdentite: 'S', primitives },
+});
+
+const coffre = avecVolume('coffre', {
+  kind: 'prism',
+  center: { xM: 0, yM: 0.01, hM: 0.25 },
+  size: { xM: 0.88, yM: 0.66, hM: 0.5 },
+  slope: 'x+',
+  material: 'bois-chene',
+});
+const tableHaute = avecVolume('table', boite(1, 0.8, 0.78));
+const tableRonde = avecVolume('table-ronde-4-tabourets', {
+  kind: 'cylinder',
+  axis: 'h',
+  center: { xM: 0, yM: 0, hM: 0.39 },
+  radiusM: 0.5,
+  longueurM: 0.78,
+  sides: 16,
+  material: 'bois-chene',
+});
+const lit = avecVolume('lit', boite(2, 0.8, 0.62), boite(0.35, 0.8, 0.66, -0.8));
+const lettrePosee = avecVolume('lettre', boite(0.36, 0.28, 0.022));
+const cat = catalogueDeTest({ 'props.json': [coffre, tableHaute, tableRonde, lit, lettrePosee] });
+
+describe('calage d’un décor dans le jeu libre de son empreinte', () => {
   it('à 2 m/case, un coffre plaqué au nord recule de son jeu libre, sa serrure comprise ; centré sans calage', () => {
     // Corps du coffre au cap S : x ∈ [-0,44 ; 0,44] m, y ∈ [-0,32 ; 0,34] m dans une case de 2 m.
     expect(decalageDuCalage(coffre, 'S', 2, undefined)).toEqual({ x: 0, y: 0 });
@@ -51,23 +87,23 @@ describe('calage d’un décor dans le jeu libre de son empreinte', () => {
 
 describe('dessus d’un décor', () => {
   it('le plateau d’une table, à 0,78 m ; rien hors de la table', () => {
-    expect(dessusSous(findPropById('table'), 'S', 0.2, -0.1)).toBeCloseTo(0.78);
-    expect(dessusSous(findPropById('table'), 'S', 0.6, 0)).toBeUndefined();
+    expect(dessusSous(tableHaute, 'S', 0.2, -0.1)).toBeCloseTo(0.78);
+    expect(dessusSous(tableHaute, 'S', 0.6, 0)).toBeUndefined();
   });
 
   it('le plateau rond d’une table ronde, porté par un cylindre debout', () => {
-    const rond = dessusSous(findPropById('table-ronde-4-tabourets'), 'S', 0.3, 0.3);
+    const rond = dessusSous(tableRonde, 'S', 0.3, 0.3);
     expect(rond).toBeGreaterThan(0.7);
     expect(rond).toBeLessThan(0.9);
   });
 
   it('le dessus d’un lit est le plus haut de ses épaisseurs à l’aplomb du point', () => {
-    expect(dessusSous(findPropById('lit'), 'S', 0.4, 0)).toBeCloseTo(0.62);
-    expect(dessusSous(findPropById('lit'), 'S', -0.8, 0)).toBeCloseTo(0.66);
+    expect(dessusSous(lit, 'S', 0.4, 0)).toBeCloseTo(0.62);
+    expect(dessusSous(lit, 'S', -0.8, 0)).toBeCloseTo(0.66);
   });
 
   it('un couvercle bombé ne porte rien', () => {
-    expect(dessusSous(findPropById('coffre'), 'S', 0, 0)).toBeUndefined();
+    expect(dessusSous(coffre, 'S', 0, 0)).toBeUndefined();
   });
 });
 
@@ -77,53 +113,56 @@ describe('appui d’un décor posé sur un autre', () => {
 
   it('le pied d’un objet posé est le dessus de son support ; sans appui, le sol de sa case', () => {
     const s = scene([table, lettre]);
-    expect(piedDuDecor(s, lettre)).toBeCloseTo(0.78);
-    expect(piedDuDecor(s, table)).toBe(0);
+    const autre = catalogueDeTest({ ...livreDe(cat), 'props.json': [avecVolume('table', boite(1, 0.8, 0.53)), lettrePosee] });
+    expect(piedDuDecor(s, lettre, cat)).toBeCloseTo(0.78);
+    expect(piedDuDecor(s, lettre, autre)).toBeCloseTo(0.53);
+    expect(piedDuDecor(s, lettre, cat)).toBeCloseTo(0.78);
+    expect(piedDuDecor(s, table, cat)).toBe(0);
     const pile = decor('pile', 'lettre', 2, 1, { sur: 'lettre-1' });
-    expect(piedDuDecor(scene([table, lettre, pile]), pile), 'sur le cachet de la première').toBeCloseTo(0.802);
+    expect(piedDuDecor(scene([table, lettre, pile]), pile, cat), 'sur le cachet de la première').toBeCloseTo(0.802);
   });
 
   it('un appui fautif est dit : support absent, autre couche, hors du dessus, chaîne qui revient sur soi', () => {
-    expect(fauteDAppui(scene([lettre]), lettre)).toEqual({ faute: 'support', support: 'table-1' });
-    expect(fauteDAppui(scene([{ ...table, z: 1 }, lettre]), lettre)?.faute).toBe('couche');
-    expect(fauteDAppui(scene([table, { ...lettre, pos: { x: 4, y: 1 } }]), { ...lettre, pos: { x: 4, y: 1 } })?.faute).toBe('dessus');
+    expect(fauteDAppui(scene([lettre]), lettre, cat)).toEqual({ faute: 'support', support: 'table-1' });
+    expect(fauteDAppui(scene([{ ...table, z: 1 }, lettre]), lettre, cat)?.faute).toBe('couche');
+    expect(fauteDAppui(scene([table, { ...lettre, pos: { x: 4, y: 1 } }]), { ...lettre, pos: { x: 4, y: 1 } }, cat)?.faute).toBe('dessus');
     const a = decor('a', 'table', 1, 1, { sur: 'b' });
     const b = decor('b', 'table', 1, 1, { sur: 'a' });
-    expect(fauteDAppui(scene([a, b]), a)?.faute).toBe('cycle');
-    expect(fauteDAppui(scene([table, lettre]), lettre)).toBeUndefined();
+    expect(fauteDAppui(scene([a, b]), a, cat)?.faute).toBe('cycle');
+    expect(fauteDAppui(scene([table, lettre]), lettre, cat)).toBeUndefined();
   });
 
   it('la normalisation retire le seul appui qui ne tient plus, et rend la même scène quand tous tiennent', () => {
     const tient = scene([table, lettre]);
-    expect(normaliserLesAppuis(tient)).toBe(tient);
-    const orpheline = normaliserLesAppuis(scene([lettre]));
+    expect(normaliserLesAppuis(tient, cat)).toBe(tient);
+    const orpheline = normaliserLesAppuis(scene([lettre]), cat);
     expect(orpheline.entities[0]).toEqual(decor('lettre-1', 'lettre', 2, 1));
   });
 
   it('le support sous un point est le dessus le plus haut, jamais le décor posé ni ce qu’il porte', () => {
     const s = scene([table, lettre]);
-    expect(appuiSous(s, { x: 2, y: 1 }, 0, 'autre')?.id).toBe('lettre-1');
-    expect(appuiSous(s, { x: 2, y: 1 }, 0, 'table-1')).toBeUndefined();
-    expect(appuiSous(s, { x: 2.1, y: 1 }, 0, 'lettre-1')?.id).toBe('table-1');
-    expect(appuiSous(s, { x: 4, y: 1 }, 0, 'lettre-1')).toBeUndefined();
+    expect(appuiSous(s, { x: 2, y: 1 }, 0, 'autre', cat)?.id).toBe('lettre-1');
+    expect(appuiSous(s, { x: 2, y: 1 }, 0, 'table-1', cat)).toBeUndefined();
+    expect(appuiSous(s, { x: 2.1, y: 1 }, 0, 'lettre-1', cat)?.id).toBe('table-1');
+    expect(appuiSous(s, { x: 4, y: 1 }, 0, 'lettre-1', cat)).toBeUndefined();
   });
 
   it('un décor qui bouge emporte ce qui repose sur lui, du même déplacement', () => {
     const avant = scene([table, { ...lettre, calage: { x: 0.3, y: 0 } }]);
     const apres = { ...avant, entities: avant.entities.map((e) => (e.id === 'table-1' ? { ...e, pos: { x: 3, y: 2 } } : e)) };
-    const emporte = emporterLesObjets(avant, apres, 'table-1');
+    const emporte = emporterLesObjets(avant, apres, 'table-1', cat);
     const l = emporte.entities.find((e) => e.id === 'lettre-1')!;
     const mpt = 2;
-    const de = ancreDuDecor(avant.entities[1], mpt);
-    const a = ancreDuDecor(l, mpt);
+    const de = ancreDuDecor(avant.entities[1], mpt, cat);
+    const a = ancreDuDecor(l, mpt, cat);
     expect([a.x - de.x, a.y - de.y]).toEqual([1, 1]);
     expect(l.sur).toBe('table-1');
   });
 
   it('la pose d’une ancre : la case qui la porte et le calage borné à son jeu libre', () => {
     const s = scene([]);
-    expect(poseDeLAncre(s, decor('c', 'coffre', 0, 0), { x: 1, y: 0.5 })).toEqual({ pos: { x: 1, y: 1 }, calage: { x: 0, y: -1 } });
-    expect(poseDeLAncre(s, decor('c', 'coffre', 0, 0), { x: -3, y: 9 }).pos).toEqual({ x: 0, y: 3 });
+    expect(poseDeLAncre(s, decor('c', 'coffre', 0, 0), { x: 1, y: 0.5 }, cat)).toEqual({ pos: { x: 1, y: 1 }, calage: { x: 0, y: -1 } });
+    expect(poseDeLAncre(s, decor('c', 'coffre', 0, 0), { x: -3, y: 9 }, cat).pos).toEqual({ x: 0, y: 3 });
   });
 });
 

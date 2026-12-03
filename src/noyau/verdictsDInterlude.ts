@@ -14,17 +14,15 @@ import {
   findTrappingById,
   findTrappingEnVente,
   levelsForCareer,
-  offertASonEdition,
   offertSousSonEffet,
   refLabel,
   type TrappingData,
 } from '../data';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
-import { rule } from '../engine/policy';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, offertASonEdition as offertSousLeCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, offertASonEdition as offertSousLeCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
@@ -95,29 +93,29 @@ export function refusDActivite(s: Pick<Jeu, 'interlude' | 'party'>, heroId: stri
 /** L'Activité du catalogue de l'édition de `h` (`offertASonEdition`) que joue le verbe de résolveur `resolver` hors du
  *  catalogue, ou `undefined` : sans elle, le verbe ne dépense que ce que sa propre règle dit. CRB 048 l.45, l.72, l.82,
  *  l.202-204 */
-export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>): ActivityDef | undefined =>
-  ACTIVITIES.find((a) => a.resolver === resolver && !a.blocked && offertASonEdition(a, cleDeProgression(h)));
+export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
+  collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 
 /** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
  *  sa carrière (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
  *  son édition n'en porte pas (`activiteDuVerbe`), ou sous la règle `interlude-avancement-par-endeavour` éteinte.
  *  CRB 048 l.45, l.72 */
-export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number): ActivityDef | undefined {
-  if (!rule('interlude-avancement-par-endeavour')) return undefined;
+export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
+  if (!regle('interlude-avancement-par-endeavour', cat)) return undefined;
   const passage = newCareer === (hero.career ?? '') && newLevel === (hero.careerLevel ?? 1) + 1;
-  return activiteDuVerbe(hero, passage ? 'passageDeNiveau' : 'changementDeCarriere');
+  return activiteDuVerbe(hero, passage ? 'passageDeNiveau' : 'changementDeCarriere', cat);
 }
 
 /** L'état que lit le verdict d'un changement de carrière : la dépense de PX, l'interlude, et `horsPartie`, la progression
  *  simulée hors d'une partie (création au niveau N), où aucune Activité ne se dépense. CRB 045 l.66 */
-export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party'> & { readonly horsPartie?: true };
+export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie> & { readonly horsPartie?: true };
 
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'Activité qui porte le changement
  *  (`activiteDuChangement`) : hors de l'interlude, ou faute d'Activité restante à son coût. Verdict UNIQUE du geste
  *  `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ; CRB 048 l.45, l.72 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): string | null {
   const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed);
-  const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel);
+  const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (!activite) return refus;
   return s.interlude?.perHero[hero.id]
     ? refusDActivite(s, hero.id, coutDeLActivite(s, hero.id, activite))

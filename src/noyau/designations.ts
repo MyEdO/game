@@ -300,8 +300,9 @@ const lesAttaques = (s: Jeu) => {
   return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
-  const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
-  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol));
+  const cat = catalogueDu(s);
+  const objetDe = objetDuNarratif(s.campaignNarratif, cat);
+  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol, cat));
 };
 const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? null;
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);
@@ -440,7 +441,7 @@ export const DESIGNATIONS = {
   },
   IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
   IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },
-  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap(creneauxDuHeros)), nom: (_s) => sansNom },
+  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },
   IdDeCompetenceOuDeTalent: {
     mot: 'id de Compétence ou de Talent',
     lire: (s) => {

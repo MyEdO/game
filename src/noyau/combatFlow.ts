@@ -305,7 +305,7 @@ import { canCastFromGrimoire, GRIMOIRE_NI_MODS } from '../engine/grimoire';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
 import {
-  rollMiscast, componentDowngrade, miscastTableId, miscastTableRows, miscastRowSource, miscastDie, categorieDesLignesDeLaTable, miscastTables,
+  rollMiscast, componentDowngrade, miscastTableId, miscastTableRows, miscastRowSource, miscastDie, categorieDesLignesDeLaTable, miscastTables, LIBELLE_DE_GRAVITE,
   type MiscastSeverity, type MiscastResult,
 } from '../engine/miscast';
 import {
@@ -339,6 +339,7 @@ import {
   type ManeuverDef,
   SPEC_SOURCES,
 } from '../data';
+import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
 import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
@@ -2498,7 +2499,7 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   const ctx = { location: lieu, now: s.gameTime, catalogue: cat };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu! };
   for (const crit of avant) if (faitsSansDe(cible, crit.ops, ctx).borne) return [localisation];
-  return dev.crit.lethal ? [localisation] : [localisation, ...faitsSansDe(cible, dev.crit.ops, ctx).faits];
+  return dev.crit.critique.mortelle ? [localisation] : [localisation, ...faitsSansDe(cible, dev.crit.ops, ctx).faits];
 }
 
 /** Applique une Blessure critique (Coup Critique ou overkill) à `target` : PB (ignore BE+PA,
@@ -2550,13 +2551,13 @@ export function applyCriticalToTarget(
   // Variante Aux Armes (l.79) : un Coup Critique « T » (trivial) n'est PAS compté dans le nombre de
   // Blessures Critiques nécessaires pour tuer → il n'incrémente pas `criticalWounds` (le LDB n'a pas de
   // trivial : chaque Critique compte). `critTwice` (Sauvagerie) reste tables LDB même en mode AA (critical.ts).
-  const aaTrivial = jeuDeCritique(ctx?.critTwice, cat) === 'aa' && critiqueTriviale('aa', crit.location, crit.roll, cat);
+  const aaTrivial = jeuDeCritique(ctx?.critTwice, cat) === 'aa' && critiqueTriviale('aa', crit.critique.localisation, crit.roll, cat);
   if (!aaTrivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1;
   target.tookCriticalThisFight = true; // fin de combat : Résistance Très Facile (+60) ou Infection Mineure (LDB 20 l.90)
   // Historique d'occurrence PAR ID D'ENTRÉE (LDB 18 l.71) : appendé après résolution — persiste à vie (jamais
   // réinitialisé au combat). `resolveCritique` l'a LU avant (`onRepeat` sur une 2e occurrence).
-  target.critEntriesSuffered = [...(target.critEntriesSuffered ?? []), crit.entryId];
-  const ligneDuCritique = ligneDeTexte(crit.log);
+  target.critEntriesSuffered = [...(target.critEntriesSuffered ?? []), crit.critique.rangee.id];
+  const ligneDuCritique: EntreeDuJournal = { sorte: 'critique', critique: crit.critique };
   log.push(ligneDuCritique);
   const revealLines: EntreeDuJournal[] = [ligneDuCritique];
   // Effets DÉTAILLÉS pour la modale enrichie : chaque trauma (Amputation, Fracture…) AVEC son explication
@@ -2582,7 +2583,7 @@ export function applyCriticalToTarget(
     }
   }
   const faits: FaitApplique[] = [{ genre: 'localisation', cible: target.id, camp: campOf(target), valeur: loc }];
-  if (!crit.lethal) {
+  if (!crit.critique.mortelle) {
     // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
     // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
     // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -2626,8 +2627,8 @@ export function applyCriticalToTarget(
   // seul décide de la surface (porteur tenu → étape influençable ; sinon voie inline). Patron
   // `MiscastResult.testFlow` (`finishMiscast`). Létal : le RAW n'applique aucun effet supplémentaire (l'`applyOps`
   // ci-dessus est gaté pareillement) — le Test n'a plus d'objet.
-  if (crit.testFlow && !crit.lethal) routeTriggeredTest(get, set, target, target, crit.testFlow, { idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId: ctx?.attackerId ?? null });
-  return crit.lethal ? 'letale' : 'subie'; // « Mort » instantané → finalisé par le caller (sauvetage par Destin possible)
+  if (crit.testFlow && !crit.critique.mortelle) routeTriggeredTest(get, set, target, target, crit.testFlow, { idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId: ctx?.attackerId ?? null });
+  return crit.critique.mortelle ? 'letale' : 'subie'; // « Mort » instantané → finalisé par le caller (sauvetage par Destin possible)
 }
 
 /**
@@ -2793,14 +2794,14 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
  *  consolidation des amputations multiples, calculée seulement à l'application). Ses faits se prévoient à la
  *  lecture (`faitsPrevusDuCritique`). */
 export function previewCritEntry(target: Combatant, crit: CriticalResolved, origine: OrigineCritique, ctx?: { attackerId?: string; weapon?: string }): RevealEntry {
-  const lines = [ligneDeTexte(crit.log)];
+  const lines: EntreeDuJournal[] = [{ sorte: 'critique', critique: crit.critique }];
   const details: { text: string; note?: string }[] = [];
   for (const t of crit.traumas) {
     const text = `${t.label} (${locationLabel(t.location, target.bodyShape)})`;
     lines.push(ligneDeTexte(`${text}.`, { rattache: true }));
     details.push({ text, note: t.desc });
   }
-  if (!crit.lethal && crit.desc) {
+  if (!crit.critique.mortelle && crit.desc) {
     lines.push(ligneDeTexte(crit.desc, { rattache: true }));
     details.push({ text: crit.desc });
   }
@@ -2813,15 +2814,15 @@ export function previewCritEntry(target: Combatant, crit: CriticalResolved, orig
 /** Dévier 1 PA pour IGNORER le Critique (LDB 63 l.30) : sacrifie 1 PA à `location`. RETOURNE false si
  *  aucune PA sacrifiable → la Déviation n'a pas lieu. Les Blessures du coup à PA−1 sont celles de son compte
  *  (`planifierLesCritiques`). */
-function deflectCrit(target: Combatant, location: HitLocation, log: EntreeDuJournal[]): FaitDObjet | null {
-  const fait = damageArmour(target, location);
+function deflectCrit(target: Combatant, location: HitLocation, log: EntreeDuJournal[], cat: Catalogue): FaitDObjet | null {
+  const fait = damageArmour(target, location, cat);
   if (fait) log.push(ligneDeTexte(tr('cf.critiqueDevieSurLArmure', { name: nomDe(target) })));
   return fait;
 }
 
 /** « Dévier » tranché à une fenêtre (`deflectCrit`) : le fait d'objet de l'armure va à l'étape que la reprise valide. */
-function devierALaReprise(target: Combatant, location: HitLocation, log: EntreeDuJournal[]): boolean {
-  const fait = deflectCrit(target, location, log);
+function devierALaReprise(target: Combatant, location: HitLocation, log: EntreeDuJournal[], cat: Catalogue): boolean {
+  const fait = deflectCrit(target, location, log, cat);
   if (fait) versLaReprise([fait]);
   return !!fait;
 }
@@ -2851,11 +2852,11 @@ function applyCritAndFinalize(
  */
 function autoDeviate(
   set: SetFn, target: Combatant, location: HitLocation,
-  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean,
+  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean, cat: Catalogue,
 ): boolean {
-  if (!rule('combat-deviation-critique')) return false;
-  if (!deviatableArmourAt(target, location)) return false;
-  const armure = deflectCrit(target, location, log);
+  if (!regle('combat-deviation-critique', cat)) return false;
+  if (!deviatableArmourAt(target, location, cat)) return false;
+  const armure = deflectCrit(target, location, log, cat);
   if (!armure) return false;
   if (heroConcerned)
     pushReveal(set, {
@@ -2930,8 +2931,8 @@ function reprendreLeCritiqueSuspendu(get: Get, set: SetFn, etapeId: string): Com
 }
 
 /** LDB 60 l.50. */
-function breakBacleArmour(target: Combatant, loc: HitLocation, log: EntreeDuJournal[]): void {
-  if (casserLaPieceBaclee(target, loc)) log.push(ligneDeTexte(tr('cf.bacleeSeBrise', { name: nomDe(target), loc: locationLabel(loc, target.bodyShape) })));
+function breakBacleArmour(target: Combatant, loc: HitLocation, log: EntreeDuJournal[], cat: Catalogue): void {
+  if (casserLaPieceBaclee(target, loc, cat)) log.push(ligneDeTexte(tr('cf.bacleeSeBrise', { name: nomDe(target), loc: locationLabel(loc, target.bodyShape) })));
 }
 
 /** « Arme possédant une lame » (Piège-lame, LDB 62 l.278) — flag maison éditable (le RAW ne liste
@@ -2967,17 +2968,17 @@ export function applyCoupCritiqueSec(
   if (!entree) return;
   const loc = critWoundLocation(battleRng(), victim.bodyShape, undefined, cat); // LDB 18 l.53.
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
-  if (!sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc).critiques.length) {
+  if (!sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc, cat).critiques.length) {
     log.push(ligneDeTexte(tr('cf.critiqueImpenetrable', { name: nomDe(victim), loc: locationLabel(loc, victim.bodyShape) })));
-    breakBacleArmour(victim, loc, log);
+    breakBacleArmour(victim, loc, log, cat);
     return;
   }
   // B. de Sauvagerie (LDB 41) : l'attaquant à l'origine du double tire deux lancers de Critique.
   const heroConcerned = victim.kind === 'heros' || auteur?.kind === 'heros';
   const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: auteur ? critRollTwiceFor(auteur, cat) : undefined };
-  const deviable = !!rule('combat-deviation-critique') && deviatableArmourAt(victim, loc);
+  const deviable = regle('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
-    if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned)) { breakBacleArmour(victim, loc, log); return; }
+    if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned, cat)) { breakBacleArmour(victim, loc, log, cat); return; }
   } else if (deviable) {
     // Porteur blindé TENU : on SUSPEND pour son choix Dévier/Subir (étape `self`, Critique « sec » pré-tiré).
     const { crit } = resolveCritSeverity(victim, loc, 0, c2.critTwice, undefined, { get });
@@ -2990,7 +2991,7 @@ export function applyCoupCritiqueSec(
     return;
   }
   const issue = applyCritAndFinalize(get, set, victim, loc, 0, entree.origine, log, c2, auteur, avantLeCoup);
-  breakBacleArmour(victim, loc, log); // LDB 60 l.50
+  breakBacleArmour(victim, loc, log, cat); // LDB 60 l.50
   apresLeCritiqueDe({ get, set, auteur, cible: victim, lieu: loc, log, arme: ctx.weaponObj })(issue, entree.origine); // #316
 }
 
@@ -3093,14 +3094,17 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
   const relance = relancee !== undefined;
   const loc = relancee ?? mres.location ?? 'corps';
   const aPleinesPA = (): number => evaluateMissile(caster, cible, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
-  const woundsLost = relance ? aPleinesPA() : (mres.woundsLost ?? 0);
-  const blessures = n === 0 && !relance ? woundsLost
-    : woundsLost + Math.max(0, (evaluateMissile(caster, apresDeviations(cible, loc, n, { casse: relance }), spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0) - aPleinesPA());
+  let blessures = relance ? aPleinesPA() : (mres.woundsLost ?? 0);
+  if (n !== 0 || relance) {
+    const devie = apresDeviations(cible, loc, n, { casse: relance }, cat);
+    const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
+    blessures += Math.max(0, recalculees - aPleinesPA());
+  }
   const compte = critiquesDuCoup(cible, {
     coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
   }, undefined, cat);
   return {
-    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n), loc) : compte,
+    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, undefined, cat), loc, cat) : compte,
     lieu: loc, coupCritique: compte.critiques.some((c) => estUnCoupCritique(c.origine)),
   };
 }
@@ -3174,14 +3178,15 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
   const recompter = recompteurDuCoup(p.attacker, target, p.coup, cat);
   const plan: DecisionDeCritique[] = [...p.decides];
   const devies = (): number => plan.filter((d) => d.deviation === 'devier').length;
-  const subieLetale = (): boolean => plan.some((d) => d.deviation !== 'devier' && !!d.crit?.lethal); // LDB 18 l.53
+  const subieLetale = (): boolean => plan.some((d) => d.deviation !== 'devier' && !!d.crit?.critique.mortelle); // LDB 18 l.53
   let compte = recompter(devies());
   for (; compte.compte.critiques[plan.length] && !subieLetale(); compte = recompter(devies())) {
     const entree = compte.compte.critiques[plan.length];
     const lieu = compte.lieu;
     // La casse suit le Coup Critique : l'entrée qui le porte voit encore sa pièce (`appliquerLesCritiques`).
     const casse = compte.coupCritique && !compte.compte.critiques.slice(plan.length).some((c) => estUnCoupCritique(c.origine));
-    const deviable = regime.fenetre && !!rule('combat-deviation-critique') && deviatableArmourAt(apresDeviations(target, lieu, devies(), { casse }), lieu);
+    const deviable = regime.fenetre && regle('combat-deviation-critique', cat)
+      && deviatableArmourAt(apresDeviations(target, lieu, devies(), { casse }, cat), lieu, cat);
     if (deviable && !tenu) { plan.push({ deviation: 'devier', auto: true }); continue; }
     if (!regime.fenetre || (p.sousAttaque && !tenu) || !(deviable || critSeverityInSeam(p.twice, cat))) { plan.push({}); continue; }
     return { plan, compte, fenetre: { entree, lieu, deviable } };
@@ -3190,7 +3195,8 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
 }
 
 /** L'Atout Taille entame l'armure du coup : LDB 62 l.307. */
-const entameLArmure = (res: AttackResult, arme: Weapon): boolean => toucheAvecPrise(res) && hasQuality(arme, 'taille');
+const entameLArmure = (res: AttackResult, arme: Weapon, cat: Catalogue): boolean =>
+  toucheAvecPrise(res) && hasQuality(arme, 'taille', cat);
 
 /**
  * LES FAITS AU JET d'une touche d'arme (#4574), ceux que son application posera. La touche passe d'abord par les
@@ -3229,7 +3235,9 @@ export function faitsAuJet(
   const { compte, lieu, coupCritique } = d.compte;
   if (d.fenetre) return [localisation(lieu), ...tiers, ...avantages];
   const devies = d.plan.filter((x) => x.deviation === 'devier').length;
-  const taille = entameLArmure(res, arme) ? damageArmour(structuredClone(apresDeviations(cible, lieu, devies, { casse: coupCritique })), lieu) : null;
+  const taille = entameLArmure(res, arme, cat)
+    ? damageArmour(structuredClone(apresDeviations(cible, lieu, devies, { casse: coupCritique }, cat)), lieu, cat)
+    : null;
   return [localisation(lieu), ...blessures(cible, Math.min(compte.blessures, cible.wounds.current)), ...(taille ? [taille] : []), ...tiers, ...avantages];
 }
 
@@ -3258,12 +3266,13 @@ interface ApplicationDesCritiques {
  *  Rend `infligees`, le nombre de Blessures critiques appliquées : LDB 63 l.30, l.32. */
 function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: number; infligees: number } {
   const { target, log, ctx } = a;
+  const cat = a.get().catalogue;
   const { compte, lieu, coupCritique } = a.compte;
   const heroConcerne = target.kind === 'heros' || ctx.attackerKind === 'heros';
-  if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, a.get().catalogue);
+  if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, cat);
   // LDB 60 l.50 ; #1595 c.6225326419 : la casse suit le Coup Critique, dévié, subi ou ignoré.
   let bacle = coupCritique;
-  const casse = (): void => { if (bacle) breakBacleArmour(target, lieu, log); bacle = false; };
+  const casse = (): void => { if (bacle) breakBacleArmour(target, lieu, log, cat); bacle = false; };
   if (!compte.critiques.some((c) => estUnCoupCritique(c.origine))) casse();
   let issue: IssueDuCritique | undefined;
   let lancerDuTableau: number | undefined;
@@ -3276,8 +3285,8 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     // Les faits de la décision de rang `i` vont au rang `i` de la reprise (`recueillirLaReprise`).
     if (faitsDeLaReprise) faitsDeLaReprise.rang = i;
     const devie = decision.deviation === 'devier' && (decision.auto
-      ? autoDeviate(a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne)
-      : devierALaReprise(target, lieu, log));
+      ? autoDeviate(a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne, cat)
+      : devierALaReprise(target, lieu, log, cat));
     if (!devie) {
       // « Subir » applique LA Blessure déjà montrée, sans la re-révéler ; le Critique d'une fenêtre sans voies
       // (pose du dé, #942 L4) garde sa révélation.
@@ -3626,7 +3635,8 @@ function appliquerLaTouche(
     if (target.singingShanty) critLog.push(...endShanty(get, target));
   }
   // LDB 62 l.307.
-  if (entameLArmure(res, weapon)) damageArmour(target, lieu);
+  const cat = get().catalogue;
+  if (entameLArmure(res, weapon, cat)) damageArmour(target, lieu, cat);
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif), attacker, weapon) : undefined;
   // Tir avec une arme à Recharge → DÉCHARGÉE après le coup (LDB 62 l.335) : un Test étendu de Projectiles est
@@ -5390,15 +5400,16 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
     return;
   }
   const log: EntreeDuJournal[] = [];
-  if (deviate) devierALaReprise(target, dev.location, log); // −1 PA, Critique ignoré
+  const cat = get().catalogue;
+  if (deviate) devierALaReprise(target, dev.location, log, cat); // LDB 63 l.30
   else {
     const auteur = dev.ctx.attackerId ? porteurParId(get(), dev.ctx.attackerId) : undefined;
     const issue = applyCritAndFinalize(get, set, target, dev.location, dev.overkill, dev.origine, log, dev.ctx, auteur, avantLeCoup, dev.crit, true); // Subir : Critique pré-tiré
     apresLeCritiqueDe({ get, set, auteur, cible: target, lieu: dev.location, log, arme: dev.ctx.weaponObj })(issue, dev.origine); // #316
   }
-  if (estUnCoupCritique(dev.origine)) breakBacleArmour(target, dev.location, log); // LDB 60 l.50
+  if (estUnCoupCritique(dev.origine)) breakBacleArmour(target, dev.location, log, cat); // LDB 60 l.50
   const consequences: Applique = [];
-  if (target.wounds.current <= 0 && !target.dead) applyZeroWounds(target, dev.ctx.attackerId ?? null, consequences, get().catalogue); // LDB 18 l.15
+  if (target.wounds.current <= 0 && !target.dead) applyZeroWounds(target, dev.ctx.attackerId ?? null, consequences, cat); // LDB 18 l.15
   log.push(...consequences);
   cloreLaReprise(get, set, target, log, dev.attackerId);
 }
@@ -5585,7 +5596,7 @@ function miscastTableSpec(caster: Combatant, ctx: PendingMiscastStep, id: string
     id,
     kind: 'tableDIncantationImparfaite', actorId: caster.id,
     icon: colere ? 'magie/puissance' : 'feu/explosif',
-    label: colere ? tr('step.colereDesDieux') : tr(ctx.severity === 'majeure' ? 'step.incantationImparfaiteMajeure' : 'step.incantationImparfaiteMineure'),
+    label: tr(LIBELLE_DE_GRAVITE[ctx.severity]),
     table: miscastTableDecl(ctx, cat),
     // Deux tirages de nature DIFFÉRENTE partagent ce `kind` d'étape : le contrecoup magique (LDB 46)
     // et la sanction divine (LDB 40, +10 par Point de Péché) ne mettent pas la même chose en jeu.
@@ -5647,19 +5658,11 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
 /**
  * Corruption de SORCELLERIE — LDB 49 l.5, verbatim : « À chaque fois qu'un pratiquant de la
  * Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de
- * Corruption. » C'est PAR JET : `jets` Points, gagnés UN PAR UN (chaque gain rejoue son seuil de
- * Corruption, LDB 19 l.70 — un gain groupé n'en jouerait qu'un). Compte identique dans les deux
- * modes (dé tiré inline : tous les jets de la cascade ; dé posé : le jet de CETTE étape).
- * LDB 51 ; #4096.
+ * Corruption. » C'est PAR JET : chaque étape à table est UN jet (relances comprises, chacune son
+ * étape), et gagne son Point. LDB 51 ; #4096.
  */
-function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, jets: number): Applique {
-  const sortie: Applique = [];
-  if (!ctx.sorceryCorruption || !recoitLaCorruption(caster)) return sortie;
-  for (let i = 0; i < jets; i++) {
-    const gain = gainCorruption(get, set, caster, 1);
-    sortie.push(...gain);
-  }
-  return sortie;
+function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep): Applique {
+  return ctx.sorceryCorruption && recoitLaCorruption(caster) ? gainCorruption(get, set, caster, 1) : [];
 }
 
 /** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : expiation du Péché, ops
@@ -5668,9 +5671,13 @@ function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: Pending
  *  (`emitMiscastTriggered`) — une Multiplication d'infortune dénoue DEUX fois. */
 function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, tableId: string, m: MiscastResult, cat: Catalogue): { applique: Applique; affichee: boolean } {
   const { severity } = ctx;
-  const lines: EntreeDuJournal[] = [m.log];
+  const { tirage } = m;
+  const entreeDuTirage: EntreeDuJournal = { sorte: 'fiasco', tirage };
+  /** Le nom de la rangée tirée, source des effets qu'elle pose. */
+  const rangee = refLabelDuCatalogue(tirage.rangee.category, { id: tirage.rangee.id }, undefined, cat);
+  const lines: EntreeDuJournal[] = [entreeDuTirage];
   // La révélation porte les faits, et les autres entrées.
-  const revealLines: EntreeDuJournal[] = [m.log];
+  const revealLines: EntreeDuJournal[] = [entreeDuTirage];
   const absorber = (a: Applique): void => {
     lines.push(...a);
     revealLines.push(...a.filter((e) => e.sorte !== 'fait'));
@@ -5690,12 +5697,12 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   const opsCtx: OpsCtx = { idNeuf: get().forgerUnId,
     rng: battleRng(),
     auteurId: null,
-    label: m.label,
+    label: rangee,
     now: get().gameTime,
-    // ANCRAGE DE RÈGLE des effets posés par le contrecoup : la RANGÉE tirée (`m.rowId`, l'autorité de
+    // ANCRAGE DE RÈGLE des effets posés par le contrecoup : la RANGÉE tirée (`tirage.rangee`, l'autorité de
     // ligne) dans la catégorie que sa table déclare — sans lui, la pastille d'un effet durable
     // (« Purifier la chair », `LDB 40 l.75`) s'afficherait nue, sans fiche ni popover.
-    source: miscastRowSource(tableId, m.rowId),
+    source: miscastRowSource(tableId, tirage.rangee.id),
     catalogue: cat,
     ...crochetsDeCorruption(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
@@ -5704,28 +5711,26 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   if (m.targetOps.length) {
     const cibles = (ctx.targetIds ?? []).map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c);
     if (!cibles.length) {
-      lines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: m.label })));
-      revealLines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: m.label })));
+      lines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: rangee })));
+      revealLines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: rangee })));
     }
     for (const c of cibles) {
       const cibleCtx: OpsCtx = { ...opsCtx, caster, auteurId: caster.id };
       absorber(applyOps(c, m.targetOps, cibleCtx));
     }
   }
-  // Sorcellerie : 1 Point de Corruption PAR JET de table (LDB 49 l.5, verbatim en tête de
-  // `sorceryCorruption`). Dé tiré inline → `m.tableRolls` compte TOUS les jets de la cascade
-  // (relance 96-00, deux lancers d'une Multiplication et leurs relances 91-00) ; dé posé → 1, les
-  // jets des étapes de relance ayant déjà été comptés par l'applier. Même total dans les deux modes.
-  absorber(sorceryCorruption(get, set, caster, ctx, m.tableRolls));
+  // Sorcellerie : 1 Point de Corruption pour le jet de CETTE étape (LDB 49 l.5, verbatim en tête de
+  // `sorceryCorruption`) ; les jets des étapes de relance ont été comptés par l'applier.
+  absorber(sorceryCorruption(get, set, caster, ctx));
   // « Un jet = une modale » : le héros voit la conséquence (Colère/Imparfaite) INLINE dans la séquence
   // partagée (étape d'affichage). `suppressReveal` est un paramètre d'appel qu'AUCUN appelant ne pose
   // aujourd'hui (Focalisation interrompue comprise) — cf. #942, ticket de suite.
   const affichee = caster.kind === 'heros' && !ctx.suppressReveal;
   if (affichee) {
     const colere = severity === 'colere';
-    const title = colere ? 'Colère des dieux' : 'Incantation Imparfaite';
+    const title = tr(colere ? 'step.colereDesDieux' : 'step.incantationImparfaite');
     // Charge riche `reveal` (table : dé + lignes) — comme le Critique ; le dé reste observable (Péché +10).
-    const reveal: RevealEntry = { kind: 'incantationImparfaite', title, dice: m.rolls[0], lines: revealLines, subjectId: caster.id };
+    const reveal: RevealEntry = { kind: 'incantationImparfaite', title, dice: tirage.jet, lines: revealLines, subjectId: caster.id };
     // FOLD : l'Imparfaite/Colère est une ÉTAPE de la cascade d'incantation ACTIVE (parité avec le
     // Critique d'attaque, appendu via pushReveal) — plus une cascade SÉPARÉE. L'append vise la
     // cascade `purpose:'combat'` en cours (jet d'incantation), ou démarre « Conséquences » si aucune
@@ -5734,7 +5739,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     // (`revealToStep`) monte l'étape ; l'en-tête de la RANGÉE est plus court que le titre de la
     // charge, et son icône dit la sévérité — d'où les deux surcharges.
     pushCombatStep(set, (index) => revealToStep(reveal, index, {
-      label: colere ? 'Colère des dieux' : 'Imparfaite',
+      label: colere ? title : tr('step.imparfaite'),
       icon: colere ? 'magie/puissance' : 'feu/explosif',
       faits: faitsDe(lines),
     }));
@@ -5745,7 +5750,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // un ENNEMI/cadence auto le jette inline. Plus de jet imbriqué silencieux (fin du goal « aucun jet
   // silencieux héros »). `onFailHard` (Purifier la chair −4 DR → Inconscient) est honoré dans la branche
   // d'échec via la Condition Flow `slThreshold ≤ −4` (cf. `mkTest`).
-  if (m.testFlow) runCombatFlow({ get, set, target: caster, caster, label: m.label, opsCtx }, m.testFlow);
+  if (m.testFlow) runCombatFlow({ get, set, target: caster, caster, label: rangee, opsCtx }, m.testFlow);
   // Le journal reçoit le dénouement ICI, que la révélation le montre ou non (#4787) ; `affichee` : l'étape de
   // révélation PORTE ces lignes et ces faits, l'appelant en cascade ne les montre pas une seconde fois.
   journaliser(get, set, lines, 'information', { actorId: caster.id });
@@ -10320,17 +10325,17 @@ export const TABLES = {
       const rolled = table?.result;
       if (!ctx || !table || !rolled || !caster) return;
       const catalogue = get().catalogue;
-      const m = rollMiscast(ctx.severity, battleRng(), liveSinPoints(caster, ctx.severity), ctx.domainId, { tableId: table.tableId, roll: rolled.roll }, catalogue);
+      const m = rollMiscast(ctx.severity, liveSinPoints(caster, ctx.severity), ctx.domainId, { tableId: table.tableId, roll: rolled.roll }, catalogue);
       // GARDE DE LIGNE : le moteur doit retomber sur la ligne AFFICHÉE par le résolveur d'étape. Les deux
       // lisent le même compteur vivant ; s'il bougeait entre le dé et la validation, on appliquerait une
       // autre ligne que celle montrée — ça s'arrête ici, ça ne se subit pas en silence.
-      if (m.rowId !== rolled.id) {
-        throw new Error(`Imparfaite : la ligne appliquée (« ${m.rowId} ») n'est pas celle affichée (« ${rolled.id} », dé ${rolled.roll}→${rolled.die}) — le modificateur a bougé entre le jet et sa validation.`);
+      if (m.tirage.rangee.id !== rolled.id) {
+        throw new Error(`Imparfaite : la ligne appliquée (« ${m.tirage.rangee.id} ») n'est pas celle affichée (« ${rolled.id} », dé ${rolled.roll}→${rolled.die}) — le modificateur a bougé entre le jet et sa validation.`);
       }
       if (m.reroll) {
         // Le JET de cette étape compte pour la Corruption de Sorcellerie même s'il ne fait que relancer
         // (LDB 49 l.5, verbatim au site de `finishMiscast`) : par JET, pas par Imparfaite résolue.
-        const corruption = sorceryCorruption(get, set, caster, ctx, m.tableRolls);
+        const corruption = sorceryCorruption(get, set, caster, ctx);
         // Les lancers d'une relance ne portent PAS le +10 de Péché (la Colère ne relance jamais).
         const relance = (over: Partial<PendingMiscastStep>, suffixe: string) =>
           tableStep(miscastTableSpec(caster, { ...ctx, ...over }, `${step.id}-${suffixe}`, catalogue));

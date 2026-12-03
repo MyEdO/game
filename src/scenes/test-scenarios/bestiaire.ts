@@ -2,8 +2,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario } from './_heros';
 import { mutationAt } from '../../data/schemas/catalogue/mutations';
 import { battleRng } from '../../noyau/battleRng';
-import { attachMutation } from '../../engine/corruption';
-import { recomputeLoadout } from '../../engine/items';
+import { attacherLaMutation } from '../../engine/items';
 import { makePriest } from './_casters';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
@@ -28,8 +27,7 @@ const LOTS: number[][] = [
 ];
 
 function mutate(c: Combatant, rolls: number[], cat: Catalogue): Combatant {
-  for (const r of rolls) attachMutation(c, mutationAt('physique', r, cat), battleRng(), cat);
-  recomputeLoadout(c); // PA naturels (Peau d'acier, Écailles…)
+  for (const r of rolls) attacherLaMutation(c, mutationAt('physique', r, cat), battleRng(), cat);
   return c;
 }
 

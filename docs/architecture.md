@@ -122,8 +122,8 @@ déclare les seules zones du dépôt.
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les projets web | rien |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
-| `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
-| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions`, `kit` et `godot` |
+| `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
+| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par

@@ -29,14 +29,19 @@ import { choixDuChamp, entiteDeLaSelection, fichesDePersonnage, type ProjetDEdit
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { buildScene } from '../mapSpec';
 import type { Scene, SceneEntity } from '../monde/scene';
-import { boutonDeLEdition, inspecteurDeLaSession, zonesDeLEditeur } from '../../hote/editeur';
+import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur } from '../../hote/editeur';
 import { t } from '../../i18n';
+import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../../data/overrides';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { NAVIRE, navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
+import { levelsForCareer } from '../../data/index';
+import { libelleDuStatut } from '../../engine/money';
 
 /** Le navire du seul catalogue de la suite, sur la base vivante, qui porte le terrain et les matières de la scène que
  *  juge la porte du projet. */
@@ -58,17 +63,79 @@ const fiche = (id: string): NonNullable<LivreDeTest['creatures.json']>[number] =
 /** Le bassin 24 × 24 à l'échelle du plan, aux entités `entites`. */
 const bassin = (...entites: SceneEntity[]): Scene => ({ ...buildScene({ id: 'bassin', label: 'Bassin', size: [24, 24], terrain: 'eau', metresPerTile: 2 }), entities: entites });
 /** Le projet du dépôt qui porte la seule scène `scene`. */
-const projetDe = (scene: Scene) => ({ id: 'p', type: 'projet', label: 'P', versionContenu: 1, maison: 'catalogue', scenes: [scene], narratif: emptyNarratif() });
+const projetDe = (scene: Scene): ProjetDEdition => ({ id: 'p', type: 'projet', label: 'P', versionContenu: 1, maison: 'catalogue', scenes: [scene], narratif: emptyNarratif() });
 /** La session ouverte du dépôt sous `cat` (le catalogue du processus à défaut) sur la scène `scene`, son entité `id`
  *  sélectionnée. */
 const ouverteSous = (cat: Catalogue | undefined, scene: Scene, id?: string): SessionDEdition => {
-  const s = ouvrirLEdition(projetDe(scene) as ProjetDEdition, { duDepot: true }, cat);
+  const s = ouvrirLEdition(projetDe(scene), { duDepot: true }, cat);
   return id ? editer(s, { geste: 'selectionner', porteur: { sorte: 'entite', id } }) : s;
 };
 const valeur = (id: string, chemin: (string | number)[], v: unknown): Extract<GesteDEdition, { geste: 'valeur' }> => ({ geste: 'valeur', porteur: { sorte: 'entite', id }, chemin, valeur: v });
 const entite = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel)!;
 /** Les ids des éléments de l'inspecteur de l'hôte, et de leurs valeurs. */
 const idsDeLInspecteur = (s: SessionDEdition) => inspecteurDeLaSession(s).flatMap((el) => [el.id, ...('valeurs' in el ? el.valeurs.map((v) => v.id) : [])]);
+
+it('l’inspecteur offre un véhicule du catalogue de la session et le geste valeur l’écrit', () => {
+  const id = 'vehicule-du-quai';
+  const base = vehiculeDuLivreDeTest(CHARRETTE);
+  const a = catalogueDeTest({ 'vehicles.json': [base, { ...vehiculeDuLivreDeTest(id), label: 'Véhicule du quai' }] });
+  const b = catalogueDeTest({ 'vehicles.json': [base] });
+  const ent = navire('NE', { vehicule: { id: CHARRETTE }, pos: { x: 12, y: 12 } });
+  const scene = bassin(ent);
+  const geste = valeur('n', ['vehicule', 'id'], id);
+  const jeu = { type: 'valeur', args: [geste.porteur, geste.chemin, id] };
+  const affichage = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+
+  const sousA = ouverteSous(a, scene, 'n');
+  const vueA = affichage(sousA);
+  const choix = vueA['editeur.inspecteur'].find((e) => e.id === 'valeur/vehicule/id');
+  expect(choix?.type).toBe('liste');
+  if (choix?.type !== 'liste') throw new Error('Choix du véhicule absent');
+  expect(choix.valeurs.find((v) => v.libelle === 'Véhicule du quai')?.jeu).toEqual(jeu);
+  expect(gesteDuFormulaire(vueA, jeu)).toEqual(geste);
+  expect(refusDeLaValeur(sousA, geste)).toBeNull();
+  expect(entite(editer(sousA, geste)).vehicule).toEqual({ id });
+
+  const sousB = ouverteSous(b, scene, 'n');
+  expect(gesteDuFormulaire(affichage(sousB), jeu)).toBeUndefined();
+  expect(refusDeLaValeur(sousB, geste)).not.toBeNull();
+  expect(editer(sousB, geste)).toBe(sousB);
+});
+
+it('le catalogue de session nomme l’établissement et autorise ses offres sur la carte', () => {
+  const etablissement = etablissementDeTest('auberge-du-quai');
+  const lieu = lieuDeTest('quai');
+  const repas = { id: 'repas' as const, source: { book: 'livre-de-base', page: 66 } };
+  const a = catalogueDeTest({ 'lieux-services.json': [
+    { type: 'lieux-services', id: 'auberge', label: 'Auberge du quai', hebergement: true, offres: [repas] },
+  ] });
+  const b = catalogueDeTest({ 'lieux-services.json': [
+    { type: 'lieux-services', id: 'auberge', label: 'Auberge de la rive', hebergement: true, offres: [] },
+  ] });
+  const projet: ProjetDEdition = {
+    ...projetDe(bassin()),
+    worldMap: {
+      id: 'carte-du-quai', label: 'Carte du quai', routes: [],
+      places: [{
+        id: lieu, label: 'Quai', pos: { x: 50, y: 50 }, scene: { id: 'bassin' },
+        services: [{ id: etablissement, kind: { id: 'auberge' }, rest: { offres: [] } }],
+      }],
+    },
+  };
+  const ouvrir = (cat: Catalogue) => editer(ouvrirLEdition(projet, { duDepot: true }, cat), { geste: 'selectionner', porteur: { sorte: 'lieu', id: lieu } });
+  const geste = { geste: 'ajouterOffre', etablissement, offre: 'repas' } as const;
+  const inspecteur = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+
+  const sousA = ouvrir(a);
+  expect(JSON.stringify(inspecteur(sousA))).toContain('Auberge du quai');
+  expect(boutonDeLEdition(inspecteur(sousA), geste)?.libelle).toBe('Repas');
+  expect(projetEdite(editer(sousA, geste)).worldMap?.places[0].services?.[0].rest?.offres).toEqual([repas]);
+
+  const sousB = ouvrir(b);
+  expect(JSON.stringify(inspecteur(sousB))).toContain('Auberge de la rive');
+  expect(boutonDeLEdition(inspecteur(sousB), geste)).toBeUndefined();
+  expect(editer(sousB, geste)).toBe(sousB);
+});
 
 it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalogue qui la contient', () => {
   const id = 'chemise-de-mailles-de-la-suite';
@@ -223,6 +290,53 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     };
     expect(refusDeLaCopie(catalogueAvec({ 'creatures.json': [aTalent], 'talents.json': [talent] }))).toBeNull();
     expect(refusDeLaCopie(catalogueAvec({ 'creatures.json': [aTalent] }))).toContain(TALENT);
+  });
+
+  it('la fiche de héros offre la copie du prétiré du seul catalogue de la session, écrite seule : le corps et ce qu’elle exclut se retirent (#5704)', () => {
+    const PRETIRE = 'pretire-de-la-suite';
+    const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
+      ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
+      xp: 0, motivation: 'Curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+    };
+    const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
+    const s = ouverteSous(cat, bassin({ ...posee, statblock: { type: 'statblock', label: 'P', char: { B: 10 } }, combat: { randomChars: true, hiddenUntilCombat: true } }), 'f');
+    const copie = choixDuChamp('entite', entite(s), ['heros'], cadreDeLaSession(s))!.find((c) => c.libelle === t('ecran.editeur.profil.copie', { fiche: PRETIRE }))!;
+    expect(copie.refus).toBeNull();
+    const ecrite = entite(editer(s, valeur('f', ['heros'], copie.valeur)));
+    expect(ecrite).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: FICHE_DE_HEROS_DE_TEST, combat: { hiddenUntilCombat: true } });
+  });
+
+  it('la fiche de héros écrite sur le seul champ de combat qu’elle exclut retire le combat vidé (#5704)', () => {
+    const s = ouverteSous(undefined, bassin({ ...posee, creature: { id: 'humain' }, combat: { randomChars: true } }), 'f');
+    const copie = choixDuChamp('entite', entite(s), ['heros'], cadreDeLaSession(s))!.find((c) => c.refus === null)!;
+    expect(entite(editer(s, valeur('f', ['heros'], copie.valeur)))).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: copie.valeur });
+  });
+
+  it('un personnage créé façon PJ quitte sa fiche de héros pour un profil personnalisé ou un preset du narratif (#5704)', () => {
+    const PRESET = 'preset-de-la-suite';
+    const heros: SceneEntity = { id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST };
+    const projet = { ...projetDe(bassin(heros)), narratif: { ...emptyNarratif(), presetsPnj: [{ id: PRESET, base: { id: 'humain' } }] } };
+    const s = editer(ouvrirLEdition(projet as ProjetDEdition, { duDepot: true }), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'h' } });
+    const [neuf] = choixDuChamp('entite', entite(s), ['statblock'], cadreDeLaSession(s))!;
+    expect(entite(editer(s, valeur('h', ['statblock'], neuf.valeur)))).toEqual({ id: 'h', kind: 'personnage', pos: heros.pos, statblock: neuf.valeur });
+    expect(entite(editer(s, valeur('h', ['presetId'], PRESET)))).toEqual({ id: 'h', kind: 'personnage', pos: heros.pos, presetId: PRESET });
+  });
+
+  it('les mutations choisies d’un personnage se créent, s’allongent d’un rang et se suppriment au formulaire (#5704)', () => {
+    const [m0, m1] = collectionDuCatalogue('mutations', catalogueDuProcessus()).map((m) => m.id);
+    const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
+    const creees = editer(s, valeur('h', ['mutations'], [m0]));
+    const allongees = editer(creees, valeur('h', ['mutations', 1], m1));
+    const supprimees = editer(allongees, valeur('h', ['mutations'], undefined));
+    expect([entite(creees).mutations, entite(allongees).mutations, entite(supprimees)]).toEqual([[m0], [m0, m1], entite(s)]);
+  });
+
+  it('le profil porté d’un personnage créé façon PJ dit le Niveau atteint de sa carrière actuelle, lu sur sa fiche de héros (#5704)', () => {
+    const [id, niveau] = Object.entries(FICHE_DE_HEROS_DE_TEST.carrieres).slice(-1)[0];
+    const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
+    const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
+    const atteint = levelsForCareer(id).find((l) => l.level === niveau)!;
+    expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.status) }));
   });
 
   it('une option offre les notes de la fiche du seul catalogue de la session ; sous le processus, la courante seule', () => {

@@ -40,7 +40,7 @@
     "godot:evaluer": "node hotes/godot/asset/evaluer.mjs",
     "roguelite:construire": "node projets/roguelite/construire.mjs",
     "chroniques:construire": "node projets/chroniques/construire.mjs",
-    "chroniques:recette": "node projets/chroniques/recettes/lot.mjs",
+    "malepierre:construire": "node projets/malepierre/construire.mjs",
     "roguelite:recette": "node projets/roguelite/recette/lot.mjs",
     "jeu-de-role:construire": "node hotes/godot/construire.mjs --pont-seul --entree projets/jeu-de-role/godot.ts",
     "jeu-de-role:ouvrir": "node hotes/godot/construire.mjs --ouvrir --entree projets/jeu-de-role/godot.ts",

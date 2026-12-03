@@ -3,7 +3,7 @@
  * scène `#combat` de sa page, l'habillage de la destination (`./habillage`), ses pictogrammes, ses libellés d'État et de
  * sort, et son glossaire.
  */
-import { libelleDEtat, nomDeSort, type IssueDuCombat } from '../noyau';
+import { refLabel, texteDeLEtat, type IssueDuCombat } from '../noyau';
 import { ouvrirLeRejeu as ouvrirLeRejeuDesPions } from '../../../../hotes/pions/rejeu';
 import { gloserDans } from './bulles';
 import { icone } from './pieces';
@@ -15,5 +15,5 @@ export const ouvrirLeRejeu = (issue: IssueDuCombat, suite: string, fin: () => vo
   ouvrirLeRejeuDesPions(document.querySelector<HTMLElement>('#combat')!, {
     issue, suite, fin, habillage: habillageDe(destination),
     icones: { combat: icone('action/attaquer'), journal: icone('navigation/compendium') },
-    libelleDEtat, nomDeSort, gloser: gloserDans,
+    libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: gloserDans,
   });

@@ -91,8 +91,8 @@ export function isSlayer(c: Combatant): boolean {
 }
 
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
-export function talentDamageReduction(c: Combatant): number {
-  return levelSum(c, (d) => !!d.damageReduction);
+export function talentDamageReduction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.damageReduction, cat);
 }
 
 /** Frappe blessante (LDB 10) : +niveau Blessures quand on inflige une Blessure Critique. */

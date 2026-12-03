@@ -32,13 +32,11 @@ import {
   campagneDuJeu,
   lancementDuProjet,
   paquetDuJeu,
-  brouillonDeLaPartie,
   cataloguesDeComposition,
   enTeteDuPorteur,
   ficheDuPorteur,
   editer,
   compendium,
-  ouvrirLeCompendium,
   transactionDemandee,
   type SessionDuCompendium,
   type Catalogue,
@@ -47,7 +45,6 @@ import {
   projetDuDepot,
   essaiDeLaScene,
   texteAEnregistrer,
-  pagesDeCreation,
   vueDeLaScene,
   FIRE_ARCS,
   ficheDEntite,
@@ -157,7 +154,7 @@ import {
   type PartieAuGroupe,
 } from '../../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../../../src/hote/geste';
+import { envoyerLIntention } from '../../../src/hote/geste';
 import { casesAtteignables, horsCombat, PROJECTION_SANS_BORNE, projeter, type CaseAtteignable, type Projection } from '../../../src/hote/projection';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
@@ -179,8 +176,9 @@ import { composerSurLaBase, type CompositionSurLaBase } from './composition';
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
-import { type CreationOuverte, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
-import { apresLaCreation, boutonDeLaCreation } from '../../../src/hote/creation';
+import { type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
+import { boutonDeLaCreation } from '../../../src/hote/creation';
+import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
   boutonDeLEdition,
   calqueAffiche,
@@ -197,10 +195,11 @@ import {
   zonesDeLEditeur,
 } from '../../../src/hote/editeur';
 import {
-  boutonDuCompendium,
+  compendiumOuvert,
   confirmerLaTransaction,
   estLIssueDUneTransaction,
-  gesteDuCompendium,
+  gesteDesZones,
+  jouerAuCompendium,
   jouerLaTransaction,
   refusDuCompendiumDit,
   zonesDuCompendium,
@@ -219,7 +218,7 @@ import {
   type AnySlot,
   type SaveSlot,
 } from '../../../src/hote/sauvegardes';
-import { graineDEntropie, idDEntropie } from '../../../src/hote/entropie';
+import { graineDEntropie } from '../../../src/hote/entropie';
 import { boutonDuRoster } from '../../../src/hote/groupe';
 import { zonesDeLAccueil } from '../../../src/hote/accueil';
 import { chargerLesPreferences } from '../../../src/hote/preferences';
@@ -231,7 +230,6 @@ import { reglesDuStockage } from '../../../src/hote/reglesMaison';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import {
   SANS_ROSTER,
-  engagerLeHeros,
   fichierDuHeros,
   importerAuRoster,
   mettreAJourLeRoster,
@@ -804,15 +802,13 @@ export function clicDuCombattant(vue: VueDuPont, id: string): { type: typeof CLI
   return { type: vue.champ, args: [z ? { x, y, z } : { x, y }, id] };
 }
 
-/** L'événement du noyau qui demande la création d'un héros neuf (`EVT.HEROS_A_CREER`, `src/noyau/bus.ts`). */
-const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boolean => e.type === 'emis' && e.evt === 'heros_a_creer';
-
 /** La partie `partie` dont chaque résultat rendu passe d'abord à `verser` : tout résultat entre à la file au moment où
  *  il est rendu. Un instantané reçu recompose d'abord son catalogue sous les règles maison de l'hôte qu'il porte, si
  *  elles diffèrent des siennes. */
 const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => ResultatDeLAppel): Partie => ({
   etat: partie.etat,
   reprojeterLEquipement: partie.reprojeterLEquipement,
+  tirerUnBrouillon: partie.tirerUnBrouillon,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -934,19 +930,15 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *  rejoint. Sans stockage, elles restent pour la session. */
   let regles = reglesDuStockage(stockage);
   /** Une partie que le pont tient (`tenir`) ; `miroir` : celle d'un invité assis, reflet de la partie de l'hôte. */
-  type Tenue = PartieAuGroupe & {
+  type Tenue = PartieDeLHote & {
     file: ResultatDeLAppel[];
     refusRecus: string[];
     refusPrioritaire: boolean;
     aDire: boolean;
     miroir: boolean;
-    graine: number;
     pas: number;
-    lignes: number;
-    jour: number | null;
     panneau: PanneauDeLHote;
     roster: RosterMontre;
-    brouillons: number;
     regard: Regard;
   };
   let ouverte: Tenue | null = null;
@@ -1166,9 +1158,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     };
   };
 
-  /** La création que le panneau ouvert tient, `null` sous un autre panneau ou sans panneau. */
-  const creationOuverte = (o: Tenue): CreationOuverte | null => (o.panneau && 'creation' in o.panneau ? o.panneau.creation : null);
-
   /**
    * @contrat Méthodes
    * La fiche est un état du pont, jamais de la partie : aucun verbe ne l'ouvre ni ne la ferme. Elle reste ouverte, à sa
@@ -1176,16 +1165,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * est hors de vue, ses zones sont vides. Les gestes d'une possession sont des verbes de la partie, joués par
    * `jouer` ; une possession donnée ou consommée quitte la fiche.
    */
-  /** Le panneau `cle` fermé : sans panneau s'il est celui ouvert, l'autre panneau laissé ouvert sinon. */
-  const fermerLePanneau = (o: Tenue, cle: 'fiche' | 'creation'): void => {
-    if (o.panneau && cle in o.panneau) o.panneau = null;
-  };
-
   /**
    * @contrat Méthodes
    * La création d'un héros est un état du pont aussi (`CreationOuverte` : un brouillon du noyau et sa page ouverte),
-   * qu'aucun verbe n'ouvre ni ne ferme. `{ geste: 'ouvrir' }` l'ouvre sur un brouillon neuf, dont la graine dérive de
-   * celle de la partie et du rang de la création (`brouillonDeLaPartie`), à sa première page, et ferme la fiche
+   * qu'aucun verbe n'ouvre ni ne ferme. `{ geste: 'ouvrir' }` l'ouvre sur le prochain brouillon de la partie
+   * (`Partie.tirerUnBrouillon`), à sa première page, et ferme la fiche
    * (`PanneauDeLHote`, `src/hote/elements.ts` : la fiche ou la création, une seule à la fois) ; un appel dont le noyau
    * émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même, sauf si une création est déjà
    * ouverte ; ouvrir la fiche la ferme. Chaque geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur),
@@ -1197,11 +1181,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * id, où le noyau bâtit le héros et crédite sa Richesse de départ, puis ferme la création. Seul l'engagement touche
    * la partie.
    */
-  /** Ouvre la création sur un brouillon neuf, à sa première page, à la place du panneau ouvert. */
-  const ouvrirLaCreation = (o: Tenue): void => {
-    const brouillon = brouillonDeLaPartie(o.graine, o.brouillons++);
-    o.panneau = { creation: { brouillon, page: pagesDeCreation(brouillon)[0] } };
-  };
+  /** Le pont en hôte du panneau de `o` (`panneauApres`) : chaque appel joué compte un pas, ses jetons programmés par
+   *  la file ; l'engagement écrit au roster du stockage du pont. */
+  const hoteDe = (o: Tenue): HoteDuPanneau => ({ apresLAppel: () => { o.pas++; }, stockage });
 
   /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, les règles maison de son catalogue
    *  comprises ; si sa relecture la confirme. */
@@ -1225,12 +1207,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const jetonsParAppel = resultats.map((r) => o.jetons.programmes(r));
     const evenements = resultats.flatMap((r) => r.evenements);
     const journal = resultats.flatMap((r) => r.journal);
-    if (!creationOuverte(o) && evenements.some(demandeUnHeros)) ouvrirLaCreation(o);
+    o.panneau = panneauDesEvenements(o, o.panneau, evenements);
     if (evenements.some(estUnPointDeReprise)) garderLePointDeReprise(o);
-    const { lignes, jour } = lignesDuJournal(o.partie.etat(), o.lignes, journal, o.jour);
-    const zones = { 'journal.lignes': lignes };
-    o.lignes += journal.length;
-    o.jour = jour;
+    const zones = { 'journal.lignes': lignesSuivantes(o, journal) };
     const etat = o.partie.etat();
     const effetsParAppel = resultats.map((r) => effetsDeLAppel(etat, r.evenements));
     const appelDuDernierDeplacement = new Map<string, number>();
@@ -1273,18 +1252,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     reposerLesReglages();
   };
 
-  /** Un geste joué : un verbe et ses arguments, celui qu'une offre déclare compris. Le refus que le verbe dit (`refus`,
-   *  celui de son geste, `refusDuGeste` pour un verbe de la barre) est une erreur de règle, avec sa raison. */
-  const jouerUnGeste = (o: Tenue, e: Record<string, unknown>): void => {
-    const etat = o.partie.etat();
-    const intention = intentionDuGeste(etat, gesteDuVerbe(etat, e as { type: unknown }, SANS_PISTE));
-    const refusAvant = etat.refus;
-    envoyerLIntention(o.partie, intention);
-    const refus = o.partie.etat().refus;
-    if (refus && refus !== refusAvant) throw new ErreurDeGeste('regle', refus.texte);
-    o.pas++;
-  };
-
   /**
    * @contrat Méthodes
    * Le roster de l'hôte, les héros que le joueur a créés, vit dans le stockage du pont et traverse les parties. Tant
@@ -1300,11 +1267,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** La graine des dés d'une partie du jeu : celle de l'entrée `e`, sinon tirée de l'entropie de l'hôte. */
   const graineDUnePartieDuJeu = (e: Record<string, unknown>): number => (e.graine as number | undefined) ?? graineDEntropie();
-  /** La partie `o` devenue celle du pont, à la graine `graine` : son pas, son journal, son panneau et son regard à
+  /** La partie `o` devenue celle du pont : son pas, son journal, son panneau et son regard à
    *  leur départ ; sa file tient son lancement, quand elle en a un, puis chaque résultat que sa partie (`enFile`) ou la
    *  reprise d'un jeton rend et qui porte un événement ou une ligne ; son drapeau `aDire` se lève à chaque écriture de
    *  son état. L'appelant la pose (`ouverte`, `jonction`). */
-  const tenir = (o: PartieAuGroupe & { lancement?: ResultatDeLAppel }, graine: number): Tenue => {
+  const tenir = (o: PartieAuGroupe & { lancement?: ResultatDeLAppel }): Tenue => {
     const file: ResultatDeLAppel[] = o.lancement ? [o.lancement] : [];
     const verser = (resultat: ResultatDeLAppel): ResultatDeLAppel => {
       if (resultat.evenements.length || resultat.journal.length) file.push(resultat);
@@ -1313,7 +1280,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const jetons = { ...o.jetons, reprendre: (id: number) => verser(o.jetons.reprendre(id)) };
     const tenue: Tenue = {
       partie: enFile(o.partie, verser), jetons, file, refusRecus: [], refusPrioritaire: false, aDire: false, miroir: false,
-      graine, pas: 0, lignes: 0, jour: null, panneau: null, roster: SANS_ROSTER, brouillons: 0, regard: 'tactique',
+      pas: 0, lignes: 0, jour: null, panneau: null, roster: SANS_ROSTER, regard: 'tactique',
     };
     tenue.partie.abonner(() => { tenue.aDire = true; });
     return relireLeRoster(tenue);
@@ -1345,12 +1312,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(e.essai === true && essai, 'demarrer : essai, aucune scène mise à l’essai par editer');
         const entrees = nouvellesEntrees({ graine: e.graine as number | undefined, regles });
         const o = ouvrirLeLancement(entrees, contenu, essai!, persisterLeHeros, premierJeton);
-        return suite((ouverte = tenir(o, entrees.graine)));
+        return suite((ouverte = tenir(o)));
       }
       valider(typeof e.scenario === 'string', 'demarrer : scenario, l’id d’un scénario de test');
       const entete = nouvelEntete(catalogue, e.scenario as string, { graine: e.graine as number | undefined });
       const o = ouvrirLaPartie(catalogue, contenu, entete, persisterLeHeros, premierJeton);
-      return suite((ouverte = tenir(o, entete.graine)));
+      return suite((ouverte = tenir(o)));
     },
     /**
      * `{ graine? }` : la graine des dés (entier ; sans elle, tirée de l'entropie de l'hôte, `graineDEntropie`)
@@ -1365,7 +1332,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('ouvrir');
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
-      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine)));
+      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton))));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
@@ -1462,8 +1429,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const save = lireLaSauvegarde(stockage, contenu, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
       reposerLesReglages();
-      const { retraits, graine, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
-      const o = (ouverte = tenir(rouverte, graine));
+      const { retraits, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
+      const o = (ouverte = tenir(rouverte));
       if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: o.partie.etat().gameTime }] });
       return suite(o);
     },
@@ -1656,17 +1623,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     jouer(json) {
       const o = demarree();
       const e = entreeDe('jouer', json, clesDuGeste);
-      if (!('suite' in e)) {
-        jouerUnGeste(o, e);
-        return suite(o);
-      }
-      valider(Array.isArray(e.suite) && e.suite.length > 0 && e.suite.every(estObjet), 'jouer : suite, une liste non vide de verbes { type, args }');
-      const [premier, ...reste] = e.suite as Record<string, unknown>[];
-      jouerUnGeste(o, premier);
-      for (const g of reste) {
-        if (fenetreADessiner(o.partie.etat())) break;
-        jouerUnGeste(o, g);
-      }
+      if ('suite' in e) valider(Array.isArray(e.suite) && e.suite.length > 0 && e.suite.every(estObjet), 'jouer : suite, une liste non vide de verbes { type, args }');
+      o.panneau = panneauApres(o, e as unknown as Appel | { suite: Appel[] }, o.panneau, hoteDe(o));
       return suite(o);
     },
     /**
@@ -1732,8 +1690,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const objets = ficheDuPorteur(etat, f.porteur as string)!.possessions.map((p) => p.uid);
         valider(objets.includes(f.objet as string), `fiche : objet, l’uid d’une possession de la fiche (${objets.join(', ') || 'aucune'})`);
       }
-      if (f === null) fermerLePanneau(o, 'fiche');
-      else o.panneau = { fiche: { porteur: f!.porteur as string, ...(f!.objet === undefined ? {} : { objet: f!.objet as string }) } };
+      const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
+      o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));
       return suite(o);
     },
     /**
@@ -1750,17 +1708,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(b, 'creation : creation, un geste de la création que l’écran offre (`{ creation }` d’un bouton des zones groupe.gestes et creation.*)');
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
       const g = b!.jeu.creation;
-      if (g === null) fermerLePanneau(o, 'creation');
-      else if (g.geste === 'ouvrir') ouvrirLaCreation(o);
-      else if (g.geste === 'engager') {
-        const engage = engagerLeHeros(stockage, o.partie.etat(), creationOuverte(o)!.brouillon, idDEntropie);
-        if ('refus' in engage) throw new ErreurDeGeste('regle', engage.refus);
-        envoyerLIntention(o.partie, engage.intention);
-        fermerLePanneau(o, 'creation');
-        o.pas++;
-        return suite(relireLeRoster(o));
-      } else o.panneau = { creation: apresLaCreation(creationOuverte(o)!, g) };
-      return suite(o);
+      o.panneau = panneauApres(o, { creation: g }, o.panneau, hoteDe(o));
+      return suite(g?.geste === 'engager' ? relireLeRoster(o) : o);
     },
     /**
      * `{ roster }` : un geste sur le roster de l'hôte (`GesteDuRoster`, `src/hote/elements.ts`), celui que porte un
@@ -1988,7 +1937,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
         const entrees = entreesDuJeu(graineDEntropie(), regles);
-        const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine));
+        const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton)));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);
         void leSalon.rejoindre(
@@ -2016,7 +1965,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         return { zones: zones() };
       }
       const o = demarree();
-      if (geste.sorte === 'siege') jouerUnGeste(o, { ...geste.intention });
+      if (geste.sorte === 'siege') o.panneau = panneauApres(o, geste.intention, o.panneau, hoteDe(o));
       else if (geste.sorte === 'quitter') {
         poserLOuverture(null);
         leSalon.quitter(o.partie.etat);
@@ -2269,36 +2218,28 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ ...contenu.composition, regles }));
-        valider(!cible || codex.refus === null, `compendium : ${codex.refus}`);
+        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ ...contenu.composition, regles }));
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
         const s = codex!;
         const z = zonesDuCompendium(s);
         let geste;
         let confirmee = false;
-        if ('type' in e) {
-          geste = gesteDuCompendium(z, s, e);
-          valider(geste, 'compendium : un formulaire des zones compendium.*, { type: recherche | identifier, args: [texte] }, { type: identifier, args: [chemin, texte] }, { type: enTete, args: [nombre, faces] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
-        } else if (estLIssueDUneTransaction(e.compendium)) {
+        if (!('type' in e) && estLIssueDUneTransaction(e.compendium)) {
           valider(enAttente, 'compendium : aucun enregistrement ni suppression en cours');
           if (e.compendium.reussi) confirmerLaTransaction(enAttente!);
           confirmee = e.compendium.reussi;
           enAttente = null;
           geste = e.compendium;
-        } else if (estLIssueDUnChapitre(e.compendium)) {
+        } else if (!('type' in e) && estLIssueDUnChapitre(e.compendium)) {
           const { book, ch } = e.compendium;
           valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `compendium : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
           geste = e.compendium;
         } else {
-          const b = boutonDuCompendium(z, e.compendium);
-          valider(b, 'compendium : le geste `{ compendium }` d’un bouton des zones compendium.*, l’issue d’une écriture ({ geste: enregistrement, reussi, refus? }) ou celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null })');
-          if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-          geste = e.compendium as Parameters<typeof compendium>[1];
+          geste = gesteDesZones(z, s, e as Appel | { compendium: unknown });
         }
-        const absorbee = geste!.geste === 'enregistrement' && !transactionDemandee(s);
-        let suite = absorbee ? s : compendium(s, geste!);
-        if (suite.refus !== null && geste!.geste !== 'enregistrement') throw new ErreurDeGeste('regle', refusDuCompendiumDit(suite.refus));
+        const absorbee = geste.geste === 'enregistrement' && !transactionDemandee(s);
+        let suite = absorbee ? s : jouerAuCompendium(s, geste);
         if (transactionDemandee(suite) && !transactionDemandee(s)) {
           valider(!enAttente, 'compendium : une écriture au dépôt attend son issue');
           const issue = jouerLaTransaction(suite);

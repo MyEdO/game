@@ -129,6 +129,11 @@ export const fr = {
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.forcee': '{name} force la focalisation (Résilience).',
+  // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
+  'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
+  // La ligne d'une Blessure critique d'un combattant (entrée `critique`, `redigerLEntree`, `hote/journal.ts`).
+  'critique.ligne': 'Blessure critique ({lieu}) — {rangee}',
+  'critique.mortelle': '{phrase} — MORT !',
   // Attente d'une Défense qui va s'interposer (#1004, libellé validé 2026-07-31) — la modale d'attaque
   // tait sa résolution `defense:'none'` tant que le défenseur surfacé n'a pas joué.
   'defense.awaiting': 'En attente de la Défense de {cible}.',
@@ -646,6 +651,15 @@ export const fr = {
   'ecran.statbloc.sorts': 'Sorts',
   'ecran.statbloc.prieres': 'Prières',
   'ecran.statbloc.possessions': 'Possessions',
+  'ecran.statbloc.progression': 'Progression',
+  // La progression d'un membre du groupe (`progressionDeLaFiche`, `src/hote/ecran.ts`).
+  'ecran.progression.caracteristiques': 'Caractéristiques',
+  'ecran.progression.niveau': 'Niveau suivant',
+  'ecran.progression.augmentations': 'Augmentations',
+  'ecran.progression.pris': 'Pris',
+  'ecran.progression.cout': 'Coût',
+  'ecran.progression.acheter': 'Acheter',
+  'ecran.progression.passer': 'Passer au niveau',
   'ecran.statbloc.source': 'Profil : {source}',
   'ecran.objet.contenant': 'Dans : {contenant}',
   'ecran.objet.porter': 'Porter',
@@ -972,6 +986,7 @@ export const fr = {
   'ecran.compendium.description': 'Description',
   'ecran.compendium.enregistrer': 'Enregistrer',
   'ecran.compendium.familles': 'Familles',
+  'ecran.compendium.fermer': 'Fermer',
   'ecran.compendium.identifiant': 'Identifiant',
   'ecran.compendium.maison': 'Maison : {raison}',
   'ecran.compendium.modifier': 'Modifier',
@@ -3025,6 +3040,9 @@ export const fr = {
   'step.incantationImparfaiteMajeure': 'Incantation Imparfaite Majeure',
   'step.incantationImparfaiteMineure': 'Incantation Imparfaite Mineure',
   'step.colereDesDieux': 'Colère des dieux',
+  // Le titre de la révélation d'une Incantation Imparfaite, et l'en-tête court de son étape.
+  'step.incantationImparfaite': 'Incantation Imparfaite',
+  'step.imparfaite': 'Imparfaite',
   'step.expoCorruption': 'Exposition à la Corruption',
   'step.fuite': 'Fuite',
   // Corruption / mutation
@@ -6171,6 +6189,15 @@ export const fr = {
   'codex.fiche.armure': 'Armure',
   // ── PLAN CONSEILLÉ en un clic (`planDuNiveau`, `suivreLePlan`, `src/noyau/monde/planDuNiveau.ts`) et prix dit au joueur.
   'prix.gratuit': 'gratuit',
+  // ── La page du projet malepierre (MyEdO/game#5205) ; la bande adverse, valeur d'adaptation (MyEdO/game#5203). ──
+  'malepierre.onglet.partie': 'La partie',
+  'malepierre.onglet.bande': 'La bande',
+  'malepierre.geste.bataille': 'Livrer la bataille',
+  'malepierre.geste.bourg': 'Au bourg',
+  'malepierre.geste.recharger': 'Recharger',
+  'malepierre.interlude': 'Interlude',
+  'malepierre.solde': 'Solde de la bataille',
+  'malepierre.bandeAdverse': 'Bande adverse',
   'plan.nom': 'Le plan conseillé',
   'plan.suivre': 'Suivre le plan',
   'plan.objets': '{n} objet{s} · {prix}',

@@ -44,7 +44,7 @@ import {
   type Allure, ALLURE_KMH_PER_M, allureLabel as allureName, mountProfileById, partyMounts, partyFullyMounted, resolveMountedDay,
   type MountInjury,
 } from '../engine/mountTravel';
-import { possessionLabel } from '../engine/possession';
+import { possessionLabel, type Possession } from '../engine/possession';
 import {
   vehicleCombatant, applyVehicleProblem, forcedPaceCheck, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, forcedPaceBeastCheck, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
@@ -244,6 +244,15 @@ export function baseHoursPerDay(map: WorldMap | null): number {
   return map?.params?.hoursPerDay ?? TRAVEL_DEFAULTS.hoursPerDay;
 }
 
+/** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
+ *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). MyEdO/game#5702 */
+function vitesseSurLaRoute(
+  map: WorldMap | null, route: MapRoute, party: Combatant[], possessions: Possession[], mode: TravelMode, allure: Allure | undefined, cat: Catalogue,
+): number {
+  const kmh = travelSpeed(party, possessions, mode, route.speed?.[mode], allure, cat);
+  return route.horsPiste ? kmh * (map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor) : kmh;
+}
+
 /** Plafond de marche forcée (heures/jour) — LDB 51 l.195 : silence, valeur maison (défaut 10),
  *  paramétrable au niveau carte. */
 export function maxHoursPerDay(map: WorldMap | null): number {
@@ -373,7 +382,7 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapR
     : opts.allure === 'galop' && regle('voyage-allures', cat) && vehicleTravel(mode, cat)?.draft ? 'galop' : undefined;
   const coqueFluviale = coqueDeDescente(s, route, mode, cat);
   const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : travelSpeed(s.party, s.possessions, mode, route.speed?.[mode], allure, cat);
+    : vitesseSurLaRoute(map, route, s.party, s.possessions, mode, allure, cat);
   const prior = hoursTravelledToday(s);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
@@ -618,7 +627,7 @@ function runTravelDays(get: Get, set: Set): void {
 
     // Vitesse du jour (à pied, l'Encombrement/les États du moment comptent ; en selle, l'allure et les
     // Incidents de monte de la veille — recalculée chaque jour). Attelage Endommagé → cadence de base.
-    const kmh = travelSpeed(party, get().possessions, plan.mode, route.speed?.[plan.mode], plan.vehicleLame ? undefined : plan.allure, get().catalogue);
+    const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, plan.vehicleLame ? undefined : plan.allure, get().catalogue);
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
       log(get, set, [ligneDeTexte(t('tf.surcharge'))]);

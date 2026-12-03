@@ -3,6 +3,13 @@ import { applyOps } from '../engine/ops';
 import { entreeDeDonnee } from '../engine/journal';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
+import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
+import { critiqueDoc } from '../data/schemas/catalogue/criticals';
+import { makeRNG } from '../engine/dice';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
@@ -234,5 +241,87 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
     const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { id: 'echec' } };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère des dieux (#4574)', () => {
+  const cataloguePour = (vdm: boolean) => {
+    const livre = livreDe(catalogueDuProcessus());
+    return catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': vdm } });
+  };
+  const LDB = cataloguePour(false);
+  const VDM = cataloguePour(true);
+  /** La ligne du tirage que le moteur rend pour ce dé posé. */
+  const ligne = (...args: Parameters<typeof tirerAuDe>): string | null => redigerLEntree({ sorte: 'fiasco', tirage: tirerAuDe(...args).tirage });
+
+  it('chaque gravité dit sa table, son jet et sa rangée (LDB 46 l.34-80 ; LDB 40 l.46, l.52-89)', () => {
+    expect(ligne('mineure', 7, LDB)).toBe('Incantation Imparfaite Mineure (7) : Lait caillé');
+    expect(ligne('majeure', 12, LDB)).toBe('Incantation Imparfaite Majeure (12) : Choc aethyrique');
+    expect(ligne('colere', 7, LDB, { peche: 1 })).toBe('Colère des dieux (17) : Prouvez votre dévotion');
+  });
+
+  it('la rangée dite est celle de la table du jet, quelle que soit la règle en vigueur (VDM 02 l.218-263)', () => {
+    const vdm = rollMiscast('majeure', 0, undefined, { tableId: 'miscast-majeure-vdm', roll: 12 }, LDB).tirage;
+    expect(redigerLEntree({ sorte: 'fiasco', tirage: vdm })).toBe('Incantation Imparfaite Majeure (12) : Marche de la mort');
+    const ldb = rollMiscast('majeure', 0, undefined, { tableId: 'miscast-majeure', roll: 12 }, VDM).tirage;
+    expect(redigerLEntree({ sorte: 'fiasco', tirage: ldb })).toBe('Incantation Imparfaite Majeure (12) : Choc aethyrique');
+  });
+
+  it('une rangée que le Codex ne connaît plus se dit par son id, et un tirage est au ton neutre', () => {
+    const orpheline: EntreeDuJournal = { sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'rangee-supprimee' } } };
+    expect(redigerLEntree(orpheline)).toBe('Incantation Imparfaite Mineure (7) : rangee-supprimee');
+    expect(tonDeLEntree(orpheline)).toBe('neutre');
+  });
+
+  it('la forme refuse une gravité hors vocabulaire, une rangée sans sa table, une chaîne en entrée rédigée', () => {
+    // @ts-expect-error une gravité hors du vocabulaire fermé
+    const gravite: TirageDeFiasco = { gravite: 'critique', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'mineure-lait-caille' } };
+    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const rangee: TirageDeFiasco = { gravite: 'mineure', jet: 7, rangee: 'mineure-lait-caille' };
+    // @ts-expect-error une phrase composée ne se pose pas sur une entrée `fiasco`
+    const phrase: EntreeDuJournal = { sorte: 'fiasco', tirage: 'Incantation Imparfaite Mineure (7) : Lait caillé' };
+    expect([gravite, rangee, phrase]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige la Blessure critique d’un combattant (#4574)', () => {
+  const corpsLdb = critEntryCodexCategory('corps', 'ldb');
+  /** Une Blessure critique dont la rangée est un id que le Codex ne connaît pas : il se dit tel quel. */
+  const critique = (sur: Partial<CritiqueDuCombattant> = {}): EntreeDuJournal =>
+    ({ sorte: 'critique', critique: { localisation: 'corps', rangee: { category: corpsLdb, id: 'rangee-de-test' }, mortelle: false, ...sur } });
+
+  it('chaque forme dit sa Localisation, sa rangée et sa létalité, ponctuée une fois (LDB 18 l.53 ; AA 07 l.32)', () => {
+    expect(redigerLEntree(critique())).toBe('Blessure critique (Corps) — rangee-de-test.');
+    expect(redigerLEntree(critique({ mortelle: true }))).toBe('Blessure critique (Corps) — rangee-de-test — MORT !');
+    expect(redigerLEntree(critique({ rangee: { category: corpsLdb, id: 'rangee !' } }))).toBe('Blessure critique (Corps) — rangee !');
+    expect(redigerLEntree(critique({ localisation: 'brasG', forme: 'quadrupede' }))).toBe('Blessure critique (Membre antérieur gauche) — rangee-de-test.');
+    expect(tonDeLEntree(critique())).toBe('neutre');
+  });
+
+  it('la rangée tirée se dit par son libellé au Codex, dans la table du jeu qui l’a résolue', () => {
+    const cible = combattantDeTest({ id: 'c', label: 'Cible' });
+    const rangees = critTableRows('aa', 'corps');
+    const derniere = rangees[rangees.length - 1];
+    const aa = resolveCritique('aa', cible, 'corps', makeRNG(1), { forcedRoll: derniere.min });
+    expect(redigerLEntree({ sorte: 'critique', critique: aa.critique })).toBe(`Blessure critique (Corps) — ${derniere.label} — MORT !`);
+  });
+
+  it('une seule source : la létalité dite est celle du tirage, même si la donnée change après', () => {
+    const livre = livreDe(catalogueDuProcessus());
+    const docCorps = critiqueDoc('ldb', 'corps', catalogueDuProcessus());
+    const premiere = critTableRows('ldb', 'corps')[0];
+    expect(premiere.lethal, 'la première rangée du Corps n’est pas mortelle dans la donnée livrée').toBeFalsy();
+    const mortelle = catalogueDeTest({ ...livre, 'criticals.json': (livre['criticals.json'] ?? []).map((d) =>
+      d.id === docCorps.id ? { ...d, entries: d.entries.map((e) => (e.id === premiere.id ? { ...e, lethal: true } : e)) } : d) });
+    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', makeRNG(1), { forcedRoll: premiere.min }, mortelle);
+    expect(redigerLEntree({ sorte: 'critique', critique: tire.critique })).toBe(`Blessure critique (Corps) — ${premiere.label} — MORT !`);
+  });
+
+  it('la forme refuse une rangée sans sa table et une phrase à la place de la Blessure', () => {
+    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const rangee: CritiqueDuCombattant = { localisation: 'corps', rangee: 'rangee-de-test', mortelle: false };
+    // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critique`
+    const phrase: EntreeDuJournal = { sorte: 'critique', critique: 'Blessure critique (Corps) — Entaille.' };
+    expect([rangee, phrase]).toHaveLength(2);
   });
 });

@@ -8,7 +8,7 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import { t } from '../i18n';
-import type { Sexe, SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
+import type { SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
@@ -38,7 +38,6 @@ import type { Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
-  type CountSpec,
 } from './schemas/grammaire/valeurs';
 import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
@@ -94,7 +93,6 @@ import {
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
   refLabel as refLabelSousCatalogue,
-  sexeDuPorteur as sexeDuPorteurSousCatalogue,
   skillInstanceLabel as skillInstanceLabelSousCatalogue,
   skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
@@ -205,7 +203,7 @@ import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires
 import type * as sitesDef from './schemas/defs/sites';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
-export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
+export { catalogueDesEngins, trappings, apparences, findSiegeEngineById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
 import merchantsJson from './merchants.json';
 import structuresJson from './structures.json';
@@ -1331,10 +1329,6 @@ export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule sem
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
 export const factionSemee = () => premierOffert(factions, 'Faction semée par une Condition neuve');
-/** La Taille que porte un Talent du catalogue (`TalentData.size`) : la lecture que les primitives de Taille
- *  de `engine/size.ts` (`sizeFromTalents`, `sizeFromProfile`) reçoivent injectée. */
-export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined =>
-  porteursSousCatalogue.tailleDuTalent(talentId, catalogueDuProcessus());
 
 /** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
  *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */
@@ -1379,10 +1373,7 @@ export function findCareerById(id: string | undefined): CareerData | undefined {
 export function entryKey(e: Record<string, unknown>): PlayerText {
   return entryKeySousCatalogue(e, catalogueDuProcessus());
 }
-export { displayLabelForSex, type PorteurDeSexe } from './schemas/catalogue/libelles';
-export function sexeDuPorteur(c: PorteurDeSexe): Sexe | undefined {
-  return sexeDuPorteurSousCatalogue(c, catalogueDuProcessus());
-}
+export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
@@ -1596,7 +1587,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
-export type { CountSpec, Somme, TrappingRef };
+export type { Somme, TrappingRef };
 export { estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son

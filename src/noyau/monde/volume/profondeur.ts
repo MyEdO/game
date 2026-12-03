@@ -8,6 +8,8 @@
  * `faceQuadsOriented` (`./worldTris`) reçoit cette profondeur en paramètre et décide de la forme du volume
  * (boîte centrée sur le plan médian, croix d'un montant).
  */
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { facadeStructureAppearance, wallPartDepthM } from './structures';
 import { largeurDUnMontant, wallMatterM } from './montants';
 import type { WallPart } from '../../../data/schemas/structureAppearance.types';
@@ -26,16 +28,16 @@ import type { Face } from './types';
  *    chant à éclairer, et `faceQuadsOriented` ne volumise que les plans VERTICAUX ;
  *  — les PANS de toit (`N`/`E`/`S`/`O`) et les nappes de sol, pour la même raison.
  *  Seule la planche de rive (`roof:fascia`), verticale et de morphologie de plinthe, prend un volume. */
-export function faceDepthM(face: Face): number | undefined {
+export function faceDepthM(face: Face, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const { domain, id, part } = face.material;
   // Un DÉCOR volumique arrive déjà fermé (`noyau/monde/volume/propVolumes.ts` en compile toutes les faces) : lui
   // donner une épaisseur d'arête doublerait sa matière.
   if (domain === 'prop') return undefined;
   if (!part) return undefined;
-  const app = domain === 'structure' ? facadeStructureAppearance(id) : undefined;
+  const app = domain === 'structure' ? facadeStructureAppearance(id, cat) : undefined;
   const montant = largeurDUnMontant(face, wallMatterM(app));
   if (montant !== undefined) return montant;
   if (domain === 'structure') return wallPartDepthM(app!, part as WallPart, wallMatterM(app));
-  if (domain === 'roof' && part === 'fascia') return roofFasciaThickM(roofMaterial(id));
+  if (domain === 'roof' && part === 'fascia') return roofFasciaThickM(roofMaterial(id, cat));
   return undefined;
 }

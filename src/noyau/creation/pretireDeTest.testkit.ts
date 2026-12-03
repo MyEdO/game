@@ -19,7 +19,7 @@ export const PRETIRE_DE_TEST: EntreeVivante<PregenDef> = {
   carrieres: { herboriste: 1 },
   initiales: { 'capacite-de-combat': 23, 'capacite-de-tir': 43, force: 21, endurance: 22, initiative: 25, agilite: 32, dexterite: 42, intelligence: 30, 'force-mentale': 54, sociabilite: 40 },
   charAdvances: { initiative: 5 },
-  skills: { perception: 10, metier: { herboriste: 10 } },
+  skills: [{ id: 'perception', advances: 10 }, { id: 'metier', spec: 'herboriste', advances: 10 }],
   talents: [{ id: 'petit' }, { id: 'vision-nocturne' }],
   trappings: [{ id: 'dague' }],
   spells: [],

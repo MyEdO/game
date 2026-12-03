@@ -5,6 +5,7 @@ import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey } from './types';
 import type { ToucheDuCoup } from './combat';
+import type { CritiqueDuCombattant } from './critical';
 import { nomDe } from './nom';
 
 /** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour les autres, qui n'en ont pas ; `undefined` sans
@@ -15,21 +16,26 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
     case 'ligne': return e.texte;
-    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': return '';
+    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
 
-/** Ce qu'une entrée porte : le texte d'une `ligne`, le fait d'une entrée `fait`, la cible d'une entrée `donnee`, l'entrée
- *  elle-même pour un dé. */
-export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarget | EntreeDuJournal =>
-  (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e);
+/** Ce qu'une entrée porte : le texte d'une `ligne`, le fait d'une entrée `fait`, la cible d'une entrée `donnee`, la
+ *  Blessure d'une entrée `critique`, l'entrée elle-même pour un dé. */
+export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarget | CritiqueDuCombattant | EntreeDuJournal =>
+  (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e.sorte === 'critique' ? e.critique : e);
+
+/** Les Blessures critiques que portent `entrees` (entrées `critique`), dans leur ordre. */
+export const critiquesDe = (entrees: readonly EntreeDuJournal[]): CritiqueDuCombattant[] =>
+  entrees.flatMap((e) => (e.sorte === 'critique' ? [e.critique] : []));
 
 /** Le motif d'un fait d'État `id` sur `cible`, de `valeur` pions (une pose, par défaut). */
 export const faitDEtat = (cible: string, id: string, valeur = 1) => expect.objectContaining({ genre: 'etat', cible, id, valeur });
 
 /** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
- *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent. */
+ *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent, l'id de la rangée
+ *  d'un tirage. */
 export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
     case 'ligne': return e.texte;
@@ -40,6 +46,8 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
     case 'incantation': case 'focalisation': return e.lanceur;
+    case 'fiasco': return e.tirage.rangee.id;
+    case 'critique': return e.critique.rangee.id;
   }
 }
 

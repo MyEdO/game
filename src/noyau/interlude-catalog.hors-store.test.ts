@@ -22,6 +22,7 @@ import { pratiquer } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -103,7 +104,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(banc.getState().suspendedCascades.length, 'le contrecoup a parqué une séquence hors combat').toBe(parquees);
     draineCascade(banc.getState);
     expect(banc.getState().suspendedCascades.length).toBe(parquees);
-    const journal = banc.getState().journal.map((e) => texteDe(e)).join('\n');
+    const journal = banc.getState().journal.map((e) => texteRedige(e)).join('\n');
     expect(journal).toMatch(/Colère/);
     expect(st().closeOps).toBeUndefined(); // « à la place » : l'issue d'échec ne tombe pas
     expect(hero().sinPoints).toBe(1); // « réduisez vos Points de Péché de 1 » (LDB 40 l.46)

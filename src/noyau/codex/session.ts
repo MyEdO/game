@@ -175,7 +175,7 @@ function choixDeLAtelier(a: AtelierDuCompendium, noeud: unknown, source: SourceS
   return (chemin) =>
     choixSousUneAdresse(lire, chemin, source) ??
     choixSousLesApparencesDObjets(lire, a.entree, chemin, cat) ??
-    choixDeLaReferenceLocale(lire(chemin).noeuds, ouvreurs);
+    choixDeLaReferenceLocale(lire(chemin).noeuds, ouvreurs, undefined, cat);
 }
 
 /** Les choix que l'entrée `entree`, que lit `lire` (`lecteurDesPoints`), pose au chemin `chemin` sous la première

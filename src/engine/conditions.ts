@@ -18,7 +18,7 @@ import {
 import { evalCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, type Duration } from './duration';
-import { conditionIds, conditionLabel, findConditionById, findPsychologyById, findSpellById, refLabel, skills } from '../data';
+import { conditionIds, conditionLabel, findConditionById, findPsychologyById, refLabel, skills } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
@@ -44,7 +44,7 @@ import { dropExpiredGrantedPsych, dropExpiredGrantedTraits } from './grantedTrai
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { recomputeLoadout, type TrappingResolver } from './items';
+import { rapprocherDesMutations, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -443,12 +443,12 @@ export function removeCondition(c: Combatant, name: string, value: number, a: Ap
 
 /** PURGE : retire de `c` toute instance d'État que `pred` désigne, verrou compris, par la même sortie que
  *  `removeCondition` ; une conséquence que `pred` désignerait n'est pas posée. */
-export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: Applique): void {
+export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   const sortis = (c.conditions ?? []).filter(pred).map((x) => x.id);
   if (!sortis.length) return;
   const avant = new Set(c.conditions.map((x) => x.id));
   c.conditions = c.conditions.filter((x) => !pred(x));
-  sortirEtats(c, sortis, avant, (x) => !pred(x), a);
+  sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
   settleHealedCriticals(c);
 }
 
@@ -964,7 +964,10 @@ export function isActionLocked(c: Combatant): boolean {
  * de cascade influençable (cf. `collectHeroRoundEndUpkeep`). Les DÉGÂTS restent ici pour tous ; seul
  * le Test est différé. ENNEMIS : `opts` absent → comportement (et ORDRE RNG) inchangé.
  */
-export function endOfRound(c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping?: TrappingResolver): EntreeDuJournal[] {
+export function endOfRound(
+  c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal[] {
   const log: EntreeDuJournal[] = [];
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
   // en données — etats.json hemorragique `effects: onRoundEnd → wounds {stacks:'self'}` (défaut : ignore
@@ -989,12 +992,12 @@ export function endOfRound(c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveT
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId,
+      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId,
     }).forEach((l) => log.push(l));
   }
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
-  log.push(...tickDurations(c));
+  log.push(...tickDurations(c, cat));
   return log;
 }
 
@@ -1018,7 +1021,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
   dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
-  if (dropExpiredGrantedMutations(c, removed)) recomputeLoadout(c, cat); // mutation TEMPORISÉE (op rollMutation) détachée → loadout recomposé
+  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
@@ -1038,10 +1041,10 @@ export function poseDeterminationCanceller(c: Combatant, duration: Duration, lab
 /** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.311) ? Lookup
  *  PUR par `spell.spellId`/`sourceSpellId` (posés à l'incantation, cf. `OpsCtx.sourceSpell`/`sourceSpellId`).
  *  Sans sort source (effet non-magique) ou sort introuvable/sans marqueur → false. */
-export function spellDurationPlusSource(e: ActiveEffect): boolean {
+export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalogueDuProcessus()): boolean {
   const spellId = e.spell?.spellId ?? e.sourceSpellId;
   if (!spellId) return false;
-  const d = findSpellById(spellId)?.duration;
+  const d = entreeDe('spells', spellId, cat)?.duration;
   return d?.kind === 'rounds' && d.plus === true;
 }
 
@@ -1083,7 +1086,9 @@ export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
  *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
  *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
-export function resolvePlusExtension(c: Combatant, offre: ProlongationEnAttente, extended: boolean): EntreeDuJournal[] {
+export function resolvePlusExtension(
+  c: Combatant, offre: ProlongationEnAttente, extended: boolean, cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal[] {
   if (extended) {
     for (const e of offre.effets) {
       e.awaitingExtension = undefined;
@@ -1092,7 +1097,7 @@ export function resolvePlusExtension(c: Combatant, offre: ProlongationEnAttente,
     return [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: offre.label }))];
   }
   const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
-  const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte);
+  const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte, cat);
   return [...removed.map((x) => ligneDeFinDEffet(c, x.label)), ...porte];
 }
 
@@ -1103,7 +1108,7 @@ export function resolvePlusExtension(c: Combatant, offre: ProlongationEnAttente,
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
  */
-export function tickDurations(c: Combatant): EntreeDuJournal[] {
+export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const log: EntreeDuJournal[] = [];
   // Effets magiques temporisés (Bénédictions, Sorts de bonus) : décrément des durées en Rounds.
   // `tickRound` n'agit que sur l'échelle `rounds` ; les durées d'horloge/permanentes sont inertes ici
@@ -1117,10 +1122,10 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
     // (hors moteur pur : cadence-aware, cf. `resolvePlusExtension`). Répétable : une prolongation réussie
     // ramène l'effet à 1 Round → la PROCHAINE expiration re-propose naturellement (aucun compteur dédié).
     for (const e of c.activeEffects) {
-      if (e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension && spellDurationPlusSource(e)) e.awaitingExtension = true;
+      if (e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension && spellDurationPlusSource(e, cat)) e.awaitingExtension = true;
     }
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
-    const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte);
+    const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte, cat);
     for (const e of expired) log.push(ligneDeFinDEffet(c, e.label));
     log.push(...porte);
   }
@@ -1128,9 +1133,9 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
   if (c.conditions.some((x) => x.roundsLeft != null)) {
     for (const x of c.conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
-    for (const x of c.conditions.filter(echu)) log.push(ligneDeTexte(t('cond.spellCondExpire', { name: nomDe(c), cond: conditionLabel(x.id) })));
+    for (const x of c.conditions.filter(echu)) log.push(ligneDeTexte(t('cond.spellCondExpire', { name: nomDe(c), cond: libelleDeRef('etats', { id: x.id }, undefined, cat) })));
     const sortie: Applique = [];
-    purgerEtats(c, echu, sortie);
+    purgerEtats(c, echu, sortie, cat);
     log.push(...sortie);
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).
@@ -1143,7 +1148,7 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de
   // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de
   // Round (`endOfRound` chaîne ici) ET de toute expiration en Rounds — jamais une copie de la logique.
-  log.push(...syncDerivedConditions(c));
+  log.push(...syncDerivedConditions(c, cat));
   return log;
 }
 
