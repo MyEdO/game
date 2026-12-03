@@ -145,12 +145,6 @@ export const EXEMPTIONS = [
     date: "2026-09-23",
   },
   {
-    fichier: "scripts/gates/toutes.mjs",
-    ancre: "'`.\u0070df`, écartés par extension : sans les extractions quatre migrations sortent 1 faute de livres) sous ' +",
-    raison: "prose de la raison de gate : l’extension écartée par la copie du corpus",
-    date: "2026-09-23",
-  },
-  {
     fichier: "scripts/raw/check-folio-continuity.mjs",
     ancre: "// (`git ls-files \"*.\u0070df\"` = 0), donc `pdfChars` est une mesure TRANSPORTÉE, faite une fois au PDF par",
     raison: RAISON_AUCUN_SUIVI,
