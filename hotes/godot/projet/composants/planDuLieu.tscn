@@ -8,7 +8,6 @@
 
 [node name="PlanDuLieu" type="PanelContainer"]
 clip_children = 2
-custom_minimum_size = Vector2(380, 264)
 theme_type_variation = &"Parchemin"
 
 [node name="Patine" type="TextureRect" parent="."]
@@ -17,6 +16,7 @@ texture = ExtResource("t_patine")
 expand_mode = 1
 
 [node name="Plan" type="Container" parent="."]
+clip_contents = true
 theme = ExtResource("t_carte_du_lieu")
 script = ExtResource("1_plan")
 
@@ -35,10 +35,25 @@ script = ExtResource("2_liaison")
 champ = "symbole"
 propriete = &"symbole"
 
-[node name="rapport" type="Node" parent="Plan"]
+[node name="cadre" type="Node" parent="Plan"]
 script = ExtResource("2_liaison")
-champ = "rapport"
-propriete = &"rapport"
+champ = "cadre"
+propriete = &"cotes_du_cadre"
+
+[node name="emprise" type="Node" parent="Plan"]
+script = ExtResource("2_liaison")
+champ = "emprise"
+propriete = &"emprise"
+
+[node name="noms" type="Node" parent="Plan"]
+script = ExtResource("2_liaison")
+champ = "noms"
+propriete = &"noms"
+
+[node name="ecran" type="Node" parent="Plan"]
+script = ExtResource("2_liaison")
+champ = "ecran"
+propriete = &"ecran"
 
 [node name="Zone" type="Node" parent="Plan"]
 script = ExtResource("3_zone")
