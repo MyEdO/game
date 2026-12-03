@@ -5,9 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { evalCondition, flowHasImpureOp, flowHasImpureOpOutsideTest, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './flowCore';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
-import type { GameOp } from './ops';
 import { etablissementDeTest, lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDesFactions, factionDeTest, GUILDE, LIGUE } from './factionsDeTest.testkit';
 
@@ -154,20 +153,5 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
     expect(evalCondition({ kind: 'presente', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE } }, sans)).toBe(false);
     expect(evalCondition({ kind: 'attitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'neutre' } }, sans)).toBe(false);
     expect(evalCondition({ kind: 'position', lieu: { lieu: { id: BOURG } } }, sans)).toBe(false);
-  });
-});
-
-describe('les ops de la tenue et du déplacement sont IMPURES : jamais avalées par le chemin pur (`runPureFlowLines`)', () => {
-  const OPS: GameOp[] = [
-    { op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: null },
-    { op: 'presenceDeFaction', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE }, presente: true },
-    { op: 'poserAttitude', faction: { id: GUILDE }, relation: { faction: { id: LIGUE }, attitude: 'allie' } },
-    { op: 'deplacerCompagnie', vers: { lieu: { id: BOURG } } },
-  ];
-
-  it.each(OPS)('$op : un Flow qui la porte est impur, et errant hors d’une branche de Test', (o) => {
-    const flow = { kind: 'effet' as const, effet: { type: 'ops' as const, ops: [o] } };
-    expect(flowHasImpureOp(flow)).toBe(true);
-    expect(flowHasImpureOpOutsideTest(flow)).toBe(true);
   });
 });

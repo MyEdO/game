@@ -29,7 +29,7 @@ import {
  * CE QUE CETTE GARDE MESURE, exactement, sur l'ARBRE SYNTAXIQUE (`typescript`, jamais une regex) :
  *
  *  1. `src/noyau/sceneEdit.ts` : toute fonction EXPORTÉE (déclaration ou const fléchée) qui pose
- *     `entities` dans un littéral — ou qui appelle une écriture mécanique — traverse
+ *     `entities` dans un littéral — ou qui appelle une écriture mécanique ou importée — traverse
  *     `normaliseAssises`, directement ou par fermeture d'appels. Les écritures mécaniques
  *     (`MECANIQUES`) ne sont pas exportées : seul le seam les atteint (#2724).
  *  2. ORACLE COMPORTEMENTAL : chaque geste d'édition d'entité, appliqué à une scène HOSTILE, rend
@@ -50,6 +50,8 @@ const SEAM = 'normaliseAssises';
 
 /** Écritures MÉCANIQUES : le seam les COMPOSE, elles ne peuvent pas le composer. */
 const MECANIQUES = ['patchEntity', 'patchEntityCombat'];
+/** Écritures d'entités d'un AUTRE module, que les primitives de `sceneEdit` appellent par leur nom. */
+const ECRITURES_IMPORTEES = ['sansLesEntites'];
 
 const parse = (code: string, nom: string): ts.SourceFile =>
   ast({ rel: nom, text: code })!;
@@ -112,10 +114,10 @@ function fonctionsDuModule(rel: string): { sf: ts.SourceFile; fns: Map<string, F
 }
 
 /** Écrit-elle une entité ? Elle pose `entities` dans un littéral, OU elle appelle une écriture
- *  mécanique — une seule définition, partagée par les deux balayages. */
+ *  mécanique ou importée — une seule définition, partagée par les deux balayages. */
 function ecritUneEntite(fn: Fonction, sf: ts.SourceFile): string[] {
   const appels = appelsDe(fn.node);
-  return [...proprietesEntites(fn.node, sf), ...MECANIQUES.filter((m) => appels.has(m)).map((m) => `${m}()`)];
+  return [...proprietesEntites(fn.node, sf), ...[...MECANIQUES, ...ECRITURES_IMPORTEES].filter((m) => appels.has(m)).map((m) => `${m}()`)];
 }
 
 /** Traverse-t-elle le seam ? Directement, ou par une fonction du module qui le fait. */

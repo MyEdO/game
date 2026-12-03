@@ -4,6 +4,7 @@ import { setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { evaluateTest } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
@@ -361,7 +362,11 @@ describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu�
 describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standard' }])(
   '#2932 — Résilience, calcul $mode (LDB 12 l.92-94, l.102 ; LDB 17 l.68)',
   ({ rapide }) => {
-    beforeEach(() => { setRule('test-dr-rapide', rapide); });
+    beforeEach(() => {
+      setRule('test-dr-rapide', rapide);
+      const livre = livreDe(banc.getState().catalogue);
+      banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'test-dr-rapide': rapide } }));
+    });
     afterEach(() => { resetRule('test-dr-rapide'); });
 
     const dizaines = (entier: number) => Math.floor(entier / 10);

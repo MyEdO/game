@@ -10,7 +10,8 @@
  * - slMode : 'standard' = DR par différence de dizaines ; 'fast' = sur une réussite, DR = dizaines
  *   du jet (« Calculer Rapidement un DR », LDB 12 l.102).
  */
-import { rule } from './policy';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { rule, type RegleOptionnelleId } from './policy';
 
 export type BandsMode = 'normal' | 'inverted' | 'off';
 export type SLMode = 'standard' | 'fast';
@@ -27,18 +28,18 @@ export interface TestPolicy {
   targetMax: number;
 }
 
-/** Policy EFFECTIVE courante (lit les règles optionnelles). Appelée à chaque Test → reflète les
- *  surcharges in-game en direct. */
-export function getTestPolicy(): TestPolicy {
+/** Politique effective d'un Test sous le catalogue reçu. LDB 12 l.28, l.77, l.102. */
+export function getTestPolicy(cat?: Catalogue): TestPolicy {
+  const lire = <I extends RegleOptionnelleId>(id: I) => cat ? regle(id, cat) : rule(id);
   // Largeur des bandes auto réglable (LDB 12 l.32) : 01..N réussite, (101−N)..00 échec. Défaut 5 → 01-05 / 96-00.
-  const bandWidth = rule('test-largeur-bandes-auto') as number;
+  const bandWidth = lire('test-largeur-bandes-auto');
   return {
     autoSuccessMax: bandWidth,
     autoFailMin: 101 - bandWidth,
-    bandsMode: rule('test-bandes-auto') as BandsMode,
-    slMode: rule('test-dr-rapide') ? 'fast' : 'standard',
+    bandsMode: lire('test-bandes-auto'),
+    slMode: lire('test-dr-rapide') ? 'fast' : 'standard',
     targetMin: 1,
     // « Tests >100 % » (LDB 12 l.77) : on lève le plafond → tens(valeur) donne +1 DR par 10 % au-delà de 100.
-    targetMax: rule('test-plus-de-100') ? 999 : 99,
+    targetMax: lire('test-plus-de-100') ? 999 : 99,
   };
 }

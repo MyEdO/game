@@ -61,12 +61,12 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
 
   it('candidats : lanceur du camp opposé, ciblé ou point vu à ≤ FM mètres ; un seul essai par Round', () => {
     const { H, E } = setup();
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, H, E).map((c) => c.id)).toContain(E.id);
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, H, E, banc.getState().catalogue).map((c) => c.id)).toContain(E.id);
     E.dispelledThisRound = true; // essai consommé
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, H, E)).toHaveLength(0);
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, H, E, banc.getState().catalogue)).toHaveLength(0);
     E.dispelledThisRound = undefined;
     E.skills = []; // plus lanceuse (ni Compétence ni Trait)
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, H, E)).toHaveLength(0);
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, H, E, banc.getState().catalogue)).toHaveLength(0);
   });
 
   it('IA : l’ennemie chante un Contre-sort contre le Sort du héros (déclaré au jet, 1/Round)', () => {

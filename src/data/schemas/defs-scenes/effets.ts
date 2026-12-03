@@ -11,7 +11,8 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * Le `flowSchema` de la grammaire (`grammaire/mecanique.ts`) reste `Flow<EffectOp>` : sa feuille
  * `do` est la seule op mécanique. `sceneFlowSchema` ci-dessous est le MÊME arbre, produit par la
  * fabrique `arbreDeFlow` de la grammaire, paramétré sur l'union `Effect` complète
- * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée.
+ * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
+ * celle de la famille `REGIMES_DU_MONDE`, que le handler `ops` du noyau joue (`resoudreLesOpsDuMonde`). #5650
  */
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
@@ -35,7 +36,7 @@ import {
   arbreDeFlow,
   conditionSchema,
   controleDuVivreDeCale,
-  effectOpSchema,
+  effectOpDuMondeSchema,
   executeesDe,
   extendedTestSchema,
   montantSansTirageSchema,
@@ -708,9 +709,9 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     inflictThirstSchema,
     exposureNightSchema,
     inflictTraumaSchema,
-    // La feuille `type:'ops'` (`EffectOp`, `engine/flowCore.ts`) est un membre de l'union `Effect` :
-    // c'est le MÊME schéma que celui de la grammaire, jamais une seconde définition.
-    effectOpSchema,
+    // La feuille `type:'ops'` (`EffectOp`, `engine/flowCore.ts`) est un membre de l'union `Effect` : celle de la famille
+    // mécanique qui admet les ops du monde, jamais une seconde définition.
+    effectOpDuMondeSchema,
     zoneBlastSchema,
     fallSchema,
     setLightSchema,
@@ -779,7 +780,7 @@ nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
-nommerEffet(effectOpSchema, "Effets mécaniques");
+nommerEffet(effectOpDuMondeSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");
 nommerEffet(inflictDiseaseSchema, "Infliger une maladie");

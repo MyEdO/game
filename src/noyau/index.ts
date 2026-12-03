@@ -165,6 +165,7 @@ export {
   unitesDeLObjet,
   unitesDuTrapping,
   wornArmourPoints,
+  type DotationResolue,
   type GabaritDObjet,
 } from '../engine/items';
 export {
@@ -495,6 +496,8 @@ export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  equipementManquant,
+  equiperDuPlan,
   exigenceDuNiveau,
   HORS_COMBAT,
   niveauSuivant,
@@ -503,6 +506,7 @@ export {
   offresDeTalent,
   offreDAchat,
   offreDuPas,
+  objetsManquants,
   PAS,
   planDe,
   planDuNiveau,
@@ -523,6 +527,7 @@ export {
   type OffreDeTalent,
   type SelectionDuJeu,
 } from './monde/planDuNiveau';
+export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {

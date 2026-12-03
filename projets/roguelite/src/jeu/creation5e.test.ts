@@ -8,7 +8,7 @@ import {
   type Profil,
 } from './index';
 import { makeRNG, planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite, tirerUneEspece } from '../noyau';
-import { brouillonDeLaPartie, findSpeciesById, names, especesOffertes } from '../../../../src/noyau';
+import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, names, especesOffertes } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -83,12 +83,12 @@ describe('recrues : la création 5e du noyau', () => {
         casesAuSeuil(c, p.niveau - 1, 'recrue');
         ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
 
-        const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1);
+        const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'));
         if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
         casesAuSeuil(porte, p.niveau, 'porté');
         ecarts.push(...horsDuPas(porte).map((x) => `${cle} porté : ${x}`));
 
-        const budget = porterParLeBudget({ ...c, xp: 0 }, BUDGET);
+        const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'));
         const reliquat = budget.xp ?? 0;
         const suivante = planDuNiveau(budget)[0];
         if (reliquat < 0 || (suivante && reliquat >= suivante.cout)) ecarts.push(`${cle} : budget de ${BUDGET} PX, reliquat ${reliquat} pour une étape suivante à ${suivante?.cout}`);

@@ -83,7 +83,7 @@ describe('#4127 — une scène à 10 m par case', () => {
     poser(H, { x: 2, y: 2 });
     poser(T!, { x: 5, y: 5 });
     poser(E, { x: 5 + portee, y: 5 });
-    const candidats = () => counterspellCandidates(banc.getState().battle, banc.getState().scene, H, T!).map((c) => c.id);
+    const candidats = () => counterspellCandidates(banc.getState().battle, banc.getState().scene, H, T!, banc.getState().catalogue).map((c) => c.id);
     expect(candidats()).toContain(E.id);
     poser(E, { x: 5 + portee + 1, y: 5 });
     expect(candidats()).not.toContain(E.id);

@@ -8,7 +8,7 @@ import { applyEffects } from './combatEffects';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { MODELES_DE_PROGRESSION, POSTES_DE_RECOMPENSE } from '../engine/modeleDeProgression';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DU_MONDE } from '../data/schemas/grammaire/mecanique';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Formula } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -52,7 +52,7 @@ describe('barème de récompense', () => {
     expect([...POSTES_DE_RECOMPENSE].sort()).toEqual([...postes].sort());
   });
 
-  const px = (amount: unknown) => gameOpSchema.safeParse({ op: 'px', amount }).success;
+  const px = (amount: unknown) => mecaniqueDe(REGIMES_DU_MONDE).gameOp.safeParse({ op: 'px', amount }).success;
 
   it('le schéma refuse un poste inconnu, une valeur hors fourchette, une valeur sur un poste fixe', () => {
     expect({

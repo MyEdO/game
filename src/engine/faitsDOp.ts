@@ -49,6 +49,14 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
+/** Les ops du MONDE nommées (`money` à `groupe` mis à part, champ réservé du payload) : jouées par `jouerLesOpsDuMonde`
+ *  (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ; seule une famille mécanique au régime `opsDuMonde` les admet
+ *  (`data/schemas/grammaire/mecanique.ts`). #5650 */
+const OPS_DU_MONDE = [...OPS_D_INTERMEDE, ...OPS_DE_LA_TENUE, 'px', 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie'] as const satisfies readonly GameOp['op'][];
+export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readonly string[]).includes(op);
+/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
+ *  dieu tiré, de la tenue ou du déplacement. */
+export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille `ops` qui la porte ; `applyOps` la
  *  laisse inerte. */
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => o.op === 'attaquesSubies';

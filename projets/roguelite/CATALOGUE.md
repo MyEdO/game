@@ -4,25 +4,25 @@
 
 ## Carrières
 
-| Carrière | Relais | Niveau | Rôle | Identité | Dotation d’adaptation | Désignations | Voie |
+| Carrière | Relais | Niveau | Rôle | Identité | Possessions de carrière | Désignations | Voie |
 |---|---|---|---|---|---|---|---|
-| Soldat (soldat) | 0 | 1 | Ligne de front | Guerrier né (guerrier-ne) | Bouclier (bouclier) | niv. 2 : Corps à corps (Armes d'hast) (corps-a-corps:armes-d-hast), niv. 2 : Projectiles (Arc) (projectiles:arc) |  |
+| Soldat (soldat) | 0 | 1 | Ligne de front | Guerrier né (guerrier-ne) |  | niv. 2 : Corps à corps (Armes d'hast) (corps-a-corps:armes-d-hast), niv. 2 : Projectiles (Arc) (projectiles:arc) |  |
 | Chasseur (chasseur) | 0 | 1 | Tireur | Dur à cuire (dur-a-cuire) |  |  |  |
 | Ratier (ratier) | 0 | 1 | Éclaireur | Coup puissant (coup-puissant) |  | niv. 1 : Discrétion (Souterrains) (discretion:souterrains) |  |
 | Nonne (nonne) | 0 | 1 | Soigneur | Béni (Shallya) (beni:shallya) |  | niv. 2 : Corps à corps (Base) (corps-a-corps:base) | Invocation (Shallya) |
 | Pyromancien (pyromancien) | 0 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Feu) |
 | Hiérophante (hierophante) | 0 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Lumière) |
 | Tueur (tueur) | 1 | 1 | Ligne de front | Tueur (tueur) |  |  |  |
-| Répurgateur (repurgateur) | 1 | 2 | Tireur | Déterminé (determine) | Possessions de carrière (niv. 2) | niv. 2 : Projectiles (Poudre noire) (projectiles:poudre-noire) |  |
-| Médecin (medecin) | 1 | 2 | Soigneur | Pansement de fortune (pansement-de-fortune) | Possessions de carrière (niv. 2) |  |  |
-| Voleur (voleur) | 1 | 2 | Éclaireur | Chat de gouttière (chat-de-gouttiere) | Possessions de carrière (niv. 2) |  |  |
+| Répurgateur (repurgateur) | 1 | 2 | Tireur | Déterminé (determine) | niv. 2 | niv. 2 : Projectiles (Poudre noire) (projectiles:poudre-noire) |  |
+| Médecin (medecin) | 1 | 2 | Soigneur | Pansement de fortune (pansement-de-fortune) | niv. 2 |  |  |
+| Voleur (voleur) | 1 | 2 | Éclaireur | Chat de gouttière (chat-de-gouttiere) | niv. 2 |  |  |
 | Druide (druide) | 1 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Vie) |
 | Chamane (chamane) | 1 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Bête) |
 | Joueur d'épée (joueur-d-epee) | 2 | 1 | Ligne de front | Guerrier né (guerrier-ne) |  | niv. 2 : Corps à corps (Parade) (corps-a-corps:parade) |  |
-| Duelliste (duelliste) | 2 | 2 | Ligne de front | Battement (battement) | Possessions de carrière (niv. 2) | niv. 1 : Corps à corps (Escrime) (corps-a-corps:escrime), niv. 4 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains) |  |
-| Chasseur de primes (chasseur-de-primes) | 2 | 2 | Tireur | Frappe assommante (frappe-assommante) | Possessions de carrière (niv. 2) |  |  |
-| Ingénieur (ingenieur) | 2 | 2 | Tireur | Artilleur (artilleur) | Possessions de carrière (niv. 2), Pistolet (pistolet) |  |  |
-| Prêtre guerrier (pretre-guerrier) | 2 | 2 | Ligne de front | Béni (beni) | Possessions de carrière (niv. 2) | niv. 1 : Corps à corps (Base) (corps-a-corps:base), niv. 2 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains), niv. 2 : Projectiles (Arbalète) (projectiles:arbalete) | Invocation, dieu tiré : sigmar, ulric, myrmidia |
+| Duelliste (duelliste) | 2 | 2 | Ligne de front | Battement (battement) | niv. 2 | niv. 1 : Corps à corps (Escrime) (corps-a-corps:escrime), niv. 4 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains) |  |
+| Chasseur de primes (chasseur-de-primes) | 2 | 2 | Tireur | Frappe assommante (frappe-assommante) | niv. 2 |  |  |
+| Ingénieur (ingenieur) | 2 | 2 | Tireur | Artilleur (artilleur) | niv. 2 |  |  |
+| Prêtre guerrier (pretre-guerrier) | 2 | 2 | Ligne de front | Béni (beni) | niv. 2 | niv. 1 : Corps à corps (Base) (corps-a-corps:base), niv. 2 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains), niv. 2 : Projectiles (Arbalète) (projectiles:arbalete) | Invocation, dieu tiré : sigmar, ulric, myrmidia |
 | Alchimiste (alchimiste) | 2 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Métal) |
 | Spirite (spirite) | 2 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Mort) |
 

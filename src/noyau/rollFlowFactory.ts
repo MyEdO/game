@@ -22,6 +22,7 @@
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
@@ -331,7 +332,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    */
   issueChannel?: 'log' | 'battle';
   /** Chance « +1 DR » (absent → le flux ne l'offre pas). `guard` → cas interdits (ex. Test binaire). */
-  bonus?: { guard?: (slot: Slot) => boolean; derive: (s: Jeu, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
+  bonus?: { guard?: (slot: Slot) => boolean; derive: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
   /**
    * Inversion de Test (LDB 23 l.209/218, jeton d'Activité ; LDB 10, Talents « vous pouvez inverser ») :
    * un CHOIX du joueur (jamais automatique, #558). Deux gates DISTINCTES (`engine/reverseToken.ts`,
@@ -364,13 +365,15 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * que si la forme du résultat est propre au flux (attaque, incantation, étape de cascade…). Ajouter un
    * flux demain = déclarer cet accesseur, rien d'autre — l'évaluation, elle, vit dans `makeRollFlow`.
    *
-   * `write` reçoit un `TestResult` NATUREL (issu d'`evaluateTest`) : aucune politique n'y est appliquée —
+   * `write` reçoit un `TestResult` NATUREL (issu d'`evaluateTest`) sans plancher de DR :
    * les planchers (DR +1 d'un Test opposé, NI d'une incantation) appartiennent au chemin RÉSILIENCE, pas
    * au dé fixé, dont l'issue est celle du dé, échec compris.
    */
   die?: {
     read: (slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu & Partial<CatalogueDeLaPartie>) => ForcedPick | null;
     write: (s: Jeu, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
+    /** Politique du Test, commune au dé fixé et au dé choisi. LDB 12 l.28, l.77, l.102. */
+    policy?: (s: Jeu & Partial<CatalogueDeLaPartie>) => TestPolicy;
     /** POLITIQUE Résilience : plancher de DR d'une réussite forcée (défaut 1). Un Test OPPOSÉ le porte à
      *  « DR de l'opposant + 1 » — LDB 17 l.68 : « vous l'emportez avec au moins DR +1 ». PARAMÈTRE, pas
      *  une branche : il ne concerne QUE le dé choisi au titre de la Résilience (un dé FIXÉ n'a aucun
@@ -976,7 +979,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // l'issue s'y réécrit par le même accesseur (`write`). Aucun résolveur de flux n'est sollicité :
       // ils traitent `forced` comme un auto-succès et IGNORENT la valeur (les Tests opposés binaires
       // relançaient même un dé ALÉATOIRE, faisant perdre le point de Résilience).
-      //  - dé FIXÉ (option de confort) : évaluation NATURELLE, aucune politique — l'issue est celle du dé ;
+      //  - dé FIXÉ (option de confort) : évaluation NATURELLE, sans plancher de DR ;
       //  - dé de RÉSILIENCE (LDB 17 l.68) : le dé doit RESTER une réussite (`maxForcedRoll`), le DR est
       //    planché (`floorSL` — Test opposé : « vous l'emportez avec au moins DR +1 »), la réussite ACHETÉE
       //    est conservée (`reussiteForcee` : le point a acheté le jet, le dé choisi le réécrit sans en jeter un).
@@ -987,10 +990,15 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const cur = dieRead?.(loc.slot, actor, p, s);
         if (!cur || !dieWrite) return null;
         const jet = jetDuDe(s, loc.slot, actor, p);
-        if (fixed) return dieWrite(s, loc.slot, actor, get, jet ? jeterLeDe(jet, r, cur.target, cur.base) : evaluateTest(r, cur.target, cur.base), p);
-        if (r > maxForcedRoll(cur.target)) return null;
+        const policy = spec.die?.policy?.(s);
+        if (fixed) {
+          const tr = jet ? jeterLeDe(jet, r, cur.target, cur.base, policy) : evaluateTest(r, cur.target, cur.base, policy);
+          return dieWrite(s, loc.slot, actor, get, tr, p);
+        }
+        if (r > maxForcedRoll(cur.target, policy)) return null;
         const floor = dieFloor(loc.slot, actor, p);
-        const tr = jet ? reussiteForcee(r, cur.target, Math.max(evaluateTest(r, cur.target).sl, floor), cur.base) : evaluateTest(r, cur.target, cur.base);
+        const nat = evaluateTest(r, cur.target, cur.base, policy);
+        const tr = jet ? reussiteForcee(r, cur.target, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
       if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;

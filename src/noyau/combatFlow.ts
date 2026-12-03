@@ -228,7 +228,6 @@ import {
   durationClockMinutes,
   castInfo,
   castingValue,
-  incantationArcane,
   castingBaseValue,
   castPenaltyMod,
   knowsCastingSkill,
@@ -238,6 +237,7 @@ import {
   soutenuLeaderOf,
   soutenuBonusOf,
   castTestOf,
+  counterspellValue,
   rederiveCastSL,
   zdeDiameterMeters,
   zdeRadiusTiles,
@@ -5975,19 +5975,19 @@ export function castSpell(
  *    n'est PAS une condition : `l.156` fait de l'incantation l'objet du Test opposé et rend sa
  *    réussite POSTÉRIEURE.
  */
-export function isDispellableCast(pc: PendingCast, spell: SpellLike): boolean {
+export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalogue): boolean {
   // Un refus d'incanter n'a pas de Test d'Incantation à opposer. LDB 46 l.156
   if (!pc.result || pc.result.dispelled || pc.result.target <= 0) return false;
   if (!isDispellableSpell(spell)) return false;
   const ineluctable = pc.critChoice === 'ineluctable'
-    && (rule('magie-vdm-incantation') === true || pc.result.cast);
+    && (regle('magie-vdm-incantation', cat) === true || pc.result.cast);
   return !ineluctable;
 }
 
 /** Meilleur contre-lanceur d'un lot de candidats : le plus haut Langue (Magick). SOURCE UNIQUE de la
  *  sélection — chant inline (aucun surfacé) et repli IA quand les surfacés déclinent. */
-export function bestCounterspeller(candidates: readonly Combatant[]): Combatant | undefined {
-  return [...candidates].sort((a, b) => castingValue(b, incantationArcane()) - castingValue(a, incantationArcane()))[0];
+export function bestCounterspeller(candidates: readonly Combatant[], cat: Catalogue): Combatant | undefined {
+  return [...candidates].sort((a, b) => counterspellValue(b, cat) - counterspellValue(a, cat))[0];
 }
 
 /** Combattants d'une fenêtre de Contre-sort (rangées → acteurs vivants de l'état). PUR. */
@@ -5998,10 +5998,10 @@ export function counterspellActors(s: Jeu, pcs: PendingCounterspell | null | und
 /** Cette rangée peut-elle S'UNIR au Test Soutenu ? — au moins un AUTRE candidat de la fenêtre partage
  *  son Domaine sans lui être hostile (`soutenuPartners`, `LDB 46 l.162`). Prédicat UNIQUE, lu par
  *  l'affordance de la modale ET par la garde du geste (`jetRegler('contreSort', 'declaration')`). */
-export function counterspellJoinable(s: Jeu, pcs: PendingCounterspell | null | undefined, id: string): boolean {
+export function counterspellJoinable(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): boolean {
   const actors = counterspellActors(s, pcs);
   const me = actors.find((c) => c.id === id);
-  return !!me && soutenuPartners(me, actors).length > 0;
+  return !!me && soutenuPartners(me, actors, catalogueDu(s)).length > 0;
 }
 
 /**
@@ -6018,20 +6018,21 @@ export function counterspellDeclarePhase(pcs: PendingCounterspell | null | undef
  *  (`soutenuBonusOf`). `null` tant qu'aucune rangée n'est unie. Re-dérivé à chaque lecture — une
  *  déclaration change le meneur tant que la phase de déclaration est ouverte. */
 export function counterspellSoutenu(
-  s: Jeu,
+  s: Jeu & Partial<CatalogueDeLaPartie>,
   pcs: PendingCounterspell | null | undefined,
 ): { leader: Combatant; bonus: number; unis: Combatant[] } | null {
   const ids = new Set((pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id));
   const unis = counterspellActors(s, pcs).filter((c) => ids.has(c.id));
-  const leader = soutenuLeaderOf(unis);
+  const cat = catalogueDu(s);
+  const leader = soutenuLeaderOf(unis, cat);
   if (!leader) return null;
-  return { leader, bonus: soutenuBonusOf(unis, leader), unis };
+  return { leader, bonus: soutenuBonusOf(unis, leader, cat), unis };
 }
 
 /** Soutien qui s'ajoute à la VALEUR du Test de CETTE rangée : le bonus du groupe pour son meneur, 0
  *  pour toute autre rangée. SOURCE UNIQUE — lue par le jet (`FLOWS.contreSort`) et par le
  *  breakdown de la modale, jamais recalculée. */
-export function counterspellSoutienFor(s: Jeu, pcs: PendingCounterspell | null | undefined, id: string): number {
+export function counterspellSoutienFor(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): number {
   const grp = counterspellSoutenu(s, pcs);
   return grp && grp.leader.id === id ? grp.bonus : 0;
 }
@@ -6039,7 +6040,7 @@ export function counterspellSoutienFor(s: Jeu, pcs: PendingCounterspell | null |
 /** Cette rangée LANCE-t-elle le dé de la fenêtre ? — déclarée `solo`, ou MENEUR du groupe uni (le
  *  Soutenu n'a qu'un jet, `LDB 12 l.189`). `passer` ne lance jamais. Prédicat UNIQUE, lu par la garde
  *  du jet (`counterspellEngage`) ET par l'affordance de la rangée. */
-export function counterspellRolls(s: Jeu, pcs: PendingCounterspell | null | undefined, part: CounterParticipant): boolean {
+export function counterspellRolls(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, part: CounterParticipant): boolean {
   if (part.declared === 'solo') return true;
   if (part.declared !== 'soutenu') return false;
   return counterspellSoutenu(s, pcs)?.leader.id === part.id;
@@ -6052,9 +6053,9 @@ export function counterspellRolls(s: Jeu, pcs: PendingCounterspell | null | unde
  * `applyCounterspellFallback`) contrerait, les autres non : `solo` pour lui, `passer` pour elles.
  * Les rangées SURFACÉES restent vierges : c'est leur siège qui déclare.
  */
-export function autoDeclareWitnessRows(participants: CounterParticipant[], actors: readonly Combatant[]): CounterParticipant[] {
+export function autoDeclareWitnessRows(participants: CounterParticipant[], actors: readonly Combatant[], cat: Catalogue): CounterParticipant[] {
   const witnesses = participants.filter((p) => !p.interactive);
-  const ia = bestCounterspeller(witnesses.map((p) => actors.find((c) => c.id === p.id)).filter((c): c is Combatant => !!c));
+  const ia = bestCounterspeller(witnesses.map((p) => actors.find((c) => c.id === p.id)).filter((c): c is Combatant => !!c), cat);
   return participants.map((p) => (p.interactive ? p : { ...p, declared: (p.id === ia?.id ? 'solo' : 'passer') as CounterDeclaration }));
 }
 
@@ -6103,31 +6104,30 @@ export function withPreRollFixedDie(get: Get, set: SetFn, roll: () => void, appl
  * résultat FINAL posé.
  */
 export function routeCounterspell(get: Get, set: SetFn): boolean {
-  const pc = get().pendingCast;
-  const battle = get().battle;
+  const { pendingCast: pc, battle, scene, catalogue } = get();
   if (preRollFixedDiePending) return false; // résultat encore provisoire : ni fenêtre, ni marquage
   if (!pc?.result || pc.counterspellRouted || !battle) return false;
   const caster = inBattleId(battle, pc.casterId);
   const target = inBattleId(battle, pc.targetId);
-  const spell = effectiveSpellOf(pc);
+  const spell = effectiveSpellOf(pc, catalogue);
   if (!caster || !target || !spell) return false;
   // Choix d'effet de Critique encore DÛ (LDB 46 l.28-32) : la dissipabilité en dépend, la fenêtre attend.
   if (pc.result.isCritical && !pc.critChoice && !castInfoIsPrayer(spell)) return false;
   set({ pendingCast: { ...pc, counterspellRouted: true } });
-  if (!isDispellableCast(pc, spell)) return false;
+  if (!isDispellableCast(pc, spell, catalogue)) return false;
   // ZdE non posée : aucun point de zone à ce stade — l'ancre de la clause de distance est le LANCEUR.
   const anchor = pc.zone && !pc.zone.center ? caster : target;
-  const candidates = counterspellCandidates(battle, get().scene, caster, anchor);
+  const candidates = counterspellCandidates(battle, scene, caster, anchor, catalogue);
   const participants: CounterParticipant[] = candidates.map((c) => ({ id: c.id, interactive: jetSurfaced(get(), c), result: null }));
   if (participants.some((p) => p.interactive)) {
     // PHASE 1 : les rangées TÉMOIN déclarent d'office (leur contrôleur ne rendra jamais de décision) ;
     // les surfacées déclarent depuis leur siège, et les jets restent verrouillés jusque-là.
-    set({ pendingCounterspell: { participants: autoDeclareWitnessRows(participants, candidates) } });
+    set({ pendingCounterspell: { participants: autoDeclareWitnessRows(participants, candidates, catalogue) } });
     // Contre-lanceurs joués ≠ lanceur → fenêtre partagée (MÊME couture que l'opposition de cible).
     shareCastStep(get, set, participants.filter((p) => p.interactive).map((p) => p.id), caster.id);
     return true;
   }
-  const best = bestCounterspeller(candidates);
+  const best = bestCounterspeller(candidates, catalogue);
   if (best) applyCounterspell(get, set, best);
   return false;
 }
@@ -6711,6 +6711,7 @@ export function counterspellCandidates(
   scene: Scene | null,
   caster: Combatant,
   target: Combatant,
+  cat: Catalogue,
 ): Combatant[] {
   if (!battle || battle.over) return [];
   return battle.combatants.filter((c) => {
@@ -6718,7 +6719,7 @@ export function counterspellCandidates(
     if (!knowsCastingSkill(c, { id: 'langue', spec: 'magick' })) return false;
     if (c.id === target.id) return true;
     if (!c.pos || !target.pos) return false;
-    if (distanceDeCombat(scene, c, target) > casesDansLaPortee(effectiveChar(c, 'force-mentale'), sceneMetresPerTile(scene))) return false;
+    if (distanceDeCombat(scene, c, target) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
     return !scene || losClear(scene, c.pos, target.pos, smokeOf(battle));
   });
 }
@@ -6730,11 +6731,11 @@ export function counterspellCandidates(
  *  `jetValider('contreSort')`). Écrit l'UNIQUE entrée du Contre-sort au `battle.log`. N'effectue PAS le jet
  *  (déjà fait) ni la consommation d'essai (à l'appelant). */
 export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatant, out: CounterspellOutcome): boolean {
-  const pc = get().pendingCast;
+  const { pendingCast: pc, battle, scene, catalogue } = get();
   if (!pc?.result || pc.result.dispelled) return false;
-  const caster = inBattleId(get().battle, pc.casterId);
-  const target = inBattleId(get().battle, pc.targetId);
-  const spell = effectiveSpellOf(pc);
+  const caster = inBattleId(battle, pc.casterId);
+  const target = inBattleId(battle, pc.targetId);
+  const spell = effectiveSpellOf(pc, catalogue);
   if (!caster || !target || !spell) return false;
   const res = pc.result;
   // Zone NON POSÉE (flux « jet puis pose ») : re-dériver le jet PUR (Dégâts par cible dérivés du DR
@@ -6744,12 +6745,12 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   if (out.dispelled) {
     next = { ...res, cast: false, dispelled: true, hit: false, damage: undefined, woundsLost: undefined, defenderDefeated: false };
   } else {
-    next = rederiveCastSL(caster, target, spell, res, pc.missile && !unplacedZone, out.casterNetSL - res.sl);
+    next = rederiveCastSL(caster, target, spell, res, pc.missile && !unplacedZone, out.casterNetSL - res.sl, catalogue);
   }
   next = { ...next, slPropre: res.slPropre ?? res.sl };
   // Surincantation : le surplus a changé — re-plan IA (lanceur ennemi), remise à zéro sinon.
   const oc = surincantationDuMoteur(get(), pc, caster, spell, next, pc.critChoice);
-  set({ pendingCast: { ...pc, result: next, ...overcastReset(pc, sceneMetresPerTile(get().scene)), ...oc } });
+  set({ pendingCast: { ...pc, result: next, ...overcastReset(pc, sceneMetresPerTile(scene)), ...oc } });
   const b = get().battle;
   if (b) set({ battle: { ...b, log: [...b.log, ev('sort', out.log, counter.id, caster.id)] } });
   return true;
@@ -6759,14 +6760,14 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
  *  (LDB 46 l.156) puis applique l'issue. Marque l'essai du Round (consommé même raté, l.156).
  *  MÊME garde que l'aiguilleur (`isDispellableCast`) — jamais une seconde table de vérité. */
 export function applyCounterspell(get: Get, set: SetFn, counter: Combatant): boolean {
-  const pc = get().pendingCast;
+  const { pendingCast: pc, battle, catalogue } = get();
   if (!pc?.result || pc.result.dispelled) return false;
-  const caster = inBattleId(get().battle, pc.casterId);
-  const spell = effectiveSpellOf(pc);
-  if (!caster || !spell || !isDispellableCast(pc, spell)) return false;
+  const caster = inBattleId(battle, pc.casterId);
+  const spell = effectiveSpellOf(pc, catalogue);
+  if (!caster || !spell || !isDispellableCast(pc, spell, catalogue)) return false;
   if (!effectivelyHostile(counter, caster) || counter.dispelledThisRound) return false;
   counter.dispelledThisRound = true; // l'essai est consommé même s'il échoue (LDB 46 l.156)
-  const out = resolveCounterspell(counter, castTestOf(pc.result), battleRng());
+  const out = resolveCounterspell(counter, castTestOf(pc.result, catalogue), battleRng(), {}, 0, catalogue);
   return applyCounterspellOutcome(get, set, counter, out);
 }
 
@@ -6775,10 +6776,11 @@ export function applyCounterspell(get: Get, set: SetFn, counter: Combatant): boo
  *  SOURCE UNIQUE du repli, partagée par « Laisser passer » (`jetAnnuler('contreSort')`) et par
  *  « Appliquer » sur fenêtre vierge (`jetValider('contreSort')`) : deux boutons, même état → même issue. */
 export function applyCounterspellFallback(get: Get, set: SetFn, pcs: PendingCounterspell): void {
+  const etat = get();
   const ia = bestCounterspeller(pcs.participants
     .filter((p) => !p.interactive)
-    .map((p) => actorIn(get(), p.id))
-    .filter((c): c is Combatant => !!c));
+    .map((p) => actorIn(etat, p.id))
+    .filter((c): c is Combatant => !!c), etat.catalogue);
   if (ia) applyCounterspell(get, set, ia);
 }
 
