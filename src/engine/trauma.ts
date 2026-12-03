@@ -35,7 +35,7 @@ import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import type { FlowTestNode } from './flowCore';
 import { poserEnjeu } from './enjeuDuTest';
 import type { StakeRef } from '../data';
-import { traitCapability, traitPassiveMods } from './traits/dispatch';
+import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { findById, findPsychologyById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -857,7 +857,7 @@ function isAmputationTrauma(t: Trauma, cat: Catalogue): boolean {
 /** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
  *  d'amputations sont ignorées (les États restent subis). Pur — lit le trait sur `c.traits`. */
 function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
-  return traitCapability(c.traits, 'painless', cat) && !isAmputationTrauma(t, cat);
+  return isPainless(c.traits, cat) && !isAmputationTrauma(t, cat);
 }
 
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée
