@@ -2160,13 +2160,13 @@ export function frenzyTarget(get: Get, c: Combatant): Combatant | null {
  *  immunisé à la Psychologie. « Sous l'emprise » : `sousPeur`. Pure. */
 function fearedSourceTowards(get: Get, battle: BattleState, active: Combatant, dest: Pt) {
   if (!active.pos || isPsychImmune(active)) return null;
-  const { scene, campaignNarratif } = get();
+  const { scene, campaignNarratif, catalogue: cat } = get();
   for (const p of active.psychState ?? []) {
     if (!sousPeur(p) || p.sourceId === undefined) continue;
-    const src = sourcePsyAuCombat(battle, p.sourceId);
+    const src = sourcePsyAuCombat(battle, p.sourceId, cat);
     const ancre = src.ancre;
     if (!ancre?.pos || isOutOfAction(ancre) || chebyshev(dest, ancre.pos) >= chebyshev(active.pos, ancre.pos)) continue;
-    if (src.genre === 'objet' && (!scene || !sourcesPsyEnVue(battle, scene, active, (c) => c.id === ancre.id, objetDuNarratif(campaignNarratif))
+    if (src.genre === 'objet' && (!scene || !sourcesPsyEnVue(battle, scene, active, (c) => c.id === ancre.id, objetDuNarratif(campaignNarratif, cat), cat)
       .some((enVue) => idDeSource(enVue) === src.id))) continue;
     return src;
   }
@@ -4799,7 +4799,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
 export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): SignalDeSuite {
   const assaillant = spawnEnemy({ statblock: op.assaillant.statblock }, get().forgerUnId('assaillant'), undefined);
   const sortieALEntree: Applique = [];
-  const enJeu = 'poste' in cible ? membreDuBord(cible.poste, get().forgerUnId('membre-du-bord')) : entreeEnRencontre(cible.heros, sortieALEntree);
+  const enJeu = 'poste' in cible ? membreDuBord(cible.poste, get().forgerUnId('membre-du-bord')) : entreeEnRencontre(cible.heros, sortieALEntree, get().catalogue);
   const hote = 'poste' in cible ? { membre: { combattant: enJeu, poste: cible.poste } } : { avant: cible.heros };
   set((s: Jeu) => ({
     ...('avant' in hote ? { party: s.party.map((h) => (h.id === enJeu.id ? enJeu : h)) } : {}),
@@ -4856,7 +4856,7 @@ export function fermerLaSerieSubie(get: Get, set: SetFn): void {
   const { avant, membre } = serie;
   ouvrirLaFinDeRencontre(get, set, avant ? [cible, serie.assaillant] : [serie.assaillant]);
   const sortieDuReport: Applique = [];
-  set((s: Jeu) => ({ ...(avant ? { party: s.party.map((h) => (h.id === serie.cibleId ? sortieDeRencontre(avant, h, sortieDuReport) : h)) } : {}), serieSubie: null }));
+  set((s: Jeu) => ({ ...(avant ? { party: s.party.map((h) => (h.id === serie.cibleId ? sortieDeRencontre(avant, h, sortieDuReport, get().catalogue) : h)) } : {}), serieSubie: null }));
   if (sortieDuReport.length) get().ecrireAuJournal(sortieDuReport);
   if (membre) rendreALEquipage(get, set, cible, membre.poste);
   else if (checkPartyWiped(get, set)) return;
@@ -8102,7 +8102,7 @@ export function releaseSeatsOfCombatants<S extends Scene | null>(
  *  copie de place fait seul foi : toute recherche d'un héros la rend et toute écriture la touche (`acteursEnJeu`),
  *  fenêtres de fin encore ouvertes comprises. #4860 */
 export function finalizeBattle(get: Get, set: SetFn): void {
-  const { battle, party, compagnies } = get();
+  const { battle, party, compagnies, catalogue: cat } = get();
   if (!battle) return;
   // Effets « fin de combat » authorés de chaque combattant survivant (inerte tant qu'aucune donnée ne
   // porte un effet `onCombatEnd`) → collectés dans le journal de fin de combat.
@@ -8117,7 +8117,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const sortieDuReport: Applique = [];
   const reporte = (h: Combatant): Combatant => {
     const c = inBattleId(battle, h.id);
-    return c ? sortieDeRencontre(h, c, sortieDuReport) : h;
+    return c ? sortieDeRencontre(h, c, sortieDuReport, cat) : h;
   };
   // Les PNJ de la scène qui tiennent encore sortent de même, sur leur fiche d'avant (`ficheDuPnjDeScene`) dont ils
   // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
@@ -8125,7 +8125,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const entIds = new Set(scene?.entities.map((e) => e.id));
   const fichesDesPnj = battle.combatants.flatMap((c) => {
     const avant = entIds.has(c.id) && !isOutOfAction(c) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id) : undefined;
-    return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport), kind: avant.kind, mountable: avant.mountable }] : [];
+    return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport, cat), kind: avant.kind, mountable: avant.mountable }] : [];
   });
   set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
   garderLesFichesDesPnj(get, set, fichesDesPnj);
@@ -9217,10 +9217,10 @@ export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur:
  *  résolus INLINE par le même Flow — patron EXACT de la Surprise (`resolveAmbush`). La conséquence PURE
  *  de l'échec (1 État Brisé) est une op `condition` portée par la branche `echec`. */
 export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, fromPos: Pt, toPos?: Pt): void {
-  const { battle, scene, campaignNarratif } = get();
+  const { battle, scene, campaignNarratif, catalogue: cat } = get();
   const arrivee = toPos ?? mover.pos;
   if (!battle || !arrivee) return;
-  const objets = new Set(etiquettesDesObjetsPortes(mover, objetDuNarratif(campaignNarratif)).map((s) => s.id));
+  const objets = new Set(etiquettesDesObjetsPortes(mover, objetDuNarratif(campaignNarratif, cat), cat).map((s) => s.id));
   const fumees = objets.size ? smokeOf(battle) : [];
   const dues: { c: Combatant; indice: number }[] = [];
   for (const c of battle.combatants) {
@@ -9372,7 +9372,8 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
   const battle = get().battle;
   const scene = get().scene;
   if (!battle || !scene || !c.pos || isPsychImmune(c, avantageDesEngages(battle, c))) return null;
-  const sources = sourcesPsyEnVue(battle, scene, c, (v) => !isOutOfAction(v), objetDuNarratif(get().campaignNarratif)); // LDB 85 l.264-266
+  const { campaignNarratif, catalogue: cat } = get();
+  const sources = sourcesPsyEnVue(battle, scene, c, (v) => !isOutOfAction(v, cat), objetDuNarratif(campaignNarratif, cat), cat); // LDB 85 l.264-266
   const neuves = sources.flatMap((source): SourceNeuve[] => {
     const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 13 l.25
     const id = idDeSource(source);
@@ -9387,10 +9388,10 @@ function dueDeSource(c: Combatant, n: SourceNeuve): PsychDue {
 
 /** Le nom de la source `id` d'une Peur portée : parmi les sources de la passe, sinon au roster (combattant hors de
  *  vue, `nomDe`). */
-function nomDeLaSource(l: { battle: BattleState; sources: readonly SourceEnVue[] }, id: string): PlayerText {
+function nomDeLaSource(l: { battle: BattleState; sources: readonly SourceEnVue[] }, id: string, cat: Catalogue): PlayerText {
   const s = l.sources.find((v) => idDeSource(v) === id);
   if (s) return libelleDeSource(s);
-  return sourcePsyAuCombat(l.battle, id).nom;
+  return sourcePsyAuCombat(l.battle, id, cat).nom;
 }
 
 /** Re-tests des afflictions ciblées actives de `c` dus au `moment` du Round `round`, tant qu'un membre de
@@ -9415,7 +9416,7 @@ export function collectRoundStartPsych(get: Get, c: Combatant, round: number): P
   return [
     ...l.neuves.filter((n) => n.kind === PSY.terreur || sansPeurVs(c, n.source)).map((n) => dueDeSource(c, n)),
     ...retestsCibles(c, l.sources, round, 'roundStart'),
-    ...targetedTriggers(c, l.sources).map((tt): PsychDue => ({ kind: tt.type, sourceId: tt.sourceId, sourceName: nomDeLaSource(l, tt.sourceId), indice: 0, prevDR: 0, cible: tt.cible, sansPeur: false })),
+    ...targetedTriggers(c, l.sources).map((tt): PsychDue => ({ kind: tt.type, sourceId: tt.sourceId, sourceName: nomDeLaSource(l, tt.sourceId, get().catalogue), indice: 0, prevDR: 0, cible: tt.cible, sansPeur: false })),
   ];
 }
 
@@ -9428,7 +9429,7 @@ export function collectRoundEndPsych(get: Get, c: Combatant, round: number): Psy
   return [
     ...l.neuves.filter((n) => n.kind === PSY.peur).map((n) => dueDeSource(c, n)),
     ...(c.psychState ?? []).filter((p) => sousPeur(p) && p.lastTestRound !== round).map((p): PsychDue => ({
-      kind: PSY.peur, sourceId: p.sourceId!, sourceName: nomDeLaSource(l, p.sourceId!), indice: indiceDePeur(p), prevDR: p.calmeDR ?? 0, sansPeur: false,
+      kind: PSY.peur, sourceId: p.sourceId!, sourceName: nomDeLaSource(l, p.sourceId!, get().catalogue), indice: indiceDePeur(p), prevDR: p.calmeDR ?? 0, sansPeur: false,
     })),
     ...retestsCibles(c, l.sources, round, 'roundEnd'),
   ];
