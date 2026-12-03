@@ -47,7 +47,8 @@ function recruesManquantes(p: ProfilDeCompagnie, vivants: readonly Combatant[]):
 /** L'engagement de la recrue `r` sous la graine `graine` : un brouillon de création de cette graine, son espèce (celle que
  *  la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
  *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
- *  de la recrue ; aucun si aucune espèce n'offre sa carrière. */
+ *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
+ *  règles maison changées depuis (`Partie.recomposer`). */
 function engagementDeLaRecrue(r: RecrueDuProfil, graine: number): HerosEngage | undefined {
   const vierge = newDraft(graine);
   const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge).map((e) => e.id), carriere: r.carriere });

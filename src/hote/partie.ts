@@ -130,17 +130,14 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
  *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
- *  et ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie. Son catalogue est la bibliothèque sous les règles
+ *  et ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie, branché par sa création :
+ *  un profil refusé ferme la partie. Son catalogue est la bibliothèque sous les règles
  *  des entrées et les modifications de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const catalogue = composerLeJeu({ regles: entrees.regles, modifications: jeu.composition.modifications });
-  for (const [id, profil] of Object.entries(profilsDeCompagnie)) {
-    const refus = refusDuProfil(profil, catalogue);
-    valider(refus === null, `profil de compagnie « ${id} » refusé : ${refus}`);
-  }
   const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
   const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie }, {
     graine: entrees.graine,
@@ -149,6 +146,12 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
     desFixes: entrees.desFixes,
     persisterLeHeros,
   });
+  for (const [id, profil] of Object.entries(profilsDeCompagnie)) {
+    const refus = refusDuProfil(profil, catalogue);
+    if (refus === null) continue;
+    partie.fermer();
+    throw new ErreurDeGeste('validation', `profil de compagnie « ${id} » refusé : ${refus}`);
+  }
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }
 

@@ -7,6 +7,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDuBudget, type BudgetDEngagement } from './creation/engagement';
+import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import type { IdDeProfil } from './designations';
 
 /** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
@@ -30,11 +31,16 @@ export interface ProfilDeCompagnie {
 /** Les profils de compagnie que le jeu déclare, par id. */
 export type ProfilsDeCompagnie = Readonly<Record<IdDeProfil, ProfilDeCompagnie>>;
 
-/** Ce qui refuse la recrue `r` sous `cat` : carrière, espèce ou plan inconnus, plan d'une autre carrière, budget refusé
+/** Ce qui refuse la recrue `r` sous `cat` : carrière, espèce ou plan inconnus, carrière qu'aucune espèce n'offre ou que
+ *  son espèce n'offre pas sous la procédure de création du catalogue branché
+ *  (`especesQuiOffrent`), plan d'une autre carrière, budget refusé
  *  (`refusDuBudget`) ; `null` si elle est admise. */
 function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
   if (!entreeDe('careers', r.carriere, cat)) return `carrière inconnue : ${r.carriere}`;
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return `espèce inconnue : ${r.espece}`;
+  const offrent = especesQuiOffrent(newDraft(0), r.carriere);
+  if (r.espece === undefined && offrent.length === 0) return `aucune espèce n'offre la carrière « ${r.carriere} »`;
+  if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return `l'espèce « ${r.espece} » n'offre pas la carrière « ${r.carriere} »`;
   if (r.plan !== undefined) {
     const plan = entreeDe('plansDeCarriere', r.plan, cat);
     if (!plan) return `plan de carrière inconnu : ${r.plan}`;

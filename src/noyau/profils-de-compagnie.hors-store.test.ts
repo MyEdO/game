@@ -16,7 +16,9 @@ import { formulaSchema } from '../data/schemas/grammaire/valeurs';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
+import type { RuleValue } from '../engine/policy';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
@@ -76,13 +78,30 @@ describe('la frontière du profil de compagnie', () => {
     expect([lu.success, JSON.stringify(lu.error?.issues).includes('le poste « bonus » exige une valeur entière entre 25 et 50 PX.')]).toEqual([false, true]);
   });
 
-  it('l’ouverture de la partie refuse le jeu qui déclare un profil refusé', () => {
-    const jeu: JeuOuvert = {
-      tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
-      profilsDeCompagnie: { errants: { ...PROFIL, periode: -60 } }, composition: { regles: {} },
-    };
-    expect(() => ouvrirAuGroupe({ graine: 1, regles: {}, cadence: 'manuel', desFixes: false }, jeu, () => {}))
-      .toThrow('profil de compagnie « errants » refusé : période non entière ou non positive : -60');
+  /** Le jeu qui déclare le seul profil `errants`. */
+  const jeuDeclarant = (errants: ProfilDeCompagnie): JeuOuvert => ({
+    tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
+    profilsDeCompagnie: { errants }, composition: { regles: {} },
+  });
+  const ouvrirLeJeu = (errants: ProfilDeCompagnie, regles: Record<string, RuleValue> = {}) => () =>
+    ouvrirAuGroupe({ graine: 1, regles, cadence: 'manuel', desFixes: false }, jeuDeclarant(errants), () => {});
+
+  it('l’ouverture de la partie refuse le jeu qui déclare un profil refusé, et ferme la partie', () => {
+    expect(ouvrirLeJeu({ ...PROFIL, periode: -60 })).toThrow('profil de compagnie « errants » refusé : période non entière ou non positive : -60');
+    expect(jeuBranche()).toBeNull();
+  });
+
+  it('l’ouverture juge l’offre sous les règles de la partie', () => {
+    const blaireau = avec({ carriere: 'chevaucheur-de-blaireau', espece: undefined, plan: undefined });
+    ouvrirLeJeu(blaireau, { 'creation-chevaucheur-de-blaireau': true })().partie.fermer();
+    expect(ouvrirLeJeu(blaireau)).toThrow('profil de compagnie « errants » refusé : aucune espèce n\'offre la carrière « chevaucheur-de-blaireau »');
+  });
+
+  it.each([
+    ['dont aucune espèce n’offre la carrière', avec({ carriere: 'officier', espece: undefined, plan: undefined }), 'aucune espèce n\'offre la carrière « officier »'],
+    ['dont l’espèce fixée n’offre pas la carrière', avec({ carriere: 'tueur', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « tueur »'],
+  ] as const)('l’ouverture de la partie refuse une recrue %s, sous la procédure de création de la partie', (_cas, profil, refus) => {
+    expect(ouvrirLeJeu(profil)).toThrow(`profil de compagnie « errants » refusé : ${refus}`);
   });
 });
 

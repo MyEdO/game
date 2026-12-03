@@ -7,12 +7,12 @@
  * Plans de carrière et profil DÉCLARÉS par la suite.
  */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { ECHOPPE, ouvrirLeBancDuPlan } from './delegationDuPlan.testkit';
-import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
+import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -22,10 +22,9 @@ const PERIODE = 60;
 const RECOMPENSE = 100;
 const PLAN_A = 'plan-pilote-a';
 const PLAN_B = 'plan-pilote-b';
-/** Une carrière qu'aucune espèce n'offre. */
-const ORPHELINE = 'carriere-sans-espece';
+/** Une carrière qu'une règle maison ouvre à la création. */
+const OUVERTE_PAR_SA_REGLE = 'chevaucheur-de-blaireau';
 const CATALOGUE = catalogueAvec({
-  'careers.json': [{ id: ORPHELINE, type: 'careers' as const, label: ORPHELINE, class: { id: 'citadins' as const }, source: { book: 'livre-de-base' as const, page: 1 } }],
   'plans-de-carriere.json': ([[PLAN_A, 'soldat'], [PLAN_B, 'chasseur']] as const).map(([id, carriere]) => ({
     id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id: carriere },
     talents: {}, competences: {}, caracteristiques: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
@@ -98,11 +97,18 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(lire()).toEqual([1, t0 + 2 * PERIODE]);
   });
 
-  it('une recrue que le recrutement refuse ne bloque pas la suivante', () => {
-    const { banc, g, membres } = ouvrir();
-    banc.setState({ profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{ ...recrue(ORPHELINE, PLAN_A), espece: undefined, plan: undefined }, recrue('chasseur', PLAN_B)] } } });
+  it('une recrue dont la carrière n’est plus offerte depuis l’ouverture ne bloque pas la suivante', () => {
+    const regle = { 'creation-chevaucheur-de-blaireau': true };
+    const profil: ProfilDeCompagnie = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
+    const g = banc.getState;
+    expect(refusDuProfil(profil, g().catalogue), 'admis à l’ouverture, sous sa règle').toBeNull();
+    g().creerLaCompagnie('Bande', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    banc.recomposer(catalogueDuBanc());
+    expect(refusDuProfil(profil, g().catalogue), 'la règle retirée en cours de partie').toBe(`aucune espèce n'offre la carrière « ${OUVERTE_PAR_SA_REGLE} »`);
     g().avancerLeTemps(PERIODE);
-    expect(fiches(membres())).toEqual([['chasseur', PLAN_B]]);
+    expect(fiches(effectifDeLaCompagnie(g(), id))).toEqual([['chasseur', undefined]]);
   });
 
   it('un membre mort se remplace par une recrue de sa carrière', () => {
