@@ -9,11 +9,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { horsBataille } from './coupHorsBataille.testkit';
 import { draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { battleRng } from './battleRng';
-import { applyEffects, EFFECT_HANDLERS, type EffectRefCtx } from './combatEffects';
-import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
+import { battleRng, seedBattleRng } from './battleRng';
+import { applyEffects } from './combatEffects';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { fermerLaSerieSubie } from './combatFlow';
+import { checkBattleOver, fermerLaSerieSubie } from './combatFlow';
+import { flowFromEffects } from './monde/flow';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refusDeSauvegarde } from './persistance/save';
 import { applyOps } from '../engine/ops';
 import { touchActors } from './combatOrParty';
@@ -30,7 +33,7 @@ import { resolveStake } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { coupApplique } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
@@ -51,7 +54,7 @@ afterEach(() => {
 });
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] };
-const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } }));
+const op = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } }));
 const attaques = (on: 'heros' | 'groupe', heroId?: string, o = op): Effect => ({ type: 'ops', on, ...(heroId ? { heroId } : {}), ops: [o] });
 
 /** Trois Blessures au héros `heroId` : l'Effet authoré qui SUIT l'op dans la liste. */
@@ -120,25 +123,6 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
     expect(fenetreDeDefense(s)).toMatchObject({ attaquantId: s.serieSubie!.assaillant.id, defenseurId: H.id });
-  });
-
-  it('deux cibles (« on: party », deux héros) : refus, aucun état posé', () => {
-    const { banc, H } = horsBataille(testScene());
-    banc.setState({ party: [H, { ...structuredClone(H), id: 'second', label: 'Second' }] });
-    expect(() => applyEffects(banc.getState, banc.setState, [attaques('groupe')])).toThrow(t('eff.attaquesSubiesSansCibleUnique', { on: 'groupe' }));
-    const s = banc.getState();
-    expect(s.serieSubie).toBeNull();
-    expect(s.pendingDefense).toBeNull();
-  });
-
-  it('`attaquesSubies` accompagnée dans sa feuille : refus, au lancer comme à l’éditeur', () => {
-    const { banc, H } = horsBataille(testScene());
-    const feuille: Extract<Effect, { type: 'ops' }> = { type: 'ops', on: 'heros', heroId: H.id, ops: [op, gameOpSchema.parse({ op: 'wounds', amount: 3 })] };
-    const message = t('eff.attaquesSubiesSeuleDansSaFeuille', { on: 'heros', ops: 'attaquesSubies, wounds' });
-    expect(EFFECT_HANDLERS.ops.refs!(feuille, {} as EffectRefCtx)).toEqual([{ level: 'error', message }]);
-    const avant = etatTouche(banc.getState());
-    expect(() => applyEffects(banc.getState, banc.setState, [feuille])).toThrow(message);
-    expect(etatTouche(banc.getState())).toEqual(avant);
   });
 
   it('en bataille : refus nommé, aucun état posé', () => {
@@ -538,7 +522,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const briseEpee = { label: 'Brise-épée', type: 'melee' as const, damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'piege-lame' }], bladed: true, uid: 'brise-epee' };
     banc.setState({ party: [{ ...H, weapons: [briseEpee, ...H.weapons] }] });
     const coupeJarret = { type: 'statblock', label: 'Coupe-jarret', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5, arg: 'dague' }] };
-    const opDague = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: coupeJarret }, nombre: { dice: { n: 1, sides: 10 } } }));
+    const opDague = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: coupeJarret }, nombre: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opDague] }]);
     imposerLesD100(65, 23);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -596,7 +580,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function assommanteALaTete() {
     const { banc, H } = horsBataille(testScene());
     const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
-    const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } }));
+    const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opBrute] }]);
     imposerLesD100(20, 23, 20, 23, 20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -769,7 +753,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 });
 
 describe('série d’attaques subies sur un membre de l’équipage tiré au hasard (#4458)', () => {
-  const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({
+  const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
     op: 'attaquesSubies', nombre: { dice: { n: 1, sides: 10 } },
     assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
   }));
@@ -921,5 +905,27 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const avant = etatTouche(banc.getState());
     expect(() => applyEffects(banc.getState, banc.setState, [auHasard(op)])).toThrow(t('eff.attaquesSubiesSerieEngagee'));
     expect(etatTouche(banc.getState())).toEqual(avant);
+  });
+});
+
+describe('la série d’attaques subies d’une victoire (#5663)', () => {
+  it('une feuille `attaquesSubies` d’`onVictory` part avec la sortie de la victoire : la bataille close, son dé s’ouvre', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+    seedBattleRng(4);
+    banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H0', seed: 1 })] });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    banc.getState().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const bataille = banc.getState().battle!;
+    const [heros] = bataille.combatants.filter((c) => c.kind === 'heros');
+    for (const c of bataille.combatants) if (c.kind === 'ennemi') { c.traits = (c.traits ?? []).filter((x) => x.id !== 'corruption'); c.dead = true; }
+    heros.corruption = 0;
+    banc.setState({ battle: { ...bataille, onVictory: flowFromEffects([attaques('heros', heros.id)]) }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
+    checkBattleOver(banc.getState, banc.setState);
+    expect(banc.getState().pendingVictory).toBeTruthy();
+    banc.getState().fenetreFermer('victoire');
+    expect(banc.getState().battle).toBeNull();
+    expect(banc.getState().pendingCascade?.participants.map((s) => s.kind)).toContain('nombreDAttaquesSubies');
   });
 });

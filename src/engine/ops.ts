@@ -163,7 +163,9 @@ export {
   D10_CHUTE,
   demandesDeDes,
   demandesDeDesDuMonde,
+  estNomDAttaquesSubies,
   estNomDOpDuMonde,
+  estNomDOpDuNavire,
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBourseDuGroupe,
@@ -175,10 +177,13 @@ export {
   estOpDuMonde,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
+  opsJoueesEnPlace,
   type DemandeDe,
   type OpDeDeplacement,
   type OpDeLaTenue,
   type OpDIntermede,
+  type NomDOpDuMonde,
+  type NomDOpDuNavire,
   type OpDuNavire,
 } from './faitsDOp';
 

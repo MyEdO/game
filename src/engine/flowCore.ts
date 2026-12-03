@@ -39,11 +39,7 @@ import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { groupMatch } from './groups';
-import {
-  estOpDAttaquesSubies,
-  estOpDuNavire,
-  opDemandeUnDe,
-} from './faitsDOp';
+import { opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
@@ -628,10 +624,10 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
  *  `test` contenant l'une d'elles vers l'exécuteur IMPUR plutôt que `runPureFlowLines` (qui les avalerait). */
 const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlade', 'delayed', 'zone']);
 
-/** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
- *  `noyau/navireOps.ts`, ou des ATTAQUES SUBIES (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. Une op
- *  du MONDE n'atteint aucun Flow routé ici : seule une famille au régime `opsDuMonde` l'admet. #5650 */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDAttaquesSubies(o);
+/** Op IMPURE : de `HOOK_BACKED_OPS`, que `applyOps` laisse inertes. Une op du MONDE, de NAVIRE ou des ATTAQUES SUBIES
+ *  n'atteint aucun Flow routé ici : seule une famille au régime qui l'admet la porte, celle de la feuille de scène
+ *  (`REGIMES_DE_SCENE`, `data/schemas/grammaire/mecanique.ts`). #5650 #5663 */
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */
@@ -650,14 +646,10 @@ export function flowHasImpureOp<E = EffectOp>(flow: Flow<E>): boolean {
  *  `grantFreeAttack`, légitime top-level (résolu par `resolveFreeAttacks`, cf. `flowHasFreeAttack`, ex.
  *  Frappe réactive), et `zone`, légitime top-level (`applyTriggeredEffects` route son Flow vers `runCombatFlow`).
  *  `interruptFocus`/`breakBlade`/`delayed` n'ont de hook que dans le do-loop de
- *  `runCombatFlow` AVEC son contexte de branche de Test résolue, les ops de navire n'en ont aucun ; placées
- *  ailleurs, `applyTriggeredEffects` (walker `runPureFlowLines`) les avale en silence (`applyOps` les laisse
- *  inertes). */
+ *  `runCombatFlow` AVEC son contexte de branche de Test résolue ; placées ailleurs, `applyTriggeredEffects`
+ *  (walker `runPureFlowLines`) les avale en silence (`applyOps` les laisse inertes). */
 const estOpImpureErrante = (o: GameOp): boolean => o.op !== 'grantFreeAttack' && o.op !== 'zone' && estOpImpure(o);
 
-/** Le Flow porte-t-il une op IMPURE errante (`estOpImpureErrante`) EN DEHORS d'une branche `reussite`/`echec` de `test` ?
- *  `inTestBranch` (interne, propagé par la récursion) reste vrai tant qu'on n'est pas ressorti d'un nœud
- *  `test` — vérité utilisée par la garde de bien-formation des données (`effects` déclenchés). */
 /**
  * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ? Calque exact de
  * `flowHasImpureOp` : la même question, posée d'un autre canal.
@@ -676,6 +668,9 @@ export function flowHasOpADe<E = EffectOp>(flow: Flow<E>): boolean {
   }
 }
 
+/** Le Flow porte-t-il une op IMPURE errante (`estOpImpureErrante`) EN DEHORS d'une branche `reussite`/`echec` de `test` ?
+ *  `inTestBranch` (interne, propagé par la récursion) reste vrai tant qu'on n'est pas ressorti d'un nœud
+ *  `test` — vérité utilisée par la garde de bien-formation des données (`effects` déclenchés). */
 export function flowHasImpureOpOutsideTest<E = EffectOp>(flow: Flow<E>, inTestBranch = false): boolean {
   switch (flow.kind) {
     case 'effet': {
