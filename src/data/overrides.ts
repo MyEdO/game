@@ -166,7 +166,8 @@ import { arcanePhenomenaData } from './arcanePhenomena';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { VDM_OVERCAST } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
-import { windsOfMagicTable } from '../engine/windsOfMagic';
+import ventsJson from './vents-tourbillonnants.json';
+import type * as vents from './schemas/defs/vents-tourbillonnants';
 import { NAVAL_PROGRESSION } from '../engine/shipNavigation';
 import { estObjet } from '../lib/objet.mjs';
 
@@ -316,9 +317,9 @@ const ARRAYS = {
   surincantation: VDM_OVERCAST,
   // #1467 L1b V-FLIP-TABLE : deux tableaux déjà EXPOSÉS au Codex (`artilleryMisfire`,
   // `ventsTourbillonnants`) qui n'étaient pas ÉDITABLES — même couture que leurs 13 frères, aucun
-  // régime à part. MÊME référence que le moteur (`engine/artilleryMisfire.ts`, `engine/windsOfMagic.ts`).
+  // régime à part. La collection des Vents est celle du document que la composition du jeu reçoit.
   artilleryMisfire: ARTILLERY_MISFIRE,
-  ventsTourbillonnants: windsOfMagicTable,
+  ventsTourbillonnants: rangeesDe<typeof vents>(ventsJson),
 } as const;
 
 export type DatasetKey = keyof typeof ARRAYS;

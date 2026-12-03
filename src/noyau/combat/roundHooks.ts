@@ -37,7 +37,7 @@ import { inBattleId } from '../monde/combatants';
 import { collectRoundEndTestSteps } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
-import { rule } from '../../engine/policy';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { avantageApresPerte } from '../../engine/advantage';
@@ -70,8 +70,9 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
  *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs. Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
 export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState, sink: CombatHookCtx['sink']): void {
+  const { catalogue } = get();
   for (const c of battle.combatants) {
-    if (isOutOfAction(c)) continue;
+    if (isOutOfAction(c, catalogue)) continue;
     emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink, triggerCtx: { rng: battleRng() } });
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
@@ -79,17 +80,17 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
 
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
  *  inactive (aucun tirage RNG consommé → franchissement de Round iso-comportement). */
-function fatigueThreshold(c: Combatant): number {
-  return bonus(effectiveChar(c, 'endurance'));
+function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
+  return bonus(effectiveChar(c, 'endurance', catalogue));
 }
 /** Conséquence d'un Test de Résistance « se-fatiguer » (LDB 16 l.97) — partagée par le hook (ENNEMIS)
  *  et l'applier (HÉROS). */
-function fatigueApply(c: Combatant, success: boolean, sl: number): EntreeDuJournal | null {
+function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Catalogue): EntreeDuJournal | null {
   if (success) {
     c.effortRounds = Math.max(0, (c.effortRounds ?? 0) - Math.max(0, sl));
     return null;
   }
-  addCondition(c, COND.extenue);
+  addCondition(c, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, catalogue);
   c.effortRounds = 0;
   return ligneDeTexte(t('turn.exhausted', { name: nomDe(c) }));
 }
@@ -130,7 +131,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
   // 3) Se-fatiguer (règle optionnelle) — l'incrément du compteur a déjà eu lieu dans le hook ; ici on
   //    n'émet l'étape que si le seuil est atteint (Test de Résistance différé).
-  if (rule('combat-se-fatiguer') && (c.effortRounds ?? 0) >= fatigueThreshold(c)) {
+  if (regle('combat-se-fatiguer', catalogue) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
       actor: c, ligne: { test: { skill: { id: 'resistance' } } }, difficulty: 'intermediaire',
@@ -186,7 +187,7 @@ export const TABLES = {
   appliers: {
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
-      const line = fatigueApply(hero, step.result.success, step.result.sl);
+      const line = fatigueApply(hero, step.result.success, step.result.sl, get().catalogue);
       set(touchActors(get()));
       return { applique: [line ?? ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))] };
     },
@@ -278,13 +279,15 @@ export const TABLES = {
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
-      run: ({ battle, sink }) => {
-        if (rule('vents-tourbillonnants') !== 'round') return;
-        const { roll, mod } = rollWindsOfMagic(battleRng());
+      run: ({ get, battle, sink }) => {
+        const { catalogue } = get();
+        if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
+        const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
         let revealed = false;
         for (const c of battle.combatants) {
-          if (c.kind !== 'heros' || isOutOfAction(c) || !hasSecondeVue(c)) continue;
-          const res = rollTest({ porteur: c.id, teste: PERCEPTION }, testValue(c, PERCEPTION), 'facile', battleRng());
+          if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
+          const cible = testValue(c, PERCEPTION, undefined, catalogue);
+          const res = rollTest({ porteur: c.id, teste: PERCEPTION }, cible, 'facile', battleRng(), 0, getTestPolicy(catalogue));
           if (res.success) { revealed = true; sink(ligneDeTexte(t('cs.windsOfMagicSeen', { name: nomDe(c) })), c); }
         }
         battle.windsOfMagic = { roll, mod, revealed };
@@ -300,11 +303,12 @@ export const TABLES = {
       id: 'outnumbered', // LDB 14 l.110
       phase: 'onRoundEnd',
       order: 55,
-      run: ({ battle, sink }) => {
-        if (groupAdvantage()) return; // AA 11 l.44
+      run: ({ get, battle, sink }) => {
+        const { catalogue } = get();
+        if (groupAdvantage(catalogue)) return; // AA 11 l.44
         for (const c of battle.combatants) {
-          if (isOutOfAction(c) || (c.advantage ?? 0) <= 0) continue;
-          const surnombre = surnombreSubi(battle.combatants, c);
+          if (isOutOfAction(c, catalogue) || (c.advantage ?? 0) <= 0) continue;
+          const surnombre = surnombreSubi(battle.combatants, c, catalogue);
           if (!surnombre) continue;
           c.advantage = avantageApresPerte(c.advantage, 1);
           sink(ligneDeTexte(t('turn.outnumbered', { name: nomDe(c), foes: surnombre.attaquants, allies: surnombre.defenseurs })), c);
@@ -373,8 +377,9 @@ export const TABLES = {
       id: 'clear-psych-of-dead', // afflictions causées par une créature hors d'action → fin (toutes causes) ; #3045
       phase: 'onRoundEnd',
       order: 79.3,
-      run: ({ battle }) => {
-        for (const c of battle.combatants) if (isOutOfAction(c)) clearPsychOf(battle.combatants, c.id);
+      run: ({ get, battle }) => {
+        const { catalogue } = get();
+        for (const c of battle.combatants) if (isOutOfAction(c, catalogue)) clearPsychOf(battle.combatants, c.id);
         refreshAllDefendedPsych(battle.combatants); // l’Amour suit le GROUPE aimé, pas un individu (LDB 21 l.75)
       },
     },
@@ -390,16 +395,18 @@ export const TABLES = {
       order: 80, // après tous les effets de Round RAW, avant la révélation héros
       enabledIf: 'combat-se-fatiguer',
       run: ({ get, battle, sink }) => {
+        const { catalogue } = get();
         for (const c of battle.combatants) {
-          if (isOutOfAction(c)) continue;
+          if (isOutOfAction(c, catalogue)) continue;
           // L'incrément du compteur d'effort est DÉTERMINISTE (RNG-free) : il a lieu pour TOUT le monde,
           // héros compris (le collecteur de cascade lit `effortRounds` ≥ seuil pour émettre l'étape).
           c.effortRounds = (c.effortRounds ?? 0) + 1;
-          if (c.effortRounds < fatigueThreshold(c)) continue;
+          if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur). Sinon (monstre/rapide/auto) : silence ici.
           if (surfaceOf(get, c.id)) continue;
-          const t = rollSansPilote(get, c, RESISTANCE, testValue(c, RESISTANCE), 'intermediaire', battleRng());
-          const line = fatigueApply(c, t.success, t.sl);
+          const cible = testValue(c, RESISTANCE, undefined, catalogue);
+          const t = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
+          const line = fatigueApply(c, t.success, t.sl, catalogue);
           if (line) sink(line, c);
         }
       },

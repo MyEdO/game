@@ -11,7 +11,7 @@ import { advanceTurn } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
@@ -59,7 +59,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   });
 
   it('option `scene` : tirage 1d10 SEEDÉ à l’ouverture — même seed → même force', () => {
-    setRule('vents-tourbillonnants', 'scene');
+    reglerLaPartie('vents-tourbillonnants', 'scene');
     setupCombat();
     seedBattleRng(99);
     banc.getState().lancerLeCombat('enc-mutants');
@@ -76,7 +76,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   });
 
   it('Seconde vue : au moins un tirage RÉVÈLE la force (probabiliste, Perception massive → quasi-certain)', () => {
-    setRule('vents-tourbillonnants', 'scene');
+    reglerLaPartie('vents-tourbillonnants', 'scene');
     let revealed = false;
     for (let seed = 1; seed <= 40 && !revealed; seed++) {
       banc.setState({ battle: null });
@@ -89,7 +89,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   });
 
   it('SANS le Talent Seconde vue : jamais révélé (aucun Test tenté)', () => {
-    setRule('vents-tourbillonnants', 'scene');
+    reglerLaPartie('vents-tourbillonnants', 'scene');
     const w = wizardWithSecondeVue();
     w.talents = w.talents.filter((t) => t.talentId !== 'seconde-vue');
     banc.setState({ party: [w] });
@@ -121,7 +121,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   }
 
   it("le mod reste appliqué au Test d'Incantation MÊME non révélé (on subit les Vents sans les avoir repérés)", () => {
-    setRule('vents-tourbillonnants', 'scene');
+    reglerLaPartie('vents-tourbillonnants', 'scene');
     expect(castTargetWith(-30)).toBe(castTargetWith(0) - 30);
   });
 
@@ -141,12 +141,12 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   }
 
   it("le mod s'applique aussi au Test de Focalisation (resolveFocus extraMod)", () => {
-    setRule('vents-tourbillonnants', 'scene');
+    reglerLaPartie('vents-tourbillonnants', 'scene');
     expect(focusTargetWith(30)).toBe(focusTargetWith(0)! + 30);
   });
 
   it('grain `round` : re-tirage à la frontière de Round (le grain `scene` NE re-tire PAS)', () => {
-    setRule('vents-tourbillonnants', 'round');
+    reglerLaPartie('vents-tourbillonnants', 'round');
     setupCombat();
     seedBattleRng(777);
     banc.getState().lancerLeCombat('enc-mutants');
@@ -160,7 +160,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   });
 
   it('grain `scene` (défaut du mode actif) : PAS de re-tirage à la frontière de Round', () => {
-    setRule('vents-tourbillonnants', 'scene');
+    reglerLaPartie('vents-tourbillonnants', 'scene');
     setupCombat();
     seedBattleRng(777);
     banc.getState().lancerLeCombat('enc-mutants');
