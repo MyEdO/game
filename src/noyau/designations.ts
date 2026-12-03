@@ -285,7 +285,10 @@ const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
 const lesEtablissements = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => p.services ?? []);
 const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s)) : []);
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
-const lesEntrainements = (s: JeuDesDesignations) => s.party.flatMap((h) => entrainementOptions(h, catalogueDu(s)));
+const lesEntrainements = (s: JeuDesDesignations) => {
+  const cat = catalogueDu(s);
+  return s.party.flatMap((h) => entrainementOptions(h, cat));
+};
 /** Les armes dont le lanceur du Sort en attente peut donner la forme (`conjureFormOptions`), LDB 47. */
 const formesConjurables = (s: JeuDesDesignations): string[] => {
   const lanceur = s.pendingCast ? actorIn(s, s.pendingCast.casterId) : undefined;
@@ -447,7 +450,14 @@ export const DESIGNATIONS = {
       return (id) => competence(id) ?? talent(id);
     },
   },
-  IdDEntrainement: { mot: 'id d’Entraînement', lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)), nom: (s) => (cle) => libelleDEntrainement(parseRefKey(cle), catalogueDu(s)) },
+  IdDEntrainement: {
+    mot: 'id d’Entraînement',
+    lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+    },
+  },
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },
   IdDEchoppeDuLieu: { mot: 'id d’échoppe du lieu', lire: (s) => sansDoublon(ids(echoppesDesCompagnies(s))), nom: (s) => parLabel(echoppesDesCompagnies(s)) },
   IdDHebergementDuLieu: { mot: 'id d’hébergement du lieu', lire: (s) => ids(hebergementsDuLieu(s)), nom: (s) => parLabel(hebergementsDuLieu(s)) },
