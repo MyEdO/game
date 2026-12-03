@@ -30,7 +30,7 @@ import type {
 import { refuserGesteDuSiege } from './refusVisible';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { currentTargetingMode } from './targetingModes';
+import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
@@ -828,10 +828,12 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
     }
   }),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
-  /** Téléportation (`combatFlow.ts:5381` : `action: 'teleportation'` + `reachable` = `flyReachable` depuis la case du lanceur,
-   *  qui contient donc SA case au coût 0, `path.ts:318`) : la sortie de l'interlude est un ARRIVAGE sur place — le même
-   *  clic que le clic-sol. */
-  resterSurPlace: horsDuTour(({ active }) => (active?.pos ? geste('cliquerLaCase', { ...active.pos }) : null)),
+  /** Téléportation (`crochetDeTeleportation` : `reachable` = `flyReachable` depuis la case du téléporté, qui contient donc
+   *  SA case au coût 0) : la sortie de l'interlude est un ARRIVAGE sur place — le même clic que le clic-sol. */
+  resterSurPlace: horsDuTour(({ etat }) => {
+    const depart = teleporteDe(etat)?.pos;
+    return depart ? geste('cliquerLaCase', { ...depart }) : null;
+  }),
 };
 
 /** Les entrées des offres, par `run` : celle de chaque verbe de la barre, et les autres. */

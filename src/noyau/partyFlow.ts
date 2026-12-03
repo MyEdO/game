@@ -261,7 +261,7 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
       possessions: s.possessions.map((p) => {
         if (p.uid !== carrierId) return p;
         const clone: Possession = structuredClone(p);
-        msg = applyEquip(clone, uid, porte, possessionLabel(clone), cat);
+        msg = applyEquip(clone, uid, porte, possessionLabel(clone, cat), cat);
         return clone;
       }),
     };
@@ -318,7 +318,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
       possessions: s.possessions.map((p) => {
         if (p.uid !== carrierId) return p;
         const clone: Possession = structuredClone(p);
-        const r = applyStow(clone.items, uid, containerUid, possessionLabel(clone), cat);
+        const r = applyStow(clone.items, uid, containerUid, possessionLabel(clone, cat), cat);
         msg = r.msg;
         return r.moved ? clone : p;
       }),
@@ -774,18 +774,18 @@ const LONGUEUR_DE_LA_DESTINEE = 300;
 const normaliserLeTexteDeLaDestinee = (texte: string): string => texte.trim().normalize('NFC');
 
 /** CRB 021 l.203 ; CRB 047 l.53 */
-function refusDuHerosDeLaDestinee(heros: Combatant | undefined): string | null {
-  return heros && !heros.dead && talentAcquisitions(heros, 'destinee-5e') > 0 ? null : t('pf.destinee.personnage');
+function refusDuHerosDeLaDestinee(heros: Combatant | undefined, cat: Catalogue): string | null {
+  return heros && !heros.dead && talentAcquisitions(heros, 'destinee-5e', undefined, cat) > 0 ? null : t('pf.destinee.personnage');
 }
 
-function refusDeProposerLaDestinee(s: Jeu, heroId: string, heros: Combatant | undefined): string | null {
-  return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros)
+function refusDeProposerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, heros: Combatant | undefined): string | null {
+  return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s))
     ?? (seatOwns(s, decidingSeat(s), heroId) ? null : t('pf.heroOfAnotherSeat'))
     ?? (heros?.destinee ? t(heros.destinee.nature === 'proposee' ? 'pf.destinee.proposee' : 'pf.destinee.figee') : null);
 }
 
-function refusDeFixerLaDestinee(s: Jeu, heros: Combatant | undefined): string | null {
-  return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros) ?? refusDeDecisionDeGroupe(s)
+function refusDeFixerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant | undefined): string | null {
+  return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s)) ?? refusDeDecisionDeGroupe(s)
     ?? (heros?.destinee?.nature === 'proposee' ? null : t('pf.destinee.attente'));
 }
 
@@ -795,9 +795,9 @@ export interface GestesDeLaDestinee {
 }
 
 /** CRB 021 l.203 */
-export function gestesDeLaDestinee(s: Jeu, heroId: string): GestesDeLaDestinee | null {
+export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): GestesDeLaDestinee | null {
   const heros = placeDuHeros(s, heroId)?.heros;
-  if (!heros || heros.dead || !talentAcquisitions(heros, 'destinee-5e')) return null;
+  if (!heros || heros.dead || !talentAcquisitions(heros, 'destinee-5e', undefined, catalogueDu(s))) return null;
   const prediction = heros.destinee;
   const decision = (texte: string, accord: boolean): GesteFermable => ({
     geste: { verbe: 'fixerLaDestinee', args: [heroId, texte, accord] },
@@ -1121,7 +1121,7 @@ export interface OptionsDeRecrutement { aGages?: true }
  *  qu'il rejoint ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
 function avanceDesGages(s: Pick<Jeu, 'compagnieDuGroupe'> & CatalogueDeLaPartie, heros: HerosEngage, entree: EntreeDuRecrute, options: OptionsDeRecrutement): { montant: Money; cotisation: { compagnie: IdDeCompagnie } } | undefined {
   if (!options.aGages) return undefined;
-  return { montant: gagesHebdo(carriereDeLEngagement(heros, s.catalogue)), cotisation: { compagnie: compagnieDeLEntree(s, entree) } };
+  return { montant: gagesHebdo(carriereDeLEngagement(heros, s.catalogue), s.catalogue), cotisation: { compagnie: compagnieDeLEntree(s, entree) } };
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */

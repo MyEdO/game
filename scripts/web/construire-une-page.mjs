@@ -2,8 +2,8 @@
 // pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
 // `./noyau.js`, la page `index.html`, sa feuille `jeu.css` (les `feuilles` recollées dans l'ordre de la cascade), le kit
-// commun (`hotes/kit` : `kit.css`, sa tête `jetons.css` et ses polices, sous `polices/`) et la page de recette
-// `recette.html`. Lu par l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
+// commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa tête `jetons.css`, et ses polices, sous
+// `polices/`) et la page de recette `recette.html`. Lu par l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
 // `construireLePaquetDuKit` construit le paquet du kit d'une page chargée par `<script>` hors module (`file://`), qui
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 import { build } from 'vite';
@@ -41,7 +41,8 @@ export async function construireUnePage({ racine, sortie, facade, entree, feuill
   writeFileSync(join(sortie, 'jeu.css'), feuilles.map((f) => readFileSync(join(racine, f), 'utf8')).join('\n'));
   const html = readFileSync(join(racine, 'index.html'), 'utf8');
   writeFileSync(join(sortie, 'index.html'), html);
-  for (const feuille of ['kit.css', 'jetons.css']) copyFileSync(join(KIT, feuille), join(sortie, feuille));
+  const kit = readFileSync(join(KIT, 'kit.css'), 'utf8');
+  for (const feuille of ['kit.css', ...[...kit.matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url)]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });
   // La page de recette : la page enveloppée comme l'hôte des artefacts l'enveloppe, jamais publiée.
   writeFileSync(join(sortie, 'recette.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`);
@@ -59,7 +60,8 @@ export async function construireLePaquetDuKit(entree, fichier) {
   try {
     await build({
       ...options(dirname(entree)),
-      build: { lib: { entry: entree, formats: ['iife'], name: 'Kit', fileName: () => 'kit.js' }, outDir: atelier, ...SORTIE },
+      // Le paquet ne garde de la façade du noyau que ce que son entrée réexporte (`ICON_DEFS`). #5236
+      build: { lib: { entry: entree, formats: ['iife'], name: 'Kit', fileName: () => 'kit.js' }, outDir: atelier, ...SORTIE, rollupOptions: { treeshake: { moduleSideEffects: false } } },
     });
     renameSync(join(atelier, 'kit.js'), fichier);
   } finally {

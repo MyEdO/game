@@ -4,9 +4,9 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
   CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
-  SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
+  shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type CritiqueDuCombattant, type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  type CritiqueDuCombattant, type CritiqueDuNavire, type FaitDEtat, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -41,6 +41,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'focalisation': return texteDeLaFocalisation(e);
     case 'fiasco': return texteDuTirage(e.tirage);
     case 'critique': return texteDuCritique(e.critique);
+    case 'critiqueDeNavire': return texteDuCritiqueDeNavire(e.critique);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -264,6 +265,12 @@ function texteDuCritique(c: CritiqueDuCombattant): string {
   return ponctuee(c.mortelle ? t('critique.mortelle', { phrase }) : phrase);
 }
 
+/** La ligne d'un Critique de coque : sa Localisation, sa rangée, l'Indice d'Éclats qui s'applique. MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
+  const phrase = t('shipCrit.line', { loc: shipLocationLabel(c.localisation), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
+  return ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase);
+}
+
 /** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
@@ -328,12 +335,12 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 }
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
- *  pour un dé, pour un tirage et pour une Blessure critique. */
+ *  pour un dé, pour un tirage, pour une Blessure critique et pour un Critique de coque. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': return 'neutre';
   }
 }
 

@@ -2214,6 +2214,20 @@
     }
   },
   {
+    "id": "vdm-projection-du-vortex",
+    "type": "stakes",
+    "label": "Projection du vortex",
+    "cascade": "combat",
+    "template": "Un d10 sur le Tableau de mouvements du Vortex : la direction où la cible est projetée.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 21,
+      "note": "VDM 02 l.84"
+    }
+  },
+  {
     "id": "interlude-evenement",
     "type": "stakes",
     "label": "Événement de la période",

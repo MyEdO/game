@@ -70,8 +70,8 @@ export const standingsPerdus = (c: Pick<Combatant, 'activeEffects'>): number => 
 /** `c` perd un Standing pour de bon dans son Échelon ; le perdre jusqu'à 0 le fait redescendre d'un Niveau de sa
  *  carrière, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
  *  CRB 048 l.19-25 */
-export function perdreUnStanding(c: Combatant, label: string): number | null {
-  if (statutTenu(c).standing - standingsPerdus(c) - 1 > 0) {
+export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = catalogueDuProcessus()): number | null {
+  if (statutTenu(c, cat).standing - standingsPerdus(c) - 1 > 0) {
     c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'permanent' }, statusMod: -1, source: { ...CHARGES_DU_POUVOIR } }];
     return null;
   }

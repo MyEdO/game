@@ -12,7 +12,8 @@ import {
   buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
   millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE,
 } from './seaVoyageFlow';
-import { noteDuCritiqueDeNavire, reparationDeVoile, rollShipCritical, type ShipCriticalResolved } from '../engine/shipCritical';
+import { noteDuCritiqueDeNavire, reparationDeVoile, rollShipCritical, shipCritEntryCodexCategory, type ShipCriticalResolved } from '../engine/shipCritical';
+import { jeuDesCritiquesMaritimes } from '../data/schemas/catalogue/shipCriticals';
 import { seedBattleRng, battleRng } from './battleRng';
 import { DIFFICULTY_MODIFIERS } from '../engine/types';
 import { effectiveChar } from '../engine/characteristics';
@@ -5301,8 +5302,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       set({ party: get().party.map((h) => ({ ...h, shipStation: 'greement' })) } as never);
       expect(get().travelPlan!.vehicle, 'prémisse : la coque du voyage').toBeDefined();
       const crit: ShipCriticalResolved = {
-        location: 'greement',
-        id: 'coup-au-greement-test',
+        critique: { localisation: 'greement', rangee: { category: shipCritEntryCodexCategory(jeuDesCritiquesMaritimes(get().catalogue), 'greement'), id: 'coup-au-greement-test' } },
         label: 'Coup au gréement',
         roll: null,
         ops: [],
@@ -5318,7 +5318,6 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
           },
         },
         note: 'Le gréement est endommagé.',
-        log: 'Le navire subit un Critique.',
       };
       applyVesselCritical(get, set, crit);
       const slot = get().pendingCascade!;

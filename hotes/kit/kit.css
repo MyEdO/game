@@ -1,7 +1,8 @@
-/* Le kit d'interface web commun (#5220) : sa tête (`jetons.css`, polices, jetons de teinte, matières), puis chaque
-   pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`, cotes et teintes dans
-   `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
+/* Le kit d'interface web commun (#5220) : sa tête (`jetons.css`, polices, jetons de teinte, matières), ses ronds
+   (`ronds.css`), puis chaque pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
+   cotes et teintes dans `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
 @import url(jetons.css);
+@import url(ronds.css);
 
 /* le cadre de chêne ferré, ses ferrures, ses clous */
 .cadre{position:absolute;border-radius:5px;padding:9px;box-shadow:0 14px 34px var(--ombre),0 2px 0 var(--reflet) inset,0 -2px 0 var(--ombre) inset,0 0 0 1px var(--contour)}
@@ -265,13 +266,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .medaillon.moyen{width:40px;height:40px;padding:3px}
 .medaillon.petit{width:30px;height:30px;padding:3px}
 
-/* le disque numéroté ; les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
-.disque{flex:none;border-radius:50%;box-shadow:0 2px 5px var(--ombre-forte)}
-.disque>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte);font-family:"Grenze Gotisch";font-weight:600;color:var(--ivoire)}
-.disque.vide>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%);color:var(--eteint)}
-.disque.grand{width:42px;height:42px;padding:3px;font-size:20px}
-.disque.moyen{width:32px;height:32px;padding:3px;font-size:16px}
-.disque.petit{width:28px;height:28px;padding:2px;font-size:16px}
+/* les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
 .en-reserve{display:flex;gap:10px;align-items:center}
 .en-reserve .res{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;width:50px}
 .en-reserve.grand .res{width:66px}

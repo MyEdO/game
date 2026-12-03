@@ -246,6 +246,8 @@ export const fr = {
   'reglage.defense.riposte': 'Riposte',
   'reglage.incantation.effetCritique': 'Incantation Critique',
   'reglage.incantation.choixDeCibles': 'Cibles du sort',
+  'reglage.incantation.effetAuChoix': 'Effet du sort',
+  'reglage.incantation.directionDePoussee': 'Direction de la poussée',
   'reglage.incantation.formeConjuree': 'Forme conjurée',
   'reglage.incantation.discret': 'Incantation discrète',
   'reglage.incantation.jetsDeTable': 'Jets de table choisis',
@@ -1648,6 +1650,8 @@ export const fr = {
   'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.zone.deDuree': 'Durée de la zone',
+  'op.reconstitution.deDelai': 'Délai de la reconstitution',
+  'op.reconstitution.deNombre': 'Nombre de créatures reconstituées',
   'op.gainDAvantage': '{name} gagne {n} Avantage{s}.',
   'op.chanceInterdite': '{name} ne peut dépenser aucun Point de Chance aux Tests de {what} ({src}).',
   'op.maladresseIgnoree': '{name} ignorera sa prochaine Maladresse ou Incantation imparfaite mineure ({src}).',
@@ -2214,7 +2218,17 @@ export const fr = {
   'incantation.refus.sansDegats': 'Ce Sort n’inflige pas de Dégâts : aucune Blessure Critique.',
   'incantation.choixDeCibles.allies': 'Alliés',
   'incantation.choixDeCibles.ennemis': 'Ennemis',
+  'incantation.direction.loin': 'À l’opposé du lanceur',
+  'incantation.direction.N': 'Nord',
+  'incantation.direction.NE': 'Nord-Est',
+  'incantation.direction.E': 'Est',
+  'incantation.direction.SE': 'Sud-Est',
+  'incantation.direction.S': 'Sud',
+  'incantation.direction.SO': 'Sud-Ouest',
+  'incantation.direction.O': 'Ouest',
+  'incantation.direction.NO': 'Nord-Ouest',
   'incantation.refus.choixDeCibles': 'Ce choix de cibles n’est pas offert.',
+  'incantation.refus.capDePoussee': 'Ce cap de poussée n’est pas offert.',
   'incantation.refus.formeNonOfferte': 'Le lanceur ne connaît pas cette forme d’arme.',
   'incantation.refus.axeFerme': 'Ce Sort ne s’étend pas sur cet axe.',
   'incantation.refus.budgetEpuise': 'Plus aucun DR excédentaire à allouer.',
@@ -2360,6 +2374,7 @@ export const fr = {
   'cf.percuteNavire': '{name} percute {cible} !',
   'cf.percuteNavireDePleinFouet': '{name} percute {cible} de plein fouet !',
   'cf.percuteUnObstacle': '{name} percute un obstacle.',
+  'cf.percuteUnOccupant': '{name} percute un autre personnage.',
   'cf.souffleRecit': '{name} crache un Souffle qui n’inflige aucun Dégât.',
   'cf.teleportationAuChoix': "{name} peut se téléporter ({m} m) — choisir la case d'arrivée.",
   'cf.teleportationLibre': '{name} se téléporte ({m} m) — repositionnement libre hors combat.',
@@ -4033,13 +4048,11 @@ export const fr = {
   'shipLoc.gouvernail': 'gouvernail',
   'shipLoc.superstructure': 'superstructure',
 
-  // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). Les deux
-  // premières lignes rendaient l'ID de Localisation à l'écran (« Critique navire (greement) ») :
-  // elles passent par `shipLocationLabel`.
-  'shipCrit.noTable': 'Aucune table de Critique pour la Localisation « {loc} ».',
-  'shipCrit.line': 'Critique navire ({loc}) : {label}{eclats}{extra}.',
-  'shipCrit.fragShrapnel': ' — Éclats {n}',
-  'shipCrit.fragExtraHull': ' — {n} Critique(s) de Coque',
+  // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). La ligne d'un
+  // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa Localisation
+  // par `shipLocationLabel`.
+  'shipCrit.line': 'Critique navire ({loc}) : {label}',
+  'shipCrit.eclats': '{phrase} — Éclats {n}',
   'shipCrit.crewNoneExposed': "Coup à l'Équipage, aucun marin exposé : le coup porte sur {loc}.",
   'shipCrit.stationFermee': "Coup à l'Équipage sur {loc}, que ce bateau n'a pas : personne n'est touché.",
   'shipCrit.crewExpose': 'Équipage touché : {name} encaisse le coup.',
@@ -4059,7 +4072,6 @@ export const fr = {
   'cascade.attend.choix': 'un choix',
   'cascade.attend.affichage': 'd’être validée',
   'shipCrit.shrapnelHits': 'Éclats {indice} : {n} marin(s) touché(s).',
-  'shipCrit.extraHull': '{n} Critique(s) de Coque supplémentaire(s).',
 
   // ── #1318 V8c₄ — PORTÉE / CIBLE / DURÉE d'un sort (`engine/spellRangeFormat.ts`, `spellFmt.*`,
   // LDB 47). Ce module EST la source unique de cette prose (`spells.json` ne la stocke pas) : elle
@@ -5257,8 +5269,15 @@ export const fr = {
   'codex.op.attaqueGratuite': 'peut porter une attaque gratuite',
   'codex.op.focalisationInterrompue': 'voit sa Focalisation interrompue',
   'codex.op.lameBrisee': "voit l'arme adverse arrachée",
-  'codex.op.poussee': 'est repoussé {distance} m',
-  'codex.op.teleportation': "se téléporte jusqu'à {n} m",
+  'codex.op.poussee': 'est repoussé {distance} m{parDR}{direction}{collision}',
+  'codex.op.poussee.auChoix': ', dans la direction que choisit le lanceur',
+  'codex.op.poussee.direction': ', direction {direction}',
+  'codex.op.poussee.obstacle': ' ; un obstacle l’arrête et lui inflige {degats} Dégâts',
+  'codex.op.poussee.obstacle.distance': ' ; un obstacle l’arrête et lui inflige autant de Dégâts que de mètres parcourus',
+  'codex.op.poussee.collision': ' ; un obstacle ou un personnage l’arrête et lui inflige {degats} Dégâts',
+  'codex.op.poussee.collision.distance': ' ; un obstacle ou un personnage l’arrête et lui inflige autant de Dégâts que de mètres parcourus',
+  'codex.op.distanceParDR': ' (+{m} m par {pas})',
+  'codex.op.teleportation': "se téléporte jusqu'à {n} m{parDR}",
   'codex.op.chaine': 'rebondit sur {n} ennemi(s) à {m} m',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
   'codex.op.changerDeTenant': '{lieu} passe aux mains de {tenant}',

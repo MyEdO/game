@@ -27,7 +27,7 @@ describe('dés authorés des tables — câblage aux lecteurs', () => {
   });
   it('le critique fluvial certain ne consomme aucun tirage', () => {
     const int = vi.fn(() => 3);
-    expect(rollShipCritical('avirons', { int }, undefined, RIVER_CRIT_SET).id).toBe('rames-fluvial');
+    expect(rollShipCritical('avirons', { int }, undefined, RIVER_CRIT_SET).critique.rangee.id).toBe('rames-fluvial');
     expect(int).not.toHaveBeenCalled();
   });
 });

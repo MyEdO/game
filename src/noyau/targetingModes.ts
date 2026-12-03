@@ -86,6 +86,7 @@ import {
   emettreLApproche,
   journaliserLEscalade,
   frappePiloteeEnAttente,
+  teleportationEnTete,
   type AttackPreview,
   type AttackPlan,
 } from './combatFlow';
@@ -209,7 +210,7 @@ export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardC
 const HARMFUL_TARGET_OPS = new Set<string>([
   'condition', 'wounds', 'corruption', 'lifeSteal', 'suffocate', 'senseLoss', 'loseTurn',
   'breakBlade', 'damageArmour', 'damageWornGear', 'armourPierce', 'reduceToZero', 'castPenalty', 'suppressTalents',
-  'deityBan', 'prayerForAction',
+  'deityBan', 'prayerForAction', 'push',
 ]);
 /** Ops « cible » BÉNÉFIQUES-SANS-AMBIGUÏTÉ → buff sur allié/soi. Liste tenue EXHAUSTIVE au même titre
  *  que HARMFUL_TARGET_OPS (recensement du catalogue `GameOp`, engine/ops.ts) POUR LES OPS DONT LE SIGNE
@@ -232,15 +233,14 @@ const HELPFUL_TARGET_OPS = new Set<string>([
 export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
 
 /** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel sur les 243 sorts) :
- *  Projectile / Test opposé / Souffle / Poussée, ou un op « cible » NOCIF → 'ennemi' (ciblable sur
+ *  Projectile / Test opposé / Souffle / Attaques en chaîne, ou un op « cible » NOCIF → 'ennemi' (ciblable sur
  *  l'ennemi, réticule + interdit hors portée comme le tir) ; un op « cible » BÉNÉFIQUE seul → 'allie' ; sinon
  *  (narratif, mixte, sans op de cible) → 'tout' (réticule permissif des deux côtés). La SOURCE est
  *  l'effet canon du sort (spells.json), pas une heuristique de mots-clés sur la description. */
 export function spellAffinity(spell: NonNullable<ReturnType<typeof findSpellById>>): SpellAffinity {
   if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
-  // Poussée/Attaques en chaîne portent leur effet positionnel en op `on:'caster'` (push/chain) — invisible
-  // au scan 'target' mais OFFENSIF (repousse/rebondit sur l'ennemi) → ciblage ennemi. teleport reste neutre ('tout').
-  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'push' || o.op === 'chain')) return 'ennemi';
+  // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
+  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const ops = spellOps(spell.effects, 'target').map((o) => o.op);
   if (ops.some((o) => HARMFUL_TARGET_OPS.has(o))) return 'ennemi';
   if (ops.some((o) => HELPFUL_TARGET_OPS.has(o))) return 'allie';
@@ -739,22 +739,28 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 // Commit CASE (clic-sol)
 // ───────────────────────────────────────────────────────────────────────────
 
-/** TÉLÉPORTATION (Jalon 2.6 — sort « Téléportation », LDB 47) : le lanceur choisit sa case d'arrivée
- *  parmi les cases en surbrillance (survol des obstacles). */
-function teleportCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
-  const battle = get().battle;
-  if (!battle) return;
+/** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`). */
+export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleportes?.[0]?.id);
+
+/** TÉLÉPORTATION (op `teleport`, LDB 47 l.517-519) : le combattant téléporté arrive sur l'une des cases en
+ *  surbrillance (survol des obstacles). */
+function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): void {
+  const { battle, scene } = get();
+  const teleporte = teleporteDe(get());
+  if (!battle || !scene || !teleporte?.pos) return;
   const k = tileKey(pt.x, pt.y, pt.z);
   if (!battle.reachable.has(k)) return;
-  const from = { ...active.pos! };
-  const mount = mountOf(battle, active);
-  placeCombatant(active, get().scene, pt);
-  if (mount) placeCombatant(mount, get().scene, pt); // couple cavalier↔monture solidaire (comme le déplacement)
-  displaceSmaller(get, mount ?? active); // un grand qui se téléporte dégage aussi les plus petits sous son empreinte (LDB 85 l.373-374)
-  get().orienterSelonLeChemin(active.id, [from, pt]);
-  bus.emit(EVT.ANIM_MOVE, { id: active.id, path: [{ ...pt }] });
+  const from = { ...teleporte.pos };
+  const mount = mountOf(battle, teleporte);
+  placeCombatant(teleporte, scene, pt);
+  if (mount) placeCombatant(mount, scene, pt); // couple cavalier↔monture solidaire (comme le déplacement)
+  displaceSmaller(get, mount ?? teleporte); // LDB 85 l.373-374
+  get().orienterSelonLeChemin(teleporte.id, [from, pt]);
+  bus.emit(EVT.ANIM_MOVE, { id: teleporte.id, path: [{ ...pt }] });
   if (mount) bus.emit(EVT.ANIM_MOVE, { id: mount.id, path: [{ ...pt }] });
-  set({ battle: { ...battle, action: null, reachable: new Map(), preview: null, log: [...battle.log, ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(active) })), active.id)] } });
+  const ligne = ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(teleporte) })), teleporte.id);
+  const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) });
+  set({ battle: { ...battle, ...suite, preview: null, log: [...battle.log, ligne] } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -854,7 +860,10 @@ const TELEPORT_MODE = {
   id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
   tileValidAt: (get, _active, pt) => !!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z)),
   commitTile: teleportCommitTile,
-  tilePreview: (_get, active, pt) => (active.pos ? { target: pt, path: [active.pos, pt], label: 'Téléporter' } : null),
+  tilePreview: (get, _active, pt) => {
+    const depart = teleporteDe(get())?.pos;
+    return depart ? { target: pt, path: [depart, pt], label: 'Téléporter' } : null;
+  },
 } satisfies TileTargetingMode;
 /** POUSSÉE d'un engin de siège (ADE II 8 l.258, Lot 2 #156) : case-cible parmi `battle.reachable`
  *  (posé par `pousserLEngin`), MÊME gabarit que TELEPORT_MODE. */

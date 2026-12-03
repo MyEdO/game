@@ -285,4 +285,29 @@ export const icons: IconFamily = [
     // Étoile pleine à cinq branches.
     svg: `<path ${F} d="M12 2.6 L14.5 8.6 L21 9.2 L16 13.4 L17.6 19.8 L12 16.3 L6.3 19.9 L8 13.4 L3 9.1 L9.6 8.7 Z"/>`,
   },
+  {
+    id: 'interface/pause',
+    label: 'Pause',
+    svg: `<g ${K}><path d="M9 6v12M15 6v12"/></g>`,
+  },
+  {
+    id: 'interface/sortir',
+    label: 'Sortir',
+    svg: `<g ${K}><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></g>`,
+  },
+  {
+    id: 'interface/retirer',
+    label: 'Retirer',
+    svg: `<g ${K}><path d="M6 12h12"/></g>`,
+  },
+  {
+    id: 'interface/jouer',
+    label: 'Jouer',
+    svg: `<g ${K}><path d="M8 5l11 7-11 7z"/></g>`,
+  },
+  {
+    id: 'interface/refaire',
+    label: 'Refaire',
+    svg: `<g ${K}><path d="M15 6.500L19.500 11 15 15.500M19.500 11H10a4.500 4.500 0 0 0 0 9h4"/></g>`,
+  },
 ];
