@@ -47,9 +47,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     poserLePas(racine, epee);
     const el = pion();
     const svg = el.querySelector('svg.figurine')!;
-    const jauge = document.createElement('span');
-    jauge.className = 'pv-fig';
-    el.append(jauge);
+    const jauge = el.querySelector('.pv-fig');
 
     poserLePas(racine, arc);
     const nouveauSvg = pion().querySelector('svg.figurine')!;

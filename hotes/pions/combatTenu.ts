@@ -76,8 +76,7 @@ export function ouvrirLeCombatTenu(ecran: HTMLElement, o: PartieDeLHote, recus: 
     }
     for (const el of conteneur.querySelectorAll<HTMLElement>('.pion')) {
       const jeu = clicDuCombattant(designation, el.dataset.id!);
-      el.classList.toggle('visable', el.dataset.id! in cibles);
-      el.classList.toggle('actif', el.dataset.id === pas[pas.length - 1]?.actif);
+      el.classList.toggle('cible', el.dataset.id! in cibles);
       if (jeu) el.dataset.jeu = JSON.stringify(jeu);
       else delete el.dataset.jeu;
     }

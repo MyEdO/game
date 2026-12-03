@@ -35,8 +35,9 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
 }
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`), habillé de `habillage` : son plateau, redessiné si
- *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-case` : `x,y`, `data-px`/`data-py` : son centre au
- *  sol), créé à sa première pose, retiré quand le pas ne le montre plus ; rend le plateau posé. */
+ *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
+ *  première pose, retiré quand le pas ne le montre plus, avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  d'actif ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habillage): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
@@ -60,7 +61,6 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     poserLaFigurine(el, c);
     const [x, y] = c.pos!;
     const place = placeDuPion(plateau, x, y, c.empreinte);
-    el.dataset.case = `${x},${y}`;
     el.dataset.px = String(place.px);
     el.dataset.py = String(place.py);
     el.style.left = `${place.gauche}px`;
@@ -69,6 +69,11 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     el.style.setProperty('--s', String(place.echelle));
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('sorti', c.sorti);
+    el.classList.toggle('actif', c.id === pas.actif);
+    el.dataset.bulle = c.nom;
+    el.style.setProperty('--haut', `${(c.forme?.corps ? 46 : 74) * (c.forme?.echelle ?? 1) + 14}px`);
+    if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
+    el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }
   return plateau;
 }
@@ -255,22 +260,12 @@ function jouerLeCoup(c: Coup, vitesse: number, nomDeSort: RejeuDuProjet['nomDeSo
   }, impact);
 }
 
-/** Pose un pas du rejeu ouvert, chaque pion avec sa jauge de Blessures et sa marque d'actif ; `anime` faux le pose sans
- *  jouer ses coups (« Passer »). */
+/** Pose un pas du rejeu ouvert (`poserLePas`) ; `anime` faux le pose sans jouer ses coups (« Passer »). */
 function poserLePasDuRejeu(p: Pas, anime = true) {
   const r = rejeu!;
   const pions = pionsDuPlateau(p);
   const vitesse = r.vitesse;
   plateau = poserLePas($('.plateau'), p, r.habillage);
-  for (const q of pions) {
-    const el = figureDe(q.id)!;
-    el.dataset.bulle = q.label;
-    const haut = (q.forme?.corps ? 46 : 74) * (q.forme?.echelle ?? 1) + 14;
-    el.style.setProperty('--haut', `${haut}px`);
-    if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
-    el.classList.toggle('actif', q.id === p.actif);
-    (el.querySelector('.pv-fig i') as HTMLElement).style.width = `${(100 * q.pv) / Math.max(1, q.max)}%`;
-  }
   if (anime) {
     p.coups.forEach((c, k) => setTimeout(() => jouerLeCoup(c, vitesse, r.nomDeSort), (k * 720) / vitesse));
     const apres = (p.coups.length * 720 + 200) / vitesse;

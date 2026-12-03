@@ -35,13 +35,11 @@
 .pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #b9412c; transition: width .3s; }
 .pion.gisant .corps { transform: translate(-28px, -6px) rotate(84deg); }
 .pion.camp-ennemi.gisant .corps { transform: translate(28px, -6px) rotate(-84deg); }
-.pion.gisant .pv-fig { opacity: 0; }
+.pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }
 .combat-tenu .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-tenu .pion[data-jeu] { cursor: pointer; }
-.combat-tenu .pion.visable .halo { fill: rgba(224,85,58,.6); }
-.pion.sorti .pv-fig { opacity: 0; }
 .pion.fente .figurine { animation: fente var(--duree, 560ms) ease-in-out; }
 @keyframes fente { 40% { transform: translate(var(--fx), var(--fy)) scale(1.05); } 100% { transform: none; } }
 .pion.tire .figurine { animation: recul .3s ease-out; }

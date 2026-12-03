@@ -14,6 +14,12 @@ const distance = (a: string, b: string) => {
   return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 };
 
+/** La case `x,y` d'un pion désigné : celle que porte son clic (`data-jeu`, `clicDuCombattant`). */
+const caseDu = (pion: HTMLElement) => {
+  const { x, y } = (JSON.parse(pion.dataset.jeu!) as { args: [{ x: number; y: number }] }).args[0];
+  return `${x},${y}`;
+};
+
 /** Les clics de l'automate, par genre. */
 export type ClicsParGenre = Record<'fenetre' | 'cible' | 'case' | 'offre' | 'fin', number>;
 
@@ -23,7 +29,7 @@ interface Memoire { cle: string; etape: number; vers: string | null; essais: num
 
 /**
  * Le prochain élément que le joueur presse parmi ceux que l'écran montre : le geste mis en avant d'une fenêtre (jets
- * compris), sinon son premier geste ; à son tour, une cible désignée (`visable`), l'attaque armée puis désarmée, une
+ * compris), sinon son premier geste ; à son tour, une cible désignée (`cible`), l'attaque armée puis désarmée, une
  * case atteignable qui rapproche l'actif de l'ennemi le plus proche, l'attaque encore, puis la fin du tour. `null` :
  * rien à presser.
  */
@@ -36,7 +42,7 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   if (!fin || !actif) return null;
   const cle = `${racine.querySelector('[data-zone="combat.tour"]')?.textContent}/${actif.dataset.id}`;
   if (m.cle !== cle) Object.assign(m, { cle, etape: 0, vers: null, essais: 0 });
-  const cible = jouables('.pion.visable:not(.camp-heros)[data-jeu]')[0];
+  const cible = jouables('.pion.cible:not(.camp-heros)[data-jeu]')[0];
   if (cible && m.essais < 4) return (m.essais++, m.compte.cible++, cible);
   const attaque = jouables('[data-zone="combat.offres"] [data-id="attaque"]')[0];
   for (;;) {
@@ -48,12 +54,12 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
         if (attaque?.getAttribute('aria-pressed') === 'true') return (m.compte.offre++, attaque);
         break;
       case 2: {
-        const ennemis = [...racine.querySelectorAll<HTMLElement>('.pion:not(.camp-heros):not(.gisant)')].map((p) => p.dataset.case!);
+        const ennemis = [...racine.querySelectorAll<HTMLElement>('.pion:not(.camp-heros):not(.gisant)[data-jeu]')].map(caseDu);
         const proche = (c: string) => Math.min(...ennemis.map((e) => distance(c, e)));
         const vers = m.vers ?? jouables('.case.jouable[data-jeu]').map((c) => c.getAttribute('data-cle')!)
-          .filter((c) => proche(c) < proche(actif.dataset.case!)).sort((a, b) => proche(a) - proche(b))[0] ?? null;
+          .filter((c) => proche(c) < proche(caseDu(actif))).sort((a, b) => proche(a) - proche(b))[0] ?? null;
         const la = vers && racine.querySelector(`.case.jouable[data-cle="${vers}"]`);
-        if (la && actif.dataset.case !== vers && m.essais < 3) return (m.etape--, m.vers = vers, m.essais++, m.compte.case++, la);
+        if (la && caseDu(actif) !== vers && m.essais < 3) return (m.etape--, m.vers = vers, m.essais++, m.compte.case++, la);
         m.essais = 0;
         break;
       }

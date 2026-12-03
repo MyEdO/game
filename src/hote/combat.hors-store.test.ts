@@ -88,9 +88,9 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
 const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } };
 const CATALOGUE = catalogueDeLaPartie([]);
 
-/** La partie de « La salle et le réduit » à la graine 1, en cadence `manuel`, telle que la tient un hôte sans stockage. */
-function salleEtReduitEnManuel(): PartieDeLHote & { lancement: ResultatDeLAppel } {
-  const ouverte = ouvrirLaPartie(CATALOGUE, JEU_A_DEUX, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine: 1, cadence: 'manuel' }), () => {});
+/** La partie de « La salle et le réduit » à la `graine`, en `cadence`, telle que la tient un hôte sans stockage. */
+function salleEtReduit(graine: number, cadence: 'auto' | 'manuel'): PartieDeLHote & { lancement: ResultatDeLAppel } {
+  const ouverte = ouvrirLaPartie(CATALOGUE, JEU_A_DEUX, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine, cadence }), () => {});
   return { ...ouverte, lignes: 0, jour: null };
 }
 
@@ -106,7 +106,7 @@ function jeuPresse(o: PartieDeLHote): Bouton['jeu'] | null {
 
 describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () => {
   it('le relevé des pas (`releveDesPas`) nourri des résultats de `jouerLeJeu` relève les pas de chaque geste', () => {
-    const o = salleEtReduitEnManuel();
+    const o = salleEtReduit(1, 'manuel');
     try {
       const { relever, pas } = releveDesPas(o);
       jouerLeResultat(o, o.lancement, null).resultats.forEach(relever);
@@ -125,7 +125,7 @@ describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () 
   });
 
   it('basculer de manuel à auto au tour d’un héros (`jouerUnReglage`) : la reprise rendue, remise à l’hôte, mène la rencontre à son issue', () => {
-    const o = salleEtReduitEnManuel();
+    const o = salleEtReduit(1, 'manuel');
     const cadence = preferenceDef('combat-cadence')!.get();
     try {
       jouerLeResultat(o, o.lancement, null);
@@ -142,5 +142,33 @@ describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () 
       reglerUnePreference(null, 'combat-cadence', cadence);
       o.partie.fermer();
     }
+  });
+});
+
+describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, à graine fixe (#5209)', () => {
+  /** L'issue, le nombre de pas et la suite des vidages de l'horloge (`surVidage`) du combat à la `graine` en `cadence`. */
+  const jouer = (graine: number, cadence: 'auto' | 'manuel') => {
+    const o = salleEtReduit(graine, cadence);
+    const vidages: number[] = [];
+    try {
+      const { issue, pas } = jouerLeCombat(o, [o.lancement], { surVidage: (n) => vidages.push(n) });
+      return { issue, pas: pas.length, vidages };
+    } finally {
+      o.partie.fermer();
+    }
+  };
+
+  it('en cadence auto, chaque graine mène à sa victoire en son nombre de pas', () => {
+    expect([1, 3, 7, 11, 19].map((g) => jouer(g, 'auto'))).toEqual([
+      { issue: 'victoire', pas: 17, vidages: [1, 76, 1] },
+      { issue: 'victoire', pas: 14, vidages: [1, 59, 1] },
+      { issue: 'victoire', pas: 25, vidages: [1, 116, 1] },
+      { issue: 'victoire', pas: 7, vidages: [1, 25, 1] },
+      { issue: 'victoire', pas: 20, vidages: [1, 88, 1] },
+    ]);
+  });
+
+  it('en cadence manuel, sans geste du joueur, le combat s’arrête en impasse au premier tour tenu', () => {
+    expect(jouer(1, 'manuel')).toEqual({ issue: 'impasse', pas: 2, vidages: [0, 0] });
   });
 });
