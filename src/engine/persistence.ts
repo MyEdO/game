@@ -3,7 +3,8 @@
  * (`REPORT_DE_COMBATTANT`, #2312). États persistants : LDB 16 (`etats.json`, `persistsAfterCombat`).
  */
 import type { Combatant, ConditionInstance } from './types';
-import { findConditionById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
 import { isConditionLocked, isOutOfAction, purgerEtats, sansReactionAuxEtats } from './conditions';
@@ -12,8 +13,8 @@ import type { Applique } from './faits';
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
  *  (`EtatData.persistsAfterCombat`) : le moteur lit le champ, il n'énumère aucun id. Un État absent du
  *  catalogue (marqueur narratif sans entrée) est transitoire par défaut. */
-export function isPersistentCondition(id: string): boolean {
-  return findConditionById(id)?.persistsAfterCombat === true;
+export function isPersistentCondition(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return entreeDe('etats', id, cat)?.persistsAfterCombat === true;
 }
 
 /**
@@ -122,17 +123,17 @@ export const REPORT_DE_COMBATTANT = {
 const CHAMPS = Object.entries(REPORT_DE_COMBATTANT) as [keyof Combatant, Report][];
 
 /** Ce qui ne sort pas de la rencontre : un État qui dure la rencontre (LDB 18 l.53), ou transitoire et sans verrou qui tienne (LDB 18 l.15). */
-const etatsDeRencontre = (c: Combatant): ((x: ConditionInstance) => boolean) => {
-  const tient = new Set(c.conditions.filter((x) => isConditionLocked(x, c)));
-  return (x) => !!x.finDeRencontre || (!isPersistentCondition(x.id) && !tient.has(x));
+const etatsDeRencontre = (c: Combatant, cat: Catalogue): ((x: ConditionInstance) => boolean) => {
+  const tient = new Set(c.conditions.filter((x) => isConditionLocked(x, c, cat)));
+  return (x) => !!x.finDeRencontre || (!isPersistentCondition(x.id, cat) && !tient.has(x));
 };
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie dont les États de rencontre sont purgés (`purgerEtats`),
  *  leurs sorties émises dans `a`, sans réaction de combat. Copie défensive. */
-export function carryOverState(c: Combatant, a: Applique): Partial<Combatant> {
+export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, conditions: c.conditions.map((x) => ({ ...x })) };
-  sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie), a));
+  sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie, cat), a, cat));
   return champsQuiSortent(copie);
 }
 
@@ -147,39 +148,39 @@ function champsQuiSortent(c: Combatant): Partial<Combatant> {
 }
 
 /** `h` sous les champs `champs`, ses armes re-dérivées de ses objets (`recomputeLoadout`) ou de son profil. */
-function sousLesChamps(h: Combatant, champs: Partial<Combatant>): Combatant {
+function sousLesChamps(h: Combatant, champs: Partial<Combatant>, cat: Catalogue): Combatant {
   const sorti = { ...h, ...champs };
-  if (sorti.loadouts?.length || sorti.items?.length || h.loadouts?.length || h.items?.length) recomputeLoadout(sorti);
-  else synchroniserArmesDuProfil(sorti, h.traits);
+  if (sorti.loadouts?.length || sorti.items?.length || h.loadouts?.length || h.items?.length) recomputeLoadout(sorti, cat);
+  else synchroniserArmesDuProfil(sorti, h.traits, cat);
   return sorti;
 }
 
 /** Le héros du groupe `h` au sortir de la rencontre où il a vécu en `c` (`carryOverState`, sorties d'États dans `a`) :
  *  la sortie d'une bataille (`finalizeBattle`) et celle d'une série d'attaques subies. */
-export function sortieDeRencontre(h: Combatant, c: Combatant, a: Applique): Combatant {
-  return sousLesChamps(h, carryOverState(c, a));
+export function sortieDeRencontre(h: Combatant, c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  return sousLesChamps(h, carryOverState(c, a, cat), cat);
 }
 
 /** La fiche `h` sous la fiche gardée `c` d'un PNJ de scène, hors de toute rencontre : chaque champ de `c`, en copie, sauf
  *  sa place sur la grille (`POSITION`), qui reste celle de `h`. La relecture de la fiche gardée (`ficheDuPnjDeScene`).
  *  #2333 #5350 */
-export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>): Combatant {
+export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const gardes: Record<string, unknown> = {};
   for (const [cle, r] of CHAMPS) if (r.sort || r.raison !== POSITION) gardes[cle] = structuredClone(c[cle]);
-  return sousLesChamps(h, gardes as Partial<Combatant>);
+  return sousLesChamps(h, gardes as Partial<Combatant>, cat);
 }
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États
  *  de rencontre purgés (`purgerEtats`), leurs sorties émises dans `a`, sans réaction de combat, et marqué déjà notifié
  *  s'il entre hors de combat ou mort (`slainNotified`, `mortNotifiee`). Copie défensive ; la position reste à poser par
  *  l'appelant. */
-export function entreeEnRencontre(h: Combatant, a: Applique): Combatant {
+export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = structuredClone(h);
   const champs = c as unknown as Record<string, unknown>;
   for (const [cle, r] of CHAMPS) if (r.sort !== 'etats-persistants' && r.entree !== undefined) champs[cle] = structuredClone(r.entree);
-  sansReactionAuxEtats(() => purgerEtats(c, etatsDeRencontre(c), a));
+  sansReactionAuxEtats(() => purgerEtats(c, etatsDeRencontre(c, cat), a, cat));
   // #5347 : une mise hors de combat d'avant la rencontre n'en est pas une de la rencontre.
-  if (isOutOfAction(c)) c.slainNotified = true; else delete c.slainNotified;
+  if (isOutOfAction(c, cat)) c.slainNotified = true; else delete c.slainNotified;
   if (c.dead) c.mortNotifiee = true; else delete c.mortNotifiee;
   return c;
 }

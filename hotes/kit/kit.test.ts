@@ -55,6 +55,13 @@ describe('les primitives du kit', () => {
     expect(poser(rond(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
   });
 
+  it('le rond en marque est une image nommée à l’habit du rond, qui ne se presse pas', () => {
+    const r = poser(rond('<path d="M1 1h2"/>', 'Fait', '', 'menu', { arme: true, marque: true }));
+    const m = r.querySelector<HTMLElement>('.bouton-rond')!;
+    expect([r.querySelector('button'), m.tagName, m.getAttribute('role'), m.getAttribute('aria-label'), m.dataset.bulle]).toEqual([null, 'SPAN', 'img', 'Fait', undefined]);
+    expect(m.className).toBe(poser(rond('<path d="M1 1h2"/>', 'Fait', '', 'menu', { arme: true })).querySelector('button')!.className);
+  });
+
   it('l’outil est un bouton qui dit son écran ouvert ; fermé, il ne se presse pas', () => {
     const ouvert = poser(outil('<path d="M1 1h2"/>', 'Carte', 'data-a="carte"', { ouvert: true })).querySelector('button')!;
     const ferme = poser(outil('<path d="M1 1h2"/>', 'Carte', '', { ferme: true })).querySelector('button')!;

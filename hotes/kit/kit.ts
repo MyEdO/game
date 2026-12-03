@@ -61,8 +61,8 @@ export const jauge = (part: number, { teinte = 'cire' as 'cire' | 'or', taille =
 
 type TailleDeRond = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
 /** L'état d'un rond : `ferme` (désactivé), `arme` (l'appel, ou l'écran qu'il ouvre est posé), `survol` (l'allure du survol,
- *  que la planche montre). */
-interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean }
+ *  que la planche montre), `marque` (une image nommée, qui ne se presse pas : une coche, une pastille). */
+interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean; marque?: boolean }
 /** L'habit du rond : sa matière, sa taille et son état. */
 const habitDuRond = (taille: TailleDeRond, { ferme = false, arme = false, survol = false }: EtatDuRond) =>
   `bouton-rond ${ferme ? 'fer ferme' : 'laiton'} ${taille}${arme ? ' arme' : ''}${survol ? ' survol' : ''}`;
@@ -72,9 +72,11 @@ const coeurDuRond = (contenu: string | number, taille: TailleDeRond) =>
 /** Le rond d'un geste à libellé, que le bouton du geste porte. */
 const rondDuGeste = (trace: string, taille: TailleDeRond, etat: EtatDuRond = {}) => `<div class="${habitDuRond(taille, etat)}">${coeurDuRond(trace, taille)}</div>`;
 
-/** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle. */
-export const rond = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string =>
-  `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
+/** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle ; `marque` : le
+ *  même habit en image nommée, sans geste. */
+export const rond = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string => etat.marque
+  ? `<span class="${habitDuRond(taille, etat)}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(contenu, taille)}</span>`
+  : `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
 
 /** L'outil : un rond et son libellé dessous ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu. */
 export const outil = (trace: string, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>

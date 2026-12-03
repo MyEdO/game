@@ -427,3 +427,25 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
     expect([rangee, phrase]).toHaveLength(2);
   });
 });
+
+describe('le journal rédige l’Effondrement d’une Structure et la chute de sa passerelle (#4574)', () => {
+  it('chaque forme se dit comme le noyau la rédigeait, sur le nom gelé de l’entrée (AA 10 l.125-127)', () => {
+    const effondrement: EntreeDuJournal = { sorte: 'effondrementDeStructure', structure: fixtureText('La palissade') };
+    const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false };
+    const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true };
+    expect(redigerLEntree(effondrement)).toBe("La palissade s'effondre — une brèche s'ouvre.");
+    expect(redigerLEntree(chute)).toBe("Gustav chute de la passerelle qui s'effondre.");
+    expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous, il gît au pied de la case.");
+    expect([effondrement, chute, chuteSansSurface].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre']);
+  });
+
+  it('la forme refuse une phrase à la place du nom et une chute qui tait sa surface', () => {
+    // @ts-expect-error une phrase composée ne se pose pas sur une entrée `effondrementDeStructure`
+    const phrase: EntreeDuJournal = { sorte: 'effondrementDeStructure', texte: "La palissade s'effondre — une brèche s'ouvre." };
+    // @ts-expect-error le nom d'une Structure est le nom que le groupe en connaît (`PlayerText`), jamais une chaîne nue
+    const nu: EntreeDuJournal = { sorte: 'effondrementDeStructure', structure: 'La palissade' };
+    // @ts-expect-error une chute de passerelle dit si une surface l'arrête
+    const tue: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav') };
+    expect([phrase, nu, tue]).toHaveLength(3);
+  });
+});

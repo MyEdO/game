@@ -92,7 +92,9 @@ type Coup =
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
- *  `critiqueDeStructure` : un Critique de Structure. */
+ *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
+ *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
+ *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
@@ -107,6 +109,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'critique'; critique: CritiqueDuCombattant }
   | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }
   | { sorte: 'critiqueDeStructure'; critique: CritiqueDeStructure }
+  | { sorte: 'effondrementDeStructure'; structure: PlayerText }
+  | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

@@ -9,7 +9,12 @@
  */
 import type { Jeu } from './etat';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
-import { rangeesNommees } from '../data/effectTables';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { mentionsParNature } from '../data/schemas/catalogue/objets';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
@@ -27,7 +32,6 @@ import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents, reservesPropres } from '../engine/talentEffects';
-import { effectiveEntry } from '../engine/variants';
 import { isWearable, itemLabel, unitesDeLObjet } from '../engine/items';
 import { isHeld, isWeaponActive } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
@@ -39,17 +43,11 @@ import { bourseOf } from '../engine/bourse';
 import {
   careerLabelFor,
   charAbr,
-  findCreatureById,
-  findSpeciesById,
-  findSpellById,
-  findTalentById,
-  findTraitById,
-  mentionsParNature,
   qualityRefLabel,
+  refLabel,
   skillInstanceLabel,
   sourceRefLabel,
-  talentConcrete,
-} from '../data';
+} from '../data/schemas/catalogue/libelles';
 import type { NatureDeMention, SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -144,24 +142,24 @@ export interface FicheDuPorteur {
 }
 
 /** La source du profil dont `c` est l'instance (`porteurDeFiche`) : la créature du bestiaire, ou celle d'un preset. */
-function sourceDuProfil(c: Combatant): SourceRef | undefined {
+function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   const p = c.porteurDeFiche;
   if (p?.presetCreature) return p.presetCreature.source;
-  return p?.ref === undefined ? undefined : findCreatureById(p.ref)?.source;
+  return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
 }
 
 /** Les sorts connus de `c` qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
-const sortsConnus = (c: Combatant, priere: boolean): EntreeDeLaFiche[] =>
+const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
   (c.spells ?? []).flatMap((id) => {
-    const sp = effectiveEntry(findSpellById(id));
-    return sp && isPrayerFamily(sp.family) === priere ? [{ libelle: sp.label, renvoi: cibleDuCodex('spells', id), desc: sp.desc ?? null }] : [];
+    const sp = entreeDe('spells', id, cat);
+    return sp && isPrayerFamily(sp.family) === priere ? [{ libelle: sp.label, renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null }] : [];
   });
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */
-const renvoyable = (categorie: string, id: string | undefined, libelle: string): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id) });
+const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, bibliothequeDe(cat), cat) });
 /** Le terme `libelle` d'une instance de l'entrée `id` de `categorie` (Spécialisation, Indice, niveau, page), qui la
  *  renvoie sous son nom. */
-const instance = (categorie: string, id: string | undefined, libelle: string): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle) });
+const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, bibliothequeDe(cat), cat) });
 
 /** L'en-tête de la fiche : son porteur, sa carrière, ses Blessures et ses États, ce que la carte d'un héros montre. */
 export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'blessures' | 'etats'>;
@@ -170,44 +168,45 @@ export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'bl
 const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isVehicle(c) && !isEngin(c);
 
 /** L'en-tête de la fiche du combattant `c`, lu sur lui, sous le nom `nom`. */
-const enTeteDuCombattant = (c: Combatant, nom: PlayerText): EnTeteDeFiche => ({
+const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTeteDeFiche => ({
   id: c.id,
   nom,
-  carriere: c.career ? instance('careers', c.career, careerLabelFor(c)) : null,
+  carriere: c.career ? instance('careers', c.career, careerLabelFor(c, cat), cat) : null,
   blessures: [c.wounds.current, c.wounds.max],
   etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
 });
 
 /** Le porteur de la fiche : le combattant de la partie ou le personnage de la scène en vue hors rencontre. */
-function porteurDeLaFiche(s: Jeu, id: string): Combatant | undefined {
+function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
   const porteur = porteurParId(s, id);
   if (porteur) return porteur;
   const entite = s.scene?.entities.find((e) => e.id === id);
   return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id) : undefined;
 }
 
-function predictionDeLaFiche(destinee: Destinee): NonNullable<DestineeDeLaFiche['prediction']> {
+function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
   const { nature } = destinee;
   if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
-  const rangee = rangeesNommees().find((r) => r.rangee.id === destinee.rangee)?.rangee;
+  const rangee = rangeesNommees(cat).find((r) => r.rangee.id === destinee.rangee)?.rangee;
   return {
     nature,
     texte: rangee?.desc ?? null,
-    ligne: rangee ? renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id) : null,
+    ligne: rangee ? renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat) : null,
   };
 }
 
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
-export function ficheDuPorteur(s: Jeu, id: string): FicheDuPorteur | null {
+export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
-  const fiche = c && ficheDuCombattant(c, nomDIndividu(s));
+  const cat = catalogueDu(s);
+  const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
   if (!c.destinee && !gestes) return fiche;
   return {
     ...fiche,
     destinee: {
-      prediction: c.destinee ? predictionDeLaFiche(c.destinee) : null,
+      prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,
       proposer: gestes?.proposer ?? null,
       decision: gestes?.decision ?? null,
     },
@@ -215,13 +214,13 @@ export function ficheDuPorteur(s: Jeu, id: string): FicheDuPorteur | null {
 }
 
 /** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui ou pour une coque. PUR. */
-export function enTeteDuPorteur(s: Jeu, id: string): EnTeteDeFiche | null {
+export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): EnTeteDeFiche | null {
   const c = porteurDeLaFiche(s, id);
-  return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c)) : null;
+  return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
 }
 
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
-export function ficheDuCombattant(c: Combatant, nom: NomDIndividu): FicheDuPorteur | null {
+export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus()): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
   const items = c.items ?? [];
   const possessions: PossessionDeLaFiche[] = [];
@@ -236,45 +235,48 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu): FicheDuPorte
     }
     const sac = it.inside ? items.find((i) => i.uid === it.inside) : undefined;
     const possession = {
-      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it)), equipee, nombre: unitesDeLObjet(it),
-      argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac) } : null,
+      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), equipee, nombre: unitesDeLObjet(it),
+      argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
     };
     possessions.push(possession);
     if (cle !== null) empilables.set(cle, possession);
   }
-  const force = forceDuPorteur(c);
-  const source = sourceDuProfil(c);
-  const creature = c.porteurDeFiche?.ref === undefined ? undefined : findCreatureById(c.porteurDeFiche.ref);
-  const espece = findSpeciesById(c.species);
+  const force = forceDuPorteur(c, cat);
+  const source = sourceDuProfil(c, cat);
+  const creature = c.porteurDeFiche?.ref === undefined ? undefined : entreeDe('creatures', c.porteurDeFiche.ref, cat);
+  const espece = entreeDe('species', c.species, cat);
   return {
-    ...enTeteDuCombattant(c, nomDe(c)),
-    espece: espece ? renvoyable('races', espece.id, espece.label) : null,
+    ...enTeteDuCombattant(c, nomDe(c), cat),
+    espece: espece ? renvoyable('races', espece.id, espece.label, cat) : null,
     destin: c.fate ?? null,
     chance: c.fortune ?? null,
     ...reservesPropres(c),
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
-    caracteristiques: CHAR_KEYS.map((cle) => ({ cle, abrege: charAbr(cle), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle) })),
+    caracteristiques: CHAR_KEYS.map((cle) => ({ cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat) })),
     armes: c.weapons.map((w) => ({
-      ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label), valeur: testValue(c, attackTestOf(c, w, w.type)), profil: profilDArme(w, force),
-      qualites: resolveQualities(w).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance))),
+      ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
+      qualites: resolveQualities(w, cat).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance, cat), cat)),
     })),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
-      const pa = effectiveArmourAt(c, l);
+      const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];
     }),
-    traits: (c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom)), desc: effectiveEntry(findTraitById(tp.id))?.desc ?? null })),
-    mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label), desc: m.desc ?? null })),
+    traits: (c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+    mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label, cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
-      ...instance('skills', sk.id, skillInstanceLabel(sk)), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }),
-      caracteristique: effectiveSkillCharKey(c, { skill: sk }), avances: sk.advances,
+      ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),
+      caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
     })),
-    talents: effectiveTalents(c).map((tt) => ({ ...instance('talents', tt.talentId, talentConcrete(tt)), fois: tt.times, desc: effectiveEntry(findTalentById(tt.talentId))?.desc ?? null })),
-    sorts: sortsConnus(c, false),
-    prieres: sortsConnus(c, true),
+    talents: effectiveTalents(c, cat).map((tt) => ({
+      ...instance('talents', tt.talentId, refLabel('talents', { id: tt.talentId, spec: tt.spec }, undefined, cat), cat),
+      fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
+    })),
+    sorts: sortsConnus(c, false, cat),
+    prieres: sortsConnus(c, true, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),
-    source: source ? instance('books', source.book, sourceRefLabel(source)) : null,
-    profil: creature ? renvoyable('creatures', creature.id, creature.label) : null,
+    source: source ? instance('books', source.book, sourceRefLabel(source, cat), cat) : null,
+    profil: creature ? renvoyable('creatures', creature.id, creature.label, cat) : null,
   };
 }

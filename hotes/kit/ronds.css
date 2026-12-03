@@ -72,6 +72,8 @@
 .bouton-rond.arme>div{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre))}
 .bouton-rond.ferme{color:var(--eteint);box-shadow:0 3px 6px var(--ombre),0 0 0 1px var(--noir)}
 .bouton-rond.ferme>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%)}
+/* le rond en marque, qui ne se presse pas */
+span.bouton-rond{display:block}
 /* le bouton rond et les gestes qui le portent sont des `<button>` */
 button:is(.bouton-rond,.outil,.retour,.ouvrir){border:0;cursor:pointer;font:inherit}
 button:is(.outil,.retour,.ouvrir){padding:0;color:inherit;background:none}

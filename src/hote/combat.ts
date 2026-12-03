@@ -3,7 +3,8 @@
  * `areneDuCombat` en pose l'arène par la couture du noyau (`arena`, `avecRencontres`), que le projet fait entrer dans
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
- * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu.
+ * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu ; et l'état de chaque
+ * combattant de la bataille à son dernier relevé, hors de la vue du groupe (MyEdO/game#5794).
  */
 import {
   arena, avecRencontres, coupApplique, EVT, porteurEnVue,
@@ -36,6 +37,9 @@ export interface IssueDuCombat {
   destinDepense: Record<string, number>;
   /** Les héros que la rencontre a mis hors d'elle vivants, par leur raison (`RencontreClose.sorties`), vide en impasse. */
   sorties: RencontreClose['sorties'];
+  /** L'état de chaque combattant de la bataille, tous camps, à son dernier relevé, hors de la vue du groupe : le compte
+   *  rendu de la bataille, comme `groupe`, là où les pas sont sa vue. MyEdO/game#5794 */
+  combattants: Combatant[];
 }
 
 /** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
@@ -111,11 +115,13 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
   let etats: EtatGagne[] = [];
   const pas: Pas[] = [];
   let vus = 0;
+  let combattants: Combatant[] = [];
 
   const releve = () => {
     const e = o.partie.etat();
     const b = e.battle;
     if (!b) return;
+    combattants = structuredClone(b.combatants);
     const journal = b.log.slice(vus).map((l) => l.entree);
     vus = b.log.length;
     const plateau = plateauEnVue(e);
@@ -143,6 +149,6 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
       releve();
     },
   });
-  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {} };
-  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties };
+  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };
+  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties, combattants };
 }
