@@ -10,11 +10,11 @@
  * Baseline : aucune.
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { creatureToCombatant } from '../monde/spawn';
-import { formeDuCombattant, porteeDuCombattant } from './combattant';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { creatureToCombatant } from '../noyau/monde/spawn';
+import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 
 describe('le dessin des créatures livrées', () => {
   it('toute créature a un plan omis, une base humanoïde avec tête ou un corps de générateur (#5410, #5408)', () => {
