@@ -18,27 +18,10 @@ import { RNG, roll, rollDice } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, type CouleursDesYeux, type ReferenceDeCouleur } from './types';
 import { Money, gainDeStatut, enPieces, type Status } from './money';
-import {
-  SpeciesData,
-  findSpeciesById,
-  tableDesRacesAleatoires,
-  tableDeCarrieres,
-  type varianteDe,
-  species as allSpecies,
-  eyes as eyesTable,
-  hairs as hairsTable,
-  eyesDie,
-  hairsDie,
-  type DetailColorData,
-  details as detailTables,
-  stars as starsTable,
-  findStarById,
-  starDie,
-  starSubDie,
-  ouvertParSaRegle,
-} from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { tableDeCarrieres, type varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
+import { starDie, tableDesRacesAleatoires } from '../data/schemas/catalogue/creation';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { plageDeCouleur, type RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
@@ -59,13 +42,17 @@ export interface RangeeDeRaces { min: number; max: number; ids: string[] }
 
 /** Le Tableau des Races aléatoires qui s'applique : la table dont les races égalent celles des espèces
  *  ouvertes (`tableDesRacesAleatoires`), et son dé. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
-export function randomSpeciesTable(ouvertes: readonly SpeciesData[] = allSpecies.filter(ouvertParSaRegle)): { die: DeDeTable; entries: RangeeDeRaces[] } {
-  const table = tableDesRacesAleatoires(new Set(ouvertes.map((s) => s.refChar)));
+export function randomSpeciesTable(
+  ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): { die: DeDeTable; entries: RangeeDeRaces[] } {
+  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => ouvertParSaRegle(e, cat));
+  const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar)), cat);
   return {
     die: deDeLaTableTiree(table),
     entries: table.entries.map(({ id, min, max }) => {
-      const race = garanti(findSpeciesById(id), id, 'espèce du Tableau des Races aléatoires').refChar;
-      return { min, max, ids: [id, ...ouvertes.filter((s) => s.refChar === race && s.id !== id).map((s) => s.id)] };
+      const race = garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar;
+      return { min, max, ids: [id, ...especes.filter((s) => s.refChar === race && s.id !== id).map((s) => s.id)] };
     }),
   };
 }
@@ -73,10 +60,14 @@ export function randomSpeciesTable(ouvertes: readonly SpeciesData[] = allSpecies
 type TirageDEspece = { roll: number; ids: string[] };
 
 /** LDB 04 l.91 ; CRB 006 l.7-17 */
-export function rollSpecies(rng: RNG, ouvertes?: readonly SpeciesData[]): TirageDEspece;
-export function rollSpecies(rng: RNG, ouvertes: readonly SpeciesData[], admissibles: ReadonlySet<string> | undefined): TirageDEspece | null;
-export function rollSpecies(rng: RNG, ouvertes?: readonly SpeciesData[], admissibles?: ReadonlySet<string>): TirageDEspece | null {
-  const table = randomSpeciesTable(ouvertes);
+export function rollSpecies(rng: RNG, ouvertes?: readonly EntreeDuDataset<'species'>[], admissibles?: undefined, cat?: Catalogue): TirageDEspece;
+export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat?: Catalogue): TirageDEspece | null;
+export function rollSpecies(
+  rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
+  admissibles: ReadonlySet<string> | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): TirageDEspece | null {
+  const table = randomSpeciesTable(ouvertes, cat);
   if (!admissibles) {
     const r = rollDice(table.die, rng);
     return { roll: r, ids: findTableEntry(table.entries, r).ids };
@@ -100,8 +91,8 @@ export function rollSpecies(rng: RNG, ouvertes?: readonly SpeciesData[], admissi
  * l'espèce (`refCareer`), avec ou sans sa portion (MDG 09 l.9) : le dé de la colonne, puis la rangée
  * atteinte, `id` la carrière tirée. Ce que ce jet offre au joueur se lit par `offreDuJet`.
  */
-export function rollCareer(sp: SpeciesData, avecPortion: boolean, rng: RNG): { roll: number; id: string } {
-  const table = tableDeCarrieres(sp.refCareer, avecPortion);
+export function rollCareer(sp: EntreeDuDataset<'species'>, avecPortion: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
+  const table = tableDeCarrieres(sp.refCareer, avecPortion, cat);
   const r = rollDice(table.die, rng);
   return { roll: r, id: findTableEntry(table.entries, r).id };
 }
@@ -144,18 +135,18 @@ export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): Tira
 }
 
 /** Âge, colonne de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
-export function rollAge(race: RaceKey, rng: RNG): number {
-  return rollDice(detailTables.age[race], rng);
+export function rollAge(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollDice(cat['details.json'].age[race], rng);
 }
 
 /** Taille en cm, colonne de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
-export function rollHeight(race: RaceKey, rng: RNG): number {
-  return rollDice(detailTables.taille[race], rng);
+export function rollHeight(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollDice(cat['details.json'].taille[race], rng);
 }
 
 /** Couleur des yeux, colonne de la race `race`. LDB 05 l.742-754 */
-export function rollEyes(race: RaceKey, rng: RNG): ReferenceDeCouleur {
-  return rollDetail(eyesTable, rollDice(eyesDie(), rng), race, 'tableau de couleur des yeux');
+export function rollEyes(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
+  return rollDetail(collectionDuCatalogue('eyes', cat), rollDice(deDeLaTableTiree(cat['eyes.json']), rng), race, 'tableau de couleur des yeux');
 }
 
 /** LDB 05 l.716 */
@@ -164,36 +155,37 @@ export function nombreDeTiragesDesYeux(race: RaceKey): 1 | 2 {
 }
 
 /** Couleur des cheveux, colonne de la race `race`. LDB 05 l.756-768 */
-export function rollHair(race: RaceKey, rng: RNG): ReferenceDeCouleur {
-  return rollDetail(hairsTable, rollDice(hairsDie(), rng), race, 'tableau de couleur des cheveux');
+export function rollHair(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
+  return rollDetail(collectionDuCatalogue('hairs', cat), rollDice(deDeLaTableTiree(cat['hairs.json']), rng), race, 'tableau de couleur des cheveux');
 }
 
 /** Âge, taille, yeux et cheveux de la race `race`, tirés dans cet ordre sur `rng`. LDB 05 l.701-768 */
-export function tirerLesDetails(race: RaceKey, rng: RNG) {
-  const age = rollAge(race, rng);
-  const height = rollHeight(race, rng);
-  const premiereCouleur = rollEyes(race, rng);
+export function tirerLesDetails(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()) {
+  const age = rollAge(race, rng, cat);
+  const height = rollHeight(race, rng, cat);
+  const premiereCouleur = rollEyes(race, rng, cat);
   const eyes: CouleursDesYeux = nombreDeTiragesDesYeux(race) === 2
-    ? [premiereCouleur, rollEyes(race, rng)]
+    ? [premiereCouleur, rollEyes(race, rng, cat)]
     : [premiereCouleur];
-  return { age, height, eyes, hair: rollHair(race, rng) };
+  return { age, height, eyes, hair: rollHair(race, rng, cat) };
 }
 
-function rollDetail(table: DetailColorData[], r: number, race: RaceKey, nom: string): ReferenceDeCouleur {
+function rollDetail(table: readonly EntreeDuDataset<'eyes'>[], r: number, race: RaceKey, nom: string): ReferenceDeCouleur {
   const index = findTableEntryIndex(table.map((e) => plageDeCouleur(e, race)), r);
   const entry = garanti(table[index], r, `${nom}, colonne ${race}`);
   return { id: entry.id, colonne: race };
 }
 
 /** ADE II 03 l.36-63. */
-export function rollStar(rng: RNG): { roll: number; id: string } {
-  const r = rollDice(starDie(), rng);
+export function rollStar(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
+  const starsTable = collectionDuCatalogue('stars', cat);
+  const r = rollDice(starDie(cat), rng);
   const hit = garanti(starsTable[findTableEntryIndex(starsTable, r)], r, 'tableau des signes astrologiques');
   if (!hit.sub) return { roll: r, id: hit.id };
 
   const variantes = starsTable.flatMap(({ id, min, max, sub }) =>
     min === hit.min && max === hit.max && sub ? [{ ...sub, id }] : []);
-  const sousJet = rollDice(starSubDie(), rng);
+  const sousJet = rollDice(deDeLaTableTiree(cat['stars.json'].sub), rng);
   const variante = garanti(variantes[findTableEntryIndex(variantes, sousJet)], sousJet, 'sous-tirage des signes astrologiques');
   return { roll: r, id: variante.id };
 }
@@ -202,8 +194,8 @@ export function rollStar(rng: RNG): { roll: number; id: string } {
  *  une Caractéristique de départ, `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
  *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans le signe
  *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. */
-export function applyStarOps(starId: string, chars: Characteristics, addTalent: (ref: RefASpecialisation, k: number) => void): void {
-  (findStarById(starId)?.ops ?? []).forEach((op, k) => {
+export function applyStarOps(starId: string, chars: Characteristics, addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
+  (entreeDe('stars', starId, cat)?.ops ?? []).forEach((op, k) => {
     if (op.op === 'charMod') chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });

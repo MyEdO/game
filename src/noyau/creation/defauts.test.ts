@@ -1,88 +1,89 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { fillDraftDefaults } from './defauts';
 import { carrieresOffertes, especesQuiOffrent, newDraft, validateStep, stepIds, withCareer, withCoastalSwap, withSpecies } from './brouillon';
-import { setRule, resetRule } from '../../engine/policy';
-import { carrieresAleatoires, careers } from '../../data';
-import { setDataset } from '../../data/overrides';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangee } from '../../data/schemas/defs/carrieres-aleatoires';
 import { t } from '../../i18n';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { verdictDEngagement } from './engagement';
-import { ouvrirLeBanc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
+
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(livre);
+const careers = collectionDuCatalogue('careers', cat);
 
 describe('fillDraftDefaults (#518 — recette DEV)', () => {
-  afterEach(() => resetRule('creation-signes-astraux'));
-
   it('produit un brouillon VALIDE à chaque étape ≤ upto, pour chaque étape de stepIds()', () => {
-    const etapes = stepIds(newDraft(4242));
+    const etapes = stepIds(newDraft(4242, cat), cat);
     for (const upto of etapes) {
-      const d = fillDraftDefaults(newDraft(4242), upto);
+      const d = fillDraftDefaults(newDraft(4242, cat), upto, cat);
       for (const s of etapes) {
         if (etapes.indexOf(s) > etapes.indexOf(upto)) continue;
-        expect(validateStep(d, s), `étape « ${s} » (upto « ${upto} »)`).toBeNull();
+        expect(validateStep(d, s, cat), `étape « ${s} » (upto « ${upto} »)`).toBeNull();
       }
     }
   });
 
   it('avec la règle optionnelle "creation-signes-astraux" active — même invariant, étape star comprise', () => {
-    setRule('creation-signes-astraux', true);
-    const etapes = stepIds(newDraft(777));
+    const cat = catalogueDeTest({ ...livre, regles: { 'creation-signes-astraux': true } });
+    const etapes = stepIds(newDraft(777, cat), cat);
     expect(etapes).toContain('star');
     for (const upto of etapes) {
-      const d = fillDraftDefaults(newDraft(777), upto);
+      const d = fillDraftDefaults(newDraft(777, cat), upto, cat);
       for (const s of etapes) {
         if (etapes.indexOf(s) > etapes.indexOf(upto)) continue;
-        expect(validateStep(d, s), `étape « ${s} » (upto « ${upto} »)`).toBeNull();
+        expect(validateStep(d, s, cat), `étape « ${s} » (upto « ${upto} »)`).toBeNull();
       }
     }
   });
 
   it('est IDEMPOTENT : ré-appliquer sur un brouillon déjà rempli ne casse pas la validité', () => {
-    const once = fillDraftDefaults(newDraft(99), 'presentation');
-    const twice = fillDraftDefaults(once, 'presentation');
-    for (const s of stepIds(twice)) expect(validateStep(twice, s)).toBeNull();
+    const once = fillDraftDefaults(newDraft(99, cat), 'presentation', cat);
+    const twice = fillDraftDefaults(once, 'presentation', cat);
+    for (const s of stepIds(twice, cat)) expect(validateStep(twice, s, cat)).toBeNull();
   });
 
   it('ne pré-tire rien au-delà de `upto` (étape "career" laisse chars non tiré)', () => {
-    const d = fillDraftDefaults(newDraft(55), 'career');
+    const d = fillDraftDefaults(newDraft(55, cat), 'career', cat);
     expect(d.charsRolled).toBeFalsy();
   });
 });
 
 describe('la carrière du brouillon : celles qu’il offre, au remplacement près (MDG 09 l.9)', () => {
-  const humain = (swap: boolean) => withCoastalSwap(withSpecies(newDraft(1), 'humains-reiklander'), swap);
+  const humain = (swap: boolean) => withCoastalSwap(withSpecies(newDraft(1, cat), 'humains-reiklander'), swap);
 
   it('la validation refuse une carrière de la portion sans le remplacement, l’admet avec', () => {
-    expect(validateStep(withCareer(humain(false), 'officier'), 'career')).toBe(t('crea.carriereHorsEspece'));
-    expect(validateStep(withCareer(humain(true), 'officier'), 'career')).toBeNull();
+    expect(validateStep(withCareer(humain(false), 'officier'), 'career', cat)).toBe(t('crea.carriereHorsEspece'));
+    expect(validateStep(withCareer(humain(true), 'officier'), 'career', cat)).toBeNull();
   });
 
   it('le défaut de recette ne choisit jamais une carrière de la portion sans le remplacement', () => {
     // Colonne `humain` éditée au Codex : chaque rangée désigne une carrière rangée après les Côtiers dans `careers.json`.
-    const imprimes = structuredClone([...carrieresAleatoires]);
+    const imprimes = collectionDuCatalogue('carrieresAleatoires', cat);
     const tardive = careers.slice(careers.findIndex((c) => c.class.id === 'cotiers')).find((c) => c.class.id !== 'cotiers')!.id;
-    try {
-      setDataset('carrieresAleatoires', imprimes.map((d) => (d.id === 'humain' ? { ...d, entries: d.entries.map((r) => jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse({ ...r, id: tardive }))) } : d)));
-      for (const swap of [false, true]) {
-        const d = fillDraftDefaults(humain(swap), 'career');
-        expect(carrieresOffertes(d).map((c) => c.id), `swap=${swap}`).toContain(d.careerId);
-        expect(validateStep(d, 'career'), `swap=${swap}`).toBeNull();
-      }
-    } finally {
-      setDataset('carrieresAleatoires', imprimes);
+    const colonnePrivee = catalogueDeTest({
+      ...livre,
+      'carrieres-aleatoires.json': imprimes.map((d) => (d.id === 'humain'
+        ? { ...d, entries: d.entries.map((r) => jugerSousCatalogue(cat, () => rangee.parse({ ...r, id: tardive }))) }
+        : d)),
+    });
+    for (const swap of [false, true]) {
+      const d = fillDraftDefaults(humain(swap), 'career', colonnePrivee);
+      expect(carrieresOffertes(d, colonnePrivee).map((c) => c.id), `swap=${swap}`).toContain(d.careerId);
+      expect(validateStep(d, 'career', colonnePrivee), `swap=${swap}`).toBeNull();
     }
   });
 });
 
 describe('le brouillon complété par les défauts s’engage, pour chaque carrière offerte (MyEdO/game#5214)', () => {
   it.each(['4e', '5e'] as const)('procédure %s : toute carrière qu’une espèce offre, brouillon admis par `verdictDEngagement`', (procedure) => {
-    const s = ouvrirLeBanc({}).getState();
+    const s = ouvrirLeBanc({ catalogue: cat }).getState();
     const refus = careers.flatMap((c) => {
-      const d = { ...newDraft(4242), procedure };
-      const [espece] = especesQuiOffrent(d, c.id);
+      const d = { ...newDraft(4242, cat), procedure };
+      const [espece] = especesQuiOffrent(d, c.id, cat);
       if (!espece) return [];
-      const verdict = verdictDEngagement(s, { brouillon: fillDraftDefaults(withCareer(withSpecies(d, espece.id), c.id), 'presentation') });
+      const verdict = verdictDEngagement(s, { brouillon: fillDraftDefaults(withCareer(withSpecies(d, espece.id), c.id), 'presentation', cat) });
       return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${verdict.refus}`] : [];
     });
     expect(refus).toEqual([]);

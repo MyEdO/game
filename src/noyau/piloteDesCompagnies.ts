@@ -6,7 +6,8 @@
  * chaque membre (`suivreLePlanDuHeros`).
  */
 import type { Get, Set } from './flowTypes';
-import type { EtatDeJeu, Jeu } from './etat';
+import type { Jeu } from './etat';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
@@ -49,11 +50,13 @@ function recruesManquantes(p: ProfilDeCompagnie, vivants: readonly Combatant[]):
  *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
  *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). */
-function engagementDeLaRecrue(r: RecrueDuProfil, graine: number): HerosEngage | undefined {
-  const vierge = newDraft(graine);
-  const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge).map((e) => e.id), carriere: r.carriere });
+function engagementDeLaRecrue(r: RecrueDuProfil, graine: number, cat: Catalogue): HerosEngage | undefined {
+  const vierge = newDraft(graine, cat);
+  const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
   if (typeof espece !== 'string') return undefined;
-  const brouillon = fillDraftDefaults(rollDraftName(withCareer(withSpecies(vierge, espece), r.carriere), hashSeed(`${graine}/nom`)), 'presentation');
+  const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
+  const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), undefined, cat);
+  const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
 }
 
@@ -63,11 +66,11 @@ function engagementDeLaRecrue(r: RecrueDuProfil, graine: number): HerosEngage | 
  *  que la save garde), la compagnie, le tour et son rang dérivent (`hashSeed`), puis fait
  *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
  *  joueur (`jouer`) ; un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
-function jouerLePilote(lire: () => EtatDeJeu, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie, tour: number): void {
+function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie, tour: number): void {
   const vivants = () => effectifDeLaCompagnie(lire(), compagnie).filter((h) => !h.dead);
   const graine = battleRng().graine();
   recruesManquantes(p, vivants()).some((r) => {
-    const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${tour}/${p.recrues.indexOf(r)}`));
+    const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${tour}/${p.recrues.indexOf(r)}`), lire().catalogue);
     return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
   });
   for (const { id } of vivants()) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));

@@ -45,7 +45,7 @@ export const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boole
 /** La création ouverte sur le prochain brouillon de la partie de `o` (`Partie.tirerUnBrouillon`), à sa première page. */
 function creationNeuve(o: PartieDeLHote): CreationOuverte {
   const brouillon = o.partie.tirerUnBrouillon();
-  return { brouillon, page: pagesDeCreation(brouillon)[0] };
+  return { brouillon, page: pagesDeCreation(brouillon, o.partie.etat().catalogue)[0] };
 }
 
 /** Le panneau `panneau` sans le panneau `cle` : sans panneau s'il est celui ouvert, l'autre laissé ouvert sinon. */
@@ -102,7 +102,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
     if (g.geste === 'ouvrir') return { creation: creationNeuve(o) };
     const ouverte = panneau && 'creation' in panneau ? panneau.creation : null;
     if (!ouverte) throw new ErreurDeGeste('regle', `creation : ${g.geste}, sans création ouverte`);
-    if (g.geste !== 'engager') return { creation: apresLaCreation(ouverte, g) };
+    if (g.geste !== 'engager') return { creation: apresLaCreation(ouverte, g, o.partie.etat().catalogue) };
     const engage = engagerLeHeros(hote.stockage, o.partie.etat(), ouverte.brouillon, idDEntropie);
     if ('refus' in engage) throw new ErreurDeGeste('regle', engage.refus);
     hote.apresLAppel(envoyerLIntention(o.partie, engage.intention));
