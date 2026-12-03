@@ -8,6 +8,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { fr } from '../i18n/messages/fr';
 import { advancementLabel, choixLabel, findTrappingById, qualityInstance, qualityRefLabel, skillRefLabel, trappingRefLabel, type TrappingRef } from './index';
 import { parseSkillRef } from './refFormatLivre';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const catalogue = fr as Record<string, string>;
 const livre = { ...catalogue };
@@ -85,12 +86,12 @@ describe('saisie « format livre » : aller-retour sur les MÊMES clés que l’
   ];
 
   it('texte affiché → saisie → même référence', () => {
-    for (const ref of refs) expect(parseSkillRef(skillRefLabel(ref))).toEqual(ref);
+    for (const ref of refs) expect(parseSkillRef(skillRefLabel(ref), catalogueDuProcessus())).toEqual(ref);
   });
 
   it('sous un autre catalogue, l’aller-retour tient encore : la saisie lit le liant affiché', () => {
     catalogue['ref.ou'] = 'or';
     catalogue['ref.motAuChoix'] = 'Any';
-    for (const ref of refs) expect(parseSkillRef(skillRefLabel(ref))).toEqual(ref);
+    for (const ref of refs) expect(parseSkillRef(skillRefLabel(ref), catalogueDuProcessus())).toEqual(ref);
   });
 });
