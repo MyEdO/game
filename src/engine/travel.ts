@@ -101,6 +101,10 @@ export const TRAVEL_DEFAULTS = {
   forcedMaxHours: 10,
   /** Seuil du d10 quotidien de péripétie : « événement sur un résultat de 8 » (LDB 51 l.208). 0 = désactivé. */
   perilDie: 8,
+  /** Facteur de vitesse d'un trajet hors-piste. LDB 51 l.193-195 ne chiffre que la « topographie standard » : valeur maison,
+   *  paramétrable, tranchée sur la règle voisine LDB 15 l.55 (« vous vous déplacez à la moitié de votre vitesse »).
+   *  MyEdO/game#5702 */
+  offRoadSpeedFactor: 0.5,
 } as const;
 
 /** Vitesse du groupe à pied (km/h) : `slowestMovement` (LDB 51 l.193) appliqué aux membres qui

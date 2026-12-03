@@ -4,7 +4,8 @@
  * et le volume du monde (`./volume`) dessinent.
  */
 import type { WallPart } from '../../../data/schemas/structureAppearance.types';
-import type { StructureAppearanceDef } from '../../../data';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { DIR4_ORDER, DIR8_DELTA } from '../../../geometry/dir8';
 import { isoPxToM } from '../iso';
@@ -13,6 +14,8 @@ import { crenellatedAt, edgeOf, heightAt, isCrenellated, solPraticable, structur
 import { estAbsent } from '../terrain';
 import { structureAppearance } from './structures';
 import type { Face, GP } from './types';
+
+type StructureAppearanceDef = Catalogue['structureAppearance.json'][number];
 
 type GXY = { x: number; y: number };
 
@@ -59,7 +62,7 @@ export interface CreteDePerimetre {
  *  l'intérieur. Une case crénelée sans sol (`estAbsent`) n'en porte aucune. Une crête n'est PAS un `WallSeg` de scène :
  *  elle ne coupe NI le passage NI la LdV plongeante (les défenseurs tirent par-dessus). La MAÇONNERIE, elle, vient du
  *  bloc plein du sol. */
-export function cretesDePerimetre(scene: SceneDuVolume): CreteDePerimetre[] {
+export function cretesDePerimetre(scene: SceneDuVolume, cat: Catalogue = catalogueDuProcessus()): CreteDePerimetre[] {
   const { w, h } = scene.dimensions;
   const out: CreteDePerimetre[] = [];
   for (const { z, crenellated } of scene.layers) {
@@ -67,9 +70,9 @@ export function cretesDePerimetre(scene: SceneDuVolume): CreteDePerimetre[] {
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const appId = crenellatedAt(scene, x, y, z);
-        if (!appId || estAbsent(tileAt(scene, x, y, z))) continue;
+        if (!appId || estAbsent(tileAt(scene, x, y, z), cat)) continue;
         const surfaceH = heightAt(scene, x, y, z);
-        const apparence = structureAppearance(appId);
+        const apparence = structureAppearance(appId, cat);
         for (const cap of DIR4_ORDER) {
           const nx = x + DIR8_DELTA[cap].gx, ny = y + DIR8_DELTA[cap].gy;
           if (isCrenellated(scene, nx, ny, z)) continue;

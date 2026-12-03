@@ -18,6 +18,7 @@ import { makeRNG } from '../engine/dice';
 import { critWoundLocation, critTableRows, critTableKeyFor, type CritiqueDuCombattant } from '../engine/critical';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
@@ -281,7 +282,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('ENNEMI : règle OFF → ne dévie PLUS, subit le Critique (criticalWounds +1, PA intacte)', () => {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const caster = mage('heros', 'h-mage');
     const t = mk('ennemi', 'e-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
@@ -360,7 +361,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('HÉROS blindé, règle `combat-deviation-critique` OFF → la fenêtre ne porte que le dé, Critique subi', () => {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const caster = mage('ennemi', 'e-mage');
     const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);

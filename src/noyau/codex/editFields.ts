@@ -65,6 +65,8 @@ export interface ChoixDuContexte { valeur: unknown; libelle: string; refus: stri
  *  leur ordre (`choixDuChamp`), qui priment sur ceux du nœud (`choixDuNoeud`, `variantesAChoisir`) ; `undefined` : ceux
  *  du nœud. */
 export interface ContexteDuChamp {
+  /** Le catalogue dans lequel le formulaire offre ses choix. */
+  catalogue: Catalogue;
   offert: (chemin: readonly (string | number)[]) => boolean;
   ecrivable: (chemin: readonly (string | number)[], actuelle: unknown) => boolean;
   /** Le champ au chemin est-il exigé par un porteur qu'il traverse (`exigeParSonPorteur`), ou, clé d'un record, par

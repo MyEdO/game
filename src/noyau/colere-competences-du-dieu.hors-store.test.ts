@@ -7,13 +7,12 @@
  * 26-30 les frappe toutes pour des HEURES, 56-60 une seule tirée au hasard pour des JOURS ; à l'échéance
  * d'horloge, le malus tombe. Sans divinité ou sans liste, la rangée est sans effet et le dit.
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { findGodById, gods } from '../data';
-import { setDataset } from '../data/overrides';
 import { miscastRowSource, miscastTableId } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
@@ -37,14 +36,18 @@ const pretre = (): Combatant => herosDeScenario(idsDeTest, 'pretre') as Combatan
 
 /** Les Compétences associées au dieu du prêtre, lues dans la donnée. */
 function associees(p: Combatant): string[] {
-  const dieu = findGodById(priestCult(p)!);
+  const cat = banc.getState().catalogue;
+  const dieu = entreeDe('gods', priestCult(p, cat), cat);
   return dieu!.associatedSkills!;
 }
 
 /** Tire la rangée de Colère dont le dé NATUREL est `de` sous `peche` Points de Péché, puis l'applique. */
-function subirLaColere(p: Combatant, peche: number, de: number, rng: RNG) {
-  const m = tirerAuDe('colere', de, undefined, { peche: peche });
-  const lignes = applyOps(p, m.ops, { auteurId: null, idNeuf: idsDeTest, rng, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), m.tirage.rangee.id) });
+function subirLaColere(p: Combatant, peche: number, de: number, rng: RNG, cat: Catalogue = banc.getState().catalogue) {
+  const m = tirerAuDe('colere', de, cat, { peche });
+  const lignes = applyOps(p, m.ops, {
+    auteurId: null, idNeuf: idsDeTest, rng, now: MAINTENANT, catalogue: cat,
+    source: miscastRowSource(miscastTableId('colere', cat), m.tirage.rangee.id),
+  });
   return { m, lignes };
 }
 
@@ -105,16 +108,16 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
 
   it('dieu sans liste : la rangée est sans effet, aucun dé tiré, et le journal le dit', () => {
     const p = pretre();
-    const culte = priestCult(p)!;
-    const initiaux = gods.slice();
-    setDataset('gods', initiaux.map((g) => (g.id === culte ? { ...g, associatedSkills: undefined } : g)));
-    try {
-      const effets = structuredClone(p.activeEffects ?? []);
-      const { lignes } = subirLaColere(p, 3, 26, aucunDe);
-      expect(p.activeEffects ?? []).toEqual(effets);
-      expect(lignes.map((e) => texteDe(e)).join('\n')).toMatch(/aucune Compétence associée à sa divinité/);
-    } finally {
-      setDataset('gods', initiaux);
-    }
+    const catalogueDuPretre = banc.getState().catalogue;
+    const culte = priestCult(p, catalogueDuPretre);
+    const cat = catalogueDeTest({
+      ...livreDe(catalogueDuPretre),
+      'gods.json': collectionDuCatalogue('gods', catalogueDuPretre)
+        .map((g) => g.id === culte ? { ...g, associatedSkills: undefined } : g),
+    });
+    const effets = structuredClone(p.activeEffects ?? []);
+    const { lignes } = subirLaColere(p, 3, 26, aucunDe, cat);
+    expect(p.activeEffects ?? []).toEqual(effets);
+    expect(lignes.map((e) => texteDe(e)).join('\n')).toMatch(/aucune Compétence associée à sa divinité/);
   });
 });

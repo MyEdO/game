@@ -140,6 +140,17 @@ function laMain(etat: Jeu): string {
   return `la main est ${qui ? `à ${qui}` : 'au siège du monde'}, siège ${siegeDe(etat, main)}`;
 }
 
+/** Joue l'appel `appel` sur `partie` par la porte : son verbe contrôlé (`gesteDuVerbe`), son intention
+ *  (`intentionDuGeste`), son envoi (`envoyerLIntention`) ; un refus que le noyau pose à l'état en l'appliquant est une
+ *  erreur de règle. */
+export function jouerLAppel(partie: Partie, appel: { type: unknown; args?: unknown }): ResultatDeLAppel {
+  const etat = partie.etat();
+  const resultat = envoyerLIntention(partie, intentionDuGeste(etat, gesteDuVerbe(etat, appel, SANS_PISTE)));
+  const refus = partie.etat().refus;
+  if (refus && refus !== etat.refus) throw new ErreurDeGeste('regle', refus.texte);
+  return resultat;
+}
+
 /** Envoie l'intention à la partie. L'issue de la partie fait foi : `hors-allowlist` est une erreur de validation,
  *  `refusee` une erreur de permission, un refus de règle du siège une erreur de règle ; un verbe qui lève est une erreur de validation. */
 export function envoyerLIntention(partie: Partie, intention: Intention): ResultatDeLAppel {

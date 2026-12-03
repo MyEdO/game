@@ -59,6 +59,9 @@ import {
   type Scene,
   type CarteEnVue,
   type PlanMisEnPage,
+  type Etiquette,
+  type LieuMisEnPage,
+  montreAuNiveau,
   type Catalogue,
   type DayPhaseId,
   type ImperialDate,
@@ -84,6 +87,19 @@ import {
   type Pt,
   type VehiculeDuCombattant,
 } from '../noyau/index';
+
+/** Le nom posé du lieu `l` montré au niveau de zoom d'indice `niveau` (`montreAuNiveau`), `null` sinon. Le même
+ *  pour tout hôte (`hotes/pions/carte.ts`, `pointDuLieu`). PUR. */
+export function etiquetteAuNiveau(l: Pick<LieuMisEnPage, 'etiquette' | 'apparition'>, niveau: number): Etiquette | null {
+  return montreAuNiveau(l, niveau) ? l.etiquette : null;
+}
+
+/** Le symbole du lieu `l` du plan `plan` au niveau de zoom d'indice `niveau` et son échelle : entier là où il se montre
+ *  (`montreAuNiveau`), à l'échelle d'un lieu sans nom (`PlanMisEnPage.echelleSansNom`) avant ; `null` : le lieu n'a pas
+ *  de symbole, il est un point. Le même pour tout hôte (`hotes/pions/carte.ts`, `pointDuLieu`). MyEdO/game#5728 PUR. */
+export function marqueAuNiveau(plan: Pick<PlanMisEnPage, 'echelleSansNom'>, l: Pick<LieuMisEnPage, 'symbole' | 'apparition'>, niveau: number): { symbole: string; echelle: number } | null {
+  return l.symbole ? { symbole: l.symbole, echelle: montreAuNiveau(l, niveau) ? 1 : plan.echelleSansNom } : null;
+}
 
 /** Un combattant projeté. */
 export interface CombattantProjete {

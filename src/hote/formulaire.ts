@@ -6,7 +6,7 @@
  * (`GesteDuFormulaire`) que l'écrivain du porteur emballe (`EcrivainDuFormulaire`).
  */
 import {
-  ariteDuNoeud, bornesAuPoint, champDeLElement, champsDeclares, champsDuRecord, champsOfferts, choixDuNoeud, clesPosees, cleDeLElement, designeDesEntrees, elementDuNoeud,
+  ariteDuNoeud, bornesAuPoint, catalogueDu, champDeLElement, champsDeclares, champsDuRecord, champsOfferts, choixDuNoeud, clesPosees, cleDeLElement, designeDesEntrees, elementDuNoeud,
   estChampDAdresse, etatDeLAdresse, formeAuPoint, identiteFigee, identiteTenue, PHRASE_REFUS, recordDuNoeud, unionDuNoeud, valeurNeuveDe, varianteCourante, variantesAChoisir,
   type CheminsOfferts, type FieldDesc, type RefusDeValeur, type Segment, type SourceDeLEdition,
 } from '../noyau/index';
@@ -103,7 +103,7 @@ const fixe = (nom: string, valeur: unknown): ArgumentDuGeste => ({ nom, optionne
  *  nombre entre ses bornes (`FieldDesc.bornes`, ou celles du nombre qu'admet son nœud, `bornesAuPoint`), au pas de 1
  *  s'il est entier, un texte, ou du JSON. */
 function argumentDeValeur(f: FieldDesc, valeur: unknown, ici: readonly Segment[]): ArgumentDuGeste {
-  const choix = f.contexte?.choix(ici) ?? choixDuNoeud(f.noeud)?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
+  const choix = f.contexte?.choix(ici) ?? choixDuNoeud(f.noeud, catalogueDu(f.contexte ?? {}))?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
   const base = { nom: 'valeur', optionnel: false, libelle: f.label, valeur: valeur ?? null, valeurs: null, bornes: null, note: null, champs: null };
   if (choix) return { ...base, saisie: 'choix', valeurs: [...choix] };
   const nombre = f.kind === 'number' ? f.bornes ?? null : bornesAuPoint(f.noeud, valeur);
@@ -146,7 +146,7 @@ function retraitDeclare(ecrivain: EcrivainDuFormulaire, elements: ElementDuFormu
 const champsSous = (f: FieldDesc, ici: Segment[], noeud: unknown, objet: Record<string, unknown>, tenus?: readonly string[]): FieldDesc[] => {
   const { contexte } = f;
   return contexte
-    ? champsOfferts(noeud, objet, tenus).filter((c) => contexte.offert([...ici, c.key])).map((c) => ({ ...c, nullable: c.nullable && !contexte.exige([...ici, c.key]), contexte }))
+    ? champsOfferts(noeud, objet, tenus, contexte.catalogue).filter((c) => contexte.offert([...ici, c.key])).map((c) => ({ ...c, nullable: c.nullable && !contexte.exige([...ici, c.key]), contexte }))
     : champsOfferts(noeud, objet, tenus);
 };
 
@@ -178,9 +178,9 @@ function elementsDuChamp(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: u
   }
   if (unionDuNoeud(f.noeud)) return elementsDeLUnion(ecrivain, f, valeur, ici, tenus);
   if (elementDuNoeud(f.noeud) !== undefined) return elementsDeLaListe(ecrivain, f, valeur, ici, retirer);
-  if (clesPosees(f, ici)) return elementsDuRecord(ecrivain, f, valeur, ici, retirer);
+  if (clesPosees(f, ici, catalogueDu(f.contexte ?? {}))) return elementsDuRecord(ecrivain, f, valeur, ici, retirer);
   if (recordDuNoeud(f.noeud)) return elementsDuRecordOuvert(ecrivain, f, valeur, ici, retirer);
-  const forme = formeAuPoint(f.noeud, valeur)?.noeud;
+  const forme = formeAuPoint(f.noeud, valeur, catalogueDu(f.contexte ?? {}))?.noeud;
   if (estObjet(valeur) && champsDeclares(forme)) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(f, ici, forme, valeur, tenus), valeur, ici), ...retirer];
   const a = argumentDeValeur(f, valeur, ici);
   const aucune = a.saisie === 'choix' && f.nullable ? [bouton(`${id}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
@@ -218,8 +218,9 @@ const LONGUEUR_DU_PASSAGE = 240;
 function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], retirer: Bouton[]): ElementDuFormulaire[] {
   const id = `valeur/${ici.join('/')}`;
   const libelleAjout = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
-  if (!estObjet(valeur)) return champsDuRecord(f, {}, ici).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))] : [];
-  const champs = champsDuRecord(f, valeur, ici);
+  const cat = catalogueDu(f.contexte ?? {});
+  if (!estObjet(valeur)) return champsDuRecord(f, {}, ici, cat).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))] : [];
+  const champs = champsDuRecord(f, valeur, ici, cat);
   const noeudDeListe = recordDuNoeud(f.noeud)!.valeur;
   if (elementDuNoeud(noeudDeListe) === undefined) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champs, valeur, ici), ...retirer];
 
@@ -248,7 +249,7 @@ function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
 function elementsDuRecordOuvert(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], retirer: Bouton[]): ElementDuFormulaire[] {
   const id = `valeur/${ici.join('/')}`;
   if (!estObjet(valeur)) return [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))];
-  return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici), valeur, ici), ajoutDUneCle(ecrivain, f, ici), ...retirer];
+  return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici, catalogueDu(f.contexte ?? {})), valeur, ici), ajoutDUneCle(ecrivain, f, ici), ...retirer];
 }
 
 /** Le formulaire « Ajouter » d'une clé au record à clé ouverte `f`, au chemin `ici`, d'id `valeur/<chemin>/ajouter`, du
@@ -368,7 +369,7 @@ function ajoutALaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, liste: read
   const id = `valeur/${ici.join('/')}/ajouter`;
   const libelle = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const rangNeuf = [...ici, liste.length];
-  const valeurs = f.contexte?.choix(rangNeuf) ?? choixDuNoeud(element)?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
+  const valeurs = f.contexte?.choix(rangNeuf) ?? choixDuNoeud(element, catalogueDu(f.contexte ?? {}))?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
   if (!valeurs) {
     const neuve = valeurNeuveDe(element);
     return neuve === undefined ? undefined : bouton(id, libelle, ecrire(ecrivain, rangNeuf, neuve));

@@ -4,6 +4,7 @@ import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';
 import { flowFromEffects, placeDuHeros, type AdversaireDuCombat, type FlowDeScene, type ResultatDeLAppel } from '../../src/noyau';
+import { t } from '../../src/i18n';
 import { RENCONTRE_DE_LA_BATAILLE, ruines } from './ruines';
 
 /** L'objectif principal, au groupe, à la victoire ; valeur de MyEdO/game#5201 § 7. CRB 076 l.137 */
@@ -36,4 +37,4 @@ export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat
 /** Solde la bataille livrée contre la bande de `chefAdverse`, victoire comme défaite (`pxDuSolde`), aux membres vivants
  *  du groupe. */
 export const solderLaBataille = (o: PartieAuGroupe, chefAdverse: string): ResultatDeLAppel =>
-  o.partie.jouerLeFlowDeScene({ flow: pxDuSolde(chefAdverse), label: 'Solde de la bataille' });
+  o.partie.jouerLeFlowDeScene({ flow: pxDuSolde(chefAdverse), label: t('malepierre.solde') });

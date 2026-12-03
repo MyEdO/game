@@ -8,7 +8,7 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import { t } from '../i18n';
-import type { Sexe, SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
+import type { SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
@@ -94,7 +94,6 @@ import {
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
   refLabel as refLabelSousCatalogue,
-  sexeDuPorteur as sexeDuPorteurSousCatalogue,
   skillInstanceLabel as skillInstanceLabelSousCatalogue,
   skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
@@ -205,7 +204,7 @@ import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires
 import type * as sitesDef from './schemas/defs/sites';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
-export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
+export { catalogueDesEngins, trappings, apparences, findSiegeEngineById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
 import merchantsJson from './merchants.json';
 import structuresJson from './structures.json';
@@ -1331,10 +1330,6 @@ export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule sem
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
 export const factionSemee = () => premierOffert(factions, 'Faction semée par une Condition neuve');
-/** La Taille que porte un Talent du catalogue (`TalentData.size`) : la lecture que les primitives de Taille
- *  de `engine/size.ts` (`sizeFromTalents`, `sizeFromProfile`) reçoivent injectée. */
-export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined =>
-  porteursSousCatalogue.tailleDuTalent(talentId, catalogueDuProcessus());
 
 /** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
  *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */
@@ -1379,10 +1374,7 @@ export function findCareerById(id: string | undefined): CareerData | undefined {
 export function entryKey(e: Record<string, unknown>): PlayerText {
   return entryKeySousCatalogue(e, catalogueDuProcessus());
 }
-export { displayLabelForSex, type PorteurDeSexe } from './schemas/catalogue/libelles';
-export function sexeDuPorteur(c: PorteurDeSexe): Sexe | undefined {
-  return sexeDuPorteurSousCatalogue(c, catalogueDuProcessus());
-}
+export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }

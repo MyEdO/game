@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, attackEnv } from './combatFlow';
+import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, attackEnv, faitsAuJet } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { resolveMelee } from '../engine/combat';
@@ -84,6 +85,22 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
     critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
   });
 
+  it('le même coup laisse ses Blessures en attente selon le catalogue donné à son aperçu', () => {
+    reglerLaPartie('combat-deviation-critique', false);
+    const e = enemy({});
+    const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } });
+    setBattle([e, h]);
+    const etat = banc.getState();
+    const coup = critRes();
+    const avecDeviation = catalogueDuBanc({ 'combat-deviation-critique': true });
+
+    expect(faitsAuJet(etat, coup, critWeapon, e, h, undefined, false))
+      .toContainEqual(expect.objectContaining({ genre: 'blessures', cible: h.id }));
+    expect(faitsAuJet({ ...etat, catalogue: avecDeviation }, coup, critWeapon, e, h, undefined, false))
+      .not.toContainEqual(expect.objectContaining({ genre: 'blessures', cible: h.id }));
+    expect(h.armour.corps).toBe(3);
+  });
+
   it('défaut (true) : un héros blindé encaissant un Critique → SUSPEND (étape de déviation)', () => {
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } });
@@ -95,7 +112,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   });
 
   it('désactivée : pas d’offre de déviation → le Critique est subi directement (criticalWounds +1)', () => {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, criticalWounds: 0 });
     setBattle([e, h]);
@@ -113,7 +130,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   });
 
   it('désactivée : un ENNEMI blindé ne dévie plus automatiquement (subit le Critique)', () => {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const e = enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, criticalWounds: 0 });
     const h = hero({});
     setBattle([h, e]);
@@ -140,7 +157,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   });
 
   it('opposé désactivé : ENNEMI blindé ne dévie PLUS (subit le Critique sec — bug rule-gate)', () => {
-    setRule('combat-deviation-critique', false);
+    reglerLaPartie('combat-deviation-critique', false);
     const e = enemy({ armour: { ...armoured }, criticalWounds: 0 });
     const h = hero({});
     setBattle([h, e]);

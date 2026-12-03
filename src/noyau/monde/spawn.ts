@@ -312,7 +312,7 @@ function withTraitChars(chars: Characteristics, live: TraitsDesignes | undefined
   return out;
 }
 
-export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras): Combatant {
+export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const optEntries = extras?.optionals ?? [];
   // Les optionnels choisis (LDB 76 l.45) se répartissent : Traits FACULTATIFS ordinaires (fusionnés)
   // vs NOTES composées « swap » (Grand Loup/Griffon ZI). Le joker « all-traits » (Mutant) est une
@@ -398,14 +398,14 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   // Écart du livre posé sur le profil imprimé, sans les facultatifs, qui déplacent ensuite le maximum :
   // LDB 77 l.91-95, LDB 05 l.1001.
   const imprime: Omit<Combatant, 'wounds'> = { ...sansBlessures, traits: imprimes, liveTraits: [] };
-  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre) };
-  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne) };
+  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
+  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits);
-  appliquerAcquisitions(combattant); // Béni : LDB 10 l.109
+  appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
 }
 
-export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x: number; y: number; z?: number }, appearance?: EntityAppearance, extras?: SpawnExtras): Combatant {
+export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x: number; y: number; z?: number }, appearance?: EntityAppearance, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const poses = sb.traits ?? [];
   const appris = posesApprises(poses, extras);
   const designes = [...poses, ...appris];
@@ -454,10 +454,10 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   };
   // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253.
   const horsNuee = traits.filter((t) => !isSwarm([t]));
-  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees({ ...sansBlessures, traits: horsNuee, liveTraits: horsNuee }, livre) };
-  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne) };
+  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees({ ...sansBlessures, traits: horsNuee, liveTraits: horsNuee }, livre, undefined, cat) };
+  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits);
-  appliquerAcquisitions(combattant); // Béni : LDB 10 l.109
+  appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
 }
 
@@ -489,8 +489,8 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
   }
   const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);
-  const c = creatureToCombatant(creature, id, pos, opts);
-  if (porteur.parcours) porterAuParcours(c, porteur.parcours);
+  const c = creatureToCombatant(creature, id, pos, opts, cat);
+  if (porteur.parcours) porterAuParcours(c, porteur.parcours, cat);
   return c;
 }
 
@@ -554,8 +554,8 @@ export function spawnEnemy(
   opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; resolveTrapping?: TrappingResolver } & SpawnExtras,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
-  const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts)
-    : porteur.statblock ? statblockToCombatant(porteur.statblock, id, pos, opts?.appearance, opts)
+  const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts, cat)
+    : porteur.statblock ? statblockToCombatant(porteur.statblock, id, pos, opts?.appearance, opts, cat)
     : ficheDuCorps(porteur, cat, id, pos, opts);
   c.porteurDeFiche = porteur;
   const sorts = sortsDuPnj(c, opts?.spells ?? []);
@@ -582,7 +582,7 @@ export function spawnEnemy(
   if (trappings?.length || c.items?.length || Object.keys(opts?.inventaire ?? {}).length) {
     equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings, cat);
   }
-  if (porteur.parcours) argentDuPnj(c);
+  if (porteur.parcours) argentDuPnj(c, cat);
   lierLesComposants(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
   // Arme à distance CHARGÉE au spawn (miroir du héros dans lancerLeCombat) — LDB 62 l.335 : le `loaded` ne gate

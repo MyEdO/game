@@ -211,9 +211,6 @@ export function ficheDuSort(id: string): { label: string; nature: string; texte:
 /** Ce que le sort `id` coûte à `c` en PX, `null` s'il ne peut pas l'apprendre. */
 export const prixDuSort = (c: Combatant, id: string): number | null => { const s = findSpellById(id); return s ? spellCost(c, s) : null; };
 
-/** Libellé d'un sort ou d'un miracle (`spells.json`). */
-export const nomDeSort = (id: string): string => findSpellById(id)?.label ?? id;
-
 /** Libellé du Bestiaire d'une créature. */
 export const nomDeCreature = (id: string): string => findCreatureById(id)?.label ?? id;
 

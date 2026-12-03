@@ -2,13 +2,24 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { describe, expect, it } from 'vitest';
 import { wallPartDepthM, wallPartRelief, type WallPartRelief } from './structures';
 import { WALL_PARTS, type WallPart } from '../../../data/schemas/structureAppearance.types';
-import type { StructureAppearanceDef } from '../../../data';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { structureAppearance } from './structures';
 import { FASCIA_THICK_M, roofFasciaThickM, roofMaterial } from './matieres';
 import { RELIEF_PART_KEYS, schema } from '../../../data/schemas/defs/structureAppearance';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+
+type StructureAppearanceDef = EntreeVivante<Catalogue['structureAppearance.json'][number]>;
+
+const cat = catalogueDeTest({
+  'structureAppearance.json': [
+    { type: 'structureAppearance', id: 'plain', label: 'Mur de test', kit: 'colombage', face: '#111111', post: '#222222' },
+  ],
+  'materials.json': [
+    { type: 'materials', id: 'couverture-du-banc', label: 'Couverture du banc', domain: 'roof' },
+  ],
+});
 
 /** CALIBRAGE épinglé du relief mince (#1176) — ce test garde les VALEURS, jamais la topologie :
  *  les comptes de triangles et de paires coplanaires (`worldTris.test.ts`) sont insensibles à une
@@ -71,17 +82,17 @@ describe('RELIEF MINCE — le CALIBRAGE des profondeurs, épinglé valeur par va
 
   it('une partie de mur INCONNUE lève en se NOMMANT (jamais un TypeError au milieu de la géométrie)', () => {
     expect(() => wallPartRelief('zzz' as WallPart)).toThrowError(/partie de mur inconnue : zzz/);
-    expect(() => wallPartDepthM({} as EntreeVivante<StructureAppearanceDef>, 'zzz' as WallPart, 0.168)).toThrowError(/inconnue/);
+    expect(() => wallPartDepthM({} as StructureAppearanceDef, 'zzz' as WallPart, 0.168)).toThrowError(/inconnue/);
   });
 });
 
 describe('RELIEF ÉDITABLE — la surcharge par apparence (et par matériau de toit) MORD', () => {
   const wallM = 0.168;
-  const plain = structureAppearance('plain');
+  const plain = structureAppearance('plain', cat);
 
   it('`relief.jut` remplace la saillie par défaut d’une partie POSÉE (épaisseur = mur + 2 × saillie)', () => {
     expect(wallPartDepthM(plain, 'moulure', wallM)).toBeCloseTo(wallM + 2 * 0.28, 12);
-    const surchargee: EntreeVivante<StructureAppearanceDef> = { ...plain, relief: { jut: { moulure: 0.05 } } };
+    const surchargee: StructureAppearanceDef = { ...plain, relief: { jut: { moulure: 0.05 } } };
     expect(wallPartDepthM(surchargee, 'moulure', wallM)).toBeCloseTo(wallM + 2 * 0.05, 12);
     // …et SEULE la partie surchargée bouge : les voisines gardent le défaut du catalogue.
     expect(wallPartDepthM(surchargee, 'panneau', wallM)).toBeCloseTo(wallM + 2 * 0.26, 12);
@@ -89,15 +100,15 @@ describe('RELIEF ÉDITABLE — la surcharge par apparence (et par matériau de t
 
   it('`relief.thick` remplace l’épaisseur d’une partie TRAVERSANTE', () => {
     expect(wallPartDepthM(plain, 'gravats', wallM)).toBeCloseTo(0.6, 12);
-    const surchargee: EntreeVivante<StructureAppearanceDef> = { ...plain, relief: { thick: { gravats: 1.4 } } };
+    const surchargee: StructureAppearanceDef = { ...plain, relief: { thick: { gravats: 1.4 } } };
     expect(wallPartDepthM(surchargee, 'gravats', wallM)).toBeCloseTo(1.4, 12);
     expect(wallPartDepthM(surchargee, 'gravats-tas', wallM)).toBeCloseTo(0.8, 12);
   });
 
 
   it('`fasciaThickM` d’un matériau de toit remplace l’épaisseur par défaut de la planche de rive', () => {
-    const tuile = roofMaterial('tuile');
-    expect(tuile.fasciaThickM).toBeUndefined(); // aucune donnée ne surcharge aujourd'hui : le défaut sert
+    const tuile = roofMaterial('couverture-du-banc', cat);
+    expect(tuile.fasciaThickM).toBeUndefined();
     expect(roofFasciaThickM(tuile)).toBe(FASCIA_THICK_M);
     expect(roofFasciaThickM({ ...tuile, fasciaThickM: 0.42 })).toBe(0.42);
   });
@@ -116,21 +127,21 @@ describe('SCHÉMA de `structureAppearance.json` — les clés de relief sont CON
     // Une partie de la famille `matiere` authorée en surcharge échoue au CHARGEMENT : `wallPartDepthM`
     // rend l'épaisseur du MUR pour ces parties-là, la surcharge n'agirait sur rien.
     for (const inerte of WALL_PARTS.filter((p) => wallPartRelief(p).famille === 'matiere')) {
-      expect([inerte, parserSousCatalogue(schema, entree({ jut: { [inerte]: 0.3 } }), catalogueDuProcessus()).success]).toEqual([inerte, false]);
-      expect([inerte, parserSousCatalogue(schema, entree({ thick: { [inerte]: 0.3 } }), catalogueDuProcessus()).success]).toEqual([inerte, false]);
+      expect([inerte, parserSousCatalogue(schema, entree({ jut: { [inerte]: 0.3 } }), cat).success]).toEqual([inerte, false]);
+      expect([inerte, parserSousCatalogue(schema, entree({ thick: { [inerte]: 0.3 } }), cat).success]).toEqual([inerte, false]);
     }
   });
 
   it('la forme réelle `{ jut, thick }` par partie passe', () => {
-    expect(parserSousCatalogue(schema, entree({ jut: { moulure: 0.3 }, thick: { vantail: 0.2 } }), catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(schema, entree({}), catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(schema, entree(), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, entree({ jut: { moulure: 0.3 }, thick: { vantail: 0.2 } }), cat).success).toBe(true);
+    expect(parserSousCatalogue(schema, entree({}), cat).success).toBe(true);
+    expect(parserSousCatalogue(schema, entree(), cat).success).toBe(true);
   });
 
   it('une clé de partie FAUTIVE échoue au chargement (elle n’est plus ignorée en silence)', () => {
-    expect(parserSousCatalogue(schema, entree({ jut: { mouluree: 0.3 } }), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(schema, entree({ thick: { zzz: 0.3 } }), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(schema, entree({ juts: { moulure: 0.3 } }), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(schema, entree({ jut: { moulure: 'gros' } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ jut: { mouluree: 0.3 } }), cat).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ thick: { zzz: 0.3 } }), cat).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ juts: { moulure: 0.3 } }), cat).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ jut: { moulure: 'gros' } }), cat).success).toBe(false);
   });
 });

@@ -1,0 +1,182 @@
+/** La page du projet malepierre, jouée en local (MyEdO/game#5205) : la partie de sa façade (`partie.ts`) dessinée par
+ *  les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
+ *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
+ *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`, `livrerBataille`), rejouée par les pions
+ *  (`ouvrirLeRejeu`), soldée à la fin du rejeu, ses morts et la bande adverse renvoyés ; la nuit, le bourg, l'interlude ;
+ *  la sauvegarde gardée dans le stockage du navigateur et reprise. */
+import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { graineDEntropie } from '../../src/hote/entropie';
+import { stockageWeb } from '../../src/hote/stockageWeb';
+import type { Stockage } from '../../src/lib/stockage';
+import { t, type MsgKey } from '../../src/i18n';
+import {
+  DESSINS_DES_MOTIFS,
+  formatMoney,
+  gesteDuRepos,
+  ICON_DEFS,
+  membresDeLaCompagnieDuGroupe,
+  refLabel,
+  texteDeLEtat,
+  totalDesBourses,
+  type AdversaireDuCombat,
+  type ResultatDeLAppel,
+} from '../../src/noyau';
+import { esc, glose, onglets, plaque } from '../../hotes/kit/kit';
+import { ecranDeLaBande } from '../../hotes/pions/bande';
+import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from '../../hotes/pions/elements';
+import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
+import { livrerBataille, solderLaBataille } from './bataille';
+import { bourg } from './bourg';
+import { ecranDe, garder, leverLaBandeAdverse, leverLeMembre, ouvrir, ouvrirLInterlude, renvoyerLaBandeAdverse, reprendre } from './partie';
+
+/** Les dessins de la page : les icônes du registre, ses motifs ; ni fond, ni paysage, ni portrait. */
+const DESSINS: DessinsDeLHote = {
+  icone: (id) => ICON_DEFS[id as keyof typeof ICON_DEFS]?.svg ?? '',
+  fond: () => '',
+  paysage: () => '',
+  portrait: () => '',
+  motifs: { largeur: 100, hauteur: 100, dessins: DESSINS_DES_MOTIFS },
+  decor: { largeur: 100, hauteur: 64 },
+};
+
+/** Les onglets de la page, par la clé de leur titre. */
+const ONGLETS = { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' } as const satisfies Record<string, MsgKey>;
+type Onglet = keyof typeof ONGLETS;
+
+/** Les gestes propres à la page, par la clé de leur libellé. */
+const GESTES = {
+  bataille: 'malepierre.geste.bataille', dormir: 'lieu.dormir', bourg: 'malepierre.geste.bourg', interlude: 'malepierre.interlude',
+  sauvegarder: 'saveload.btn.save', recharger: 'malepierre.geste.recharger',
+} as const satisfies Record<string, MsgKey>;
+type Geste = keyof typeof GESTES;
+
+/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine` et la joue au clic ; `stockage` garde sa
+ *  sauvegarde. */
+export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine: number): void {
+  let o: PartieDeLHote = ouvrir(graine);
+  let panneau: PanneauDeLHote = null;
+  let onglet: Onglet = 'partie';
+  let lignes: Ligne[] = [];
+  let refus: string | null = null;
+  racine.innerHTML = '<header class="tete"></header><div class="vue"></div><div class="combat" hidden></div>';
+  const tete = racine.querySelector<HTMLElement>('.tete')!;
+  const vue = racine.querySelector<HTMLElement>('.vue')!;
+  const combat = racine.querySelector<HTMLElement>('.combat')!;
+
+  /** Le coup `coup` posé : son panneau tenu, ses lignes au journal. */
+  const poser = (coup: CoupJoue): void => {
+    panneau = coup.panneau;
+    lignes = [...lignes, ...coup.journal];
+  };
+
+  /** Le résultat `r` d'un appel que la page a joué posé (`poser`) ; son refus levé. */
+  const resoudre = (r: ResultatDeLAppel): void => {
+    if (r.refus) throw new Error(r.refus);
+    poser(jouerLeResultat(o, r, panneau));
+  };
+
+  const rendre = (): void => {
+    const etat = o.partie.etat();
+    const membres = membresDeLaCompagnieDuGroupe(etat);
+    const aucun = !membres.some((h) => !h.dead);
+    const repos = gesteDuRepos(etat);
+    const ferme: Record<Geste, boolean> = {
+      bataille: aucun, dormir: aucun || repos.refus !== null, bourg: aucun, interlude: aucun, sauvegarder: false, recharger: false,
+    };
+    const raisons: Partial<Record<Geste, string>> = { dormir: repos.refus ?? '' };
+    tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
+      + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
+      + (refus ? `<div class="refus">${glose(esc(refus), 'avertissement')}</div>` : '');
+    vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
+      + (onglet === 'bande'
+        ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
+        : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS));
+  };
+
+  /** Joue `faire`, le refus qu'il lève dit en tête de la page ; puis redessine. */
+  const tenter = (faire: () => void): void => {
+    refus = null;
+    try {
+      faire();
+    } catch (e) {
+      refus = e instanceof Error ? e.message : String(e);
+    }
+    rendre();
+  };
+
+  /** Solde la bataille contre la bande `adversaire` de chef `chefAdverse`, renvoie les morts du groupe, leur bien à sa
+   *  compagnie, puis la bande adverse (`renvoyerLaBandeAdverse`). */
+  const apresLaBataille = (adversaire: AdversaireDuCombat, chefAdverse: string): void => tenter(() => {
+    resoudre(solderLaBataille(o, chefAdverse));
+    const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
+    if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+    resoudre(renvoyerLaBandeAdverse(o, adversaire));
+  });
+
+  /** Lève une bande adverse à l'effectif vivant du groupe et la combat ; le rejeu montre la bataille. */
+  const livrer = (): void => {
+    const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
+    const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
+    lignes = [...lignes, ...journal];
+    const issue = livrerBataille(o, adversaire);
+    ouvrirLeRejeu(combat, {
+      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},
+      icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
+      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+    });
+  };
+
+  const gestes: Record<Geste, () => void> = {
+    bataille: livrer,
+    dormir: () => {
+      const { geste } = gesteDuRepos(o.partie.etat());
+      poser(jouerLeJeu(o, { type: geste.verbe, args: geste.args }, panneau));
+    },
+    bourg: () => resoudre(o.partie.entrer({ scene: bourg() })),
+    interlude: () => resoudre(ouvrirLInterlude(o)),
+    sauvegarder: () => {
+      if (!garder(o, stockage, new Date().toISOString())) throw new Error(t('saveload.error.save'));
+    },
+    recharger: () => {
+      const reprise = reprendre(stockage);
+      if (!reprise) throw new Error(t('ecran.accueil.reprendre.aucune'));
+      o.partie.fermer();
+      o = reprise;
+      panneau = null;
+      lignes = [];
+    },
+  };
+
+  brancherLesElements(racine, (jeu) => tenter(() => {
+    const creation = panneau && 'creation' in panneau ? panneau.creation : null;
+    if (creation && 'creation' in jeu && jeu.creation?.geste === 'engager') {
+      lignes = [...lignes, ...leverLeMembre(o, creation.brouillon)];
+      panneau = null;
+      return;
+    }
+    poser(jouerLeJeu(o, jeu, panneau));
+  }));
+  racine.addEventListener('click', (ev) => {
+    const cible = ev.target as Element;
+    if (rejeuOuvert()) {
+      cliquerDansLeRejeu(cible);
+      return;
+    }
+    const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
+    if (ong) {
+      onglet = ong.dataset.k as Onglet;
+      return rendre();
+    }
+    const geste = cible.closest<HTMLButtonElement>('[data-geste]');
+    if (geste && !geste.disabled) return tenter(gestes[geste.dataset.geste as Geste]);
+    const membre = cible.closest<HTMLElement>('.membre[data-id]');
+    if (membre) {
+      onglet = 'partie';
+      tenter(() => poser(jouerLeJeu(o, { fiche: { porteur: membre.dataset.id! } }, panneau)));
+    }
+  });
+  rendre();
+}
+
+if (import.meta.main) demarrer(document.getElementById('malepierre')!, stockageWeb('localStorage'), graineDEntropie());

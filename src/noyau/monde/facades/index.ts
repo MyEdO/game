@@ -5,7 +5,8 @@
  */
 import type { FacadeFeature, Scene, WallSeg } from '../scene';
 import { memoByRef } from '../sceneMemo';
-import { props, structureAppearances } from '../../../data';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { facade as aubergeRelaisImperiale } from './defs/auberge-relais-imperiale';
 import { facade as forge } from './defs/forge';
 import { facade as chapelle } from './defs/chapelle';
@@ -52,8 +53,10 @@ export const KINDS_DE_DECOR: ReadonlySet<FacadeFeature['kind']> = new Set(['sign
 /** Les apparences que l'`appearance` d'une ouverture de sorte `kind` nomme, chacune son id et son libellé : un décor
  *  du catalogue (`props`) pour un kind rendu en décor (`KINDS_DE_DECOR`), une apparence de structure
  *  (`structureAppearances`) sinon. */
-export const apparencesDeLOuverture = (kind: FacadeFeature['kind']): readonly { id: string; label: string }[] =>
-  KINDS_DE_DECOR.has(kind) ? props : structureAppearances;
+export const apparencesDeLOuverture = (
+  kind: FacadeFeature['kind'], cat: Catalogue = catalogueDuProcessus(),
+): readonly { id: string; label: string }[] =>
+  KINDS_DE_DECOR.has(kind) ? collectionDuCatalogue('props', cat) : cat['structureAppearance.json'] ?? [];
 
 export function facadeAppearance(id?: string): FacadeAppearanceDef | undefined {
   return id ? BY_ID.get(id) : undefined;
