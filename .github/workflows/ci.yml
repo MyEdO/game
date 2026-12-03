@@ -298,8 +298,6 @@ jobs:
   # caches ; aucun ne lit ce qu'un autre écrit.
   # `jeu-de-role:construire` puis `jeu-de-role:recette` (#4936) : le pont du jeu de rôle sur son entrée
   # (`projets/jeu-de-role/godot.ts`), puis les jeux de son lot (`projets/jeu-de-role/recettes/lot.mjs`), en natif.
-  # `chroniques:recette` (#5631) : les jeux du lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`) sur son
-  # entrée (`projets/chroniques/godot.ts`), en natif, sur le même runner Godot.
   jeu-de-role-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -318,6 +316,24 @@ jobs:
       - name: Jeu de rôle — recettes
         if: ${{ !contains(steps.prologue.outputs.sautees, ' jeu-de-role:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run jeu-de-role:recette
+      - name: Arbre inchangé
+        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: git status --porcelain && test -z "$(git status --porcelain)"
+
+  # `chroniques:recette` (#5631) : les jeux du lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`) sur son
+  # entrée (`projets/chroniques/godot.ts`), en natif.
+  chroniques-recette:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: prologue
+        uses: ./.github/actions/prologue
+      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/caches-3d
       - name: Chroniques — recettes
         if: ${{ !contains(steps.prologue.outputs.sautees, ' chroniques:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run chroniques:recette

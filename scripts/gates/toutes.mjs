@@ -626,8 +626,8 @@ export const ECRIT_LU = {
     ecritFerme: {
       'hotes/godot/projet/modeles/':
         'le même dépôt que `godot:recette` (`deposerLesAssets` par `preparerLePilotage`) : un `<id>.glb` absent ou de ' +
-        'somme fausse, par temporaire exclusif puis renommage ; `chroniques:recette` suit `jeu-de-role:recette` dans le ' +
-        'job `jeu-de-role-recette` de ci.yml et dans la lane `types` du rejeu local (`LANE_LOCALE_DE_JOB`), une SÉRIE',
+        'somme fausse, par temporaire exclusif puis renommage ; dans la lane `types` du rejeu local (`LANE_LOCALE_DE_JOB`), ' +
+        'une SÉRIE ; en CI, son job `chroniques-recette`, sur son runner (#5037)',
     },
     ...lectureDesZones(['chroniques'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
     raison:
