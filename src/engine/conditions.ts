@@ -187,7 +187,7 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-  if (!hasCondition(target, COND.inconscient)) poserInconscient(target, auteur, undefined, cat);
+  if (!target.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(target, auteur, undefined, cat);
   log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
 }
 
