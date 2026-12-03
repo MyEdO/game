@@ -8,7 +8,7 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import { t } from '../i18n';
-import type { Sexe, SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
+import type { SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
@@ -93,7 +93,6 @@ import {
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
   refLabel as refLabelSousCatalogue,
-  sexeDuPorteur as sexeDuPorteurSousCatalogue,
   skillInstanceLabel as skillInstanceLabelSousCatalogue,
   skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
@@ -204,7 +203,7 @@ import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires
 import type * as sitesDef from './schemas/defs/sites';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
-export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
+export { catalogueDesEngins, trappings, apparences, findSiegeEngineById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
 import merchantsJson from './merchants.json';
 import structuresJson from './structures.json';
@@ -1374,10 +1373,7 @@ export function findCareerById(id: string | undefined): CareerData | undefined {
 export function entryKey(e: Record<string, unknown>): PlayerText {
   return entryKeySousCatalogue(e, catalogueDuProcessus());
 }
-export { displayLabelForSex, type PorteurDeSexe } from './schemas/catalogue/libelles';
-export function sexeDuPorteur(c: PorteurDeSexe): Sexe | undefined {
-  return sexeDuPorteurSousCatalogue(c, catalogueDuProcessus());
-}
+export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }

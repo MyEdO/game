@@ -228,7 +228,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
       if (k) poser(k, s.level);
     }
     for (const a of ajouts) if (a.rang <= rang) poser(refKey(a.ref.id, a.ref.spec), a.rang === rang ? a.niveau : 1);
-    for (const [k, depuis] of premierNiveau) augmenterLaCompetence(c.skills, parseRefKey(k), 5 * (niveau - depuis + 1));
+    for (const [k, depuis] of premierNiveau) augmenterLaCompetence(c.skills, parseRefKey(k), 5 * (niveau - depuis + 1), cat);
   }
   const actuelle = carriereActuelle(p)!;
   c.career = actuelle.id;

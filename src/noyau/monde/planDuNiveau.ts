@@ -146,9 +146,9 @@ export const butDuPas = (points: number): number => points + PAS - (points % PAS
 export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });
 
 /** Les achats de `geste` qui portent ses points de `points` à `but`, simulés : le héros, combien de fois, et leur coût. */
-export function simulerUnPas(c: Combatant, geste: GesteDAchatDeProgression, points: number, but: number) {
+export function simulerUnPas(c: Combatant, geste: GesteDAchatDeProgression, points: number, but: number, cat: Catalogue = catalogueDuProcessus()) {
   const fois = Math.ceil((but - points) / modeleDe(c).pas);
-  const r = simulerAchatsDeProgression(HORS_COMBAT, c, Array.from({ length: fois }, () => geste));
+  const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, c, Array.from({ length: fois }, () => geste));
   return { ...r, fois: r.couts.length, cout: r.couts.reduce((s, x) => s + x, 0) };
 }
 
@@ -303,11 +303,11 @@ export function rangDansLePlan(plan: PlanDeCarriere, achat: AchatDuPlan): number
 
 /** Le pas `pas` simulé chez `heros` jusqu'à sa cible, sur l'offre de la vue `vue` qu'il nomme et que `selection`
  *  retient (la première) ; `null` si aucune, si elle est à sa cible ou si le noyau refuse son premier achat. */
-function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cible }: PasDuPlan, selection: SelectionDuJeu) {
+function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cible }: PasDuPlan, selection: SelectionDuJeu, cat: Catalogue) {
   if (achat.genre === 'talent') {
     const offre = offresDeTalent(vue).find((o) => nomme(achat, { genre: 'talent', ref: o.ref }) && selection({ genre: 'talent', ref: o.ref }));
     if (!offre || offre.auMaxi || offre.possede >= cible) return null;
-    const r = simulerAchatsDeProgression(HORS_COMBAT, heros, [offre.geste]);
+    const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, heros, [offre.geste]);
     if (r.refus !== null) return null;
     const etape: EtapeDeProgression = { genre: 'talent', ref: offre.ref, label: offre.label, fois: 1, cout: r.couts[0], geste: offre.geste };
     return { heros: r.heros, etape };
@@ -316,7 +316,7 @@ function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cibl
     ? offresDeCarac(vue).map((o) => ({ ...o, cible: { genre: 'carac', id: o.id } as const })).find((o) => o.id === achat.id && selection(o.cible))
     : offresDeCompetence(vue).map((o) => ({ ...o, cible: { genre: 'competence', ref: o.ref } as const })).find((o) => nomme(achat, o.cible) && selection(o.cible));
   if (!offre || offre.points >= cible) return null;
-  const r = simulerUnPas(heros, offre.geste, offre.points, cible);
+  const r = simulerUnPas(heros, offre.geste, offre.points, cible, cat);
   if (!r.fois) return null;
   const etape: EtapeDeProgression = { ...offre.cible, label: offre.label, fois: r.fois, points: pointsDe(r.heros, offre.cible) - offre.points, cout: r.cout, geste: offre.geste };
   return { heros: r.heros, etape };
@@ -331,14 +331,14 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
   const plan = planDe(c, cat);
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? Number.MAX_SAFE_INTEGER;
   let heros = budgetDeDevis(c);
-  let vue = buildAdvancementView(HORS_COMBAT, heros);
+  let vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   const etapes: EtapeDeProgression[] = [];
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
-    const r = simulerLePasDuPlan(heros, vue, pas, selection);
+    const r = simulerLePasDuPlan(heros, vue, pas, selection, cat);
     if (!r) continue;
     etapes.push(r.etape);
     heros = r.heros;
-    vue = buildAdvancementView(HORS_COMBAT, heros);
+    vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
   const exigence = exigenceDuNiveau(c);
   if (!exigence) return etapes;
@@ -351,10 +351,10 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
   if (!vue.completed && !talentAcquis) {
     for (const talent of talents) {
       if (talent.auMaxi || (completion && !talent.duNiveau)) continue;
-      const r = simulerAchatsDeProgression(HORS_COMBAT, heros, [talent.geste]);
+      const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, heros, [talent.geste]);
       if (r.refus !== null) continue;
       heros = r.heros;
-      vue = buildAdvancementView(HORS_COMBAT, heros);
+      vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
       etapes.push({ genre: 'talent', ref: talent.ref, label: talent.label, fois: 1, cout: r.couts[0], geste: talent.geste });
       break;
     }
@@ -386,14 +386,14 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
       x.points < plafond && !refusees.has(cleDe(x)) && (!m || avant(x, m) > 0) ? x : m
     ), undefined);
     if (!choisie) break;
-    const r = simulerUnPas(heros, choisie.geste, choisie.points, Math.min(butDuPas(choisie.points), plafond));
+    const r = simulerUnPas(heros, choisie.geste, choisie.points, Math.min(butDuPas(choisie.points), plafond), cat);
     if (r.refus !== null) refusees.add(cleDe(choisie));
     if (!r.fois) continue;
 
     const points = pointsDe(r.heros, choisie.cible) - choisie.points;
     etapes.push({ ...choisie.cible, label: choisie.label, fois: r.fois, points, cout: r.cout, geste: choisie.geste });
     heros = r.heros;
-    vue = buildAdvancementView(HORS_COMBAT, heros);
+    vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
 
   const prochain = niveauSuivant(vue);
@@ -444,7 +444,7 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
     const plan = planDuNiveau(porte, undefined, cat);
     const cout = plan.reduce((s, x) => s + x.cout, 0);
     const credite: Combatant = { ...porte, xp: xp + cout };
-    const r = simulerAchatsDeProgression(HORS_COMBAT, credite, gestesDuPlan(plan));
+    const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, credite, gestesDuPlan(plan));
     if ((r.heros.careerLevel ?? 1) !== cible || (r.heros.xp ?? 0) !== xp) {
       throw new Error(`porterAuNiveau : ${porte.career} ${cible} rendu au niveau ${r.heros.careerLevel}, ${(r.heros.xp ?? 0) - xp} PX d'écart${r.refus ? ` (${r.refus})` : ''}`);
     }
@@ -474,7 +474,7 @@ export function porterParLeBudget(c: Combatant, { px, argent }: { px: number; ar
     const plan = planDuNiveau(porte, undefined, cat);
     for (const etape of plan) {
       if (etape.cout > (porte.xp ?? 0)) return porte;
-      const r = simulerAchatsDeProgression(HORS_COMBAT, porte, gestesDuPlan([etape]));
+      const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, porte, gestesDuPlan([etape]));
       if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${r.refus})`);
       porte = r.heros;
     }
@@ -545,6 +545,6 @@ export function suivreLePlan(
       }
       if (refus) return fin(refus);
     }
-    if (!passe) return fin(niveauSuivant(buildAdvancementView(HORS_COMBAT, membre()))?.refus ?? null);
+    if (!passe) return fin(niveauSuivant(buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, membre()))?.refus ?? null);
   }
 }

@@ -125,7 +125,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const actuelle = carriereActuelle(fiche.parcours)!;
 
   const skills: SkillInstance[] = [];
-  for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances);
+  for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097

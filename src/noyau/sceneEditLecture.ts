@@ -92,6 +92,7 @@ import { LIBELLE_AU_LABEL } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { lecteurDesPoints, noeudsAuChemin, ouverts, pasDeDonnee } from '../data/schemas/grammaire/descente';
 import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
 import { idsDe } from '../data/schemas/catalogue/ids';
+import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/trappings';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
@@ -108,7 +109,6 @@ import { isDoorEdgeStructure, isWallEdgeStructure } from '../engine/structures';
 import type { Combatant, StructureData } from '../engine/types';
 import {
   navalPorts,
-  choixDeLaFeuilleDId,
   libelleDAuteur,
   refEstVolumique,
   spells,
@@ -1421,8 +1421,8 @@ function entreesDeLaFeuilleLocale(
 
 /** Les choix du catalogue d'une feuille `idDe(type, sousListe, { portee })` parmi `noeuds` (`choixDeLaFeuilleDId`), qu'une
  *  référence ouverte offre avant ceux de sa portée ; aucun pour `ref(portee)`. */
-const choixDuCatalogueOuvert = (noeuds: readonly unknown[]): ChoixDuContexte[] =>
-  noeuds.map(declarationDeFeuilleDId).flatMap((d) => (d?.portee ? choixDeLaFeuilleDId(d).map((e) => ({ valeur: e.id, libelle: e.label, refus: null })) : []));
+const choixDuCatalogueOuvert = (noeuds: readonly unknown[], cat: Catalogue): ChoixDuContexte[] =>
+  noeuds.map(declarationDeFeuilleDId).flatMap((d) => (d?.portee ? choixDeLaFeuilleDId(d, cat).map((e) => ({ valeur: e.id, libelle: e.label, refus: null })) : []));
 
 /** Les choix d'une référence LOCALE aux nœuds `noeuds`, parmi les portées des `ouvreurs`, chacun sous le libellé de son
  *  entrée (`entreesDeLaFeuilleLocale`) : d'une feuille locale, chaque id que sa portée admet, après ceux de son catalogue
@@ -1431,14 +1431,15 @@ const choixDuCatalogueOuvert = (noeuds: readonly unknown[]): ChoixDuContexte[] =
  *  chacun posé entier ; `undefined` sinon. */
 export function choixDeLaReferenceLocale(
   noeuds: readonly unknown[], ouvreurs: readonly Ouvreur[], ouvreursInterieursDesObjets: readonly Ouvreur[] = [],
+  cat: Catalogue = catalogueDuProcessus(),
 ): readonly ChoixDuContexte[] | undefined {
   const feuilles = noeuds.map((n) => recordDuNoeud(n)?.cle ?? n);
   const entrees = entreesDeLaFeuilleLocale(feuilles, ouvreurs, ouvreursInterieursDesObjets);
-  if (entrees) return [...choixDuCatalogueOuvert(feuilles), ...entrees.map(({ id, libelle }) => ({ valeur: id, libelle, refus: null }))];
+  if (entrees) return [...choixDuCatalogueOuvert(feuilles, cat), ...entrees.map(({ id, libelle }) => ({ valeur: id, libelle, refus: null }))];
   const ids = ouverts(pasDeDonnee(noeuds.filter(estRefEmboitee), 'id'));
   const emboites = entreesDeLaFeuilleLocale(ids, ouvreurs, ouvreursInterieursDesObjets);
   return emboites && [
-    ...choixDuCatalogueOuvert(ids).map((c) => ({ ...c, valeur: { id: c.valeur } })),
+    ...choixDuCatalogueOuvert(ids, cat).map((c) => ({ ...c, valeur: { id: c.valeur } })),
     ...emboites.map(({ id, libelle }) => ({ valeur: { id }, libelle, refus: null })),
   ];
 }
@@ -1463,7 +1464,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
   });
   const porteur = sorte === 'projet' ? cadre.projet : donnee;
-  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse());
+  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);
   return locaux && duPorteur ? duPorteur.filter((c) => locaux.some((l) => jsonCanonique(l.valeur) === jsonCanonique(c.valeur))) : locaux ?? duPorteur;
 }

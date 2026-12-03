@@ -321,7 +321,7 @@ export function entityPickables(
   ent: SceneEntity, flags: Drapeaux, objetDe: TrappingResolver, objetsAuSol: Jeu['objetsAuSol'],
   cat: Catalogue = catalogueDuProcessus(),
 ): { key: string; label: string }[] {
-  const out: { key: string; label: string }[] = objetDuSol(ent, objetsAuSol);
+  const out: { key: string; label: string }[] = objetDuSol(ent, objetsAuSol, cat);
   for (const a of actionsAuthorees(ent, flags))
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois

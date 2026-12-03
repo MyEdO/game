@@ -13,11 +13,10 @@ import {
   talentSlotsUpTo,
   type EmplacementsDuNiveau,
 } from './careerSlots';
-import advancementCostsJson from '../data/advancementCosts.json';
-import type * as advancementCostsDef from '../data/schemas/defs/advancementCosts';
-import { datasetDe } from '../data/schemas/datasets';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { findTableEntryIndex, tableOuverte } from './tables';
-import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
@@ -33,13 +32,11 @@ export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
  *  Niveau à dix Compétences (AA 02 l.134 ; VDM 03 l.37). LDB 07 l.124 */
 export const CAREER_SKILLS_ADVANCED = 8;
 
-const BANDES_DE_COUT = datasetDe<typeof advancementCostsDef>(advancementCostsJson);
-
 /** Les tables de coût par modèle, telles que `findTableEntryIndex` les lit : la borne OUVERTE d'une dernière bande devient son infini
  *  (`tableOuverte`). Une table fermée n'a aucune bande au-delà de sa dernière. */
-const tablesDeCout = memoParVersion('advancementCosts', () => {
-  const tables: Record<CleDeProgression, ReturnType<typeof tableOuverte<(typeof BANDES_DE_COUT)[number]>>> = { '4e': [], '5e': [] };
-  for (const b of tableOuverte(BANDES_DE_COUT)) tables[b.progression ?? '4e'].push(b);
+const tablesDeCout = memoParIdentite((cat: Catalogue) => {
+  const tables: Record<CleDeProgression, ReturnType<typeof tableOuverte<EntreeDuDataset<'advancementCosts'>>>> = { '4e': [], '5e': [] };
+  for (const b of tableOuverte(collectionDuCatalogue('advancementCosts', cat))) tables[b.progression ?? '4e'].push(b);
   return tables;
 });
 
@@ -65,10 +62,10 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: string
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, l'Augmentation est refusée. LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 */
-export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0): Chiffrage {
+export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   const m = modeleDe(hero);
   const deja = augmentationsAchetees(hero, cible);
-  const table = tablesDeCout()[cleDeProgression(hero)];
+  const table = tablesDeCout(cat)[cleDeProgression(hero)];
   const i = findTableEntryIndex(table, deja);
   if (i < 0) return { ok: false, raison: t('adv.tableEpuisee') };
   const bande = table[i];
@@ -78,17 +75,17 @@ export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, 
 
 /** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.105,
  *  l.156 ; CRB 045 l.60 */
-export function coutDuTalent(hero: Combatant, talentId: string, spec?: string): number {
+export function coutDuTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const { base, parPrise } = modeleDe(hero).coutDuTalent;
-  return base + parPrise * talentAcquisitions(hero, talentId, spec);
+  return base + parPrise * talentAcquisitions(hero, talentId, spec, cat);
 }
 
 const PORTEE_DES_TALENTS = { niveau: talentSlots, cumul: talentSlotsUpTo } as const;
 
 /** Les emplacements de Talents de carrière que `hero` peut acheter au niveau `level` de `levels`. LDB 07 l.103 ;
  *  CRB 045 l.58 */
-export function talentSlotsAchetables(hero: Combatant, levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
-  return PORTEE_DES_TALENTS[modeleDe(hero).porteeDesTalents](levels, level);
+export function talentSlotsAchetables(hero: Combatant, levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
+  return PORTEE_DES_TALENTS[modeleDe(hero).porteeDesTalents](levels, level, cat);
 }
 
 export interface AdvanceResult {
@@ -99,8 +96,8 @@ export interface AdvanceResult {
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
  *  valeur et au compteur, case cochée en carrière. Mute le héros. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
-function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, discount: number, ajouter: (pas: number) => void): AdvanceResult {
-  const c = coutDeLAugmentation(hero, cible, inCareer, discount);
+function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, discount: number, ajouter: (pas: number) => void, cat: Catalogue): AdvanceResult {
+  const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
   if (!c.ok) return { ok: false, cost: 0, reason: c.raison };
   const cost = c.cout;
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: t('adv.notEnoughXp') };
@@ -111,28 +108,28 @@ function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCare
 }
 
 /** Achète UNE Augmentation de Caractéristique. Mute le héros. */
-export function buyCharAdvance(hero: Combatant, char: CharKey, inCareer = true): AdvanceResult {
+export function buyCharAdvance(hero: Combatant, char: CharKey, inCareer = true, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   return acheterLAugmentation(hero, { kind: 'caracteristique', char }, inCareer, 0, (pas) => {
     hero.charAdvances = { ...(hero.charAdvances ?? {}), [char]: (hero.charAdvances?.[char] ?? 0) + pas };
     hero.characteristics[char] += pas;
-  });
+  }, cat);
 }
 
 /** Achète UNE Augmentation pour une Compétence DÉJÀ connue — identité : la référence. LDB 09 l.44 */
-export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = true, discount = 0): AdvanceResult {
+export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const skill = hero.skills.find((s) => s.id === ref.id && memeSpecialisation(s.spec, ref.spec));
   if (!skill) return { ok: false, cost: 0, reason: t('adv.unknownSkill') };
   return acheterLAugmentation(hero, { kind: 'competence', competence: ref }, inCareer, discount, (pas) => {
     skill.advances += pas;
-  });
+  }, cat);
 }
 
 /** Achète UNE prise du Talent (`talentId`, `spec`), identité stable résolue par l'appelant, si les PX suffisent ; le
  *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
-export function buyTalent(hero: Combatant, talentId: string, spec?: string): AdvanceResult {
-  const cost = coutDuTalent(hero, talentId, spec);
+export function buyTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
+  const cost = coutDuTalent(hero, talentId, spec, cat);
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: t('adv.notEnoughXp') };
-  if (!acquerirTalent(hero, { id: talentId, spec })) return { ok: false, cost, reason: t('adv.talentMax') };
+  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: t('adv.talentMax') };
   hero.xp = (hero.xp ?? 0) - cost;
   return { ok: true, cost };
 }
@@ -172,36 +169,38 @@ export function isCareerLevelComplete(
     /** Désignations du héros pour SA carrière (careerSlots.designationsFor). */
     designations: Record<string, string>;
   },
+  cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const req = careerCompletionAdvances(level);
   const charKeys = opts.careerChars; // déjà des CharKey
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  if (competencesDeCompletionValidees(hero, level, opts) < CAREER_SKILLS_ADVANCED) return false;
+  if (competencesDeCompletionValidees(hero, level, opts, cat) < CAREER_SKILLS_ADVANCED) return false;
 
-  return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations);
+  return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
 }
 
 /** LDB 07 l.124 */
 export function competencesDeCompletionValidees(
   hero: Pick<Combatant, 'skills'>, level: number, opts: Pick<ContexteDeCompletion, 'skillSlots' | 'designations'>,
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const req = careerCompletionAdvances(level);
   return opts.skillSlots.filter((slot) => hero.skills.some((s) =>
-    s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec))).length;
+    s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec, cat))).length;
 }
 
 /** `hero` tient-il le Talent d'un des emplacements `talentSlots` (`slotRef`) ? LDB 07 l.124 */
-export function tientUnTalentDuNiveau(hero: Pick<Combatant, 'talents'>, talentSlots: CareerSlot[], designations: Record<string, string>): boolean {
-  return talentSlots.some((slot) => hero.talents.some((t) => t.times > 0 && tientLEmplacement(slot, designations, t.talentId, t.spec)));
+export function tientUnTalentDuNiveau(hero: Pick<Combatant, 'talents'>, talentSlots: CareerSlot[], designations: Record<string, string>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return talentSlots.some((slot) => hero.talents.some((t) => t.times > 0 && tientLEmplacement(slot, designations, t.talentId, t.spec, cat)));
 }
 
 /** L'entrée `(id, spec)` du héros tient-elle `slot` : sa référence (`slotRef`), ou pour un joker « (Toutes) » non
  *  désigné toute spécialisation qu'il couvre (`slotCovers`). CRB 018 l.107 */
-function tientLEmplacement(slot: CareerSlot, designations: Record<string, string>, id: string, spec: string | undefined): boolean {
+function tientLEmplacement(slot: CareerSlot, designations: Record<string, string>, id: string, spec: string | undefined, cat: Catalogue): boolean {
   const ref = slotRef(slot, designations);
   if (ref) return ref.id === id && memeSpecialisation(spec, ref.spec);
-  return slot.options[0].toutes === true && slotCovers(slot, id, spec);
+  return slot.options[0].toutes === true && slotCovers(slot, id, spec, cat);
 }
 
 /** Options de `isCareerLevelComplete` : emplacements, Caractéristiques de carrière et désignations du héros. */
@@ -209,10 +208,10 @@ export type ContexteDeCompletion = Parameters<typeof isCareerLevelComplete>[2];
 
 /** Le niveau `level` de la carrière courante de `hero` est-il validé pour passer au suivant, selon le critère de son
  *  modèle (`PassageDeNiveau`) ? LDB 07 l.124 ; CRB 048 l.45 */
-export function niveauValide(hero: Combatant, level: number, opts: ContexteDeCompletion): boolean {
+export function niveauValide(hero: Combatant, level: number, opts: ContexteDeCompletion, cat: Catalogue = catalogueDuProcessus()): boolean {
   const passage = modeleDe(hero).passage;
   switch (passage.type) {
-    case 'completion': return isCareerLevelComplete(hero, level, opts);
+    case 'completion': return isCareerLevelComplete(hero, level, opts, cat);
     case 'cases': return level <= passage.seuils.length && casesDuNiveau(hero, hero.career ?? '', level) >= passage.seuils[level - 1];
   }
 }

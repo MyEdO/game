@@ -2,7 +2,8 @@
 ## fige (`hotes/godot/recettes/ecran.ts`, sa vue `TITRE` sous `VUES`), posé par `Plan` (`projet/scripts/plan.gd`) à
 ## chaque taille de `TAILLES`, sa zone montrant les points : chaque nom au coin que le noyau donne, et aucun rectangle
 ## de nom posé (`Plan.rectangles_des_noms`, son ruban ou son texte et ses lignes, mesurés sur la police rendue) n'en
-## coupe un autre ni la marque d'un lieu (`Plan._marque`, son symbole ou son rond), et aucun nom en cartouche ne
+## coupe un autre ni la marque d'un lieu nommé (`Plan._marque`, son symbole ou son rond ; le symbole réduit d'un lieu
+## sans nom passe sous les noms, #5728), et aucun nom en cartouche ne
 ## dépasse son ruban (`Plan._noms_poses`, le texte mesuré à son corps) ; la boîte que le plan porte (`ecran`) posée, elle
 ## est sa taille minimale.
 extends SceneTree
@@ -59,6 +60,8 @@ func _recetter() -> void:
 					_fautes.append("%s : le nom %s coupe le nom %s" % [taille, rectangles[i], rectangles[j]])
 		var sur_une_marque := 0
 		for p in element.points:
+			if p.get("etiquette") == null:
+				continue
 			var marque: Rect2 = plan._marque(p)
 			for rectangle in rectangles:
 				if rectangle.intersects(marque):
