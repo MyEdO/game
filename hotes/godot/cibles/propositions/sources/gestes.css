@@ -1,6 +1,7 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) et ses ronds (`hotes/kit/ronds.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
+@import url(../../../../kit/ronds.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
@@ -255,13 +256,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .medaillon.moyen{width:40px;height:40px;padding:3px}
 .medaillon.petit{width:30px;height:30px;padding:3px}
 
-/* le disque numéroté ; les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
-.disque{flex:none;border-radius:50%;box-shadow:0 2px 5px var(--ombre-forte)}
-.disque>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte);font-family:"Grenze Gotisch";font-weight:600;color:var(--ivoire)}
-.disque.vide>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%);color:var(--eteint)}
-.disque.grand{width:42px;height:42px;padding:3px;font-size:20px}
-.disque.moyen{width:32px;height:32px;padding:3px;font-size:16px}
-.disque.petit{width:28px;height:28px;padding:2px;font-size:16px}
+/* les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
 .en-reserve{display:flex;gap:10px;align-items:center}
 .en-reserve .res{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;width:50px}
 .en-reserve.grand .res{width:66px}
