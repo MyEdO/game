@@ -2,8 +2,6 @@ import { findTableEntry } from './tables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
-import { t } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
 import type { CodexTarget } from './ruleRefs';
 
 /** La catégorie Codex des rangées de Critique de Structure : celle du tirage, de la table à tirer et de l'enjeu. AA 10 l.116-127 */
@@ -30,9 +28,4 @@ export function lireCritiqueDeStructure(roll: number, cat: Catalogue): Structure
     ...(entry.destroyed ? { effondree: true as const } : {}),
   };
   return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.wounds ?? 0), note: entry.note };
-}
-
-/** Ligne de journal de l'Effondrement d'une Structure. AA 10 l.127 */
-export function structureCollapseLog(name: PlayerText): string {
-  return t('structCrit.collapse', { name });
 }
