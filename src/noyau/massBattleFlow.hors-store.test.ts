@@ -1098,7 +1098,7 @@ describe('Aléa & fermeture', () => {
   it.each([null, 'pluie-de-fixture'])('l’aléa offert et posé provient de la table de la partie (%s)', (valeur) => {
     const livre = livreDe(banc.getState().catalogue);
     const table = livre['mass-battle.json']!;
-    const pluie = { id: 'pluie-de-fixture', min: 1, max: 4, label: 'Pluie', desc: 'La pluie tombe.', source: 'ADE II 08 l.311' };
+    const pluie = { ...table.hazards.entries[0], id: 'pluie-de-fixture', min: 1, max: 4, label: 'Pluie', desc: 'La pluie tombe.' };
     banc.recomposer(catalogueDeTest({
       ...livre,
       'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 4 }, entries: [pluie] } },
