@@ -28,7 +28,7 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasOpADe, flowHasTest } from '../../../engine/flowCore';
+import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
@@ -114,7 +114,7 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
   const { trigger, optional } = effet;
   const avecFenetre = flowHasTest(flow);
   if ((DECLENCHEURS_DE_L_HORLOGE as readonly unknown[]).includes(trigger)) {
-    if (optional === true || avecFenetre || flowHasOpADe(flow))
+    if (optional === true || avecFenetre)
       return 'Une référence d’objet de campagne à l’horloge exige un flux exécutable sans fenêtre.';
     return;
   }

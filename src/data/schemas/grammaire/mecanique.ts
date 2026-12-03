@@ -54,7 +54,7 @@ import {
   DECLENCHEURS_SANS_STORE,
   INDICE_TEMPLATE,
   flowHasFreeAttack,
-  flowPorteUneOp,
+  flowHasOpADe,
   isEffectOp,
   isFlowNode,
   walkFlow,
@@ -2846,8 +2846,9 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
     if (!isFlowNode(arbre)) return;
     if (flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
-    if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowPorteUneOp(arbre, (o) => estNomDeZone(o.op)))
-      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `zone au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucune zone ne se pose.` });
+    // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
+    if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
   }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" } }), 'construire', 'triggeredEffect');
 }
 

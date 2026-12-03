@@ -168,17 +168,25 @@ describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu�
   });
 });
 
-describe('#5676 — la zone d’un effet déclenché ne se tire pas d’un déclencheur sans store', () => {
+describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur sans store (`runPureFlowLines`)', () => {
   const effets = champ('traits.json', 'effects');
+  const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
-  it.each(['onRoundStart', 'onHit', 'onSlain'])('%s : admise', (trigger) => {
-    expect(fautes(effets, declenche([ZONE], trigger))).toEqual([]);
+  const OPS_A_DE = { chute: CHUTE, zone: ZONE };
+  const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => Object.entries(OPS_A_DE).map(([nom, op]) => [nom, trigger, op] as const));
+
+  it.each(cas(['onRoundStart', 'onHit', 'onSlain']))('%s à %s : admise', (_nom, trigger, op) => {
+    expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(['onDayStart', 'onWake', 'onOwnTestFailed'])('%s : refusée à son déclencheur', (trigger) => {
-    expect(fautes(effets, declenche([ZONE], trigger))).toEqual([
-      `0.trigger zone au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucune zone ne se pose.`,
+  it.each(cas(['onDayStart', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+    expect(fautes(effets, declenche([op], trigger))).toEqual([
+      `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`,
     ]);
+  });
+
+  it('une op sans dé à l’horloge : admise', () => {
+    expect(fautes(effets, declenche([JOUEE], 'onDayStart'))).toEqual([]);
   });
 });
 
