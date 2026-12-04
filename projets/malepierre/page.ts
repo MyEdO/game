@@ -14,6 +14,7 @@
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Stockage } from '../../src/lib/stockage';
@@ -200,7 +201,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
       panneau = null;
       return;
     }
-    const candidat = 'type' in jeu && jeu.type === 'changerDeCompagnie' ? jeu.args[0] : undefined;
+    const candidat = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie ? jeu.args[0] : undefined;
     poser(jouerLeJeu(o, jeu, panneau));
     if (typeof candidat === 'string') {
       const entree = entrerALaBande(o, candidat);

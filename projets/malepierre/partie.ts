@@ -10,10 +10,11 @@ import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDEngager, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type Catalogue, type Intention, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -116,8 +117,7 @@ export function lierAuChef(o: PartieDeLHote, compagnie = o.partie.etat().compagn
  *  (`refusDEngager`). MyEdO/game#5201 § 1 */
 export function entrerALaBande(o: PartieDeLHote, heroId: string): { journal: Ligne[] } | { refus: string } {
   const refus = refusDEngager(o.partie.etat(), heroId);
-  const intention: Extract<Intention, { type: 'engagerLeHeros' }> = { type: 'engagerLeHeros', args: [heroId] };
-  return refus ? { refus } : { journal: jouerLeJeu(o, intention, null).journal };
+  return refus ? { refus } : { journal: jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [heroId] }, null).journal };
 }
 
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier
