@@ -17,16 +17,16 @@ import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 
 /** Case adjacente (8-voisins) libre et ATTEIGNABLE la plus proche d'une cible, pour le move-to-interact
  *  (P5). À l'ÉTAGE de la cible (un PNJ de loge s'aborde depuis une case voisine, même z). */
-export function adjacentWalkable(sc: Scene, target: Pt, from: Pt): Pt | null {
+export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   const tz = target.z ?? 0;
-  const chemins = cheminsDepuis(sc, from, { blocked: new Set() });
+  const chemins = cheminsDepuis(sc, from, { blocked: new Set() }, cat);
   let best: Pt | null = null;
   let bestLen = Infinity;
   for (let dx = -1; dx <= 1; dx++) {
     for (let dy = -1; dy <= 1; dy++) {
       if (!dx && !dy) continue;
       const c: Pt = tz ? { x: target.x + dx, y: target.y + dy, z: tz } : { x: target.x + dx, y: target.y + dy };
-      if (!isWalkable(sc, c.x, c.y, tz)) continue;
+      if (!isWalkable(sc, c.x, c.y, tz, undefined, cat)) continue;
       const p = chemins.vers(c);
       if (p && p.length < bestLen) {
         best = c;
@@ -67,11 +67,11 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
   // action) reste du SOL — on marche DESSUS, comme sur la case nue.
   // L'ABORD se décide sur l'OFFRE qui EXISTE, drapeaux non comptabilisés : on s'approche d'un coffre
   // qu'on a déjà vidé comme on s'en approchait avant — c'est le geste, arrivé, qui dit qu'il est vide.
-  const occupe = entityBlockedAt(sc, tile.x, tile.y, tz);
+  const occupe = entityBlockedAt(sc, tile.x, tile.y, tz, cat);
   const ent = entitesEnCaseEtage(sc, tile.x, tile.y, tz).find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
   if (ent) {
     if (aPorteeDe(partyPos, ent)) return null; // déjà à portée → interaction/échange/badaud sur place
-    return adjacentWalkable(sc, ent.pos, partyPos);
+    return adjacentWalkable(sc, ent.pos, partyPos, cat);
   }
   // Déplacement simple : on renvoie la case cliquée telle quelle. Le franchissement vertical s'auto-dérive
   // du relief le long du chemin (`pathTo` via `surfaceLink` — rampe/falaise), plus aucun escalier explicite.
@@ -103,9 +103,9 @@ const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
  * qu'à la scène, à sa case et à sa portée de saut, et leur parcours sert tous ses lecteurs (le survol, le clic, les
  * gestes d'exploration) tant qu'aucun des trois ne change.
  */
-export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[]): CheminsDepuis {
+export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
   const opts = optionsDeCheminDuGroupe(party);
-  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, opts.jump], () => cheminsDepuis(scene, partyPos, opts));
+  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, opts.jump, cat], () => cheminsDepuis(scene, partyPos, opts, cat));
 }
 
 export interface ExploreMovePlan {
@@ -172,7 +172,7 @@ export function exploreMovePlan(
   if (!dest) return null;
   const path = chemins.vers(dest);
   if (!path || path.length < 2) return null;
-  const portal = portalsForParty(scene, partyPos).find((candidate) =>
+  const portal = portalsForParty(scene, partyPos, cat).find((candidate) =>
     candidate.to.x === tile.x
     && candidate.to.y === tile.y
     && (candidate.to.z ?? 0) === (tile.z ?? 0));
@@ -196,10 +196,10 @@ const ALIGN_MIN = 0.6;
  *  combat). Gère rampes/tabliers sans aucune ambiguïté de z. Bloqué (`null`) si aucune surface voisine
  *  n'est SUFFISAMMENT alignée (seuil `ALIGN_MIN`) sur la direction poussée — on ne rabat plus vers un
  *  voisin fortement latéral (source du zigzag/oscillation #792). PUR. */
-export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt) => number): Pt | null {
+export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt) => number, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   let best: Pt | null = null;
   let bestDot = 0; // strictement positif : sinon aucune surface voisine ne part dans ce sens écran
-  for (const n of walkNeighbors(scene, from)) {
+  for (const n of walkNeighbors(scene, from, cat)) {
     const dot = alignement(n);
     if (dot > bestDot) {
       bestDot = dot;
@@ -214,9 +214,9 @@ export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt)
  *  même connectivité que le BFS : rampes/tabliers/arête non murée, z auto-dérivé) dont le delta grille a le
  *  MÊME signe (x ET y) que le delta unitaire de `worldDir` (`DIR8_DELTA`). `null` si aucune (bord/mur/vide).
  *  PUR — réutilise `walkNeighbors` (zéro géométrie ré-implémentée). */
-export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8): Pt | null {
+export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   const d = DIR8_DELTA[worldDir];
-  for (const n of walkNeighbors(scene, from)) {
+  for (const n of walkNeighbors(scene, from, cat)) {
     if (Math.sign(n.x - from.x) === Math.sign(d.gx) && Math.sign(n.y - from.y) === Math.sign(d.gy)) return n;
   }
   return null;

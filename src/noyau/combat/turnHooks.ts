@@ -132,7 +132,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
       continue;
     }
     const teste = { characteristic: char } as const;
-    const res = rollSansPilote(get, c, teste, rawCombatTestBase(c, teste), 'intermediaire', battleRng(), combatTestPenalty(c));
+    const res = rollSansPilote(get, c, teste, rawCombatTestBase(c, teste, undefined, get().catalogue), 'intermediaire', battleRng(), combatTestPenalty(c));
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: refLabel(CATEGORY_BY_SOURCE_KIND[src.kind], { id: src.id }) } : {}) } as const;
     out.lines.push({ sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success });
     if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }

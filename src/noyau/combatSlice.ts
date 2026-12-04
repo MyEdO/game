@@ -179,7 +179,6 @@ import { applyOps } from '../engine/ops';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, startAdvantagePools } from './combat/advantagePool';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
-import { byId } from '../data/index';
 import { rule } from '../engine/policy';
 import {
   isArcaneSpell,
@@ -452,7 +451,7 @@ function refusDuSortDeDomaine(lanceur: Combatant, sort: SpellData): string | nul
  *  Quand l'acteur est piloté (`controlsCombatant`), `refuserGesteDuSiege` dit le refus au siège qui a agi.
  *  `true` = refusé. */
 function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatant, battle: BattleState, args?: ContexteDOffre): boolean {
-  const verdict = actionGate(entree, { active, battle, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, args });
+  const verdict = actionGate(entree, { active, battle, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue: get().catalogue, args });
   if (verdict.ok) return false;
   if (controlsCombatant(get(), active)) refuserGesteDuSiege(get, set, verdict.reason!);
   return true;
@@ -2287,13 +2286,13 @@ export function createCombatSlice(get: Get, set: Set) {
     // (`combatAdvantage` lu par `jetValider('test')`). Data-driven : l'action n'existe que si `skillAdvantageCap`
     // (donnée `SkillData.combatAdvantage`) est > 0 — aucune Compétence nommée en dur.
     gagnerLAvantage: (skillId: string) => {
-      const battle = get().battle;
+      const { battle, catalogue: cat } = get();
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active)) return;
-      const cap = skillAdvantageCap(active, skillId);
+      const cap = skillAdvantageCap(active, skillId, cat);
       if (cap <= 0 || (active.advantage ?? 0) >= cap) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
-      const sd = byId('skill', skillId);
+      const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
       // (LDB 09 l.304+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
@@ -2504,12 +2503,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     },
     defense: {
       reaction: (mode) => {
-        const { pendingDefense: pd, battle } = get();
+        const { pendingDefense: pd, battle, catalogue: cat } = get();
         if (!pd || !battle) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287
-        const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense')?.skillId : undefined;
+        const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
         set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut } });
       },
       armeDeParade: (uid) => {

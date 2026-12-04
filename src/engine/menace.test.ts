@@ -1,9 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { availableResistance, markResistanceUsed, resistanceForcedSL, menaceIds } from './menace';
-import { findTalentById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { restoreFortune } from './fortune';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /**
  * Talent « Résistance (Menace) » — LDB 10 l.1016-1020 : « Vous pouvez réussir automatiquement le
@@ -26,13 +30,13 @@ describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1016-1020
   it('spec couvrant la menace → disponible (comparaison stricte par id, plus de pont norm)', () => {
     // La spec du talent ET le tag `menace` sont désormais TOUS DEUX des ids stables ('maladie') —
     // `availableResistance` exige une égalité stricte (Phase 3 : plus de tag FR capitalisé résiduel).
-    expect(availableResistance(hero(), 'maladie')).toBe('maladie');
+    expect(availableResistance(hero(), 'maladie', cat)).toBe('maladie');
   });
 
   it('menace non couverte / talent absent / spec absente → indisponible', () => {
-    expect(availableResistance(hero(), 'poison')).toBeNull();
-    expect(availableResistance(hero({ talents: [] }), 'maladie')).toBeNull();
-    expect(availableResistance(hero({ talents: [{ talentId: 'resistance', times: 1 }] as never }), 'maladie')).toBeNull();
+    expect(availableResistance(hero(), 'poison', cat)).toBeNull();
+    expect(availableResistance(hero({ talents: [] }), 'maladie', cat)).toBeNull();
+    expect(availableResistance(hero({ talents: [{ talentId: 'resistance', times: 1 }] as never }), 'maladie', cat)).toBeNull();
   });
 
   it('deux prises du talent (specs différentes) : chaque spec a SON usage', () => {
@@ -41,27 +45,34 @@ describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1016-1020
       { talentId: 'resistance', spec: 'poison', times: 1 },
     ] });
     markResistanceUsed(h, 'maladie');
-    expect(availableResistance(h, 'maladie')).toBeNull(); // consommée
-    expect(availableResistance(h, 'poison')).toBe('poison'); // l'autre spec reste
+    expect(availableResistance(h, 'maladie', cat)).toBeNull(); // consommée
+    expect(availableResistance(h, 'poison', cat)).toBe('poison'); // l'autre spec reste
   });
 
   it('« à chaque séance de jeu » : consommé cette séance → indisponible ; la couture de début de séance ré-arme', () => {
     const h = hero();
     markResistanceUsed(h, 'maladie');
-    expect(availableResistance(h, 'maladie')).toBeNull();
+    expect(availableResistance(h, 'maladie', cat)).toBeNull();
     const [fresh] = restoreFortune([h]); // couture UNIQUE : Chance (LDB 17 l.41) + compteurs de séance
     expect(fresh.resistanceUsed).toBeUndefined();
-    expect(availableResistance(fresh, 'maladie')).toBe('maladie');
+    expect(availableResistance(fresh, 'maladie', cat)).toBe('maladie');
     expect(fresh.fortune).toBe(2); // la Chance est bien restaurée par la MÊME couture
   });
 
   it('DR de l’auto-succès = Bonus d’Endurance (« utilisez votre Bonus d’Endurance comme DR »)', () => {
-    expect(resistanceForcedSL(hero())).toBe(4); // E 43 → BE 4
+    expect(resistanceForcedSL(hero(), cat)).toBe(4); // E 43 → BE 4
   });
 
   it('les Menaces authorées SONT les specs du talent, lues au catalogue (source unique, liste OUVERTE — #1346)', () => {
-    const specs = (findTalentById('resistance')?.specs ?? []).map((s) => s.id);
-    expect(menaceIds()).toEqual(specs);
+    const specs = (entreeDe('talents', 'resistance', cat)?.specs ?? []).map((s) => s.id);
+    expect(menaceIds(cat)).toEqual(specs);
     expect(specs.length).toBeGreaterThan(0); // le corpus mesuré n'est pas vide
   });
+});
+
+it('offre la Résistance du même héros selon les menaces déclarées dans chaque catalogue', () => {
+  const h = hero();
+  const sansResistance = catalogueDeTest({});
+
+  expect([cat, sansResistance, cat].map((sous) => availableResistance(h, 'maladie', sous))).toEqual(['maladie', null, 'maladie']);
 });
