@@ -82,10 +82,11 @@ export function isSorceryDomain(spell: SpellDomainRef, cat: Catalogue = catalogu
  *  Une valeur liée (`{tire, de}`) se tire UNE fois pour toutes les ops (Ruine, LRCC 23 l.183 ; MyEdO/game#5888).
  *  Exécutées via `applyOps` — source unique, pas de réimplémentation de grantTrait ici. */
 export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const ops = entreeDe('domains', spell.domainId?.id, cat)?.casterOps;
-  if (!ops?.length) return [];
+  const domaine = entreeDe('domains', spell.domainId?.id, cat);
+  const ops = domaine?.casterOps;
+  if (!domaine || !ops?.length) return [];
   const lies = lierLesTirages(ops, (de) => resolveFormula(de, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
-  return applyOps(caster, lies, { rng, idNeuf, auteurId: null, label: 'Attribut de domaine', catalogue: cat });
+  return applyOps(caster, lies, { rng, idNeuf, auteurId: null, label: 'Attribut de domaine', source: { kind: 'domaine', id: domaine.id }, catalogue: cat });
 }
 
 /**

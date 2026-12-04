@@ -376,7 +376,7 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
   it('pose le Trait peur (value 1) + activeEffect (scale rounds, left = de tire) via applyOps', () => {
     const w = mk({ id: 'w', traits: [] });
     const lines = domainCasterOps(w, { domainId: { id: 'bete' } }, seq([7]), idsDeTest, CATALOGUE);
-    expect(w.traits).toContainEqual({ id: 'peur', value: 1 });
+    expect(w.traits).toContainEqual({ id: 'peur', value: 1, src: { kind: 'domaine', id: 'bete' } });
     expect(w.activeEffects?.[0]).toMatchObject({
       grantedTrait: { id: 'peur', value: 1 },
       duration: { scale: 'rounds', left: 7 },
