@@ -32,6 +32,7 @@ import {
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
+  ficheNommee,
   fillDraftDefaults,
   levelsForCareer,
   libelleDuStatut,
@@ -375,6 +376,10 @@ function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: Scene
   const neuf = valeur === undefined ? autres : { ...autres, [cle]: valeur };
   return Object.keys(neuf).length ? { ...reste, combat: neuf } : reste;
 }
+
+/** La fiche de `ent` est-elle celle d'un individu nommé, que la variation laisse telle (`ficheNommee`) ? LDB 77 l.85,
+ *  MyEdO/game#5883 */
+export const ficheDIndividuNomme = (ent: SceneEntity): boolean => ficheNommee(ent, () => undefined, CATALOGUE);
 
 /** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.108) si `oui`, tirées sur la graine
  *  `graine` (`combat.graineDuTirage`) si elle est donnée ; sinon au profil du livre. */

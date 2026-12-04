@@ -85,6 +85,7 @@ import {
   especesDeCreation,
   especesDuProfil,
   faconPJ,
+  ficheDIndividuNomme,
   ficheDuPersonnage,
   grilleDuPersonnage,
   ICON_DEFS,
@@ -539,7 +540,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       }
       case 'caracteristiques': return [
         grille(),
-        e.mode !== 'heros' ? bloc('Variation', [`<div class="barre">${plaque('Varier au hasard', 'data-a="varier"', { taille: 'petite' })}${plaque('Revenir au profil du livre', 'data-a="revenir"', { taille: 'petite', fermee: !ent.combat?.randomChars })}</div>`]) : '',
+        e.mode !== 'heros' ? bloc('Variation', [`<div class="barre">${plaque('Varier au hasard', 'data-a="varier"', { taille: 'petite', fermee: ficheDIndividuNomme(ent), titre: ficheDIndividuNomme(ent) ? esc(t('ecran.editeur.combat.tirageDuNomme')) : '' })}${plaque('Revenir au profil du livre', 'data-a="revenir"', { taille: 'petite', fermee: !ent.combat?.randomChars })}</div>`]) : '',
         competencesDEspeceDuPJ(),
         sb ? sorteDuStatbloc(sb, SORTES_DU_STATBLOC[0]) : competences(),
       ].join('');
