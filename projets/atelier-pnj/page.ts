@@ -644,7 +644,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       return `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${cle}" min="0" aria-label="${esc(nomDeLaPiece)}"`, { valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]), nature: 'nombre' })}${piece(sorte, abr)}</span>`;
     }).join('');
     return `<section class="bloc bourse-du-pnj">${rubrique({ texte: 'Bourse' })}<div class="barre">${champs}${
-      plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière (EDO 11 l.44).') })}${
+      // EDO 11 l.44
+      plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière.') })}${
       coche('Dans l’encadré', 'data-a="bourseDansLEncadre"', !e.bourseHorsDeLEncadre)}</div></section>`;
   }
 
