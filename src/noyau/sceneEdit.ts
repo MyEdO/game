@@ -52,6 +52,8 @@ import {
   sansLesEntites,
 } from './monde/scene';
 import { aretesA } from './monde/wallIndex';
+import { ficheNommee } from './monde/sceneNpc';
+import type { ResolveurDePreset } from './monde/resolveursDuNarratif';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import { translaterLaScene } from './translationDeLaScene';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -967,6 +969,8 @@ export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: Scen
  *  d'entité des autres scènes du projet, que les copies ne reprennent pas. */
 export interface ContexteDesCopies {
   catalogue: Catalogue;
+  /** Le preset d'un personnage, pour savoir si sa fiche est nommée (`ficheNommee`). MyEdO/game#5883 */
+  presetDe: ResolveurDePreset;
   autres: IdsDesAutresScenes;
   vue?: Scene;
   flottaison?: (entite: SceneEntity) => readonly Pt[] | undefined;
@@ -1018,10 +1022,10 @@ export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: Conte
 }
 
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
- *  au hasard (LDB 77 l.108) et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
+ *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
  *  la désignation du navire de campagne. Moins de `n` copies quand la couche manque de cases. */
 export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
-  const modele: SceneEntity = { ...ent, combat: { ...ent.combat, randomChars: true } };
+  const modele: SceneEntity = ficheNommee(ent, contexte.presetDe, contexte.catalogue) ? ent : { ...ent, combat: { ...ent.combat, randomChars: true } };
   const { scene: posee, ids } = placerDesCopies(scene, modele, n, contexte);
   if (!ids.length) return { scene, ids };
   const encounters = posee.encounters.map((enc) => {

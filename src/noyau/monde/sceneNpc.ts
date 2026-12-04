@@ -52,6 +52,15 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   return undefined;
 }
 
+/** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : sa créature, ou celle de son preset
+ *  (`porteurDeFiche`) ; ses Caractéristiques aléatoires y sont sans objet (`creatureToCombatant`). LDB 77 l.85,
+ *  MyEdO/game#5883 */
+export function ficheNommee(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const p = porteurDeFiche(ent, presetDe, cat)?.porteur;
+  const creature = p?.presetCreature ?? (p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat));
+  return creature !== undefined && isNamed(creature);
+}
+
 /** L'INDIVIDU DE RACE qu'est l'entité `ent` (#3712) : un personnage d'une fiche du bestiaire (un preset n'en porte pas),
  *  sous un statbloc comme sans (#5766), qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
  *  l'auteur sinon celle de la fiche, est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). Son nom d'auteur
