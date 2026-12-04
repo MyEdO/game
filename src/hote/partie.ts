@@ -130,9 +130,9 @@ export interface PartieOuverte extends PartieAuGroupe {
 }
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
- *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). La suite des brouillons part de la graine des entrées, celle d'une sauvegarde
- *  reprise telle qu'elle (#5717). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
+ *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`). Une sauvegarde se
+ *  rouvre par `rouvrirLaSauvegarde`, qui partage cette ouverture sous le catalogue qu'il a composé. La suite des
+ *  brouillons part de la graine des entrées, celle d'une sauvegarde reprise telle qu'elle (#5717). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
  *  ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie, branché par sa création,
  *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte et les scènes de la partie : un profil ou un
@@ -141,9 +141,13 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  des entrées, les modifications et le livre de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
+  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu({ ...jeu.composition, regles: entrees.regles }), persisterLeHeros, premierJeton, etat);
+}
+
+/** Ouvre ce qu'ouvre `ouvrirAuGroupe`, sous le catalogue `catalogue` déjà composé. */
+function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const catalogue = composerLeJeu({ ...jeu.composition, regles: entrees.regles });
   const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
   const partie = creerPartie({
@@ -170,7 +174,8 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
 }
 
 /** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; une compagnie sauvegardée y perd le
+ *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`). La composition du jeu sous les règles
+ *  de la save, composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
  *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). `retraits` : ce que cette version du jeu ne
  *  connaît plus et que le chargement a retiré, ces profils compris. MyEdO/game#5214 */
 export function rouvrirLaSauvegarde(
@@ -181,12 +186,12 @@ export function rouvrirLaSauvegarde(
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
   const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
-  const catalogue = composerLeJeu({ regles: reglesRetenues, modifications: jeu.composition.modifications });
+  const catalogue = composerLeJeu({ ...jeu.composition, regles: reglesRetenues });
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
   return {
-    ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, { ...etat, compagnies }),
+    ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, { ...etat, compagnies }),
     retraits: profils.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils }) : retraits,
   };
 }

@@ -112,11 +112,11 @@ export function etatExige(id: string, cat?: Catalogue): { label: string; severit
   return etat;
 }
 
-/** Les ids d'État hors de `etatConnu` que portent des combattants PERSISTÉS (sauvegarde, roster, export de
+/** Les ids d'État hors de `etatConnu` sous `cat` que portent des combattants PERSISTÉS (sauvegarde, roster, export de
  *  héros), lus tels qu'ils arrivent du stockage : `[]` = le document se charge (#1463 LD.1). */
-export function etatsPortesInconnus(porteurs: unknown): string[] {
+export function etatsPortesInconnus(porteurs: unknown, cat?: Catalogue): string[] {
   if (!Array.isArray(porteurs)) return [];
-  return porteurs.flatMap((c: Partial<Pick<Combatant, 'conditions'>> | null) => (Array.isArray(c?.conditions) ? c.conditions : []).map((x) => x.id).filter((id) => !etatConnu(id)));
+  return porteurs.flatMap((c: Partial<Pick<Combatant, 'conditions'>> | null) => (Array.isArray(c?.conditions) ? c.conditions : []).map((x) => x.id).filter((id) => !etatConnu(id, cat)));
 }
 
 /** Ids que `etatConnu` résout, catalogue vivant puis marqueurs — la liste rendue par un refus. */

@@ -45,6 +45,19 @@ export const LIVRE_A_UN_GROUPE: Livre = {
   'weaponGroups.json': [{ id: GROUPE_DU_LIVRE, type: 'weaponGroups', label: 'Groupe du livre', kind: 'inventory', source: { book: 'livre-de-base', page: 1 } }],
 };
 
+/** Le plan de carrière, l'État et le Groupe de fixture qu'ajoute `LIVRE_D_UN_HEROS` (MyEdO/game#5081). */
+export const PLAN_DU_LIVRE = 'plan-du-livre-de-la-composition';
+export const ETAT_DU_LIVRE = 'etat-du-livre-de-la-composition';
+export const GROUPE_PSY_DU_LIVRE = 'groupe-psy-du-livre-de-la-composition';
+
+/** Le livre d'un jeu de fixture : le plan de carrière `PLAN_DU_LIVRE`, copie du premier plan de `BIBLIOTHEQUE`, l'État
+ *  `ETAT_DU_LIVRE` et le Groupe `GROUPE_PSY_DU_LIVRE`, Cible possible d'un Trait psychologique (MyEdO/game#5081). */
+export const LIVRE_D_UN_HEROS: Livre = {
+  'plans-de-carriere.json': [{ ...(BIBLIOTHEQUE['plans-de-carriere.json'] as readonly object[])[0], id: PLAN_DU_LIVRE }],
+  'etats.json': [{ id: ETAT_DU_LIVRE, type: 'etats', label: 'État du livre', desc: 'État de fixture.', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#2a5a90' }],
+  'groups.json': [{ id: GROUPE_PSY_DU_LIVRE, type: 'groups', label: 'Groupe du livre' }],
+};
+
 /** La couleur de fixture que modifient les suites de la composition d'un jeu servie par le pont (`catalogues`,
  *  `nuancier`) (#5232). */
 export const COULEUR_A_MODIFIER = 'couleur-a-modifier-de-la-composition';
