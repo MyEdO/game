@@ -67,7 +67,7 @@ describe('#997 — Tir rapide de l’IA : chaque tir ouvre la fenêtre du défen
     // 1ʳᵉ fenêtre : E1 (talent ×2) sur H1. La boucle est PARQUÉE : E2 n'a pas tiré, le Round n'est pas ouvert.
     expect(g().pendingDefense?.attackerId).toBe('e1');
     expect(g().pendingDefense?.defenderId).toBe('h1');
-    expect(de('e1').loseNextAction, 'le prix se paie avant le tir').toBe(true);
+    expect(de('e1').loseNextAction, 'le prix se paie avant le tir').toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(de('e2').loseNextAction, 'E2 attend la fermeture de la 1ʳᵉ fenêtre').toBeFalsy();
     expect(g().battle!.turn).toBe(-1);
     g().jetLancer('defense');
@@ -83,8 +83,8 @@ describe('#997 — Tir rapide de l’IA : chaque tir ouvre la fenêtre du défen
     // Boucle finie : le Round s'ouvre sur H1, aucune défense orpheline.
     expect(g().pendingDefense).toBeNull();
     expect(g().battle!.order[g().battle!.turn]).toBe('h1');
-    expect(de('e1').loseNextAction).toBe(true);
-    expect(de('e2').loseNextAction).toBe(true);
+    expect(de('e1').loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });
+    expect(de('e2').loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });
   });
 });
 
@@ -107,7 +107,7 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
     g().jetValider('defense');
     expect(g().pendingDefense).toBeNull();
     expect(g().pendingAttack).toBeNull();
-    expect(de('h1').loseNextAction, 'le tir est payé').toBe(true);
+    expect(de('h1').loseNextAction, 'le tir est payé').toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(g().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
   });
 });

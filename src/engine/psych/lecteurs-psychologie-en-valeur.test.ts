@@ -16,7 +16,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 function livre(lettre: string) {
   return catalogueDeTest({
     'groups.json': [{ id: GROUPE, type: 'groups', label: `Groupe ${lettre}` }],
-    'psychology.json': [{ id: PSY, type: 'psychology', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'], source }],
+    'psychology.json': [{ id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'], source }],
     'traits.json': [
       { id: TRAIT, type: 'traits', label: `Trait ${lettre}`, specsSource: 'ciblesPsy', capabilities: { psychType: PSY }, source },
       { id: SAUVEGARDE, type: 'traits', label: `Protection ${lettre}`, capabilities: { wardSave: true }, source },
@@ -61,7 +61,7 @@ it('résout le registre, le profil passif, la protection et la cible du Trait pr
       passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }],
       capabilities: { wardSave: true, psychType: PSY },
     }],
-    'psychology.json': [{ id: PSY, type: 'psychology', rendu: null, label: 'Haine', cibles: ['groupe'], source }],
+    'psychology.json': [{ id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Haine', cibles: ['groupe'], source }],
     'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe privé' }],
   });
   const catB = catalogueDeTest({

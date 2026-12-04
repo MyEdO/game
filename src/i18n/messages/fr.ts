@@ -2222,7 +2222,7 @@ export const fr = {
   'cf.reussiteDueAuBonus': ' (succès dû au bonus → 0 DR)',
   'cf.dispersion': "L'arme de {name} dévie et atterrit (Dispersion).",
   'cf.dispersionFlottante': '⤬ dévie',
-  // Les flottants des Blessures, du soin, d'un coup et d'une incantation (`noyau/effetsDeLAppel.ts`), la marque d'un État cumulé (`noyau/marquesDesEtats.ts`).
+  // Les flottants des Blessures, du soin, d'un coup et d'une incantation (`noyau/effetsDeLAppel.ts`), l'État cumulé d'un flottant ou d'une marque (`noyau/marquesDesEtats.ts`, `hote/journal.ts`).
   'fx.blessures': '-{n}',
   'fx.soin': '+{n}',
   'fx.gesteSansRendu': 'Geste sans rendu',
@@ -2232,6 +2232,8 @@ export const fr = {
   'fx.rate': 'Raté',
   'fx.incantationRatee': 'Incantation ratée',
   'fx.etatCumule': '{etat} {n}',
+  // La marque d'une perte du prochain tour et sa cause (`hote/journal.ts`, `texteDeLaMarque`).
+  'fx.perteDue': '{perte} ({cause})',
   // Le nom d'un porteur hors de la vue du groupe (`noyau/visionDuGroupe.ts`).
   'vision.horsDeVue': 'Inconnu',
   // La fiche refusée d'un combattant hors de la vue du groupe (`hotes/godot/pont/pont.ts`, `fiche`).

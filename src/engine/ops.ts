@@ -2526,12 +2526,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(ligneDeTexte(t('op.perteDeSens', { name: nomDe(target), sense: t(o.sense === 'vue' ? 'op.sensVue' : 'op.sensOuie'), src: nomDeSource(ctx, 'sequelle') })));
         break;
       }
-      case 'loseTurn':
+      case 'loseTurn': {
         // `what` cible UNE des deux ressources (issue du choix du gate de Mandragore) ; absent = les deux.
-        if (o.what !== 'movement') target.loseNextAction = true;
-        if (o.what !== 'action') target.loseNextMovement = true;
+        const cause = garanti(source ?? (ctx.sourceSpellId ? { kind: 'sort' as const, id: ctx.sourceSpellId } : undefined), o.op, 'cause du tour perdu');
+        if (o.what !== 'movement') target.loseNextAction = cause;
+        if (o.what !== 'action') target.loseNextMovement = cause;
         emettre(target, { genre: 'effet', ...sur(target), effet: o.what === 'action' ? 'actionPerdue' : o.what === 'movement' ? 'mouvementPerdu' : 'tourPerdu', valeur: 1 });
         break;
+      }
       case 'teamCommander':
         // Commandant d'équipe (AA) : pose le lien chef→commandant. La substitution effective du score est
         // re-dérivée à chaque tir (vivant + à portée de voix), pas figée ici — cf. `noyau/monde/commandTeam`.

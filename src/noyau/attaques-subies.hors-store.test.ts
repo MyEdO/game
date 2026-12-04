@@ -640,12 +640,12 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('l’assaillant qui perd son Action (`loseTurn`) : l’attaque suivante est décomptée sans être jouée', () => {
     const { banc } = serieOuverte([20, 20], 3);
-    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action' }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action' }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
     banc.setState(touchActors(banc.getState()));
     defendre(banc, 5);
     const s = banc.getState();
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
-    expect(s.serieSubie!.assaillant.loseNextAction).toBe(false);
+    expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
     expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nomDe(s.serieSubie!.assaillant) }));
     expect(s.pendingDefense).not.toBeNull();
     defendre(banc, 5);
@@ -663,7 +663,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(nom, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
     expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nom }));
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
-    expect(s.serieSubie!.assaillant.loseNextAction).toBe(false);
+    expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
   });
 
@@ -690,7 +690,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     maladresseDuHeros(banc);
     const s = banc.getState();
     expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(H.label, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
-    expect(s.party[0].loseNextAction).toBe(true);
+    expect(s.party[0].loseNextAction).toEqual({ kind: 'regle', id: 'maladresse-tableau-des-oups' });
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });

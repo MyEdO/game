@@ -9,7 +9,7 @@
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
  */
 import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
-import { libelleDeLEntite, redigerLEntree } from '../../src/hote/journal';
+import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
 import {
@@ -51,7 +51,7 @@ const coucher = ([x, y]: Point, sens: number): Point => {
 /** Le pion gît-il : tombé hors du combat (pas sorti de la rencontre), ou Inconscient ? */
 export const gisant = (c: CombattantProjete): boolean => (c.horsCombat && !c.sorti) || c.etats.some((e) => e.id === 'inconscient');
 
-/** La figure du pion est-elle couchée : il gît, ou il porte un État qui couche son porteur (`MarqueDEtat.couche`) ? */
+/** La figure du pion est-elle couchée : il gît, ou il porte une marque qui couche son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => gisant(c) || marques.some((m) => m.couche);
 
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
@@ -536,12 +536,12 @@ function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
 /** La graine stable des marques d'un pion, tirée de son id. */
 const grainePar = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/** Pose un pas du rejeu ouvert (`poserLePas`) et les marques des États de chaque pion ; `anime` faux le pose sans jouer ses effets (« Passer »). */
+/** Pose un pas du rejeu ouvert (`poserLePas`) et les marques durables de chaque pion, chacune nommée (`texteDeLaMarque`) ; `anime` faux le pose sans jouer ses effets (« Passer »). */
 function poserLePasDuRejeu(p: Pas, anime = true) {
   const r = rejeu!;
   const pions = pionsDuPlateau(p);
   plateau = poserLePas($('.plateau'), p, r.habillage);
-  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id], { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
+  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {

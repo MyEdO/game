@@ -24,8 +24,10 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
   un son de la partie (pas, heurt, victoire, dés) : son id dans `SONS_DE_LA_PARTIE` (`effetsDeLAppel.ts`).
 - Une zone qui dure (`battle.zones`) : la nappe de son rendu, son son en boucle `zoneBoucle` ; une zone de scène
   ne se voit qu'avec son `rendu`. Ses cases changent sous la même `cle` (`caseDeZoneEnVue`) : réconcilier par case ; une zone qui coupe la vue se
-  montre entière dès que le groupe en voit le bord. Un État : sa marque (`etats.json` : `marqueCouleur`, `marqueVisuel` de marque (`effets/marques/`) ou de lumière
-  (`effets/flammes/`), sa famille rendue par `marquesDesEtats`, `marqueSon` en boucle).
+  montre entière dès que le groupe en voit le bord. Une entité qui dure (État, Psychologie,
+  action durable) : sa marque (`champsDeMarque`, `grammaire/marque.ts` : `marqueCouleur`, `marqueVisuel` de marque
+  (`effets/marques/`) ou de lumière (`effets/flammes/`), `marqueSon` en boucle), lue sur le combattant par
+  `marquesDuCombattant`, nommée par l'hôte (`texteDeLaMarque`).
   Une météo : ses valeurs (nombre, vitesse, sens, taille, teinte, opacité, couches de brume) et son `son` en boucle
   (`ambiance.json › iso.weather`), que le noyau rend par regard (`meteoDuRegard`, `src/noyau/monde/meteo.ts`).
 - Une musique : une définition `music: true` du registre (`src/data/schemas/sons/defs/`) ; le noyau la choisit
@@ -54,8 +56,8 @@ Le vocabulaire est fermé de chaque côté, à étendre ensemble :
   d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
   (`marqueCouleur`). Le rejeu des pions (`hotes/pions/rejeu.ts`) ne peint que les phases et
   trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; le son de l'hôte 2D est #5792 ;
-- schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema` (`lightTones.ts`),
-  `visuelDeMarqueSchema` (`etats.ts`, qui reprend les visuels de lumière), puis le
+- schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema`
+  et `visuelDeMarqueSchema` (`grammaire/marque.ts`, qui reprend les visuels de lumière), puis le
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
 - Godot : une scène sous `hotes/godot/projet/effets/<famille>/<id>.tscn` (`visuels`, `projectiles`, `flammes`, `marques` ; le nom
   du fichier est l'id de la donnée), réglée dans l'éditeur par `npm run godot:ouvrir`. Un éclat : ses gerbes

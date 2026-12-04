@@ -61,7 +61,7 @@ function tirRapideSurUnHerosADestin(mode: 'local' | 'hote', tireurs: 1 | 2): voi
   de('h1').fate = 1;
   advanceTurn(banc.getState, banc.setState);
   de('h1').wounds.current = 0;
-  de('h1').loseNextMovement = true; de('h2').loseNextMovement = true;
+  de('h1').loseNextMovement = de('h2').loseNextMovement = { kind: 'talent', id: 'tir-rapide' };
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
 }
 

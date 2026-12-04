@@ -1,22 +1,103 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { marquesDesEtats } from './marquesDesEtats';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { marqueDeLEntite, marquesDuCombattant, TEINTE_DE_LA_MARQUE } from './marquesDesEtats';
 
 const SOURCE = { book: 'livre-de-test', page: 1 };
+const action = (id: string, run: string, plus: Record<string, unknown> = {}) =>
+  ({ id, type: 'actions', label: `Action ${id}`, icon: 'action/viser', surface: 'grille', run, coutAction: 'action', rendu: null, ...plus }) as never;
 
-describe('marquesDesEtats — la marque de chaque État sur son porteur (#3834)', () => {
-  it('son nom, sa valeur au-delà d’un, sa teinte, son visuel, la famille de son visuel et son son en boucle, et s’il couche son porteur (#5808)', () => {
-    const catalogue = catalogueDeTest({
-      'etats.json': [
-        { id: 'en-flammes', type: 'etats', label: 'En flammes', marqueCouleur: '#ff7a2a', marqueVisuel: 'feu', marqueSon: { id: 'crepitement' }, source: SOURCE },
-        { id: 'hemorragique', type: 'etats', label: 'Hémorragique', marqueCouleur: '#d02828', marqueVisuel: 'saignement', source: SOURCE },
-        { id: 'a-terre', type: 'etats', label: 'À terre', couche: true, marqueCouleur: '#b08a5a', source: SOURCE },
-      ],
-    });
-    expect(marquesDesEtats([{ id: 'en-flammes', valeur: 1 }, { id: 'hemorragique', valeur: 3 }, { id: 'a-terre', valeur: 1 }], catalogue)).toEqual([
-      { id: 'en-flammes', texte: 'En flammes', couleur: '#ff7a2a', visuel: 'feu', famille: 'flammes', son: expect.objectContaining({ id: 'crepitement' }), couche: false },
-      { id: 'hemorragique', texte: 'Hémorragique 3', couleur: '#d02828', visuel: 'saignement', famille: 'marques', son: null, couche: false },
-      { id: 'a-terre', texte: 'À terre', couleur: '#b08a5a', visuel: null, famille: null, son: null, couche: true },
+const CATALOGUE = catalogueDeTest({
+  'etats.json': [
+    { id: 'en-flammes', type: 'etats', label: 'En flammes', marqueCouleur: '#ff7a2a', marqueVisuel: 'feu', marqueSon: { id: 'crepitement' }, source: SOURCE },
+    { id: 'hemorragique', type: 'etats', label: 'Hémorragique', marqueCouleur: '#d02828', marqueVisuel: 'saignement', source: SOURCE },
+    { id: 'a-terre', type: 'etats', label: 'À terre', couche: true, marqueCouleur: '#b08a5a', source: SOURCE },
+  ],
+  'psychology.json': [
+    { id: 'frenesie', type: 'psychology', label: 'Frénésie', marqueCouleur: '#c0301e', marqueVisuel: 'rage', rendu: null, source: SOURCE },
+    { id: 'peur', type: 'psychology', label: 'Peur', marqueCouleur: '#8a70c0', marqueVisuel: 'effroi', rendu: null, source: SOURCE },
+    { id: 'haine', type: 'psychology', label: 'Haine', marqueCouleur: '#a02020', cibles: ['groupe'], rendu: null, source: SOURCE },
+  ],
+  'actions.json': [
+    action('visee', 'prendreLaVisee', { marqueCouleur: '#d8c060', marqueVisuel: 'mire' }),
+    action('defensive', 'prendreLaDefensive', { marqueCouleur: '#7090b0', marqueVisuel: 'garde' }),
+    action('repousse', 'basculerLaRepousse'),
+    action('posture-tir', 'basculerLaPosture', { stance: 'tirImmobile', coutAction: 'aucun' }),
+    action('posture-tas', 'basculerLaPosture', { stance: 'dansLeTas', coutAction: 'aucun' }),
+    action('focalisation', 'focaliserLeSort', { marqueVisuel: 'concentration' }),
+    action('dissipation-sort', 'dissiperLeSort', { marqueVisuel: 'concentration' }),
+    action('distraire', 'tenterDeDistraire', { marqueCouleur: '#e8b830', marqueVisuel: 'sursaut' }),
+  ],
+  'rendus.json': [
+    { id: 'sort-arcane', type: 'rendus', label: 'Arcane', couleur: '#9b7bff' },
+    { id: 'sort-de-feu', type: 'rendus', label: 'Feu', couleur: '#ff6a2a' },
+  ],
+  'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
+  'spells.json': [{
+    id: 'cauteriser', type: 'spells', label: 'Cautériser', family: 'arcane', domainId: { id: 'feu' },
+    ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+  }],
+});
+
+/** Les entités des marques de `c`, chacune avec sa perte. */
+const entites = (...args: Parameters<typeof marquesDuCombattant>) => marquesDuCombattant(...args).map((m) => [m.id.kind, m.id.id, m.perte]);
+
+describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa marque en donnée (#3834, #5876)', () => {
+  it('ses États : sa valeur, sa teinte, son visuel, la famille de son visuel et son son en boucle, et s’il couche son porteur (#5808)', () => {
+    const c = combattantDeTest({ conditions: [{ id: 'en-flammes', value: 1 }, { id: 'hemorragique', value: 3 }, { id: 'a-terre', value: 1 }] });
+    expect(marquesDuCombattant(c, null, CATALOGUE)).toEqual([
+      { id: { kind: 'etat', id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff7a2a', visuel: 'feu', famille: 'flammes', son: expect.objectContaining({ id: 'crepitement' }), couche: false },
+      { id: { kind: 'etat', id: 'hemorragique' }, valeur: 3, perte: null, couleur: '#d02828', visuel: 'saignement', famille: 'marques', son: null, couche: false },
+      { id: { kind: 'etat', id: 'a-terre' }, valeur: 1, perte: null, couleur: '#b08a5a', visuel: null, famille: null, son: null, couche: true },
     ]);
+  });
+
+  it('ses Psychologies actives, une par type, Frénésie comprise : ni la Peur surmontée, ni le Trait ciblé résisté', () => {
+    const c = combattantDeTest({ psychState: [
+      { type: 'frenesie' }, { type: 'peur', indice: 1 }, { type: 'peur', indice: 2 }, { type: 'haine', active: false },
+    ] });
+    expect(marquesDuCombattant(c, null, CATALOGUE).map((m) => [m.id.id, m.couleur, m.visuel])).toEqual([['frenesie', '#c0301e', 'rage'], ['peur', '#8a70c0', 'effroi']]);
+    expect(entites(combattantDeTest({ psychState: [{ type: 'peur', surmontee: true }, { type: 'haine', active: true }] }), null, CATALOGUE)).toEqual([['psychologie', 'haine', null]]);
+  });
+
+  it('ses effets actifs, nommés par leur source, une marque par source ; un effet sans source n’en porte aucune', () => {
+    const effet = { label: 'Effet', bonus: 10, duration: { scale: 'rounds' as const, left: 2 } };
+    const c = combattantDeTest({ activeEffects: [
+      { ...effet, source: { kind: 'sort', id: 'cauteriser' } }, { ...effet, source: { kind: 'sort', id: 'cauteriser' } },
+      { ...effet, source: { kind: 'talent', id: 'tir-rapide' } }, effet,
+    ] });
+    expect(marquesDuCombattant(c, null, CATALOGUE).map((m) => [m.id.kind, m.id.id, m.couleur])).toEqual([
+      ['sort', 'cauteriser', '#ff5a2a'],
+      ['talent', 'tir-rapide', TEINTE_DE_LA_MARQUE],
+    ]);
+  });
+
+  it('ses postures et concentrations, chacune par l’action qui la prend : Viser, la Défensive, Repousser, les postures de tir, Focaliser et Dissiper teints du Domaine de leur sort, Distrait', () => {
+    const c = combattantDeTest({
+      id: 'c', aiming: true, defensiveStance: true, pushbackMode: true, distractedRounds: 1,
+      focus: { spell: 'cauteriser', dr: 2 }, dispel: { spellId: 'cauteriser', spellCasterId: 'x', total: 1 },
+    });
+    const marques = marquesDuCombattant(c, { stances: { c: { dansLeTas: true } } }, CATALOGUE);
+    expect(marques.map((m) => [m.id.id, m.couleur, m.visuel])).toEqual([
+      ['visee', '#d8c060', 'mire'],
+      ['defensive', '#7090b0', 'garde'],
+      ['repousse', TEINTE_DE_LA_MARQUE, null],
+      ['posture-tas', TEINTE_DE_LA_MARQUE, null],
+      ['focalisation', '#ff5a2a', 'concentration'],
+      ['dissipation-sort', '#ff5a2a', 'concentration'],
+      ['distraire', '#e8b830', 'sursaut'],
+    ]);
+    expect(marquesDuCombattant(combattantDeTest({ distractedRounds: 0 }), { stances: {} }, CATALOGUE)).toEqual([]);
+  });
+
+  it('les pertes de son prochain tour, nommées par leur cause : le tour entier d’une même cause, sinon l’Action et le Mouvement chacun la sienne, sans visuel', () => {
+    const stupide = { kind: 'trait' as const, id: 'stupide' };
+    expect(marquesDuCombattant(combattantDeTest({ loseNextAction: stupide, loseNextMovement: { ...stupide } }), null, CATALOGUE)).toEqual([
+      { id: stupide, valeur: 1, perte: 'tour', couleur: TEINTE_DE_LA_MARQUE, visuel: null, famille: null, son: null, couche: false },
+    ]);
+    const oups = { kind: 'regle' as const, id: 'maladresse-tableau-des-oups' };
+    expect(entites(combattantDeTest({ loseNextAction: oups, loseNextMovement: stupide }), null, CATALOGUE)).toEqual([['regle', oups.id, 'action'], ['trait', 'stupide', 'mouvement']]);
+    expect(entites(combattantDeTest({ loseNextMovement: { kind: 'etat', id: 'a-terre' } }), null, CATALOGUE)).toEqual([['etat', 'a-terre', 'mouvement']]);
+    expect(marqueDeLEntite({ kind: 'etat', id: 'a-terre' }, CATALOGUE, { perte: 'mouvement' }).couche, 'une perte ne couche pas son porteur').toBe(false);
   });
 });

@@ -7,7 +7,7 @@ import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
-import { libelleDeLEntite } from '../../src/hote/journal';
+import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -38,10 +38,10 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     }
   });
 
-  it('chaque pas porte, par combattant de son plateau, les marques de ses États telles que le noyau les donne', () => {
+  it('chaque pas porte, par combattant de son plateau, ses marques durables, celles de ses États telles que le noyau les donne', () => {
     for (const p of issue.pas) {
       expect(Object.keys(p.marques).sort()).toEqual(p.plateau.map((c) => c.id).sort());
-      for (const c of p.plateau) expect(p.marques[c.id].map((m) => m.id)).toEqual(c.etats.map((e) => e.id));
+      for (const c of p.plateau) expect(p.marques[c.id].filter((m) => m.id.kind === 'etat').map((m) => m.id.id)).toEqual(c.etats.map((e) => e.id));
     }
   });
 
@@ -140,20 +140,20 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
   });
 
   it('chaque pion montre les marques de ses États que le pas lui donne, et les perd avec elles', () => {
-    const marque = { id: 'etat-de-test', texte: 'Marqué 2', couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 2, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
     ecran = document.createElement('section');
     document.body.append(ecran);
     const marques = { ...base.marques, [b.id]: [marque] };
     ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
     const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
-    expect(noms(b.id)).toEqual([['Marqué 2', 'rgb(18, 52, 86)']]);
-    expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [m.texte, expect.any(String)]));
+    expect(noms(b.id)).toEqual([[texteDeLaMarque(marque), 'rgb(18, 52, 86)']]);
+    expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [texteDeLaMarque(m), expect.any(String)]));
     vi.runAllTimers();
-    expect(noms(b.id)).toEqual(base.marques[b.id].map((m) => [m.texte, expect.any(String)]));
+    expect(noms(b.id)).toEqual(base.marques[b.id].map((m) => [texteDeLaMarque(m), expect.any(String)]));
   });
 
   it('un pion en jeu qui porte un État couchant (`MarqueDEtat.couche`) se couche sans tomber (ni gisant, ni éteint), ses marques sur sa tête couchée, et se relève quand il le perd', () => {
-    const marque = { id: 'etat-de-test', texte: 'Couché', couleur: '#123456', visuel: null, famille: null, son: null, couche: true };
+    const marque = { id: { kind: 'etat' as const, id: 'a-terre' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: true };
     ecran = document.createElement('section');
     document.body.append(ecran);
     const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
@@ -168,7 +168,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
   });
 
   it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
-    const marque = { id: 'etat-de-test', texte: 'Marqué', couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
     const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
     const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, sorti: false } : c)) };

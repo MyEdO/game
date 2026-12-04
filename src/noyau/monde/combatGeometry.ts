@@ -4,7 +4,7 @@
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import type { BattleState } from '../etat';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, EffectSource } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
@@ -250,7 +250,7 @@ export interface MoveSnapshot {
   pos: Record<string, Pt>;
   facing: Record<string, Dir8>;
   movedPreAction: boolean;
-  loseNextMovement: Record<string, boolean>;
+  loseNextMovement: Record<string, EffectSource | undefined>;
 }
 
 /** Capture `MoveSnapshot` — SOURCE UNIQUE, réutilisée par `cliquerLaCaseDuCombat`/`moveAttack`/`pushCommitTile`
@@ -260,6 +260,6 @@ export function captureMoveSnapshot(battle: BattleState, facing: Record<string, 
     pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
     facing: { ...facing },
     movedPreAction: battle.movedPreAction,
-    loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, !!c.loseNextMovement])),
+    loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, c.loseNextMovement])),
   };
 }

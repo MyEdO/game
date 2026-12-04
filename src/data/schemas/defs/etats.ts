@@ -6,32 +6,15 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
-import { couleurHexSchema, difficultySchema, enumNomme, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { conditionSchema, executeesDe, jetSchema, passifsDe, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { VISUELS_DE_LUMIERE } from './lightTones';
+import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
 export const file = 'etats.json';
 export const famille = 'entite';
-
-/** Les marques qu'un État montre sur son porteur (#5808) : un visuel de lumière (`res://effets/flammes/`) ou une
- *  marque de figure (`res://effets/marques/`). */
-export const visuelDeMarqueSchema = enumNomme({
-  ...VISUELS_DE_LUMIERE,
-  etoiles: 'Étoiles',
-  sommeil: 'Sommeil',
-  effroi: 'Effroi',
-  sursaut: 'Sursaut',
-  voile: 'Voile',
-  bourdonnement: 'Bourdonnement',
-  liens: 'Liens',
-  'souffle-court': 'Souffle court',
-  saignement: 'Saignement',
-  bulles: 'Bulles',
-});
-export type VisuelDeMarque = z.infer<typeof visuelDeMarqueSchema>;
 
 const recoverSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
@@ -90,11 +73,7 @@ const doc = document(
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 85 l.174 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),
-    /** LDB 16 l.33, l.113 */
-    couche: z.boolean().optional(),
-    marqueCouleur: couleurHexSchema,
-    marqueVisuel: visuelDeMarqueSchema.optional(),
-    marqueSon: ref('son').optional(),
+    ...champsDeMarque,
   },
   {
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
@@ -123,10 +102,7 @@ const doc = document(
     aLaSortie: { label: 'À la sortie', hint: 'États gagnés quand le dernier pion de cet État quitte son porteur, quelle que soit la voie' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },
-    couche: { label: 'Figure couchée', hint: 'Le porteur se dessine couché tant qu’il le porte' },
-    marqueCouleur: { label: 'Teinte de la marque', hint: 'Teinte `#rrggbb` du nom de l’État au-dessus de son porteur et de son visuel' },
-    marqueVisuel: { label: 'Visuel de la marque', hint: 'Ce qui entoure le porteur tant qu’il le porte ; aucun : son nom seul' },
-    marqueSon: { label: 'Son de la marque', hint: 'Joué en boucle sur le porteur tant qu’il le porte' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['etats'] },

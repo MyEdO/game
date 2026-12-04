@@ -516,7 +516,7 @@ import { findSpell, findSpellById, type ActionId } from '../data/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
@@ -4001,7 +4001,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif), get().scene, shooter, t0, undefined, battle.combatants);
     // Main ensanglantée (AA 07 l.117) : point IA UNIQUE `aiHandGate` ; Échec → l'arme glisse, pas de tir.
     if (!aiHandGate(get, set, shooter, weapon.uid)) continue;
-    shooter.loseNextAction = true; shooter.loseNextMovement = true; // LDB 11 l.97-103
+    shooter.loseNextAction = shooter.loseNextMovement = { kind: 'talent', id: 'tir-rapide' }; // LDB 11 l.97-103
     get().battle!.log.push(ev('tir', ligneDeTexte(tr('cf.tirRapide', { name: nomDe(shooter) })), shooter.id)); // marqueur AVANT le résultat (applyAttackResult recopie battle.log)
     set({ battle: { ...get().battle! } });
     bus.emit(EVT.SCENE_DIRTY);
@@ -4039,8 +4039,8 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
   if (actif) {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
-    if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif); actif.loseNextMovement = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
-    if (actif.loseNextAction) { acted = true; actif.loseNextAction = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
+    if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif); actif.loseNextMovement = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
+    if (actif.loseNextAction) { acted = true; actif.loseNextAction = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     for (const line of gate.lines) battle.log.push(ev('detail', line, actif.id));
@@ -4168,6 +4168,9 @@ export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon
   return usureDeLOups(copie.c, copie.weapon, r, new Map(), cat).faits;
 }
 
+/** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
+const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
+
 /**
  * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
  * Le chiffre des unités du jet sert de DR pour les touches (l.30).
@@ -4210,10 +4213,10 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       c.nextActionPenalty = r.mod;
       break;
     case 'loseMovement':
-      c.loseNextMovement = true;
+      c.loseNextMovement = OUPS;
       break;
     case 'loseAction':
-      c.loseNextAction = true;
+      c.loseNextAction = OUPS;
       break;
     case 'trauma': {
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // « compte comme une Blessure critique » (l.41)
@@ -4836,7 +4839,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   }
   const { assaillant } = serie;
   if (assaillant.loseNextAction) {
-    set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: false } } });
+    set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: undefined } } });
     get().ecrireAuJournal(ligneDeTexte(tr('cf.perdLAction', { name: nomDe(assaillant) })));
     return poursuivreLaSerie(get, set);
   }
@@ -9355,11 +9358,6 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
     roll: null, ligne, ...cibleMesuree(ligne), sl: 0, success: false, soutien,
   };
 }
-
-/** L'action que joue le verbe `run`, celle dont la règle nomme `regle` quand le verbe en sert plusieurs (`seRemettreDeLEtat`,
- *  une par État). */
-export const actionDuVerbe = (cat: Catalogue, run: string, regle?: string): ActionId | undefined =>
-  collectionDuCatalogue('actions', cat).find((a) => a.run === run && (regle === undefined || a.rule?.id === regle))?.id;
 
 /** Applique le jet de recharge `pr` jeté sur `arme` : cumul du Test étendu dans son registre, Avantage d'Évaluer, et
  *  l'Action du porteur dépensée (celle du Tour s'il est l'actif ; sinon son engagement du Round), son équipage engagé.

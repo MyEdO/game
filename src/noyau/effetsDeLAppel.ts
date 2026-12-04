@@ -28,7 +28,7 @@ import type { Jeu } from './etat';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { musiqueDeLaSelection, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { marquesDesEtats, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
+import { marqueDeLEntite, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
 import { hauteurDe, sceneMetresPerTile } from './monde/scene';
 import { meteoSurLesBandes, type MeteoDuRegard } from './monde/meteo';
 import { FLAME_LIFT_M } from './monde/vision';
@@ -81,7 +81,7 @@ export type Effet =
    * perdues (`-N`, à la teinte du critique sur un critique), « Encaissé » sans Blessure, « Paré / Esquivé » ou « Raté »
    * sur un manque, « ✦ hors de combat » quand la cible tombe, « Incantation ratée » ; un `flottant` du bus (l'événement
    * `anim_float` : un soin, une déviation, un État) monte du combattant `sur`, à défaut de la case `case`, comme le nom
-   * d'un État gagné pendant l'appel (`etatGagne`, #3834) au-dessus de son porteur. Son texte
+   * d'un État gagné pendant l'appel (`marqueGagnee`, #3834) au-dessus de son porteur. Son texte
    * vient des messages du jeu (`src/i18n`), sa `couleur` de `TEINTE_DU_FLOTTANT` ; un flottant `critique` s'écrit plus
    * grand.
    */
@@ -280,7 +280,7 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 }
 
 /** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui de son Domaine. */
-function renduDuSort(id: string, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+export function renduDuSort(id: string, cat: Catalogue): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   return sort && castInfoIsPrayer(sort) ? renduDeLaPriere(cat) : renduDuDomaine(entreeDe('domains', sort?.domainId?.id, cat), cat);
 }
@@ -465,12 +465,12 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
  *  un combattant n'est pas posé n'en rend aucun. Un déplacement rend son chemin et sa traînée quand il quitte sa case, puis
  *  ses pas ; un pas refusé son heurt, la victoire son gong, les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné,
- *  son flottant sur son porteur ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité. */
+ *  son flottant sur son porteur (toute autre marque gagnée, aucun : elle se voit) ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
   const gestesVus = new Set<string>();
   return evenements.flatMap((e): EffetEmis[] => {
-    if (e.type === 'etatGagne') return [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', texteDeLEtat(e.etat, 1, cat)) }];
+    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', texteDeLEtat(e.marque.id, 1, cat)) }] : [];
     if (e.type === 'geste') {
       const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
       if (gestesVus.has(cle)) return [];
@@ -610,7 +610,8 @@ export interface VitrineDesEffets {
   musiques: { id: string; label: string; musique: MusiqueDeLaPartie }[];
   /** chaque rendu qu'une zone qui dure peut porter (`{ id, label, zone }`), sa zone posée autour de la cible (#3834) ; */
   zonesQuiDurent: { id: string; label: string; zone: ZoneQuiDure }[];
-  /** chaque État (`{ id, label, marque }`), sa marque à la valeur 1, comme `vue.marques` (#3834) ; */
+  /** chaque entité qui porte une marque en donnée (`{ id, label, marque }`, `id` : `<nature>/<id>`) : chaque État, chaque
+   *  Psychologie, chaque action marquée, sa marque à la valeur 1, comme `vue.marques` (#3834, #5876) ; */
   marques: { id: string; label: string; marque: MarqueDEtat }[];
   /**
    * chaque météo du catalogue (`{ id, label, meteo }`), dans son ordre,
@@ -750,7 +751,12 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
     label: r.label,
     zone: zonesQuiDurent([{ label: r.label, tiles: casesDeLaZone, rounds: 1, rendu: { id: r.id } }], () => true, cat)[0],
   }));
-  const marques = etats.map((e) => ({ id: e.id, label: e.label, marque: marquesDesEtats([{ id: e.id, valeur: 1 }], cat)[0] }));
+  const marquees: { kind: EffectSourceKind; entrees: readonly { id: string; label: string; marqueCouleur?: string; marqueVisuel?: string }[] }[] = [
+    { kind: 'etat', entrees: etats },
+    { kind: 'psychologie', entrees: collectionDuCatalogue('psychologies', cat) },
+    { kind: 'action', entrees: collectionDuCatalogue('actions', cat).filter((a) => a.marqueCouleur ?? a.marqueVisuel) },
+  ];
+  const marques = marquees.flatMap(({ kind, entrees }) => entrees.map((e) => ({ id: `${kind}/${e.id}`, label: e.label, marque: marqueDeLEntite({ kind, id: e.id }, cat) })));
   const bande = [{ y: caseDeLAuteur.y, x0: caseDeLAuteur.x, x1: caseDeLaCible.x }];
   const meteos = Object.entries(cat[fichierAmbiance].iso.weather).map(([id, fx]) => ({
     id,
