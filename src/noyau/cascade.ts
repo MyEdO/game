@@ -792,7 +792,7 @@ export function traceDeLaRangee(get: Get, row: BatchParticipant): EntreeDuJourna
   const refus = refusSansJet(row);
   if (refus != null) return ligneDeTexte(refus);
   if (!estJete(row.result)) return null;
-  const porteur = actorIn(get(), row.id);
+  const porteur = porteurParId(get(), row.id);
   return entreeDuTest(porteur ? nomDe(porteur) : null, row, row.result);
 }
 
@@ -822,7 +822,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
     if (trace) out.push(trace);
   }
   const refusMono = refusSansJet(step);
-  const acteurDuPas = step.actorId ? actorIn(get(), step.actorId) : undefined;
+  const acteurDuPas = step.actorId ? porteurParId(get(), step.actorId) : undefined;
   const nomDuPas = acteurDuPas ? nomDe(acteurDuPas) : null;
   if (unwitnessed && !step.participants && refusMono != null) out.push(ligneDeTexte(refusMono));
   if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {

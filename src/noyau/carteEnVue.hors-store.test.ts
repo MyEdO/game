@@ -167,7 +167,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
       ],
       tourDeCampagne: {
         numero: 1, debut: 0, graine: 0, ordres: {}, rencontres: [],
-        trajets: { colonne: { route: 'r-col', depuis: { lieu: BOURG }, vers: { lieu: COL }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0 } },
+        trajets: { colonne: { route: 'r-col', depuis: { lieu: BOURG }, vers: { lieu: COL }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0 } },
       },
     });
     return mondeEnVue(banc.getState())!;
