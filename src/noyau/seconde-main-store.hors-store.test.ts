@@ -9,7 +9,7 @@ import type { BattleState } from './etat';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
-import { setRule } from '../engine/policy';
+import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { rederivePassiveAttack, resolveMelee, type AttackResult } from '../engine/combat';
 import { makeRNG } from '../engine/dice';
 import { recomputeLoadout } from '../engine/items';
@@ -143,12 +143,12 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
   });
 
   describe('mort-auto (LDB 16 l.113)', () => {
-    beforeEach(() => setRule('combat-cible-inconsciente', 'mort-auto'));
+    beforeEach(() => { banc.recomposer(catalogueDeCibleInconsciente('mort-auto')); });
 
     it('cible Inconsciente achevée : aucune table, le d100 est tiré à l’ouverture', () => {
       const res = premiereFrappe({
         roll: 0, cible: { conditions: [{ id: 'inconscient', value: 1 }] } as never,
-        resoudre: (h, c, a) => resolveMelee(h, c, a, makeRNG(3), { defense: 'aucune' }),
+        resoudre: (h, c, a) => resolveMelee(h, c, a, makeRNG(3), { defense: 'aucune' }, banc.getState().catalogue),
       });
       expect(res.autoKill).toBe(true);
       expect(res.critical).toBe(true);
