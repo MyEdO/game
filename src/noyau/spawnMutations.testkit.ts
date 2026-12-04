@@ -7,8 +7,10 @@ import { creatureToCombatant, porteurDuProfil, statblockToCombatant } from './mo
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import type { CustomStatblock } from '../engine/statblock';
-import { creatures, findTalentById, findTraitById } from '../data';
-import { mutationById } from '../data/mutations';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { mutationById } from '../data/schemas/catalogue/mutations';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 import { mutationsAtSpawn, markMutationsAtSpawn } from '../engine/traits/dispatch';
 import { effectiveMaxWounds } from '../engine/characteristics';
 import { weaponFromTrait } from '../engine/creatureEquip';
@@ -16,39 +18,41 @@ import { traitsDuPorteur, type TraitList, type TraitsDesignes } from '../engine/
 import type { Combatant } from '../engine/types';
 import { traitOctroye } from '../engine/psych/opsPsy';
 
-export type Porteur = { ou: string; traits: TraitList; nativeTalents: { talentId: string; times: number }[]; spawn: () => Combatant };
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+
+export type Porteur = { catalogue: Catalogue; ou: string; traits: TraitList; nativeTalents: { talentId: string; times: number }[]; spawn: () => Combatant };
 
 export const SPAWN_TRAITS = new Set(['mutation', 'corruption-mentale', 'marque-de-tzeentch']);
 const porteMutation = (traits: TraitsDesignes | undefined): boolean => (traits ?? []).some((t) => SPAWN_TRAITS.has(t.id));
 export const ORIGINE = { x: 0, y: 0 };
 
-function talentsNatifs(refs: { id: string; times?: number }[] | undefined): { talentId: string; times: number }[] {
-  return (refs ?? []).flatMap((r) => (findTalentById(r.id) ? [{ talentId: r.id, times: r.times ?? 1 }] : []));
+function talentsNatifs(refs: { id: string; times?: number }[] | undefined, cat: Catalogue): { talentId: string; times: number }[] {
+  return (refs ?? []).flatMap((r) => (entreeDe('talents', r.id, cat) ? [{ talentId: r.id, times: r.times ?? 1 }] : []));
 }
 
-export function porteursDuNarratif(ou: string, narratif: NarratifBlock): Porteur[] {
+export function porteursDuNarratif(ou: string, narratif: NarratifBlock, cat: Catalogue): Porteur[] {
   return narratif.presetsPnj.flatMap((preset) => {
-    const r = resolvePresetCreature(preset.id, presetDuNarratif(narratif));
+    const r = resolvePresetCreature(preset.id, presetDuNarratif(narratif), cat);
     if (!r || !porteMutation(r.creature.traits)) return [];
     const creature = r.creature;
-    return [{ ou: `${ou} › preset ${preset.id}`, traits: traitsDuPorteur(creature.traits, porteurDuProfil(preset.id, creature.char)), nativeTalents: talentsNatifs(creature.talents), spawn: () => creatureToCombatant(creature, preset.id, ORIGINE) }];
+    return [{ catalogue: cat, ou: `${ou} › preset ${preset.id}`, traits: traitsDuPorteur(creature.traits, porteurDuProfil(preset.id, creature.char, cat)), nativeTalents: talentsNatifs(creature.talents, cat), spawn: () => creatureToCombatant(creature, preset.id, ORIGINE, undefined, cat) }];
   });
 }
 
-export function porteursDeScene(ou: string, scene: Scene): Porteur[] {
+export function porteursDeScene(ou: string, scene: Scene, cat: Catalogue): Porteur[] {
   return scene.entities.flatMap((ent) => {
     const sb = (ent as { statblock?: CustomStatblock }).statblock;
     if (!sb || !porteMutation(sb.traits)) return [];
-    return [{ ou: `${ou} › ${scene.id} › ${ent.id}`, traits: traitsDuPorteur(sb.traits ?? [], porteurDuProfil(ent.id, sb.char)), nativeTalents: talentsNatifs(sb.talents), spawn: () => statblockToCombatant(sb, ent.id, ORIGINE, (ent as { appearance?: never }).appearance) }];
+    return [{ catalogue: cat, ou: `${ou} › ${scene.id} › ${ent.id}`, traits: traitsDuPorteur(sb.traits ?? [], porteurDuProfil(ent.id, sb.char, cat)), nativeTalents: talentsNatifs(sb.talents, cat), spawn: () => statblockToCombatant(sb, ent.id, ORIGINE, (ent as { appearance?: never }).appearance, undefined, cat) }];
   });
 }
 
 
 /** Bornes du NOMBRE d'instances au spawn, lues sur la DONNÉE : indice des traits de mutation (absent = 1)
  *  + Marque. */
-function bornesDuNombre(traits: TraitList): [number, number] {
-  const fixe = traits.filter((t) => findTraitById(t.id)?.capabilities?.mutationAtSpawn).reduce((n, t) => n + (t.value ?? 1), 0);
-  const mark = markMutationsAtSpawn(traits);
+function bornesDuNombre(traits: TraitList, cat: Catalogue): [number, number] {
+  const fixe = traits.filter((t) => entreeDe('traits', t.id, cat)?.capabilities?.mutationAtSpawn).reduce((n, t) => n + (t.value ?? 1), 0);
+  const mark = markMutationsAtSpawn(traits, cat);
   if (!mark) return [fixe, fixe];
   return [fixe + Math.ceil(1 / mark.countDivide), fixe + Math.ceil(mark.countDie / mark.countDivide)];
 }
@@ -56,9 +60,10 @@ function bornesDuNombre(traits: TraitList): [number, number] {
 const deLaMutation = (id: string) => (src: { kind: string; id: string } | undefined) => src?.kind === 'mutation' && src.id === id;
 
 export function fautesDuPorteur(p: Porteur): string[] {
+  const cat = p.catalogue;
   const fautes: string[] = [];
   // (a) chaque arg résout ; seul l'arg ABSENT tire.
-  for (const s of mutationsAtSpawn(p.traits)) if (s.mutationId && !mutationById(s.mutationId)) fautes.push(`${p.ou} : (a) arg « ${s.mutationId} » irrésolu`);
+  for (const s of mutationsAtSpawn(p.traits, cat)) if (s.mutationId && !mutationById(s.mutationId, cat)) fautes.push(`${p.ou} : (a) arg « ${s.mutationId} » irrésolu`);
   let c: Combatant;
   try {
     c = p.spawn();
@@ -67,7 +72,7 @@ export function fautesDuPorteur(p: Porteur): string[] {
   }
   const mutations = c.mutations ?? [];
   // (b) nombre d'instances = indice.
-  const [min, max] = bornesDuNombre(p.traits);
+  const [min, max] = bornesDuNombre(p.traits, cat);
   if (mutations.length < min || mutations.length > max) fautes.push(`${p.ou} : (b) ${mutations.length} mutation(s), attendu ${min === max ? min : `${min}..${max}`}`);
   // (c) chaque acquisition présente UNE fois par instance, avec sa provenance.
   const instances = new Map<string, number>();
@@ -100,7 +105,7 @@ export function fautesDuPorteur(p: Porteur): string[] {
   // (d) les armes des traits accordés sont dans `weapons`.
   for (const t of c.traits ?? []) {
     if (t.src?.kind !== 'mutation') continue;
-    const w = weaponFromTrait(t);
+    const w = weaponFromTrait(t, undefined, cat);
     if (w && !c.weapons.some((x) => x.label === w.label)) fautes.push(`${p.ou} : (d) arme « ${w.label} » du trait « ${t.id} » absente de weapons`);
   }
   // (g) un plancher de `charMod` est résolu à l'attache : aucune instance ne le porte (EDO 11 l.190).
@@ -108,19 +113,19 @@ export function fautesDuPorteur(p: Porteur): string[] {
     if (op.op === 'charMod' && op.min != null) fautes.push(`${p.ou} : (g) charMod « ${op.characteristic} » de « ${m.id} » porte encore son plancher`);
   }
   // (e) Blessures dérivées.
-  if (c.wounds.max !== effectiveMaxWounds(c)) fautes.push(`${p.ou} : (e) wounds.max ${c.wounds.max} ≠ effectiveMaxWounds ${effectiveMaxWounds(c)}`);
+  if (c.wounds.max !== effectiveMaxWounds(c, cat)) fautes.push(`${p.ou} : (e) wounds.max ${c.wounds.max} ≠ effectiveMaxWounds ${effectiveMaxWounds(c, cat)}`);
   if (c.wounds.current !== c.wounds.max) fautes.push(`${p.ou} : (e) né à ${c.wounds.current}/${c.wounds.max}`);
   return fautes;
 }
 
 
 /** Les porteurs du bestiaire (`creatures.json`). */
-export function porteursDuBestiaire(): Porteur[] {
-  return creatures.filter((c) => porteMutation(c.traits)).map((c) => ({ ou: `creatures.json › ${c.id}`, traits: traitsDuPorteur(c.traits, porteurDuProfil(`garde-${c.id}`, c.char)), nativeTalents: talentsNatifs(c.talents), spawn: () => creatureToCombatant(c, `garde-${c.id}`, ORIGINE) }));
+export function porteursDuBestiaire(cat = CAT): Porteur[] {
+  return collectionDuCatalogue('creatures', cat).filter((c) => porteMutation(c.traits)).map((c) => ({ catalogue: cat, ou: `creatures.json › ${c.id}`, traits: traitsDuPorteur(c.traits, porteurDuProfil(`garde-${c.id}`, c.char, cat)), nativeTalents: talentsNatifs(c.talents, cat), spawn: () => creatureToCombatant(c, `garde-${c.id}`, ORIGINE, undefined, cat) }));
 }
 
 /** Les porteurs d'un paquet de scènes : les presets de son narratif et les statblocs de ses scènes. */
-export const porteursDuPaquet = (ou: string, paquet: { narratif?: NarratifBlock; scenes: readonly Scene[] }): Porteur[] => [
-  ...(paquet.narratif ? porteursDuNarratif(ou, paquet.narratif) : []),
-  ...paquet.scenes.flatMap((sc) => porteursDeScene(ou, sc)),
+export const porteursDuPaquet = (ou: string, paquet: { narratif?: NarratifBlock; scenes: readonly Scene[] }, cat = CAT): Porteur[] => [
+  ...(paquet.narratif ? porteursDuNarratif(ou, paquet.narratif, cat) : []),
+  ...paquet.scenes.flatMap((sc) => porteursDeScene(ou, sc, cat)),
 ];

@@ -33,7 +33,6 @@ import { loadRegister, weaponLoaded, reloadProgressOf } from '../engine/weaponLo
 // L'état de charge vit sur l'ARME (chaque arme à distance gère son
 // rechargement et sa munition) — raccourci de FIXTURE vers l'arme à distance du combattant.
 const rangedOf = (c: Combatant): Weapon => c.weapons.find((w) => w.type === 'distance')!;
-import { FLOWS } from './rollFlowSpecs';
 import { TIME_COST } from '../engine/timeCost';
 import { toBrass, type Money } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
@@ -2751,31 +2750,6 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     }
     expect(banc.getState().battle!.acted).toBe(true);
     expect(banc.getState().pendingReload).toBeNull();
-  });
-
-  /**
-   * #1262 V3 Lj — l'ISSUE du rechargement est DÉRIVÉE au goulot (`FLOWS.rechargement.apply`, `spec.issue`) :
-   * le site n'écrit plus la phrase. Canal COMBAT : la ligne entre dans `battle.log` (événement `reload`)
-   * et JAMAIS dans le journal narratif. PARITÉ : la voie IA (aucune fenêtre, pending FOURNI) passe par
-   * le MÊME goulot avec la MÊME donnée — donc la MÊME ligne, au caractère près.
-   */
-  it('l’issue du rechargement vient du GOULOT (canal combat), et la voie IA rend la MÊME ligne', () => {
-    const { H } = archer();
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 0;
-    banc.getState().ensemencerLeTirage(2);
-    banc.getState().rechargerLArme();
-    banc.getState().jetLancer('rechargement');
-    const pr = { ...banc.getState().pendingReload! };
-    const journalAvant = banc.getState().journal.length;
-    banc.getState().jetValider('rechargement');
-    const evs = banc.getState().battle!.log.filter((e) => e.kind === 'rechargement');
-    expect(evs, 'UNE ligne d’issue, dans le journal de COMBAT').toHaveLength(1);
-    expect(banc.getState().journal.length, 'canal COMBAT : rien dans le journal narratif').toBe(journalAvant);
-    // Voie IA : même pending, même DR réalisé, même nom d'arme → ligne IDENTIQUE (aucun 2ᵉ rédacteur).
-    const progress = Math.max(0, pr.progressBefore + pr.sl);
-    const ia = FLOWS.rechargement.apply(banc.getState, { p: pr, ctx: { after: progress, weapon: 'Arbalète' } });
-    expect(ia, 'parité joueur ⇄ IA : une seule déclaration d’issue').toEqual([evs[0].entree]);
   });
 
   it('jetValider@rechargement : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {

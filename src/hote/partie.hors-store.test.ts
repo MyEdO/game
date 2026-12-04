@@ -4,12 +4,14 @@
  */
 import { afterEach, describe, it, expect } from 'vitest';
 import { ErreurDeGeste, nouvellesEntrees, ouvrirAuGroupe, rouvrirLaSauvegarde, tenueDesJetons, type JeuOuvert } from './partie';
-import { GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, LIVRE_A_UN_GROUPE, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import {
+  ETAT_DU_LIVRE, GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, GROUPE_PSY_DU_LIVRE, LIVRE_A_UN_GROUPE, LIVRE_D_UN_HEROS, PLAN_DU_LIVRE, poserLeGroupeAModifier,
+  remettreLaBibliotheque, renommerLeGroupe,
+} from './catalogue.testkit';
+import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { remplacerLaBibliotheque } from './catalogue';
-import { ecrireLaSauvegarde, lireLaSauvegarde } from './sauvegardes';
-import { stockageEnMemoire } from '../lib/stockage.testkit';
+import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { catalogueDuBanc, JEU_DE_TEST } from '../noyau/banc.testkit';
 import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
@@ -17,7 +19,7 @@ import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
 import { t } from '../i18n';
-import type { Combatant, Jeton, ResultatDeLAppel } from '../noyau/index';
+import type { Combatant, Jeton, ResultatDeLAppel, SaveGame } from '../noyau/index';
 import { jetonNeuf } from '../noyau/plateforme';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
@@ -27,6 +29,8 @@ import { battleRng } from '../noyau/battleRng';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import type { CreatorDraft } from '../noyau/creation/brouillon';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { ciblePsy } from '../engine/psych/ciblage';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -100,15 +104,16 @@ describe('l’en-tête d’une partie', () => {
 });
 
 describe('l’ouverture d’une partie', () => {
-  it('le héros que le noyau persiste passe par le service `persisterLeHeros` que l’hôte fournit (#3041)', () => {
-    const persistes: Combatant[] = [];
+  it('le héros que le noyau persiste passe par le service `persisterLeHeros` que l’hôte fournit, sous le catalogue de la partie (#3041, MyEdO/game#5218)', () => {
+    const persistes: [Combatant, Catalogue][] = [];
     // Hors combat : en combat, le background ne s'édite pas (`refusDuBackground`, `noyau/verrousDeFiche.ts`).
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'entrainement', { graine: 7 }), (heros) => void persistes.push(heros));
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'entrainement', { graine: 7 }), (heros, cat) => void persistes.push([heros, cat]));
     try {
       expect(partie.etat().battle, 'témoin : la partie s’ouvre hors combat').toBeFalsy();
       const id = partie.etat().party[0].id;
       partie.envoyer({ type: 'ecrireLHistorique', args: [id, { motivation: 'Foi' }] });
-      expect(persistes.map((h) => [h.id, h.motivation])).toEqual([[id, 'Foi']]);
+      expect(persistes.map(([h]) => [h.id, h.motivation])).toEqual([[id, 'Foi']]);
+      expect(persistes[0][1], 'le catalogue de la partie').toBe(partie.etat().catalogue);
     } finally {
       partie.fermer();
     }
@@ -133,11 +138,7 @@ describe('l’ouverture d’une partie sous la composition de son jeu (#5232, #5
     scene.seatAssignments = { table: { 'place-1': { kind: 'entite', entityId: { id: 'attable' } } } };
     const save = snapshotSave({ ...etatInitialDuJeu(), scene, catalogue }, '2026-12-03T00:00:00.000Z');
     save.rules['regle-retiree-depuis-la-sauvegarde'] = true;
-    const stockage = stockageEnMemoire();
-    expect(ecrireLaSauvegarde(stockage, jeu, 1, save)).toBe(true);
-    const lue = lireLaSauvegarde(stockage, jeu, 1);
-    if (!lue) throw new Error('La sauvegarde du meuble privé a été écartée');
-    const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu, () => {});
+    const { partie, retraits } = rouvrirParLeJeu(jeu, save);
     try {
       expect(retraits?.regles).toEqual(['regle-retiree-depuis-la-sauvegarde']);
       expect(partie.etat().scene?.seatAssignments).toEqual(scene.seatAssignments);
@@ -164,6 +165,63 @@ describe('l’ouverture d’une partie sous la composition de son jeu (#5232, #5
     const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1 }), jeu, () => {});
     expect(entreeDe('weaponGroups', GROUPE_DU_LIVRE, partie.etat().catalogue)?.label).toBe('Groupe du livre');
     partie.fermer();
+  });
+});
+
+describe('la sauvegarde rouverte sous la composition de son jeu et les règles de la sauvegarde (MyEdO/game#5081)', () => {
+  /** Le catalogue de la partie que le jeu `jeu` ouvre sous les règles `regles`. */
+  const catalogueDeLaPartieDuJeu = (jeu: JeuOuvert, regles: Record<string, unknown> = {}) => {
+    const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1, regles }), jeu, () => {});
+    const { catalogue } = partie.etat();
+    partie.fermer();
+    return catalogue;
+  };
+  const JEU_SANS_LIVRE = { ...JEU_DE_TEST, id: 'jeu-a-livre-d-un-heros' };
+  const JEU_A_LIVRE = { ...JEU_SANS_LIVRE, composition: { regles: {}, livre: LIVRE_D_UN_HEROS } };
+  /** La sauvegarde d'un héros qui porte le plan de carrière, l'État et le Groupe (Cible d'une Haine) du livre ; l'id du
+   *  plan, hors des ids générés de la bibliothèque, se force à leur type. */
+  const saveDuHerosDuLivre = (): SaveGame => {
+    const heros = combattantDeTest({
+      id: 'heros-du-livre', planDeCarriere: PLAN_DU_LIVRE as Combatant['planDeCarriere'], conditions: [{ id: ETAT_DU_LIVRE, value: 1 }],
+      psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE_PSY_DU_LIVRE) }],
+    });
+    return snapshotSave({ ...etatInitialDuJeu(), party: [heros], catalogue: catalogueDeLaPartieDuJeu(JEU_A_LIVRE) }, '2026-12-04T00:00:00.000Z');
+  };
+
+  it('le catalogue de la partie rouverte porte les règles de la sauvegarde, non celles du jeu', () => {
+    const r = OPTIONAL_RULES.find((x) => x.kind === 'flag')!;
+    const duJeu = { ...JEU_SANS_LIVRE, composition: { regles: { [r.id]: r.default } } };
+    const save = snapshotSave({ ...etatInitialDuJeu(), catalogue: catalogueDeLaPartieDuJeu(duJeu, { [r.id]: !r.default }) }, '2026-12-04T00:00:00.000Z');
+    const { partie } = rouvrirParLeJeu(duJeu, save);
+    try {
+      expect(regle(r.id, partie.etat().catalogue)).toBe(!r.default);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('le héros garde le plan de carrière, l’État et le Groupe que le livre du jeu ajoute, sans retrait', () => {
+    const { partie, retraits } = rouvrirParLeJeu(JEU_A_LIVRE, saveDuHerosDuLivre());
+    try {
+      expect(retraits).toBeNull();
+      const [heros] = partie.etat().party;
+      expect([heros.planDeCarriere, heros.conditions.map((c) => c.id), heros.psychTraits]).toEqual([
+        PLAN_DU_LIVRE, [ETAT_DU_LIVRE], [{ type: 'haine', cible: ciblePsy.groupe(GROUPE_PSY_DU_LIVRE) }],
+      ]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('témoin : rouvert sous le jeu sans livre, le héros perd ces entrées, et les retraits les nomment', () => {
+    const { partie, retraits } = rouvrirParLeJeu(JEU_SANS_LIVRE, saveDuHerosDuLivre());
+    try {
+      expect(retraits).toEqual({ regles: [], etats: [ETAT_DU_LIVRE], groupes: [GROUPE_PSY_DU_LIVRE], entrees: { plansDeCarriere: [PLAN_DU_LIVRE] }, profils: [] });
+      const [heros] = partie.etat().party;
+      expect([heros.planDeCarriere, heros.conditions, heros.psychTraits]).toEqual([undefined, [], []]);
+    } finally {
+      partie.fermer();
+    }
   });
 });
 

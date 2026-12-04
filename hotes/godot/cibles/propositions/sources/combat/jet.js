@@ -47,7 +47,7 @@ const bandeauDuJet = (titre, classe, contenu, plaques, reserve = '') => Kit.cadr
 
 /* ───────── avant le dé : qui teste, ce qui se règle ───────── */
 /* au bout des gestes : les héros qui peuvent porter le Test, celui qui le porte choisi */
-const testeurs = (genres, choisi = 0) => `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">Testeur</span>${genres.map((g, k) => `<div class="t${k === choisi ? ' choisi' : ''}">${portrait(g, { taille: 'menu', choisi: k === choisi })}</div>`).join('')}</div>`;
+const testeurs = (genres, choisi = 0) => `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">Testeur</span>${genres.map((g, k) => `<div class="t${k === choisi ? ' choisi' : ''}">${portraitDuBuste(g, { taille: 'menu', choisi: k === choisi })}</div>`).join('')}</div>`;
 /* les réglages d'un jet avant le dé, au centre : le cadre du centre (le même que celui du jet tombé) et ses places
    fixes (`PLACES_DU_REGLAGE`, `../rendu.js`), les mêmes quelle que soit la situation : sur quoi il porte (`sous`) ; la
    sorte du Test et sa difficulté (`mot`) ; la figure (la silhouette des localisations) ; les lignes de réglage, une par

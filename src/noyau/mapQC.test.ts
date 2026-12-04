@@ -7,6 +7,8 @@ import { walkNeighbors, type Pt } from './monde/path';
 import { startOf, type Scene } from './monde/scene';
 import { GALERIE_DU_RELAIS, POTAGER_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { catalogueDuBanc } from './banc.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 const zonesPiecesScenarioConstruit = zonesPiecesScenario.construire(idsDeTest, CAT);
@@ -76,6 +78,23 @@ describe('mapQC — harnais QC de cartes (#778)', () => {
     const start = startOf(scene);
     const unreachable = unreachableDescriptiveZones(scene, start!);
     expect(unreachable.map((z) => z.label)).toEqual(['Sur du mur']);
+  });
+
+  it('rejuge la même pièce quand le sol de son seul accès change de marchabilité', () => {
+    const terrains = collectionDuCatalogue('terrains', CAT);
+    const livre = livreDe(CAT);
+    const ouvert = catalogueDeTest({ ...livre, 'terrains.json': terrains });
+    const ferme = catalogueDeTest({ ...livre, 'terrains.json': terrains.map((terrain) =>
+      terrain.id === 'pave' ? { ...terrain, walkable: false } : terrain) });
+    const scene = buildScene({
+      id: 's-acces-prive', label: 'La pièce', size: [3, 1], terrain: 'herbe',
+      levels: { z0: 'HPH' }, legend: { H: 'herbe', P: 'pave' }, heroStart: [0, 0],
+      zoneMap: { z0: '..X' }, zoneLegend: { X: { label: 'La pièce' } },
+    }, ouvert);
+    const depart = startOf(scene)!;
+    expect(unreachableDescriptiveZones(scene, depart, ouvert)).toEqual([]);
+    expect(unreachableDescriptiveZones(scene, depart, ferme).map((zone) => zone.label)).toEqual(['La pièce']);
+    expect(unreachableDescriptiveZones(scene, depart, ouvert)).toEqual([]);
   });
 
   it('reachableCells depuis heroStart contient bien la case de départ', () => {

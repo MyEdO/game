@@ -1,0 +1,18 @@
+/* Les bourses du kit (`bourse`, `rangeeDeBourses` de `figures.ts`) : qui paie, la part de chacun et son total, la rangée
+   des bourses au pied d'une page. */
+.qui-paie{display:flex;align-items:center;gap:11px}
+.qui-paie.parts{align-items:flex-start}
+.qui-paie .q{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px}
+.qui-paie.parts .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 10px;grid-auto-rows:minmax(19px,auto)}
+.qui-paie.parts .q>:is(.rubrique,.total){grid-column:1 / -1}
+.qui-paie b{font-size:13.5px;white-space:nowrap}
+.qui-paie .part{display:contents;font-size:13.5px}
+.qui-paie .part>span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qui-paie .part .moins-plus b{min-width:74px;text-align:center}
+.qui-paie .part i{font-size:12px;opacity:.75;text-align:right;white-space:nowrap}
+.qui-paie .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;padding-top:4px;border-top:1px solid currentColor}
+.bourses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;height:100%}
+.case-bourse{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid currentColor;border-radius:3px;border-color:rgba(60,40,20,.35)}
+.case-bourse .moins-plus{gap:4px}
+.case-bourse b{font-size:12.5px;white-space:nowrap;line-height:15px}
+.case-bourse.total b{font-size:13.5px}

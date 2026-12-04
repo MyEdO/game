@@ -23,7 +23,6 @@ import { formatMoney, spellMoney } from '../engine/money';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
 import { type Condition, walkFlow, walkConditionTimes, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
-import { byId, stakeSpeaks, matieresDe } from '../data';
 import { individusNommes } from '../engine/psych/ciblage';
 import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
@@ -35,7 +34,9 @@ import { z } from 'zod';
 import { metaNarratif, narratifSchema } from '../data/schemas/defs-scenes/narratif';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { validerFormeVivante, cheminLisible, rapportDeFautes, type ElementDeLieu, type Faute, type SegmentDeLieu } from '../data/schemas/validate';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { stakeSpeaks } from '../data';
+import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // Registre des effets : les réfs que chaque handler valide (`handler.refs`).
 import { EFFECT_HANDLERS, type EffectHandler, type EffectRefCtx } from './combatEffects';
@@ -71,19 +72,15 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 };
 
 /** Vocabulaire du tag dérivé d'une réponse (`termeRecopie`), lu à ses sources. */
-const VOCABULAIRE_DU_TAG: VocabulaireDuTag = {
-  competence: (id) => byId('skill', id)?.label,
+const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({
+  competence: (id) => entreeDe('skills', id, cat)?.label,
   carac: CHAR_LABELS,
   difficultes: DIFFICULTY_LABELS,
   monnaie: { formater: formatMoney, epeler: spellMoney },
-};
-/** Ids de la sous-liste `roof` que la DONNÉE ne déclare PAS couvrants (`materials.json`, champ
- *  `couverture` — le plan vu du dessus) : le schéma prouve l'appartenance à `roof`, ce sous-filtre de
- *  SCÈNE dit le reste (`couvertureSchema`, `defs-scenes/scene.ts`). CALCULÉ À L'APPEL : le document des
- *  matières se mute EN PLACE à l'édition, un ensemble cuit à l'import refuserait encore une couverture
- *  qui vient d'être déclarée. */
-const roofNonCoveringIds = (): ReadonlySet<string> =>
-  new Set(matieresDe('roof').filter((material) => !material.couverture).map((material) => material.id));
+});
+/** Matières de toiture sans couverture dans ce catalogue. Le schéma vérifie déjà l'appartenance à `roof`. */
+const roofNonCoveringIds = (cat: Catalogue): ReadonlySet<string> =>
+  new Set(matieresDuCatalogue('roof', cat).filter((material) => !material.couverture).map((material) => material.id));
 
 export interface Warning {
   level: 'error' | 'warn';
@@ -234,6 +231,7 @@ export function exigerUnProjetJouable(project: Scene[], worldMap?: WorldMap | nu
 export function validateScene(project: Scene[], worldMap?: WorldMap | null, narratif?: NarratifBlock, cat: Catalogue = catalogueDuProcessus()): Warning[] {
   const presetDe = presetDuNarratif(narratif);
   const resolveTrapping = objetInstanciableDuNarratif(narratif, cat);
+  const vocabulaire = vocabulaireDuTag(cat);
   const out: Warning[] = [];
   const sceneIds = new Set(project.map((s) => s.id));
   if (worldMap) {
@@ -273,7 +271,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
-      if (colonneDeDisponibiliteDuMarchand(undefined, p) === undefined)
+      if (colonneDeDisponibiliteDuMarchand(undefined, p, cat) === undefined)
         for (const svc of resolus)
           if (svc.merchantArchetype !== undefined) addWm(p.id, `Lieu « ${p.label} » → l’échoppe « ${svc.label} » ouvre un marchand, mais le lieu n’a pas de Taille : pose-lui une Taille`);
       const resolvedServiceIds = new Set<string>();
@@ -343,7 +341,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       entityIds: new Set(idsDeLaPortee(sceneSchema, s, PERSONNAGES_DE_LA_SCENE)),
       npcSheet: (id) => sceneNpc(s, id, presetDe, resolveTrapping, cat),
       within,
-      walkable: (x, y, z) => groupePosable(vue, { x, y, z }),
+      walkable: (x, y, z) => groupePosable(vue, { x, y, z }, cat),
     };
     // Dialogues qu'un OUVREUR de la scène cite : la capacité « parler » d'une entité (`dialogueId`),
     // et tout effet dont le handler déclare `ouvreDialogue` (le runtime cherche dans la scène COURANTE).
@@ -357,7 +355,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     // La colonne de Disponibilité d'un marchand se résout (`colonneDeDisponibiliteDuMarchand`) au lieu où se tient la scène.
     const lieuDeLaSceneValidee = lieuDeLaScene(worldMap, s.id);
     for (const e of s.entities)
-      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee) === undefined)
+      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee, cat) === undefined)
         add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
     const checkEffect = (eff: Effect, refId: string, scope: Warning['scope']) => {
       const handler = EFFECT_HANDLERS[eff.type] as EffectHandler;
@@ -380,17 +378,17 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     const layerZs = new Set(s.layers.map((l) => l.z));
     // Une entité se pose aussi sur les ponts d'un navire, couches de la vue.
     const couchesDesEntites = new Set(vue.layers.map((l) => l.z));
-    const realFloor = realFloorAt(s); // plancher RÉEL par étage — la vérité partagée avec la dérivation
+    const realFloor = realFloorAt(s, cat); // plancher RÉEL par étage — la vérité partagée avec la dérivation
     for (const e of s.entities) {
       if (!within(e.pos.x, e.pos.y)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors carte (${e.pos.x},${e.pos.y})`);
-      else if (aUnRoleEnJeu(s, e)) {
+      else if (aUnRoleEnJeu(s, e, cat)) {
         // Une case hors de la grille se dit « hors de la carte » (empreinte des membres de rencontre, plus bas).
-        const horsZone = entiteFootTiles(e, sceneMetresPerTile(s)).filter((t) => within(t.x, t.y) && !dansLaZoneJouable(s, t.x, t.y));
+        const horsZone = entiteFootTiles(e, sceneMetresPerTile(s), cat).filter((t) => within(t.x, t.y) && !dansLaZoneJouable(s, t.x, t.y));
         if (horsZone.length)
           add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
       }
       if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
-      const appui = fauteDAppui(vue, e);
+      const appui = fauteDAppui(vue, e, cat);
       if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
       const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
       const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat);
@@ -411,7 +409,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     });
     // ASSISE AUTHORÉE (`Scene.seatAssignments`) : les règles vivent dans `noyau/monde/seating`, source
     // unique partagée avec le compilateur d'authoring (`mapSpec.buildScene`, fail-fast).
-    for (const defect of seatAssignmentDefects(s)) add('error', 'entity', defect.at, defect.message);
+    for (const defect of seatAssignmentDefects(s, cat)) add('error', 'entity', defect.at, defect.message);
     // Les familles qui MARCHENT (départ, connectivité, empreinte au sol) n'ont de sujet qu'à l'échelle du
     // PAS : à l'échelle MER (`isMerScene`, source unique — case ≥ 4 m, navire-unité), la grille est de l'eau
     // de bout en bout et tout le monde y flotte à bord. Mesuré sur les paquets livrés : les 3 scènes
@@ -423,7 +421,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     const startEntity = s.entities.find((e) => e.kind === 'heroStart');
     // Hors de la zone jouable, l'erreur de pose ci-dessus (`aUnRoleEnJeu`) est le seul défaut du départ.
     if (start && startEntity && echelleDuPas && dansLaZoneJouable(s, start.x, start.y)) {
-      if (!isWalkable(vue, start.x, start.y, start.z)) {
+      if (!isWalkable(vue, start.x, start.y, start.z, undefined, cat)) {
         add('warn', 'entity', startEntity.id, `Départ du groupe en (${start.x},${start.y}) à l'étage ${start.z ?? 0} : la case n'est pas marchable — pose-le sur un sol praticable, sinon le groupe apparaît dans le décor.`);
       } else {
         // Zones évaluées SEULEMENT depuis un départ praticable : depuis une case murée, la marche ne
@@ -431,7 +429,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         // La marche se lit sur la vue ; seules les pièces écrites se jugent : celles des ponts d'un navire viennent de son
         // plan, qui les relie par ses échelles (`planDeLaCaraque.test.ts`).
         const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
-        for (const zone of unreachableDescriptiveZones(vue, start).filter((zone) => ecrites.has(zone.id)))
+        for (const zone of unreachableDescriptiveZones(vue, start, cat).filter((zone) => ecrites.has(zone.id)))
           add('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${start.x},${start.y}, étage ${start.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);
       }
     }
@@ -475,7 +473,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       if (!Number.isInteger(edge.x) || !Number.isInteger(edge.y) || !within(edge.x, edge.y)) add('error', 'architecture', refId, `Architecture « ${refId} » : arête hors carte`, architectureRef);
       if (edge.z !== undefined && edge.z !== z) add('error', 'architecture', refId, `Architecture « ${refId} » : arête sur étage ${edge.z} différent de la section ${z}`, architectureRef);
     };
-    const nonCouvrantes = roofNonCoveringIds();
+    const nonCouvrantes = roofNonCoveringIds(cat);
     for (const body of s.architecture ?? []) {
       // Intention de toiture (`RoofDefaults`) : un appentis sans côté d'égout ne se devine pas — la
       // dérivation ne pose alors AUCUN `eaveSide` et chaque masse produite est invalide. Nommé sur le
@@ -596,7 +594,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     for (const d of s.dialogues)
       for (const n of d.nodes)
         for (const c of n.choices) {
-          const terme = termeRecopie(c, VOCABULAIRE_DU_TAG);
+          const terme = termeRecopie(c, vocabulaire);
           if (terme) add('warn', 'dialogue', d.id, avisLibelleRecopie(d.id, c.label, terme));
         }
     const entById = new Map(s.entities.map((e) => [e.id, e] as const));
@@ -613,7 +611,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         // au ras d'un mur déborde sur des cases qui ne l'accueillent pas — le placement se corrige à
         // l'authoring, pas au jeu. L'ancre seule ne suffit donc pas à juger la pose. Le sol se juge sans le corps du
         // membre (`aUnCorpsSolide`) : une entité ne barre pas ses propres cases.
-        const n = coteDeLEmpreinte(membre);
+        const n = coteDeLEmpreinte(membre, cat);
         const z = membre.z ?? 0;
         const tuiles = footprintTiles(membre.pos, n);
         const nom = membre.label ?? idDuCorps(membre) ?? membre.id;
@@ -621,7 +619,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         if (dehors.length)
           add('warn', 'entity', membre.id, `${nom} : empreinte ${n}×${n} débordant hors de la carte — ${dehors.map((t) => `(${t.x},${t.y})`).join(' ')}.`);
         const sansLui = { ...vue, entities: vue.entities.filter((x) => x.id !== membre.id) };
-        const barrees = echelleDuPas ? tuiles.filter((t) => within(t.x, t.y) && !solPraticable(sansLui, t.x, t.y, z)) : [];
+        const barrees = echelleDuPas ? tuiles.filter((t) => within(t.x, t.y) && !solPraticable(sansLui, t.x, t.y, z, undefined, cat)) : [];
         if (barrees.length)
           add('warn', 'entity', membre.id, `${nom} : empreinte ${n}×${n} posée sur ${barrees.length} case(s) non marchable(s) (mur, eau ou décor) — ${barrees.map((t) => `(${t.x},${t.y})`).join(' ')} à l'étage ${z}.`);
       }
@@ -631,7 +629,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         add('warn', 'dialogue', d.id, avisDialogueJamaisOuvert(d.id));
     // Défauts de PLAN (`noyau/planDefects`, la MÊME détection que `npm run map:check`) : l'auteur les
     // corrige dans l'éditeur, pas en ligne de commande — chaque défaut porte sa famille et l'endroit.
-    for (const d of scenePlanDefects(s))
+    for (const d of scenePlanDefects(s, cat))
       out.push({
         level: 'warn',
         sceneId: s.id,

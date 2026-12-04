@@ -3203,10 +3203,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
     rechargement: () => {
       const { battle, pendingReload: pr } = get();
       if (!battle || !pr) return;
+      const sansTemoin = fenetreSansTemoin(get(), pr.actorId);
       set({ pendingReload: null });
       const porteur = inBattleId(battle, pr.actorId);
       if (!porteur) return;
-      appliquerLaRecharge(get, set, pr, garanti(armeDuJetDeRecharge(pr, porteur), pr.weaponUid, 'arme rechargée'));
+      appliquerLaRecharge(get, set, pr, garanti(armeDuJetDeRecharge(pr, porteur), pr.weaponUid, 'arme rechargée'), sansTemoin);
       // Acteur PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise (comme cast/défense).
       const active = activeCombatant(get().battle!);
       if (active && aiDriven(get(), active)) resumeEnemyTurn(get, set);
