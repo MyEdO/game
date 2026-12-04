@@ -1,11 +1,12 @@
 /**
  * LES COMPAGNIES SUR LA CARTE DU MONDE DES PIONS (MyEdO/game#5858) : chaque compagnie du plan (`PlanMisEnPage.compagnies`)
  * en pion, un écu à la teinte de sa faction marqué de son effectif, planté à son lieu (les compagnies d'un même lieu
- * côte à côte au-dessus de son symbole) ou au point de sa marche sur sa route ; le trajet qui lui reste, en pointillés
+ * côte à côte au-dessus de son symbole) ou au point de sa marche sur sa route, à côté quand il y couvrirait un nom ; le trajet qui lui reste, en pointillés
  * jusqu'au lieu qu'elle vise, fléché ; les rencontres marquées à leur lieu ou au milieu de leur route. Chaque marque
  * garde sa taille à l'écran : sa taille au plan divisée par le zoom du niveau, comme le symbole d'un lieu.
  */
 import type { MondeAMontrer } from './carte';
+import { horsDesNoms } from '../../src/hote/projection';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Une compagnie du plan. */
@@ -40,20 +41,31 @@ export function pointDeLaCompagnie(monde: MondeAMontrer, c: CompagnieAMontrer): 
 /** La largeur d'un pion, en symboles de lieu. */
 const LARGEUR_DU_PION = 0.62;
 
-/** Où se plante le pion de chaque compagnie du plan `monde` au niveau d'indice `niveau`, au repère du cadre : la pointe
- *  de son écu ; les compagnies d'un même lieu côte à côte, au-dessus du milieu de son symbole. */
-export function piedsDesPions(monde: MondeAMontrer, niveau: number): ReadonlyMap<string, { x: number; y: number }> {
+/** Où se plante le pion de chaque compagnie du plan `monde` au niveau d'indice `niveau`, ses noms à l'échelle `echelle`,
+ *  au repère du cadre : la pointe de son écu. Les compagnies d'un même lieu côte à côte, au-dessus du milieu de son
+ *  symbole, une compagnie en marche à son point ; sinon dessous, à droite puis à gauche de lui : à la première place où
+ *  la rangée ne couvre aucun nom montré (`horsDesNoms`), la première quand toutes en couvrent un. */
+export function piedsDesPions(monde: MondeAMontrer, niveau: number, echelle: number): ReadonlyMap<string, { x: number; y: number }> {
   const { w: L, h: H } = monde.cadre;
   const cote = (monde.symbole * L) / monde.niveaux[niveau];
   const largeur = cote * LARGEUR_DU_PION;
-  const parLieu = new Map<string, CompagnieAMontrer[]>();
-  for (const c of monde.compagnies) if ('lieu' in c.ou) parLieu.set(c.ou.lieu, [...(parLieu.get(c.ou.lieu) ?? []), c]);
-  return new Map(monde.compagnies.map((c) => {
-    const p = pointDeLaCompagnie(monde, c);
-    if (!('lieu' in c.ou)) return [c.id, { x: p.x * L, y: p.y * H }];
-    const voisines = parLieu.get(c.ou.lieu)!;
-    const rang = voisines.indexOf(c);
-    return [c.id, { x: p.x * L + (rang - (voisines.length - 1) / 2) * largeur * 1.1, y: p.y * H - cote * 0.15 }];
+  const pas = largeur * 1.1;
+  const haut = largeur * 1.2;
+  const libre = horsDesNoms(monde, niveau, echelle);
+  const rangees = new Map<string, CompagnieAMontrer[]>();
+  for (const c of monde.compagnies) {
+    const cle = 'lieu' in c.ou ? c.ou.lieu : c.id;
+    rangees.set(cle, [...(rangees.get(cle) ?? []), c]);
+  }
+  return new Map([...rangees.values()].flatMap((rangee) => {
+    const p = pointDeLaCompagnie(monde, rangee[0]);
+    const [x, y] = [p.x * L, p.y * H];
+    const long = largeur + pas * (rangee.length - 1);
+    const places = [
+      [0, 'lieu' in rangee[0].ou ? -cote * 0.15 : 0], [0, cote / 2 + haut], [cote / 2 + long / 2, haut / 2], [-cote / 2 - long / 2, haut / 2],
+    ];
+    const [dx, dy] = places.find(([dx, dy]) => libre({ x: x + dx - long / 2, y: y + dy - haut, l: long, h: haut })) ?? places[0];
+    return rangee.map((c, i) => [c.id, { x: x + dx + (i - (rangee.length - 1) / 2) * pas, y: y + dy }] as const);
   }));
 }
 
@@ -87,14 +99,14 @@ export function pointDeLaRencontre(monde: MondeAMontrer, r: RencontreAMarquer): 
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
-/** Le groupe des compagnies du plan `monde` au niveau d'indice `niveau`, au repère du cadre : les marques des
- *  rencontres, puis le trajet qui reste à chaque compagnie en marche (pointillés à sa teinte, fléchés au lieu visé ; plus
- *  épais pour la choisie), puis chaque pion (`data-compagnie`, son aperçu au survol, la choisie sur son anneau). */
-export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, m: MarquesDesCompagnies): string {
+/** Le groupe des compagnies du plan `monde` au niveau d'indice `niveau`, ses noms à l'échelle `echelle`, au repère du
+ *  cadre : les marques des rencontres, puis le trajet qui reste à chaque compagnie en marche (pointillés à sa teinte,
+ *  fléchés au lieu visé ; plus épais pour la choisie), puis chaque pion (`data-compagnie`, son aperçu au survol, la choisie sur son anneau). */
+export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, echelle: number, m: MarquesDesCompagnies): string {
   const { w: L, h: H } = monde.cadre;
   const cote = (monde.symbole * L) / monde.niveaux[niveau];
   const teinte = teintesDesFactions(monde.compagnies);
-  const pieds = piedsDesPions(monde, niveau);
+  const pieds = piedsDesPions(monde, niveau, echelle);
   const rencontres = m.rencontres.map((r) => {
     const p = pointDeLaRencontre(monde, r);
     const rayon = cote * 0.22;

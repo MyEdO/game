@@ -196,7 +196,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     return Math.min(1, b.corps / (corps * cadre.w * Math.max(W / (e.largeur * cadre.w), H / (e.hauteur * cadre.h))));
   };
 
-  const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, {
+  const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, echelle, {
     apercu: (c) => apercuDeLaCompagnie(m.monde, c), choisie: compagnieChoisie(),
     rencontres: m.rencontres,
   });
@@ -207,7 +207,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const viewBox = ancienne?.getAttribute('viewBox') ?? viewBoxDeLaVue(m.monde, vue);
     const neuf = avecLeSol ? dessinerLeSol(m.monde, m.motifs) : sol;
     echelle = echelleDuFond();
-    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), dessus: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
+    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
     if (neuf !== sol || !ancienne) { sol = neuf; fond.innerHTML = `<div class="plan-de-la-carte">${sol}${lieux}</div>`; } else ancienne.outerHTML = lieux;
     for (const c of couches()) { c.setAttribute('preserveAspectRatio', 'xMidYMid slice'); c.setAttribute('viewBox', viewBox); }
   };
@@ -430,7 +430,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
 
   /** Glisse chaque pion de son pied `avant` (au repère du cadre) à sa place. */
   const fairePasserLesPions = (avant: ReadonlyMap<string, { x: number; y: number }>) => {
-    const apres = piedsDesPions(m.monde, vue.niveau);
+    const apres = piedsDesPions(m.monde, vue.niveau, echelle);
     if (matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     for (const g of svg().querySelectorAll<SVGGElement>('.pion-de-compagnie')) {
       const a = avant.get(g.dataset.compagnie!);
@@ -446,7 +446,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
 
   const redessiner = (o: { anime?: boolean } = {}) => {
-    const avant = piedsDesPions(m.monde, vue.niveau);
+    const avant = piedsDesPions(m.monde, vue.niveau, echelle);
     m = modele();
     vue = bornerLaVue(m.monde, vue);
     const reste = (x: Choix) => !x || ('compagnie' in x ? m.monde.compagnies.some((c) => c.id === x.compagnie) : 'lieu' in x ? m.monde.lieux.some((l) => l.id === x.lieu) : m.panneaux.some((p) => p.id === x.panneau));

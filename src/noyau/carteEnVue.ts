@@ -263,10 +263,11 @@ const NIVEAUX_DE_ZOOM: readonly number[] = [1, 2, 4];
 const SANS_ZOOM: readonly number[] = [1];
 
 /** Une boîte en unités du cadre (`CADRE`). */
-interface Boite { x: number; y: number; l: number; h: number }
+export interface Boite { x: number; y: number; l: number; h: number }
 /** La boîte `b`, donnée en décalage du centre `c` au premier niveau, au niveau de zoom `z`. */
 const aLEchelle = (c: { x: number; y: number }, b: Boite, z: number): Boite => ({ x: c.x + b.x / z, y: c.y + b.y / z, l: b.l / z, h: b.h / z });
-const coupe = (a: Boite, b: Boite) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
+/** Les boîtes `a` et `b` se coupent-elles. */
+export const coupe = (a: Boite, b: Boite) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 const dansLeCadre = (b: Boite) => b.x >= 0 && b.y >= 0 && b.x + b.l <= CADRE.w && b.y + b.h <= CADRE.h;
 
 /** Les lignes sous le nom du lieu `lieu` : son tenant quand la vue le nomme (`tenueDuLieu`), puis chaque compagnie qui
@@ -459,4 +460,48 @@ export function carteEnVue(s: Jeu): CarteEnVue | null {
   if (fenetreDuJeu(s)?.cle !== 'carteDuMonde' || !s.worldMap) return null;
   const ici = lieuDuGroupe(s) ?? null;
   return { plan: planDepuis(s, s.worldMap, ici, ECRAN_DE_LA_CARTE_DU_MONDE), trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
+}
+
+/** Un texte montré d'un lieu : ce qu'il couvre du plan (`boites`) et, en cartouche, son ruban et la boîte de son nom à la
+ *  largeur que le plan lui donne. */
+interface TexteDuPlan { id: string; boites: Boite[]; cartouche: { ruban: Boite; nom: Boite } | null }
+
+/** Chaque symbole et chaque texte montré du plan `p` à son niveau d'indice `n`, en unités de son cadre (`montres` : le
+ *  lieu s'y montre-t-il, son symbole avec son nom, `montreAuNiveau`) : tailles et décalages divisés par le zoom du
+ *  niveau, chaque texte à l'échelle `k` autour de son ancre (celle que l'hôte donne aux noms, 1 au corps du plan). Un nom
+ *  se mesure à la largeur que le plan lui donne (`largeur`), chaque ligne sous lui à la chasse de son genre
+ *  (`CHASSE_DES_LIGNES`) ; sans cartouche, son halo compris, ses lignes sous lui dans sa boîte ; en cartouche, dans son
+ *  ruban (`ruban`), ses lignes sous le ruban. Chaque texte est ancré comme l'hôte l'ancre. PUR. */
+export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
+  const { w, h } = p.cadre;
+  const z = p.niveaux[n];
+  const cote = (p.symbole * w) / z;
+  const haut = (cote * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
+  const symboles = p.lieux.map((l): Boite => ({ x: l.x * w - cote / 2, y: l.y * h - haut / 2, l: cote, h: haut }));
+  const corps = (p.corps * w) / z;
+  const textes = p.lieux.flatMap((l): TexteDuPlan[] => {
+    const e = l.etiquette;
+    if (!e || !montreAuNiveau(l, n)) return [];
+    const corpsDuNom = (e.corps * w) / z;
+    const x = l.x * w + (e.dx * w) / z;
+    const y = l.y * h + (e.dy * h) / z;
+    const autour = (b: Boite): Boite => ({ x: x + (b.x - x) * k, y: y + (b.y - y) * k, l: b.l * k, h: b.h * k });
+    const gauche = (larg: number) => ({ debut: x, milieu: x - larg / 2, fin: x - larg })[e.ancre];
+    const lignes = l.lignes.map((g) => g.nom.length * CHASSE_DES_LIGNES[g.genre] * corps);
+    const largeur = (e.largeur * w) / z;
+    const hLignes = l.lignes.length * corps * p.interligne;
+    if (!('cartouche' in e)) {
+      const larg = Math.max(largeur, ...lignes);
+      const halo = (p.halo * corpsDuNom) / 2;
+      return [{ id: l.id, boites: [autour({ x: gauche(larg) - halo, y: y - halo, l: larg + 2 * halo, h: corpsDuNom * p.interligne + hLignes + 2 * halo })], cartouche: null }];
+    }
+    const c = e.cartouche;
+    const ruban: Boite = { x: l.x * w + (c.dx * w) / z, y: l.y * h + (c.dy * h) / z, l: (c.largeur * w) / z, h: (c.hauteur * h) / z };
+    const nom: Boite = { x: gauche(largeur), y, l: largeur, h: corpsDuNom * p.interligne };
+    const larg = Math.max(0, ...lignes);
+    const halo = (p.halo * corps) / 2;
+    const sous = l.lignes.length ? [{ x: gauche(larg) - halo, y: ruban.y + ruban.h, l: larg + 2 * halo, h: hLignes + halo }] : [];
+    return [{ id: l.id, boites: [ruban, ...sous].map(autour), cartouche: { ruban: autour(ruban), nom: autour(nom) } }];
+  });
+  return { symboles, textes, montres: p.lieux.map((l) => montreAuNiveau(l, n)) };
 }
