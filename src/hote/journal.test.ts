@@ -21,7 +21,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
-import { swimTestLabel, testSkillLabel } from '../noyau/index';
+import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import type {
   CampDuJet,
   ChiffresDuCoup,
@@ -456,5 +456,25 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
     // @ts-expect-error une chute de passerelle dit si une surface l'arrête
     const tue: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav') };
     expect([phrase, nu, tue]).toHaveLength(3);
+  });
+});
+
+describe('les faits du tour au journal (MyEdO/game#5585)', () => {
+  const camp = { id: 'c', nom: 'Couronne rouge de Grünburg' };
+  const tour = (fait: Extract<EntreeDuJournal, { sorte: 'tour' }>['fait']): EntreeDuJournal => ({ sorte: 'tour', fait });
+
+  it('le départ dit le jour d’arrivée attendu par le formateur de date de l’en-tête, sans redire l’ordre', () => {
+    const arrivee = 4 * 1440 + 480;
+    const phrase = redigerLEntree(tour({ numero: 10, genre: 'depart', compagnie: camp, vers: { id: 'k', nom: 'Kemperbad' }, arrivee }));
+    expect(phrase).toBe(`Couronne rouge de Grünburg se met en route ; arrivée attendue le ${jourImperial(toDate(arrivee))}.`);
+    expect(phrase).toMatch(/attendue le \d+ \S+ \d+ CI\.$/);
+  });
+
+  it('chaque « de {lieu} » élide devant une voyelle', () => {
+    const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
+    const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, camps }))).toBe('Sur la route d’Altdorf à Onling, Les Loups rencontre Les Ours.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0] }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
 });

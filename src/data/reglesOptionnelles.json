@@ -1443,6 +1443,17 @@
     "hint": "L’eau est réputée abondante au Reikland (rivières, puits, auberges) → aucune Soif par défaut. Activer pour un contexte À SEC (siège, désert, souterrain prolongé) : chaque jour sans eau impose un Test de Résistance (de plus en plus dur) — 1ᵉʳ échec −10 Int/FM/Soc, puis −10 le reste + 1d10 Blessures (LDB 18 l.340). En mer, la Soif suit automatiquement les tonneaux du navire, sans cette règle."
   },
   {
+    "id": "compagnies-vivent-sur-le-pays",
+    "type": "reglesOptionnelles",
+    "label": "Les compagnies de l’IA vivent sur le pays (maison)",
+    "ref": "LDB 18 l.336-342 ; LDB 09 l.558-560",
+    "maison": "Lacune du système (#5585, #5803) : une compagnie tenue par l’IA n’a ni achat de vivres ni cueillette. La Faim (LDB 18 l.336-342) et la recherche de nourriture (LDB 09 l.558-560) restent la règle ; celle-ci tombe avec la logistique des compagnies (#5803).",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un membre sans logement d’une compagnie tenue par l’IA, posée ou en route, se nourrit chaque jour sur le pays, sans entamer son sac ni souffrir de la Faim. Désactivez cette règle pour qu’il mange les rations de son sac. La compagnie du groupe mange toujours son sac."
+  },
+  {
     "id": "equipage-zero-dr-succes",
     "type": "reglesOptionnelles",
     "label": "Test d’équipage : 0 DR compte comme un succès",

@@ -18,7 +18,8 @@ import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
-import { actorIn } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
+import { reserveSoumiseALEntretien } from './compagnies';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { libererLesPnjsHeberges } from './cascade';
@@ -38,7 +39,8 @@ interface EntretienDuPorteur {
   effetsRestants?: EffetDEtatEnFinDeRound[];
 }
 
-/** Un porteur des Rounds écoulés : un héros du groupe, ou la fiche gardée d'un PNJ sous sa scène (`sceneId`). */
+/** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
+ *  sous sa scène (`sceneId`). */
 interface PorteurDesRounds {
   id: string;
   sceneId?: string;
@@ -86,24 +88,31 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) })), ...sortie];
 }
 
-/** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe puis des fiches gardées des PNJ de
- *  scène (`fichesGardees`), où que soit leur scène. #5350 */
+/** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe, de la réserve soumise à l'entretien
+ *  (`reserveSoumiseALEntretien`), puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène.
+ *  #5350 ; MyEdO/game#5585 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
-  const porteurs = [...get().party.map((c) => ({ id: c.id })), ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId }))];
+  const porteurs = [
+    ...get().party.map((c) => ({ id: c.id })),
+    ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
+    ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
+  ];
   return reprendreEntretienDesRounds(get, set, { rounds, porteurs, index: 0, roundActif: false });
 }
 
-/** Le porteur `p` : le héros en jeu (`actorIn`), ou la fiche gardée du PNJ (`ficheGardee`), lue sans copie. */
+/** Le porteur `p` : le héros (`porteurParId`), ou la fiche gardée du PNJ (`ficheGardee`), lue sans copie. */
 function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | undefined {
-  return p.sceneId === undefined ? actorIn(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
+  return p.sceneId === undefined ? porteurParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
 
-/** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. */
+/** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. Les porteurs,
+ *  mutés en place, se publient (`touchActors`) une fois, à la suite confiée ou à la fin des Rounds. */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs } = reprise;
   let { rounds, index, roundActif, entretien } = reprise;
+  let mute = false;
   while (rounds > 0) {
     for (; index < porteurs.length; index++, entretien = undefined) {
       const p = porteurs[index];
@@ -119,6 +128,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
       const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
+      mute = true;
       if (neuf) {
         roundActif = true;
         const avant = comptePorteursDeSuite(get());
@@ -147,13 +157,13 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         }
       }
       if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
-      set(touchActors(get()));
     }
     if (!roundActif) break;
     rounds--;
     index = 0;
     roundActif = false;
   }
+  if (mute) set(touchActors(get()));
   libererLesPnjsHeberges(get, set);
   return undefined;
 }

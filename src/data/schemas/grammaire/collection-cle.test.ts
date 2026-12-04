@@ -327,7 +327,7 @@ describe('portée locale sur un RECORD marqué — la clé du record est l’id 
   const POINTS: PorteeLocale = { collection: 'points', catalogue: 'points de la fixture' };
   const point = z.strictObject({ x: z.number() });
   const cible = controlerSousPortee(ref(POINTS), POINTS, (valeur, entree) =>
-    typeof valeur === 'object' && valeur !== null && 'id' in valeur && typeof valeur.id === 'string' && entree(valeur.id) === undefined
+    typeof valeur.id === 'string' && entree(valeur.id) === undefined
       ? [{ path: ['id'], message: `« ${valeur.id} » : entrée refusée` }]
       : []);
   const schema = ouvrirPortees(z.strictObject({ points: marquerCollection(z.record(z.string(), point), marqueDeRecord()), cible: cible.optional() }), [POINTS]);
@@ -344,6 +344,12 @@ describe('portée locale sur un RECORD marqué — la clé du record est l’id 
 
   it('une référence pendante est refusée au parse, son id nommé', () => {
     expect(messages({ ...valeur, cible: { id: 'est' } }).join('\n')).toContain('« est » est absent du catalogue des points de la fixture');
+  });
+
+  it('un nœud `.nullable()` à `null` ne passe pas à son contrôle, qui ne lit qu’une valeur objet', () => {
+    const nullable = ouvrirPortees(z.strictObject({ points: marquerCollection(z.record(z.string(), point), marqueDeRecord()), cible: cible.nullable() }), [POINTS]);
+    expect(nullable.safeParse({ ...valeur, cible: null }).success).toBe(true);
+    expect(nullable.safeParse({ ...valeur, cible: { id: 'est' } }).success).toBe(false);
   });
 
   it('les choix offerts sont les clés du record', () => {
