@@ -5,7 +5,7 @@
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { resetData } from '../data/overrides';
-import type { Modifications } from '../data/schemas/catalogue/composition';
+import type { Livre, Modifications } from '../data/schemas/catalogue/composition';
 
 /** La bibliothèque de l'hôte remise à `BIBLIOTHEQUE`. */
 export function remettreLaBibliotheque(): void {
@@ -36,6 +36,14 @@ export function poserLeGroupeAModifier(): void {
 
 /** Les modifications qui renomment le Groupe de fixture en `label`, un objet neuf à chaque appel. */
 export const renommerLeGroupe = (label: string): Modifications => ({ weaponGroups: { [GROUPE_A_MODIFIER]: { label } } });
+
+/** Le Groupe de fixture qu'ajoute `LIVRE_A_UN_GROUPE` (#5218). */
+export const GROUPE_DU_LIVRE = 'groupe-du-livre-de-la-composition';
+
+/** Le livre d'un jeu de fixture : le Groupe `GROUPE_DU_LIVRE`, ajouté à la bibliothèque de l'hôte (#5218). */
+export const LIVRE_A_UN_GROUPE: Livre = {
+  'weaponGroups.json': [{ id: GROUPE_DU_LIVRE, type: 'weaponGroups', label: 'Groupe du livre', kind: 'inventory', source: { book: 'livre-de-base', page: 1 } }],
+};
 
 /** La couleur de fixture que modifient les suites de la composition d'un jeu servie par le pont (`catalogues`,
  *  `nuancier`) (#5232). */

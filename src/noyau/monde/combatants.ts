@@ -13,6 +13,7 @@ import { isOutOfAction } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import type { Possession } from '../../engine/possession';
 import type { BattleState, Jeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
@@ -112,7 +113,7 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
  * requête (`resolveMonoSide`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
-export function porteurParId(s: Jeu, id: string): Combatant | undefined {
+export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
   return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveSoumiseALEntretien(s).find((m) => m.heros.id === id)?.heros
     ?? betesHorsRencontre(s).find((c) => c.id === id);
 }
@@ -130,15 +131,15 @@ export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeD
 
 /** Hors combat, les bêtes possédées qui suivent un propriétaire engagé au groupe (`avec-son-proprietaire`, non détruites), chacune par sa projection
  *  (`laBeteHorsRencontre`) : le repos les compte avec les héros. LDB 18 l.296 ; #4804 */
-export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions'>): Combatant[] {
+export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions'> & Partial<CatalogueDeLaPartie>): Combatant[] {
   if (s.battle) return [];
   const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && s.party.some((h) => h.id === p.ownerId));
-  return betes.length ? betes.map(tablesPosees().projeterLaBeteHorsRencontre) : [];
+  return betes.length ? betes.map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)) : [];
 }
 
 /** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris les Blessures de sa
  *  projection (`ecrireLesBlessuresDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 */
-export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions'>): Possession[] {
+export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions'> & Partial<CatalogueDeLaPartie>): Possession[] {
   const projections = new Map(betesHorsRencontre(s).map((c) => [c.id, c]));
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {

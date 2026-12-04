@@ -25,6 +25,7 @@
  * Un camp tenu par un joueur y ouvre une étape de CHOIX ; un camp PNJ tranche par sa POLITIQUE
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { rollTest } from '../engine/tests';
@@ -208,10 +209,10 @@ function pursuitRoundBand(get: Get, p: PursuitPayload, label: string): BuiltCasc
 /** RÉSOUT un adversaire authoré en coureur : sa fiche est projetée par la couture UNIQUE de spawn
  *  (bestiaire ou statbloc — les deux canaux de `spawnEnemy`), puis LUE : Mouvement effectif et valeur
  *  de Test de LA Compétence de la course (`skillId`, la même que celle des héros, `LDB 15 l.92`). */
-function resolvePursuitFoe(ref: LivingRef, index: number, skillId: string): PursuitFoe {
+function resolvePursuitFoe(ref: LivingRef, index: number, skillId: string, cat: Catalogue): PursuitFoe {
   const id = `foe-${index + 1}`;
-  const fiche = spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, { x: 0, y: 0 });
-  return { id, label: nomDe(fiche), movement: effectiveMovement(fiche), skill: testValue(fiche, { skill: { id: skillId } }) };
+  const fiche = spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, { x: 0, y: 0 }, undefined, cat);
+  return { id, label: nomDe(fiche), movement: effectiveMovement(fiche), skill: testValue(fiche, { skill: { id: skillId } }, undefined, cat) };
 }
 
 /** Pourquoi la poursuite ne démarre pas : aucun adversaire ou aucun coureur ; `null` sinon. PUR. */
@@ -228,7 +229,7 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void 
   const partyRole = spec.partyRole ?? 'fleeing';
   const chargeUtile: PursuitPayload = {
     partyRole, distance, escapeAt, skill: spec.skill,
-    foes: spec.foes.map((f, i) => resolvePursuitFoe(f, i, spec.skill)),
+    foes: spec.foes.map((f, i) => resolvePursuitFoe(f, i, spec.skill, get().catalogue)),
     ...(spec.encounter ? { encounter: spec.encounter } : {}),
     policy: { ...PURSUIT_POLICY_DEFAUT, ...(spec.policy ?? {}) },
     manche: 0, phase: 'course', retires: [],
