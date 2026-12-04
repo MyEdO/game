@@ -1121,9 +1121,9 @@ interface AvanceDesGages { montant: Money; cotisation: { compagnie: IdDeCompagni
 
 /** La première semaine de gages d'un engagé à gages au Statut de `porteur`, payée d'avance par la compagnie `compagnie`
  *  qu'il rejoint, refusée quand ses bourses ne la couvrent pas (`refusDuMontant`) ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
-function avanceDesGages(s: EtatDesCompagnies & CatalogueDeLaPartie, porteur: PorteurDeStatut, compagnie: IdDeCompagnie, options: OptionsDeRecrutement): AvanceDesGages | undefined {
+function avanceDesGages(s: EtatDesCompagnies & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut, compagnie: IdDeCompagnie, options: OptionsDeRecrutement): AvanceDesGages | undefined {
   if (!options.aGages) return undefined;
-  const montant = gagesHebdo(porteur, s.catalogue);
+  const montant = gagesHebdo(porteur, catalogueDu(s));
   const cotisation = { compagnie };
   return { montant, cotisation, refus: refusDuMontant(s, montant, cotisation) };
 }
@@ -1337,7 +1337,7 @@ export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): 
  *  de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette compagnie, lié à un patron ou à des
  *  Hommes de main, qui partagent sa compagnie (`refusDAffecterAuPatron`), compagnie du groupe en route au départ ou à
  *  l'arrivée, ou compagnies à des lieux différents (deux compagnies hors de la carte se tiennent ensemble) ; `null` s'il
- *  y passe. Verdict UNIQUE de `changerDeCompagnie` et des écrans qui l'offrent. MyEdO/game#5303 ; MyEdO/game#5474 */
+ *  y passe. Le premier refus de `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5474 */
 export function refusDeChangerDeCompagnie(
   s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tientUneReserve' | 'travelPlan'>, heroId: string, compagnie: IdDeCompagnie,
 ): string | null {
@@ -1355,21 +1355,43 @@ export function refusDeChangerDeCompagnie(
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
- *  porte, sans logement (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
-export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
-  const refus = transfererLeReserviste(get, set, heroId, compagnie, false);
+ *  porte, sans logement (`installerLeMembre`) ; à gages (`options.aGages`), sa première semaine payée d'avance ; refusé
+ *  par `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5236 */
+export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement = {}): void {
+  const refus = transfererLeReserviste(get, set, heroId, compagnie, false, options);
   if (refus) compositionRefusee(get, set, refus);
+}
+
+/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place et, à gages, l'avance de sa
+ *  première semaine (`avanceDesGages`), ou le refus de changer de compagnie (`refusDeChangerDeCompagnie`) puis celui de
+ *  l'avance. La résolution que `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. */
+function transfert(
+  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & Partial<CatalogueDeLaPartie>, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; avance: AvanceDesGages | undefined } | { refus: string } {
+  const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
+  if (refus) return { refus };
+  const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
+  const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
+  return avance?.refus ? { refus: avance.refus } : { place, avance };
+}
+
+/** Raison du refus de passer le héros `heroId` de sa réserve à la compagnie `compagnie`, à gages selon `options`
+ *  (`transfert`) ; `null` s'il y passe. Verdict UNIQUE de `transfererLeReserviste` et des écrans qui l'offrent.
+ *  MyEdO/game#5236 */
+export function refusDeTransfererLeReserviste(
+  s: Parameters<typeof transfert>[0], heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement = {},
+): string | null {
+  const resolu = transfert(s, heroId, compagnie, options);
+  return 'refus' in resolu ? resolu.refus : null;
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie` ; à gages (`options.aGages`), sa première
  *  semaine se paie d'avance par la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 */
 export function transfererLeReserviste(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean, options: OptionsDeRecrutement = {}): string | null {
   const s = get();
-  const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
-  if (refus) return refus;
-  const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
-  const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
-  if (avance?.refus) return avance.refus;
+  const resolu = transfert(s, heroId, compagnie, options);
+  if ('refus' in resolu) return resolu.refus;
+  const { place, avance } = resolu;
   const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
@@ -1498,7 +1520,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
     creerLaCompagnie: (label, profil) => creerLaCompagnie(get, set, label, profil),
-    changerDeCompagnie: (herosPlaceId, compagnie) => changerDeCompagnie(get, set, herosPlaceId, compagnie),
+    changerDeCompagnie: (herosPlaceId, compagnie, options) => changerDeCompagnie(get, set, herosPlaceId, compagnie, options),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),

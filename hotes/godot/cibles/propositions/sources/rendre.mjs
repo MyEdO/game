@@ -152,8 +152,9 @@ const releve = ([largeur, hauteur, ILLUSTRATIONS]) => {
       const s = getComputedStyle(a), r = a.getBoundingClientRect()
       const x = s.overflowX !== 'visible', y = s.overflowY !== 'visible' && !a.hasAttribute('data-defile')
       if ((x || y) && rects.some((q) => (x && (q.left < r.left - 1 || q.right > r.right + 1)) || (y && (q.top < r.top - 1 || q.bottom > r.bottom + 1)))) return a.id || a.classList[0]
-      /* ce que `data-defile` cache, au-dessus ou au-dessous de lui, n'est plus mesuré par ses ancêtres */
-      if (a.hasAttribute('data-defile')) rects = rects.filter((q) => q.bottom > r.top && q.top < r.bottom)
+      /* ce que `data-defile` cache, au-dessus ou au-dessous de lui, n'est plus mesuré par ses ancêtres : ce qui en paraît
+         s'y mesure coupé à ses bords */
+      if (a.hasAttribute('data-defile')) rects = rects.filter((q) => q.bottom > r.top && q.top < r.bottom).map((q) => ({ left: q.left, right: q.right, top: Math.max(q.top, r.top), bottom: Math.min(q.bottom, r.bottom) }))
     }
     return ''
   }
