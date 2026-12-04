@@ -1,56 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
-
-type Lieu = MondeAMontrer['lieux'][number];
-/** Un lieu du plan mis en page, sans symbole, cartouche, nom posé ni ligne sauf `marque`. */
-const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, lignes: [], ...marque });
-/** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
- *  gué jamais nommé ; la tour sous son symbole, nommée dessous en cartouche de ville au deuxième ; le fort sous le même
- *  symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de capitale dès le
- *  premier, sa garde sous le ruban. */
-const MONDE: MondeAMontrer = {
-  lieux: [
-    lieu('bourg', 'Le Bourg', 0.2, 0.3, {
-      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014, largeur: 0.05 }, apparition: 0,
-      lignes: [{ genre: 'tenant', nom: 'La Guilde du Sel' }, { genre: 'compagnie', nom: 'Les Lanciers Gris' }],
-    }),
-    lieu('gue', 'Le Gué', 0.5, 0.5),
-    lieu('tour', 'La Tour', 0.8, 0.2, {
-      symbole: 'fixture/tour/1', bandeau: 'ville', apparition: 1,
-      etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, largeur: 0.06, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 } },
-    }),
-    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014, largeur: 0.04 }, apparition: 2 }),
-    lieu('cite', 'La Cité', 0.4, 0.8, {
-      symbole: 'fixture/cite/1', bandeau: 'capitale', apparition: 0, lignes: [{ genre: 'compagnie', nom: 'La Garde' }],
-      etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, largeur: 0.06, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 } },
-    }),
-  ],
-  routes: [
-    { route: 'bourg-gue', de: 'bourg', vers: 'gue', depuisIci: false },
-    { route: 'gue-tour', de: 'gue', vers: 'tour', depuisIci: false },
-  ],
-  symbole: LARGEUR_DU_SYMBOLE,
-  decor: {
-    fragments: ['<path class="fixture-lac" d="M10 10L20 10L15 20Z"/>'],
-    poses: [{ x: 0.3, y: 0.4, symbole: 'fixture/tour/1', echelle: 1, miroir: false }, { x: 0.6, y: 0.5, symbole: 'fixture/tour/1', echelle: 0.5, miroir: true }],
-  },
-  cadre: { w: 100, h: 64 },
-  niveaux: [1, 2, 4],
-  corps: 0.014,
-  interligne: 1.3,
-  halo: 0.2,
-  emprise: { x: 0.1, y: 0.05, largeur: 0.8, hauteur: 0.8 },
-  ecran: { largeur: 800, hauteur: 512, corps: 14 },
-  echelleSansNom: ECHELLE_DU_LIEU_SANS_NOM,
-};
-
-/** Des dessins de fixture, dans un cadre de 50 sur 40. */
-const MOTIFS: MotifsDuProjet = {
-  largeur: 50, hauteur: 40,
-  dessins: { 'fixture/tour/1': '<path class="dessin-tour" d="M0 0L50 40Z"/>', 'fixture/cite/1': '<rect class="dessin-cite" width="50" height="40"/>' },
-};
+import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { MONDE } from '../../src/hote/mondeDeTest.testkit';
+import { MOTIFS } from './carte.testkit';
 
 /** La carte dessinée à la vue `vue`, dans un conteneur du document. */
 function carteA(vue: VueDeLaCarte) {
@@ -112,11 +65,18 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([texte('bourg'), texte('cite')].map((t) => parseFloat(t.querySelector<SVGElement>('.nom')!.style.fontSize))).toEqual(proches([1.4 / 2, 1.8 / 2]));
   });
 
-  it('écrit sous le nom les lignes du plan, chacune à son genre, à l’interligne du plan au corps du niveau', () => {
-    const lignes = (niveau: number) => [...nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau }), 'bourg').querySelectorAll('.tenant, .compagnie')]
+  it('écrit sous le nom la ligne de son tenant, à l’interligne du plan au corps du niveau ; une compagnie se dessine en pion, pas en ligne (#5858)', () => {
+    const lignes = (niveau: number) => [...nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau }), 'bourg').querySelectorAll('tspan:not(.nom)')]
       .map((l) => [l.getAttribute('class'), l.textContent, Number(l.getAttribute('dy'))]);
-    expect(lignes(0)).toEqual([['tenant', 'La Guilde du Sel', expect.closeTo(1.4 * 1.3, 9)], ['compagnie', 'Les Lanciers Gris', expect.closeTo(1.4 * 1.3, 9)]]);
-    expect(lignes(2).map(([, , dy]) => dy)).toEqual(proches([(1.4 / 4) * 1.3, (1.4 / 4) * 1.3]));
+    expect(lignes(0)).toEqual([['tenant', 'La Guilde du Sel', expect.closeTo(1.4 * 1.3, 9)]]);
+    expect(lignes(2).map(([, , dy]) => dy)).toEqual(proches([(1.4 / 4) * 1.3]));
+  });
+
+  it('un écran pose l’aperçu de chaque lieu au survol, à la place de son nom en titre, et dessine par-dessus les noms (#5858)', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, VUE_D_ENSEMBLE, { apercuDuLieu: (l) => ({ nom: l.nom, nature: 'Lieu' }), dessus: '<g class="calque-de-test"/>' });
+    expect([JSON.parse(lieuDe(racine, 'gue').dataset.apercu!), lieuDe(racine, 'gue').querySelector('title')]).toEqual([{ nom: 'Le Gué', nature: 'Lieu' }, null]);
+    expect(racine.querySelector('g.noms')!.nextElementSibling!.getAttribute('class')).toBe('calque-de-test');
   });
 
   it('pose chaque dessin une fois, et chaque lieu à symbole le cite, centré sur sa position, large du symbole au niveau s’il y est nommé ; un lieu sans symbole garde son cercle', () => {
@@ -163,7 +123,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   });
 
   it('écrit la première ligne sous un nom en cartouche au bas de son ruban', () => {
-    const garde = nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau: 2 }), 'cite').querySelector('.compagnie')!;
+    const garde = nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau: 2 }), 'cite').querySelector('.tenant')!;
     expect(Number(garde.getAttribute('dy'))).toBeCloseTo(((-0.025 + 0.04 + 0.02) * 64) / 4, 9);
   });
 
