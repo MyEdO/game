@@ -262,7 +262,7 @@ export interface PatchDeScene {
 }
 
 /** Les groupes que le lieu déclare (`Scene.groups`), chacun sa valeur et son libellé (`choixDuNoeud`). */
-export const groupesDuLieu = (): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groups))!;
+export const groupesDuLieu = (cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groups), cat)!;
 
 /** La validation du projet (`validateScene`), sous le catalogue de la session et datée par la version des datasets
  *  qu'elle lit (`versionDesDatasets`), comme le mémo de schéma de `validateScene.ts`. */
@@ -411,13 +411,13 @@ function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
 function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene {
   let sc = scene;
   if (patch.scalaires) sc = setSceneScalaires(sc, Object.fromEntries(Object.entries(patch.scalaires).map(([k, v]) => [k, v ?? undefined])));
-  if (patch.dimensions) sc = resizeGrid(sc, patch.dimensions.w, patch.dimensions.h, patch.dimensions.decalage);
+  if (patch.dimensions) sc = resizeGrid(sc, patch.dimensions.w, patch.dimensions.h, patch.dimensions.decalage, cat);
   if (patch.nord !== undefined) sc = setNorthDeg(sc, patch.nord ?? undefined);
   for (const part of PARTS_RELIEF) {
     const matiere = patch.relief?.[part];
     if (matiere) sc = setReliefDefault(sc, part, matiere);
   }
-  if (patch.toiture) sc = patchSceneRoofDefaults(sc, patch.toiture);
+  if (patch.toiture) sc = patchSceneRoofDefaults(sc, patch.toiture, cat);
   if (patch.repos) {
     const { lieux, qualite, offre } = patch.repos;
     const h = offre && offresDeLaScene(sc, cat);
@@ -803,7 +803,7 @@ export function essaiDeLaScene(s: SessionDEdition) {
 export function planDeLaVolee(s: SessionDEdition): StairFlightPlan | null {
   if (s.outil.mode !== 'escalier') return null;
   if (!sceneEditee(s).layers.some((l) => l.z === s.z)) return { ok: false, reason: `couche z${s.z} des seuls ponts d'un navire : la volée ne s'y écrit pas` };
-  return planStairFlight(vueDeLaScene(s), s.volee, s.z, s.outil.toZ);
+  return planStairFlight(vueDeLaScene(s), s.volee, s.z, s.outil.toZ, s.catalogue);
 }
 
 /** Le corps de la sélection d'architecture `sel`, `undefined` hors d'elle. */
@@ -853,7 +853,7 @@ function batir(s: SessionDEdition, ouvrage: Ouvrage): SessionDEdition {
     return ecrire(s, out.scene, { type: 'architectureBody', id: out.id });
   }
   if (ouvrage === 'etage') {
-    const out = addStoreyAbove(scene, corps!.id)!;
+    const out = addStoreyAbove(scene, corps!.id, s.catalogue)!;
     return { ...ecrire(s, out.scene, { type: 'architectureStorey', bodyId: corps!.id, id: out.id }), z: out.z };
   }
   if (ouvrage === 'partie') {
@@ -865,11 +865,11 @@ function batir(s: SessionDEdition, ouvrage: Ouvrage): SessionDEdition {
 }
 
 /** La scène `scene` où `patch` s'écrit sur le corps ou l'étage sélectionné par `sel` ; telle quelle hors d'eux. */
-function architecturePatchee(scene: Scene, sel: Sel, patch: PatchDArchitecture): Scene {
+function architecturePatchee(scene: Scene, sel: Sel, patch: PatchDArchitecture, cat: Catalogue): Scene {
   if (sel?.type === 'architectureBody') {
-    const type = patch.style === undefined ? scene : patchArchitectureBody(scene, sel.id, { style: patch.style ?? undefined });
-    const toiture = Object.entries(patch.toiture ?? {}).reduce((sc, [champ, v]) => poseToitureDuCorps(sc, sel.id, champ as keyof RoofDefaults, v ?? undefined), type);
-    return patch.retirerExclusion === undefined ? toiture : removeRoofExclusion(toiture, sel.id, patch.retirerExclusion);
+    const type = patch.style === undefined ? scene : patchArchitectureBody(scene, sel.id, { style: patch.style ?? undefined }, cat);
+    const toiture = Object.entries(patch.toiture ?? {}).reduce((sc, [champ, v]) => poseToitureDuCorps(sc, sel.id, champ as keyof RoofDefaults, v ?? undefined, cat), type);
+    return patch.retirerExclusion === undefined ? toiture : removeRoofExclusion(toiture, sel.id, patch.retirerExclusion, cat);
   }
   if (sel?.type === 'roofSection') {
     const champs = { ...patch.masse, ...(patch.z !== undefined ? { z: patch.z } : {}) };
@@ -885,14 +885,14 @@ function architecturePatchee(scene: Scene, sel: Sel, patch: PatchDArchitecture):
 
 /** La scène `scene` où la façade sélectionnée par `sel` gagne une ouverture (`id` nul), la perd (`patch` nul) ou voit
  *  l'ouverture `id` patchée ; telle quelle hors d'une façade. */
-function ouverturePosee(scene: Scene, sel: Sel, id: string | null, patch: PatchDOuverture | null): Scene {
+function ouverturePosee(scene: Scene, sel: Sel, id: string | null, patch: PatchDOuverture | null, cat: Catalogue): Scene {
   if (sel?.type !== 'facadeSection') return scene;
   if (id === null) return addFacadeFeature(scene, sel.bodyId, sel.id)?.scene ?? scene;
   if (patch === null) return removeFacadeFeature(scene, sel.bodyId, sel.id, id);
   const actuelle = scene.architecture?.find((b) => b.id === sel.bodyId)?.facades.find((f) => f.id === sel.id)?.features?.find((f) => f.id === id);
   // Une autre sorte garde l'apparence que son catalogue (`apparencesDeLOuverture`) nomme, sinon la retire.
   const apparence = patch.apparence !== undefined ? patch.apparence ?? undefined
-    : patch.sorte && actuelle?.appearance !== undefined && !apparencesDeLOuverture(patch.sorte).some((a) => a.id === actuelle.appearance) ? undefined
+    : patch.sorte && actuelle?.appearance !== undefined && !apparencesDeLOuverture(patch.sorte, cat).some((a) => a.id === actuelle.appearance) ? undefined
     : actuelle?.appearance;
   return patchFacadeFeature(scene, sel.bodyId, sel.id, id, {
     ...(patch.sorte ? { kind: patch.sorte } : {}),
@@ -958,7 +958,7 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
     const scene = sceneEditee(s);
     const corps = corpsActif(s);
     if (enExclusion(s) && s.geste?.sorte === 'rectangle' && corps) {
-      const exclue = addRoofExclusion(scene, corps.id, s.z, rectFrom(s.geste.depart, point.case));
+      const exclue = addRoofExclusion(scene, corps.id, s.z, rectFrom(s.geste.depart, point.case), s.catalogue);
       return { ...ecrire(s, exclue, { type: 'architectureBody', id: corps.id }), geste: null, outil: { mode: 'architecture', action: 'selection' } };
     }
     return porter(s, relacher(scene, contexte(s), s.geste, point));
@@ -1080,7 +1080,7 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
   const usable = { ...ent.usable, assise: assise || undefined };
   return {
     ...reste,
-    ...(ref === undefined ? {} : ent.kind === 'prop' ? propRefPatch(ref, ent) : { creature: { id: ref } }),
+    ...(ref === undefined ? {} : ent.kind === 'prop' ? propRefPatch(ref, ent, cat) : { creature: { id: ref } }),
     ...(z === undefined ? {} : { z: coucheEcrite(z) }),
     ...(light === undefined ? {} : { light: light ?? undefined }),
     ...(assise === undefined ? {} : { usable: usable.assise || usable.actions?.length ? usable : undefined }),
@@ -1097,10 +1097,10 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
 }
 
 /** Le poste de l'emplacement `id` de `scene` patché de `patch` : l'engin, l'arc, les servants. */
-function posteePatche(scene: Scene, id: string, patch: PatchDePoste): Scene {
-  const engin = patch.engin === undefined ? scene : setPosteEngine(scene, id, patch.engin);
-  const arc = patch.arc === undefined ? engin : setPosteSide(engin, id, patch.arc ?? undefined);
-  return patch.servants === undefined ? arc : setPosteCrew(arc, id, patch.servants);
+function posteePatche(scene: Scene, id: string, patch: PatchDePoste, cat: Catalogue): Scene {
+  const engin = patch.engin === undefined ? scene : setPosteEngine(scene, id, patch.engin, cat);
+  const arc = patch.arc === undefined ? engin : setPosteSide(engin, id, patch.arc ?? undefined, cat);
+  return patch.servants === undefined ? arc : setPosteCrew(arc, id, patch.servants, cat);
 }
 
 /** L'appartenance du personnage `id` de `scene` patchée de `patch` : enrôlé dans la rencontre (neuve si `null`) ou
@@ -1235,7 +1235,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return coucheVue(scene, g.z, s.catalogue) ? { ...s, z: g.z, sel: null, geste: null, volee: [], brouillon: null } : s;
     case 'ajouterCouche': {
       const z = etageSuivant(vueDeLaScene(s));
-      return { ...ecrire(s, addLayer(scene, z)), z };
+      return { ...ecrire(s, addLayer(scene, z, s.catalogue)), z };
     }
     case 'retirerCouche':
       return s.z === 0 || !scene.layers.some((l) => l.z === s.z) ? s : { ...ecrire(s, removeLayer(scene, s.z)), z: 0 };
@@ -1267,11 +1267,11 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'poste': {
       const ent = entiteDeLaSelection(scene, s.sel);
-      return ent?.postes?.length ? ecrireSurLaSelection(s, posteePatche(scene, ent.id, g.patch), (sc) => entiteDeLaSelection(sc, s.sel)) : s;
+      return ent?.postes?.length ? ecrireSurLaSelection(s, posteePatche(scene, ent.id, g.patch, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel)) : s;
     }
     case 'place': {
       const ent = entiteDeLaSelection(scene, s.sel);
-      const res = ent?.kind === 'prop' ? assoirALaPlace(scene, ent.id, g.place, g.occupant) : null;
+      const res = ent?.kind === 'prop' ? assoirALaPlace(scene, ent.id, g.place, g.occupant, s.catalogue) : null;
       return res?.ok ? ecrireSurLaSelection(s, res.scene, (sc) => [sc.seatAssignments, sc.entities.map((e) => e.pos)]) : s;
     }
     case 'membre': {
@@ -1294,7 +1294,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const ent = entiteDeLaSelection(scene, s.sel);
       if (ent) return ecrireSurLaSelection(s, editEntity(scene, ent.id, { label: g.nom || undefined }, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
       if (s.sel?.type === 'effectZone') return g.nom ? ecrireSurLaSelection(s, patchZone(scene, s.sel, { nom: g.nom }), zonesDe) : s;
-      if (s.sel?.type === 'architectureBody') return ecrireSurLaSelection(s, patchArchitectureBody(scene, s.sel.id, { label: g.nom?.trim() || undefined }), (sc) => sc.architecture);
+      if (s.sel?.type === 'architectureBody') return ecrireSurLaSelection(s, patchArchitectureBody(scene, s.sel.id, { label: g.nom?.trim() || undefined }, s.catalogue), (sc) => sc.architecture);
       if (s.sel === null) {
         const singulier = gestesDuSingulier(s);
         return singulier?.nommer && g.nom?.trim() ? singulier.nommer(g.nom.trim()) : s;
@@ -1369,13 +1369,13 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'batir':
       return batir(s, g.ouvrage);
     case 'architecture':
-      return ecrireSurLaSelection(s, architecturePatchee(scene, s.sel, g.patch), (sc) => sc.architecture);
+      return ecrireSurLaSelection(s, architecturePatchee(scene, s.sel, g.patch, s.catalogue), (sc) => sc.architecture);
     case 'baie':
-      return ecrireSurLaSelection(s, ouverturePosee(scene, s.sel, g.id, g.patch), (sc) => sc.architecture);
+      return ecrireSurLaSelection(s, ouverturePosee(scene, s.sel, g.id, g.patch, s.catalogue), (sc) => sc.architecture);
     case 'scenes':
       return g.quoi === 'aller' ? allerALaScene(s, g.id)
         : g.quoi === 'retirer' ? versLaScene(s, deleteProjectScene(scenesEnProjet(s)))
-          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : (p: ProjectScenes, id: string) => duplicateProjectScene(p, id, s.catalogue))(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
+          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : duplicateProjectScene)(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id)), s.catalogue));
     case 'avertissement': {
       const w = avertissementsDeLaSession(s)[g.rang];
       return w && versLaFautive(s, w) ? versLAvertissement(s, scene, w) : s;
@@ -1412,7 +1412,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'coller': {
       if (!s.presse || s.pointee?.z !== s.z) return s;
-      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), s.presse, s.pointee, s.z);
+      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), s.presse, s.pointee, s.z, s.catalogue);
       return ecrire(s, out.scene, { type: 'entity', id: out.id });
     }
     case 'dupliquer': {
@@ -1430,7 +1430,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
       const retrait = porteur && projetSansLePorteur(projetEdite(s), idDeLaSceneEditee(s), porteur, g.element, s.catalogue);
       if (retrait) return retrait.ok ? avecSonDocument(ecrireLeProjet(s, retrait.valeur, g.element === undefined ? null : s.sel)) : s;
-      return s.sel && g.element === undefined ? ecrire(s, deleteSel(scene, s.sel)) : s;
+      return s.sel && g.element === undefined ? ecrire(s, deleteSel(scene, s.sel, s.catalogue)) : s;
     }
     case 'annuler':
     case 'retablir':
