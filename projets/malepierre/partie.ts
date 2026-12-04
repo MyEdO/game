@@ -119,19 +119,22 @@ export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagn
   return [...recrue, ...lierAuChef(o, compagnie)];
 }
 
-/** Lève une compagnie neuve de `o`, nommée par la clé `cle`, son journal versé à `journal` ; rend son id. */
-function leverUneCompagnie(o: PartieDeLHote, cle: 'malepierre.candidats' | 'malepierre.bandeAdverse', journal: Ligne[]): AdversaireDuCombat['compagnie'] {
+/** Lève une compagnie neuve de `o`, nommée par la clé `cle`, aux options `options`, son journal versé à `journal` ;
+ *  rend son id. */
+function leverUneCompagnie(
+  o: PartieDeLHote, cle: 'malepierre.candidats' | 'malepierre.bandeAdverse', journal: Ligne[], options?: Parameters<typeof intentionDeCreationDeCompagnie>[1],
+): AdversaireDuCombat['compagnie'] {
   const connues = new Set(o.partie.etat().compagnies.map((c) => c.id));
-  journal.push(...jouerLeJeu(o, intentionDeCreationDeCompagnie(t(cle)), null).journal);
+  journal.push(...jouerLeJeu(o, intentionDeCreationDeCompagnie(t(cle), options), null).journal);
   return o.partie.etat().compagnies.find((c) => !connues.has(c.id))!.id;
 }
 
-/** Lève `n` candidats hommes de main dans une compagnie neuve de `o`, au lieu du groupe, chacun créé par le brouillon
- *  suivant de la partie mené (`brouillonMene`), ni à gages ni lié : la bande les engage (`candidatsOfferts`). Rend les
- *  lignes que le journal écrit. MyEdO/game#5201 § 7 */
+/** Lève `n` candidats hommes de main dans une compagnie neuve de `o`, sans richesse de départ, au lieu du groupe, chacun
+ *  créé par le brouillon suivant de la partie mené (`brouillonMene`), ni à gages ni lié : la bande les engage
+ *  (`candidatsOfferts`). Rend les lignes que le journal écrit. MyEdO/game#5201 § 7 */
 export function leverLesCandidats(o: PartieDeLHote, n: number): Ligne[] {
   const journal: Ligne[] = [];
-  const compagnie = leverUneCompagnie(o, 'malepierre.candidats', journal);
+  const compagnie = leverUneCompagnie(o, 'malepierre.candidats', journal, { sansRichesseDeDepart: true });
   for (let i = 0; i < n; i++) {
     journal.push(...jouerLeJeu(o, intentionDEngagement(brouillonMene(o.partie.tirerUnBrouillon(), o.partie.etat().catalogue), { compagnie, options: {} }), null).journal);
   }

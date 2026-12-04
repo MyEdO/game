@@ -148,7 +148,7 @@ describe('salon — l’hôte', () => {
     ];
     for (const [verbe, args] of intentions) ws.receive(intentionDuSiege1(verbe, args));
     await vi.advanceTimersByTimeAsync(0);
-    expect(appliquer.mock.calls).toEqual(intentions.map(([verbe, args]) => [verbe, JSON.parse(JSON.stringify(args)), 1]));
+    expect(appliquer.mock.calls, 'le `null` du transport omet son paramètre optionnel').toEqual(intentions.map(([verbe, args]) => [verbe, args, 1]));
     expect(banc.getState()).toBe(avant);
   });
 

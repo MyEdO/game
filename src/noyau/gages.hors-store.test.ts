@@ -115,10 +115,10 @@ const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBras
 
 describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#5874, MyEdO/game#5236)', () => {
   it('à gages : la Bande lui paie sa première semaine d’avance, lui ne paie rien', () => {
-    const { retour, annonce, s, avant, bande } = transfert({ aGages: true });
+    const { retour, annonce, s, avant } = transfert({ aGages: true });
     expect(retour).toMatchObject({ issue: 'appliquee' });
     expect(annonce).toBeNull();
-    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
+    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'groupe', heros: { gages: { payeeJusqua: semaineCourante(s) } } });
     expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande - avant.semaine, m: avant.m });
     expect(faitsDe(s.journal).filter((f) => f.genre === 'gages')).toEqual([expect.objectContaining({ cible: 'm', valeur: avant.semaine })]);
   });
@@ -133,9 +133,9 @@ describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#
   });
 
   it('sans option, le transfert reste sans frais', () => {
-    const { retour, s, avant, bande } = transfert();
+    const { retour, s, avant } = transfert();
     expect(retour).toMatchObject({ issue: 'appliquee' });
-    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande });
+    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'groupe' });
     expect(placeDuHeros(s, 'm')!.heros.gages).toBeUndefined();
     expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande, m: avant.m });
   });

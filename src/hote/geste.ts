@@ -83,7 +83,7 @@ export function argumentsDuVerbe(etat: Jeu, verbe: string, args: readonly unknow
   return args.map((brut, i) => {
     const p = parametres[i];
     // JSON n'a pas d'`undefined` : `null` omet un paramètre optionnel, pour en poser un suivant.
-    if (brut === null && p.optionnel) return brut;
+    if (brut == null && p.optionnel) return undefined;
     const lu = lireALaForme(brut, p.forme, p.nom, designesDe(etat), FORMES);
     if ('ecart' in lu) throw new ErreurDeGeste('validation', `${verbe} : ${lu.ecart} (${signature(verbe, parametres)})`);
     return lu.valeur;

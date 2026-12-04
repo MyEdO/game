@@ -525,7 +525,8 @@ export interface Compagnie {
    *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md`
    *  § 3.4 ; MyEdO/game#5753 */
   faction?: Id<'faction'>;
-  /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
+  /** La richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`) n'est plus due à la compagnie : versée à sa première
+   *  recrue, ou la compagnie levée sans elle (`creerLaCompagnie`). MyEdO/game#5202 ; MyEdO/game#5236 */
   richesseVersee?: true;
   /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
    *  dernier tour, posés par `creerLaCompagnie`. MyEdO/game#5214 */

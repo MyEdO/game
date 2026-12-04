@@ -632,7 +632,7 @@
   /* la nouvelle partie : l'écran du gabarit `gestion` du kit sur les zones de l'hôte (`Kit.monterLeGabarit`), aux dessins
      des maquettes ; la salle commune peinte en fond */
   const DESSINS = { icone: (id) => Kit.ICON_DEFS[id].svg, portrait: (id) => portraitDuBuste(id) };
-  const nouvellePartie = (n) => [Kit.monterLeGabarit('gestion', n.zones, DESSINS)];
+  const nouvellePartie = (n) => [Kit.monterLeGabarit('gestion', n.zones, DESSINS, { fermer: true })];
 
   /* ───────── les outils ───────── */
   /* la prose d'une donnée, son gras Markdown rendu ; au champ de l'atelier, telle qu'elle s'écrit */

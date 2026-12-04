@@ -50,9 +50,8 @@ function page(stockage: Stockage) {
     }
     throw new Error('une fenêtre tient toujours la main');
   };
-  /** La partie telle que la page la garde : sauvegardée par son geste, puis reprise du stockage. */
+  /** La partie telle que la page la garde après son dernier geste, reprise du stockage. */
   const gardee = (): Partie => {
-    geste('sauvegarder');
     const o = reprendre(stockage)!;
     const etat = o.partie.etat();
     o.partie.fermer();
@@ -109,16 +108,21 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   poserLEcranDeJsdom();
   sousLaCadence('auto');
 
-  it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; un membre ouvre sa fiche', () => {
-    const p = page(stockageEnMemoire());
-    for (let membre = 0; membre < 5; membre++) p.creer(p.$('.tete [data-jeu]'));
-    const [chef, ...membres] = p.gardee().party;
+  it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; rouverte, un membre ouvre sa fiche', () => {
+    const stockage = stockageEnMemoire();
+    const fondation = page(stockage);
+    for (let membre = 0; membre < 5; membre++) fondation.creer(fondation.$('.vue [data-element="bouton"][data-id="creation"]'));
+    const [chef, ...membres] = fondation.gardee().party;
     expect(membres).toHaveLength(4);
     expect([chef!.gages, chef!.patron], 'le chef, ni à gages ni lié').toEqual([undefined, undefined]);
     for (const h of membres) expect([!!h.gages, h.patron], `${h.label}, à gages et lié au chef`).toEqual([true, chef!.id]);
 
+    fondation.cliquer(fondation.$('.vue [data-element="bouton"][data-id="creation"]'));
+    expect([...fondation.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
+
+    const p = page(stockage);
+    expect(!!p.$('.vue [data-a="onglet"]'), 'la bande rouverte, hors de la fondation').toBe(true);
     p.cliquer(p.$(`.vue [data-id="fiche/${chef!.id}"]`));
-    expect([...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
     p.onglet('bande');
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id)).toEqual([chef!.id, ...membres.map((h) => h.id)]);
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
@@ -136,7 +140,6 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin brûlé').toBe(true);
     });
     const p = page(stockage);
-    p.geste('recharger');
     const avant = p.gardee();
     expect(toBrass(totalDesBourses(avant.party.filter((h) => h.id === mort))), 'le mort a une bourse à léguer').toBeGreaterThan(0);
     p.bataille();
@@ -163,7 +166,6 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
     const p = page(stockageDUneBande(12, 5));
-    p.geste('recharger');
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
@@ -190,34 +192,30 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(etat.compagnies.flatMap((c) => c.reserve).map((m) => m.heros.label), 'aucun adverse gardé').toEqual([]);
   }, 60_000);
 
-  it('Recharger reprend la sauvegarde que la façade a posée ; Sauvegarder l’écrit, la bande rechargée égale à celle qu’on a quittée', () => {
+  it('la page rouvre la bande que le stockage garde ; chaque geste joué la garde, la page rouverte égale à celle qu’on a quittée', () => {
     let ids: string[] = [];
     const stockage = stockageDUneBande(12, 5, (o) => void (ids = o.partie.etat().party.map((h) => h.id)));
+    const ecrite = stockage.contenu();
     const p = page(stockage);
-    const bande = () => {
-      p.onglet('bande');
-      const ecran = p.$('.vue')!.innerHTML;
-      p.onglet('partie');
+    const bande = (q: ReturnType<typeof page>) => {
+      q.onglet('bande');
+      const ecran = q.$('.vue')!.innerHTML;
+      q.onglet('partie');
       return ecran;
     };
-    const membres = () => [...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id);
-    expect(p.$('.vue [data-primitive="actionDeCoin"]'), 'la partie neuve, à la fondation de la bande').toBeTruthy();
-    p.geste('recharger');
+    expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.tete [data-geste="bourg"]')], 'la bande reprise, hors de la fondation').toEqual([null, true]);
     p.onglet('bande');
-    expect(membres(), 'la bande de la sauvegarde posée par la façade').toEqual(ids);
+    expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id), 'la bande que le stockage garde').toEqual(ids);
     p.onglet('partie');
-    const reprise = bande();
+    const reprise = bande(p);
 
     p.geste('bourg');
     p.geste('interlude');
     p.mener();
-    const quittee = bande();
+    const quittee = bande(p);
     expect(quittee, 'l’interlude change la bande').not.toBe(reprise);
-    const ecrite = stockage.contenu();
-    p.geste('sauvegarder');
-    p.geste('recharger');
-    expect(bande(), 'la bande rechargée égale').toBe(quittee);
-    expect(stockage.contenu(), 'la sauvegarde écrite au stockage').not.toBe(ecrite);
+    expect(stockage.contenu(), 'les gestes joués gardés au stockage').not.toBe(ecrite);
+    expect(bande(page(stockage)), 'la page rouverte égale').toBe(quittee);
   }, 60_000);
 });
 
@@ -229,8 +227,11 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
   const livrer = (p: ReturnType<typeof page>) => p.$('.vue [data-primitive="actionDeCoin"] [data-geste="bataille"]') as HTMLButtonElement | null;
 
   it('une partie neuve ouvre la fondation : la bourse au cartouche, neuf candidats et « Nouveau héros » à recruter, ni pré-tiré ni import, « Livrer la bataille » refusé en action de coin', () => {
-    const p = page(stockageEnMemoire());
+    const stockage = stockageEnMemoire();
+    const p = page(stockage);
     expect(p.$('.vue [data-a="onglet"]'), 'aucun onglet de la partie').toBeNull();
+    expect([p.$('.tete')!.childElementCount, p.$(':scope > .cadence')!.childElementCount], 'ni tête ni cadence').toEqual([0, 0]);
+    expect(stockage.contenu(), 'aucun geste joué, rien de gardé').toBe('[]');
     expect(p.$('.vue')!.textContent).toContain(t('ecran.bourse'));
     expect(p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]').length, 'les candidats').toBe(9);
     expect(p.$('.vue [data-element="bouton"][data-id="creation"]')?.textContent).toContain(t('ecran.creation.creer'));
@@ -273,7 +274,6 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
 
   it('la bataille s’ouvre dans l’écran tenu, chaque geste pressé à l’écran la mène à son issue ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
     const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    p.geste('recharger');
     const avant = p.gardee();
     p.geste('bataille');
     const combat = p.$('.combat')!;
@@ -290,13 +290,12 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
   }, 120_000);
 
-  it('pendant la bataille tenue, Recharger pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
+  it('pendant la bataille tenue, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
     const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    p.geste('recharger');
     const avant = p.gardee();
     p.geste('bataille');
     const combat = p.$('.combat')!;
-    p.geste('recharger');
+    p.geste('bourg');
     expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'l’écran tenu reste ouvert').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.querySelector('.zones-tenues > .refus')?.textContent ?? null, 'un geste du combat tenu refusé').toBeNull();
@@ -308,7 +307,6 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
 
   it('Auto pressé dans la bataille tenue la finit seule ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre tenue', () => {
     const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    p.geste('recharger');
     p.geste('bataille');
     const combat = p.$('.combat')!;
     expect(!!combat.querySelector('.combat-tenu'), 'l’écran tenu ouvert').toBe(true);

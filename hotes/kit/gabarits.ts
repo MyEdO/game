@@ -24,12 +24,12 @@ export interface CadreDuGabarit { role: keyof typeof CADRES; ruban: string; zone
  *  de son socle dans leur ordre. */
 export interface Gabarit { titre: { icone: string; zone: Zone }; cadres: readonly CadreDuGabarit[]; socle: readonly Zone[] }
 
-/** Les gabarits d'écran. `gestion` : la compagnie à composer (`nouvelle-partie`). */
+/** Les gabarits d'écran. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter. */
 export const GABARITS = {
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
-      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import', 'groupe.gestes'] },
+      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.gestes', 'groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import'] },
       { role: 'campagnes', ruban: 'Campagnes', zones: ['groupe.campagnes'] },
     ],
     socle: ['groupe.heros', 'salon.sieges'],
@@ -71,9 +71,12 @@ const casesDuSocle = (els: readonly Element[], d: DessinsDeLHote): string[] => {
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  cartouche de titre, chaque cadre qui montre quelque chose, son contenu en liste qui défile (`defile`), les cases de
- *  son socle (`casesDuSocle`), et `geste`, la plaque du kit (`plaque`) que le projet dessine pour le geste qui fait
- *  avancer l'écran et dont il écoute le clic, en action de coin (`actionDeCoin`). */
-export function monterLeGabarit<N extends keyof Gabarits>(nom: N, zones: Pick<ZonesDeLEcran & ZonesDuSalon, ZonesDuGabarit<N>>, d: DessinsDeLHote, geste?: string): string {
+ *  son socle (`casesDuSocle`), `o.geste`, la plaque du kit (`plaque`) que le projet dessine pour le geste qui fait
+ *  avancer l'écran et dont il écoute le clic, en action de coin (`actionDeCoin`), et la croix si l'appelant a de quoi
+ *  fermer l'écran (`o.fermer`). */
+export function monterLeGabarit<N extends keyof Gabarits>(
+  nom: N, zones: Pick<ZonesDeLEcran & ZonesDuSalon, ZonesDuGabarit<N>>, d: DessinsDeLHote, o: { geste?: string; fermer?: true } = {},
+): string {
   const g: Gabarit = GABARITS[nom];
   const zone = (z: Zone): readonly Element[] => zones[z as ZonesDuGabarit<N>];
   const titre = zone(g.titre.zone).filter((e): e is Entite => e.type === 'entite');
@@ -83,8 +86,8 @@ export function monterLeGabarit<N extends keyof Gabarits>(nom: N, zones: Pick<Zo
   });
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),
-    cadres: [...titre.map((e) => cartoucheDuTitre(e, g.titre.icone, d)), ...cadres, ...(geste ? [actionDeCoin(geste, place(CADRES['action-de-coin']))] : [])].join(''),
+    cadres: [...titre.map((e) => cartoucheDuTitre(e, g.titre.icone, d)), ...cadres, ...(o.geste ? [actionDeCoin(o.geste, place(CADRES['action-de-coin']))] : [])].join(''),
     socle: { cartes: g.socle.flatMap((z) => casesDuSocle(zone(z), d)) },
-    fermer: d.icone('interface/fermer'),
+    ...(o.fermer ? { fermer: d.icone('interface/fermer') } : {}),
   });
 }

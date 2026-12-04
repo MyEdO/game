@@ -67,13 +67,13 @@ describe('la zone des candidats à engager à gages', () => {
     }
   });
 
-  it('« Engager » joué : le candidat rejoint la compagnie du groupe, la bourse de la Bande paie sa semaine', () => {
-    const { p, bande } = partie();
+  it('« Engager » joué : le candidat rejoint la compagnie du groupe, au groupe, la bourse de la Bande paie sa semaine', () => {
+    const { p } = partie();
     try {
       const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
       jouerLAppel(p, engager(p.etat()).jeu as Appel);
       const s = p.etat();
-      expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
+      expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'groupe', heros: { gages: { payeeJusqua: semaineCourante(s) } } });
       expect({ b1: bourse(s, 'b1'), m: bourse(s, 'm') }).toEqual({ b1: avant.b1 - avant.semaine, m: avant.m });
       expect(candidats(s), 'engagé, il n’est plus candidat').toEqual([]);
     } finally {

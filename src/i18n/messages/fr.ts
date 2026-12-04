@@ -6166,7 +6166,6 @@ export const fr = {
   'malepierre.onglet.bande': 'La bande',
   'malepierre.geste.bataille': 'Livrer la bataille',
   'malepierre.geste.bourg': 'Au bourg',
-  'malepierre.geste.recharger': 'Recharger',
   'malepierre.interlude': 'Interlude',
   'malepierre.solde': 'Solde de la bataille',
   'malepierre.bandeAdverse': 'Bande adverse',

@@ -541,8 +541,9 @@ describe('le logement de la réserve', () => {
     expect(membre(banc, 'membre').sejoursPasses).toBeUndefined();
   });
 
-  it('passé à une autre compagnie, le membre quitte son logement et n’en retrouve aucun à son retour', () => {
+  it('passé à une autre compagnie, le membre quitte son logement et n’en retrouve aucun à son retour, au groupe plein', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
+    banc.setState({ tailleDuGroupe: 1 });
     banc.getState().installerLeMembre('membre', a('relais'));
     banc.getState().creerLaCompagnie('Candidats');
     const [bande, candidats] = banc.getState().compagnies.map((c) => c.id);

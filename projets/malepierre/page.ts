@@ -1,25 +1,24 @@
 /** La page du projet malepierre, jouée en local (MyEdO/game#5205) : la fondation de la bande, phase où ouvre une partie
  *  neuve ou reprise sans membre vivant, au gabarit `gestion` du kit (`monterLeGabarit`), le chef créé, les candidats
  *  hommes de main (`leverLesCandidats`) engagés et liés au chef (`lierAuChef`), « Livrer la bataille » en action de
- *  coin, refusé tant que la bande n'aligne pas ses membres (`refusDeLivrer`) (MyEdO/game#5742) ; puis la partie de sa
+ *  coin, refusé tant que la bande n'aligne pas ses membres (`refusDeLivrer`), l'écran seul, ni tête ni cadence ni onglets,
+ *  sa scène posée à l'écran (`ajusterLaScene`) (MyEdO/game#5742) ; les survols du kit (`installerLesSurvols`) ; puis la partie de sa
  *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
  *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), livrée en cadence `auto` puis rejouée par les
  *  pions (`livrerBataille`, `ouvrirLeRejeu`), jouée au clic en cadence `manuel` ou `rapide` (`entrerEnBataille`,
  *  `ouvrirLeCombatTenu`), soldée à sa fin, ses morts et la bande adverse renvoyés ; tant qu'un écran de combat tient la
  *  main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
- *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la sauvegarde gardées dans le stockage du navigateur
- *  et reprises. */
+ *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
+ *  chaque geste, la partie reprise à l'ouverture. */
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
-import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import {
-  candidatsOfferts,
   DESSINS_DES_MOTIFS,
   formatMoney,
   gesteDuRepos,
@@ -30,9 +29,11 @@ import {
   type AdversaireDuCombat,
   type ResultatDeLAppel,
 } from '../../src/noyau';
+import { ajusterLaScene, CADRES, place } from '../../hotes/kit/ecran';
 import { brancherLesElements, type DessinsDeLHote } from '../../hotes/kit/elements';
 import { esc, onglets, plaque } from '../../hotes/kit/kit';
 import { monterLeGabarit } from '../../hotes/kit/gabarits';
+import { installerLesSurvols } from '../../hotes/kit/survols';
 import { glose } from '../../hotes/kit/textes';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
@@ -67,20 +68,21 @@ type Onglet = keyof typeof ONGLETS;
 /** Les gestes propres à la page, par la clé de leur libellé. */
 const GESTES = {
   bataille: 'malepierre.geste.bataille', dormir: 'lieu.dormir', bourg: 'malepierre.geste.bourg', interlude: 'malepierre.interlude',
-  sauvegarder: 'saveload.btn.save', recharger: 'malepierre.geste.recharger',
 } as const satisfies Record<string, MsgKey>;
 type Geste = keyof typeof GESTES;
 
-/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine`, aux préférences que `stockage` garde, et la joue
- *  au clic ; `stockage` garde sa sauvegarde. */
+/** Rouvre sous `racine` la partie que `stockage` garde (`reprendre`), ou ouvre une partie neuve aux dés de la graine
+ *  `graine` et lève ses candidats, aux préférences que `stockage` garde, et la joue au clic ; `stockage` garde la partie
+ *  après chaque geste joué. */
 export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine: number): void {
   chargerLesPreferences(stockage);
-  let o: PartieDeLHote = ouvrir(graine);
+  const reprise = reprendre(stockage);
+  const o: PartieDeLHote = reprise ?? ouvrir(graine);
   let panneau: PanneauDeLHote = null;
   let onglet: Onglet = 'partie';
-  let lignes: Ligne[] = leverLesCandidats(o, CANDIDATS);
-  /** La page est-elle à la fondation de la bande. */
-  let fonder = true;
+  let lignes: Ligne[] = reprise ? [] : leverLesCandidats(o, CANDIDATS);
+  /** La page est-elle à la fondation de la bande : aucun membre vivant. */
+  let fonder = !membresDeLaCompagnieDuGroupe(o.partie.etat()).some((h) => !h.dead);
   let refus: string | null = null;
   racine.innerHTML = '<header class="tete"></header><div class="cadence"></div><div class="vue"></div><div class="combat" hidden></div>';
   const tete = racine.querySelector<HTMLElement>('.tete')!;
@@ -106,19 +108,26 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     const aucun = !membres.some((h) => !h.dead);
     const repos = gesteDuRepos(etat);
     const bataille = refusDeLivrer(etat);
-    const ferme: Record<Geste, boolean> = {
-      bataille: bataille !== null, dormir: aucun || repos.refus !== null, bourg: aucun, interlude: aucun, sauvegarder: false, recharger: false,
-    };
+    const ferme: Record<Geste, boolean> = { bataille: bataille !== null, dormir: aucun || repos.refus !== null, bourg: aucun, interlude: aucun };
     const raisons: Partial<Record<Geste, string>> = { bataille: bataille ?? '', dormir: repos.refus ?? '' };
-    tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
-      + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
-      + (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '');
-    cadence.innerHTML = dessinerLaCadence(DESSINS);
-    if (fonder && panneau === null) {
+    const avis = refus ? glose({ texte: esc(refus), variante: 'avertissement' }) : '';
+    if (fonder) {
+      tete.innerHTML = '';
+      cadence.innerHTML = '';
+      if (panneau !== null) {
+        vue.innerHTML = (avis ? `<div class="refus">${avis}</div>` : '') + dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS);
+        return;
+      }
       const livrer = plaque(esc(t(GESTES.bataille)), 'data-geste="bataille"', { armee: true, taille: 'appel', fermee: ferme.bataille, titre: esc(raisons.bataille!) });
-      vue.innerHTML = monterLeGabarit('gestion', { ...ecranDe(o, null), 'salon.sieges': [] }, DESSINS, livrer);
+      vue.innerHTML = monterLeGabarit('gestion', { ...ecranDe(o, null), 'salon.sieges': [] }, DESSINS, { geste: livrer });
+      if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
+      ajusterLaScene(720);
       return;
     }
+    tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
+      + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
+      + (avis ? `<div class="refus">${avis}</div>` : '');
+    cadence.innerHTML = dessinerLaCadence(DESSINS);
     vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
       + (onglet === 'bande'
         ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
@@ -129,13 +138,14 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
    *  rendre la main à la page (`fin`). */
   const combatOuvert = (): boolean => !combat.hidden;
 
-  /** Joue `faire`, le refus qu'il lève dit en tête de la page ; puis redessine. Rien tant qu'un écran de combat tient
-   *  la main. */
+  /** Joue `faire`, puis garde la partie dans `stockage` (`garder`) ; le refus qu'il lève dit en tête de la page, ou au rôle
+   *  `avis` de l'écran de la fondation ; puis redessine. Rien tant qu'un écran de combat tient la main. */
   const tenter = (faire: () => void): void => {
     if (combatOuvert()) return;
     refus = null;
     try {
       faire();
+      if (!garder(o, stockage, new Date().toISOString())) refus = t('saveload.error.save');
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }
@@ -181,18 +191,6 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     },
     bourg: () => resoudre(o.partie.entrer({ scene: bourg() })),
     interlude: () => resoudre(ouvrirLInterlude(o)),
-    sauvegarder: () => {
-      if (!garder(o, stockage, new Date().toISOString())) throw new Error(t('saveload.error.save'));
-    },
-    recharger: () => {
-      const reprise = reprendre(stockage);
-      if (!reprise) throw new Error(t('ecran.accueil.reprendre.aucune'));
-      o.partie.fermer();
-      o = reprise;
-      panneau = null;
-      lignes = [];
-      fonder = !membresDeLaCompagnieDuGroupe(o.partie.etat()).some((h) => !h.dead);
-    },
   };
 
   brancherLesElements(racine, (jeu) => tenter(() => {
@@ -202,11 +200,11 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
       panneau = null;
       return;
     }
-    const engagement = candidatsOfferts(o.partie.etat()).some((c) => jsonCanonique(c.engagement) === jsonCanonique(jeu));
     poser(jouerLeJeu(o, jeu, panneau));
-    if (engagement) lignes = [...lignes, ...lierAuChef(o)];
+    lignes = [...lignes, ...lierAuChef(o)];
   }));
   brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
+  installerLesSurvols((texte) => [document.createTextNode(texte)]);
   racine.addEventListener('click', (ev) => {
     const cible = ev.target as Element;
     if (combatOuvert()) {

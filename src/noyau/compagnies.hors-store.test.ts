@@ -99,15 +99,18 @@ describe('les compagnies', () => {
     expect(dernier(s.journal)).toBe(t('pf.sansReserve'));
   });
 
-  it('un jeu sans réserve refuse qu’un héros d’une autre compagnie passe dans la réserve de la compagnie du groupe', () => {
+  it('un jeu sans réserve fait entrer au groupe le héros d’une autre compagnie passé à la compagnie du groupe, et le refuse au groupe plein', () => {
     const seul = ouvrirLeBanc({ etat: { tailleDuGroupe: 2 } });
     seul.getState().creerLaCompagnie('Candidats');
     const autre = seul.getState().compagnies.find((c) => c.id !== seul.getState().compagnieDuGroupe)!.id;
-    seul.getState().recruterLeHeros(engage('c1'), autre);
+    for (const id of ['c1', 'c2']) seul.getState().recruterLeHeros(engage(id), autre);
+    seul.getState().recruterLeHeros(engage('h1'));
     seul.getState().changerDeCompagnie('c1', seul.getState().compagnieDuGroupe);
+    expect(placeDuHeros(seul.getState(), 'c1')).toMatchObject({ ou: 'groupe' });
+    seul.getState().changerDeCompagnie('c2', seul.getState().compagnieDuGroupe);
     const s = seul.getState();
-    expect(placeDuHeros(s, 'c1')).toMatchObject({ ou: 'reserve', compagnie: autre });
-    expect(dernier(s.journal)).toBe(t('pf.sansReserve'));
+    expect(placeDuHeros(s, 'c2')).toMatchObject({ ou: 'reserve', compagnie: autre });
+    expect(dernier(s.journal)).toBe(t('pf.partyFull', { max: 2 }));
   });
 
   it('un héros recruté en réserve reçoit sa Richesse de départ ; la bourse de la compagnie est la somme de son effectif', () => {

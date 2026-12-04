@@ -51,8 +51,8 @@ const ZONES = {
   'salon.sieges': [],
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
-const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], geste?: string) => {
-  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, geste);
+const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o?: Parameters<typeof monterLeGabarit<'gestion'>>[3]) => {
+  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, o);
   return document.body;
 };
 /** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
@@ -71,7 +71,7 @@ describe('le gabarit de la gestion', () => {
     const colonne = cadreAuRole(page, 'colonne-gauche')!;
     expect(colonne.querySelector('.ruban')!.textContent).toBe('Recruter');
     expect([...colonne.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['candidat/kurt', 'pretire/wanda', 'roster/astrid']);
-    expect([...colonne.querySelectorAll(':scope [data-defile] > [data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['importer', 'creation']);
+    expect([...colonne.querySelectorAll(':scope [data-defile] > [data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['creation', 'importer']);
     expect(cadreAuRole(page, 'campagnes')!.querySelector('.ruban')!.textContent).toBe('Campagnes');
   });
 
@@ -152,16 +152,21 @@ describe('le gabarit de la gestion', () => {
 
   it('sans geste passé, aucune action de coin ; la plaque passée s’y pose telle que le projet l’a dessinée', () => {
     expect(poser(ZONES).querySelector('[data-primitive="actionDeCoin"]')).toBeNull();
-    const coin = poser(ZONES, plaque('Fonder la bande', 'data-geste="fonder"', { armee: true, taille: 'appel' })).querySelector('[data-primitive="actionDeCoin"]')!;
+    const coin = poser(ZONES, { geste: plaque('Fonder la bande', 'data-geste="fonder"', { armee: true, taille: 'appel' }) }).querySelector('[data-primitive="actionDeCoin"]')!;
     expect(coin.getAttribute('data-rect')).toBe(CADRES['action-de-coin'].join(' '));
     const fonder = coin.querySelectorAll<HTMLButtonElement>('[data-primitive="plaque"]');
     expect([...fonder].map((b) => [b.dataset.geste, b.textContent, b.disabled, b.classList.contains('armee')])).toEqual([['fonder', 'Fonder la bande', false, true]]);
   });
 
   it('la plaque fermée passée garde dans l’action de coin sa fermeture et sa raison en bulle', () => {
-    const coin = poser(ZONES, plaque('Fonder la bande', 'data-geste="fonder"', { fermee: true, titre: 'Le chef manque.' })).querySelector('[data-primitive="actionDeCoin"]')!;
+    const coin = poser(ZONES, { geste: plaque('Fonder la bande', 'data-geste="fonder"', { fermee: true, titre: 'Le chef manque.' }) }).querySelector('[data-primitive="actionDeCoin"]')!;
     const fonder = coin.querySelector<HTMLButtonElement>('[data-geste="fonder"]')!;
     expect([fonder.disabled, fonder.dataset.bulle]).toEqual([true, 'Le chef manque.']);
+  });
+
+  it('la croix ne se pose que si l’appelant a de quoi fermer l’écran', () => {
+    expect(poser(ZONES).querySelector('[data-a="fermer-panneau"]')).toBeNull();
+    expect(poser(ZONES, { fermer: true }).querySelector('[data-a="fermer-panneau"]')).not.toBeNull();
   });
 
   it('la table des gabarits est sérialisable', () => {
