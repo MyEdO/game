@@ -293,7 +293,12 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
       id: 'races-ldb', type: 'especes-aleatoires', label: 'Table des races de test', source: SOURCE,
       die: { n: 1, sides: faces }, entries: [{ min: 1, max: faces, id: espece }],
     }],
-    'names.json': [{ id: 'humain', type: 'names', label: 'Humain', maleFirstNames: [prenom], femaleFirstNames: [], lastNames: ['Test'] }],
+    'names.json': [{
+      id: 'humain', type: 'names', label: 'Humain', source: SOURCE, maleFirstNames: [prenom], femaleFirstNames: [], lastNames: ['Test'],
+      age: { dice: { n: 1, sides: 10, plus: 15 }, source: SOURCE }, taille: { dice: { n: 5, sides: 10, plus: 145 }, source: SOURCE },
+      eyes: { source: SOURCE, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
+      hairs: { source: SOURCE, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
+    }],
   });
   const armand = composer('Armand', 12, true);
   const benoit = composer('Benoît', 20, false);

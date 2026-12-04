@@ -32,7 +32,7 @@ import {
 } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { libelleDeCouleur, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
 import { cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
@@ -497,9 +497,9 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
   ];
 }
 
-/** La couleur `c` du tableau `table` en vue : sa cellule quand elle en a une, son nom ; `null` sans nom. */
-function couleurEnVue(table: 'eyes' | 'hairs', c: CouleurDePersonnage | undefined, cat: Catalogue): CouleurEnVue | null {
-  const nom = libelleDeCouleur(table, c, cat);
+/** La couleur `c` du tableau `tableau` en vue : sa cellule quand elle en a une, son nom ; `null` sans nom. */
+function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefined, cat: Catalogue): CouleurEnVue | null {
+  const nom = libelleDeCouleur(tableau, c, cat);
   return c && nom ? { ref: 'id' in c ? c : null, nom } : null;
 }
 

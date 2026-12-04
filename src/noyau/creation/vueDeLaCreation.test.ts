@@ -58,7 +58,6 @@ const catDeBase = catalogueDeTest(livre);
 const cat = catDeBase;
 const carrieresAleatoires = collectionDuCatalogue('carrieresAleatoires', cat);
 const especesAleatoires = collectionDuCatalogue('especesAleatoires', cat);
-const eyes = collectionDuCatalogue('eyes', cat);
 const names = collectionDuCatalogue('names', cat);
 const species = collectionDuCatalogue('species', cat);
 const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
@@ -293,9 +292,10 @@ it('une couleur renommée au Codex suit le même héros rouvert dans la créatio
   expect(rouvert.eyes).toEqual(heros.details?.eyes);
   expect(yeux()).toMatchObject({ genre: 'valeur', donnee: { genre: 'yeux', couleurs: [{ ref: { id: 'gris', colonne: 'humain' }, nom: 'Gris' }] } });
 
-  const index = eyes.findIndex((r) => r.id === 'gris');
-  const edites = eyes.map((r, i) => i === index ? { ...r, color: { ...r.color, humain: 'Gris perle' } } : r);
-  const sous = catalogueDeTest({ ...livre, 'eyes.json': { ...cat['eyes.json'], entries: edites } });
+  const edites = names.map((race) => race.id === 'humain'
+    ? { ...race, eyes: { ...race.eyes, entries: race.eyes.entries.map((r) => (r.id === 'gris' ? { ...r, label: 'Gris perle' } : r)) } }
+    : race);
+  const sous = catalogueDeTest({ ...livre, 'names.json': edites });
   expect(yeux(sous)).toMatchObject({ genre: 'valeur', donnee: { genre: 'yeux', couleurs: [{ ref: { id: 'gris', colonne: 'humain' }, nom: 'Gris perle' }] } });
   expect(heros.details?.eyes).toEqual([{ id: 'gris', colonne: 'humain' }]);
 });

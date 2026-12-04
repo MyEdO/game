@@ -28,7 +28,7 @@ import {
   XP_STAR_ROLLED,
 } from './creation';
 import { careersForSpecies, offreDuJet } from '../data/schemas/catalogue/carrieresAleatoires';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -300,16 +300,21 @@ describe('Détails (LDB 05 l.701-768)', () => {
 });
 
 describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
-  const color = tableTotale(raceKeySchema.options, () => 'Noir');
-  const rangees: EntreeDuDataset<'eyes'>[] = [
-    { id: 'seconde', label: 'Seconde', min: 4, max: 6, color, plageParRace: { gnome: { min: 5, max: 6 } } },
-    { id: 'premiere', label: 'Première', min: 2, max: 3, color, plageParRace: { gnome: { min: 2, max: 4 } } },
+  const source = { book: 'livre-de-base', page: 40 };
+  const rangees = (race: string) => [
+    { id: 'seconde', label: 'Seconde', min: race === 'gnome' ? 5 : 4, max: 6 },
+    { id: 'premiere', label: 'Première', min: 2, max: race === 'gnome' ? 4 : 3 },
   ];
   it.each([
-    { fichier: 'eyes.json', tirer: rollEyes, nom: 'yeux' },
-    { fichier: 'hairs.json', tirer: rollHair, nom: 'cheveux' },
-  ] as const)('$fichier suit les plages par colonne et nomme les jets hors bande', ({ fichier, tirer, nom }) => {
-    const sous = (sides: number) => catalogueDeTest({ [fichier]: { ...cat[fichier], entries: rangees, die: { n: 2, sides } } });
+    { tableau: 'eyes', tirer: rollEyes },
+    { tableau: 'hairs', tirer: rollHair },
+  ] as const)('$tableau suit les plages du document de chaque race et nomme les jets hors bande', ({ tableau, tirer }) => {
+    const fichier = `${tableau}.json` as const;
+    const sous = (sides: number) => catalogueDeTest({
+      ...livre,
+      'names.json': livre['names.json']!.map((race) => ({ ...race, [tableau]: { source, entries: rangees(race.id) } })),
+      [fichier]: { ...livre[fichier]!, tirage: { die: { n: 2, sides } } },
+    });
     const court = sous(3);
     for (const race of raceKeySchema.options) {
       for (let total = 2; total <= 6; total++) {
@@ -319,7 +324,7 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
         expect(tirer(race, desEnSuite([face, total - face]), court)).toEqual({ id, colonne: race });
       }
     }
-    expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`tableau de couleur des ${nom}, colonne gnome.*8`, 'i'));
+    expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`${tableau}, race gnome.*8`, 'i'));
   });
 });
 

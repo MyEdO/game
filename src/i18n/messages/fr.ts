@@ -6154,7 +6154,6 @@ export const fr = {
   'codex.fiche.reglesDeJeu': 'Règles de jeu',
   'codex.fiche.valeursChiffrees': 'Valeurs chiffrées',
   'codex.fiche.testsNommes': 'Tests nommés',
-  'codex.fiche.couleurParEspeceColonneRefchar': 'Couleur par espèce (colonne refChar)',
   'codex.fiche.armes': 'Armes',
   'codex.fiche.armure': 'Armure',
   // ── PLAN CONSEILLÉ en un clic (`planDuNiveau`, `suivreLePlan`, `src/noyau/monde/planDuNiveau.ts`) et prix dit au joueur.
