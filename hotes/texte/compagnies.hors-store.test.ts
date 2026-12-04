@@ -90,7 +90,7 @@ describe('les compagnies à l’hôte texte', () => {
     expect(effectifDeLaCompagnie(rechargee, candidats).map((h) => h.id)).toEqual(ids(15, 'c'));
   });
 
-  it('un héros passe de la réserve d’une compagnie à la compagnie du groupe, au groupe, place unique gardée, puis sauvé et rechargé', () => {
+  it('un héros passe de la réserve d’une compagnie à celle d’une autre, place unique gardée, puis sauvé et rechargé', () => {
     const { jouer, etat } = partie();
     jouer(verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
@@ -100,8 +100,11 @@ describe('les compagnies à l’hôte texte', () => {
     const s = etat();
     placesUniques(s);
     expect(effectifDeLaCompagnie(s, candidats).map((h) => h.id)).toEqual(['c2']);
-    expect(s.compagnies.find((c) => c.id === bande)?.reserve).toEqual([]);
-    expect(s.party.map((h) => h.id)).toContain('c1');
+    expect(s.compagnies.find((c) => c.id === bande)?.reserve.map((m) => m.heros.id)).toEqual(['c1']);
+
+    jouer(verbe('engagerLeHeros', 'c1'));
+    placesUniques(etat());
+    expect(etat().party.map((h) => h.id)).toContain('c1');
 
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
@@ -111,7 +114,7 @@ describe('les compagnies à l’hôte texte', () => {
     expect(effectifDeLaCompagnie(rechargee, candidats).map((h) => h.id)).toEqual(['c2']);
   });
 
-  it('un héros recruté au niveau 3 dans la seconde compagnie passe à la première, au groupe, et se recharge au niveau 3', () => {
+  it('un héros recruté au niveau 3 dans la seconde compagnie passe à la première, s’engage, et se recharge au niveau 3', () => {
     const { jouer, etat } = partie();
     jouer(verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
@@ -120,6 +123,8 @@ describe('les compagnies à l’hôte texte', () => {
     expect(effectifDeLaCompagnie(etat(), candidats).find((h) => h.id === 'n3')?.careerLevel).toBe(3);
 
     jouer(verbe('changerDeCompagnie', 'n3', bande));
+    placesUniques(etat());
+    jouer(verbe('engagerLeHeros', 'n3'));
     placesUniques(etat());
     expect(etat().party.find((h) => h.id === 'n3')?.careerLevel).toBe(3);
 

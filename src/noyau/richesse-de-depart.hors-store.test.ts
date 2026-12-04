@@ -50,7 +50,6 @@ describe('la richesse de départ d’une compagnie', () => {
     banc.getState().changerDeCompagnie('c', groupe);
     expect(compagnieParId(banc.getState(), candidats)!.reserve).toEqual([]);
     banc.getState().recruterLeHeros(engage('d'), candidats);
-    banc.getState().mettreEnReserve('c');
     banc.getState().changerDeCompagnie('c', candidats);
     expect(compagnieParId(banc.getState(), candidats)!.reserve.map((m) => m.heros.id)).toEqual(['d', 'c']);
     expect(credites(banc.getState())).toEqual(['a', 'c']);

@@ -12,8 +12,8 @@ import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import {
   apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
-  intentionDeCreationDeCompagnie, pagesDeCreation, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  intentionDeCreationDeCompagnie, pagesDeCreation, refusDEngager, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
+  type AdversaireDuCombat, type Catalogue, type Intention, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -109,6 +109,15 @@ export function brouillonMene(d: CreatorDraft, cat: Catalogue): CreatorDraft {
 export function lierAuChef(o: PartieDeLHote, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
   const [chef, ...suivants] = effectifDeLaCompagnie(o.partie.etat(), compagnie).filter((h) => h.patron === undefined && !h.dead);
   return chef ? suivants.flatMap((h) => jouerLeJeu(o, intentionDAffectationAuPatron(h.id, chef.id), null).journal) : [];
+}
+
+/** Fait entrer à la bande, au groupe (`engagerLeHeros`), le réserviste `heroId` de la compagnie du groupe de `o` : rend
+ *  les lignes que le journal écrit ; au groupe plein (`tailleDuGroupe`), il reste en réserve et rend le refus
+ *  (`refusDEngager`). MyEdO/game#5201 § 1 */
+export function entrerALaBande(o: PartieDeLHote, heroId: string): { journal: Ligne[] } | { refus: string } {
+  const refus = refusDEngager(o.partie.etat(), heroId);
+  const intention: Extract<Intention, { type: 'engagerLeHeros' }> = { type: 'engagerLeHeros', args: [heroId] };
+  return refus ? { refus } : { journal: jouerLeJeu(o, intention, null).journal };
 }
 
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier

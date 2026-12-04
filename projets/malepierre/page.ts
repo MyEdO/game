@@ -1,6 +1,6 @@
 /** La page du projet malepierre, jouée en local (MyEdO/game#5205) : la fondation de la bande, phase où ouvre une partie
  *  neuve ou reprise sans membre vivant, au gabarit `gestion` du kit (`monterLeGabarit`), le chef créé, les candidats
- *  hommes de main (`leverLesCandidats`) engagés et liés au chef (`lierAuChef`), « Livrer la bataille » en action de
+ *  hommes de main (`leverLesCandidats`) engagés, entrés à la bande s'il y a place (`entrerALaBande`) et liés au chef (`lierAuChef`), « Livrer la bataille » en action de
  *  coin, refusé tant que la bande n'aligne pas ses membres (`refusDeLivrer`), l'écran seul, ni tête ni cadence ni onglets,
  *  sa scène posée à l'écran (`ajusterLaScene`) (MyEdO/game#5742) ; les survols du kit (`installerLesSurvols`) ; puis la partie de sa
  *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
@@ -43,7 +43,7 @@ import { cliquerDansLeRejeu, ouvrirLeRejeu } from '../../hotes/pions/rejeu';
 import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
-  ecranDe, garder, leverLaBandeAdverse, leverLesCandidats, leverLeMembre, lierAuChef, ouvrir, ouvrirLInterlude, refusDeLivrer, renvoyerLaBandeAdverse,
+  ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, leverLeMembre, lierAuChef, ouvrir, ouvrirLInterlude, refusDeLivrer, renvoyerLaBandeAdverse,
   reprendre,
 } from './partie';
 
@@ -200,7 +200,13 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
       panneau = null;
       return;
     }
+    const candidat = 'type' in jeu && jeu.type === 'changerDeCompagnie' ? jeu.args[0] : undefined;
     poser(jouerLeJeu(o, jeu, panneau));
+    if (typeof candidat === 'string') {
+      const entree = entrerALaBande(o, candidat);
+      if ('refus' in entree) refus = entree.refus;
+      else lignes = [...lignes, ...entree.journal];
+    }
     lignes = [...lignes, ...lierAuChef(o)];
   }));
   brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));

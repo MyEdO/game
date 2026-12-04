@@ -1010,13 +1010,7 @@ function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie
   const cible = compagnie ?? s.compagnieDuGroupe;
   if (!compagnieParId(s, cible)) return { refus: t('pf.compagnieInconnue') };
   const refus = refusComposition(s) ?? refusDejaPlace(s, heroId);
-  return refus ? { refus } : entreeDansLaCompagnie(s, cible, seat);
-}
-
-/** Où entre un membre de la compagnie `cible` pour le siège `seat`, recruté (`entreeDuRecrute`) ou transféré
- *  (`transfert`) : au groupe s'il y entre (`refusDAjoutAuGroupe`), sinon à la réserve de la compagnie du groupe si le jeu
- *  en tient une (`tientUneReserve`) ; à la réserve d'une autre compagnie ; ou le refus. MyEdO/game#5251 ; MyEdO/game#5236 */
-function entreeDansLaCompagnie(s: EtatDeLEntree, cible: IdDeCompagnie, seat: number): EntreeDuRecrute | { refus: string } {
+  if (refus) return { refus };
   if (cible !== s.compagnieDuGroupe) return { ou: 'reserve', compagnie: cible };
   const auGroupe = refusDAjoutAuGroupe(s, seat);
   if (!auGroupe) return { ou: 'groupe' };
@@ -1295,20 +1289,15 @@ export function refusDEngager(s: EtatDeLEntree & Pick<Jeu, 'possessions'>, heroI
 export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
   if (compositionRefusee(get, set, refusDEngager(get(), heroId))) return;
   const s = get();
-  set(patchDeLEntreeAuGroupe(s, garanti(placeDuHeros(s, heroId), heroId, 'héros en réserve').heros, s.compagnieDuGroupe));
-}
-
-/** Le patch qui fait entrer au groupe `heros`, tiré de la réserve de la compagnie `compagnie`, au rang `rangDAjout` du
- *  siège qui décide (`decidingSeat`). MyEdO/game#5251 ; MyEdO/game#5236 */
-function patchDeLEntreeAuGroupe(s: Jeu, heros: Combatant, compagnie: IdDeCompagnie): Pick<Jeu, 'party' | 'compagnies' | 'net'> & Partial<Pick<Jeu, 'participantsDeCampagne' | 'successionDeDestinee'>> {
+  const heros = garanti(placeDuHeros(s, heroId), heroId, 'héros en réserve').heros;
   const seat = decidingSeat(s);
   const premierJeu = s.campaignSceneId !== null ? premierJeuPourLaDestinee(s, heros, seat) : null;
-  return {
+  set({
     ...premierJeu?.etat,
     party: [...s.party, premierJeu?.heros ?? heros],
-    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => r.filter((m) => m.heros.id !== heros.id)),
-    net: { ...(premierJeu?.etat.net ?? s.net), rangs: { ...rangsDuGroupe(s), [heros.id]: rangDAjout(s, seat)! } },
-  };
+    compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, (r) => r.filter((m) => m.heros.id !== heroId)),
+    net: { ...(premierJeu?.etat.net ?? s.net), rangs: { ...rangsDuGroupe(s), [heroId]: rangDAjout(s, seat)! } },
+  });
 }
 
 /** Raison du refus de METTRE EN RÉSERVE le héros engagé `heroId`, pour le siège qui décide : composition close, jeu
@@ -1349,8 +1338,9 @@ export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): 
   set({ ...patchDeLaMiseEnReserve(s, s.party.map((h) => h.id)), compagnieDuGroupe: compagnie, enSceneDepuis: null });
 }
 
-/** Raison du refus de faire passer le héros `heroId` de sa réserve à la compagnie `compagnie` : composition close,
- *  compagnie inconnue, héros hors de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette compagnie, lié à un patron ou à des
+/** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,
+ *  compagnie inconnue, réserve de la compagnie du groupe dans un jeu qui n'en tient pas (`tientUneReserve`), héros hors
+ *  de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette compagnie, lié à un patron ou à des
  *  Hommes de main, qui partagent sa compagnie (`refusDAffecterAuPatron`), compagnie du groupe en route au départ ou à
  *  l'arrivée, ou compagnies à des lieux différents (deux compagnies hors de la carte se tiennent ensemble) ; `null` s'il
  *  y passe. Le premier refus de `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5474 */
@@ -1362,6 +1352,7 @@ export function refusDeChangerDeCompagnie(
   const cible = compagnieParId(s, compagnie);
   return refusComposition(s)
     ?? (cible ? null : t('pf.compagnieInconnue'))
+    ?? (compagnie === s.compagnieDuGroupe && !s.tientUneReserve ? t('pf.sansReserve') : null)
     ?? (enReserve ? null : t('pf.horsDUneReserve'))
     ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null)
     ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null)
@@ -1369,28 +1360,25 @@ export function refusDeChangerDeCompagnie(
     ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null);
 }
 
-/** Passe le héros `heroId` de sa réserve à la compagnie `compagnie`, à la place où y entre un membre
- *  (`entreeDansLaCompagnie`), avec sa bourse et ses possessions, qu'il porte, sans logement (`installerLeMembre`) ; à gages (`options.aGages`), sa première semaine payée d'avance ; refusé
+/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
+ *  porte, sans logement (`installerLeMembre`) ; à gages (`options.aGages`), sa première semaine payée d'avance ; refusé
  *  par `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5236 */
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement = {}): void {
   const refus = transfererLeReserviste(get, set, heroId, compagnie, false, options);
   if (refus) compositionRefusee(get, set, refus);
 }
 
-/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place d'où il part, celle où il entre
- *  (`entreeDansLaCompagnie`) et, à gages, l'avance de sa première semaine (`avanceDesGages`), ou le refus de changer de
- *  compagnie (`refusDeChangerDeCompagnie`), celui de son entrée, puis celui de l'avance. La résolution que
- *  `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. */
+/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place et, à gages, l'avance de sa
+ *  première semaine (`avanceDesGages`), ou le refus de changer de compagnie (`refusDeChangerDeCompagnie`) puis celui de
+ *  l'avance. La résolution que `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. */
 function transfert(
-  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & EtatDeLEntree, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
-): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; entree: EntreeDuRecrute; avance: AvanceDesGages | undefined } | { refus: string } {
+  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & Partial<CatalogueDeLaPartie>, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; avance: AvanceDesGages | undefined } | { refus: string } {
   const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
   if (refus) return { refus };
-  const entree = entreeDansLaCompagnie(s, compagnie, decidingSeat(s));
-  if ('refus' in entree) return entree;
   const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
   const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
-  return avance?.refus ? { refus: avance.refus } : { place, entree, avance };
+  return avance?.refus ? { refus: avance.refus } : { place, avance };
 }
 
 /** Raison du refus de passer le héros `heroId` de sa réserve à la compagnie `compagnie`, à gages selon `options`
@@ -1403,20 +1391,16 @@ export function refusDeTransfererLeReserviste(
   return 'refus' in resolu ? resolu.refus : null;
 }
 
-/** Passe le héros `heroId` de sa réserve à la compagnie `compagnie`, au groupe ou à sa réserve (`transfert`) ; à gages
- *  (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint (`avanceDesGages`). Rend le
- *  refus. LDB 09 l.265 */
+/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie` ; à gages (`options.aGages`), sa première
+ *  semaine se paie d'avance par la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 */
 export function transfererLeReserviste(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean, options: OptionsDeRecrutement = {}): string | null {
   const s = get();
   const resolu = transfert(s, heroId, compagnie, options);
   if ('refus' in resolu) return resolu.refus;
-  const { place, entree, avance } = resolu;
-  if (entree.ou === 'groupe') set(patchDeLEntreeAuGroupe(s, place.membre.heros, place.compagnie));
-  else {
-    const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
-    const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
-    set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
-  }
+  const { place, avance } = resolu;
+  const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
+  const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
+  set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
   if (avance) payerLAvanceDesGages(get, set, place.membre.heros, avance);
   return null;
 }
