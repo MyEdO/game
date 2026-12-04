@@ -36,6 +36,9 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.35-37"
+    },
+    "rendu": {
+      "id": "charge"
     }
   },
   {
@@ -56,6 +59,9 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.41"
+    },
+    "rendu": {
+      "id": "course"
     }
   },
   {
@@ -140,6 +146,9 @@
     "rule": {
       "id": "perturbante",
       "type": "quality"
+    },
+    "rendu": {
+      "id": "repousse"
     }
   },
   {

@@ -172,7 +172,8 @@ export function footprintsOverlap(aPos: Pt, an: number, bPos: Pt, bn: number): b
 export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const hauteurVisee = (depuis: Pt, cible: Combatant) => (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers)) : cible.pos!).h ?? 0;
+  const hauteurVisee = (depuis: Pt, cible: Combatant) =>
+    (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers, [], cat), cat) : cible.pos!).h ?? 0;
   const vertical = verticalTiles(hauteurVisee(b.pos, a), hauteurVisee(a.pos, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }
@@ -220,8 +221,8 @@ function horizontalDeContact(scene: Scene | null, a: Combatant, b: Combatant, aP
   if (!scene?.walls?.length || ancreDeLaScene(a) || ancreDeLaScene(b)) return footprintChebyshev(aPos, an, bPos, bn);
   const z = Math.max(aPos.z ?? 0, bPos.z ?? 0);
   let best = Infinity;
-  const separe = (ax: number, ay: number, bx: number, by: number) => areteSepareLeCoupEntre(scene, ax, ay, bx, by, z);
-  for (const { ta, tb, d } of pairesDeCases(aPos, an, bPos, bn)) if (d < best && !wallOnSight(scene, ta, tb, z, separe)) best = d;
+  const separe = (ax: number, ay: number, bx: number, by: number) => areteSepareLeCoupEntre(scene, ax, ay, bx, by, z, cat);
+  for (const { ta, tb, d } of pairesDeCases(aPos, an, bPos, bn)) if (d < best && !wallOnSight(scene, ta, tb, z, separe, cat)) best = d;
   return best;
 }
 

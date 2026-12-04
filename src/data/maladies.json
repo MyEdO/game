@@ -841,5 +841,62 @@
       "page": 180,
       "note": "CRB 039 l.49-57"
     }
+  },
+  {
+    "id": "decomposoeil-sanglante",
+    "type": "maladies",
+    "label": "Décomposœil sanglante",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouvelle-maladie-la-decompos-il-sanglante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f4bf257e578aae57"
+        }
+      ]
+    },
+    "contractDifficulty": "facile",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 3,
+        "sides": 10,
+        "plus": 5
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 3,
+        "sides": 10,
+        "plus": 8
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "blesse"
+      },
+      {
+        "symptomId": "defaillance-d-un-organe",
+        "spec": "Yeux"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "intermediaire"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 26,
+      "note": "LRCC 17 l.108-118"
+    }
   }
 ]

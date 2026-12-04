@@ -1435,6 +1435,10 @@
         "book": "mer-des-griffes",
         "page": 157,
         "note": "MDG 16 l.515 ; MDG 16 l.534"
+      },
+      {
+        "book": "rat-cornu",
+        "page": 8
       }
     ],
     "effects": [
@@ -1467,6 +1471,32 @@
     ],
     "capabilities": {
       "magic": true
+    }
+  },
+  {
+    "id": "retardement",
+    "type": "qualities",
+    "label": "Retardement",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "munitions-skavens",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8539c5aa0e94ecd3"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.284 ; Atout de la Bombe infernale, LRCC 21 l.257"
     }
   },
   {

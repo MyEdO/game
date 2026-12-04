@@ -11,7 +11,7 @@ import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from '.
 import { pieces, prose, type PieceDArmure, type Terme } from './fiche';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */
-export type CleDuCodex = 'creatures' | 'careers' | 'races' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings' | 'qualities';
+export type CleDuCodex = 'creatures' | 'careers' | 'especes' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings' | 'qualities';
 
 /** Les entrées du Compendium de chaque catégorie, par id, lues une fois. */
 const INDEX = new Map<string, Map<string, CodexItem>>();

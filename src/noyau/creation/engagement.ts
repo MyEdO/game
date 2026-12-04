@@ -15,7 +15,18 @@ import type { RosterEntry } from '../persistance/roster';
 import type { IdDeCompagnie, IdDeHerosPlace, IdDePlanDeCarriere, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
-import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree, type OptionsDeRecrutement } from '../partyFlow';
+import {
+  designationDeCompetence,
+  refusDEntree,
+  refusDeComposerLeHeros,
+  refusDeRecruter,
+  refusDeTransfererLeReserviste,
+  type EtatDeLEntree,
+  type OptionsDeRecrutement,
+} from '../partyFlow';
+import { herosDeLaReserve, refusAutreLieu } from '../compagnies';
+import { gagesHebdo } from '../../engine/gages';
+import { nomDe } from '../../engine/nom';
 import { buildHero, draftLevel, draftWealth, refusDuBrouillon, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
@@ -198,6 +209,38 @@ export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEn
       refus: refusDeRecruter(s, engage),
     };
   });
+}
+
+/** Un candidat tel que le groupe l'engage à gages : son nom, son espèce, sa carrière en cours, ses gages de la semaine
+ *  (`gagesHebdo`), l'intention qui le fait passer à gages à la compagnie du groupe (`changerDeCompagnie`) et le refus de
+ *  ce passage (`refusDeTransfererLeReserviste`), `null` s'il s'engage. MyEdO/game#5236 */
+export interface CandidatOffert {
+  id: IdDeHerosPlace;
+  nom: string;
+  espece: string | null;
+  carriere: string | null;
+  gages: Money;
+  engagement: Extract<Intention, { type: 'changerDeCompagnie' }>;
+  refus: string | null;
+}
+
+/** Chaque membre de la réserve d'une autre compagnie que celle du groupe de `s`, au même lieu qu'elle (`refusAutreLieu`),
+ *  dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages. MyEdO/game#5236 */
+export function candidatsOfferts(s: Parameters<typeof refusDeTransfererLeReserviste>[0]): CandidatOffert[] {
+  const cat = catalogueDu(s);
+  const options: OptionsDeRecrutement = { aGages: true };
+  return s.compagnies
+    .filter((c) => c.id !== s.compagnieDuGroupe && refusAutreLieu(s, c.id, s.compagnieDuGroupe) === null)
+    .flatMap(herosDeLaReserve)
+    .map((h) => ({
+      id: h.id,
+      nom: nomDe(h),
+      espece: entreeDe('species', h.species, cat)?.label ?? null,
+      carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
+      gages: gagesHebdo(h, cat),
+      engagement: { type: 'changerDeCompagnie', args: [h.id, s.compagnieDuGroupe, options] },
+      refus: refusDeTransfererLeReserviste(s, h.id, s.compagnieDuGroupe, options),
+    }));
 }
 
 /** Le refus d'un héros nouveau : le refus de son entrée dans la compagnie du groupe pour le siège qui décide

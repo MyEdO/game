@@ -68,6 +68,12 @@ const ADVERSAIRES_SEULS = [
   'cacophonie-scabreuse', // PDTC 27 l.85
 ];
 
+/** ZdE dont la source réserve le ciblage au lanceur ET à ses alliés. */
+const SOI_ET_ALLIES = [
+  'les-lunes-du-chasseur', // VDM 11 l.351
+  'fantasmagorie', // PDTC 27 l.220
+];
+
 /** ZdE dont la source ne réserve RIEN (`LDB 47 l.28` : tout le monde dans la zone). */
 const SANS_FILTRE = [
   'festin-des-damnes', // ADE II 02 l.808 « créatures de votre choix » — choix du lanceur, hors vocabulaire
@@ -90,8 +96,8 @@ describe("`affects` — ZdE réservées aux ENNEMIS du lanceur", () => {
 });
 
 describe("`affects` — les formes que le verbatim rend PARTICULIÈRES", () => {
-  it("les-lunes-du-chasseur : « exalter vos alliés comme vous-même » (VDM 11 l.351) — le lanceur est RETENU", () => {
-    const area = areaOf('les-lunes-du-chasseur');
+  it.each(SOI_ET_ALLIES)("%s : le lanceur est RETENU avec ses alliés", (id) => {
+    const area = areaOf(id);
     expect(area.affects).toEqual({
       kind: 'any',
       of: [{ kind: 'relation', who: 'target', is: 'soi' }, { kind: 'relation', who: 'target', is: 'allie' }],
@@ -149,7 +155,7 @@ describe('narrative — ce que le champ `affects` modélise ne se journalise plu
   const sortsAvecAffects = spells.filter((s) => s.target?.kind === 'area' && s.target.affects != null);
 
   it('le corpus mesuré est bien celui des ZdE filtrées (sinon la propriété ne mesure rien)', () => {
-    expect(sortsAvecAffects.map((s) => s.id).sort()).toEqual([...ALLIES_SEULS, ...ADVERSAIRES_SEULS, 'les-lunes-du-chasseur', 'ironie-du-destin'].sort());
+    expect(sortsAvecAffects.map((s) => s.id).sort()).toEqual([...ALLIES_SEULS, ...ADVERSAIRES_SEULS, ...SOI_ET_ALLIES, 'ironie-du-destin'].sort());
   });
 
   it.each(sortsAvecAffects.map((s) => [s.id, s] as const))(

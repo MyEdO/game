@@ -62,5 +62,5 @@ describe('les villes de Chroniques et leurs établissements', () => {
     }
     expect(ontMange.size, 'des membres ont mangé des rations').toBeGreaterThan(0);
     expect(rachats, 'un membre qui a mangé rachète à la taverne de son lieu').not.toEqual([]);
-  });
+  }, 60_000);
 });

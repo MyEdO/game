@@ -109,8 +109,8 @@ describe('Codex registry', () => {
 
   it('les entrées portent un libellé et, le plus souvent, une source', () => {
     for (const c of CODEX) for (const it of c.items) expect(it.label).toBeTruthy();
-    const races = categoryByKey('races')!;
-    expect(races.items.every((i) => i.source?.book)).toBe(true);
+    const especes = categoryByKey('especes')!;
+    expect(especes.items.every((i) => i.source?.book)).toBe(true);
   });
 
   it('codexLookupById résout par id stable, undefined sans catégorie, sans id ou sur une catégorie inconnue', () => {
@@ -785,7 +785,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   ];
   const fixture = {
     ...livre,
-    'names.json': livre['names.json']!.map((race) => ({ ...race, eyes: { source, entries: rangees(race.id) }, hairs: { source, entries: rangees(race.id) } })),
+    'races.json': livre['races.json']!.map((race) => ({ ...race, eyes: { source, entries: rangees(race.id) }, hairs: { source, entries: rangees(race.id) } })),
     'eyes.json': { ...livre['eyes.json']!, tirage: { die: { n: 2, sides: 3 } } },
     'hairs.json': { ...livre['hairs.json']!, tirage: { die: { n: 2, sides: 3 } } },
   } satisfies LivreDeTest;
@@ -793,7 +793,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   it.each(['eyes', 'hairs'] as const)('%s : une entrée au dé du tableau, une section par document de race, chaque couleur à sa bande (LDB 05 l.744, l.758 ; NADJ 15 l.86-104)', (cle) => {
     const items = categoryByKey(cle, fixture, cat)!.items;
     expect(items.map((i) => [i.id, i.sub])).toEqual([[fixture[`${cle}.json`].id, '2d3']]);
-    expect(items[0].sections).toEqual(collectionDuCatalogue('names', cat).map((race) => ({
+    expect(items[0].sections).toEqual(collectionDuCatalogue('races', cat).map((race) => ({
       title: race.label, layout: 'list',
       rows: race.id === 'gnome'
         ? [{ t: 'kv', k: '2d3 2–4', v: 'Première gnome' }, { t: 'kv', k: '2d3 5–6', v: 'Seconde gnome' }]
@@ -802,12 +802,12 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   });
   it('les Détails de création nomment chaque race par son libellé, ses jets d’Âge et de Taille à son document (LDB 05 l.709-728)', () => {
     const [jets] = categoryByKey('details', fixture, cat)!.items[0].sections!;
-    expect(jets.rows.map((r) => r.t === 'kv' && r.k)).toEqual(collectionDuCatalogue('names', cat).map((race) => race.label));
+    expect(jets.rows.map((r) => r.t === 'kv' && r.k)).toEqual(collectionDuCatalogue('races', cat).map((race) => race.label));
   });
   it('la transaction d’atelier refuse un dé que les rangées d’une race ne couvrent plus', () => {
     const ecrit = enregistrerEntree('eyes', { ...fixture['eyes.json'], tirage: { die: { n: 2, sides: 4 } } }, 0, [], cat);
     expect(ecrit.ok).toBe(false);
-    expect(JSON.stringify(ecrit)).toMatch(/names\.json › [a-z-]+ › eyes/);
+    expect(JSON.stringify(ecrit)).toMatch(/races\.json › [a-z-]+ › eyes/);
   });
 });
 

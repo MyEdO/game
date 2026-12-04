@@ -663,7 +663,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     displaceSmaller(get, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
     get().orienterSelonLeChemin(active.id, approachPath);
     if (geom !== active) get().orienterSelonLeChemin(geom.id, approachPath);
-    apresDeplacement = emettreLApproche(active, geom, approachPath);
+    apresDeplacement = emettreLApproche(active, geom, approachPath, 'charge');
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet

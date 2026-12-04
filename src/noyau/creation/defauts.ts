@@ -45,7 +45,7 @@ import {
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
-import { idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
+import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { talentMaxReached } from '../../engine/careerSlots';
@@ -145,7 +145,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   // Sorts de Magie mineure inclus au Talent : les N premiers.
   const quota = pettySpellQuota(cur, cat);
   if (quota && cur.pettySpells.length !== quota) {
-    const minors = idsDeLaSousListe('spell', 'mineure', cat);
+    const minors = magieMineureOuverte(probeHero(cur, true, false, cat), cat);
     cur = { ...cur, pettySpells: minors.slice(0, quota) };
   }
   return cur;

@@ -4935,5 +4935,42 @@
         "quote": "Wrecker"
       }
     ]
+  },
+  {
+    "id": "brise-fer",
+    "type": "careers",
+    "label": "Brise-fer",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "nain"
+    ],
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "70",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brise-fer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d4319ee62c311179"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ruger-martin-mercenaire-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ca237d24fd22ce55"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 81
+    }
   }
 ]

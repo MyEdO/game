@@ -212,6 +212,48 @@ describe('le verrou s’évalue contre la vue COMPLÈTE du porteur (#1599)', () 
     expect(hasCondition(c, 'sonne', cat)).toBe(false);
   });
 
+  it('lève un verrou sur une immunité déclarée dans le catalogue du porteur', () => {
+    const id = 'immunite-du-verrou';
+    const immunite = entreeDe('traits', 'immunite', cat)!;
+    expect(entreeDe('traits', id, cat)).toBeUndefined();
+    const catalogueAvecImmunite = catalogueDeTest({
+      ...documents,
+      'traits.json': [...(documents['traits.json'] ?? []), { ...immunite, id }],
+    });
+
+    const jouer = (catalogue: typeof cat) => {
+      const c = mk();
+      c.traits = [{ id, arg: 'poison' }];
+      ajouter(c, 'sonne', 1, { lockedUntil: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } }, catalogue);
+      removeCondition(c, 'sonne', 1, [], catalogue);
+      return hasCondition(c, 'sonne', catalogue);
+    };
+    expect([jouer(catalogueAvecImmunite), jouer(cat), jouer(catalogueAvecImmunite)]).toEqual([false, true, false]);
+  });
+
+  it('pose la cicatrice du catalogue après le retrait du dernier État associé', () => {
+    const id = 'cicatrice-du-temoin';
+    const fiche = entreeDe('traumas', 'cicatrice-spectaculaire', cat)!;
+    expect(entreeDe('traumas', id, cat)).toBeUndefined();
+    const catalogueAvecCicatrice = (label: string) => catalogueDeTest({
+      ...documents,
+      'traumas.json': [...(documents['traumas.json'] ?? []), { ...fiche, id, label }],
+    });
+    const jouer = (catalogue: typeof cat) => {
+      const c = mk();
+      c.criticalWounds = 1;
+      c.traumas = [{ uid: 'trauma-1', label: 'Blessure', location: 'corps', onHealGrant: { whenClear: ['sonne'], scar: id } }];
+      ajouter(c, 'sonne', 1, undefined, catalogue);
+      removeCondition(c, 'sonne', 1, [], catalogue);
+      expect(c.criticalWounds).toBe(0);
+      expect(c.traumas?.map((t) => t.traumaId)).toEqual([id]);
+      return c.traumas?.[0]?.label;
+    };
+    const a = catalogueAvecCicatrice('Cicatrice claire');
+    const b = catalogueAvecCicatrice('Cicatrice sombre');
+    expect([jouer(a), jouer(b), jouer(a)]).toEqual(['Cicatrice claire', 'Cicatrice sombre', 'Cicatrice claire']);
+  });
+
   it('verrou sur les PB du porteur (`woundsCurrent`) : lu, jamais rabattu à 0', () => {
     const c = mk();
     c.wounds.current = 2;

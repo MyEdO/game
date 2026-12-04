@@ -24,7 +24,6 @@ import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi } from './opacite';
 import { oeilDeLaCase } from './iso';
-import { findPropById, findStructureById } from '../../data';
 import { decorsEnCase } from './decorIndex';
 import { ancreDeLaScene, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
 import { pointDeCase, type Pt } from './path';
@@ -33,6 +32,7 @@ import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins 
 import { chebyshev } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 const worst = couvertLePlusProtecteur;
 
@@ -42,8 +42,8 @@ const PIEDS_VISES_M = 0.05;
 /** Couvert d'un terrain partiel. */
 const TERRAIN_COVER: Record<string, CoverClass> = { bois: 'imparfaite' };
 /** LDB 14 l.72/81/86. */
-function decorCover(ref: string | undefined): CoverClass | undefined {
-  const prop = findPropById(ref);
+function decorCover(ref: string | undefined, cat: Catalogue): CoverClass | undefined {
+  const prop = entreeDe('props', ref, cat);
   return prop?.opaque ? undefined : prop?.cover;
 }
 
@@ -80,11 +80,12 @@ export function smokeZone(from: Pt, center: Pt, radius: number): Pt[] {
 }
 
 /** La colonne contient-elle une masse opaque ? */
-export function tileBlocksSight(scene: Scene, x: number, y: number): boolean {
+export function tileBlocksSight(scene: Scene, x: number, y: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!caseDansGrille(scene.dimensions, x, y)) {
-    return terrainOpaque(terrainHorsGrille()) || decorsEnCase(scene, x, y).some((d) => !!findPropById(d.decor?.id)?.opaque);
+    return terrainOpaque(terrainHorsGrille(cat), cat)
+      || decorsEnCase(scene, x, y, cat).some((decor) => !!entreeDe('props', decor.decor?.id, cat)?.opaque);
   }
-  return !!grilleDesMasses(scene).g[y * scene.dimensions.w + x];
+  return !!grilleDesMasses(scene, cat).g[y * scene.dimensions.w + x];
 }
 
 /**
@@ -124,19 +125,19 @@ function aretesAbritantes(from: Pt, to: Pt): { x: number; y: number; side: 'N' |
  * CORPS : les arêtes abritantes de chaque paire de cases en regard (`pairesEnRegard`), le plus protecteur
  * l'emporte, comme entre les deux arêtes d'une diagonale ; arbitrage #4105 du 2026-11-13.
  */
-export function couvertDArete(scene: Scene, de: Corps, vers: Corps, croisee: (mur: CoverClass) => CoverClass): CoverClass {
-  return couvertDesAretes(scene, de, vers, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : mur));
+export function couvertDArete(scene: Scene, de: Corps, vers: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+  return couvertDesAretes(scene, de, vers, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : mur), cat);
 }
 
 /** Le plus protecteur des couverts `valeur` des arêtes debout qui abritent `vers` de `de` (`aretesAbritantes` de chaque
  *  paire en regard, même étage) ; `mur` est le couvert de la Structure de l'arête. */
-function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: WallSeg, mur: CoverClass) => CoverClass): CoverClass {
+function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: WallSeg, mur: CoverClass) => CoverClass, cat: Catalogue): CoverClass {
   const z = vers.pos.z ?? 0;
   if ((de.pos.z ?? 0) !== z) return 'none';
   let cover: CoverClass = 'none';
-  for (const [a, b] of pairesEnRegard(de, vers)) for (const e of aretesAbritantes(a, b)) for (const seg of aretesA(scene, e.x, e.y, e.side, z)) {
+  for (const [a, b] of pairesEnRegard(de, vers, cat)) for (const e of aretesAbritantes(a, b)) for (const seg of aretesA(scene, e.x, e.y, e.side, z)) {
     if (seg.structure && structureIsDown(scene, seg)) continue;
-    const pen = seg.structure ? findStructureById(seg.structure)?.couvertPenalty : undefined;
+    const pen = entreeDe('structures', seg.structure, cat)?.couvertPenalty;
     cover = worst(cover, valeur(seg, pen ? couvertDepuisDifficulte(pen) : 'none'));
   }
   return cover;
@@ -144,14 +145,17 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
 
 /** Couvert de la cible d'un coup de corps à corps : celui des arêtes qui l'abritent (`couvertDArete`), et celui de
  *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). */
-export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass): CoverClass {
-  return worst(couvertDArete(scene, attaquant, cible, croisee), couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : 'none')));
+export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+  return worst(
+    couvertDArete(scene, attaquant, cible, croisee, cat),
+    couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : 'none'), cat),
+  );
 }
 
 /** Couvert de la cible d'un tir : celui du `trajet` (`lineOfSightCover` vers la case visée) et celui des
  *  arêtes qui l'abritent entre les deux corps (`couvertDArete`, croisée à un cran de moins). `AA 10 l.23`. */
-export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, cible: Corps): CoverClass {
-  return worst(trajet, couvertDArete(scene, tireur, cible, cranDeCouvertEnMoins));
+export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+  return worst(trajet, couvertDArete(scene, tireur, cible, cranDeCouvertEnMoins, cat));
 }
 
 /**
@@ -173,6 +177,7 @@ export function lineOfSightCover(
   to: Pt,
   occupants: Pt[],
   smoke: Pt[] = [],
+  cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
   // Z-AWARE (#805) : les murs/dead-ground sont déjà filtrés par étage (sameFloor/hauteurDe) — la fumée
@@ -188,7 +193,7 @@ export function lineOfSightCover(
   // l'assaillant au sol (z=0) PAR-DESSUS les arêtes fines (créneaux/parapet) → on ignore les murs
   // d'arête ; les masses opaques sont jugées à la hauteur de départ.
   const sameFloor = (from.z ?? 0) === (to.z ?? 0);
-  if (sameFloor && wallOnSight(scene, from, to, from.z ?? 0)) return { blocked: true, cover: 'totale' };
+  if (sameFloor && wallOnSight(scene, from, to, from.z ?? 0, undefined, cat)) return { blocked: true, cover: 'totale' };
   // Angle mort VERTICAL (dead ground) : le parapet masque la vue trop plongeante sur ce qui est COLLÉ
   // au pied du perchoir — symétrique (la cible en contrebas ne voit pas non plus le tireur en hauteur).
   // Seuil de géométrie de la grille, comme `STEP_MAX_M` (`relief.ts`, #151) : bloqué
@@ -200,12 +205,12 @@ export function lineOfSightCover(
     const horizM = chebyshev(from, to) * sceneMetresPerTile(scene);
     if (dzM > horizM) return { blocked: true, cover: 'totale' };
   }
-  const grille = grilleDesMasses(scene);
-  const planchers = grilleDesPlanchers(scene);
+  const grille = grilleDesMasses(scene, cat);
+  const planchers = grilleDesPlanchers(scene, cat);
   const obstacleDistant = (p: Pt): boolean => chebyshev(p, to) > 1;
-  const oeil = shooterH + oeilDeLaCase(scene, from);
+  const oeil = shooterH + oeilDeLaCase(scene, from, cat);
   const sol = hauteurDe(scene, to);
-  const oeilCible = sol + oeilDeLaCase(scene, to), piedsCible = sol + PIEDS_VISES_M;
+  const oeilCible = sol + oeilDeLaCase(scene, to, cat), piedsCible = sol + PIEDS_VISES_M;
   let oeilCache = false, piedsCaches = false;
   if (colonnesDuRayon(grille, from, to, (x, y, index, tIn, tOut, extremite) => {
     if (!extremite && masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y })) return true;
@@ -218,17 +223,17 @@ export function lineOfSightCover(
   const trajet = tilesBetween(from, to);
   const passeLeBord = !caseDansGrille(grille, from.x, from.y) || !caseDansGrille(grille, to.x, to.y);
   if (passeLeBord && trajet.some((t) => obstacleDistant(t) &&
-      !caseDansGrille(grille, t.x, t.y) && tileBlocksSight(scene, t.x, t.y))) {
+      !caseDansGrille(grille, t.x, t.y) && tileBlocksSight(scene, t.x, t.y, cat))) {
     return { blocked: true, cover: 'totale' };
   }
 
   let cover: CoverClass = 'none';
   for (const t of trajet) {
-    if (!obstacleDistant(t) && tileBlocksSight(scene, t.x, t.y)) return { blocked: false, cover: 'totale' };
-    const terr = tileAt(scene, t.x, t.y);
+    if (!obstacleDistant(t) && tileBlocksSight(scene, t.x, t.y, cat)) return { blocked: false, cover: 'totale' };
+    const terr = tileAt(scene, t.x, t.y, 0, cat);
     if (TERRAIN_COVER[terr]) cover = worst(cover, TERRAIN_COVER[terr]);
-    for (const decor of decorsEnCase(scene, t.x, t.y)) {
-      const dcov = decorCover(decor.decor?.id);
+    for (const decor of decorsEnCase(scene, t.x, t.y, cat)) {
+      const dcov = decorCover(decor.decor?.id, cat);
       if (dcov) cover = worst(cover, dcov);
     }
     if (occupants.some((o) => o.x === t.x && o.y === t.y)) cover = worst(cover, 'imparfaite');
@@ -240,15 +245,14 @@ export function lineOfSightCover(
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
  *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`, `hasFoeInLoS`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
-export const losClear = (scene: Scene, from: Pt, to: Pt, smoke: Pt[] = []): boolean =>
-  !lineOfSightCover(scene, from, to, [], smoke).blocked;
+export const losClear = (scene: Scene, from: Pt, to: Pt, smoke: Pt[] = [], cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !lineOfSightCover(scene, from, to, [], smoke, cat).blocked;
 
 /** Une cible posée (`pos`), telle que `pointVise` la lit. */
 export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint'>;
 
 /** La case de plancher la plus haute (`plancherPresent`, `heightAt`) de la colonne (x, y), `undefined` sans plancher. */
-function plancherLePlusHaut(scene: Scene, x: number, y: number): NonNullable<Combatant['pos']> | undefined {
-  const cat = catalogueDuProcessus();
+function plancherLePlusHaut(scene: Scene, x: number, y: number, cat: Catalogue): NonNullable<Combatant['pos']> | undefined {
   let haut: NonNullable<Combatant['pos']> | undefined;
   for (const { z } of scene.layers) {
     if (!plancherPresent(scene, x, y, z, cat)) continue;
@@ -263,24 +267,24 @@ function plancherLePlusHaut(scene: Scene, x: number, y: number): NonNullable<Com
  *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
  *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
  *  proche. Toute autre cible : sa `pos`. #4106 */
-export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear']): NonNullable<Combatant['pos']> {
+export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> {
   if (!ancreDeLaScene(cible)) return cible.pos!;
   if (isStructure(cible)) return structureAimCell(depuis, cible);
-  const pont = footprintTiles(cible.pos!, footprintN(cible))
-    .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y) ?? [])
+  const pont = footprintTiles(cible.pos!, footprintN(cible, cat))
+    .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y, cat) ?? [])
     .sort((a, b) => chebyshev(a, depuis) - chebyshev(b, depuis));
   return pont.find((c) => voit(depuis, c)) ?? pont[0] ?? cible.pos!;
 }
 
 /** La Ligne de Vue de `depuis` vers `cible` est-elle dégagée au point qu'il en vise (`pointVise`) ? */
-export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear']): boolean =>
-  voit(depuis, pointVise(scene, depuis, cible, voit));
+export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): boolean =>
+  voit(depuis, pointVise(scene, depuis, cible, voit, cat));
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).
  *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. */
-export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: Pt, smoke: Pt[] = []): boolean {
-  return foes.some((e) => e.pos && losClear(scene, e.pos, pos, smoke));
+export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: Pt, smoke: Pt[] = [], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return foes.some((e) => e.pos && losClear(scene, e.pos, pos, smoke, cat));
 }
 
 /**
@@ -290,8 +294,8 @@ export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: Pt, smoke: P
  * REJOUE l'énumération entière à deux budgets de mouvement supérieurs (Charge puis Course). Le mémo
  * rend la case déjà évaluée sans re-tracer le rayon.
  *
- * La SCÈNE et les FUMÉES sont capturées à la CRÉATION, et `occupants` est toujours vide : le mémo ne
- * peut donc pas répondre pour une autre scène, d'autres fumées ou d'autres occupants — c'est ce qui
+ * La scène, les fumées et le catalogue sont capturés à la création. Les occupants sont toujours absents.
+ * Le mémo ne vaut que pour ces entrées : c'est ce qui
  * borne sa validité, pas une convention d'appel. Sa DURÉE de vie est la décision : les positions, les
  * `scene.flags` (porte ouverte, structure abattue) et le relief n'y bougent pas. Il ne vit JAMAIS au
  * niveau du module : aucune fuite entre deux tours, aucune dépendance à l'ordre des tests.
@@ -303,12 +307,12 @@ export interface LosMemo {
   clear(from: Pt, to: Pt): boolean;
 }
 
-export function makeLosMemo(scene: Scene, smoke: Pt[] = []): LosMemo {
+export function makeLosMemo(scene: Scene, smoke: Pt[] = [], cat: Catalogue = catalogueDuProcessus()): LosMemo {
   const cache = new Map<string, { blocked: boolean; cover: CoverClass }>();
   const cover = (from: Pt, to: Pt): { blocked: boolean; cover: CoverClass } => {
     const k = `${from.x},${from.y},${from.z ?? 0}|${to.x},${to.y},${to.z ?? 0}`;
     let v = cache.get(k);
-    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], smoke); cache.set(k, v); }
+    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], smoke, cat); cache.set(k, v); }
     return v;
   };
   return { cover, clear: (from, to) => !cover(from, to).blocked };

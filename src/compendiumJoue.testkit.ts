@@ -599,7 +599,7 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
 }
 
 /** La référence de tirage d'espèce peut s'écrire quand le catalogue offre deux tables. */
-function mesurerLesRaces(): MesureDeLaCategorie {
+function mesurerLesEspeces(): MesureDeLaCategorie {
   const [imprimee] = datasetArray('talentsAleatoires');
   const ajout = enregistrerEntree('talentsAleatoires', {
     ...imprimee, id: 'table-de-talents-du-banc', label: 'Autre table de Talents du banc',
@@ -607,7 +607,7 @@ function mesurerLesRaces(): MesureDeLaCategorie {
   if (!ajout.ok) throw new Error(ajout.erreurs.join('\n'));
   ajout.poserALaBaseVivante();
   try {
-    return mesurerLaCategorie('races');
+    return mesurerLaCategorie('especes');
   } finally {
     resetData();
   }
@@ -654,7 +654,7 @@ function garderLesCategories(rang: number): void {
   });
   for (const categorie of CATEGORIES_EDITABLES.filter((_, i) => i % TRANCHES.length === rang)) {
     it(`aucun champ de ${categorie} n’est orphelin, aucun geste ne lève`, { timeout: DELAI_D_UNE_CATEGORIE }, () => {
-      const m = categorie === 'races' ? mesurerLesRaces() : mesurerLaCategorie(categorie);
+      const m = categorie === 'especes' ? mesurerLesEspeces() : mesurerLaCategorie(categorie);
       mesures.push(m);
       expect(m.perimetre.size, `périmètre de ${categorie} vide`).toBeGreaterThan(0);
       expect({ orphelins: orphelinsDe(m), pannes: m.pannes }, `entrées jouées : ${m.jouees.join(', ')}`).toEqual({ orphelins: [], pannes: [] });
