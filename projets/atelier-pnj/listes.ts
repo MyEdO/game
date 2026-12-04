@@ -61,6 +61,9 @@ export const arbreDesProfils = (): Branche => {
   return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
 
+/** Le folio d'une source du Compendium, à la suite de son livre ; rien sous un livre sans folio. */
+const folioDe = ({ page }: { page?: number }): string => (page === undefined ? '' : ` p.${page}`);
+
 /** La fiche `x` du Compendium : son nom, ses faits (le prix d'une possession en pièces), son profil, puis `corps` et
  *  son texte, et sa source. */
 function ficheDe(x: CodexItem, faits: [string, string][], corps = ''): string {
@@ -68,7 +71,7 @@ function ficheDe(x: CodexItem, faits: [string, string][], corps = ''): string {
   const traits = x.statblock?.traits.flatMap((r) => (r.t === 'ref' ? [r.show] : [])) ?? [];
   return `<div class="fiche-du-codex">${nom({ texte: esc(x.label), taille: 'petit' })}${
     faits.map(([libelle, valeur]) => ligne({ libelle: esc(libelle), valeur })).join('')}${profil}${traits.length ? ligne({ libelle: 'Traits', valeur: esc(traits.join(', ')) }) : ''}${corps}${
-    x.desc ? `<div class="texte">${prose(x.desc)}</div>` : ''}${x.source ? sousTitre({ texte: esc(`${x.source.book} p.${x.source.page}`) }) : ''}</div>`;
+    x.desc ? `<div class="texte">${prose(x.desc)}</div>` : ''}${x.source ? sousTitre({ texte: esc(`${x.source.book}${folioDe(x.source)}`) }) : ''}</div>`;
 }
 
 /** Les rangées d'une section du Compendium, rangées sous leurs sous-titres : « Compétences : a, b ». */
@@ -127,7 +130,7 @@ export function ficheDeLAide(a: Aide): string {
 /** Le terme du Compendium que désigne le renvoi `r` : sa nature (son sous-titre), son texte, sa source. MyEdO/game#5817 */
 export function termeDuCodex(r: { categorie: string; id: string }): Terme | undefined {
   const x = entreeDuCodex(r.categorie, r.id);
-  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${livre(x.source.book)} p.${x.source.page}` } : {}) };
+  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${livre(x.source.book)}${folioDe(x.source)}` } : {}) };
 }
 
 /** Les pièces d'armure parmi les possessions `possessions` équipées de la fiche : chacune ses PA, son Emplacement et ses

@@ -46,7 +46,8 @@
     "icon": "etat/assourdi",
     "severity": 30,
     "aiThreat": 2,
-    "marqueCouleur": "#9aa4b0"
+    "marqueCouleur": "#9aa4b0",
+    "marqueVisuel": "bourdonnement"
   },
   {
     "id": "a-terre",
@@ -87,6 +88,7 @@
     "icon": "etat/a-terre",
     "severity": 75,
     "aiThreat": 3,
+    "couche": true,
     "marqueCouleur": "#b08a5a"
   },
   {
@@ -135,7 +137,8 @@
     "icon": "etat/aveugle",
     "severity": 65,
     "aiThreat": 4,
-    "marqueCouleur": "#8a8aa8"
+    "marqueCouleur": "#8a8aa8",
+    "marqueVisuel": "voile"
   },
   {
     "id": "brise",
@@ -284,7 +287,8 @@
     ],
     "icon": "etat/brise",
     "severity": 70,
-    "marqueCouleur": "#c060c0"
+    "marqueCouleur": "#c060c0",
+    "marqueVisuel": "effroi"
   },
   {
     "id": "empetre",
@@ -315,7 +319,8 @@
     "icon": "etat/empetre",
     "severity": 60,
     "aiThreat": 5,
-    "marqueCouleur": "#7aa050"
+    "marqueCouleur": "#7aa050",
+    "marqueVisuel": "liens"
   },
   {
     "id": "empoisonne",
@@ -408,7 +413,7 @@
     "severity": 55,
     "aiThreat": 4,
     "marqueCouleur": "#5fc05a",
-    "marqueVisuel": "lueur"
+    "marqueVisuel": "bulles"
   },
   {
     "id": "en-flammes",
@@ -497,7 +502,8 @@
     "perStack": true,
     "icon": "etat/extenue",
     "severity": 20,
-    "marqueCouleur": "#8a8aa0"
+    "marqueCouleur": "#8a8aa0",
+    "marqueVisuel": "souffle-court"
   },
   {
     "id": "hemorragique",
@@ -557,7 +563,7 @@
     "severity": 52,
     "aiThreat": 4,
     "marqueCouleur": "#d02828",
-    "marqueVisuel": "lueur"
+    "marqueVisuel": "saignement"
   },
   {
     "id": "inconscient",
@@ -592,7 +598,9 @@
     "icon": "etat/inconscient",
     "severity": 100,
     "aiThreat": 8,
-    "marqueCouleur": "#6a6a90"
+    "couche": true,
+    "marqueCouleur": "#6a6a90",
+    "marqueVisuel": "sommeil"
   },
   {
     "id": "sonne",
@@ -663,7 +671,7 @@
     "severity": 80,
     "aiThreat": 6,
     "marqueCouleur": "#e0d060",
-    "marqueVisuel": "flammeche",
+    "marqueVisuel": "etoiles",
     "aLaSortie": [
       {
         "op": "condition",
@@ -722,7 +730,8 @@
     "icon": "etat/surpris",
     "severity": 40,
     "aiThreat": 4,
-    "marqueCouleur": "#f0e8a0"
+    "marqueCouleur": "#e8b830",
+    "marqueVisuel": "sursaut"
   },
   {
     "id": "en-flammes-navire",

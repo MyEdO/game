@@ -19,6 +19,7 @@ import {
 import { isOutOfAction } from '../../../src/noyau';
 import { ecrireLeDocument } from '../mesPnj';
 import { cat, GRAINE, gardes, page, presser, recharger } from './page.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -68,6 +69,8 @@ describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée 
 });
 
 describe('la rencontre composée et lancée depuis la page', () => {
+  poserLEcranDeJsdom();
+
   beforeEach(() => localStorage.clear());
 
   /** La page dont Mes PNJ gardent `pnj`, dans cet ordre, son dialogue ouvert. */

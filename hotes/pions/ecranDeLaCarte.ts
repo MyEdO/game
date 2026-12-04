@@ -2,10 +2,10 @@
  * L'ÉCRAN DE LA CARTE DU MONDE DES PIONS (MyEdO/game#5858) : la carte du monde plein écran, son sol (`dessinerLeSol`)
  * dessiné une fois, ses lieux (`dessinerLaCarte`), ses compagnies en pions et leurs trajets (`dessinerLesCompagnies`)
  * redessinés à chaque cran, les noms au corps que le plan leur donne pour sa boîte (`Plan.ecran`), quelle que soit la
- * taille de l'écran ; par-dessus, la scène d'un lieu du kit
- * (`ecran({ classe: 'lieu' })`) : le cartouche de l'écran, les ronds des panneaux du projet, le panneau de ce qu'on a
- * choisi (une compagnie, un lieu, ou un panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin
- * (l'appel du projet) et le socle, chaque compagnie en carte.
+ * taille de l'écran, et par-dessus les pions ; par-dessus, la scène d'un lieu du kit (`ecran({ classe: 'lieu' })`) : le
+ * cartouche de l'écran, les ronds des panneaux du projet, le panneau du choix du joueur (une compagnie, un lieu, ou un
+ * panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin (l'appel du projet) et le socle,
+ * chaque compagnie en carte.
  *
  * On la glisse au pointeur, on la rapproche à la molette, au double clic, au clavier (flèches, + et −, Échap) et aux
  * ronds du zoom, chaque changement de cran glissé d'une fenêtre à l'autre ; un clic sur un pion, une carte du socle ou
@@ -196,7 +196,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     return Math.min(1, b.corps / (corps * cadre.w * Math.max(W / (e.largeur * cadre.w), H / (e.hauteur * cadre.h))));
   };
 
-  const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, {
+  const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, echelle, {
     apercu: (c) => apercuDeLaCompagnie(m.monde, c), choisie: compagnieChoisie(),
     rencontres: m.rencontres,
   });
@@ -207,7 +207,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const viewBox = ancienne?.getAttribute('viewBox') ?? viewBoxDeLaVue(m.monde, vue);
     const neuf = avecLeSol ? dessinerLeSol(m.monde, m.motifs) : sol;
     echelle = echelleDuFond();
-    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), dessus: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
+    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
     if (neuf !== sol || !ancienne) { sol = neuf; fond.innerHTML = `<div class="plan-de-la-carte">${sol}${lieux}</div>`; } else ancienne.outerHTML = lieux;
     for (const c of couches()) { c.setAttribute('preserveAspectRatio', 'xMidYMid slice'); c.setAttribute('viewBox', viewBox); }
   };
@@ -430,7 +430,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
 
   /** Glisse chaque pion de son pied `avant` (au repère du cadre) à sa place. */
   const fairePasserLesPions = (avant: ReadonlyMap<string, { x: number; y: number }>) => {
-    const apres = piedsDesPions(m.monde, vue.niveau);
+    const apres = piedsDesPions(m.monde, vue.niveau, echelle);
     if (matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     for (const g of svg().querySelectorAll<SVGGElement>('.pion-de-compagnie')) {
       const a = avant.get(g.dataset.compagnie!);
@@ -446,7 +446,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
 
   const redessiner = (o: { anime?: boolean } = {}) => {
-    const avant = piedsDesPions(m.monde, vue.niveau);
+    const avant = piedsDesPions(m.monde, vue.niveau, echelle);
     m = modele();
     vue = bornerLaVue(m.monde, vue);
     const reste = (x: Choix) => !x || ('compagnie' in x ? m.monde.compagnies.some((c) => c.id === x.compagnie) : 'lieu' in x ? m.monde.lieux.some((l) => l.id === x.lieu) : m.panneaux.some((p) => p.id === x.panneau));

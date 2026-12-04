@@ -6,6 +6,7 @@
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import type { TerrainEnVue } from '../../src/hote/projection';
+import type { Boite } from '../kit/effets';
 
 /** Ce qu'un habillage sait du plateau qu'il entoure : ses dimensions en cases, le point du dessin d'une coordonnée de
  *  grille (continue, hors de la carte comprise) et la boîte du dessin. */
@@ -20,9 +21,6 @@ export interface CadreDuPlateau {
 export interface Habillage {
   autour?(cadre: CadreDuPlateau): string;
 }
-
-/** Un rectangle du dessin, en pixels. */
-export interface Boite { x: number; y: number; largeur: number; hauteur: number }
 
 /** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer et le
  *  centre au sol d'un pion de `n` cases de côté posé en (x, y). */
@@ -43,11 +41,14 @@ const HAUTEUR_D_ARETE = TH * 1.25;
 const TETE = 150 * ECHELLE_DES_FIGURINES;
 const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
 
+/** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
+export const PIED_DU_PION = [50, 130] as const;
+
 /** La position d'un pion de `n` cases de côté posé en (x, y) sur `plateau` : son centre au sol, le coin de sa boîte,
  *  son rang de profondeur et son échelle. */
 export function placeDuPion(plateau: Plateau, x: number, y: number, n: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
   const [px, py] = plateau.centre(x, y, n);
-  return { px, py, gauche: px - 50, haut: py - 130, rang: Math.round(py), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(py), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
 }
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;

@@ -162,7 +162,7 @@ func _vitrine(atelier: Node, pont: PontFige, cles: Array, lu: Dictionary) -> voi
 			_connu({quoi = Noyau.Effet.SON, son = zone.zone.boucle})
 	for marque in vitrine.marques:
 		cles_des_boutons.append("marque/%s" % marque.id)
-		_verifier(marque.marque.visuel == null or ResourceLoader.exists(Effets.chemin_de_l_effet(Effets.FAMILLE_DES_FLAMMES, marque.marque.visuel)), "visuel de marque inconnu de Godot : %s" % marque.marque.visuel)
+		_verifier(marque.marque.visuel == null or ResourceLoader.exists(Effets.chemin_de_l_effet(marque.marque.famille, marque.marque.visuel)), "visuel de marque inconnu de Godot : %s/%s" % [marque.marque.famille, marque.marque.visuel])
 		if marque.marque.son != null:
 			_connu({quoi = Noyau.Effet.SON, son = marque.marque.son})
 	for meteo in vitrine.meteos:
@@ -192,7 +192,7 @@ func _vitrine(atelier: Node, pont: PontFige, cles: Array, lu: Dictionary) -> voi
 	await create_timer(Effets.ELAN_S + 0.1).timeout
 	_verifier(noeud_des_effets.get_children().any(func(n: Node) -> bool: return n is Label3D), "le flottant critique de la vitrine ne monte pas")
 	await _ecouter(atelier, vitrine.musiques)
-	await _durer_et_marquer(atelier)
+	await _durer_et_marquer(atelier, vitrine.marques)
 	await _faire_tomber(atelier, vitrine.meteos)
 	var foyers := atelier.get_node("Cible").get_children().filter(func(n: Node) -> bool: return n is Foyer)
 	_verifier(foyers.size() == 1 and foyers[0].get_node_or_null("feu") != null and foyers[0].get_node_or_null("son-crepitement") != null, "la flamme de la vitrine : un seul foyer, son feu et son crépitement attendus sur la cible, posés %s" % [foyers.map(func(f: Node) -> Array: return f.get_children().map(func(n: Node) -> String: return n.name))])
@@ -230,8 +230,9 @@ func _vitrine(atelier: Node, pont: PontFige, cles: Array, lu: Dictionary) -> voi
 
 
 ## La zone qui dure du feu posée autour de la cible, une par case, puis retirée ; les marques En flammes et Sonné sur
-## la cible, puis la seule Sonné quand En flammes se relâche.
-func _durer_et_marquer(atelier: Node) -> void:
+## la cible, chacune avec la scène du visuel que lui donne `marques_de_la_vitrine`, puis la seule Sonné quand En flammes
+## se relâche.
+func _durer_et_marquer(atelier: Node, marques_de_la_vitrine: Array) -> void:
 	var zones := atelier.get_node("ZonesQuiDurent") as ZonesQuiDurent
 	var feu := _controle(atelier, "zone-qui-dure/sort-de-feu") as Button
 	feu.button_pressed = true
@@ -245,6 +246,8 @@ func _durer_et_marquer(atelier: Node) -> void:
 	(_controle(atelier, "marque/sonne") as Button).button_pressed = true
 	var textes := func() -> Array: return marques.get_children().filter(func(n: Node) -> bool: return n is Label3D and not n.is_queued_for_deletion()).map(func(t: Label3D) -> String: return t.text)
 	_verifier(textes.call() == ["En flammes", "Sonné"], "les marques de la vitrine : %s" % [textes.call()])
+	var visuels := marques_de_la_vitrine.filter(func(m: Dictionary) -> bool: return m.id in ["en-flammes", "sonne"] and m.marque.visuel != null).map(func(m: Dictionary) -> String: return m.marque.visuel)
+	_verifier(visuels.all(func(v: String) -> bool: return marques.get_node_or_null(v) != null), "les visuels des marques de la vitrine : %s attendus, posés %s" % [visuels, marques.get_children().map(func(n: Node) -> String: return n.name)])
 	en_flammes.button_pressed = false
 	_verifier(textes.call() == ["Sonné"], "la marque relâchée reste posée : %s" % [textes.call()])
 	(_controle(atelier, "marque/sonne") as Button).button_pressed = false

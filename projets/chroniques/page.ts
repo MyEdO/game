@@ -13,7 +13,7 @@ import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, refLabel, texteDeLEtat, type EntreeDuJournal } from '../../src/noyau';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, type EntreeDuJournal } from '../../src/noyau';
 import { jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
@@ -115,7 +115,7 @@ export function demarrer(page: HTMLElement): void {
     ouvrirLeRejeu(combat, {
       issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {}, habillage: {},
       icones: { combat: icone('action/attaquer'), journal: icone('navigation/compendium') },
-      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+      gloser: () => {},
     });
   });
 }

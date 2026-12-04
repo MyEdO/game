@@ -101,7 +101,6 @@ import {
   personnageDuProfil,
   possessionsDuCatalogue,
   profilsDuBestiaire,
-  refLabel,
   refusDesAides,
   sansLaCompetence,
   sansLOption,
@@ -908,7 +907,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       issue, suite: e.bilan, habillage: {},
       fin: () => { vue.hidden = false; dialogues.hidden = false; montrer(); },
       icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+      gloser: () => {},
     });
   }
 
