@@ -194,22 +194,24 @@ describe('stageExposureDifficulty (EDOC 8 l.90) — difficulté du Test selon é
 });
 
 describe('forageYield (LDB 09 l.562-564)', () => {
+  const reussi = (sl: number) => ({ success: true, sl });
   it('Recherche de nourriture : 1 + DR personnes nourries', () => {
-    expect(forageYield(0, 'recherche')).toBe(1);
-    expect(forageYield(2, 'recherche')).toBe(3);
+    expect(forageYield(reussi(0), 'recherche')).toBe(1);
+    expect(forageYield(reussi(2), 'recherche')).toBe(3);
   });
   it('Chasse / pêche : 2 + 2×DR', () => {
-    expect(forageYield(0, 'chasse')).toBe(2);
-    expect(forageYield(2, 'chasse')).toBe(6);
+    expect(forageYield(reussi(0), 'chasse')).toBe(2);
+    expect(forageYield(reussi(2), 'chasse')).toBe(6);
   });
   it('Piégeage : même rendement que la chasse', () => {
-    expect(forageYield(3, 'piegeage')).toBe(forageYield(3, 'chasse'));
+    expect(forageYield(reussi(3), 'piegeage')).toBe(forageYield(reussi(3), 'chasse'));
   });
-  it('échec (DR < 0) : 0 ration', () => {
-    expect(forageYield(-1, 'recherche')).toBe(0);
-    expect(forageYield(-2, 'chasse')).toBe(0);
+  it('un succès à DR négatif nourrit un Personnage ; un échec, personne', () => {
+    expect(forageYield(reussi(-1), 'recherche')).toBe(1);
+    expect(forageYield(reussi(-2), 'chasse')).toBe(2);
+    expect(forageYield({ success: false, sl: -1 }, 'recherche')).toBe(0);
   });
   it('défaut = recherche', () => {
-    expect(forageYield(1)).toBe(forageYield(1, 'recherche'));
+    expect(forageYield(reussi(1))).toBe(forageYield(reussi(1), 'recherche'));
   });
 });

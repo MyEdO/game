@@ -25,6 +25,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
+import { refusDuProfil } from './profilsDeCompagnie';
 import { avecLaPosition } from './compagnies';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -107,6 +108,10 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
       const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${refusDesCompagnies}`);
+      for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
+        const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
+        if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${refus}`);
+      }
       const { reglageDuTour } = get();
       const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null }, (id) => scenes.find((s) => s.id === id));
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${refusDuReglage}`);

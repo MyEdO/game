@@ -61,7 +61,7 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDa
 import { rollTest, testDetail, type TestResult } from '../engine/tests';
 import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
-import type { Applique } from '../engine/faits';
+import { entreeDeFait, type Applique } from '../engine/faits';
 import { canAfford, formatMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
@@ -743,7 +743,7 @@ function runTravelDays(get: Get, set: Set): void {
       const overBudget = totalFoot > base + 1e-9 && !prior.marched;
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
-        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue).map((l) => ligneDeTexte(l)); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
+        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue).map((f) => entreeDeFait(h, f)); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
         if (overBudget) marchHeroes.push(h.id);
       }
       if (overBudget && marchHeroes.length) markMarchedToday(get, set, today0);
