@@ -141,7 +141,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
 
 
 /** Le jeu de deux héros sous lequel s'ouvre un scénario du catalogue commun. */
-const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
 const CATALOGUE = catalogueDeLaPartie([]);
 
 /** La partie de « La salle et le réduit » à la `graine`, en `cadence`, telle que la tient un hôte sans stockage. */

@@ -25,7 +25,7 @@ describe('le contenu du projet', () => {
     expect(banc.getState().contenuDuProjet).toBeNull();
     banc.getState().poserLeContenuDuProjet(DONNEES);
     expect(banc.getState().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
-    const jeu = { id: 'jeu-a-contenu-de-projet', tailleDuGroupe: 4, formatDuContenu: FORMAT, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+    const jeu = { id: 'jeu-a-contenu-de-projet', tailleDuGroupe: 4, formatDuContenu: FORMAT, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
     const save = snapshotSave(banc.getState(), '2026-11-29T00:00:00Z');
     expect('formatDuContenu' in save.data, 'le format se déclare à l’ouverture, jamais par la save').toBe(false);
     const { partie } = rouvrirParLeJeu(jeu, save, ENTREES);

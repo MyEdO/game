@@ -6168,6 +6168,8 @@ export const fr = {
   'malepierre.interlude': 'Interlude',
   'malepierre.solde': 'Solde de la bataille',
   'malepierre.bandeAdverse': 'Bande adverse',
+  'malepierre.candidats': 'Hommes de main à louer',
+  'malepierre.refus.bataille': 'La bande doit aligner {n} membres vivants pour livrer bataille.',
   'plan.nom': 'Le plan conseillé',
   'plan.suivre': 'Suivre le plan',
   'plan.objets': '{n} objet{s} · {prix}',

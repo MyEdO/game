@@ -32,6 +32,7 @@ export const contenu: ContenuDUnJeu = {
   id: 'chroniques',
   formatDuContenu: null,
   successionDuPatron: null,
+  offreLesPretires: true,
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,

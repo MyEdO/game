@@ -570,6 +570,9 @@ export interface EtatDeJeu {
   /** Le jeu tient-il une réserve, déclaration que l'hôte pose à chaque ouverture de la partie (`ouvrirAuGroupe`) :
    *  sans réserve, une recrue au groupe plein est refusée et nul héros ne passe dans la réserve de la compagnie du groupe. MyEdO/game#5474 */
   tientUneReserve: boolean;
+  /** Le jeu offre-t-il les pré-tirés de la donnée au groupe à composer, déclaration que l'hôte pose à chaque ouverture
+   *  de la partie (`ouvrirAuGroupe`). MyEdO/game#5742 */
+  offreLesPretires: boolean;
   /** La richesse de départ d'une compagnie, déclaration que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) : le premier membre recruté dans une compagnie la reçoit, une fois par compagnie
    *  (`Compagnie.richesseVersee`) ; `null` : aucune. MyEdO/game#5202 */
@@ -1030,6 +1033,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
     tientUneReserve: false,
+    offreLesPretires: false,
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
     reglageDuTour: null,

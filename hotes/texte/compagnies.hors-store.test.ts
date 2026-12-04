@@ -36,7 +36,7 @@ function partie() {
   };
   const etat = () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
+    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
     try {
       return r.partie.etat();
     } finally {

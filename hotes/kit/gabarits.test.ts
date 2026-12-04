@@ -5,6 +5,7 @@ import type { Bouton, Choix, Element, Entite, Jeu } from '../../src/hote/element
 import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { GABARITS, monterLeGabarit } from './gabarits';
+import { plaque } from './kit';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -50,7 +51,7 @@ const ZONES = {
   'salon.sieges': [],
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
-const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], geste?: Bouton) => {
+const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], geste?: string) => {
   document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, geste);
   return document.body;
 };
@@ -149,21 +150,18 @@ describe('le gabarit de la gestion', () => {
     expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
   });
 
-  it('sans geste passé, aucune action de coin ; le geste passé s’y pose, son clic joue son jeu', () => {
+  it('sans geste passé, aucune action de coin ; la plaque passée s’y pose telle que le projet l’a dessinée', () => {
     expect(poser(ZONES).querySelector('[data-primitive="actionDeCoin"]')).toBeNull();
-    const avancer = bouton('avancer', 'Fonder la bande', { type: 'fonder', args: [] });
-    const coin = poser(ZONES, avancer).querySelector('[data-primitive="actionDeCoin"]')!;
+    const coin = poser(ZONES, plaque('Fonder la bande', 'data-geste="fonder"', { armee: true, taille: 'appel' })).querySelector('[data-primitive="actionDeCoin"]')!;
     expect(coin.getAttribute('data-rect')).toBe(CADRES['action-de-coin'].join(' '));
-    expect([...coin.querySelectorAll('[data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['avancer']);
-    expect(jeuDuClic(coin.querySelector('[data-id="avancer"] span'))).toEqual({ type: 'fonder', args: [] });
+    const fonder = coin.querySelectorAll<HTMLButtonElement>('[data-primitive="plaque"]');
+    expect([...fonder].map((b) => [b.dataset.geste, b.textContent, b.disabled, b.classList.contains('armee')])).toEqual([['fonder', 'Fonder la bande', false, true]]);
   });
 
-  it('le geste refusé de l’action de coin est fermé et porte sa raison en bulle', () => {
-    const coin = poser(ZONES, bouton('avancer', 'Fonder la bande', { type: 'fonder', args: [] }, 'Le chef manque.')).querySelector('[data-primitive="actionDeCoin"]')!;
-    const avancer = coin.querySelector<HTMLButtonElement>('[data-id="avancer"]')!;
-    expect(avancer.disabled).toBe(true);
-    expect(avancer.dataset.bulle).toBe('Le chef manque.');
-    expect(jeuDuClic(avancer.querySelector('span'))).toBeNull();
+  it('la plaque fermée passée garde dans l’action de coin sa fermeture et sa raison en bulle', () => {
+    const coin = poser(ZONES, plaque('Fonder la bande', 'data-geste="fonder"', { fermee: true, titre: 'Le chef manque.' })).querySelector('[data-primitive="actionDeCoin"]')!;
+    const fonder = coin.querySelector<HTMLButtonElement>('[data-geste="fonder"]')!;
+    expect([fonder.disabled, fonder.dataset.bulle]).toEqual([true, 'Le chef manque.']);
   });
 
   it('la table des gabarits est sérialisable', () => {

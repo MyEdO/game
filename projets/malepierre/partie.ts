@@ -7,14 +7,13 @@ import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
-import { SANS_ROSTER } from '../../src/hote/roster';
 import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import {
   apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type Catalogue, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -24,7 +23,7 @@ import {
  *  composition : création, carrières et PX de la 5e, combat de la 4e. MyEdO/game#5201. CRB 005 l.13 */
 const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
-  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, tientUneReserve: true,
+  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true } },
 };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
@@ -55,10 +54,21 @@ export function reprendre(stockage: Stockage | null): PartieDeLHote | null {
   return save && recharger(save);
 }
 
-/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne ni roster. */
+/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne ; le projet n'a pas
+ *  de roster. */
 export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcran {
   const etat = o.partie.etat();
-  return zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, SANS_ROSTER, []);
+  return zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
+}
+
+/** Le nombre de membres vivants que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
+export const MEMBRES_POUR_LIVRER = 5;
+
+/** Le refus de livrer bataille de la partie `etat` : sa bande, la compagnie du groupe, aligne moins de
+ *  `MEMBRES_POUR_LIVRER` membres vivants ; `null` si elle se livre. */
+export function refusDeLivrer(etat: Partie): string | null {
+  const vivants = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => !h.dead).length;
+  return vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null;
 }
 
 /** L'interlude d'une semaine qui suit la bataille (MyEdO/game#5673). */
@@ -93,17 +103,39 @@ export function brouillonMene(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   return mene;
 }
 
+/** Lie au chef de la compagnie `compagnie` de `o`, celle du groupe par défaut, son premier membre vivant sans patron,
+ *  chacun de ses autres membres vivants sans patron (`affecterAuPatron`). Rend les lignes que le journal écrit.
+ *  MyEdO/game#5201 § 1 */
+export function lierAuChef(o: PartieDeLHote, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
+  const [chef, ...suivants] = effectifDeLaCompagnie(o.partie.etat(), compagnie).filter((h) => h.patron === undefined && !h.dead);
+  return chef ? suivants.flatMap((h) => jouerLeJeu(o, intentionDAffectationAuPatron(h.id, chef.id), null).journal) : [];
+}
+
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier
- *  en chef, chaque suivant à gages lié à son chef, le membre vivant sans patron (`affecterAuPatron`). Rend les lignes
- *  que le journal écrit. */
+ *  en chef, chaque suivant à gages lié à son chef (`lierAuChef`). Rend les lignes que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
-  const avant = effectifDeLaCompagnie(o.partie.etat(), compagnie);
-  const chef = avant.find((h) => h.patron === undefined && !h.dead);
-  const connus = new Set(avant.map((h) => h.id));
+  const chef = effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead);
   const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: chef ? { aGages: true } : {} }), null).journal;
-  if (!chef) return recrue;
-  const id = effectifDeLaCompagnie(o.partie.etat(), compagnie).find((h) => !connus.has(h.id))!.id;
-  return [...recrue, ...jouerLeJeu(o, intentionDAffectationAuPatron(id, chef.id), null).journal];
+  return [...recrue, ...lierAuChef(o, compagnie)];
+}
+
+/** Lève une compagnie neuve de `o`, nommée par la clé `cle`, son journal versé à `journal` ; rend son id. */
+function leverUneCompagnie(o: PartieDeLHote, cle: 'malepierre.candidats' | 'malepierre.bandeAdverse', journal: Ligne[]): AdversaireDuCombat['compagnie'] {
+  const connues = new Set(o.partie.etat().compagnies.map((c) => c.id));
+  journal.push(...jouerLeJeu(o, intentionDeCreationDeCompagnie(t(cle)), null).journal);
+  return o.partie.etat().compagnies.find((c) => !connues.has(c.id))!.id;
+}
+
+/** Lève `n` candidats hommes de main dans une compagnie neuve de `o`, au lieu du groupe, chacun créé par le brouillon
+ *  suivant de la partie mené (`brouillonMene`), ni à gages ni lié : la bande les engage (`candidatsOfferts`). Rend les
+ *  lignes que le journal écrit. MyEdO/game#5201 § 7 */
+export function leverLesCandidats(o: PartieDeLHote, n: number): Ligne[] {
+  const journal: Ligne[] = [];
+  const compagnie = leverUneCompagnie(o, 'malepierre.candidats', journal);
+  for (let i = 0; i < n; i++) {
+    journal.push(...jouerLeJeu(o, intentionDEngagement(brouillonMene(o.partie.tirerUnBrouillon(), o.partie.etat().catalogue), { compagnie, options: {} }), null).journal);
+  }
+  return journal;
 }
 
 /** Lève `taille` membres dans la compagnie `compagnie` de `o`, celle du groupe par défaut (`leverLeMembre`), chacun
@@ -117,9 +149,8 @@ export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.par
 /** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o` (`leverLaBande`) : la bande telle qu'une
  *  rencontre la nomme, et les lignes que le journal écrit. */
 export function leverLaBandeAdverse(o: PartieDeLHote, taille: number): { adversaire: AdversaireDuCombat; journal: Ligne[] } {
-  const connues = new Set(o.partie.etat().compagnies.map((c) => c.id));
-  const journal = [...jouerLeJeu(o, intentionDeCreationDeCompagnie(t('malepierre.bandeAdverse')), null).journal];
-  const compagnie = o.partie.etat().compagnies.find((c) => !connues.has(c.id))!.id;
+  const journal: Ligne[] = [];
+  const compagnie = leverUneCompagnie(o, 'malepierre.bandeAdverse', journal);
   journal.push(...leverLaBande(o, taille, compagnie));
   return { adversaire: { compagnie, membres: effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => h.id) }, journal };
 }

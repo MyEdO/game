@@ -84,9 +84,6 @@ export interface RosterMontre {
   avis: string | null;
 }
 
-/** Le roster d'un écran qui n'en montre aucun. */
-export const SANS_ROSTER: RosterMontre = { heros: [], avis: null };
-
 /** Le roster `r` à montrer, lu sous le catalogue `cat` de son jeu : ses entrées, et l'avis des témoins de son
  *  chargement (`avisDuRoster`), pris ; sans témoin neuf, l'avis `dit` jusque-là reste. */
 export function rosterAMontrer(r: RosterDuJeu | null, cat: Catalogue, dit: string | null): RosterMontre {

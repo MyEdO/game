@@ -47,7 +47,7 @@ import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/cata
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
  *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, le critère de
  *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession, s'il tient une réserve
- *  (`EtatDeJeu.tientUneReserve`), la richesse de départ d'une compagnie (`EtatDeJeu.richesseDeDepartDeCompagnie`),
+ *  (`EtatDeJeu.tientUneReserve`), s'il offre les pré-tirés (`EtatDeJeu.offreLesPretires`), la richesse de départ d'une compagnie (`EtatDeJeu.richesseDeDepartDeCompagnie`),
  *  `null` sans richesse, ses profils de compagnie (`EtatDeJeu.profilsDeCompagnie`), `{}` sans profil, le réglage de son
  *  tour de campagne (`EtatDeJeu.reglageDuTour`), `null` sans tour, et sa composition (`CompositionDeclaree`), dont la partie
  *  compose ses modifications et dont le livre `L` type les ids de ses profils (`IdDuJeu`) ; l'hôte, qui reçoit tout jeu,
@@ -57,6 +57,7 @@ export interface JeuOuvert<out L extends Livre = LivreVide> {
   readonly formatDuContenu: string | null;
   readonly successionDuPatron: SujetDuJet | null;
   readonly tientUneReserve: boolean;
+  readonly offreLesPretires: boolean;
   readonly richesseDeDepartDeCompagnie: Money | null;
   readonly profilsDeCompagnie: ProfilsDeCompagnie<L>;
   readonly reglageDuTour: ReglageDuTour | null;
@@ -178,12 +179,12 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
 
 /** Ouvre ce qu'ouvre `ouvrirAuGroupe`, sous le catalogue `catalogue` déjà composé. */
 function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
-  const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
+  const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
   const partie = creerPartie({
-    ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
+    ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
   }, {
     graine: entrees.graine,
     catalogue,

@@ -2,15 +2,16 @@
 import { describe, expect, it } from 'vitest';
 import { jouerAuClic } from '../../../hotes/pions/combatTenu.testkit';
 import {
-  effectifDeLaCompagnie, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu } from '../../../src/hote/elements';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { garder, leverLaBande, ouvrir, reprendre } from '../partie';
+import { garder, leverLaBande, MEMBRES_POUR_LIVRER, ouvrir, refusDeLivrer, reprendre } from '../partie';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { t } from '../../../src/i18n';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -56,6 +57,28 @@ function page(stockage: Stockage) {
     o.partie.fermer();
     return etat;
   };
+  /** Un membre créé par la création générique, ouverte par `ouvrir`, chaque page menée jusqu'à « Engager ». */
+  const creer = (ouvrir: HTMLElement | null) => {
+    const corps = () => [...racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
+    const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
+    const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
+    const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
+    const suivante = () => $('[data-zone="creation.gestes"] [data-id="suivante"]');
+    const aTrancher = () => {
+      const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
+      return ouvert ? valeurs(ouvert).find(libre) ?? null : corps().find((c) => c.dataset.element === 'bouton' && libre(c)) ?? null;
+    };
+    cliquer(ouvrir);
+    for (let page = 0; page < 12 && suivante(); page++) {
+      for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
+        const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
+        if (tirage) cliquer(tirage);
+      }
+      for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) cliquer(aTrancher());
+      cliquer(suivante());
+    }
+    cliquer($('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
+  };
   /** La bataille livrée et rejouée jusqu'à sa fin ; rend les noms des adverses posés sur le plateau. */
   const bataille = (): string[] => {
     geste('bataille');
@@ -67,7 +90,7 @@ function page(stockage: Stockage) {
     expect(combat.hidden, 'le rejeu fermé').toBe(true);
     return adverses;
   };
-  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, bataille };
+  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, creer, bataille };
 }
 
 /** Une partie de `membres` membres levés par la façade, `avant` jouée sur elle, gardée dans un stockage neuf. */
@@ -86,33 +109,14 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; un membre ouvre sa fiche', () => {
     const p = page(stockageEnMemoire());
-    const corps = () => [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
-    const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
-    const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
-    const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
-    const suivante = () => p.$('[data-zone="creation.gestes"] [data-id="suivante"]');
-    const aTrancher = () => {
-      const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
-      return ouvert ? valeurs(ouvert).find(libre) ?? null : corps().find((c) => c.dataset.element === 'bouton' && libre(c)) ?? null;
-    };
-    for (let membre = 0; membre < 5; membre++) {
-      p.cliquer(p.$('.tete [data-jeu]'));
-      for (let page = 0; page < 12 && suivante(); page++) {
-        for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
-          const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
-          if (tirage) p.cliquer(tirage);
-        }
-        for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) p.cliquer(aTrancher());
-        p.cliquer(suivante());
-      }
-      p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
-    }
+    for (let membre = 0; membre < 5; membre++) p.creer(p.$('.tete [data-jeu]'));
     const [chef, ...membres] = p.gardee().party;
     expect(membres).toHaveLength(4);
     expect([chef!.gages, chef!.patron], 'le chef, ni à gages ni lié').toEqual([undefined, undefined]);
     for (const h of membres) expect([!!h.gages, h.patron], `${h.label}, à gages et lié au chef`).toEqual([true, chef!.id]);
-    expect([...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
 
+    p.cliquer(p.$(`.vue [data-id="fiche/${chef!.id}"]`));
+    expect([...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
     p.onglet('bande');
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id)).toEqual([chef!.id, ...membres.map((h) => h.id)]);
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
@@ -121,7 +125,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('la bataille contre une bande adverse levée se rejoue et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
-    const stockage = stockageDUneBande(11, 5, (o) => {
+    const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
@@ -195,9 +199,9 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       return ecran;
     };
     const membres = () => [...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id);
-    p.onglet('bande');
-    expect(membres(), 'la partie neuve, sans bande').toEqual([]);
+    expect(p.$('.vue [data-primitive="actionDeCoin"]'), 'la partie neuve, à la fondation de la bande').toBeTruthy();
     p.geste('recharger');
+    p.onglet('bande');
     expect(membres(), 'la bande de la sauvegarde posée par la façade').toEqual(ids);
     p.onglet('partie');
     const reprise = bande();
@@ -215,11 +219,57 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 });
 
+describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/game#5742)', () => {
+  sousLaCadence('auto');
+
+  /** L'action de coin de la page et sa plaque « Livrer la bataille ». */
+  const livrer = (p: ReturnType<typeof page>) => p.$('.vue [data-primitive="actionDeCoin"] [data-geste="bataille"]') as HTMLButtonElement | null;
+
+  it('une partie neuve ouvre la fondation : la bourse au cartouche, neuf candidats et « Nouveau héros » à recruter, ni pré-tiré ni import, « Livrer la bataille » refusé en action de coin', () => {
+    const p = page(stockageEnMemoire());
+    expect(p.$('.vue [data-a="onglet"]'), 'aucun onglet de la partie').toBeNull();
+    expect(p.$('.vue')!.textContent).toContain(t('ecran.bourse'));
+    expect(p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]').length, 'les candidats').toBe(9);
+    expect(p.$('.vue [data-element="bouton"][data-id="creation"]')?.textContent).toContain(t('ecran.creation.creer'));
+    expect([p.racine.querySelectorAll('.vue [data-id^="pretire/"]').length, p.$('.vue [data-id="importer"]')], 'ni pré-tiré ni import').toEqual([0, null]);
+    const geste = livrer(p)!;
+    expect([geste.textContent, geste.disabled, geste.dataset.bulle]).toEqual([t('malepierre.geste.bataille'), true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]);
+  });
+
+  it('le chef créé puis quatre candidats engagés : la bourse payée de leurs gages, chacun lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
+    const p = page(stockageEnMemoire());
+    p.creer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    const avant = p.gardee();
+    const [chef] = avant.party;
+    const offerts = candidatsOfferts(avant).slice(0, 4);
+    for (const c of offerts) p.cliquer(p.$(`.vue [data-element="bouton"][data-id="engager/${c.id}"]`));
+    const apres = p.gardee();
+    const bande = effectifDeLaCompagnie(apres, apres.compagnieDuGroupe);
+    expect(bande.map((h) => h.id), 'la bande : le chef et ses engagés').toEqual([chef!.id, ...offerts.map((c) => c.id)]);
+    expect(bande.slice(1).map((h) => [!!h.gages, h.patron]), 'à gages et liés au chef').toEqual(offerts.map(() => [true, chef!.id]));
+    const engages = avant.compagnies.flatMap((c) => c.reserve).map((m) => m.heros).filter((h) => offerts.some((c) => c.id === h.id));
+    expect(toBrass(totalDesBourses([...avant.party, ...engages])) - toBrass(totalDesBourses(bande)), 'la première semaine payée de la bourse')
+      .toBe(offerts.reduce((n, c) => n + toBrass(c.gages), 0));
+    expect(livrer(p)?.disabled, '« Livrer la bataille » jouable').toBe(false);
+    p.bataille();
+    expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.vue [data-a="onglet"]')], 'la page quitte la fondation').toEqual([null, true]);
+  }, 60_000);
+
+  it('refusDeLivrer refuse une bande de moins de MEMBRES_POUR_LIVRER membres vivants', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER - 1);
+    expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }));
+    leverLaBande(o, 1);
+    expect(refusDeLivrer(o.partie.etat())).toBeNull();
+    o.partie.fermer();
+  });
+});
+
 describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5209)', () => {
   sousLaCadence('manuel');
 
   it('la bataille s’ouvre dans l’écran tenu, chaque geste pressé à l’écran la mène à son issue ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
-    const p = page(stockageDUneBande(11, 2));
+    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
     p.geste('recharger');
     const avant = p.gardee();
     p.geste('bataille');
@@ -238,7 +288,7 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
   }, 120_000);
 
   it('pendant la bataille tenue, Recharger pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
-    const p = page(stockageDUneBande(11, 2));
+    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
     p.geste('recharger');
     const avant = p.gardee();
     p.geste('bataille');
@@ -254,7 +304,7 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
   }, 120_000);
 
   it('Auto pressé dans la bataille tenue la finit seule ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre tenue', () => {
-    const p = page(stockageDUneBande(11, 2));
+    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
     p.geste('recharger');
     p.geste('bataille');
     const combat = p.$('.combat')!;
