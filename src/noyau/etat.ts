@@ -16,6 +16,7 @@ import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import type { ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
@@ -575,7 +576,7 @@ export interface EtatDeJeu {
   richesseDeDepartDeCompagnie: Money | null;
   /** Les profils de compagnie que le jeu déclare, par id, posés par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `{}` : aucun. MyEdO/game#5214 */
-  profilsDeCompagnie: ProfilsDeCompagnie;
+  profilsDeCompagnie: ProfilsDeCompagnie<Livre>;
   /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
   reglageDuTour: ReglageDuTour | null;

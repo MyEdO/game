@@ -38,7 +38,7 @@ const CATALOGUE = catalogueAvec({
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 const recrue: RecrueDuProfil = {
-  carriere: 'soldat' as Id<'career'>, espece: 'humains-reiklander', plan: VARIANTE as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
+  carriere: 'soldat', espece: 'humains-reiklander', plan: VARIANTE as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
 };
 const PROFIL: ProfilDeCompagnie = { effectif: 2, recrues: [recrue, recrue], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
 

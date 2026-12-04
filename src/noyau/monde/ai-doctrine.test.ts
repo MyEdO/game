@@ -261,7 +261,7 @@ describe('Doctrines — élagage d’une doctrine inconnue au chargement', () =>
   });
 
   it('une doctrine et un plan de carrière inconnus sont nommés chacun sous son catalogue', () => {
-    const porteur = mk('porteur', 'heros', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never, planDeCarriere: 'plan-hors-catalogue' as never });
+    const porteur = mk('porteur', 'heros', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never, planDeCarriere: 'plan-hors-catalogue' });
     const { retraits } = elaguerLePersiste({ porteurs: [porteur] });
     expect(retraits.entrees).toEqual({ doctrines: ['doctrine-hors-catalogue'], plansDeCarriere: ['plan-hors-catalogue'] });
     expect(nommerLesRetraits(retraits)).toBe([
