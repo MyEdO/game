@@ -16,8 +16,6 @@ import type { Bouton, Choix, Entite, Formulaire } from '../../../src/hote/elemen
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { datasetArray, datasetObject, setDataset, setEnTete } from '../../../src/data/overrides';
 import { hash32 } from '../../../src/lib/hash';
-import { tableTotale } from '../../../src/lib/tableTotale';
-import { raceKeySchema } from '../../../src/data/schemas/grammaire/valeurs';
 import { rangee } from '../../../src/data/schemas/defs/mutationTables';
 import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/traits';
 import { validateDataset } from '../../../src/data/schemas/validate';
@@ -372,8 +370,7 @@ describe('compendium', () => {
   });
 
   describe('édition des plages de création', () => {
-    const couleur = { id: 'couleur-test', label: 'Une couleur', color: tableTotale(raceKeySchema.options, () => 'Gris'), min: 2, max: 6 };
-    const deEnTete = { ancetre: '', champ: 'die', valeur: { n: 2, sides: 3 } };
+    const couleur = { id: 'couleur-test', label: 'Une couleur', min: 2, max: 20 };
     const signe = {
       id: 'signe-test', label: 'Un signe', min: 1, max: 100, desc: 'Un signe', signe: 'Signe',
       classique: 'Classique', ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
@@ -390,17 +387,9 @@ describe('compendium', () => {
 
     it.each([
       {
-        categorie: 'eyes', id: couleur.id, chemin: '', max: 6,
+        categorie: 'names', id: 'gnome', chemin: 'hairs/entries/0', max: 20,
         poser: () => {
-          setEnTete('eyes', [deEnTete]);
-          setDataset('eyes', [couleur]);
-        },
-      },
-      {
-        categorie: 'hairs', id: couleur.id, chemin: 'plageParRace/gnome', max: 6,
-        poser: () => {
-          setEnTete('hairs', [deEnTete]);
-          setDataset('hairs', [{ ...couleur, plageParRace: { gnome: { min: 2, max: 6 } } }]);
+          setDataset('names', datasetArray('names').map((race) => (race.id === 'gnome' ? { ...race, hairs: { ...race.hairs, entries: [couleur] } } : race)));
         },
       },
       {
@@ -451,7 +440,10 @@ describe('compendium', () => {
       return j.compendium ? j.compendium.valeur : j.args?.[2];
     };
     const taille = (v: unknown): number => (v === undefined ? 0 : JSON.stringify(v).length);
-    const elements = Object.values(entree).flatMap((v) => (Array.isArray(v) ? v.map(taille) : []));
+    const elementsDe = (v: unknown): number[] => (Array.isArray(v)
+      ? [...v.map(taille), ...v.flatMap(elementsDe)]
+      : typeof v === 'object' && v !== null ? Object.values(v).flatMap(elementsDe) : []);
+    const elements = elementsDe(entree);
     const enveloppe = Math.max(...jeux.map((j) => taille(j) - taille(valeurDe(j))));
     expect(Math.max(...elements), 'l’entrée porte des listes').toBeGreaterThan(0);
     expect(Math.max(...jeux.map(taille))).toBeLessThanOrEqual(Math.max(...elements) + enveloppe);

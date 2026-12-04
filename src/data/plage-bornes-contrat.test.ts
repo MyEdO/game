@@ -36,9 +36,11 @@ import { cheminsDeSchema } from '../../scripts/guards/lib/structuresLocales.mts'
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { SCHEMA_DEFS_SCENES } from './schemas/_registry-scenes.generated';
 import { defDe, descendre, enfantsDe, ouverts } from './schemas/grammaire/descente';
-import { detailRecipeSchema, plageOuverteSchema, raceKeySchema } from './schemas/grammaire/valeurs';
+import { detailRecipeSchema, plageOuverteSchema } from './schemas/grammaire/valeurs';
 import { validateDataset } from './schemas/validate';
-import { tableTotale } from '../lib/tableTotale';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { deDuTableauDeCouleur } from './schemas/catalogue/creation';
+import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -348,26 +350,40 @@ describe('Couverture des tables de création', () => {
     expect(validateDataset('astrology.json', [{ ...premieres, max: 5.5 }, { ...suivantes, min: 6.5 }], catalogueDuProcessus())).toMatch(/entier/i);
   });
 
-  it.each(['eyes', 'hairs'])('%s exige le dé entier dans chaque colonne', (type) => {
-    const color = tableTotale(raceKeySchema.options, () => 'Brun');
-    const premiere = { ...repere('premiere', 2, 3), color };
-    const seconde = { ...repere('seconde', 4, 6), color };
-    const die = { n: 2, sides: 3 };
-    const fichier = `${type}.json`;
-    const table = { id: 'table-test', type, label: 'Table de test', source, die };
-    const erreurs = (entries: unknown[]) => validateDataset(fichier, { ...table, entries }, catalogueDuProcessus());
-    const plageParRace = { gnome: { min: 5, max: 6 } };
-    expect(erreurs([seconde, premiere])).toBeNull();
-    expect(erreurs([premiere, { ...seconde, min: 3 }])).toMatch(/couvr/i);
-    expect(erreurs([premiere, { ...seconde, plageParRace }])).toMatch(/gnome/i);
-    expect(erreurs([premiere, { ...seconde, max: 5 }])).toMatch(/couvr/i);
-    expect(erreurs([{ ...premiere, min: 1 }, seconde])).toMatch(/couvr/i);
-    expect(erreurs([
-      { ...premiere, plageParRace: { gnome: { min: 2, max: 3.5 } } },
-      { ...seconde, plageParRace: { gnome: { min: 4.5, max: 6 } } },
-    ])).toMatch(/entier/i);
-    expect(erreurs([premiere, { ...seconde, color: { humain: 'Brun' } }])).toMatch(/couleur/i);
-    expect(validateDataset(fichier, { ...table, die: { n: 2, sides: 4 }, entries: [premiere, seconde] }, catalogueDuProcessus())).toMatch(/couvr/i);
+  it.each(['eyes', 'hairs'] as const)('%s : les rangées de chaque race couvrent le dé de son tableau, en bornes entières (LDB 05 l.744-768)', (tableau) => {
+    const cat = catalogueDuProcessus();
+    const races = collectionDuCatalogue('names', cat);
+    const avec = (entries: unknown[]) => validateDataset('names.json', races.map((r) => (r.id === 'gnome' ? { ...r, [tableau]: { ...r[tableau], entries } } : r)), cat);
+    const de = deDuTableauDeCouleur(tableau, cat);
+    const [bas, haut] = [de.n, de.n * de.sides];
+    const premiere = repere('premiere', bas, bas + 1);
+    const seconde = repere('seconde', bas + 2, haut);
+    expect(avec([seconde, premiere])).toBeNull();
+    expect(avec([premiere, { ...seconde, min: bas + 3 }])).toMatch(new RegExp(`gnome › ${tableau}.*couvr`, 'i'));
+    expect(avec([premiere, { ...seconde, max: haut - 1 }])).toMatch(/couvr/i);
+    expect(avec([{ ...premiere, min: bas - 1 }, seconde])).toMatch(/couvr/i);
+    expect(avec([{ ...premiere, max: bas + 1.5 }, { ...seconde, min: bas + 2.5 }])).toMatch(/entier/i);
+    expect(avec([premiere, { ...seconde, label: '' }])).not.toBeNull();
+  });
+
+  it.each(['eyes', 'hairs'] as const)('%s : le document de race refusé sous un dé de tableau que ses rangées ne couvrent plus', (tableau) => {
+    const livre = livreDe(catalogueDuProcessus());
+    const document = livre[`${tableau}.json`]!;
+    const sous = (die: { n: number; sides: number }) => catalogueDeTest({ ...livre, [`${tableau}.json`]: { ...document, tirage: { die } } });
+    expect(validateDataset('names.json', livre['names.json'], sous(document.tirage.die))).toBeNull();
+    expect(validateDataset('names.json', livre['names.json'], sous({ n: 1, sides: 10 }))).toMatch(new RegExp(`› ${tableau} : .*couvr`, 'i'));
+  });
+
+  it.each(['age', 'taille', 'eyes', 'hairs'] as const)('%s : la sous-table d’une race porte sa provenance, `source` ou `maison`, jamais ni l’une ni l’autre', (cle) => {
+    const cat = catalogueDuProcessus();
+    const races = collectionDuCatalogue('names', cat);
+    const avec = (provenance: Record<string, unknown>) => validateDataset('names.json', races.map((r) => {
+      if (r.id !== 'gnome') return r;
+      const { source: _source, ...sansProvenance } = r[cle];
+      return { ...r, [cle]: { ...sansProvenance, ...provenance } };
+    }), cat);
+    expect(avec({ maison: 'valeur d’adaptation d’une race de campagne' })).toBeNull();
+    expect(avec({})).toMatch(/provenance manquante/);
   });
 
   const signe = (id: string, min: number, max: number) => ({

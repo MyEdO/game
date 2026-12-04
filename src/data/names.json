@@ -3598,7 +3598,170 @@
       "Zurzener",
       "Zweistein",
       "Zweisteiner"
-    ]
+    ],
+    "age": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 15
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.709-711"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 5,
+        "sides": 10,
+        "plus": 145
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.726-728"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.744-754"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Au choix",
+          "min": 2,
+          "max": 2,
+          "choixLibre": true
+        },
+        {
+          "id": "vert",
+          "label": "Vert",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Bleu pâle",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Bleu",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Gris pâle",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Marron",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Noisette",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Marron foncé",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.758-768"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Blond blanc",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Blond doré",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond roux",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Brun doré",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Brun clair",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Brun foncé",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Roux",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
   },
   {
     "id": "halfling",
@@ -4589,7 +4752,169 @@
       "Vieuxbois",
       "Vieuxpied",
       "Vigueurbaie"
-    ]
+    ],
+    "age": {
+      "dice": {
+        "n": 5,
+        "sides": 10,
+        "plus": 15
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.709-711"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 90
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.726-728"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.744-754"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Gris clair",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Gris",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Bleu pâle",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Bleu",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Vert",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Noisette",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Marron",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Cuivre",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Marron foncé",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Marron foncé",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.758-768"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Gris",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Paille",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Roussâtre",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Miel",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Châtaigne",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Gingembre",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Moutarde",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Amande",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Chocolat",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Réglisse",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
   },
   {
     "id": "haut-elfe",
@@ -6020,7 +6345,169 @@
       "Vivelance",
       "Voix-des-Ombres",
       "Vueperçante"
-    ]
+    ],
+    "age": {
+      "dice": {
+        "n": 10,
+        "sides": 10,
+        "plus": 30
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.709-711"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 180
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.726-728"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.744-754"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Jais",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Améthyste",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Aigue-marine",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Saphir",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Turquoise",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Émeraude",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Ambre",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Cuivre",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Citrine",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Or",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.758-768"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Argent",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Blanc",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond pâle",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Blond",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Blond intense",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Blond cuivré",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Blond ambré",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Roux",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Noir",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
   },
   {
     "id": "elfe-sylvain",
@@ -7451,7 +7938,169 @@
       "Vivelance",
       "Voix-des-Ombres",
       "Vueperçante"
-    ]
+    ],
+    "age": {
+      "dice": {
+        "n": 10,
+        "sides": 10,
+        "plus": 30
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.709-711"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 180
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.726-728"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.744-754"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Ivoire",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Anthracite",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Vert lierre",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Vert mousse",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Châtaigne",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Châtaigne",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Marron foncé",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Ocre",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Châtain clair",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Violet",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.758-768"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Bouleau argenté",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Blond cendré",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Or rose",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Blond miel",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Brun",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Brun acajou",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Brun foncé",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Brun clair",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Ébène",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Noir bleuté",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
   },
   {
     "id": "nain",
@@ -10263,6 +10912,168 @@
         "sdottir",
         "sniz"
       ]
+    },
+    "age": {
+      "dice": {
+        "n": 10,
+        "sides": 10,
+        "plus": 15
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.709-711"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 3,
+        "sides": 10,
+        "plus": 130
+      },
+      "source": {
+        "book": "livre-de-base",
+        "page": 39,
+        "note": "LDB 05 l.726-728"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.744-754"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Houille",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Plomb",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Acier",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Bleu",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Brun terre",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Marron foncé",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Noisette",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Vert",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Cuivre",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Or",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 40,
+        "note": "LDB 05 l.758-768"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Blanc",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Gris",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond pâle",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Doré",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Cuivre",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Bronze",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Brun",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Brun foncé",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Brun roux",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Noir",
+          "min": 20,
+          "max": 20
+        }
+      ]
     }
   },
   {
@@ -10302,7 +11113,170 @@
       "Œil-brillant",
       "Solitaire",
       "Manteau-rapiécé"
-    ]
+    ],
+    "age": {
+      "dice": {
+        "n": 10,
+        "sides": 10,
+        "plus": 20
+      },
+      "source": {
+        "book": "nuits-agitees-et-dures-journees",
+        "page": 89,
+        "note": "NADJ 15 l.80"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "fois": 2.5,
+        "plus": 100
+      },
+      "source": {
+        "book": "nuits-agitees-et-dures-journees",
+        "page": 89,
+        "note": "NADJ 15 l.112"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "nuits-agitees-et-dures-journees",
+        "page": 89,
+        "note": "NADJ 15 l.86-92"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Bleu pâle",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Bleu",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Bleu profond",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Turquoise",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Vert pâle",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Noisette",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Brun pâle",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Brun",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Brun foncé",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Violet",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "nuits-agitees-et-dures-journees",
+        "page": 89,
+        "note": "NADJ 15 l.98-104 ; la couleur « Bond doré » (rangée « auburn ») est le verbatim source, coquille probable conservée (règle 5)"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Noir",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Brun foncé",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Brun",
+          "min": 4,
+          "max": 6
+        },
+        {
+          "id": "brun-dore",
+          "label": "Brun pâle",
+          "min": 7,
+          "max": 10
+        },
+        {
+          "id": "brun-clair",
+          "label": "Auburn",
+          "min": 11,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Roux",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Blond roux",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Bond doré",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Blond platine",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Blanc",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
   },
   {
     "id": "ogre",
@@ -10514,6 +11488,168 @@
       "uruzi",
       "uttish",
       "yogg"
-    ]
+    ],
+    "age": {
+      "dice": {
+        "n": 5,
+        "sides": 10,
+        "plus": 15
+      },
+      "source": {
+        "book": "archives-de-l-empire-2",
+        "page": 21,
+        "note": "ADE II 02 l.278"
+      }
+    },
+    "taille": {
+      "dice": {
+        "n": 6,
+        "sides": 10,
+        "plus": 235
+      },
+      "source": {
+        "book": "archives-de-l-empire-2",
+        "page": 21,
+        "note": "ADE II 02 l.315"
+      }
+    },
+    "eyes": {
+      "source": {
+        "book": "archives-de-l-empire-2",
+        "page": 21,
+        "note": "ADE II 02 l.286-297"
+      },
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Gris",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Vert",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Ambre",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Noisette",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Marron",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Marron foncé",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Ocre",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Noir",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Mauve",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Bleu nuit",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "source": {
+        "book": "archives-de-l-empire-2",
+        "page": 21,
+        "note": "ADE II 02 l.305-311"
+      },
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Marron",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Acajou",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond cendré",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Marron clair",
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Lie de vin",
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Marron foncé",
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Charbon",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Noir de jais",
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Bleu nuit",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
   }
 ]

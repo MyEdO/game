@@ -89,6 +89,7 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import { generateName } from '../../engine/names';
@@ -927,7 +928,7 @@ export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProces
 } {
   const colonne = draftSpecies(d, cat)?.refChar;
   if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
-  const couleurs = collectionDuCatalogue('eyes', cat).filter((rangee) => !rangee.choixLibrePour?.includes(colonne)).map(({ id }) => ({ id, colonne }));
+  const couleurs = documentDeRace(colonne, cat).eyes.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
   const actuelle = d.eyes?.[0];
   const premierePourUnePaire = nombreDeTiragesDesYeux(colonne) === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
     ? couleurs.find((c) => c.id === actuelle.id)

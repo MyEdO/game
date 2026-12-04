@@ -47,8 +47,6 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
   // utilisateur du 2026-11-04 : « Oui, sans livre définitif ».
   groups:
     'index d’app des groupes cibles ({id,label}) — tags de regroupement/rencontre, pas une notion RAW nommée ; les espèces sourcées vivent dans species.json',
-  names:
-    'listes de PRÉNOMS et noms d’authoring par race — aucune mécanique mesurable, aucune règle à sourcer',
   merchants:
     'catalogue d’app (archétypes de marchand : taux de rachat, familles vendues, agglo par défaut) ; les VALEURS de règle vivent sourcées à leur foyer (`engine/disponibilite.ts`, `bargain.ts`) ; `resaleRate` reprend la revente de LDB 59 l.54, `bargainSkill` est chiffré par entrée sans `maison` (LDB 59 l.54 laisse le Marchandage au MJ), inventaire #1463',
   merchantFamilies:
@@ -86,6 +84,7 @@ export const SOURCE_EN_PROFONDEUR: Readonly<Record<string, string>> = {
   'crew-test-types': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   disponibilite: 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'naval-progression': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
+  names: 'document de race sans source propre — ses listes de noms sont d’authoring ; ses jets d’Âge et de Taille et ses tableaux de couleur citent chacun leur livre',
 };
 
 /** UNION des deux régimes d'exemption — ce que la fabrique ET le cliquet consultent. */

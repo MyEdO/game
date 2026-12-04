@@ -18,17 +18,15 @@ import { replier } from '../../lib/ordre.mjs';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { isEditableCategory } from '../../data/schemas/catalogue/atelier';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, composer, entreeBruteDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue, entreeBruteDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { charAbr } from '../../data/schemas/catalogue/libelles';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
 import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
 import { file as fichierPhenomenes } from '../../data/schemas/defs/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
-import { champDEnTete, datasetArray, datasetObject, setDataset, setEnTete } from '../../data/overrides';
-import { raceKeySchema } from '../../data/schemas/grammaire/valeurs';
-import { tableTotale } from '../../lib/tableTotale';
+import { datasetArray, datasetObject, setDataset } from '../../data/overrides';
 import { CHAR_KEYS } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
 import type { DiceSpec } from '../../engine/dice';
@@ -777,41 +775,39 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   });
 });
 
-describe('Codex — Tableaux de couleur des yeux et des cheveux (#3578)', () => {
-  const sousTitres = (key: 'eyes' | 'hairs') => categoryByKey(key)!.items.map((i) => i.sub);
-  it('chaque couleur se lit à sa bande du dé imprimé (LDB 05 l.744, l.758)', () => {
-    expect(sousTitres('eyes')).toEqual(['2d10 2', '2d10 3', '2d10 4', '2d10 5–7', '2d10 8–11', '2d10 12–14', '2d10 15–17', '2d10 18', '2d10 19', '2d10 20']);
-    expect(sousTitres('hairs')).toEqual(sousTitres('eyes'));
+describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => {
+  const vivant = catalogueDuProcessus();
+  const livre = livreDe(vivant);
+  const source = { book: 'livre-de-base', page: 40 };
+  const rangees = (race: string) => [
+    { id: 'premiere', label: `Première ${race}`, min: 2, max: race === 'gnome' ? 4 : 3 },
+    { id: 'seconde', label: `Seconde ${race}`, min: race === 'gnome' ? 5 : 4, max: 6 },
+  ];
+  const fixture = {
+    ...livre,
+    'names.json': livre['names.json']!.map((race) => ({ ...race, eyes: { source, entries: rangees(race.id) }, hairs: { source, entries: rangees(race.id) } })),
+    'eyes.json': { ...livre['eyes.json']!, tirage: { die: { n: 2, sides: 3 } } },
+    'hairs.json': { ...livre['hairs.json']!, tirage: { die: { n: 2, sides: 3 } } },
+  } satisfies LivreDeTest;
+  const cat = catalogueDeTest(fixture);
+  it.each(['eyes', 'hairs'] as const)('%s : une entrée au dé du tableau, une section par document de race, chaque couleur à sa bande (LDB 05 l.744, l.758 ; NADJ 15 l.86-104)', (cle) => {
+    const items = categoryByKey(cle, fixture, cat)!.items;
+    expect(items.map((i) => [i.id, i.sub])).toEqual([[fixture[`${cle}.json`].id, '2d3']]);
+    expect(items[0].sections).toEqual(collectionDuCatalogue('names', cat).map((race) => ({
+      title: race.label, layout: 'list',
+      rows: race.id === 'gnome'
+        ? [{ t: 'kv', k: '2d3 2–4', v: 'Première gnome' }, { t: 'kv', k: '2d3 5–6', v: 'Seconde gnome' }]
+        : [{ t: 'kv', k: '2d3 2–3', v: `Première ${race.id}` }, { t: 'kv', k: '2d3 4–6', v: `Seconde ${race.id}` }],
+    })));
   });
-  it('une colonne à bornes propres affiche sa bande à côté de sa couleur (NADJ 15 l.99-104)', () => {
-    const gnome = (id: string) => categoryByKey('hairs')!.items.find((i) => i.id === id)!.sections![0].rows.find((r) => r.t === 'kv' && r.k === 'gnome');
-    expect(gnome('blond-roux')).toMatchObject({ v: 'Brun · 2d10 4–6' });
-    expect(gnome('brun-clair')).toMatchObject({ v: 'Auburn · 2d10 11' });
-    expect(gnome('blond-blanc')).toMatchObject({ v: 'Noir' });
+  it('les Détails de création nomment chaque race par son libellé, ses jets d’Âge et de Taille à son document (LDB 05 l.709-728)', () => {
+    const [jets] = categoryByKey('details', fixture, cat)!.items[0].sections!;
+    expect(jets.rows.map((r) => r.t === 'kv' && r.k)).toEqual(collectionDuCatalogue('names', cat).map((race) => race.label));
   });
-  it('la transaction d’atelier enregistre ensemble le dé et la bande sur la bibliothèque candidate, que la pose porte à la base vivante', () => {
-    const imprimees = [...datasetArray('eyes')];
-    const deImprime = champDEnTete('eyes', '', 'die');
-    const enTete = (sides: number) => [{ ancetre: '', champ: 'die', valeur: { n: 2, sides } }];
-    const couleur = { id: 'couleur-test', label: 'Une couleur', min: 2, max: 6, color: tableTotale(raceKeySchema.options, () => 'Gris') };
-    try {
-      setDataset('eyes', [couleur]);
-      setEnTete('eyes', enTete(3));
-      const trouve = () => codexLookupById('eyes', couleur.id)?.sub;
-      expect(trouve()).toBe('2d3 2–6');
-      const ecrit = enregistrerEntree('eyes', { ...couleur, max: 8 }, 0, enTete(4), catalogueDuProcessus());
-      expect(ecrit.ok, JSON.stringify(ecrit)).toBe(true);
-      if (!ecrit.ok) return;
-      expect(JSON.parse(ecrit.texte)).toMatchObject({ die: { n: 2, sides: 4 }, entries: [{ id: couleur.id, min: 2, max: 8 }] });
-      expect(codexLookupById('eyes', couleur.id, ecrit.bibliotheque, composer(ecrit.bibliotheque, { regles: {} }))?.sub).toBe('2d4 2–8');
-      expect(trouve()).toBe('2d3 2–6');
-
-      ecrit.poserALaBaseVivante();
-      expect(trouve()).toBe('2d4 2–8');
-    } finally {
-      setDataset('eyes', imprimees);
-      setEnTete('eyes', [{ ancetre: '', champ: 'die', valeur: deImprime }]);
-    }
+  it('la transaction d’atelier refuse un dé que les rangées d’une race ne couvrent plus', () => {
+    const ecrit = enregistrerEntree('eyes', { ...fixture['eyes.json'], tirage: { die: { n: 2, sides: 4 } } }, 0, [], cat);
+    expect(ecrit.ok).toBe(false);
+    expect(JSON.stringify(ecrit)).toMatch(/names\.json › [a-z-]+ › eyes/);
   });
 });
 

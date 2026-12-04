@@ -1,13 +1,39 @@
 import { nommerChamps } from '../grammaire/meta';
-/** LDB 05 ; LDB 05 l.627-633 ; ADE II 02 l.325-382 */
+/** LDB 05 ; LDB 05 l.627-633, l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-382 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { raceKeySchema } from '../grammaire/valeurs';
+import { jetDeRaceSchema, tableauDeCouleurSchema, type TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
+import { raffinementDeCatalogue } from '../grammaire/ref';
+import { ecartsDuDeDeLaTable, raceKeySchema } from '../grammaire/valeurs';
+import { file as fichierDesYeux } from './eyes';
+import { file as fichierDesCheveux } from './hairs';
 
 export const file = 'names.json';
 export const famille = 'entite';
 
 const composantesDePrenoms = z.array(z.string().regex(/^\S+$/, 'La composante doit former un seul mot.')).min(1);
+
+/** Le document de chaque tableau de couleur, qui porte son dé. LDB 05 l.744, l.758 */
+export const FICHIER_DU_TABLEAU = { eyes: fichierDesYeux, hairs: fichierDesCheveux } as const;
+const TABLEAUX_DE_COULEUR = Object.keys(FICHIER_DU_TABLEAU) as (keyof typeof FICHIER_DU_TABLEAU)[];
+
+/** Chaque tableau de couleur d'une race couvre le dé de son tableau. */
+const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu(fichierDesYeux, fichierDesCheveux);
+  return (v, ctx) => {
+    for (const [i, race] of (v as ({ id: string } & Record<(typeof TABLEAUX_DE_COULEUR)[number], TableauDeCouleurDeRace>)[]).entries()) {
+      for (const champ of TABLEAUX_DE_COULEUR) {
+        const fichier = FICHIER_DU_TABLEAU[champ];
+        const tableau = cat()[fichier];
+        if (!tableau) continue;
+        const ecarts = ecartsDuDeDeLaTable(tableau.tirage, race[champ].entries, (r) => `la rangée « ${r.id} »`);
+        if (ecarts.length) {
+          ctx.addIssue({ code: 'custom', path: [i, champ, 'entries'], message: `${file} › ${race.id} › ${champ} : les rangées ne couvrent pas le dé de ${fichier} d'un seul tenant — ${ecarts.join(' ; ')}.` });
+        }
+      }
+    }
+  };
+});
 
 const champs = {
   maleFirstNames: z.array(z.string()),
@@ -21,6 +47,10 @@ const champs = {
       F: z.array(z.string()),
     }), { M: { label: 'Masculin' }, F: { label: 'Féminin' } })
     .optional(),
+  age: jetDeRaceSchema,
+  taille: jetDeRaceSchema,
+  eyes: tableauDeCouleurSchema,
+  hairs: tableauDeCouleurSchema,
 };
 
 const doc = document(
@@ -40,6 +70,10 @@ const doc = document(
       label: 'Suffixes patronymiques',
       hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 05 l.627-633)",
     },
+    age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
+    taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
+    eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
+    hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {
     codex: { keys: ['names'] },
@@ -80,7 +114,7 @@ const doc = document(
             message: `names.json : les ids du dataset (${mesures.join(', ')}) ne sont pas exactement les races jouables (${attendus.join(', ')}) — une banque par \`RaceKey\`, ni plus ni moins.`,
           });
         }
-      }),
+      }).check(verifierLesTableauxDeCouleur),
   },
 );
 
