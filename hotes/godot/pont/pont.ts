@@ -1130,7 +1130,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const fenetre = fenetreADessiner(etat);
     const regard = regardDuJeu(o.regard, !!etat.battle);
     const selection = etat.scene ? selectionDe(etat.scene) : null;
-    const plateau = etat.scene ? plateauDeLaScene(etat.scene, casesDuGroupe(etat), regard) : null;
+    const plateau = etat.scene ? plateauDeLaScene(etat.scene, casesDuGroupe(etat), regard, etat.catalogue) : null;
     const index = selection?.index;
     const cleDesDecors = secoursDesDecors && index && Object.keys(index.modeles.decors).length
       ? index.revision.toString(36) : null;
@@ -1141,7 +1141,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       zones: zonesDeLEcran(etat, projection, fenetre, o.panneau, o.roster, campagnes),
       cases: casesAtteignables(etat),
       plateau: plateau && cleDesDecors ? { ...plateau, cleDuMonde: `${plateau.cleDuMonde}/${cleDesDecors}` } : plateau,
-      lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard) : null,
+      lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard, etat.catalogue) : null,
       musique: musiqueDeLaPartie(etat),
       zonesQuiDurent: zonesQuiDurentEnVue(etat),
       marques: Object.fromEntries((combat?.voisins.liste ?? projection.exploration?.heros ?? []).map((c) => [c.id, marquesDesEtats(c.etats, etat.catalogue)])),
@@ -1478,7 +1478,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const volume = volumeDuMonde(scene, prises);
       const toits = empreintesDe(toitsDuMonde(scene, prises));
       const couronnes = empreintesDe(couronnesDuMonde(scene));
-      return { monde: manifesteDe(volume, publierLeMonde('partie', scene, selection)), toits, couronnes, meteo: meteoDuRegard(scene, regardDuJeu(o.regard, !!etat.battle)) };
+      return { monde: manifesteDe(volume, publierLeMonde('partie', scene, selection)), toits, couronnes, meteo: meteoDuRegard(scene, regardDuJeu(o.regard, !!etat.battle), etat.catalogue) };
     },
     /**
      * `{ source, volume, toits, couronnes }` : `partie` (la scène de la partie) ou `edition` (celle du dernier

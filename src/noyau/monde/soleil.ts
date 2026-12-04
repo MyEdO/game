@@ -19,6 +19,8 @@
  * au relèvement du soleil. `northDeg = 0` = le nord implicite d'aujourd'hui.
  */
 import { dawnMinute, MINUTES_PER_DAY } from '../../engine/clock';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isIndoor, type Scene } from './scene';
 
 /** Élévation du soleil de PLANCHE au-dessus de l'horizon (degrés), où la course de jeu passe à mi-matinée. CONSTANTE :
@@ -36,7 +38,7 @@ export const SOLAR_NOON_MINUTE = 12 * 60;
 export const SUN_JEU_MAX_ELEVATION_DEG = SUN_ELEVATION_DEG / Math.cos(Math.PI / 4);
 
 /** Demi-arche (minutes) : de MIDI au coucher, soit autant que du lever à midi. */
-export const sunJeuHalfArcMin = (): number => SOLAR_NOON_MINUTE - dawnMinute();
+export const sunJeuHalfArcMin = (cat: Catalogue = catalogueDuProcessus()): number => SOLAR_NOON_MINUTE - dawnMinute(cat);
 
 /** Soleil de jeu à un instant donné. `dir` est la direction unitaire du POINT OÙ IL EST (même
  *  convention que `SUN_AZIMUTH`, le soleil de planche), en repère three (x = est, y = haut, z = sud). */
@@ -54,8 +56,8 @@ const minuteOfDay = (minutes: number) => ((minutes % MINUTES_PER_DAY) + MINUTES_
  *  de `northDeg`. `null` hors de l'arche diurne : la nuit n'a pas de soleil — et `null` aussi pour une
  *  heure qui n'est pas un nombre fini, qui poserait la lampe en `NaN` (une `DirectionalLight` à position
  *  non finie ne rend plus rien, sans une ligne de console). */
-export function sunJeu(gameTime: number, northDeg = 0): SunJeu | null {
-  const t = (minuteOfDay(gameTime) - SOLAR_NOON_MINUTE) / sunJeuHalfArcMin();
+export function sunJeu(gameTime: number, northDeg = 0, cat: Catalogue = catalogueDuProcessus()): SunJeu | null {
+  const t = (minuteOfDay(gameTime) - SOLAR_NOON_MINUTE) / sunJeuHalfArcMin(cat);
   if (!Number.isFinite(t) || t < -1 || t > 1) return null;
   const elevationDeg = SUN_JEU_MAX_ELEVATION_DEG * Math.cos((t * Math.PI) / 2);
   const nord = Number.isFinite(northDeg) ? northDeg : 0;
@@ -72,6 +74,6 @@ export function sunJeu(gameTime: number, northDeg = 0): SunJeu | null {
 /** Soleil DIRECT d'une scène : aucun en INTÉRIEUR (même porte que le reste du rendu — `isIndoor`, celle
  *  que `sceneIsDark` et `AmbianceVeils` interrogent déjà), sinon la course de l'heure tournée par le
  *  nord de la scène. */
-export function sceneSun(scene: Pick<Scene, 'ambiance' | 'northDeg'>, gameTime: number): SunJeu | null {
-  return isIndoor(scene) ? null : sunJeu(gameTime, scene.northDeg ?? 0);
+export function sceneSun(scene: Pick<Scene, 'ambiance' | 'northDeg'>, gameTime: number, cat: Catalogue = catalogueDuProcessus()): SunJeu | null {
+  return isIndoor(scene) ? null : sunJeu(gameTime, scene.northDeg ?? 0, cat);
 }

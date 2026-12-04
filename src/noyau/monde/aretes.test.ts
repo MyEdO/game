@@ -15,6 +15,8 @@ import { datasetArray, setDataset } from '../../data/overrides';
 import { garanti } from '../../lib/garanti';
 import { estAbsent, terrainAbsent } from './terrain';
 import { bassinDeLaCaraque } from '../planDeNavire.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { paintHeight } from '../sceneEdit';
 
 /** Une scène dont `walls` sont les murs, et dont un corps de bâtiment porte une façade d'auberge sur l'arête nord de (1, 1). */
@@ -459,6 +461,17 @@ describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
     expect(cle(pluie, 'immersion'), 'la même pluie montrée, la même clé').toBe(cle(pluie, 'tactique'));
     expect(cle({ ...maison(), weather: 'brouillard' }, 'tactique'), 'une autre météo montrée').not.toBe(cle(pluie, 'tactique'));
   });
+  it('la clé du même plateau garde la météo du catalogue de la partie', () => {
+    const avec = catalogueDuBanc();
+    const ambiance = avec['ambiance.json'];
+    const sans = catalogueDeTest({ ...livreDe(avec), 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, weather: {} } } });
+    const pluie: Scene = { ...maison(), weather: 'pluie' };
+    const a = plateauDeLaScene(pluie, [], 'tactique', avec);
+    const b = plateauDeLaScene(pluie, [], 'tactique', sans);
+    expect(b.cleDuMonde).not.toBe(a.cleDuMonde);
+    expect(plateauDeLaScene(pluie, [], 'tactique', avec).cleDuMonde).toBe(a.cleDuMonde);
+  });
+
   it('l’immersion cède à la tactique en combat', () => {
     expect(regardDuJeu('immersion', true)).toBe('tactique');
     expect(regardDuJeu('immersion', false)).toBe('immersion');
