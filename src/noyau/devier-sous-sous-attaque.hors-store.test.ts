@@ -18,7 +18,7 @@ import { findSpellById } from '../data';
 import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -198,7 +198,7 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     const m = enJeu('marin');
     expect(m.criticalWounds ?? 0).toBe(1);
     expect(m.critEntriesSuffered).toHaveLength(1);
-    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree))).toContain(`marin subit ${contre(att, marin).woundsLost} Blessure(s).`);
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree))).toContainEqual({ genre: 'blessures', cible: 'marin', camp: 'groupe', valeur: -contre(att, marin).woundsLost! });
     expect(degatsSubis(m.items![0])).toBe(0);
     expect(enJeu('nav').criticalWounds ?? 0).toBe(critsCoque);
   });
@@ -211,6 +211,7 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     const m = enJeu('marin');
     expect(m.criticalWounds ?? 0).toBe(0);
     expect(degatsSubis(m.items![0])).toBe(2);
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'blessures' && f.cible === 'marin').map((f) => f.valeur), 'la perte effective, bornée aux PB (#2915)').toEqual([-2]);
     expect(enJeu('nav').criticalWounds ?? 0).toBe(critsCoque);
   });
 });
