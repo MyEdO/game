@@ -74,9 +74,9 @@ const CAT = catalogueDeTest({
     { id: TRAIT_A_DISTANCE, type: 'traits', label: 'À distance du livre de test', specsSource: 'weaponsRanged', source: SOURCE },
   ],
   'psychology.json': [
-    { id: PSY, type: 'psychology', label: 'Haine du livre', cibles: ['groupe'], source: SOURCE },
-    { id: PSY_AMOUR, type: 'psychology', label: 'Amour', cibles: ['individu'], source: SOURCE },
-    { id: PSY_D_AMOUR, type: 'psychology', label: 'Amour du livre', cibles: ['individu'], source: SOURCE },
+    { id: PSY, type: 'psychology', rendu: null, label: 'Haine du livre', cibles: ['groupe'], source: SOURCE },
+    { id: PSY_AMOUR, type: 'psychology', rendu: null, label: 'Amour', cibles: ['individu'], source: SOURCE },
+    { id: PSY_D_AMOUR, type: 'psychology', rendu: null, label: 'Amour du livre', cibles: ['individu'], source: SOURCE },
   ],
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe du livre de test' }],
   'species.json': ESPECES,
@@ -285,14 +285,14 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
       { id: ENJEU_DE_MANOEUVRE, type: 'stakes', label: 'Enjeu de manœuvre du livre', cascade: 'combat', template: 'Ce qui se joue : {gabarit}.', form: 'descripteur', entryCategory: 'maneuvers', source: SOURCE },
     ],
     'maneuvers.json': [
-      { id: MANOEUVRE, type: 'maneuvers', label: 'Manœuvre du livre', kind: 'arme', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Ce que la manœuvre met en jeu.', source: SOURCE },
+      { id: MANOEUVRE, type: 'maneuvers', rendu: null, label: 'Manœuvre du livre', kind: 'arme', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Ce que la manœuvre met en jeu.', source: SOURCE },
     ],
     'activities.json': [
       { id: ACTIVITE, type: 'activities', label: 'Activité du livre', icon: 'navigation/activite', contexts: ['voyage'], desc: 'Activité du livre de test.', stake: 'Ce que l’activité met en jeu.', source: SOURCE },
     ],
     'psychology.json': [
-      { id: PSY_A_TROU, type: 'psychology', label: 'Psy à trou', stake: 'Perte de {pertes}.', source: SOURCE },
-      { id: PSY_SANS_TROU, type: 'psychology', label: 'Psy sans trou', stake: 'Ce que la psy met en jeu.', source: SOURCE },
+      { id: PSY_A_TROU, type: 'psychology', rendu: null, label: 'Psy à trou', stake: 'Perte de {pertes}.', source: SOURCE },
+      { id: PSY_SANS_TROU, type: 'psychology', rendu: null, label: 'Psy sans trou', stake: 'Ce que la psy met en jeu.', source: SOURCE },
     ],
   });
   const enjeu = (key: Record<string, string>) => messages(catalogStakeSchema, { key }, CAT_DES_ENJEUX);

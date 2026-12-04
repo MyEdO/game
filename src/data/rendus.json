@@ -741,5 +741,19 @@
       "page": 298,
       "note": "LDB 62 l.272-274"
     }
+  },
+  {
+    "id": "fureur",
+    "type": "rendus",
+    "label": "Fureur",
+    "couleur": "#c0392b",
+    "impactVisuel": "fureur"
+  },
+  {
+    "id": "effroi",
+    "type": "rendus",
+    "label": "Effroi",
+    "couleur": "#8fa8c8",
+    "impactVisuel": "effroi"
   }
 ]

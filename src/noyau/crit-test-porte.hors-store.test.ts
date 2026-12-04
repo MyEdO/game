@@ -266,7 +266,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
       faitDEtat('e', 'sonne'),
       faitDEtat('e', 'a-terre'),
       'e : Amputation et Main/bras amputé (Bras gauche).',
-      { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: 'Plaie d’amputation' }, roll: 1, cible: 5, dr: 1 }, reussi: true },
+      { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: { libelle: 'Plaie d’amputation' } }, roll: 1, cible: 5, dr: 1 }, reussi: true },
     ]);
   });
 
@@ -291,7 +291,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
       { kind: 'detail', text: faitDEtat('e', 'sonne') },
       { kind: 'detail', text: faitDEtat('e', 'a-terre') },
       { kind: 'detail', text: 'e : Amputation et Main/bras amputé (Bras gauche).' },
-      { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: 'Plaie d’amputation' }, roll: 1, cible: 5, dr: 1 }, reussi: true } },
+      { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: { libelle: 'Plaie d’amputation' } }, roll: 1, cible: 5, dr: 1 }, reussi: true } },
       { kind: 'mort', text: 'e est mis hors de combat !' },
     ]);
   });

@@ -108,6 +108,7 @@ import {
   landCargo,
   GRAPPLE,
   STAKES,
+  ACTIONS,
   regles,
   MERCHANT_ARCHETYPES,
   TAVERN_GAMES,
@@ -232,6 +233,8 @@ const ARRAYS = {
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien
   // qu'une entrée éditée au Codex se voit dans l'éditeur et au rendu sans rechargement.
   buildings,
+  // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
+  actions: ACTIONS,
   pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, names,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,

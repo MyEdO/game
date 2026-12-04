@@ -773,7 +773,7 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `precision`. */
 function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
-  const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision } : {}) };
+  const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
   return { sorte: 'jet', camp: { nom, sujet, roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
 }
 

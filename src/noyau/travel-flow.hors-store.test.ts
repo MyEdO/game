@@ -1517,7 +1517,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     expect(get().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({
       sorte: 'opposition',
       attaquant: expect.objectContaining({ nom: 'Hilda', sujet: { libelle: 'Discrétion' } }),
-      defenseur: expect.objectContaining({ nom: 'Brigand', sujet: expect.objectContaining({ teste: { skill: expect.objectContaining({ id: 'perception' }) }, precision: 'Surprise' }) }),
+      defenseur: expect.objectContaining({ nom: 'Brigand', sujet: expect.objectContaining({ teste: { skill: expect.objectContaining({ id: 'perception' }) }, precision: { libelle: 'Surprise' } }) }),
     }));
   });
 

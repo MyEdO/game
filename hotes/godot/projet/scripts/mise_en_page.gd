@@ -97,6 +97,9 @@ const HAUTEUR_DU_COUP := 1.1
 ## La hauteur (m) au-dessus de son sol d'où part un flottant, et celle qu'il gagne en montant.
 const HAUTEUR_DU_FLOTTANT := 2.1
 const MONTEE_DU_FLOTTANT := 0.8
+## La hauteur (m) au-dessus de son sol d'où part la vignette d'un geste, au-dessus des flottants, et celle qu'elle gagne.
+const HAUTEUR_DE_LA_VIGNETTE := 2.9
+const MONTEE_DE_LA_VIGNETTE := 0.24
 ## La hauteur (m) de la première marque d'État au-dessus du sol de son porteur, l'écart (m) entre deux marques, et la
 ## hauteur (m) du visuel d'une marque (#3834).
 const HAUTEUR_DES_MARQUES := 1.85
@@ -278,6 +281,17 @@ static func point_du_visuel_de_marque(metres_par_case: float) -> Vector3:
 ## Le point où s'éteint le flottant parti de `point`, `MONTEE_DU_FLOTTANT` plus haut.
 static func montee_du_flottant(point: Vector3, metres_par_case: float) -> Vector3:
 	return point + Vector3.UP * hauteur_au_plateau(MONTEE_DU_FLOTTANT, metres_par_case)
+
+
+## Le point d'où part la vignette du geste de l'auteur dont le sol est en `sol`, `HAUTEUR_DE_LA_VIGNETTE` au-dessus, sur le
+## plateau d'une scène de `metres_par_case`.
+static func point_de_la_vignette(sol: Vector3, metres_par_case: float) -> Vector3:
+	return sol + Vector3.UP * hauteur_au_plateau(HAUTEUR_DE_LA_VIGNETTE, metres_par_case)
+
+
+## Le point où s'éteint la vignette partie de `point`, `MONTEE_DE_LA_VIGNETTE` plus haut.
+static func montee_de_la_vignette(point: Vector3, metres_par_case: float) -> Vector3:
+	return point + Vector3.UP * hauteur_au_plateau(MONTEE_DE_LA_VIGNETTE, metres_par_case)
 
 
 ## Le temps (s) de la montée d'un projectile en vol `duree` secondes, au sommet de sa cloche à mi-vol.

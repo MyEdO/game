@@ -2,7 +2,8 @@
  * LES EFFETS DU KIT (#5784) : ce qui jaillit d'un coup, d'un sort ou d'une zone, peint à l'encre et au lavis, à la manière
  * des gravures du kit, jamais en pixels. Un effet est un `Dessin` : sa durée, et ce qu'il peint à chaque instant, tiré
  * d'avance d'une graine (le même effet se rejoue à l'identique). `VISUELS` dessine chaque visuel d'une phase à son point,
- * `PROJECTILES` chaque chose qui vole d'un point à un autre, `TRAINEES` ce qu'un déplacement laisse le long de son chemin ;
+ * `PROJECTILES` chaque chose qui vole d'un point à un autre, `TRAINEES` ce qu'un déplacement laisse le long de son chemin,
+ * `vignetteDuGeste` le nom d’un geste au-dessus de son auteur ;
  * un `CalqueDEffets` les peint par-dessus ce qu'il couvre, `secouer` ébranle une scène. Les noms de `VISUELS`, de
  * `PROJECTILES` et de `TRAINEES` sont ceux du catalogue des rendus du noyau (`src/data/schemas/defs/rendus.ts`), que
  * l'affichage qui les joue confronte.
@@ -923,10 +924,106 @@ export const VISUELS = {
       },
     };
   },
+  /** La fureur qui s'empare d'une figure : des coups de pinceau rouges, brisés, qui jaillissent autour de sa tête, sa
+   *  vapeur lavée, et l'encre qui bat comme un pouls. */
+  fureur: (x, pied, { couleur, echelle: k, graine }) => {
+    const y = pied - CORPS * k * 1.25;
+    const r = hasard(graine);
+    const griffes = gerbe(r, 9, { v: [30, 58], t: [5, 9], ouverture: Math.PI * 1.3, axe: -Math.PI / 2, d: [0, 260] }).map((g) => ({ ...g, coudes: Math.floor(r() * 1e6) }));
+    const vapeur = bosses(r, 9, 0.4);
+    const bord = melange(couleur, ENCRE, 0.55);
+    return {
+      dureeMs: 1100,
+      peindre(ctx, ms) {
+        const vie = 1 - fenetre(ms, 700, 1100);
+        const pouls = 1 + 0.12 * Math.sin(ms / 55);
+        tache(ctx, x, y + 6 * k, 30 * k * sortie(fenetre(ms, 0, 220)) * pouls, vapeur, melange(couleur, couleur, 0, 0.28 * vie), melange(bord, bord, 0, 0.5 * vie));
+        hachures(ctx, x, y + 6 * k, 24 * k, 4, 0.18 * vie);
+        for (const g of griffes) {
+          const v = fenetre(ms, g.d, g.d + 420);
+          if (v <= 0 || v >= 1) continue;
+          const de: Point = [x + Math.cos(g.a) * 12 * k, y + Math.sin(g.a) * 9 * k];
+          const pts = brisee(hasard(g.coudes), de, [de[0] + Math.cos(g.a) * g.v * k * sortie(v), de[1] + Math.sin(g.a) * g.v * k * sortie(v)], 3, 6 * k);
+          pinceau(ctx, pts, g.t * k * (1 - v) + 2.2, melange(ENCRE, ENCRE, 0, 0.9 * (1 - v)), true);
+          pinceau(ctx, pts, g.t * k * (1 - v), melange(couleur, LUMIERE, 0.15, 1 - v), true);
+        }
+      },
+    };
+  },
+  /** L'effroi qui glace une figure : un frisson d'encre bleue qui tremble autour d'elle, ses gouttes froides qui
+   *  coulent, et le lavis pâle qui la recouvre. */
+  effroi: (x, pied, { couleur, echelle: k, graine }) => {
+    const y = pied - CORPS * k;
+    const r = hasard(graine);
+    const gouttes = gerbe(r, 7, { v: [14, 26], t: [2.4, 4], d: [80, 480] });
+    const voile = bosses(r, 10, 0.3);
+    const bord = melange(couleur, ENCRE, 0.6);
+    return {
+      dureeMs: 1200,
+      peindre(ctx, ms) {
+        const vie = 1 - fenetre(ms, 800, 1200);
+        tache(ctx, x, y, 32 * k * sortie(fenetre(ms, 0, 200)), voile, melange(couleur, LUMIERE, 0.4, 0.3 * vie), melange(bord, bord, 0, 0.45 * vie));
+        for (let i = 0; i < 3; i++) {
+          const tremble = Math.sin(ms / 22 + i * 2) * 2.4 * k * vie;
+          const h = (36 + i * 10) * k;
+          const pts: Point[] = Array.from({ length: 7 }, (_, j) => [x - h * 0.5 + (h * j) / 6 + tremble, y - (20 + i * 9) * k + (j % 2 ? 3 : -3) * k]);
+          pinceau(ctx, pts, 3.4 * k * vie + 1.6, melange(ENCRE, ENCRE, 0, 0.7 * vie));
+          pinceau(ctx, pts, 2.2 * k * vie, melange(couleur, LUMIERE, 0.3, vie));
+        }
+        for (const g of gouttes) {
+          const v = fenetre(ms, g.d, g.d + 520);
+          if (v <= 0 || v >= 1) continue;
+          const gx = x + Math.cos(g.a) * g.v * k;
+          const gy = y + Math.sin(g.a) * g.v * k * 0.6 + sortie(v) * 26 * k;
+          tache(ctx, gx, gy, g.t * k * (1 - v * 0.4), [1, 1, 1.5, 1], melange(couleur, LUMIERE, 0.2, 1 - v), melange(ENCRE, ENCRE, 0, 0.7 * (1 - v)), -Math.PI / 2);
+        }
+      },
+    };
+  },
 } satisfies Record<string, FaiseurDeVisuel>;
 
 /** Le nom d'un visuel du kit. */
 export type NomDeVisuel = keyof typeof VISUELS;
+
+// ─── La vignette d’un geste ───────────────────────────────────────────────────────────────────────────────────
+
+/** La chasse moyenne d'une lettre du cartouche, en tailles de sa police. */
+const LARGEUR_D_UNE_LETTRE = 0.55;
+
+/** Le cartouche d'un geste au-dessus de la figure dont le pied est en (`x`, `pied`) : un coup de pinceau lavé de la
+ *  teinte du geste, cerné d'encre, qui porte `texte` en lettres d'encre ; il se pose, monte un peu et s'efface. */
+export function vignetteDuGeste(x: number, pied: number, texte: string, { couleur, echelle: k = 1, graine = 1 }: Encre): Dessin {
+  const r = hasard(graine);
+  const bords = [0, 1].map(() => Array.from({ length: 9 }, () => (r() - 0.5) * 3));
+  const taille = Math.round(13 * k);
+  const dureeMs = 1700;
+  return {
+    dureeMs,
+    peindre(ctx, ms) {
+      const pose = sortie(fenetre(ms, 0, 180));
+      const vie = 1 - fenetre(ms, 1250, dureeMs);
+      if (pose <= 0 || vie <= 0) return;
+      const y = pied - CORPS * k * 2 - 10 * k * sortie(fenetre(ms, 0, dureeMs));
+      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 10 * k) * pose;
+      const bande = (dy: number, b: readonly number[]): Point[] => b.map((d, i): Point => [x - demi + (2 * demi * i) / (b.length - 1), y + dy * k + d * k]);
+      const haut = bande(-9, bords[0]);
+      const bas = bande(9, bords[1]);
+      polygone(ctx, [...haut, ...bas.reverse()]);
+      ctx.fillStyle = melange(couleur, LUMIERE, 0.55, 0.92 * vie);
+      ctx.fill();
+      ctx.lineWidth = 1.6 * k;
+      ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.85 * vie);
+      ctx.stroke();
+      pinceau(ctx, [[x - demi - 6 * k, y + 10 * k], [x + demi + 6 * k, y + 11 * k]], 3 * k, melange(couleur, ENCRE, 0.35, 0.8 * vie));
+      if (pose < 1) return;
+      ctx.font = `600 ${taille}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = melange(ENCRE, ENCRE, 0, vie);
+      ctx.fillText(texte, x, y + 1);
+    },
+  };
+}
 
 // ─── Ce qui vole ──────────────────────────────────────────────────────────────────────────────────────────────
 

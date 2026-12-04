@@ -73,6 +73,7 @@ import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
 import { ACTIONS, byId, type ManeuverDef, findConditionById, findSpellById, type ActionDef } from '../data/index';
+import { memoParVersion } from '../data/versionDataset';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -368,7 +369,7 @@ function setDeMelee(active: Combatant): boolean {
 }
 
 /** Les entrées de REMÈDE du registre — celles que la donnée porte au gate `etat-porte`. */
-export const REMEDES = ACTIONS.filter((a) => [a.gate].flat().includes(GATE_ETAT_PORTE));
+export const remedes = memoParVersion('actions', () => ACTIONS.filter((a) => [a.gate].flat().includes(GATE_ETAT_PORTE)));
 
 /** Verdict d'offre d'une action, par son id — porte de lecture UNIQUE pour les surfaces.
  *  Le champ `gate` de l'entrée peut nommer PLUSIEURS prédicats : ils se composent par l'ET séquentiel
@@ -485,7 +486,7 @@ export interface ActionPorteur {
 }
 
 /** Un PORTEUR déclaré : la fonction qui traduit un candidat en identité + arguments, et les CLÉS de case que ces
- *  arguments portent (`cles`), que le registre lit sans candidat (verrou de chargement `CLES_DESIGNABLES`). */
+ *  arguments portent (`cles`), que le registre lit sans candidat (verrou de chargement `verifierLesClesDesignables`). */
 export type PorteurDeclare = ((candidat: unknown) => ActionPorteur | null) & { readonly cles: readonly (keyof ContexteDOffre)[] };
 
 /** Déclare un porteur sur ses clés `cles` : ses arguments n'en portent pas d'autre (vérifié à la compilation). */
@@ -687,7 +688,7 @@ const lActif: DefautDuCorps = ({ active }) => active.id;
 /** La lecture de chaque verbe de la barre (`VerbesDeLaBarre`), entrée des offres qui le déclarent par leur `run` : un
  *  verbe de la barre sans lecture, ou absent de `RUNS_D_ACTION`, ne compile pas. Chaque clé d'argument d'une entrée se désigne par les candidats de son
  *  porteur, par un PRÉALABLE qui la lit (`CLES_DES_PREALABLES`) ou par son défaut : sinon le registre lève au chargement
- *  (`CLES_DESIGNABLES`). */
+ *  (`verifierLesClesDesignables`). */
 const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuVerbe } = {
   armerLIntention: { args: [{ entree: (def) => def.id }] },
   armerLeMode: { args: [{ entree: (def) => def.mode }] },
@@ -844,7 +845,7 @@ const ENTREES_PAR_RUN: Readonly<Record<RunDAction, EntreeDOffre>> = {
 };
 
 /** L'entrée d'offre de chaque action qui se joue (`run`). */
-const ENTREE_DE_L_ACTION: ReadonlyMap<string, EntreeDOffre> = new Map(ACTIONS.flatMap((def) => (def.run ? [[def.id, ENTREES_PAR_RUN[def.run]] as const] : [])));
+const entreeDeLAction = memoParVersion('actions', (): ReadonlyMap<string, EntreeDOffre> => new Map(ACTIONS.flatMap((def) => (def.run ? [[def.id, ENTREES_PAR_RUN[def.run]] as const] : []))));
 
 /** L'entrée du registre d'id `id`, ou `undefined`. */
 export const offreDeId = (id: unknown): ActionDef | undefined => ACTIONS.find((a) => a.id === id);
@@ -862,7 +863,7 @@ export function gesteDeLOffre(etat: Jeu, def: ActionDef, args: ContexteDOffre = 
 /** Le geste de l'offre `def` (`gesteDeLOffre`), son porteur l'actif `active` de l'état `etat`. */
 function gesteSurLActif(etat: Jeu, active: Combatant | undefined, def: ActionDef, args: ContexteDOffre): GesteDuNoyau | null {
   if (offreArmee(etat, def, args)) return geste('desarmerLeMode');
-  return ENTREE_DE_L_ACTION.get(def.id)?.geste({ def, args, etat, active }) ?? null;
+  return entreeDeLAction().get(def.id)?.geste({ def, args, etat, active }) ?? null;
 }
 
 /**
@@ -903,9 +904,10 @@ function clesJugees(def: ActionDef): { porteur: ReadonlySet<keyof ContexteDOffre
   };
 }
 
-/** Le verrou de chargement : chaque clé d'argument de chaque entrée d'un verbe de la barre se désigne (porteur, préalable
- *  ou défaut du corps). Une entrée qui prendrait un argument sans pouvoir dire ses candidats lève ici, en la nommant. */
-const CLES_DESIGNABLES = ACTIONS.flatMap((def) => {
+/** Le verrou du registre, joué au chargement puis à chaque désignation qui suit une édition : chaque clé d'argument de chaque
+ *  entrée d'un verbe de la barre se désigne (porteur, préalable ou défaut du corps). Une entrée qui prendrait un argument
+ *  sans pouvoir dire ses candidats lève ici, en la nommant. */
+const verifierLesClesDesignables = memoParVersion('actions', () => ACTIONS.flatMap((def) => {
   if (!def.run || !estVerbeDeLaBarre(def.run)) return [];
   const { porteur, prealables } = clesJugees(def);
   for (const a of ARGUMENTS_DE_LA_BARRE[def.run].args ?? []) {
@@ -914,8 +916,8 @@ const CLES_DESIGNABLES = ACTIONS.flatMap((def) => {
     if (orpheline) throw new Error(`entrée ${def.id} : l’argument ${orpheline} de ${def.run} ne désigne aucun candidat (porteur, préalable ou défaut du corps)`);
   }
   return [def.id];
-});
-void CLES_DESIGNABLES;
+}));
+verifierLesClesDesignables();
 
 /** La raison qui refuse la DÉSIGNATION du contexte `args` (défauts du corps posés) par l'entrée `def`, ou `null`.
  *  - Une clé requise absente : aucun candidat.
@@ -923,6 +925,7 @@ void CLES_DESIGNABLES;
  *    énumère (`offresDeLActif`).
  *  - Toute autre clé posée est lue par un préalable de l'entrée, ou vaut le défaut du corps : son seul candidat. */
 function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: ActionSelectorCtx, args: ContexteDOffre): string | null {
+  verifierLesClesDesignables();
   if ((lecture.requis ?? []).some((cle) => args[cle] === undefined)) return t('offre.sansCandidat');
   const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
   const porteur = def.candidates ? ACTION_PORTEURS[def.candidates] : undefined;
@@ -977,7 +980,7 @@ export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNo
 
 /** Arme l'intention que l'offre `def` déclare (`ActionDef.intent`) : l'armement est l'état LOCAL de l'émetteur
  *  (`localIntent`), jamais posé chez l'hôte au nom d'un siège. Le verbe de la barre l'arme où il se joue ; l'invité qui
- *  envoie un verbe de la barre l'arme avant l'envoi (`INTENT_PREPARATION_LOCALE`, `localIntent.ts`). */
+ *  envoie un verbe de la barre l'arme avant l'envoi (`preparerLIntentLocal`, `localIntent.ts`). */
 export function armerLOffre(get: Get<JeuDuNoyau>, def: ActionDef): void {
   if (def.intent && !unSiegeAgit()) get().poserLIntention(def.id);
 }

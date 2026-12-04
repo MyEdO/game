@@ -1,21 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calqueDEffets, PROJECTILES, TRAINEES, VISUELS, type Dessin } from './effets';
+import { calqueDEffets, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
-
-/** Un contexte de toile qui relève chaque appel de peinture, sans rien peindre. */
-function toileEnregistree() {
-  const appels: string[] = [];
-  const ctx = new Proxy({} as Record<string | symbol, unknown>, {
-    get: (cible, nom) => (nom in cible ? cible[nom] : (...args: unknown[]) => void appels.push(`${String(nom)}(${args.map((a) => (typeof a === 'number' ? a.toFixed(2) : String(a))).join(',')})`)),
-    set: (cible, nom, valeur) => {
-      cible[nom] = valeur;
-      appels.push(`${String(nom)}=${String(valeur)}`);
-      return true;
-    },
-  }) as unknown as CanvasRenderingContext2D;
-  return { ctx, appels };
-}
+import { toileEnregistree } from './toileEnregistree.testkit';
 
 /** Les appels de peinture du dessin `d` à `ms`. */
 const peinture = (d: Dessin, ms: number) => {
@@ -41,6 +28,12 @@ describe('les effets du kit, peints à l’encre', () => {
     const milieu = peinture(d, d.dureeMs * 0.4);
     expect(milieu.some((a) => a.startsWith('fill(') || a.startsWith('stroke(')), 'il peint quelque chose en cours de route').toBe(true);
     expect(peinture(faire(5), d.dureeMs * 0.4)).toEqual(milieu);
+  });
+
+  it('la vignette d’un geste écrit le nom de son entité dans son cartouche, puis s’efface (#5876)', () => {
+    const d = vignetteDuGeste(200, 300, 'Frénésie', encre);
+    expect(peinture(d, d.dureeMs * 0.4)).toEqual(expect.arrayContaining(['fill()', 'stroke()', expect.stringMatching(/^fillText\(Frénésie,200\.00,/)]));
+    expect(peinture(d, d.dureeMs)).toEqual([]);
   });
 
   it.each(Object.entries(VISUELS))('%s tire sa gerbe de sa graine : deux graines, deux peintures', (_nom, f) => {

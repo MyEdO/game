@@ -18,7 +18,7 @@ import type { BattleState, Jeu } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { evLines } from './combatLog';
+import { evLines, type CombatEvent } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
   combatValue,
@@ -87,10 +87,9 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 // Émission d'animation + énumération
 // ---------------------------------------------------------------------------
 
-/** Émet l'animation d'attaque d'une attaque SPÉCIALE de créature (`EVT.ANIM_ATTACK`, `creatureAttack`). */
-export function emitCreatureAttackAnim(attacker: Combatant, kind: AttackKind): void {
-  bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: attacker.id, kind: 'creature', defense: 'aucune', result: { hit: true }, creatureAttack: kind });
-}
+/** L'évènement de la ligne `entree` du geste de la manœuvre `def` que joue `attacker`. */
+const evDeManoeuvre = (entree: EntreeDuJournal, attacker: Combatant, def: { id: string }): CombatEvent =>
+  ({ kind: 'attaque', entree, actorId: attacker.id, entite: { kind: 'manoeuvre', id: def.id } });
 
 /** Chiffre flottant de Dégâts sur le pion touché — MÊME canal FX que les attaques/sorts (`useCombatFx`
  *  écoute `ANIM_FLOAT`). Sans ça, les Dégâts d'une manœuvre n'apparaissaient QUE dans le journal. */
@@ -505,7 +504,9 @@ export function resolveManeuver(
   if (!battle || battle.over || !attacker.pos) return false;
   campSpend(get, attacker, spent); // dépense l'Avantage : réserve du camp (mode groupe AA 11 l.30-38) / le combattant (LDB)
   const rng = battleRng();
-  const lines: EntreeDuJournal[] = [ligneDeTexte(t('manv.trigger', { name: nomDe(attacker), label: def.label }))];
+  // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
+  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDeManoeuvre(ligneDeTexte(t('manv.trigger', { name: nomDe(attacker), label: def.label })), attacker, def)] } });
+  const lines: EntreeDuJournal[] = [];
   // Orientation du geste : l'attaquant vise le centre RÉELLEMENT résolu plus bas (la cible cliquée peut
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par
   // manœuvre ; cible = SOI (transformation) ou case identique ⇒ delta nul, facing inchangé ; population
@@ -517,7 +518,6 @@ export function resolveManeuver(
     if (!to || tgt!.id === attacker.id || (to.x === from.x && to.y === from.y)) return;
     get().orienterVers(attacker.id, from, to);
   };
-  emitCreatureAttackAnim(attacker, def.kind);
   const flushLog = () => {
     set({ battle: { ...get().battle!, log: [...get().battle!.log, ...evLines(lines, 'attaque', attacker.id)] } });
     bus.emit(EVT.SCENE_DIRTY);

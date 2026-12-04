@@ -56,7 +56,8 @@ import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, OpposedFreeze
 import { battleRng } from '../battleRng';
 import { openSkillTest, applyLeafOps, drainPendingLog, enfilerAuJournal,
   confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
-import { journaliser } from '../combatLog';
+import { evDuGesteDeLEntite, journaliser } from '../combatLog';
+import { garanti } from '../../lib/garanti';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep } from '../cascade';
 import type { Jeu } from '../etat';
@@ -211,15 +212,17 @@ export function withDerivedStake(ft: FlowTest, source: EffectSource | undefined,
   return poserEnjeu(ft, derivedStake(source, cat));
 }
 
-/** Le sujet d'un Test de donnée : ce qu'il teste à sa Difficulté, précisé du `label` de la donnée quand elle en porte
- *  un (#4911). */
-function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Difficulty): SujetDuCamp {
-  return { teste, difficulte, ...(ft.label ? { precision: dataLabel(ft.label) } : {}) };
+/** Le sujet d'un Test de donnée : ce qu'il teste à sa Difficulté, précisé de l'entité `source` qui le déclenche et du
+ *  `label` de la donnée quand elle en porte un (#4911), qui nomme la situation. */
+function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, source: EffectSource | undefined): SujetDuCamp {
+  const libelle = ft.label ? { libelle: dataLabel(ft.label) } : undefined;
+  const precision = source ? { entite: source, ...libelle } : libelle;
+  return { teste, difficulte, ...(precision ? { precision } : {}) };
 }
 
 /** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
-export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult): EntreeDuJournal {
-  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
+export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined): EntreeDuJournal {
+  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte, source), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
@@ -450,6 +453,14 @@ function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined
   return drainPendingLog(get, set).map((e) => e.entree);
 }
 
+/** Écrit au journal de combat, après les lignes en file, le geste de l'entité `entite` que joue `acteur` : sa ligne précède
+ *  ce que le geste fait. */
+function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: EffectSource): void {
+  const enFile = drainPendingLog(get, set);
+  const b = garanti(get().battle, acteur.id, 'combat du geste');
+  set({ battle: { ...b, log: [...b.log, ...enFile, evDuGesteDeLEntite('information', entite, { id: acteur.id, nom: nomDe(acteur) })] } });
+}
+
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
 function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Cloture {
   return { verbe: 'reprendreFlowDeCombat', flow, cibleId: (ctx.target ?? porteur).id, ctx: porterOpsCtx(oc), label: ctx.label };
@@ -476,7 +487,11 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
       // laisse inertes → on les passe quand même (no-op) pour garder le journal des autres ops.
       // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique.ts, #4011).
-      if (ctx.freeAttack) for (const op of node.effet.ops) if (op.op === 'grantFreeAttack' && accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack)) break;
+      if (ctx.freeAttack) for (const op of node.effet.ops) {
+        if (op.op !== 'grantFreeAttack') continue;
+        if (oc.source) direLeGeste(ctx.get, ctx.set, unit, oc.source);
+        if (accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack)) break;
+      }
       // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
       for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit);
@@ -633,7 +648,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     enfilerAuJournal(ctx.get, ctx.set, [{
       sorte: 'opposition',
       attaquant: { nom: nomDe(attacker), sujet: { libelle }, roll: aT.roll, cible: aT.target, dr: aT.sl },
-      defenseur: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty), roll: t.roll, cible: t.target, dr: t.sl, ...(bonusSL ? { drAccorde: bonusSL } : {}) },
+      defenseur: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty, oc.source), roll: t.roll, cible: t.target, dr: t.sl, ...(bonusSL ? { drAccorde: bonusSL } : {}) },
       vainqueur: o.winner,
     }], c.id);
     const lines = applyTriggeredTestBranch(c, { success: branchSuccess, sl: t.sl }, { onSuccess: node.reussite, onFail: node.echec }, exec);
@@ -645,7 +660,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     playAfter(ctx.get, ctx.set, c, after, ctx.label, oc);
     return;
   }
-  enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t)], c.id);
+  enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)], c.id);
   const lines = applyTriggeredTestBranch(c, t, { onSuccess: node.reussite, onFail: node.echec }, exec);
   // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test SIMPLE raté par le porteur).
   if (!t.success && !oc.noReentryOwnTestFailed) lines.push(...fireOwnTestFailed(ctx.get, c, { rng: battleRng(), sl: t.sl }));

@@ -11,7 +11,8 @@
 ## musique (`Musique.attenuer`). Chaque déplacement (#3822) part aussitôt, tous ensemble : le chemin de son combattant,
 ## le lieu de chacune de ses cases et ses mètres, va à qui le parcourt (`deplacement`), puis la traînée de son allure
 ## (#5871), la scène de son visuel sous `res://effets/trainees/`, va à qui la porte le long du chemin (`trainee`) et son son
-## joue à son départ. Les autres effets d'un même appel se suivent, `ECART_S` secondes l'un après l'autre.
+## joue à son départ. Chaque geste (#5876) pose la vignette de son entité (`libelle`) au-dessus de son auteur, puis la
+## phase de son rendu sur lui. Les autres effets d'un même appel se suivent, `ECART_S` secondes l'un après l'autre.
 class_name Effets
 extends Node3D
 
@@ -26,7 +27,9 @@ extends Node3D
 ## d'une zone atténue la musique (section « Musique »). Au départ d'un coup ou d'une incantation, l'auteur se tourne
 ## vers sa cible et joue son clip d'attaque ; à l'arrivée d'un coup qui touche, la cible accuse le coup. Un coup, une
 ## incantation ou une zone sans auteur (`de` nul) n'a ni départ ni trajet : son arrivée ou sa nappe joue seule, et
-## personne ne s'anime à son départ. La recette `projet/recettes/effets.gd` les vérifie,
+## personne ne s'anime à son départ. Un geste pose au-dessus de son auteur la vignette de son `libelle`, en lettres
+## d'encre cernées de sa teinte (`vignette_de`), puis joue la phase de son `rendu` sur lui. La recette
+## `projet/recettes/effets.gd` les vérifie,
 ## `projet/recettes/chemin-du-groupe.gd` le parcours d'un déplacement, et `projet/recettes/vision-du-combat.gd` l'effet
 ## sans auteur.
 
@@ -56,6 +59,12 @@ const ECART_DES_FLOTTANTS_S := 0.3
 const TAILLE_DU_FLOTTANT := 40
 const TAILLE_DU_CRITIQUE := 56
 const CONTOUR_D_ETIQUETTE := 10
+## La vignette d'un geste : sa vie (s), la taille (px) de son nom, l'encre de ses lettres et la largeur du cartouche
+## lavé de sa teinte qui les cerne.
+const VIE_DE_LA_VIGNETTE_S := 1.7
+const TAILLE_DE_LA_VIGNETTE := 44
+const ENCRE_DE_LA_VIGNETTE := "#1b120a"
+const CONTOUR_DE_LA_VIGNETTE := 22
 
 ## Les familles d'effets : chacune un dossier `res://effets/<famille>/` de scènes nommées par l'id de la donnée.
 const FAMILLE_DES_VISUELS := "visuels"
@@ -122,6 +131,8 @@ func jouer(effets: Array, lieux: Dictionary, metres_par_case: float) -> void:
 				_flottant(effet, lieux)
 			Noyau.Effet.SON:
 				_repeter_le_son(effet.son, effet.fois, effet.ecartS)
+			Noyau.Effet.GESTE:
+				_geste(effet, lieux)
 
 
 func _point(sol: Vector3) -> Vector3:
@@ -215,6 +226,29 @@ func _flottant(effet: Dictionary, lieux: Dictionary) -> void:
 	var cle: String = effet.sur if effet.sur != null else cle_de_case(effet.case)
 	if lieux.has(cle):
 		flottant_de(effet.flottant, lieux[cle])
+
+
+## Le geste `effet` : sa vignette au-dessus de son auteur, puis la phase de son rendu sur lui.
+func _geste(effet: Dictionary, lieux: Dictionary) -> void:
+	var sol: Vector3 = lieux[effet.de]
+	vignette_de(effet.libelle, effet.couleur, sol)
+	_phase(effet.rendu, _point(sol), Color(effet.couleur))
+
+
+## La vignette d'un geste au-dessus du sol `sol` : le nom `libelle` en lettres d'encre dans un cartouche lavé de la teinte
+## `couleur`, face à la caméra et devant le décor, qui monte un peu et s'éteint en `VIE_DE_LA_VIGNETTE_S` secondes.
+func vignette_de(libelle: String, couleur: String, sol: Vector3) -> Label3D:
+	var texte := etiquette(libelle, ENCRE_DE_LA_VIGNETTE, TAILLE_DE_LA_VIGNETTE, _metres_par_case)
+	texte.name = "vignette"
+	texte.outline_modulate = Color(couleur).lightened(0.55)
+	texte.outline_size = CONTOUR_DE_LA_VIGNETTE
+	texte.position = MiseEnPage.point_de_la_vignette(sol, _metres_par_case)
+	add_child(texte, true)
+	var montee := create_tween().set_parallel()
+	montee.tween_property(texte, "position", MiseEnPage.montee_de_la_vignette(texte.position, _metres_par_case), VIE_DE_LA_VIGNETTE_S)
+	montee.tween_property(texte, "modulate:a", 0.0, VIE_DE_LA_VIGNETTE_S).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
+	montee.finished.connect(texte.queue_free)
+	return texte
 
 
 ## Les flottants `flottants` au-dessus du sol `sol`, `ECART_DES_FLOTTANTS_S` secondes l'un après l'autre.

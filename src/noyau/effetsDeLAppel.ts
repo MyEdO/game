@@ -11,7 +11,7 @@ import { allMusicDefs } from '../data/schemas/sons/musique';
 import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
 import type { Projectile, VisuelDEffet, VisuelDeTrainee } from '../data/schemas/defs/rendus';
@@ -20,7 +20,7 @@ import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/regi
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer } from '../engine/magic';
-import type { Weapon } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind, type Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
 import type { ChargeDAttaque, ChargeDeZone, ChargesDuBus } from './bus';
 import { sourceDuTon, type SourceDeLumiere } from './lumiereDeLaScene';
@@ -106,7 +106,17 @@ export type Effet =
    * (`actions.json › rendu`), que l'hôte dessine le long de ses cases pendant le parcours, `null` sans allure ou sans
    * traînée.
    */
-  | { quoi: 'deplacement'; qui: string; cases: CaseDuChemin[]; allure: ActionId | null; trainee: TraineeRendue | null };
+  | { quoi: 'deplacement'; qui: string; cases: CaseDuChemin[]; allure: ActionId | null; trainee: TraineeRendue | null }
+  /**
+   * Un `geste` (#5876) est ce qu'un combattant a joué ou subi d'une règle qui le gouverne, tel que le journal de combat
+   * l'écrit : une action, une manœuvre, une Psychologie, un trait ou un talent dont un effet a écrit sa ligne. L'hôte en
+   * peint la vignette au-dessus de `de`, le nom de l'entité `entite` dans un cartouche, qu'il compose depuis la donnée
+   * (le pont de Godot le sert en `libelle`, `EffetServi`), teint de `couleur` ; puis la phase `rendu`, l'impact du rendu que la donnée de l'entité nomme
+   * (`actions.json › rendu`, `maneuvers.json`, `psychology.json`, `traits.json`, `talents.json`), `null` quand elle n'en
+   * nomme aucun. Un même combattant ne montre qu'une vignette par entité et par appel ; un auteur hors de vue n'en montre
+   * aucune.
+   */
+  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null };
 
 /**
  * La traînée qu'un déplacement laisse le long de son chemin, à l'allure de son action.
@@ -277,8 +287,27 @@ function renduDuSort(id: string, cat: Catalogue): { rendu: RenduDef; couleur: st
 
 /** Le rendu de l'action d'id `id` (`actions.json › rendu`), `null` sans lui. */
 function renduDeLAction(id: string, cat: Catalogue): RenduDef | null {
-  const rendu = entreeDeLaCollection(cat['actions.json'] ?? [], id, cat)?.rendu;
+  const rendu = entreeDe('actions', id, cat)?.rendu;
   return rendu ? renduParId(rendu.id, cat) : null;
+}
+
+/** Les natures d'entité dont un geste se voit : celles dont la donnée porte le `rendu` de son geste, lue dans leur catégorie
+ *  (`CATEGORY_BY_SOURCE_KIND`). */
+const NATURES_A_GESTE = ['action', 'manoeuvre', 'psychologie', 'trait', 'talent'] as const satisfies readonly EffectSourceKind[];
+type NatureAGeste = (typeof NATURES_A_GESTE)[number];
+const aUnGeste = (kind: EffectSourceKind): kind is NatureAGeste => (NATURES_A_GESTE as readonly EffectSourceKind[]).includes(kind);
+
+/** La teinte du cartouche d'un geste dont la donnée ne nomme aucun rendu. */
+export const TEINTE_DU_GESTE = '#e8dcc0';
+
+/** Le geste de l'entité `entite` joué par `de` : sa vignette, teinte de son rendu et son impact, ou de `TEINTE_DU_GESTE`
+ *  sans rendu ; aucun pour une entité hors des natures à geste (`NATURES_A_GESTE`) ou absente du catalogue. */
+function geste(de: string, entite: EffectSource, cat: Catalogue): EffetEmis[] {
+  if (!aUnGeste(entite.kind)) return [];
+  const entree = entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat);
+  if (!entree) return [];
+  const r = entree.rendu ? renduParId(entree.rendu.id, cat) : null;
+  return [{ quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && arriveeDe(r, false) }];
 }
 
 /** La traînée d'un déplacement à l'allure de l'action d'id `allure` : celle de son rendu, `null` sans allure, sans rendu
@@ -416,11 +445,11 @@ function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | n
 }
 
 /**
- * - Un coup, une incantation ou une zone dont un combattant n'est pas posé sur le plateau, ou l'attaque spéciale d'une
- *   créature sur elle-même, ne rend aucun effet.
+ * - Un coup, une incantation ou une zone dont un combattant n'est pas posé sur le plateau ne rend aucun effet.
  * - Ce que le groupe ne voit pas ne se montre pas (`src/noyau/visionDuGroupe.ts`) : un coup ou une incantation sur une
  *   cible hors de vue, un flottant sur un combattant hors de vue ou sur une case que le groupe ne voit pas, une zone
- *   dont il ne voit aucune case, le déplacement d'un combattant qui finit hors de vue ne rendent aucun effet. Une zone
+ *   dont il ne voit aucune case, le déplacement d'un combattant qui finit hors de vue, le geste d'un combattant hors de
+ *   vue ne rendent aucun effet. Une zone
  *   qui coupe la vue se montre entière dès que le groupe en voit le bord (`caseDeZoneEnVue`).
  * - `couleur` (`#rrggbb`) teint les visuels qui prennent la teinte de l'effet. Un son nomme ses variantes, des noms nus
  *   que Godot lit sous `res://sons/` et joue l'une à son tour (`Effets.variante_du_son`), le dossier épinglé des sons
@@ -434,16 +463,22 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 }
 
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
- *  un combattant n'est pas posé, ou l'attaque spéciale d'une créature sur elle-même, n'en rend aucun. Un déplacement
- *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
- *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur. */
+ *  un combattant n'est pas posé n'en rend aucun. Un déplacement rend son chemin et sa traînée quand il quitte sa case, puis
+ *  ses pas ; un pas refusé son heurt, la victoire son gong, les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné,
+ *  son flottant sur son porteur ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
+  const gestesVus = new Set<string>();
   return evenements.flatMap((e): EffetEmis[] => {
     if (e.type === 'etatGagne') return [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', texteDeLEtat(e.etat, 1, cat)) }];
+    if (e.type === 'geste') {
+      const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
+      if (gestesVus.has(cle)) return [];
+      gestesVus.add(cle);
+      return geste(e.de, e.entite, cat);
+    }
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
-      if (e.payload.kind === 'creature') return [];
       const distanceM = distanceDesCombattants(etat, e.payload.from, e.payload.to);
       return distanceM === null ? [] : [effetDeLAttaque(e.payload, distanceM, cat)];
     }
@@ -471,38 +506,44 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
 
 /** L'effet `e` tel que le groupe le voit sur `etat` (#3950) : sans lui quand sa cible, son porteur ou toutes ses cases
  *  (d'une zone : `caseDeZoneEnVue`) sont hors de vue ; sans auteur (`de`, son départ et son trajet) quand l'auteur l'est ; le chemin d'un combattant
- *  hors du camp du groupe réduit à la fin où son corps, ancré à chaque case, est vu (`corpsEnVue`), la première à 0 m.
- *  Un son se rend tel quel. */
+ *  hors du camp du groupe réduit à la fin où son corps, ancré à chaque case, est vu (`corpsEnVue`), la première à 0 m ;
+ *  le geste d'un auteur hors de vue, sans lui. Un son se rend tel quel. */
 function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
   const enVue = (id: string) => porteurEnVue(etat, id);
-  if (e.quoi === 'coup') {
-    if (!enVue(e.vers)) return [];
-    return [enVue(e.de) ? e : { ...e, de: null, depart: null, trajet: null }];
+  switch (e.quoi) {
+    case 'coup':
+      if (!enVue(e.vers)) return [];
+      return [enVue(e.de) ? e : { ...e, de: null, depart: null, trajet: null }];
+    case 'incantation':
+      if (!enVue(e.vers)) return [];
+      return [enVue(e.de) ? e : { ...e, de: null, depart: null }];
+    case 'zone': {
+      const cases = e.cases.filter(caseDeZoneEnVue(etat));
+      if (!cases.length) return [];
+      const auteur = enVue(e.de) ? {} : { de: null, depart: null, trajet: null };
+      return [{ ...e, ...auteur, cases }];
+    }
+    case 'flottant':
+      if (e.sur !== null) return enVue(e.sur) ? [e] : [];
+      return e.case === null || caseEnVue(etat, e.case) ? [e] : [];
+    case 'deplacement': {
+      if (!enVue(e.qui)) return [];
+      const qui = inBattleId(etat.battle, e.qui);
+      if (!qui || campOf(qui) === 'groupe') return [e];
+      let debut = e.cases.length;
+      while (debut > 0 && corpsEnVue(etat, qui, e.cases[debut - 1])) debut--;
+      const fin = e.cases.slice(debut);
+      return fin.length < 2 ? [] : [{ ...e, cases: fin.map((c, i) => (i === 0 ? { ...c, metres: 0 } : c)) }];
+    }
+    case 'geste':
+      return enVue(e.de) ? [e] : [];
+    case 'son':
+      return [e];
+    default: {
+      const jamais: never = e;
+      return jamais;
+    }
   }
-  if (e.quoi === 'incantation') {
-    if (!enVue(e.vers)) return [];
-    return [enVue(e.de) ? e : { ...e, de: null, depart: null }];
-  }
-  if (e.quoi === 'zone') {
-    const cases = e.cases.filter(caseDeZoneEnVue(etat));
-    if (!cases.length) return [];
-    const auteur = enVue(e.de) ? {} : { de: null, depart: null, trajet: null };
-    return [{ ...e, ...auteur, cases }];
-  }
-  if (e.quoi === 'flottant') {
-    if (e.sur !== null) return enVue(e.sur) ? [e] : [];
-    return e.case === null || caseEnVue(etat, e.case) ? [e] : [];
-  }
-  if (e.quoi === 'deplacement') {
-    if (!enVue(e.qui)) return [];
-    const qui = inBattleId(etat.battle, e.qui);
-    if (!qui || campOf(qui) === 'groupe') return [e];
-    let debut = e.cases.length;
-    while (debut > 0 && corpsEnVue(etat, qui, e.cases[debut - 1])) debut--;
-    const fin = e.cases.slice(debut);
-    return fin.length < 2 ? [] : [{ ...e, cases: fin.map((c, i) => (i === 0 ? { ...c, metres: 0 } : c)) }];
-  }
-  return [e];
 }
 
 /** Une variante de la vitrine : l'issue d'un coup, l'incantation réussie ou ratée d'un sort sans projectile, ou la zone
@@ -587,6 +628,11 @@ export interface VitrineDesEffets {
    * `deplacement` à son allure (#5871) ;
    */
   allures: EffetDeVitrine[];
+  /**
+   * le geste sans rendu, puis chaque rendu de geste (`{ id, label, effet }`), joué par l'auteur au nom de la première
+   * entité qui le porte.
+   */
+  gestes: EffetDeVitrine[];
 }
 
 const AUTEUR_DE_LA_VITRINE = 'auteur';
@@ -643,12 +689,14 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   const rendus = collectionDuCatalogue('rendus', cat);
   const etats = collectionDuCatalogue('etats', cat);
   const actionsRendues = (cat['actions.json'] ?? []).flatMap((a) => (a.rendu ? [{ action: a, rendu: renduParId(a.rendu.id, cat) }] : []));
+  const aGeste = NATURES_A_GESTE.flatMap((kind) => collectionDuCatalogue(CATEGORY_BY_SOURCE_KIND[kind], cat).map((e) => ({ entite: { kind, id: e.id }, rendu: e.rendu ? e.rendu.id : e.rendu })));
   const pasDArme = new Set<string>([
     REPLI.sort, REPLI.priere,
     ...domains.flatMap((d) => (d.rendu ? [d.rendu.id] : [])),
     ...deZone.flatMap((m) => (m.rendu ? [m.rendu.id] : [])),
     ...breathTypes.map((b) => b.rendu.id),
     ...actionsRendues.map((a) => a.rendu.id),
+    ...aGeste.flatMap((g) => (g.rendu ? [g.rendu] : [])),
   ]);
   const armes = rendus.filter((r) => !pasDArme.has(r.id)).map((r): EntreeDeVitrine => ({
     id: r.id,
@@ -713,8 +761,11 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
     const trainee = traineeDeLAllure(action.id, cat);
     return trainee ? [{ id: action.id, label: action.label, effet: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, action.id, trainee) }] : [];
   });
+  const nu = aGeste.find((g) => g.rendu === null);
+  const gestes = [...(nu ? [nu] : []), ...[...new Set(aGeste.flatMap((g) => (g.rendu ? [g.rendu] : [])))].map((id) => aGeste.find((g) => g.rendu === id)!)]
+    .flatMap(({ entite, rendu }): EffetDeVitrine[] => geste(de, entite, cat).map((effet) => ({ id: rendu ?? 'geste', label: rendu ? renduParId(rendu, cat).label : tr('fx.gesteSansRendu'), effet })));
   return {
     de, vers, distanceM, metresParCase, armes, sorts, manoeuvres, souffles, sons, lumieres, attaques, flottants, musiques, zonesQuiDurent: zones, marques, meteos,
-    deplacement: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, null, null), allures,
+    deplacement: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, null, null), allures, gestes,
   };
 }

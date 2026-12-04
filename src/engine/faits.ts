@@ -3,14 +3,15 @@
  * nombres signés, détail typé, jamais de texte composé ni de nom. Une application (`Applique`) est la liste ordonnée
  * de ses entrées du journal, faits et lignes mêlés ; l'hôte rédige un fait (`redigerLEntree`, `src/hote/journal.ts`).
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import type { SensDuPrix } from './bargain';
-import type { EntreeDuJournal } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
-import type { CharKey, Combatant, ConditionId, HitLocation } from './types';
+import type { CharKey, Combatant, ConditionId, EffectSource, HitLocation } from './types';
 
 /** La durée d'un État posé : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par Round),
  *  ou la rencontre. */
@@ -129,10 +130,11 @@ export interface FaitDePx extends FaitSurUneCible {
 }
 
 /** La nature d'un effet nommé que pose ou retire une op (`FaitDEffet`) : ce qu'il change au porteur. */
-export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable' | 'modificateurDAttaqueSubie' | 'aura';
+export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable' | 'modificateurDAttaqueSubie' | 'aura'
+  | 'tourPerdu' | 'actionPerdue' | 'mouvementPerdu';
 
-/** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect` dont la source
- *  (`OpsCtx.label`) dit l'origine. */
+/** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect`, dont l'entrée dit
+ *  l'origine par la source de son lot (`sourceDuLot`). */
 export interface FaitDEffet extends FaitSurUneCible {
   genre: 'effet';
   effet: NatureDEffetNomme;
@@ -249,8 +251,12 @@ export function nomDeSource(ctx: { label?: string } | undefined, nature: NatureD
 /** Le résultat d'une application : ses entrées du journal, faits et lignes, dans leur ordre. */
 export type Applique = EntreeDuJournal[];
 
-/** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, le libellé du lot. */
-export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: string): EntreeDuJournal =>
+/** Ce qui applique le lot d'ops de `ctx` : son entité source, à défaut son libellé, `undefined` sans l'un ni l'autre. */
+export const sourceDuLot = (ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined =>
+  ctx.source ? { entite: ctx.source } : ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
+
+/** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */
+export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: SourceDuFait): EntreeDuJournal =>
   ({ sorte: 'fait', fait: f, nom: nomDe(cible), ...(source !== undefined ? { source } : {}) });
 
 /** Les faits de l'application `a`, dans leur ordre. */

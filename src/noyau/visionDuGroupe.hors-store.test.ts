@@ -20,6 +20,7 @@ import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { METRES_PER_LEVEL } from './monde/relief';
 import type { Evenement } from './partie';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
 
 let banc: Banc;
@@ -175,6 +176,14 @@ describe('effetsDeLAppel — ce que le groupe voit, lu sur l’état d’après 
     expect(effets(zone(GOBELIN, [VUE_LIBRE, NON_VUE]))).toEqual([expect.objectContaining({ quoi: 'zone', de: null, depart: null, trajet: null, cases: [VUE_LIBRE] })]);
     expect(effets(zone(SORCIER, [VUE_LIBRE, NON_VUE]))).toEqual([expect.objectContaining({ quoi: 'zone', de: SORCIER, cases: [VUE_LIBRE] })]);
     expect(effets(zone(SORCIER, [NON_VUE]))).toEqual([]);
+  });
+
+  it('le geste d’un auteur hors de vue ne se rend pas ; d’un auteur en vue, sa vignette (#5876)', () => {
+    const entite = { kind: 'action', id: 'action-de-la-fixture-5876' } as const;
+    banc.recomposer(catalogueDeTest({ ...livreDe(banc.getState().catalogue), 'actions.json': [{ id: entite.id, type: 'actions', label: 'Geste de la fixture', rendu: null }] as never }));
+    const geste = (de: string): Evenement => ({ type: 'geste', de, entite });
+    expect(effets(geste(GOBELIN))).toEqual([]);
+    expect(effets(geste(SOLDAT))).toEqual([expect.objectContaining({ quoi: 'geste', de: SOLDAT, entite })]);
   });
 
   it('un flottant sur un combattant hors de vue ou sur une case non vue ne se rend pas', () => {

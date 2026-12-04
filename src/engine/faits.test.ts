@@ -30,8 +30,8 @@ const EPEE = { label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }
 const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}): Applique => applyOps(c, ops, ctx(x));
 const sur = { cible: 'h', camp: 'groupe' } as const;
 
-/** `source` : le libellé du lot (`OpsCtx.label`) que la ligne nomme, argument de rendu jamais porté par le fait. */
-interface Cas { nom: string; jouer: () => Applique; faits: FaitApplique[]; source?: string }
+/** `source` : ce qui applique le lot (`sourceDuLot`) que la ligne nomme, argument de rendu jamais porté par le fait. */
+interface Cas { nom: string; jouer: () => Applique; faits: FaitApplique[]; source?: { libelle: string } }
 
 const CORPUS: Cas[] = [
   { nom: 'Blessures d’un coup d’arme', jouer: () => appliquer([{ op: 'wounds', amount: 12, weaponHit: true }], heros(), { weapon: EPEE, location: 'corps' }),
@@ -74,7 +74,7 @@ const CORPUS: Cas[] = [
   { nom: 'État en heures', jouer: () => appliquer([{ op: 'condition', id: { id: COND.empetre }, durationHours: 3 }]),
     faits: [{ genre: 'etat', ...sur, id: COND.empetre, valeur: 1, duree: { minutes: 180 } }] },
   { nom: 'annonce d’un État par Round', jouer: () => appliquer([{ op: 'condition', id: { id: COND.extenue }, perRound: true }], heros(), { label: 'Brume' }),
-    faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 1 } }], source: 'Brume' },
+    faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 1 } }], source: { libelle: 'Brume' } },
   { nom: 'annonce d’un État par Round sans libellé', jouer: () => appliquer([{ op: 'condition', id: { id: COND.extenue }, perRound: true, value: 2 }]),
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 2 } }] },
   { nom: 'État qui dépense l’Avantage', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne } }], heros({ advantage: 3 })),
@@ -116,7 +116,7 @@ const CORPUS: Cas[] = [
     const c = heros();
     appliquer([{ op: 'money', montant: { brass: 500 } }], c);
     return appliquer([{ op: 'money', montant: { brass: -30 } }], c, { label: 'Péage' });
-  }, faits: [{ genre: 'argent', ...sur, valeur: -30 }], source: 'Péage' },
+  }, faits: [{ genre: 'argent', ...sur, valeur: -30 }], source: { libelle: 'Péage' } },
   { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), { rng: deFixe(7) }),
     faits: [{ genre: 'acquisition', ...sur, objet: { trapping: 'ration', nom: 'Vivres, 1 jour' }, valeur: 7 }] },
   { nom: 'profil personnalisé reçu', jouer: () => appliquer([{ op: 'giveTrapping', custom: 'Babiole' }]),

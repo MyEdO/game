@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_fur01"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_fur02"]
+
+[sub_resource type="Gradient" id="Gradient_fur03"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_fur04"]
+colors = PackedColorArray(1, 1, 1, 0.4, 1, 1, 1, 0)
+
+[sub_resource type="Animation" id="Animation_fur05"]
+length = 1.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Griffes:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Vapeur:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Pouls:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.2, 0.4, 1.0, 0.0]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(1.1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fur06"]
+_data = {
+&"eclat": SubResource("Animation_fur05")
+}
+
+[node name="fureur" type="Node3D" unique_id=1584203317]
+
+[node name="Griffes" type="CPUParticles3D" parent="." unique_id=902457731 groups=["teinte"]]
+cast_shadow = 0
+amount = 16
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.8
+local_coords = true
+mesh = ExtResource("1_fur01")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 1.4
+initial_velocity_max = 2.6
+scale_amount_min = 0.14
+scale_amount_max = 0.26
+color_ramp = SubResource("Gradient_fur03")
+
+[node name="Vapeur" type="CPUParticles3D" parent="." unique_id=1737752913 groups=["teinte"]]
+cast_shadow = 0
+amount = 8
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("2_fur02")
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, 0.4, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+color_ramp = SubResource("Gradient_fur04")
+
+[node name="Pouls" type="OmniLight3D" parent="." unique_id=411892265 groups=["teinte"]]
+light_energy = 0.0
+omni_range = 3.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1268349067]
+libraries/ = SubResource("AnimationLibrary_fur06")
+autoplay = &"eclat"

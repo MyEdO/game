@@ -52,7 +52,7 @@ function ouvrir(graine = 1) {
 
 /** Les PX que la récompense de la compagnie « Bande » a crédités à `h`, lus au journal. */
 const pxRecus = (s: Jeu, h: Combatant): number => s.journal
-  .flatMap((e) => (e.sorte === 'fait' && e.source === 'Bande' && e.fait.genre === 'px' && e.fait.cible === h.id ? [e.fait.valeur] : []))
+  .flatMap((e) => (e.sorte === 'fait' && e.source !== undefined && 'libelle' in e.source && e.source.libelle === 'Bande' && e.fait.genre === 'px' && e.fait.cible === h.id ? [e.fait.valeur] : []))
   .reduce((a, b) => a + b, 0);
 /** Les points d'Augmentation d'Endurance de `h`, que le plan de la suite achète. */
 const endurance = (h: Combatant): number => h.charAdvances?.endurance ?? 0;

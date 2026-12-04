@@ -246,6 +246,8 @@ import {
   type RosterMontre,
 } from '../../../src/hote/roster';
 import { garanti } from '../../../src/lib/garanti';
+import { libelleDeLEntite } from '../../../src/hote/journal';
+import type { PlayerText } from '../../../src/i18n/playerText';
 import type { Stockage } from '../../../src/lib/stockage';
 import { t } from '../../../src/i18n';
 import { enOctets } from './octets';
@@ -643,8 +645,18 @@ export interface Suite {
    * ce que la partie donne à voir et à entendre, dans l'ordre où elle l'a joué (`effetsDeLAppel`,
    * `src/noyau/effetsDeLAppel.ts` : section « Effets »).
    */
-  effets: Effet[];
+  effets: EffetServi[];
 }
+
+/**
+ * Un effet tel que le pont le sert : un `geste` y porte le nom de son entité (`libelle`), que le pont compose depuis la
+ * donnée (`libelleDeLEntite`), le texte de son cartouche.
+ * @contrat Effets
+ */
+export type EffetServi = Exclude<Effet, { quoi: 'geste' }> | (Extract<Effet, { quoi: 'geste' }> & { libelle: PlayerText });
+
+/** L'effet `e` tel que le pont le sert (`EffetServi`). */
+const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
 
 /**
  * @contrat Monde
@@ -1207,7 +1219,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const visibles = apresDeplacement?.filter((qui) => appelDuDernierDeplacement.get(qui) === i);
       return { id, delai, ...(visibles?.length ? { apresDeplacement: visibles } : {}) };
     }));
-    const rendue = { vue: vueDe(o), programmes, journal, zones, effets: effetsParAppel.flat() };
+    const rendue = { vue: vueDe(o), programmes, journal, zones, effets: effetsParAppel.flat().map(servir) };
     o.aDire = false;
     o.refusPrioritaire = o.refusRecus.length > 0;
     return rendue;
@@ -1859,12 +1871,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * aucune
      *
      * @returns `{ de, vers, distanceM, metresParCase, armes, sorts, manoeuvres, souffles, sons, flottants, musiques,
-     * lumieres, attaques, zonesQuiDurent, marques, meteos, deplacement }` : la vitrine des effets que le jeu joue
-     * (`vitrineDesEffets`, surface du noyau, section « Effets ») ; avant ou après `demarrer`
+     * lumieres, attaques, zonesQuiDurent, marques, meteos, deplacement, allures, gestes }` : la vitrine des effets que le
+     * jeu joue (`vitrineDesEffets`, surface du noyau, section « Effets »), chaque geste servi avec son `libelle`
+     * (`EffetServi`) ; avant ou après `demarrer`
      */
-    vitrine(json): VitrineDesEffets {
+    vitrine(json): Omit<VitrineDesEffets, 'gestes'> & { gestes: { id: string; label: string; effet: EffetServi }[] } {
       entreeDe('vitrine', json, []);
-      return vitrineDesEffets(catalogueDuPont());
+      const v = vitrineDesEffets(catalogueDuPont());
+      return { ...v, gestes: v.gestes.map((g) => ({ ...g, effet: servir(g.effet) })) };
     },
     /**
      * aucune

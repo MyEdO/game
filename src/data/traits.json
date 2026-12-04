@@ -71,7 +71,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "amphibie",
@@ -274,7 +275,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "bond",
@@ -376,7 +378,8 @@
           ]
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "coriace",
@@ -506,7 +509,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "dresse-guerre",
@@ -836,7 +840,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "frenesie",
@@ -1018,7 +1023,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "infravision",
@@ -1119,7 +1125,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "intelligent",
@@ -1252,7 +1259,8 @@
       "grantGroups": [
         "maladie"
       ]
-    }
+    },
+    "rendu": null
   },
   {
     "id": "meneur",
@@ -1435,7 +1443,10 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": {
+      "id": "effroi"
+    }
   },
   {
     "id": "nuee",
@@ -1720,7 +1731,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "resistance-a-la-magie",
@@ -1809,7 +1821,8 @@
           ]
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "se-cabrer",
@@ -1908,7 +1921,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "taille",
@@ -2036,7 +2050,8 @@
           ]
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "vampirique",
@@ -2083,7 +2098,8 @@
       "grantGroups": [
         "vampires"
       ]
-    }
+    },
+    "rendu": null
   },
   {
     "id": "venin",
@@ -2141,7 +2157,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 343
-    }
+    },
+    "rendu": null
   },
   {
     "id": "vision-nocturne",
@@ -2449,7 +2466,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "amorphe",
@@ -2493,7 +2511,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "decerebre",
@@ -2588,7 +2607,8 @@
         "page": 176,
         "quote": "Si, au début de son tour, la créature a un nombre d'Avantages inférieur à son indice de Redoutable, elle gagne immédiatement tous les Avantages qui lui manquent."
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "fouissement",
@@ -2660,7 +2680,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "hurlement-de-la-bete-indomptable",
@@ -2941,7 +2962,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "capricieux",
@@ -3018,7 +3040,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "hallucinogene",
@@ -3070,7 +3093,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "rampant",
@@ -3135,7 +3159,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "destabilisant",
@@ -3247,7 +3272,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "siphonnage-de-sort",
@@ -3343,7 +3369,8 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 122
-    }
+    },
+    "rendu": null
   },
   {
     "id": "souffle-enflamme",
@@ -3567,7 +3594,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "diviser-a-nouveau",
