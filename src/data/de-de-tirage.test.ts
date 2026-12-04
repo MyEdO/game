@@ -21,6 +21,7 @@ import type * as miscast from './schemas/defs/miscast';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { composer } from './schemas/catalogue/catalogue';
+import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 
 /** Le dé IMPRIMÉ par le livre pour chaque document-table, à sa réf. */
 const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
@@ -212,7 +213,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
     expect(SHIP_CRIT_SET.die!, 'ship-criticals (MDG 13 l.692)').toEqual({ n: 1, sides: 10 });
     expect(encounterDie(composer(BIBLIOTHEQUE, { regles: {} })), 'rencontres-edoc (EDOC 08 l.190)').toEqual({ n: 1, sides: 100 });
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
-    expect(peripetieSeuilDie(), 'peripeties.json › tirageQuotidien (LDB 51 l.208)').toEqual({ n: 1, sides: 10 });
+    expect(peripetieSeuilDie(catalogueDeTest(BIBLIOTHEQUE)), 'peripeties.json › tirageQuotidien (LDB 51 l.208)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
   });
 

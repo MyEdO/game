@@ -1,0 +1,48 @@
+/* Les jauges, les pas, la réglette et les segments du kit (#5236) : la jauge (`jauge`, `kit.ts`), le rang de pas et la
+   réglette (`rangDePas`, `reglette`, `marques.ts`) et le choix parmi quelques valeurs (`segments`, `saisies.ts`), une
+   seule source, que `kit.css` et la feuille des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`)
+   importent après `lignes.css`. Cotes et teintes : `hotes/godot/cibles/propositions/kit.md`. */
+
+/* la jauge : teinte cire (la vie) ou or, fine ou forte */
+.jauge{position:relative;background:var(--lit);border-radius:1px;box-shadow:0 0 0 1px var(--filet-or),inset 0 1px 2px var(--noir)}
+.jauge.fine{height:6px}
+.jauge.forte{height:8px}
+.jauge>i{position:absolute;left:0;top:0;bottom:0;border-radius:1px}
+.jauge.cire>i{background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
+.jauge.or>i{background:linear-gradient(180deg,var(--or-eclat),var(--laiton))}
+.jauge>u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--or) 0 3px,var(--or-sombre) 3px 6px);opacity:.85}
+.parchemin .jauge{box-shadow:0 0 0 1px var(--trait-encre),inset 0 1px 2px var(--noir)}
+
+/* le rang de pas : losanges moyens ou petits, de la teinte du fond ou de cire ; clous d'or par groupes de cinq */
+.pas{display:flex;gap:8px}
+.pas>i{width:15px;height:15px;transform:rotate(45deg);background:linear-gradient(135deg,var(--ivoire),var(--creme-2));box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
+.pas>i.vide{background:var(--lit);box-shadow:0 0 0 1px var(--filet-creme),inset 0 1px 2px var(--noir)}
+.parchemin .pas>i{background:linear-gradient(135deg,#6a3d1c,#2a160a);box-shadow:0 0 0 1px #1a1005,0 1px 2px rgba(0,0,0,.5)}
+.parchemin .pas>i.vide{background:rgba(255,245,215,.3);box-shadow:0 0 0 1px rgba(60,40,20,.6)}
+.pas.petit>i{width:11px;height:11px}
+.pas.cire>i:not(.vide){background:linear-gradient(135deg,#d2553a,#7c1f14)}
+.pas.clous{gap:3px}
+.pas.clous>i{width:9px;height:9px;transform:none;border-radius:50%;border:1px solid var(--laiton-ombre);background:radial-gradient(circle at 36% 30%,var(--or-eclat),var(--or-moyen) 70%);box-shadow:0 1px 2px var(--brou)}
+.pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
+.pas.clous>i:nth-child(5){margin-right:4px}
+
+/* un choix parmi quelques valeurs : sur parchemin ou sur bois ; `egaux` : des cases de même largeur, celle du plus long
+   nom, 46 au moins */
+.segments{display:inline-flex;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--trait-encre)}
+.segments.egaux{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.segments>button{margin:0;border:0;border-radius:0;cursor:pointer;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.8px;padding:3px 11px 4px;color:var(--encre-2);background:var(--voile);white-space:nowrap}
+.segments>button+button{border-left:1px solid var(--filet-encre)}
+.segments>button.la{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre)}
+.segments.egaux>button{min-width:46px;padding-left:6px;padding-right:6px;text-align:center}
+.fond.bois .segments{box-shadow:0 0 0 1px var(--contour),0 0 0 2px var(--filet-or)}
+.fond.bois .segments>button{color:var(--creme-2);background:var(--lit)}
+.fond.bois .segments>button+button{border-left:1px solid var(--filet-or)}
+.fond.bois .segments>button.la{color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton))}
+
+/* le curseur */
+.reglette{position:relative;display:block;height:18px}
+.reglette::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:var(--filet-encre);box-shadow:inset 0 1px 1px var(--ombre)}
+.reglette u{position:absolute;left:0;top:8px;height:3px;border-radius:2px;background:var(--sang)}
+.reglette i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:linear-gradient(135deg,var(--or-eclat),var(--laiton));box-shadow:0 0 0 1px var(--encre),0 1px 3px var(--ombre)}
+.fond.bois .reglette::before{background:var(--lit);box-shadow:0 0 0 1px var(--filet-or)}
+.fond.bois .reglette u{background:linear-gradient(180deg,var(--cire-clair),var(--sang))}

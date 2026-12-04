@@ -25,9 +25,12 @@ import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vueDeLaScene`. */
 export interface VisionInput {
+  catalogue?: Catalogue;
   scene: Scene | null;
   battle: { combatants: Combatant[]; zones?: BattleState['zones'] } | null;
   party?: Combatant[];
@@ -41,9 +44,9 @@ export interface VisionInput {
  *  camps en combat, le groupe en exploration — une torche révèle son porteur). SOURCE UNIQUE : le champ
  *  mécanique (`sceneLightField`) et le rendu (les lampes du monde volumique) lisent la MÊME liste, donc
  *  le même gate de port et les mêmes rayons. PUR. */
-export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos'>): LightSource[] {
+export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
-  const sources = [...mapLights(s.scene!)];
+  const sources = [...mapLights(s.scene!, cat)];
   if (s.battle) {
     for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt));
     return sources;
@@ -69,9 +72,10 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
  *  plancher ambiant + `sceneLightSources`. */
 export function sceneLightField(s: VisionInput, occ: Occ = buildOpaque(s.scene!)): { light: ReturnType<typeof computeLightField>; smoke: Pt[] } {
   const scene = s.scene!;
-  const ambient = ambientScalar(scene, s.gameTime, s.lightLevel);
+  const cat = s.catalogue ?? catalogueDuProcessus();
+  const ambient = ambientScalar(scene, s.gameTime, s.lightLevel, cat);
   const smoke: Pt[] = s.battle?.zones ? smokeOf(s.battle) : [];
-  return { light: computeLightField(scene, ambient, sceneLightSources(s), smoke, occ), smoke };
+  return { light: computeLightField(scene, ambient, sceneLightSources(s, cat), smoke, occ), smoke };
 }
 
 /** Triche de recette (`__wfrp.fog`) : révèle TOUTE la carte (brouillard OFF) pour diagnostiquer le RENDU
@@ -88,7 +92,8 @@ type StateLight = ReturnType<typeof sceneLightField>['light'];
 /** Cases visibles pour un champ de lumière DÉJÀ calculé (le corps commun de `computeStateVisible` et
  *  `computeStateVisibleAndLight`) : union des alliés vivants en combat, sinon la position du groupe. PUR. */
 function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[], occ: Occ = buildOpaque(scene)): Set<string> {
-  const baseR = baseSightTiles(scene, s.gameTime);
+  const cat = s.catalogue ?? catalogueDuProcessus();
+  const baseR = baseSightTiles(scene, s.gameTime, cat);
   const viewers = [];
   if (s.battle) {
     for (const c of s.battle.combatants) {
@@ -97,13 +102,13 @@ function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[
       // d'une pièce) ne contribue PAS à la vue du groupe — sinon il dévoilerait tout le champ adverse.
       // Une pièce INERTE (affût de baliste/canon, côté allié `kind:'heros'` mais SANS IA) n'a pas d'yeux :
       // postée sur le rempart (z=1), elle dévoilerait sinon tout le champ d'en contrebas par-dessus le parapet.
-      if (c.kind !== 'heros' || c.aiControlled || c.inert || isOutOfAction(c) || !c.pos) continue;
+      if (c.kind !== 'heros' || c.aiControlled || c.inert || isOutOfAction(c, cat) || !c.pos) continue;
       // `z` du viewer = ÉTAGE du combattant (vision cross-niveau : un défenseur sur le rempart z=1
       // voit en contrebas z=0). Sans ce z, il serait calculé au sol — aveugle depuis la muraille.
-      viewers.push({ pos: c.pos, z: c.pos.z, radiusTiles: baseR, darkTiles: darkSightTiles(c) });
+      viewers.push({ pos: c.pos, z: c.pos.z, radiusTiles: baseR, darkTiles: darkSightTiles(c, cat) });
     }
   } else {
-    const dark = (s.party ?? []).reduce((m, c) => Math.max(m, darkSightTiles(c)), 0);
+    const dark = (s.party ?? []).reduce((m, c) => Math.max(m, darkSightTiles(c, cat)), 0);
     viewers.push({ pos: s.partyPos, z: s.partyPos.z, radiusTiles: baseR, darkTiles: dark });
   }
   return computeVisible(scene, viewers, light, smoke, occ);
@@ -139,7 +144,7 @@ const vueDeLaScene = memoByRefDeps<Scene, VueEtLumiere>();
 export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
   const scene = s.scene;
   if (!scene) return { visible: new Set(), light: FLAT_LIGHT, smoke: [] };
-  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, REVEAL_ALL], () => {
+  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.catalogue, REVEAL_ALL], () => {
     if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT, smoke: [] };
     const occ = buildOpaque(scene);
     const { light, smoke } = sceneLightField(s, occ);
@@ -151,11 +156,12 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
  *  champ de lumière que le groupe → vision réciproque de l'IA. PUR. */
 export function perceivedTiles(s: VisionInput, viewer: Combatant): Set<string> {
   if (!s.scene || !viewer.pos) return new Set();
+  const cat = s.catalogue ?? catalogueDuProcessus();
   const occ = buildOpaque(s.scene);
   const { light, smoke } = sceneLightField(s, occ);
   return computeVisible(
     s.scene,
-    [{ pos: viewer.pos, z: viewer.pos.z, radiusTiles: baseSightTiles(s.scene, s.gameTime), darkTiles: darkSightTiles(viewer) }],
+    [{ pos: viewer.pos, z: viewer.pos.z, radiusTiles: baseSightTiles(s.scene, s.gameTime, cat), darkTiles: darkSightTiles(viewer, cat) }],
     light,
     smoke,
     occ,
