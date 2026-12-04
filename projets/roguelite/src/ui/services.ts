@@ -10,9 +10,10 @@ import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
   type IconId, type Maniement, type Money,
 } from '../noyau';
-import { apercuDe, croix, esc, glose, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
+import { apercuDe, croix, esc, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
 import { cartouche } from '../../../../hotes/kit/figures';
 import { rangDePas } from '../../../../hotes/kit/marques';
+import { glose } from '../../../../hotes/kit/textes';
 import { cadreA } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
@@ -101,7 +102,7 @@ function teteDuBatiment(e: J.PartieDuRoguelite, b: J.Batiment) {
 const vignette = (id: IconId, ferme = false) => `<div class="vignette-carte">${medaillon(icone(id), { taille: 'grand', ferme })}</div>`;
 
 /** Ce qu'une page dit quand elle n'a rien à montrer : un pictogramme, un mot, une précision. */
-const placard = (id: IconId, titre: string, sous = '') => `<div class="placard">${medaillon(icone(id), { taille: 'grand', ferme: true })}<div class="nom-propre grand gothique">${esc(titre)}</div>${sous ? glose(esc(sous)) : ''}</div>`;
+const placard = (id: IconId, titre: string, sous = '') => `<div class="placard">${medaillon(icone(id), { taille: 'grand', ferme: true })}<div class="nom-propre grand gothique">${esc(titre)}</div>${sous ? glose({ texte: esc(sous) }) : ''}</div>`;
 
 // ─── Les pages des services ─────────────────────────────────────────────────────────────────────────────────
 
@@ -298,7 +299,7 @@ function auCombat(h: J.Heros): string {
  *  et ce que l'hospice lui vend. */
 function pageDuDepart({ e, choix }: Lecture): Page {
   const groupe = e.roster.filter((h) => choix.has(h.c.id)).map((h) => `<section class="carte-service emporte">${herosEnTete(h)}${auCombat(h)}
-    <div class="cases-sac">${casesDuSac(e, h, false) || glose('sac vide')}</div>${provisions(e, h, [...J.vivresEnVente(), ...J.provisionsEnVente(e)])}</section>`);
+    <div class="cases-sac">${casesDuSac(e, h, false) || glose({ texte: 'sac vide' })}</div>${provisions(e, h, [...J.vivresEnVente(), ...J.provisionsEnVente(e)])}</section>`);
   const libres = Array.from({ length: Math.max(0, J.TAILLE_DU_GROUPE - groupe.length) }, () => `<section class="carte-service emporte libre"><span class="portrait-vide"></span><span class="place-libre">Place libre</span><span class="sous-titre">un héros du socle</span></section>`);
   return {
     classe: 'rangee',

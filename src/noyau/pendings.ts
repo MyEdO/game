@@ -317,13 +317,12 @@ export interface PendingStateRecovery {
   difficulty: Difficulty;
   /** Empêtré opposé à son entrave ; absente : Test simple. */
   opposition?: RecoverOpposition;
-  /** Seuil de DR exigé sur un Test NON opposé (Filets, Zoo Impérial p.29 : DR ≥ Indice du filet). */
+  /** Seuil de DR d'un Test NON opposé. ZI 02 l.176 */
   requireSl?: number;
-  /** Aggravation sur ÉCHEC (Filets, Zoo Impérial p.29 : « gagne un État Empêtré supplémentaire »). */
+  /** Aggravation sur ÉCHEC. ZI 02 l.176 */
   entangleOnFail?: boolean;
-  /** Dégâts ignorant l'armure à CHAQUE tentative, réussie ou ratée (Filets barbelés, Zoo Impérial p.29). */
+  /** Dégâts de débattement. ZI 02 l.178 */
   struggleDamage?: number;
-  stacks: number; // pions présents (max retirables)
   /** Jet de l'acteur ; null tant que pas lancé (Chance possible ensuite). */
   roll: TestResult | null;
   /** Jet de la source, figé au 1ᵉʳ lancer (les relances Chance ne re-roulent que l'acteur). */

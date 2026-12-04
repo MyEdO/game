@@ -6,11 +6,11 @@
  */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Appel, Bouton, Choix, Curseur, Element, Formulaire, Jet, Jeu, Plan, Saisie, Ton } from '../../src/hote/elements';
-import { cadre, esc, glose, jauge, picto, plaque } from '../kit/kit';
+import { cadre, esc, jauge, picto, plaque } from '../kit/kit';
 import { d10 } from '../kit/marques';
 import { defile } from '../kit/pages';
 import { champ, segments } from '../kit/saisies';
-import { etiquette, ligne, nom, rubrique } from '../kit/textes';
+import { etiquette, glose, ligne, nom, rubrique } from '../kit/textes';
 import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from './carte';
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
@@ -38,12 +38,12 @@ const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
   plaque(esc(b.libelle), `${nomme('bouton', b.id)} ${joue(b.jeu)} aria-pressed="${b.presse}"`, {
     armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : '', taille,
-  }) + (b.refus ? glose(esc(b.refus), 'avertissement') : '');
+  }) + (b.refus ? glose({ texte: esc(b.refus), variante: 'avertissement' }) : '');
 
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
 const choix = (c: Choix, d: DessinsDeLHote) => {
   const valeurs = c.valeurs.map((v) => bouton(v, d, 'petite')).join('');
-  return `<div ${nomme(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose(esc(c.refus), 'avertissement') : ''}</div>`;
+  return `<div ${nomme(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose({ texte: esc(c.refus), variante: 'avertissement' }) : ''}</div>`;
 };
 
 /** Une saisie, dans sa place qui dit son type, son argument et s'il est optionnel. */
@@ -66,7 +66,7 @@ function saisie(s: Saisie): string {
 
 /** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
 const formulaire = (f: Formulaire) =>
-  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose(esc(f.refus), 'avertissement') : ''}</form>`;
+  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
@@ -108,7 +108,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
 /** Un élément dans les primitives du kit. */
 function element(e: Element, d: DessinsDeLHote): string {
   switch (e.type) {
-    case 'ligne': return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose(esc(e.texte), e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante')}</div>`;
+    case 'ligne': return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
       ? plaque(esc(e.libelle), `${nomme('puce', e.id, e.ton)} ${joue(e.jeu)}`, { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;

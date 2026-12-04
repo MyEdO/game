@@ -870,17 +870,6 @@ export const matieresCouvrantes = (): RoofMaterialDef[] => matieresDe('roof').fi
 export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisationJson);
 /** Lumière, visibilité et météo des regards Godot. */
 export const ambiance = datasetDe<typeof ambianceDef>(ambianceJson);
-/** Données d’ambiance dont le noyau dérive les regards Godot. */
-export type AmbianceDef = DatasetDe<typeof ambianceDef>;
-/** Les types de météo authorée de scène que l'ambiance habille (`scene.weather`, #239). */
-export type WeatherFxId = keyof AmbianceDef['iso']['weather'];
-/** L'habillage d'un type de météo (#239). */
-export type WeatherFxDef = NonNullable<AmbianceDef['iso']['weather'][WeatherFxId]>;
-/** La précipitation monde d'un type de météo (#1176 P2-6). */
-export type WeatherPrecipDef = NonNullable<WeatherFxDef['precip']>;
-/** La brume monde d'un type de météo (#1247). */
-export type WeatherBrumeDef = NonNullable<WeatherFxDef['brume']>;
-
 
 /** Traits & Améliorations de navire (MDG 12) — catalogue app-owned éditable au Codex. La DONNÉE (`desc`
  *  verbatim + effet) vit ici ; `engine/navalTraits.ts` ne fait que la LIRE (aucune valeur codée en dur).
@@ -998,16 +987,7 @@ export const findLightLevelById: (id: string) => LightLevelDef | undefined = niv
  *  vacillement optionnel. Aucune conséquence de règle : le moteur ne connaît d'une source que son
  *  RAYON (LDB 74). Référencé par `tone` (prop, instance de scène, op `light`, `ActiveEffect.light`) ;
  *  absent = `flamme`. Résolu au bord du RENDU. */
-export type LightToneDef = EntreeDe<typeof lightTonesDef>;
 export const lightTones = datasetDe<typeof lightTonesDef>(lightTonesJson);
-/** Lookup LIVE par BALAYAGE, et non par `indexParId` : à QUATRE entrées, l'index ne rachète pas son
- *  coût — même choix MESURÉ que `matieresDe` (`+4,1 ms` contre un index sur 18 026 lookups, #1686 lot
- *  3a-1, cf. `findPropMaterialById` ci-dessous). Le balayage est vivant par construction : le catalogue
- *  se mute EN PLACE (`data/overrides.ts`). */
-export const findLightToneById = (id: string): LightToneDef | undefined => lightTones.find((t) => t.id === id);
-/** Ton SERVI à une source qui n'en nomme aucun — le feu, le cas du monde (brasero, feu de camp). */
-export const DEFAULT_LIGHT_TONE_ID = 'flamme';
-export type { VisuelDeLumiere } from './schemas/defs/lightTones';
 /** RENDU d'un coup, d'une incantation ou d'une zone d'effet (#3771, #3783) : couleur, et par phase (départ, impact,
  *  manque, parade, zone) le visuel que l'hôte dessine et le son du registre (`schemas/sons/defs`) ; le projectile, sa vitesse et
  *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
@@ -1186,9 +1166,6 @@ export const tableDeTalents = (table: TirageDeTalents['table']) => creationSousC
  *  par colonne imprimée, les portions (MDG 09 l.9) et les variantes (AA 02 l.109-128) — app-owned éditable au
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
-/** LDB 05 l.214-299 */
-export const colonneDeCarrieres = (id: string) =>
-  carrieresSousCatalogue.colonneDeCarrieres(id, catalogueDuProcessus());
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());

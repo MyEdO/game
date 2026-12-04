@@ -5,10 +5,14 @@ import { createHero } from './character';
 import { effectiveChar } from './characteristics';
 import { designationsFor, skillSlots, talentSlots, availableChars } from './careerSlots';
 import { isCareerLevelComplete } from './advancement';
-import { levelsForCareer } from '../data';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { CHAR_KEYS, type Characteristics, type Combatant } from './types';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** Fiche N1 : halfling herboriste, Initiales et Talents d'après Harbull Piedvelu (EDOC 16 l.425-494), dont
  *  Imperturbable « +5 FM, déjà compté » (l.494) ; Bon marcheur sur une spécialisation du catalogue. */
@@ -94,42 +98,42 @@ function desConsommes(f: () => void): number {
   return n;
 }
 
-const courantes = (h: Combatant) => tableTotale(CHAR_KEYS, (k) => effectiveChar(h, k));
+const courantes = (h: Combatant) => tableTotale(CHAR_KEYS, (k) => effectiveChar(h, k, cat));
 
 describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
   it('N1 : Courantes = Initiales + Augmentations, les +N des Talents comptés une fois', () => {
-    const h = heroDeFiche(HALFLING_HERBORISTE, idsDeTest);
+    const h = heroDeFiche(HALFLING_HERBORISTE, idsDeTest, cat);
     expect(courantes(h)).toEqual(COURANTES_HALFLING);
     expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['herboriste', 1, ['herboriste']]);
     expect(h.skills.map((s) => [s.id, s.spec, s.advances])).toEqual(HALFLING_HERBORISTE.skills.map((s) => [s.id, s.spec, s.advances]));
     expect(h.talents.map((t) => [t.talentId, t.spec, t.times])).toEqual(HALFLING_HERBORISTE.talents.map((t) => [t.id, t.spec, t.times]));
-    expect(designationsFor(h, 'herboriste')).toEqual({ '1:talent:0:bon-marcheur*': 'bon-marcheur|regions-boisees' });
+    expect(designationsFor(h, 'herboriste', cat)).toEqual({ '1:talent:0:bon-marcheur*': 'bon-marcheur|regions-boisees' });
     expect(h.size).toBe('petite');
   });
 
   it('N3 à deux carrières : carrière actuelle, parcours, désignations, Niveau complété, sorts sans doublon', () => {
-    const h = heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest);
+    const h = heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest, cat);
     const f = PRETRE_PUIS_HORS_LA_LOI;
     expect(courantes(h)).toEqual(tableTotale(CHAR_KEYS, (k) => f.initiales[k] + (f.charAdvances[k] ?? 0)));
     expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['hors-la-loi', 3, ['pretre', 'hors-la-loi']]);
     expect(h.talents.map((t) => [t.talentId, t.spec, t.times])).toEqual(f.talents.map((t) => [t.id, t.spec, t.times]));
     expect(h.skills.map((s) => [s.id, s.spec, s.advances])).toEqual(f.skills.map((s) => [s.id, s.spec, s.advances]));
-    expect(designationsFor(h, 'pretre')).toEqual({ '1:talent:1:beni*': 'beni|ulric' });
-    expect(designationsFor(h, 'hors-la-loi')).toEqual({});
-    const levels = levelsForCareer('hors-la-loi');
-    expect(isCareerLevelComplete(h, 3, { skillSlots: skillSlots(levels, 3), talentSlots: talentSlots(levels, 3), careerChars: availableChars(levels, 3), designations: designationsFor(h, 'hors-la-loi') })).toBe(true);
+    expect(designationsFor(h, 'pretre', cat)).toEqual({ '1:talent:1:beni*': 'beni|ulric' });
+    expect(designationsFor(h, 'hors-la-loi', cat)).toEqual({});
+    const levels = levelsForCareer('hors-la-loi', cat);
+    expect(isCareerLevelComplete(h, 3, { skillSlots: skillSlots(levels, 3, cat), talentSlots: talentSlots(levels, 3, cat), careerChars: availableChars(levels, 3), designations: designationsFor(h, 'hors-la-loi', cat) }, cat)).toBe(true);
     expect([...(h.spells ?? [])].sort()).toEqual([...BENEDICTIONS_D_ULRIC].sort());
     expect(h.items?.find((i) => i.trappingId === 'fleche')?.qty).toBe(20);
   });
 
   it('le Maxi en Bonus de Caractéristique se lit sur la fiche imprimée, ses +N de Talents comptés une fois (LDB 10 l.17)', () => {
     const fiche = (fois: number): FicheDeHeros => ({ ...HALFLING_HERBORISTE, initiales: { ...HALFLING_HERBORISTE.initiales, endurance: 45 }, charAdvances: {}, talents: [{ id: 'dur-a-cuire', times: fois }, { id: 'tres-resistant', times: 1 }] });
-    expect(heroDeFiche(fiche(4), idsDeTest).talents.find((t) => t.talentId === 'dur-a-cuire')?.times).toBe(4);
-    expect(() => heroDeFiche(fiche(5), idsDeTest)).toThrow(/Maxi/);
+    expect(heroDeFiche(fiche(4), idsDeTest, cat).talents.find((t) => t.talentId === 'dur-a-cuire')?.times).toBe(4);
+    expect(() => heroDeFiche(fiche(5), idsDeTest, cat)).toThrow(/Maxi/);
   });
 
   it('une possession hors catalogue devient autant d\'objets sans stats que sa quantité imprimée', () => {
-    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [...HALFLING_HERBORISTE.trappings, { text: 'Gamelles', qte: 2 }] }, idsDeTest);
+    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [...HALFLING_HERBORISTE.trappings, { text: 'Gamelles', qte: 2 }] }, idsDeTest, cat);
     const gamelles = (h.items ?? []).filter((i) => i.label === 'Gamelles');
     expect(gamelles.map((i) => [i.kind, i.trappingId, i.enc])).toEqual([['misc', undefined, 0], ['misc', undefined, 0]]);
     expect(new Set(gamelles.map((i) => i.uid)).size).toBe(2);
@@ -139,12 +143,12 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
 
   // ZI 14 l.125
   it('une possession de fiche à Atout attaché donne un objet qui porte cet Atout', () => {
-    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [{ id: 'vetements', qualities: [{ id: 'raffine' }], qte: 1 }] }, idsDeTest);
+    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [{ id: 'vetements', qualities: [{ id: 'raffine' }], qte: 1 }] }, idsDeTest, cat);
     expect(h.items?.find((i) => i.trappingId === 'vetements')?.qualities?.map((q) => q.id)).toContain('raffine');
   });
 
   it('aucun dé consommé ; la même création le consomme (espion câblé)', () => {
-    expect(desConsommes(() => heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest))).toBe(0);
-    expect(desConsommes(() => createHero({ seed: 1, speciesId: 'halflings', careerId: 'herboriste', label: 'Tiré', idNeuf: idsDeTest }))).toBeGreaterThan(0);
+    expect(desConsommes(() => heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest, cat))).toBe(0);
+    expect(desConsommes(() => createHero({ seed: 1, speciesId: 'halflings', careerId: 'herboriste', label: 'Tiré', idNeuf: idsDeTest }, cat))).toBeGreaterThan(0);
   });
 });
