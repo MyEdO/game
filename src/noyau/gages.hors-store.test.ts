@@ -5,7 +5,8 @@
  * LDB 75 l.5, l.7 ; CRB 101 l.13
  */
 import { describe, expect, it, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { creerPartie } from './partie';
 import { engage } from './creation/engagement.testkit';
 import { carriereDeLEngagement } from './creation/engagement';
 import { deuxCompagnies } from './compagnies.testkit';
@@ -83,6 +84,54 @@ describe('l’embauche à gages', () => {
     expect(total(banc, ['b1', 'b2'])).toBe(avant - hebdo(banc, 'm'));
     expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(total(banc, ['b1', 'b2', 'm']));
     expect(faitsDeGages(banc)).toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo(banc, 'm') })]);
+  });
+});
+
+/** Le candidat `m` de la compagnie Candidats transféré à la Bande, qui tient une réserve et dont `b1` et `b2` sont riches
+ *  puis vidés par `vider`, par une partie (`creerPartie`) aux options `options`. Rend l'issue, l'état d'après et les
+ *  bourses d'avant. */
+function transfert(options?: { aGages: true }, vider = false) {
+  const { banc, bande, candidats } = partie({ etat: { tientUneReserve: true } });
+  for (const id of ['b1', 'b2']) {
+    banc.getState().recruterLeHeros(engage(id));
+    enrichir(banc, id);
+  }
+  banc.getState().recruterLeHeros(engage('m'), candidats);
+  if (vider) drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), 'compagnie');
+  const avant = { bande: total(banc, ['b1', 'b2']), m: bourse(banc, 'm'), semaine: hebdo(banc, 'm') };
+  const p = creerPartie(banc.getState(), ENTREES_DU_BANC);
+  try {
+    const retour = p.transfererLeReservisteSurPlace('m', bande, options);
+    return { retour, s: p.etat(), avant, bande, candidats };
+  } finally {
+    p.fermer();
+  }
+}
+
+const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBrass(bourseOf(placeDuHeros(s, id)!.heros));
+
+describe('le transfert à gages d’un candidat (`transfererLeReservisteSurPlace`, MyEdO/game#5874)', () => {
+  it('à gages : la Bande lui paie sa première semaine d’avance, lui ne paie rien', () => {
+    const { retour, s, avant, bande } = transfert({ aGages: true });
+    expect(retour).toMatchObject({ issue: 'appliquee' });
+    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
+    expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande - avant.semaine, m: avant.m });
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'gages')).toEqual([expect.objectContaining({ cible: 'm', valeur: avant.semaine })]);
+  });
+
+  it('refusé quand les bourses de la Bande ne couvrent pas la semaine : la raison dite, personne ne bouge', () => {
+    const { retour, s, avant, candidats } = transfert({ aGages: true }, true);
+    expect(retour).toMatchObject({ issue: 'refusee', refus: t('bourse.montantRefuse', { cost: formatMoney(fromBrass(avant.semaine)) }) });
+    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: candidats });
+    expect(bourseDans(s, 'b1') + bourseDans(s, 'b2')).toBe(avant.bande);
+  });
+
+  it('sans option, le transfert reste sans frais', () => {
+    const { retour, s, avant, bande } = transfert();
+    expect(retour).toMatchObject({ issue: 'appliquee' });
+    expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande });
+    expect(placeDuHeros(s, 'm')!.heros.gages).toBeUndefined();
+    expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande, m: avant.m });
   });
 });
 
