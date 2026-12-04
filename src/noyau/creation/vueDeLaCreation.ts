@@ -32,7 +32,7 @@ import {
 } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
+import { documentDeRace, libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
 import { cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
@@ -97,7 +97,7 @@ const GESTES_DU_BROUILLON = {
   tirerLaBourse: (d: CreatorDraft, _cat: Catalogue) => rollDraftWealth(d),
   dotation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v),
   sexe: (d: CreatorDraft, _cat: Catalogue, sexe: Sexe) => withSexe(d, sexe),
-  tirerUnNom: (d: CreatorDraft, cat: Catalogue, graine: number, style?: 'humain') => rollDraftName(d, graine, style, cat),
+  tirerUnNom: (d: CreatorDraft, cat: Catalogue, graine: number, emprunt = false) => rollDraftName(d, graine, emprunt, cat),
   tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => rollDraftDetails(d, cat),
   couleurDesYeux: (d: CreatorDraft, cat: Catalogue, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id, cat),
 } satisfies Record<string, (d: CreatorDraft, cat: Catalogue, ...args: never[]) => CreatorDraft>;
@@ -165,7 +165,7 @@ type DonneesDuGeste =
   | { genre: 'variante'; carriere: Nomme }
   | { genre: 'talents'; n: number; des: DiceSpec[] }
   | { genre: 'relanceDeTalent'; talent: Nomme }
-  | { genre: 'nom'; ogre: boolean };
+  | { genre: 'nom'; race: PlayerText | null };
 
 /** Un jet tombé : son dé et ce qu'il a donné. */
 type JetDeCreation =
@@ -239,14 +239,14 @@ export const PARTS_DU_GAIN: readonly (keyof Gain)[] = ['px', 'fortune', 'dotatio
 const gains = (g: Gain): RubriqueDeCreation[] => PARTS_DU_GAIN.flatMap((part) => (g[part] ? [valeur(part, { genre: 'gain', part, n: g[part] })] : []));
 
 /** Les races des espèces que le brouillon `d` offre (`especesOffertes`), groupées par `refChar`, dans l'ordre de la
- *  donnée, celles d'un livre de cœur (`coeur`) d'abord ; chacune ses espèces, sa première la canonique, dont la `family`
- *  se lit (LDB 04 l.91). */
+ *  donnée, celles d'un livre de cœur (`coeur`) d'abord ; chacune ses espèces, sa première la canonique, et le libellé du
+ *  groupe de son document de race (LDB 04 l.91). */
 function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] {
   const familles: { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] = [];
   for (const s of especesOffertes(d, cat)) {
     const f = familles.find((x) => x.race === s.refChar);
     if (f) f.especes.push(s);
-    else familles.push({ race: s.refChar, famille: s.family, especes: [s] });
+    else familles.push({ race: s.refChar, famille: documentDeRace(s.refChar, cat).groupe, especes: [s] });
   }
   const duLivreDeBase = (f: (typeof familles)[number]) => Number(f.especes.some((s) => !!entreeDe('books', s.source.book, cat)?.coeur));
   return familles.sort((a, b) => duLivreDeBase(b) - duLivreDeBase(a));
@@ -523,14 +523,16 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   ];
 }
 
-/** 6) L'identité. LDB 05 l.701-768 */
+/** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien. LDB 05 l.701-768 ; ADE II 02 l.327 */
 function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
-  const ogre = draftSpecies(d, cat)?.refChar === 'ogre';
+  const sp = draftSpecies(d, cat);
+  const race = sp && documentDeRace(sp.refChar, cat);
+  const emprunt = race?.nomDEmprunt && documentDeRace(race.nomDEmprunt.id, cat);
   const graineDuNom = contexte.graineDuNom ?? hashSeed(`nom/${d.seed}/${d.label}`);
   return [
     choix('sexe', null, sexeSchema.options.map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),
-    gesteDe('nom', geste('tirerUnNom', graineDuNom), { genre: 'nom', ogre }),
-    ...(ogre ? [gesteDe('nom-humain', geste('tirerUnNom', graineDuNom, 'humain'))] : []),
+    gesteDe('nom', geste('tirerUnNom', graineDuNom), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
+    ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', graineDuNom, true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     ...(d.label ? [valeur('nomTire', { genre: 'nom', nom: d.label })] : []),
     ...(d.age === undefined
       ? [gesteDe('physique', geste('tirerLePhysique'))]

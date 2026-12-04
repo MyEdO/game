@@ -361,7 +361,7 @@ describe('l’outil personnage se lit sous le catalogue de la session (`fichesDe
   /** Une espèce déclarée par la suite, aux valeurs neutres, dont le profil standard (`LDB 77 l.7`) est `STANDARD`. */
   const espece: NonNullable<LivreDeTest['species.json']>[number] = {
     id: 'espece-de-la-suite', type: 'species', label: 'Espèce de la suite', source: { book: 'LDB', page: 1 },
-    family: 'Suite', refChar: 'humain', refCareer: 'humain', movement: 4,
+    refChar: 'humain', refCareer: 'humain', movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
     baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     profilStandard: { id: idDeFixture('creature', STANDARD) },

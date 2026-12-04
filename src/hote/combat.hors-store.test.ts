@@ -96,7 +96,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
   poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('careers', (livre) => [...livre, { id: CARRIERE, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, source }]);
@@ -242,7 +242,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
     { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
   poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('creatures', (livre) => [...livre, {
