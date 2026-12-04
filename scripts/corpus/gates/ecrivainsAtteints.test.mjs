@@ -670,6 +670,10 @@ const ATTENDU = {
     // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/construire-une-page.mjs',
     'scripts/web/construire-une-page.test.mjs',
+    // +2 le 2026-12-03 (#5804) : le banc du site publie une page forgée sous un `mkdtempSync` d'os.tmpdir(), retiré par
+    // `rmSync` ; la construction du site (`dist/site/`) ne joue que sous `import.meta.main`. L'arbre n'est jamais écrit.
+    'scripts/web/construire-le-site.mjs',
+    'scripts/web/construire-le-site.test.mjs',
   ],
   typecheck: [],
   lint: [],

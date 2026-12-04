@@ -29,7 +29,7 @@ Variantes : **4**, celles du kit. Restent hors de la ligne : la préférence des
 
 #### Rubrique : `rubrique`
 
-Signature : `rubrique({ texte, note, fin })`, `S/gestes.js:361`, `S/gestes.css:82-85`. `note` : une `glose` courante qui suit l'intertitre sur sa ligne ; `fin` est un emplacement (des chiffres, une plaque, une étiquette). Une forme : Fell SC 13 / 16, inter-lettre 1,1, sur une ligne. La classe émise est `.rub`.
+Signature : `rubrique({ texte, note, fin })`, `rubrique` de `hotes/kit/textes.ts`, `.rub` de `hotes/kit/titres.css` ; les maquettes la lisent sous `Kit`. `note` : une `glose` courante qui suit l'intertitre sur sa ligne ; `fin` est un emplacement (des chiffres, une plaque, une étiquette). Une forme : Fell SC 13 / 16, inter-lettre 1,1, sur une ligne. La classe émise est `.rub`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -41,7 +41,7 @@ Variantes : **3**, lues au fond, sans paramètre. Le libellé d'une ligne libell
 
 #### Sous-titre : `sousTitre`
 
-Signature : `sousTitre({ texte, cle })`, `S/gestes.js:359`, `S/gestes.css:79-80`. Une forme : Fell SC 12,5 / 14, inter-lettre 1,1, `--creme-2` sur bois, `--encre-2` sur parchemin ; il suit un nom ou un titre (rang, cartouche, place, aperçu, page). `cle` nomme le texte au relevé. La classe émise est `.sous-titre`.
+Signature : `sousTitre({ texte, cle })`, `sousTitre` de `hotes/kit/textes.ts`, `.sous-titre` de `hotes/kit/titres.css` ; les maquettes le lisent sous `Kit`. Une forme : Fell SC 12,5 / 14, inter-lettre 1,1, `--creme-2` sur bois, `--encre-2` sur parchemin ; il suit un nom ou un titre (rang, cartouche, place, aperçu, page). `cle` nomme le texte au relevé. La classe émise est `.sous-titre`.
 
 Variantes : **1**, celle du kit. Les sous-titres de `bataille-de-masse-issue` restent hors des natures (même émission que l'état sans issue).
 
@@ -88,11 +88,11 @@ Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaqu
 
 | Primitive, signature | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|
-| `ruban(libelle, { style })` ; `S/gestes.js:235` | une forme : gothique 18, inter-lettre 0,6 (`S/gestes.css:32`) ; les onglets la gardent (`.onglets .ruban`) | C | 1 |
+| `ruban(libelle)` ; `ruban` de `hotes/kit/kit.ts`, sous `Kit` | une forme : gothique 18, inter-lettre 0,6 (`hotes/kit/titres.css`) ; sa place hors du bord haut de son cadre se pose par un sélecteur de son conteneur ; les onglets la gardent (`.onglets .ruban`) | C | 1 |
 | `cartouche({ icone, nom, sous, marque, taille })` ; `S/gestes.js:315` | `titre` 31 / 44, marge −6 0 −5 (`S/gestes.css:28`), seule taille variable : la réduction par script d'un nom long (`R:1816`) ; `ligne` : son nom au cran `grand` du `nom`, le cartouche ouvert de la fiche du héros compris | C, C | 2 |
-| `titre({ texte, cle, ecran })` ; `S/gestes.js:354` | le titre d'un panneau : gothique 28 / 40, marge −7 0 −5 (`S/gestes.css:69`), `--ivoire` ombré sur bois, `--sepia` sans ombre sur parchemin ; `ecran` : la forme du cartouche de titre, pour un titre de barre (Compendium, éditeurs) ; `cle` : le `data-texte` du relevé | C | 2 |
+| `titre({ texte, cle, ecran })` ; `titre` de `hotes/kit/textes.ts`, sous `Kit` | le titre d'un panneau : gothique 28 / 40, marge −7 0 −5 (`hotes/kit/titres.css`), `--ivoire` ombré sur bois, `--sepia` sans ombre sur parchemin ; `ecran` : la forme du cartouche de titre, pour un titre de barre (Compendium, éditeurs) ; `cle` : le `data-texte` du relevé | C | 2 |
 | `titreLibre` ; `R:621` | 80 px (`S/accueil-et-systeme/ouverture.css:5`) | C | 1 |
-| `nom({ texte, taille, cle })` ; `S/gestes.js:357`, `S/gestes.css:71-77` | le nom gothique d'un acteur, trois crans : `grand` 22 / 30, `moyen` 18 / 24, `petit` 16 / 22 ; `--ivoire` ombré, `--sepia` sans ombre sur parchemin ; la classe émise est `.nom-propre` | C | 3 |
+| `nom({ texte, taille, cle })` ; `nom` de `hotes/kit/textes.ts`, sous `Kit`, `hotes/kit/titres.css` | le nom gothique d'un acteur, trois crans : `grand` 22 / 30, `moyen` 18 / 24, `petit` 16 / 22 ; `--ivoire` ombré, `--sepia` sans ombre sur parchemin ; la classe émise est `.nom-propre` | C | 3 |
 
 Variantes : **9**, celles du kit. Aucune feuille de famille ne change la forme d'un titre de ces rôles ; la disposition seule place ses voisins.
 
@@ -324,7 +324,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Disque : échelle** | `grand` **42** (marge 3, 20 px) · `moyen` **32** (marge 3, 16 px) · `petit` **28** (marge 2, 16 px) | 46 → `grand` ; `.anneau` (`combat.css:224`) = `grand` | trois rôles : réserve de la fiche, borne du round, réserve du jet |
 | **Sceau** | radial `circle at 38% 30%`, `--cire-clair` → `--cire` 50 % → `--cire-sombre`, rayon `48% 52% 55% 45% / 52% 46% 54% 48%`, ombre et reliefs de `commun.css:19` ; contenu : pictogramme `--encre-cire`, ou chiffre Grenze 600 ; états `reussite` (verts) et `vide` (empreinte, `jet.css:30`) | `#d2553a` → `--cire-clair` ; deux règles identiques (`combat.css:57`, `commun.css:19`) ; `.resultat` à part (`jet.css:19`) | le résultat du jet est le même sceau, plus grand |
 | **Sceau : échelle** | `menu` **20** (picto 12) · `petit` **28** (picto 15) · `moyen` **38** (picto 20) · `grand` **50** (picto 26, chiffre 27 px) · `maitre` **62** (picto 32) | 19 (`.etat-porte`), 22, 24 → `menu` ; 26 (`commun.css:19`), 30 (`combat.css:57`) → `petit` ; 58 (`recit.css:110`) → `maitre` ; pictos libres 11 à 17 | 26 et 30 tranchés au milieu : aucun des deux ne l'emporte, 28 existe déjà (`sauvegardes.css:17`) |
-| **Ruban** | gothique **18 px**, marge `1px 34px 4px`, interlettrage .6, `--ivoire`, `--lie` → `--lie-sombre`, liseré `--filet-or`, queues 9 px ; centré sur son cadre (`left:50%`, `top:-9px`, `translateX(-50%)`) ; `ruban(texte, { style })`, une seule forme | marge 22, 14 px, non centré (`combat.css:5`) ; 19 px, `top:-6px` (`jet.css:29`) | centré est le cas de tous les cadres sauf un ; 18 et 19 ne se distinguent pas |
+| **Ruban** | gothique **18 px**, marge `1px 34px 4px`, interlettrage .6, `--ivoire`, `--lie` → `--lie-sombre`, liseré `--filet-or`, queues 9 px ; centré sur son cadre (`left:50%`, `top:-9px`, `translateX(-50%)`) ; `ruban(texte)`, une seule forme | marge 22, 14 px, non centré (`combat.css:5`) ; 19 px, `top:-6px` (`jet.css:29`) | centré est le cas de tous les cadres sauf un ; 18 et 19 ne se distinguent pas |
 | **Cartouche** | une pièce, deux tailles : `cartouche({ icone, nom, sous, marque, taille, largeur })`. `titre` : posé dans un cadre bois h 96 (104 avec la ligne de météo), médaillon `grand` inerte, nom gothique 31/44 `--ivoire`, sous-titre rubrique 12.5 px `--creme-2`, écart 14 ; `ligne` (défaut) : sans cadre, médaillon `moyen`, nom gothique 22/30, sous-titre rubrique 11.5 px, écart 11 ; sur parchemin `--sepia` / `--rouille` | la fonction `titre()` à part (`commun.css:38-46`, `commun.js:119`) ; `#round` (`combat.css:12-15`, 66 de haut, 30 px) reste propre au combat | même dessin (médaillon, nom gothique, sous-titre) à deux échelles : comme le portrait ou le sceau, une pièce et une échelle nommée |
 | **Signets** | `signets(sections, ouverte)` : colonne de fanions, chacun **160 × 38**, écart 4, pointe rentrante de 10 px à droite, `--lie` → `--lie-sombre`, liseré `--filet-or` ; libellé rubrique 13 px `--ivoire`, interlettrage .6 ; compte à droite en `.chiffres` 10.5 px ; marque de section modifiée : point de cire de 8 px après le libellé. Ouvert : **176** de large (il dépasse de 16 px), laiton armé, texte `--encre`, libellé 14.5 px. Quinze signets au plus à l'écran, puis la colonne défile | définition de page (`accueil-et-systeme/options.css:48-55`), montage dans `rendu.js:171` | c'est la forme verticale des onglets (`dispositions.md`, arbitrage 21) : pièce commune aux options et au compendium |
 | **Aperçu au survol** | `apercu({ nom, sous, corps, vers })` : parchemin, largeur **300**, la hauteur suit le texte, marge `11px 14px`, rayon 2, ombre portée `0 10px 22px var(--ombre)` ; tête : nom gothique 22/24 `--sepia`, à droite rubrique 12 px `--rouille` ; corps Spectral 14/19 ; pointe : losange de 16 px `--parchemin` sur le bord tourné vers l'élément survolé (`vers` : `gauche`, `droite`, `haut`, `bas`), à 12 px de lui | trois définitions et trois largeurs : `#apercu` (`combat.css:60-65`, 300), `.apercu` de `commun.css` (236), fiche d'un sort (322) | une largeur pour un rôle (`dispositions.md`, arbitrage 23) |
@@ -408,7 +408,7 @@ libre : fer, fond sombre, pictogramme `plus` `--creme-2`.
 | `<i class="sceau">${picto(…13…)}</i>` (`etatPorte`, `socle.js:68`) | `sceau(id, 'menu')` |
 | `carte(nom, sous, { armee, fermee, portrait, classe })` (`jet.js:31`) | `carte({ nom, sous, attrs, … })`, `carte` de `hotes/kit/figures.ts`, lue sous `Kit` ; ses règles à `hotes/kit/plaques.css` |
 | `<div class="ruban rubrique">…</div>` écrit à la main | `ruban(texte)` |
-| `<div class="ruban rubrique" style="left:880px;top:-9px">` (`socle.js:84`) | `ruban('Action', { style: 'left:930px' })` : le ruban est centré sur son `left` |
+| `<div class="ruban rubrique" style="left:880px;top:-9px">` (`socle.js:84`) | `ruban('Action')` dans un conteneur que sa feuille place : le ruban est centré sur son `left` |
 | `<div class="vie"><i style="width:…%">` | `vie(pv, max)` ; `.mesure .vie`, `#apercu .pv .vie` → `jauge(part, { taille: 'forte' })` |
 | `jauge(pris, total, ajout)` (`commerce.js:32`) | `jauge(pris / total, { teinte: 'or', taille: 'forte', ajout: ajout / total })` |
 | `jauge(part, classe)` (`voyage.js:211`) | `jauge(part, { teinte: classe === 'cire' ? 'cire' : 'or', taille: 'forte' })` |
