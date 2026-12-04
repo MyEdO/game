@@ -8,7 +8,7 @@
 .curseur{display:inline-flex;align-items:center;gap:12px}
 .curseur .val{width:44px;text-align:right;font-size:19px;line-height:20px;color:#3a1a10;white-space:nowrap}
 .bois .curseur .val{color:#f3e6c6;width:54px;font-size:18px}
-.pref .segments b{padding:3px 9px 4px}
+.pref .segments>button{padding:3px 9px 4px}
 
 /* le registre : reliure de cuir, deux pages */
 #registre{position:absolute;left:446px;top:60px;width:1078px;height:700px;padding:11px 13px 15px;border-radius:7px;display:flex;

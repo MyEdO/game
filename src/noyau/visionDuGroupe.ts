@@ -77,9 +77,11 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
   return !!pos && footprintTiles(pos, footprintN(corps)).some((p) => caseEnVue(etat, { x: p.x, y: p.y, z: pos.z }));
 }
 
-/** `c` est-il en vue du groupe : du camp du groupe, d'un couple monté dont l'un des corps l'est, ou son corps
- *  (`corpsEnVue`). */
+/** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
+ *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16) ; sinon du camp du groupe, d'un couple
+ *  monté dont l'un des corps l'est, ou son corps (`corpsEnVue`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
+  if (etat.party?.length === 0) return true;
   const partenaire = c.mountId ?? c.riderId;
   const couple = partenaire ? [c, ...(etat.battle?.combatants ?? []).filter((x) => x.id === partenaire)] : [c];
   return couple.some((x) => campOf(x) === 'groupe') || corpsEnVue(etat, c);

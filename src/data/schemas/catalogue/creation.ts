@@ -20,6 +20,18 @@ export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>, cat: Catalo
 /** Le dé du Tableau des Signes astrologiques. ADE II 03 l.36-63 */
 export const starDie = (cat: Catalogue) => deDeLaTableTiree(cat['stars.json']);
 
+/** Le dé du sous-tirage des Signes astrologiques. ADE II 03 l.36-63 */
+export const deDuSousTirageDesSignes = (cat: Catalogue) => deDeLaTableTiree(cat['stars.json'].sub);
+
+/** Les dés des détails physiques, lus dans les trois documents du catalogue. LDB 05 l.701-768 */
+export const deDAge = (race: RaceKey, cat: Catalogue) => cat['details.json'].age[race];
+export const deDeTaille = (race: RaceKey, cat: Catalogue) => cat['details.json'].taille[race];
+export const deDesYeux = (cat: Catalogue) => deDeLaTableTiree(cat['eyes.json']);
+export const deDesCheveux = (cat: Catalogue) => deDeLaTableTiree(cat['hairs.json']);
+
+export const porteLesDetails = (cat: Catalogue): boolean =>
+  !!(cat['details.json'] && cat['eyes.json'] && cat['hairs.json']);
+
 /** Le document de Talents aléatoires désigné par le tirage d'une espèce. LDB 05 l.514-531 */
 export function tableDeTalents({ id }: TirageDeTalents['table'], cat: Catalogue) {
   const table = garanti(entreeDe('talentsAleatoires', id, cat), id, 'table de Talents aléatoires');

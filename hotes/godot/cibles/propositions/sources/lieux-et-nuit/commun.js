@@ -53,26 +53,26 @@ const fermer = () => { // le fond se ferme : coins, bas sous l'interface
 /* ───────── l'interface ───────── */
 /* `groupe` : les héros du bandeau, une place sans `id` est libre ; `dits` : par id, { texte, icone, mal, choisi, html } ;
    quatre cases, chacune à sa place, celles sans héros restent vides */
-const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = '' } = {}) => cadre('bandeau', null, null, null, null, 'bois', places('socle', Object.fromEntries(groupe.map((h, k) => { const d = dits[h.id ?? 'libre'] ?? {}; return [`case-${k + 1}`, `
+const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = '' } = {}) => Kit.cadre(places('socle', Object.fromEntries(groupe.map((h, k) => { const d = dits[h.id ?? 'libre'] ?? {}; return [`case-${k + 1}`, `
   <div class="heros ${d.choisi ? 'choisi' : ''}" data-primitive="bandeau">${portrait(h.id, { taille: 'grand', choisi: d.choisi })}
     <div class="qui">${Kit.nom({ texte: h.nom, cle: `héros ${h.nom}` })}
       <div class="l2">${Kit.sousTitre({ texte: h.car })}${h.max ? `<span class="pv chiffres">${h.pv} / ${h.max}</span>` : ''}</div>
-      ${h.max ? vie(h.pv, h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
+      ${h.max ? Kit.jauge(h.pv / h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
       ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true, marque: true }) : ''}<p>${d.texte}</p></div>` : ''}
       ${d.html ?? ''}
     </div>
-  </div>`]; }))), { piece: 'socle', tete: (titre ? Kit.ruban(titre) : '') + clouer(4) });
+  </div>`]; }))), { fond: 'bois', tete: (titre ? Kit.ruban(titre) : '') + Kit.clouer(4), attrs: pose('bandeau', { piece: 'socle' }) });
 /* l'hôte posé dans la scène : (x, y) son coin, `l` sa largeur, `pointe` l'abscisse de sa pointe depuis son bord gauche ;
    `piece` : son nom au relevé du rendu, celui d'un hôte qui suit la personne du décor qu'il désigne ; son corps défile
    sous le cartouche (`liste` : une liste longue par nature, `defile`), ses gestes (`pied`) au pied */
-const hote = ({ id, classe = '', x, y, l, icone, nom, sous, marque, corps = '', liste = false, pied = '', pointe = 60, piece = '' }) => `<div class="hote ${classe} cadre bois" data-primitive="hote"${piece ? ` data-piece="${piece}"${mobile('scene')}` : ''} style="left:${x}px;top:${y}px;width:${l}px"><div class="fond bois" data-emplacement="contenu">
-  ${cartouche({ icone, nom, sous, marque, texte: id })}${corps ? defile(corps, '', { liste, cle: id }) : ''}${pied}</div><i class="pointe" style="left:${pointe}px;bottom:-8px"></i>${ferrures}</div>`;
+const hote = ({ id, classe = '', x, y, l, icone, nom, sous, marque, corps = '', liste = false, pied = '', pointe = 60, piece = '' }) => Kit.cadre(`
+  ${Kit.cartouche({ icone: dessin(icone), nom, sous, marque, cle: id })}${corps ? defile(corps, '', { liste, cle: id }) : ''}${pied}`, { fond: 'bois', classe: `hote ${classe}`, tete: `<i class="pointe" style="left:${pointe}px;bottom:-8px"></i>`, attrs: `${piece ? `data-piece="${piece}"${mobile('scene')} ` : ''}style="left:${x}px;top:${y}px;width:${l}px"` });
 /* le rail des services d'un lieu : services = [icône, nom, armé, compte à droite] ; `piece` : la colonne qu'il tient,
    sur sa grille (`colonne`) : les services en plein, qui défilent, `pied` en note sous eux, quel qu'en soit le nombre ;
    `suite` : ce qui suit la note dans le même panneau, à sa place */
-const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => cadre('rail', null, null, null, null, 'bois', `
-  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: glose({ texte: pied }) })}${suite}
-`, { tete: Kit.ruban(titre), piece });
+const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => Kit.cadre(`
+  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: Kit.glose({ texte: pied }) })}${suite}
+`, { fond: 'bois', tete: Kit.ruban(titre), attrs: pose('rail', { piece }) });
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
    `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */
 const poste = (cx, y, { nom: nomme, sous, icone, heros = [], ferme = false, vise = false, plus = false, piece = '', pointe = 0 }) => { const tenants = [heros].flat(); return `<div class="poste ${tenants.length ? 'occupe' : 'vide'} ${ferme ? 'ferme' : ''} ${vise ? 'vise' : ''}" data-primitive="poste"${piece ? ` data-piece="${piece}"${mobile('scene')}` : ''} style="left:${cx}px;top:${y}px${pointe ? `;--pointe:${pointe}px` : ''}">

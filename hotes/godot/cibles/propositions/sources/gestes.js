@@ -1,7 +1,7 @@
-/* Le kit des images d'intention (#3935, #4411) : le fond commun (dessin du décor, textures, ferrures) et la définition
+/* Le kit des images d'intention (#3935, #4411) : le fond commun (dessin du décor, textures) et la définition
    unique de chaque pièce d'interface, quel que soit le socle de la page. Cotes, teintes et signatures :
    `../kit.md`. Se charge avant tout socle. Maquette hors du jeu. */
-/* ───────── le fond commun : dessin du décor, textures, ferrures ───────── */
+/* ───────── le fond commun : dessin du décor, textures ───────── */
 const NS = 'http://www.w3.org/2000/svg';
 const W = 1280, H = 720;
 const el = (hote, tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; hote.appendChild(e); return e; };
@@ -13,7 +13,11 @@ document.documentElement.style.setProperty('--tex-parchemin', svgUrl(`<svg xmlns
 const S = document.getElementById('scene');
 const defs = el(S, 'defs');
 const grad = (id, stops, attrs = { x1: 0, y1: 0, x2: 0, y2: 1 }, type = 'linearGradient') => { const g = el(defs, type, { id, ...attrs }); stops.forEach(([o, c, a]) => el(g, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': a ?? 1 })); return g; };
-const ferrures = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="ferrure bg"></i><i class="ferrure bd"></i>';
+/* la place d'un cadre du kit (`Kit.cadre({ attrs })`) au relevé du rendu : son `id`, son rôle `piece` (son `id` sans autre
+   rôle), sa géométrie en px quand la feuille ne la pose pas */
+const pose = (id, { piece = id, ...geometrie } = {}) => `id="${id}" data-piece="${piece}"${Object.keys(geometrie).length ? ` style="${Object.entries(geometrie).map(([k, v]) => `${k}:${v}px`).join(';')}"` : ''}`;
+/* la place du cartouche de titre de l'écran (`Kit.cartouche({ taille: 'titre', attrs })`, l'objet du temps du voyage) */
+const AU_TITRE = pose('titre', { piece: 'cartouche' });
 /* les flous et les dégradés d'écran que les décors appellent par `url(#…)` */
 for (const [id, d] of [['f1', .8], ['f2', 2], ['f4', 4], ['f6', 6], ['f8', 8], ['f18', 18]]) el(el(defs, 'filter', { id, x: '-40%', y: '-40%', width: '180%', height: '180%' }), 'feGaussianBlur', { stdDeviation: d });
 grad('vignette', [[.5, '#000', 0], [.82, '#000', .4], [1, '#000', .8]], { cx: .5, cy: .44, r: .74 }, 'radialGradient');
@@ -104,9 +108,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* `taille` : menu, petit, moyen, grand, maitre, affiche ; sans `genre`, la place est libre */
   const portrait = (genre, { camp = CAMP[genre] ?? 'heros', taille = 'moyen', choisi = false, classe = '', style = '' } = {}) => `<div class="portrait ${genre ? `${MATIERE[camp]} ${camp}` : 'fer vide'} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait" style="${style}"><div>${genre ? `<svg viewBox="0 0 78 90" preserveAspectRatio="xMidYMax slice">${BUSTES[genre]}</svg>` : Kit.picto(dessin('plus'), 26)}</div></div>`;
 
-  /* le cadre de chêne ferré : géométrie en px (une cote `null` reste à la feuille), `matiere` du fond, `ruban`,
-     `tete` : ce qui se pose sur le bord haut ; `piece` : son rôle au relevé du rendu, son `id` sans autre rôle */
-  const cadre = (id, x, y, w, h, matiere, contenu, { ruban: titre = null, classe = '', tete = '', piece = id } = {}) => `<div id="${id}" class="cadre bois ${classe}" data-primitive="cadre" data-piece="${piece}" style="${[['left', x], ['top', y], ['width', w], ['height', h]].filter(([, v]) => v != null).map(([k, v]) => `${k}:${v}px`).join(';')}"><div class="fond ${matiere}" data-emplacement="contenu">${contenu}</div>${tete}${ferrures}${titre ? Kit.ruban(titre) : ''}</div>`;
   /* une rangée de cartes se lit en liste à partir de quatre, paginée, ou quand ses cartes n'y tiennent pas à 200 de large */
   const ranger = () => document.querySelectorAll('.cartes').forEach((r) => {
     const n = r.querySelectorAll(':scope>.carte').length;
@@ -177,18 +178,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
       b.classList.add(nom);
     });
   };
-  /* les clous d'un meuble (barre, jet, arrêt), ou d'un bandeau de `cases` héros : aux bords et entre deux cases */
-  const MEUBLE = [[.0593, .2797, .7203, .9407], [.0593, .2797, .5, .7203, .9407]];
-  const clouer = (cases = null) => (cases ? [0, 1].map(() => [.05, ...Array.from({ length: cases - 1 }, (_, k) => (k + 1) / cases), .945]) : MEUBLE)
-    .map((ligne, k) => ligne.map((t) => `<i class="clou" data-primitive="clouer" style="left:${(100 * t).toFixed(2)}%;${k ? 'bottom' : 'top'}:3px"></i>`).join('')).join('');
-  /* le cartouche : le médaillon de ce dont on parle, son nom et ce qu'il est (`sous`, une ligne ou une liste de lignes) ; `taille` ligne, ou titre : celui de
-     l'écran, dans son cadre au coin haut-gauche */
-  const cartouche = ({ icone, nom: nomme, sous = '', marque = '', texte = nomme, taille = 'ligne' }) => {
-    const deTitre = taille === 'titre';
-    const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-    const corps = `${Kit.medaillon(dessin(icone), deTitre ? { taille: 'grand', inerte: true } : { taille: 'moyen' })}<div>${deTitre ? `<div class="n gothique" data-texte="${texte}">${tenu}</div>` : Kit.nom({ texte: tenu, taille: 'grand', cle: texte })}${[sous].flat().filter(Boolean).map((s) => Kit.sousTitre({ texte: s })).join('')}</div>`;
-    return deTitre ? cadre('titre', null, null, null, null, 'bois cartouche', corps, { piece: 'cartouche' }) : `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
-  };
   /* le rang d'un personnage : son portrait, son nom (`gothique` : celui qui agit, la taille de son `nom`), `sous` ce qu'il
      est, `corps` sous son nom, `fin` au bout du rang */
   const rang = (genre, { camp, taille = 'moyen', choisi = false, nom: nomme, gothique = '', sous = '', corps = '', fin = '', classe = '' }) => `<div class="rang ${camp === 'ennemi' ? 'ennemi' : ''} ${classe}" data-primitive="rang">${portrait(genre, { camp, taille, choisi })}
@@ -222,44 +211,8 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* la bannière d'issue d'un combat, et sous elle, chacun à sa place (`issue/suite`, `issue/geste`), ce que l'issue
      laisse (`suite`) et sa sortie, une plaque d'appel */
   const issue = (texte, { action = '', suite = '' } = {}) => `<div class="issue-du-combat" data-primitive="issue" data-piece="issue"><div class="banniere"><span class="gothique" data-texte="issue">${texte}</span></div>${places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste: action && Kit.plaque(action, '', { armee: true, taille: 'appel' }) })}</div>`;
-  /* la ligne libellé-valeur, son libellé en rubrique : `courante`, la valeur à droite ; `empilee`, la valeur dessous ;
-     `mesure`, la valeur « x / y » à droite et sa jauge dessous (`dessous`) ; `tabulaire`, la rangée d'un tableau, son
-     libellé en entrée. `format` : `texte`, ou `nombre` en chiffres ; `etat` : `somme`, `tombee`, `seuil` ou `grise` ;
-     `cle` : le rôle de la valeur au relevé */
-  const ligne = ({ libelle, valeur, variante = 'courante', format = 'texte', dessous = '', etat = '', cle = '' }) => {
-    const texte = cle ? ` data-texte="${cle}"` : '';
-    return variante === 'tabulaire'
-      ? `<tr class="libelle-valeur tabulaire${etat ? ` ${etat}` : ''}" data-primitive="ligne"><td>${libelle}</td><td class="valeur ${format}"${texte}>${valeur}</td></tr>`
-      : `<div class="libelle-valeur ${variante}${etat ? ` ${etat}` : ''}" data-primitive="ligne">${Kit.rubrique({ texte: libelle })}<div class="valeur ${format}"${texte}>${valeur}</div>${dessous}</div>`;
-  };
-  /* la note : une précision, une aide ; `variante` courante, consigne (ce que le joueur a à faire) ou avertissement (un
-     coût, un refus) ; `cle` : son rôle au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`) */
-  const glose = ({ texte, variante = 'courante', cle = '', secondaire = false }) => `<span class="glose ${variante}" data-primitive="glose"${cle ? ` data-texte="${cle}"` : ''}${secondaire ? ' data-secondaire' : ''}>${texte}</span>`;
-  /* l'étiquette : `variante` rectangle, pastille ou compte (en chiffres) ; `teinte` or, cire ou fer, sinon au repos ; `valeur` : le
-     nombre qui suit le texte */
-  const etiquette = ({ texte, variante = 'rectangle', teinte = '', valeur = null }) => `<span class="etiquette ${variante}${teinte ? ` ${teinte}` : ''}" data-primitive="etiquette">${texte}${valeur == null ? '' : `<em>${valeur}</em>`}</span>`;
-  /* la puce d'une ligne, de la teinte de son texte : `losange`, ou `coche` (la ligne choisie) */
-  const puce = (forme) => (forme === 'coche' ? `<i class="coche" data-primitive="puce">${Kit.picto(dessin('coche'), 15)}</i>` : '<i class="losange" data-primitive="puce"></i>');
-  /* la ligne d'une liste, 28 de haut : sa `puce` (`losange`, `coche`) ou sa `marque` (un emplacement : pictogramme,
-     portrait, sceau, case) devant le nom ; sa `precision`, sous le nom, la porte à 44 ; `fin` (un emplacement : chiffres,
-     étiquette, plaques, raison) au bout ; `choisie` : bordure de laiton ; `refusee` : pâlie ; `cle` : le rôle du nom au
-     relevé */
-  const ligneDeListe = ({ puce: forme = '', marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, cle = '' }) => `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}" data-primitive="ligneDeListe">${forme ? puce(forme) : ''}${marque}<span class="n"${cle ? ` data-texte="${cle}"` : ''}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
-  /* entre deux textes d'une même ligne : `median`, le point médian entre deux espaces, où la ligne peut se couper */
-  const separateur = (forme) => `<span class="separateur ${forme}" data-primitive="separateur"> · </span>`;
-  /* le filet : `fondu` s'éteint vers les bords, `losange` au milieu, `or` sur un fond sombre */
-  const filet = ({ fondu = false, losange = false, or = false } = {}) => `<div class="filet${fondu ? ' fondu' : ''}${or ? ' or' : ''}" data-primitive="filet">${losange ? puce('losange') : ''}</div>`;
-  /* un choix parmi quelques valeurs nommées : la valeur tenue est dorée ; `egaux` : cases de même largeur */
-  const segments = (options, la, { egaux = false } = {}) => `<span class="segments${egaux ? ' egaux' : ''}" data-primitive="segments">${options.map((o) => `<b class="${o === la ? 'la' : ''}">${o}</b>`).join('')}</span>`;
-  const ouiNon = (v) => segments(['Non', 'Oui'], v ? 'Oui' : 'Non', { egaux: true });
-  /* le curseur : `part` de 0 à 1 ; `largeur` null : celle de son hôte */
-  const reglette = (part, largeur = 118) => `<span class="reglette" data-primitive="reglette"${largeur == null ? '' : ` style="width:${largeur}px"`}><u style="width:${100 * part}%"></u><i style="left:${100 * part}%"></i></span>`;
-  /* la jauge : `teinte` cire (la vie) ou or ; `taille` fine ou forte ; `ajout` : la part prévue, hachurée */
-  const jauge = (part, { teinte = 'cire', taille = 'fine', ajout = 0 } = {}) => `<div class="jauge ${teinte} ${taille}" data-primitive="jauge"><i style="width:${100 * part}%"></i>${ajout ? `<u style="left:${100 * part}%;width:${100 * ajout}%"></u>` : ''}</div>`;
-  const vie = (pv, max) => jauge(pv / max);
-  /* un rang de pas : `pleins` sur `total` ; en losanges, `taille` moyen ou petit, `teinte` cire ; `forme` clous : des ronds
-     d'or par groupes de cinq */
-  const rangDePas = ({ pleins, total, taille = 'moyen', teinte = '', forme = 'losanges' }) => `<div class="pas ${forme === 'clous' ? 'clous' : `${taille}${teinte ? ` ${teinte}` : ''}`}" data-primitive="rangDePas">${Array.from({ length: total }, (_, k) => `<i class="${k < pleins ? '' : 'vide'}"></i>`).join('')}</div>`;
+  /* le choix entre non et oui, en cases égales */
+  const ouiNon = (v) => Kit.segments([['non', 'Non'], ['oui', 'Oui']], v ? 'oui' : 'non', '', { egaux: true });
   /* ce qui défile dans son cadre, qui garde sa taille : `data-defile` au relevé du rendu ; la suite cachée s'annonce
      par un fondu au pied, ce qui a défilé par un fondu en tête (`suites`), hors ce qui se pagine ; `au-pied` : il montre
      sa fin ; sinon, sa dernière action principale (plaque armée, étape en cours) vient au-dessus du fondu du pied ;
@@ -276,7 +229,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* ce qui se pagine (`defile(contenu, 'pages')`) : sa page tient un nombre entier de ses lignes, la suite est aux pages
      suivantes ; le folio de son cadre dit la page lue et leur nombre, à partir de deux */
   const paginer = () => document.querySelectorAll('.defile.pages').forEach((d) => {
-    const ligne = parseFloat(getComputedStyle(d).lineHeight), hauteur = Math.floor(d.clientHeight / ligne) * ligne;
+    const interligne = parseFloat(getComputedStyle(d).lineHeight), hauteur = Math.floor(d.clientHeight / interligne) * interligne;
     Object.assign(d.style, { flex: 'none', height: `${hauteur}px` });
     const n = Math.ceil(d.scrollHeight / d.clientHeight);
     const folio = d.closest('.cadre').querySelector('.folio');
@@ -322,8 +275,8 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const champ = (libelle, valeur, { attente = '', classe = '', defile = false } = {}) => `<label class="champ ${classe}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}<b class="${valeur ? '' : 'vide'}"${defile ? ' data-defile' : ''}>${valeur || attente}${valeur ? '<i class="curseur-texte"></i>' : ''}</b></label>`;
 
   Object.assign(globalThis, {
-    W, H, alea, melange,
-    dessin, BASE, BUSTES, portrait, cadre, clouer, cartouche, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
-    puce, ligneDeListe, separateur, filet, segments, ouiNon, reglette, jauge, vie, rangDePas, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
+    W, H, alea, melange, pose, AU_TITRE,
+    dessin, BASE, BUSTES, portrait, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
+    ouiNon, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
   });
 }

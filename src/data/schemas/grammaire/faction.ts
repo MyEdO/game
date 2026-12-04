@@ -2,13 +2,14 @@
  * LA FACTION DU MONDE (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4) : une entrée du
  * catalogue (`factions.json`, `ref('faction')`). Ce module porte les nœuds que composent la def `factions`, la carte
  * (`MapPlace`, `PlaceService`), les ops du monde et les Conditions de campagne : ce qu'une faction pense d'une autre
- * (`relationSchema`) et le tenant qu'un auteur écrit (`tenantDeFactionSchema`) ; et le tenant JOUÉ, que l'état pose
- * (`Tenant`, `EtatDeJeu.tenants`).
+ * (`relationSchema`), le tenant qu'un auteur écrit (`tenantDeFactionSchema`) et la compagnie de départ qu'un lieu rallie à
+ * une faction (`compagnieDeDepartSchema`) ; et le tenant JOUÉ, que l'état pose (`Tenant`, `EtatDeJeu.tenants`).
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { enumNomme } from './valeurs';
 import { ref } from './ref';
+import { structureDuDomaine } from './interne/domaine';
 
 /** Ce qu'une faction pense d'une autre. */
 export const attitudeSchema = enumNomme({ allie: 'Allié', neutre: 'Neutre', hostile: 'Hostile' });
@@ -21,6 +22,14 @@ export type Relation = z.output<typeof relationSchema>;
 /** Le tenant qu'un auteur écrit sur un lieu ou un établissement : une faction du catalogue. MSRC 13 l.185 ; MDG 15 l.479 */
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
+
+/** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare et la faction qui la
+ *  rallie (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne.ts`). MyEdO/game#5585 */
+export const compagnieDeDepartSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  label: z.string(),
+  profil: z.string(),
+  faction: ref('faction'),
+}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' } }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
 
 /** Le tenant JOUÉ d'un lieu ou d'un établissement : une faction, une compagnie, un PNJ ou un héros. */
 export type Tenant =

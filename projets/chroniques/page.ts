@@ -1,14 +1,59 @@
 /** La page d'observation du projet chroniques : une partie ouverte à la graine 1, sa carte du monde (`dessinerLaCarte`),
  *  ses symboles dessinés par le registre des motifs, que l'on rapproche, éloigne et déplace (boutons, molette, clavier,
- *  glisser), sa date impériale, et le temps qu'on laisse passer d'une heure, d'un jour ou d'une semaine (`laisserPasser`).
- *  MyEdO/game#5651 */
+ *  glisser), sa date impériale et son tour, que « Tour suivant » joue (`jouerLeTour`), chaque rencontre jouée dans la
+ *  session, que « Revoir le combat » rejoue (`ouvrirLeRejeu`), et la chronique de chaque tour joué dans la session, ses
+ *  faits du tour rédigés (`redigerLEntree`). MyEdO/game#5651, MyEdO/game#5585 */
 import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type VueDeLaCarte } from '../../hotes/pions/carte';
+import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { cadre, esc, plaque } from '../../hotes/kit/kit';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS } from '../../src/noyau';
-import { jourImperial, laisserPasser, ouvrir, projeterLaPartie } from './partie';
+import { glose } from '../../hotes/kit/textes';
+import { ligneDeListe, puce } from '../../hotes/kit/listes';
+import type { PartieAuGroupe } from '../../src/hote/partie';
+import { redigerLEntree } from '../../src/hote/journal';
+import type { RencontreJouee } from '../../src/hote/tour';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, refLabel, texteDeLEtat, type EntreeDuJournal } from '../../src/noyau';
+import { jourImperial, jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
-/** Chaque pas du temps qu'offre la page, par son libellé, en minutes. */
-const PAS_DU_TEMPS: readonly (readonly [string, number])[] = [['Une heure', 60], ['Un jour', 24 * 60], ['Une semaine', 7 * 24 * 60]];
+/** Une rencontre jouée dans la session, au tour `numero`. */
+interface RencontreDuTour { numero: number; jouee: RencontreJouee }
+/** Les faits du tour `numero` joué dans la session (`sorte: 'tour'`), pris au journal de ses appels au monde. */
+interface ChroniqueDuTour { numero: number; faits: EntreeDuJournal[] }
+
+/** Où se tient la rencontre `r` de la partie `o` : son lieu, ou les deux bouts de sa route. */
+function ouSeTient(o: PartieAuGroupe, r: RencontreJouee): string {
+  const carte = o.partie.etat().worldMap!;
+  if ('lieu' in r) return placeById(carte, r.lieu.lieu)!.label;
+  const route = carte.routes.find((x) => x.id === r.route)!;
+  return `${placeById(carte, route.a.id)!.label} – ${placeById(carte, route.b.id)!.label}`;
+}
+
+/** Les compagnies de la rencontre `r` de la partie `o`, par leur nom. */
+const compagniesDe = (o: PartieAuGroupe, r: RencontreJouee): string =>
+  r.rapport.compagnies.map(({ id }) => o.partie.etat().compagnies.find((c) => c.id === id)!.label).join(' contre ');
+
+/** La liste des rencontres `rencontres` de la partie `o`, la dernière en tête, chacune que l'on revoit par son rang. */
+const listeDesRencontres = (o: PartieAuGroupe, rencontres: readonly RencontreDuTour[]): string =>
+  cadre(
+    rencontres.length
+      ? rencontres.map(({ numero, jouee }, i) => ligneDeListe({
+        marque: puce(), nom: esc(`Tour ${numero} · ${ouSeTient(o, jouee)}`), precision: esc(compagniesDe(o, jouee)),
+        fin: plaque('Revoir le combat', `data-revoir="${i}"`, { taille: 'petite' }),
+      })).reverse().join('')
+      : '<p class="aucune">Aucune rencontre jouée.</p>',
+    { ruban: 'Rencontres', classe: 'rencontres' },
+  );
+
+/** La chronique des tours `tours`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`). */
+const chronique = (tours: readonly ChroniqueDuTour[]): string =>
+  cadre(
+    tours.length
+      ? tours.map(({ numero, faits }) => `<section class="tour-de-la-chronique"><p class="numero">Tour ${numero}</p><ol>${
+        faits.flatMap((e) => { const texte = redigerLEntree(e); return texte === null ? [] : [`<li>${esc(texte)}</li>`]; }).join('')
+      }</ol></section>`).reverse().join('')
+      : '<p class="aucune">Aucun tour joué.</p>',
+    { ruban: 'Chronique', classe: 'chronique' },
+  );
+
 /** Les dessins des symboles, du registre des motifs. */
 const MOTIFS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS };
 /** Le pas d'une flèche du clavier, en part de la fenêtre montrée. */
@@ -21,11 +66,16 @@ const boutonsDuZoom = (monde: MondeAMontrer, vue: VueDeLaCarte): string =>
   plaque('+', 'data-zoom="1" aria-label="Rapprocher"', { taille: 'petite', fermee: vue.niveau === monde.niveaux.length - 1 })
   + plaque('−', 'data-zoom="-1" aria-label="Éloigner"', { taille: 'petite', fermee: vue.niveau === 0 });
 
-/** Ouvre la partie et la dessine sous `#chroniques`, redessinée à chaque pas du temps ; la vue de la carte survit au pas
- *  du temps, et se perd au rechargement. */
-function demarrer(): void {
-  const racine = document.getElementById('chroniques')!;
+/** Ouvre la partie et la dessine sous `page`, redessinée à chaque tour ; la vue de la carte survit au tour, et se perd au
+ *  rechargement, comme les rencontres jouées et la chronique. */
+export function demarrer(page: HTMLElement): void {
+  page.innerHTML = '<div class="observation-place"></div><div class="combat" hidden></div>';
+  const racine = page.querySelector<HTMLElement>('.observation-place')!;
+  const combat = page.querySelector<HTMLElement>('.combat')!;
   const o = ouvrir(1);
+  const rencontres: RencontreDuTour[] = [];
+  const tours: ChroniqueDuTour[] = [];
+  let refus: string | null = null;
   let monde: MondeAMontrer | null = null;
   let vue: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
   const carte = () => racine.querySelector<HTMLElement>('.vue-de-la-carte');
@@ -63,24 +113,48 @@ function demarrer(): void {
     monde = p.monde;
     const { date } = p.temps;
     const heure = `${String(date.hour).padStart(2, '0')}:${String(date.minute).padStart(2, '0')}`;
-    const gestes = PAS_DU_TEMPS.map(([libelle, minutes]) => plaque(esc(libelle), `data-minutes="${minutes}"`, { taille: 'petite' })).join('');
+    const numero = o.partie.etat().tourDeCampagne!.numero;
     if (monde) vue = bornerLaVue(monde, vue);
     const laCarte = monde
       ? `<div class="vue-de-la-carte" tabindex="0" aria-label="Carte du monde : flèches pour la déplacer, + et − pour la rapprocher ou l’éloigner">${dessinerLaCarte(monde, MOTIFS, vue)}</div><div class="zoom">${boutonsDuZoom(monde, vue)}</div>`
       : '';
     racine.innerHTML = cadre(
-      `<p class="date">${esc(jourImperial(date))} · ${heure}</p><div class="pas-du-temps">${gestes}</div>${laCarte}`,
+      `<p class="date">${esc(jourImperial(date))} · ${heure} · Tour ${numero}</p>`
+      + `<div class="gestes-du-tour">${plaque('Tour suivant', 'data-tour', { taille: 'petite' })}</div>`
+      + (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '')
+      + `${laCarte}${listeDesRencontres(o, rencontres)}${chronique(tours)}`,
       { ruban: 'Chroniques du Reikland', classe: 'observation' },
     );
   };
+  /** Joue le tour, garde ses rencontres jouées et ses faits du tour, puis redessine ; un tour refusé se dit en tête de la
+   *  page. */
+  const tourSuivant = (): void => {
+    const numero = o.partie.etat().tourDeCampagne!.numero;
+    refus = null;
+    try {
+      const { rencontres: jouees, journal } = jouerLeTour(o);
+      for (const jouee of jouees) rencontres.push({ numero, jouee });
+      tours.push({ numero, faits: journal.filter((e) => e.sorte === 'tour') });
+    } catch (e) {
+      refus = e instanceof Error ? e.message : String(e);
+    }
+    dessiner();
+  };
+  combat.addEventListener('click', (e) => {
+    if (rejeuOuvert()) cliquerDansLeRejeu(e.target as Element);
+  });
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     const zoom = cible.closest<HTMLElement>('[data-zoom]');
     if (zoom && monde) return zoomer(monde, Number(zoom.dataset.zoom));
-    const bouton = cible.closest<HTMLElement>('[data-minutes]');
-    if (!bouton) return;
-    laisserPasser(o, Number(bouton.dataset.minutes));
-    dessiner();
+    if (cible.closest('[data-tour]')) return tourSuivant();
+    const revoir = cible.closest<HTMLElement>('[data-revoir]');
+    if (!revoir) return;
+    ouvrirLeRejeu(combat, {
+      issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {}, habillage: {},
+      icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
+      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+    });
   });
   racine.addEventListener('keydown', (e) => {
     if (!monde || e.target !== carte()) return;
@@ -116,4 +190,4 @@ function demarrer(): void {
   dessiner();
 }
 
-if (import.meta.main) demarrer();
+if (import.meta.main) demarrer(document.getElementById('chroniques')!);

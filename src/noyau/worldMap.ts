@@ -52,7 +52,7 @@ import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { findNavalPortById, libelleOuAbsence, semencesDeScene } from '../data';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
-import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
+import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
@@ -123,7 +123,12 @@ export interface MapPlace extends ChampsDAmarrage {
   tenant?: TenantDAuteur;
   /** Les factions déclarées présentes au lieu (`factionsPresentes`). #5473 */
   presences?: Id<'faction'>[];
+  /** Les compagnies qu'une partie neuve pose au lieu (`poserLesCompagniesDeDepart`). MyEdO/game#5585 */
+  compagnies?: CompagnieDeDepart[];
 }
+
+/** Une compagnie de départ d'un lieu (`compagnieDeDepartSchema`). */
+export type CompagnieDeDepart = z.output<typeof compagnieDeDepartSchema>;
 
 /** Un POI de PLAN (#345 phase 5) : cible EXCLUSIVE `sceneId` (transition vers une scène du projet,
  *  `quitterLaScene`), nommée par son `label`, OU `service` (id d'un service que le lieu RÉSOUT — `placeServices`, dont

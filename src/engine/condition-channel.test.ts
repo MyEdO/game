@@ -12,6 +12,15 @@ import type { FaitApplique } from './faits';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+import type { EtatSansAuteur } from './conditions';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+
+function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1): void {
+  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+}
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -24,7 +33,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const appliquer = (c: Combatant, ops: GameOp[]) => applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+const appliquer = (c: Combatant, ops: GameOp[]) => applyOps(c, ops, { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
 const etats = (faits: FaitApplique[]) => faits.filter((f) => f.genre === 'etat');
 
 describe("op 'condition' → fait `etat`", () => {
@@ -50,14 +59,14 @@ describe("op 'condition' → fait `etat`", () => {
     const c = hero();
     expect(etats(faitsDe(appliquer(c, [{ op: 'condition', id: { id: COND.extenue }, perRound: true }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 0, duree: { parRound: 1 } }]);
-    expect(hasCondition(c, COND.extenue)).toBe(false);
+    expect(hasCondition(c, COND.extenue, cat)).toBe(false);
   });
 });
 
 describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effectif", () => {
   it('un pion d’Exténué retiré : −1', () => {
     const c = hero();
-    addCondition(c, COND.extenue, 2);
+    ajouter(c, COND.extenue, 2);
     expect(etats(faitsDe(appliquer(c, [{ op: 'removeCondition', id: { id: COND.extenue } }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: -1 }]);
   });
@@ -65,7 +74,7 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   // LDB 16 l.76, l.78
   it('une demande de 2 sur UN seul pion : la ligne dit 1, le fait vaut −1, puis la sortie de l’État', () => {
     const c = hero();
-    poserEtatAAuteur(c, COND.empoisonne, 1, null);
+    poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat);
     const lignes = appliquer(c, [{ op: 'removeCondition', id: { id: COND.empoisonne }, value: 2 }]);
     const faits = faitsDe(lignes);
     expect(lignes.map((e) => e.sorte), 'une entrée par fait, aucune prose').toEqual(['fait', 'fait']);
@@ -78,9 +87,9 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   // LDB 18 l.15
   it('un État VERROUILLÉ ne part pas : ni ligne, ni fait ; verrou tombé, la ligne et son fait sortent', () => {
     const c = hero({ wounds: blessuresDeBase(12, 0) });
-    addCondition(c, COND.aTerre, 1);
+    ajouter(c, COND.aTerre, 1);
     expect(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }])).toEqual([]);
-    expect(hasCondition(c, COND.aTerre)).toBe(true);
+    expect(hasCondition(c, COND.aTerre, cat)).toBe(true);
     c.wounds.current = 1;
     expect(etats(faitsDe(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.aTerre, valeur: -1 }]);
@@ -99,8 +108,8 @@ describe('les autres sources de mouvement d’État', () => {
   // LDB 18 ; LDB 16 l.109
   it('un verrou levé par un acte de soin rend la PERTE de son État, puis sa sortie', () => {
     const c = hero();
-    poserEtatAAuteur(c, COND.hemorragique, 1, null, { ...{ unlockBy: 'medicalAid' } });
-    const lignes = releaseConditionLocks(c, 'medicalAid');
+    poserEtatAAuteur(c, COND.hemorragique, 1, null, { ...{ unlockBy: 'medicalAid' } }, undefined, cat);
+    const lignes = releaseConditionLocks(c, 'medicalAid', cat);
     const faits = faitsDe(lignes);
     expect(lignes).toHaveLength(2);
     expect(faits).toEqual([

@@ -35,7 +35,7 @@ const CARRIERE = auProfil(personnageDuProfil(humanoide, 'pnj-carriere'), humanoi
 const CAMPS: CampsDeLaRencontre = { allies: [CARRIERE, STATBLOC], ennemis: [PROFIL, PROFIL] };
 
 describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée dans les pions', () => {
-  it('jouée jusqu’à son issue ; chaque pas posé ; au premier, les deux camps présents, chaque PNJ dans son camp ; au dernier, les vaincus gisants ou sortis ; les survivants des deux camps lus hors de la vue', () => {
+  it('jouée jusqu’à son issue ; chaque pas posé ; au premier, les deux camps présents, chaque PNJ dans son camp ; au dernier, les vaincus gisants ou sortis ; les survivants des deux camps lus dans l’issue, tels que le dernier pas les montre', () => {
     const issue = jouerLaRencontre(CAMPS, GRAINE);
     expect(issue.issue, 'à cette graine, le camp allié tombe').toBe('defaite');
     const conteneur = document.createElement('div');
@@ -61,7 +61,9 @@ describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée 
       const c = issue.combattants.find((x) => x.kind === 'ennemi' && x.label === s.nom);
       expect(c && [c.wounds.current, c.wounds.max], s.nom).toEqual(s.blessures);
     }
-    expect(dernier.plateau.filter((c) => c.camp === 'ennemi'), 'le dernier pas montre les ennemis : les survivants ne prouvent rien hors de la vue').toEqual([]);
+    const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
+    expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'l’issue s’écarte de l’état du jeu au dernier pas')
+      .toEqual(parId(dernier.plateau).map((c) => [c.id, ...c.pb, c.sorti]));
   }, 60_000);
 });
 
