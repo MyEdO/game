@@ -14,7 +14,7 @@ import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
-import type { IdDeCompagnie, IdDeHeros, IdDeProfil, IdDIntention } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
@@ -530,6 +530,11 @@ export interface Compagnie {
   /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
    *  dernier tour, posés par `creerLaCompagnie`. MyEdO/game#5214 */
   pilotage?: { profil: IdDeProfil; dernierTour: number };
+  /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
+   *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
+   *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `avecLaPosition`.
+   *  LDB 08 l.105-112 ; MyEdO/game#5906 */
+  travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */

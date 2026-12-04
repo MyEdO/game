@@ -72,10 +72,11 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
-/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée : l'écriture unique
- *  de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 */
+/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, son travail retiré
+ *  (`Compagnie.travail`) : l'écriture unique de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 ;
+ *  MyEdO/game#5906 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ travail: _travail, ...c }) => ({ ...c, position })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */

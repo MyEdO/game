@@ -8,10 +8,23 @@ import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
-import type { IdDeMembre } from './designations';
-import { carteAvecLeNoeud, placeById, placeServices, refusDuNoeud, type ReposDAuberge, type ResolvedPlaceService, type WorldMap } from './worldMap';
+import type { IdDeCompagnie, IdDeMembre } from './designations';
+import type { IdDEtablissement } from '../lib/idDeLieu';
+import {
+  carteAvecLeNoeud,
+  lieuDuGroupe,
+  placeById,
+  placeServices,
+  refusDuNoeud,
+  type MapPlace,
+  type ReposDAuberge,
+  type ResolvedPlaceService,
+  type ServiceDHebergement,
+  type WorldMap,
+} from './worldMap';
+import { refusDuService } from './lieuFlow';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu } from './restFlow';
-import { avecLaCompagnie, reserveDuHeros } from './compagnies';
+import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { toBrass, type Money } from '../engine/money';
 import { garanti } from '../lib/garanti';
@@ -55,6 +68,14 @@ export function serviceDuLieu(h: Combatant, ref: RefDeLieu, carte: WorldMap | nu
   const prix = (lodging: RestLodging) => toBrass(noteDuService(h, nuit, { lodging, food: 'rien' }, cat));
   const couchage = couchagesSousToit(nuit).reduce<RestLodging | null>((moins, id) => (moins === null || prix(id) < prix(moins) ? id : moins), null);
   return { nuit, couchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
+}
+
+/** La note d'un jour du membre vivant `h` au logement `ref` de la carte `carte`, en sous de cuivre : son couchage sous toit
+ *  le moins cher et sa pitance (`serviceDuLieu`, `noteDuService`). LDB 66 l.12-16 */
+export function noteDuJour(h: Combatant, ref: RefDeLieu, carte: WorldMap | null, cat: Catalogue): number {
+  const { nuit, couchage, pitance } = serviceDuLieu(h, ref, carte, cat);
+  return (couchage ? toBrass(noteDuService(h, nuit, { lodging: couchage, food: 'rien' }, cat)) : 0)
+    + (pitance ? toBrass(noteDuService(h, nuit, { lodging: 'dehors', food: pitance }, cat)) : 0);
 }
 
 const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', offres: [] };
@@ -128,6 +149,26 @@ export function installerLeReserviste(get: Get, set: Set, membreId: string, loge
   };
   set({ compagnies: avecLaCompagnie(s.compagnies, compagnie!, (c) => ({ ...c, reserve: c.reserve.map(changerDeLieu) })) });
   return null;
+}
+
+/** Le premier établissement d'hébergement déclaré du lieu `lieu` (`placeServices`, sans la scène du lieu) ouvert à la
+ *  compagnie `id` (`refusDuService`) ; `undefined` : aucun. */
+export function hebergementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): (ServiceDHebergement & { id: IdDEtablissement }) | undefined {
+  return placeServices(lieu, undefined, s.catalogue)
+    .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
+}
+
+/** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) à l'établissement
+ *  d'hébergement du lieu où elle se tient (`hebergementDuLieu`, `installerLeReserviste`) ; sans établissement, il se tient
+ *  où elle se tient. MyEdO/game#5906 */
+export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, membres?: readonly string[]): void {
+  const s = get();
+  const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
+  const hebergement = lieu && hebergementDuLieu(s, lieu, id);
+  if (!lieu || !hebergement) return;
+  for (const h of effectifDeLaCompagnie(s, id)) {
+    if (!h.dead && (!membres || membres.includes(h.id))) installerLeReserviste(get, set, h.id, { lieu: lieu.id, etablissement: hebergement.id }, 'toutes');
+  }
 }
 
 /** La carte de l'état où l'établissement `ref` porte le repos `rest`, ou le refus de l'y poser : un nœud que la carte ne

@@ -29,17 +29,18 @@
  * de nuit.
  *
  * Importe le moteur, les données, l'i18n et, du noyau : `battleRng`, `rollSeam`, le bus d'horloge (`clockHooks`, `bus`,
- * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
+ * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), le travail des compagnies (`travailDesCompagnies`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
 import { battleRng } from './battleRng';
 import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
+import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
 import { avancerLesMaladies } from '../engine/disease';
-import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
 import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
@@ -338,7 +339,8 @@ function maladiesEtConvalescence(
  *  d'horloge (`preparerLEntretienQuotidien`), la nuit (`buildNightCascade`) et le sommeil d'office (`sleepParty`).
  *  Le temps passe pour le groupe engagé ET pour les réservistes suivis (`reserveSoumiseALEntretien`), chaque membre
  *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302), la note de chaque repas et de chaque
- *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906) ; un membre non logé d'une
+ *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
+ *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
  *  groupe y campe, son Test joué d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803). Les Tests vont à `onDeferTest`, les
  *  Contractions des offres prises à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
@@ -402,8 +404,12 @@ export function runDailyUpkeep(
   // LDB 66 l.12-16 ; MyEdO/game#5906
   const notes = new Map<string, number>();
   const expulses = new Set<ServicesDuMembre>();
+  // LDB 08 l.112 ; MyEdO/game#5906
+  const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));
   const paieLaNote = (entree: ServicesDuMembre, lieu: Logement, prise: PendingRest['perHero'][string], borne: number): boolean => {
     const h = entree.membre.heros;
+    const depuis = travailDuMembre.get(h.id);
+    if (depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis) return true;
     const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, cat));
     const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
     if (prix === 0) return true;
@@ -572,6 +578,7 @@ export function runDailyUpkeep(
     if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
+    payerLeTravail(get, set);
     lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily));
   }
   get().ecrireAuJournal(lines.map(({ entree }) => entree));

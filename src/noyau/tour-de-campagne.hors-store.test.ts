@@ -32,7 +32,8 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { semaineCourante } from '../engine/gages';
 import { nomDe } from '../engine/nom';
 import { stacks } from '../engine/conditions';
 import { encumbrancePenalties } from '../engine/encumbrance';
@@ -400,9 +401,9 @@ function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>,
   return rouvertAvec(o, (h) => lester(h.id in mouvements ? { ...h, movement: mouvements[h.id] } : h), jeuOuvert);
 }
 
-/** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, chaque membre de compagnie changé par `changer` ; `o`
- *  fermée. */
-function rouvertAvec(o: PartieOuverte, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
+/** La partie `o` du jeu `jeuOuvert`, lancée ou rouverte, rouverte par sa sauvegarde, chaque membre de compagnie changé par
+ *  `changer` ; `o` fermée. */
+function rouvertAvec(o: Pick<PartieAuGroupe, 'partie'>, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   let lue: ReturnType<typeof lireSave>;
   try {
     const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
@@ -956,6 +957,150 @@ describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 
       auSiege(r, 'resoudreLeTour');
       expect(faitsDuTour(r).filter((f) => f.genre === 'ordre' && f.numero === 2), 'elle tient').toMatchObject([{ vers: null }]);
       expect(logementDe(r, 'ga'), 'la salle commune et le repas payés, toujours logée').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - 8 - 3 });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
+
+/** La carte de `carteAAuberge`, l'auberge payante en X, agglomération (`taille` 2), la compagnie de départ de la guilde en X
+ *  si `depart`. */
+const carteDuTravail = (depart: boolean): WorldMap => {
+  const carte = carteAAuberge(X, depart);
+  return { ...carte, places: carte.places.map((p) => (p.id === X ? { ...p, taille: 2 } : p)) };
+};
+/** La note d'un jour à l'auberge payante : la salle commune et le repas. LDB 66 l.12-16 */
+const NOTE_DU_JOUR = 8 + 3;
+/** Le jour de jeu de la partie `o`. */
+const jourDe = (o: PartieAuGroupe): number => dayIndex(o.partie.etat().gameTime);
+/** Les sous de cuivre crédités au membre `id` par les faits d'argent du journal de `o`. */
+const revenusAuJournal = (o: PartieAuGroupe, id: string): number[] =>
+  o.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === id ? [e.fait.valeur] : []));
+
+describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, LDB 08 l.105-112)', () => {
+  it('fauchée en agglomération, elle tient et se met au travail à la semaine suivante ; sa semaine d’arrivée paie ses nuits, sa semaine au travail n’en paie aucune et la crédite de ses Revenus ; la save la rouvre au travail', () => {
+    const o = lancerSur(carteDuTravail(true), JEU_D_UN_JOUR);
+    const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
+    const m = premierMembre(o, c);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    let r = rouvertAvec(o, (h) => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass: 80 }, idsDeTest), JEU_D_UN_JOUR);
+    try {
+      const debut = jourDe(r);
+      const S = semaineCourante(r.partie.etat());
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).filter((f) => f.genre === 'ordre'), 'elle tient au lieu de conquérir Y').toMatchObject([{ numero: 1, vers: null }]);
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine suivante').toEqual({ semaine: S + 1, depuis: { [m]: S + 1 } });
+      while (jourDe(r) < (S + 1) * J) auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, m), 'chaque jour de la semaine d’arrivée payé').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: 80 - NOTE_DU_JOUR * ((S + 1) * J - debut) });
+      const avant = logementDe(r, m).bourse;
+      while (jourDe(r) < (S + 2) * J - 1) auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, m), 'la semaine au travail ne paie aucune nuit ni pitance, et loge').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: avant });
+      expect(revenusAuJournal(r, m), 'aucun Revenus avant la fin de la semaine').toEqual([]);
+      auSiege(r, 'resoudreLeTour');
+      const revenus = revenusAuJournal(r, m);
+      expect(revenus, 'un Revenus de la semaine').toHaveLength(1);
+      expect(revenus[0]).toBeGreaterThan(0);
+      expect(logementDe(r, m).bourse, 'crédité à sa bourse').toBe(avant + revenus[0]);
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée').toEqual({ semaine: S + 2, depuis: { [m]: S + 1 } });
+      r = rouvertAvec(r, (h) => h, JEU_D_UN_JOUR);
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 2, depuis: { [m]: S + 1 } });
+      const save = snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z');
+      const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, depuis: { [m]: -1 } } } : x));
+      expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null), 'une semaine de travail de membre négative refusée').toBe('sceneInvalide');
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('au travail, elle ne repart qu’au premier jour d’une semaine où ses bourses couvrent une semaine de logement, et repart sans travail', () => {
+    const o = lancerSur(carteDuTravail(true), JEU_D_UN_JOUR);
+    const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
+    const m = premierMembre(o, c);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const r = rouvertAvec(o, (h) => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass: 80 }, idsDeTest), JEU_D_UN_JOUR);
+    try {
+      const tours: { jour: number; bourse: number; travail: boolean }[] = [];
+      for (let n = 0; n < 60 && ou(r, c) === X; n++) {
+        tours.push({ jour: jourDe(r), bourse: logementDe(r, m).bourse, travail: compagnieParId(r.partie.etat(), c)?.travail !== undefined });
+        auSiege(r, 'resoudreLeTour');
+      }
+      const borne = tours.findIndex((x) => x.travail && x.jour % J === 0 && x.bourse >= J * NOTE_DU_JOUR);
+      expect(borne, 'une borne de semaine où la bourse couvre la semaine').toBeGreaterThan(0);
+      expect(tours.length, 'elle part au tour de cette borne, jamais avant').toBe(borne + 1);
+      expect(tours.slice(0, borne).some((x) => x.travail && x.jour % J === 0), 'une borne d’avant, sous le seuil, l’a retenue').toBe(true);
+      expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'partie conquérir Y').toMatchObject({ numero: borne + 1, vers: { id: Y } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'partie, elle ne travaille plus').toBeUndefined();
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 8 h, la dernière nuit d’une semaine au travail n’est pas débitée après ses Revenus : sa bourse ne bouge que de ses Revenus', () => {
+    const o = lancerSur(carteDuTravail(true), JEU);
+    const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
+    const m = premierMembre(o, c);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const r = rouvertAvec(o, (h) => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass: 80 }, idsDeTest), JEU);
+    try {
+      const S = semaineCourante(r.partie.etat());
+      while (jourDe(r) < (S + 1) * J + 1) auSiege(r, 'resoudreLeTour');
+      const variations: { jour: number; minute: number; delta: number }[] = [];
+      while (jourDe(r) < (S + 3) * J + 1 && ou(r, c) === X) {
+        const avant = logementDe(r, m).bourse;
+        auSiege(r, 'resoudreLeTour');
+        const delta = logementDe(r, m).bourse - avant;
+        if (delta !== 0) variations.push({ jour: jourDe(r) % J, minute: r.partie.etat().gameTime % MINUTES_PER_DAY, delta });
+      }
+      expect(ou(r, c), 'au travail deux semaines').toBe(X);
+      expect(variations.map(({ jour, minute }) => ({ jour, minute })), 'sa bourse ne bouge qu’à minuit du premier jour de chaque semaine').toEqual([{ jour: 0, minute: 0 }, { jour: 0, minute: 0 }]);
+      expect(variations.every(({ delta }) => delta > 0), 'de ses Revenus, jamais d’une nuit').toBe(true);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('la recrue entrée en cours de semaine au travail paie ses nuits de cette semaine, sans Revenus ; elle travaille la semaine suivante, sans nuit débitée, et en touche les Revenus', () => {
+    const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
+    const jeuDu = (periode: number): JeuOuvert => ({ ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode } } });
+    const o = lancerSur(carteDuTravail(false), jeuDu(MINUTES_PER_DAY));
+    const c = poserSous(o, 'Guilde', ['ga'], X, GUILDE, 'recruteurs');
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const S = semaineCourante(o.partie.etat());
+    const entree = (S + 1) * J + 3;
+    const r = rouvertAvec(o, (h) => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass: 80 }, idsDeTest), jeuDu(entree * MINUTES_PER_DAY - o.partie.etat().gameTime));
+    try {
+      while (effectifDeLaCompagnie(r.partie.etat(), c).length < 2) auSiege(r, 'resoudreLeTour');
+      expect(jourDe(r), 'entrée en cours de semaine au travail').toBe(entree);
+      const recrue = garanti(effectifDeLaCompagnie(r.partie.etat(), c).find((h) => h.id !== 'ga'), c, 'recrue du pilote').id;
+      const arrivee = logementDe(r, recrue).bourse;
+      while (jourDe(r) < (S + 2) * J) auSiege(r, 'resoudreLeTour');
+      expect(compagnieParId(r.partie.etat(), c)?.travail?.depuis, 'elle travaille dès la semaine suivante').toEqual({ ga: S + 1, [recrue]: S + 2 });
+      expect(revenusAuJournal(r, recrue), 'aucun Revenus de la semaine partielle').toEqual([]);
+      const partielle = logementDe(r, recrue);
+      expect(arrivee, 'arrivée avec de quoi payer quelques jours').toBeGreaterThan(NOTE_DU_JOUR);
+      expect(partielle, 'ses nuits payées tant que sa bourse les couvre, puis expulsée').toEqual({ lieu: null, bourse: 0 });
+      while (jourDe(r) < (S + 3) * J - 1) auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, recrue), 'logée sa semaine de travail, sans nuit débitée').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: partielle.bourse });
+      auSiege(r, 'resoudreLeTour');
+      const revenus = revenusAuJournal(r, recrue);
+      expect(revenus, 'un Revenus de sa semaine de travail').toHaveLength(1);
+      expect(logementDe(r, recrue).bourse).toBe(partielle.bourse + revenus[0]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('la recrue que le pilote engage à une compagnie posée loge aussitôt à l’hébergement de son lieu', () => {
+    const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
+    const jeuDuRecrutement: JeuOuvert = { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode: MINUTES_PER_DAY } } };
+    const o = lancerSur(carteDuTravail(false), jeuDuRecrutement);
+    const c = poserSous(o, 'Guilde', ['ga'], X, GUILDE, 'recruteurs');
+    const r = rouvertAvec(o, (h) => withBourseMoney({ ...h, movement: 4 }, { gold: 5, silver: 0, brass: 0 }, idsDeTest), jeuDuRecrutement);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      const recrue = garanti(effectifDeLaCompagnie(r.partie.etat(), c).find((h) => h.id !== 'ga'), c, 'recrue du pilote');
+      const { membre } = garanti(reserveDuHeros(r.partie.etat(), recrue.id), recrue.id, 'recrue');
+      expect([membre.lieu, ...membre.sejoursPasses ?? []].map((l) => l?.noeud), 'logée à l’auberge du lieu').toContainEqual({ lieu: X, etablissement: AUBERGE_PAYANTE });
     } finally {
       r.partie.fermer();
     }

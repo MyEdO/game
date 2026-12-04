@@ -22,14 +22,13 @@ import type { GameOp } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import type { MapPlace, ServiceDHebergement, WorldMap } from './worldMap';
-import type { IdDEtablissement } from '../lib/idDeLieu';
+import type { WorldMap } from './worldMap';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
-import { lieuDuGroupe, otherEnd, placeById, placeServices, routesFrom, type MapRoute } from './worldMap';
-import { refusDuService } from './lieuFlow';
-import { installerLeReserviste } from './lieuDeLaReserve';
+import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
+import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
+import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { condCtx } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue } from '../engine/travel';
@@ -257,15 +256,16 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
 export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
-/** L'ordre que l'IA donne à la compagnie `id` sous son profil : sans `ordres`, tenir ; sous `conquerir`, marcher par la
+/** L'ordre que l'IA donne à la compagnie `id` sous son profil : retenue au travail (`retenueAuTravail`), tenir ; sans
+ *  `ordres`, tenir ; sous `conquerir`, marcher par la
  *  route du premier pas vers le lieu le plus proche (Dijkstra en km sur les routes ouvertes, `routesOuvertes`, égalité par id) dont le tenant
  *  n'est pas sa faction, à l'allure du profil (`ordres.heuresParJour`) ; tenir sur un tel lieu, ou s'il n'en est aucun.
  *  Aucun dé. PUR. */
-export function ordreDeLIA(s: Jeu, id: IdDeCompagnie): OrdreDeCampagne {
+export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): OrdreDeCampagne {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
   const depart = c?.position?.lieu;
-  if (profil?.ordres?.cible !== 'conquerir' || depart === undefined) return TENIR;
+  if (profil?.ordres?.cible !== 'conquerir' || depart === undefined || retenueAuTravail(s, id)) return TENIR;
   const faction = c!.faction;
   const distance = new Map<IdDeLieu, number>([[depart, 0]]);
   const premierPas = new Map<IdDeLieu, MapRoute>();
@@ -462,23 +462,6 @@ export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
 const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
 
-/** Le premier établissement d'hébergement déclaré du lieu `lieu` (`placeServices`, sans la scène du lieu) ouvert à la
- *  compagnie `id` (`refusDuService`) ; `undefined` : aucun. */
-function hebergementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): (ServiceDHebergement & { id: IdDEtablissement }) | undefined {
-  return placeServices(lieu, undefined, s.catalogue)
-    .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
-}
-
-/** La compagnie pilotée `id` loge chaque membre vivant à l'établissement d'hébergement du lieu où elle se tient
- *  (`hebergementDuLieu`, `installerLeReserviste`) ; sans établissement, il se tient où elle se tient. MyEdO/game#5906 */
-function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie): void {
-  const s = get();
-  const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
-  const hebergement = lieu && hebergementDuLieu(s, lieu, id);
-  if (!lieu || !hebergement) return;
-  for (const h of effectifDeLaCompagnie(s, id)) if (!h.dead) installerLeReserviste(get, set, h.id, { lieu: lieu.id, etablissement: hebergement.id }, 'toutes');
-}
-
 /** La compagnie pilotée `id` quitte son lieu : chaque membre logé clôt son séjour (`installerLeReserviste`). MyEdO/game#5906 */
 function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id);
@@ -506,7 +489,8 @@ function donnerLesOrdresDeLIA(get: Get): void {
   }
 }
 
-/** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui marche pose son trajet, ses heures et ses
+/** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui tient se met au travail si elle est sans le
+ *  sou (`seMettreAuTravail`) ; chaque compagnie qui marche pose son trajet, ses heures et ses
  *  heures par jour lues au devis de sa marche (`marcheOrdonnee`, dont `refusDeResoudreLeTour` et `refusDOrdonner`
  *  garantissent le plan), son arrivée à la minute où elle les a marchées (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route. */
@@ -517,6 +501,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const ordre = ordres[id];
     if (!ordre) continue;
     journaliser(get, { genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers) });
+    if (ordre.verbe === 'tenir') seMettreAuTravail(get, set, id);
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { route, depuis } = marche;
