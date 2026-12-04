@@ -3983,6 +3983,13 @@
           "page": 98
         }
       }
+    ],
+    "alsoIn": [
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Bouclier céruléen"
+      }
     ]
   },
   {
@@ -4132,6 +4139,11 @@
         "book": "vents-de-la-magie",
         "page": 99,
         "quote": "Tous les alliés situés dans la Zone d'Effet, hormis ceux qui possèdent le Talent *Magie des Arcanes (Cieux)*, forment une unique réserve de Points de Chance."
+      },
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Ironie du Destin"
       }
     ],
     "domainId": {
@@ -4192,6 +4204,11 @@
         "book": "vents-de-la-magie",
         "page": 100,
         "quote": "Vous gagnez +1 Point de Chance. Pour chaque +2 DR, vous gagnez 1 Point de Chance supplémentaire."
+      },
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Le Premier Signe d'Amul"
       }
     ],
     "domainId": {
@@ -4256,6 +4273,11 @@
         "book": "vents-de-la-magie",
         "page": 99,
         "quote": "Vous gagnez +DR Points de Chance. Pour chaque +2 DR, vous gagnez 1 Point de Chance supplémentaire."
+      },
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Le Second Signe d'Amul"
       }
     ],
     "domainId": {
@@ -8715,7 +8737,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Horreur obsédante"
+      }
+    ]
   },
   {
     "id": "malediction-de-douleur-paralysante",
@@ -8767,7 +8796,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Malédiction de douleur paralysante"
+      }
+    ]
   },
   {
     "id": "malediction-de-malchance",
@@ -8824,7 +8860,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Malédiction de malchance"
+      }
+    ]
   },
   {
     "id": "mauvais-oeil",
@@ -8879,7 +8922,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Mauvais œil"
+      }
+    ]
   },
   {
     "id": "menace-rampante",
@@ -10113,6 +10163,11 @@
         "book": "pouvoir-derriere-le-trone-compagnon",
         "page": 37,
         "note": "PDTC 27 l.115"
+      },
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Consentement"
       }
     ],
     "family": "chaos"
@@ -30722,5 +30777,215 @@
       "id": "feu"
     },
     "family": "arcane"
+  },
+  {
+    "id": "invitation-de-vanhel-a-la-danse-macabre",
+    "type": "spells",
+    "label": "Invitation de Vanhel à la danse macabre",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Nécromancie",
+    "domainId": {
+      "id": "necromancie"
+    },
+    "cn": 16,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 100
+        }
+      }
+    },
+    "duration": {
+      "kind": "untilDawn"
+    },
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invitation-de-vanhel-a-la-danse-macabre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "561af4da917a2b89"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Tous les cadavres situés dans un rayon égal à votre Bonus de Force Mentale x 100 mètres sont ressuscités sous forme de squelettes ou de zombies, selon votre préférence."
+              },
+              {
+                "op": "narrative",
+                "text": "Pour chaque 100 mètres de rayon, arrondis au supérieur, vous gagnez un point de Corruption."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 11,
+      "note": "AU2 05 l.195"
+    }
+  },
+  {
+    "id": "excretions-incontrolables",
+    "type": "spells",
+    "label": "Excrétions incontrôlables",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-sort-excretions-incontrolables",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "422427495e859a28"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La cible reçoit alors d10 - Bonus de FM symptômes parmi ceux figurant dans la liste suivante : Convulsions, Toux et éternuements, Fièvre, Intoxication alimentaire et Nausées."
+              },
+              {
+                "op": "narrative",
+                "text": "Une fois la durée du sort écoulée, la cible guérit de tout État résultant de ses symptômes"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 51,
+      "note": "AU2 24 l.80"
+    }
+  },
+  {
+    "id": "torpeur-soporifique",
+    "type": "spells",
+    "label": "Torpeur soporifique",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 2
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-sort-torpeur-soporifique",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9e67c14b8f08b0c0"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La cible reçoit d10 – Bonus de FM États *Exténué*."
+              },
+              {
+                "op": "narrative",
+                "text": "Si le nombre d'États *Exténué* reçus par la cible est supérieur à son Bonus de FM, alors la cible s'endort comme si elle était sous l'emprise du sort Sommeil."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 51,
+      "note": "AU2 24 l.92"
+    }
   }
 ]

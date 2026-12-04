@@ -4538,6 +4538,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
+    ],
+    "alsoIn": [
+      {
+        "book": "nuit-de-sang",
+        "page": 4,
+        "quote": "MUTANTS DU CHAOS"
+      }
     ]
   },
   {
