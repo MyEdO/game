@@ -9,7 +9,7 @@
 import { REGISTRES_NARRATIFS, type CleDeRegistreNarratif } from './registres-narratifs';
 import type { EtatNarratif, Indice, IndiceStade, NarratifBlock } from './narratif';
 import type { z } from 'zod';
-import { raceKeySchema, sexeSchema } from '../grammaire/valeurs';
+import { sexeSchema } from '../grammaire/valeurs';
 import type { identiteSchema } from '../grammaire/campagne';
 
 /** L'identité d'un état `heros` (`identiteSchema`). */
@@ -88,9 +88,9 @@ export const identiteCouverte = (identite: Identite): Identite => ({
   }),
 });
 
-/** Les lignes neuves de l'identité `identite` : une par espèce et sexe qu'aucune de ses lignes ne porte, sans valeur. */
-export const lignesNeuves = (identite: Identite): Identite['lignes'] =>
-  raceKeySchema.options.flatMap((espece) => sexeSchema.options.flatMap((sexe) => (identite.lignes.some((l) => l.espece === espece && l.sexe === sexe) ? [] : [{ espece, sexe, valeurs: [] }])));
+/** Les lignes neuves de l'identité `identite` : une par race de `races` et sexe qu'aucune de ses lignes ne porte, sans valeur. */
+export const lignesNeuves = (identite: Identite, races: readonly string[]): Identite['lignes'] =>
+  races.flatMap((espece) => sexeSchema.options.flatMap((sexe) => (identite.lignes.some((l) => l.espece === espece && l.sexe === sexe) ? [] : [{ espece, sexe, valeurs: [] }])));
 
 /** L'identité `identite` où le repère `de` prend l'identifiant `vers`, dans chaque ligne aussi. */
 export const repereRenomme = (identite: Identite, de: string, vers: string): Identite => ({

@@ -7,6 +7,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie } from './partie';
+import { refusDeTransfererLeReserviste, type OptionsDeRecrutement } from './partyFlow';
 import { engage } from './creation/engagement.testkit';
 import { carriereDeLEngagement } from './creation/engagement';
 import { deuxCompagnies } from './compagnies.testkit';
@@ -87,10 +88,11 @@ describe('l’embauche à gages', () => {
   });
 });
 
-/** Le candidat `m` de la compagnie Candidats transféré à la Bande, qui tient une réserve et dont `b1` et `b2` sont riches
- *  puis vidés par `vider`, par une partie (`creerPartie`) aux options `options`. Rend l'issue, l'état d'après et les
+/** Le candidat `m` de la compagnie Candidats passé à la Bande, qui tient une réserve et dont `b1` et `b2` sont riches
+ *  puis vidés par `vider`, par l'intention `changerDeCompagnie` envoyée à une partie (`creerPartie`) aux options
+ *  `options`. Rend l'issue, le refus annoncé avant l'envoi (`refusDeTransfererLeReserviste`), l'état d'après et les
  *  bourses d'avant. */
-function transfert(options?: { aGages: true }, vider = false) {
+function transfert(options?: OptionsDeRecrutement, vider = false) {
   const { banc, bande, candidats } = partie({ etat: { tientUneReserve: true } });
   for (const id of ['b1', 'b2']) {
     banc.getState().recruterLeHeros(engage(id));
@@ -101,8 +103,9 @@ function transfert(options?: { aGages: true }, vider = false) {
   const avant = { bande: total(banc, ['b1', 'b2']), m: bourse(banc, 'm'), semaine: hebdo(banc, 'm') };
   const p = creerPartie(banc.getState(), ENTREES_DU_BANC);
   try {
-    const retour = p.transfererLeReservisteSurPlace('m', bande, options);
-    return { retour, s: p.etat(), avant, bande, candidats };
+    const annonce = refusDeTransfererLeReserviste(p.etat(), 'm', bande, options);
+    const retour = p.envoyer({ type: 'changerDeCompagnie', args: options ? ['m', bande, options] : ['m', bande] });
+    return { retour, annonce, s: p.etat(), avant, bande, candidats };
   } finally {
     p.fermer();
   }
@@ -110,18 +113,21 @@ function transfert(options?: { aGages: true }, vider = false) {
 
 const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBrass(bourseOf(placeDuHeros(s, id)!.heros));
 
-describe('le transfert à gages d’un candidat (`transfererLeReservisteSurPlace`, MyEdO/game#5874)', () => {
+describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#5874, MyEdO/game#5236)', () => {
   it('à gages : la Bande lui paie sa première semaine d’avance, lui ne paie rien', () => {
-    const { retour, s, avant, bande } = transfert({ aGages: true });
+    const { retour, annonce, s, avant, bande } = transfert({ aGages: true });
     expect(retour).toMatchObject({ issue: 'appliquee' });
+    expect(annonce).toBeNull();
     expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
     expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande - avant.semaine, m: avant.m });
     expect(faitsDe(s.journal).filter((f) => f.genre === 'gages')).toEqual([expect.objectContaining({ cible: 'm', valeur: avant.semaine })]);
   });
 
   it('refusé quand les bourses de la Bande ne couvrent pas la semaine : la raison dite, personne ne bouge', () => {
-    const { retour, s, avant, candidats } = transfert({ aGages: true }, true);
-    expect(retour).toMatchObject({ issue: 'refusee', refus: t('bourse.montantRefuse', { cost: formatMoney(fromBrass(avant.semaine)) }) });
+    const { annonce, s, avant, candidats } = transfert({ aGages: true }, true);
+    const refus = t('bourse.montantRefuse', { cost: formatMoney(fromBrass(avant.semaine)) });
+    expect(texteDe(dernier(s.journal)!), 'le refus dit').toBe(refus);
+    expect(annonce, 'le refus annoncé est celui que rend le verbe').toBe(refus);
     expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: candidats });
     expect(bourseDans(s, 'b1') + bourseDans(s, 'b2')).toBe(avant.bande);
   });

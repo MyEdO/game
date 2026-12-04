@@ -23,20 +23,28 @@ import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
 import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
+import { draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, herosPlaces } from './compagnies';
+import { itemFromTrappingById } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { nomDe } from '../engine/nom';
+import { stacks } from '../engine/conditions';
+import { encumbrancePenalties } from '../engine/encumbrance';
+import { garanti } from '../lib/garanti';
 import { gesteDeLaisserPasserLeTemps } from './horloge';
 import { tenantDe } from '../engine/factions';
 import { intentAllowedFor } from './netOwnership';
 import { t } from '../i18n';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
-import type { FaitDuTour } from '../engine/journal';
+import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
-import { partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 
@@ -49,11 +57,17 @@ const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
   periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
 };
+/** Les conquérants qui marchent à 8 h de route par jour (plan § 3.17). */
+const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { cible: 'conquerir', heuresParJour: 8 } };
+/** Les conquérants à deux recrues, un soldat puis un chasseur. */
+const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
 const jeu = (reglageDuTour: ReglageDuTour | null): JeuOuvert => ({
   tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
-  profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour, composition: { regles: {} },
+  profilsDeCompagnie: { conquerants: CONQUERANTS, marcheurs: MARCHEURS, recruteurs: RECRUTEURS }, reglageDuTour, composition: { regles: {} },
 });
 const JEU = jeu(REGLAGE);
+/** Le jeu dont le tour dure un jour (plan § 3.17, « La fatigue tombe à la fin de la marche »). */
+const JEU_D_UN_JOUR = jeu({ ...REGLAGE, duree: MINUTES_PER_DAY });
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse`, si `rencontre` ;
  *  ses déclencheurs `triggers`. */
@@ -89,11 +103,16 @@ const jouerLesOps = (o: PartieOuverte, ...ops: GameOp[]) => o.partie.jouerLeFlow
 
 /** Crée la compagnie `label` (pilotée sous les conquérants si `pilotee`), y recrute `membre`, la pose à `lieu` et la
  *  rallie à `faction`. */
-function poser(o: PartieOuverte, label: string, membre: string, lieu: string, faction: string | null, pilotee = true): string {
-  o.partie.etat().creerLaCompagnie(label, pilotee ? 'conquerants' : undefined);
+const poser = (o: PartieOuverte, label: string, membre: string, lieu: string, faction: string | null, pilotee = true): string =>
+  poserSous(o, label, [membre], lieu, faction, pilotee ? 'conquerants' : undefined);
+
+/** Crée la compagnie `label` (pilotée sous le profil `profil`, s'il est donné), y recrute `membres`, la pose à `lieu` et
+ *  la rallie à `faction`. */
+function poserSous(o: PartieOuverte, label: string, membres: readonly string[], lieu: string, faction: string | null, profil: string | undefined): string {
+  o.partie.etat().creerLaCompagnie(label, profil);
   const { compagnies } = o.partie.etat();
   const id = compagnies[compagnies.length - 1].id;
-  o.partie.etat().recruterLeHeros(engage(membre), id);
+  for (const membre of membres) o.partie.etat().recruterLeHeros(engage(membre), id);
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } } as GameOp, { op: 'changerDeFaction', compagnie: { id }, faction: faction && { id: faction } } as GameOp);
   return id;
 }
@@ -121,7 +140,7 @@ function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
 }
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à son journal (`refuserGeste`), l'état du tour inchangé ;
  *  `null` : le verbe ne refuse rien. */
-function refusAuSiege(o: PartieOuverte, type: string, args: unknown[] = []): string | null {
+function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): string | null {
   const avant = o.partie.etat();
   auSiege(o, type, args);
   const apres = o.partie.etat();
@@ -295,27 +314,29 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées et pilotées, aux mêmes ids à même graine ; une save rouverte ne les recrée pas', () => {
+  it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées, pilotées et nées à leur effectif, aux mêmes ids et aux mêmes recrues à même graine ; une save rouverte ne les recrée pas', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-    const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('recruteurs'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     const ouvrir = () => ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, {
-      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carteDeDepart(), screen: 'campaign',
+      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carteDeDepart('recruteurs'), screen: 'campaign',
     });
-    const departs = (o: { partie: { etat: () => { compagnies: readonly { id: string; label: string; position: unknown; faction?: string; pilotage?: { profil: string } }[]; compagnieDuGroupe: string } } }) => {
-      const { compagnies, compagnieDuGroupe } = o.partie.etat();
-      return compagnies.filter((c) => c.id !== compagnieDuGroupe).map(({ label, position, faction, pilotage }) => ({ label, position, faction, profil: pilotage?.profil }));
+    const departs = (o: PartieAuGroupe) => {
+      const s = o.partie.etat();
+      return s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map(({ id, label, position, faction, pilotage }) => ({
+        label, position, faction, profil: pilotage?.profil, membres: effectifDeLaCompagnie(s, id).filter((h) => !h.dead).map((h) => h.career),
+      }));
     };
     const attendues = [
-      { label: 'Guilde 1', position: { lieu: B }, faction: GUILDE, profil: 'conquerants' },
-      { label: 'Guilde 2', position: { lieu: B }, faction: GUILDE, profil: 'conquerants' },
-      { label: 'Ligue 1', position: { lieu: E }, faction: LIGUE, profil: 'conquerants' },
+      { label: 'Guilde 1', position: { lieu: B }, faction: GUILDE, profil: 'recruteurs', membres: ['soldat', 'chasseur'] },
+      { label: 'Guilde 2', position: { lieu: B }, faction: GUILDE, profil: 'recruteurs', membres: ['soldat', 'chasseur'] },
+      { label: 'Ligue 1', position: { lieu: E }, faction: LIGUE, profil: 'recruteurs', membres: ['soldat', 'chasseur'] },
     ];
     const [o, autre, parLaCarte] = [lancer(), lancer(), ouvrir()];
     let rouverte: ReturnType<typeof rouvrirLaSauvegarde> | null = null;
     try {
       expect(departs(o), 'au lancement du projet').toEqual(attendues);
       expect(departs(parLaCarte), 'à l’ouverture sur la carte').toEqual(attendues);
-      expect(autre.partie.etat().compagnies, 'les mêmes ids à même graine').toEqual(o.partie.etat().compagnies);
+      expect(autre.partie.etat().compagnies, 'les mêmes ids et les mêmes recrues à même graine').toEqual(o.partie.etat().compagnies);
       const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z')), null);
       if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
       rouverte = rouvrirLaSauvegarde(save, JEU, () => {});
@@ -363,26 +384,32 @@ const carteDuChemin = (km: number): WorldMap => ({
 });
 
 /** La partie lancée sur la carte `carte`, le groupe vide. */
-const lancerSur = (carte: WorldMap) => {
+const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU) => {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
-/** La partie `o` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements` posé ; `o` fermée. */
-function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>): PartieAuGroupe {
+/** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
+ *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans
+ *  Encombrement à chaque membre de `nourris` ; `o` fermée. */
+function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   let lue: ReturnType<typeof lireSave>;
   try {
     const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
-    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id in mouvements ? { ...m, heros: { ...m.heros, movement: mouvements[m.heros.id] } } : m)) }));
+    const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
+    const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
+    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: lester(m.heros.id in mouvements ? { ...m.heros, movement: mouvements[m.heros.id] } : m.heros) })) }));
     lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
   } finally {
     o.partie.fermer();
   }
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  return rouvrirLaSauvegarde(lue, JEU, () => {});
+  return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
 }
 
-const parXY = (vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: XY, vers: { lieu: vers as never } });
+/** L'ordre de marcher par `XY` vers `vers`, à l'allure `heuresParJour` si elle est donnée. */
+const parXY = (vers: string, heuresParJour?: number): OrdreDeCampagne =>
+  ({ verbe: 'deplacer', route: XY, vers: { lieu: vers as never }, ...(heuresParJour === undefined ? {} : { heuresParJour }) });
 
 describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', () => {
   it('deux compagnies hostiles en sens inverse se rencontrent sur la route au tour où elles se croisent en marche réelle : 40 km à 4 et 2 km/h, 8 h par jour, tour de 480 min, croisement au tour 1 (la lecture linéaire le mettrait au tour 3)', () => {
@@ -397,8 +424,8 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       auSiege(r, 'resoudreLeTour');
       const tour = r.partie.etat().tourDeCampagne!;
       expect(tour.trajets, 'la marche lue au devis du départ').toEqual({
-        [a]: { route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 10, H: 8, arrivee: debut + 1440 + 120, aConfronterDepuis: debut },
-        [b]: { route: XY, depuis: { lieu: Y }, vers: { lieu: X }, depart: debut, heures: 20, H: 8, arrivee: debut + 2 * 1440 + 240, aConfronterDepuis: debut },
+        [a]: { route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 10, H: 8, arrivee: debut + 1440 + 120, aConfronterDepuis: debut, tranchesJugees: 1 },
+        [b]: { route: XY, depuis: { lieu: Y }, vers: { lieu: X }, depart: debut, heures: 20, H: 8, arrivee: debut + 2 * 1440 + 240, aConfronterDepuis: debut, tranchesJugees: 1 },
       });
       expect(tour).toMatchObject({ numero: 1, rencontres: [{ route: XY, camps: [[a], [b]] }] });
       expect(faitsDuTour(r).find((f) => f.genre === 'rencontre'), 'la rencontre désigne la route par ses deux lieux')
@@ -444,8 +471,8 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       const tour = r.partie.etat().tourDeCampagne!;
       // Croisement à la 80e minute (2 h et 4 h de marche) : la Ligue a marché 4/3 h, elle arrive quand elle en a marché 8/3.
-      expect(tour.trajets[b], 'le vaincu rebrousse chemin, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 4, H: 8, arrivee: debut + 160, aConfronterDepuis: debut + 80 });
-      expect(tour.trajets[a], 'le vainqueur poursuit sa marche, à confronter depuis la fin du tour').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 2, H: 8, arrivee: debut + 120, aConfronterDepuis: debut + REGLAGE.duree });
+      expect(tour.trajets[b], 'le vaincu rebrousse chemin, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 4, H: 8, arrivee: debut + 160, aConfronterDepuis: debut + 80, tranchesJugees: 1 });
+      expect(tour.trajets[a], 'le vainqueur poursuit sa marche, à confronter depuis la fin du tour').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 2, H: 8, arrivee: debut + 120, aConfronterDepuis: debut + REGLAGE.duree, tranchesJugees: 1 });
       expect(tour.numero, 'le tour est clos').toBe(2);
       expect([tenantDe(r.partie.etat(), { lieu: X }), tenantDe(r.partie.etat(), { lieu: Y })], 'aucune prise sur une route').toEqual(tenants);
       expect(faitsDuTour(r).filter((f) => f.genre === 'prise')).toEqual([]);
@@ -471,7 +498,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, camps: [[a], [b]] }]);
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       expect(r.partie.etat().tourDeCampagne!.trajets[b], 'B rebrousse, à confronter depuis la 120e minute')
-        .toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 6, H: 8, arrivee: debut + 240, aConfronterDepuis: debut + 120 });
+        .toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 6, H: 8, arrivee: debut + 240, aConfronterDepuis: debut + 120, tranchesJugees: 1 });
       auSiege(r, 'resoudreLeTour');
       expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 2, rencontres: [{ route: XY, camps: [[b], [c]] }] });
       expect(ou(r, b), 'B se bat en chemin au lieu d’arriver').toBeNull();
@@ -541,9 +568,29 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(avecLeTrajet({ depart: tour.debut + 1 }), 'parti après le début du tour').toBe('sceneInvalide');
       expect(avecLeTrajet({ aConfronterDepuis: trajet.depart - 1 }), 'à confronter d’avant son départ').toBe('sceneInvalide');
       expect(avecLeTrajet({ depuis: { lieu: Y } }), 'hors des bouts de sa route').toBe('sceneInvalide');
+      expect(avecLeTrajet({ tranchesJugees: 0.5 }), 'un compte de tranches jugées non entier').toBe('sceneInvalide');
+      const { tranchesJugees: _sansCompte, ...sansCompte } = trajet;
+      expect(lire({ ...tour, trajets: { ...tour.trajets, [a]: sansCompte } }), 'sans compte de tranches jugées').toBe('sceneInvalide');
     } finally {
       r.partie.fermer();
       rouverte?.partie.fermer();
+    }
+  });
+
+  it('la save refuse un ordre de marche à une allure au-delà du plafond de la carte de la save (MyEdO/game#5803)', () => {
+    const o = lancerSur(carteDuChemin(8));
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const r = avecLesMouvements(o, { ga: 4 });
+    try {
+      expect(ordonnerAuSiege(r, a, parXY(Y, 10)).issue).toBe('appliquee');
+      const save = snapshotSave(r.partie.etat(), '2026-12-03T00:00:00.000Z');
+      const tour = save.data.tourDeCampagne!;
+      const avecLAllure = (heuresParJour: number) =>
+        lireSave(JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: { ...tour, ordres: { ...tour.ordres, [a]: { ...tour.ordres[a], heuresParJour } } } } }), null);
+      expect(typeof avecLAllure(10), 'au plafond de la carte').toBe('object');
+      expect(avecLAllure(11), 'au-delà du plafond de la carte').toBe('sceneInvalide');
+    } finally {
+      r.partie.fermer();
     }
   });
 
@@ -564,6 +611,288 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(ou(o, c), 'arrivée').toBe(Q);
     } finally {
       o.partie.fermer();
+    }
+  });
+});
+
+/** La chaîne X-Y de `carteDuChemin`, à la base de 6 h de route par jour et au plafond de 10 de marche forcée du jeu. */
+const carteDeBase = (km: number): WorldMap => ({ ...carteDuChemin(km), params: {} });
+
+/** Le rapport `rapport` d'une rencontre qui n'écrit rien au journal : `rapportDeLaRencontre` lit la partie du monde
+ *  comme si elle était la dérivée, dont il recopierait le journal. */
+const sansJournal = (rapport: RapportDeRencontre): RapportDeRencontre => ({ ...rapport, journal: [] });
+/** Un fait d'Exténué posé au héros `h` : sa valeur, sinon `null`. */
+const extenuePose = (e: EntreeDuJournal, h: Combatant): number | null =>
+  (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === h.id && e.fait.id === 'extenue' ? e.fait.valeur : null);
+/** Un fait d'Exténué du camp suit le jet du Test de Résistance du campement ; celui de la marche, non. */
+const apresUnJet = (journal: readonly EntreeDuJournal[], i: number): boolean => journal[i - 1]?.sorte === 'jet';
+/** Le jeton de la Fatigue d'Encombrement de `n` Exténué, dans `marcheDe`. */
+const fatigueDe = (n: number): string => `fatigue +${n}`;
+/** La marche du héros `h` au journal de `o`, dans l'ordre : sa Fatigue d'Encombrement, fait d'État (`fatigueDe`), et la
+ *  ligne de son Test de marche forcée, sans le camp de sa compagnie (plan § 3.17, « Le camp »). */
+const marcheDe = (o: PartieAuGroupe, h: Combatant): string[] => {
+  const forcee = new Set([ligneDeMarche(h, null), ...[1, 2].map((n) => ligneDeMarche(h, n))]);
+  const { journal } = o.partie.etat();
+  return journal.flatMap((e, i) => {
+    const n = extenuePose(e, h);
+    if (n !== null) return apresUnJet(journal, i) ? [] : [fatigueDe(n)];
+    return e.sorte === 'ligne' && forcee.has(e.texte) ? [e.texte] : [];
+  });
+};
+/** Les Exténué que le camp de sa compagnie a posés au héros `h` dans la partie `o`, faits de l'échec au Test de
+ *  Résistance du campement. */
+const extenueDuCamp = (o: PartieAuGroupe, h: Combatant): number => {
+  const { journal } = o.partie.etat();
+  return journal.reduce((n, e, i) => n + (apresUnJet(journal, i) ? extenuePose(e, h) ?? 0 : 0), 0);
+};
+/** Les Exténué que la marche forcée a donnés au héros `h`, lus à sa ligne de Test parmi `lignes` (`ligneDeMarche`). */
+const extenueDeMarche = (h: Combatant, lignes: readonly string[]): number => [1, 2].find((n) => lignes.includes(ligneDeMarche(h, n))) ?? 0;
+/** Le membre `id` de la partie `o`. */
+const membre = (o: PartieAuGroupe, id: string): Combatant => garanti(herosPlaces(o.partie.etat()).find((h) => h.id === id), id, 'membre');
+/** Ce que la fatigue de marche doit au héros `h` avant la marche : sa Fatigue d'Encombrement, ses Exténué, s'il est
+ *  Surchargé. */
+const avantLaMarche = (h: Combatant) => ({ fatigue: encumbrancePenalties(h).travelFatigue, extenue: stacks(h, 'extenue'), surcharge: encumbrancePenalties(h).tier > 0 });
+/** La ligne de marche forcée du héros `h` : son succès (`n` nul), ou son échec qui lui donne `n` Exténué. */
+const ligneDeMarche = (h: Combatant, n: number | null): string => (n === null ? t('trv.forcedMarchOk', { name: nomDe(h) })
+  : t('trv.forcedMarchFail', { name: nomDe(h), n, over: n > 1 ? t('trv.fragOverloaded') : '' }));
+/** Les verbes de la suite confiée aux étapes de la cascade en cours de `o`. */
+const suiteConfiee = (o: PartieAuGroupe): string[] =>
+  o.partie.etat().pendingCascade?.participants.flatMap((p) => p.meta?.apresSuite ?? []).map((s) => s.verbe) ?? [];
+/** Un tour de 24 h dont le pas rencontre un Test (MyEdO/game#5803) : le groupe vivant hors de la carte, lancé sur la scène
+ *  de route ; les conquérants `ma`, Encombré, frais et nourri, en X ; un Test de Force programmé à +2 h (`delayedEffect`) ;
+ *  le tour résolu, suspendu au Test, la suite de son pas confiée. */
+function tourSuspenduAuTest(): { r: PartieAuGroupe; c: string; fatigue: number } {
+  const carte = carteDeBase(40);
+  const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
+  const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
+    () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[scenes.length - 1].id, null), () => {});
+  const c = poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
+  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  try {
+    const avant = avantLaMarche(membre(r, 'ma'));
+    expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
+    const issue = (desc: string) => ({ kind: 'effet', effet: { type: 'journal', desc } }) as const;
+    const test = { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: issue('réussi'), echec: issue('raté') } as const;
+    r.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: 120, flow: test } } });
+    auSiege(r, 'resoudreLeTour');
+    expect(r.partie.etat().tourDeCampagne, 'le tour suspendu au Test').toMatchObject({ numero: 1, trajets: { [c]: { tranchesJugees: 0 } } });
+    expect(suiteConfiee(r), 'la suite du pas confiée au Test').toContain('reprendreLeTour');
+    return { r, c, fatigue: avant.fatigue };
+  } catch (e) {
+    r.partie.fermer();
+    throw e;
+  }
+}
+/** Le tour de `tourSuspenduAuTest` repris dans `o`, son Test vidé : le tour clos, la tranche jugée une fois, sa
+ *  Fatigue d'Encombrement `fatigue` au journal, la nuit tombée après elle. */
+function reprisApresLeTest(o: PartieAuGroupe, c: string, fatigue: number): void {
+  draineCascade(() => o.partie.etat());
+  expect(o.partie.etat().pendingCascade, 'le Test vidé').toBeFalsy();
+  expect(o.partie.etat().tourDeCampagne, 'le tour clos').toMatchObject({ numero: 2, trajets: { [c]: { tranchesJugees: 1 } } });
+  expect(marcheDe(o, membre(o, 'ma')), 'la tranche, jugée une fois').toEqual([fatigueDe(fatigue)]);
+  expect(stacks(membre(o, 'ma'), 'extenue'), 'la nuit tombée après la fatigue l’annule').toBe(0);
+}
+
+describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; plan § 3.17)', () => {
+  it('à 8 h par jour (profil de l’IA) sur une carte à 6 h de base, la première tranche de 40 km à pied donne à chaque membre la Fatigue d’Encombrement s’il est Encombré et un Test de marche forcée, une fois', () => {
+    const o = lancerSur(carteDeBase(40));
+    const c = poserSous(o, 'Marcheurs', ['ma', 'mb'], X, GUILDE, 'marcheurs');
+    const r = avecLesMouvements(o, { ma: 4, mb: 4 }, { ma: 10 });
+    try {
+      const avant = { ma: avantLaMarche(membre(r, 'ma')), mb: avantLaMarche(membre(r, 'mb')) };
+      expect([avant.ma.fatigue > 0, avant.mb.fatigue], 'ma est Encombré, mb ne l’est pas').toEqual([true, 0]);
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.trajets[c]?.H, 'l’allure du profil').toBe(8);
+      for (const id of ['ma', 'mb'] as const) {
+        const h = membre(r, id);
+        const fatigue = avant[id].fatigue > 0 ? [fatigueDe(avant[id].fatigue)] : [];
+        const gagnes = extenueDeMarche(h, marcheDe(r, h));
+        expect([0, avant[id].surcharge ? 2 : 1], `${id} : Exténué de la marche forcée`).toContain(gagnes);
+        expect(marcheDe(r, h), `${id} : sa fatigue, puis son Test`).toEqual([...fatigue, ligneDeMarche(h, gagnes || null)]);
+        expect(stacks(h, 'extenue'), `${id} : la marche et le camp, rien d'autre`).toBe(avant[id].extenue + avant[id].fatigue + gagnes + extenueDuCamp(r, h));
+      }
+      expect(r.partie.etat().tourDeCampagne!.trajets[c]?.tranchesJugees, 'la tranche finie à la fin du tour, jugée').toBe(1);
+      const marche = marcheDe(r, membre(r, 'mb'));
+      auSiege(r, 'resoudreLeTour');
+      expect(marcheDe(r, membre(r, 'mb')), 'la tranche n’est jugée qu’une fois').toEqual(marche);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('à l’allure de base (profil sans allure), la tranche de 6 h donne la Fatigue d’Encombrement, sans Test', () => {
+    const o = lancerSur(carteDeBase(40));
+    const c = poserSous(o, 'Conquérants', ['ma', 'mb'], X, GUILDE, 'conquerants');
+    const r = avecLesMouvements(o, { ma: 4, mb: 4 }, { ma: 10 });
+    try {
+      const avant = avantLaMarche(membre(r, 'ma'));
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.trajets[c]?.H).toBe(6);
+      const ma = membre(r, 'ma');
+      expect(marcheDe(r, ma)).toEqual([fatigueDe(avant.fatigue)]);
+      expect(stacks(ma, 'extenue')).toBe(avant.extenue + avant.fatigue + extenueDuCamp(r, ma));
+      expect(marcheDe(r, membre(r, 'mb'))).toEqual([]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('le vaincu qui rebrousse chemin est jugé à la fin de sa tranche, sur ses heures ordonnées, et sa retraite ne rejuge rien : 18 km à 8 h par jour, croisement à la 3e heure, la tranche de 8 h finie au pas de la fin du tour', () => {
+    const o = lancerSur(carteDeBase(18));
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 });
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      const avant = avantLaMarche(membre(r, 'lb'));
+      expect(avant.fatigue).toBeGreaterThan(0);
+      expect(ordonnerAuSiege(r, a, parXY(Y, 8)).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(r, b, parXY(X, 8)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      const lb = membre(r, 'lb');
+      const gagnes = extenueDeMarche(lb, marcheDe(r, lb));
+      const jugee = [fatigueDe(avant.fatigue), ligneDeMarche(lb, gagnes || null)];
+      expect(marcheDe(r, lb), 'retenu par la rencontre, jugé au pas sur ses 8 h ordonnées').toEqual(jugee);
+      expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire'))).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne!.trajets[b]).toMatchObject({ H: 8, arrivee: debut + 360, tranchesJugees: 1 });
+      expect(marcheDe(r, lb), 'la retraite ne rejuge pas la tranche jugée').toEqual(jugee);
+      auSiege(r, 'resoudreLeTour');
+      expect(marcheDe(r, lb), 'à son arrivée, rien ne se rejuge').toEqual(jugee);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('une tranche que seule la retraite du vaincu fait finir dans le tour se juge après la rencontre : 20 km, la ligue à 2 km/h et 10 h par jour croise la guilde à la 200e minute, rebrousse et arrive à la 400e, 6 h 40 marchées', () => {
+    const o = lancerSur(carteDeBase(20));
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 });
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      const avant = avantLaMarche(membre(r, 'lb'));
+      expect(ordonnerAuSiege(r, a, parXY(Y, 8)).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(r, b, parXY(X, 10)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(marcheDe(r, membre(r, 'lb')), 'sa tranche de 10 h finit après le tour').toEqual([]);
+      expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne!.trajets[b]).toMatchObject({ arrivee: debut + 400, tranchesJugees: 1 });
+      const lb = membre(r, 'lb');
+      const gagnes = extenueDeMarche(lb, marcheDe(r, lb));
+      expect(marcheDe(r, lb), 'la base passée : la fatigue, puis le Test').toEqual([fatigueDe(avant.fatigue), ligneDeMarche(lb, gagnes || null)]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h qui franchit une aube, la fatigue de la tranche tombe à sa fin, avant la nuit : le long repos d’un membre nourri l’annule', () => {
+    const o = lancerSur(carteDeBase(40), JEU_D_UN_JOUR);
+    const c = poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
+    const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+    try {
+      const avant = avantLaMarche(membre(r, 'ma'));
+      expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
+      auSiege(r, 'resoudreLeTour');
+      const ma = membre(r, 'ma');
+      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 2, trajets: { [c]: { H: 6, tranchesJugees: 1 } } });
+      expect(marcheDe(r, ma), 'la tranche de 6 h, jugée une fois').toEqual([fatigueDe(avant.fatigue)]);
+      expect(stacks(ma, 'extenue'), 'la nuit et le camp ne laissent rien de la marche').toBe(0);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le vainqueur d’une rencontre en chemin est jugé à la fin de sa tranche, avant la nuit, et une sauvegarde prise avant la rencontre, rouverte, ne rejuge rien : 30 km, croisement à la 5e heure', () => {
+    const o = lancerSur(carteDeBase(30), JEU_D_UN_JOUR);
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { ga: 10 }, ['ga'], JEU_D_UN_JOUR);
+    let rouverte: PartieAuGroupe | undefined;
+    try {
+      const avant = avantLaMarche(membre(r, 'ga'));
+      expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
+      expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ route: XY, camps: [[a], [b]] }], trajets: { [a]: { tranchesJugees: 1 } } });
+      const jugee = [fatigueDe(avant.fatigue)];
+      expect(marcheDe(r, membre(r, 'ga')), 'jugé au pas de sa tranche, retenu ou non').toEqual(jugee);
+      expect(stacks(membre(r, 'ga'), 'extenue'), 'la nuit tombée après la fatigue l’annule').toBe(0);
+      const lue = lireSave(JSON.stringify(snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z')), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
+      expect(rouverte.partie.etat().tourDeCampagne!.trajets[a]?.tranchesJugees, 'le compte des tranches jugées, sauvegardé').toBe(1);
+      expect(rouverte.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(rouverte.partie.etat(), 'victoire'))).issue).toBe('appliquee');
+      expect(marcheDe(rouverte, membre(rouverte, 'ga')), 'après la rencontre, rien ne se rejuge').toEqual(jugee);
+      expect(stacks(membre(rouverte, 'ga'), 'extenue')).toBe(0);
+    } finally {
+      r.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe vivant hors de la carte, un Test programmé qui tombe pendant le pas suspend le tour ; le Test vidé, la tranche est jugée une fois, avant la nuit', () => {
+    const { r, c, fatigue } = tourSuspenduAuTest();
+    try {
+      reprisApresLeTest(r, c, fatigue);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h suspendu au Test d’un groupe hors de la carte, la sauvegarde prise pendant la suspension, rouverte et vidée, juge la tranche une fois, avant la nuit', () => {
+    const { r, c, fatigue } = tourSuspenduAuTest();
+    let rouverte: PartieAuGroupe | undefined;
+    try {
+      const lue = lireSave(JSON.stringify(snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z')), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
+      expect(suiteConfiee(rouverte), 'la suite du pas, sauvegardée').toContain('reprendreLeTour');
+      reprisApresLeTest(rouverte, c, fatigue);
+    } finally {
+      r.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('l’allure d’un ordre est un entier de 1 au plafond de marche forcée de la carte : 11 h refusées sous 10, 8 h admises et portées par le trajet', () => {
+    const o = lancerSur(carteDeBase(40));
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const r = avecLesMouvements(o, { ga: 4 });
+    try {
+      for (const heuresParJour of [11, 0, 7.5]) {
+        expect(refusAuSiege(r, 'ordonner', [a, parXY(Y, heuresParJour)]), `${heuresParJour} h`).toBe(t('tour.refus.allure', { heures: heuresParJour, max: 10 }));
+      }
+      expect(ordonnerAuSiege(r, a, parXY(Y, 8)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.trajets[a]?.H).toBe(8);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('en barge, aucune fatigue de marche : l’allure de l’ordre est ignorée, le trajet va à la cadence du véhicule', () => {
+    const carte: WorldMap = {
+      id: 'carte-du-fleuve', label: 'Carte du fleuve',
+      places: [
+        { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
+        { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
+      ],
+      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 120, modes: ['barge-fluviale'], river: true }],
+    };
+    const o = lancerSur(carte);
+    const c = poser(o, 'Guilde', 'ga', P, GUILDE, false);
+    const r = avecLesMouvements(o, {}, { ga: 10 });
+    try {
+      const avant = avantLaMarche(membre(r, 'ga'));
+      expect(avant.fatigue).toBeGreaterThan(0);
+      expect(ordonnerAuSiege(r, c, { verbe: 'deplacer', route: 'route-pq', vers: { lieu: Q as never }, heuresParJour: 8 }).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.trajets[c]?.H).toBe(6);
+      expect(marcheDe(r, membre(r, 'ga'))).toEqual([]);
+      expect(stacks(membre(r, 'ga'), 'extenue')).toBe(avant.extenue + extenueDuCamp(r, membre(r, 'ga')));
+    } finally {
+      r.partie.fermer();
     }
   });
 });

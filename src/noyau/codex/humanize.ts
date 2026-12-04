@@ -367,7 +367,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     }
     case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) });
     case 'career': return t(neg ? 'codex.c.career.non' : 'codex.c.career', { sujet: sujetDuGroupe(c.who), nom: refLabel('careers', { id: c.id }, undefined, cat) });
-    case 'species': return t(neg ? 'codex.c.species.non' : 'codex.c.species', { sujet: sujetDuGroupe(c.who), nom: refLabel('races', { id: c.id }, undefined, cat) });
+    case 'species': return t(neg ? 'codex.c.species.non' : 'codex.c.species', { sujet: sujetDuGroupe(c.who), nom: refLabel('especes', { id: c.id }, undefined, cat) });
     case 'status': return t(neg ? 'codex.c.status.non' : 'codex.c.status', { sujet: sujetDuGroupe(c.who), statut: libelleDuStatut(c.atLeast) });
     case 'tenant': return t(neg ? 'codex.c.tenant.non' : 'codex.c.tenant', { lieu: lieuEcrit(c.lieu), tenant: tenantEcrit(c.tenant, (id) => libelleDEtat(etats, id), cat) });
     case 'presente': return t(neg ? 'codex.c.presente.non' : 'codex.c.presente', { faction: factionEcrite(c.faction, cat), lieu: lieuEcrit(c.lieu) });

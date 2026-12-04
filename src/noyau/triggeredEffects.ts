@@ -165,31 +165,7 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  for (const cond of actor.conditions ?? []) {
-    const d = entreeDe('etats', cond.id, cat);
-    if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id, cat)) continue;
-    const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
-    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc
-    // elle n'est ni récupérable ni dissipable (`retireEtat` y est déjà inerte). Un pion ENTIÈREMENT
-    // dérivé n'est donc PAS une source d'effets déclenchés : AUCUN de ses `effects` ne tire, quel que
-    // soit leur `trigger` — on ne roule pas un Test qui ne peut rien lever (#1695, LDB 48 l.495).
-    // MESURÉ (`etats.json`) : les 11 États porteurs d'`effects` ne déclarent que `onRoundEnd`.
-    // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
-    const derive = cond.derivedFrom?.stacks ?? 0;
-    if (derive >= (cond.value ?? 1)) continue;
-    // LDB 18 l.120, l.150, l.179
-    const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? d.effects : d.effects.filter(({ trigger, flow }) =>
-      trigger !== 'onRoundEnd' || flow.kind !== 'test' || !spellEffectOps(flow.reussite).some((op) => op.op === 'removeCondition' && op.id?.id === cond.id));
-    if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce) });
-  }
-  // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
-  // voyage avec la source (`affliction`).
-  for (const p of actor.psychState ?? []) {
-    const d = entreeDe('psychologies', p.type, cat);
-    if (!d?.effects?.length || (estCibleType(p.type, cat) && !isAfflictionActive(p, cat))) continue;
-    out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });
-  }
+  out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
 
@@ -446,9 +422,14 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
  *  Brisé (`geometrieDuBrise`) et les alliés au contact (`alliesAuContactParmi`) de la Condition `allieAuContact`, en vues
  *  d'acteur À PLAT (sans accesseur), portables par le `meta` d'une étape différée. LDB 85 l.335 */
 export function releveDeRound(get: Get, actor: Combatant): ReturnType<typeof geometrieDuBrise> & { alliesAuContact: ActorView[] } {
-  const { battle, scene } = get();
+  const etat = get();
+  const { battle, scene } = etat;
+  const cat = catalogueDu(etat);
   const alliesAuContact = battle && actor.pos
-    ? alliesAuContactParmi(scene, battle.combatants, actor, catalogueDu(get())).flatMap((a) => { const vue = buildActorView(a); return vue ? [{ ...vue }] : []; })
+    ? alliesAuContactParmi(scene, battle.combatants, actor, cat).flatMap((allie) => {
+        const vue = buildActorView(allie, cat);
+        return vue ? [{ ...vue }] : [];
+      })
     : [];
   return { ...geometrieDuBrise(get, actor), alliesAuContact };
 }
@@ -657,15 +638,44 @@ function fireStatusEffects(
  * Chaque État est joué avec `ctx.stacks = ses pions`, RÉDUITS d'une capacité de la cible s'il le déclare
  * (Hémorragique − Endurci `bleedIgnore`, LDB 10 — générique, jamais par-nom). Inerte sans `effects`.
  */
-export function sourcesDEtats(c: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
-  return effectSourcesOf(c, resolveTrapping, undefined, cat).filter((s) => s.key.startsWith('cond:'));
+export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
+  const out: TriggerSource[] = [];
+  for (const cond of actor.conditions ?? []) {
+    const d = entreeDe('etats', cond.id, cat);
+    if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id, cat)) continue;
+    const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
+    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc
+    // elle n'est ni récupérable ni dissipable (`retireEtat` y est déjà inerte). Un pion ENTIÈREMENT
+    // dérivé n'est donc PAS une source d'effets déclenchés : AUCUN de ses `effects` ne tire, quel que
+    // soit leur `trigger` — on ne roule pas un Test qui ne peut rien lever (#1695, LDB 48 l.495).
+    // MESURÉ (`etats.json`) : les 11 États porteurs d'`effects` ne déclarent que `onRoundEnd`.
+    // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
+    const derive = cond.derivedFrom?.stacks ?? 0;
+    if (derive >= (cond.value ?? 1)) continue;
+    // LDB 18 l.120, l.150, l.179
+    const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? d.effects : d.effects.filter(({ trigger, flow }) =>
+      trigger !== 'onRoundEnd' || flow.kind !== 'test' || !spellEffectOps(flow.reussite).some((op) => op.op === 'removeCondition' && op.id?.id === cond.id));
+    if (!effects.length) continue;
+    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce) });
+  }
+  return out;
+}
+
+/** Les sources des états psychologiques de `actor`, dans l'ordre de `effectSourcesOf`. */
+function sourcesPsychologiques(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  const out: TriggerSource[] = [];
+  // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
+  // voyage avec la source (`affliction`).
+  for (const p of actor.psychState ?? []) {
+    const d = entreeDe('psychologies', p.type, cat);
+    if (!d?.effects?.length || (estCibleType(p.type, cat) && !isAfflictionActive(p, cat))) continue;
+    out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });
+  }
+  return out;
 }
 
 export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
-  const etat = get();
-  const cat = catalogueDu(etat);
-  const sources = sourcesDEtats(c, objetDuNarratif(etat.campaignNarratif, cat), cat);
-  return fireStatusEffects(get, c, trigger, ctx, sources.map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1 })));
+  return fireStatusEffects(get, c, trigger, ctx, sourcesDEtats(c, catalogueDu(get())).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1 })));
 }
 
 /**
@@ -674,11 +684,7 @@ export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrig
  * vit dans `psychology.json`. Inerte tant que `psychState` ne porte aucun type doté d'`effects`.
  */
 export function firePsychEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
-  const etat = get();
-  const cat = catalogueDu(etat);
-  const sources = effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)
-    .filter((s) => s.key.startsWith('psy:'));
-  return fireStatusEffects(get, c, trigger, ctx, sources.map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1, affliction: s.affliction })));
+  return fireStatusEffects(get, c, trigger, ctx, sourcesPsychologiques(c, catalogueDu(get())).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1, affliction: s.affliction })));
 }
 
 /** Effets AUTHORÉS d'une MANŒUVRE, tagués de leur manœuvre source (`withSource`) — SOURCE UNIQUE des

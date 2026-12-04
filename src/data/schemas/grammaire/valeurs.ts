@@ -16,6 +16,7 @@ import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '../../../engine/tables';
 import { messageDApparenceDObjet } from '../catalogue/apparences';
 import { estObjet } from '../../../lib/objet.mjs';
+import { structureDuDomaine } from './interne/domaine';
 import type { TrappingData, TrappingResolver } from '../trappings.types';
 
 import {
@@ -1143,15 +1144,6 @@ export type RectDeCases = z.infer<typeof rectDeCasesSchema>;
 export const pointDuPlanSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number() }), { x: { label: "abscisse" }, y: { label: "ordonnée" } });
 
 /**
- * `raceKey` — id STABLE des 7 espèces jouables (LDB + suppléments), patron `defs/characteristics`
- * (#310). Clé de `species.json.refChar`, `hairs.json`/`eyes.json.color`, `details.json.age`/
- * `taille` (#313). `names.json` en
- * reste EXCLU par exception documentée (`defs/names.ts`) : le label EST la donnée affichée.
- */
-export const raceKeySchema = z.enum(['humain', 'halfling', 'nain', 'gnome', 'ogre', 'haut-elfe', 'elfe-sylvain']);
-export type RaceKey = z.infer<typeof raceKeySchema>;
-
-/**
  * `CastingNumberMod` (`src/engine/castingNumber.ts`) — modificateur de NIVEAU D'INCANTATION porté
  * par un objet, un lieu, un support de lecture ou une Activité. Partagé par tous les datasets qui
  * en portent (`arcane-phenomena.json`, `rituals.json`).
@@ -1572,49 +1564,11 @@ export const plageEntiereSchema = nommerChamps(z.strictObject({
   max: plageSchema.shape.max.int(),
 }), metaDesChamps(plageSchema, { exigees: true }));
 
-/** Tableau de couleur par espèce : LDB 05 l.742-768 ; NADJ 15 l.82-104 ; ADE II 02 l.284-311. */
-export const rangeeDeCouleurSchema = nommerChamps(z.strictObject({
-  ...plageEntiereSchema.shape,
-  id: z.string(),
-  label: z.string(),
-  plageParRace: z.partialRecord(raceKeySchema, plageEntiereSchema).optional(),
-  choixLibrePour: z.array(raceKeySchema).optional(),
-  color: z.record(raceKeySchema, z.string().min(1)),
-}), {
-  ...metaDesChamps(plageEntiereSchema, { exigees: true }),
-  id: { label: 'identifiant' },
-  label: { label: 'libellé' },
-  plageParRace: { label: 'Fourchette par race', hint: 'Fourchette propre à une colonne du tableau' },
-  choixLibrePour: { label: 'Couleur au choix', hint: 'Colonnes où la rangée laisse choisir la couleur' },
-  color: { label: 'Couleur par race', hint: 'Couleur affichée, par race (colonne du tableau)' },
-});
-
-type RangeeDeCouleur = z.output<typeof rangeeDeCouleurSchema>;
-
-export function plageDeCouleur(rangee: RangeeDeCouleur, race: RaceKey): { min: number; max: number } {
-  return rangee.plageParRace?.[race] ?? rangee;
-}
-
-export function couvertureDeLaTableDeCouleur(fichier: string): (dataset: z.ZodType<unknown>) => z.ZodType<unknown> {
-  return (dataset) => dataset.superRefine((v, ctx) => {
-    const table = v as PorteurDeDe & { id: string; entries: RangeeDeCouleur[] };
-    refuserLaCouverture(fichier, table, (r) => `la rangée « ${r.id} »`, ctx, ['entries']);
-    for (const race of raceKeySchema.options) {
-      if (!table.entries.some((r) => r.plageParRace?.[race])) continue;
-      const colonne = table.entries.map((r) => {
-        const { min, max } = plageDeCouleur(r, race);
-        return { min, max, id: r.id };
-      });
-      const ecarts = ecartsDuDeDeLaTable(table, colonne, (r) => `la rangée « ${r.id} »`);
-      if (ecarts.length) {
-        ctx.addIssue({
-          code: 'custom', path: ['entries'],
-          message: `${fichier} › ${race} : la colonne ne couvre pas le ${formatDice(table.die)} d'un seul tenant — ${ecarts.join(' ; ')}.`,
-        });
-      }
-    }
-  });
-}
+/** Fourchette du sous-tirage d'une rangée, au dé du sous-tirage de sa table. ADE II 03 l.63 */
+export const plageDeSousTirageSchema = structureDuDomaine(
+  nommerChamps(z.strictObject({ ...plageEntiereSchema.shape }), metaDesChamps(plageEntiereSchema, { exigees: true })),
+  { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
+);
 
 /**
  * FOURCHETTE À BORNE EXTRÊME OUVERTE — même concept `plage`, une seule divergence : la DERNIÈRE bande

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="1_pdc01"]
+
+[sub_resource type="Gradient" id="Gradient_pdc02"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_pdc03"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_pdc04"]
+colors = PackedColorArray(0.24, 0.19, 0.13, 1, 0.24, 0.19, 0.13, 0)
+
+[node name="poussiere-de-course" type="Node3D" unique_id=1784520391]
+
+[node name="Poussiere" type="CPUParticles3D" parent="." unique_id=902615374 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+cast_shadow = 0
+amount = 40
+lifetime = 0.9
+preprocess = 0.9
+randomness = 0.5
+local_coords = false
+mesh = ExtResource("1_pdc01")
+emission_shape = 3
+emission_box_extents = Vector3(0.18, 0.04, 0.18)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+damping_min = 0.5
+damping_max = 1.0
+scale_amount_min = 0.25
+scale_amount_max = 0.45
+scale_amount_curve = SubResource("Curve_pdc03")
+color_ramp = SubResource("Gradient_pdc02")
+
+[node name="Cailloux" type="CPUParticles3D" parent="." unique_id=1325008746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 0.5
+preprocess = 0.5
+explosiveness = 0.1
+randomness = 0.5
+local_coords = false
+mesh = ExtResource("1_pdc01")
+emission_shape = 3
+emission_box_extents = Vector3(0.15, 0.02, 0.15)
+direction = Vector3(0, 1, 0)
+spread = 35.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 2.2
+scale_amount_min = 0.03
+scale_amount_max = 0.06
+color_ramp = SubResource("Gradient_pdc04")

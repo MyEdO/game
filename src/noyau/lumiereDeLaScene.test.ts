@@ -7,6 +7,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { emptyScene, type Scene } from './monde/scene';
 import { MISSING_TONE } from './monde/volume/missing';
 import { couleurDeMatiere } from './monde/volume/matieres';
+import { posesDesDecors } from './monde/volume/volume';
 import type { Combatant } from '../engine/types';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -46,8 +47,10 @@ describe('lumiereDeLaScene', () => {
     const vue = etat(scene, MINUIT, 0);
     expect(lumiereDeLaScene(vue, 'tactique', avec).sources.map((source) => source.cle)).toEqual(['posee/lampe']);
     expect(sceneLightField({ ...vue, catalogue: avec }).light.at(1, 1)).toBeGreaterThan(0);
+    expect(posesDesDecors(scene, avec).find((pose) => pose.entId === 'lampe')?.luminaire).toBe(true);
     expect(lumiereDeLaScene(vue, 'tactique', sans).sources).toEqual([]);
     expect(sceneLightField({ ...vue, catalogue: sans }).light.at(1, 1)).toBe(0);
+    expect(posesDesDecors(scene, sans).find((pose) => pose.entId === 'lampe')?.luminaire).toBeUndefined();
     expect(lumiereDeLaScene(vue, 'tactique', avec).sources).toHaveLength(1);
   });
 

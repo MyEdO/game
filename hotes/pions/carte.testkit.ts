@@ -1,5 +1,5 @@
 /** Les dessins de fixture des suites de la carte des pions. */
-import type { MotifsDuProjet } from './carte';
+import type { MotifsDuProjet } from '../kit/elements';
 
 /** Des dessins de fixture, dans un cadre de 50 sur 40. */
 export const MOTIFS: MotifsDuProjet = {

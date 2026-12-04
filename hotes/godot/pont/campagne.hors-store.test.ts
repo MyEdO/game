@@ -1,6 +1,6 @@
 /**
  * JOUER UNE CAMPAGNE PAR LE PONT (#3009) : une partie ouverte au groupe (`ouvrir`), son groupe composé par les boutons
- * des zones `groupe.pretires` et `groupe.heros`, une campagne remise par le jeu lancée par le bouton de `groupe.campagnes`
+ * des zones `groupe.pretires` et `groupe.heros`, ses places dites au titre (`groupe.titre`), une campagne remise par le jeu lancée par le bouton de `groupe.campagnes`
  * (`lancer`), la partie quittée (`quitter`), puis une autre ouverte sous le même pont ; `campagnes` rend les ids des
  * campagnes remises.
  */
@@ -9,7 +9,7 @@ import { boursesDuGroupe, drainer, erreurDe, suiteDe, table } from './pont.testk
 import { t } from '../../../src/i18n';
 import { etatInitialDuJeu, pretiresOfferts } from '../../../src/noyau/index';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
-import type { Bouton, Element, Entite, Jet } from '../../../src/hote/elements';
+import type { Bouton, Element, Entite, Jauge, Jet } from '../../../src/hote/elements';
 import type { Pont, VueDuPont } from './pont';
 
 let ouvert: Pont | null = null;
@@ -22,6 +22,12 @@ function bouton(entites: Entite[], id: string, prefixe: string): Bouton {
   return b;
 }
 const recruter = (vue: VueDuPont, pretire: string): Bouton => bouton(vue.zones['groupe.pretires'], `pretire/${pretire}`, 'recruter');
+/** Les places tenues sur la taille du groupe, que dit la jauge du titre de la composition. */
+const places = (vue: VueDuPont): [number, number] => {
+  const j = vue.zones['groupe.titre'][0]?.elements.find((e): e is Jauge => e.type === 'jauge' && e.id === 'places');
+  if (!j) throw new Error(`aucune jauge des places au titre (${JSON.stringify(vue.zones['groupe.titre'])})`);
+  return [j.courant, j.max];
+};
 const lancer = (vue: VueDuPont, campagne: string): Bouton => bouton(vue.zones['groupe.campagnes'], `campagne/${campagne}`, 'lancer');
 
 describe('jouer une campagne par le pont', () => {
@@ -32,6 +38,8 @@ describe('jouer une campagne par le pont', () => {
     expect(s.vue.projection.exploration, 'aucune scène avant le lancement').toBeNull();
     expect(s.vue.plateau).toBeNull();
     expect(s.vue.zones['groupe.heros']).toEqual([]);
+    expect(s.vue.zones['groupe.titre'].map((e) => [e.id, e.nom]), 'la compagnie du groupe se compose').toEqual([['compagnie', t('compagnie.duGroupe')]]);
+    expect(places(s.vue), 'aucune place tenue sur la taille du groupe que le jeu déclare').toEqual([0, contenu.tailleDuGroupe]);
     expect(s.vue.zones['groupe.pretires'].map((e) => e.id), 'chaque pré-tiré de la donnée').toEqual(pretiresOfferts(etatInitialDuJeu()).map((p) => `pretire/${p.id}`));
     expect(s.vue.zones['groupe.pretires'].every((e) => e.elements.some((x) => x.type === 'bouton' && x.refus === null)), 'chacun se recrute').toBe(true);
     expect(s.vue.zones['groupe.campagnes'].map((e) => e.id), 'chaque campagne remise').toEqual(contenu.campagnes.map((c) => `campagne/${c.id}`));
@@ -50,6 +58,7 @@ describe('jouer une campagne par le pont', () => {
     s = suiteDe(appel('jouer', recruter(s.vue, 'harbull-piedvelu').jeu));
     s = suiteDe(appel('jouer', recruter(s.vue, 'werner-murrmann').jeu));
     expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual(['heros/pretire-harbull-piedvelu', 'heros/pretire-werner-murrmann']);
+    expect(places(s.vue), 'chaque recrue tient une place').toEqual([2, contenu.tailleDuGroupe]);
     const doublon = recruter(s.vue, 'harbull-piedvelu');
     expect(doublon.refus, 'le héros déjà au groupe ne se recrute plus').toBe(t('pf.partyDuplicate', { name: s.vue.zones['groupe.heros'][0].nom }));
     const refuse = suiteDe(appel('jouer', doublon.jeu));
@@ -60,6 +69,7 @@ describe('jouer une campagne par le pont', () => {
     expect(renvoyer.refus).toBeNull();
     s = suiteDe(appel('jouer', renvoyer.jeu));
     expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual(['heros/pretire-werner-murrmann']);
+    expect(places(s.vue), 'le renvoyé rend sa place').toEqual([1, contenu.tailleDuGroupe]);
     expect(recruter(s.vue, 'harbull-piedvelu').refus, 'renvoyé, il se recrute de nouveau').toBeNull();
   });
 
@@ -76,6 +86,7 @@ describe('jouer une campagne par le pont', () => {
     expect(appel('monde'), 'son monde se sert').toMatchObject({ ok: true, monde: expect.anything() });
     expect(boursesDuGroupe(appel, s.vue), 'le groupe composé, la bourse de chacun intacte').toEqual(groupe);
     expect(s.vue.zones['groupe.heros'].flatMap((e) => e.elements).some((x) => x.id.startsWith('renvoyer/')), 'plus de renvoi en cours de partie').toBe(false);
+    expect(s.vue.zones['groupe.titre']).toEqual([]);
     expect(s.vue.zones['groupe.pretires']).toEqual([]);
     expect(s.vue.zones['groupe.campagnes']).toEqual([]);
     expect(s.vue.zones['partie.gestes'].map((b) => b.jeu), 'la partie se sauvegarde, se règle, se joue en ligne et se quitte à tout moment').toEqual([{ sauvegardes: true }, { reglages: true }, { salon: true }, { quitter: true }]);

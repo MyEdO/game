@@ -14,3 +14,9 @@ export const estMonoTable = (racine) =>
 /** Les LIGNES d'un tableau racine, à sa forme d'avant (la racine) ou d'après (ses `entries`).
  *  @param {any} racine @returns {any[]} */
 export const lignesDe = (racine) => (estMonoTable(racine) ? racine.entries : racine);
+
+/** Un tableau réduit à son DÉ, la forme que pose `2026-12-04-5892-details-par-race.mjs` (`eyes.json`, `hairs.json`) :
+ *  l'enveloppe et son sous-tirage `tirage`, ses rangées passées au document de chaque race. Une migration antérieure
+ *  qui lit ces rangées n'y a plus d'objet. @param {unknown} racine @returns {boolean} */
+export const estReduitASonDe = (racine) =>
+  estObjet(racine) && !Object.hasOwn(racine, 'entries') && estObjet(/** @type {{ tirage?: unknown }} */ (racine).tirage);

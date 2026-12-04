@@ -1,3 +1,5 @@
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActiveEffect, Combatant } from './types';
 import { blessuresReconciliees } from './characteristics';
 
@@ -5,11 +7,11 @@ import { blessuresReconciliees } from './characteristics';
 export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
 
 /** LDB 46 l.119 */
-export function applyActiveEffect(target: Combatant, effect: ActiveEffect) {
+export function applyActiveEffect(target: Combatant, effect: ActiveEffect, cat: Catalogue = catalogueDuProcessus()) {
   target.activeEffects = target.activeEffects ?? [];
   const sp = effect.spell;
   const idx = sp ? target.activeEffects.findIndex((e) => e.characteristic === effect.characteristic && e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId) : -1;
   if (idx >= 0) target.activeEffects[idx] = effect;
   else target.activeEffects.push(effect);
-  target.wounds = blessuresReconciliees(target);
+  target.wounds = blessuresReconciliees(target, cat);
 }

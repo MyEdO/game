@@ -13,7 +13,7 @@ import {
   STAKES,
   regles, skills, symptoms, etats, talents, qualities, spells,
   psychologies, seaShanties, crewTestTypes, maladies, maneuvers, resolveStake,
-  mutations, mutationTables, trappings, traits, creatures, ACTIVITIES,
+  mutations, mutationTables, trappings, traits, creatures, ACTIVITIES, domains,
 } from './index';
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
@@ -51,7 +51,7 @@ const PROBE_ID: Record<string, string> = {
   qualities: qualities[0].id, maladies: maladies[0].id, symptoms: symptoms[0].id,
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
-  regles: regles[0].id, tavernGames: 'cerevis',
+  regles: regles[0].id, tavernGames: 'cerevis', domains: domains[0].id,
   imparfaiteMineure: 'mineure-signe-de-sorciere', imparfaiteMajeure: 'majeure-voix-fantomatiques',
   imparfaiteMineureVdm: 'mineure-vdm-signe-de-sorciere', imparfaiteMajeureVdm: 'majeure-vdm-voix-fantomatiques',
   colereDesDieux: 'colere-purifier-la-chair',

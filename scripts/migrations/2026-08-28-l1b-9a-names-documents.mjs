@@ -15,7 +15,7 @@
  * PAS DE PROVENANCE : `names` est inscrit à `SANS_LIVRE` (banques de noms reprises du projet
  * WarhammerV2 de l'utilisateur, aucun folio) — aucun `source` ni `maison` n'est ajouté.
  *
- * ENTRÉES : `src/data/names.json` (seule donnée lue et écrite).
+ * ENTRÉES : `src/data/names.json`, `src/data/races.json` depuis `2026-12-04-5892-race-entite.mjs` (seule donnée lue et écrite).
  *
  * FORME D'AVANT SEULE : seule une racine RECORD est migrée ; une racine déjà TABLEAU (la forme d'après,
  * révisée ou non depuis) est laissée telle quelle ; rejouée sur l'état final, la migration n'écrit rien et
@@ -32,7 +32,7 @@ import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { estObjet } from '../../src/lib/objet.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const CIBLE = path.join(ROOT, 'src/data/names.json');
+const CIBLE = path.join(ROOT, fs.existsSync(path.join(ROOT, 'src/data/names.json')) ? 'src/data/names.json' : 'src/data/races.json');
 
 /** `RaceKey` → libellé AUTHORÉ du document (mesuré sur `raceAppearance.json`, même race). */
 const LABELS = {

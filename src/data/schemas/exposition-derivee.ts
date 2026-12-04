@@ -97,7 +97,7 @@ export function deriveExposition(defs: readonly SchemaDef[]): TablesExposition {
 
     if ('dataset' in expo.edit) {
       const ds = expo.edit.dataset;
-      // Une seule clé Codex : elle route, quelle que soit sa graphie (`races` → dataset `species`).
+      // Une seule clé Codex : elle route, quelle que soit sa graphie (`especes` → dataset `species`).
       // Plusieurs clés : celle qui ÉGALE le dataset route, les autres sont des vues en lecture.
       const route = keys.length === 1 ? keys[0] : keys.find((k) => k === ds);
       if (!route) {

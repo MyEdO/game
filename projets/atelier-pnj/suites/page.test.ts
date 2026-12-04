@@ -21,7 +21,8 @@ import {
   withSpecies,
   type SceneEntity,
 } from '../../../src/noyau';
-import { profilsDuBestiaire } from '../atelier';
+import { ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
+import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import {
   auNomDuNoyau,
@@ -104,10 +105,26 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(ecrite(racine)).toEqual(retire);
   });
 
+  it('« Varier au hasard » se ferme, sa raison dite, sur la fiche d’un individu nommé ; s’offre sur une autre (LDB 77 l.85, MyEdO/game#5883)', () => {
+    const pose = (id: string): SceneEntity => ({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } });
+    const varier = (id: string) => {
+      const racine = page();
+      choisir(racine, 'profil', id);
+      presser(racine, 'onglet', 'caracteristiques');
+      const b = racine.querySelector<HTMLButtonElement>('button[data-a="varier"]')!;
+      return [b.disabled, b.dataset.bulle ?? null];
+    };
+    const nomme = profils.find((p) => ficheDIndividuNomme(pose(p.id)))!;
+    const anonyme = profils.find((p) => !ficheDIndividuNomme(pose(p.id)))!;
+    expect(varier(nomme.id)).toEqual([true, t('ecran.editeur.combat.tirageDuNomme')]);
+    expect(varier(anonyme.id)).toEqual([false, null]);
+  });
+
   it('options : nom fixé, variation, mutation, possession, sorts d’un lanceur ; garder un PNJ déjà gardé change l’id', () => {
     const lanceur = profils.find((p) => {
-      const c = ficheEditee({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: p.id } }, emptyNarratif(), cat);
-      return c && !sortsImprimes(c.porteurDeFiche, cat) && listesDeSorts(c, cat).length;
+      const pose: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: p.id } };
+      const c = ficheEditee(pose, emptyNarratif(), cat);
+      return c && !ficheDIndividuNomme(pose) && !sortsImprimes(c.porteurDeFiche, cat) && listesDeSorts(c, cat).length;
     })!;
     const racine = page();
     choisir(racine, 'profil', lanceur.id);

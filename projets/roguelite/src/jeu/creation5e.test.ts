@@ -8,7 +8,7 @@ import {
   type Profil,
 } from './index';
 import { makeRNG, planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite, tirerUneEspece } from '../noyau';
-import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, names, especesOffertes } from '../../../../src/noyau';
+import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, races, especesOffertes } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -107,7 +107,7 @@ describe('recrues : la création 5e du noyau', () => {
     for (const p of PROFILS) {
       for (const h of recruesDe(p)) {
         const sexe = h.c.appearance?.sex;
-        const banque = names.find((n) => n.id === findSpeciesById(h.c.species)?.refChar)!;
+        const banque = races.find((n) => n.id === findSpeciesById(h.c.species)?.refChar)!;
         const [prenom, ...reste] = h.c.label.split(' ');
         const prenoms = sexe === 'F' ? banque.femaleFirstNames : banque.maleFirstNames;
         const suffixes = banque.lastNameSuffixes?.[sexe!];

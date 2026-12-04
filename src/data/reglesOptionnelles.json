@@ -794,6 +794,31 @@
     "hint": "Le créateur suit la procédure du livre de base 5e : espèces et listes du CRB, Augmentations de +5, cases de carrière. Le héros créé progresse selon le barème 5e, même si la règle est désactivée ensuite. Désactivé par défaut."
   },
   {
+    "id": "creation-plancher-des-caracteristiques",
+    "type": "reglesOptionnelles",
+    "label": "Caractéristique de départ au moins à 0",
+    "ref": "CRB 102 l.19",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : sous la création du livre de base 5e, une Caractéristique dont le total sort négatif est ramenée à 0. Errata maison révisable (#5216).",
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Une Caractéristique de départ dont le total (modificateur d’espèce plus jet ou Points) serait négatif vaut 0."
+  },
+  {
+    "id": "creation-points-caracteristique-inexistante",
+    "type": "reglesOptionnelles",
+    "label": "Points retirés par Caractéristique inexistante",
+    "ref": "CRB 014 l.17",
+    "maison": "Le livre répartit 100 Points entre dix Caractéristiques (LDB 05 l.341 ; CRB 014 l.17) sans dire ce que devient ce total pour une espèce qui n’a pas l’une d’elles. Comme la réassignation, où l’une des dix valeurs tirées reste écartée (CRB 014 l.15), le total perd la part d’une Caractéristique, 100 / 10 = 10 Points : 90 Points pour neuf Caractéristiques. Valeur maison révisable (#5216).",
+    "group": "Création",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 16,
+    "step": 1,
+    "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
+  },
+  {
     "id": "marche-mode",
     "type": "reglesOptionnelles",
     "label": "Système d’achat / vente",
@@ -1228,6 +1253,17 @@
     "hint": "Avec « Les Vents à l’œuvre », le lieu modifie les Tests d’Incantation et de Focalisation. La Saturation entraîne −1 DR quand elle est basse, +1 DR pour les Vents prépondérants quand elle est élevée, et +2/+1 DR quand elle est extrême. Les lignes de force, les pierres gardiennes (Réfraction, Atténuation, Amplification), les cercles d’oghams, les nexus de puissance, les appuis arcaniques, les Tempêtes de Magie et certains lieux (forge d’Henoth, taverne d’Uli, Pierres de Barbaneagra) influencent aussi la magie. Par défaut, les règles du Livre de base s’appliquent."
   },
   {
+    "id": "magie-skaven-sorts-ordinaires",
+    "type": "reglesOptionnelles",
+    "label": "Lanceurs skavens : sorts ordinaires (maison)",
+    "ref": "LRCC 23 l.15, l.37",
+    "maison": "LRCC 23 l.15 et l.37 laissent au MJ l’accès des lanceurs skavens aux Sorts d’Arcane communs et à la Magie mineure ordinaire. Par défaut, ils choisissent dans leurs propres listes (LRCC 23 l.15).",
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activez cette option pour qu’un lanceur skaven puisse apprendre les Sorts d’Arcane communs et la Magie mineure ordinaire. Par défaut, il choisit ses sorts dans les listes skavens. La Magie mineure skaven reste réservée aux skavens."
+  },
+  {
     "id": "corruption-tables-edoc",
     "type": "reglesOptionnelles",
     "label": "Tables de Corruption étendues (EDOC)",
@@ -1443,15 +1479,24 @@
     "hint": "L’eau est réputée abondante au Reikland (rivières, puits, auberges) → aucune Soif par défaut. Activer pour un contexte À SEC (siège, désert, souterrain prolongé) : chaque jour sans eau impose un Test de Résistance (de plus en plus dur) — 1ᵉʳ échec −10 Int/FM/Soc, puis −10 le reste + 1d10 Blessures (LDB 18 l.340). En mer, la Soif suit automatiquement les tonneaux du navire, sans cette règle."
   },
   {
-    "id": "compagnies-vivent-sur-le-pays",
+    "id": "campement-difficulte",
     "type": "reglesOptionnelles",
-    "label": "Les compagnies de l’IA vivent sur le pays (maison)",
-    "ref": "LDB 18 l.336-342 ; LDB 09 l.558-560",
-    "maison": "Lacune du système (#5585, #5803) : une compagnie tenue par l’IA n’a ni achat de vivres ni cueillette. La Faim (LDB 18 l.336-342) et la recherche de nourriture (LDB 09 l.558-560) restent la règle ; celle-ci tombe avec la logistique des compagnies (#5803).",
+    "label": "Camp d’une compagnie : Difficulté du Test de Survie en extérieur",
+    "ref": "LDB 09 l.554",
+    "maison": "LDB 09 l.554 modifie le Test du camp « par la rudesse des conditions » (Intermédiaire (+0) sous la pluie, Difficile (-20) dans une tempête) et laisse au MJ la suite d’un Échec Stupéfiant. Sans météo au lieu d’une compagnie, Difficulté maison, défaut Accessible (+20), plus douce que la pluie ; l’Échec Stupéfiant n’a pas d’autre effet que l’échec.",
     "group": "Voyage",
-    "kind": "flag",
-    "default": true,
-    "hint": "Un membre sans logement d’une compagnie tenue par l’IA, posée ou en route, se nourrit chaque jour sur le pays, sans entamer son sac ni souffrir de la Faim. Désactivez cette règle pour qu’il mange les rations de son sac. La compagnie du groupe mange toujours son sac."
+    "kind": "mode",
+    "default": "accessible",
+    "options": [
+      "tresFacile",
+      "facile",
+      "accessible",
+      "intermediaire",
+      "complexe",
+      "difficile",
+      "tresDifficile"
+    ],
+    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : son meilleur membre sans logement fait un Test de Survie en extérieur, Soutenu par les autres (LDB 09 l.554). Un succès procure une ration, plus une par DR ; un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "equipage-zero-dr-succes",

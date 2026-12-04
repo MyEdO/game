@@ -45,9 +45,8 @@ import {
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
 import { hasCoat, partyHasTent, applyExposureFailure, exposureFailureRank, isWeatherWarded, exposureFirstFailChars } from '../engine/exposure';
-import { rationCount } from '../engine/provisions';
+import { donnerLesRations } from '../engine/provisions';
 import { contractDiseaseOnce } from '../engine/disease';
-import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet } from '../engine/items';
 import { effectiveSkillCharKey } from '../engine/skills';
 import type { Difficulty, Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
@@ -318,8 +317,7 @@ export const GENRES_D_ETAPE = [
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['etapePosteFini'] as const;
 
-/** Le BILAN de l'Étape, lu sur l'état une fois ses postes résolus : les rations que le fourrage cumulé donne aux
- *  héros qui n'en ont plus, la progression des cartes (Test ÉTENDU
+/** Le BILAN de l'Étape, lu sur l'état une fois ses postes résolus : les rations du fourrage cumulé, la progression des cartes (Test ÉTENDU
  *  inter-Étapes, jets cumulés dans l'ordre des rangées comme leurs barres), la catégorie de Rencontre due, et
  *  si un « Plein air » réussi dispense des Expositions. Lu par son application.
  *  EDOC 8 l.141, l.161, l.180, l.182-233 ; LDB 12 l.170-185 */
@@ -327,32 +325,21 @@ function bilanDeLEtape(s: Jeu, stages: number) {
   const plan = s.travelPlan;
   const results = plan?.stage?.results;
   if (!plan || !results) return null;
-  let fourrage = results.filter((r) => r.resolver === 'forage' && r.success).reduce((n, r) => n + forageYield(r.sl, 'recherche'), 0);
-  const rations: string[] = [];
-  for (const h of s.party.filter((x) => !x.dead && !x.outOfRencontre)) {
-    if (fourrage <= 0) break;
-    if (rationCount(h) >= 1) continue;
-    rations.push(h.id);
-    fourrage -= 1;
-  }
+  const fourrage = results.filter((r) => r.resolver === 'forage').reduce((n, r) => n + forageYield(r, 'recherche'), 0);
   const agg = aggregateActivityOutcomes(results);
   const jetsDeCarte = agg.etendus.mapMade ?? [];
   const cible = results.find((r) => r.drTarget != null)?.drTarget ?? 2 * stages;
   return {
-    rations, camps: agg.aRepartir.campCare ?? [],
+    fourrage, camps: agg.aRepartir.campCare ?? [],
     carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible) } : null,
     rencontre: stageEncounterCategory(results),
     pleinAir: agg.gates.includes('suppressExposure'),
   };
 }
 
-/** Les lignes du bilan `b` : les rations et les cartes. */
-function lignesDuBilan(s: Jeu, b: NonNullable<ReturnType<typeof bilanDeLEtape>>): string[] {
-  const nom = (heroId: string) => nomDe(garanti(s.party.find((h) => h.id === heroId), heroId, 'héros du bilan'));
-  return [
-    ...b.rations.map((heroId) => t('tp.rationFound', { name: nom(heroId) })),
-    ...(b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : []),
-  ];
+/** Les lignes du bilan `b` : les cartes. */
+function lignesDuBilan(b: NonNullable<ReturnType<typeof bilanDeLEtape>>): string[] {
+  return b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : [];
 }
 
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
@@ -466,12 +453,8 @@ export const TABLES = {
       const bilan = bilanDeLEtape(get(), Number(step.meta?.stages ?? 1));
       const plan = get().travelPlan;
       if (!bilan || !plan?.stage) return;
-      const party = get().party;
-      for (const heroId of bilan.rations) {
-        const h = party.find((x) => x.id === heroId)!;
-        const ration = itemFromGive({ trappingId: 'ration' }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(h, get().catalogue), get().catalogue);
-        recevoirLObjet(h, ration, get().catalogue);
-      }
+      // EDOC 8 l.145 ; LDB 09 l.558-560
+      const rations = donnerLesRations(get().party.filter((x) => !x.dead && !x.outOfRencontre), bilan.fourrage, get().forgerUnId, get().catalogue);
       // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
       if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.total } });
       set({ party: [...get().party] });
@@ -486,7 +469,7 @@ export const TABLES = {
       pousseSi(insert, choixDuCamp(get(), bilan.camps));
       pousseSi(insert, rencontre);
       if (!bilan.pleinAir) insert.push(...buildExposureSteps(get(), plan.stage));
-      return { applique: lignesDuBilan(get(), bilan).map((x) => ligneDeTexte(x)), insert };
+      return { applique: [...rations, ...lignesDuBilan(bilan).map((x) => ligneDeTexte(x))], insert };
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;

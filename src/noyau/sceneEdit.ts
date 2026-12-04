@@ -52,6 +52,8 @@ import {
   sansLesEntites,
 } from './monde/scene';
 import { aretesA } from './monde/wallIndex';
+import { ficheNommee } from './monde/sceneNpc';
+import type { ResolveurDePreset } from './monde/resolveursDuNarratif';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import { translaterLaScene } from './translationDeLaScene';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -412,11 +414,11 @@ export function addFacadeSection(scene: Scene, bodyId: string, edge: Architectur
   return { scene: updateArchitectureBody(scene, bodyId, (candidate) => ({ ...candidate, facades: [...candidate.facades, section] })), id };
 }
 
-export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases, z: number): { scene: Scene; id: string } | null {
+export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases, z: number, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   const body = scene.architecture?.find((candidate) => candidate.id === bodyId);
   if (!body) return null;
   const id = nextEntityId('masse', body.masses.map((mass) => mass.id));
-  const toiture = toitureEffective(scene, body);
+  const toiture = toitureEffective(scene, body, cat);
   const mass: BuildingMass = {
     id,
     z,
@@ -967,6 +969,8 @@ export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: Scen
  *  d'entité des autres scènes du projet, que les copies ne reprennent pas. */
 export interface ContexteDesCopies {
   catalogue: Catalogue;
+  /** Le preset d'un personnage, pour savoir si sa fiche est nommée (`ficheNommee`). MyEdO/game#5883 */
+  presetDe: ResolveurDePreset;
   autres: IdsDesAutresScenes;
   vue?: Scene;
   flottaison?: (entite: SceneEntity) => readonly Pt[] | undefined;
@@ -1018,10 +1022,10 @@ export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: Conte
 }
 
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
- *  au hasard (LDB 77 l.108) et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
+ *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
  *  la désignation du navire de campagne. Moins de `n` copies quand la couche manque de cases. */
 export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
-  const modele: SceneEntity = { ...ent, combat: { ...ent.combat, randomChars: true } };
+  const modele: SceneEntity = ficheNommee(ent, contexte.presetDe, contexte.catalogue) ? ent : { ...ent, combat: { ...ent.combat, randomChars: true } };
   const { scene: posee, ids } = placerDesCopies(scene, modele, n, contexte);
   if (!ids.length) return { scene, ids };
   const encounters = posee.encounters.map((enc) => {
@@ -2301,7 +2305,7 @@ export function roofExclusionsByZ(body: ArchitectureBody): Map<number, Set<strin
  * rendus tels que le corps les porte — absents, ils restent des CHOIX du socle : le profil se lit sur
  * la PORTÉE, la pente se dérive.
  */
-export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: ArchitectureBody): {
+export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue = catalogueDuProcessus()): {
   material: SceneRoofDefaults['material'];
   riseMaxStoreys: number;
   penteReference: number;
@@ -2312,7 +2316,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
   const corps = body.roofDefaults;
   const scenique: SceneRoofDefaults = scene.roofDefaults;
   return {
-    material: corps?.material ?? buildingRoofMaterial(body.style) ?? scenique.material,
+    material: corps?.material ?? buildingRoofMaterial(body.style, cat) ?? scenique.material,
     riseMaxStoreys: corps?.riseMaxStoreys ?? scenique.riseMaxStoreys,
     penteReference: scenique.pitchDeg,
     ...(corps?.profile !== undefined ? { profile: corps.profile } : {}),
@@ -2675,7 +2679,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
 
   return bodies.map((body) => {
     const overrides = body.masses.filter((mass) => !mass.derived);
-    const defaults = toitureEffective(scene, body);
+    const defaults = toitureEffective(scene, body, cat);
     // BORNE d'emprise : un corps ne dérive que SUR SON PROPRE plancher (`bodyFootCells`), jamais sur
     // celui d'un voisin — `floorAt` rend le plancher de la scène ENTIÈRE, tous corps confondus.
     // Emprise vide (corps sans volume déclaré) = aucune borne : le pool partagé `claimed` reste le

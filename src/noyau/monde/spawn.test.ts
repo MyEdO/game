@@ -41,6 +41,7 @@ import { listesDeSorts } from '../../engine/sortsDuPnj';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -397,6 +398,14 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
       const [a, b] = ['garde-0', 'garde-1'].map((id) => statblockToCombatant(sb, id, at, undefined, { randomChars: true }, cat));
       expect(CHAR_KEYS.some((k) => a.characteristics[k] !== rond.characteristics[k]), 'tiré, le profil quitte le rond').toBe(true);
       expect(CHAR_KEYS.some((k) => a.characteristics[k] !== b.characteristics[k]), 'deux ids, deux profils').toBe(true);
+    });
+    it('un individu nommé n’est pas varié : son profil et ses Blessures imprimés ; le même profil non nommé l’est (LDB 77 l.85, MyEdO/game#5883)', () => {
+      const nomme: CreatureData = { ...mutant, named: true };
+      const imprime = creatureToCombatant(nomme, 'enemy-0', at, undefined, cat);
+      const tire = creatureToCombatant(nomme, 'enemy-0', at, { randomChars: true }, cat);
+      expect([tire.characteristics, tire.wounds.max]).toEqual([imprime.characteristics, imprime.wounds.max]);
+      const anonyme = creatureToCombatant({ ...nomme, named: false }, 'enemy-0', at, { randomChars: true }, cat);
+      expect(CHAR_KEYS.some((k) => anonyme.characteristics[k] !== imprime.characteristics[k]), 'non nommé, le profil quitte le rond').toBe(true);
     });
     it('Blessures recalculées par la formule (le B imprimé valait pour le profil rond)', () => {
       const c = creatureToCombatant(mutant, 'enemy-0', at, { randomChars: true }, cat);
@@ -836,7 +845,7 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
 describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine de son id (LDB 05 l.701-768 ; #3712)', () => {
   const sansPreset = () => undefined;
   const humain = (id: string, ent: Partial<SceneEntity> = {}): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, ...ent });
-  const pool = (race: string) => entreeDe('names', race, cat)!;
+  const pool = (race: string) => entreeDe('races', race, cat)!;
 
   it('le personnage sans nom d’auteur porte un nom de sa race, le même pour un même id, un autre pour un autre id', () => {
     const nom = nomDEntite(humain('garde-1'), sansPreset, cat)!;
@@ -883,6 +892,13 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     });
   });
 
+  it('sans documents de race au catalogue, le catalogue ne porte pas les détails et la fiche de l’anonyme se pose sans eux', () => {
+    const { 'races.json': _noms, ...sansNoms } = documents;
+    const sans = catalogueDeTest(sansNoms);
+    expect([porteLesDetails(cat), porteLesDetails(sans)]).toEqual([true, false]);
+    expect(ficheDEntite(humain('garde-1'), sansPreset, undefined, sans).details).toBeUndefined();
+  });
+
   it('le nom d’auteur ne prime que sur le nom tiré : ses détails restent tirés à la graine de son id (MyEdO/game#5746)', () => {
     const nomme = ficheDEntite(humain('garde', { label: 'Garde du Bourg' }), sansPreset, undefined, cat);
     expect(nomme.label).toBe('Garde du Bourg');
@@ -907,10 +923,18 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   it('une troupe (#3704) donne des noms et des visages différents sans rien régler', () => {
     const scene = emptyScene('troupe', 8, 8);
     const garde = humain('garde', { pos: { x: 3, y: 3 } });
-    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET, catalogue: catalogueDeTest({}) });
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET, catalogue: catalogueDeTest({}), presetDe: sansPreset });
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset, cat))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset, undefined, cat).details))).size).toBeGreaterThan(1);
+    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.108)').toBe(true);
+  });
+
+  it('la troupe d’un individu nommé ne coche pas la variation de ses copies (LDB 77 l.85, MyEdO/game#5883)', () => {
+    const scene = emptyScene('troupe', 8, 8);
+    const eusapia = humain('eusapia', { creature: { id: 'eusapia-balacanon' }, pos: { x: 3, y: 3 } });
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [eusapia] }, eusapia, 2, { autres: HORS_PROJET, catalogue: cat, presetDe: sansPreset });
+    expect(posee.entities.filter((e) => ids.includes(e.id)).map((e) => e.combat?.randomChars)).toEqual([undefined, undefined]);
   });
 });
 

@@ -794,10 +794,12 @@ export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
 }
 
 /** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
- *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`). PUR. MyEdO/game#5214 ; MyEdO/game#5601 */
+ *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`), lues au premier objet demandé. PUR.
+ *  MyEdO/game#5214 ; MyEdO/game#5601 ; MyEdO/game#5906 */
 export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJeu {
-  const offres = lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id);
-  return (achat) => achat.genre !== 'objet' || offres.includes(achat.ref.id);
+  let offres: string[] | undefined;
+  return (achat) => achat.genre !== 'objet'
+    || (offres ??= lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id)).includes(achat.ref.id);
 }
 
 /** Kind d'étape de cascade du Test de Ragot de recherche active (#273) : le jet passe par la porte

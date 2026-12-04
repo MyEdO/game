@@ -195,7 +195,7 @@ func _en_cours(plateau: Plateau, actif: String, ennemi: String) -> void:
 	var compter := func(qui: String, _touche: bool) -> void: arrivees.append(qui)
 	(plateau.get_node("Effets") as Effets).arrivee.connect(compter)
 	plateau.jouer_les_effets([
-		{quoi = Noyau.Effet.DEPLACEMENT, qui = ennemi, cases = [{x = vers[0], y = vers[1], z = vers[2], metres = 0.0}, {x = vers[0], y = vers[1], z = vers[2], metres = 0.0}]},
+		{quoi = Noyau.Effet.DEPLACEMENT, qui = ennemi, cases = [{x = vers[0], y = vers[1], z = vers[2], metres = 0.0}, {x = vers[0], y = vers[1], z = vers[2], metres = 0.0}], allure = null, trainee = null},
 		{quoi = Noyau.Effet.COUP, de = actif, vers = ennemi, issue = Noyau.IssueDuCoup.TOUCHE, couleur = "#ffffff", depart = null, trajet = {projectile = "fleche", dureeS = 0.4, hauteurM = 0.5}, arrivee = null, flottants = []},
 	])
 	plateau.case_cliquee.emit(CASE_DU_PAS)

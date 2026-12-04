@@ -1558,6 +1558,12 @@
       "book": "livre-de-base",
       "page": 317
     },
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 132
+      }
+    ],
     "appearance": {
       "species": "serpent"
     },

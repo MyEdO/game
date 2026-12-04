@@ -5,7 +5,7 @@ extends SceneTree
 ## coup, et ses Blessures puis « hors de combat » montent de la cible ; une incantation canalise au lanceur puis luit sur
 ## sa cible ; un son de scène joue partout ; un souffle de feu (#3783) vole jusqu'au centre de sa zone, puis pose sa nappe
 ## de flammes sur chacune de ses cases, au son des flammes ; un soin monte de sa case ; les pas d'un déplacement sonnent
-## trois fois (#3825). Chaque son est tiré de `res://sons/`. Deux traits magiques de teintes différentes gardent chacun
+## trois fois (#3825) ; une Course laisse sa traînée de poussière à qui la parcourt, qui l'éteint à son arrivée (#5871). Chaque son est tiré de `res://sons/`. Deux traits magiques de teintes différentes gardent chacun
 ## la sienne, leur maille, leur traînée et leur lampe (`Effets.teinter`).
 
 const RECETTE_AUTONOME := true
@@ -34,6 +34,8 @@ const EFFETS := [
 		nappe = {visuel = "nappe-de-flammes", son = FLAMMES}},
 	{quoi = Noyau.Effet.FLOTTANT, sur = null, case = {x = 5, y = 0}, flottant = SOIN},
 	{quoi = Noyau.Effet.SON, son = PAS, fois = 3, ecartS = 0.1},
+	{quoi = Noyau.Effet.DEPLACEMENT, qui = "coureur", cases = [{x = 5, y = 0, z = 0, metres = 0.0}, {x = 6, y = 0, z = 0, metres = 2.0}],
+		allure = "course", trainee = {visuel = "poussiere-de-course", son = null, couleur = "#c8b48a"}},
 ]
 const LIEUX := {"canonnier": Vector3(0.0, 0.0, 0.0), "sorciere": Vector3(0.0, 0.0, 3.0), "cible": Vector3(6.0, 0.0, 0.0), "dragon": Vector3(0.0, 0.0, -3.0),
 	"5,0,0": Vector3(5.0, 0.0, 0.0), "6,0,0": Vector3(6.0, 0.0, 0.0), "7,0,0": Vector3(7.0, 0.0, 0.0)}
@@ -41,6 +43,7 @@ var _fautes: Array[String] = []
 var _departs: Array = []
 var _arrivees: Array = []
 var _pas := 0
+var _traces: Array = []
 
 
 func _initialize() -> void:
@@ -62,10 +65,17 @@ func _recetter() -> void:
 			_attendre_le_noeud(effets, "canalisation", 1)
 			_attendre_le_noeud(effets, "halo", 1))
 	_teintes_des_traits(effets)
+	effets.trainee.connect(func(qui: String, trace: Node3D) -> void:
+		_traces.append([qui, String(trace.name)])
+		effets.add_child(trace)
+		Effets.eteindre(trace))
 	effets.child_entered_tree.connect(func(n: Node) -> void:
 		if n is AudioStreamPlayer and n.name.begins_with("son-pas"):
 			_pas += 1)
 	effets.jouer(EFFETS, LIEUX, METRES_PAR_CASE)
+	if _traces != [["coureur", "poussiere-de-course"]]:
+		_fautes.append("la Course ne laisse pas sa traînée à qui la parcourt : %s" % [_traces])
+	_attendre_le_noeud(effets, "poussiere-de-course", 0)
 	_attendre_le_noeud(effets, "eclair-de-bouche", 2)
 	_attendre_le_son(effets, "son-canon")
 	if effets.get_node_or_null("boulet") == null:

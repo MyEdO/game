@@ -4,6 +4,7 @@
  * et centrée (`ajusterLaScene`) ; sous 900 px de large, ses cadres s'empilent et défilent. Chaînes HTML que dessine
  * `ecran.css`.
  */
+import { cartouche } from './figures';
 import { cadre, croix, esc } from './kit';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
@@ -52,6 +53,10 @@ export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}"
  *  vue de référence (`ajusterLaScene`). */
 export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean } = {}) =>
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '' })}</div>`;
+
+/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
+export const cartoucheAuTitre = (o: { icone: string; nom: string; sous: string | string[]; cle?: string }) =>
+  `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Le socle au pied de l'écran : ses `cartes`, déjà rendues (`carte`), en rangée ; `consigne` : l'écran attend qu'on y
  *  choisisse, et le dit sur son ruban ; `vide` : ce qu'il dit sans carte. */

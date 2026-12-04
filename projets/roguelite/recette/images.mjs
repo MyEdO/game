@@ -42,8 +42,10 @@ const premier = await p.$eval('.socle-compagnie .carte', (e) => e.dataset.id);
 await geste('heros', premier);
 for (const o of ['talents', 'sorts', 'equipement']) { const t = await p.$(`[data-a="onglet"][data-k="${o}"]`); if (t) { await t.click(); await image(`fiche-${o}`); } }
 await geste('fermer-panneau'); await geste('ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); await image('expedition');
-await p.clock.install();
-await p.clock.pauseAt(await p.evaluate(() => Date.now() + 1000));
+/** L'horloge du combat, posée à un instant fixe : les images du calque d'effets tombent toujours aux mêmes instants. */
+const INSTANT_DU_COMBAT = Date.UTC(2026, 0, 1, 12);
+await p.clock.install({ time: INSTANT_DU_COMBAT });
+await p.clock.pauseAt(INSTANT_DU_COMBAT + 1000);
 await p.click('[data-a="avancer"]');
 if (await p.isVisible('#combat')) {
   await p.clock.runFor(1500); await image('combat');

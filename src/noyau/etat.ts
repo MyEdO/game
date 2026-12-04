@@ -9,7 +9,7 @@ import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
@@ -628,7 +628,7 @@ export interface EtatDeJeu {
   etats: Record<string, string>;
   /** Espèce (`refChar`) et sexe du héros désigné par un état `heros`, FIGÉS au choix (`designationHeros.heros`,
    *  EDO 02 l.114) : la ligne d'identité qu'on lit (`identitesResolues`). Traversent les scènes ; vidés en nouvelle partie. */
-  identitesFigees: Record<string, { espece: RaceKey; sexe: Sexe }>;
+  identitesFigees: Record<string, { espece: string; sexe: Sexe }>;
   /** PILE d'objectifs courants (« je fais quoi maintenant ? »), keyés par id STABLE — posés/mis à jour/
    *  retirés par les Effets `setObjective`/`clearObjective` ou par leur `quand` (#5213). Le HUD affiche le plus récent (dernier de
    *  la pile). PERSISTE entre transitions de scène (hors `stateFields`, comme `flags`) — un objectif

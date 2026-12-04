@@ -837,5 +837,29 @@
       "page": 182,
       "note": "CRB 039 l.185-187"
     }
+  },
+  {
+    "id": "defaillance-d-un-organe",
+    "type": "symptoms",
+    "label": "Défaillance d'un organe",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-symptome-defaillance-d-un-organe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8ef50aeff36383fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 26,
+      "note": "LRCC 17 l.120-122"
+    }
   }
 ]

@@ -13064,7 +13064,27 @@
     "motif": "lieu/capitale",
     "scene": {
      "id": "rencontre-altdorf"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "schilderheim",
@@ -13076,7 +13096,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-schilderheim"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "essel",
@@ -13088,7 +13128,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-essel"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "holthusen",
@@ -13100,7 +13160,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-holthusen"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "tour-noire",
@@ -13124,7 +13204,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-eilhart"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "wheburg",
@@ -13137,6 +13237,26 @@
     "scene": {
      "id": "rencontre-wheburg"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "compagnies": [
      {
       "label": "Main pourpre de Wheburg",
@@ -13157,7 +13277,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-helmgart"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "bogenhafen",
@@ -13170,6 +13310,26 @@
     "scene": {
      "id": "rencontre-bogenhafen"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "compagnies": [
      {
       "label": "Main pourpre de Bögenhafen",
@@ -13191,6 +13351,26 @@
     "scene": {
      "id": "rencontre-tahme"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "compagnies": [
      {
       "label": "Main pourpre de Tahme",
@@ -13212,6 +13392,26 @@
     "scene": {
      "id": "rencontre-fielbach"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "compagnies": [
      {
       "label": "Couronne rouge de Fielbach",
@@ -13233,6 +13433,26 @@
     "scene": {
      "id": "rencontre-grunburg"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "compagnies": [
      {
       "label": "Couronne rouge de Grünburg",
@@ -13253,7 +13473,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-auerswald"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "ubersreik",
@@ -13265,7 +13505,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-ubersreik"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "stimmigen",
@@ -13277,7 +13537,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-stimmigen"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "dunkelberg",
@@ -13289,7 +13569,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-dunkelberg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "kemperbad",
@@ -13301,7 +13601,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-kemperbad"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "nuln",
@@ -13313,7 +13633,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-nuln"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "carroburg",
@@ -13325,7 +13665,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-carroburg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "schadelheim",
@@ -13337,7 +13697,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-schadelheim"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "uhland",
@@ -13349,7 +13723,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-uhland"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "geetberg",
@@ -13361,7 +13749,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-geetberg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "pfront",
@@ -13373,7 +13775,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-pfront"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "garmdek",
@@ -13385,7 +13801,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-garmdek"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "mellerfelden",
@@ -13397,7 +13827,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-mellerfelden"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "penzkirchen",
@@ -13409,7 +13853,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-penzkirchen"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "zahnstadt",
@@ -13421,7 +13879,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-zahnstadt"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "hallt",
@@ -13433,7 +13905,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-hallt"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "worlin",
@@ -13457,7 +13943,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-prie"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "kalegan",
@@ -13469,7 +13969,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-kalegan"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "walfen",
@@ -13481,7 +13995,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-walfen"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "gient",
@@ -13493,7 +14021,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-gient"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "skaggerdorf",
@@ -13505,7 +14047,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-skaggerdorf"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "gerlbach",
@@ -13517,7 +14073,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-gerlbach"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "drakenburg",
@@ -13529,7 +14099,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-drakenburg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "bogensee",
@@ -13541,7 +14125,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-bogensee"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "schrabwald",
@@ -13553,7 +14151,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-schrabwald"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "jettenberg",
@@ -13565,7 +14177,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-jettenberg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "havelfurt",
@@ -13578,6 +14204,20 @@
     "scene": {
      "id": "rencontre-havelfurt"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ],
     "compagnies": [
      {
       "label": "Couronne rouge de Havelfurt",
@@ -13598,7 +14238,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-siedlung"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "weissbruck",
@@ -13610,7 +14264,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-weissbruck"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "blutroch",
@@ -13622,7 +14290,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-blutroch"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "bruckthin",
@@ -13634,7 +14316,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-bruckthin"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "prieze",
@@ -13646,7 +14342,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-prieze"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "badenborn",
@@ -13658,7 +14368,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-badenborn"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "buxhead",
@@ -13670,7 +14394,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-buxhead"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "diesdorf",
@@ -13682,7 +14420,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-diesdorf"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "mackenstein",
@@ -13694,7 +14446,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-mackenstein"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "rottfurt",
@@ -13706,7 +14472,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-rottfurt"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "stromdorf",
@@ -13718,7 +14498,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-stromdorf"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "oberwald",
@@ -13730,7 +14524,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-oberwald"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "stirgau",
@@ -13742,7 +14550,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-stirgau"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "grissenwald-hameau",
@@ -13767,7 +14589,21 @@
     "motif": "lieu/chateau",
     "scene": {
      "id": "rencontre-chateau-grauenberg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "chateau-drachenfels",
@@ -13792,7 +14628,27 @@
     "motif": "lieu/chateau",
     "scene": {
      "id": "rencontre-chateau-reikguard"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "chateau-wittgenstein",
@@ -13924,7 +14780,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-holgau"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "montfort",
@@ -13936,7 +14812,27 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-montfort"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ]
    },
    {
     "id": "karak-ziflin",
@@ -13972,7 +14868,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-ohlhofen"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "wallenholt",
@@ -13984,7 +14894,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-wallenholt"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "kotzdam",
@@ -13996,7 +14920,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-kotzdam"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "lussen",
@@ -14008,7 +14946,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-lussen"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "maisberg",
@@ -14020,7 +14972,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-maisberg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "lechheim",
@@ -14032,7 +14998,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-lechheim"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "amchensee",
@@ -14044,7 +15024,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-amchensee"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "schwachhof",
@@ -14056,7 +15050,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-schwachhof"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "gramdorf",
@@ -14068,7 +15076,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-gramdorf"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "midfurt",
@@ -14080,7 +15102,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-midfurt"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "grosslin",
@@ -14092,7 +15128,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-grosslin"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "dabernick",
@@ -14104,7 +15154,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-dabernick"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "onling",
@@ -14116,7 +15180,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-onling"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "lengern",
@@ -14128,7 +15206,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-lengern"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "oberonl",
@@ -14140,7 +15232,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-oberonl"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "waldenhof",
@@ -14152,7 +15258,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-waldenhof"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "achern",
@@ -14164,7 +15284,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-achern"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "haal",
@@ -14176,7 +15310,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-haal"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "hupeberg",
@@ -14188,7 +15336,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-hupeberg"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "lilahalle",
@@ -14200,7 +15362,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-lilahalle"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "konigsdorf",
@@ -14212,7 +15388,21 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-konigsdorf"
-    }
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ]
    },
    {
     "id": "graumarkschlosse",

@@ -39,7 +39,7 @@ const TUS_MAX = 4;
 describe('atelier Codex — voie TABLEAU : chaque item s’ancre PAR ID sur une entrée du dataset', () => {
   it('le périmètre est peuplé (sinon ce contrat ne garde rien)', () => {
     expect(LISTES.length).toBeGreaterThan(50);
-    expect(LISTES.map((c) => c.key)).toContain('names');
+    expect(LISTES.map((c) => c.key)).toContain('races');
   });
 
   it('aucun item n’ouvre un formulaire VIDE — la résolution par `id` retrouve chaque entrée', () => {

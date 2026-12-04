@@ -52,10 +52,11 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   return moved ? { pos, moved } : null;
 }
 
-/** Pose `target` à la case de son recul (`reculPerturbant`). */
+/** Pose `target` à la case de son recul (`reculPerturbant`), repoussé de sa case à celle-ci. */
 export function poserLeRecul(scene: Scene, target: Combatant, pos: Pt): void {
+  const depart = { ...target.pos! };
   placeCombatant(target, scene, pos);
-  bus.emit(EVT.ANIM_MOVE, { id: target.id, path: [{ ...target.pos! }] });
+  bus.emit(EVT.ANIM_MOVE, { id: target.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
 }
 
 /**
