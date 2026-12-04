@@ -671,6 +671,7 @@ export {
 export {
   gesteDAchatDuSort,
   partieEnCours,
+  refusDEngager,
   refusDeLancer,
   refusDeMettreEnReserve,
   refusDeRenvoyer,

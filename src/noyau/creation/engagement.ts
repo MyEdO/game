@@ -22,6 +22,7 @@ import {
   refusDeRecruter,
   refusDeTransfererLeReserviste,
   type EtatDeLEntree,
+  type OptionsDeCreationDeCompagnie,
   type OptionsDeRecrutement,
 } from '../partyFlow';
 import { herosDeLaReserve, refusAutreLieu } from '../compagnies';
@@ -291,7 +292,7 @@ export function intentionDAffectationAuPatron(heroId: IdDeHerosPlace, patronId: 
   return { type: 'affecterAuPatron', args: [heroId, patronId] };
 }
 
-/** L'intention qui crée une compagnie nommée `label`. */
-export function intentionDeCreationDeCompagnie(label: string): Extract<Intention, { type: 'creerLaCompagnie' }> {
-  return { type: 'creerLaCompagnie', args: [label] };
+/** L'intention qui crée une compagnie nommée `label`, sans profil, aux options `o` (`creerLaCompagnie`). */
+export function intentionDeCreationDeCompagnie(label: string, o?: OptionsDeCreationDeCompagnie): Extract<Intention, { type: 'creerLaCompagnie' }> {
+  return { type: 'creerLaCompagnie', args: o ? [label, undefined, o] : [label] };
 }

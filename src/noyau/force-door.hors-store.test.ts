@@ -6,7 +6,6 @@ import { setRule } from '../engine/policy';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { SANS_ROSTER } from '../hote/roster';
 import { t } from '../i18n';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
@@ -85,7 +84,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
         expect(projection.fenetre?.fermes[cle], 'motif transmis dans la fenêtre').toBe(motif);
         expect(fenetre?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motif);
-        expect(zonesDeLEcran(etat, projection, fenetre, null, SANS_ROSTER, [])['fenetre.gestes'].find((geste) => geste.id === cle))
+        expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].find((geste) => geste.id === cle))
           .toMatchObject({ type: 'bouton', refus: motif, jeu: { type: 'jetLancer', args: ['cascade'] } });
       }
       get().jetLancer('cascade');

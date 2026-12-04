@@ -19,7 +19,6 @@ import { armerLeCarreau, lancerLeCarreau, netDuTest as NET, repondantDuContreSor
 import { PROJECTION_SANS_BORNE, projeter } from '../projection';
 import { fenetreADessiner } from '../gestes';
 import { zonesDeLEcran } from '../ecran';
-import { SANS_ROSTER } from '../roster';
 import { rendreLaVue } from '../../../hotes/texte/vue';
 import { t } from '../../i18n';
 import { testScene } from '../../scenes/test-fixture';
@@ -60,7 +59,7 @@ function table(banc: Banc, invite: string) {
 /** Les deux sorties de présentation produites ensemble par le pont, après sérialisation. */
 function presentation(etat: Jeu) {
   const projection = projeter(etat, 0, etat.journal.length, PROJECTION_SANS_BORNE);
-  const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, SANS_ROSTER, []);
+  const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, null, []);
   const json = JSON.stringify({ projection, zones });
   return { ...JSON.parse(json) as { projection: typeof projection; zones: typeof zones }, json };
 }
