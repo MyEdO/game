@@ -253,6 +253,11 @@ const identifierChaque = (s: SessionDEdition, out: EcritureJouee[]): SessionDEdi
  *  chaque porteur joué seul n'ajoute rien à l'audit (`ecrituresDesPorteursSeuls`). */
 const FICHES = [['vouivre-zoo-imperial', ['']], ['l-ombre-du-fleuve', ['valeur/combat/ajouter', 'valeur/combat/spells']]] as const;
 
+/** La session `s` où le personnage sélectionné tient le premier objet que son inventaire offre d'ajouter
+ *  (`inventaire/ajouter`) : son port, son nombre et sa somme s'écrivent à son formulaire (`objetDAuteurSchema`,
+ *  MyEdO/game#5816). */
+const tenirUnObjet = (s: SessionDEdition): SessionDEdition => presser(s, choixDeLInspecteur(s, 'inventaire/ajouter').valeurs[0].id);
+
 /** La fiche d'un personnage enrôlé dans une rencontre que la zone Logique ajoute : son arme simple admet d'autres
  *  apparences que sa forme (`EntityAppearance.apparencesObjets`, #2948). */
 const ENROLE = { fiche: 'sergent-du-guet', branches: ['valeur/appearance/ajouter', 'valeur/appearance/apparencesObjets'] } as const;
@@ -360,7 +365,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
 
 /** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
  *  scène neuve du projet de test, le manifeste du `Source/` servi, chacun posé à son outil (Zone,
- *  Personnage), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
+ *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
  *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
  *  d'entrée posé (`ANCRE`), que son adversaire ancre, le second fait monture et chevauché
  *  par le premier (`MONTURE`, `CHEVAUCHEE`), puis chacun de ses objectifs de victoire (`VICTOIRE`), et un navire que
@@ -388,7 +393,7 @@ export function ecrituresJouees(): EcritureJouee[] {
     s = jouerLInspecteur(zone, out);
   }
   tracerLaZoneJouable(s, out);
-  FICHES.forEach(([fiche, branches], rang) => { s = jouerLInspecteur(poserPersonnage(s, fiche, 5 + rang, 5), out, branches); });
+  FICHES.forEach(([fiche, branches], rang) => { s = jouerLInspecteur(tenirUnObjet(poserPersonnage(s, fiche, 5 + rang, 5)), out, branches); });
   const dialogue = jouerLInspecteur(ajouter(s, 'dialogue', out), out);
   const avecUnNoeudDePlus = presser(dialogue, premierBouton(dialogue, 'valeur/nodes/ajouter'));
   const dialogueEdite = sceneEditee(avecUnNoeudDePlus).dialogues?.find((d) => d.id === selectionne(avecUnNoeudDePlus));
