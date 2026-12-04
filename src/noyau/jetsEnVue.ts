@@ -233,6 +233,17 @@ export interface DetailDeGages {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `logement`.
+ */
+export interface DetailDeLogement {
+  /** Ce que la note paie : `couchage` ou `pitance`. */
+  prise: 'couchage' | 'pitance';
+  /** Présent si le membre part impayé. */
+  depart?: true;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `planDInvention`.
  */
 export interface DetailDePlanDInvention {
@@ -249,6 +260,17 @@ export interface DetailDePlanDInvention {
 export interface DetailDePsychologie {
   /** L'identifiant de l'état psychologique. */
   id: string;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `privation`.
+ */
+export interface DetailDePrivation {
+  /** Ce qui manque : `faim` ou `soif`. */
+  besoin: 'faim' | 'soif';
+  /** Les Dégâts d'une aggravation, que retire la conséquence de genre `blessures` qui la suit. */
+  degats?: number;
 }
 
 /**
@@ -291,12 +313,16 @@ export type DetailDeConsequence =
   | DetailDAcquisition
   /** Genre `gages`. */
   | DetailDeGages
+  /** Genre `logement`. */
+  | DetailDeLogement
   /** Genre `planDInvention`. */
   | DetailDePlanDInvention
   /** Genre `effet`. */
   | DetailDEffet
   /** Genre `psychologie`. */
   | DetailDePsychologie
+  /** Genre `privation`. */
+  | DetailDePrivation
   /** Genre `sequelle`. */
   | DetailDeSequelle;
 
@@ -308,12 +334,14 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie` ou `sequelle`. */
+   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie`, `privation` ou `sequelle`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
-   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, −1 d'un membre qui fuit,
+   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
+   *  sous de cuivre, négative, −1 d'un membre qui fuit,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
-   *  où il tombe et −1 de celle dont il sort, nombre de fiches d'une pose de séquelles), ou l'id de ce que la
+   *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
+   *  nombre de fiches d'une pose de séquelles), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

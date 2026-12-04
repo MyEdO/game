@@ -124,6 +124,18 @@ le projet) : marcher vers le lieu le plus proche (Dijkstra en km sur les routes 
 n'est pas sa faction, par la route du premier pas ; tenir s'il est déjà sur un tel lieu, ou s'il n'en existe aucun.
 Sans `ordres` : tenir. Le choix ne tire aucun dé : il se lit sur l'état, donc la même graine rejoue les mêmes ordres.
 
+- **Le travail (L4, #5906, valeur maison)** : une compagnie pilotée qui tient dans une agglomération (`taille`) à
+  hébergement, dont les bourses des membres vivants ne couvrent pas une nuit de leur note la moins chère
+  (`sansLeSou`), se met au travail à la révélation de ce `tenir`, à la semaine suivante
+  (`Compagnie.travail`, `seMettreAuTravail`), et chaque membre vivant à la semaine qui suit son entrée
+  (`travail.depuis`, fixe ; une recrue y entre à la semaine qui suit son engagement). Chaque semaine complète au travail,
+  chaque membre qui y travaille fait ses Revenus par la porte des jets, crédités à sa bourse (`payerLeTravail`, à
+  l'entretien) ; l'entretien ne débite ni nuit ni pitance d'une semaine où le membre travaille, sa semaine d'entrée se
+  paie. Au travail, elle tient jusqu'au premier jour d'une semaine qui suit au moins une semaine travaillée et payée
+  (`retenueAuTravail`), où l'IA lui rend son ordre ;
+  sans le sou, une compagnie qui a une cible marche, ses membres insolvables dorment dehors (L2). Tout déplacement
+  retire le travail (`avecLaPosition`). Sans hébergement au lieu, pas de travail. LDB 08 l.105-112 ; CRB 048 l.143-153
+
 ### 3.7 La révélation et la résolution (phase 2)
 
 Verbe `resoudreLeTour()`, classe `monde`. Refusé sans tour déclaré, en combat, sous une fenêtre qui tient la main, tour déjà révélé, et
@@ -352,9 +364,11 @@ le même combat se rejoue ensuite à chaque tour.
   joueurs, qui achètent ses rations ; une compagnie de l'IA n'a ni achat de vivres ni cueillette. Le RAW définit la Faim
   (LDB 18 l.336-342) et la cueillette (LDB 09 l.558-560) : la règle tombe avec la logistique des compagnies (#5803).
   Désactivée, la compagnie de l'IA mange son sac.
-- **La nuit** : une compagnie au monde dort où elle est. Chaque aube franchie, un membre non logé d'une compagnie au
-  monde, celle du groupe comprise, passe la nuit d'un dormeur (`nuitDuDormeur`, LDB 18 l.296), sans Exposition : le
-  monde ne porte pas de météo au lieu d'une compagnie. Le membre logé garde la nuit de son logement (`couchage`).
+- **La nuit** : une compagnie au monde dort où elle est ; une compagnie pilotée posée est logée à l'établissement
+  d'hébergement de son lieu, dès sa pose ou son arrivée, et le quitte à son départ (#5906). Chaque aube franchie, un
+  membre non logé d'une compagnie au monde, celle du groupe comprise, passe la nuit d'un dormeur (`nuitDuDormeur`, LDB
+  18 l.296), sans Exposition : le monde ne porte pas de météo au lieu d'une compagnie. Le membre logé garde la nuit de
+  son logement (`couchage`).
 
 ### 3.16 Le rejeu et la chronique d'un tour joué par l'hôte (lot P2, #5585)
 

@@ -8,7 +8,7 @@ import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { quitterLeLieu } from './lieuFlow';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
@@ -103,14 +103,17 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   });
 });
 
-describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, et sous chaque nom son tenant nommé et les compagnies qui s’y tiennent', () => {
+describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, sous chaque nom son tenant nommé et les compagnies qui s’y tiennent, et les établissements de chaque lieu', () => {
   const BOURG = lieuDeTest('bourg');
   const COL = lieuDeTest('col');
   const FERME = lieuDeTest('ferme');
   const carte = (): WorldMap => ({
     id: 'carte', label: 'Carte',
     places: [
-      { id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, tenant: { faction: { id: GUILDE } }, presences: [GUILDE, LIGUE] },
+      {
+        id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, tenant: { faction: { id: GUILDE } }, presences: [GUILDE, LIGUE],
+        services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }, { id: etablissementDeTest('taverne'), kind: { id: 'taverne' } }],
+      },
       { id: COL, label: 'Col', pos: { x: 100, y: 0 }, scene: { id: 'col' } },
       { id: FERME, label: 'Ferme', pos: { x: 0, y: 100 }, scene: { id: 'ferme' } },
     ],
@@ -142,6 +145,10 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, et s
       [COL, [{ genre: 'compagnie', nom: 'La bande' }]],
       [FERME, []],
     ]);
+  });
+  it('les établissements de chaque lieu (`placeServices`), par leur nom : l’auberge et la taverne du bourg, aucun au col ni à la ferme (#5906)', () => {
+    const nom = (id: 'auberge' | 'taverne') => bibliothequeAvecLesFactions()['lieux-services.json']!.find((d) => d.id === id)!.label;
+    expect(monde()?.lieux.map((l) => [l.id, l.etablissements])).toEqual([[BOURG, [nom('auberge'), nom('taverne')]], [COL, []], [FERME, []]]);
   });
 });
 

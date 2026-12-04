@@ -21,6 +21,7 @@ import {
   lieuDuGroupe,
   otherEnd,
   placeById,
+  placeServices,
   routesCliquables,
   tailleDuLieu,
   visiblePlaces,
@@ -93,8 +94,9 @@ export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
  *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
- *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), et les lignes sous lui. MyEdO/game#5728 */
-export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; lignes: LigneSousLeNom[] }
+ *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), les lignes sous lui, et le nom de chacun de ses
+ *  établissements (`placeServices`). MyEdO/game#5728, MyEdO/game#5906 */
+export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; lignes: LigneSousLeNom[]; etablissements: string[] }
 
 /** L'échelle du symbole d'un lieu aux niveaux qui précèdent son apparition (`montreAuNiveau`), en symboles entiers.
  *  MyEdO/game#5728 */
@@ -402,12 +404,12 @@ const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Mat
  *  (`decorDuPlan`), mis en page sur ce qu'il montre : chaque lieu visible aux proportions du cadre, ou les seuls lieux
  *  `montres` et les routes qui les relient, sans le décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres
  *  proportions ;
- *  les lignes sous chaque nom (`lignesDuLieu`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  les lignes sous chaque nom (`lignesDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
  *  est pas tracée, son trajet reste offert. MyEdO/game#5702 PUR. */
-export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: EcranDuPlan, montres?: readonly IdDeLieu[]): PlanMisEnPage {
+export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace | null, ecran: EcranDuPlan, montres?: readonly IdDeLieu[]): PlanMisEnPage {
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
@@ -425,7 +427,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: E
   }
   const { places, emprise, corps } = mise;
   return {
-    lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
+    lieux: lieux.map(({ p, l, lignes }, i) => ({ ...l, ...places[i], lignes, etablissements: placeServices(p, undefined, catalogueDu(s)).map((sv) => sv.label) })),
     compagnies: compagniesDuPlan(s, existe),
     routes: map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
@@ -451,7 +453,7 @@ export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> 
 }
 
 /** Le plan mis en page de la carte de la partie, vu du lieu du groupe ; `null` : la partie n'a pas de carte. PUR. */
-export function mondeEnVue(s: Jeu): PlanMisEnPage | null {
+export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): PlanMisEnPage | null {
   if (!s.worldMap) return null;
   return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE);
 }
@@ -459,7 +461,7 @@ export function mondeEnVue(s: Jeu): PlanMisEnPage | null {
 /** La carte du monde qui tient la main (`fenetreDuJeu`), vue du lieu du groupe quand il se tient à l'un d'eux, et les
  *  trajets qui en partent ; `null` :
  *  elle ne tient pas la main, ou la partie n'a pas de carte. PUR. */
-export function carteEnVue(s: Jeu): CarteEnVue | null {
+export function carteEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): CarteEnVue | null {
   if (fenetreDuJeu(s)?.cle !== 'carteDuMonde' || !s.worldMap) return null;
   const ici = lieuDuGroupe(s) ?? null;
   return { plan: planDepuis(s, s.worldMap, ici, ECRAN_DE_LA_CARTE_DU_MONDE), trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };

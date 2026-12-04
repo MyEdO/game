@@ -27,6 +27,8 @@ import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/faction
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
+import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
+import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { condCtx } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue } from '../engine/travel';
@@ -131,8 +133,8 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
  *  dans l'ordre de `worldMap.places` puis de chaque liste : chacune créée sous son profil (`creerLaCompagnie`), posée à son
- *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`, puis engagée à son
- *  effectif (`engagerLEffectifDeDepart`). */
+ *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son
+ *  effectif (`engagerLEffectifDeDepart`), puis logée à son lieu (`logerLaCompagnieASonLieu`). */
 function poserLesCompagniesDeDepart(get: Get, set: Set): void {
   for (const lieu of get().worldMap?.places ?? []) {
     for (const { label, profil, faction } of lieu.compagnies ?? []) {
@@ -141,6 +143,7 @@ function poserLesCompagniesDeDepart(get: Get, set: Set): void {
       const { id } = compagnies[compagnies.length - 1];
       jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu.id } } }, { op: 'changerDeFaction', compagnie: { id }, faction }]);
       engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+      logerLaCompagnieASonLieu(get, set, id);
     }
   }
 }
@@ -253,15 +256,16 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
 export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
-/** L'ordre que l'IA donne à la compagnie `id` sous son profil : sans `ordres`, tenir ; sous `conquerir`, marcher par la
+/** L'ordre que l'IA donne à la compagnie `id` sous son profil : au travail hors borne de semaine (`retenueAuTravail`), tenir ; sans
+ *  `ordres`, tenir ; sous `conquerir`, marcher par la
  *  route du premier pas vers le lieu le plus proche (Dijkstra en km sur les routes ouvertes, `routesOuvertes`, égalité par id) dont le tenant
  *  n'est pas sa faction, à l'allure du profil (`ordres.heuresParJour`) ; tenir sur un tel lieu, ou s'il n'en est aucun.
  *  Aucun dé. PUR. */
-export function ordreDeLIA(s: Jeu, id: IdDeCompagnie): OrdreDeCampagne {
+export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): OrdreDeCampagne {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
   const depart = c?.position?.lieu;
-  if (profil?.ordres?.cible !== 'conquerir' || depart === undefined) return TENIR;
+  if (profil?.ordres?.cible !== 'conquerir' || depart === undefined || retenueAuTravail(s, id)) return TENIR;
   const faction = c!.faction;
   const distance = new Map<IdDeLieu, number>([[depart, 0]]);
   const premierPas = new Map<IdDeLieu, MapRoute>();
@@ -458,6 +462,13 @@ export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
 const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
 
+/** La compagnie pilotée `id` quitte son lieu : chaque membre logé clôt son séjour (`installerLeReserviste`). MyEdO/game#5906 */
+function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
+  const c = compagnieParId(get(), id);
+  if (!c?.pilotage) return;
+  for (const m of c.reserve) if (m.lieu) installerLeReserviste(get, set, m.heros.id, undefined, 'toutes');
+}
+
 /** Joue l'op du monde `deplacerCompagnie` de la compagnie `id` vers `vers` (`null` : sur la route). */
 function deplacer(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu | null): void {
   const ecrite = vers && { lieu: { id: vers.lieu }, ...(vers.etablissement ? { etablissement: { id: vers.etablissement } } : {}) };
@@ -478,9 +489,11 @@ function donnerLesOrdresDeLIA(get: Get): void {
   }
 }
 
-/** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui marche pose son trajet, ses heures et ses
+/** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui tient se met au travail si elle est sans le
+ *  sou (`seMettreAuTravail`) ; chaque compagnie qui marche pose son trajet, ses heures et ses
  *  heures par jour lues au devis de sa marche (`marcheOrdonnee`, dont `refusDeResoudreLeTour` et `refusDOrdonner`
- *  garantissent le plan), son arrivée à la minute où elle les a marchées (`minuteDeMarche`), et prend la route. */
+ *  garantissent le plan), son arrivée à la minute où elle les a marchées (`minuteDeMarche`), quitte son logement
+ *  (`quitterLeLogement`) et prend la route. */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -488,6 +501,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const ordre = ordres[id];
     if (!ordre) continue;
     journaliser(get, { genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers) });
+    if (ordre.verbe === 'tenir') seMettreAuTravail(get, set, id);
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { route, depuis } = marche;
@@ -495,6 +509,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const heures = route.km / kmh;
     const arrivee = debut + minuteDeMarche(heures, H);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0 } } }));
+    quitterLeLogement(get, set, id);
     deplacer(get, set, id, null);
     journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), arrivee });
   }
@@ -516,9 +531,9 @@ function reprendreLeTour(get: Get, set: Set): void {
 }
 
 /** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), les arrivées échues hors
- *  des compagnies qui se battent en chemin, les rencontres de lieu, les rencontres révélées (de route, puis de lieu), la
- *  prise sans combat (`prendreLesLieuxSansCombat`), et sans rencontre, la clôture du tour (numéro suivant, début à
- *  `gameTime`, ordres vidés, graine de reprise du tirage). */
+ *  des compagnies qui se battent en chemin, chacune logée à son lieu (`logerLaCompagnieASonLieu`), les rencontres de
+ *  lieu, les rencontres révélées (de route, puis de lieu), la prise sans combat (`prendreLesLieuxSansCombat`), et sans
+ *  rencontre, la clôture du tour (numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage). */
 function cloreLeTempsDuTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   const enChemin = rencontresDesRoutes(get());
@@ -527,6 +542,7 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime || retenues.has(id)) continue;
     deplacer(get, set, id, trajet.vers);
+    logerLaCompagnieASonLieu(get, set, id);
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
     journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers) });
   }

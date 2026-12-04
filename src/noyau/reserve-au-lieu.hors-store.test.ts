@@ -20,7 +20,9 @@ import { draineCascade } from './cascade.testkit';
 import { arena } from './mapSpec';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import type { Scene, SceneEntity } from './monde/scene';
-import { avecLaCompagnie, avecLaPosition, placeDuHeros, reserveDuGroupe, reserveDuHeros } from './compagnies';
+import { avecLaCompagnie, avecLaPosition, membreParId, placeDuHeros, reserveDuGroupe, reserveDuHeros } from './compagnies';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import { premierTour } from './tourDeCampagne';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { IdDeCompagnie } from './designations';
@@ -447,13 +449,12 @@ describe('le logement de la réserve', () => {
     expect(dureeDe(banc.getState().party[0])).toBe(4 * MINUTES_PER_DAY);
   });
 
-  it('le verbe refuse un héros hors de la réserve, un nœud que la carte de l’état ne porte pas et un établissement qui fait payer', () => {
+  it('le verbe refuse un héros hors de la réserve et un nœud que la carte de l’état ne porte pas', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
     const refus: [string, RefDeLieu, string][] = [
       ['temoin', a('auberge-payante'), t('pf.horsDeLaReserve')],
       ['membre', a('nulle-part'), t('carte.refus.lieuInconnu', { lieu: 'nulle-part' })],
       ['membre', { lieu: lieuDeTest('ailleurs') }, t('carte.refus.lieuInconnu', { lieu: 'ailleurs' })],
-      ['membre', a('auberge-payante'), t('reserve.lieuPayant', { lieu: 'auberge-payante' })],
     ];
     for (const [id, logement, message] of refus) {
       const avant = banc.getState().compagnies;
@@ -623,7 +624,7 @@ describe('le repos posé à un établissement de la carte de l’état', () => {
     } finally { partie.fermer(); }
   });
 
-  it('refuse un nœud que la carte ne porte pas, un établissement qui fait payer ou n’offre aucun toit, et la borne due d’un séjour passé au même établissement', () => {
+  it('refuse un nœud que la carte ne porte pas, un établissement qui n’offre aucun toit, et la borne due d’un séjour passé au même établissement', () => {
     const banc = bancALaReserve([hero('temoin')], [blesse('blesse')]);
     banc.getState().installerLeMembre('blesse', a('relais'));
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
@@ -633,7 +634,6 @@ describe('le repos posé à un établissement de la carte de l’état', () => {
     try {
       const repos = { quality: 'grande' as const, offres: [offre('chambre'), offre('repas')] };
       expect(partie.poserLeReposDeLEtablissement(a('nulle-part'), repos).refus).toBe(t('carte.refus.lieuInconnu', { lieu: 'nulle-part' }));
-      expect(partie.poserLeReposDeLEtablissement(a('chambre'), { offres: [offre('chambre', 2)] }).refus).toBe(t('reserve.lieuPayant', { lieu: 'chambre' }));
       expect(partie.poserLeReposDeLEtablissement(a('chambre'), { offres: [offre('repas')] }).refus).toBe(t('reserve.lieuACiel', { lieu: 'chambre' }));
       expect(partie.poserLeReposDeLEtablissement(a('relais'), repos).refus).toBe(t('jet.ferme.etapesDues'));
       expect(partie.etat().worldMap).toEqual(carteDeTest());
@@ -841,5 +841,51 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c) });
     expect(recues, 'aucune Contraction remise à l’appelant').toEqual([]);
     expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
+  });
+});
+
+const cuivre = (brass: number) => ({ gold: 0, silver: 0, brass });
+/** Un héros `id` à `brass` sous de cuivre en bourse. */
+const aLaBourse = (id: string, brass: number, p: Partial<Combatant> = {}) => withBourseMoney(hero(id, p), cuivre(brass), idsDeTest, CATALOGUE);
+const bourseDe = (banc: Banc, id: string) => toBrass(bourseOf(membreParId(banc.getState(), id)!));
+/** Les notes de logement du journal du banc : qui, ce que la note paie, le montant signé, et le départ impayé. */
+const notesDe = (banc: Banc) => faitsDe(banc.getState().journal).flatMap((f) =>
+  (f.genre === 'logement' ? [[f.cible, f.prise, f.valeur, !!f.depart] as const] : []));
+/** L'auberge payante : la chambre, la salle commune moins chère, et le repas. */
+const AUBERGE = etablissement('auberge', { offres: [offre('chambre', 20), offre('commune', 8), offre('repas', 3)] });
+
+describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)', () => {
+  it('le membre loge à son couchage sous toit le moins cher et prend le repas offert', () => {
+    const carte = carteDeTest([AUBERGE, etablissement('chambre-bon-marche', { offres: [offre('chambre', 2), offre('commune', 8)] })]);
+    expect(serviceDuLieu(hero('m'), a('auberge'), carte, CATALOGUE)).toMatchObject({ couchage: 'commune', pitance: 'repas' });
+    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), carte, CATALOGUE).couchage).toBe('chambre-1');
+  });
+
+  it('le membre de la réserve du groupe paie sa pitance et sa nuit de sa seule bourse : aucun débit sur le groupe engagé', () => {
+    const banc = bancALaReserve([aLaBourse('temoin', 100)], [aLaBourse('loge', 100)], carteDeTest([AUBERGE]));
+    banc.getState().installerLeMembre('loge', a('auberge'));
+    expect(membre(banc, 'loge').lieu?.noeud).toEqual(a('auberge'));
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    expect(notesDe(banc), 'la nuit de l’aube, puis la pitance du minuit').toEqual([['loge', 'couchage', -8, false], ['loge', 'pitance', -3, false]]);
+    expect(bourseDe(banc, 'loge')).toBe(100 - 3 - 8);
+    expect(bourseDe(banc, 'temoin')).toBe(100);
+    expect(membre(banc, 'loge').lieu?.noeud).toEqual(a('auberge'));
+  });
+
+  it('la nuit impayable clôt le séjour : le membre quitte l’établissement, n’y est exposé à aucun risque et dort comme un membre sans logement', () => {
+    const risque = { maladie: { id: 'courante-galopante' }, pourcent: 100 } as const;
+    const banc = bancAuLieu([hero('temoin')], [aLaBourse('fauche', 5, { wounds: blessuresDeBase(12, 3) })]);
+    banc.setState({ worldMap: carteDeTest([etablissement('auberge', { offres: [offre('commune', 8, risque), offre('repas', 3)] })]) });
+    banc.getState().installerLeMembre('fauche', a('auberge'));
+    banc.getState().avancerLeTemps(aubeApresNuits(0, 1));
+    const etapes = banc.getState().pendingCascade?.participants ?? [];
+    expect(etapes.some((e) => e.kind === 'contagion'), 'aucun risque du couchage impayé').toBe(false);
+    expect(recuperationsDe(banc, 'fauche'), 'il dort dehors, sa récupération se joue').toBe(1);
+    draineCascade(banc.getState);
+    expect(notesDe(banc)).toEqual([['fauche', 'couchage', 0, true]]);
+    expect(bourseDe(banc, 'fauche')).toBe(5);
+    expect(membre(banc, 'fauche')).toMatchObject({ lieu: null });
+    expect(membre(banc, 'fauche').sejoursPasses).toBeUndefined();
   });
 });

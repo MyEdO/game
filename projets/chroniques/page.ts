@@ -2,8 +2,8 @@
  *  (`ouvrirLEcranDeLaCarte`) : ses compagnies en pions, leurs trajets, les rencontres du dernier tour marquées sur la
  *  carte, que l'on rejoue (`ouvrirLeRejeu`) ; son cartouche dit la date impériale, l'heure et le tour, que « Tour
  *  suivant » joue (`jouerLeTour`), les pions glissant vers leur nouvelle place ; ses panneaux, la chronique de chaque
- *  tour joué dans la session, ses faits rédigés (`redigerLEntree`), et les rencontres jouées. MyEdO/game#5651,
- *  MyEdO/game#5585, MyEdO/game#5858 */
+ *  tour joué dans la session, ses faits du tour et les faits de la vie matérielle de ses membres rédigés (`redigerLEntree`), et les rencontres
+ *  jouées. MyEdO/game#5651, MyEdO/game#5585, MyEdO/game#5858, MyEdO/game#5906 */
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type RencontreDeLaCarte } from '../../hotes/pions/ecranDeLaCarte';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { esc, plaque } from '../../hotes/kit/kit';
@@ -13,13 +13,21 @@ import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, gardeRobe, ICON_DEFS, placeById, type EntreeDuJournal } from '../../src/noyau';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, gardeRobe, ICON_DEFS, placeById, type EntreeDuJournal, type FaitApplique } from '../../src/noyau';
 import { jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
 interface RencontreDuTour { numero: number; jouee: RencontreJouee }
-/** Les faits du tour `numero` joué dans la session (`sorte: 'tour'`), pris au journal de ses appels au monde. */
+/** Les faits du tour `numero` joué dans la session que la chronique garde (`dansLaChronique`), pris au journal de ses
+ *  appels au monde. */
 interface ChroniqueDuTour { numero: number; faits: EntreeDuJournal[] }
+
+/** Les genres des faits de la vie matérielle d'un membre : son logement payé ou quitté, ce qu'il reçoit, l'argent qu'il
+ *  gagne ou perd, la faim et la soif où il tombe ou dont il sort. */
+const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(['logement', 'acquisition', 'argent', 'privation']);
+
+/** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
+export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));
 
 /** Les dessins des symboles, du registre des motifs, et ceux des emblèmes de la garde-robe. */
 const MOTIFS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS, emblemes: Object.fromEntries(gardeRobe.flatMap((e) => (e.kind === 'embleme' ? [[e.id, e.svg]] : []))) };
@@ -90,7 +98,7 @@ export function demarrer(page: HTMLElement): void {
     };
   };
   const ecran = ouvrirLEcranDeLaCarte(racine, modele);
-  /** Joue le tour, garde ses rencontres jouées et ses faits du tour, puis redessine, les pions en marche ; un tour
+  /** Joue le tour, garde ses rencontres jouées et les faits de sa chronique, puis redessine, les pions en marche ; un tour
    *  refusé se dit sous le cartouche. */
   const tourSuivant = (): void => {
     const numero = o.partie.etat().tourDeCampagne!.numero;
@@ -98,7 +106,7 @@ export function demarrer(page: HTMLElement): void {
     try {
       const { rencontres: jouees, journal } = jouerLeTour(o);
       for (const jouee of jouees) rencontres.push({ numero, jouee });
-      tours.push({ numero, faits: journal.filter((e) => e.sorte === 'tour') });
+      tours.push({ numero, faits: journal.filter(dansLaChronique) });
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }
