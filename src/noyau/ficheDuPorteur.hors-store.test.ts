@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur } from './index';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, itemLabel, recomputeLoadout } from '../engine/items';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -90,6 +90,20 @@ describe('la fiche en données (#4574)', () => {
       const f = ficheDuCombattant(etat.party[0], () => undefined, etat.catalogue)!;
       const langues = f.competences.filter((c) => c.id === 'langue').map((c) => [c.id, c.spec, c.libelle]);
       expect(langues, 'Langue (Magick) et Langue (Bretonnien)').toEqual(expect.arrayContaining([['langue', 'magick', 'Langue (Magick)'], ['langue', 'bretonnien', 'Langue (Bretonnien)']]));
+    });
+  });
+
+  it('les armes : celles du set tenu, puis celles rangées dans un autre set (MyEdO/game#5817)', () => {
+    auLancement('dome', (etat) => {
+      const h = structuredClone(etat.party[0]);
+      const [melee, arc] = [objet('arme-simple'), objet('arc')];
+      h.items = [melee, arc];
+      h.loadouts = undefined;
+      h.activeLoadoutId = undefined;
+      recomputeLoadout(h, etat.catalogue);
+      expect(h.weapons.map((w) => w.uid), 'l’arc n’est pas tenu').not.toContain(arc.uid);
+      const f = ficheDuCombattant(h, () => undefined, etat.catalogue)!;
+      expect(f.armes.map((a) => a.libelle), 'l’arme tenue, puis l’arc rangé').toEqual([melee, arc].map((x) => itemLabel(x, etat.catalogue)));
     });
   });
 

@@ -520,7 +520,22 @@ export function itemFromTrappingById(
   return g ? instanceDuGabarit(g, idNeuf('it')) : null;
 }
 
-/** Projection des objets possédables de l'inventaire d'auteur, sous `uid(trappingId)`, port et apparence admissible. #3684 ; #4257 */
+/** Un objet de l'inventaire d'auteur (`InventaireDAuteur`). */
+export type ObjetDAuteur = InventaireDAuteur[string];
+/** L'objet d'auteur `v` est-il porté ? */
+export const estPorte = (v: ObjetDAuteur): boolean => v === true || (typeof v === 'object' && v.porte === true);
+/** L'objet d'auteur `v` au port `porte`, son nombre et sa somme gardés. MyEdO/game#5816 */
+export function auPort(v: ObjetDAuteur, porte: boolean): ObjetDAuteur {
+  if (typeof v !== 'object') return porte;
+  const { porte: _p, ...reste } = v;
+  return Object.keys(reste).length ? { ...reste, ...(porte ? { porte: true as const } : {}) } : porte;
+}
+
+/** Projection des objets possédables de l'inventaire d'auteur, sous `uid(trappingId)`, port et apparence admissible :
+ *  la somme qu'il tient sur le premier exemplaire ; son nombre, en unités d'une munition, sinon en exemplaires, chacun
+ *  sous `uid(trappingId)-<rang>` après le premier, porté comme lui sans conflit de port (`equipConflicts`), comme une
+ *  dotation (`inventaireDesDotations`).
+ *  #3684 ; #4257 ; MyEdO/game#5816 */
 export function objetsDeLInventaire(
   inventaire: InventaireDAuteur,
   uid: (trappingId: string) => string,
@@ -530,13 +545,22 @@ export function objetsDeLInventaire(
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
   const resoudre = resolveTrapping ?? trappingBrutDuCatalogue(cat);
-  return Object.entries(inventaire).flatMap(([id, porte]) => {
+  return Object.entries(inventaire).flatMap(([id, v]) => {
     const fiche = fichePourLeGabarit(id, resolveTrapping, cat);
     if (!fiche || !dansLaSousListe(INSTANCIABLE_PAR_ID, fiche)) return [];
     const choix = apparences[id];
     const apparence = choix && !messageDApparenceDObjet(id, choix.id, resoudre, cat) ? choix : undefined;
     const gabarit = deciderApparenceALaNaissance(gabaritDuCatalogue(fiche), contexte, resoudre, apparence, cat);
-    return [{ ...instanceDuGabarit(gabarit, uid(id)), equipped: porte === true }];
+    const { nombre, money } = typeof v === 'object' ? v : {};
+    const premier: ItemInstance = { ...instanceDuGabarit(gabarit, uid(id)), equipped: estPorte(v), ...(money ? { money: { ...money } } : {}) };
+    if (premier.kind === 'ammo') return [nombre === undefined ? premier : { ...premier, qty: nombre }];
+    const exemplaires = [premier];
+    for (let k = 2; k <= (nombre ?? 1); k++) {
+      const copie: ItemInstance = { ...instanceDuGabarit(gabarit, `${uid(id)}-${k}`), equipped: false };
+      copie.equipped = premier.equipped && !equipConflicts({ items: exemplaires }, copie, cat).length;
+      exemplaires.push(copie);
+    }
+    return exemplaires;
   });
 }
 
@@ -865,7 +889,7 @@ export function inventaireApres(
   const porte = instances.find((o) => o.uid === objet.porter);
   if (!porte) return inventaire;
   const otes = new Set(porte.equipped ? [] : equipConflicts({ items: instances }, porte, cat).map((o) => o.uid));
-  return Object.fromEntries(Object.entries(inventaire).map(([id, p]) => [id, id === objet.porter ? !p : p && !otes.has(id)]));
+  return Object.fromEntries(Object.entries(inventaire).map(([id, p]) => [id, auPort(p, id === objet.porter ? !estPorte(p) : estPorte(p) && !otes.has(id))]));
 }
 
 /** Rangement PAR DÉFAUT d'un objet nouvellement acquis (#204, retour playtest) : uid du contenant avec le

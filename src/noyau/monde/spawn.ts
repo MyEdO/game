@@ -8,6 +8,7 @@ import {
   CHAR_KEYS,
   type CharKey,
   BodyShape,
+  type ItemInstance,
   SkillInstance,
   TalentInstance,
   type AuthoredShipPoste,
@@ -43,7 +44,7 @@ import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops';
 import { type Scene, heightAt, tileAt } from './scene';
 import { porteParLaScene } from './footprint';
-import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
+import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
 import { randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
@@ -62,6 +63,7 @@ import {
   objetDeSlot,
   recomputeLoadout,
   attacherLaMutation,
+  customTrapping,
   type TrappingResolver,
   weaponFromItem,
 } from '../../engine/items';
@@ -81,7 +83,7 @@ import { makeRNG, type RNG } from '../../engine/dice';
 import type { Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { partDeLaFiche, possessionsAuxDes, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
+import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
 import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
@@ -245,12 +247,12 @@ export function skillsFromBook(list: readonly SkillRef[] | undefined, printedCha
 }
 
 /** Les entrées `livre` d'un profil (Compétences, Talents), celles de l'auteur `auteur` posées par-dessus : une entrée de
- *  l'auteur remplace celle du profil qu'elle désigne (`meme`, même id et Spécialisation), les autres s'ajoutent.
- *  MyEdO/game#5815 */
+ *  l'auteur remplace celle du profil qu'elle désigne (`meme`), les autres s'ajoutent. MyEdO/game#5815 */
 const parDessus = <T>(livre: readonly T[], auteur: readonly T[], meme: (a: T, b: T) => boolean): T[] =>
   [...livre.filter((s) => !auteur.some((a) => meme(a, s))), ...auteur];
-/** Deux entrées de même id et Spécialisation (`memeSpecialisation`). */
-const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && memeSpecialisation(a.spec, b.spec);
+/** L'entrée d'auteur `a` désigne l'entrée du profil `b` : même id, et même Spécialisation (`memeSpecialisation`) ou
+ *  celle que `a` précise à `b`, imprimée sans elle (LDB 10 l.17). MyEdO/game#5817 */
+const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && (memeSpecialisation(a.spec, b.spec) || b.spec === undefined);
 /** Les Talents d'un profil `livre`, ceux de l'auteur (`SpawnExtras.talents`) posés par-dessus (`parDessus`). */
 const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnExtras | undefined): TalentRef[] => parDessus(livre ?? [], extras?.talents ?? [], memeEntree);
 /** `chars` sans les Augmentations d'auteur `augmentations` : le profil où se pose l'écart des Blessures imprimées. */
@@ -595,14 +597,15 @@ function equiperDeLInventaire(
     if (o.equipped && equipConflicts({ items: carriere }, o, cat).length) o.equipped = false;
   }
   const auteurSeul = [];
-  const redefinis = [];
+  const redefinis: ItemInstance[] = [];
   for (const o of auteur) {
-    const index = fiche.items.findIndex((i) => i.trappingId === o.trappingId);
-    if (index < 0) auteurSeul.push(o);
+    const tenus = [carriere, fiche.items].find((l) => l.some((i) => i.trappingId === o.trappingId && !redefinis.includes(i)));
+    const index = tenus?.findIndex((i) => i.trappingId === o.trappingId && !redefinis.includes(i)) ?? -1;
+    if (!tenus || index < 0) auteurSeul.push(o);
     else {
-      const original = fiche.items[index];
-      const redefini = { ...original, uid: o.uid, equipped: o.equipped, apparence: o.apparence ?? original.apparence };
-      fiche.items[index] = redefini;
+      const original = tenus[index];
+      const redefini = { ...original, uid: o.uid, equipped: o.equipped, apparence: o.apparence ?? original.apparence, ...(o.money ? { money: o.money } : {}) };
+      tenus[index] = redefini;
       redefinis.push(redefini);
     }
   }
@@ -623,6 +626,16 @@ function equiperDeLInventaire(
   recomputeLoadout(c, cat);
 }
 
+/** Un objet hors catalogue d'un personnage de scène (`objetsLibresSchema`). */
+type ObjetLibre = ObjetsLibres[number];
+
+/** Les objets sans stats (`customTrapping`) des objets hors catalogue `libres` du porteur `id`, chacun autant de fois que
+ *  son nombre fixé (`quantiteImprimee` ; un nombre tiré aux dés est refusé, `refusDeLEntite`). MyEdO/game#5816 */
+function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance[] {
+  let n = 0;
+  return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
+}
+
 /** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
  *  d'appoint est celui de son espèce. #5704 */
 function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
@@ -636,7 +649,7 @@ export function spawnEnemy(
   porteur: PorteurDeFiche,
   id: string,
   pos: { x: number; y: number; z?: number } | undefined, // z (étage) conservé sur c.pos via les spreads/shorthands ; absente : un assaillant sans case (`serieSubie`)
-  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; resolveTrapping?: TrappingResolver; mutations?: readonly string[] } & SpawnExtras,
+  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[] } & SpawnExtras,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts, cat)
@@ -670,7 +683,8 @@ export function spawnEnemy(
   if (trappings?.length || c.items?.length || Object.keys(opts?.inventaire ?? {}).length) {
     equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings, profil?.traits ?? [], cat);
   }
-  if (porteur.parcours) argentDuPnj(c, cat);
+  if (opts?.objetsLibres?.length) c.items = [...(c.items ?? []), ...objetsLibresDe(opts.objetsLibres, id)];
+  if (porteur.parcours || porteur.heros) argentDuPnj(c, cat);
   lierLesComposants(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
   // Arme à distance CHARGÉE au spawn (miroir du héros dans lancerLeCombat) — LDB 62 l.335 : le `loaded` ne gate

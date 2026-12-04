@@ -6,6 +6,8 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { Branche } from '../../../hotes/kit/saisies';
+import { bonusDEndurance } from '../atelier';
+import { piecesDArmure } from '../listes';
 import { CLE_DU_STOCKAGE, type PnjGarde } from '../mesPnj';
 import { demarrer } from '../page';
 
@@ -27,6 +29,15 @@ export function page(document_?: string, tirer: () => number = () => GRAINE): HT
   return racine;
 }
 
+/** La page redémarrée sur le stockage tel que la précédente l'a laissé, comme un rechargement du navigateur
+ *  (MyEdO/game#5817). */
+export function recharger(tirer: () => number = () => GRAINE): HTMLElement {
+  const racine = document.createElement('main');
+  document.body.replaceChildren(racine);
+  demarrer(racine, tirer);
+  return racine;
+}
+
 /** Le premier élément que `chercher` trouve sur la page, sous l'onglet courant ou, comme à la main, sous l'onglet de la
  *  saisie qui le montre. MyEdO/game#5814 */
 function trouver<T extends Element>(racine: HTMLElement, chercher: () => T | null | undefined): T {
@@ -37,7 +48,10 @@ function trouver<T extends Element>(racine: HTMLElement, chercher: () => T | nul
     const el = chercher();
     if (el) return el;
   }
-  throw new Error('introuvable sous chaque onglet');
+  racine.querySelector<HTMLElement>('button[data-a="voirMesPnj"]')!.click();
+  const dansMesPnj = chercher();
+  if (dansMesPnj) return dansMesPnj;
+  throw new Error('introuvable sous chaque onglet et dans Mes PNJ');
 }
 
 /** La liste à choisir de geste `a` (de la sorte `sorte`), sa `rang`-ième. */
@@ -81,6 +95,15 @@ export function cocher(racine: HTMLElement, a: string, oui: boolean): void {
 export function presser(racine: HTMLElement, a: string, k?: string): void {
   trouver(racine, () => racine.querySelector<HTMLElement>(`button[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
 }
+/** Garde le PNJ affiché en troupe de `nombre` par son dialogue (MyEdO/game#5817), « Noms différents » et « Profils variés »
+ *  tels que `options` les dit, d'office cochés. */
+export function garderEnTroupe(racine: HTMLElement, nombre: number, { nomsDifferents = true, varies = true } = {}): void {
+  presser(racine, 'troupe');
+  choisir(racine, 'troupeNombre', String(nombre));
+  cocher(racine, 'troupeNoms', nomsDifferents);
+  cocher(racine, 'troupeVaries', varies);
+  presser(racine, 'garderLaTroupe');
+}
 /** Les PNJ du document gardé au stockage. */
 export const gardes = (): PnjGarde[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).pnj;
 /** L'entité que la page a écrite : celle qu'elle garde. */
@@ -100,16 +123,18 @@ export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
 /** `ent` au nom que le noyau lui donne (`nomDEntite`), que la page fixe en le gardant. MyEdO/game#5815 */
 export const auNomDuNoyau = (ent: SceneEntity): SceneEntity => ({ ...ent, label: ficheDuNoyau(ent).nom });
 
-/** Ce que chaque section de la fiche `f` nomme, et la valeur chiffrée de ses entrées qui en ont une. */
-const attendu = (f: FicheDuPorteur): Record<string, { noms: string[]; valeurs?: string[] }> => ({
+/** Ce que chaque section de la fiche `f` de `ent` nomme, et la valeur chiffrée de ses entrées qui en ont une : l'armure
+ *  par son Bonus d'Endurance, ses pièces portées et son Total (MyEdO/game#5817). */
+const attendu = (f: FicheDuPorteur, ent: SceneEntity): Record<string, { noms: string[]; valeurs?: string[] }> => ({
   attaques: { noms: f.armes.map((a) => a.libelle), valeurs: f.armes.map((a) => String(a.valeur)) },
-  armure: { noms: f.armure.map((a) => a.localisation.nom), valeurs: f.armure.map((a) => String(a.pa)) },
+  armure: {
+    noms: ['Bonus d’Endurance', ...piecesDArmure(f.possessions).map((a) => a.libelle), ...(f.armure.length ? ['Total'] : [])],
+    valeurs: [String(bonusDEndurance(ent)), ...piecesDArmure(f.possessions).map((a) => `+${a.pa}`)],
+  },
   traits: { noms: f.traits.map((x) => x.libelle) },
   mutations: { noms: f.mutations.map((x) => x.libelle) },
   competences: { noms: f.competences.map((c) => c.libelle), valeurs: f.competences.map((c) => String(c.valeur)) },
   talents: { noms: f.talents.map((x) => x.libelle) },
-  sorts: { noms: f.sorts.map((x) => x.libelle) },
-  prieres: { noms: f.prieres.map((x) => x.libelle) },
   possessions: { noms: [...f.possessions.map((p) => p.libelle), ...f.mentions.map((m) => m.titre)] },
 });
 
@@ -121,10 +146,17 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   expect(fiche.querySelector('[data-primitive="nom"]')!.textContent).toBe(f.nom);
   expect([...fiche.querySelectorAll('.profil td')].map((td) => td.textContent))
     .toEqual([f.mouvement, ...f.caracteristiques.map((x) => x.valeur), f.blessures[1]].map(String));
-  expect([...fiche.querySelectorAll('[data-section="bourse"] .piece')].map((p) => `${p.className}:${p.textContent}`))
-    .toEqual(([['or', f.bourse.gold], ['argent', f.bourse.silver], ['cuivre', f.bourse.brass]] as const).filter(([, n]) => n > 0).map(([s, n]) => `piece ${s}:${n}`).concat(f.bourse.gold + f.bourse.silver + f.bourse.brass ? [] : ['piece cuivre:0']));
-  const sections = attendu(f);
-  expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual(Object.keys(sections).filter((k) => sections[k].noms.length));
+  if (fiche.querySelector('[data-section="bourse"]')) {
+    expect([...fiche.querySelectorAll('[data-section="bourse"] .piece')].map((p) => `${p.className}:${p.textContent}`))
+      .toEqual(([['or', f.bourse.gold], ['argent', f.bourse.silver], ['cuivre', f.bourse.brass]] as const).filter(([, n]) => n > 0).map(([s, n]) => `piece ${s}:${n}`).concat(f.bourse.gold + f.bourse.silver + f.bourse.brass ? [] : ['piece cuivre:0']));
+  }
+  const sections = attendu(f, ent);
+  const groupees = { sorts: f.sorts, prieres: f.prieres };
+  expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual(['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
+    .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length)));
+  for (const [cle, liste] of Object.entries(groupees)) {
+    expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes .terme`)].map((x) => x.textContent).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
+  }
   for (const [cle, { noms, valeurs }] of Object.entries(sections)) {
     const lignes = [...fiche.querySelectorAll(`[data-section="${cle}"] [data-primitive="ligneDeListe"]`)];
     const nomDe = (l: Element) => (l.querySelector('.n > span') ?? l.querySelector('.n'))!.textContent;

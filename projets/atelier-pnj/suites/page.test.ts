@@ -23,7 +23,22 @@ import {
 } from '../../../src/noyau';
 import { profilsDuBestiaire } from '../atelier';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { auNomDuNoyau, cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, GRAINE, montreLaFiche, page, POS, presser } from './page.testkit';
+import {
+  auNomDuNoyau,
+  cat,
+  choisir,
+  cles,
+  cocher,
+  ecrite,
+  ficheDuNoyau,
+  gardes,
+  garderEnTroupe,
+  GRAINE,
+  montreLaFiche,
+  page,
+  POS,
+  presser,
+} from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
@@ -96,10 +111,13 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     })!;
     const racine = page();
     choisir(racine, 'profil', lanceur.id);
-    const [sort, mutation, possession] = ['sort', 'mutation', 'possession'].map((sorte) => cles(racine, 'ajouterTenu', sorte)[0]);
-    choisir(racine, 'ajouterTenu', sort, { sorte: 'sort' });
+    presser(racine, 'onglet', 'magie');
+    const sort = racine.querySelector<HTMLElement>('.reserve button[data-a="ajouterSort"]')!.dataset.k!;
+    presser(racine, 'ajouterSort', sort);
+    const mutation = cles(racine, 'ajouterTenu', 'mutation')[0];
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
-    choisir(racine, 'ajouterTenu', possession, { sorte: 'possession' });
+    const possession = cles(racine, 'ajouterPossession')[0];
+    choisir(racine, 'ajouterPossession', possession);
     presser(racine, 'varier');
     const anonyme: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true, graineDuTirage: GRAINE }, mutations: [mutation], inventaire: { [possession]: true } };
     montreLaFiche(racine, anonyme);
@@ -130,8 +148,7 @@ describe('Mes PNJ', () => {
     choisir(racine, 'profil', profils[0].id);
     if (cas === 'statbloc') presser(racine, 'mode', 'statbloc');
     else choisir(racine, 'nom', 'Nom de test');
-    racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value = '4';
-    presser(racine, 'troupe');
+    garderEnTroupe(racine, 4);
     expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(4);
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe('Troupe de 4 gardée.');
   });
@@ -145,11 +162,14 @@ describe('Mes PNJ', () => {
     const garde = gardes();
     racine = page(localStorage.getItem(CLE_DU_STOCKAGE)!);
     expect(gardes()).toEqual(garde);
+    presser(racine, 'voirMesPnj');
     expect(racine.querySelector('.mes-pnj [data-rencontre="Rencontre de test"] .garde')).not.toBeNull();
     presser(racine, 'ouvrir');
     montreLaFiche(racine, garde[0].entite);
     expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('Note de test');
     presser(racine, 'supprimer');
+    expect(gardes()).toEqual(garde);
+    presser(racine, 'confirmerSuppression');
     expect(gardes()).toEqual([]);
   });
 
@@ -157,6 +177,7 @@ describe('Mes PNJ', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
     const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 2, pnj: [{ entite: bonne }, { entite: fautive }] }));
+    presser(racine, 'voirMesPnj');
     expect(racine.querySelectorAll('.mes-pnj .garde')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${cheminLisible(faute.lieu)} : ${faute.message}`);
@@ -166,8 +187,7 @@ describe('Mes PNJ', () => {
     const racine = page();
     choisir(racine, 'profil', profils[0].id);
     choisir(racine, 'rencontre', 'Embuscade de test');
-    racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value = '4';
-    presser(racine, 'troupe');
+    garderEnTroupe(racine, 4);
     const troupe = gardes();
     expect(new Set(troupe.map((p) => p.entite.id)).size).toBe(4);
     for (const p of troupe) {
@@ -177,17 +197,18 @@ describe('Mes PNJ', () => {
     expect(racine.querySelectorAll('.mes-pnj [data-rencontre="Embuscade de test"] .garde')).toHaveLength(4);
   });
 
-  it('exporte le document, que l’import rend à l’identique ; refuse un document v1', async () => {
+  it('exporte la sélection, que l’import rend à l’identique ; refuse un document v1', async () => {
     let exporte = '';
     window.claude = { use: async () => ({ save: async ({ data }) => { exporte = data; } }) };
     let racine = page();
     choisir(racine, 'profil', profils[2].id);
     choisir(racine, 'rencontre', 'Rencontre de test');
-    presser(racine, 'troupe');
+    garderEnTroupe(racine, 5);
     const avant = gardes();
-    presser(racine, 'exporter');
+    presser(racine, 'exporterLaSelection');
     await expect.poll(() => exporte).not.toBe('');
     racine = page();
+    presser(racine, 'voirMesPnj');
     const importer = async (texte: string) => {
       const input = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
       Object.defineProperty(input, 'files', { value: [new File([texte], 'pnj.json')], configurable: true });

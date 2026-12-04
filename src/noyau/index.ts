@@ -178,6 +178,7 @@ export {
   unitesDuTrapping,
   wornArmourPoints,
   type DotationResolue,
+  type ObjetDAuteur,
   type GabaritDObjet,
 } from '../engine/items';
 export {
@@ -189,6 +190,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   availableChars,

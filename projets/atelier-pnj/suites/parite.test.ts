@@ -15,9 +15,10 @@ import {
   libelleDe,
   personnageDuProfil,
   profilsDuBestiaire,
-  sortsAChoisir,
+  sortsDuPersonnage,
   specialisationsDe,
   talentsDEspece,
+  type SceneEntity,
 } from '../atelier';
 import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser } from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
@@ -62,6 +63,7 @@ describe('Identité', () => {
     presser(racine, 'garder');
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
+    presser(racine, 'voirMesPnj');
     expect(racine.querySelector('.mes-pnj .garde')!.textContent).toContain(nom);
     const issue = jouerLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1);
     expect(issue.combattants.map((c) => c.label)).toEqual([nom, nom]);
@@ -249,10 +251,11 @@ describe('Spécialisations et sorts d’un Talent de magie', () => {
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'talents');
     const base = personnageDuProfil(profilDEspece);
-    const talent = cles(racine, 'ajouterTalent').find((k) => !specialisationsDe('talents', k) && sortsAChoisir(auRangDuTalent(base, { id: k }, 1)).length > sortsAChoisir(base).length)!;
+    const reserves = (ent: SceneEntity) => sortsDuPersonnage(ent).listes.filter((l) => l.reserve.length).length;
+    const talent = cles(racine, 'ajouterTalent').find((k) => !specialisationsDe('talents', k) && reserves(auRangDuTalent(base, { id: k }, 1)) > reserves(base))!;
     choisir(racine, 'ajouterTalent', talent);
     presser(racine, 'onglet', 'magie');
-    expect(cles(racine, 'ajouterTenu', 'sort').length).toBeGreaterThan(sortsAChoisir(base).length);
+    expect(racine.querySelectorAll('details.reserve').length).toBeGreaterThan(reserves(base));
   });
 });
 

@@ -4,26 +4,38 @@
  *  écartée avec sa faute. MyEdO/game#5705 */
 import { z } from 'zod';
 import { stockageWeb } from '../../src/hote/stockageWeb';
-import { cheminLisible, fautesDuPersonnage, lireLeBrouillon, type ChoixDuBrouillon, type SceneEntity } from './atelier';
+import { cheminLisible, fautesDuPersonnage, lireLeBrouillon, type CampsDeLaRencontre, type ChoixDuBrouillon, type SceneEntity } from './atelier';
+import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from './fiche';
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';
 /** La clé du document au stockage du navigateur ; `pnj-saved` est celle de la version 1. */
 export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v2';
+/** La clé du PNJ en cours au stockage du navigateur, repris au rechargement. MyEdO/game#5817 */
+export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v2-en-cours';
+/** Les champs que « PNJ au hasard » ne tire pas, figés par leur cadenas. MyEdO/game#5817 */
+export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre'] as const;
+export type Cadenas = (typeof CADENAS)[number];
 
 /** Un PNJ gardé : son entité, ses notes, la rencontre qui le range ; ce que l'encadré imprime au-dessus de sa fiche, son
  *  sous-titre s'il l'écrit, sa description d'accroche et, si l'auteur les y met, son apparence et ses notes
- *  (MyEdO/game#5815) ; créé façon PJ, les choix du brouillon que sa fiche suit. */
+ *  (MyEdO/game#5815), sa bourse s'il l'y met (MyEdO/game#5816, MyEdO/game#5817), les descriptions qu'il y imprime et les
+ *  champs qu'il fige au hasard, le camp de la rencontre où Mes PNJ le rangent et combien de fois (MyEdO/game#5817) ; créé
+ *  façon PJ, les choix du brouillon que sa fiche suit. */
 export interface PnjGarde {
   entite: SceneEntity; notes?: string; rencontre?: string; sousTitre?: string;
-  apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; brouillon?: ChoixDuBrouillon;
+  apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; bourseDansLEncadre?: true; descriptions?: Descriptions; cadenas?: Cadenas[]; brouillon?: ChoixDuBrouillon;
+  dansLeCamp?: { camp: keyof CampsDeLaRencontre; fois: number };
 }
 
 /** L'enveloppe d'un PNJ, l'entité jugée à part. */
 const enveloppeSchema = z.strictObject({
   entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional(), sousTitre: z.string().optional(),
   apparence: z.string().optional(), description: z.string().optional(), apparenceDansLEncadre: z.literal(true).optional(), notesDansLEncadre: z.literal(true).optional(),
-  brouillon: z.unknown().optional(),
+  bourseDansLEncadre: z.literal(true).optional(), brouillon: z.unknown().optional(),
+  descriptions: z.strictObject({ sortes: z.array(z.enum(SORTES_DE_DESCRIPTIONS.map(([k]) => k))), longueur: z.enum(LONGUEURS.map(([k]) => k)) }).optional(),
+  cadenas: z.array(z.enum(CADENAS)).optional(),
+  dansLeCamp: z.strictObject({ camp: z.enum(['allies', 'ennemis']), fois: z.number().int().positive() }).optional(),
 });
 /** Le document : sa marque, sa version, ses PNJ. */
 const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) });
@@ -68,12 +80,12 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
 /** Le document des PNJ `pnj`, en texte. */
 export const ecrireLeDocument = (pnj: readonly PnjGarde[]): string => JSON.stringify({ format: FORMAT, version: 2, pnj }, null, 1);
 
-/** Les PNJ gardés au stockage du navigateur (`stockageWeb`), et le refus de chaque écarté ; aucun sans stockage ni
- *  document. */
-export function chargerMesPnj(): Lecture {
+/** Les PNJ du document gardé sous la clé `cle` au stockage du navigateur (`stockageWeb`), et le refus de chaque écarté ;
+ *  aucun sans stockage ni document. */
+function charger(cle: string): Lecture {
   let texte: string | null;
   try {
-    texte = stockageWeb('localStorage')?.getItem(CLE_DU_STOCKAGE) ?? null;
+    texte = stockageWeb('localStorage')?.getItem(cle) ?? null;
   } catch {
     texte = null;
   }
@@ -82,14 +94,23 @@ export function chargerMesPnj(): Lecture {
   return 'erreur' in lu ? { pnj: [], refus: [lu.erreur] } : lu;
 }
 
-/** Garde les PNJ `pnj` au stockage du navigateur ; faux si le stockage est absent ou refuse. */
-export function garderMesPnj(pnj: readonly PnjGarde[]): boolean {
+/** Garde les PNJ `pnj` sous la clé `cle` au stockage du navigateur ; faux si le stockage est absent ou refuse. */
+function garder(cle: string, pnj: readonly PnjGarde[]): boolean {
   try {
     const s = stockageWeb('localStorage');
     if (!s) return false;
-    s.setItem(CLE_DU_STOCKAGE, ecrireLeDocument(pnj));
+    s.setItem(cle, ecrireLeDocument(pnj));
     return true;
   } catch {
     return false;
   }
 }
+
+/** Les PNJ gardés au stockage du navigateur, et le refus de chaque écarté. */
+export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE);
+/** Garde les PNJ `pnj` au stockage du navigateur ; faux si le stockage est absent ou refuse. */
+export const garderMesPnj = (pnj: readonly PnjGarde[]): boolean => garder(CLE_DU_STOCKAGE, pnj);
+/** Le PNJ en cours gardé au stockage du navigateur, `undefined` s'il n'y en a pas. MyEdO/game#5817 */
+export const chargerLePnjEnCours = (): PnjGarde | undefined => charger(CLE_DU_PNJ_EN_COURS).pnj[0];
+/** Garde le PNJ en cours `p` au stockage du navigateur. MyEdO/game#5817 */
+export const garderLePnjEnCours = (p: PnjGarde): boolean => garder(CLE_DU_PNJ_EN_COURS, [p]);

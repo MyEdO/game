@@ -1,12 +1,16 @@
-/** La page de l'Atelier des PNJ : en tête, son titre, « Nouveau PNJ » et « Mes PNJ » ; dessous, la saisie sous ses onglets
- *  et, à droite, l'encadré collant, « Garder » et le menu des autres gestes (MyEdO/game#5814). Chaque geste écrit l'entité personnage du PNJ par la façade (`atelier.ts`), et la
+/** La page de l'Atelier des PNJ : en tête, son titre, « Nouveau PNJ », « PNJ au hasard » et « Mes PNJ » en dialogue ;
+ *  dessous, la saisie sous ses onglets et, à droite, l'encadré collant, « Garder » et le menu des autres gestes
+ *  (MyEdO/game#5814), ses descriptions, ses infobulles et ses fiches, le PNJ en cours repris au rechargement
+ *  (MyEdO/game#5817). Chaque geste écrit l'entité personnage du PNJ par la façade (`atelier.ts`), et la
  *  fiche montrée est toujours celle que rend le noyau pour elle (`ficheDuPersonnage`), ou ses fautes. Modes de création
  *  (profil du bestiaire, PNJ de carrière, façon PJ, statbloc), aides de création, options, Mes PNJ, troupe, export, import,
  *  conversion d'un export v1, impression et copies ; la rencontre de deux camps de Mes PNJ, jouée par la façade
  *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
-import { cadre, esc, onglets, plaque } from '../../hotes/kit/kit';
+import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
+import { dialogue } from '../../hotes/kit/dialogues';
+import { installerLesSurvols } from '../../hotes/kit/survols';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
@@ -16,10 +20,35 @@ import { parseRefKey, refKey } from '../../src/noyau';
 import type { Aide } from './aides';
 import {
   aidesDeCreation,
+  bonusDEndurance,
+  classeDeLaCarriere,
+  profilDeLEspece,
+  tirageDuHasard,
+  type Figes,
   aLAugmentationDeCaracteristique,
   aLAugmentationDeCompetence,
+  aFaireEnMagie,
+  aLaBourse,
+  aLaQuantite,
   aLIdentifiant,
-  aLInventaire,
+  auCatalogue,
+  auDieu,
+  auDomaine,
+  avecLaPossession,
+  avecLesSorts,
+  bourseDuPersonnage,
+  bourseTiree,
+  dieuDuPersonnage,
+  dieux,
+  domaineDuPersonnage,
+  entreesDuCodex,
+  domainesDesArcanes,
+  possessionsDuPersonnage,
+  refusDeTirerLaBourse,
+  sansLaPossession,
+  sansLeSort,
+  sortsDuPersonnage,
+  sortsEcrits,
   ajouterAuStatbloc,
   appliquerLesAides,
   apparenceTiree,
@@ -40,7 +69,6 @@ import {
   resteARepartir,
   sourcesDesModificateurs,
   sousTitreDOffice,
-  auxSorts,
   auxTalentsDeCarriere,
   auTraitDAuteur,
   avecLeTrait,
@@ -72,13 +100,11 @@ import {
   parcoursDuPersonnage,
   personnageDuProfil,
   possessionsDuCatalogue,
-  prixDeLaPossession,
   profilsDuBestiaire,
   refLabel,
   refusDesAides,
   sansLaCompetence,
   sansLOption,
-  sortsAChoisir,
   talentsDeCarriereDe,
   talentsDeCarriereNonPris,
   talentsDuCatalogue,
@@ -96,6 +122,9 @@ import {
   type CleDuProfil,
   type IssueDuCombat,
   type Faute,
+  type FicheDuPorteur,
+  type Money,
+  type PossessionDuPersonnage,
   type Choix,
   type BrouillonSuivi,
   type Parcours,
@@ -103,13 +132,50 @@ import {
   type Statbloc,
 } from './atelier';
 import { convertirLExportV1 } from './conversion-v1';
-import { ficheEnHtml, ficheEnTexte, pieces, type Habillage } from './fiche';
-import { arbre, arbreDesProfils, AUCUN_PROFIL, ficheDeLAide, ficheDuCodex, parGroupe, parSousTitre, type CleDuCodex } from './listes';
-import { chargerMesPnj, ecrireLeDocument, garderMesPnj, lireLeDocument, type PnjGarde } from './mesPnj';
+import {
+  DESCRIPTIONS_D_OFFICE,
+  ficheEnHtml,
+  ficheEnTexte,
+  LONGUEURS,
+  piece,
+  prose,
+  SORTES_DE_DESCRIPTIONS,
+  SORTES_DE_PIECES,
+  type Complements,
+  type Descriptions,
+  type Habillage,
+  type Longueur,
+  type SorteDeDescription,
+} from './fiche';
+import {
+  arbre,
+  arbreDesProfils,
+  AUCUN_PROFIL,
+  faitsDuCodex,
+  ficheDeLAide,
+  ficheDuCodex,
+  parGroupe,
+  parSousTitre,
+  piecesDArmure,
+  termeDuCodex,
+  type CleDuCodex,
+} from './listes';
+import {
+  CADENAS,
+  chargerLePnjEnCours,
+  chargerMesPnj,
+  ecrireLeDocument,
+  garderLePnjEnCours,
+  garderMesPnj,
+  lireLeDocument,
+  type Cadenas,
+  type PnjGarde,
+} from './mesPnj';
 
 /** Les modes de création d'un PNJ. */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
 const MODES: [Mode, string][] = [['profil', 'Profil du bestiaire'], ['carriere', 'PNJ de carrière'], ['heros', 'Façon PJ'], ['statbloc', 'Statbloc']];
+
 
 /** Les onglets de la saisie ; l'encadré n'en est un que sous 900 px. MyEdO/game#5814 */
 type Onglet = 'profil' | 'caracteristiques' | 'talents' | 'equipement' | 'magie' | 'encadre';
@@ -120,6 +186,26 @@ const GESTES_DE_TEXTE = new Set(['nom', 'notes', 'rencontre', 'sousTitre', 'car'
 
 /** La longueur de l'accroche d'un profil sous son menu, en caractères ; la complète en infobulle. MyEdO/game#5815 */
 const LONGUEUR_DE_L_ACCROCHE = 160;
+
+/** Les colonnes du tableau des possessions de chaque Catégorie du Compendium, chacune un fait de leur fiche (`Groupe` :
+ *  la seconde part de leur sous-titre) ; une autre Catégorie et les objets hors catalogue montrent l'Encombrement.
+ *  MyEdO/game#5816 */
+const COLONNES_DES_POSSESSIONS: Record<string, readonly string[]> = {
+  'Armes de mêlée': ['Groupe', 'Dégâts', 'Allonge'], 'Armes à distance': ['Groupe', 'Dégâts', 'Portée'], Munitions: ['Groupe'],
+  Armures: ['Emplacement', 'PA'], Équipement: ['Groupe', 'Enc'],
+};
+/** Le titre du tableau des objets hors catalogue. */
+const AUTRES_OBJETS = 'Autres objets';
+/** Les colonnes du tableau des sorts tenus, chacune un fait de leur fiche. MyEdO/game#5816 */
+const COLONNES_DES_SORTS = ['NI', 'Portée', 'Cible', 'Durée'] as const;
+/** Le libellé de chaque pièce de la bourse, sous son champ. MyEdO/game#5816 */
+const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], [abrege: string, nom: string]> = { or: ['CO', 'Couronnes d’or'], argent: ['pa', 'Pistoles d’argent'], cuivre: ['s', 'Sous de cuivre'] };
+/** La clé d'une possession dans ses attributs : son objet du catalogue, sinon son texte. */
+const cleDePossession = (p: Pick<PossessionDuPersonnage, 'id' | 'texte'>): string => (p.id ? `id:${p.id}` : `texte:${p.texte}`);
+/** La possession que désigne la clé `cle` (`cleDePossession`). */
+const possessionDeCle = (cle: string): Pick<PossessionDuPersonnage, 'id' | 'texte'> => (cle.startsWith('id:') ? { id: cle.slice(3) } : { texte: cle.slice(6) });
+/** La clé de « Aucun » dans les listes du Domaine et du Dieu. */
+const AUCUN = '(aucun)';
 
 /** Les sortes d'entrées d'un statbloc que la page édite, leur titre, et les champs de chacune. */
 type SorteDuStatbloc = 'skills' | 'talents' | 'traits';
@@ -153,8 +239,27 @@ interface Etat {
   description: string;
   apparenceDansLEncadre: boolean;
   notesDansLEncadre: boolean;
+  /** La bourse dans l'encadré (MyEdO/game#5816, MyEdO/game#5817). */
+  bourseDansLEncadre: boolean;
+  /** Les réserves de sorts dépliées, par leur liste (MyEdO/game#5816). */
+  reserves: Set<string>;
+  /** Les descriptions que l'encadré imprime, et les champs que « PNJ au hasard » ne tire pas (MyEdO/game#5817). */
+  descriptions: Descriptions;
+  optionsOuvertes: boolean;
+  cadenas: Set<Cadenas>;
   mes: PnjGarde[];
   recherche: string;
+  /** L'ordre de Mes PNJ, la rencontre où ranger la sélection, le PNJ dont la suppression attend sa confirmation
+   *  (MyEdO/game#5817). */
+  tri: Tri;
+  rangement: string;
+  aSupprimer?: number;
+  /** Ce que « Garder en troupe » garde (MyEdO/game#5817). */
+  troupe: { nombre: number; rencontre: string; nomsDifferents: boolean; varies: boolean };
+  /** Le dialogue ouvert (MyEdO/game#5817). */
+  dialogue?: Dialogue;
+  /** Ce que dit l'issue de la dernière rencontre jouée (MyEdO/game#5817). */
+  bilan: string;
   choisis: Set<number>;
   message: string;
   /** L'aide de création choisie (`<sorte>:<id>`), et le Niveau d'un modèle de carrière. */
@@ -166,13 +271,28 @@ interface Etat {
   aSpecialiser?: { sorte: 'skills' | 'talents'; id: string };
   /** Le brouillon de création du PNJ créé façon PJ, tant que sa fiche le suit (MyEdO/game#5815). */
   brouillon?: BrouillonSuivi;
-  /** Les deux camps de la rencontre, composés de Mes PNJ, un même PNJ pouvant y entrer plusieurs fois ; non gardés au
-   *  document. */
-  camps: { allies: SceneEntity[]; ennemis: SceneEntity[] };
 }
+
+/** Les ordres de Mes PNJ, et leur titre. MyEdO/game#5817 */
+type Tri = 'ajout' | 'nom' | 'carriere';
+const TRIS: [Tri, string][] = [['ajout', 'Ordre d’ajout'], ['nom', 'Nom'], ['carriere', 'Carrière']];
+/** Les dialogues de la page : Mes PNJ, la troupe, la fiche d'un terme, l'invite à imprimer. MyEdO/game#5817 */
+type Dialogue = { sorte: 'mesPnj' } | { sorte: 'troupe' } | { sorte: 'fiche'; categorie: CleDuCodex; id: string } | { sorte: 'imprimer'; texte: string };
+/** Le titre de chaque cadenas, sur le champ qu'il fige. MyEdO/game#5817 */
+const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre' };
+/** La hauteur d'un encadré, en pixels à l'écran, au-delà de laquelle il s'imprime en paysage sur deux colonnes. */
+const HAUTEUR_D_UN_ENCADRE_HAUT = 1000;
 
 /** Les camps d'une rencontre et leur titre. */
 const CAMPS: [keyof CampsDeLaRencontre, string][] = [['allies', 'Alliés'], ['ennemis', 'Ennemis']];
+
+/** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1 : le nom d'un homonyme de Mes PNJ.
+ *  MyEdO/game#5817 */
+function numerote(base: string, noms: ReadonlySet<string>): string {
+  let n = 1;
+  while (noms.has(`${base} ${n}`)) n += 1;
+  return `${base} ${n}`;
+}
 
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
  *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
@@ -205,6 +325,8 @@ const choix = (libelle: string, attrs: string, branche: Branche, la: string | un
   listeAChoisir(branche, la ?? '', attrs, { libelle, coche: COCHE, ...(attente ? { attente } : {}) });
 /** Une case à cocher libellée. */
 const coche = (libelle: string, attrs: string, oui: boolean): string => caseACocher(esc(libelle), attrs, { cochee: oui, coche: COCHE });
+/** Le dessin du cadenas. */
+const VERROU = ICON_DEFS['interface/verrou'].svg;
 /** Un bloc de la saisie sous son intertitre. */
 const bloc = (titreDuBloc: string, corps: readonly string[]): string => `<section class="bloc">${rubrique({ texte: esc(titreDuBloc) })}${corps.join('')}</section>`;
 
@@ -239,16 +361,19 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 
 /** La page de l'atelier sous `racine` ; `tirerUneGraine` tire la graine de chaque rencontre lancée. */
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
-  racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression"></div>';
+  racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression"></div><div class="dialogues atelier"></div>';
   installerLesListesAChoisir({ fiche: ficheDeLaListe });
+  installerLesSurvols((texte) => { const d = document.createElement('div'); d.innerHTML = prose(texte); return [...d.childNodes]; });
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
+  const dialogues = racine.querySelector<HTMLElement>('.dialogues')!;
   const premier = profilsDuBestiaire()[0].id;
   const lu = chargerMesPnj();
   const e: Etat = {
     ent: personnageDuProfil(premier, 'pnj-0'), onglet: 'profil', mode: 'profil', profil: premier, ignorer: false, tirage: 0,
-    notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, mes: lu.pnj, recherche: '', choisis: new Set(), message: lu.refus.join('\n'),
-    aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, camps: { allies: [], ennemis: [] },
+    notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, reserves: new Set(),
+    descriptions: DESCRIPTIONS_D_OFFICE, optionsOuvertes: false, cadenas: new Set(), mes: lu.pnj, recherche: '', tri: 'ajout', rangement: '', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilan: '',
+    choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
   /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche. */
@@ -282,6 +407,15 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     e.description = p.description ?? '';
     e.apparenceDansLEncadre = !!p.apparenceDansLEncadre;
     e.notesDansLEncadre = !!p.notesDansLEncadre;
+    e.bourseDansLEncadre = !!p.bourseDansLEncadre;
+    e.descriptions = p.descriptions ?? DESCRIPTIONS_D_OFFICE;
+    e.cadenas = new Set(p.cadenas);
+  }
+
+  const enCours = chargerLePnjEnCours();
+  if (enCours) {
+    ouvrir(enCours);
+    if (!e.mes.some((m) => m.entite.id === enCours.entite.id)) e.ouvert = undefined;
   }
 
   /** Les ids des PNJ gardés. */
@@ -300,12 +434,12 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     if (e.mode === 'heros') auParcours(parcoursDe(e.ent));
   }
 
-  /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id. */
+  /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id, dont il garde le camp s'il n'en dit aucun. */
   function garder(pnj: readonly PnjGarde[]): void {
     for (const p of pnj) {
       const i = e.mes.findIndex((m) => m.entite.id === p.entite.id);
-      if (i >= 0) e.mes[i] = p;
-      else e.mes.push(p);
+      if (i < 0) e.mes.push(p);
+      else e.mes[i] = p.dansLeCamp || !e.mes[i].dansLeCamp ? p : { ...p, dansLeCamp: e.mes[i].dansLeCamp };
     }
     e.choisis.clear();
     if (!garderMesPnj(e.mes)) e.message = 'Le stockage du navigateur est indisponible : exportez vos PNJ pour les garder.';
@@ -316,6 +450,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     entite: e.ent, ...(e.notes ? { notes: e.notes } : {}), ...(e.rencontre ? { rencontre: e.rencontre } : {}),
     ...(e.sousTitre ? { sousTitre: e.sousTitre } : {}), ...(e.apparence ? { apparence: e.apparence } : {}), ...(e.description ? { description: e.description } : {}),
     ...(e.apparenceDansLEncadre ? { apparenceDansLEncadre: true } : {}), ...(e.notesDansLEncadre ? { notesDansLEncadre: true } : {}),
+    ...(e.bourseDansLEncadre ? { bourseDansLEncadre: true } : {}),
+    ...(e.descriptions === DESCRIPTIONS_D_OFFICE ? {} : { descriptions: e.descriptions }), ...(e.cadenas.size ? { cadenas: CADENAS.filter((k) => e.cadenas.has(k)) } : {}),
     ...(brouillonSuivi() ? { brouillon: choixDuBrouillon(brouillonSuivi()!) } : {}),
   });
   /** Ce que l'encadré de `p` imprime autour de sa fiche. */
@@ -323,14 +459,36 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     sousTitre: p.sousTitre || sousTitreDOffice(p.entite),
     ...(p.description ? { description: p.description } : {}),
     ...(p.apparenceDansLEncadre && p.apparence ? { apparence: p.apparence } : {}), ...(p.notesDansLEncadre && p.notes ? { notes: p.notes } : {}),
+    ...(p.bourseDansLEncadre ? { bourse: true } : {}), ...(p.descriptions ? { descriptions: p.descriptions } : {}),
   });
-  /** Les PNJ choisis dans Mes PNJ, sinon le courant. */
-  const selection = (): PnjGarde[] => (e.choisis.size ? [...e.choisis].map((i) => e.mes[i]) : [courant()]);
+  /** Ce que l'encadré de `p`, de fiche `f`, lit hors de la fiche du noyau. MyEdO/game#5817 */
+  const complementsDe = (p: PnjGarde, f: FicheDuPorteur): Complements => {
+    const b = bonusDEndurance(p.entite);
+    return {
+      lire: termeDuCodex, ...(b === undefined ? {} : { bonusDEndurance: b }), armures: piecesDArmure(f.possessions),
+      listesDeSorts: sortsDuPersonnage(p.entite).listes.map((l) => ({ libelle: l.libelle, ids: l.connus })),
+    };
+  };
+  /** Les PNJ choisis dans Mes PNJ, dans leur ordre. */
+  const selection = (): PnjGarde[] => [...e.choisis].sort((a, b) => a - b).map((i) => e.mes[i]);
   /** Les fiches de `pnj` que le noyau rend. */
   const fichesDe = (pnj: readonly PnjGarde[]) => pnj.flatMap((p) => {
     const r = ficheDuPersonnage(p.entite);
-    return 'fiche' in r ? [{ fiche: r.fiche, habillage: habillageDe(p) }] : [];
+    return 'fiche' in r ? [{ fiche: r.fiche, habillage: habillageDe(p), complements: complementsDe(p, r.fiche) }] : [];
   });
+  /** L'encadré de `p` : la fiche que rend le noyau, ou ses fautes. */
+  const encadreDe = (p: PnjGarde): string => {
+    const r = ficheDuPersonnage(p.entite);
+    return 'fiche' in r ? ficheEnHtml(r.fiche, habillageDe(p), complementsDe(p, r.fiche)) : fautes(r.fautes);
+  };
+
+  /** Le cadenas du champ `k` : figé, « PNJ au hasard » ne le tire pas (MyEdO/game#5817). */
+  const cadenas = (k: Cadenas): string => {
+    const fige = e.cadenas.has(k);
+    return `<button type="button" class="cadenas${fige ? ' fige' : ''}" data-a="cadenas" data-k="${k}" aria-pressed="${fige}" aria-label="Figer ${esc(TITRES_DES_CADENAS[k])} au hasard" data-bulle="${fige ? 'Figé' : 'Libre'} au hasard : ${esc(TITRES_DES_CADENAS[k])}">${picto(VERROU, 16)}</button>`;
+  };
+  /** Le champ `html` et le cadenas `k` à sa droite. */
+  const avecCadenas = (html: string, k: Cadenas): string => `<div class="avec-cadenas">${html}${cadenas(k)}</div>`;
 
   /** Ce que montre l'onglet `onglet` de la saisie, bloc par bloc. */
   function saisie(onglet: Onglet): string {
@@ -340,7 +498,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'profil': {
         const corps: string[] = [segments(MODES.map(([k, n]) => [k, esc(n)] as const), e.mode, 'data-a="mode"')];
         if (e.mode !== 'heros') {
-          corps.push(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', arbreDesProfils(), ent.creature?.id ?? (ent.statblock ? AUCUN_PROFIL : e.profil)));
+          corps.push(avecCadenas(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', arbreDesProfils(), ent.creature?.id ?? (ent.statblock ? AUCUN_PROFIL : e.profil)), 'profil'));
           const accroche = ent.creature && accrocheDuProfil(ent.creature.id);
           if (accroche) corps.push(`<p class="accroche" title="${esc(accroche)}">${esc(coupeAuMot(accroche, LONGUEUR_DE_L_ACCROCHE))}</p>`);
         }
@@ -349,13 +507,15 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           const especes = especesDuProfil(ent);
           corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="races"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
         }
-        if (e.mode === 'heros') corps.push(choix('Espèce', 'data-a="espece" data-codex="races"', arbre(especesDeCreation()), espece));
+        if (e.mode === 'heros') corps.push(avecCadenas(choix('Espèce', 'data-a="espece" data-codex="races"', arbre(especesDeCreation()), espece), 'profil'));
         if (e.mode !== 'profil') {
           const deLaRace = new Set(carrieresOuvertes(espece, false).map((o) => o.id));
           const ouvertes = carrieresOuvertes(espece, e.ignorer).map((o) => (deLaRace.has(o.id) ? o : { ...o, label: `${o.label} (hors race)` }));
-          const lignes = Object.entries(parcoursDe(ent)).map(([id, niveau], rang) => `<div class="carriere" data-rang="${rang}">${
+          const etapes = Object.entries(parcoursDe(ent));
+          const lignes = etapes.map(([id, niveau], rang) => `<div class="carriere" data-rang="${rang}">${
             choix(rang ? 'Carrière suivante' : 'Carrière', 'data-a="carriere" data-codex="careers"', arbre(ouvertes.some((o) => o.id === id) ? ouvertes : [{ id, label: libelleDe('careers', id) }, ...ouvertes], parGroupe('careers')), id)
-          }${choix('Niveau', `data-a="niveau" data-carriere-du-niveau="${esc(id)}"`, arbre(niveauxDeLaCarriere(id).map((n) => ({ id: String(n.niveau), label: `${n.niveau} · ${n.label}` }))), String(niveau))}${rang ? plaque('Retirer', 'data-a="retirerCarriere"', { taille: 'petite' }) : ''}</div>`);
+          }${choix('Niveau', `data-a="niveau" data-carriere-du-niveau="${esc(id)}"`, arbre(niveauxDeLaCarriere(id).map((n) => ({ id: String(n.niveau), label: `${n.niveau} · ${n.label}` }))), String(niveau))}${
+            rang === etapes.length - 1 ? `<span class="cadenas-de-carriere">${cadenas('carriere')}${cadenas('classe')}${cadenas('niveau')}</span>` : ''}${rang ? plaque('Retirer', 'data-a="retirerCarriere"', { taille: 'petite' }) : ''}</div>`);
           corps.push(coche('Ignorer les restrictions de race', 'data-a="ignorer"', e.ignorer), ...lignes, plaque('Ajouter une carrière suivante', 'data-a="ajouterCarriere"', { taille: 'petite', fermee: !ouvertes.length }));
           if (e.mode === 'carriere') corps.push(`<div class="talents-de-carriere"><span class="rubrique">Talents de carrière</span>${segments([['un', '1 par niveau'], ['tous', 'Tous']], talentsDeCarriereDe(ent), 'data-a="talentsDeCarriere"')}</div>`);
           if (e.mode === 'heros') corps.push(plaque('Tirer une autre fiche', 'data-a="retirer"', { taille: 'petite' }));
@@ -365,8 +525,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           recapitulatif(),
           aides(),
           bloc('Identité', [
-            `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}</div>`,
-            `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}</div>`,
+            `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenas('nom')}</div>`,
+            `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}${cadenas('genre')}</div>`,
             peuple(),
             champ('Sous-titre', 'data-a="sousTitre"', { valeur: e.sousTitre, attente: sousTitreDOffice(ent) }),
             `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: e.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
@@ -390,13 +550,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         sb ? sorteDuStatbloc(sb, SORTES_DU_STATBLOC[2]) : traits(),
         liste('Mutations', 'mutation', 'mutations', ent.mutations ?? [], mutationsDuCatalogue(), parGroupe('mutations'), (id) => esc(libelleDe('mutations', id))),
       ].join('');
-      case 'equipement': return liste('Possessions', 'possession', 'trappings', Object.keys(ent.inventaire ?? {}), possessionsDuCatalogue(), parSousTitre('trappings'),
-        (id) => `${esc(libelleDe('trappings', id))} ${prixDeLaPossession(id) ? pieces(prixDeLaPossession(id)!) : ''}`);
-      case 'magie': {
-        const sorts = sortsAChoisir(ent);
-        return sorts.length ? liste('Sorts', 'sort', 'spells', ent.combat?.spells ?? [], sorts, parSousTitre('spells'), (id) => esc(libelleDe('spells', id)))
-          : glose({ texte: 'Aucune liste de sorts n’est ouverte à ce PNJ, ou son profil imprime les siens.' });
-      }
+      case 'equipement': return [possessions(), bourse()].join('');
+      case 'magie': return magie();
       case 'encadre': return '';
     }
   }
@@ -570,32 +725,160 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     }${plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' })}</div></section>`;
   }
 
-  /** La liste des `tenus` d'une sorte `sorte` (sorts, mutations, possessions), chacun retirable, et la liste qui en
-   *  ajoute un de `offerts`, rangés par `chemin`, leurs fiches celles de la catégorie `codex` ; `libelle` : le HTML d'un
-   *  tenu. */
+  /** Les possessions de la fiche du PNJ (`possessionsDuPersonnage`) en tableaux par Catégorie du Compendium, chacun sous
+   *  son en-tête et ses colonnes (`COLONNES_DES_POSSESSIONS`), les objets hors catalogue à part : chacune sa Qté saisie,
+   *  retirable si l'auteur l'écrit ; la liste en cascade qui en ajoute une, du catalogue ou libre. MyEdO/game#5816 */
+  function possessions(): string {
+    const tables = new Map<string, PossessionDuPersonnage[]>();
+    for (const p of possessionsDuPersonnage(e.ent)) {
+      const categorie = p.id ? parSousTitre('trappings')(p.id)[0] ?? AUTRES_OBJETS : AUTRES_OBJETS;
+      tables.set(categorie, [...(tables.get(categorie) ?? []), p]);
+    }
+    const ordre = [...Object.keys(COLONNES_DES_POSSESSIONS), AUTRES_OBJETS];
+    const rangees = [...tables].sort(([a], [b]) => (ordre.indexOf(a) + 1 || ordre.length) - (ordre.indexOf(b) + 1 || ordre.length)).map(([categorie, liste]) => {
+      const colonnes = COLONNES_DES_POSSESSIONS[categorie] ?? ['Enc'];
+      const cellule = (p: PossessionDuPersonnage, c: string) => (!p.id ? '' : c === 'Groupe' ? parSousTitre('trappings')(p.id)[1] ?? '' : faitsDuCodex('trappings', p.id)[c] ?? '');
+      return `<table class="possessions" data-categorie="${esc(categorie)}"><tr><th>${esc(categorie)}</th>${colonnes.map((c) => `<th>${esc(c === 'Enc' ? 'Enc.' : c)}</th>`).join('')}<th>Qté</th><th></th></tr>${
+        liste.map((p) => `<tr class="possession" data-k="${esc(cleDePossession(p))}"><td>${esc(p.libelle)}</td>${colonnes.map((c) => `<td>${esc(cellule(p, c))}</td>`).join('')}<td>${
+          champ('', `data-a="qte" data-k="${esc(cleDePossession(p))}" min="1" aria-label="Qté ${esc(p.libelle)}"`, { valeur: String(p.nombre), nature: 'nombre' })}</td><td>${
+          p.deLAuteur ? plaque('×', `data-a="retirerPossession" data-k="${esc(cleDePossession(p))}" aria-label="Retirer ${esc(p.libelle)}"`, { taille: 'petite' }) : ''}</td></tr>`).join('')}</table>`;
+    }).join('');
+    return `<section class="bloc possessions-du-pnj">${rubrique({ texte: 'Possessions' })}${rangees || '<p class="message">Aucune possession.</p>'}${
+      listeAChoisir(arbre(possessionsDuCatalogue(), parSousTitre('trappings')), '', 'data-a="ajouterPossession" data-codex="trappings"', { coche: COCHE, attente: 'Ajouter un objet, de la liste ou libre', libre: true })}</section>`;
+  }
+
+  /** La bourse du PNJ : la somme que l'auteur y écrit, en couronnes d'or, pistoles d'argent et sous de cuivre, chaque
+   *  champ suivi de sa pièce, celle de sa fiche en attente (`bourseDuPersonnage`) ; « Tirer », la somme que tire le noyau
+   *  (`bourseTiree`), fermé sans carrière ; et si l'encadré la montre. MyEdO/game#5816 */
+  function bourse(): string {
+    const { ecrite, fiche } = bourseDuPersonnage(e.ent);
+    const refus = refusDeTirerLaBourse(e.ent);
+    const champs = SORTES_DE_PIECES.map(([sorte, cle]) => {
+      const [abr, nomDeLaPiece] = PIECES_DE_LA_BOURSE[sorte];
+      return `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${cle}" min="0" aria-label="${esc(nomDeLaPiece)}"`, { valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]), nature: 'nombre' })}${piece(sorte, abr)}</span>`;
+    }).join('');
+    return `<section class="bloc bourse-du-pnj">${rubrique({ texte: 'Bourse' })}<div class="barre">${champs}${
+      // EDO 11 l.44
+      plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière.') })}${
+      coche('Dans l’encadré', 'data-a="bourseDansLEncadre"', e.bourseDansLEncadre)}</div></section>`;
+  }
+
+  /** La magie du PNJ : son Domaine des Arcanes et son Dieu (`auDomaine`, `auDieu`), ce qui reste à régler
+   *  (`aFaireEnMagie`), ses sorts tenus en tableaux par liste (NI, Portée, Cible, Durée), retirables si l'auteur les
+   *  écrit, la réserve dépliable de chaque liste que sa fiche ouvre, sort par sort ou « Tout ajouter », et la liste en
+   *  cascade de tout sort (`sortsDuPersonnage`, `sortsEcrits`). MyEdO/game#5816 */
+  function magie(): string {
+    const aucun = { id: AUCUN, label: 'Aucun' };
+    const reglages = `<div class="barre">${choix('Domaine des Arcanes', 'data-a="domaine"', arbre([aucun, ...domainesDesArcanes()]), domaineDuPersonnage(e.ent) || AUCUN)}${
+      choix('Dieu (Béni, Invocation)', 'data-a="dieu"', arbre([aucun, ...dieux()]), dieuDuPersonnage(e.ent) || AUCUN)}</div>`;
+    const aFaire = aFaireEnMagie(e.ent);
+    const ecrits = sortsEcrits(e.ent);
+    const { listes, autres } = sortsDuPersonnage(e.ent);
+    const tableau = (titreDuTableau: string, ids: readonly string[]) => (ids.length ? `<table class="sorts"><tr><th>${esc(titreDuTableau)}</th>${COLONNES_DES_SORTS.map((c) => `<th>${c}</th>`).join('')}<th></th></tr>${
+      ids.map((id) => `<tr class="sort" data-k="${esc(id)}"><td>${esc(libelleDe('spells', id))}</td>${COLONNES_DES_SORTS.map((c) => `<td>${esc(faitsDuCodex('spells', id)[c] ?? '')}</td>`).join('')}<td>${
+        ecrits?.includes(id) ? plaque('×', `data-a="retirerSort" data-k="${esc(id)}" aria-label="Retirer ${esc(libelleDe('spells', id))}"`, { taille: 'petite' }) : ''}</td></tr>`).join('')}</table>` : '');
+    const tenus = [...listes.map((l) => tableau(l.libelle, l.connus)), tableau('Autres sorts', autres)].join('');
+    const ajout = (id: string) => { const ni = faitsDuCodex('spells', id).NI; return plaque(esc(`+ ${libelleDe('spells', id)}${ni ? ` · NI ${ni}` : ''}`), `data-a="ajouterSort" data-k="${esc(id)}"`, { taille: 'petite' }); };
+    const reserves = ecrits ? listes.filter((l) => l.reserve.length).map((l) => `<details class="reserve" data-liste="${esc(l.cle)}"${e.reserves.has(l.cle) ? ' open' : ''}><summary>${esc(l.libelle)} <small>${l.reserve.length} à ajouter${l.quota === undefined ? '' : ` · ${l.quota} d’office`}</small></summary><div class="puces">${
+      l.reserve.map(ajout).join('')}${plaque('Tout ajouter', `data-a="toutAjouter" data-k="${esc(l.cle)}"`, { taille: 'petite' })}</div></details>`).join('') : '';
+    return `<section class="bloc magie-du-pnj">${rubrique({ texte: 'Magie et foi' })}${reglages}${aFaire.length ? `<p class="message a-faire">${esc(`À faire : ${aFaire.join(' ; ')}.`)}</p>` : ''}${
+      tenus || '<p class="message">Aucun sort connu.</p>'}${reserves}${ecrits
+      ? choix('', 'data-a="ajouterSort" data-codex="spells"', arbre(entreesDuCodex('spells'), parSousTitre('spells')), '', 'Ajouter un sort ou une prière')
+      : glose({ texte: 'Ce profil du bestiaire imprime ses sorts : passez-le en Statbloc pour les changer.' })}</section>`;
+  }
+
+  /** La liste des `tenus` d'une sorte `sorte` (les mutations), chacun retirable, et la liste qui en ajoute un de
+   *  `offerts`, rangés par `chemin`, leurs fiches celles de la catégorie `codex` ; `libelle` : le HTML d'un tenu. */
   function liste(titreDeLaListe: string, sorte: string, codex: CleDuCodex, tenus: readonly string[], offerts: readonly Choix[], chemin: (id: string) => readonly (string | undefined)[], libelle: (id: string) => string): string {
     return `<section class="bloc tenus" data-sorte="${sorte}">${rubrique({ texte: esc(titreDeLaListe) })}${tenus.map((id) => `<div class="tenu" data-id="${esc(id)}"><span>${libelle(id)}</span>${plaque('Retirer', `data-a="retirerTenu" data-sorte="${sorte}" data-id="${esc(id)}"`, { taille: 'petite' })}</div>`).join('')}${
       choix('', `data-a="ajouterTenu" data-sorte="${sorte}" data-codex="${codex}"`, arbre(offerts.filter((o) => !tenus.includes(o.id)), chemin), '', `Ajouter : ${titreDeLaListe.toLowerCase()}`)}</section>`;
   }
 
-  /** La liste de Mes PNJ, filtrée par la recherche, rangée par rencontre. */
+  /** Le sous-titre de `p` dans Mes PNJ : le sien, sinon celui d'office. */
+  const sousTitreDe = (p: PnjGarde): string => p.sousTitre || sousTitreDOffice(p.entite);
+  /** Les rencontres de Mes PNJ, chacune une fois. */
+  const rencontres = (): string[] => [...new Set(e.mes.flatMap((p) => (p.rencontre ? [p.rencontre] : [])))].sort((a, b) => a.localeCompare(b));
+  /** La liste de Mes PNJ, filtrée par la recherche (nom, sous-titre, rencontre, notes), rangée par rencontre et dans
+   *  l'ordre choisi ; chaque rencontre sa case de groupe, chaque PNJ sa case, son nom, son sous-titre, l'aperçu de ses
+   *  notes, Ouvrir, Supprimer et sa confirmation, ses camps. MyEdO/game#5817 */
   function mesPnj(): string {
-    const q = e.recherche.trim().toLowerCase();
+    const mots = e.recherche.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const groupes = new Map<string, [number, PnjGarde, string][]>();
     e.mes.forEach((p, i) => {
       const n = nomDe(p.entite);
-      if (q && ![n, p.rencontre ?? '', p.notes ?? ''].some((x) => x.toLowerCase().includes(q))) return;
+      const texte = [n, sousTitreDe(p), p.rencontre ?? '', p.notes ?? ''].join(' ').toLowerCase();
+      if (!mots.every((m) => texte.includes(m))) return;
       const g = p.rencontre ?? '';
       groupes.set(g, [...(groupes.get(g) ?? []), [i, p, n]]);
     });
-    return [...groupes].sort(([a], [b]) => a.localeCompare(b)).map(([g, ps]) => `<section class="rencontre" data-rencontre="${esc(g)}">${rubrique({ texte: esc(g || 'Sans rencontre') })}${ps.map(([i, , n]) => `<div class="garde" data-i="${i}">${
-      coche(n, `data-a="choisir" data-i="${i}"`, e.choisis.has(i))} ${plaque('Ouvrir', `data-a="ouvrir" data-i="${i}"`, { taille: 'petite' })} ${plaque('Supprimer', `data-a="supprimer" data-i="${i}"`, { taille: 'petite' })} ${
-      CAMPS.map(([camp, titre]) => plaque(`Aux ${titre.toLowerCase()}`, `data-a="auCamp" data-camp="${camp}" data-i="${i}"`, { taille: 'petite' })).join(' ')}</div>`).join('')}</section>`).join('') || '<p class="message">Aucun PNJ gardé.</p>';
+    const ordre = (x: [number, PnjGarde, string], y: [number, PnjGarde, string]) => (e.tri === 'nom' ? x[2].localeCompare(y[2]) : e.tri === 'carriere' ? sousTitreDe(x[1]).localeCompare(sousTitreDe(y[1])) : x[0] - y[0]);
+    return [...groupes].sort(([a], [b]) => (a ? b ? a.localeCompare(b) : -1 : 1)).map(([g, ps]) => {
+      const pris = ps.filter(([i]) => e.choisis.has(i)).length;
+      return `<section class="rencontre" data-rencontre="${esc(g)}">${coche(g || 'Sans rencontre', `data-a="choisirGroupe" data-rencontre="${esc(g)}"${pris && pris < ps.length ? ' data-partiel' : ''}`, pris === ps.length)}${[...ps].sort(ordre).map(([i, p, n]) => `<div class="garde" data-i="${i}"><div class="qui">${
+        coche(n, `data-a="choisir" data-i="${i}"`, e.choisis.has(i))}<small class="sous-titre-du-garde">${esc(sousTitreDe(p))}</small>${p.notes ? `<small class="notes-du-garde">${esc(coupeAuMot(p.notes, 80))}</small>` : ''}</div><div class="gestes">${
+        plaque('Ouvrir', `data-a="ouvrir" data-i="${i}"`, { taille: 'petite' })}${e.aSupprimer === i
+        ? `${plaque('Confirmer ?', `data-a="confirmerSuppression" data-i="${i}"`, { taille: 'petite', armee: true })}${plaque('Annuler', 'data-a="annulerSuppression"', { taille: 'petite' })}`
+        : plaque('Supprimer', `data-a="supprimer" data-i="${i}"`, { taille: 'petite' })}${
+        CAMPS.map(([camp, titre]) => plaque(`Aux ${titre.toLowerCase()}`, `data-a="auCamp" data-camp="${camp}" data-i="${i}"`, { taille: 'petite' })).join('')}</div></div>`).join('')}</section>`;
+    }).join('') || '<p class="message">Aucun PNJ gardé.</p>';
   }
+
+  /** Le dialogue de Mes PNJ : l'avertissement, la recherche et l'ordre, Tout et Aucun, la liste, les gestes sur la
+   *  sélection avec son compte, la rencontre où la ranger ou dont la retirer, l'import, l'export, la conversion d'un
+   *  export v1, et la rencontre jouée de deux camps. MyEdO/game#5817 */
+  function dialogueDeMesPnj(): string {
+    const n = e.choisis.size;
+    const fermee = { taille: 'petite' as const, fermee: !n };
+    return dialogue({
+      titre: `Mes PNJ (${e.mes.length})`, fermer: 'data-a="fermerDialogue"',
+      corps: [
+        glose({ texte: 'Vos PNJ sont gardés dans ce navigateur seulement : exportez-les pour les retrouver ailleurs.' }),
+        `<div class="barre">${champ('', 'data-a="recherche"', { valeur: e.recherche, attente: 'Chercher un nom, une carrière, une rencontre, une note' })}${segments(TRIS.map(([k, t]) => [k, esc(t)] as const), e.tri, 'data-a="tri"')}</div>`,
+        `<div class="barre">${plaque('Tout', 'data-a="toutChoisir"', { taille: 'petite' })}${plaque('Aucun', 'data-a="aucunChoisir"', { taille: 'petite' })}<span class="compte-de-la-selection">${n} choisi${n > 1 ? 's' : ''}</span></div>`,
+        `<div class="liste mes-pnj">${mesPnj()}</div>`,
+        `<div class="barre">${plaque(`Imprimer (${n})`, 'data-a="imprimerLaSelection"', fermee)}${plaque(`Copier pour Word (${n})`, 'data-a="copierPourWordLaSelection"', fermee)}${plaque(`Copier le texte (${n})`, 'data-a="copierTexteLaSelection"', fermee)}${plaque(`Exporter (${n})`, 'data-a="exporterLaSelection"', fermee)}</div>`,
+        `<div class="barre">${listeAChoisir(arbre(rencontres().map((r) => ({ id: r, label: r }))), e.rangement, 'data-a="rangement"', { coche: COCHE, attente: 'Rencontre', libre: true })}${plaque(`Ranger (${n})`, 'data-a="ranger"', { taille: 'petite', fermee: !n || !e.rangement.trim() })}${plaque(`Retirer de la rencontre (${n})`, 'data-a="deranger"', fermee)}</div>`,
+        `<div class="barre">${plaque('Importer', 'data-a="importerFichier"', { taille: 'petite' })}<input type="file" accept=".json,application/json" data-a="importer" hidden>${plaque('Convertir un export v1', 'data-a="convertirFichier"', { taille: 'petite' })}<input type="file" accept=".json,application/json" data-a="convertir" hidden></div>`,
+        rencontre(),
+      ].join(''),
+    });
+  }
+
+  /** Le dialogue « Garder en troupe » : le Nombre, la Rencontre, « Noms différents », « Profils variés ». MyEdO/game#5817 */
+  const dialogueDeLaTroupe = (): string => dialogue({
+    titre: 'Garder en troupe', fermer: 'data-a="fermerDialogue"',
+    corps: [
+      champ('Nombre', 'data-a="troupeNombre" min="2" max="30"', { valeur: String(e.troupe.nombre), nature: 'nombre' }),
+      listeAChoisir(arbre(rencontres().map((r) => ({ id: r, label: r }))), e.troupe.rencontre, 'data-a="troupeRencontre"', { libelle: 'Rencontre', coche: COCHE, attente: 'Rencontre', libre: true }),
+      `<div class="barre">${coche('Noms différents', 'data-a="troupeNoms"', e.troupe.nomsDifferents)}${coche('Profils variés', 'data-a="troupeVaries"', e.troupe.varies)}</div>`,
+    ].join(''),
+    pied: plaque('Garder la troupe', 'data-a="garderLaTroupe"', { armee: true }),
+  });
+
+  /** Le dialogue ouvert. */
+  function dialogueOuvert(): string {
+    const d = e.dialogue;
+    if (!d) return '';
+    if (d.sorte === 'mesPnj') return dialogueDeMesPnj();
+    if (d.sorte === 'troupe') return dialogueDeLaTroupe();
+    if (d.sorte === 'imprimer') return dialogue({ titre: 'Imprimer', fermer: 'data-a="fermerDialogue"', corps: `<p>${esc(d.texte)}</p>` });
+    return dialogue({ titre: 'Fiche', fermer: 'data-a="fermerDialogue"', corps: ficheDuCodex(d.categorie, d.id) || '<p class="message">Aucune fiche au Compendium.</p>' });
+  }
+  /** Redessine le dialogue ouvert, sa case de groupe partielle à demi cochée. */
+  function montrerLeDialogue(): void {
+    dialogues.innerHTML = dialogueOuvert();
+    for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
+  }
+
+  /** Les PNJ de Mes PNJ rangés au camp `camp` (`dansLeCamp`), chacun autant de fois qu'il y entre, avec son rang. */
+  const engages = (camp: keyof CampsDeLaRencontre): [number, SceneEntity][] =>
+    e.mes.flatMap((p, i) => (p.dansLeCamp?.camp === camp ? Array.from({ length: p.dansLeCamp.fois }, (): [number, SceneEntity] => [i, p.entite]) : []));
+  /** Les deux camps de la rencontre, composés de Mes PNJ. */
+  const camps = (): CampsDeLaRencontre => ({ allies: engages('allies').map(([, ent]) => ent), ennemis: engages('ennemis').map(([, ent]) => ent) });
 
   /** Pourquoi la rencontre ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un PNJ. */
   const refusDeLancer = (): string | undefined => {
-    const vides = CAMPS.filter(([camp]) => !e.camps[camp].length).map(([, titre]) => titre.toLowerCase());
+    const vides = CAMPS.filter(([camp]) => !engages(camp).length).map(([, titre]) => titre.toLowerCase());
     return vides.length ? `Ajoutez au moins un PNJ ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
   };
 
@@ -603,42 +886,46 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
    *  ne la lance pas. */
   function rencontre(): string {
     const refus = refusDeLancer();
-    const camps = CAMPS.map(([camp, titre]) => `<div class="camp" data-camp="${camp}">${rubrique({ texte: esc(titre) })}${
-      e.camps[camp].map((ent, r) => `<div class="engage">${esc(nomDe(ent))} ${plaque('Retirer', `data-a="retirerDuCamp" data-camp="${camp}" data-r="${r}"`, { taille: 'petite' })}</div>`).join('') || '<p class="message">Aucun PNJ.</p>'}</div>`).join('');
-    return `<section class="camps">${rubrique({ texte: 'Rencontre' })}<div class="les-camps">${camps}</div>${
-      plaque('Lancer la rencontre', 'data-a="lancer"', { armee: true, fermee: !!refus })}${refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : ''}</section>`;
+    const colonnes = CAMPS.map(([camp, titre]) => `<div class="camp" data-camp="${camp}">${rubrique({ texte: esc(titre) })}${
+      engages(camp).map(([, ent], r) => `<div class="engage">${esc(nomDe(ent))} ${plaque('Retirer', `data-a="retirerDuCamp" data-camp="${camp}" data-r="${r}"`, { taille: 'petite' })}</div>`).join('') || '<p class="message">Aucun PNJ.</p>'}</div>`).join('');
+    return `<section class="camps">${rubrique({ texte: 'Rencontre' })}<div class="les-camps">${colonnes}</div>${
+      plaque('Lancer la rencontre', 'data-a="lancer"', { armee: true, fermee: !!refus })}${refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : ''}${
+      e.bilan ? `<p class="message bilan">${esc(e.bilan)}</p>` : ''}</section>`;
   }
 
   /** Joue la rencontre des camps à une graine tirée et la rejoue par les pions, la main rendue à l'atelier à sa fin ;
    *  une impasse se dit sans rejeu. */
   function lancer(): void {
-    const issue = jouerLaRencontre(e.camps, tirerUneGraine());
+    const issue = jouerLaRencontre(camps(), tirerUneGraine());
     if (issue.issue === 'impasse') {
       e.message = 'La rencontre s’est enlisée sans issue : aucun rejeu à montrer.';
       return montrer();
     }
     vue.hidden = true;
+    dialogues.hidden = true;
+    e.bilan = suiteDeLaRencontre(issue, texteDeLEtat);
     ouvrirLeRejeu(combat, {
-      issue, suite: suiteDeLaRencontre(issue, texteDeLEtat), habillage: {},
-      fin: () => { vue.hidden = false; montrer(); },
+      issue, suite: e.bilan, habillage: {},
+      fin: () => { vue.hidden = false; dialogues.hidden = false; montrer(); },
       icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
       libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
     });
   }
 
-  /** L'encadré : la fiche que rend le noyau, ou ses fautes. */
-  const encadre = (): string => {
-    const r = ficheDuPersonnage(e.ent);
-    return 'fiche' in r ? ficheEnHtml(r.fiche, habillageDe(courant())) : fautes(r.fautes);
-  };
+  /** L'encadré du PNJ courant. */
+  const encadre = (): string => encadreDe(courant());
 
-  /** Le menu des gestes secondaires : troupe, export, import, conversion, impression et copies. */
+  /** Le menu des autres gestes sur le PNJ affiché : copies, impression, troupe (MyEdO/game#5817). */
   const autresGestes = (): string => `<details class="autres-gestes"><summary aria-label="Autres gestes">⋮</summary><div class="menu">${[
-    `<div class="troupe">${champ('Troupe', 'min="2" max="30" data-a="nombre"', { valeur: '5', nature: 'nombre' })}${plaque('Garder en troupe', 'data-a="troupe"', { fermee: e.mode === 'heros' })}</div>`,
-    plaque('Exporter', 'data-a="exporter"'), plaque('Importer', 'data-a="importerFichier"'), '<input type="file" accept=".json,application/json" data-a="importer" hidden>',
-    plaque('Convertir un export v1', 'data-a="convertirFichier"'), '<input type="file" accept=".json,application/json" data-a="convertir" hidden>',
-    plaque('Imprimer', 'data-a="imprimer"'), plaque('Copier le texte', 'data-a="copierTexte"'), plaque('Copier en Markdown', 'data-a="copierMarkdown"'),
+    plaque('Copier le texte', 'data-a="copierTexte"'), plaque('Copier en Markdown', 'data-a="copierMarkdown"'), plaque('Copier pour Word / Docs', 'data-a="copierPourWord"'),
+    plaque('Imprimer', 'data-a="imprimer"'),
+    plaque('Garder en troupe…', 'data-a="troupe"', { fermee: e.mode === 'heros', titre: e.mode === 'heros' ? esc('Un PNJ créé façon PJ ne se garde pas en troupe.') : '' }),
   ].join('')}</div></details>`;
+
+  /** Les descriptions que l'encadré imprime : de quelles sortes, à quelle longueur (MyEdO/game#5817). */
+  const optionsDeLEncadre = (): string => `<details class="descriptions-de-l-encadre"${e.optionsOuvertes ? ' open' : ''}><summary>${rubrique({ texte: 'Descriptions dans l’encadré' })}</summary><div class="barre">${
+    SORTES_DE_DESCRIPTIONS.map(([k, n]) => coche(n, `data-a="descriptionDe" data-k="${k}"`, e.descriptions.sortes.includes(k))).join('')}${
+    segments(LONGUEURS.map(([k, n]) => [k, esc(n)] as const), e.descriptions.longueur, 'data-a="longueur"')}</div></details>`;
 
   /** La clé du champ ou du bouton `el` de la vue, qui le retrouve après un redessin : sa liste à choisir, ou son geste et
    *  sa place. */
@@ -655,13 +942,14 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   function montrer(): void {
     const focus = cleDeFocus(document.activeElement);
     vue.innerHTML = `<header class="atelier-tete">${titre({ texte: 'Atelier des PNJ', ecran: true })}<div class="gestes">${
-      plaque('Nouveau PNJ', 'data-a="nouveau"')}${plaque(`Mes PNJ (${e.mes.length})`, 'data-a="voirMesPnj"')}</div></header>
+      plaque('Nouveau PNJ', 'data-a="nouveau"')}${plaque('PNJ au hasard', 'data-a="auHasard"')}${plaque(`Mes PNJ (${e.mes.length})`, 'data-a="voirMesPnj"')}</div></header>
       <p id="toast" class="message" role="status"${e.message ? '' : ' hidden'}>${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
       <div class="atelier-corps" data-onglet="${e.onglet}">${
         cadre(saisie(e.onglet), { fond: 'parchemin', classe: 'saisie', tete: onglets(ONGLETS, e.onglet) })
       }<aside class="encadre"><div class="gestes">${plaque('Garder', 'data-a="garder"', { armee: true })}${autresGestes()}</div>${
-        cadre(`<div class="fiche">${encadre()}</div>`, { fond: 'parchemin', classe: 'encadre-du-pnj' })}</aside></div>
-      ${cadre(`<section class="mes-pnj">${champ('', 'data-a="recherche"', { valeur: e.recherche, attente: 'Chercher un nom, une rencontre, une note' })}<div class="liste">${mesPnj()}</div></section>${rencontre()}`, { ruban: 'Mes PNJ', fond: 'parchemin', classe: 'mes' })}`;
+        cadre(`<div class="fiche">${encadre()}</div>`, { fond: 'parchemin', classe: 'encadre-du-pnj' })}${optionsDeLEncadre()}</aside></div>`;
+    montrerLeDialogue();
+    garderLePnjEnCours(courant());
     if (!focus) return;
     const el = [...vue.querySelectorAll<HTMLElement>('[data-a], [data-filtre]')].find((x) => cleDeFocus(x) === focus);
     (el?.closest('.liste-a-choisir')?.querySelector<HTMLElement>('[data-filtre]') ?? el)?.focus({ preventScroll: true });
@@ -676,6 +964,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     for (const el of vue.querySelectorAll<HTMLElement>('[data-rafraichir]')) el.outerHTML = blocs[el.dataset.rafraichir!]();
     if (focus) [...vue.querySelectorAll<HTMLElement>('[data-rafraichir] [data-a]')].find((x) => cleDeFocus(x) === focus)?.focus({ preventScroll: true });
     dire(e.message);
+    garderLePnjEnCours(courant());
   }
 
   /** Copie `texte` au presse-papiers, sinon le sélectionne dans le champ de repli. */
@@ -717,18 +1006,66 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     copier(data, 'Téléchargement indisponible ici : le document est copié, collez-le dans un fichier .json.');
   }
 
-  /** Imprime les fiches de `pnj` : `print()`, sinon l'invite à le faire, l'artefact sans `allow-modals` l'ignorant
-   *  (LISEZMOI de l'atelier d'origine, § Impression). */
+  /** Les encadrés de `pnj`, chacun un article. */
+  const encadresDe = (pnj: readonly PnjGarde[]): string => fichesDe(pnj).map((f) => `<article class="fiche">${ficheEnHtml(f.fiche, f.habillage, f.complements)}</article>`).join('');
+
+  /** Imprime les encadrés de `pnj`, un encadré haut en paysage sur deux colonnes : `print()`, sinon le dialogue qui
+   *  invite à le faire, l'artefact sans `allow-modals` l'ignorant (LISEZMOI de l'atelier d'origine, § Impression).
+   *  MyEdO/game#5817 */
   function imprimer(pnj: readonly PnjGarde[]): void {
-    racine.querySelector(':scope > .impression')!.innerHTML = fichesDe(pnj).map((f) => `<article class="fiche">${ficheEnHtml(f.fiche, f.habillage)}</article>`).join('');
+    const impression = racine.querySelector<HTMLElement>(':scope > .impression')!;
+    impression.innerHTML = encadresDe(pnj);
+    impression.classList.add('a-mesurer');
+    const hauts = [...impression.querySelectorAll<HTMLElement>('article')].filter((a) => a.offsetHeight > HAUTEUR_D_UN_ENCADRE_HAUT);
+    impression.classList.remove('a-mesurer');
+    for (const a of hauts) a.classList.add('deux-colonnes');
+    if (hauts.length) impression.insertAdjacentHTML('afterbegin', '<style>@page { size: landscape; }</style>');
     let ouverte = false;
     const marque = () => { ouverte = true; };
     addEventListener('beforeprint', marque, { once: true });
     try { print(); } catch { /* le cadre de l'artefact refuse la fenêtre */ }
     setTimeout(() => {
       removeEventListener('beforeprint', marque);
-      if (!ouverte) dire(`${matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.`);
+      if (ouverte) return;
+      e.dialogue = { sorte: 'imprimer', texte: `${matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.` };
+      montrerLeDialogue();
     }, 400);
+  }
+
+  /** Copie les encadrés de `pnj` pour Word ou Docs : en HTML, leur texte à côté, sinon leur texte seul. MyEdO/game#5817 */
+  function copierPourWord(pnj: readonly PnjGarde[]): void {
+    const fiches = fichesDe(pnj);
+    const texte = fiches.map((f) => ficheEnTexte(f.fiche, false, f.habillage, f.complements)).join('\n\n');
+    const html = `<div style="font-family: Georgia, serif">${encadresDe(pnj).replace(/ data-apercu="[^"]*"/g, '')}</div>`;
+    if (typeof ClipboardItem !== 'function' || !navigator.clipboard?.write) return copier(texte, 'Copié en texte : ce navigateur ne copie pas la mise en forme.');
+    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texte], { type: 'text/plain' }) })])
+      .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.'));
+  }
+
+  /** « PNJ au hasard » : un PNJ neuf que tire le noyau (`tirageDuHasard`) hors des champs figés par leur cadenas, son
+   *  profil varié, son nom tiré ; son mode, ses options d'encadré, son apparence et sa bourse gardés. MyEdO/game#5817 */
+  function auHasard(): void {
+    const graine = tirerUneGraine();
+    const c = e.cadenas;
+    const etapes = Object.entries(parcoursDe(e.ent));
+    const [carriere, niveau] = etapes[etapes.length - 1] ?? [];
+    const espece = e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent);
+    const classe = c.has('classe') && carriere ? classeDeLaCarriere(carriere) : undefined;
+    const figes: Figes = { ...(c.has('profil') && espece ? { espece } : {}), ...(c.has('carriere') && carriere ? { carriere } : {}), ...(classe ? { classe } : {}) };
+    const tire = tirageDuHasard(graine, figes);
+    const niveaux = niveauxDeLaCarriere(tire.carriere).length;
+    const parcours = { [tire.carriere]: Math.min(c.has('niveau') && niveau ? niveau : tire.niveau, niveaux) };
+    const { label: nom, appearance } = e.ent;
+    aUnIdLibre();
+    Object.assign(e, { ouvert: undefined, aides: undefined, aSpecialiser: undefined, notes: '', rencontre: '', sousTitre: '', description: '' });
+    if (e.mode === 'heros') auParcours(parcours, tire.espece);
+    else {
+      const profil = c.has('profil') ? e.ent.creature?.id ?? e.profil : profilDeLEspece(tire.espece) ?? e.profil;
+      Object.assign(e, { mode: 'carriere', profil });
+      e.ent = varie(auProfil(dEspece(personnageDuProfil(profil, e.ent.id), tire.espece), profil, parcours), true, graine);
+    }
+    e.ent = duSexe(e.ent, c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe);
+    e.ent = nomme(e.ent, c.has('nom') && nom ? nom : nomTire(e.ent, graine));
   }
 
   /** Le geste `a` sur l'élément `el`. */
@@ -740,11 +1077,53 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     switch (a) {
       case 'onglet': e.onglet = el.dataset.k as Onglet; break;
       case 'nouveau':
-        Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, ouvert: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, onglet: 'profil' });
+        Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, ouvert: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, onglet: 'profil' });
         e.ent = personnageDuProfil(premier, e.ent.id);
         nouveauTirage();
         break;
-      case 'voirMesPnj': racine.querySelector('.mes-pnj')?.scrollIntoView?.({ behavior: 'smooth' }); return;
+      case 'auHasard': auHasard(); break;
+      case 'cadenas': {
+        const k = el.dataset.k as Cadenas;
+        if (e.cadenas.has(k)) e.cadenas.delete(k);
+        else {
+          e.cadenas.add(k);
+          if (k === 'carriere') e.cadenas.delete('classe');
+          if (k === 'classe') e.cadenas.delete('carriere');
+        }
+        break;
+      }
+      case 'descriptionDe': {
+        const k = el.dataset.k as SorteDeDescription;
+        const sortes = (el as HTMLInputElement).checked ? [...e.descriptions.sortes, k] : e.descriptions.sortes.filter((x) => x !== k);
+        e.descriptions = { ...e.descriptions, sortes: SORTES_DE_DESCRIPTIONS.map(([x]) => x).filter((x) => sortes.includes(x)) };
+        break;
+      }
+      case 'longueur': e.descriptions = { ...e.descriptions, longueur: el.dataset.k as Longueur }; break;
+      case 'voirMesPnj': e.dialogue = { sorte: 'mesPnj' }; e.aSupprimer = undefined; return montrerLeDialogue();
+      case 'fermerDialogue': e.dialogue = undefined; e.aSupprimer = undefined; return montrerLeDialogue();
+      case 'tri': e.tri = el.dataset.k as Tri; return montrerLeDialogue();
+      case 'toutChoisir': case 'aucunChoisir':
+        e.choisis = new Set(a === 'toutChoisir' ? e.mes.map((_, k) => k) : []);
+        return montrerLeDialogue();
+      case 'choisirGroupe': {
+        const ids = [...dialogues.querySelectorAll<HTMLElement>(`.rencontre[data-rencontre="${CSS.escape(el.dataset.rencontre!)}"] [data-a="choisir"]`)].map((x) => Number(x.dataset.i));
+        for (const k of ids) if ((el as HTMLInputElement).checked) e.choisis.add(k); else e.choisis.delete(k);
+        return montrerLeDialogue();
+      }
+      case 'rangement': e.rangement = valeur.trim(); return montrerLeDialogue();
+      case 'ranger': case 'deranger':
+        for (const k of e.choisis) {
+          const { rencontre: _r, ...reste } = e.mes[k];
+          e.mes[k] = a === 'ranger' ? { ...reste, rencontre: e.rangement } : reste;
+        }
+        if (!garderMesPnj(e.mes)) e.message = 'Le stockage du navigateur est indisponible : exportez vos PNJ pour les garder.';
+        else e.message = a === 'ranger' ? `${e.choisis.size} PNJ rangé(s) dans « ${e.rangement} ».` : `${e.choisis.size} PNJ retiré(s) de leur rencontre.`;
+        dire(e.message);
+        return montrerLeDialogue();
+      case 'troupeNombre': e.troupe.nombre = Math.min(30, Math.max(2, Math.trunc(Number(valeur)) || 2)); return;
+      case 'troupeRencontre': e.troupe.rencontre = valeur.trim(); return montrerLeDialogue();
+      case 'troupeNoms': e.troupe.nomsDifferents = (el as HTMLInputElement).checked; return;
+      case 'troupeVaries': e.troupe.varies = (el as HTMLInputElement).checked; return;
       case 'mode': {
         const mode = el.dataset.k as Mode;
         if (mode === e.mode) return;
@@ -885,15 +1264,32 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'varier': case 'revenir': e.ent = varie(e.ent, a === 'varier', tirerUneGraine()); break;
       case 'retirer': nouveauTirage(); break;
       case 'ajouterTenu': case 'retirerTenu': {
-        const sorte = el.dataset.sorte!;
         const id = a === 'ajouterTenu' ? valeur : el.dataset.id!;
         if (!id) return;
-        const avec = (tenus: readonly string[]) => (a === 'ajouterTenu' ? [...tenus, id] : tenus.filter((x) => x !== id));
-        if (sorte === 'sort') e.ent = auxSorts(e.ent, avec(e.ent.combat?.spells ?? []));
-        if (sorte === 'mutation') e.ent = auxMutations(e.ent, avec(e.ent.mutations ?? []));
-        if (sorte === 'possession') e.ent = aLInventaire(e.ent, avec(Object.keys(e.ent.inventaire ?? {})));
+        e.ent = auxMutations(e.ent, a === 'ajouterTenu' ? [...(e.ent.mutations ?? []), id] : (e.ent.mutations ?? []).filter((x) => x !== id));
         break;
       }
+      case 'ajouterPossession': {
+        const texte = valeur.trim();
+        if (!texte) return;
+        e.ent = avecLaPossession(e.ent, auCatalogue('trappings', texte) ? { id: texte } : { texte });
+        break;
+      }
+      case 'qte': e.ent = aLaQuantite(e.ent, possessionDeCle(el.dataset.k!), Number(valeur)); break;
+      case 'retirerPossession': e.ent = sansLaPossession(e.ent, possessionDeCle(el.dataset.k!)); break;
+      case 'bourse': {
+        const lu = (k: keyof Money) => vue.querySelector<HTMLInputElement>(`[data-a="bourse"][data-k="${k}"]`)!.value;
+        const n = (k: keyof Money) => Math.max(0, Math.trunc(Number(lu(k))) || 0);
+        e.ent = aLaBourse(e.ent, SORTES_DE_PIECES.every(([, k]) => lu(k) === '') ? undefined : { gold: n('gold'), silver: n('silver'), brass: n('brass') });
+        break;
+      }
+      case 'tirerBourse': e.ent = aLaBourse(e.ent, bourseTiree(e.ent, tirerUneGraine())); e.bourseDansLEncadre = true; break;
+      case 'bourseDansLEncadre': e.bourseDansLEncadre = (el as HTMLInputElement).checked; break;
+      case 'domaine': e.ent = auDomaine(e.ent, valeur === AUCUN ? '' : valeur); break;
+      case 'dieu': e.ent = auDieu(e.ent, valeur === AUCUN ? '' : valeur); break;
+      case 'ajouterSort': if (valeur) e.ent = avecLesSorts(e.ent, [valeur]); break;
+      case 'toutAjouter': e.ent = avecLesSorts(e.ent, sortsDuPersonnage(e.ent).listes.find((l) => l.cle === el.dataset.k)?.reserve ?? []); break;
+      case 'retirerSort': e.ent = sansLeSort(e.ent, el.dataset.k!); break;
       case 'notes': e.notes = valeur; break;
       case 'rencontre': e.rencontre = valeur.trim(); break;
       case 'garder':
@@ -902,26 +1298,41 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         garder([courant()]);
         e.message ||= `${nomDe(e.ent)} est gardé.`;
         break;
-      case 'troupe': {
-        const n = Math.min(30, Math.max(2, Number(racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value) || 2));
-        const ids: string[] = [];
-        const deja = pris();
-        for (let k = 1; ids.length < n; k++) if (!deja.has(`${e.ent.id}-${k}`)) ids.push(`${e.ent.id}-${k}`);
-        garder(ids.map((id) => ({ ...courant(), entite: auNomFixe(varie(aLIdentifiant(e.ent, id), true)) })));
-        e.message ||= `Troupe de ${n} gardée.`;
-        break;
+      case 'troupe': e.troupe.rencontre = courant().rencontre ?? ''; e.dialogue = { sorte: 'troupe' }; return montrerLeDialogue();
+      case 'garderLaTroupe': return garderLaTroupe();
+      case 'choisir':
+        if ((el as HTMLInputElement).checked) e.choisis.add(i);
+        else e.choisis.delete(i);
+        return montrerLeDialogue();
+      case 'auCamp': {
+        const camp = el.dataset.camp as keyof CampsDeLaRencontre;
+        const deja = e.mes[i].dansLeCamp;
+        e.mes[i] = { ...e.mes[i], dansLeCamp: { camp, fois: deja?.camp === camp ? deja.fois + 1 : 1 } };
+        garderMesPnj(e.mes);
+        return montrerLeDialogue();
       }
-      case 'choisir': if ((el as HTMLInputElement).checked) e.choisis.add(i); else e.choisis.delete(i); return;
-      case 'auCamp': e.camps[el.dataset.camp as keyof CampsDeLaRencontre].push(e.mes[i].entite); break;
-      case 'retirerDuCamp': e.camps[el.dataset.camp as keyof CampsDeLaRencontre].splice(Number(el.dataset.r), 1); break;
+      case 'retirerDuCamp': {
+        const [k] = engages(el.dataset.camp as keyof CampsDeLaRencontre)[Number(el.dataset.r)];
+        const { dansLeCamp, ...reste } = e.mes[k];
+        e.mes[k] = dansLeCamp!.fois > 1 ? { ...reste, dansLeCamp: { ...dansLeCamp!, fois: dansLeCamp!.fois - 1 } } : reste;
+        garderMesPnj(e.mes);
+        return montrerLeDialogue();
+      }
       case 'lancer': return lancer();
-      case 'ouvrir': ouvrir(e.mes[i]); break;
-      case 'supprimer':
+      case 'ouvrir': ouvrir(e.mes[i]); e.dialogue = undefined; break;
+      case 'supprimer': e.aSupprimer = i; return montrerLeDialogue();
+      case 'annulerSuppression': e.aSupprimer = undefined; return montrerLeDialogue();
+      case 'confirmerSuppression':
         e.mes.splice(i, 1);
         e.choisis.clear();
+        e.aSupprimer = undefined;
         garderMesPnj(e.mes);
         break;
-      case 'exporter': void exporter(e.choisis.size ? selection() : e.mes.length ? e.mes : [courant()]); return;
+      case 'exporterLaSelection': void exporter(selection()); return;
+      case 'imprimerLaSelection': imprimer(selection()); return;
+      case 'copierPourWordLaSelection': copierPourWord(selection()); return;
+      case 'copierTexteLaSelection': copier(fichesDe(selection()).map((f) => ficheEnTexte(f.fiche, false, f.habillage, f.complements)).join('\n\n'), 'Copié'); return;
+      case 'copierPourWord': copierPourWord([courant()]); return;
       case 'importerFichier': racine.querySelector<HTMLInputElement>('[data-a="importer"]')!.click(); return;
       case 'convertirFichier': racine.querySelector<HTMLInputElement>('[data-a="convertir"]')!.click(); return;
       case 'importer': case 'convertir': {
@@ -929,18 +1340,47 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         if (fichier) void fichier.text().then((texte) => (a === 'importer' ? importer(texte) : convertir(texte)));
         return;
       }
-      case 'imprimer': imprimer(selection()); return;
-      case 'copierTexte': copier(fichesDe(selection()).map((f) => ficheEnTexte(f.fiche, false, f.habillage)).join('\n\n'), 'Copié'); return;
-      case 'copierMarkdown': copier(fichesDe(selection()).map((f) => ficheEnTexte(f.fiche, true, f.habillage)).join('\n\n---\n\n'), 'Copié en Markdown'); return;
+      case 'imprimer': imprimer([courant()]); return;
+      case 'copierTexte': copier(fichesDe([courant()]).map((f) => ficheEnTexte(f.fiche, false, f.habillage, f.complements)).join('\n\n'), 'Copié'); return;
+      case 'copierMarkdown': copier(fichesDe([courant()]).map((f) => ficheEnTexte(f.fiche, true, f.habillage, f.complements)).join('\n\n---\n\n'), 'Copié en Markdown'); return;
       case 'recherche':
         e.recherche = valeur;
-        racine.querySelector('.mes-pnj .liste')!.innerHTML = mesPnj();
+        dialogues.querySelector('.liste')!.innerHTML = mesPnj();
+        for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
         return;
       default: return;
     }
     if (e.ent.statblock !== statblocAvant) e.aides = undefined;
     if (GESTES_DE_TEXTE.has(a)) montrerLEncadre();
     else montrer();
+  }
+
+  /** Garde la troupe du PNJ courant (`e.troupe`) : son Nombre de PNJ d'ids libres, rangés dans sa Rencontre, chacun son
+   *  nom tiré par le noyau (`nomTire`) si « Noms différents », sinon, ou si chaque tirage est déjà gardé, le
+   *  nom du PNJ numéroté (`numerote`), son profil varié si « Profils variés » ; Mes PNJ s'ouvre sur elle, choisie.
+   *  MyEdO/game#5817 */
+  function garderLaTroupe(): void {
+    const { nombre, rencontre, nomsDifferents, varies } = e.troupe;
+    const base = auNomFixe(e.ent);
+    const ids: string[] = [];
+    const deja = pris();
+    for (let k = 1; ids.length < nombre; k++) if (!deja.has(`${e.ent.id}-${k}`)) ids.push(`${e.ent.id}-${k}`);
+    const noms = new Set(e.mes.map((p) => nomDe(p.entite)));
+    const { rencontre: _r, ...enveloppe } = courant();
+    const troupe = ids.map((id): PnjGarde => {
+      const graine = tirerUneGraine();
+      const ent = varies ? varie(aLIdentifiant(base, id), true, graine) : aLIdentifiant(base, id);
+      let nom = nomsDifferents ? nomTire(ent, graine) : undefined;
+      for (let essai = 1; nom !== undefined && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);
+      if (nom === undefined || noms.has(nom)) nom = numerote(nomDe(base), noms);
+      noms.add(nom);
+      return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}) };
+    });
+    garder(troupe);
+    e.choisis = new Set(troupe.map((p) => e.mes.findIndex((m) => m.entite.id === p.entite.id)));
+    e.dialogue = { sorte: 'mesPnj' };
+    e.message ||= `Troupe de ${nombre} gardée.`;
+    montrer();
   }
 
   /** Importe le document `texte` dans Mes PNJ, et dit ce qu'il écarte. */
@@ -968,9 +1408,20 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     montrer();
   }
 
+  /** Ouvre la fiche du terme `el` de l'encadré (`data-renvoi`) en dialogue. MyEdO/game#5817 */
+  function ouvrirLaFicheDu(el: HTMLElement): void {
+    const [categorie, id] = el.dataset.renvoi!.split(':');
+    e.dialogue = { sorte: 'fiche', categorie: categorie as CleDuCodex, id };
+    montrerLeDialogue();
+  }
+
   racine.addEventListener('click', (ev) => {
     if (rejeuOuvert()) return void cliquerDansLeRejeu(ev.target as Element);
-    const el = (ev.target as HTMLElement).closest<HTMLElement>('button[data-a]');
+    const cible = ev.target as HTMLElement;
+    if (cible.classList.contains('voile-du-dialogue')) return geste('fermerDialogue', cible);
+    const terme = cible.closest<HTMLElement>('.terme[data-renvoi]');
+    if (terme) return ouvrirLaFicheDu(terme);
+    const el = cible.closest<HTMLElement>('button[data-a]');
     el?.closest('details')?.removeAttribute('open');
     if (el) geste(el.dataset.a!, el);
   });
@@ -978,6 +1429,18 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const el = ev.target as HTMLElement;
     if (el.dataset.a && el.dataset.a !== 'recherche') geste(el.dataset.a, el);
   });
+  racine.addEventListener('keydown', (ev) => {
+    const cible = ev.target as HTMLElement;
+    if (ev.key === 'Escape' && e.dialogue && !cible.closest('.liste-a-choisir')) geste('fermerDialogue', cible);
+    else if (ev.key === 'Enter' && cible.matches('.terme[data-renvoi]')) ouvrirLaFicheDu(cible);
+  });
+  racine.addEventListener('toggle', (ev) => {
+    const d = ev.target as HTMLElement;
+    if (d.matches?.('details.descriptions-de-l-encadre')) e.optionsOuvertes = (d as HTMLDetailsElement).open;
+    if (!d.matches?.('details.reserve')) return;
+    if ((d as HTMLDetailsElement).open) e.reserves.add(d.dataset.liste!);
+    else e.reserves.delete(d.dataset.liste!);
+  }, true);
   racine.addEventListener('input', (ev) => {
     const el = ev.target as HTMLElement;
     if (el.dataset.a === 'recherche') geste('recherche', el);
