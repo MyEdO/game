@@ -16,13 +16,13 @@ Règle 1 du plan `docs/plans/2026-11-21-maquettes-en-donnees.md` (#4585). Cette 
 
 #### Ligne libellé-valeur : `ligne`
 
-Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, `S/gestes.js:366`, `S/gestes.css:89-105`. Le libellé est une `rubrique` 13 / 16 ; `format` : `texte` (Fell 15 / 20) ou `nombre` (Chiffres 600 14) ; `dessous` est un emplacement (la jauge d'une mesure) ; `etat` : `somme` (filet au-dessus, gras), `tombee` (au sang), `seuil`, `grise` ; `cle` nomme la valeur au relevé. La classe émise est `.libelle-valeur`, `.ligne` gardant d'autres sens.
+Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, `ligne` de `hotes/kit/textes.ts`, `.libelle-valeur` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Le libellé est une `rubrique` 13 / 16 ; `format` : `texte` (Fell 15 / 20) ou `nombre` (Chiffres 600 14) ; `dessous` est un emplacement (la jauge d'une mesure) ; `etat` : `somme` (filet au-dessus, gras), `tombee` (au sang), `seuil`, `grise` ; `cle` nomme la valeur au relevé. La classe émise est `.libelle-valeur`, `.ligne` gardant d'autres sens.
 
 | Variante | Forme | Portée |
 |---|---|---|
 | `courante` | la valeur à droite, sur la ligne du libellé ; voyage, poursuite, bord, réglages de la fenêtre du bas (`regle`, `R:194`), inspecteur des éditeurs | C |
 | `empilee` | la valeur dessous, à gauche ; création, fiche, acquis, physique, équipage | C |
-| `mesure` | « x / y » en chiffres à droite, sa jauge dessous à 6 px ; combat (`S/combat/socle.js:21`), dossier d'un navire, identité (`mesureDe`, `R:1288`) | C |
+| `mesure` | « x / y » en chiffres 12 à droite, libellé Fell SC 12 interlettré 0,6, sa jauge collée dessous (#5220, § Mesure) ; combat (`S/combat/socle.js:21`), dossier d'un navire, identité (`mesureDe`, `R:1288`) | C |
 | `tabulaire` | la rangée d'un tableau, 24 de haut : l'entrée en Spectral 13,5 `--encre` (`--ivoire` sur bois), la valeur à droite ; aperçus, enjeu, points, comptes du commerce, tests du verdict | C |
 
 Variantes : **4**, celles du kit. Restent hors de la ligne : la préférence des options et la règle maison (liste « hors des natures »), la case de caractéristique `.carac` et le jeton de la barre de l'actif.
@@ -47,7 +47,7 @@ Variantes : **1**, celle du kit. Les sous-titres de `bataille-de-masse-issue` re
 
 #### Note : `glose`
 
-Signature : `glose({ texte, variante, cle, secondaire })`, `S/gestes.js:374`, `S/gestes.css:107-110`. Spectral italique 12,5 / 16, `--creme-2` sur bois, `--encre-2` sur parchemin. `cle` nomme le texte au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`). La classe émise est `.glose`, `note` gardant d'autres sens.
+Signature : `glose({ texte, variante, cle, secondaire })`, `glose` de `hotes/kit/textes.ts`, `.glose` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Spectral italique 12,5 / 16, `--creme-2` sur bois, `--encre-2` sur parchemin. `cle` nomme le texte au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`). La classe émise est `.glose`, `note` gardant d'autres sens.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -59,7 +59,7 @@ Variantes : **3**, celles du kit. Restent hors de la note : la prose (`p.prose`,
 
 #### Étiquette : `etiquette`
 
-Signature : `etiquette({ texte, variante, teinte, valeur })`, `S/gestes.js:377`, `S/gestes.css:113-122`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
+Signature : `etiquette({ texte, variante, teinte, valeur })`, `etiquette` de `hotes/kit/textes.ts`, `.etiquette` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -71,14 +71,14 @@ Variantes : **3** et **3 teintes**, celles du kit ; les surcharges de famille de
 
 #### Puce et liste : `ligneDeListe`, `puce`, `separateur`
 
-Signature : `ligneDeListe({ puce, marque, nom, precision, fin, choisie, refusee, cle })`, `S/gestes.js:384`, `S/gestes.css:298-321`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `puce` : `losange` ou `coche` (`puce`, `S/gestes.js:379`) ; `marque` et `fin` sont des emplacements (pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier`, `S/gestes.js:424`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refusee` : pâlie. La classe émise est `.ligne-de-liste`.
+Signature : `ligneDeListe({ marque, nom, precision, fin, choisie, refusee, apercu, cle })`, `ligneDeListe` de `hotes/kit/listes.ts`, `.ligne-de-liste` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `marque` et `fin` sont des emplacements (une `puce(coche)` de `hotes/kit/listes.ts` : le losange, ou la coche au dessin `interface/fait` passé ; pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier` de `S/gestes.js`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refusee` : pâlie. La classe émise est `.ligne-de-liste`.
 
 | Variante | Forme | Portée |
 |---|---|---|
 | ligne | création, fiche, progression, commerce, soins, Compendium (rangées, renvois, familles), coop, éditeurs (Scènes, lieux, routes), fin de combat, naval, bord, bataille | C |
-| puce `losange` | losange, ou coche quand la ligne est choisie | C |
-| puce `coche` | coche en trait | C |
-| séparateur `median` | « · » entre deux espaces, sans boîte (`display:contents`) ; les « · » écrits en texte dans `rendu.js` passent tous par lui, sauf le texte SVG de la frise (`R:910`) | C |
+| `puce()` | losange, ou coche quand la ligne est choisie | C |
+| `puce(coche)` | coche en trait | C |
+| `separateur()` | « · » entre deux espaces, sans boîte (`display:contents`) ; les « · » écrits en texte dans `rendu.js` passent tous par lui, sauf le texte SVG de la frise (`R:910`) | C |
 
 Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaque, d'un prix) est du placement de la feuille de famille. Restent hors de la liste : la case à cocher de la séance (chapitre, fin de séance), la ligne de l'Index du Compendium (`ligneDIndex`, nom et compte en colonnes), la couche du bivouac, la ligne du butin, l'objet du partage, la ligne du jet de nuit, la pastille posée sur une entité du combat (`R:518`) et les cartes de choix en liste (liste « hors des natures »).
 
@@ -98,11 +98,11 @@ Variantes : **9**, celles du kit. Aucune feuille de famille ne change la forme d
 
 #### Filets : `filet`
 
-Signature : `filet({ fondu, losange, or })`, `S/gestes.js:388`. `filet()` nu se pose au-dessus d'une `rubrique` qui veut un trait. Le filet n'a pas de marge : l'écart à ses voisins et son retrait latéral sont posés par sa disposition (`#affaire>.fond>.filet`, `.affiche .filet`, `#rail .filet`…).
+Signature : `filet({ fondu, losange, or })`, `filet` de `hotes/kit/listes.ts`, `.filet` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. `filet()` nu se pose au-dessus d'une `rubrique` qui veut un trait. Le filet n'a pas de marge : l'écart à ses voisins et son retrait latéral sont posés par sa disposition (`#affaire>.fond>.filet`, `.affiche .filet`, `#rail .filet`…).
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
-| `nu`, `fondu`, `losange`, `fondu-losange` | partout ; 15, 5, 8 et 18 appels hors du kit, `or` 2 (accueil, menu de la partie) ; `S/gestes.css:286` | C |
+| `nu`, `fondu`, `losange`, `fondu-losange` | partout ; 15, 5, 8 et 18 appels hors du kit, `or` 2 (accueil, menu de la partie) | C |
 
 Variantes : **4**, celles du kit. Le trait de l'inspecteur, des options et de la nouvelle partie est un `filet()`, celui des entrées du menu un `filet({ fondu, or })`, la borne d'un round dans l'ordre du combat un `filet({ fondu })`. Les filets de bloc (bordure d'une rubrique ou d'une ligne) appartiennent à leur nature.
 

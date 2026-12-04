@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bourse, carte, cartouche } from './figures';
-import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
+import { apercuDe, cadre, caseObjet, esc, fondDeCarton, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
 import { ligneDeListe } from './listes';
 import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';
-import { ligne } from './textes';
+import { glose, ligne } from './textes';
 
 /** Le fragment HTML `html` posé dans un conteneur. */
 const poser = (html: string) => {
@@ -150,7 +150,7 @@ describe('les primitives du kit', () => {
   });
 
   it('la glose est une note à sa variante', () => {
-    expect(poser(glose('Coûte 20 PX', 'avertissement')).querySelector('.glose.avertissement')?.textContent).toBe('Coûte 20 PX');
+    expect(poser(glose({ texte: 'Coûte 20 PX', variante: 'avertissement' })).querySelector('.glose.avertissement')?.textContent).toBe('Coûte 20 PX');
   });
 
   it('l’aperçu d’une chose se relit tel quel sur son porteur', () => {

@@ -14,7 +14,7 @@ const marques = (matiere) => [
   suite(piece("segments([…], 'Bois')", segments(['Fer', 'Bois', 'Cuir'], 'Bois')), piece("{ egaux: true }", segments(['1', '2', '3'], '2', { egaux: true })), piece('ouiNon(true)', ouiNon(true))),
   suite(piece('reglette(.6)', reglette(.6)), piece('reglette(.3, null)', large(140, reglette(.3, null))), piece('rangDePas({ pleins: 3, total: 5 })', rangDePas({ pleins: 3, total: 5 })), piece("{ forme: 'clous' }", rangDePas({ pleins: 6, total: 8, forme: 'clous' }))),
   suite(piece('vie(8, 14)', large(140, vie(8, 14))), piece("jauge(.6, { taille: 'forte' })", large(140, jauge(.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, jauge(.5, { teinte: 'or', taille: 'forte', ajout: .2 })))),
-  suite(piece('filet()', large(100, filet())), piece('{ fondu: true }', large(100, filet({ fondu: true }))), piece('{ losange: true }', large(100, filet({ losange: true }))), piece(matiere === 'bois' ? '{ or: true, losange: true }' : '{ fondu, losange }', large(100, filet(matiere === 'bois' ? { or: true, losange: true } : { fondu: true, losange: true })))),
+  suite(piece('filet()', large(100, Kit.filet())), piece('{ fondu: true }', large(100, Kit.filet({ fondu: true }))), piece('{ losange: true }', large(100, Kit.filet({ losange: true }))), piece(matiere === 'bois' ? '{ or: true, losange: true }' : '{ fondu, losange }', large(100, Kit.filet(matiere === 'bois' ? { or: true, losange: true } : { fondu: true, losange: true })))),
 ];
 const FEUILLES = {
   boutons: () => [
@@ -92,7 +92,7 @@ const FEUILLES = {
 const titres = () => [
   suite(piece("titre({ texte })", Kit.titre({ texte: 'Un héritage à Bögenhafen' }))),
   suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Compétences de carrière', note: 'une Augmentation à la fois' })),
-    piece("filet() + Kit.rubrique({ texte })", large(220, `${filet()}${Kit.rubrique({ texte: 'Lots en cale' })}`))),
+    piece("filet() + Kit.rubrique({ texte })", large(220, `${Kit.filet()}${Kit.rubrique({ texte: 'Lots en cale' })}`))),
 ];
 FEUILLES.titres = () => [
   Kit.cartouche({ icone: dessin('carte'), nom: 'Carnet d’enquête', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
@@ -103,16 +103,16 @@ FEUILLES.titres = () => [
 /* les textes (#4585) : la ligne libellé-valeur et ses quatre variantes, la rubrique, le sous-titre, la note et le nom, sur
    bois et sur parchemin */
 const textes = () => [
-  suite(piece("ligne({ libelle, valeur })", large(230, ligne({ libelle: 'Poursuivant', valeur: 'Cogue pirate' }))),
-    piece("{ format: 'nombre' }", large(150, ligne({ libelle: 'Blessures', valeur: '10 / 14', format: 'nombre' })))),
-  suite(piece("{ variante: 'empilee' }", large(160, ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' }))),
-    piece("{ variante: 'mesure', dessous }", large(200, ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
-  suite(piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table style="width:100%;border-collapse:collapse">${ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
+  suite(piece("ligne({ libelle, valeur })", large(230, Kit.ligne({ libelle: 'Poursuivant', valeur: 'Cogue pirate' }))),
+    piece("{ format: 'nombre' }", large(150, Kit.ligne({ libelle: 'Blessures', valeur: '10 / 14', format: 'nombre' })))),
+  suite(piece("{ variante: 'empilee' }", large(160, Kit.ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' }))),
+    piece("{ variante: 'mesure', dessous }", large(200, Kit.ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
+  suite(piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table style="width:100%;border-collapse:collapse">${Kit.ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${Kit.ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
   suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Blessures', note: 'Changer coûte 100 PX.' })), piece("sousTitre({ texte })", Kit.sousTitre({ texte: 'Chasseur · Argent 1' }))),
-  suite(piece("glose({ texte })", glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", glose({ texte: 'Coût doublé', variante: 'avertissement' }))),
+  suite(piece("glose({ texte })", Kit.glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", Kit.glose({ texte: 'Coût doublé', variante: 'avertissement' }))),
   suite(...['grand', 'moyen', 'petit'].map((t) => piece(t === 'moyen' ? 'nom({ texte })' : `{ taille: '${t}' }`, Kit.nom({ texte: 'Aldric Haas', taille: t })))),
 ];
-const consigne = () => suite(piece("glose({ texte, variante: 'consigne' })", large(220, glose({ texte: 'Choisissez une cible.', variante: 'consigne' }))));
+const consigne = () => suite(piece("glose({ texte, variante: 'consigne' })", large(220, Kit.glose({ texte: 'Choisissez une cible.', variante: 'consigne' }))));
 FEUILLES.textes = () => [
   page('textes-bois', 24, 22, 600, 490, 'bois', 'ligne(…) · rubrique · note · nom — bois', ...textes()),
   page('textes-parchemin', 656, 22, 600, 490, 'parchemin', 'ligne(…) · rubrique · note · nom — parchemin', ...textes(), consigne()),
@@ -120,15 +120,15 @@ FEUILLES.textes = () => [
 /* les listes (#4585) : l'étiquette et ses teintes, la ligne de liste et ses états, la puce et le séparateur, sur bois et sur
    parchemin */
 const listes = () => [
-  suite(piece("etiquette({ texte })", etiquette({ texte: 'Orc a peur' })), ...['or', 'cire', 'fer'].map((t) => piece(`{ teinte: '${t}' }`, etiquette({ texte: 'Hôte', teinte: t })))),
-  suite(piece("{ variante: 'pastille' }", etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece("{ texte, valeur }", etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
-  suite(piece("ligneDeListe({ puce: 'losange', nom, fin })", large(260, ligneDeListe({ puce: 'losange', nom: 'Apothicaire', fin: etiquette({ texte: '100 PX', variante: 'compte' }) }))),
-    piece("{ precision }", large(260, ligneDeListe({ puce: 'losange', nom: 'Garder les jets', precision: 'Intelligence · Ténacité' })))),
-  suite(piece("{ puce: 'coche', choisie: true }", large(260, ligneDeListe({ puce: 'coche', nom: 'Lettrés', choisie: true }))),
-    piece("{ marque, refusee: true }", large(260, ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refusee: true })))),
-  suite(piece("{ nom: Kit.nom({ taille: 'petit' }) }", large(260, ligneDeListe({ nom: Kit.nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
-    piece("nom trop long : deux lignes", large(260, ligneDeListe({ puce: 'losange', nom: 'Composant d’incantation · Mur de feu de Kaldor' })))),
-  suite(piece("puce('losange')", puce('losange')), piece("puce('coche')", puce('coche')), piece("separateur('median')", `<span>Fer${separateur('median')}Bois</span>`)),
+  suite(piece("etiquette({ texte })", Kit.etiquette({ texte: 'Orc a peur' })), ...['or', 'cire', 'fer'].map((t) => piece(`{ teinte: '${t}' }`, Kit.etiquette({ texte: 'Hôte', teinte: t })))),
+  suite(piece("{ variante: 'pastille' }", Kit.etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", Kit.etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece("{ texte, valeur }", Kit.etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
+  suite(piece("ligneDeListe({ marque: Kit.puce(), nom, fin })", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Apothicaire', fin: Kit.etiquette({ texte: '100 PX', variante: 'compte' }) }))),
+    piece("{ precision }", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité' })))),
+  suite(piece("{ marque: Kit.puce(dessin('coche')), choisie: true }", large(260, Kit.ligneDeListe({ marque: Kit.puce(dessin('coche')), nom: 'Lettrés', choisie: true }))),
+    piece("{ marque, refusee: true }", large(260, Kit.ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refusee: true })))),
+  suite(piece("{ nom: Kit.nom({ taille: 'petit' }) }", large(260, Kit.ligneDeListe({ nom: Kit.nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
+    piece("nom trop long : deux lignes", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Composant d’incantation · Mur de feu de Kaldor' })))),
+  suite(piece("Kit.puce()", Kit.puce()), piece("Kit.puce(dessin('coche'))", Kit.puce(dessin('coche'))), piece("Kit.separateur()", `<span>Fer${Kit.separateur()}Bois</span>`)),
 ];
 FEUILLES.listes = () => [
   page('listes-bois', 24, 22, 600, 600, 'bois', 'etiquette(…) · ligneDeListe(…) · puce · séparateur — bois', ...listes()),

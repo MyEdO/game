@@ -31,9 +31,9 @@ import { buste } from '../../../../hotes/pions/figures';
 import { sequellesDe } from '../../../../hotes/pions/bande';
 import { mesureDesBlessures } from '../../../../hotes/kit/fiche';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
-import { apercuDe, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
+import { apercuDe, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { carte, rang } from '../../../../hotes/kit/figures';
-import { ligne } from '../../../../hotes/kit/textes';
+import { glose, ligne } from '../../../../hotes/kit/textes';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -148,7 +148,7 @@ export const sejours = (e: J.PartieDuRoguelite): string => e.roster.flatMap((h) 
 export function encombrementDe(c: Combatant) {
   const e = encombrement(c);
   const trop = e.porte > e.capacite;
-  return mesure('Encombrement', `${e.porte} / ${e.capacite}`, `${jauge(Math.min(1, e.porte / Math.max(1, e.capacite)), { teinte: trop ? 'cire' : 'or', taille: 'forte' })}${trop ? glose(e.immobile ? 'Immobilisé' : `Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`, 'avertissement') : ''}`);
+  return mesure('Encombrement', `${e.porte} / ${e.capacite}`, `${jauge(Math.min(1, e.porte / Math.max(1, e.capacite)), { teinte: trop ? 'cire' : 'or', taille: 'forte' })}${trop ? glose({ texte: e.immobile ? 'Immobilisé' : `Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`, variante: 'avertissement' }) : ''}`);
 }
 
 /** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue (`sequellesDe`) ; le texte du livre au survol. */

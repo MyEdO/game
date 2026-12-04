@@ -1,7 +1,7 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
  * plaque, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
- * portrait, note, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
+ * portrait, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
  * (`apercuDe`, posé par `./survols`). Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
  * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
@@ -110,10 +110,6 @@ export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins
 
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-
-/** La note du kit : une précision, une aide (`courante`), ce que le joueur a à faire (`consigne`), ou un coût, un refus
- *  (`avertissement`). */
-export const glose = (texte: string, variante: 'courante' | 'consigne' | 'avertissement' = 'courante') => `<span class="glose ${variante}" data-primitive="glose">${texte}</span>`;
 
 /** Ce qu'un aperçu montre : le nom, ce qu'il est, le texte (du livre, ou des chiffres), et au pied un refus ; ou, à la
  *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */

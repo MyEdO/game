@@ -22,7 +22,8 @@ import {
   type AdversaireDuCombat,
   type ResultatDeLAppel,
 } from '../../src/noyau';
-import { esc, glose, onglets, plaque } from '../../hotes/kit/kit';
+import { esc, onglets, plaque } from '../../hotes/kit/kit';
+import { glose } from '../../hotes/kit/textes';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from '../../hotes/pions/elements';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
@@ -87,7 +88,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     const raisons: Partial<Record<Geste, string>> = { dormir: repos.refus ?? '' };
     tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
       + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
-      + (refus ? `<div class="refus">${glose(esc(refus), 'avertissement')}</div>` : '');
+      + (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '');
     vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
       + (onglet === 'bande'
         ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })

@@ -10,7 +10,6 @@ import {
   coins,
   croix,
   fondDeCarton,
-  glose,
   jauge,
   medaillon,
   moinsPlus,
@@ -34,7 +33,7 @@ import { colonne, defile, issue } from './pages';
 import { caseACocher, champ, listeAChoisir, segments } from './saisies';
 import { ecran } from './ecran';
 import { fiche } from './fiche';
-import { etiquette, ligne, nom, rubrique, sousTitre, titre } from './textes';
+import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const KF = 'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
@@ -119,10 +118,10 @@ const plaques = () => feuille('Plaques et cartes', 'bois',
   suite(piece('carte({ nom, sous, portrait })', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) }))),
     piece('{ armee, marque }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', armee: true, marque: 'Action et Mouvement', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) }))),
     piece('{ fermee, titre }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) })))),
-  suite(piece('{ corps, choisie }', large(250, carte({ nom: 'Thurrikz Faziksdottir', sous: 'Soldate · Ligne de front', attrs: '', choisie: true, corps: mesure('Blessures', '13 / 13', 1) + glose('400 PX · Destin 2'), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps }', large(250, carte({ nom: 'Kunegunde Bischoff', sous: 'Nonne', attrs: '', corps: mesure('Blessures', '9 / 9', 1) + glose('400 PX · Destin 4'), portrait: portrait(B.hote, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose('Hors de combat', 'avertissement'), portrait: portrait(B.bjorn, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose('revient dans 3 jours'), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) })))),
+  suite(piece('{ corps, choisie }', large(250, carte({ nom: 'Thurrikz Faziksdottir', sous: 'Soldate · Ligne de front', attrs: '', choisie: true, corps: mesure('Blessures', '13 / 13', 1) + glose({ texte: '400 PX · Destin 2' }), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) }))),
+    piece('{ corps }', large(250, carte({ nom: 'Kunegunde Bischoff', sous: 'Nonne', attrs: '', corps: mesure('Blessures', '9 / 9', 1) + glose({ texte: '400 PX · Destin 4' }), portrait: portrait(B.hote, 'heros', { taille: 'moyen' }) }))),
+    piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose({ texte: 'Hors de combat', variante: 'avertissement' }), portrait: portrait(B.bjorn, 'heros', { taille: 'moyen' }) }))),
+    piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose({ texte: 'revient dans 3 jours' }), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) })))),
   suite(piece('onglets(noms, actif)', scene(40, onglets([['etat', 'État'], ['charge', 'Charge'], ['cargaison', 'Cargaison']], 'etat')), 360),
     piece("signets(sections, 'combat')", scene(180, signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat', compte: 22, marque: true }, { id: 'destin', nom: 'Destin & Résistance', compte: 1 }], 'combat'), 200), 200)));
 
@@ -175,8 +174,8 @@ const titres = (fond: 'bois' | 'parchemin') => feuille(`Titres et textes · ${fo
     piece("{ variante: 'empilee' }", large(160, ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' })))),
   suite(piece("{ variante: 'mesure', dessous: jauge(…) }", large(200, mesure('Blessures', '13 / 13', 1))), piece("{ variante: 'mesure', dessous: rangDePas(…) }", large(200, ligne({ libelle: 'Palier', valeur: '2 / 4', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 2, total: 4, taille: 'petit' }) }))),
     piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table>${ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
-  suite(piece('sousTitre({ texte })', sousTitre({ texte: 'Chasseur · Argent 1' })), piece('glose(texte)', glose('Changer coûte 100 PX.')), piece("glose(texte, 'avertissement')", glose('Coût doublé', 'avertissement')),
-    ...(fond === 'parchemin' ? [piece("glose(texte, 'consigne')", large(220, glose('Choisissez une cible.', 'consigne')))] : [])),
+  suite(piece('sousTitre({ texte })', sousTitre({ texte: 'Chasseur · Argent 1' })), piece('glose({ texte })', glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", glose({ texte: 'Coût doublé', variante: 'avertissement' })),
+    ...(fond === 'parchemin' ? [piece("{ variante: 'consigne' }", large(220, glose({ texte: 'Choisissez une cible.', variante: 'consigne' })))] : [])),
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`nom({ texte, taille: '${t}' })`, nom({ texte: 'Aldric Haas', taille: t })))));
 
 const listes = (fond: 'bois' | 'parchemin') => feuille(`Listes · ${fond}`, fond,
@@ -192,7 +191,7 @@ const listes = (fond: 'bois' | 'parchemin') => feuille(`Listes · ${fond}`, fond
 
 const pages = () => feuille('Pages et survols', 'bois',
   suite(piece("issue('Victoire', { suite, geste })", scene(300, issue('Victoire', { suite: 'Les orcs fuient vers la forêt.', geste: plaque('Continuer', 'data-a="continuer"', { armee: true, taille: 'appel' }) }), 600), 600),
-    piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose('le détail au survol') }), { fond: 'parchemin', classe: 'echantillon' }), 300), 300),
+    piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose({ texte: 'le détail au survol' }) }), { fond: 'parchemin', classe: 'echantillon' }), 300), 300),
     piece('defile(contenu)', scene(140, defile([1, 2, 3, 4, 5, 6, 7].map((k) => `<p>Ligne ${k} de ce qui défile.</p>`).join(''))), 200)),
   suite(piece('caseObjet({ icone, nom, apercu, compte, attrs })', caseObjet({ icone: D.arme, nom: 'Épée', compte: 2, attrs: 'data-a="objet"', apercu: { nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4.' } })),
     piece("{ taille: 'grande', refus }", caseObjet({ icone: D.chope, nom: 'Bière', taille: 'grande', attrs: 'data-a="objet"', refus: 'Sac plein', apercu: { nom: 'Bière', nature: 'Provision' } })),

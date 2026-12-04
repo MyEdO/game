@@ -1,7 +1,8 @@
 /**
- * Les listes du kit (#5220) : la puce, la ligne de liste, le séparateur et le filet. Chaînes HTML que dessine `kit.css`.
+ * Les listes du kit (#5220) : la puce, la ligne de liste, le séparateur et le filet. Chaînes HTML que dessine `lignes.css`.
  */
 import { apercuDe, picto, type Apercu } from './kit';
+import { releve } from './textes';
 
 /** La puce d'une ligne, de la teinte de son texte : le losange, ou la coche de la ligne choisie, son dessin
  *  (`interface/fait`) passé. */
@@ -10,10 +11,10 @@ export const puce = (coche = '') =>
 
 /** La ligne d'une liste, 28 de haut : sa `marque` devant le nom (une `puce`, un pictogramme, un portrait, un sceau) ; sa
  *  `precision`, sous le nom, la porte à 44 ; `fin` au bout (chiffres, étiquette, plaques) ; `choisie` : bordure de laiton ;
- *  `refusee` : pâlie ; `apercu` : son détail au survol. */
-export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refusee?: boolean; apercu?: Apercu }
-export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu }: LigneDeListe) =>
-  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="ligneDeListe">${marque}<span class="n">${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
+ *  `refusee` : pâlie ; `apercu` : son détail au survol ; `cle` : le rôle du nom au relevé. */
+export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refusee?: boolean; apercu?: Apercu; cle?: string }
+export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu, cle = '' }: LigneDeListe) =>
+  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
 
 /** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';

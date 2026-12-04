@@ -23,9 +23,9 @@ import { figurine } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
-import { caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
+import { caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
 import { cartouche } from '../../../../hotes/kit/figures';
-import { nom } from '../../../../hotes/kit/textes';
+import { glose, nom } from '../../../../hotes/kit/textes';
 import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
 import { CADRES, cadreA, place } from '../../../../hotes/kit/ecran';
@@ -175,7 +175,7 @@ function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeS
       icone: icone('action/se-relever'), nom: 'Se relever', apercu: { nom: 'Se relever', nature: 'Détermination −1', texte: '' },
       attrs: `data-a="relever" data-id="${h.c.id}"`, refus: J.refusDeSeRelever(h),
     }) : '';
-    return `<div class="sac-heros">${herosEnLigne(h)}<div class="cases-sac">${casesDuSac(e, h, true) + priere + guerison + relever || glose('sac vide')}</div></div>`;
+    return `<div class="sac-heros">${herosEnLigne(h)}<div class="cases-sac">${casesDuSac(e, h, true) + priere + guerison + relever || glose({ texte: 'sac vide' })}</div></div>`;
   }).join('')}</div>`;
 }
 
@@ -245,7 +245,7 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
   return carton({
     ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], titre, surTitre: routeDeLaSalle(e),
     texte: `<div class="recit epreuve choix"><p>${esc(annonce)}</p><div class="pieces-epreuve">${offres.map(piece).join('')}</div></div>`,
-    gestes: glose(choix ? 'Un second clic sur l’action y renonce.' : 'Choisissez une action.'),
+    gestes: glose({ texte: choix ? 'Un second clic sur l’action y renonce.' : 'Choisissez une action.' }),
   });
 }
 
@@ -290,7 +290,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
       ${cadreA(CADRES['colonne-gauche'], sacsDuGroupe(e, groupe, choix), { ruban: 'Sacs', classe: 'colonne-sacs' })}
       ${cadreA(CADRES['colonne-droite'], `${ressources(formatMoney(J.gainDeLExpedition(e)), `${J.tropheesDeLExpedition(e)} trophée${J.tropheesDeLExpedition(e) > 1 ? 's' : ''}`, `${x.px} PX chacun`)}<div class="nom-propre grand gothique">${NOM_DE_SALLE[salle.type]}</div><p class="glose consigne">${esc(annonce)}</p>
-        ${valides && valides < groupe.length ? glose(`${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.`, 'avertissement') : ''}
+        ${valides && valides < groupe.length ? glose({ texte: `${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.`, variante: 'avertissement' }) : ''}
         <div class="gestes colonne pied-salle">${plaque(appel, 'data-a="avancer"', { icone: icone(PICTO_DE_SALLE[salle.type]), armee: !!valides, fermee: !valides, taille: 'appel', titre: valides ? '' : 'Tout le groupe est hors de combat.' })}${plaque('Rentrer au hameau', 'data-a="rentrer"', { icone: icone('scenario/voyage') })}${relire ? plaque('Relire la dernière salle', 'data-a="relire"', { icone: icone('navigation/compendium') }) : ''}</div>`, { classe: 'carte-salle' })}
       ${noteDeQuete(e)}
       <div class="coins" ${place(CADRES.coins)}>${rond(icone('navigation/compendium'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
