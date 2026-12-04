@@ -7,6 +7,7 @@
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { Combatant } from './types';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
 export type CleDeProgression = '4e' | '5e';
 
@@ -60,7 +61,12 @@ export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOM
 /** Le terme de `Formula` qui lit un poste du barème sur le modèle du référent ; `valeur` choisit dans la fourchette. */
 export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
 
+/** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
+ *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
+export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues: number };
+
 export interface ModeleDeProgression {
+  especes: EspecesDuModele;
   /** Points ajoutés à la valeur par Augmentation. */
   pas: number;
   /** Coût de la prochaine prise d'un Talent : `base + parPrise × prises déjà faites`. */
@@ -96,6 +102,7 @@ export interface ModeleDeProgression {
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
+    especes: { type: 'ldb' }, // LDB 04 l.91
     pas: 1, // LDB 07 l.47
     coutDuTalent: { base: 100, parPrise: 100 }, // LDB 07 l.105
     porteeDesTalents: 'niveau', // LDB 07 l.103
@@ -111,6 +118,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     recompenses: RECOMPENSES_4E,
   },
   '5e': {
+    especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55
     pas: 5, // CRB 045 l.15
     coutDuTalent: { base: 100, parPrise: 0 }, // CRB 045 l.60
     porteeDesTalents: 'cumul', // CRB 045 l.58
@@ -132,6 +140,20 @@ export const cleDeProgression = (hero: Pick<Combatant, 'progression'>): CleDePro
 
 /** Le modèle de progression de `hero`. */
 export const modeleDe = (hero: Pick<Combatant, 'progression'>): ModeleDeProgression => MODELES_DE_PROGRESSION[cleDeProgression(hero)];
+
+/** L'espèce `id` telle que le modèle `cle` la joue : celle de `species.json`, ou surchargée par son entrée
+ *  d'`especesCrb.json` (sans entrée : absente). Une espèce du CRB n'a ni Résilience ni points supplémentaires de Destin.
+ *  CRB 006 l.19-29 */
+export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue): EntreeDuDataset<'species'> | undefined {
+  const sp = entreeDe('species', id, cat);
+  switch (MODELES_DE_PROGRESSION[cle].especes.type) {
+    case 'ldb': return sp;
+    case 'crb': {
+      const e = entreeDe('especesCrb', id, cat);
+      return sp && e ? { ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, fate: { fate: e.fate, resilience: 0, extra: 0 } } : undefined;
+    }
+  }
+}
 
 /** Les postes du barème des deux éditions, dans l'ordre des modèles. */
 export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];

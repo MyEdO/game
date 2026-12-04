@@ -22,8 +22,8 @@ import {
 } from '../../data/schemas/catalogue/libelles';
 import { estMention, groupeDeSiege, mentionsParNature } from '../../data/schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver } from '../../data/schemas/catalogue/references';
-import type { FoyerDeRegle, RaceKey, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
-import { availabilitySchema, harvestDangerSchema, harvestRaritySchema, plageDeCouleur, symptomSeveritySchema } from '../../data/schemas/grammaire/valeurs';
+import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
+import { availabilitySchema, harvestDangerSchema, harvestRaritySchema, symptomSeveritySchema } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierTailles } from '../../data/schemas/defs/sizes';
 import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
@@ -76,8 +76,6 @@ import * as rencontres from '../../data/schemas/defs/rencontres-edoc';
 import type { TravelTableEntry } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
-import * as couleurDesYeux from '../../data/schemas/defs/eyes';
-import * as couleurDesCheveux from '../../data/schemas/defs/hairs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, tableOuverte, type DeDeTable, type PorteurDeDe } from '../../engine/tables';
 import { artilleryMisfireDie } from '../../data/schemas/catalogue/artilleryMisfire';
@@ -101,6 +99,7 @@ import { oupsDie } from '../../data/schemas/catalogue/oups';
 import * as peripetiesDeVoyage from '../../data/schemas/defs/peripeties';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDetails } from '../../data/schemas/defs/details';
+import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { file as fichierDefautsDeCompilation } from '../../data/schemas/defs/defauts-de-compilation';
 import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from '../../engine/flowCore';
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/schemas/catalogue/criticals';
@@ -528,14 +527,14 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
  * Consommée par le Codex (`registry.races`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
  * sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
  * restent au Codex —, pour qu'elles ne puissent plus diverger. Données tirées des MÊMES tables que le
- * créateur (`careersForSpecies`, `details`, `eyes`, `hairs`). Les faits-clés (M/Destin/Résilience)
+ * créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
  * restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
  */
-/** Base d'espèce d'une Caractéristique et son écart à la colonne Humain, signé (`undefined` sans écart).
- *  Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 */
-export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number; ecart: string | undefined } {
+/** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
+ *  écart). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
+export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
   const base = baseDEspece(s, k);
-  const diff = base - BASE_HUMAINE;
+  const diff = base === null ? 0 : base - BASE_HUMAINE;
   return { base, ecart: diff !== 0 ? `${diff > 0 ? '+' : ''}${diff}` : undefined };
 }
 
@@ -546,7 +545,7 @@ export function raceCharSection(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>,
     return {
       t: 'kv',
       k: charAbr(k, cat),
-      v: ecart ? `${base} (${ecart})` : String(base),
+      v: base === null ? '–' : ecart ? `${base} (${ecart})` : String(base),
       kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] },
     };
   });
@@ -579,25 +578,26 @@ export function raceCareerSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
   return rows.length ? { title: tr('codex.fiche.carrieresAccessibles'), layout: 'chips', rows } : null;
 }
 
-/** Section « Détails » d'une race — âge, taille, yeux & cheveux, noms (tables de création). */
+/** Section « Détails » d'une race — âge, taille, yeux & cheveux (document de la race), noms. */
 export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue): CodexSection {
   const ref = s.refChar;
+  const race = documentDeRace(ref, cat);
   const details = cat[fichierDetails];
-  const eyeColors = [...new Set(collectionDuCatalogue('eyes', cat).map((e) => e.color[ref]).filter(Boolean))];
-  const hairColors = [...new Set(collectionDuCatalogue('hairs', cat).map((e) => e.color[ref]).filter(Boolean))];
+  const couleurs = (tableau: TableauDeCouleur) => [...new Set(race[tableau].entries.map((r) => r.label))];
   const rows: CodexRow[] = [];
   const dTxt = (chemin: string) => ({ type: 'details', id: 'details', chemin });
+  rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) });
+  if (details?.texts.age.bySpecies[ref]) rows.push({ t: 'text', text: details.texts.age.bySpecies[ref]!, porteur: dTxt(`texts.age.bySpecies.${ref}`) });
+  rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` });
   if (details) {
     const txt = details.texts;
-    rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(details.age[ref]) }) });
-    if (txt.age.bySpecies[ref]) rows.push({ t: 'text', text: txt.age.bySpecies[ref]!, porteur: dTxt(`texts.age.bySpecies.${ref}`) });
-    rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(details.taille[ref])} cm` });
     const tailleChemin = txt.taille.bySpecies[ref] ? `texts.taille.bySpecies.${ref}` : 'texts.taille.all';
     const tailleTxt = txt.taille.bySpecies[ref] ?? txt.taille.all;
     if (tailleTxt) rows.push({ t: 'text', text: tailleTxt, porteur: dTxt(tailleChemin) });
   }
-  if (eyeColors.length) rows.push({ t: 'sub', label: tr('codex.fiche.yeux') }, { t: 'text', text: eyeColors.join(', ') });
-  if (hairColors.length) rows.push({ t: 'sub', label: tr('codex.fiche.cheveux') }, { t: 'text', text: hairColors.join(', ') });
+  for (const [tableau, titre] of [['eyes', tr('codex.fiche.yeux')], ['hairs', tr('codex.fiche.cheveux')]] as const) {
+    if (couleurs(tableau).length) rows.push({ t: 'sub', label: titre }, { t: 'text', text: couleurs(tableau).join(', ') });
+  }
   if (details) {
     const txt = details.texts;
     const nomChemin = txt.nom.bySpecies[ref] ? `texts.nom.bySpecies.${ref}` : 'texts.nom.bySpecies.humain';
@@ -1962,11 +1962,11 @@ const CODEX_SPECS = {
   },
   eyes: {
     label: 'codex.fiche.couleurDesYeux', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
-    build: (_bibliotheque, cat) => couleursDuTableau(couleurDesYeux, cat),
+    build: (_bibliotheque, cat) => couleursDuTableau('eyes', cat),
   },
   hairs: {
     label: 'codex.fiche.couleurDesCheveux', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
-    build: (_bibliotheque, cat) => couleursDuTableau(couleurDesCheveux, cat),
+    build: (_bibliotheque, cat) => couleursDuTableau('hairs', cat),
   },
   calendarMonths: {
     label: 'codex.fiche.calendrierMois', group: 'tables', cluster: 'codex.fiche.calendrier',
@@ -2114,7 +2114,7 @@ const CODEX_SPECS = {
   // ── Datasets-OBJETS uniques (E3b) : config de création (objet) + banque de noms (Record par race) ──
   details: {
     label: 'codex.fiche.detailsDeCreation', group: 'tables', cluster: 'codex.fiche.creationDePersonnage', sourceRef: 'LDB 05',
-    // UNE seule entrée (objet `details.json`) — formules Âge/Taille par espèce + textes d'aide.
+    // UNE seule entrée (objet `details.json`) — Âge/Taille de chaque document de race + textes d'aide.
     build: (_bibliotheque, cat) => {
       const details = cat[fichierDetails];
       if (!details) return [];
@@ -2122,9 +2122,9 @@ const CODEX_SPECS = {
         id: 'details', label: tr('codex.fiche.detailsDeCreation'),
         sections: sections({
           title: tr('codex.fiche.jetsDAgeDeTaille'), layout: 'list',
-          rows: (Object.keys(details.age) as RaceKey[]).map((sp) => ({
-            t: 'kv', k: sp,
-            v: tr('codex.fiche.ageTailleCm', { v: formatDice(details.age[sp]), v2: formatDice(details.taille[sp]) }),
+          rows: collectionDuCatalogue('names', cat).map((race) => ({
+            t: 'kv', k: race.label,
+            v: tr('codex.fiche.ageTailleCm', { v: formatDice(race.age.dice), v2: formatDice(race.taille.dice) }),
           } as CodexRow)),
         }),
       }];
@@ -2178,8 +2178,7 @@ const CODEX_SPECS = {
     label: 'codex.fiche.banqueDeNoms', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
     // LISTE de documents (#1467 L1b V-FLIP-RECORD) : chaque banque porte SON id (le `RaceKey`) et SON
     // libellé — l'affichage se lit sur le document, sans lookup transverse.
-    build: (_bibliotheque, cat) => collectionDuCatalogue('names', cat).map((pool) => ({
-      id: pool.id, label: pool.label,
+    build: (_bibliotheque, cat) => collectionDuCatalogue('names', cat).map((pool) => depuisEnveloppe(pool, {
       sub: pool.firstNamePrefixes && pool.firstNameSuffixes
         ? tr('codex.fiche.composantesDePrenoms', { racines: pool.firstNamePrefixes.length, terminaisons: pool.firstNameSuffixes.length })
         : tr('codex.fiche.noms2', { length: pool.maleFirstNames.length, length2: pool.femaleFirstNames.length, length3: pool.lastNames.length }),
@@ -2193,7 +2192,7 @@ const CODEX_SPECS = {
         pool.firstNamePrefixes ? { title: tr('codex.fiche.racinesDePrenoms'), layout: 'chips', rows: [{ t: 'text', text: pool.firstNamePrefixes.join(', ') }] } : null,
         pool.firstNameSuffixes ? { title: tr('codex.fiche.terminaisonsDePrenoms'), layout: 'chips', rows: [{ t: 'text', text: pool.firstNameSuffixes.join(', ') }] } : null,
       ),
-    })),
+    }, cat)),
   },
   // ── #157 : catalogues de CONTENU app-owned (façade ou module dédié) exposés au Codex. ──
   structures: {
@@ -3026,25 +3025,18 @@ function categorieConnue(key: string): key is CleCodex {
   return Object.prototype.hasOwnProperty.call(specsDuCodex, key);
 }
 
-function couleursDuTableau(def: typeof couleurDesYeux | typeof couleurDesCheveux, cat: Catalogue): CodexItem[] {
-  const table = cat[def.file];
+/** Un tableau de couleur : son dé, et une section par document de race, ses rangées à leur fourchette. */
+function couleursDuTableau(tableau: TableauDeCouleur, cat: Catalogue): CodexItem[] {
+  const table = documentDuTableau(tableau, cat);
   if (!table) return [];
-  const de = deDeTirageDe<typeof def>(table);
-  return rangeesDe<typeof def>(table).map((e) => {
-    const sub = bandeAuDe(de, e.min, e.max);
-    return depuisEnveloppe({ ...e, source: table.source }, { sub, sections: sections(colorTableSection(e, sub, de)) }, cat);
-  });
-}
-
-function colorTableSection(c: EntreeDuDataset<'eyes'>, sub: string, de: DeDeTable): CodexSection {
-  return {
-    title: tr('codex.fiche.couleurParEspeceColonneRefchar'), layout: 'list',
-    rows: (Object.entries(c.color) as [RaceKey, string][]).map(([sp, v]) => {
-      const { min, max } = plageDeCouleur(c, sp);
-      const bandeSp = bandeAuDe(de, min, max);
-      return { t: 'kv', k: sp, v: bandeSp === sub ? v : `${v} · ${bandeSp}` };
-    }),
-  };
+  const de = deDuTableauDeCouleur(tableau, cat);
+  return [depuisEnveloppe(table, {
+    sub: formatDice(de),
+    sections: sections(...collectionDuCatalogue('names', cat).map((race): CodexSection => ({
+      title: race.label, layout: 'list',
+      rows: race[tableau].entries.map((r) => ({ t: 'kv', k: bandeAuDe(de, r.min, r.max), v: r.label })),
+    }))),
+  }, cat)];
 }
 
 /** Catégories d'une famille, dans l'ordre de déclaration. */
