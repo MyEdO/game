@@ -130,7 +130,7 @@ function sceneDuToit(id: string, cat: Catalogue): Scene {
   return profils.reduce((s, profile, rang) => {
     const foot = { x: BORD + rang * (pied.w + BORD), y: BORD, ...pied };
     const corps = addArchitectureBody(murerLEmprise(s, foot, cat), undefined, foot);
-    const masse = addBuildingMass(corps.scene, corps.id, foot, 0)!;
+    const masse = addBuildingMass(corps.scene, corps.id, foot, 0, cat)!;
     return patchBuildingMass(masse.scene, corps.id, masse.id, { profile, material: { id }, ...(profile === 'shed' ? { eaveSide: eaveSideSchema.options[0] } : {}) });
   }, scene);
 }
@@ -215,5 +215,5 @@ export function echantillonDessine(familleOuScene: FamilleDEchantillon | Scene, 
   const scene = typeof familleOuScene === 'string' ? sceneDEchantillon(familleOuScene, idOuDecors as string, cat) : familleOuScene;
   const decorsServis = typeof idOuDecors === 'string' ? undefined : idOuDecors;
   const { couronnesAbattues } = plateauDeLaScene(scene, [], 'immersion', cat);
-  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene), piecesDeToit: piecesDeToitDeLaScene(scene), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
+  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
 }

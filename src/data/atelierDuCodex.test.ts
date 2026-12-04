@@ -209,11 +209,11 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const especes = datasetArray('species');
     const index = especes.findIndex((e) => e.id === 'gnomes');
     const gnomes = especes[index];
-    const racesDuLdb = new Set<typeof gnomes.refChar>(['humain', 'halfling', 'nain', 'haut-elfe', 'elfe-sylvain']);
+    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined).map((e) => e.refChar));
     const table = tableDesRacesAleatoires(racesDuLdb);
     expect(table.id).toBe('races-ldb');
 
-    const issue = enregistrer('races', { ...gnomes, refChar: 'nain' }, index);
+    const issue = enregistrer('especes', { ...gnomes, refChar: 'nain' }, index);
 
     expect(issue).toMatchObject({
       ok: false,
@@ -251,7 +251,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const espece = especes[index];
     const table = randomSpeciesTable();
 
-    const issue = enregistrer('races', { ...espece, ...modification }, index);
+    const issue = enregistrer('especes', { ...espece, ...modification }, index);
 
     expect(issue).toMatchObject({
       ok: false,

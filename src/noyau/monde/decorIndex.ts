@@ -18,10 +18,11 @@
  * le blocage est l'UNION des cases des décors qui passent la PORTE (`interact || solid`), une question fermée qu'un
  * ensemble de clés tranche sans relire les décors.
  *
- * Mémoïsé par IDENTITÉ de `scene.entities` (patron `noyau/monde/sceneMemo.ts`), avec l'ÉCHELLE en
- * dépendance : l'empreinte d'un décor à recette en dépend (#1509), la même liste d'entités à une
- * autre échelle ne couvre pas les mêmes cases. Aucune invalidation manuelle.
+ * Mémoïsé par identité de `scene.entities` (patron `noyau/monde/sceneMemo.ts`), avec l'échelle (#1509)
+ * et le catalogue en dépendances : une autre échelle ou une autre recette peut changer les cases couvertes.
  */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propFootTiles } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import { sceneMetresPerTile, type Scene, type SceneEntity } from './scene';
@@ -38,7 +39,7 @@ interface IndexDecor {
 
 const AUCUNE: readonly SceneEntity[] = Object.freeze([]); // #2097
 
-function bati(entities: readonly SceneEntity[], mpt: number): IndexDecor {
+function bati(entities: readonly SceneEntity[], mpt: number, cat: Catalogue): IndexDecor {
   const parCase = new Map<string, SceneEntity[]>();
   const parCaseEtage = new Map<string, SceneEntity[]>();
   const ancrees = new Map<string, SceneEntity[]>();
@@ -51,7 +52,7 @@ function bati(entities: readonly SceneEntity[], mpt: number): IndexDecor {
     const z = e.z ?? 0;
     ranger(ancrees, `${e.pos.x},${e.pos.y},${z}`, e);
     if (e.kind !== 'prop') continue;
-    for (const t of propFootTiles(e.decor?.id, e.pos, e.facing, mpt)) {
+    for (const t of propFootTiles(e.decor?.id, e.pos, e.facing, mpt, cat)) {
       ranger(parCase, `${t.x},${t.y}`, e);
       ranger(parCaseEtage, `${t.x},${t.y},${z}`, e);
     }
@@ -61,18 +62,18 @@ function bati(entities: readonly SceneEntity[], mpt: number): IndexDecor {
 
 const index = memoByRefDeps<readonly SceneEntity[], IndexDecor>();
 
-const indexDe = (scene: Scene): IndexDecor => {
+const indexDe = (scene: Scene, cat: Catalogue): IndexDecor => {
   const mpt = sceneMetresPerTile(scene);
-  return index(scene.entities, [mpt], () => bati(scene.entities, mpt));
+  return index(scene.entities, [mpt, cat], () => bati(scene.entities, mpt, cat));
 };
 
 /** Les décors dont l'empreinte couvre la case (x, y), TOUS étages confondus, dans l'ordre du document. */
-export const decorsEnCase = (scene: Scene, x: number, y: number): readonly SceneEntity[] =>
-  indexDe(scene).parCase.get(`${x},${y}`) ?? AUCUNE;
+export const decorsEnCase = (scene: Scene, x: number, y: number, cat: Catalogue = catalogueDuProcessus()): readonly SceneEntity[] =>
+  indexDe(scene, cat).parCase.get(`${x},${y}`) ?? AUCUNE;
 
 /** Les décors dont l'empreinte couvre la case (x, y) À l'étage `z`, dans l'ordre du document. */
-export const decorsEnCaseEtage = (scene: Scene, x: number, y: number, z: number): readonly SceneEntity[] =>
-  indexDe(scene).parCaseEtage.get(`${x},${y},${z}`) ?? AUCUNE;
+export const decorsEnCaseEtage = (scene: Scene, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): readonly SceneEntity[] =>
+  indexDe(scene, cat).parCaseEtage.get(`${x},${y},${z}`) ?? AUCUNE;
 
 /** TOUTES les entités ANCRÉES sur la case (x, y, z) — toutes natures, dans l'ordre du document. C'est
  *  la lecture PAR POSITION du picking : le rayon nomme ce
@@ -81,5 +82,5 @@ export const decorsEnCaseEtage = (scene: Scene, x: number, y: number, z: number)
  *  `scene.entities` à chaque `pointermove` coûte la scène entière. Vue d'ANCRAGE et non de
  *  COUVERTURE : le picking rend déjà la case d'ANCRAGE d'un meuble (`meubleDessine`), et une entité
  *  sans empreinte authorée (PNJ, conteneur, déclencheur) n'en a pas d'autre. */
-export const entitesEnCaseEtage = (scene: Scene, x: number, y: number, z: number): readonly SceneEntity[] =>
-  indexDe(scene).ancrees.get(`${x},${y},${z}`) ?? AUCUNE;
+export const entitesEnCaseEtage = (scene: Scene, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): readonly SceneEntity[] =>
+  indexDe(scene, cat).ancrees.get(`${x},${y},${z}`) ?? AUCUNE;

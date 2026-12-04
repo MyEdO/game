@@ -249,7 +249,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   const espece = entreeDe('species', c.species, cat);
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
-    espece: espece ? renvoyable('races', espece.id, espece.label, cat) : null,
+    espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
     destin: c.fate ?? null,
     chance: c.fortune ?? null,
     ...reservesPropres(c),

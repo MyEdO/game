@@ -36,7 +36,7 @@ import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { surfaceTientLaMain } from './modalArbiter';
-import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type OptionsDeRecrutement, type PorteeDeSuccession } from './partyFlow';
+import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
 import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
@@ -154,9 +154,8 @@ export interface Partie {
    *  `refusDePoserLeReposDeLEtablissement`. */
   poserLeReposDeLEtablissement: (ref: Required<RefDeLieu>, rest: ReposDAuberge) => ResultatDeLAppel;
   installerLeReserviste: (id: string, logement: RefDeLieu) => ResultatDeLAppel;
-  /** Passe le réserviste `id` à la réserve de la compagnie `compagnie` au même lieu (`transfererLeReserviste`) ; à gages
-   *  (`options.aGages`), refusé quand les bourses de cette compagnie ne couvrent pas sa première semaine. */
-  transfererLeReservisteSurPlace: (id: string, compagnie: string, options?: OptionsDeRecrutement) => ResultatDeLAppel;
+  /** Passe le réserviste `id` à la réserve de la compagnie `compagnie` au même lieu (`transfererLeReserviste`). */
+  transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
   renvoyerLesHeros: (ids: readonly string[], portee: PorteeDeSuccession) => ResultatDeLAppel;
   remettreLesDotations: (remises: Readonly<Record<string, readonly DemandeDeDotation[]>>) => ResultatDeLAppel;
   /** Rend au monde le rapport d'une rencontre du tour jouée dans sa partie dérivée (`rendreLaRencontre`), sous
@@ -416,8 +415,8 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     },
     installerLeReserviste: (id, logement) => agirSurUnLieuDeReserve('installerLeReserviste',
       (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id])) ?? installerLeReserviste(get, set, id, logement, 'toutes')),
-    transfererLeReservisteSurPlace: (id, compagnie, options) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
-      (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id, compagnie])) ?? transfererLeReserviste(get, set, id, compagnie, true, options)),
+    transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
+      (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id, compagnie])) ?? transfererLeReserviste(get, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {
       let refus: string | null = null;
       const resultat = appeler('renvoyerLesHeros', () => {

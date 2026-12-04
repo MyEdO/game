@@ -2,9 +2,9 @@
  * LE TOUR DE CAMPAGNE JOUÉ À L'HÔTE TEXTE, L'IA QUI ORDONNE (MyEdO/game#5695, #5585 ; plan
  * `docs/plans/2026-12-03-tour-de-campagne.md` § 3.5 à § 3.7, § 3.9, § 3.12) : un jeu qui déclare un réglage du tour et un
  * profil `conquerir`, sa carte une compagnie de départ de la guilde en A ; par les seuls outils de l'hôte, le meneur
- * renvoyé ; le premier `resoudreLeTour` passe le temps où le pilote recrute ; au second, la suite du geste dit l'ordre de
- * l'IA et son départ, le journal son arrivée, la prise de B sans combat et la clôture ; la partie rouverte par son fichier
- * rejoue le même journal ; `ordonner` sur la compagnie de l'IA est refusé, en règle sans siège, en permission au siège.
+ * renvoyé ; la compagnie de départ née à son effectif, la suite du premier `resoudreLeTour` dit l'ordre de l'IA et son
+ * départ, le journal son arrivée, la prise de B sans combat et la clôture ; la partie rouverte par son fichier rejoue le
+ * même journal ; `ordonner` sur la compagnie de l'IA est refusé, en règle sans siège, en permission au siège.
  *
  * Carte, scènes et scénario CONSTRUITS ; factions de fixture posées par la bibliothèque de l'hôte
  * (`factionsDeTest.testkit.ts`).
@@ -33,7 +33,7 @@ import type { Id } from '../../src/data/schemas/grammaire/ref';
 
 const [A, B] = ['a', 'b'].map((id) => lieuDeTest(`tour-texte-${id}`));
 const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre', sceneDeRoute: 'scene-route' };
-/** Le profil des conquérants : sa période est la durée du tour, son pilote recrute pendant le temps du premier tour. */
+/** Le profil des conquérants : un soldat, sa période la durée du tour. */
 const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
   periode: REGLAGE.duree, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
@@ -87,8 +87,8 @@ function etatDuFichier(texte: string) {
   }
 }
 
-/** La partie neuve : la compagnie de départ de l'IA posée en A sous les conquérants, ralliée à la guilde ; le meneur mis en
- *  réserve puis renvoyé, le groupe sans membre. Rend aussi l'id de la compagnie de l'IA. */
+/** La partie neuve : la compagnie de départ de l'IA posée en A sous les conquérants, ralliée à la guilde, à son effectif ;
+ *  le meneur mis en réserve puis renvoyé, le groupe sans membre. Rend aussi l'id de la compagnie de l'IA. */
 function partieAuTour() {
   const tb = table(undefined, [SCENARIO], JEU);
   const applique = (...gestes: GesteDeLAgent[]) => {
@@ -101,6 +101,7 @@ function partieAuTour() {
   applique(verbe('mettreEnReserve', 'meneur'), verbe('renvoyerLeHeros', 'meneur'));
   const ia = etatDuFichier(tb.fichier()).compagnies.find((c) => c.label === 'Conquérants');
   expect(ia, 'la compagnie de départ de l’IA, ralliée en A').toMatchObject({ faction: GUILDE, position: { lieu: A }, pilotage: { profil: 'conquerants' } });
+  expect(ia!.reserve.map((m) => m.heros.career), 'la compagnie de départ née à son effectif').toEqual(['soldat']);
   return { ...tb, applique, ia: ia!.id };
 }
 
@@ -124,25 +125,23 @@ function journalDepuis(lire: ReturnType<typeof table>['lire'], depuis: number): 
   return pages.join('\n');
 }
 
-const ORDRE = t('tour.journal.marche', { numero: 2, compagnie: 'Conquérants', lieu: 'Lieu B' });
+const ORDRE = t('tour.journal.marche', { numero: 1, compagnie: 'Conquérants', lieu: 'Lieu B' });
 const DEPART = 'Conquérants se met en route ; arrivée attendue';
 
 describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#5695)', () => {
-  it('`resoudreLeTour` : le pilote recrute au premier tour ; au second, la suite dit l’ordre de l’IA et son départ, le journal son arrivée, la prise de B et la clôture ; la partie rouverte par son fichier rejoue les mêmes tours', () => {
+  it('`resoudreLeTour` : la suite dit l’ordre de l’IA et son départ, le journal son arrivée, la prise de B et la clôture ; la partie rouverte par son fichier rejoue le même tour', () => {
     const tb = partieAuTour();
-    tb.applique(verbe('resoudreLeTour'));
-    expect(compagnieParId(etatDuFichier(tb.fichier()), tb.ia)?.reserve, 'le pilote a recruté pendant le temps du tour 1').toHaveLength(1);
     const suite = tb.applique(verbe('resoudreLeTour'));
     dansLOrdre(suite, [ORDRE, DEPART]);
     const journal = journalDepuis(tb.lire, 0);
     dansLOrdre(journal, [
-      t('tour.journal.cloture', { numero: 1 }), ORDRE, DEPART, t('tour.journal.arrivee', { compagnie: 'Conquérants', lieu: 'Lieu B' }),
-      t('tour.journal.prise', { lieu: 'Lieu B', tenant: 'La guilde' }), t('tour.journal.cloture', { numero: 2 }),
+      ORDRE, DEPART, t('tour.journal.arrivee', { compagnie: 'Conquérants', lieu: 'Lieu B' }),
+      t('tour.journal.prise', { lieu: 'Lieu B', tenant: 'La guilde' }), t('tour.journal.cloture', { numero: 1 }),
     ]);
 
     const rejoue = etatDuFichier(tb.fichier());
     expect(compagnieParId(rejoue, tb.ia)?.position, 'la compagnie de l’IA est à B').toEqual({ lieu: B });
-    expect(rejoue.tourDeCampagne, 'le tour 3 attend').toMatchObject({ numero: 3, ordres: {}, trajets: {}, rencontres: [] });
+    expect(rejoue.tourDeCampagne, 'le tour 2 attend').toMatchObject({ numero: 2, ordres: {}, trajets: {}, rencontres: [] });
     tb.hote.fermer();
     expect(journalDepuis(tb.lire, 0), 'la partie rouverte par son fichier').toBe(journal);
   });

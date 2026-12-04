@@ -12,7 +12,7 @@
  *
  * Entrées : src/data/eyes.json, src/data/hairs.json (lues et écrites).
  *
- * Un document déjà migré (objet portant `entries`) est laissé tel quel : son `die` est une donnée. Rejouée sur
+ * Un document déjà migré (objet portant `entries`, ou réduit à son dé par #5892) est laissé tel quel : son `die` est une donnée. Rejouée sur
  * l'arbre migré : no-op byte-identique. ARRÊT nominatif (exit 1), AUCUNE écriture : un fichier non canonique,
  * une ligne au `type` étranger, une racine ni tableau ni document.
  */
@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
-import { estMonoTable } from './lib/monoTable.mjs';
+import { estMonoTable, estReduitASonDe } from './lib/monoTable.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -46,7 +46,7 @@ for (const [fichier, enveloppe] of Object.entries(DOCUMENTS)) {
   const brut = readFileSync(chemin, 'utf8');
   const lu = JSON.parse(brut);
   if (brut !== serializeDataset(lu)) { arrets.push(`${fichier} : forme non canonique`); continue; }
-  if (estMonoTable(lu)) continue;
+  if (estMonoTable(lu) || estReduitASonDe(lu)) continue;
   if (!Array.isArray(lu)) { arrets.push(`${fichier} : ni tableau de lignes ni document à \`entries\``); continue; }
   const etrangeres = lu.filter((l) => l?.type !== enveloppe.type).map((l) => `« ${l?.id} »`);
   if (etrangeres.length) { arrets.push(`${fichier} : ligne(s) au \`type\` autre que « ${enveloppe.type} » : ${etrangeres.join(', ')}`); continue; }

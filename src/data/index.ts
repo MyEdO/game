@@ -7,8 +7,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
-import { t } from '../i18n';
-import type { SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
+import type { SourceRef, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
@@ -152,7 +151,7 @@ import type * as factionsDef from './schemas/defs/factions';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as doctrinesDef from './schemas/defs/doctrines';
 import type * as godsDef from './schemas/defs/gods';
-import type * as namesDef from './schemas/defs/names';
+import type * as racesDef from './schemas/defs/races';
 import type * as breathTypesDef from './schemas/defs/breath-types';
 import type * as damageTypesDef from './schemas/defs/damage-types';
 import type * as characteristicsDef from './schemas/defs/characteristics';
@@ -263,7 +262,7 @@ import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import doctrinesJson from './doctrines.json';
-import namesJson from './names.json';
+import racesJson from './races.json';
 import raceAppearanceJson from './raceAppearance.json';
 import gabaritsJson from './gabarits.json';
 import planDeBestiaireJson from './planDeBestiaire.json';
@@ -422,6 +421,8 @@ const STAKE_ENTRY_POOLS = {
   regles: (id) => regles.some((r) => r.id === id),
   actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),
+  // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
+  domains: (id) => findDomainById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
   skills: (id) => !!byId('skill', id),
@@ -1011,15 +1012,10 @@ export type AxisData = EntreeDe<typeof axesDef>;
  *  `skills.json`/`talents.json` — résolus par `axisScore` (`src/engine/axes.ts`). Intégrité des ids
  *  vérifiée par `axes-integrity.test.ts` (patron `book-source-integrity.test.ts`). */
 export const allAxes = datasetDe<typeof axesDef>(axesJson);
-/** Le Tableau de couleur des yeux (`eyes.json`, LDB 05 l.742-754), document à rangées tiré à son dé. */
-export const tableDesYeux = datasetDe<typeof couleurDesYeux>(eyesJson);
-/** Le Tableau de couleur des cheveux (`hairs.json`, LDB 05 l.756-768), document à rangées tiré à son dé. */
-export const tableDesCheveux = datasetDe<typeof couleurDesCheveux>(hairsJson);
-/** Les rangées du Tableau de couleur des yeux. */
-export const eyes = rangeesDe<typeof couleurDesYeux>(tableDesYeux);
-/** Les rangées du Tableau de couleur des cheveux. */
-type CouleurDeCheveux = RangeeDe<typeof couleurDesCheveux>;
-export const hairs: CouleurDeCheveux[] = rangeesDe<typeof couleurDesCheveux>(tableDesCheveux);
+/** Le dé du Tableau de couleur des yeux (`eyes.json`, LDB 05 l.744) ; les rangées vivent dans le document de chaque race. */
+export const tableauDesYeux = datasetDe<typeof couleurDesYeux>(eyesJson);
+/** Le dé du Tableau de couleur des cheveux (`hairs.json`, LDB 05 l.758) ; les rangées vivent dans le document de chaque race. */
+export const tableauDesCheveux = datasetDe<typeof couleurDesCheveux>(hairsJson);
 
 /** Calendrier impérial — tables de CONTENU éditables au Codex (cf. `engine/clock.ts` pour la mécanique). */
 export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonthsJson);
@@ -1045,8 +1041,8 @@ export function seasonLabel(id: string): PlayerText {
 export const weatherConditions = weatherData.conditions;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
-/** Jets d'Âge/Taille (LDB 05 l.705-728), un `DiceSpec` par colonne `RaceKey` (#313) — + textes
- *  d'aide (conventions de noms, espérance de vie, tailles moyennes, Ambitions). */
+/** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 05 l.596-787 ;
+ *  les jets d'Âge et de Taille vivent dans le document de chaque race (`races.json`). */
 export const details = datasetDe<typeof detailsDef>(detailsJson);
 /** Semences d'une scène NEUVE (#1716) — lues par `emptyScene` (`noyau/monde/scene.ts`), éditables au Codex. */
 export const semencesDeScene = datasetDe<typeof semencesDeSceneDef>(semencesDeSceneJson);
@@ -1122,9 +1118,8 @@ export function libelleDAuteur(entree: { readonly label: string; readonly source
  *  Miracles en ids de sort, desc = lore en Markdown (Codex). Dataset éditable (Compendium). */
 export type GodData = EntreeDe<typeof godsDef>;
 export const gods = datasetDe<typeof godsDef>(godsJson);
-/** Banques de noms — UN document par race jouable, d'`id` égal à son `RaceKey` (celui de
- *  `species.refChar`) : `engine/names` retrouve la banque par cet id (#1467 L1b V-FLIP-RECORD). */
-export const names = datasetDe<typeof namesDef>(namesJson);
+/** Les documents de race : l'`id` de chacun est celui que porte `species.refChar`. */
+export const races = datasetDe<typeof racesDef>(racesJson);
 /** Prétirés officiels (fiches imprimées) — éditables au Codex ; la FABRIQUE (`heroDeFiche`)
  *  vit dans `pregens.ts`, qui consomme CE tableau (même référence → mutation live de l'éditeur). */
 export const pregens = datasetDe<typeof pregensDef>(pregensJson);
@@ -1162,7 +1157,7 @@ export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: st
  *  même référence. */
 export const especesAleatoires = datasetDe<typeof tableauDesRacesAleatoires>(especesAleatoiresJson);
 /** La seule table du Tableau des Races aléatoires dont les races des rangées égalent `races`, lue à l'appel. */
-export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>): (typeof especesAleatoires)[number] {
+export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof especesAleatoires)[number] {
   return creationSousCatalogue.tableDesRacesAleatoires(races, catalogueDuProcessus());
 }
 /** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 02 l.172-177 ;
@@ -1258,21 +1253,11 @@ export function speciesSize(sp: SpeciesData): import('../engine/size').SizeCateg
   return porteursSousCatalogue.speciesSize(sp, catalogueDuProcessus());
 }
 /** Tailles DISTINCTES (`speciesSize`) des espèces d'une race d'apparence, jointes par `species.refChar`
- *  (`names-species-keyspaces.test.ts`) : une seule est la Taille de la race ; aucune ou plusieurs, elle est indéterminée. */
+ *  (`races-keyspaces.test.ts`) : une seule est la Taille de la race ; aucune ou plusieurs, elle est indéterminée. */
 export function taillesDeLaRace(race: string): import('../engine/size').SizeCategory[] {
   return [...new Set(species.filter((sp) => sp.refChar === race).map(speciesSize))];
 }
 
-/** Affichage SINGULIER de l'espèce d'un INDIVIDU (« Humain (Reiklander) ») : les `label` du catalogue
- *  nomment une CATÉGORIE au pluriel, un personnage est un individu (B1). Lu sur la STRUCTURE de l'espèce :
- *  le nom singulier de sa race (`refChar`) au catalogue `espece.individu.*`, et sa `variant` en donnée. */
-export function speciesSingular(speciesId: string | undefined): PlayerText {
-  if (!speciesId) return dataLabel('');
-  const sp = findSpeciesById(speciesId);
-  if (!sp) return libelleOuAbsence(undefined, 'race', speciesId);
-  const race = t(`espece.individu.${sp.refChar}`);
-  return sp.variant ? dataLabel(`${race} (${sp.variant})`) : race;
-}
 /** LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
 export function carrieresTirables(sp: SpeciesData, avecPortion: boolean): CareerData[] {
   return carrieresSousCatalogue.carrieresTirables(sp, avecPortion, catalogueDuProcessus());

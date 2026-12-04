@@ -43,8 +43,8 @@ import {
   lightTones,
   rendus,
   props,
-  eyes,
-  hairs,
+  tableauDesYeux,
+  tableauDesCheveux,
   stars,
   locations,
   factions,
@@ -73,7 +73,7 @@ import {
   details,
   semencesDeScene,
   defautsDeCompilation,
-  names,
+  races,
   allAxes,
   calendarMonths,
   calendarIntercalary,
@@ -120,7 +120,6 @@ import {
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
 // vient déjà d'`engine/massBattle.ts`). Le module JSON est un singleton ESM : cette référence EST la
 // même que celle lue par le moteur → l'édition Codex (splice en place) reste visible en jeu.
-import { TRAUMA_FICHES } from '../engine/trauma';
 import type { DiceSpec } from '../engine/dice';
 import { versDisque } from './schemas/grammaire/prose';
 import { MOUNT_INCIDENTS, VEHICLE_PROBLEMS } from '../engine/travelTables';
@@ -137,7 +136,8 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
 import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
-import type { EntreeVivante } from './schemas/datasets';
+import { datasetDe, type EntreeVivante } from './schemas/datasets';
+import type * as traumasDef from './schemas/defs/traumas';
 import { critiqueEntries } from './criticals';
 // #422 : famille RÈGLES LDB — Coût des Augmentations (07), % de Disponibilité (59), Accidents de
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
@@ -219,7 +219,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, eyes, hairs, stars, locations, factions, plansDeCarriere, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, plansDeCarriere, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -235,7 +235,7 @@ const ARRAYS = {
   buildings,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
-  pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, names,
+  pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
@@ -256,7 +256,7 @@ const ARRAYS = {
   vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, navalTraits: NAVAL_TRAITS,
   montures: MOUNT_PROFILES, incidentsMonture: MOUNT_INCIDENTS, problemesVehicule: VEHICLE_PROBLEMS,
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
-  structureCriticals: STRUCTURE_CRITICALS, traumas: TRAUMA_FICHES,
+  structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),
   // Catalogue des cargaisons (#1684) : le dataset éditable est le tableau BRUT du JSON (marchandises ET
   // marqueurs de l'Index, des deux voies), pas la vue filtrée `marchandisesDe` — sinon une réécriture
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
@@ -337,6 +337,7 @@ export const DATASET_KEYS = Object.keys(ARRAYS) as DatasetKey[];
  *  déclare leur route `object` (`DATASET_FICHIER_DERIVE`). */
 const OBJECTS = {
   details, waterExposure: WATER_EXPOSURE,
+  eyes: tableauDesYeux, hairs: tableauDesCheveux,
   // #1716 : semences d'une scène NEUVE (`emptyScene`) — objet de config unique, même patron que `details`.
   semencesDeScene,
   // #1716 : défauts du COMPILATEUR de scène (`mapSpec`) — même patron, autre moment (compiler, pas créer).

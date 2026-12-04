@@ -458,11 +458,10 @@ function rendu() {
     "",
   ].join("\n")
   out += `## §E-ter — L'espace de clés « race »\n\n`
-  out += `Les races JOUABLES ont UN seul espace de clés : l'id \`RaceKey\` (\`raceKeySchema\`,\n`
-  out += `\`src/data/schemas/grammaire/valeurs.ts\`). \`species.refChar\` le porte côté données de personnage,\n`
-  out += `chaque document de \`names.json\` le porte, et \`raceAppearance.json\` (keyé par le slug de son libellé)\n`
-  out += `donne aux 7 races jouables exactement leur \`RaceKey\` pour id. Garde :\n`
-  out += `\`src/data/names-species-keyspaces.test.ts\`.\n\n`
+  out += `Une race est une entité à document : son id est celui de son document de \`races.json\` (type \`race\` de\n`
+  out += `\`TYPES\`, \`src/data/schemas/grammaire/ref.ts\`), validé par \`idDe('race')\`. \`species.refChar\` le porte côté\n`
+  out += `données de personnage, et \`raceAppearance.json\` (keyé par le slug de son libellé) donne à chaque race sa race\n`
+  out += `de rendu de même id. Garde : \`src/data/races-keyspaces.test.ts\`.\n\n`
 
   out += `## §F — À COLLER DANS UN BRIEF D'AGENT « DONNÉE »\n\n`
   out += `> Tu vas ajouter/curer une entrée dans \`src/data/*.json\`. Discipline OBLIGATOIRE :\n`

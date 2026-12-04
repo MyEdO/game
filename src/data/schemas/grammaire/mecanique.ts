@@ -1147,7 +1147,8 @@ const DECLARATIONS_D_OPS = {
         : messageDeTermeDeJet(v.bonus);
     },
   }),
-  charDRBonus: nommerChamps(z.strictObject({ op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema, ...champsDuModExecute }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** `durationRounds` : LRCC 23 l.183 ; MyEdO/game#5888 */
+  charDRBonus: nommerChamps(z.strictObject({ op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema, durationRounds: formulaSchema.optional(), ...champsDuModExecute }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Aucun point de Chance dépensé aux Tests de la Caractéristique `characteristic` (sa Compétence comprise). CRB 047 l.77 */
   chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema, ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, sans échéance, jusqu'à ce que `leverLEffetDurable` le

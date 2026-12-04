@@ -19,6 +19,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { METRES_PER_LEVEL } from './monde/relief';
+import { buildRoofs, shelterField } from './monde/volume/toits';
 import type { Evenement } from './partie';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
@@ -94,6 +95,16 @@ describe('connaissanceDuGroupe, visionDuMonde — vue, explorée, inconnue', () 
     const vision = visionDuMonde(avecScene());
     const { w, h } = scene.dimensions;
     expect([vision.largeur, vision.rangees, vision.rangeesParPlan, depuisBase64(vision.masque).length]).toEqual([w, 2 * h * scene.layers.length, h, 2 * w * h * scene.layers.length]);
+  });
+
+  it('la même vue du monde transmet les teintes de brouillard du catalogue reçu', () => {
+    const vue = avecScene();
+    const cat = banc.getState().catalogue;
+    const ambiance = cat['ambiance.json'];
+    const fogTint = { visible: 0.9, explored: 0.42, unknown: 0.15 };
+    const autre = catalogueDeTest({ ...livreDe(cat), 'ambiance.json': { ...ambiance, fogTint } });
+    expect(visionDuMonde({ ...vue, catalogue: cat }).teintes).toEqual(ambiance.fogTint);
+    expect(visionDuMonde({ ...vue, catalogue: autre }).teintes).toEqual(fogTint);
   });
 
   it('hors de la zone jouable, une case de la grille est au moins explorée, vue si la vue l’atteint (#4392)', () => {
@@ -273,6 +284,33 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
         expect(plan(TOIT_Z1, x, y), `toit (${x},${y})`).toBe(255);
         expect(plan(SOL_Z1, x, y), `plancher (${x},${y})`).toBe(0);
       }
+  });
+
+  it('le plan du toit suit la nappe dérivée du même plancher sous deux catalogues', () => {
+    const base = scene();
+    const corps = base.architecture![0];
+    const sc: Scene = {
+      ...base,
+      layers: [base.layers[0], { ...base.layers[1], tiles: new Array(W * H).fill('plancher') }],
+      architecture: [{ ...corps, masses: [], storeys: [{ id: 'rez', z: 0, parts: [{ id: 'logis', foot: CORPS }], roomZoneIds: [] }] }],
+    };
+    const cat = banc.getState().catalogue;
+    const sansEtage = catalogueDeTest({
+      ...livreDe(cat),
+      'terrains.json': cat['terrains.json'].map((t) => ({ ...t, absence: t.id === 'plancher' ? true : undefined })),
+    });
+    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+    const auToit = (catalogue: typeof cat, plan: number) =>
+      depuisBase64(visionDuMonde({ ...vue, catalogue }).masque)[(plan * H + CORPS.y) * W + CORPS.x];
+    expect(auToit(cat, TOIT_Z1)).toBe(255);
+    expect(auToit(sansEtage, TOIT_Z1)).toBe(0);
+    expect(auToit(sansEtage, TOIT_Z0)).toBe(255);
+    expect(auToit(cat, TOIT_Z1)).toBe(255);
+    expect(buildRoofs(sc, undefined, cat)[0]?.cell.z).toBe(1);
+    expect(buildRoofs(sc, undefined, sansEtage)[0]?.cell.z).toBe(0);
+    const colonne = `${CORPS.x},${CORPS.y}`;
+    expect(shelterField(sc, cat).get(colonne)?.topZ).toBe(1);
+    expect(shelterField(sc, sansEtage).get(colonne)?.topZ).toBe(0);
   });
 
   it('hors d’une nappe, le plan `toit` porte l’état du plan `sol`', () => {

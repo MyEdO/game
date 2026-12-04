@@ -13,14 +13,13 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { SPECIES_BODY_SHAPE } from '../engine/bodyForm';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { locationLabel } from '../engine/types';
-import { raceKeySchema } from '../data/schemas/grammaire/valeurs';
 import type { CreatureData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base' as const, page: 1 };
 const espece = (id: string) => idDeFixtureSousCatalogue('species', id, undefined, catalogueDeTest({}));
-const RACE = espece(raceKeySchema.options[0]);
+const RACE = espece('espece-humanoide-de-la-fixture-niveaux');
 const QUADRUPEDE = espece(Object.keys(SPECIES_BODY_SHAPE).find((k) => SPECIES_BODY_SHAPE[k] === 'quadrupede')!);
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-niveaux', undefined, catalogueDeTest({}));
 

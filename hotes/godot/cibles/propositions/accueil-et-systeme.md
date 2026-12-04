@@ -29,23 +29,22 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   dessiné.
 
 ## nouvelle-partie
-- La salle d'une auberge-relais : le groupe attablé, une chaise libre, les voyageurs à recruter debout avec leur
-  étiquette ; les campagnes en avis cloués, l'avis choisi déplié avec « Lancer » ; bandeau avec « Renvoyer » et
-  « Place libre ». L'écran se ferme par la croix.
-- Entrées : pré-tirés (`src/hote/groupe.ts:83`, `src/data/pregens.json`), onglets Pré-tirés et Mes personnages,
-  « Créer un personnage », « Importer un personnage… » (`groupe.ts:89`), « Recruter », « Renvoyer », « Lancer » ;
-  campagnes (`groupe.ts:91-93`, `projets/jeu-de-role/contenu.ts`) et campagne publiée (`src/hote/bibliotheque.ts`).
-- État `roster` : onglet « Mes personnages » ; sous « Recruter » du personnage pointé, deux
-  pastilles « Exporter » et « Supprimer » (`{roster:{exporter}}`, `{roster:{retirer}}`, `src/hote/groupe.ts:86-90`).
-- État `coop` : la « Place libre » porte le choix de son siège
-  (`affecterLEmplacementAuSiege(emplacement, siege)`, `src/noyau/sieges.ts:143` ; refus « Cet emplacement est déjà
-  occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
-- Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros. Verbe à modifier :
-  `{creation:{geste:'ouvrir', args:[heroId?]}}` (brouillon de `draftFromHero`, `src/noyau/creation/brouillon.ts:227`) ;
-  l'engagement émet déjà `remplacerLeHeros(heroId, heros)`.
-- À valider : cinq voyageurs visibles à la fois ; espèce absente de l'étiquette ; « Modifier » vaut pour tout
-  l'écran, l'image de base est laissée telle quelle ; noms de personnages et de joueurs d'exemple ; textes ajoutés
-  (« La Compagnie », « Place libre », « Siège ») ; nom de campagne publiée d'exemple.
+- L'écran du gabarit `gestion` du kit (`hotes/kit/gabarits.ts`) sur la salle d'une auberge-relais, le groupe attablé
+  devant une chaise libre. Le cartouche nomme la compagnie, puis sur deux lignes ce que fait l'écran, puis ses places
+  et sa bourse (ce que portent ses membres) ;
+  « Recruter » porte les candidats à gages, les pré-tirés et le roster à leur rang, chacun ses gestes au bout (un
+  candidat, ses gages en puce et « Engager » au prix de sa première semaine), puis « Importer un
+  personnage… » et « Nouveau héros », qui ouvre la création ; « Campagnes » porte chaque campagne à son rang, « Lancer » au bout ; le contenu de chaque cadre défile ;
+  le socle porte le groupe en cartes, « Renvoyer » en plaque petite sous la carte. L'écran se ferme par la croix. Aucun
+  geste en action de coin : chaque campagne porte son « Lancer ».
+- Zones : `groupe.titre`, `groupe.candidats`, `groupe.pretires`, `groupe.roster`, `groupe.import`, `groupe.campagnes` (`zonesDeLaPartie`,
+  `src/hote/groupe.ts`), `groupe.gestes` (`zonesDeLaCreation`, `src/hote/creation.ts`), `groupe.heros` (`herosDuGroupe`, `src/hote/ecran.ts`), `salon.sieges` (`zonesDuSalon`,
+  `src/hote/salon.ts`).
+- État `roster` : chaque héros du roster à son rang, « Recruter », « Supprimer » et « Exporter » au bout
+  (`{roster:{recruter}}`, `{roster:{retirer}}`, `{roster:{exporter}}`).
+- État `coop` : chez l'hôte d'une session, le siège de chaque héros, de la place libre et du pilotage du monde, en une
+  case du socle qui défile, chaque siège en plaque petite (`siegesOfferts`, `src/noyau/sieges.ts`), décidé par l'hôte
+  seul.
 
 ## sauvegardes
 - Quatre feuillets sur la table, l'automatique d'abord : ce que la sauvegarde porte, rien d'autre (lieu en

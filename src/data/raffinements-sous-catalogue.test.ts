@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { catalogueDeTest, type LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest, type LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import { idDeFixture } from './idDeFixture.testkit';
 import { CHAR_KEYS } from '../engine/types';
@@ -52,6 +52,8 @@ const REGLE = 'regle-du-livre-de-test';
 
 /** Les champs d'une espèce que les jeux de races ne lisent pas. */
 const PROFIL_D_ESPECE = { family: 'Livre de test', refCareer: 'humain' as const, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: tableTotale(CHAR_KEYS, () => 0), skills: [], talents: [], grantGroups: [], source: SOURCE };
+/** Les races des deux espèces. */
+const RACES = ['humain', 'gnome'].map((race) => documentDeRaceDeTest(race, SOURCE));
 /** Une espèce ouverte (humaine) et une espèce gnome gardée par la règle du livre de test. */
 const ESPECES: LivreDeTest['species.json'] = [
   { ...PROFIL_D_ESPECE, id: ESPECE_OUVERTE, type: 'species', label: 'Humains du livre de test', refChar: 'humain' },
@@ -80,6 +82,7 @@ const CAT = catalogueDeTest({
   ],
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe du livre de test' }],
   'species.json': ESPECES,
+  'races.json': RACES,
   'books.json': LIVRES,
   'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
   'apparences.json': [{ id: APPARENCE, type: 'apparences', label: 'Apparence du livre de test' }],
@@ -89,6 +92,7 @@ const CAT = catalogueDeTest({
 const CAT_AVEC_LA_REGLE = catalogueDeTest({
   'books.json': LIVRES,
   'species.json': ESPECES,
+  'races.json': RACES,
   'reglesOptionnelles.json': [{ id: REGLE, type: 'reglesOptionnelles', label: 'Règle du livre de test', ref: 'LDT 1', group: 'Test', kind: 'flag', default: false, source: SOURCE }],
 });
 

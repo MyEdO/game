@@ -1,25 +1,22 @@
 /**
- * Génération de noms de personnage — pur, RNG injecté. Pools : `src/data/names.json` (`NamePool`).
+ * Génération de noms de personnage — pur, RNG injecté. Pools : les documents de race (`src/data/races.json`).
  * LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Sexe, RaceKey } from '../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { RNG } from './dice';
 
-/**
- * Pool de la banque ← `species.refChar` (`RaceKey`, #313) : le document de banque porte CE même id
- * (#1467 L1b V-FLIP-RECORD), la résolution est directe (cf. `names-species-keyspaces.test.ts`).
- */
-const poolOf = (refChar: RaceKey, cat: Catalogue) => entreeDe('names', refChar, cat);
+/** Le document de la race `refChar`, l'id que porte `species.refChar`. */
+const poolOf = (refChar: string, cat: Catalogue) => entreeDe('races', refChar, cat);
 
 const pick = <T>(arr: T[], rng: RNG): T => arr[rng.int(0, arr.length - 1)];
 
 /**
  * Nom aléatoire pour l'espèce et le sexe — null si l'espèce n'a pas de banque.
- * `refChar` = `RaceKey` porté par `species.refChar` (l'appelant a l'objet species).
+ * `refChar` : l'id de race que porte `species.refChar`.
  */
-export function generateName(refChar: RaceKey, sex: Sexe, rng: RNG, style: 'humain' | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function generateName(refChar: string, sex: Sexe, rng: RNG, style: 'humain' | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   const pool = poolOf(refChar === 'ogre' && style === 'humain' ? 'humain' : refChar, cat);
   if (!pool) return null;
   if (pool.firstNamePrefixes && pool.firstNameSuffixes) {

@@ -11,6 +11,7 @@ import type { MiscastResult, MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
 import { applyOps } from './ops';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   castingValue, castBlockedBy, prayerMaxZeroDR, evaluateCasting, castPenaltyMod,
   incantationArcane,
@@ -23,6 +24,8 @@ import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 import { faitsDe } from './faits';
+
+const cat = catalogueDuProcessus();
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -42,44 +45,44 @@ function hero(p: Partial<Combatant> = {}): Combatant {
 describe('castPenalty — pénalités/blocages temporisés', () => {
   it('Langue maladroite : −10 aux Tests de Langue pendant N Rounds, dissipé par endOfRound', () => {
     const c = hero();
-    const base = castingValue(c, incantationArcane());
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, mod: -10, rounds: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Langue maladroite' });
-    expect(castingValue(c, incantationArcane())).toBe(base - 10);
-    expect(castPenaltyMod(c, 'priere')).toBe(0); // ne touche pas la Prière
-    endOfRound(c, makeRNG(1), idsDeTest);
-    expect(castingValue(c, incantationArcane())).toBe(base - 10); // round 1 restant
-    const log = endOfRound(c, makeRNG(1), idsDeTest);
-    expect(castingValue(c, incantationArcane())).toBe(base); // expiré
+    const base = castingValue(c, incantationArcane(), cat);
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, mod: -10, rounds: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Langue maladroite' });
+    expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10);
+    expect(castPenaltyMod(c, 'priere', cat)).toBe(0); // ne touche pas la Prière
+    endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
+    expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
+    const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
+    expect(castingValue(c, incantationArcane(), cat)).toBe(base); // expiré
     expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Langue maladroite se dissipe/);
   });
 
   it('blocage : « Vous abusez de ma patience » interdit les Tests de Prière', () => {
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, blocked: true, rounds: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Vous abusez de ma patience' });
-    expect(castBlockedBy(c, 'priere')).toBe('Vous abusez de ma patience');
-    expect(castBlockedBy(c, 'langue')).toBeNull();
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, blocked: true, rounds: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Vous abusez de ma patience' });
+    expect(castBlockedBy(c, 'priere', cat)).toBe('Vous abusez de ma patience');
+    expect(castBlockedBy(c, 'langue', cat)).toBeNull();
   });
 
   it('durée d\'horloge : untilTime = now + minutes/heures/jours', () => {
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, blocked: true, minutes: 5 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Drain de puissance', now: 1000 });
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, blocked: true, minutes: 5 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Drain de puissance', now: 1000 });
     expect(c.castPenalties![0].untilTime).toBe(1005);
     const c2 = hero();
-    applyOps(c2, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
+    applyOps(c2, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
     expect(c2.castPenalties![0].untilTime).toBe(7 * 24 * 60);
   });
 
   it('« Pensez à vos actes » : tout Test de Prière RÉUSSI plafonné à 0 DR', () => {
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
-    expect(prayerMaxZeroDR(c)).toBe(true);
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
+    expect(prayerMaxZeroDR(c, cat)).toBe(true);
     const prayer = { label: 'Bénédiction de Guérison', ecole: 'Béni', family: 'beni' as const, cn: null, desc: 'soin' };
-    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: true, sl: 5, isDouble: false });
+    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: true, sl: 5, isDouble: false }, undefined, undefined, undefined, cat);
     expect(res.cast).toBe(true);
     expect(res.sl).toBe(0); // plafonné
     // Un SORT (Langue) n'est pas plafonné.
     const sort = { label: 'X', ecole: 'Magie mineure', cn: 0, desc: 'x' };
-    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: true, sl: 4, isDouble: false }).sl).toBe(4);
+    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: true, sl: 4, isDouble: false }, undefined, undefined, undefined, cat).sl).toBe(4);
   });
 });
 
@@ -93,7 +96,7 @@ describe('Tests imbriqués des tables → nœud Flow `test`', () => {
   /** Premier dé posé de la table de `sev` qui tire la rangée `rowId`. */
   function rowParId(sev: MiscastSeverity, rowId: string, sin = 0) {
     for (let de = 1; de <= 100; de++) {
-      const r = tirerAuDe(sev, de, undefined, { peche: sin });
+      const r = tirerAuDe(sev, de, cat, { peche: sin });
       if (r.tirage.rangee.id === rowId) return r;
     }
     throw new Error(`rangée « ${rowId} » introuvable`);
@@ -153,8 +156,8 @@ describe('tables migrées — sweep d\'application', () => {
     for (const sev of ['mineure', 'majeure', 'colere'] as const) {
       for (let de = 1; de <= 100; de++) {
         const c = hero();
-        const r = tirerAuDe(sev, de, undefined, { peche: sev === 'colere' ? de % 6 : 0 });
-        const lines = applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(de), now: 0 });
+        const r = tirerAuDe(sev, de, cat, { peche: sev === 'colere' ? de % 6 : 0 });
+        const lines = applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(de), now: 0 });
         expect(Array.isArray(lines)).toBe(true);
       }
     }
@@ -165,14 +168,14 @@ describe('tables migrées — sweep d\'application', () => {
     // résolution (silencieusement, un Test opposé simple au lieu du 1d10×5 RAW).
     let found = false;
     for (let de = 1; de <= 100 && !found; de++) {
-      const r = tirerAuDe('mineure', de);
+      const r = tirerAuDe('mineure', de, cat);
       if (r.tirage.rangee.id !== 'mineure-tenue-indisciplinee') continue;
       found = true;
       const op = r.ops.find((o) => o.op === 'condition' && o.id.id === 'empetre')!;
       expect(op).toBeTruthy();
       expect((op as { escapeStrength?: unknown }).escapeStrength).toBeTruthy();
       const c = hero();
-      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+      applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       expect(inst.escapeStrength! % 5).toBe(0);
       expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
@@ -185,11 +188,11 @@ describe('tables migrées — sweep d\'application', () => {
     // Force l'entrée 11-15 : on échantillonne jusqu'à la trouver.
     let found = false;
     for (let de = 1; de <= 100 && !found; de++) {
-      const r = tirerAuDe('colere', de);
+      const r = tirerAuDe('colere', de, cat);
       if (r.tirage.rangee.id !== 'colere-tenez-compte-de-mes-enseignements') continue;
       found = true;
       const c = hero();
-      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+      applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const p = c.castPenalties![0];
       expect(p.skill).toBe('priere');
       expect(p.mod).toBe(-10);
@@ -211,10 +214,10 @@ describe('tables migrées — sweep d\'application', () => {
     const dureesPour = (sin: number, deNaturel: number) => {
       const out: number[] = [];
       for (let seed = 0; seed < 60; seed++) {
-        const r = tirerAuDe('colere', deNaturel, undefined, { peche: sin });
+        const r = tirerAuDe('colere', deNaturel, cat, { peche: sin });
         expect(r.tirage.rangee.id, 'la rangée visée n’est pas celle tirée').toBe('colere-je-trouve-inquietant-votre-manque-de-foi');
         const c = hero();
-        applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed + 1) });
+        applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed + 1) });
         out.push(c.castPenalties![0].roundsLeft!);
       }
       return out;
@@ -235,11 +238,11 @@ describe('tables migrées — sweep d\'application', () => {
     // perte de Blessures est EXACTE (la mitigation déclarée ignore BE et PA, LDB 40 l.63). Dé naturel
     // injecté pour la même raison qu'au-dessus : le Péché décale le jet de +10 par point.
     const perdues = (sin: number, deNaturel: number) => {
-      const r = tirerAuDe('colere', deNaturel, undefined, { peche: sin });
+      const r = tirerAuDe('colere', deNaturel, cat, { peche: sin });
       expect(r.tirage.rangee.id).toBe('colere-partagez-ma-douleur');
       const c = hero();
       const avant = c.wounds.current;
-      applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(8) });
+      applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(8) });
       return avant - c.wounds.current;
     };
     expect(perdues(0, 36), 'à 0 Point de Péché : 1 Blessure').toBe(1);
@@ -253,7 +256,7 @@ describe('tables migrées — sweep d\'application', () => {
 describe('mitigation déclarée des Blessures — donnée → lierLesOps → applyOps', () => {
   function woundsOf(sev: MiscastSeverity, rowId: string) {
     for (let de = 1; de <= 100; de++) {
-      const r = tirerAuDe(sev, de, undefined, { peche: 3 });
+      const r = tirerAuDe(sev, de, cat, { peche: 3 });
       if (r.tirage.rangee.id !== rowId) continue;
       const w = r.ops.find((o) => o.op === 'wounds');
       if (!w) throw new Error(`« ${rowId} » n'émet pas de \`wounds\``);
@@ -282,11 +285,11 @@ describe('mitigation déclarée des Blessures — donnée → lierLesOps → app
 
   it('applyOps DÉDUIT la mitigation déclarée : BE 4 + PA 3 absorbent « Ressentez ma colère », pas « Choc aethyrique »', () => {
     const mitige = hero({ armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
-    applyOps(mitige, [{ ...woundsOf('colere', 'colere-ressentez-ma-colere'), amount: 6 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(mitige, [{ ...woundsOf('colere', 'colere-ressentez-ma-colere'), amount: 6 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(mitige.wounds.current).toBe(10); // 6 − 4 (BE) − 3 (PA) ≤ 0
 
     const nu = hero({ armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
-    applyOps(nu, [{ ...woundsOf('majeure', 'majeure-choc-aethyrique'), amount: 6 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(nu, [{ ...woundsOf('majeure', 'majeure-choc-aethyrique'), amount: 6 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(nu.wounds.current).toBe(4); // 6 pleines
   });
 });
@@ -295,7 +298,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   /** Les ops du palier `onFailHard` (« −4 DR ou moins ») de la rangée, telles que la donnée les déplie. */
   function opsDuPalier(): MiscastResult['ops'] {
     for (let de = 1; de <= 100; de++) {
-      const r = tirerAuDe('colere', de);
+      const r = tirerAuDe('colere', de, cat);
       if (r.tirage.rangee.id !== 'colere-purifier-la-chair') continue;
       const node: Flow = r.testFlow!;
       if (node.kind !== 'test' || node.echec.kind !== 'sequence') throw new Error('structure de la rangée inattendue');
@@ -310,7 +313,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
    *  `OpsCtx` (`finishMiscast`, `noyau/combatFlow.ts`). */
   function palier(seed: number) {
     const c = hero();
-    const log = applyOps(c, opsDuPalier(), { auteurId: null,
+    const log = applyOps(c, opsDuPalier(), { catalogue: cat, auteurId: null,
       idNeuf: idsDeTest, rng: makeRNG(seed), label: 'Purifier la chair', source: { kind: 'colereDesDieux', id: 'colere-purifier-la-chair' },
     });
     const porteur = (c.activeEffects ?? []).find((e) => e.passive?.some((o) => o.op === 'condition' && o.id.id === 'inconscient'))!;
@@ -330,10 +333,10 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
 
   it('au bout des Rounds tirés, l’État part avec son porteur', () => {
     const { c, n } = palier(3);
-    for (let i = 0; i < n - 1; i++) endOfRound(c, makeRNG(7 + i), idsDeTest);
-    expect(hasCondition(c, 'inconscient'), 'l’État tient tant que son porteur dure').toBe(true);
-    endOfRound(c, makeRNG(99), idsDeTest);
-    expect(hasCondition(c, 'inconscient')).toBe(false);
+    for (let i = 0; i < n - 1; i++) endOfRound(c, makeRNG(7 + i), idsDeTest, undefined, cat);
+    expect(hasCondition(c, 'inconscient', cat), 'l’État tient tant que son porteur dure').toBe(true);
+    endOfRound(c, makeRNG(99), idsDeTest, undefined, cat);
+    expect(hasCondition(c, 'inconscient', cat)).toBe(false);
     expect(c.activeEffects ?? []).toEqual([]);
   });
 
@@ -343,7 +346,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   });
 
   it('la récurrence se compte en ROUNDS : `perRound` + durée d’horloge est REFUSÉ nommément', () => {
-    expect(() => applyOps(hero(), [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationMinutes: 30 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: 0 }))
+    expect(() => applyOps(hero(), [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationMinutes: 30 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: 0 }))
       .toThrow(/« perRound » ne se combine qu'avec « durationRounds »/);
   });
 
@@ -353,7 +356,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
     banc.getState().avancerLeTemps((n + 2) * TIME_COST.combatRound);
     const porteur = banc.getState().party[0];
     expect(porteur.activeEffects ?? []).toEqual([]);
-    expect(hasCondition(porteur, 'inconscient')).toBe(false);
+    expect(hasCondition(porteur, 'inconscient', banc.getState().catalogue)).toBe(false);
   });
 });
 
@@ -361,19 +364,19 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
   it('LDB 40 l.57 — « Pensez à vos actes » dure la semaine suivante', () => {
     let ops: MiscastResult['ops'] | null = null;
     for (let de = 1; de <= 100 && !ops; de++) {
-      const r = tirerAuDe('colere', de);
+      const r = tirerAuDe('colere', de, cat);
       if (r.tirage.rangee.id === 'colere-pensez-a-vos-actes') ops = r.ops;
     }
     expect(ops, 'rangée « Pensez à vos actes » introuvable').toBeTruthy();
     const c = hero();
-    applyOps(c, ops!, { auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0, rng: makeRNG(1) });
+    applyOps(c, ops!, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0, rng: makeRNG(1) });
     expect(c.castPenalties![0].untilTime).toBe(8 * 24 * 60);
   });
 
   it('une formule à dés en jours est résolue sous RNG semé : untilTime = (1d10 + 3) × 24 × 60', () => {
     const attendu = makeRNG(11).int(1, 10); // même graine, même premier tirage que l'op ci-dessous
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0, rng: makeRNG(11) });
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0, rng: makeRNG(11) });
     expect(c.castPenalties![0].untilTime).toBe((attendu + 3) * 24 * 60);
   });
 });
@@ -382,7 +385,7 @@ describe('enjeu du Test imbriqué d’une rangée tirée (#1667)', () => {
   it('sous le jeu VDM, l’enjeu vise la catégorie que déclare la table tirée', () => {
     setRule('magie-vdm-incantation', true);
     try {
-      const r = tirerAuDe('mineure', 53);
+      const r = tirerAuDe('mineure', 53, catalogueDuProcessus());
       expect(r.tirage.rangee.id).toBe('mineure-vdm-visions-impies');
       const test = r.testFlow as Extract<Flow, { kind: 'test' }>;
       expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteMineureVdm' } });

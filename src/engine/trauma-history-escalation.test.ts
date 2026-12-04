@@ -13,9 +13,13 @@ import { fireCritTriggers, stampCriticalEscalation } from './trauma';
 import { spellOps } from './flowCore';
 import type { Combatant, Trauma, HitLocation } from './types';
 import type { RNG } from './dice';
-import { critiqueDoc } from '../data/criticals';
+import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 const C = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
@@ -35,7 +39,7 @@ const hasCondOp = (ops: { op: string; id?: { id: string } }[], id: string) =>
 describe('#194 (1) — 2e occurrence d\'une entrée : escalation.onRepeat (Blessure majeure à l\'oreille, LDB 18 l.71)', () => {
   it('1re occurrence → séquelle de base « perte auditive partielle » ; entryId posé', () => {
     const c = C({}); // aucun historique
-    const crit = resolveCritique('ldb', c, 'tete', seq([63])); // 61-65 → Blessure majeure à l'oreille
+    const crit = resolveCritique('ldb', c, 'tete', seq([63]), undefined, cat); // 61-65 → Blessure majeure à l'oreille
     expect(crit.critique.rangee.id).toBe('blessure-majeure-a-l-oreille');
     expect(crit.traumas.map((t) => t.traumaId)).toContain('perte-auditive-partielle');
     expect(crit.traumas.some((t) => t.traumaId === 'surdite')).toBe(false);
@@ -43,7 +47,7 @@ describe('#194 (1) — 2e occurrence d\'une entrée : escalation.onRepeat (Bless
 
   it('2e occurrence (même entrée déjà subie) → Surdité TOTALE remplace la séquelle partielle ; l\'effet immédiat de base tient', () => {
     const c = C({ critEntriesSuffered: ['blessure-majeure-a-l-oreille'] });
-    const crit = resolveCritique('ldb', c, 'tete', seq([63]));
+    const crit = resolveCritique('ldb', c, 'tete', seq([63]), undefined, cat);
     expect(crit.traumas.map((t) => t.traumaId)).toContain('surdite');
     expect(crit.traumas.some((t) => t.traumaId === 'perte-auditive-partielle')).toBe(false);
     expect(hasCondOp(crit.ops as never, 'assourdi')).toBe(false); // pas d'op d'État sur cette entrée
@@ -51,17 +55,17 @@ describe('#194 (1) — 2e occurrence d\'une entrée : escalation.onRepeat (Bless
   });
 
   it('AA (aa-tete-46) porte les MÊMES clauses : 1re → partielle, 2e → surdité', () => {
-    const first = resolveCritique('aa', C({}), 'tete', seq([48])); // 46-50 → Blessure majeure à l'oreille AA
+    const first = resolveCritique('aa', C({}), 'tete', seq([48]), undefined, cat); // 46-50 → Blessure majeure à l'oreille AA
     expect(first.critique.rangee.id).toBe('aa-tete-46');
     expect(first.traumas.map((t) => t.traumaId)).toContain('perte-auditive-partielle');
-    const repeat = resolveCritique('aa', C({ critEntriesSuffered: ['aa-tete-46'] }), 'tete', seq([48]));
+    const repeat = resolveCritique('aa', C({ critEntriesSuffered: ['aa-tete-46'] }), 'tete', seq([48]), undefined, cat);
     expect(repeat.traumas.map((t) => t.traumaId)).toContain('surdite');
   });
 });
 
 describe('#194 (2) — Commotion cérébrale : déclencheur « autre critique tête pendant Exténué » (LDB 18 l.74)', () => {
   it('résoudre la Commotion arme un critTrigger (tête / Exténué / Test Accessible → Inconscient)', () => {
-    const crit = resolveCritique('ldb', C({}), 'tete', seq([78])); // 76-80 → Commotion cérébrale
+    const crit = resolveCritique('ldb', C({}), 'tete', seq([78]), undefined, cat); // 76-80 → Commotion cérébrale
     expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
     const trig = crit.traumas.find((t) => t.critTrigger)?.critTrigger;
     expect(trig).toBeTruthy();
@@ -72,7 +76,7 @@ describe('#194 (2) — Commotion cérébrale : déclencheur « autre critique t�
   });
 
   it('AA (aa-tete-76) NE porte PAS la clause (écart RAW AA 07) → aucun critTrigger armé', () => {
-    const crit = resolveCritique('aa', C({}), 'tete', seq([78]));
+    const crit = resolveCritique('aa', C({}), 'tete', seq([78]), undefined, cat);
     expect(crit.critique.rangee.id).toBe('aa-tete-76');
     expect(crit.traumas.some((t) => t.critTrigger)).toBe(false);
   });
@@ -115,7 +119,7 @@ describe('#194 (2) — Commotion cérébrale : déclencheur « autre critique t�
 
   it('bout-en-bout : critique tête SUBSÉQUENT pendant Exténué → le nœud armé part en `testFlow` (jamais roulé au moteur)', () => {
     const c = C({ traumas: [armed()], conditions: [{ id: 'extenue', value: 1 }] });
-    const crit = resolveCritique('ldb', c, 'tete', seq([28])); // 26-30 Frappe à l'oreille (rangée sans nœud propre)
+    const crit = resolveCritique('ldb', c, 'tete', seq([28]), undefined, cat); // 26-30 Frappe à l'oreille (rangée sans nœud propre)
     expect(crit.testFlow?.kind).toBe('test');
     const noeud = crit.testFlow as Extract<typeof crit.testFlow, { kind: 'test' }>;
     expect(noeud.test.difficulty).toBe('accessible');
@@ -125,7 +129,7 @@ describe('#194 (2) — Commotion cérébrale : déclencheur « autre critique t�
 });
 
 describe('#194 — stampCriticalEscalation : dédup du critTrigger (une commotion déjà armée ne ré-arme pas)', () => {
-  const commotionEsc = (critiqueDoc('ldb', 'tete').entries.find((e) => e.id === 'commotion-cerebrale') as { escalation: import('../data/criticals').CritEscalation }).escalation;
+  const commotionEsc = (critiqueDoc('ldb', 'tete', cat).entries.find((e) => e.id === 'commotion-cerebrale') as { escalation: import('../data/schemas/catalogue/criticals').CritEscalation }).escalation;
   it('onNextCritWhileCondition présent mais un critTrigger équivalent existe déjà → aucun nouveau stamp', () => {
     const existing: Trauma[] = [{
       uid: 't2', label: 'x', location: 'tete' as HitLocation,
@@ -135,12 +139,12 @@ describe('#194 — stampCriticalEscalation : dédup du critTrigger (une commotio
       },
     }];
     const traumas: Trauma[] = [];
-    stampCriticalEscalation(traumas, commotionEsc, 'tete', C({}), seq([1]), existing);
+    stampCriticalEscalation(traumas, commotionEsc, 'tete', C({}), seq([1]), existing, undefined, cat);
     expect(traumas.some((t) => t.critTrigger)).toBe(false);
   });
   it('aucun critTrigger préexistant → stamp effectué', () => {
     const traumas: Trauma[] = [];
-    stampCriticalEscalation(traumas, commotionEsc, 'tete', C({}), seq([1]), []);
+    stampCriticalEscalation(traumas, commotionEsc, 'tete', C({}), seq([1]), [], undefined, cat);
     expect(traumas.some((t) => t.critTrigger?.whileCondition === 'extenue')).toBe(true);
   });
 });

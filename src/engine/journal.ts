@@ -124,7 +124,8 @@ export type FaitDuTour = { numero: number } & (
  *  `recharge` : le cumul de DR d'un rechargement vers l'Indice de l'arme, `porteur` et `arme` tels que le groupe les connaît
  *  à sa naissance. LDB 62 l.335 `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 `peur` : le cumul de DR du Test étendu d'une Peur qui tient vers son Indice, `porteur`
- *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 */
+ *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
+ *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -145,6 +146,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
+  | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

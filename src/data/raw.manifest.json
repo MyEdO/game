@@ -117,7 +117,7 @@
     "type": "raw.manifest",
     "label": "Maladie (Type)",
     "ticket": "#3040",
-    "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la maladie est absente de la VF, sa définition VO (Compagnon du Rat Cornu, Aventures à Ubersreik III : livres non extraits au registre `books.json`) n'entre pas dans `maladies.json` (prose d'une entrée VO non extraite, Durée jusqu'à la mort, symptômes par paliers d'un Test hebdomadaire, Difficulté de Contraction par source)"
+    "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
   },
   {
     "id": "4e/activites#meteo-defavorable",

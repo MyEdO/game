@@ -1615,7 +1615,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return {
         aretes: scene ? aretesDeLaScene(scene, catalogue) : [],
         cotesDeMarches: scene ? cotesDeMarchesDeLaScene(scene) : [],
-        piecesDeToit: scene ? piecesDeToitDeLaScene(scene) : [],
+        piecesDeToit: scene ? piecesDeToitDeLaScene(scene, catalogue) : [],
       };
     },
     /**

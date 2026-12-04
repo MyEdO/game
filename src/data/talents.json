@@ -5646,5 +5646,109 @@
       "book": "mer-des-griffes",
       "page": 63
     }
+  },
+  {
+    "id": "combat-caudal",
+    "type": "talents",
+    "label": "Combat caudal",
+    "max": 1,
+    "test": {
+      "raw": "Tout Test de Corps à corps impliquant une arme caudale",
+      "matches": [
+        {
+          "skill": {
+            "id": "corps-a-corps"
+          },
+          "manual": true
+        }
+      ]
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-combat-caudal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "efab17ea34a90aa7"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 32,
+      "note": "LRCC 21 l.39"
+    },
+    "codexOnly": true
+  },
+  {
+    "id": "corruption-controlee",
+    "type": "talents",
+    "label": "Corruption contrôlée",
+    "max": 1,
+    "test": {
+      "raw": "Résistance pour éviter de contracter une mutation",
+      "matches": [
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "manual": true
+        }
+      ]
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corruption-controlee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a74a7942a244fc7"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 34,
+      "note": "PDTC 25 l.21"
+    },
+    "codexOnly": true
+  },
+  {
+    "id": "sort-supplementaire",
+    "type": "talents",
+    "label": "Sort supplémentaire",
+    "max": null,
+    "test": null,
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sort-supplementaire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "2457286998f0ea4c"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 34,
+      "note": "PDTC 25 l.27"
+    },
+    "codexOnly": true
   }
 ]

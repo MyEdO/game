@@ -7,9 +7,20 @@
 .scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
-.place-cadre > .cadre > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
-.socle-compagnie .rang-heros { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n, 4) - 1) * 8px) / var(--n, 4)); gap: 8px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x mandatory; }
+.place-cadre > .cadre.pan > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+.socle-compagnie .rang-heros { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n, 4) - 1) * 8px) / var(--n, 4)); grid-template-rows: minmax(0, 1fr); gap: 8px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x mandatory; }
 .socle-compagnie .carte { min-width: 0; max-width: none; scroll-snap-align: start; }
+/* une case du socle : la carte prend la hauteur que ses gestes laissent, ses gestes en rangée sous elle */
+.socle-compagnie .rang-heros > * { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; }
+.socle-compagnie .rang-heros > * > .carte { flex: 1 1 auto; align-self: stretch; min-height: 0; }
+/* un choix dans le socle : son libellé, puis ses valeurs en rangée */
+.socle-compagnie [data-element="choix"] { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.socle-compagnie [data-element="choix"] > :first-child { flex: 1 0 100%; }
+/* une entité à son rang dans un cadre : son sous-titre se replie, ses gestes passent sous son nom quand la ligne ne
+   les tient pas */
+.place-cadre [data-entite] > .rang { flex-wrap: wrap; row-gap: 4px; }
+.place-cadre [data-entite] > .rang > .qui { flex: 1 1 150px; }
+.place-cadre [data-entite] > .rang .sous-titre { white-space: normal; }
 .socle-compagnie .rang-heros.serre .carte > div { gap: 6px; padding: 4px; }
 .socle-compagnie .rang-heros.serre .carte .portrait { width: 56px; height: 70px; }
 .socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }

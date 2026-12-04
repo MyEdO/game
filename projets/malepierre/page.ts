@@ -20,17 +20,18 @@ import {
   gesteDuRepos,
   ICON_DEFS,
   membresDeLaCompagnieDuGroupe,
+  preferenceDef,
   totalDesBourses,
   type AdversaireDuCombat,
   type ResultatDeLAppel,
-  preferenceDef,
 } from '../../src/noyau';
+import { brancherLesElements, type DessinsDeLHote } from '../../hotes/kit/elements';
 import { esc, onglets, plaque } from '../../hotes/kit/kit';
 import { glose } from '../../hotes/kit/textes';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
 import { ouvrirLeCombatTenu } from '../../hotes/pions/combatTenu';
-import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from '../../hotes/pions/elements';
+import { dessinerLesZones } from '../../hotes/pions/elements';
 import { cliquerDansLeRejeu, ouvrirLeRejeu } from '../../hotes/pions/rejeu';
 import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
