@@ -18,7 +18,6 @@ import { persistCarriersCargo } from './carriers';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { PortProfile } from '../engine/seaVoyage';
-import { texteDe } from '../engine/journal.testkit';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
  *  le verbe du noyau) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
@@ -134,11 +133,13 @@ export function trancherLaConclusion(get: () => Jeu, cle: 'conclure' | 'renoncer
 }
 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur et validé, la vente qui suit conclue (« Conclure »,
- *  le défaut de son étape) ; rend la ligne du journal qui dit le Marchandage. `reprendre` rejoue l'enchaînement différé. */
-export function marchanderEtLire(get: () => Jeu, reprendre: () => void, d100: number): string {
+ *  le défaut de son étape) ; rend la variation du fait de prix que le journal en a reçu, `null` sans fait.
+ *  `reprendre` rejoue l'enchaînement différé. */
+export function marchanderEtLire(get: () => Jeu, reprendre: () => void, d100: number): number | null {
   poserLeDeDuMarchandeur(get, d100);
   get().jetValider('cascade');
   reprendre();
   draineCascadeDifferee(get, reprendre);
-  return get().journal.map((e) => texteDe(e)).find((l) => /Marchandage \(/.test(l)) ?? '';
+  const prix = get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : []));
+  return prix.length ? garanti(prix.length === 1 ? prix[0] : undefined, prix.length, 'fait de prix unique du Marchandage') : null;
 }

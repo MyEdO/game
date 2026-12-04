@@ -724,19 +724,19 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
-                            `plaques.css` (la plaque et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
+                            `plaques.css` (la plaque, l'action de coin et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
                             `cadres.css` (le cadre de chêne ferré, ses ferrures et ses clous, le cartouche),
                             `lignes.css` (la ligne libellé-valeur et sa mesure, la note, l'étiquette, le filet, la
                             puce, la ligne de liste, le séparateur), `jauges.css` (la jauge, le rang de pas, la réglette,
                             les segments), `portraits.css` (le portrait à ses camps et ses tailles, le rang),
                             `pages.css` (le défilé, la colonne d'un panneau, la bannière d'issue), `onglets.css`
                             (les onglets et les signets, en boutons), `bourses.css` (qui paie, la rangée des bourses),
-                            `saisies.css` (le champ de texte),
+                            `saisies.css` (le champ de texte), `bulles.css` (l'aperçu et la bulle),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
                             `kit.css` : pièces en flux, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
-                            `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, rond et ses
-                            gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton),
+                            `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, action de coin, rond et ses
+                            gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton, aperçu et bulle),
                             `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
                             bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque
                             part) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
@@ -750,7 +750,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
                             `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
-                            `globalThis.Kit`, #5236) et leur `gestes.css` importe les feuilles que `kit.css` importe.
+                            `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`), et leur `gestes.css`
+                            importe les feuilles que `kit.css` importe.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

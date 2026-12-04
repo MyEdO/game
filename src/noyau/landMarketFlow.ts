@@ -32,6 +32,7 @@ import {
   entreesDuNegoce,
   issueDuNegoce,
   issueFigee,
+  ligneDuPrixTelQuel,
   oppositionDuMarchand,
   porteurDuChoix,
   prixDeCargaisonLocale,
@@ -335,9 +336,10 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const refus = a.want > offre.enc ? t('lm.offreAbsente')
     : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity }) : null;
   if (!refus && refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
-  const motif = refus ?? (!canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne }) : null);
-  const lignes = [ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
-  return motif ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
+  const motif = refus ?? (!canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label }) : null);
+  const lignes = [...(refus ? [] : ligneDuPrixTelQuel(issue)), ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
+  if (refus) return refusDuNegoce(lignes);
+  return motif ? refusDuNegoce([...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)]) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre
@@ -458,7 +460,7 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, 
   const { offerPct, rumourMult, prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const lignes = [ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, marchandage: issue.ligne, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(prix) }))];
+  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(prix) }))];
   return { refus: false, porteur, lot, prix, applique: lignes };
 }
 
@@ -607,12 +609,12 @@ export const TABLES = {
       () => conclureLAchatALaHalle(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step), t('cargo.sansMarchanderPrixPlein'))),
       (meta) => marchandageDAchatALaHalle(get(), porteurDuChoix(get(), step), meta, get().catalogue)),
     [LAND_BUY_BARGAIN_KIND]: (get, set, step) =>
-      (estJete(step.result) ? { applique: conclureLAchatALaHalle(get, set, achatDeLEtape(step), issueDuNegoce(get(), step, 'achat', false, '', get().catalogue)) } : {}),
+      (estJete(step.result) ? { applique: conclureLAchatALaHalle(get, set, achatDeLEtape(step), issueDuNegoce(get(), step, 'achat', false, get().catalogue)) } : {}),
     [LAND_SELL_BARGAIN_KIND]: (get, _set, step) => {
       if (!estJete(step.result)) return {};
       const s = get();
       const cat = s.catalogue;
-      const issue = issueDuNegoce(s, step, 'vente', false, '', cat);
+      const issue = issueDuNegoce(s, step, 'vente', false, cat);
       return { applique: appliqueDuMarchandageDeVente(issue, prixDuMarchandageDeVenteALaHalle(s, step, cat)), insert: [conclusionDeVenteALaHalle(s, venteDeLEtape(step), issue, undefined, cat)] };
     },
     [LAND_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
@@ -620,8 +622,8 @@ export const TABLES = {
       (meta) => marchandageDeVenteALaHalle(get(), porteurDuChoix(get(), step), meta, get().catalogue)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
-    [LAND_BUY_BARGAIN_KIND]: (s, step, cat: Catalogue) => decisionDAchatALaHalle(s, achatDeLEtape(step), issueDuNegoce(s, step, 'achat', false, '', cat), cat).applique,
-    [LAND_SELL_BARGAIN_KIND]: (s, step, cat: Catalogue) => appliqueDuMarchandageDeVente(issueDuNegoce(s, step, 'vente', false, '', cat), prixDuMarchandageDeVenteALaHalle(s, step, cat)),
+    [LAND_BUY_BARGAIN_KIND]: (s, step, cat: Catalogue) => decisionDAchatALaHalle(s, achatDeLEtape(step), issueDuNegoce(s, step, 'achat', false, cat), cat).applique,
+    [LAND_SELL_BARGAIN_KIND]: (s, step, cat: Catalogue) => appliqueDuMarchandageDeVente(issueDuNegoce(s, step, 'vente', false, cat), prixDuMarchandageDeVenteALaHalle(s, step, cat)),
   } satisfies PartDeTable<'annonces', readonly [typeof LAND_BUY_BARGAIN_KIND, typeof LAND_SELL_BARGAIN_KIND]>,
   generateursDEtal: {
     land: { gen: genererHalle, apres: apresHalle },

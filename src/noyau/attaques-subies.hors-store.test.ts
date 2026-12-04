@@ -28,7 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
 import { stacks } from '../engine/conditions';
 import { blessuresPosees } from '../engine/characteristics';
-import * as donnees from '../data';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resolveStake } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -441,8 +441,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   /** Un Critique LÉTAL encaissé pendant la série (sévérité 100, « Subir ») au héros à Destin : la mort suspendue au
    *  Destin (`pendingFateSave`), la série en attente, ses 3 Blessures non tombées. */
-  function critiqueLetalPendantLaSerie(o = op) {
-    const { banc, H } = serieOuverte([22, 23, 50, 20], 2, (id) => [troisBlessures(id)], undefined, o);
+  function critiqueLetalPendantLaSerie(o = op, catalogue?: EntreesDuBanc['catalogue']) {
+    const { banc, H } = serieOuverte([22, 23, 50, 20], 2, (id) => [troisBlessures(id)], catalogue, o);
     expect(H.fate ?? 0).toBeGreaterThan(0);
     const coup = defendre(banc, 97);
     trancherLeCritique(banc, 100, 'subir');
@@ -482,17 +482,16 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('Critique létal, Destin « Meurs un autre jour » : l’assaillant qui porte un Trait « tue ou neutralise » réagit à la fermeture de la série : LDB 85 l.17 ; #5347', () => {
-    const affame = {
+    const affame: NonNullable<LivreDeTest['traits.json']>[number] = {
       id: 'affame-de-test', type: 'traits', label: 'Affamé de test', desc: 'Trait de test.', source: { book: 'livre-de-base', page: 338 },
       effects: [{ trigger: 'onKill', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' } }] } } }],
     };
-    const ns = donnees as unknown as Record<string, unknown>;
-    const vrai = ns.findTraitById as (id: string) => unknown;
-    vi.spyOn(ns, 'findTraitById', 'get').mockReturnValue((id: string) => (id === affame.id ? affame : vrai(id)));
+    const livre = livreDe(catalogueDuBanc());
+    const privatif = catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), affame] });
     const affames = structuredClone(op);
     if (affames.op !== 'attaquesSubies' || !('statblock' in affames.assaillant)) throw new Error('op de série attendue');
     affames.assaillant.statblock.traits = [...(affames.assaillant.statblock.traits ?? []), { id: affame.id }];
-    const { banc } = critiqueLetalPendantLaSerie(affames);
+    const { banc } = critiqueLetalPendantLaSerie(affames, privatif);
     const assaillant = banc.getState().serieSubie!.assaillant.id;
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const s = banc.getState();

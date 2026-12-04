@@ -4,7 +4,7 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
+import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -214,5 +214,48 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     vi.advanceTimersByTime(1);
     expect(textes(pion(b.id))).toEqual(['-4']);
     expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
+  });
+});
+
+describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5850)', () => {
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
+  const issue = jouerLeCombat(o, [o.lancement]);
+  o.partie.fermer();
+  const fin = vi.fn();
+  const projet: RejeuDuProjet = {
+    issue, suite: '', fin, habillage: {}, icones: { combat: '', journal: '' },
+    gloser: () => {},
+  };
+  /** Ouvre le rejeu et le joue jusqu’au premier pas qui anime des coups ou des États : des minuteurs en vol en plus de
+   *  celui du pas suivant. */
+  const ouvrirEnPleineAnimation = (ecran: HTMLElement) => {
+    ouvrirLeRejeu(ecran, projet);
+    while (vi.getTimerCount() === 1) vi.advanceTimersToNextTimer();
+  };
+  poserLEcranDeJsdom();
+  afterEach(() => vi.useRealTimers());
+
+  it('« Passer » au milieu des animations n’en laisse aucun ; fermé à son issue, le rejeu n’en laisse aucun', () => {
+    vi.useFakeTimers();
+    const ecran = document.createElement('div');
+    ouvrirEnPleineAnimation(ecran);
+    expect(vi.getTimerCount(), 'des animations en vol').toBeGreaterThan(1);
+    fermerLeRejeu();
+    expect([vi.getTimerCount(), !!ecran.querySelector('#combat-fin'), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
+    fermerLeRejeu();
+    expect([vi.getTimerCount(), rejeuOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
+  });
+
+  it('rouvert par-dessus un rejeu en vol, il ne garde que les minuteurs du rejeu neuf', () => {
+    vi.useFakeTimers();
+    const ecran = document.createElement('div');
+    ouvrirLeRejeu(ecran, projet);
+    const neuf = vi.getTimerCount();
+    ouvrirEnPleineAnimation(ecran);
+    ouvrirLeRejeu(ecran, projet);
+    expect(vi.getTimerCount()).toBe(neuf);
+    fermerLeRejeu();
+    fermerLeRejeu();
+    expect([vi.getTimerCount(), rejeuOuvert()]).toEqual([0, false]);
   });
 });

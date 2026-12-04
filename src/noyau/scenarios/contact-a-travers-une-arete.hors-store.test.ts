@@ -69,11 +69,11 @@ function contournementsOccultants(s: Scene, a: Case, b: Case): number {
 }
 
 describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
-  it('cale (3,6,0) et dehors (2,6,0) : ni contact, ni mêlée, ni Charge, ni Engagement, ni Surnombre', () => {
+  it('cale (3,6,0) et dehors (3,5,0) : ni contact, ni mêlée, ni Charge, ni Engagement, ni Surnombre', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
     poser(H, { x: 3, y: 6, z: 0 });
-    poser(E, { x: 2, y: 6, z: 0 });
-    expect(wallBetween(banc.getState().scene!, 3, 6, 2, 6, 0), 'la coque sépare les deux cases').toBe(true);
+    poser(E, { x: 3, y: 5, z: 0 });
+    expect(wallBetween(banc.getState().scene!, 3, 6, 3, 5, 0), 'la coque sépare les deux cases').toBe(true);
     expect(contact(H, E)).toBe(Infinity);
     expect(attackPlan(banc.getState, H, E).kind).toBe('bloque');
     expect(attackPlan(banc.getState, E, H).kind).toBe('bloque');
@@ -92,8 +92,8 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     H.wounds = { ...H.wounds, current: 1 };
     H2.wounds = { ...H2.wounds, current: 1 };
     poser(H, { x: 3, y: 6, z: 0 });
-    poser(H2, { x: 2, y: 6, z: 0 });
-    expect(wallBetween(banc.getState().scene!, 3, 6, 2, 6, 0), 'la coque sépare les deux cases').toBe(true);
+    poser(H2, { x: 3, y: 5, z: 0 });
+    expect(wallBetween(banc.getState().scene!, 3, 6, 3, 5, 0), 'la coque sépare les deux cases').toBe(true);
     banc.jouerLaCase('soins');
     expect(banc.getState().battle!.action, 'le Soin armé par sa case').toBe('soins');
     banc.getState().ouvrirLaGuerison(H2.id);
@@ -106,7 +106,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     expect(banc.getState().pendingHeal?.targetId).toBe(H2.id);
   });
 
-  it('pont (6,7,1) et cale voisine (6,6,0) : l’arête se lit à la couche la plus haute, le contact tient', () => {
+  it('pont (6,7,1) et dehors voisin (6,6,0) : l’arête se lit à la couche la plus haute, le contact tient', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
     poser(H, { x: 6, y: 7, z: 1 });
     poser(E, { x: 6, y: 6, z: 0 });

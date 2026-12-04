@@ -111,9 +111,10 @@ export interface RejeuDuProjet {
   gloser: (el: HTMLElement) => void;
 }
 
-/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, ceux des effets du
- *  pas posé, le calque qui les peint sur le plateau, et les animations des pions arrêtées sur image. */
-let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: number[]; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
+/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en
+ *  vol (`differer`), que `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, et les
+ *  animations des pions arrêtées sur image. */
+let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -170,8 +171,21 @@ export function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   cadrePlateau.querySelector<HTMLElement>('.plateau')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
 }
 
-/** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`). */
+/** Pose un minuteur tenu par le rejeu ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
+ *  avant. */
+function differer(f: () => void, ms: number): number {
+  const enVol = rejeu!.minuteurs;
+  const id = window.setTimeout(() => {
+    enVol.delete(id);
+    f();
+  }, ms);
+  enVol.add(id);
+  return id;
+}
+
+/** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`), à la place du rejeu encore ouvert. */
 export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
+  if (rejeu) arreterLesEffets();
   scene = ecran;
   ecran.hidden = false;
   ecran.innerHTML = `<div class="combat-ecran">
@@ -188,7 +202,7 @@ export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: [], calque: null, figees: [] };
+  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: new Set(), calque: null, figees: [] };
   poserLePasDuRejeu(o.issue.pas[0]);
   mettreALEchelle();
   planifier();
@@ -203,16 +217,16 @@ function dureeDuPas(p: Pas, avant: Pas | null): number {
 }
 
 function planifier() {
-  if (!rejeu) return;
-  clearTimeout(rejeu.minuteur);
-  if (rejeu.i >= rejeu.issue.pas.length - 1) return terminerLeRejeu();
-  const p = rejeu.issue.pas[rejeu.i];
-  rejeu.minuteur = window.setTimeout(() => {
-    if (!rejeu) return;
-    rejeu.i++;
-    poserLePasDuRejeu(rejeu.issue.pas[rejeu.i]);
+  const r = rejeu!;
+  clearTimeout(r.minuteur);
+  r.minuteurs.delete(r.minuteur);
+  if (r.i >= r.issue.pas.length - 1) return terminerLeRejeu();
+  const p = r.issue.pas[r.i];
+  r.minuteur = differer(() => {
+    r.i++;
+    poserLePasDuRejeu(r.issue.pas[r.i]);
     planifier();
-  }, dureeDuPas(p, rejeu.issue.pas[rejeu.i - 1] ?? null));
+  }, dureeDuPas(p, r.issue.pas[r.i - 1] ?? null));
 }
 
 /** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
@@ -249,7 +263,7 @@ function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: str
   f.textContent = texte;
   if (couleur) f.style.color = couleur;
   el.append(f);
-  setTimeout(() => (el === sur ? f : el).remove(), VIE_DU_FLOTTANT_MS);
+  differer(() => (el === sur ? f : el).remove(), VIE_DU_FLOTTANT_MS);
 }
 
 // ─── Les effets d'un pas ──────────────────────────────────────────────────────────────────────────────────────
@@ -329,8 +343,7 @@ const peindre = (dessin: Dessin, ms: number) => plusTard(ms, () => calque().pose
 
 /** Joue `faire` dans `ms` millisecondes du rejeu (à la vitesse 1) ; « Passer » et la fermeture l'annulent. */
 function plusTard(ms: number, faire: () => void) {
-  const r = rejeu!;
-  r.minuteurs.push(window.setTimeout(faire, ms / r.vitesse));
+  differer(faire, ms / rejeu!.vitesse);
 }
 
 /** Arrête sur image, `ms` millisecondes du rejeu, le calque et les animations des pions du plateau. */
@@ -532,13 +545,14 @@ function terminerLeRejeu() {
   $('#combat-fin').focus();
 }
 
-/** Annule les effets à venir du rejeu ouvert, relance ce qu'il arrêtait sur image, retire la marque de ses cibles et son
- *  calque. */
+/** Annule tous les minuteurs du rejeu ouvert, pas suivant et effets, relance ce qu'il arrêtait sur image, retire ses
+ *  flottants, la marque de ses cibles et son calque. */
 function arreterLesEffets() {
   const r = rejeu!;
   r.minuteurs.forEach(clearTimeout);
-  r.minuteurs = [];
+  r.minuteurs.clear();
   relancer();
+  r.scene.querySelectorAll('.flottant, .repere').forEach((el) => el.remove());
   r.scene.querySelectorAll('.pion.cible').forEach((el) => el.classList.remove('cible'));
   r.calque?.toile.remove();
   r.calque = null;
@@ -547,7 +561,6 @@ function arreterLesEffets() {
 /** Pose le dernier pas sans jouer ses effets, et l'issue. */
 function passer() {
   if (!rejeu) return;
-  clearTimeout(rejeu.minuteur);
   arreterLesEffets();
   for (let i = rejeu.i + 1; i < rejeu.issue.pas.length; i++) poserLePasDuRejeu(rejeu.issue.pas[i], false);
   rejeu.i = rejeu.issue.pas.length - 1;
@@ -558,7 +571,6 @@ function passer() {
 export function fermerLeRejeu() {
   if (!rejeu) return;
   if (!$('#combat-fin-place').innerHTML) return passer();
-  clearTimeout(rejeu.minuteur);
   arreterLesEffets();
   const { fin, scene: ecran } = rejeu;
   rejeu = null;

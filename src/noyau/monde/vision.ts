@@ -2,7 +2,7 @@
  * Vision — moteur PUR de visibilité & champ de lumière (brouillard de guerre). Vit au noyau
  * (couplé à `Scene`, comme `lineOfSight.ts`) ; aucune dépendance au store/RNG → testable.
  *
- * Un viewer voit une case si la Ligne de Vue passe les murs, les masses opaques et la fumée ET (elle est dans sa portée de vision nocturne, OU elle est dans son rayon
+ * Un viewer voit une case si la Ligne de Vue passe les murs, les masses opaques, les planchers et la fumée ET (elle est dans sa portée de vision nocturne, OU elle est dans son rayon
  * de vue ET éclairée au-dessus du seuil). L'ensemble visible = UNION de tous les viewers.
  *
  * RÈGLE 1 : la portée de vue de base et le seuil d'éclairement n'ont pas de valeur canon (le LDB ne
@@ -13,7 +13,17 @@
  */
 import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, edgeOf, sceneMetresPerTile, areteOcculte, tileAt, wallOnSight } from './scene';
 import { estAbsent } from './terrain';
-import { caseDansGrille, grilleDesMasses, masseOcculte, rayonTraverse, type GrilleDesMasses } from './opacite';
+import {
+  caseDansGrille,
+  colonnesDuRayon,
+  grilleDesMasses,
+  grilleDesPlanchers,
+  masseOcculte,
+  plancherFranchi,
+  type GrilleDesMasses,
+  type GrilleDesPlanchers,
+} from './opacite';
+import { oeilDeLaCase } from './iso';
 import { METRES_PER_LEVEL } from './relief';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
@@ -83,6 +93,7 @@ export const LIT_THRESHOLD = 0.18;
 
 export interface Occ extends GrilleDesMasses {
   walls: Set<string>;
+  planchers: GrilleDesPlanchers;
 }
 
 export const buildOpaque = memoByRef((scene: Scene): Occ => {
@@ -93,7 +104,7 @@ export const buildOpaque = memoByRef((scene: Scene): Occ => {
     if (!areteOcculte(scene, seg)) continue;
     walls.add(`${seg.x},${seg.y},${seg.side}`);
   }
-  return { ...grilleDesMasses(scene), walls };
+  return { ...grilleDesMasses(scene), walls, planchers: grilleDesPlanchers(scene) };
 });
 
 /** Prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
@@ -107,13 +118,19 @@ const edgeBlockerOf = memoByRef((occ: Occ) => (ax: number, ay: number, bx: numbe
  *  Plus strict que le combat : TOUTE case opaque sur la ligne (même collée à la cible) cache — on ne
  *  voit pas à travers un mur. Les couverts PARTIELS (haie, tonneau…) ne sont pas opaques → laissent voir.
  *  `ignoreEdges` : vue VERS LE BAS (viewer au-dessus, cf. `computeVisible`) — on regarde par-dessus les
- *  arêtes fines (parapet/créneaux, comme la LdV de combat cross-z), donc seules les TUILES opaques coupent. */
-function rayBlocked(scene: Scene, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, ignoreEdges = false, viewerH = 0): boolean {
+ *  arêtes fines (parapet/créneaux, comme la LdV de combat cross-z), donc seules les TUILES opaques coupent.
+ *  `regard` : hauteurs (m) de l'œil du spectateur et de la surface de la case visée ; un plancher que ce segment franchit
+ *  (`plancherFranchi`) cache la case, comme au tir. */
+function rayBlocked(
+  scene: Scene, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, ignoreEdges = false, viewerH = 0,
+  regard?: { oeil: number; cible: number },
+): boolean {
   if (smoke.size && (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`))) return true;
   if (!ignoreEdges && occ.walls.size) {
     if (wallOnSight(scene, from, to, 0, edgeBlockerOf(occ))) return true;
   }
-  return rayonTraverse(occ, from, to, (_x, _y, index) => masseOcculte(occ, index, viewerH))
+  return colonnesDuRayon(occ, from, to, (_x, _y, index, tIn, tOut, extremite) =>
+    (!extremite && masseOcculte(occ, index, viewerH)) || (!!regard && plancherFranchi(occ.planchers, index, tIn, tOut, regard.oeil, regard.cible)))
     || fumeeSurLeRayon(occ, smoke, from, to);
 }
 
@@ -329,6 +346,7 @@ export function computeVisible(scene: Scene, viewers: Viewer[], light: LightFiel
   for (const v of viewers) {
     const z = v.z ?? 0;
     const viewerH = hauteurDe(scene, { ...v.pos, z });
+    const oeil = viewerH + oeilDeLaCase(scene, { ...v.pos, z });
     // Étage le plus HAUT révélé = celui que la HAUTEUR du viewer atteint (pas seulement son index d'étage) :
     // au SOMMET d'une rampe (case z0 élevée à 4 m), on voit le chemin de ronde z1 d'à côté, à la même
     // hauteur — sinon on reste aveugle à l'étage du dessus alors qu'on est physiquement à son niveau.
@@ -351,7 +369,7 @@ export function computeVisible(scene: Scene, viewers: Viewer[], light: LightFiel
           if (!inDark && !lit) continue;
           // Même étage : LdV 2D pleine (murs d'arête compris). Étage inférieur (cross-z) : on regarde
           // par-dessus les arêtes fines (cf. LdV de combat) → seules les tuiles opaques coupent (`ignoreEdges`).
-          if (d > 0 && rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, zr !== z, viewerH)) continue;
+          if ((d > 0 || zr !== z) && rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, zr !== z, viewerH, { oeil, cible: heightAt(scene, x, y, zr) })) continue;
           vis.add(k);
         }
       }
@@ -367,7 +385,8 @@ export function computeVisible(scene: Scene, viewers: Viewer[], light: LightFiel
         const vz = v.z ?? 0;
         if (vz < z) continue; // pas de vision vers le haut : le viewer doit être au niveau de la source OU au-dessus
         const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
-        if (chebyshev(v.pos, { x, y }) === 0 || !rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, vz !== z, viewerH)) {
+        const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }), cible: heightAt(scene, x, y, z) };
+        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, vz !== z, viewerH, regard)) {
           vis.add(k);
           break;
         }
