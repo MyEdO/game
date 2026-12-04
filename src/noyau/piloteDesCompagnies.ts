@@ -3,7 +3,8 @@
  * joue un tour par période échue depuis son dernier tour (`jouerLesToursDesCompagnies`). Un tour reçoit d'abord la
  * récompense de sa période, un fait du monde (l'op `px`, `jouerLesOpsDuMonde`), puis son pilote joue par les seuls verbes
  * du joueur (`jouerPourLIA`) : il engage la première recrue manquante que le recrutement admet, puis fait suivre son plan à
- * chaque membre (`suivreLePlanDuHeros`).
+ * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
+ * (`engagerLEffectifDeDepart`).
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -61,20 +62,35 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
 }
 
-/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : il engage au siège du monde, la
- *  décision de groupe qu'est un engagement par budget, la première recrue manquante (`recruesManquantes`) que le
- *  recrutement admet, chacune sous la graine que l'état du tirage de la partie, lu sans tirer (`RNGAGraine.graine`, celui
- *  que la save garde), la compagnie, le tour et son rang dérivent (`hashSeed`), puis fait
- *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
- *  joueur (`jouer`) ; un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
-function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
-  const vivants = () => effectifDeLaCompagnie(lire(), compagnie).filter((h) => !h.dead);
+/** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la
+ *  compagnie `compagnie`, sous la graine que l'état du tirage de la partie `graine`, lu sans tirer (`RNGAGraine.graine`,
+ *  celui que la save garde), la compagnie, le marqueur `marque` et le rang de la recrue dérivent (`hashSeed`) ; rend si le
+ *  recrutement l'admet. Un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
+function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string): boolean {
+  const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), lire().catalogue);
+  return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
+}
+
+/** Les membres vivants de la compagnie `compagnie` sur `s`. */
+const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeLaCompagnie(s, compagnie).filter((h) => !h.dead);
+
+/** Engage à la compagnie de départ `compagnie`, à sa pose, toutes les recrues manquantes de son profil `p`
+ *  (`recruesManquantes`), dans l'ordre du profil, chacune par `engagerLaRecrue` sous le marqueur `pose`
+ *  (`poserLesCompagniesDeDepart`). MyEdO/game#5906 */
+export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
   const graine = battleRng().graine();
-  recruesManquantes(p, vivants()).some((r) => {
-    const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${tour}/${p.recrues.indexOf(r)}`), lire().catalogue);
-    return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
-  });
-  for (const { id } of vivants()) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
+  const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
+  for (const r of recruesManquantes(p, vivantsDe(get(), compagnie))) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
+}
+
+/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : il engage la première recrue
+ *  manquante (`recruesManquantes`) que le recrutement admet (`engagerLaRecrue`, sous le marqueur du tour), puis fait
+ *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
+ *  joueur (`jouer`). */
+function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
+  const graine = battleRng().graine();
+  recruesManquantes(p, vivantsDe(lire(), compagnie)).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
+  for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
 }
 
 /** La récompense d'une période du profil `p` (l'op `px` de son terme de barème), un fait du monde joué sur les membres de

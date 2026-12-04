@@ -144,6 +144,16 @@ func parcourir(lieux: Array, metres: Array) -> void:
 	_deplacement.tween_callback(_reposer)
 
 
+## Porte la traînée `trace` (`Effets.trainee`) le long du parcours en cours, puis l'éteint à son arrivée
+## (`Effets.eteindre`) ; sans parcours en cours, l'éteint aussitôt.
+func trainer(trace: Node3D) -> void:
+	add_child(trace)
+	if _deplacement == null:
+		Effets.eteindre(trace)
+	else:
+		deplacement_fini.connect(Effets.eteindre.bind(trace), CONNECT_ONE_SHOT)
+
+
 ## Si le combattant se déplace encore, en ligne droite ou le long d'un chemin.
 func se_deplace() -> bool:
 	return _deplacement != null

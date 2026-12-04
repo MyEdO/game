@@ -32,6 +32,7 @@ import {
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
+  ficheNommee,
   fillDraftDefaults,
   levelsForCareer,
   libelleDuStatut,
@@ -132,7 +133,7 @@ export const especesDeCreation = (): Choix[] => options(especesOffertes(newDraft
 export function especesDuProfil(ent: SceneEntity): Choix[] {
   const cle = entreeDe('creatures', ent.creature?.id, CATALOGUE)?.appearance?.species;
   if (entreeDe('species', cle, CATALOGUE)) return [{ id: cle!, label: libelleDe('species', cle!) }];
-  return entreesDe('races').flatMap((r) => (cle !== undefined && entreeDe('species', r.id, CATALOGUE)?.refChar === cle ? [{ id: r.id, label: r.label }] : []));
+  return entreesDe('especes').flatMap((r) => (cle !== undefined && entreeDe('species', r.id, CATALOGUE)?.refChar === cle ? [{ id: r.id, label: r.label }] : []));
 }
 
 /** L'espèce du personnage `ent` : celle que son apparence nomme, sinon la première que son profil désigne. */
@@ -374,6 +375,10 @@ function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: Scene
   const neuf = valeur === undefined ? autres : { ...autres, [cle]: valeur };
   return Object.keys(neuf).length ? { ...reste, combat: neuf } : reste;
 }
+
+/** La fiche de `ent` est-elle celle d'un individu nommé, que la variation laisse telle (`ficheNommee`) ? LDB 77 l.85,
+ *  MyEdO/game#5883 */
+export const ficheDIndividuNomme = (ent: SceneEntity): boolean => ficheNommee(ent, () => undefined, CATALOGUE);
 
 /** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.108) si `oui`, tirées sur la graine
  *  `graine` (`combat.graineDuTirage`) si elle est donnée ; sinon au profil du livre. */

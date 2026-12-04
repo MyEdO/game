@@ -19,7 +19,9 @@ import { sceneMetresPerTile, type SceneDesToits } from './scene';
 import { pansDesNappes, resolveNappes } from './volume/toits';
 import { roofMaterial } from './volume/matieres';
 import { blocDeLaCase } from './volume/volume';
-import { memoByRef } from './sceneMemo';
+import { memoByRefDeps } from './sceneMemo';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { KitDeToit } from '../../data';
 import { DEMI_LARGEUR_DE_POSE_M, type PIECES_DE_TOIT } from './piecesDArete';
 
@@ -305,11 +307,11 @@ function reculeesAuxNoeuds(aretes: readonly ArreteDeToit[], demi: number): Arret
 /** Les pièces de toit des pans `pans` du groupe `groupId`, à `metresParCase` mètres par case : ses arêtes
  *  (`aretesDuGroupe`), l'arêtier prolongé sur le débord, reculées à leurs nœuds pour la pose large de
  *  `DEMI_LARGEUR_DE_POSE_M`, puis en tronçons (`tronconsDeLArete`). PUR. */
-export function piecesDuGroupe(groupId: string, pans: readonly PanDuGroupe[], metresParCase: number): PieceDeToitPosee[] {
+export function piecesDuGroupe(groupId: string, pans: readonly PanDuGroupe[], metresParCase: number, cat: Catalogue = catalogueDuProcessus()): PieceDeToitPosee[] {
   const demi = DEMI_LARGEUR_DE_POSE_M / metresParCase;
   const aretes = reculeesAuxNoeuds(aretesDuGroupe(pans).map((a) => prolongeSurLeDebord(a, demi)), demi);
   return aretes.flatMap(({ piece, pan, versants, ecart, gradient, a, b }) => {
-    const def = roofMaterial(pan.couverture);
+    const def = roofMaterial(pan.couverture, cat);
     if (!piece || !def.kit || !def.ridgeCap) return [];
     const { kit, ridgeCap } = def;
     return tronconsDeLArete(a, b, etendueCouverte(a, b, pan.cells)).filter(([ta, tb]) => posable(pans, versants, ta, tb, demi)).map(([ta, tb]): PieceDeToitPosee => {
@@ -371,18 +373,24 @@ const soffiteDeRive = (face: Face): boolean => face.material.part === 'soffite' 
 
 /** Les pièces de toit de chaque groupe de nappes de `scene` (`piecesDuGroupe`), lues sur les pans servis
  *  (`pansDesNappes`), chacun avec les soffites de ses rives, qui prolongent son plan au-delà du pignon. Retenues par scène
- *  et version des datasets (`memoByRef`). */
-export const piecesDeToitDeLaScene = memoByRef((scene: SceneDesToits): PieceDeToitPosee[] => {
-  const pansParCle = pansDesNappes(scene);
+ *  et catalogue. */
+export function piecesDeToitDeLaScene(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): PieceDeToitPosee[] {
+  return piecesRetenues(scene, [cat], () => calculerLesPiecesDeToit(scene, cat));
+}
+
+const piecesRetenues = memoByRefDeps<SceneDesToits, PieceDeToitPosee[]>();
+
+function calculerLesPiecesDeToit(scene: SceneDesToits, cat: Catalogue): PieceDeToitPosee[] {
+  const pansParCle = pansDesNappes(scene, cat);
   const metresParCase = sceneMetresPerTile(scene);
   const groupes = new Map<string, PanDuGroupe[]>();
-  for (const [cle, nappe] of resolveNappes(scene)) {
+  for (const [cle, nappe] of resolveNappes(scene, cat)) {
     const groupe = groupes.get(nappe.groupId) ?? groupes.set(nappe.groupId, []).get(nappe.groupId)!;
     const couverture = nappe.mass.material.id;
-    const debord = (roofMaterial(couverture).eaveOverhangM ?? 0) / metresParCase;
+    const debord = (roofMaterial(couverture, cat).eaveOverhangM ?? 0) / metresParCase;
     for (const pan of pansParCle.get(cle)!)
       for (const face of [pan.face, ...pan.faces.filter(soffiteDeRive)])
         groupe.push({ poly: face.poly, gx: pan.gx, gy: pan.gy, nappe: cle, cells: nappe.cells, z: nappe.mass.z, couverture, egout: nappe.field.shape.eaveHeightM, debord });
   }
-  return [...groupes].flatMap(([groupId, pans]) => piecesDuGroupe(groupId, pans, metresParCase));
-});
+  return [...groupes].flatMap(([groupId, pans]) => piecesDuGroupe(groupId, pans, metresParCase, cat));
+}

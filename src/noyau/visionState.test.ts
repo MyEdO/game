@@ -1,12 +1,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from '../engine/items';
-import { computeStateVisible, computeStateVisibleAndLight, exploreAvec, sceneLightField, sceneLightSources, setRevealAll } from './visionState';
+import { computeStateVisible, computeStateVisibleAndLight, exploreAvec, perceivedTiles, sceneLightField, sceneLightSources, setRevealAll } from './visionState';
 import { computeLightField, type LightSource } from './monde/vision';
 import { ATRE_DU_RELAIS, GALERIE_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { Scene, WallSeg } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -71,6 +72,30 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
     const attendu = computeLightField(input.scene, 0, sceneLightSources(input));
     const { light } = sceneLightField(input);
     for (const [x, y] of [[5, 0], [1, 1], [8, 2]]) expect(light.at(x, y)).toBeCloseTo(attendu.at(x, y), 12);
+  });
+});
+
+describe('la vision et la lumière sous deux catalogues privés', () => {
+  it('la même cloison bloque ou laisse passer la lumière et le regard du groupe comme du combattant', () => {
+    const cloison = { ...CAT['structures.json'][0], id: 'cloison-privee-de-la-vision', occulte: undefined };
+    const livre = livreDe(CAT);
+    const fermee = catalogueDeTest({ ...livre, 'structures.json': [cloison] });
+    const ajouree = catalogueDeTest({ ...livre, 'structures.json': [{ ...cloison, occulte: false }] });
+    const couloir = scene(5, 1, [{ x: 1, y: 0, side: 'E', structure: cloison.id }]);
+    const porteurDeLumiere = porteur('h1', 0, 0, true);
+    const entree = { scene: couloir, battle: null, party: [porteurDeLumiere], meneurChoisi: null,
+      partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: 0 };
+    const derriere = '2,0,0';
+
+    const ferme = { ...entree, catalogue: fermee };
+    const ajoure = { ...entree, catalogue: ajouree };
+    expect(sceneLightField(ferme).light.at(2, 0)).toBe(0);
+    expect(computeStateVisible(ferme).has(derriere)).toBe(false);
+    expect(perceivedTiles(ferme, porteurDeLumiere).has(derriere)).toBe(false);
+    expect(sceneLightField(ajoure).light.at(2, 0)).toBeGreaterThan(0);
+    expect(computeStateVisible(ajoure).has(derriere)).toBe(true);
+    expect(perceivedTiles(ajoure, porteurDeLumiere).has(derriere)).toBe(true);
+    expect(computeStateVisible(ferme).has(derriere)).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 /** LDB 48 l.11, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
 import type { FabriqueDId } from './fabriqueDId';
 import type { Combatant, HitLocation } from './types';
-import type { TriggeredEffect } from './flowCore';
+import { lierLesTirages, type TriggeredEffect } from './flowCore';
 import { RNG } from './dice';
 import { groupMatch, groupesDe } from './groups';
 import { bypassedAP } from './armourBypass';
@@ -10,6 +10,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { applyOps } from './ops';
+import { resolveFormula } from './formule';
 import type { EntreeDuJournal } from './journal';
 
 /** Forme MINIMALE d'un sort pour la résolution de son Domaine : le RUNTIME lit le seul `domainId` ;
@@ -78,11 +79,14 @@ export function isSorceryDomain(spell: SpellDomainRef, cat: Catalogue = catalogu
 
 /** Ops post-incantation appliquées AU LANCEUR après un Sort de Domaine réussi — PARAMÈTRE en données
  *  (`DomainData.casterOps` : `GameOp[]`). Ex. Bête (Ghur) : `grantTrait` Peur 1 pendant 1d10 Rounds.
+ *  Une valeur liée (`{tire, de}`) se tire UNE fois pour toutes les ops (Ruine, LRCC 23 l.183 ; MyEdO/game#5888).
  *  Exécutées via `applyOps` — source unique, pas de réimplémentation de grantTrait ici. */
 export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const ops = entreeDe('domains', spell.domainId?.id, cat)?.casterOps;
-  if (!ops?.length) return [];
-  return applyOps(caster, ops, { rng, idNeuf, auteurId: null, label: 'Attribut de domaine', catalogue: cat });
+  const domaine = entreeDe('domains', spell.domainId?.id, cat);
+  const ops = domaine?.casterOps;
+  if (!domaine || !ops?.length) return [];
+  const lies = lierLesTirages(ops, (de) => resolveFormula(de, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
+  return applyOps(caster, lies, { rng, idNeuf, auteurId: null, label: 'Attribut de domaine', source: { kind: 'domaine', id: domaine.id }, catalogue: cat });
 }
 
 /**

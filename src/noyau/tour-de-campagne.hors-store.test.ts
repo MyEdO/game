@@ -27,7 +27,7 @@ import { draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
-import { compagnieParId, herosPlaces } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, herosPlaces } from './compagnies';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -59,9 +59,11 @@ const CONQUERANTS: ProfilDeCompagnie = {
 };
 /** Les conquérants qui marchent à 8 h de route par jour (plan § 3.17). */
 const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { cible: 'conquerir', heuresParJour: 8 } };
+/** Les conquérants à deux recrues, un soldat puis un chasseur. */
+const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
 const jeu = (reglageDuTour: ReglageDuTour | null): JeuOuvert => ({
   tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
-  profilsDeCompagnie: { conquerants: CONQUERANTS, marcheurs: MARCHEURS }, reglageDuTour, composition: { regles: {} },
+  profilsDeCompagnie: { conquerants: CONQUERANTS, marcheurs: MARCHEURS, recruteurs: RECRUTEURS }, reglageDuTour, composition: { regles: {} },
 });
 const JEU = jeu(REGLAGE);
 /** Le jeu dont le tour dure un jour (plan § 3.17, « La fatigue tombe à la fin de la marche »). */
@@ -312,27 +314,29 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées et pilotées, aux mêmes ids à même graine ; une save rouverte ne les recrée pas', () => {
+  it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées, pilotées et nées à leur effectif, aux mêmes ids et aux mêmes recrues à même graine ; une save rouverte ne les recrée pas', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-    const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('recruteurs'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     const ouvrir = () => ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, {
-      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carteDeDepart(), screen: 'campaign',
+      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carteDeDepart('recruteurs'), screen: 'campaign',
     });
-    const departs = (o: { partie: { etat: () => { compagnies: readonly { id: string; label: string; position: unknown; faction?: string; pilotage?: { profil: string } }[]; compagnieDuGroupe: string } } }) => {
-      const { compagnies, compagnieDuGroupe } = o.partie.etat();
-      return compagnies.filter((c) => c.id !== compagnieDuGroupe).map(({ label, position, faction, pilotage }) => ({ label, position, faction, profil: pilotage?.profil }));
+    const departs = (o: PartieAuGroupe) => {
+      const s = o.partie.etat();
+      return s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map(({ id, label, position, faction, pilotage }) => ({
+        label, position, faction, profil: pilotage?.profil, membres: effectifDeLaCompagnie(s, id).filter((h) => !h.dead).map((h) => h.career),
+      }));
     };
     const attendues = [
-      { label: 'Guilde 1', position: { lieu: B }, faction: GUILDE, profil: 'conquerants' },
-      { label: 'Guilde 2', position: { lieu: B }, faction: GUILDE, profil: 'conquerants' },
-      { label: 'Ligue 1', position: { lieu: E }, faction: LIGUE, profil: 'conquerants' },
+      { label: 'Guilde 1', position: { lieu: B }, faction: GUILDE, profil: 'recruteurs', membres: ['soldat', 'chasseur'] },
+      { label: 'Guilde 2', position: { lieu: B }, faction: GUILDE, profil: 'recruteurs', membres: ['soldat', 'chasseur'] },
+      { label: 'Ligue 1', position: { lieu: E }, faction: LIGUE, profil: 'recruteurs', membres: ['soldat', 'chasseur'] },
     ];
     const [o, autre, parLaCarte] = [lancer(), lancer(), ouvrir()];
     let rouverte: ReturnType<typeof rouvrirLaSauvegarde> | null = null;
     try {
       expect(departs(o), 'au lancement du projet').toEqual(attendues);
       expect(departs(parLaCarte), 'à l’ouverture sur la carte').toEqual(attendues);
-      expect(autre.partie.etat().compagnies, 'les mêmes ids à même graine').toEqual(o.partie.etat().compagnies);
+      expect(autre.partie.etat().compagnies, 'les mêmes ids et les mêmes recrues à même graine').toEqual(o.partie.etat().compagnies);
       const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z')), null);
       if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
       rouverte = rouvrirLaSauvegarde(save, JEU, () => {});

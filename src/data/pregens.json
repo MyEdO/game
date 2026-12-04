@@ -1391,6 +1391,12 @@
       "page": 1,
       "note": "PDTP 01 l.157"
     },
+    "alsoIn": [
+      {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 120
+      }
+    ],
     "species": {
       "id": "humains-reiklander"
     },
@@ -1606,6 +1612,12 @@
       "page": 3,
       "note": "PDTP 01 l.355"
     },
+    "alsoIn": [
+      {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 122
+      }
+    ],
     "species": {
       "id": "ogres"
     },

@@ -118,7 +118,7 @@ import {
 } from '../data';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
-import { ficheDuPersonnage, nomDEntite } from './monde/sceneNpc';
+import { ficheDuPersonnage, ficheNommee, nomDEntite } from './monde/sceneNpc';
 import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
 import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
@@ -705,6 +705,18 @@ const APPARENCE_DU_PNJ_DE_CARRIERE: CheminsOfferts = champsDeclares(entityAppear
 /** Les sorts que l'auteur choisit pour un personnage. */
 const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
+/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.108). */
+const CARACTERISTIQUES_ALEATOIRES = ['combat', 'randomChars'] as const;
+
+/** Les choix que le contexte du personnage `ent` pose à ses Caractéristiques aléatoires : sur la fiche d'un individu
+ *  nommé (`ficheNommee`), ceux du nœud, le tirage refusé, sans objet ; `undefined` : ceux du nœud. LDB 77 l.85,
+ *  MyEdO/game#5883 */
+function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  if (!ficheNommee(ent, presetDuNarratif(narratif), catalogue)) return undefined;
+  const valeurs = choixDuNoeud(noeudsAuChemin(sceneEntitySchema, ent, CARACTERISTIQUES_ALEATOIRES)[0], catalogue) ?? [];
+  return valeurs.map((c) => ({ ...c, refus: c.valeur === true ? t('ecran.editeur.combat.tirageDuNomme') : null }));
+}
+
 /** Les champs que le formulaire du personnage `ent` offre (`CHAMPS_DU_PERSONNAGE`), dans son cadre : son preset s'il en
  *  porte un ou si son narratif en déclare ; son dialogue s'il en porte un ou si sa scène en déclare
  *  (`dialoguesDeLaScene`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
@@ -853,13 +865,14 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
  *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
- *  (`armesDEntite`, `equipementDAuteurDe`), d'un sort choisi (`choixDesSorts`), de ses options
- *  (`choixDesOptions`). */
+ *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
+ *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
 function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const { narratif } = cadre.projet;
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
+  if (jsonCanonique(chemin) === jsonCanonique(CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
     const objet = objetDuNarratif(narratif, cadre.catalogue);
     return choixDesApparencesDObjets(
@@ -1130,9 +1143,9 @@ const retraitsDeLEtat = (etat: EtatNarratif): CheminsOfferts => {
 /** Les choix que le contexte de l'état `etat` pose au chemin `chemin` de sa donnée : au rang qui suit sa dernière valeur
  *  déclarée, la valeur neuve, d'identifiant frais (`idFrais`), libellée de son rang (`NarratifEditor`, « Ajouter une
  *  valeur ») ; à son identité absente, l'identité neuve (`identiteNeuve`) ; au rang qui suit son dernier repère, le
- *  repère neuf (`repereNeuf`) ; au rang qui suit sa dernière ligne, chaque ligne neuve (`lignesNeuves`), libellée de son
- *  espèce et de son sexe, que l'écriture de l'état couvre (`etatCouvert`). #3606 */
-function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
+ *  repère neuf (`repereNeuf`) ; au rang qui suit sa dernière ligne, chaque ligne neuve (`lignesNeuves`) d'une race du catalogue, libellée de
+ *  son espèce et de son sexe, que l'écriture de l'état couvre (`etatCouvert`). #3606 */
+function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const valeurs = valeursDeclarees(etat);
   if (FORMES_D_ETAT[etat.forme.kind].valeursDeclarees) {
     return auRangNeuf(chemin, VALEURS_D_ETAT, valeurs.length) ? poseNeuf({ id: idFrais('valeur', valeurs), label: t('ecran.editeur.narratif.valeurNeuve', { n: valeurs.length + 1 }) }) : undefined;
@@ -1140,7 +1153,7 @@ function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[]): readonly 
   const identite = identiteDe(etat);
   if (!identite) return chemin.length === IDENTITE.length && IDENTITE.every((cle, i) => chemin[i] === cle) ? [{ valeur: identiteNeuve(), libelle: t('ecran.editeur.narratif.identiteNeuve'), refus: null }] : undefined;
   if (auRangNeuf(chemin, REPERES, identite.reperes.length)) return poseNeuf(repereNeuf(identite));
-  return auRangNeuf(chemin, LIGNES, identite.lignes.length) ? lignesNeuves(identite).map((l) => ({ valeur: l, libelle: libelleDeLigne(l), refus: null })) : undefined;
+  return auRangNeuf(chemin, LIGNES, identite.lignes.length) ? lignesNeuves(identite, collectionDuCatalogue('races', cadre.catalogue).map((r) => r.id)).map((l) => ({ valeur: l, libelle: libelleDeLigne(l, cadre.catalogue), refus: null })) : undefined;
 }
 
 /** Les choix que le contexte du PNJ `preset`, dans le cadre `cadre`, pose au chemin `chemin` de sa donnée : à

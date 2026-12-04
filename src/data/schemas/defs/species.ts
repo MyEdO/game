@@ -8,7 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { charKeySchema, raceKeySchema } from '../grammaire/valeurs';
+import { charKeySchema } from '../grammaire/valeurs';
 import { traitInstanceSchema } from '../grammaire/reference';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -26,7 +26,7 @@ const doc = document(
     /** Variante régionale/sous-espèce — absente pour l'espèce nominale. */
     variant: z.string().optional(),
     /** LDB 04 l.93 ; LDB 05 l.701-768 */
-    refChar: raceKeySchema,
+    refChar: idDe('race'),
     /** LDB 05 l.214 */
     refCareer: idDe('carrieresAleatoires', 'colonne'),
     movement: z.number(),
@@ -35,7 +35,8 @@ const doc = document(
       resilience: { label: 'Résilience' },
       extra: { label: 'Points supplémentaires' },
     }),
-    baseChar: z.record(charKeySchema, z.number()),
+    /** `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.108 */
+    baseChar: z.record(charKeySchema, z.number().nullable()),
     /** Compétences d'espèce (positionnel +5/+3 — lu via `advancementLabel`). */
     skills: z.array(avancement('skill')),
     /** LDB 05 l.484, l.499-512 */
@@ -79,7 +80,7 @@ const doc = document(
     },
   },
   {
-    codex: { keys: ['races'] },
+    codex: { keys: ['especes'] },
     edit: { dataset: 'species' },
   },
   { exiges: ['source'], espace: { discriminant: 'refChar' } },

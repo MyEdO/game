@@ -286,6 +286,7 @@ const NOMMES = [
   'eau/marais|eau/lac|eau/mer|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu',
   'eau/riviere',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure',
+  'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
   'all|random',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).

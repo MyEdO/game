@@ -60,7 +60,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : la page n'avait pas de maquette (les étapes 1 et 2 sont jugées, la 3 manquait) ; la prose de la
   Caractéristique (verbatim LDB) n'est pas servie par la vue ; valeurs d'exemple (jets, Humains 2d10+20, Destin 2,
   Résilience 1, trois points à répartir). Le refus de « Suivant » est le texte du noyau (`crea.repartitionDesPoints`,
-  `src/noyau/creation/brouillon.ts:881` ; `validatePointBuy`, `src/engine/creation.ts:108-116`).
+  `src/noyau/creation/brouillon.ts:1018` ; `validatePointBuy`, `src/engine/creation.ts:108-131`).
 
 ## creation-signe-astral (4/10)
 - Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { composer, entreeBruteDe, entreeDe, offertASonEdition, type Catalogue } from './catalogue';
 import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
-import { catalogueDeTest } from './catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest } from './catalogueDeTest.testkit';
 import { gabaritDObjet } from '../../../engine/items';
 import { idDeFixture } from '../../idDeFixture.testkit';
 import type { SourceRef } from '../grammaire/valeurs';
@@ -25,6 +25,7 @@ const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécial
 /** La bibliothèque des documents du livre de test. */
 const BIB = bibliothequeDe(catalogueDeTest({
   'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', language: null, folder: null }],
+  'races.json': [documentDeRaceDeTest('humain', SOURCE)],
   'reglesOptionnelles.json': [
     { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la composition', ref: 'LDB 12 l.127', source: SOURCE, group: 'Test', kind: 'flag', default: false },
   ],

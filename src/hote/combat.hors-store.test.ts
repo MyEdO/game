@@ -17,8 +17,7 @@ import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
 import { ennemiAuthoreDe, type Combatant, type FlowDeScene, type ResultatDeLAppel, type Scene, type SceneEntity } from '../noyau/index';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { raceKeySchema } from '../data/schemas/grammaire/valeurs';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, documentDeRaceDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Un brigand en statbloc d'auteur. */
 const BRIGAND: CustomStatblock = {
@@ -84,7 +83,8 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
 describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, chacun sur sa ligne', () => {
   const source = { book: 'livre-de-base' as const, page: 1 };
   const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-arene', undefined, catalogueDeTest({}));
-  const CLE_DE_RACE = raceKeySchema.options[0];
+  const CLE_DE_RACE = idDeFixtureSousCatalogue('race', 'race-de-la-fixture-arene', undefined, catalogueDeTest({}));
+  const COLONNE = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-de-la-fixture-arene', 'colonne', catalogueDeTest({}));
   const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-arene', undefined, catalogueDeTest({}));
   const ARME = 'trait-d-arme-de-la-fixture-arene';
   const CHAR = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 35, initiative: 35, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 };
@@ -94,8 +94,9 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
     id: 'creature-de-la-fixture-arene', type: 'creatures', label: 'Créature de la fixture', source, title: null, folder: null,
     char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
+  poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
   poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: CLE_DE_RACE, movement: 4,
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('careers', (livre) => [...livre, { id: CARRIERE, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, source }]);
@@ -232,14 +233,16 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
 describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de la bataille, levée à sa fin', () => {
   const source = { book: 'livre-de-base' as const, page: 1 };
   const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-compte-rendu', undefined, catalogueDeTest({}));
-  const CLE_DE_RACE = raceKeySchema.options[0];
+  const CLE_DE_RACE = idDeFixtureSousCatalogue('race', 'race-de-la-fixture-compte-rendu', undefined, catalogueDeTest({}));
+  const COLONNE = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-de-la-fixture-compte-rendu', 'colonne', catalogueDeTest({}));
   const ARME = 'trait-d-arme-de-la-fixture-compte-rendu';
   const CREATURE = 'creature-de-la-fixture-compte-rendu';
   const CHAR = { 'capacite-de-combat': 55, 'capacite-de-tir': 30, force: 45, endurance: 40, initiative: 40, agilite: 35, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 };
   poserLeDataset('traits', (livre) => [...livre,
     { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
+  poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
   poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: CLE_DE_RACE, movement: 4,
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('creatures', (livre) => [...livre, {

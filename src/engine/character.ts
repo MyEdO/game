@@ -24,6 +24,7 @@ import { garanti } from '../lib/garanti';
 import { armuresRapides, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
+import { magieMineureOuverte } from './grimoire';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -381,16 +382,22 @@ export interface CreateHeroOptions extends ChoixDeCreation {
 /** Base de la colonne Humain du Tableau des Attributs. LDB 05 l.351-369 */
 export const BASE_HUMAINE = 20;
 
-/** Base d'espèce d'une Caractéristique : sa colonne du Tableau des Attributs. LDB 05 l.351-369 */
-export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): number {
+/** Base d'espèce d'une Caractéristique : sa colonne du Tableau des Attributs ; `null` : l'espèce n'a pas cette
+ *  Caractéristique. LDB 05 l.351-369 ; LDB 77 l.108 */
+export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): number | null {
   return sp.baseChar[k];
 }
 
+/** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.108 */
+export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
+
+/** Base d'espèce plus 2d10 par Caractéristique ; une Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ;
+ *  LDB 77 l.108 */
 export function rollCharacteristics(sp: SpeciesData, rng: RNG): Characteristics {
   const chars = {} as Characteristics;
   for (const k of CHAR_KEYS) {
     const base = baseDEspece(sp, k);
-    chars[k] = base + roll(2, 10, rng);
+    chars[k] = base === null ? 0 : base + roll(2, 10, rng);
   }
   return chars;
 }
@@ -438,9 +445,10 @@ function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, sl
  *  les plus augmentées d'abord, jusqu'à `CAREER_SKILLS_ADVANCED` (un emplacement à choix non désigné est désigné au dé,
  *  `designerLeJoker`) ; faute d'en tenir un, un Talent du Niveau tiré au dé (`talentTire`). Chaque tirage prend son flux
  *  de la graine `seed` (`fluxDuNiveau`). Mute `hero`. */
-function acheverLeNiveau(hero: Combatant, careerId: string, levels: readonly CareerLevelData[], niveau: number, seed: number, cat: Catalogue): void {
+function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly CareerLevelData[], niveau: number, seed: number, cat: Catalogue): void {
   const req = careerCompletionAdvances(niveau);
-  for (const k of new Set(availableChars(levels, niveau))) {
+  const caracs = caracteristiquesDeLEspece(sp);
+  for (const k of new Set(availableChars(levels, niveau).filter((k) => caracs.includes(k)))) {
     const manque = req - (hero.charAdvances?.[k] ?? 0);
     if (manque <= 0) continue;
     hero.charAdvances = { ...hero.charAdvances, [k]: req };
@@ -480,11 +488,13 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   if (opts.manualChars) for (const k of CHAR_KEYS) if (opts.manualChars[k] != null) chars[k] = opts.manualChars[k]!;
 
   // 3b) 5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 05 l.459).
-  const careerCharKeys: CharKey[] = level?.characteristics ?? []; // déjà des CharKey (donnée)
+  const caracs = caracteristiquesDeLEspece(sp);
+  const careerCharKeys: CharKey[] = (level?.characteristics ?? []).filter((k) => caracs.includes(k));
   const alloc: Partial<Record<CharKey, number>> = opts.charAdvancesAlloc ?? autoCharAlloc(careerCharKeys);
   const charAdvances: Partial<Record<CharKey, number>> = {};
   for (const [k, n] of Object.entries(alloc) as [CharKey, number][]) {
     if (!n) continue;
+    if (!caracs.includes(k)) throw new Error(`Augmentation de « ${k} » : l'espèce « ${sp.id} » n'a pas cette Caractéristique (LDB 77 l.108).`);
     charAdvances[k] = n;
     chars[k] += n; // l'Augmentation s'ajoute à la valeur initiale (LDB 05 l.463)
   }
@@ -503,7 +513,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   // Signe astral (ADE II 3) : effet appliqué AUX ATTRIBUTS DE DÉPART (±carac) + Talents octroyés,
   // AVANT heroSoFar (careerSkillAdditions voit un « Maître artisan » du signe) et avant les effets
   // d'acquisition des Talents.
-  if (opts.starId) applyStarOps(opts.starId, chars, (ref, k) => {
+  if (opts.starId) applyStarOps(opts.starId, chars, caracs, (ref, k) => {
     const adresse = adresseDeCreation.signe(k);
     const prendre = auDe(fluxDeCreation(opts.seed, 'specialisations', adresse));
     addTalentRef(designer('talent', ref, specChoices[adresse], undefined, prendre, cat));
@@ -569,12 +579,13 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   if (chosenTalent) designerLeTalentDeCarriere(heroSoFar, opts.careerId, levels, 1, chosenTalent, cat);
 
   // Niveaux franchis : chacun achevé par achats, puis le suivant commencé. LDB 07 l.124, l.137
-  for (let n = 1; n < niveau; n++) acheverLeNiveau(heroSoFar, opts.careerId, levels, n, opts.seed, cat);
+  for (let n = 1; n < niveau; n++) acheverLeNiveau(heroSoFar, sp, opts.careerId, levels, n, opts.seed, cat);
 
   // Sorts de Magie mineure (LDB 10 l.714).
   const quota = pettySpellQuotaFor(heroSoFar, cat);
-  const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => entreeDe('spells', id, cat)?.family !== 'mineure');
-  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : absents du catalogue des sorts mineurs (LDB 10 l.714).`);
+  const ouverts = magieMineureOuverte(heroSoFar, cat);
+  const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => !ouverts.includes(id));
+  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
 
   const hero = assemblerLeHeros({
     espece: sp,

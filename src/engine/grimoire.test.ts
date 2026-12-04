@@ -3,11 +3,14 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
   casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount, talentOuvre,
+  domainSpellsKnown, domaineDuLancement, magieMineureOuverte,
 } from './grimoire';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp } from './grimoireCatalogue.testkit';
+import {
+  CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_MINEUR_PROPRE, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp,
+} from './grimoireCatalogue.testkit';
 
 const sorts = collectionDuCatalogue('spells', CAT);
 
@@ -168,5 +171,43 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
     expect(canCastFromGrimoire({ ...c, spells: ['arme-aethyrique'] } as Combatant, sp('arme-aethyrique'), CAT)).toBe(false);
     expect(canCastFromGrimoire({ ...c, items: [] } as Combatant, sp('arme-aethyrique'), CAT)).toBe(false);
     expect(canCastFromGrimoire(c, sp('benediction-de-guerison'), CAT)).toBe(false);
+  });
+});
+
+describe('listes propres d’un Groupe (LRCC 23 l.15, l.37) — MyEdO/game#5888', () => {
+  const SKAVEN_OUVERT = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, 'magie-skaven-sorts-ordinaires': true } });
+  const mineur = (groups: string[] = []) => hero({ groups, talents: [{ talentId: TALENT_MINEUR, times: 1 }] });
+  const arcaniste = (groups: string[] = []) => hero({ groups, talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+  const appris = (c: Combatant, cat = CAT) => learnableSpells(c, cat).map((x) => x.spell.id);
+
+  it('un non-skaven ne se voit pas offrir la Magie mineure skaven', () => {
+    expect(magieMineureOuverte(mineur(), CAT)).not.toContain(SORT_MINEUR_PROPRE);
+    expect(appris(mineur())).not.toContain(SORT_MINEUR_PROPRE);
+    expect(appris(mineur())).toContain('alerte');
+  });
+  it('un skaven choisit dans sa liste propre ; la Magie mineure ordinaire lui est fermée par défaut, ouverte par la règle', () => {
+    expect(appris(mineur(['skaven']))).toContain(SORT_MINEUR_PROPRE);
+    expect(appris(mineur(['skaven']))).not.toContain('alerte');
+    expect(appris(mineur(['skaven']), SKAVEN_OUVERT)).toEqual(expect.arrayContaining(['alerte', SORT_MINEUR_PROPRE]));
+  });
+  it('les Sorts d’Arcane communs sont fermés à un skaven par défaut, ouverts par la règle ; son Domaine reste ouvert', () => {
+    expect(appris(arcaniste(['skaven']))).not.toContain('arme-aethyrique');
+    expect(appris(arcaniste(['skaven']))).toContain('cauteriser');
+    expect(appris(arcaniste(['skaven']), SKAVEN_OUVERT)).toContain('arme-aethyrique');
+    expect(appris(arcaniste())).toContain('arme-aethyrique');
+  });
+});
+
+describe('sort listé par un Domaine (`extraSpells`) : un sort de ce Domaine (LRCC 23 l.105) — MyEdO/game#5888', () => {
+  it('compte parmi les Sorts connus du Domaine (VDM 02 l.190)', () => {
+    const c = hero({ spells: [SORT_LISTE_PAR_LE_FEU, 'cauteriser'] });
+    expect(domainSpellsKnown(c, 'feu', CAT)).toBe(2);
+    expect(domainSpellsKnown(c, 'ombres', CAT)).toBe(0);
+  });
+  it('se lance dans le Domaine du lanceur qui le liste', () => {
+    const feu = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    expect(domaineDuLancement(feu, sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBe('feu');
+    expect(domaineDuLancement(feu, sp('destrier-d-ombre'), CAT)).toBe('ombres');
+    expect(domaineDuLancement(hero(), sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBeUndefined();
   });
 });

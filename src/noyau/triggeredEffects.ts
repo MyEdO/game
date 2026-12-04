@@ -422,9 +422,14 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
  *  Brisé (`geometrieDuBrise`) et les alliés au contact (`alliesAuContactParmi`) de la Condition `allieAuContact`, en vues
  *  d'acteur À PLAT (sans accesseur), portables par le `meta` d'une étape différée. LDB 85 l.335 */
 export function releveDeRound(get: Get, actor: Combatant): ReturnType<typeof geometrieDuBrise> & { alliesAuContact: ActorView[] } {
-  const { battle, scene } = get();
+  const etat = get();
+  const { battle, scene } = etat;
+  const cat = catalogueDu(etat);
   const alliesAuContact = battle && actor.pos
-    ? alliesAuContactParmi(scene, battle.combatants, actor, catalogueDu(get())).flatMap((a) => { const vue = buildActorView(a); return vue ? [{ ...vue }] : []; })
+    ? alliesAuContactParmi(scene, battle.combatants, actor, cat).flatMap((allie) => {
+        const vue = buildActorView(allie, cat);
+        return vue ? [{ ...vue }] : [];
+      })
     : [];
   return { ...geometrieDuBrise(get, actor), alliesAuContact };
 }

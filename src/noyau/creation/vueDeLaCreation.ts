@@ -8,7 +8,7 @@
  */
 import {
   apercuDuHeros, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRolls, gainDesCaracteristiques, choixDesYeux,
-  gainDeLaMethode, coastalSwapAvailable, draftChars, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
+  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftCareer, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftSpecies, rollDraftStar,
@@ -32,7 +32,7 @@ import {
 } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { libelleDeCouleur, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
 import { cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
@@ -57,7 +57,7 @@ import {
 } from '../../engine/trappingChoices';
 import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
-import { idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
+import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -177,6 +177,7 @@ type JetDeCreation =
 /** Ce qu'un choix règle ; `null` quand son id le dit. */
 type SujetDuChoix =
   | { genre: 'carac'; cle: CharKey }
+  | { genre: 'jetEcarte' }
   | { genre: 'augmentation'; cle: CharKey }
   | { genre: 'competence'; id: string; spec?: string; nom: PlayerText }
   | { genre: 'specialite'; competence: Nomme }
@@ -332,9 +333,12 @@ const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
 function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const valeurs = draftChars(d, cat);
   const jets = charRolls(d);
+  const { cles } = pointsARepartir(d, cat);
   const carac = (cle: CharKey): RubriqueDeCreation => {
+    const existe = cles.includes(cle);
+    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, jets.map((j, i) => nombre(j, geste('assigner', cle, i), d.assignment[cle] === i)));
+    if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] });
     if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle }, cat);
-    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, { genre: 'carac', cle }, jets.map((j, i) => nombre(j, geste('assigner', cle, i), d.assignment[cle] === i)));
     return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: d.charsRolled ? valeurs[cle] : null });
   };
   return [
@@ -449,7 +453,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       return nomme(nom, geste('talentDeCarriere', r), memeRef(d.careerTalent, r), talentMaxReached(probe, r.id, r.spec, cat) ? t('crea.maxiAtteint', { nom }) : null);
     })),
     ...(quota
-      ? [choix('sorts', { genre: 'sorts', quota }, idsDeLaSousListe('spell', 'mineure', cat).map((id) => {
+      ? [choix('sorts', { genre: 'sorts', quota }, magieMineureOuverte(probe, cat).map((id) => {
           const retenu = d.pettySpells.includes(id);
           return nomme(dataLabel(entreeDe('spells', id, cat)!.label), geste('sortMineur', id), retenu, !retenu && d.pettySpells.length >= quota ? t('crea.vue.rienAREpartir') : null);
         }))]
@@ -493,9 +497,9 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
   ];
 }
 
-/** La couleur `c` du tableau `table` en vue : sa cellule quand elle en a une, son nom ; `null` sans nom. */
-function couleurEnVue(table: 'eyes' | 'hairs', c: CouleurDePersonnage | undefined, cat: Catalogue): CouleurEnVue | null {
-  const nom = libelleDeCouleur(table, c, cat);
+/** La couleur `c` du tableau `tableau` en vue : sa cellule quand elle en a une, son nom ; `null` sans nom. */
+function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefined, cat: Catalogue): CouleurEnVue | null {
+  const nom = libelleDeCouleur(tableau, c, cat);
   return c && nom ? { ref: 'id' in c ? c : null, nom } : null;
 }
 

@@ -70,12 +70,11 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
 
 /** Champ de lumière + fumée de la scène (SOURCE UNIQUE pour la vue du groupe ET la perception ennemie) :
  *  plancher ambiant + `sceneLightSources`. */
-export function sceneLightField(s: VisionInput, occ: Occ = buildOpaque(s.scene!)): { light: ReturnType<typeof computeLightField>; smoke: Pt[] } {
+export function sceneLightField(s: VisionInput, occ?: Occ, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): { light: ReturnType<typeof computeLightField>; smoke: Pt[] } {
   const scene = s.scene!;
-  const cat = s.catalogue ?? catalogueDuProcessus();
   const ambient = ambientScalar(scene, s.gameTime, s.lightLevel, cat);
   const smoke: Pt[] = s.battle?.zones ? smokeOf(s.battle) : [];
-  return { light: computeLightField(scene, ambient, sceneLightSources(s, cat), smoke, occ), smoke };
+  return { light: computeLightField(scene, ambient, sceneLightSources(s, cat), smoke, occ, cat), smoke };
 }
 
 /** Triche de recette (`__wfrp.fog`) : révèle TOUTE la carte (brouillard OFF) pour diagnostiquer le RENDU
@@ -91,8 +90,7 @@ type StateLight = ReturnType<typeof sceneLightField>['light'];
 
 /** Cases visibles pour un champ de lumière DÉJÀ calculé (le corps commun de `computeStateVisible` et
  *  `computeStateVisibleAndLight`) : union des alliés vivants en combat, sinon la position du groupe. PUR. */
-function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[], occ: Occ = buildOpaque(scene)): Set<string> {
-  const cat = s.catalogue ?? catalogueDuProcessus();
+function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[], occ: Occ, cat: Catalogue): Set<string> {
   const baseR = baseSightTiles(scene, s.gameTime, cat);
   const viewers = [];
   if (s.battle) {
@@ -111,7 +109,7 @@ function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[
     const dark = (s.party ?? []).reduce((m, c) => Math.max(m, darkSightTiles(c, cat)), 0);
     viewers.push({ pos: s.partyPos, z: s.partyPos.z, radiusTiles: baseR, darkTiles: dark });
   }
-  return computeVisible(scene, viewers, light, smoke, occ);
+  return computeVisible(scene, viewers, light, smoke, occ, cat);
 }
 
 /** Toutes les cases construites (tous les étages) — repli REVEAL_ALL (recette : brouillard OFF).
@@ -144,11 +142,12 @@ const vueDeLaScene = memoByRefDeps<Scene, VueEtLumiere>();
 export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
   const scene = s.scene;
   if (!scene) return { visible: new Set(), light: FLAT_LIGHT, smoke: [] };
-  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.catalogue, REVEAL_ALL], () => {
+  const cat = s.catalogue ?? catalogueDuProcessus();
+  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, cat, REVEAL_ALL], () => {
     if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT, smoke: [] };
-    const occ = buildOpaque(scene);
-    const { light, smoke } = sceneLightField(s, occ);
-    return { visible: visibleFrom(scene, s, light, smoke, occ), light, smoke };
+    const occ = buildOpaque(scene, cat);
+    const { light, smoke } = sceneLightField(s, occ, cat);
+    return { visible: visibleFrom(scene, s, light, smoke, occ, cat), light, smoke };
   });
 }
 
@@ -157,14 +156,15 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
 export function perceivedTiles(s: VisionInput, viewer: Combatant): Set<string> {
   if (!s.scene || !viewer.pos) return new Set();
   const cat = s.catalogue ?? catalogueDuProcessus();
-  const occ = buildOpaque(s.scene);
-  const { light, smoke } = sceneLightField(s, occ);
+  const occ = buildOpaque(s.scene, cat);
+  const { light, smoke } = sceneLightField(s, occ, cat);
   return computeVisible(
     s.scene,
     [{ pos: viewer.pos, z: viewer.pos.z, radiusTiles: baseSightTiles(s.scene, s.gameTime, cat), darkTiles: darkSightTiles(viewer, cat) }],
     light,
     smoke,
     occ,
+    cat,
   );
 }
 

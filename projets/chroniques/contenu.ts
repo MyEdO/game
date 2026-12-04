@@ -9,13 +9,38 @@ import chroniquesProjet from './chroniques-projet.json';
  *  la scène de route. MyEdO/game#5631 */
 export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'chroniques-projet.json');
 
+/** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.342 ; valeur d'adaptation MyEdO/game#5906 */
+const RATIONS = Array.from({ length: 3 }, () => ({ id: 'ration' }) as const);
+
+/** Le livre du projet : les plans du garde et de l'éclaireur, carrières de recrue sans plan dans la base, chacun ses
+ *  vivres et la première Caractéristique de son niveau 1. Valeur d'adaptation MyEdO/game#5906 */
+const LIVRE = {
+  'plans-de-carriere.json': ([['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance']] as const).map(([id, label, carac]) => ({
+    id, type: 'plans-de-carriere', label, maison: `plan de la recrue ${id} des compagnies de Chroniques, MyEdO/game#5906`, carriere: { id },
+    talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: RATIONS },
+  } as const)),
+} as const;
+
+/** Le plan du soldat de la base, ses vivres en tête de son équipement de niveau 1, le reste tel quel. Valeur d'adaptation
+ *  MyEdO/game#5906 */
+const MODIFICATIONS = {
+  plansDeCarriere: {
+    soldat: {
+      equipement: {
+        1: [...RATIONS, { id: 'arme-simple' }, { id: 'bouclier' }, { id: 'plastron-de-cuir' }],
+        2: [{ id: 'plastron' }, { id: 'heaume' }, { id: 'arc' }, { id: 'fleche' }],
+      },
+    },
+  },
+} satisfies NonNullable<ContenuDUnJeu['composition']['modifications']>;
+
 /** Une recrue de la carrière `carriere`, engagée sans budget. */
-const recrue = (carriere: ProfilsDeCompagnie[string]['recrues'][number]['carriere']) => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } });
+const recrue = (carriere: ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number]['carriere']) => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } });
 
 /** Les conquérants, profil de toutes les compagnies de départ : deux guerriers et un éclaireur, une recrue par jour, qui
  *  conquièrent à huit heures de route par jour ; un éclaireur nourrit la compagnie au camp. Valeur d'adaptation
  *  MyEdO/game#5585, MyEdO/game#5803 */
-const PROFILS: ProfilsDeCompagnie = {
+const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   conquerants: {
     effectif: 3, recrues: [recrue('soldat'), recrue('garde'), recrue('eclaireur')],
     periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir', heuresParJour: 8 },
@@ -27,9 +52,9 @@ const PROFILS: ProfilsDeCompagnie = {
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, le profil des conquérants et le réglage du tour, sa composition sans règle maison ni
- *  modification ; sa seule campagne, ni scénario de test ni fiche de dossier. */
-export const contenu: ContenuDUnJeu = {
+ *  de départ de compagnie, le profil des conquérants et le réglage du tour, sa composition sans règle maison, le plan du
+ *  soldat modifié et son livre ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   id: 'chroniques',
   formatDuContenu: null,
   successionDuPatron: null,
@@ -37,7 +62,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: {} },
+  composition: { regles: {}, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

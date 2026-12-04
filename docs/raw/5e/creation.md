@@ -6,7 +6,7 @@
 >
 > Rédigé pour #4898 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte.
 
-Cette fiche couvre la **création de personnage** en 5e, dans l'ordre des six étapes du livre : Espèce (tirage, +1 Fortune, Talents aléatoires, fiches des cinq Espèces), Classe et Carrière (tirage, dotations du niveau 2, cases cochées, Compétences de carrière), Caractéristiques (méthodes A/B/C, table par Espèce), Compétences (Augmentations d'Espèce et de carrière, plafond, types), Talent de carrière, dotations, richesse de départ, Blessures, Mouvement, Encombrement, *Oh Fickle Fate*, et prérequis du magicien et du prêtre ; l'étape 6, Personnalité, n'est pas couverte ici. La dépense de PX en jeu relève de l'aire `avancement` ; la structure d'une carrière (niveaux, *Advance Scheme*, listes) vit dans [`carrieres.md`](carrieres.md).
+Cette fiche couvre la **création de personnage** en 5e, dans l'ordre des six étapes du livre : Espèce (tirage, +1 Fortune, Talents aléatoires, fiches des cinq Espèces), Classe et Carrière (tirage, dotations du niveau 2, cases cochées, Compétences de carrière), Caractéristiques (méthodes A/B/C, table par Espèce, Personnage tiré d'une espèce du Bestiaire), Compétences (Augmentations d'Espèce et de carrière, plafond, types), Talent de carrière, dotations, richesse de départ, Blessures, Mouvement, Encombrement, *Oh Fickle Fate*, et prérequis du magicien et du prêtre ; l'étape 6, Personnalité, n'est pas couverte ici. La dépense de PX en jeu relève de l'aire `avancement` ; la structure d'une carrière (niveaux, *Advance Scheme*, listes) vit dans [`carrieres.md`](carrieres.md).
 
 ## Sommaire
 
@@ -23,6 +23,7 @@ Cette fiche couvre la **création de personnage** en 5e, dans l'ordre des six é
 - [RANDOM CLASS AND CAREER TABLE — table verbatim](#random-class-and-career-table--table-verbatim)
 - [3. Caractéristiques — méthodes A, B, C](#3-caractéristiques--méthodes-a-b-c)
 - [CHARACTERISTIC TABLE — table verbatim](#characteristic-table--table-verbatim)
+- [Caractéristiques d'une espèce du Bestiaire](#caractéristiques-dune-espèce-du-bestiaire)
 - [4. Compétences — Augmentations de départ](#4-compétences--augmentations-de-départ)
 - [Types de Compétences](#types-de-compétences)
 - [5. Talent de carrière et dotations](#5-talent-de-carrière-et-dotations)
@@ -379,6 +380,17 @@ La table vit au chapitre des Compétences, pas à celui des Caractéristiques qu
 | Intelligence         | 2d10+20 | 2d10+20 | 2d10+20  | 2d10+30  | 2d10+30  |
 | Willpower            | 2d10+20 | 2d10+40 | 2d10+30  | 2d10+30  | 2d10+30  |
 | Fellowship           | 2d10+20 | 2d10+10 | 2d10+30  | 2d10+20  | 2d10+20  |
+
+## Caractéristiques d'une espèce du Bestiaire
+
+Les Caractéristiques du **Bestiary** sont des moyennes arrondies au 0 ou au 5 le plus proche ; on les individualise en retranchant 10 et en ajoutant 2d10, et la même méthode sert à créer un Personnage joueur depuis une espèce prévue pour un PNJ, une Carrière lui étant attribuée (`CRB 102 l.19`).
+
+> « The Characteristics in the **Bestiary** are average values, rounded to the nearest 0 or 5. To individualise Characteristics, subtract 10 and add 2d10. For example, a Characteristic of 30 becomes 2d10 + 20. You can also use this method to create Player Characters from species normally intended as NPCs by assigning them an appropriate Career — an ogre Soldier, skaven Engineer, or vampire Noble, for example. » — `CRB 102 l.19`
+
+Le texte reprend celui du cœur 4e ([`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires)), sans sa clause qui ne fait lancer qu'un d10 pour une Caractéristique de 5 (`CRB 102 l.19`). La création du CRB ne borne pas non plus le total d'une Caractéristique de départ (`CRB 014 l.5`, `l.15`, `l.17`). Le jeu ramène à 0 un total négatif par la règle optionnelle maison `creation-plancher-des-caracteristiques`, active par défaut (#5216).
+
+**Sources RAW** :
+- `CRB 102 l.19` — moyennes du Bestiaire, individualisation par 2d10, PJ d'une espèce de PNJ.
 
 ## 4. Compétences — Augmentations de départ
 
