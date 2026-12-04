@@ -1854,6 +1854,37 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect([annule.document, projetEdite(annule).worldMap]).toEqual(['scene', undefined]);
   });
 
+  it('la session sème sa carte et ses lieux, offre son port privé et l’enregistre par référence', () => {
+    const port = {
+      ...navalPorts[0], id: 'port-de-la-session-privee', label: 'Port privé', taille: 2,
+      production: [], surplus: undefined, demande: undefined,
+    };
+    const catalogue = catalogueDeTest({
+      ...livreDe(CAT),
+      'naval-ports.json': [port],
+      'semences-de-scene.json': { ...CAT['semences-de-scene.json'], carte: 'Carte privée', lieu: 'Lieu privé' },
+    });
+    const projet = parseProject({
+      type: 'projet', id: 'projet-cartographique', label: 'Projet cartographique', versionContenu: 1, maison: 'Fixture',
+      narratif: NARRATIF_VIDE, scenes: [BOURG],
+    }, catalogue);
+    const s = ouvrirLEdition(projet, { duDepot: false }, catalogue);
+    const posee = jouer(s, { geste: 'document', document: 'carte' }, { geste: 'ajouter', sorte: 'lieu' },
+      { geste: 'outil', outil: { mode: 'lieu' } }, { geste: 'appui', point: point(80, 80) });
+    const lieux = carte(posee).places;
+    expect(carte(posee).label).toBe('Carte privée');
+    expect(lieux.map(({ label, pos }) => [label, pos])).toEqual([
+      ['Lieu privé', { x: 50, y: 50 }], ['Lieu privé', { x: 80, y: 80 }],
+    ]);
+    const ports = choixDuChamp('lieu', lieux[0], ['port'], cadreDeLaSession(posee));
+    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ ref: port.id, taille: 2 })]);
+    const ecrite = jouer(posee, valeur('lieu', lieux[0].id, ['port'], ports?.[1].valeur));
+    const texte = texteAEnregistrer(ecrite);
+    expect(texte).toMatchObject({ ok: true });
+    if (!texte.ok) throw new Error(texte.refus);
+    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ ref: port.id });
+  });
+
   it('ouvrir la carte d’un projet qui en a une, puis revenir à la scène, navigue sans cran et remet la session à zéro', () => {
     const s = jouer(ouvert(RELIEE), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'absent' } }, { geste: 'outil', outil: { mode: 'gomme' } });
     const sur = jouer(s, { geste: 'document', document: 'carte' });
@@ -1969,6 +2000,28 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect(jouer(s, remplace)).toBe(s);
     const libre = jouer(s, valeur('route', 'r', ['billets']), valeur('route', 'r', ['modes'], []));
     expect([carte(libre).routes[0].billets, carte(libre).routes[0].modes]).toEqual([undefined, ['pied']]);
+  });
+
+  it('les modes de la route et les classes de ses billets viennent du véhicule privé', () => {
+    const vehicule = {
+      ...vehiculeDuLivreDeTest('navette-privee'), label: 'Navette privée',
+      travel: { movement: 4, classes: [{ id: 'pont', label: 'Pont', brassPerKm: 1 }] },
+    };
+    const catalogue = catalogueDeTest({ ...livreDe(CAT), 'vehicles.json': [vehicule] });
+    const route = {
+      ...RELIEE.routes[0], modes: ['pied', vehicule.id],
+      billets: { [vehicule.id]: { prix: {}, depuis: RELIEE.routes[0].a, maison: 'Fixture' } },
+    };
+    const projet = parseProject({
+      type: 'projet', id: 'projet-cartographique', label: 'Projet cartographique', versionContenu: 1, maison: 'Fixture',
+      narratif: NARRATIF_VIDE, scenes: [BOURG, VAL], worldMap: { ...RELIEE, routes: [route] },
+    }, catalogue);
+    const s = jouer(ouvrirLEdition(projet, { duDepot: false }, catalogue), { geste: 'document', document: 'carte' });
+    const choix = (chemin: Segment[]) => choixDuChamp('route', carte(s).routes[0], chemin, cadreDeLaSession(s))?.map(({ valeur, libelle }) => [valeur, libelle]);
+    expect(choix(['modes', 1])).toContainEqual([vehicule.id, vehicule.label]);
+    expect(choix(['speed'])).toContainEqual([vehicule.id, vehicule.label]);
+    expect(choix(['billets'])).toEqual([[vehicule.id, vehicule.label]]);
+    expect(choix(['billets', vehicule.id, 'prix'])).toEqual([['pont', 'Pont']]);
   });
 
   it('le départ d’un billet ne s’offre qu’aux extrémités de sa route à double sens, chacune à son nom : un autre lieu de la carte est refusé', () => {

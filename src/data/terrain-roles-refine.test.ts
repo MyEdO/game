@@ -1,15 +1,16 @@
 /**
  * CONTRAT des REFINES DE COLLECTION de `terrains.json` (#1789) — `schemas/defs/terrains.ts` : les
- * deux RÔLES adressés par le moteur, et le GLYPHE d'authoring qui écrit un terrain dans une carte
+ * RÔLES adressés par le moteur (`ROLES_DES_TERRAINS`), et le GLYPHE d'authoring qui écrit un terrain dans une carte
  * ASCII (unique dans la collection, hors grammaire du plan — `grammaire/carte-ascii.ts`).
  *
  * Le glyphe est de la même classe que les rôles : une propriété dont la VALIDITÉ se mesure sur la
  * collection entière (deux entrées au même glyphe rendraient la lecture d'un plan dépendante de
  * l'ordre d'écriture), donc un refine de dataset, jamais d'entrée.
  *
- * Deux rôles que le moteur ADRESSE au lieu de réciter un id : `absence` (la non-tuile — ce qu'une
- * couche porte là où rien n'est bâti) et `bordDuMonde` (ce que la grille rend au-delà de ses bornes).
- * Le seam (`noyau/monde/terrain`) en DÉRIVE `terrainAbsent()` / `terrainHorsGrille()` : un dataset à zéro
+ * Les rôles que le moteur ADRESSE au lieu de réciter un id : `absence` (la non-tuile — ce qu'une
+ * couche porte là où rien n'est bâti), `bordDuMonde` (ce que la grille rend au-delà de ses bornes) et
+ * `coqueDeNavire` (ce que la pose d'un navire met sous ses ponts, #4106).
+ * Le seam (`noyau/monde/terrain`) en DÉRIVE `terrainAbsent()` / `terrainHorsGrille()` / `terrainDeCoque()` : un dataset à zéro
  * porteur laisserait ces fonctions sans réponse, un dataset à deux porteurs les rendrait dépendantes
  * de l'ORDRE d'écriture. Ce que ce fichier tient : le refus MORD au PARSE, et il NOMME le rôle, le
  * compte mesuré et les porteurs.
@@ -19,13 +20,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { schema } from './schemas/defs/terrains';
+import { ROLES_DES_TERRAINS, schema, type RoleDeTerrain } from './schemas/defs/terrains';
 import { GLYPHES_RESERVES } from './schemas/grammaire/carte-ascii';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
-type Entree = { id: string; absence?: boolean; bordDuMonde?: boolean; ascii?: string };
-type Role = 'absence' | 'bordDuMonde';
+type Entree = { id: string; ascii?: string } & Partial<Record<RoleDeTerrain, boolean>>;
 
 const charger = (): Entree[] => JSON.parse(readFileSync(fileURLToPath(new URL('./terrains.json', import.meta.url)), 'utf8'));
 
@@ -45,7 +45,7 @@ function exige(entree: Entree | undefined, quoi: string): Entree {
   return entree;
 }
 
-const porteurDe = (role: Role): Entree =>
+const porteurDe = (role: RoleDeTerrain): Entree =>
   exige(charger().find((t) => t[role] === true), `aucune entrée ne porte le rôle « ${role} »`);
 
 describe('terrains — rôles à porteur UNIQUE et glyphe d’authoring UNIQUE, refusés au parse sinon (#1789)', () => {
@@ -53,7 +53,7 @@ describe('terrains — rôles à porteur UNIQUE et glyphe d’authoring UNIQUE, 
     expect(refus(() => {}), 'terrains.json refusé À VIDE : les cas ci-dessous ne prouveraient plus rien.').toEqual([]);
   });
 
-  for (const role of ['absence', 'bordDuMonde'] as const) {
+  for (const role of ROLES_DES_TERRAINS) {
     it(`« ${role} » : le dataset committé en désigne UN, et un seul`, () => {
       const porteurs = charger().filter((t) => t[role] === true).map((t) => t.id);
       expect(porteurs, `le rôle « ${role} » n’est plus porté par une entrée unique.`).toHaveLength(1);
@@ -128,8 +128,9 @@ describe('terrains — rôles à porteur UNIQUE et glyphe d’authoring UNIQUE, 
       .toMatch(/@\d+\.ascii : glyphe d’authoring « ## » : UN SEUL caractère — /);
   });
 
-  it('les deux rôles sont portés par des entrées DISTINCTES — le bord du monde n’est pas une absence', () => {
-    expect(porteurDe('bordDuMonde').id, 'le bord du monde et la non-tuile ont fusionné : la Ligne de Vue au bord change.')
-      .not.toBe(porteurDe('absence').id);
+  it('les rôles sont portés par des entrées DISTINCTES — le bord du monde n’est pas une absence, ni la coque', () => {
+    const porteurs = ROLES_DES_TERRAINS.map((role) => porteurDe(role).id);
+    expect(new Set(porteurs).size, `deux rôles ont fusionné sur une entrée (${porteurs.join(', ')}) : la Ligne de Vue au bord, ou la pose des navires, change.`)
+      .toBe(ROLES_DES_TERRAINS.length);
   });
 });

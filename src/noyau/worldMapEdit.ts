@@ -5,7 +5,6 @@
  * d'une route neuve vient de l'hôte (#2817).
  */
 import { idDeLieuSchema, idDEtablissementSchema } from '../data/schemas/grammaire/lieu';
-import { semencesDeScene } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { uniqueSlugId } from '../data/schemas/slug';
@@ -239,12 +238,12 @@ export function basculerMode(map: WorldMap, id: string, mode: TravelMode): World
 
 /** Pose le lieu `id` à `pos`, décalé vers la droite tant qu'il chevauche un lieu, jusqu'à la borne de la
  *  carte ; il reçoit le libellé de la semence et la première scène du projet. Refusé pour un id déjà porté. */
-export function ajouterLieu(map: WorldMap, id: string, pos: Pos, scenes: readonly { id: string }[]): WorldMap {
+export function ajouterLieu(map: WorldMap, id: string, pos: Pos, scenes: readonly { id: string }[], cat: Catalogue = catalogueDuProcessus()): WorldMap {
   if (map.places.some((p) => p.id === id)) return map;
   let ici = dansLesBornes(pos);
   const chevauche = (q: Pos) => map.places.some((p) => Math.abs(p.pos.x - q.x) < CHEVAUCHEMENT && Math.abs(p.pos.y - q.y) < CHEVAUCHEMENT);
   while (chevauche(ici) && ici.x < BORNES_DE_CARTE.x.max) ici = dansLesBornes({ x: ici.x + DECALAGE, y: ici.y });
-  const lieu: MapPlace = { id: idDeLieuSchema.parse(id), label: semencesDeScene.lieu, pos: ici, scene: { id: scenes[0]?.id ?? '' } };
+  const lieu: MapPlace = { id: idDeLieuSchema.parse(id), label: cat['semences-de-scene.json'].lieu, pos: ici, scene: { id: scenes[0]?.id ?? '' } };
   return { ...map, places: [...map.places, lieu] };
 }
 

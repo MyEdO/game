@@ -8,10 +8,10 @@ import { ligne, nom, sousTitre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
-import { pieces } from './fiche';
+import { pieces, prose, type PieceDArmure, type Terme } from './fiche';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */
-export type CleDuCodex = 'creatures' | 'careers' | 'races' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings';
+export type CleDuCodex = 'creatures' | 'careers' | 'races' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings' | 'qualities';
 
 /** Les entrées du Compendium de chaque catégorie, par id, lues une fois. */
 const INDEX = new Map<string, Map<string, CodexItem>>();
@@ -38,6 +38,9 @@ export function arbre(items: readonly { id: string; label: string; precision?: s
   return racine;
 }
 
+/** Les faits de l'entrée `id` du Compendium de `cle`, par libellé (« NI », « Portée », « Dégâts »…). MyEdO/game#5816 */
+export const faitsDuCodex = (cle: CleDuCodex, id: string): Record<string, string> => Object.fromEntries((entreeDuCodex(cle, id)?.meta ?? []).map((m) => [m.label, m.value]));
+
 /** Le chemin d'une entrée du Compendium de `cle` : les parts de son sous-titre (« Catégorie · Groupe »). */
 export const parSousTitre = (cle: CleDuCodex) => (id: string): string[] => entreeDuCodex(cle, id)?.sub?.split(' · ') ?? [];
 /** Le chemin d'une entrée du Compendium de `cle` : son groupe. */
@@ -45,18 +48,18 @@ export const parGroupe = (cle: CleDuCodex) => (id: string): (string | undefined)
 
 /** Le nom du livre d'abréviation `abr`. */
 const livre = (abr: string): string => entreesDuCodex('books').find((b) => b.sub === abr)?.label ?? abr;
-/** Les profils du bestiaire, par livre puis par chapitre. */
+/** La clé du profil « Aucun » : un statbloc à partir de rien, hors du bestiaire. MyEdO/game#5815 */
+export const AUCUN_PROFIL = '(aucun)';
+
+/** Les profils du bestiaire, par livre puis par chapitre, après « Aucun » (`AUCUN_PROFIL`). */
 export const arbreDesProfils = (): Branche => {
   const profils = entreesDuCodex('creatures');
-  return arbre(profils, (id) => {
+  const branche = arbre(profils, (id) => {
     const p = entreeDuCodex('creatures', id)!;
     return [p.source?.book && livre(p.source.book), p.group];
   });
+  return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
-
-/** Le texte Markdown `md` du catalogue en paragraphes, son gras et son italique rendus, échappé. */
-const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())
-  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\n/g, '<br>')}</p>`).join('');
 
 /** La fiche `x` du Compendium : son nom, ses faits (le prix d'une possession en pièces), son profil, puis `corps` et
  *  son texte, et sa source. */
@@ -78,8 +81,8 @@ function rangees(rows: NonNullable<CodexItem['sections']>[number]['rows']): [str
   return parts.filter(([, l]) => l.length).map(([s, l]) => [s, esc(l.join(', '))]);
 }
 
-/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveau` : d'une carrière, ce seul Niveau. */
-export function ficheDuCodex(cle: CleDuCodex, id: string, niveau?: number): string {
+/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux. */
+export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly number[]): string {
   const x = entreeDuCodex(cle, id);
   if (!x) return '';
   const prix = cle === 'trappings' ? prixDeLaPossession(id) : undefined;
@@ -97,8 +100,8 @@ export function ficheDuCodex(cle: CleDuCodex, id: string, niveau?: number): stri
     return ficheDe(x, faits, textes);
   }
   if (cle === 'careers') {
-    const niveaux = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveau === undefined || i === niveau - 1);
-    return ficheDe(x, faits, niveaux.map((s) => `<div class="niveau"><div class="rub">${esc(s.title)}</div>${rangees(s.rows).map(([l, v]) => ligne({ libelle: esc(l), valeur: v })).join('')}</div>`).join(''));
+    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || niveaux.includes(i + 1));
+    return ficheDe(x, faits, montres.map((s) => `<div class="niveau"><div class="rub">${esc(s.title)}</div>${rangees(s.rows).map(([l, v]) => ligne({ libelle: esc(l), valeur: v, variante: 'empilee' })).join('')}</div>`).join(''));
   }
   return ficheDe(x, faits);
 }
@@ -119,4 +122,22 @@ export function ficheDeLAide(a: Aide): string {
       : [['Compétence', competence(a.competence)], ['Talent', libelleDe('talents', a.talent)]];
   const ref = REFERENCE_DES_AIDES;
   return `<div class="fiche-du-codex">${nom({ texte: esc(a.label), taille: 'petit' })}${faits.filter(([, v]) => v).map(([l, v]) => ligne({ libelle: esc(l), valeur: esc(v) })).join('')}${sousTitre({ texte: esc(`${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`) })}</div>`;
+}
+
+/** Le terme du Compendium que désigne le renvoi `r` : sa nature (son sous-titre), son texte, sa source. MyEdO/game#5817 */
+export function termeDuCodex(r: { categorie: string; id: string }): Terme | undefined {
+  const x = entreeDuCodex(r.categorie, r.id);
+  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${livre(x.source.book)} p.${x.source.page}` } : {}) };
+}
+
+/** Les pièces d'armure parmi les possessions `possessions` équipées de la fiche : chacune ses PA, son Emplacement et ses
+ *  Atouts et défauts, tels que le Compendium les imprime. MyEdO/game#5817 */
+export function piecesDArmure(possessions: readonly { libelle: string; renvoi: { categorie: string; id: string } | null; equipee: boolean }[]): PieceDArmure[] {
+  return possessions.flatMap((p) => {
+    const r = p.renvoi;
+    if (!p.equipee || r?.categorie !== 'trappings' || parSousTitre('trappings')(r.id)[0] !== 'Armures') return [];
+    const faits = faitsDuCodex('trappings', r.id);
+    const qualites = entreeDuCodex('trappings', r.id)?.sections?.find((s) => s.title === 'Qualités')?.rows.flatMap((q) => (q.t === 'ref' ? [{ libelle: q.show, renvoi: { categorie: 'qualities', id: q.id } }] : [])) ?? [];
+    return [{ libelle: p.libelle, renvoi: r, pa: faits.PA ?? '0', emplacement: faits.Emplacement ?? '', qualites }];
+  });
 }

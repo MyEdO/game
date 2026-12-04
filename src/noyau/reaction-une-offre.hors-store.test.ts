@@ -1,38 +1,39 @@
 /**
  * Une réaction à Attaque gratuite n'est offerte qu'UNE fois par déclencheur (#3159, LDB 10 l.500) : le bus
- * (`applyTriggeredEffects`) saute tout Flow `flowHasFreeAttack`, `resolveFreeAttacks` en est le seul
+ * (`applyEffetDuTraits`) saute tout Flow `flowHasFreeAttack`, `resolveFreeAttacks` en est le seul
  * émetteur et lit la MÊME enveloppe d'effet (`ciblesDeLEffet`), avec l'arme de la touche.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { resolveFreeAttacks, runEnemyAI, doAttack, fileDesGratuites } from './combatFlow';
 import { distanceDeContact } from './monde/footprint';
 import { addCondition } from '../engine/conditions';
 import { emitCombatEvent } from './combatEvents';
 import { battleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { createHero } from '../engine/character';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
-import { traits } from '../data';
-import { setDataset } from '../data/overrides';
 import type { Combatant, Weapon } from '../engine/types';
-import { DECLENCHEURS_D_ATTAQUE_GRATUITE, type TriggeredEffect } from '../engine/flowCore';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../engine/flowCore';
+import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../data/schemas/grammaire/mecanique';
 import { texteDe, jetDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 
+type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
+type EffetDuTrait = NonNullable<TraitDeTest['effects']>[number];
+const effetDeTrait = mecaniqueDe({ 'condition.allieAuContact': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect;
+
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(livre);
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
-const TRAITS_LIVRES = [...traits];
-afterEach(() => { setDataset('traits', TRAITS_LIVRES as never); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 function setup() {
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, banc.getState().catalogue);
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');
@@ -157,7 +158,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
     E.movement = 8;
     E.pos = { x: 12, y: 10 };
-    addCondition(E, 'a-terre');
+    addCondition(E, 'a-terre', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue);
     const avantage = E.advantage;
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, acted: false, movementUsed: 0 } });
@@ -166,33 +167,36 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     runEnemyAI(banc.getState, banc.setState, E.id);
     for (let i = 0; i < 2 && banc.enAttente() && !banc.getState().pendingCascade && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
     fin();
-    expect(distanceDeContact(banc.getState().scene, vif(E.id), vif(H.id)), 'au contact').toBeLessThanOrEqual(1);
+    expect(distanceDeContact(banc.getState().scene, vif(E.id), vif(H.id), banc.getState().catalogue), 'au contact').toBeLessThanOrEqual(1);
     expect(charge).toBe(false);
     expect(vif(E.id).advantage).toBe(avantage);
     expect(etapes()).not.toContain('choixDeclenche');
   });
 });
 
-/** Inventaire des effets déclenchés de la donnée qui accordent une attaque gratuite — scan JSON, sans le prédicat. */
-function effetsAGratuiteDeLaDonnee(): { ou: string; eff: TriggeredEffect }[] {
-  const dir = resolve(__dirname, '../data');
-  const out: { ou: string; eff: TriggeredEffect }[] = [];
+/** Inventaire des effets déclenchés de la donnée qui accordent une attaque gratuite — scan du livre de test, sans le prédicat. */
+function effetsAGratuiteDeLaDonnee(): { ou: string; eff: EffetDuTrait }[] {
+  const out: { ou: string; eff: EffetDuTrait }[] = [];
   const parcourir = (n: unknown, ou: string): void => {
     if (Array.isArray(n)) { n.forEach((x, i) => parcourir(x, `${ou}[${i}]`)); return; }
     if (!n || typeof n !== 'object') return;
     const o = n as Record<string, unknown>;
-    if (typeof o.trigger === 'string' && o.flow && JSON.stringify(o.flow).includes('"grantFreeAttack"')) out.push({ ou, eff: triggeredEffectSchema.parse(o) });
+    if (typeof o.trigger === 'string' && o.flow && JSON.stringify(o.flow).includes('"grantFreeAttack"')) {
+      const lu = parserSousCatalogue(effetDeTrait, o, cat);
+      if (!lu.success) throw lu.error;
+      out.push({ ou, eff: lu.data });
+    }
     for (const [k, v] of Object.entries(o)) parcourir(v, `${ou}.${k}`);
   };
-  for (const fichier of listerDossier(dir).filter((x: string) => x.endsWith('.json'))) parcourir(JSON.parse(readFileSync(join(dir, fichier), 'utf8')), fichier);
+  for (const [fichier, document] of Object.entries(livre)) parcourir(document, fichier);
   return out;
 }
 
-const MIXTE: TriggeredEffect = {
+const MIXTE: EffetDuTrait = {
   trigger: 'onHit', on: 'victime', attackType: 'distance',
   flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empetre' }, value: 1 }, { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' } as never] } },
 };
-const ATOUT: TriggeredEffect = {
+const ATOUT: EffetDuTrait = {
   trigger: 'onHit', on: 'soi',
   flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' } as never] } },
 };
@@ -201,14 +205,21 @@ const PORTEURS: Porteur[] = ['manuel', 'auto', 'ennemi'];
 const empetre = (id: string) => vif(id).conditions.find((x) => x.id === 'empetre')?.value ?? 0;
 
 /** Pose `eff` sur le porteur : en Trait synthétique, ou en Atout de son arme (`onHitEffects`). Rend l'arme de la touche. */
-function poser(porteur: Combatant, eff: TriggeredEffect, enAtout: boolean): Weapon {
+function poser(porteur: Combatant, eff: EffetDuTrait, enAtout: boolean): Weapon {
   if (enAtout) {
     const w = { ...porteur.weapons[0], onHitEffects: [eff] } as Weapon;
     porteur.weapons = [w, ...porteur.weapons.slice(1)];
     return w;
   }
-  setDataset('traits', [...TRAITS_LIVRES, { id: 'synth-gratuite', label: 'synth-gratuite', effects: [eff] } as never]);
-  porteur.traits = [...(porteur.traits ?? []), { id: 'synth-gratuite' } as never];
+  const id = 'synth-gratuite';
+  const enCours = livreDe(banc.getState().catalogue);
+  banc.recomposer(catalogueDeTest({
+    ...enCours,
+    'traits.json': [...(enCours['traits.json'] ?? []), {
+      id, type: 'traits', label: id, source: { book: 'livre-de-base', page: 338 }, effects: [eff],
+    }],
+  }));
+  porteur.traits = [...(porteur.traits ?? []), { id }];
   return porteur.weapons[0];
 }
 

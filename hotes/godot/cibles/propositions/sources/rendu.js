@@ -11,56 +11,23 @@
   const largeur = innerWidth / echelle, hauteur = innerHeight / echelle;
   Object.assign(ecran.style, { width: `${largeur}px`, height: `${hauteur}px`, transform: `scale(${echelle})`, transformOrigin: '0 0' });
 
-  /* ───────── les cadres : un rectangle par rôle ───────── */
-  /* la table rôle → rect (x, y, largeur, hauteur) de la vue 1280 × 720 : chaque cadre récurrent y a sa ligne, la même
-     dans tous les états et sur tous les écrans, et son contenu s'y adapte (fiche
-     `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `../dispositions.md`) ; une ligne de deux cotes place sans
-     dimensionner. Ce qui suit ce qu'il désigne porte `data-mobile` (`mobile`, `gestes.js`) et n'y figure pas */
-  const CADRES = {
-    /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
-    socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
-    retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
-    /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
-    cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
-    hotes: [412, 20, 340, 480], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
-    'colonne-droite': [896, 20, 360, 420], vignette: [896, 20, 360, 180], 'colonne-droite-basse': [896, 220, 360, 220],
-    'ouvrir-1': [1120, 460, 136, 44], 'ouvrir-2': [1120, 512, 136, 44], journal: [956, 316, 300, 132],
-    regard: [823, 20, 433, 58], 'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44],
-    'carte-du-monde': [24, 136, 852, 364], 'carte-de-la-ville': [412, 20, 468, 420],
-    /* le combat */
-    round: [22, 16, 214, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
-    'journal-entier': [856, 70, 400, 236],
-    /* la fiche : l'identité, le profil, ses panneaux ; la création */
-    identite: [26, 20, 340, 536], profil: [384, 20, 800, 96], figure: [384, 136, 180, 420], sections: [582, 136, 674, 420],
-    'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
-    etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 460], detail: [527, 96, 370, 460], 'heros-neuf': [914, 96, 340, 460],
-    /* la gestion et l'ouverture */
-    fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], signets: [1096, 66, 176, 626],
-    affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-    'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468],
-    tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
-    'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75], 'seance-du-chapitre': [24, 509, 1072, 203],
-    /* l'outil d'édition */
-    /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
-    'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
-    'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
-  };
+  /* ───────── les cadres : un rectangle par rôle, de la table `Kit.CADRES` (`hotes/kit/ecran.ts`) ───────── */
   /* la place d'une ligne dans une vue plus large ou plus haute que 1280 × 720 : centrée si elle l'est, sinon ancrée au
      bord le plus proche ; aucune ne grandit (`../dispositions.md`, « Vue de référence et ancrages ») */
-  const placeDe = ([x, y, l = 0, h = 0]) => [x + l / 2 === VUE.largeur / 2 ? x + (largeur - VUE.largeur) / 2 : x + l / 2 > VUE.largeur / 2 ? x + largeur - VUE.largeur : x,
+  const placeDe = ([x, y, l, h]) => [x + l / 2 === VUE.largeur / 2 ? x + (largeur - VUE.largeur) / 2 : x + l / 2 > VUE.largeur / 2 ? x + largeur - VUE.largeur : x,
     y + h / 2 > VUE.hauteur / 2 ? y + hauteur - VUE.hauteur : y];
   const poserLesCadres = () => document.querySelectorAll('#ui [data-piece]').forEach((e) => {
-    const ligne = CADRES[e.dataset.piece];
+    const ligne = Kit.CADRES[e.dataset.piece];
     if (!ligne || e.closest('[data-mobile]')) return;
     const [x, y] = placeDe(ligne);
-    Object.assign(e.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto', ...(ligne.length > 2 ? { width: `${ligne[2]}px`, height: `${ligne[3]}px` } : {}) });
+    Object.assign(e.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto', width: `${ligne[2]}px`, height: `${ligne[3]}px` });
   });
   /* le rect qu'une pièce doit avoir dans la page, au relevé `bouge` de `rendre.mjs` */
   globalThis.CADRE_ATTENDU = (piece) => {
-    const ligne = CADRES[piece];
+    const ligne = Kit.CADRES[piece];
     if (!ligne) return null;
     const [x, y] = placeDe(ligne);
-    return { x: x * echelle, y: y * echelle, ...(ligne.length > 2 ? { width: ligne[2] * echelle, height: ligne[3] * echelle } : {}) };
+    return { x: x * echelle, y: y * echelle, width: ligne[2] * echelle, height: ligne[3] * echelle };
   };
 
   /* ───────── l'intérieur des cadres : un rectangle par place ───────── */
@@ -161,7 +128,7 @@
     'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   };
   /* le rect d'une place dans la page, au relevé `place` de `rendre.mjs` : sa ligne, depuis le fond que la ligne de son
-     cadre lui donne (le rect de `CADRES`, moins le bois) */
+     cadre lui donne (le rect de `Kit.CADRES`, moins le bois) */
   globalThis.PLACE_ATTENDUE = (e) => {
     const ligne = PLACES[e.dataset.place], piece = e.closest('[data-piece]'), cadre = piece && globalThis.CADRE_ATTENDU(piece.dataset.piece);
     if (!ligne || !cadre) return null;
@@ -208,7 +175,7 @@
   };
   /* le héros qui choisit sans dé : ce qui le met en jeu, son prix */
   const MISES = {
-    reserve: (m) => `${pluriel(m.valeur, 'Point')} ${de(echapper(m.reserve))}`,
+    reserve: (m) => `${pluriel(m.valeur, 'Point')} ${Kit.de(echapper(m.reserve))}`,
     test: (m) => `${echapper(m.test)} ≤ ${m.seuil}`,
     critiqueSur: (m) => `Critique sur ${echapper(qui(m.critiqueSur).nom)}`,
     arme: (m) => echapper(m.arme),
@@ -393,7 +360,7 @@
   /* le jeton d'une réserve : son pictogramme ; son nom, de qui la porte quand elle est seule, au survol, sa bulle ouverte
      quand le survol est figé */
   const jetonDe = (r) => {
-    const nom = r.porteur ? `${echapper(r.nom)} ${de(echapper(qui(r.porteur).nom))}` : echapper(r.nom);
+    const nom = r.porteur ? `${echapper(r.nom)} ${Kit.de(echapper(qui(r.porteur).nom))}` : echapper(r.nom);
     return { valeur: r.valeur, icone: Kit.picto(dessin(PICTO_DE_LA_RESERVE[r.id]), 20), nom, bulle: r.survol ? raison(`${nom} : ${r.valeur}`) : '' };
   };
   /* les gestes : la réserve dépensée à gauche, la plaque principale en premier, la raison d'un refus au survol */
@@ -465,7 +432,7 @@
   /* le corps d'un aperçu du tour (une cible, un sort), chaque part à sa place fixe : la ligne de jauge, vide sans elle,
      l’en-tête, la table à hauteur fixe qui défile si elle déborde, le pied */
   const corpsDuTour = ({ pv = '', titre, lignes, pied }) => `<div class="pv">${pv}</div><div class="entete rubrique">${titre}</div>${tableDApercu(lignes)}<div class="pied">${Kit.glose({ texte: pied })}</div>`;
-  const ficheDuSort = (s, sous, vers) => apercu({ nom: echapper(s.nom), sous, vers, corps: corpsDuTour({ titre: `Sort${Kit.separateur()}coûte ${echapper(s.cout)}`,
+  const ficheDuSort = (s, sous, vers) => apercuSurvole({ nom: echapper(s.nom), nature: sous, vers, corps: corpsDuTour({ titre: `Sort${Kit.separateur()}coûte ${echapper(s.cout)}`,
     lignes: `${Kit.ligne({ libelle: 'Niveau d’incantation', valeur: s.ni, variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Portée', valeur: `${s.portee.metres} mètres (${echapper(s.portee.selon)})`, variante: 'tabulaire' })}${Kit.ligne({ libelle: 'Cible', valeur: s.cibles, variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Durée', valeur: echapper(s.duree), variante: 'tabulaire' })}`,
     pied: echapper(s.note) }) });
   const DESSINS_D_ARME = {
@@ -500,7 +467,7 @@
     },
     cible: (p) => {
       const c = qui(p.qui);
-      return [`<div id="apercu-cible">${apercu({ nom: echapper(c.nom), sous: 'Cible', vers: 'gauche', corps: corpsDuTour({
+      return [`<div id="apercu-cible">${apercuSurvole({ nom: echapper(c.nom), nature: 'Cible', vers: 'gauche', corps: corpsDuTour({
         pv: `${Kit.jauge(c.blessures / c.max, { taille: 'forte' })}<b>${c.blessures} / ${c.max}</b>`, titre: `Attaque${Kit.separateur()}${echapper(p.arme)}`,
         lignes: `${Kit.ligne({ libelle: echapper(p.test), valeur: `≤ ${p.seuil}`, variante: 'tabulaire', etat: 'seuil' })}${Kit.ligne({ libelle: 'dont Avantage', valeur: signe(p.avantage), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Dégâts', valeur: signe(p.degats), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: `${echapper(c.nom)} oppose`, valeur: echapper(p.oppose), variante: 'tabulaire' })}`,
         pied: echapper(p.note) }) })}</div>`];
@@ -608,7 +575,7 @@
     Kit.cartouche({ icone: dessin('plume'), nom: echapper(f.titre.nom), sous: instantDe(f.titre.instant), taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     `<div id="feuillets" data-piece="feuillets-de-seance">${f.seance.heros.map(feuilletDeSeance(f.seance)).join('')}</div>`,
     Kit.cadre(`<div class="cases">${casesDuGroupe(f.seance)}</div><p data-texte="chance">${echapper(f.seance.chance)}</p>`, { fond: 'bois', ruban: 'Le groupe', attrs: pose('groupe', { piece: 'groupe-de-seance' }) }),
-    `<div class="action-de-coin" data-piece="action-de-coin">${Kit.plaque(echapper(f.action), '', { armee: true })}</div>`,
+    Kit.actionDeCoin(Kit.plaque(echapper(f.action), '', { armee: true }), 'data-piece="action-de-coin"'),
   ];
 
   /* ───────── l'ouverture ───────── */
@@ -659,7 +626,7 @@
       corps: `${(c.texte ?? []).map((p, k) => `<p class="ombre" data-texte="texte ${k + 1}">${echapper(p)}</p>`).join('')}${c.cloture ? clotureDe(c.cloture) : ''}` }),
     ...(c.groupe ? [bandeauDu(c.groupe, undefined, 'La compagnie')] : []),
     ...(c.cloture ? [seanceDuChapitre(c.cloture.seance)] : []),
-    `<div class="action-de-coin" data-piece="action-de-coin">${c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join('')}</div>`,
+    Kit.actionDeCoin(c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join(''), 'data-piece="action-de-coin"'),
   ];
 
   /* la nouvelle partie, dans la salle commune : recruter (l'onglet, les voyageurs dans la salle, en créer, en importer) ;
@@ -736,7 +703,7 @@
   /* l'aperçu du renvoi survolé, à sa gauche, sa pointe sur sa ligne (rangées de 26 px, `outils.css`) */
   const apercuDuRenvoi = (c) => {
     const k = c.renvois.groupes.find((g) => g.rubrique === c.renvois.onglet).noms.findIndex((n) => n.nom === c.survol.renvoi);
-    return apercu({ nom: echapper(c.survol.nom), sous: echapper(c.survol.sous), vers: 'droite', style: `--rang:${k}`,
+    return apercuSurvole({ nom: echapper(c.survol.nom), nature: echapper(c.survol.sous), vers: 'droite', style: `--rang:${k}`,
       corps: `<p><i>${echapper(c.survol.texte)}</i></p><div class="source-du-renvoi rubrique">${sourceDe(c.survol.source)}${Kit.separateur()}clic : ouvrir</div>` });
   };
   const teteDeFiche = (c, genre) => `<div class="tete">${Kit.titre({ texte: echapper(c.entree.nom), cle: 'entrée' })}${Kit.sousTitre({ texte: genre })}<span class="source chiffres">${sourceDe(c.entree.source)}</span>
@@ -911,9 +878,9 @@
   const friseDuTrajet = (f) => frise({ part: f.part, bornes: [echapper(f.de), echapper(f.vers)], trace: '#b9412c', nuits: f.nuits, reste: `<b class="gothique">${f.reste}</b> ${f.unite} avant ${echapper(f.vers)}` });
   /* la Chance qui reste à ceux qui ont lancé un jet, au pied de son billet (LDB 17 l.23-24) : l'étoile de la Chance, un
      jeton par lanceur identifié par son portrait */
-  const chanceDu = (ids) => `<div class="pied"><div class="chance">${Kit.picto(dessin(PICTO_DE_LA_RESERVE.chance), 20)}${Kit.reserves(ids.map(([valeur, id]) => ({ valeur, icone: portraitDuBuste(qui(id).buste, { taille: 'menu' }), nom: `Chance ${de(prenomDe(id))}` })))}</div></div>`;
+  const chanceDu = (ids) => `<div class="pied"><div class="chance">${Kit.picto(dessin(PICTO_DE_LA_RESERVE.chance), 20)}${Kit.reserves(ids.map(([valeur, id]) => ({ valeur, icone: portraitDuBuste(qui(id).buste, { taille: 'menu' }), nom: `Chance ${Kit.de(prenomDe(id))}` })))}</div></div>`;
   /* l'aperçu du Test d'équipage joué : chaque poste, son DR, la somme ; la Chance de ceux qui l'ont lancé */
-  const apercuDuTest = (a) => `<div id="apercu-test">${apercu({ nom: echapper(a.nom), sous: echapper(a.test), vers: 'bas', corps: `${tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: `${echapper(qui(l.qui).nom)}, ${echapper(l.poste)}`, valeur: `${signe(l.dr)} DR${l.double ? ' ×2' : ''}`, variante: 'tabulaire', format: 'nombre' })).join('')}
+  const apercuDuTest = (a) => `<div id="apercu-test">${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.test), vers: 'bas', corps: `${tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: `${echapper(qui(l.qui).nom)}, ${echapper(l.poste)}`, valeur: `${signe(l.dr)} DR${l.double ? ' ×2' : ''}`, variante: 'tabulaire', format: 'nombre' })).join('')}
     ${Kit.ligne({ libelle: 'Somme', valeur: `${signe(a.lignes.reduce((t, l) => t + l.dr * (l.double ? 2 : 1), 0))} DR`, variante: 'tabulaire', format: 'nombre', etat: 'somme' })}`)}${a.chance ? chanceDu(a.chance.map((c) => [c.valeur, c.qui])) : ''}` })}</div>`;
   const poursuite = (p) => [
     titreDu(p.titre, p.decor), recitDu(p.recit),
@@ -942,7 +909,7 @@
      vitesse, la Chance qui lui reste */
   const billetDuJet = (a, groupe) => {
     const k = groupe.findIndex((h) => h.id === a.qui), nom = prenomDe(a.qui);
-    return `<div id="billet-du-jet">${apercu({ nom: echapper(a.test), sous: `${nom}${a.poste ? `${Kit.separateur()}${echapper(a.poste)}` : ''}`, vers: 'bas', style: `left:calc(50% - 480px + ${240 * k + 24}px);bottom:236px;--pointe:60px`,
+    return `<div id="billet-du-jet">${apercuSurvole({ nom: echapper(a.test), nature: `${nom}${a.poste ? `${Kit.separateur()}${echapper(a.poste)}` : ''}`, vers: 'bas', style: `left:calc(50% - 480px + ${240 * k + 24}px);bottom:236px;--pointe:60px`,
       corps: `${tableDApercu(`${Kit.ligne({ libelle: 'Seuil', valeur: `${echapper(a.difficulte.nom)} (${signe(a.difficulte.valeur)})${Kit.separateur()}${a.seuil}`, variante: 'tabulaire' })}${Kit.ligne({ libelle: 'Dé', valeur: d100(a.de), variante: 'tabulaire', format: 'nombre' })}
         ${Kit.ligne({ libelle: a.de <= a.seuil ? 'Réussite' : 'Échec', valeur: `${signe(a.dr)} DR`, variante: 'tabulaire', format: 'nombre' })}${a.effet ? Kit.ligne({ libelle: echapper(a.effet.nom), valeur: `${signe(a.effet.vitesse)} % de vitesse`, variante: 'tabulaire' }) : ''}`)}${chanceDu([[a.chance, a.qui]])}` })}</div>`;
   };
@@ -992,13 +959,13 @@
     const lignes = b.role === 'role'
       ? [['Compétence', echapper(b.competence)], ['Test d’équipage', echapper(b.test)], ...(b.essentiel ? [['Ses DR', 'comptent double']] : [])]
       : [['À atteindre', `${b.aCumuler} DR en ${b.tentatives} tentatives`], ...b.issues.map((i) => [echapper(i.issue), echapper(i.effet)])];
-    return `<div id="billet-du-bord">${apercu({ nom: echapper(p.nom), sous: b.role === 'etendu' ? 'Test étendu' : b.essentiel ? 'Rôle essentiel' : 'Rôle', vers: 'bas',
+    return `<div id="billet-du-bord">${apercuSurvole({ nom: echapper(p.nom), nature: b.role === 'etendu' ? 'Test étendu' : b.essentiel ? 'Rôle essentiel' : 'Rôle', vers: 'bas',
       style: `left:${gauche}px;top:${y - 14}px;translate:0 -100%;--pointe:${cx - gauche - 8}px`, corps: tableDApercu(lignes.map(([l, v]) => Kit.ligne({ libelle: l, valeur: v, variante: 'tabulaire' })).join('')) })}</div>`;
   };
   /* le bord, et en onglet la station du héros choisi */
   const panneauDuBord = (b, s) => Kit.cadre(colonneAuxPlaces('colonne-droite', { liste: !!s, corps: s ? `<div class="stations">${s.stations.map((n, k) => Kit.plaque(echapper(n), '', { armee: k === s.tenue, taille: 'petite' })).join('')}</div>
     <p data-texte="station">${echapper(s.texte)}</p>` : `${etatDuNavire(b.etat)}${Kit.filet({ fondu: true })}${Kit.rubrique({ texte: 'Ce que la journée jouera' })}
-    ${b.jouera.map((j) => Kit.ligneDeListe({ marque: Kit.rond(dessin(PICTO_DU_JEU[j.id]), echapper(j.nom), '', 'menu', { arme: true, marque: true }), nom: echapper(j.nom), precision: `${'qui' in j.par ? prenomDe(j.par.qui) : echapper(j.par.tenants)}${Kit.separateur()}${echapper(j.competence)}` })).join('')}` }), { fond: 'bois', tete: ongletsAuxPlaces(['Le bord', ...(s ? [`Station ${de(prenomDe(s.qui))}`] : [])], s ? `Station ${de(prenomDe(s.qui))}` : 'Le bord', 'colonne-droite'), classe: 'bord', attrs: pose('bord', { piece: 'colonne-droite' }) });
+    ${b.jouera.map((j) => Kit.ligneDeListe({ marque: Kit.rond(dessin(PICTO_DU_JEU[j.id]), echapper(j.nom), '', 'menu', { arme: true, marque: true }), nom: echapper(j.nom), precision: `${'qui' in j.par ? prenomDe(j.par.qui) : echapper(j.par.tenants)}${Kit.separateur()}${echapper(j.competence)}` })).join('')}` }), { fond: 'bois', tete: ongletsAuxPlaces(['Le bord', ...(s ? [`Station ${Kit.de(prenomDe(s.qui))}`] : [])], s ? `Station ${Kit.de(prenomDe(s.qui))}` : 'Le bord', 'colonne-droite'), classe: 'bord', attrs: pose('bord', { piece: 'colonne-droite' }) });
   const semaineDu = (s, postes) => Kit.cadre(colonneAuxPlaces('colonne-droite', { corps: s.activites.map((a) => `${Kit.rubrique({ texte: `${echapper(postes.find((p) => p.id === a.poste).nom)}${Kit.separateur()}${prenomDe(a.qui)}` })}
     <div class="reglage"><span>${echapper(a.reglage.libelle)}</span>${Kit.moinsPlus(`<b class="chiffres">${prix(a.reglage.valeur)}</b>`, { ...REGLAGE, moins: a.reglage.valeur > 0 })}</div>
     ${a.plafond === undefined ? '' : Kit.ligne({ libelle: 'Plafond', valeur: prix(a.plafond), format: 'nombre' })}${a.encLibre === undefined ? '' : Kit.ligne({ libelle: 'Enc libre du navire', valeur: a.encLibre, format: 'nombre' })}`).join(Kit.filet({ fondu: true })),
@@ -1036,7 +1003,7 @@
     <div class="et bois">${Kit.nom({ texte: echapper(sc.nom), taille: 'petit' })}<span class="rubrique">${echapper(sc.effet)}</span>${sc.rupture ? `<span class="rubrique position">Point de rupture ${sc.rupture.points}/${sc.rupture.sur}</span>` : ''}${Kit.plaque(echapper(sc.geste), '', { armee: !!sc.visee, taille: 'petite' })}</div></div>`;
   const apercuDeLaScene = (a, scenes) => {
     const k = scenes.findIndex((sc) => sc.id === a.scene), [cx, y] = EMPLACEMENTS[k];
-    return `<div id="apercu-scene">${apercu({ nom: echapper(scenes[k].nom), sous: 'Postés', vers: 'bas', style: `left:${cx - 90}px;top:${y - 8}px;translate:0 -100%;--pointe:90px`,
+    return `<div id="apercu-scene">${apercuSurvole({ nom: echapper(scenes[k].nom), nature: 'Postés', vers: 'bas', style: `left:${cx - 90}px;top:${y - 8}px;translate:0 -100%;--pointe:90px`,
       corps: tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: echapper(qui(l.qui).nom), valeur: echapper(l.comment), variante: 'tabulaire' })).join('')}${a.regles.map((r) => Kit.ligne({ libelle: echapper(r.libelle), valeur: echapper(r.texte), variante: 'tabulaire' })).join('')}`) })}</div>`;
   };
   /* le carton : les deux armées de part et d'autre de ce qui les départage, ses gestes */
@@ -1139,7 +1106,7 @@
   const PICTO_DE_LA_NUIT = { froid: 'flocon', repos: 'sommeil' };
   const couche = (libelle, ids, places, fin = '') => `<div class="couche"><span class="lab rubrique">${libelle}</span><div class="places">${Array.from({ length: places }, (_, k) => portraitDuBuste(ids[k], { taille: 'petit' })).join('')}</div>${fin}</div>`;
   const dortoirDu = (d, meteo) => Kit.cadre(colonneAuxPlaces('colonne-droite', { corps: `
-    ${d.abris ? `<div class="rang-c abri"><span class="lab rubrique">Abri</span>${Kit.segments(d.abris.map((a) => [echapper(a.nom), echapper(a.nom)]), echapper(d.abri.nom), '')}${raison(d.abris.filter((a) => a.test).map((a) => `${echapper(a.nom)} : Test ${de(echapper(a.test))}`).join(Kit.separateur()), { survolee: false })}</div>` : ''}
+    ${d.abris ? `<div class="rang-c abri"><span class="lab rubrique">Abri</span>${Kit.segments(d.abris.map((a) => [echapper(a.nom), echapper(a.nom)]), echapper(d.abri.nom), '')}${raison(d.abris.filter((a) => a.test).map((a) => `${echapper(a.nom)} : Test ${Kit.de(echapper(a.test))}`).join(Kit.separateur()), { survolee: false })}</div>` : ''}
     ${Kit.rubrique({ texte: 'Qui dort où' })}
     ${couche(echapper(d.abri.nom), d.dedans, d.abri.places, `<i>${d.dedans.length} sur ${d.abri.places}</i>`)}
     ${d.dehors.length ? couche('Dehors', d.dehors, d.dehors.length) : ''}
@@ -1156,7 +1123,7 @@
     ${Kit.filet()}${Kit.rubrique({ texte: 'À la table' })}
     <div class="sieges">${p.table.map((s) => `<div class="siege">${portraitDuBuste(s.qui, { choisi: s.qui === p.mise.heros })}${Kit.nom({ texte: echapper(s.nom), taille: 'petit' })}<span class="rubrique">${echapper(s.role)}</span></div>`).join('')}</div>`,
     pied: `<div class="mise">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div class="somme">${PILE}<b>${prix(p.mise.mise)}</b></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}
-      <table class="compte">${Kit.ligne({ libelle: `Le pot, à ${p.mise.joueurs}`, valeur: prix(p.mise.pot), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: `Bourse ${de(prenomDe(p.mise.heros))}`, valeur: prix(p.mise.avoir), variante: 'tabulaire', format: 'nombre' })}</table></div>`,
+      <table class="compte">${Kit.ligne({ libelle: `Le pot, à ${p.mise.joueurs}`, valeur: prix(p.mise.pot), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: `Bourse ${Kit.de(prenomDe(p.mise.heros))}`, valeur: prix(p.mise.avoir), variante: 'tabulaire', format: 'nombre' })}</table></div>`,
     geste: Kit.plaque(echapper(p.action), '', { armee: true, icone: dessin('des') }) })}
   `, { fond: 'parchemin', ruban: 'La partie', classe: 'page', attrs: pose('partie', { piece: 'page' }) });
   /* la nuit : l'hôte ou le rail de la maison à gauche, les postes dans la scène, qui dort où ou la partie à droite ; à la
@@ -1293,7 +1260,7 @@
     lots: (b) => `${Kit.filet()}${Kit.rubrique({ texte: 'Lots en cale' })}<div class="cartes">${b.lots.map((l) => Kit.carte({ nom: echapper(l.nom), sous: `${l.enc} Enc`, attrs: '', courte: true, armee: !!l.choisi })).join('')}</div>`,
     deplacer: (b) => `${Kit.filet()}${Kit.rubrique({ texte: `Déplacer ${echapper(b.lot)} vers`, note: 'les porteurs qui sont là où est le navire' })}<div class="cartes">${b.vers.map((v) => Kit.carte({ nom: echapper(v.nom), sous: `de ${prenomDe(v.de)}${Kit.separateur()}${v.porte} / ${v.charge} Enc`, attrs: '', armee: !!v.choisi, portrait: portraitDuBuste(v.genre, { taille: 'petit' }) })).join('')}
       <div class="quantite">${Kit.moinsPlus(`<b class="chiffres">${b.quantite.valeur} Enc</b>`, { ...REGLAGE, plus: b.quantite.valeur < Math.min(b.quantite.sur, b.quantite.place) })}<span class="rubrique">sur ${b.quantite.sur}${Kit.separateur()}${b.quantite.place} de place</span>${Kit.plaque('Déplacer', '', { armee: true })}</div></div>`,
-    aBord: (b) => `${Kit.filet()}${Kit.rubrique({ texte: 'À bord', fin: `<b class="chiffres">${b.porte} / ${b.capacite} Enc</b>` })}${b.possessions.map((x) => `<div class="embarquee">${portraitDuBuste(x.genre, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(x.nom), taille: 'grand' })}${Kit.sousTitre({ texte: `${echapper(x.modele)} ${de(prenomDe(x.de))}${Kit.separateur()}${x.enc} Enc à bord` })}</div>${Kit.plaque('Débarquer', '')}</div>`).join('')}`,
+    aBord: (b) => `${Kit.filet()}${Kit.rubrique({ texte: 'À bord', fin: `<b class="chiffres">${b.porte} / ${b.capacite} Enc</b>` })}${b.possessions.map((x) => `<div class="embarquee">${portraitDuBuste(x.genre, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(x.nom), taille: 'grand' })}${Kit.sousTitre({ texte: `${echapper(x.modele)} ${Kit.de(prenomDe(x.de))}${Kit.separateur()}${x.enc} Enc à bord` })}</div>${Kit.plaque('Débarquer', '')}</div>`).join('')}`,
     lieu: (b) => `<div class="ou"><div class="l"><span class="rubrique">Se trouve</span><b>${echapper(b.ou)}</b></div><div class="plaques">${b.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal, fermee: !!g.refus, bulle: g.refus && g.survol ? raison(echapper(g.refus)) : '' })).join('')}</div></div>`,
     embarquer: (b, d) => { const n = b.navires.find((x) => x.choisi);
       return `${Kit.filet()}${Kit.rubrique({ texte: 'Embarquer sur', note: 'les navires du groupe qui ont la place' })}<div class="cartes">${b.navires.map((x) => Kit.carte({ nom: echapper(x.nom), sous: `${echapper(x.modele)}${Kit.separateur()}${x.porte} / ${x.capacite} Enc à bord`, attrs: '', armee: !!x.choisi, portrait: portraitDuBuste('navire', { taille: 'petit' }) })).join('')}
@@ -1302,7 +1269,7 @@
   };
   const dossier = (d) => {
     const p = d.possession;
-    const lignes = [echapper(p.modele), `${echapper(p.nature)}${p.de ? ` ${de(prenomDe(p.de))}` : ''}`, [p.longueur && `${p.longueur} mètres`, prix(p.prix)].filter(Boolean).join(Kit.separateur()),
+    const lignes = [echapper(p.modele), `${echapper(p.nature)}${p.de ? ` ${Kit.de(prenomDe(p.de))}` : ''}`, [p.longueur && `${p.longueur} mètres`, prix(p.prix)].filter(Boolean).join(Kit.separateur()),
       `<div class="renommer${p.saisie ? ' en-saisie' : ''}">${Kit.rond(dessin('plume'), 'Renommer', '', 'menu', { arme: !!p.saisie })}<span class="rubrique">Renommer</span></div>`];
     return [
       identiteDe(p.genre, p.saisie ? Kit.champ('', 'autofocus', { valeur: p.nom }) : echapper(p.nom), lignes, d.mesures, `<div class="reserves">${d.compteurs.map(compteurNomme).join('')}</div>`),
@@ -1334,7 +1301,7 @@
   const marqueDe = (c, [x, y]) => `<div class="marque" data-piece="marque ${echapper(c.nom)}"${mobile('scene')} style="left:${x}px;top:${y}px">${Kit.medaillon(dessin(PICTO_DU_GESTE_DE_SCENE[c.geste.id]), { taille: 'petit' })}</div>`;
   const aCote = ([x, y], { nom, corps }) => {
     const aDroite = x < VUE.largeur / 2;
-    return apercu({ nom, vers: aDroite ? 'gauche' : 'droite', style: `left:${aDroite ? x + 30 : x - 330}px;top:${y - 60}px;--pointe:52px`, corps });
+    return apercuSurvole({ nom, vers: aDroite ? 'gauche' : 'droite', style: `left:${aDroite ? x + 30 : x - 330}px;top:${y - 60}px;--pointe:52px`, corps });
   };
   const survolDe = (c, point, regard) => aCote(point, { nom: echapper(c.nom), corps: `<p>${echapper(c.survolee)}</p>
     <div class="geste">${Kit.rond(dessin(PICTO_DU_GESTE_DE_SCENE[c.geste.id]), echapper(c.geste.libelle), '', 'menu', { arme: true, marque: true })}${echapper(c.geste.libelle)}<em>${regard === 'immersion' ? `${touche(TOUCHES.agir)} ou clic` : 'clic'}</em></div>` });
@@ -1343,8 +1310,8 @@
      marque */
   const LARGEUR_DU_POSTE = 160, HAUTEUR_DU_POSTE = 92, JEU_DE_LA_POINTE = LARGEUR_DU_POSTE / 2 - 8;
   const signaleeDe = (c, [x, y], basDesEcrans, journal) => {
-    const haut = y + 17 - HAUTEUR_DU_POSTE, [, jy, , jh] = CADRES.journal;
-    const bordDroit = Math.min(VUE.largeur - (haut < basDesEcrans ? 250 : 24), journal && haut < jy + jh && haut + HAUTEUR_DU_POSTE > jy ? placeDe(CADRES.journal)[0] - 12 : Infinity);
+    const haut = y + 17 - HAUTEUR_DU_POSTE, [, jy, , jh] = Kit.CADRES.journal;
+    const bordDroit = Math.min(VUE.largeur - (haut < basDesEcrans ? 250 : 24), journal && haut < jy + jh && haut + HAUTEUR_DU_POSTE > jy ? placeDe(Kit.CADRES.journal)[0] - 12 : Infinity);
     const cx = Math.max(24 + LARGEUR_DU_POSTE / 2, Math.min(x, bordDroit - LARGEUR_DU_POSTE / 2));
     return poste(cx, haut, { nom: echapper(c.nom), sous: echapper(c.geste.libelle), icone: PICTO_DU_GESTE_DE_SCENE[c.geste.id], vise: true,
       piece: `chose ${echapper(c.nom)}`, pointe: Math.max(-JEU_DE_LA_POINTE, Math.min(x - cx, JEU_DE_LA_POINTE)) });
@@ -1510,7 +1477,7 @@
       'Profil',
       `<div class="profil-c"><div class="fond">${p.profil.map(caseDe).join('')}</div></div>
         ${nomDuDetail(visee.nom, `${points ? `${visee.points} points` : `${visee.de} aux dés`} + ${p.espece.valeur} des ${echapper(p.espece.nom)} + ${pluriel(visee.augmentations ?? 0, 'Augmentation')}`)}
-        ${p.jets ? `${Kit.rubrique({ texte: `Le jet ${de(echapper(visee.nom))}`, note: 'en prendre un autre échange les deux' })}<div class="jets">${p.jets.map((j) => `<div class="jet${j.carac === p.pressee ? ' pris' : ''}">${Kit.sceau(j.de, 'petit')}<i>${j.carac}</i></div>`).join('')}</div>`
+        ${p.jets ? `${Kit.rubrique({ texte: `Le jet ${Kit.de(echapper(visee.nom))}`, note: 'en prendre un autre échange les deux' })}<div class="jets">${p.jets.map((j) => `<div class="jet${j.carac === p.pressee ? ' pris' : ''}">${Kit.sceau(j.de, 'petit')}<i>${j.carac}</i></div>`).join('')}</div>`
     : `${Kit.filet({ fondu: true, losange: true })}<p class="prose" data-texte="texte de la caractéristique">${echapper(p.texte)}</p>`}
         <div class="faits pied">${p.faits.map(faitDu).join('')}</div>`];
     },

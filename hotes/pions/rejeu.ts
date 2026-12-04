@@ -94,8 +94,9 @@ export interface RejeuDuProjet {
   gloser: (el: HTMLElement) => void;
 }
 
-/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse et le minuteur du pas suivant. */
-let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number }) | null = null;
+/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant et tous ses minuteurs
+ *  en vol (`differer`), que `arreterLesMinuteurs` annule ensemble. */
+let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number> }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -150,8 +151,29 @@ export function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   cadrePlateau.querySelector<HTMLElement>('.plateau')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
 }
 
-/** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`). */
+/** Pose un minuteur tenu par le rejeu ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesMinuteurs` passe
+ *  avant. */
+function differer(f: () => void, ms: number): number {
+  const enVol = rejeu!.minuteurs;
+  const id = window.setTimeout(() => {
+    enVol.delete(id);
+    f();
+  }, ms);
+  enVol.add(id);
+  return id;
+}
+
+/** Annule tous les minuteurs du rejeu ouvert, pas suivant et animations, et retire les traces des animations coupées. */
+function arreterLesMinuteurs() {
+  for (const id of rejeu!.minuteurs) clearTimeout(id);
+  rejeu!.minuteurs.clear();
+  rejeu!.scene.querySelectorAll('.flottant, .trait').forEach((el) => el.remove());
+  rejeu!.scene.querySelectorAll('.cible').forEach((el) => el.classList.remove('cible'));
+}
+
+/** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`), à la place du rejeu encore ouvert. */
 export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
+  if (rejeu) arreterLesMinuteurs();
   scene = ecran;
   ecran.hidden = false;
   ecran.innerHTML = `<div class="combat-ecran">
@@ -168,7 +190,7 @@ export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0 };
+  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: new Set() };
   poserLePasDuRejeu(o.issue.pas[0]);
   mettreALEchelle();
   planifier();
@@ -182,16 +204,16 @@ function dureeDuPas(p: Pas, avant: Pas | null): number {
 }
 
 function planifier() {
-  if (!rejeu) return;
-  clearTimeout(rejeu.minuteur);
-  if (rejeu.i >= rejeu.issue.pas.length - 1) return terminerLeRejeu();
-  const p = rejeu.issue.pas[rejeu.i];
-  rejeu.minuteur = window.setTimeout(() => {
-    if (!rejeu) return;
-    rejeu.i++;
-    poserLePasDuRejeu(rejeu.issue.pas[rejeu.i]);
+  const r = rejeu!;
+  clearTimeout(r.minuteur);
+  r.minuteurs.delete(r.minuteur);
+  if (r.i >= r.issue.pas.length - 1) return terminerLeRejeu();
+  const p = r.issue.pas[r.i];
+  r.minuteur = differer(() => {
+    r.i++;
+    poserLePasDuRejeu(r.issue.pas[r.i]);
     planifier();
-  }, dureeDuPas(p, rejeu.issue.pas[rejeu.i - 1] ?? null));
+  }, dureeDuPas(p, r.issue.pas[r.i - 1] ?? null));
 }
 
 /** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
@@ -210,7 +232,7 @@ function flotter(el: HTMLElement | null, texte: string, genre: string) {
   f.className = `flottant ${genre}`;
   f.textContent = texte;
   el.append(f);
-  setTimeout(() => f.remove(), 1500);
+  differer(() => f.remove(), 1500);
 }
 
 /** Un coup : la fente ou le trait, puis l'impact et son issue, écrite. */
@@ -229,13 +251,13 @@ function jouerLeCoup(c: Coup, vitesse: number, nomDeSort: RejeuDuProjet['nomDeSo
     $('#tour').innerHTML = ruban(esc(annonce.ruban));
   }
   vers.classList.add('cible');
-  setTimeout(() => vers.classList.remove('cible'), impact + 500 / vitesse);
+  differer(() => vers.classList.remove('cible'), impact + 500 / vitesse);
   if (c.genre === 'distance' || c.genre === 'spell') {
     const t = document.createElement('i');
     t.className = `trait ${c.genre}`;
     t.style.cssText = `left:${x0}px;top:${y0 - 50}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px;--duree:${impact}ms;--angle:${Math.atan2(y1 - y0, x1 - x0)}rad`;
     de.parentElement!.append(t);
-    setTimeout(() => t.remove(), impact + 60);
+    differer(() => t.remove(), impact + 60);
     animer(de, 'tire');
   } else {
     const n = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -244,13 +266,13 @@ function jouerLeCoup(c: Coup, vitesse: number, nomDeSort: RejeuDuProjet['nomDeSo
     de.style.setProperty('--duree', `${560 / vitesse}ms`);
     animer(de, 'fente');
   }
-  setTimeout(() => {
+  differer(() => {
     if (c.touche && allie && c.genre === 'spell') {
       flotter(vers, c.sort ? nomDeSort(c.sort) : 'Sort', 'etat');
     } else if (c.touche) {
       animer(vers, 'frappe');
       flotter(vers, c.blessures ? `−${c.blessures}` : 'Touché', c.critique ? 'degat critique' : 'degat');
-      if (c.critique) setTimeout(() => flotter(vers, 'Critique !', 'critique-mot'), 120);
+      if (c.critique) differer(() => flotter(vers, 'Critique !', 'critique-mot'), 120);
     } else if (c.genre === 'spell') {
       flotter(de, 'Échec', 'evite');
     } else {
@@ -267,9 +289,9 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
   const vitesse = r.vitesse;
   plateau = poserLePas($('.plateau'), p, r.habillage);
   if (anime) {
-    p.coups.forEach((c, k) => setTimeout(() => jouerLeCoup(c, vitesse, r.nomDeSort), (k * 720) / vitesse));
+    p.coups.forEach((c, k) => differer(() => jouerLeCoup(c, vitesse, r.nomDeSort), (k * 720) / vitesse));
     const apres = (p.coups.length * 720 + 200) / vitesse;
-    p.etats.forEach((e, k) => setTimeout(() => flotter(figureDe(e.porteur), r.libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
+    p.etats.forEach((e, k) => differer(() => flotter(figureDe(e.porteur), r.libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
   }
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ');
@@ -310,7 +332,7 @@ function terminerLeRejeu() {
 /** Pose le dernier pas sans jouer ses coups, et l'issue. */
 function passer() {
   if (!rejeu) return;
-  clearTimeout(rejeu.minuteur);
+  arreterLesMinuteurs();
   for (let i = rejeu.i + 1; i < rejeu.issue.pas.length; i++) poserLePasDuRejeu(rejeu.issue.pas[i], false);
   rejeu.i = rejeu.issue.pas.length - 1;
   terminerLeRejeu();
@@ -320,7 +342,7 @@ function passer() {
 export function fermerLeRejeu() {
   if (!rejeu) return;
   if (!$('#combat-fin-place').innerHTML) return passer();
-  clearTimeout(rejeu.minuteur);
+  arreterLesMinuteurs();
   const { fin, scene: ecran } = rejeu;
   rejeu = null;
   ecran.hidden = true;

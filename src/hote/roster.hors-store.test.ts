@@ -14,6 +14,7 @@ import {
 import { ESPECE_DU_LIVRE, ETAT_DU_LIVRE, LIVRE_D_UN_HEROS, LIVRE_D_UNE_ESPECE } from './catalogue.testkit';
 import { panneauApres } from './jouerLeJeu';
 import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
 import { fillDraftDefaults } from '../noyau/creation/defauts';
@@ -219,7 +220,7 @@ describe('le roster d’un jeu, jugé sous le catalogue de ce jeu (MyEdO/game#52
   const JEU_A = { ...JEU_DE_TEST, id: 'jeu-a-livre', composition: { regles: REGLES, livre: { ...LIVRE_D_UNE_ESPECE, ...LIVRE_D_UN_HEROS } } };
   const JEU_B = { ...JEU_DE_TEST, id: 'jeu-sans-livre', composition: { regles: REGLES } };
   /** La partie au groupe du jeu `jeu`, ouverte sous ses règles et branchée, tenue par un hôte. */
-  const ouvrir = (jeu: JeuOuvert) => {
+  const ouvrir = (jeu: JeuOuvert<Livre>) => {
     const o = { ...ouvrirAuGroupe(nouvellesEntrees({ graine: 1, regles: REGLES }), jeu, () => {}), lignes: 0, jour: null };
     o.partie.etat();
     return o;

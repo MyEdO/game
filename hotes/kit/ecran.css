@@ -1,6 +1,9 @@
 /* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, ses cadres placés,
-   le socle des cartes en rangée, la croix ; sur un écran étroit, les cadres s'empilent. */
+   le socle des cartes en rangée, la croix ; la scène d'un lieu (`lieu`) laisse voir et toucher son décor entre ses pièces ;
+   sur un écran étroit, les cadres s'empilent. */
 .ecran-plein { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
+.ecran-plein.lieu { background: none; pointer-events: none; }
+.ecran-plein.lieu [data-rect] { pointer-events: auto; }
 .scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }

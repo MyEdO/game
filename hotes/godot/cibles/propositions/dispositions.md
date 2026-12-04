@@ -15,8 +15,8 @@ planches du kit se dessinent à cette base, sans facteur. Les décors restent pe
 `toile()` (`sources/lieux-et-nuit/commun.js`) rogne à la vue, centrée.
 
 **La table des cadres est la référence.** Chaque cadre récurrent a un rôle (son `data-piece`) et ce rôle a UN
-rectangle (x, y, largeur, hauteur), le même dans tous les états et sur tous les écrans : la table `CADRES` de
-`sources/rendu.js`, seule copie des nombres. Une ligne de deux cotes place sans dimensionner (le grand titre libre).
+rectangle (x, y, largeur, hauteur), le même dans tous les états et sur tous les écrans : la table `CADRES` du
+kit commun (`hotes/kit/ecran.ts`), que `sources/rendu.js` lit sous `Kit.CADRES`, seule copie des nombres.
 Ce qui n'y figure pas suit ce qu'il désigne et porte `data-mobile` (« Mobiles » plus bas). Le relevé `bouge` de
 `sources/rendre.mjs` compare chaque pièce fixe à sa ligne et signale toute pièce sans ligne.
 

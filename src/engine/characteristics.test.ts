@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
+import { charModLines, effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
 import { testValue } from './skills';
 import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
 import { RULE_REF } from './ruleRefs';
@@ -147,5 +147,15 @@ describe('ActiveEffect.passive : le pool suit l’entité SOURCE, pas le canal (
   });
   it('deux Sorts : la pire pénalité seule', () => {
     expect(effectiveChar(porteur('sort'), 'force', CAT)).toBe(30);
+  });
+});
+
+describe('charModLines — tout ce qui porte une Caractéristique au-delà du profil, nommé (MyEdO/game#5815)', () => {
+  it('le passif additif d’une mutation puis l’effet volatil, chacun à son nom ; leur Σ fait effectiveChar − profil', () => {
+    const mutation = { id: 'mutation-hors-du-catalogue', label: 'Mutation de test', passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }] };
+    const c = mk([{ characteristic: 'force', bonus: -10, label: 'Effet de test' }], 40, { mutations: [mutation] as never });
+    const lignes = charModLines(c, 'force', CAT);
+    expect(lignes.map((l) => [l.label, l.value])).toEqual([['Mutation de test', 5], ['Effet de test', -10]]);
+    expect(lignes.reduce((s, l) => s + l.value, 0)).toBe(effectiveChar(c, 'force', CAT) - c.characteristics.force);
   });
 });

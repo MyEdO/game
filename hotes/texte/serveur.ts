@@ -30,7 +30,7 @@ import {
   rendreLesVerbes,
   replier,
 } from './vue';
-import { etatDeLaBarre, gestesDExploration, porteurEnVue } from '../../src/noyau/index';
+import { etatDeLaBarre, gestesDExploration, porteurEnVue, type Livre } from '../../src/noyau/index';
 import { t } from '../../src/i18n';
 
 /** Le disque que le lanceur prête, par NOM de partie : lire son fichier (`null` s'il n'existe pas), l'écrire, y ajouter ;
@@ -89,7 +89,7 @@ const reponseDErreur = (e: ErreurDeGeste): Reponse => ({
 /** L'hôte sur le disque `disque` et sur le contenu `contenu` que le jeu lui remet : ses scénarios de test, joués avec
  *  le catalogue commun (`catalogueDeLaPartie`, qui lève sur un id remis déjà au catalogue), et la taille de son groupe ;
  *  la partie ouverte et les trois outils. */
-export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenarios'> & JeuOuvert) {
+export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenarios'> & JeuOuvert<Livre>) {
   const catalogue = catalogueDeLaPartie(contenu.scenarios);
   let ouverte: { nom: string; texte: string; r: PartieRejouee } | null = null;
 

@@ -5,10 +5,14 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { fireTriggers, applyTriggeredEffects } from './triggeredEffects';
-import { findTrappingById, findConditionById } from '../data';
+import {
+  applyTriggeredEffects, effectSourcesOf, fireConditionEffects, fireOwnTestFailed, fireTriggers,
+} from './triggeredEffects';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { runPureFlowLines } from './combat/flowEval';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { collectRoundEndTestSteps } from './combat/triggeredTest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
@@ -20,8 +24,10 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { reluDans } from './combatDeTest.testkit';
 
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const objetDuTest = (id: string | null | undefined) => entreeDe('trappings', id, cat);
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'C', kind: 'ennemi',
@@ -31,9 +37,54 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   ...over,
 }) as Combatant);
 
-// `get` est une FONCTION (getter de l'état) ; un stub hors-combat renvoie donc `() => ({ battle: undefined })`.
-const noBattle = () => (() => ({ battle: undefined })) as never;
+const noBattle = () => banc.getState;
 const empetre = (c: Combatant) => c.conditions.find((x) => x.id === 'empetre');
+
+it('récolte et joue le Test de fin de Round du seul catalogue de la partie', () => {
+  const livre = livreDe(banc.getState().catalogue);
+  const id = 'veille-du-temoin';
+  expect(entreeDe('etats', id, cat)).toBeUndefined();
+  const etat: NonNullable<LivreDeTest['etats.json']>[number] = {
+    id, type: 'etats', label: 'Veille du témoin', marqueCouleur: '#ccaa77',
+    source: { book: 'livre-de-base', page: 168 },
+    effects: [{
+      trigger: 'onRoundEnd', on: 'soi',
+      flow: {
+        kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' },
+        reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } },
+        echec: { kind: 'sequence', etapes: [] },
+      },
+    }],
+  };
+  const jouer = (characteristic: 'force' | 'endurance') => {
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      'etats.json': [...(livre['etats.json'] ?? []), etat],
+      'skills.json': livre['skills.json']?.map((skill) =>
+        skill.id === 'resistance' ? { ...skill, characteristic } : skill),
+    }));
+    const porteur = mk({ kind: 'heros', conditions: [{ id, value: 1 }] });
+    const c = blessuresSurLeProfil({
+      ...porteur, characteristics: { ...porteur.characteristics, force: 65, endurance: 20 },
+    });
+    const [etape] = collectRoundEndTestSteps(banc.getState, c);
+    const lignes = fireConditionEffects(banc.getState, c, 'onRoundEnd', { rng: deFixe(35) });
+    return {
+      blessures: c.wounds.current,
+      jet: lignes.find((ligne) => ligne.sorte === 'jet'),
+      cascade: etape && { cible: etape.target, enjeu: etape.stake },
+    };
+  };
+  const avecForce = jouer('force');
+  const enjeu = { from: { kind: 'etat', id } };
+  expect(avecForce).toMatchObject({
+    blessures: 12, jet: { reussi: true, camp: { cible: 65, roll: 35 } }, cascade: { cible: 65, enjeu },
+  });
+  expect(jouer('endurance')).toMatchObject({
+    blessures: 15, jet: { reussi: false, camp: { cible: 20, roll: 35 } }, cascade: { cible: 20, enjeu },
+  });
+  expect(jouer('force')).toEqual(avecForce);
+});
 
 describe('fireTriggers — Traits et Atouts sur le même système flow+déclencheur', () => {
   it('TRAIT Toile : à la touche, la victime gagne Empêtré (Force d’évasion = Force de l’attaquant)', () => {
@@ -163,7 +214,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('TRAIT Sang corrosif : onWoundLoss → les Engagés subissent 1d10 (BE+PA, min 1)', () => {
     const acid = mk({ id: 'ac', traits: [{ id: 'sang-corrosif' }], engagedWith: ['fo'] });
     const foe = mk({ id: 'fo', engagedWith: ['ac'], characteristics: { ...mk().characteristics, endurance: 80 } }); // BE élevé → mitigation forte
-    const get = () => ({ battle: { combatants: [acid, foe] } }) as never;
+    const get = () => ({ catalogue: cat, battle: { combatants: [acid, foe] } }) as never;
     const before = foe.wounds.current;
     fireTriggers(get, acid, 'onWoundLoss', { rng: makeRNG(1) });
     expect(foe.wounds.current).toBeLessThan(before); // au moins 1 (min) malgré BE 80
@@ -190,7 +241,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
   it('op loseTurn : pose les drapeaux lus au début du Round', () => {
     const c = mk();
-    runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } }, { auteurId: c.id, idNeuf: idsDeTest, rng: makeRNG(1), caster: c });
+    runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } }, { catalogue: cat, auteurId: c.id, idNeuf: idsDeTest, rng: makeRNG(1), caster: c });
     expect(c.loseNextAction).toBe(true);
     expect(c.loseNextMovement).toBe(true);
   });
@@ -223,7 +274,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
   it('op rollThreshold : UN d10 → soin = la valeur du dé via Formula {rolled}', () => {
     const c = mk({ wounds: blessuresDeBase(20, 0) });
-    applyOps(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(3) });
+    applyOps(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(3) });
     expect(c.wounds.current).toBeGreaterThanOrEqual(1); // a soigné le dé (1..10)
     expect(c.wounds.current).toBeLessThanOrEqual(10);
   });
@@ -248,7 +299,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     };
     const attacker = mk({ id: 'a' });
     const victim = mk({ id: 'v', wounds: blessuresDeBase(15) });
-    runPureFlowLines(victim, attacker, flow, { auteurId: attacker.id, idNeuf: idsDeTest, rng: makeRNG(3), caster: attacker });
+    runPureFlowLines(victim, attacker, flow, { catalogue: cat, auteurId: attacker.id, idNeuf: idsDeTest, rng: makeRNG(3), caster: attacker });
     expect(victim.wounds.current).toBeLessThan(15); // 1d10 Dégâts appliqués (ignore BE/PA par défaut)
     expect(empetre(victim)?.value).toBe(1);
   });
@@ -275,7 +326,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
     const nearA = mk({ id: 'nA', pos: { x: 7, y: 6 }, wounds: blessuresDeBase(20) });        // 1 case du centre → dans le rayon
     const nearB = mk({ id: 'nB', pos: { x: 6, y: 8 }, wounds: blessuresDeBase(20) });        // 2 cases → dans le rayon
     const far = mk({ id: 'far', pos: { x: 6, y: 12 }, wounds: blessuresDeBase(20) });        // 6 cases → hors rayon
-    const get = () => ({ battle: { combatants: [attacker, victim, nearA, nearB, far] } }) as never;
+    const get = () => ({ catalogue: cat, battle: { combatants: [attacker, victim, nearA, nearB, far] } }) as never;
 
     const lines = applyTriggeredEffects(get, attacker, [burstEffect], 'onHit', { victim, rng: makeRNG(1) });
 
@@ -290,7 +341,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
     const attacker = mk({ id: 'atk', pos: { x: 0, y: 0 } });
     const victim = mk({ id: 'vic', pos: { x: 6, y: 6 } });
     const dead = mk({ id: 'dd', pos: { x: 7, y: 6 }, wounds: blessuresDeBase(20, 0), conditions: [{ id: 'inconscient', value: 1 }] });
-    const get = () => ({ battle: { combatants: [attacker, victim, dead] } }) as never;
+    const get = () => ({ catalogue: cat, battle: { combatants: [attacker, victim, dead] } }) as never;
 
     applyTriggeredEffects(get, attacker, [burstEffect], 'onHit', { victim, rng: makeRNG(1) });
 
@@ -306,7 +357,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
 describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
   it('créature ENNEMIE Affamée tue → Test de FM inline ; échec (FM basse) → loseTurn', () => {
     seedBattleRng(1); // → jet de FM 97 / 21 → échec → festoie (loseTurn)
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, cat);
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -330,7 +381,6 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
 });
 
 // ── Trigger `onOwnTestFailed` (MSRC 16 — Crampes abdominales) + symptômes comme SOURCE du dispatcher ──
-import { fireOwnTestFailed, effectSourcesOf } from './triggeredEffects';
 
 const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
   id: 'cr', kind: 'heros',
@@ -342,7 +392,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
     const c = withCrampes();
-    const src = effectSourcesOf(c, findTrappingById).find((s) => s.key === 'symptom:crampes-abdominales');
+    const src = effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'symptom:crampes-abdominales');
     expect(src).toBeTruthy();
     expect(src!.effects.length).toBe(3);
     expect(src!.effects.every((e) => e.trigger === 'onOwnTestFailed')).toBe(true);
@@ -401,7 +451,7 @@ const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'ac
 
 describe('onOwnTestFailed — cadence-aware + seam central de cascade (corrections coordinateur)', () => {
   function combat() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, cat);
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -420,8 +470,8 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { H } = combat();
     addCrampes(H);
     fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: -4, set: banc.setState });
-    expect(hasCondition(H, 'sonne')).toBe(true);   // palier 1 inline
-    expect(hasCondition(H, 'a-terre')).toBe(false); // palier 2 DIFFÉRÉ en cascade (pas résolu inline)
+    expect(hasCondition(H, 'sonne', cat)).toBe(true);   // palier 1 inline
+    expect(hasCondition(H, 'a-terre', cat)).toBe(false); // palier 2 DIFFÉRÉ en cascade (pas résolu inline)
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
     expect(step).toBeTruthy();
     expect(step?.meta?.noOwnTestFailed).toBe(true); // garde de ré-entrance portée par l'étape
@@ -436,7 +486,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const before = cond(H, 'sonne')?.value ?? 0;
     banc.getState().jetLancer('cascade'); // résout le FM (échec) → À Terre, PAS un 2ᵉ Sonné
     const H2 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(hasCondition(H2, 'a-terre')).toBe(true);
+    expect(hasCondition(H2, 'a-terre', cat)).toBe(true);
     expect(cond(H2, 'sonne')?.value ?? 0).toBe(before); // ré-entrance : aucun nouveau Sonné
   });
 
@@ -447,12 +497,12 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     addCrampes(E);
     fireOwnTestFailed(banc.getState, E, { rng: desDuTest, sl: -4, set: banc.setState });
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
-    expect(hasCondition(E, 'a-terre')).toBe(true); // résolu inline (PNJ)
+    expect(hasCondition(E, 'a-terre', cat)).toBe(true); // résolu inline (PNJ)
   });
 
   it('SEAM CENTRAL `commitStep` (cumulard) : un Test d’ENTRETIEN raté déclenche les Crampes du porteur', () => {
     seedBattleRng(3);
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, cat);
     addCrampes(hero);
     banc.setState({
       party: [hero], battle: null,
@@ -461,7 +511,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
       ], { title: 'Entretien' }),
     });
     banc.getState().jetLancer('cascade');
-    expect(hasCondition(banc.getState().party[0], 'sonne')).toBe(true); // Crampes réagissent au Test d'Endurance raté
+    expect(hasCondition(banc.getState().party[0], 'sonne', cat)).toBe(true); // Crampes réagissent au Test d'Endurance raté
   });
 });
 
@@ -475,7 +525,7 @@ import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   function combat() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, cat);
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -497,7 +547,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     addCrampes(H);
     const res: AttackResult = { hit: false, attackerRoll: 99, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res);
-    expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne')).toBe(true);
+    expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
 
   it('DÉFENSEUR porteur qui RATE sa Parade/Esquive (Test opposé) → Crampes (Sonné)', () => {
@@ -506,7 +556,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     addCrampes(H); // H se défend
     const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 99, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res);
-    expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne')).toBe(true);
+    expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
 });
 
@@ -529,7 +579,7 @@ describe('Test déclenché INLINE : la pénalité d’État lit la Compétence t
 
 /** ZI 03 l.75, l.77 ; LDB 16 l.70 ; MDG 16 l.226 */
 describe('Traits conférés par une attaque, Difficulté portée par l’État', () => {
-  const cles = (c: Combatant, w?: Weapon) => effectSourcesOf(c, findTrappingById, w).map((s) => s.key);
+  const cles = (c: Combatant, w?: Weapon) => effectSourcesOf(c, objetDuTest, w, cat).map((s) => s.key);
   it('un Trait conféré est une source de la touche de l’attaque qui le confère, et d’elle seule', () => {
     const porteur = mk({ id: 'po' });
     const arme = { label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 0 }, traitsConferes: [{ id: 'venin' }] } as Weapon;
@@ -539,29 +589,29 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   });
   it('l’op `condition` fige sa Difficulté sur l’État posé', () => {
     const cible = mk({ id: 'ci' });
-    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(cible.conditions.find((x) => x.id === 'empoisonne')?.difficulte).toBe('difficile');
   });
   // (#3060 ; LDB 16 l.70) Difficulté la plus dure des poisons cumulés.
   it('des poisons de Difficultés différentes laissent à l’État la plus dure, dans les deux ordres', () => {
     for (const ordre of [['facile', 'difficile'], ['difficile', 'facile']] as const) {
       const cible = mk({ id: 'ci' });
-      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       expect(cible.conditions.find((x) => x.id === 'empoisonne'), ordre.join(' puis ')).toMatchObject({ value: 2, difficulte: 'difficile' });
     }
   });
   it('l’État `argDifficulty` d’un Trait prend la Difficulté de l’arg, et reste posé sans arg (LDB 85 l.423, l.425)', () => {
-    const opsDuVenin = (arg?: string) => effectSourcesOf(mk({ traits: [{ id: 'venin', ...(arg ? { arg } : {}) }] }), findTrappingById)
+    const opsDuVenin = (arg?: string) => effectSourcesOf(mk({ traits: [{ id: 'venin', ...(arg ? { arg } : {}) }] }), objetDuTest, undefined, cat)
       .find((s) => s.key === 'trait:venin')!.effects.flatMap((e) => spellEffectOps(e.flow));
     expect(opsDuVenin('difficile')).toEqual([{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }]);
     expect(opsDuVenin()).toEqual([{ op: 'condition', id: { id: 'empoisonne' } }]);
   });
   it('le Test qui élimine Empoisonné prend la Difficulté que l’État porte', () => {
-    const difficulteDuTest = (c: Combatant) => effectSourcesOf(c, findTrappingById).find((s) => s.key === 'cond:empoisonne')!.effects
+    const difficulteDuTest = (c: Combatant) => effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'cond:empoisonne')!.effects
       .map((e) => e.flow).find((f): f is Extract<Flow, { kind: 'test' }> => f.kind === 'test')!.test.difficulty;
     expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, difficulte: 'tresDifficile' }] }))).toBe('tresDifficile');
     const sansDifficulte = mk({ conditions: [{ id: 'empoisonne', value: 1 }] });
-    const auteur = findConditionById('empoisonne')!.effects!.map((e) => e.flow).find((f) => f.kind === 'test')!.test.difficulty;
+    const auteur = entreeDe('etats', 'empoisonne', cat)!.effects!.map((e) => e.flow).find((f) => f.kind === 'test')!.test.difficulty;
     expect(difficulteDuTest(sansDifficulte)).toBe(auteur);
   });
 });
