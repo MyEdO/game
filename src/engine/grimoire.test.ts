@@ -2,12 +2,12 @@
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
-  casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount,
+  casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount, talentOuvre,
 } from './grimoire';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { CAT_DE_SORTS as CAT, TALENT_MINEUR, dieuDeTest, sortDeTest as sp } from './grimoireCatalogue.testkit';
+import { CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp } from './grimoireCatalogue.testkit';
 
 const sorts = collectionDuCatalogue('spells', CAT);
 
@@ -57,6 +57,27 @@ describe('casterTalents — extraction des specs', () => {
   });
 });
 
+describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyEdO/game#5868', () => {
+  const feu = { kind: 'arcane', spec: 'feu' } as const;
+  it('un Sort d’Arcane ni commun, ni d’un Domaine, ni listé par un Domaine : aucun Talent spécialisé ne l’ouvre', () => {
+    expect(talentOuvre(feu, sp(SORT_SANS_DOMAINE), CAT)).toBe(false);
+    expect(talentOuvre({ kind: 'chaos', spec: 'tzeentch' }, sp(SORT_SANS_DOMAINE), CAT)).toBe(false);
+  });
+  it('le sort d’un autre Domaine reste fermé', () => {
+    expect(talentOuvre(feu, sp('destrier-d-ombre'), CAT)).toBe(false);
+  });
+  it('un Sort d’Arcane commun est ouvert', () => {
+    expect(talentOuvre(feu, sp('arme-aethyrique'), CAT)).toBe(true);
+  });
+  it('un sort du Domaine est ouvert', () => {
+    expect(talentOuvre(feu, sp('cauteriser'), CAT)).toBe(true);
+  });
+  it('un sort que le Domaine liste est ouvert à son Talent, pas à celui d’un autre Domaine', () => {
+    expect(talentOuvre(feu, sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBe(true);
+    expect(talentOuvre({ kind: 'arcane', spec: 'ombres' }, sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBe(false);
+  });
+});
+
 describe('coûts de mémorisation (Talents LDB 10)', () => {
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, l.587), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
@@ -81,7 +102,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
 
   it('Arcanes — bande INCLUSIVE : à exactement BInt connus, le suivant reste à 100 PX', () => {
     const c = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] }); // Int 42 → BInt 4
-    const arcanes = sorts.filter((s) => s.family === 'arcane' && (!s.domainId || s.domainId.id === 'feu'));
+    const arcanes = sorts.filter((s) => s.commun || s.domainId?.id === 'feu');
     c.spells = arcanes.slice(0, 4).map((s) => s.id); // « Jusqu'à BInt ×1 » plein
     expect(spellCost(c, arcanes[4], CAT)).toBe(100);
     c.spells = arcanes.slice(0, 5).map((s) => s.id); // 5 connus → « Jusqu'à BInt ×2 » = 200

@@ -28,6 +28,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
+import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { decorDuPlan, symboleDuMotif, type DecorDuPlan } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
@@ -64,9 +65,9 @@ type RangDuCartouche = 'ville' | 'capitale';
 
 /** Un lieu sur le plan : son nom, sa position dans le cadre de la carte (0..1 sur chaque axe), s'il est celui où se
  *  tient le groupe ; son symbole (`symbole`, clé `<motif>/<n>` de
- *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point) et le rang du cartouche de son nom (`bandeau`, absent : un
- *  nom sans cartouche). */
-export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche }
+ *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point), le rang du cartouche de son nom (`bandeau`, absent : un
+ *  nom sans cartouche) et le libellé de sa Taille (`LIBELLES_DE_TAILLE`, absent hors agglomération). */
+export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
@@ -171,15 +172,17 @@ export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdD
 const RANG_DU_MOTIF: Readonly<Partial<Record<IdDeMotif, RangDuCartouche>>> = { 'lieu/capitale': 'capitale', 'lieu/ville': 'ville', 'lieu/grande-ville': 'ville' };
 
 /** Le lieu `p` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), `ici` ou
- *  non ; son symbole (`motifDuLieu`) à la variante que son id tire (`symboleDuMotif`), et le rang du
- *  cartouche que ce symbole donne (`RANG_DU_MOTIF`). PUR. */
+ *  non ; son symbole (`motifDuLieu`) à la variante que son id tire (`symboleDuMotif`), le rang du
+ *  cartouche que ce symbole donne (`RANG_DU_MOTIF`) et sa Taille (`tailleDuLieu`). PUR. */
 export function lieuDuPlan(p: MapPlace, ici: boolean): LieuDuPlan {
   const motif = motifDuLieu(p);
   const bandeau = motif && RANG_DU_MOTIF[motif];
+  const taille = tailleDuLieu(p);
   return {
     id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici,
     ...(motif && { symbole: symboleDuMotif(motif, hash32(p.id)) }),
     ...(bandeau && { bandeau }),
+    ...(taille !== undefined && { taille: LIBELLES_DE_TAILLE[taille] }),
   };
 }
 

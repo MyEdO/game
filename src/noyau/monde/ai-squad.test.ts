@@ -9,7 +9,7 @@
  * espérances de dégâts (`expectedDamage`) soient chiffrables (≠ tests à `{} as never`).
  */
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, consumeAiRanking, setAiTrace, type EnemyAction, type EnemyTurnInput } from './ai';
+import { chooseEnemyAction, consumeAiRanking, frappeEsperee, setAiTrace, type EnemyAction, type EnemyTurnInput } from './ai';
 import { engage } from '../../engine/engagement';
 import { itemFromTrappingById, weaponFromItem } from '../../engine/items';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -85,17 +85,16 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
   it('un défenseur Engagé, hors de la perception de l’IA, compte dans l’estimation', () => {
     const e = mk('e', 'ennemi', { x: 10, y: 10 });
     const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
-    const alone = mk('alone', 'heros', { x: 9, y: 10 });
     const masque = mk('masque', 'heros', { x: 10, y: 9 });
     const ally = mk('ally', 'ennemi', { x: 12, y: 10 });
     engage(ally, flanked);
+    const estimation = () => frappeEsperee(input(e, [flanked, masque], {
+      squad: [ally], combatants: [e, flanked, masque, ally],
+      perceived: new Set(['11,10,0']),
+    }), { kind: 'melee', targetId: 'flanked' });
+    const enSurnombre = estimation();
     engage(e, masque);
-    const action = chooseEnemyAction(input(e, [flanked, alone, masque], {
-      squad: [ally], combatants: [e, flanked, alone, masque, ally],
-      perceived: new Set(['11,10,0', '9,10,0']),
-    }));
-    expect(action.kind).toBe('melee');
-    expect(tidOf(action)).toBe('alone');
+    expect(estimation()).toBeLessThan(enSurnombre);
   });
 
   it('une Barque reliée à la cible ne compte pas (LDB 14 l.110)', () => {
