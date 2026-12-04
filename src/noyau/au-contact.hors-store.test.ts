@@ -1,17 +1,20 @@
-import { findTrappingById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { firedWeapon } from './combatFlow';
 import { availableAttacks } from './combatManeuvers';
 import { setContact, areInContact } from '../engine/engagement';
-import { setRule, resetRule } from '../engine/policy';
 import type { Combatant, Weapon } from '../engine/types';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+const catalogueAuContact = (actif: boolean) => catalogueDeTest({
+  ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': actif },
+});
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAuContact(true) }); });
 
 // Au Contact (Issue #42.5, LDB 62 l.176, Option « Longueur d'arme », règle `combat-longueur-arme`).
 
@@ -20,12 +23,8 @@ const dagger: Weapon = { label: 'Dague', type: 'melee', reach: 'Courte', damage:
 const simpleWeapon: Weapon = { label: 'Arme simple', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
 describe('Au Contact — store + funnel (LDB 62 l.176)', () => {
-  beforeEach(() => {
-    setRule('combat-longueur-arme', true);
-  });
-
   function setup() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, banc.getState().catalogue);
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -54,15 +53,15 @@ describe('Au Contact — store + funnel (LDB 62 l.176)', () => {
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true));
     engageAndActivate(H, [E]);
-    const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!);
+    const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!, banc.getState().catalogue);
     expect(opts.some((o) => o.id === 'aucontact' && o.targeting === 'aucontact')).toBe(true);
   });
 
   it('règle OFF → pas d’option « Au contact »', () => {
-    resetRule('combat-longueur-arme');
+    banc.recomposer(catalogueAuContact(false));
     const { H, enemies } = setup();
     engageAndActivate(H, [enemies[0]]);
-    const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!);
+    const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!, banc.getState().catalogue);
     expect(opts.some((o) => o.id === 'aucontact')).toBe(false);
   });
 
@@ -173,11 +172,13 @@ describe('Au Contact — store + funnel (LDB 62 l.176)', () => {
     h.pos = { x: 5, y: 5 };
     e.pos = { x: 6, y: 5 }; // adjacents (mêlée)
 
+    const { scene, catalogue } = banc.getState();
+    const resoudre = (id: string) => entreeDe('trappings', id, catalogue);
     // Sans contact : l'arme Longue garde son profil.
-    expect(firedWeapon(findTrappingById, banc.getState().scene, h, e).damage).toEqual(longWeapon.damage);
+    expect(firedWeapon(resoudre, scene, h, e).damage).toEqual(longWeapon.damage);
 
     setContact(h, e);
-    const fired = firedWeapon(findTrappingById, banc.getState().scene, h, e);
+    const fired = firedWeapon(resoudre, scene, h, e);
     expect(fired.damage).toEqual({ plusBF: true, flat: 1 }); // improvisée
     expect(fired.qualities).toEqual([{ id: 'inoffensive' }]);
   });
