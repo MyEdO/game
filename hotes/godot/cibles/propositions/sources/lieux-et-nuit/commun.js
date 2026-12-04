@@ -57,7 +57,7 @@ const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = ''
   <div class="heros ${d.choisi ? 'choisi' : ''}" data-primitive="bandeau">${portrait(h.id, { taille: 'grand', choisi: d.choisi })}
     <div class="qui">${Kit.nom({ texte: h.nom, cle: `héros ${h.nom}` })}
       <div class="l2">${Kit.sousTitre({ texte: h.car })}${h.max ? `<span class="pv chiffres">${h.pv} / ${h.max}</span>` : ''}</div>
-      ${h.max ? vie(h.pv, h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
+      ${h.max ? Kit.jauge(h.pv / h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
       ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true, marque: true }) : ''}<p>${d.texte}</p></div>` : ''}
       ${d.html ?? ''}
     </div>

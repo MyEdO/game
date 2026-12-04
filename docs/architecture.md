@@ -713,7 +713,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `plaques.css` (la plaque et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
                             `cadres.css` (le cadre de chêne ferré, ses ferrures et ses clous, le cartouche),
                             `lignes.css` (la ligne libellé-valeur et sa mesure, la note, l'étiquette, le filet, la
-                            puce, la ligne de liste, le séparateur),
+                            puce, la ligne de liste, le séparateur), `jauges.css` (la jauge, le rang de pas, la réglette,
+                            les segments),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
                             `kit.css` : pièces en flux, signets en boutons, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte

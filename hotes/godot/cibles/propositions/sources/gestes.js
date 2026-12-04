@@ -211,17 +211,8 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* la bannière d'issue d'un combat, et sous elle, chacun à sa place (`issue/suite`, `issue/geste`), ce que l'issue
      laisse (`suite`) et sa sortie, une plaque d'appel */
   const issue = (texte, { action = '', suite = '' } = {}) => `<div class="issue-du-combat" data-primitive="issue" data-piece="issue"><div class="banniere"><span class="gothique" data-texte="issue">${texte}</span></div>${places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste: action && Kit.plaque(action, '', { armee: true, taille: 'appel' }) })}</div>`;
-  /* un choix parmi quelques valeurs nommées : la valeur tenue est dorée ; `egaux` : cases de même largeur */
-  const segments = (options, la, { egaux = false } = {}) => `<span class="segments${egaux ? ' egaux' : ''}" data-primitive="segments">${options.map((o) => `<b class="${o === la ? 'la' : ''}">${o}</b>`).join('')}</span>`;
-  const ouiNon = (v) => segments(['Non', 'Oui'], v ? 'Oui' : 'Non', { egaux: true });
-  /* le curseur : `part` de 0 à 1 ; `largeur` null : celle de son hôte */
-  const reglette = (part, largeur = 118) => `<span class="reglette" data-primitive="reglette"${largeur == null ? '' : ` style="width:${largeur}px"`}><u style="width:${100 * part}%"></u><i style="left:${100 * part}%"></i></span>`;
-  /* la jauge : `teinte` cire (la vie) ou or ; `taille` fine ou forte ; `ajout` : la part prévue, hachurée */
-  const jauge = (part, { teinte = 'cire', taille = 'fine', ajout = 0 } = {}) => `<div class="jauge ${teinte} ${taille}" data-primitive="jauge"><i style="width:${100 * part}%"></i>${ajout ? `<u style="left:${100 * part}%;width:${100 * ajout}%"></u>` : ''}</div>`;
-  const vie = (pv, max) => jauge(pv / max);
-  /* un rang de pas : `pleins` sur `total` ; en losanges, `taille` moyen ou petit, `teinte` cire ; `forme` clous : des ronds
-     d'or par groupes de cinq */
-  const rangDePas = ({ pleins, total, taille = 'moyen', teinte = '', forme = 'losanges' }) => `<div class="pas ${forme === 'clous' ? 'clous' : `${taille}${teinte ? ` ${teinte}` : ''}`}" data-primitive="rangDePas">${Array.from({ length: total }, (_, k) => `<i class="${k < pleins ? '' : 'vide'}"></i>`).join('')}</div>`;
+  /* le choix entre non et oui, en cases égales */
+  const ouiNon = (v) => Kit.segments([['non', 'Non'], ['oui', 'Oui']], v ? 'oui' : 'non', '', { egaux: true });
   /* ce qui défile dans son cadre, qui garde sa taille : `data-defile` au relevé du rendu ; la suite cachée s'annonce
      par un fondu au pied, ce qui a défilé par un fondu en tête (`suites`), hors ce qui se pagine ; `au-pied` : il montre
      sa fin ; sinon, sa dernière action principale (plaque armée, étape en cours) vient au-dessus du fondu du pied ;
@@ -286,6 +277,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
     dessin, BASE, BUSTES, portrait, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
-    segments, ouiNon, reglette, jauge, vie, rangDePas, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
+    ouiNon, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
   });
 }

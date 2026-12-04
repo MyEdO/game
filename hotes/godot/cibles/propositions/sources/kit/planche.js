@@ -11,9 +11,9 @@ const page = (id, x, y, w, h, matiere, titre, ...rangs) => Kit.cadre(`<div style
 const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'];
 const repere = (x, y, libelle) => `<div style="position:absolute;left:${x}px;top:${y}px;color:var(--creme-2)">${appel(libelle)}</div>`;
 const marques = (matiere) => [
-  suite(piece("segments([…], 'Bois')", segments(['Fer', 'Bois', 'Cuir'], 'Bois')), piece("{ egaux: true }", segments(['1', '2', '3'], '2', { egaux: true })), piece('ouiNon(true)', ouiNon(true))),
-  suite(piece('reglette(.6)', reglette(.6)), piece('reglette(.3, null)', large(140, reglette(.3, null))), piece('rangDePas({ pleins: 3, total: 5 })', rangDePas({ pleins: 3, total: 5 })), piece("{ forme: 'clous' }", rangDePas({ pleins: 6, total: 8, forme: 'clous' }))),
-  suite(piece('vie(8, 14)', large(140, vie(8, 14))), piece("jauge(.6, { taille: 'forte' })", large(140, jauge(.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, jauge(.5, { teinte: 'or', taille: 'forte', ajout: .2 })))),
+  suite(piece("segments([…], 'Bois')", Kit.segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', '')), piece("{ egaux: true }", Kit.segments([['1', '1'], ['2', '2'], ['3', '3']], '2', '', { egaux: true })), piece('ouiNon(true)', ouiNon(true))),
+  suite(piece('reglette(.6)', Kit.reglette(.6)), piece('reglette(.3, null)', large(140, Kit.reglette(.3, null))), piece('rangDePas({ pleins: 3, total: 5 })', Kit.rangDePas({ pleins: 3, total: 5 })), piece("{ forme: 'clous' }", Kit.rangDePas({ pleins: 6, total: 8, forme: 'clous' }))),
+  suite(piece('jauge(8 / 14)', large(140, Kit.jauge(8 / 14))), piece("jauge(.6, { taille: 'forte' })", large(140, Kit.jauge(.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, Kit.jauge(.5, { teinte: 'or', taille: 'forte', ajout: .2 })))),
   suite(piece('filet()', large(100, Kit.filet())), piece('{ fondu: true }', large(100, Kit.filet({ fondu: true }))), piece('{ losange: true }', large(100, Kit.filet({ losange: true }))), piece(matiere === 'bois' ? '{ or: true, losange: true }' : '{ fondu, losange }', large(100, Kit.filet(matiere === 'bois' ? { or: true, losange: true } : { fondu: true, losange: true })))),
 ];
 const FEUILLES = {
@@ -106,7 +106,7 @@ const textes = () => [
   suite(piece("ligne({ libelle, valeur })", large(230, Kit.ligne({ libelle: 'Poursuivant', valeur: 'Cogue pirate' }))),
     piece("{ format: 'nombre' }", large(150, Kit.ligne({ libelle: 'Blessures', valeur: '10 / 14', format: 'nombre' })))),
   suite(piece("{ variante: 'empilee' }", large(160, Kit.ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' }))),
-    piece("{ variante: 'mesure', dessous }", large(200, Kit.ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
+    piece("{ variante: 'mesure', dessous }", large(200, Kit.ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: Kit.rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
   suite(piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table style="width:100%;border-collapse:collapse">${Kit.ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${Kit.ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
   suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Blessures', note: 'Changer coûte 100 PX.' })), piece("sousTitre({ texte })", Kit.sousTitre({ texte: 'Chasseur · Argent 1' }))),
   suite(piece("glose({ texte })", Kit.glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", Kit.glose({ texte: 'Coût doublé', variante: 'avertissement' }))),

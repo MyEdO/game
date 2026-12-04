@@ -1,4 +1,4 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) et ses lignes et listes (`hotes/kit/lignes.css`), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) et ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
 @import url(../../../../kit/ronds.css);
@@ -6,6 +6,7 @@
 @import url(../../../../kit/titres.css);
 @import url(../../../../kit/cadres.css);
 @import url(../../../../kit/lignes.css);
+@import url(../../../../kit/jauges.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
@@ -89,51 +90,9 @@
 .issue-du-combat .banniere span{font-size:60px;line-height:90px;letter-spacing:1px;color:var(--ivoire);text-shadow:0 3px 4px var(--ombre-forte);white-space:nowrap}
 .issue-du-combat .place>p{margin:0;text-align:center;font-style:italic;font-size:17px;color:var(--creme)}
 
-/* la jauge : teinte cire (la vie) ou or, fine ou forte */
-.jauge{position:relative;background:var(--lit);border-radius:1px;box-shadow:0 0 0 1px var(--filet-or),inset 0 1px 2px var(--noir)}
-.jauge.fine{height:6px}
-.jauge.forte{height:8px}
-.jauge>i{position:absolute;left:0;top:0;bottom:0;border-radius:1px}
-.jauge.cire>i{background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
-.jauge.or>i{background:linear-gradient(180deg,var(--or-eclat),var(--laiton))}
-.jauge>u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--or) 0 3px,var(--or-sombre) 3px 6px);opacity:.85}
-.parchemin .jauge{box-shadow:0 0 0 1px var(--trait-encre),inset 0 1px 2px var(--noir)}
-
-/* le rang de pas : losanges moyens ou petits, de la teinte du fond ou de cire ; clous d'or par groupes de cinq */
-.pas{display:flex;gap:8px}
-.pas>i{width:15px;height:15px;transform:rotate(45deg);background:linear-gradient(135deg,var(--ivoire),var(--creme-2));box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
-.pas>i.vide{background:var(--lit);box-shadow:0 0 0 1px var(--filet-creme),inset 0 1px 2px var(--noir)}
-.parchemin .pas>i{background:linear-gradient(135deg,#6a3d1c,#2a160a);box-shadow:0 0 0 1px #1a1005,0 1px 2px rgba(0,0,0,.5)}
-.parchemin .pas>i.vide{background:rgba(255,245,215,.3);box-shadow:0 0 0 1px rgba(60,40,20,.6)}
-.pas.petit>i{width:11px;height:11px}
-.pas.cire>i:not(.vide){background:linear-gradient(135deg,#d2553a,#7c1f14)}
-.pas.clous{gap:3px}
-.pas.clous>i{width:9px;height:9px;transform:none;border-radius:50%;border:1px solid var(--laiton-ombre);background:radial-gradient(circle at 36% 30%,var(--or-eclat),var(--or-moyen) 70%);box-shadow:0 1px 2px var(--brou)}
-.pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
-.pas.clous>i:nth-child(5){margin-right:4px}
-
 /* la page d'une liste paginée de cartes : son rang et ses flèches, au pied à droite */
 .cartes.liste>.page-de-liste{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4a3420}
 .cartes.liste>.page-de-liste b{font-weight:400;white-space:nowrap}
-
-/* un choix parmi quelques valeurs : sur parchemin ou sur bois */
-.segments{display:inline-flex;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--trait-encre)}
-.segments b{font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.8px;padding:3px 11px 4px;color:var(--encre-2);background:var(--voile);white-space:nowrap}
-.segments b+b{border-left:1px solid var(--filet-encre)}
-.segments b.la{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre)}
-.segments.egaux b{width:46px;padding-left:0;padding-right:0;text-align:center}
-.fond.bois .segments{box-shadow:0 0 0 1px var(--contour),0 0 0 2px var(--filet-or)}
-.fond.bois .segments b{color:var(--creme-2);background:var(--lit)}
-.fond.bois .segments b+b{border-left:1px solid var(--filet-or)}
-.fond.bois .segments b.la{color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton))}
-
-/* le curseur */
-.reglette{position:relative;display:block;height:18px}
-.reglette::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:var(--filet-encre);box-shadow:inset 0 1px 1px var(--ombre)}
-.reglette u{position:absolute;left:0;top:8px;height:3px;border-radius:2px;background:var(--sang)}
-.reglette i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:linear-gradient(135deg,var(--or-eclat),var(--laiton));box-shadow:0 0 0 1px var(--encre),0 1px 3px var(--ombre)}
-.fond.bois .reglette::before{background:var(--lit);box-shadow:0 0 0 1px var(--filet-or)}
-.fond.bois .reglette u{background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
 
 /* ce qui défile dans son cadre : sans barre ; la suite cachée s'annonce par un fondu au pied, ce qui a défilé par un
    fondu en tête, de `--fondu` de haut (lu par `suites`, `gestes.js`, et le relevé `cache` de `rendre.mjs`) */

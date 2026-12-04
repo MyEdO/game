@@ -4,7 +4,7 @@
 /* ───────── les pièces ───────── */
 /* la page de droite, sur parchemin : ce que l'on compose ou traite ; `piece` la nomme au rapport de rendu */
 const page = (piece, intitule, corps) => Kit.cadre(corps, { fond: 'parchemin', ruban: intitule, classe: 'page', attrs: pose('page', { piece }) });
-const quantite = (v, min, max, unite = 'Enc') => `<div class="quantite">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div style="flex:1">${reglette((v - min) / (max - min), null)}<div class="bornes chiffres"><span>${min}</span><span>${max}</span></div></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}<span class="val">${v} ${unite}</span></div>`;
+const quantite = (v, min, max, unite = 'Enc') => `<div class="quantite">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div style="flex:1">${Kit.reglette((v - min) / (max - min), null)}<div class="bornes chiffres"><span>${min}</span><span>${max}</span></div></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}<span class="val">${v} ${unite}</span></div>`;
 
 /* le fragment de carte du port de Salzenmund : la côte du Nordland, la route de mer qui part d'ici */
 const CARTE_DU_PORT = `<svg viewBox="0 0 343 220">
