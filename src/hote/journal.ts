@@ -77,7 +77,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
   switch (e.sorte) {
     case 'ligne': return e.texte;
     case 'donnee': return texteDeDonnee(e);
-    case 'fait': return texteDuFait(e.fait, e.nom, e.source && libelleDeLaSource(e.source));
+    case 'fait': return texteDuFait(e.fait, e.nom, e.source);
     case 'jet': return texteDuJet(e);
     case 'opposition': return texteDeLOpposition(e);
     case 'coup': return texteDuCoup(e);
@@ -475,10 +475,12 @@ const TEXTE_D_EFFET = {
   mouvementPerdu: { pose: 'op.mouvementPerdu' },
 } satisfies Record<Extract<FaitApplique, { genre: 'effet' }>['effet'], { pose: MsgKey; retire?: MsgKey }>;
 
-/** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `source`, le nom de ce qui applique son lot
- *  (`nomDeSource`). `null` pour un genre muet (`GENRE_AVEC_LIGNE`). */
-function texteDuFait(f: FaitApplique, name: string, source?: string): string | null {
+/** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
+ *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
+ *  (`GENRE_AVEC_LIGNE`). */
+function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string | null {
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
+  const source = lot && libelleDeLaSource(lot);
   switch (f.genre) {
     case 'blessures': return texteDesBlessures(f, name);
     case 'avantage':
@@ -503,7 +505,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'fuite': return t('deroute.fuite', { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
-      const src = source ? ` (${source})` : '';
+      const src = lot?.libelle ? ` (${lot.libelle})` : '';
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });

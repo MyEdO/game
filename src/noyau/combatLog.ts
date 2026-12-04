@@ -83,8 +83,10 @@ export type AuteurDuGeste = { actorId?: string; entite?: undefined } | { actorId
 /**
  * Enveloppe une liste d'entrées du journal en événements.
  * Une entrée rattachée à la précédente (`rattache`) devient un `detail` ; les autres prennent `mainKind`. La première
- * nomme `entite`, l'entité du geste que les lignes disent, quand elle est posée.
+ * nomme `entite`, l'entité du geste que les lignes disent, quand elle est posée : un geste a toujours son auteur.
  */
+export function evLines(lines: EntreeDuJournal[], mainKind: CombatEventKind, actorId?: string, targetId?: string): CombatEvent[];
+export function evLines(lines: EntreeDuJournal[], mainKind: CombatEventKind, actorId: string, targetId: string | undefined, entite: EffectSource | undefined): CombatEvent[];
 export function evLines(
   lines: EntreeDuJournal[],
   mainKind: CombatEventKind,
@@ -119,7 +121,8 @@ export function journaliser(
   kind: CombatEventKind = 'information',
   opts?: { targetId?: string; extra?: CombatEvent[] } & AuteurDuGeste,
 ): void {
-  const evenements = [...evLines(lines, kind, opts?.actorId, opts?.targetId, opts?.entite), ...(opts?.extra ?? [])];
+  const lignes = opts?.entite ? evLines(lines, kind, opts.actorId, opts.targetId, opts.entite) : evLines(lines, kind, opts?.actorId, opts?.targetId);
+  const evenements = [...lignes, ...(opts?.extra ?? [])];
   if (!evenements.length) return;
   const b = get().battle;
   if (!b) {

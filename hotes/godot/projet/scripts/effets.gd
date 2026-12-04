@@ -230,6 +230,8 @@ func _flottant(effet: Dictionary, lieux: Dictionary) -> void:
 
 ## Le geste `effet` : sa vignette au-dessus de son auteur, puis la phase de son rendu sur lui.
 func _geste(effet: Dictionary, lieux: Dictionary) -> void:
+	if not lieux.has(effet.de):
+		return
 	var sol: Vector3 = lieux[effet.de]
 	vignette_de(effet.libelle, effet.couleur, sol)
 	_phase(effet.rendu, _point(sol), Color(effet.couleur))

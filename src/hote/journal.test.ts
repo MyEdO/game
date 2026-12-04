@@ -21,6 +21,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
 import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import type {
   CampDuJet,
@@ -30,6 +31,7 @@ import type {
   EntreeDuJournal,
   IssueDeLaFocalisation,
   IssueDeLIncantation,
+  SourceDuFait,
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
@@ -476,5 +478,16 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, camps }))).toBe('Sur la route d’Altdorf à Onling, Les Loups rencontre Les Ours.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0] }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
+  });
+});
+
+describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
+  const tombe = (source: SourceDuFait) => redigerLEntree(entreeDeFait({ id: 'h', label: 'H' }, { genre: 'psychologie', cible: 'h', camp: 'groupe', id: 'frenesie', valeur: 1 }, source));
+  const geste = { kind: 'action', id: 'frenesie' } as const;
+
+  it('la source se dit entre parenthèses par le libellé que la donnée lui donne, jamais par le nom de son entité', () => {
+    const psych = refLabel('psychologies', { id: 'frenesie' });
+    expect(tombe({ entite: geste })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: '' }));
+    expect(tombe({ entite: geste, libelle: fixtureText('Source de la fixture') })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: ' (Source de la fixture)' }));
   });
 });

@@ -140,6 +140,27 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     expect([...new Set(gestes().map((x) => JSON.stringify(x)))]).toEqual([JSON.stringify(['h', { kind: 'psychologie', id: 'peur' }])]);
   });
 
+  it('en cadence manuelle, la Peur d’approche d’un héros, jouée dans sa fenêtre, nomme sa Psychologie', () => {
+    seedBattleRng(1);
+    const h = combattant({ id: 'h', pos: { x: 5, y: 5 }, characteristics: { 'force-mentale': 1 } as never, psychState: [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }] });
+    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 } });
+    poser([h, e], 'e');
+    approachFearTrigger(g, banc.setState, e, { x: 9, y: 5 });
+    expect(g().battle!.log, 'aucune ligne avant la fenêtre').toEqual([]);
+    g().jetLancer('cascadeEnBande', 'h');
+    g().jetImposerLeResultat('cascadeEnBande', 99, 'h');
+    g().jetValider('cascade');
+    expect([...new Set(gestes().map((x) => JSON.stringify(x)))]).toEqual([JSON.stringify(['h', { kind: 'psychologie', id: 'peur' }])]);
+  });
+
+  it('l’entrée en Frénésie de l’IA rend un seul geste, la Frénésie', () => {
+    poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
+    banc.setState({ pendingFrenzy: { combatantId: 'e', result: { success: true, roll: 5, target: 50, sl: 4 } } as never });
+    g().jetValider('frenesie');
+    expect(gestes().length, 'le jet et la pose').toBe(2);
+    expect([...new Set(gestes().map((x) => JSON.stringify(x)))]).toEqual([JSON.stringify(['e', action('frenesie')])]);
+  });
+
   it('l’effet déclenché d’un trait joué sans fenêtre nomme son trait, à son porteur', () => {
     seedBattleRng(11);
     const { E } = duel();
@@ -176,6 +197,15 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser([combattant({ id: 'h', weapons: arc, items: fleches })], 'h');
     g().approvisionnerLArme('fleches', 'arc');
     expect(gestes()).toEqual([['h', action('munition')]]);
+  });
+
+  it('l’attaque gratuite qu’un talent n’accorde pas (cible hors de combat) ne rend ni geste ni ligne', () => {
+    const { H, E } = duel();
+    H.talents = [{ talentId: TALENT, times: 1 }] as never;
+    E.dead = true;
+    const avant = g().battle!.log.length;
+    resolveFreeAttacks(g, banc.setState, H, 'onHit', E);
+    expect(g().battle!.log.slice(avant)).toEqual([]);
   });
 
   it('la Charge nomme la charge, au chargeur', () => {

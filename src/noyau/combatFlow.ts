@@ -53,7 +53,17 @@ import {
 } from '../engine/types';
 import { rule } from '../engine/policy';
 import { battleRng } from './battleRng';
-import { entiteDAction, ev, evDAction, evLines, journaliser, type AuteurDuGeste, type CombatEvent, type CombatEventKind } from './combatLog';
+import {
+  entiteDAction,
+  ev,
+  evDAction,
+  evDuGesteDeLEntite,
+  evLines,
+  journaliser,
+  type AuteurDuGeste,
+  type CombatEvent,
+  type CombatEventKind,
+} from './combatLog';
 import { discreetPrayerDifficulty } from '../engine/prayer';
 import { t as tr } from '../i18n';
 import {
@@ -5226,8 +5236,9 @@ export function drainerLesGratuites(get: Get, set: SetFn, actor: Combatant): boo
  *  `freeAttacksThisTurn[fa.key]`) + 1× par chargeur ; coût (Avantage) ; puis frappe INSTANTANÉE à l'arme
  *  que désigne `op.weapon` (contexte d'arme comme `resolveDualSecond`), Action préservée. Le plafond borne aussi la récursion (un onHit qui touche → +1 attaque, recomptée
  *  → s'arrête au niveau). Appelée par `accorderLAttaqueGratuite` quand `runCombatFlow` exécute le `effet`/`grantFreeAttack`
- *  (le Test préalable a déjà réussi en amont, c'est un nœud Flow). */
-function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): SignalDeSuite {
+ *  (le Test préalable a déjà réussi en amont, c'est un nœud Flow). L'attaque accordée, la ligne du geste de `source`, l'entité
+ *  qui l'accorde, s'écrit avant la frappe. */
+function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze, source?: EffectSource): SignalDeSuite {
   const target = inBattleId(get().battle, fa.targetId);
   if (!target || isOutOfAction(actor) || isOutOfAction(target) || !actor.pos || !target.pos) return undefined;
   const main = op.weapon === 'mainHand' ? armeDeMainPrincipale(actor) : null; // LDB 10 l.500
@@ -5243,6 +5254,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if (op.coutEnAvantage != null) campSpend(get, actor, op.coutEnAvantage); // réserve du camp en mode groupe (AA 11 l.30-38) / le combattant (LDB)
   else if (op.avantageOuMouvement) campSpend(get, actor, 1);
   actor.freeAttacksThisTurn = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [ck]: 1 } : {}) };
+  if (source) direLeGeste(get, set, actor, source);
   const prevActed = get().battle?.acted ?? false; // gratuite : Action préservée
   // L'Action entre AVEC le coup : la MÊME suite va à la fenêtre du défenseur SURFACÉ et à l'application
   // instantanée, et la reprise rend l'Action APRÈS son `markActed`.
@@ -5261,8 +5273,16 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
 /** Pont exécuteur de Flow → vraie frappe, appelé par `runCombatFlow` (`combat/triggeredTest`) sur un
  *  `effet`/`grantFreeAttack`. REND la
  *  suspension de la frappe (#1852) — le dispatcher d'ops s'arrête à la première fenêtre ouverte. */
-export function accorderLAttaqueGratuite(get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): SignalDeSuite {
-  return applyTalentFreeAttack(get, set, actor, op, fa);
+export function accorderLAttaqueGratuite(get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze, source?: EffectSource): SignalDeSuite {
+  return applyTalentFreeAttack(get, set, actor, op, fa, source);
+}
+
+/** Écrit au journal de combat, après les lignes en file, le geste de l'entité `entite` que joue `acteur` : sa ligne précède
+ *  ce que le geste fait. */
+function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: EffectSource): void {
+  const enFile = drainPendingLog(get, set);
+  const b = garanti(get().battle, acteur.id, 'combat du geste');
+  set({ battle: { ...b, log: [...b.log, ...enFile, evDuGesteDeLEntite('information', entite, { id: acteur.id, nom: nomDe(acteur) })] } });
 }
 
 /** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour

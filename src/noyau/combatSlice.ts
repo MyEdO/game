@@ -3480,11 +3480,12 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const sansTemoin = fenetreSansTemoin(get(), pf.combatantId);
       set({ pendingFrenzy: null });
       if (!c) return;
+      const geste = entiteDAction('frenesie');
       const log = [
         ...(sansTemoin ? [entreeDuJetDeFrenesie(c, lance)] : []),
-        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: { kind: 'psychologie', id: PSY.frenesie } }) : []),
+        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : []),
       ];
-      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...evLines(log, 'frenesie', c.id, undefined, entiteDAction('frenesie'))] } });
+      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...evLines(log, 'frenesie', c.id, undefined, geste)] } });
       checkBattleOver(get, set);
     },
   } satisfies Partial<CloturesDuJet>;

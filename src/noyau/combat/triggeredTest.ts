@@ -56,8 +56,7 @@ import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, OpposedFreeze
 import { battleRng } from '../battleRng';
 import { openSkillTest, applyLeafOps, drainPendingLog, enfilerAuJournal,
   confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
-import { evDuGesteDeLEntite, journaliser } from '../combatLog';
-import { garanti } from '../../lib/garanti';
+import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep } from '../cascade';
 import type { Jeu } from '../etat';
@@ -383,7 +382,7 @@ export function simpleBatchTestStep(
     id, kind: 'testDeclencheEnBande', icon: 'navigation/des', label: dataLabel(ft.label, skillLabel),
     ...(ft.stake ? { stake: ft.stake } : {}),
     ...(ft.menace ? { menace: ft.menace } : {}),
-    meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...(opsCtx.hull ? { hullId: opsCtx.hull.id } : {}) },
+    meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...(opsCtx.hull ? { hullId: opsCtx.hull.id } : {}), ...(opsCtx.source ? { source: opsCtx.source } : {}) },
   }, participants);
 }
 
@@ -453,14 +452,6 @@ function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined
   return drainPendingLog(get, set).map((e) => e.entree);
 }
 
-/** Écrit au journal de combat, après les lignes en file, le geste de l'entité `entite` que joue `acteur` : sa ligne précède
- *  ce que le geste fait. */
-function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: EffectSource): void {
-  const enFile = drainPendingLog(get, set);
-  const b = garanti(get().battle, acteur.id, 'combat du geste');
-  set({ battle: { ...b, log: [...b.log, ...enFile, evDuGesteDeLEntite('information', entite, { id: acteur.id, nom: nomDe(acteur) })] } });
-}
-
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
 function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Cloture {
   return { verbe: 'reprendreFlowDeCombat', flow, cibleId: (ctx.target ?? porteur).id, ctx: porterOpsCtx(oc), label: ctx.label };
@@ -489,8 +480,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique.ts, #4011).
       if (ctx.freeAttack) for (const op of node.effet.ops) {
         if (op.op !== 'grantFreeAttack') continue;
-        if (oc.source) direLeGeste(ctx.get, ctx.set, unit, oc.source);
-        if (accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack)) break;
+        if (accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack, oc.source)) break;
       }
       // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
@@ -947,7 +937,7 @@ export const TABLES = {
       for (const part of step.participants) {
         const hero = actorIn(get(), part.id);
         if (!hero || !part.result) continue;
-        const oc = { ...(caster ? { caster } : {}), ...(hull ? { hull } : {}) };
+        const oc = { ...(caster ? { caster } : {}), ...(hull ? { hull } : {}), ...(step.meta?.source ? { source: step.meta.source } : {}) };
         journal.push(...applyTriggeredTestBranch(hero, part.result, { onSuccess, onFail }, { get, set, opsCtx: oc }));
         set(touchActors(get()));
         journal.push(...suiteDEtape(get, set, hero, step.meta?.after, nomDeSource(step), oc));
