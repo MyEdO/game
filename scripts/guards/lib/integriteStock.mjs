@@ -97,6 +97,7 @@ export const MAISON_MASQUEES = [
   { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["bois","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["boue","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["cendre","maison","",""]', occurrence: 1 },
+  { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["coque-sous-pont","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["dalle","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["eau","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["fosse","maison","",""]', occurrence: 1 },

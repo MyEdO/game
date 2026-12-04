@@ -565,19 +565,25 @@ export function heightAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number,
 
 /** La couche `z` a-t-elle un plancher en (x,y) : une tuile présente (`estAbsent`) et non effondrée (`tileCollapsed`).
  *  PUR. */
-function plancherPresent(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): boolean {
+export function plancherPresent(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): boolean {
   return !estAbsent(tileAt(scene, x, y, z, cat), cat) && !tileCollapsed(scene, x, y, z);
 }
 
-/** Le plafond (m) de la case `p` : le plus bas des planchers (`plancherPresent`) posés plus haut que son sol sur une
- *  couche au-dessus de la sienne, dans sa colonne ; `Infinity` à ciel ouvert. PUR. */
+/** Le plafond (m) de la case `p` : le plus bas des planchers (`plancherPresent`) posés plus haut que son sol sur toute
+ *  autre couche, dans sa colonne ; `Infinity` à ciel ouvert. L'index de couche ne sert qu'au tri (`heightAt`). PUR. */
 export function plafondDe(scene: SceneDuVolume, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
   const sol = heightAt(scene, p.x, p.y, p.z ?? 0);
   const dessus = scene.layers
-    .filter((l) => l.z > (p.z ?? 0) && plancherPresent(scene, p.x, p.y, l.z, cat))
+    .filter((l) => l.z !== (p.z ?? 0) && plancherPresent(scene, p.x, p.y, l.z, cat))
     .map((l) => heightAt(scene, p.x, p.y, l.z))
     .filter((h) => h > sol);
   return Math.min(Infinity, ...dessus);
+}
+
+/** Un plancher sépare-t-il la case `bas` d'une surface de hauteur `hHaut` (m) : son plafond (`plafondDe`) n'est pas plus
+ *  haut qu'elle. Seul prédicat de la séparation par un sol pour le pas, le coup et les déplacements forcés. PUR. */
+export function solSepare(scene: SceneDuVolume, bas: Pt, hHaut: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return plafondDe(scene, bas, cat) <= hHaut;
 }
 
 /**

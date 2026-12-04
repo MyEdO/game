@@ -7,7 +7,7 @@ import { nommerNoeud } from '../grammaire/meta';
  * couverture de référence du type et les ornements d'identité que le rendu pose en billboard.
  *
  * PROVENANCE — `buildings` est déclaré `SANS_LIVRE_DEFINITIF` (aucun folio n'imprime de catalogue de
- * bâtiments) ET chaque entrée EXIGE son `maison` (`exiges`), comme les 25 sols de `terrains.json` :
+ * bâtiments) ET chaque entrée EXIGE son `maison` (`exiges`), comme chaque sol de `terrains.json` :
  * l'exemption couvre le DOCUMENT, elle ne dispense pas chaque bâtiment de dire ce qu'il arbitre.
  */
 import { z } from 'zod';
