@@ -7,7 +7,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
-import { tickCombatAuto } from './combatAuto';
+import { fenetreSansTemoin, tickCombatAuto } from './combatAuto';
 import type { Jeu, BattleState, ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
@@ -176,6 +176,7 @@ import { backstabWeapon, coupAuJet, coupAApplique, sommeDesModificateursDR, type
 import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
+import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, startAdvantagePools } from './combat/advantagePool';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
@@ -213,7 +214,6 @@ import {
   canTakeAction,
   peutEntrerEnFrenesie,
   stacks,
-  recoveredStacks,
   COND,
   releaseConditionLocks,
   raisonRefusDetermination,
@@ -226,8 +226,6 @@ import {
   isActionLocked,
   sortirDeLaRencontre,
   poserInconscient,
-  poserEtatAAuteur,
-  sourceDeLEtat,
 } from '../engine/conditions';
 import {
   modesDOuverture,
@@ -323,7 +321,7 @@ import { armeDuJetDeRecharge, progresDeDissipation, progresDeFocalisation } from
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, influencesLocally, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
-import { resolveRecoverTest } from './combat/recover';
+import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { declarationDuReglageNomme, type CorpsDesReglages } from './reglagesDuJet';
@@ -357,7 +355,7 @@ import {
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
-import { FLOWS, jetImmunise, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
+import { entreeDuJetDeFrenesie, jetImmunise, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
@@ -1664,12 +1662,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active)) return;
       const inst = active.conditions.find((c) => c.id === etat);
-      const n = inst?.value ?? 0;
-      if (!inst || n <= 0) return; // pas porteur de l'État
+      if (!inst || inst.value <= 0) return; // pas porteur de l'État
       if (isConditionLocked(inst, active)) return; // État verrouillé : le Test ne l'ôterait pas (LDB 18)
-      // Test de récupération (Empêtré « se libérer »/En flammes « se rouler », LDB 16 l.66/l.84) lu de la
-      // DONNÉE (`EtatData.recover`) par la SOURCE UNIQUE `resolveRecoverTest` — Empêtré = opposé de Force
-      // (escapeStrength figée prioritaire, sinon source vivante) ; En flammes = Athlétisme simple.
+      // Le Test de récupération lu de la DONNÉE (`EtatData.recover`) par `resolveRecoverTest`. LDB 16 l.66, l.84
       const rt = resolveRecoverTest(active, etat, battle);
       if (!rt) return; // État non récupérable par Action (pas de `recover` en donnée)
       set({
@@ -1677,7 +1672,7 @@ export function createCombatSlice(get: Get, set: Set) {
           actorId: active.id, state: etat,
           skillLabel: rt.skillLabel, teste: rt.teste, skillValue: rt.skillValue, skillBase: rt.skillBase, difficulty: rt.difficulty,
           opposition: rt.opposition, requireSl: rt.requireSl,
-          entangleOnFail: rt.entangleOnFail, struggleDamage: rt.struggleDamage, stacks: n,
+          entangleOnFail: rt.entangleOnFail, struggleDamage: rt.struggleDamage,
           roll: null, opponentRoll: null, netSL: 0, success: false,
         },
       });
@@ -2269,7 +2264,7 @@ export function createCombatSlice(get: Get, set: Set) {
     // Psychologie À LA RENCONTRE (couture C, LDB 21) : cascade équivalente, applier 'psychologieDeRencontre',
     // ouverte par `openEncounterPsych` à l'entrée de scène.
 
-    // ── Entrée en Frénésie d'un héros (LDB 21 l.31-35) : Test de FM, succès → +1 BF / immunité psy / attaque obligatoire ──
+    // ── Entrée en Frénésie d'un héros (LDB 21 l.31) ──
 
     entrerEnFrenesie: () => {
       const battle = get().battle;
@@ -3253,21 +3248,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const { battle, pendingStateRecovery: sr } = get();
       if (!battle || !sr) return;
       const a = inBattleId(battle, sr.actorId);
+      const sansTemoin = fenetreSansTemoin(get(), sr.actorId);
       set({ pendingStateRecovery: null });
       if (!a) return;
-      // Filets barbelés (Zoo Impérial p.29) : Dégâts ignorant l'armure à CHAQUE tentative, réussie ou ratée.
-      const struggleLines = sr.struggleDamage != null
-        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a, auteurId: sourceDeLEtat(a, sr.state) })
-        : [];
-      const removed = recoveredStacks(sr.netSL, stacks(a, sr.state), sr.success); // 1 + DR, borné
-      const sortie: Applique = [];
-      if (removed > 0) removeCondition(a, sr.state, removed, sortie);
-      // Filets (Zoo Impérial p.29) : un échec de libération AGGRAVE l'Empêtré (≠ Immobilisante générique).
-      if (!sr.success && sr.entangleOnFail) poserEtatAAuteur(a, sr.state, 1, sourceDeLEtat(a, sr.state));
-      // ISSUE dérivée par le goulot (`FLOWS.recuperation.apply`, canal COMBAT) : le pending est FOURNI (fermé
-      // juste avant), les Dégâts de débattement restent la conséquence propre du site.
-      const recoverIssue = FLOWS.recuperation.apply(get, { p: sr });
-      finishPlayerAction(get, set, [...struggleLines, ...recoverIssue, ...sortie], 'etat'); // consomme l'Action
+      const jet = garanti(sr.roll, sr.actorId, 'jet de récupération');
+      const entrave = sr.opponentRoll;
+      const trace = sansTemoin ? [entreeDeLaRecuperation(a, sr, jet, sr.success, entrave ? { jet: entrave, vainqueur: resolveOpposed(jet, entrave).winner } : undefined)] : [];
+      finishPlayerAction(get, set, [...trace, ...appliquerLaRecuperation(get, a, sr.state, sr)], 'etat'); // consomme l'Action
     },
     fuiteDeVapeur: () => {
       const p = get().pendingSteamSave;
@@ -3515,11 +3502,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!battle || !pf) return;
       const lance = garanti(pf.result, pf.combatantId, 'jet de Frénésie');
       const c = inBattleId(battle, pf.combatantId);
+      const sansTemoin = fenetreSansTemoin(get(), pf.combatantId);
       set({ pendingFrenzy: null });
       if (!c) return;
-      // ISSUE dérivée par le goulot (`FLOWS.frenesie.apply`, canal COMBAT) : pending FOURNI (fermé juste avant).
-      const log = FLOWS.frenesie.apply(get, { p: pf });
-      if (lance.success) (c.psychState ??= []).push({ type: PSY.frenesie });
+      const log = [
+        ...(sansTemoin ? [entreeDuJetDeFrenesie(c, lance)] : []),
+        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null }) : []),
+      ];
       set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...evLines(log, 'frenesie', c.id)] } });
       checkBattleOver(get, set);
     },

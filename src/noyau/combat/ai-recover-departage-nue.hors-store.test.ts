@@ -17,7 +17,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Voie IA du Test de RÉCUPÉRATION opposé (`runEnemyAI`, `case 'recover'`) — `LDB 12 l.160`.
+ * Voie IA du Test de RÉCUPÉRATION opposé (`runEnemyAI`, `case 'liberation'`) — `LDB 12 l.160`.
  *
  * « Vous pouvez utiliser votre Action pour retirer l'État *Empêtré* en réussissant un Test opposé
  * **de Force** contre la source de cet empêtrement » (`LDB 16 l.66`).
