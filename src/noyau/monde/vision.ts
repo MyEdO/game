@@ -132,26 +132,23 @@ function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: Pt, to: Pt): boolea
   return false;
 }
 
-/** Sans palier dans le catalogue, aucune lumière ambiante ni portée n'est ajoutée. */
-const SANS_PALIER = { scalar: 0, baseSightTiles: 0 };
-
 /** Niveau de lumière effectif d'une scène : `Scene.ambientLight` explicite, sinon `auto`/absent →
  *  dérivé de l'horloge (`sceneIsDark` : extérieur de nuit = sombre). */
 function levelOf(scene: Scene, gameTime: number, cat: Catalogue) {
   const id = scene.ambientLight && scene.ambientLight !== 'auto' ? scene.ambientLight : sceneIsDark(scene, gameTime) ? 'nuit' : 'jour';
-  return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat) ?? SANS_PALIER;
+  return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat);
 }
 
 /** Scalaire d'éclairement 0..1 de la scène (assombrissement du rendu + plancher du champ de lumière).
  *  `override` = `setLight` runtime (prime sur le niveau authored). */
 export function ambientScalar(scene: Scene, gameTime: number, override: number | null = null, cat: Catalogue = catalogueDuProcessus()): number {
   if (override != null) return Math.max(0, Math.min(1, override));
-  return levelOf(scene, gameTime, cat).scalar;
+  return levelOf(scene, gameTime, cat)?.scalar ?? 0;
 }
 
 /** Rayon de vue de base (cases) du niveau de lumière — réglage MAISON (data, éditable au Codex). */
 export function baseSightTiles(scene: Scene, gameTime: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return levelOf(scene, gameTime, cat).baseSightTiles;
+  return levelOf(scene, gameTime, cat)?.baseSightTiles ?? 0;
 }
 
 /**
