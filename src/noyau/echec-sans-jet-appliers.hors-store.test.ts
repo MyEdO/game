@@ -30,7 +30,6 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -182,16 +181,19 @@ describe('Psychologie non tentable : la source garde son emprise (LDB 21)', () =
 
   beforeEach(() => banc.setState({ party: [heros(INCONSCIENT)], journal: [], battle: null }));
 
+  const tombeSousLaPeur = (step: CascadeStep) => expect(step.participants![0].faits).toEqual([expect.objectContaining({ genre: 'psychologie', cible: banc.getState().party[0].id, id: 'peur', valeur: 1 })]);
+
   it('psychologieDeRencontre : la rangée sans jet porte l’échec de la Peur', () => {
     const step = bande('psychologieDeRencontre');
     appliquer(step);
-    expect(step.participants![0].outcome?.map((l) => texteDe(l.entree))).toContain(t('out.fear', { name: 'Hilda', foe: 'la Goule' }));
+    tombeSousLaPeur(step);
   });
 
-  it('psychologieDeCombat : la rangée sans jet reste sous l’emprise, aucun DR de Calme cumulé', () => {
+  it('psychologieDeCombat : la rangée sans jet tombe sous la Peur, aucun DR de Calme cumulé', () => {
     const step = bande('psychologieDeCombat');
     appliquer(step);
-    expect(step.participants![0].outcome?.map((l) => texteDe(l.entree))).toContain("Hilda reste sous l'emprise de la Peur (0/1 DR).");
+    tombeSousLaPeur(step);
+    expect(banc.getState().party[0].psychState).toEqual([expect.objectContaining({ type: 'peur', sourceId: 'goule', calmeDR: 0 })]);
   });
 });
 

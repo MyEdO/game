@@ -139,7 +139,7 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
     ...(item.meta ?? []).map((f, i) => (f.kref ? suivre(`meta/${i}`, f.kref, `${f.label} : ${f.value}`) : puce(`meta/${i}`, f.label, f.value))),
     ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(s, `trait/${i}`, r))] : []),
     ...(item.maison ? [ligne('maison', t('ecran.compendium.maison', { raison: item.maison }))] : []),
-    ...(item.source ? [ligne('source', t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
+    ...(item.source ? [ligne('source', item.source.page === undefined ? item.source.book : t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
   ]);
   const onglets = item.tabs ?? (item.sections ?? []).map((section) => ({ title: section.title, sections: [section] }));
   const sections = onglets.flatMap((o, io) => o.sections.map((sec, is) => entite(`section/${io}/${is}`, [o.title, sec.title].filter((x, i, l) => x && l.indexOf(x) === i).join(' › '), sec.rows.flatMap((r, ir) => elementsDeLaRangee(s, `${io}/${is}/${ir}`, r)))));
