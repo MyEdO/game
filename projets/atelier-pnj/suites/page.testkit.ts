@@ -6,7 +6,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { Branche } from '../../../hotes/kit/saisies';
-import { CLE_DU_STOCKAGE } from '../mesPnj';
+import { CLE_DU_STOCKAGE, type PnjGarde } from '../mesPnj';
 import { demarrer } from '../page';
 
 export const cat = composerLeJeu({ regles: {} });
@@ -17,13 +17,13 @@ export const GRAINE = 1;
 /** Le stockage du navigateur de la page (`stockageWeb`). */
 const stockage = (): Storage => stockageWeb('localStorage')!;
 
-/** La page démarrée sur un stockage qui porte `document`, ou vide, chaque rencontre tirée à `GRAINE`. */
-export function page(document_?: string): HTMLElement {
+/** La page démarrée sur un stockage qui porte `document`, ou vide, chaque graine tirée par `tirer` (`GRAINE`). */
+export function page(document_?: string, tirer: () => number = () => GRAINE): HTMLElement {
   stockage().clear();
   if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
-  demarrer(racine, () => GRAINE);
+  demarrer(racine, tirer);
   return racine;
 }
 
@@ -82,7 +82,7 @@ export function presser(racine: HTMLElement, a: string, k?: string): void {
   trouver(racine, () => racine.querySelector<HTMLElement>(`button[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
 }
 /** Les PNJ du document gardé au stockage. */
-export const gardes = (): { entite: SceneEntity; notes?: string; rencontre?: string }[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).pnj;
+export const gardes = (): PnjGarde[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).pnj;
 /** L'entité que la page a écrite : celle qu'elle garde. */
 export function ecrite(racine: HTMLElement): SceneEntity {
   presser(racine, 'garder');
@@ -96,6 +96,9 @@ export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
   expect(c, `fiche de ${JSON.stringify(ent)} : ${JSON.stringify(fautesDeLEntite(ent, cat))}`).toBeDefined();
   return ficheDuCombattant(c!, () => undefined)!;
 }
+
+/** `ent` au nom que le noyau lui donne (`nomDEntite`), que la page fixe en le gardant. MyEdO/game#5815 */
+export const auNomDuNoyau = (ent: SceneEntity): SceneEntity => ({ ...ent, label: ficheDuNoyau(ent).nom });
 
 /** Ce que chaque section de la fiche `f` nomme, et la valeur chiffrée de ses entrées qui en ont une. */
 const attendu = (f: FicheDuPorteur): Record<string, { noms: string[]; valeurs?: string[] }> => ({

@@ -10,7 +10,7 @@ import { careerLabelFor, refLabel } from '../../data/schemas/catalogue/libelles'
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { porteeDuCombattant } from '../apparence/combattant';
 import { pettySpellQuotaFor } from '../../engine/creation';
-import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type Combatant } from '../../engine/types';
+import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type CharKey, type Combatant } from '../../engine/types';
 import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane } from '../../engine/magic';
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
@@ -561,6 +561,86 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     );
     expect(c.skills.find((s) => s.id === 'langue')!.advances).toBe(15);
     expect(c.talents[0]).toEqual({ talentId: 'menacant', times: 1 });
+  });
+
+  /** Le livre des Compétences, Talents et Augmentations d'auteur (MyEdO/game#5815) : deux Compétences, un Talent à rangs,
+   *  un Talent de Taille, un Talent au Maxi chiffré, et une créature de test qui imprime ses Blessures. */
+  const SOURCE_5815 = { book: 'livre-de-base', page: 1 } as const;
+  const A_RANGS = 'talent-a-rangs-du-livre-de-test';
+  const AUTRE = 'talent-ajoute-du-livre-de-test';
+  const DE_TAILLE = 'talent-de-taille-du-livre-de-test';
+  const PLAFONNE = 'talent-plafonne-a-un-du-livre-de-test';
+  const CREATURE = 'creature-a-blessures-imprimees-du-livre-de-test';
+  const D_AGILITE = 'competence-d-agilite-du-livre-de-test';
+  const D_INITIATIVE = 'competence-d-initiative-du-livre-de-test';
+  const cat5815 = catalogueDeTest({
+    ...documents,
+    'talents.json': [
+      ...(documents['talents.json'] ?? []),
+      { id: A_RANGS, type: 'talents', label: 'Talent à rangs', source: SOURCE_5815, max: 4, test: null },
+      { id: AUTRE, type: 'talents', label: 'Talent ajouté', source: SOURCE_5815, max: 1, test: null },
+      { id: DE_TAILLE, type: 'talents', label: 'Talent de Taille', source: SOURCE_5815, max: 1, test: null, size: 'petite' },
+      { id: PLAFONNE, type: 'talents', label: 'Talent plafonné', source: SOURCE_5815, max: 1, test: null },
+    ],
+    'skills.json': [
+      ...(documents['skills.json'] ?? []),
+      { id: D_AGILITE, type: 'skills', label: 'Compétence d’Agilité', characteristic: 'agilite', acces: 'base', specs: [], source: SOURCE_5815 },
+      { id: D_INITIATIVE, type: 'skills', label: 'Compétence d’Initiative', characteristic: 'initiative', acces: 'base', specs: [], source: SOURCE_5815 },
+    ],
+    'creatures.json': [
+      ...(documents['creatures.json'] ?? []),
+      {
+        id: CREATURE, type: 'creatures', label: 'Créature de test', title: null, folder: null,
+        char: { M: 4, ...tableTotale(CHAR_KEYS, () => 30), B: 99 }, appearance: { species: 'humain' },
+        traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: SOURCE_5815,
+      },
+    ],
+  });
+  const creature5815 = entreeDe('creatures', CREATURE, cat5815)!;
+  const garde5815: CustomStatblock = { type: 'statblock', label: 'Garde', char: { force: 30, endurance: 30, 'force-mentale': 30 } };
+
+  it('une Compétence d’auteur (`combat.skills`) remplace celle du profil de même id et Spécialisation, les autres s’ajoutent (MyEdO/game#5815)', () => {
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: { agilite: 30, initiative: 30 }, skills: [{ id: D_AGILITE, value: 40 }] };
+    const c = statblockToCombatant(sb, 'e1', at, undefined, { skills: [{ id: D_AGILITE, value: 55 }, { id: D_INITIATIVE, value: 35 }] }, cat5815);
+    expect(c.skills.filter((s) => s.id === D_AGILITE).map((s) => s.advances)).toEqual([25]);
+    expect(c.skills.find((s) => s.id === D_INITIATIVE)!.advances).toBe(5);
+  });
+
+  it('un Talent d’auteur (`combat.talents`) remplace celui du profil de même id et Spécialisation (`memeSpecialisation`), à son rang ; les autres s’ajoutent (MyEdO/game#5815)', () => {
+    const c = statblockToCombatant({ ...garde5815, talents: [{ id: A_RANGS }] }, 'e1', at, undefined, { talents: [{ id: A_RANGS, spec: '', times: 2 }, { id: AUTRE }] }, cat5815);
+    expect(c.talents.filter((t) => t.talentId === A_RANGS).map((t) => t.times)).toEqual([2]);
+    expect(c.talents.some((t) => t.talentId === AUTRE)).toBe(true);
+  });
+
+  it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 05 l.463, LDB 77 l.91-95, MyEdO/game#5815)', () => {
+    const c = statblockToCombatant({ ...garde5815, char: { ...garde5815.char, B: 99 } }, 'e1', at, undefined, { charAdvances: { force: 5, endurance: 10 } }, cat5815);
+    expect([c.characteristics.force, c.characteristics.endurance]).toEqual([35, 40]);
+    expect(c.wounds.max).toBe(101);
+    const blessures = (charAdvances?: Partial<Record<CharKey, number>>) => creatureToCombatant(creature5815, 'p1', undefined, charAdvances && { charAdvances }, cat5815).wounds.max;
+    expect([blessures(), blessures({ agilite: 1 }), blessures({}), blessures({ endurance: 10 })]).toEqual([99, 99, 99, 101]);
+  });
+
+  it('un Talent de Taille d’auteur (`combat.talents`) donne sa Taille comme imprimé au profil (LDB 10 l.943, MyEdO/game#5815)', () => {
+    const imprime = creatureToCombatant({ ...creature5815, talents: [{ id: DE_TAILLE }] }, 'p1', undefined, undefined, cat5815);
+    expect(imprime.size).toBe('petite');
+    expect(creatureToCombatant(creature5815, 'p1', undefined, { talents: [{ id: DE_TAILLE }] }, cat5815).size).toBe('petite');
+    expect(statblockToCombatant(garde5815, 's1', undefined, undefined, { talents: [{ id: DE_TAILLE }] }, cat5815).size).toBe('petite');
+  });
+
+  it('le schéma refuse un rang de Talent d’auteur non entier ou sous 1, et au-delà d’un Maxi chiffré (LDB 10 l.18, MyEdO/game#5815)', () => {
+    const ent = (combat: object) => ({ id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: CREATURE }, combat });
+    const admis = (combat: object) => parserSousCatalogue(sceneEntitySchema, ent(combat), cat5815).success;
+    expect([0, -1, 1.5].map((times) => admis({ talents: [{ id: A_RANGS, times }] }))).toEqual([false, false, false]);
+    expect([admis({ talents: [{ id: PLAFONNE, times: 2 }] }), admis({ talents: [{ id: PLAFONNE }] }), admis({ talents: [{ id: A_RANGS, times: 4 }] })]).toEqual([false, true, true]);
+  });
+
+  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.108, MyEdO/game#5815)', () => {
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: tableTotale(CHAR_KEYS, () => 40) };
+    const tirage = (graineDuTirage?: number) => CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', at, undefined, { randomChars: true, ...(graineDuTirage === undefined ? {} : { graineDuTirage }) }).characteristics[k]);
+    expect(tirage(1)).toEqual(tirage(1));
+    expect(tirage(1)).not.toEqual(tirage(2));
+    expect(tirage()).not.toEqual(tirage(1));
+    expect(tirage()).toEqual(CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', at, undefined, { randomChars: true }).characteristics[k]));
   });
 
   it('skillsFromBook : ref structurée (id + value) → SkillInstance ; id inconnu du catalogue → ignoré', () => {

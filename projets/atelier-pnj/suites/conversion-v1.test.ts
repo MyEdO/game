@@ -42,7 +42,7 @@ const specEnLibelle = (entreeDe('skills', aSpecs, cat) as { specs: { id: string;
  *  majeur posé comme `build()` le pose (Arme et Armure, Traits et Talent du renfort), un Trait et un sort hors du
  *  catalogue, une carrière ; `ch`, le profil affiché, est rempli par `profilV1`. */
 const PNJ_V1 = {
-  nomAuto: false, nom: 'PNJ de test', genre: 'f', noms: 'humain', desc: 'Description de test', sous: '', model: profil, origin: '',
+  nomAuto: false, nom: 'PNJ de test', genre: 'f', noms: 'humain', desc: 'Description de test', sous: 'Sous-titre de test', model: profil, origin: '',
   career: ids('careers')[0], level: 2, next: [], talMode: 'un', hero: renfort.id, beast: '', src: null,
   base: [4, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, null], base0: [4, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, null],
   cadv: [0, 5, 0, 5, 10, 0, 0, 5, 0, 0, 0, 0], ch: [] as (number | null)[], bAuto: true,
@@ -104,7 +104,8 @@ describe('convertisseur v1', () => {
     expect(lu.pnj[0].entite.statblock!.traits).toEqual([{ id: 'armure', value: renfort.armure }, ...(renfort.traits ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0].entite.statblock!.talents).toEqual([{ id: talent }, ...(renfort.talents ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0]).toMatchObject({ entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true } }, rencontre: PNJ_V1.renc });
-    for (const x of [PNJ_V1.notes, PNJ_V1.desc, PNJ_V1.appV, 'Objet de test']) expect(lu.pnj[0].notes).toContain(x);
+    for (const x of [PNJ_V1.notes, 'Objet de test']) expect(lu.pnj[0].notes).toContain(x);
+    expect(lu.pnj[0]).toMatchObject({ sousTitre: PNJ_V1.sous, description: PNJ_V1.desc, apparence: PNJ_V1.appV, apparenceDansLEncadre: true, notesDansLEncadre: true });
   });
 
   it('retire et nomme au rapport, par son libellé v1, chaque id hors du catalogue, et le parcours de carrière perdu', () => {
