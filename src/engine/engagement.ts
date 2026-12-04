@@ -10,6 +10,7 @@ import { Combatant, Weapon } from './types';
 import { REACH_IDS, reachIdOf, reachRankOf } from './items';
 import { casesDansLaPortee } from './grid';
 import { isOutOfAction } from './conditions';
+import { sizeGap } from './size';
 
 /**
  * Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`metresPerTile`).
@@ -59,6 +60,19 @@ export function isEngaged(c: Combatant, roster: readonly Combatant[]): boolean {
 /** `a` est-il Engagé avec `b`, encore en action ? LDB 13 l.169-171 */
 export function isEngagedWith(a: Combatant, b: Combatant): boolean {
   return !!a.engagedWith?.includes(b.id) && !isOutOfAction(b);
+}
+
+/** `a` quitte-t-il ses Engagés `engages` sans se Désengager : Nuée, ou plus grand que chacun. LDB 85 l.253,
+ *  l.373-374 ; CRB 115 l.238 */
+export function departSansDesengagement(a: Combatant, engages: readonly Combatant[]): boolean {
+  return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size) >= 1);
+}
+
+/** `a` peut-il frapper `cible` au Corps à corps : il n'est Engagé avec personne, il l'est avec elle, ou il quitte ses
+ *  Engagés sans se Désengager (`departSansDesengagement`). LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
+export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: readonly Combatant[]): boolean {
+  const engages = engagesDe(a, roster);
+  return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages);
 }
 
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).

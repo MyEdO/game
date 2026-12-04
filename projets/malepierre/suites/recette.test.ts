@@ -59,7 +59,7 @@ interface ApresLaBataille {
 /** Les graines mesurées de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
   { graine: 11, effectifs: [3, 3], chefTombe: true, pxDuSolde: [65, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 34, effectifs: [4, 3], chefTombe: true, pxDuSolde: [65, 32, 32, 32], destinDepense: true, sequelle: true },
+  { graine: 34, effectifs: [4, 3], chefTombe: true, pxDuSolde: [65, 32, 32, 32], destinDepense: false, sequelle: true },
   { graine: 15, effectifs: [4, 4], chefTombe: false, pxDuSolde: [50, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 

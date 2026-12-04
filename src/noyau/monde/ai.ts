@@ -61,7 +61,7 @@ import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
+import { cibleDeMeleeOuverte, isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -616,6 +616,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   };
   // Frénésie (LDB 21 l.33) : la seule Action est un Test de Capacité de Combat / Athlétisme — ni tir ni sort.
   const frenzied = isFrenzied(enemy);
+  // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
+  const frappableAuContact = (h: Combatant) => inMelee(h) && (frenzied || cibleDeMeleeOuverte(enemy, h, input.combatants ?? input.heroes));
   // LdV vers un point (centre de ZdE) — réutilisé par le gate `canCast` et l'énumération de zone.
   const losAt = (pt: Pt): boolean => los.clear(pos, pt);
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
@@ -1112,7 +1114,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).
   const attackableNow = (t: Combatant): boolean =>
-    (hasMeleeWeapon && !!meleeWeapon && inMelee(t))
+    (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t))
     || (canShoot && shootPool.includes(t))
     || (canCast && shootableHeroes.includes(t) && offensiveSingles.some((sp) => sp.range == null || fpDist(t) <= sp.range));
 
@@ -1127,7 +1129,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const targetUtility = (t: Combatant): number =>
     meleeWeapon ? attackUtility(t, { kind: 'melee', weapon: meleeWeapon }) : (Weff.threat * threatOf(t) - (isNeutralized(t) ? Weff.overkill : 0));
   for (const t of vivier) {
-    if (hasMeleeWeapon && meleeWeapon && inMelee(t)) {
+    if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
       candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(t, { kind: 'melee', weapon: meleeWeapon }), targetId: t.id, coord: t.pos ?? null });
     } else if (!committingPrep && !attackableNow(t)) {
@@ -1170,7 +1172,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const { principale, secondaire } = paire;
     const ciblesSecondaire = secondaire.type === 'distance'
       ? shootPool.filter((t) => aPorteeDe(secondaire, t))
-      : heroes.filter(inMelee);
+      : heroes.filter(frappableAuContact);
     const ctx = { combattants, mpt, resolveTrapping };
     const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(t) } : undefined);
     const seconde = ciblesSecondaire.length

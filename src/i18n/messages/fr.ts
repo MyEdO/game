@@ -2012,6 +2012,7 @@ export const fr = {
   'cs.cursorInvalidTile': 'Case non valide pour cette action.',
   'cs.refusCourseNonArmee': 'Trop loin pour marcher — armez la Course pour aller jusque-là.',
   'cs.refusApprocheNonArmee': '{name} est hors de portée — armez la Charge pour l’atteindre.',
+  'cs.refusEngageAilleurs': '{name} est Engagé ailleurs : se désengager avant de frapper {foe}.',
   'cs.refusCibleGratuite': '{attaque} : {name} n’est pas une cible valide.',
   'cs.refusFrappeEnAttente': 'Une frappe est déjà en attente.',
   'cs.refusSansSortDissipable': 'Aucun Sort à dissiper sur cette cible.',
