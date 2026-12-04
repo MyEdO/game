@@ -63,7 +63,7 @@ export function isEngagedWith(a: Combatant, b: Combatant): boolean {
 }
 
 /** `a` quitte-t-il ses Engagés `engages` sans se Désengager : Nuée, ou plus grand que chacun. LDB 85 l.253,
- *  l.373-374 ; CRB 115 l.238 */
+ *  l.373-374 */
 export function departSansDesengagement(a: Combatant, engages: readonly Combatant[]): boolean {
   return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size) >= 1);
 }
