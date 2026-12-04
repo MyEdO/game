@@ -351,9 +351,10 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   if (!hero) { releaseCorruptionSlot(get, set); return; }
   const lines: EntreeDuJournal[] = [];
   if (renounce) {
-    perdreUnPointDeResilience(hero);
-    lines.push(ligneDeTexte(t('cor.renounced', { name: nomDe(hero) })));
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [...lines], subjectId: hero.id });
+    const fait = perdreUnPointDeResilience(hero);
+    const renie = ligneDeTexte(t('cor.renounced', { name: nomDe(hero) }));
+    lines.push(entreeDeFait(hero, fait), renie);
+    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [renie], subjectId: hero.id }, { faits: [fait] });
   } else {
     lines.push(...applyMutation(get, set, hero, { roll: pr.testRoll, target: pr.testTarget }, pr.align));
   }
