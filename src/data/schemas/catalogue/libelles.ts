@@ -163,7 +163,8 @@ export function specLabel(category: string, refId: string, specId: string, cat: 
   return entry ? specEntryLabel(entry) : dataLabel(specId);
 }
 
-function libelleNu(category: string, id: string, cat: Catalogue): string | undefined {
+/** Le libellé d'une entrée Codex qui existe sous `cat`. */
+export function libelleDeLEntreeCodex(category: string, id: string, cat: Catalogue): string | undefined {
   switch (category) {
     case 'qualitySubtypes': return entreeDe('qualitySubtypes', id, cat)?.label;
     case 'breathTypes': return entreeDe('breathTypes', id, cat)?.label;
@@ -179,7 +180,7 @@ function libelleNu(category: string, id: string, cat: Catalogue): string | undef
 /** Libellé d'une référence, avec sa spécialisation ou son choix. */
 export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): PlayerText {
   if (ref.choix != null) return choixLabel(category, ref.id, ref.choix, cat);
-  const base = dataLabel(libelleNu(category, ref.id, cat), repli ?? ref.id);
+  const base = dataLabel(libelleDeLEntreeCodex(category, ref.id, cat), repli ?? ref.id);
   return ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : base;
 }
 

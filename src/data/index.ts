@@ -50,7 +50,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
 import { tableTotale } from '../lib/tableTotale';
 import { effectiveEntry } from '../engine/variants';
-import { CATEGORY_BY_SOURCE_KIND, type CouleurDePersonnage, type EffectSource } from '../engine/types';
+import type { CouleurDePersonnage, EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
 import speciesJson from './species.json';
 import classesJson from './classes.json';
@@ -77,7 +77,10 @@ import {
   entreeDe,
 } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
+import {
+  derivedStake as enjeuDeriveSousCatalogue, porteurDEnjeu, stakeRef as enjeuSousCatalogue,
+  type CatalogStake, type DerivedStake,
+} from './schemas/catalogue/enjeuDeCascade';
 import {
   advancementLabel as advancementLabelSousCatalogue,
   careerLabelFor as careerLabelForSousCatalogue,
@@ -361,7 +364,7 @@ export const findActionById = (id: string): ActionDef | undefined => ACTIONS.fin
  *  forme ouverte au MOTEUR — un littéral de texte au call-site n'y compile pas (arbitrage Z5 appliqué à la zone
  *  d'enjeu), les producteurs passent par la porte fail-closed `stakeRef`, sous ses signatures typées par famille
  *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`). */
-export type { CatalogStake } from './schemas/catalogue/enjeuDeCascade';
+export type { CatalogStake, DerivedStake } from './schemas/catalogue/enjeuDeCascade';
 
 /** ENJEU AUTHORÉ par un DOCUMENT DE CONTENU (Flow d'une scène/campagne), la sortie d'`authoredStakeSchema` —
  *  arbitrage user 2026-08-12 (#1262) : « l'enjeu d'un Flow authoré s'AUTHORE DANS LA SCÈNE — champ stake dans
@@ -372,17 +375,6 @@ export type { CatalogStake } from './schemas/catalogue/enjeuDeCascade';
  *  `cascade-step-stake-guard.test.ts`, volet « l'enjeu AUTHORÉ reste au contenu »). Aucun foyer de règle : le
  *  document ne renvoie à aucune fiche Codex. */
 export type AuthoredStake = z.output<typeof authoredStakeSchema>;
-
-/** ENJEU DÉRIVÉ DU PORTEUR, forme du MOTEUR — arbitrage user 2026-08-12 (#1262), verbatim au ticket : « Le socle
- *  dérive l'enjeu de l'entité porteuse ("ce qui se joue : [sort/objet X]" + renvoi Codex — même motif que
- *  l'arbitrage Activités de mer : l'enjeu EST l'entité choisie). Zéro saisie […]. Un auteur PEUT toujours
- *  surcharger par un texte authoré. »
- *
- *  IDS SEULEMENT (`EffectSource` = `{kind, id}`) : le libellé est résolu À L'AFFICHAGE par `resolveStake`. La
- *  forme est CALCULÉE au montage de l'étape par le socle (`derivedStake`), jamais authorée en JSON. */
-export interface DerivedStake {
-  from: EffectSource;
-}
 
 /** ENJEU d'une entrée de jet (étape de cascade, pending, `FlowTest`) : réf de dataset, texte authoré
  *  par le document, OU dérivé de l'entité porteuse. Les trois passent par la MÊME porte de résolution
@@ -552,22 +544,12 @@ export function flowStakeRef(
   return stakeRef('flux', id, opts);
 }
 
-/** ENTITÉ PORTEUSE d'un enjeu dérivé, résolue en `{catégorie Codex, fiche}` — `undefined` si la
- *  nature de source n'a pas de foyer interrogeable ou si l'id n'y existe pas. FAIL-CLOSED : sans
- *  entité résolue il n'y a NI texte NI renvoi, donc pas d'enjeu dérivé (jamais une phrase qui nomme
- *  un id brut ou un foyer mort). */
-function derivedEntry(from: EffectSource): { category: string; entry: { label: string } } | undefined {
-  const category = CATEGORY_BY_SOURCE_KIND[from.kind];
-  const entry = category ? findById(category, from.id) : undefined;
-  return entry ? { category, entry } : undefined;
-}
-
 /** PORTE de l'enjeu DÉRIVÉ du porteur (#1262 V2 L6d) — la troisième provenance, à côté du dataset
  *  (`combatStakeRef`…) et du document (`AuthoredStake`). Rend `undefined` quand la source manque ou
  *  ne nomme aucune fiche : le producteur n'a alors rien à dire, et il vaut mieux se taire qu'inventer.
  *  PURE : aucun texte ici — seuls les IDS entrent dans la référence. */
 export function derivedStake(from: EffectSource | undefined): DerivedStake | undefined {
-  return from && derivedEntry(from) ? { from: { kind: from.kind, id: from.id } } : undefined;
+  return enjeuDeriveSousCatalogue(from, catalogueDuProcessus());
 }
 
 /** L'enjeu PARLE-t-il ? PRÉDICAT partagé par le RÉSOLVEUR (qui jette sinon) et par le VALIDATEUR de
@@ -577,7 +559,7 @@ export function derivedStake(from: EffectSource | undefined): DerivedStake | und
  *  Une réf de dataset parle par construction (ses portes sont fail-closed à la construction) ; un
  *  enjeu DÉRIVÉ parle si son entité porteuse a toujours sa fiche. PUR. */
 export function stakeSpeaks(stake: StakeRef | undefined): boolean {
-  if (stake && 'from' in stake) return !!derivedEntry(stake.from);
+  if (stake && 'from' in stake) return !!porteurDEnjeu(stake.from, catalogueDuProcessus());
   return enjeuParle(stake);
 }
 
@@ -594,9 +576,9 @@ export function stakeSpeaks(stake: StakeRef | undefined): boolean {
  *  surface ne connaît toujours que `resolveStake`. */
 export function resolveStake(ref: StakeRef): ResolvedStake {
   if ('from' in ref) {
-    const found = derivedEntry(ref.from);
+    const found = porteurDEnjeu(ref.from, catalogueDuProcessus());
     if (!found) throw new Error(`resolveStake(dérivé '${ref.from.kind}/${ref.from.id}') : entité porteuse introuvable — une surface qui LANCE dit ce qu'elle met en jeu`);
-    return { text: `Ce qui se joue : ${found.entry.label}.`, rule: { category: found.category, id: ref.from.id } };
+    return { text: `Ce qui se joue : ${found.label}.`, rule: { category: found.category, id: ref.from.id } };
   }
   if ('authored' in ref) {
     if (!stakeSpeaks(ref)) throw new Error('resolveStake(authoré) : enjeu vide — un Flow qui LANCE dit ce qu\'il met en jeu');

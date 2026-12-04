@@ -1,9 +1,12 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { addCondition, addTimedCondition, addClockCondition, stacks, hasCondition, combatTestPenalty, COND, poserEtatAAuteur } from '../../engine/conditions';
+import {
+  addCondition, addTimedCondition, addClockCondition, stacks, hasCondition, combatTestPenalty, COND, poserEtatAAuteur,
+} from '../../engine/conditions';
 import { rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { inexplique } from '../cascade.testkit';
 import { initialNet } from '../etat';
@@ -11,13 +14,18 @@ import { intentAllowedFor } from '../netOwnership';
 import { modalOwnerOf } from '../modalArbiter';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { TIME_COST } from '../../engine/timeCost';
-import { DIFFICULTY_MODIFIERS } from '../../engine/types';
+import { DIFFICULTY_MODIFIERS, type Combatant } from '../../engine/types';
 
 import { testScene } from '../../scenes/test-fixture';
 import { setCadence } from '../../engine/cadence';
 
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
+
+function sonner(c: Combatant, valeur = 1): void {
+  addCondition(c, COND.sonne, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+}
 
 /**
  * Mâchoires d'acier (LDB 10) en effet DÉCLENCHÉ `onGainCondition` data-driven, résolu cadence-aware
@@ -29,7 +37,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique triggeredTest)', () => {
   function setup() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, cat);
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -59,7 +67,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     const { H } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    addCondition(H, COND.sonne, 2); // déclenche onGainCondition → routé en cascade (héros manuel)
+    sonner(H, 2); // déclenche onGainCondition → routé en cascade (héros manuel)
 
     const c = banc.getState().pendingCascade!;
     expect(c).toBeTruthy();
@@ -82,17 +90,17 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     // Effet ACTIF char-QUALIFIÉ : il vit dans la valeur TESTÉE de combat et PAS dans la valeur NUE. Sans
     // lui, `base` vaudrait `rawCombatTestBase` par coïncidence et l'assert ne discriminerait rien.
     H.activeEffects = [...(H.activeEffects ?? []), { id: 'fx-e', label: 'Mystracine', testModChar: 'endurance', testMod: -10 } as never];
-    addCondition(H, COND.sonne, 2); // H porte Sonné AU MOMENT du Test → sa pénalité ne compte qu'UNE fois
+    sonner(H, 2); // H porte Sonné AU MOMENT du Test → sa pénalité ne compte qu'UNE fois
     choisir('oui');
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
-    const nue = skillBaseValue(H, { skill: { id: 'resistance' } });
-    expect(nue, 'sonde inerte : sans écart nue/valeur testée, l’assert passerait par coïncidence').not.toBe(rawCombatTestBase(H, { skill: { id: 'resistance' } }));
+    const nue = skillBaseValue(H, { skill: { id: 'resistance' } }, cat);
+    expect(nue, 'sonde inerte : sans écart nue/valeur testée, l’assert passerait par coïncidence').not.toBe(rawCombatTestBase(H, { skill: { id: 'resistance' } }, undefined, cat));
     // `base` = Niveau de Compétence NU (`LDB 09 l.17`) ; `target` = valeur TESTÉE de combat + Intermédiaire(0)
     // + `combatTestPenalty` (UNE fois) ; tout l'écart entre les deux est NOMMÉ en `mods` (zéro chip anonyme).
     expect(step.base).toBe(nue);
-    expect(step.target).toBe(rawCombatTestBase(H, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.intermediaire + combatTestPenalty(H));
+    expect(step.target).toBe(rawCombatTestBase(H, { skill: { id: 'resistance' } }, undefined, cat) + DIFFICULTY_MODIFIERS.intermediaire + combatTestPenalty(H, {}, cat));
     expect(inexplique(step)).toBe(0);
-    expect(combatTestPenalty(H)).toBe(-20); // 2 pions de Sonné : −10 par pion (LDB 16 l.11) — comptés une fois
+    expect(combatTestPenalty(H, {}, cat)).toBe(-20); // 2 pions de Sonné : −10 par pion (LDB 16 l.11) — comptés une fois
   });
 
   it('héros MANUEL : jetLancer@cascade + jetValider@cascade retire 1 + DR États Sonné (Résistance réussie)', () => {
@@ -101,7 +109,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     H.characteristics.endurance = 90; // Endurance élevée → Test de Résistance réussi
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    addCondition(H, COND.sonne, 2);
+    sonner(H, 2);
     choisir('oui');
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     expect(step).toBeTruthy();
@@ -109,24 +117,24 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     banc.getState().jetLancer('cascade', step.id);
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
-    expect(stacks(h, COND.sonne)).toBeLessThan(2); // au moins 1 Sonné retiré (1 + DR)
+    expect(stacks(h, COND.sonne, cat)).toBeLessThan(2); // au moins 1 Sonné retiré (1 + DR)
   });
 
   it('le porteur peut renoncer et conserver les deux États', () => {
     const { H } = setup();
     H.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
-    addCondition(H, COND.sonne, 2);
+    sonner(H, 2);
 
     choisir('non');
 
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
-    expect(stacks(H, COND.sonne)).toBe(2);
+    expect(stacks(H, COND.sonne, cat)).toBe(2);
   });
 
   it('un réserviste reste porteur de sa réaction au siège invité pendant la bataille', () => {
     setup();
     const get = banc.getState;
-    const reserve = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'R', seed: 2 });
+    const reserve = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'R', seed: 2 }, cat);
     reserve.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
     reserve.characteristics.endurance = 90;
     banc.setState({
@@ -136,7 +144,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     expect(get().battle?.combatants.some((c) => c.id === reserve.id)).toBe(false);
 
     const porteur = () => get().party.find((c) => c.id === reserve.id)!;
-    addCondition(porteur(), COND.sonne, 1);
+    sonner(porteur(), 1);
 
     const choix = get().pendingCascade!.participants[0];
     const args = ['cascade', 'choix', 'oui', choix.id];
@@ -151,7 +159,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     get().jetLancer('cascade', jet.id);
     expect(get().pendingCascade!.participants[1].result?.success).toBe(true);
     get().jetValider('cascade');
-    expect(stacks(porteur(), COND.sonne)).toBe(0);
+    expect(stacks(porteur(), COND.sonne, cat)).toBe(0);
   });
 
   it.each([addTimedCondition, addClockCondition])('la cadence automatique peut retirer un Sonné temporisé dès son gain (%#)', (ajouter) => {
@@ -161,9 +169,9 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     H.characteristics.endurance = 90;
     H.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
 
-    ajouter(H, COND.sonne, 1, 5);
+    ajouter(H, COND.sonne, 1, 5, cat);
 
-    expect(stacks(H, COND.sonne)).toBe(0);
+    expect(stacks(H, COND.sonne, cat)).toBe(0);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -173,11 +181,11 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     E.characteristics.endurance = 90; // Résistance réussie → retrait inline
     E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    addCondition(E, COND.sonne, 2); // ennemi → branche inline (jamais de cascade)
+    sonner(E, 2); // ennemi → branche inline (jamais de cascade)
 
     expect(banc.getState().pendingCascade).toBeNull(); // AUCUNE étape de cascade pour un ennemi
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;
-    expect(stacks(e, COND.sonne)).toBeLessThan(2); // Sonné retiré inline (Résistance réussie)
+    expect(stacks(e, COND.sonne, cat)).toBeLessThan(2); // Sonné retiré inline (Résistance réussie)
     // La ligne de journal de l'effet inline part dans la file différée (drainée au rendu).
     expect(banc.getState().pendingLogQueue.length).toBeGreaterThan(0);
   });
@@ -187,10 +195,10 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     const { H } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    poserEtatAAuteur(H, COND.empoisonne, 1, null); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
+    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, cat); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
 
     expect(banc.getState().pendingCascade).toBeNull(); // pas de Mâchoires (condition ≠ sonne)
-    expect(hasCondition(H, COND.empoisonne)).toBe(true);   // l'Empoisonné est bien posé
+    expect(hasCondition(H, COND.empoisonne, cat)).toBe(true);   // l'Empoisonné est bien posé
   });
 
   it('héros en cadence AUTO gagne Sonné → résolu INLINE (auto-piloté comme un monstre, pas de cascade)', () => {
@@ -200,22 +208,22 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     H.characteristics.endurance = 90;
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    addCondition(H, COND.sonne, 2);
+    sonner(H, 2);
 
     expect(banc.getState().pendingCascade).toBeNull(); // auto → pas d'étape influençable
     const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
-    expect(stacks(h, COND.sonne)).toBeLessThan(2); // retrait inline
+    expect(stacks(h, COND.sonne, cat)).toBeLessThan(2); // retrait inline
   });
 });
 
 
 it('« Tout résoudre » du siège invité s’arrête devant le Test d’entretien du siège hôte', () => {
   const get = banc.getState;
-  const invite = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'I', seed: 1 });
-  const hote = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 });
+  const invite = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'I', seed: 1 }, cat);
+  const hote = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 }, cat);
   for (const c of [invite, hote]) {
     c.characteristics.endurance = 90;
-    addCondition(c, COND.sonne);
+    sonner(c);
   }
   banc.setState({
     party: [invite, hote],
@@ -231,8 +239,8 @@ it('« Tout résoudre » du siège invité s’arrête devant le Test d’entret
   const restant = cascade.participants[cascade.cursor];
   expect(restant).toMatchObject({ kind: 'testDeclenche', actorId: hote.id, result: null });
   expect(restant.committed).toBeFalsy();
-  expect(get().party.map((c) => stacks(c, COND.sonne))).toEqual([0, 1]);
+  expect(get().party.map((c) => stacks(c, COND.sonne, cat))).toEqual([0, 1]);
   expect(modalOwnerOf(get())).toBe(hote.id);
   expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'])).toBe('appliquee');
-  expect(get().party.map((c) => stacks(c, COND.sonne))).toEqual([0, 0]);
+  expect(get().party.map((c) => stacks(c, COND.sonne, cat))).toEqual([0, 0]);
 });
