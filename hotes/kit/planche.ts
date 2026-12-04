@@ -32,6 +32,7 @@ import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue } from './pages';
 import { caseACocher, champ, listeAChoisir, segments } from './saisies';
+import { dialogue } from './dialogues';
 import { ecran } from './ecran';
 import { fiche } from './fiche';
 import { etiquette, ligne, nom, rubrique, sousTitre, titre } from './textes';
@@ -142,7 +143,8 @@ const saisies = (fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fo
     { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
     piece('{ libre }', large(300, listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, 'Bâton de pèlerin', 'data-a="objet"', { libelle: 'Objet', coche: D.fait, libre: true }))),
     piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
-    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))));
+    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))),
+  suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
 
 const portraits = () => feuille('Portraits et figures', 'bois',
   suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(B.bjorn, 'heros', { taille: t })))),

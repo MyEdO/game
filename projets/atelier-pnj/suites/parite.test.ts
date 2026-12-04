@@ -63,6 +63,7 @@ describe('Identité', () => {
     presser(racine, 'garder');
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
+    presser(racine, 'voirMesPnj');
     expect(racine.querySelector('.mes-pnj .garde')!.textContent).toContain(nom);
     const issue = jouerLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1);
     expect(issue.combattants.map((c) => c.label)).toEqual([nom, nom]);

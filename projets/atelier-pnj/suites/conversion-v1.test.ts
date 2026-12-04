@@ -12,7 +12,7 @@ import { caracteristiqueDeLaCompetence, libelleDe, profilsDuBestiaire } from '..
 import { RENFORTS } from '../aides';
 import { convertirLExportV1 } from '../conversion-v1';
 import { REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { cat, ficheDuNoyau, gardes, page } from './page.testkit';
+import { cat, ficheDuNoyau, gardes, page, presser } from './page.testkit';
 
 /** Un passif de profil du catalogue : un modificateur de Caractéristique, plancher compris, ou de Mouvement. */
 type Passif = { op: string; characteristic?: CharKey; mod: number; min?: number };
@@ -107,7 +107,7 @@ describe('convertisseur v1', () => {
       entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true, bourse: { money: { gold: 1, silver: 2, brass: 3 } } }, objetsLibres: [{ text: 'Objet de test' }] },
       rencontre: PNJ_V1.renc, notes: PNJ_V1.notes,
     });
-    expect(lu.pnj[0].bourseHorsDeLEncadre).toBeUndefined();
+    expect(lu.pnj[0].bourseDansLEncadre).toBe(true);
     expect(lu.pnj[0]).toMatchObject({ sousTitre: PNJ_V1.sous, description: PNJ_V1.desc, apparence: PNJ_V1.appV, apparenceDansLEncadre: true, notesDansLEncadre: true });
   });
 
@@ -155,7 +155,7 @@ describe('convertisseur v1', () => {
     const lu = converti([{ ...NU, origin: espece, it: [{ i: possession, nb: 3 }, { t: 'Objet de test', nb: 2 }] }, { ...NU, nom: 'Autre', origin: 'espece-hors-du-catalogue' }]);
     expect(lu.pnj.map((x) => x.entite.appearance?.species)).toEqual([espece, undefined]);
     expect(lu.pnj[0].entite).toMatchObject({ inventaire: { [possession]: { porte: true, nombre: 3 } }, objetsLibres: [{ text: 'Objet de test', count: { fixed: 2 } }] });
-    expect(lu.pnj[0].bourseHorsDeLEncadre).toBe(true);
+    expect(lu.pnj[0].bourseDansLEncadre).toBeUndefined();
     expect(lu.rapport).toEqual(['Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue']);
   });
 
@@ -165,6 +165,7 @@ describe('convertisseur v1', () => {
 
   it('l’import refuse un export v1 ; « Convertir un export v1 » l’accepte, affiche son rapport, et deux conversions gardent deux PNJ', async () => {
     const racine = page();
+    presser(racine, 'voirMesPnj');
     const envoyer = async (a: string, texte: string) => {
       const avant = racine.querySelector('.message[role="status"]')!.textContent;
       const input = racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;

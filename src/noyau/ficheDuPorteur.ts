@@ -52,6 +52,7 @@ import type { NatureDeMention, SourceRef } from '../data/schemas/grammaire/valeu
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
+import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`). */
@@ -69,7 +70,7 @@ export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: n
  *  (`effectiveEntry`), `null` sans description. */
 export interface TalentDeLaFiche extends Renvoyable { fois: number; desc: string | null }
 
-/** Une arme tenue ou portée (`Combatant.weapons`) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
+/** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
  *  même valeur que ses Compétences, `testValue`), son profil pour son porteur (`profilDArme`) et ses Atouts et Défauts
  *  (`resolveQualities`) ; l'arme désignée par son identité de catalogue (`trappingId`, sinon `builtinId`). */
 export interface ArmeDeLaFiche extends Renvoyable { valeur: number; profil: ProfilDArme; qualites: Renvoyable[] }
@@ -242,6 +243,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     if (cle !== null) empilables.set(cle, possession);
   }
   const force = forceDuPorteur(c, cat);
+  const armes = armesDuCombattant(c, cat);
   const source = sourceDuProfil(c, cat);
   const creature = c.porteurDeFiche?.ref === undefined ? undefined : entreeDe('creatures', c.porteurDeFiche.ref, cat);
   const espece = entreeDe('species', c.species, cat);
@@ -254,7 +256,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
     caracteristiques: CHAR_KEYS.map((cle) => ({ cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat) })),
-    armes: c.weapons.map((w) => ({
+    armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
       qualites: resolveQualities(w, cat).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance, cat), cat)),
     })),

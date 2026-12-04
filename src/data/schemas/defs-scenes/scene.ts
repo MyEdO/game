@@ -39,7 +39,14 @@ import {
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
 import { conditionSchema, executeesDe, porteeDeCotisationSchema, prixSchema, testDeSceneSchema, variante } from '../grammaire/mecanique';
-import { dotationDeTexteSchema, navalTraitRefSchema, objetDAuteurSchema, optionalSwapSchema, talentRefSchema, traitInstanceSchema } from '../grammaire/reference';
+import {
+  dotationDeTexteSchema,
+  navalTraitRefSchema,
+  objetDAuteurSchema,
+  optionalSwapSchema,
+  talentRefSchema,
+  traitInstanceSchema,
+} from '../grammaire/reference';
 import {
   competenceChiffreeSchema,
   couvreSchema,

@@ -8,10 +8,10 @@ import { ligne, nom, sousTitre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
-import { pieces } from './fiche';
+import { pieces, prose, type PieceDArmure, type Terme } from './fiche';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */
-export type CleDuCodex = 'creatures' | 'careers' | 'races' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings';
+export type CleDuCodex = 'creatures' | 'careers' | 'races' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings' | 'qualities';
 
 /** Les entrées du Compendium de chaque catégorie, par id, lues une fois. */
 const INDEX = new Map<string, Map<string, CodexItem>>();
@@ -60,10 +60,6 @@ export const arbreDesProfils = (): Branche => {
   });
   return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
-
-/** Le texte Markdown `md` du catalogue en paragraphes, son gras et son italique rendus, échappé. */
-const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())
-  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\n/g, '<br>')}</p>`).join('');
 
 /** La fiche `x` du Compendium : son nom, ses faits (le prix d'une possession en pièces), son profil, puis `corps` et
  *  son texte, et sa source. */
@@ -126,4 +122,22 @@ export function ficheDeLAide(a: Aide): string {
       : [['Compétence', competence(a.competence)], ['Talent', libelleDe('talents', a.talent)]];
   const ref = REFERENCE_DES_AIDES;
   return `<div class="fiche-du-codex">${nom({ texte: esc(a.label), taille: 'petit' })}${faits.filter(([, v]) => v).map(([l, v]) => ligne({ libelle: esc(l), valeur: esc(v) })).join('')}${sousTitre({ texte: esc(`${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`) })}</div>`;
+}
+
+/** Le terme du Compendium que désigne le renvoi `r` : sa nature (son sous-titre), son texte, sa source. MyEdO/game#5817 */
+export function termeDuCodex(r: { categorie: string; id: string }): Terme | undefined {
+  const x = entreeDuCodex(r.categorie, r.id);
+  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${livre(x.source.book)} p.${x.source.page}` } : {}) };
+}
+
+/** Les pièces d'armure parmi les possessions `possessions` équipées de la fiche : chacune ses PA, son Emplacement et ses
+ *  Atouts et défauts, tels que le Compendium les imprime. MyEdO/game#5817 */
+export function piecesDArmure(possessions: readonly { libelle: string; renvoi: { categorie: string; id: string } | null; equipee: boolean }[]): PieceDArmure[] {
+  return possessions.flatMap((p) => {
+    const r = p.renvoi;
+    if (!p.equipee || r?.categorie !== 'trappings' || parSousTitre('trappings')(r.id)[0] !== 'Armures') return [];
+    const faits = faitsDuCodex('trappings', r.id);
+    const qualites = entreeDuCodex('trappings', r.id)?.sections?.find((s) => s.title === 'Qualités')?.rows.flatMap((q) => (q.t === 'ref' ? [{ libelle: q.show, renvoi: { categorie: 'qualities', id: q.id } }] : [])) ?? [];
+    return [{ libelle: p.libelle, renvoi: r, pa: faits.PA ?? '0', emplacement: faits.Emplacement ?? '', qualites }];
+  });
 }

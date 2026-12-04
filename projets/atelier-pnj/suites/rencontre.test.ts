@@ -18,7 +18,7 @@ import {
 } from '../atelier';
 import { isOutOfAction } from '../../../src/noyau';
 import { ecrireLeDocument } from '../mesPnj';
-import { cat, GRAINE, page } from './page.testkit';
+import { cat, GRAINE, page, presser } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -70,8 +70,12 @@ describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée 
 describe('la rencontre composée et lancée depuis la page', () => {
   beforeEach(() => localStorage.clear());
 
-  /** La page dont Mes PNJ gardent `pnj`, dans cet ordre. */
-  const pageAvec = (pnj: readonly SceneEntity[]) => page(ecrireLeDocument(pnj.map((entite) => ({ entite }))));
+  /** La page dont Mes PNJ gardent `pnj`, dans cet ordre, son dialogue ouvert. */
+  const pageAvec = (pnj: readonly SceneEntity[]) => {
+    const racine = page(ecrireLeDocument(pnj.map((entite) => ({ entite }))));
+    presser(racine, 'voirMesPnj');
+    return racine;
+  };
   /** Presse le bouton qui range le PNJ gardé de rang `i` dans le camp `camp`. */
   const auCamp = (racine: HTMLElement, camp: keyof CampsDeLaRencontre, i: number) =>
     racine.querySelector<HTMLElement>(`button[data-a="auCamp"][data-camp="${camp}"][data-i="${i}"]`)!.click();

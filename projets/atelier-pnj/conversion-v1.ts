@@ -309,7 +309,7 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
   const habillage = {
     ...(sousTitre ? { sousTitre } : {}), ...(description ? { description } : {}), ...(texteDApparence ? { apparence: texteDApparence } : {}),
     ...(v1.app && texteDApparence ? { apparenceDansLEncadre: true as const } : {}), ...(v1.notesOn && v1.notes?.trim() ? { notesDansLEncadre: true as const } : {}),
-    ...(v1.purse ? {} : { bourseHorsDeLEncadre: true as const }),
+    ...(v1.purse ? { bourseDansLEncadre: true as const } : {}),
   };
   return { pnj: { entite, ...(notes ? { notes } : {}), ...(v1.renc ? { rencontre: v1.renc } : {}), ...habillage }, pertes };
 }

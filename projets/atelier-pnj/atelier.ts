@@ -11,6 +11,7 @@ import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   availableChars,
+  bonusDe,
   candidatsDuSlot,
   careerLabelFor,
   charModLines,
@@ -35,6 +36,7 @@ import {
   levelsForCareer,
   libelleDuStatut,
   libelleDeCouleur,
+  makeRNG,
   listesDeSorts,
   newDraft,
   nomDEntite,
@@ -183,6 +185,35 @@ export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours)
  *  rempli jusqu'à sa présentation (`fillDraftDefaults`). */
 export const brouillonDuPJ = (espece: string, carriere: string, graine: number): CreatorDraft =>
   fillDraftDefaults(withCareer(withSpecies(newDraft(graine), espece), carriere), 'presentation');
+
+/** Le brouillon `d` après le tirage qu'offre sa page `page` de la création (`rubriquesDeLaPage`). */
+function apresLeTirage(d: CreatorDraft, page: 'species' | 'career'): CreatorDraft {
+  const r = rubriquesDeLaPage(d, page, {}, CATALOGUE).find((x) => x.genre === 'geste' && x.id === 'tirage');
+  return r?.genre === 'geste' ? apresLeGeste(d, r.geste, CATALOGUE) : d;
+}
+
+/** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
+ *  MyEdO/game#5817. */
+const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
+/** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière. */
+export interface Figes { espece?: string; carriere?: string; classe?: string }
+/** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
+ *  carrière comme à la création d'un héros (gestes de tirage des pages `species` et `career`, LDB 04 l.91, LDB 05
+ *  l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et le sexe.
+ *  MyEdO/game#5817 */
+export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F' } {
+  const rng = makeRNG(graine);
+  const neuf = newDraft(graine);
+  const d = figes.espece ? withSpecies(neuf, figes.espece) : apresLeTirage(neuf, 'species');
+  const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, CATALOGUE)?.class.id === figes.classe) : [];
+  const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : apresLeTirage(d, 'career').careerId);
+  return { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' : 'M' };
+}
+/** La classe de la carrière `id`. MyEdO/game#5817 */
+export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, CATALOGUE)?.class.id;
+/** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */
+export const profilDeLEspece = (espece: string): string | undefined =>
+  profilsDuBestiaire().find((p) => especesDuProfil(personnageDuProfil(p.id)).some((x) => x.id === espece))?.id;
 
 /** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon `brouillon`
  *  (`brouillonDuPJ`) au parcours `carrieres`, dont la première carrière est celle du brouillon
@@ -575,6 +606,12 @@ export function sousTitreDOffice(ent: SceneEntity): string {
     ...etapes.slice(0, -1).map(([id]) => `ex-${carriere(id)}`),
   ].filter((x) => x).join(', ');
   return niveau ? `${tete} — ${libelleDuStatut(niveau.status)}` : tete;
+}
+
+/** Le Bonus d'Endurance de la fiche de `ent` (`bonusDe`), `undefined` s'il est refusé. MyEdO/game#5817 */
+export function bonusDEndurance(ent: SceneEntity): number | undefined {
+  const c = ficheEditee(ent, NARRATIF, CATALOGUE);
+  return c ? bonusDe(c, 'endurance', undefined, CATALOGUE) : undefined;
 }
 
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
@@ -977,14 +1014,35 @@ function specDesTalents(ent: SceneEntity, ids: readonly string[]): string {
 export const domaineDuPersonnage = (ent: SceneEntity): string => specDesTalents(ent, talentsDeLanceur(TALENTS_DU_DOMAINE));
 export const dieuDuPersonnage = (ent: SceneEntity): string => specDesTalents(ent, talentsDeLanceur(TALENTS_DU_DIEU));
 
-/** `ent` dont les Talents écrits `ids` prennent la spécialisation `spec` ; le premier ajouté s'il n'en tient aucun ;
- *  tous retirés si `spec` est vide. */
+/** `ent`, PNJ de carrière, dont chaque Talent `ids` que lui donne son parcours est choisi à la spécialisation `spec`, à
+ *  la carrière dont un Niveau atteint l'offre ainsi (`talentsDuParcours`), à la place du choix ou du tirage de ce Talent ;
+ *  rendu au tirage si `spec` est vide. MyEdO/game#5817 */
+function aLaSpecDuParcours(ent: SceneEntity, ids: readonly string[], spec: string): SceneEntity {
+  const c = ent.heros || ent.statblock || !ent.carrieres ? undefined : ficheEditee(ent, NARRATIF, CATALOGUE);
+  if (!c) return ent;
+  const ecrits = talentsEcrits(ent);
+  const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, CATALOGUE);
+  const choisis = Object.fromEntries(Object.entries(ent.talentsDeCarriere ?? {}).map(([k, refs]) => [k, refs.filter((r) => !ids.includes(r.id))]));
+  for (const id of new Set(c.talents.map((t) => t.talentId).filter((t) => ids.includes(t) && !ecrits.some((e) => e.id === t)))) {
+    const carriere = spec && Object.entries(niveaux).find(([, ns]) => ns.some((n) => n.offerts.includes(refKey(id, spec))))?.[0];
+    if (carriere) choisis[carriere] = [...(choisis[carriere] ?? []), { id, spec }];
+  }
+  const { talentsDeCarriere: _t, ...reste } = ent;
+  return Object.values(choisis).some((l) => l.length) ? { ...reste, talentsDeCarriere: Object.fromEntries(Object.entries(choisis).filter(([, l]) => l.length)) } : reste;
+}
+
+/** `ent` dont les Talents `ids` prennent la spécialisation `spec` : ceux de son parcours (`aLaSpecDuParcours`), ceux
+ *  qu'écrit l'auteur, et ceux de son profil imprimés sans elle, que le Talent d'auteur précise ; le premier ajouté si sa
+ *  fiche n'en tient aucun ; ceux de l'auteur retirés si `spec` est vide. */
 function auxTalentsDeLanceur(ent: SceneEntity, ids: readonly string[], spec: string): SceneEntity {
-  const { liste, ecrire } = talentsModifiables(ent);
+  const parcouru = aLaSpecDuParcours(ent, ids, spec);
+  const { liste, ecrire } = talentsModifiables(parcouru);
   const autres = liste.filter((t) => !ids.includes(t.id));
   if (!spec) return ecrire(autres);
   const tenus = liste.filter((t) => ids.includes(t.id)).map(({ spec: _s, ...t }) => ({ ...t, spec }));
-  return ecrire([...autres, ...(tenus.length ? tenus : [{ id: ids[0], spec }])]);
+  const imprimes = parcouru.heros || parcouru.statblock ? [] : (entreeDe('creatures', parcouru.creature?.id, CATALOGUE)?.talents ?? []).filter((t) => ids.includes(t.id) && t.spec === undefined && !tenus.some((x) => x.id === t.id)).map((t) => ({ ...t, spec }));
+  const parLeParcours = ficheEditee(parcouru, NARRATIF, CATALOGUE)?.talents.some((t) => ids.includes(t.talentId) && t.spec === spec && !tenus.some((x) => x.id === t.talentId) && !imprimes.some((x) => x.id === t.talentId));
+  return ecrire([...autres, ...tenus, ...imprimes, ...(tenus.length || imprimes.length || parLeParcours ? [] : [{ id: ids[0], spec }])]);
 }
 
 /** Les sorts que l'auteur écrit à `ent` : ceux de sa fiche de héros, de son statbloc, ou ses sorts choisis

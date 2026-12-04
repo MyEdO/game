@@ -3,11 +3,11 @@
  *  saisie ou tirée par le noyau, Domaine et Dieu, réserves de sorts. Chaque geste écrit l'entité, et l'encadré montre la
  *  fiche que le noyau rend pour elle. MyEdO/game#5816 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, newDraft, type SceneEntity } from '../../../src/noyau';
+import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, newDraft, type SceneEntity } from '../../../src/noyau';
 import { t } from '../../../src/i18n';
 import { entreesDuCodex, profilsDuBestiaire } from '../atelier';
 import { faitsDuCodex } from '../listes';
-import { cat, choisir, cles, ecrite, ficheDuNoyau, montreLaFiche, page, presser } from './page.testkit';
+import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
@@ -82,16 +82,20 @@ describe('Possessions', () => {
 describe('Bourse', () => {
   const GRAINE_DE_LA_BOURSE = 7;
 
-  it('la somme saisie va à la Bourse de l’entité et à l’encadré ; « Tirer » y écrit celle que le noyau tire selon le Statut, fermé sans carrière', () => {
+  it('la somme saisie va à la Bourse de l’entité, et à l’encadré « Dans l’encadré » coché ; « Tirer » y écrit celle que le noyau tire selon le Statut et la montre, fermé sans carrière', () => {
     const racine = page(undefined, () => GRAINE_DE_LA_BOURSE);
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector<HTMLButtonElement>('[data-a="tirerBourse"]')!.disabled).toBe(true);
     saisir(racine, 'bourse', 'gold', '1');
+    expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).toBeNull();
+    cocher(racine, 'bourseDansLEncadre', true);
     expect([...racine.querySelectorAll('.atelier-corps .fiche [data-section="bourse"] .piece')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['piece or:1']);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
+    cocher(racine, 'bourseDansLEncadre', false);
     presser(racine, 'tirerBourse');
+    expect(racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!.checked).toBe(true);
     const ent = ecrite(racine);
     const { inventaire: _i, ...sansBourse } = ent;
     const tiree = ficheDuNoyau({ ...sansBourse, id: `${ent.id}~${GRAINE_DE_LA_BOURSE}` } as SceneEntity).bourse;
@@ -100,16 +104,15 @@ describe('Bourse', () => {
     montreLaFiche(racine, ent);
   });
 
-  it('« Dans l’encadré » décoché ôte la bourse de l’encadré, et se garde', () => {
+  it('la bourse est hors de l’encadré d’office ; « Dans l’encadré » coché l’y montre, et se garde à côté de l’entité', () => {
     const racine = page();
     presser(racine, 'onglet', 'equipement');
-    const coche = racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!;
-    expect(coche.checked).toBe(true);
-    coche.checked = false;
-    coche.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!.checked).toBe(false);
     expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).toBeNull();
+    cocher(racine, 'bourseDansLEncadre', true);
+    expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).not.toBeNull();
     presser(racine, 'garder');
-    expect(JSON.parse(localStorage.getItem('atelier-des-pnj-v2')!).pnj[0].bourseHorsDeLEncadre).toBe(true);
+    expect(gardes()[0].bourseDansLEncadre).toBe(true);
   });
 });
 
@@ -136,6 +139,24 @@ describe('Magie', () => {
     choisir(racine, 'dieu', autreDieu);
     expect(ecrite(racine).combat).toEqual({ talents: [{ id: beni, spec: autreDieu }, { id: invocation, spec: autreDieu }] });
     montreLaFiche(racine, ecrite(racine));
+  });
+
+  it('le Dieu règle aussi l’Invocation que le parcours de carrière donne sans spécialisation, tenue une fois à la sienne (MyEdO/game#5817)', () => {
+    const invocation = talentDeLanceur('invocation');
+    const racine = page();
+    choisir(racine, 'profil', profilDEspece);
+    presser(racine, 'mode', 'carriere');
+    const invocations = () => ficheDuNoyau(ecrite(racine)).talents.filter((t) => t.renvoi?.id === invocation);
+    const parcours = cles(racine, 'carriere').flatMap((c) => levelsForCareer(c, cat).filter((n) => n.talents.some((t) => 'id' in t && t.id === invocation)).map((n) => [c, n.level] as const));
+    const tient = parcours.find(([c, n]) => {
+      choisir(racine, 'carriere', c);
+      choisir(racine, 'niveau', String(n));
+      return invocations().length > 0;
+    });
+    expect(tient, 'aucun parcours ne donne l’Invocation').toBeDefined();
+    presser(racine, 'onglet', 'magie');
+    choisir(racine, 'dieu', dieu);
+    expect(invocations().map((t) => t.libelle)).toEqual([`${entreeDe('talents', invocation, cat)!.label} (${entreeDe('gods', dieu, cat)!.label})`]);
   });
 
   it('« Tout ajouter » d’une réserve écrit chacun de ses sorts, que la fiche tient en tableau sous sa liste', () => {

@@ -248,12 +248,12 @@ export function skillsFromBook(list: readonly SkillRef[] | undefined, printedCha
 }
 
 /** Les entrées `livre` d'un profil (Compétences, Talents), celles de l'auteur `auteur` posées par-dessus : une entrée de
- *  l'auteur remplace celle du profil qu'elle désigne (`meme`, même id et Spécialisation), les autres s'ajoutent.
- *  MyEdO/game#5815 */
+ *  l'auteur remplace celle du profil qu'elle désigne (`meme`), les autres s'ajoutent. MyEdO/game#5815 */
 const parDessus = <T>(livre: readonly T[], auteur: readonly T[], meme: (a: T, b: T) => boolean): T[] =>
   [...livre.filter((s) => !auteur.some((a) => meme(a, s))), ...auteur];
-/** Deux entrées de même id et Spécialisation (`memeSpecialisation`). */
-const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && memeSpecialisation(a.spec, b.spec);
+/** L'entrée d'auteur `a` désigne l'entrée du profil `b` : même id, et même Spécialisation (`memeSpecialisation`) ou
+ *  celle que `a` précise à `b`, imprimée sans elle (LDB 10 l.17). MyEdO/game#5817 */
+const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && (memeSpecialisation(a.spec, b.spec) || b.spec === undefined);
 /** Les Talents d'un profil `livre`, ceux de l'auteur (`SpawnExtras.talents`) posés par-dessus (`parDessus`). */
 const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnExtras | undefined): TalentRef[] => parDessus(livre ?? [], extras?.talents ?? [], memeEntree);
 /** `chars` sans les Augmentations d'auteur `augmentations` : le profil où se pose l'écart des Blessures imprimées. */

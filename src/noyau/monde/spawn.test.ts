@@ -612,6 +612,11 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect(c.talents.some((t) => t.talentId === AUTRE)).toBe(true);
   });
 
+  it('un Talent d’auteur à Spécialisation remplace celui que le profil imprime sans elle, sans doublon (LDB 10 l.17, MyEdO/game#5817)', () => {
+    const c = statblockToCombatant({ ...garde5815, talents: [{ id: A_RANGS }] }, 'e1', at, undefined, { talents: [{ id: A_RANGS, spec: 'Spécialisation de test' }] }, cat5815);
+    expect(c.talents.filter((t) => t.talentId === A_RANGS).map((t) => t.spec)).toEqual(['Spécialisation de test']);
+  });
+
   it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 05 l.463, LDB 77 l.91-95, MyEdO/game#5815)', () => {
     const c = statblockToCombatant({ ...garde5815, char: { ...garde5815.char, B: 99 } }, 'e1', at, undefined, { charAdvances: { force: 5, endurance: 10 } }, cat5815);
     expect([c.characteristics.force, c.characteristics.endurance]).toEqual([35, 40]);
