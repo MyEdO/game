@@ -12,6 +12,7 @@
  *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
  *  chaque geste, la partie reprise à l'ouverture. */
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -44,7 +45,7 @@ import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
   ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, leverLeMembre, lierAuChef, ouvrir, ouvrirLInterlude, refusDeLivrer, renvoyerLaBandeAdverse,
-  reprendre,
+  reprendre, titreDeLaFondation,
 } from './partie';
 
 /** Le nombre de candidats hommes de main levés à l'ouverture d'une partie neuve, valeur d'adaptation.
@@ -95,6 +96,12 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     poser(jouerLeResultat(o, r, panneau));
   };
 
+  /** Les zones de l'écran à la fondation (`ecranDe`), le titre du groupe à sa phase (`titreDeLaFondation`). */
+  const zonesDeLaFondation = (): ZonesDeLEcran => {
+    const z = ecranDe(o, panneau);
+    return { ...z, 'groupe.titre': z['groupe.titre'].map(titreDeLaFondation) };
+  };
+
   const rendre = (): void => {
     const etat = o.partie.etat();
     const membres = membresDeLaCompagnieDuGroupe(etat);
@@ -108,11 +115,11 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
       tete.innerHTML = '';
       cadence.innerHTML = '';
       if (panneau !== null) {
-        vue.innerHTML = (avis ? `<div class="refus">${avis}</div>` : '') + dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, dessins);
+        vue.innerHTML = (avis ? `<div class="refus">${avis}</div>` : '') + dessinerLesZones({ ...zonesDeLaFondation(), 'journal.lignes': lignes }, dessins);
         return poserLaVue(vue);
       }
       const livrer = plaque(esc(t(GESTES.bataille)), 'data-geste="bataille"', { armee: true, taille: 'appel', fermee: ferme.bataille, titre: esc(raisons.bataille!) });
-      vue.innerHTML = monterLeGabarit('gestion', { ...ecranDe(o, null), 'salon.sieges': [] }, dessins, { geste: livrer });
+      vue.innerHTML = monterLeGabarit('gestion', { ...zonesDeLaFondation(), 'salon.sieges': [] }, dessins, { geste: livrer });
       if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
       return poserLaVue(vue, 720);
     }
