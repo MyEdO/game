@@ -10,10 +10,17 @@ import { describe, expect, it } from 'vitest';
 import { rollCareer, rollVariante } from './creation';
 import { deFixe, deMax, deMin } from './dice.testkit';
 import { makeRNG } from './dice';
-import { careersForSpecies, carrieresAleatoires, findSpeciesById, offreDuJet, species, tableDeCarrieres, varianteDe, type SpeciesData } from '../data';
-import { setDataset } from '../data/overrides';
+import { careersForSpecies, offreDuJet, tableDeCarrieres, varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { findTableEntry } from './tables';
-import { resetRule, setRule } from './policy';
+
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(livre);
+const species = collectionDuCatalogue('species', cat);
+const findSpeciesById = (id: string) => entreeDe('species', id, cat);
+const carrieresAleatoires = collectionDuCatalogue('carrieresAleatoires', cat);
 
 /** Témoin : `careerRollPool` (`src/noyau/creation/brouillon.ts` l.284-308) puis `rollCareer`
  *  (`src/engine/creation.ts` l.82-92) de 62ec12bfc, rejoués sur ses `careers.json`/`classes.json`, d100 injecté
@@ -53,7 +60,7 @@ const TEMOIN: Record<string, string> = {
 };
 
 /** La première espèce dont la colonne est `colonne`. */
-const especeDe = (colonne: string): SpeciesData => species.find((s) => s.refCareer === colonne)!;
+const especeDe = (colonne: string): EntreeDuDataset<'species'> => species.find((s) => s.refCareer === colonne)!;
 const trie = (ids: readonly string[]) => [...ids].sort().join(',');
 
 describe('rollCareer — documents du Tableau des Classes et Carrières aléatoires', () => {
@@ -65,10 +72,10 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
         const [plage, ids] = bande.split(':');
         const [de, a] = plage.split('-').map(Number);
         for (let r = de; r <= a; r++) {
-          const { id } = rollCareer(sp, avecPortion, deFixe(r));
+          const { id } = rollCareer(sp, avecPortion, deFixe(r), cat);
           expect(id, `${cle} d100=${r}, carrière tirée`).toBe(ids.split(',')[0]);
-          const seconds = (varianteDe(id, sp)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second }));
-          expect(trie([...new Set([...offreDuJet(sp, { id }), ...seconds])]), `${cle} d100=${r}`).toBe(trie(ids.split(',')));
+          const seconds = (varianteDe(id, sp, cat)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second }, cat));
+          expect(trie([...new Set([...offreDuJet(sp, { id }, cat), ...seconds])]), `${cle} d100=${r}`).toBe(trie(ids.split(',')));
         }
       }
     }
@@ -77,45 +84,37 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
 
   it('un halfling qui tire 43 reçoit Soldat, et sa substitution sous sa règle optionnelle ; les variantes admises à sa race ne viennent que du second lancer (ADE I 07 l.9-11 ; AA 02 l.109-128)', () => {
     const halfling = findSpeciesById('halflings')!;
-    const jet = rollCareer(halfling, false, deFixe(43));
+    const jet = rollCareer(halfling, false, deFixe(43), cat);
     expect(jet).toEqual({ roll: 43, id: 'soldat' });
-    expect(offreDuJet(halfling, jet)).toEqual(['soldat']);
-    setRule('creation-chevaucheur-de-blaireau', true);
-    try {
-      expect(offreDuJet(halfling, jet)).toEqual(['soldat', 'chevaucheur-de-blaireau']);
-    } finally {
-      resetRule('creation-chevaucheur-de-blaireau');
-    }
-    expect(offreDuJet(halfling, { ...jet, second: { id: 'archer' } })).toEqual(['archer']);
-    expect(offreDuJet(halfling, { ...jet, second: { id: 'joueur-d-epee' } }), 'Joueur d’épée n’est pas admis aux halflings : Soldat reste').toEqual(['soldat']);
+    expect(offreDuJet(halfling, jet, cat)).toEqual(['soldat']);
+    const sous = catalogueDeTest({ ...livre, regles: { 'creation-chevaucheur-de-blaireau': true } });
+    expect(offreDuJet(halfling, jet, sous)).toEqual(['soldat', 'chevaucheur-de-blaireau']);
+    expect(offreDuJet(halfling, { ...jet, second: { id: 'archer' } }, cat)).toEqual(['archer']);
+    expect(offreDuJet(halfling, { ...jet, second: { id: 'joueur-d-epee' } }, cat), 'Joueur d’épée n’est pas admis aux halflings : Soldat reste').toEqual(['soldat']);
   });
 
   it('Gerd : 98 sur une colonne humaine, Soldat ; son second lancer de 47 en fait un archer (AA 02 l.113)', () => {
     const gerd = findSpeciesById('humains-middenheim')!;
-    const jet = rollCareer(gerd, false, deFixe(98));
+    const jet = rollCareer(gerd, false, deFixe(98), cat);
     expect(jet).toEqual({ roll: 98, id: 'soldat' });
-    const second = rollVariante(varianteDe(jet.id, gerd)!, deFixe(47));
+    const second = rollVariante(varianteDe(jet.id, gerd, cat)!, deFixe(47));
     expect(second).toEqual({ roll: 47, id: 'archer' });
-    expect(offreDuJet(gerd, { ...jet, second })[0]).toBe('archer');
+    expect(offreDuJet(gerd, { ...jet, second }, cat)[0]).toBe('archer');
   });
 
   it('le second lancer suit le `die` de sa variante, jamais celui de la colonne (AA 02 l.109)', () => {
     const imprimes = [...carrieresAleatoires];
-    setDataset('carrieresAleatoires', imprimes.map((d) => (d.id === 'variantes-soldat' ? { ...d, die: { n: 1, sides: 10 } } : d)));
-    try {
-      const variante = varianteDe('soldat', findSpeciesById('humains-reiklander')!)!;
-      expect(rollVariante(variante, deMax)).toEqual({ roll: 10, id: 'soldat' });
-      const jets = Array.from({ length: 300 }, (_, i) => rollVariante(variante, makeRNG(i + 1)).roll);
-      expect(Math.max(...jets), 'un 1d10 ne dépasse pas 10').toBe(10);
-    } finally {
-      setDataset('carrieresAleatoires', imprimes);
-    }
+    const cat = catalogueDeTest({ ...livre, 'carrieres-aleatoires.json': imprimes.map((d) => (d.id === 'variantes-soldat' ? { ...d, die: { n: 1, sides: 10 } } : d)) });
+    const variante = varianteDe('soldat', findSpeciesById('humains-reiklander')!, cat)!;
+    expect(rollVariante(variante, deMax)).toEqual({ roll: 10, id: 'soldat' });
+    const jets = Array.from({ length: 300 }, (_, i) => rollVariante(variante, makeRNG(i + 1)).roll);
+    expect(Math.max(...jets), 'un 1d10 ne dépasse pas 10').toBe(10);
   });
 
   it('la portée des seconds jets est celle de la colonne : un Reiklander atteint les carrières du VDM admises aux humains, un Norse ni celles d’AA ni celles du VDM (AA 02 l.109 ; VDM 03 l.17 ; MDG 07 l.271)', () => {
-    const reiklander = careersForSpecies(findSpeciesById('humains-reiklander')!).map((c) => c.id);
+    const reiklander = careersForSpecies(findSpeciesById('humains-reiklander')!, false, cat).map((c) => c.id);
     expect(reiklander).toEqual(expect.arrayContaining(['alchimiste-ordinaire', 'bedeau', 'devin', 'magister-vigilant']));
-    const norse = careersForSpecies(findSpeciesById('humains-bjornling-norse')!).map((c) => c.id);
+    const norse = careersForSpecies(findSpeciesById('humains-bjornling-norse')!, false, cat).map((c) => c.id);
     expect(norse).toEqual(expect.arrayContaining(['soldat', 'mystique']));
     expect(norse.filter((id) => ['archer', 'devin'].includes(id))).toEqual([]);
   });
@@ -123,32 +122,24 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
   it('`careersForSpecies` rend, par colonne, les carrières que le tirage atteint avec ou sans le remplacement', () => {
     for (const colonne of new Set(Object.keys(TEMOIN).map((cle) => cle.replace('+', '')))) {
       const atteintes = [TEMOIN[colonne], TEMOIN[`${colonne}+`]].flatMap((bandes) => bandes.split(' ').flatMap((b) => b.split(':')[1].split(',')));
-      expect(trie(careersForSpecies(especeDe(colonne)).map((c) => c.id)), colonne).toBe(trie([...new Set(atteintes)]));
+      expect(trie(careersForSpecies(especeDe(colonne), false, cat).map((c) => c.id)), colonne).toBe(trie([...new Set(atteintes)]));
     }
   });
 
   it('le tirage suit le `die` de la colonne, jamais un d100 recopié (LDB 05 l.214 ; #3578)', () => {
     const imprimes = [...carrieresAleatoires];
     const humain = findSpeciesById('humains-reiklander')!;
-    setDataset('carrieresAleatoires', imprimes.map((d) => (d.id === humain.refCareer && d.kind === 'colonne' ? { ...d, die: { n: 1, sides: 10 } } : d)));
-    try {
-      const base = imprimes.find((d) => d.id === humain.refCareer)!.entries;
-      const atteignables = new Set(Array.from({ length: 10 }, (_, i) => findTableEntry(base, i + 1).id));
-      const tires = new Set(Array.from({ length: 300 }, (_, i) => rollCareer(humain, false, makeRNG(i + 1)).id));
-      expect(tires, 'un 1d10 n’atteint que les rangées de 1 à 10').toEqual(atteignables);
-      expect(rollCareer(humain, false, deMin).roll).toBe(1);
-    } finally {
-      setDataset('carrieresAleatoires', imprimes);
-    }
+    const cat = catalogueDeTest({ ...livre, 'carrieres-aleatoires.json': imprimes.map((d) => (d.id === humain.refCareer && d.kind === 'colonne' ? { ...d, die: { n: 1, sides: 10 } } : d)) });
+    const base = imprimes.find((d) => d.id === humain.refCareer)!.entries;
+    const atteignables = new Set(Array.from({ length: 10 }, (_, i) => findTableEntry(base, i + 1).id));
+    const tires = new Set(Array.from({ length: 300 }, (_, i) => rollCareer(humain, false, makeRNG(i + 1), cat).id));
+    expect(tires, 'un 1d10 n’atteint que les rangées de 1 à 10').toEqual(atteignables);
+    expect(rollCareer(humain, false, deMin, cat).roll).toBe(1);
   });
 
   it('avec la portion, la table se tire au dé de sa colonne, et suit sa surcharge (MDG 09 l.9)', () => {
     const imprimes = [...carrieresAleatoires];
-    setDataset('carrieresAleatoires', imprimes.map((d) => (d.id === 'humain' && d.kind === 'colonne' ? { ...d, die: { n: 2, sides: 50 } } : d)));
-    try {
-      expect(tableDeCarrieres('humain', true).die).toMatchObject({ n: 2, sides: 50 });
-    } finally {
-      setDataset('carrieresAleatoires', imprimes);
-    }
+    const cat = catalogueDeTest({ ...livre, 'carrieres-aleatoires.json': imprimes.map((d) => (d.id === 'humain' && d.kind === 'colonne' ? { ...d, die: { n: 2, sides: 50 } } : d)) });
+    expect(tableDeCarrieres('humain', true, cat).die).toMatchObject({ n: 2, sides: 50 });
   });
 });
