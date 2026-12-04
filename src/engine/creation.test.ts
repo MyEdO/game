@@ -1,7 +1,6 @@
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
-import { raceKeySchema } from '../data/schemas/grammaire/valeurs';
 import { deMax, desEnSuite } from './dice.testkit';
 import { makeRNG } from './dice';
 import { findTableEntry } from './tables';
@@ -312,11 +311,11 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
     const fichier = `${tableau}.json` as const;
     const sous = (sides: number) => catalogueDeTest({
       ...livre,
-      'names.json': livre['names.json']!.map((race) => ({ ...race, [tableau]: { source, entries: rangees(race.id) } })),
+      'races.json': livre['races.json']!.map((race) => ({ ...race, [tableau]: { source, entries: rangees(race.id) } })),
       [fichier]: { ...livre[fichier]!, tirage: { die: { n: 2, sides } } },
     });
     const court = sous(3);
-    for (const race of raceKeySchema.options) {
+    for (const { id: race } of court['races.json']!) {
       for (let total = 2; total <= 6; total++) {
         const face = Math.min(3, total - 1);
         const seuil = race === 'gnome' ? 4 : 3;

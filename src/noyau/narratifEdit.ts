@@ -11,7 +11,8 @@ import type { WorldMap } from './worldMap';
 import { LIBELLE_NARRATIF } from './codex/libellesNarratifs';
 import { t } from '../i18n';
 import { collisionneAvecLeGlobal, metaNarratif, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { porteesOuvertes, sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
@@ -27,7 +28,7 @@ import {
   type Identite,
   type RegistreCreable,
 } from '../data/schemas/defs-scenes/ecritures-du-narratif';
-import { sexeSchema, type RaceKey, type Sexe } from '../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { EtatNarratif } from '../data/schemas/defs-scenes/narratif';
 
@@ -143,15 +144,18 @@ function lieuLisible(l: LieuDeSite): string {
   }
 }
 
-/** Une ligne d'identité, lisible par l'auteur : « Humain homme ». */
-export const libelleDeLigne = (l: { espece: RaceKey; sexe: Sexe }): string => `${t(`espece.individu.${l.espece}`)} ${libelleDeValeur(sexeSchema, l.sexe).toLowerCase()}`;
+/** Une ligne d'identité, lisible par l'auteur : « Humain homme », l'individu de sa race lu au document de race sous `cat`. */
+export const libelleDeLigne = (l: { espece: string; sexe: Sexe }, cat: Catalogue): string => {
+  const race = entreeDe('races', l.espece, cat);
+  return `${libelleOuAbsence(race && { label: race.individu }, 'race', l.espece)} ${libelleDeValeur(sexeSchema, l.sexe).toLowerCase()}`;
+};
 
 /** Les lignes de l'identité de l'état `cible` où une valeur du repère `cible.sous` est saisie, lisibles ; aucune hors
  *  d'un repère. */
-function saisiesDuRepere(narratif: NarratifBlock, cible: CibleNarrative): string[] {
+function saisiesDuRepere(narratif: NarratifBlock, cible: CibleNarrative, cat: Catalogue): string[] {
   const etat = cible.registre === 'etats' ? narratif.etats.find((e) => e.id === cible.id) : undefined;
   const identite = etat && !FORMES_D_ETAT[etat.forme.kind].valeursDeclarees ? identiteDe(etat) : undefined;
-  return (identite?.lignes ?? []).filter((l) => l.valeurs.some((v) => v.repere === cible.sous && v.valeur.trim())).map(libelleDeLigne);
+  return (identite?.lignes ?? []).filter((l) => l.valeurs.some((v) => v.repere === cible.sous && v.valeur.trim())).map((l) => libelleDeLigne(l, cat));
 }
 
 /** La raison qui refuse de retirer `cible` : la dernière sous-entrée de son entrée, ou les lieux DISTINCTS
@@ -159,7 +163,7 @@ function saisiesDuRepere(narratif: NarratifBlock, cible: CibleNarrative): string
 export function refusDeRetrait(projet: ProjetDesEcrivains, cible: CibleNarrative, cat: Catalogue): string | undefined {
   const soeurs = cible.sous === undefined ? undefined : sousEntrees(projet.narratif, { registre: cible.registre, id: cible.id });
   if (soeurs && soeurs.elements.length <= 1) return t(`narratifEdit.minimum.${soeurs.famille}`);
-  const saisies = saisiesDuRepere(projet.narratif, cible);
+  const saisies = saisiesDuRepere(projet.narratif, cible, cat);
   if (saisies.length) return t('narratifEdit.repere.saisi', { lignes: saisies.join(', ') });
   const sites = referencesA(projet, cible, sitesLocaux(projet, cible.registre, cat));
   const lieux = [...new Set(sites.map((s) => lieuLisible(lieuDuSite(projet, s))))].join(', ');

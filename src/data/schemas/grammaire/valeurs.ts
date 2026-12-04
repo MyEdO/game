@@ -1144,13 +1144,6 @@ export type RectDeCases = z.infer<typeof rectDeCasesSchema>;
 export const pointDuPlanSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number() }), { x: { label: "abscisse" }, y: { label: "ordonnée" } });
 
 /**
- * `raceKey` — id STABLE des 7 espèces jouables (LDB + suppléments), patron `defs/characteristics`
- * (#310). Id des documents de race de `names.json`, clé de `species.json.refChar` (#313).
- */
-export const raceKeySchema = z.enum(['humain', 'halfling', 'nain', 'gnome', 'ogre', 'haut-elfe', 'elfe-sylvain']);
-export type RaceKey = z.infer<typeof raceKeySchema>;
-
-/**
  * `CastingNumberMod` (`src/engine/castingNumber.ts`) — modificateur de NIVEAU D'INCANTATION porté
  * par un objet, un lieu, un support de lecture ou une Activité. Partagé par tous les datasets qui
  * en portent (`arcane-phenomena.json`, `rituals.json`).

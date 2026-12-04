@@ -8,7 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { charKeySchema, raceKeySchema } from '../grammaire/valeurs';
+import { charKeySchema } from '../grammaire/valeurs';
 import { traitInstanceSchema } from '../grammaire/reference';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -26,7 +26,7 @@ const doc = document(
     /** Variante régionale/sous-espèce — absente pour l'espèce nominale. */
     variant: z.string().optional(),
     /** LDB 04 l.93 ; LDB 05 l.701-768 */
-    refChar: raceKeySchema,
+    refChar: idDe('race'),
     /** LDB 05 l.214 */
     refCareer: idDe('carrieresAleatoires', 'colonne'),
     movement: z.number(),
@@ -80,7 +80,7 @@ const doc = document(
     },
   },
   {
-    codex: { keys: ['races'] },
+    codex: { keys: ['especes'] },
     edit: { dataset: 'species' },
   },
   { exiges: ['source'], espace: { discriminant: 'refChar' } },

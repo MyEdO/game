@@ -352,8 +352,8 @@ describe('Couverture des tables de création', () => {
 
   it.each(['eyes', 'hairs'] as const)('%s : les rangées de chaque race couvrent le dé de son tableau, en bornes entières (LDB 05 l.744-768)', (tableau) => {
     const cat = catalogueDuProcessus();
-    const races = collectionDuCatalogue('names', cat);
-    const avec = (entries: unknown[]) => validateDataset('names.json', races.map((r) => (r.id === 'gnome' ? { ...r, [tableau]: { ...r[tableau], entries } } : r)), cat);
+    const races = collectionDuCatalogue('races', cat);
+    const avec = (entries: unknown[]) => validateDataset('races.json', races.map((r) => (r.id === 'gnome' ? { ...r, [tableau]: { ...r[tableau], entries } } : r)), cat);
     const de = deDuTableauDeCouleur(tableau, cat);
     const [bas, haut] = [de.n, de.n * de.sides];
     const premiere = repere('premiere', bas, bas + 1);
@@ -370,14 +370,14 @@ describe('Couverture des tables de création', () => {
     const livre = livreDe(catalogueDuProcessus());
     const document = livre[`${tableau}.json`]!;
     const sous = (die: { n: number; sides: number }) => catalogueDeTest({ ...livre, [`${tableau}.json`]: { ...document, tirage: { die } } });
-    expect(validateDataset('names.json', livre['names.json'], sous(document.tirage.die))).toBeNull();
-    expect(validateDataset('names.json', livre['names.json'], sous({ n: 1, sides: 10 }))).toMatch(new RegExp(`› ${tableau} : .*couvr`, 'i'));
+    expect(validateDataset('races.json', livre['races.json'], sous(document.tirage.die))).toBeNull();
+    expect(validateDataset('races.json', livre['races.json'], sous({ n: 1, sides: 10 }))).toMatch(new RegExp(`› ${tableau} : .*couvr`, 'i'));
   });
 
   it.each(['age', 'taille', 'eyes', 'hairs'] as const)('%s : la sous-table d’une race porte sa provenance, `source` ou `maison`, jamais ni l’une ni l’autre', (cle) => {
     const cat = catalogueDuProcessus();
-    const races = collectionDuCatalogue('names', cat);
-    const avec = (provenance: Record<string, unknown>) => validateDataset('names.json', races.map((r) => {
+    const races = collectionDuCatalogue('races', cat);
+    const avec = (provenance: Record<string, unknown>) => validateDataset('races.json', races.map((r) => {
       if (r.id !== 'gnome') return r;
       const { source: _source, ...sansProvenance } = r[cle];
       return { ...r, [cle]: { ...sansProvenance, ...provenance } };

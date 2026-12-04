@@ -42,7 +42,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { schema as schemaDesNoms } from '../../data/schemas/defs/names';
+import { schema as schemaDesNoms } from '../../data/schemas/defs/races';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { serializeDataset } from '../../data/schemas/serialize';
 import { versDisque } from '../../data/schemas/grammaire/prose';
@@ -58,7 +58,7 @@ const catDeBase = catalogueDeTest(livre);
 const cat = catDeBase;
 const carrieresAleatoires = collectionDuCatalogue('carrieresAleatoires', cat);
 const especesAleatoires = collectionDuCatalogue('especesAleatoires', cat);
-const names = collectionDuCatalogue('names', cat);
+const names = collectionDuCatalogue('races', cat);
 const species = collectionDuCatalogue('species', cat);
 const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
 const findQualityById = (id: string) => entreeDe('qualities', id, cat);
@@ -229,7 +229,7 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
     const edites = names.map((n, i) => i === index ? {
       ...humain, maleFirstNames: ['Aubrin'], femaleFirstNames: ['Aubrine'], lastNames: ['Des Saules'],
     } : n);
-    const sous = catalogueDeTest({ ...livre, 'names.json': edites });
+    const sous = catalogueDeTest({ ...livre, 'races.json': edites });
     expect(parserSousCatalogue(schemaDesNoms, versDisque(edites), sous).success).toBe(true);
     expect(serializeDataset(versDisque(edites))).toContain('Des Saules');
     expect(tirer(ogre, 'nom-humain', sous).label).toBe('Aubrin Des Saules');
@@ -260,7 +260,7 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
       ...banque, firstNamePrefixes: undefined, firstNameSuffixes: undefined,
       maleFirstNames: ['Athel'], femaleFirstNames: ['Athèle'], lastNames: ['Bauer'],
     } : n);
-    const sous = catalogueDeTest({ ...livre, 'names.json': edites });
+    const sous = catalogueDeTest({ ...livre, 'races.json': edites });
     expect(parserSousCatalogue(schemaDesNoms, versDisque(edites), sous).success).toBe(true);
     expect(tirer(ogre, 'nom', sous).label).toBe('Athel Bauer');
   });
@@ -269,11 +269,11 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
     const index = names.findIndex((pool) => pool.id === 'ogre');
     const banque = names[index];
     const edites = names.map((n, i) => i === index ? { ...banque, firstNamePrefixes: ['Grum'], firstNameSuffixes: ['attha'] } : n);
-    const documents = { ...livre, 'names.json': edites };
+    const documents = { ...livre, 'races.json': edites };
     const sous = catalogueDeTest(documents);
     expect(parserSousCatalogue(schemaDesNoms, versDisque(edites), sous).success).toBe(true);
     expect(serializeDataset(versDisque(edites))).toContain('attha');
-    expect(codexLookupById('names', 'ogre', documents, sous)?.sections).toEqual([
+    expect(codexLookupById('races', 'ogre', documents, sous)?.sections).toEqual([
       { title: 'Racines de prénoms', layout: 'chips', rows: [{ t: 'text', text: 'Grum' }] },
       { title: 'Terminaisons de prénoms', layout: 'chips', rows: [{ t: 'text', text: 'attha' }] },
     ]);
@@ -295,7 +295,7 @@ it('une couleur renommée au Codex suit le même héros rouvert dans la créatio
   const edites = names.map((race) => race.id === 'humain'
     ? { ...race, eyes: { ...race.eyes, entries: race.eyes.entries.map((r) => (r.id === 'gris' ? { ...r, label: 'Gris perle' } : r)) } }
     : race);
-  const sous = catalogueDeTest({ ...livre, 'names.json': edites });
+  const sous = catalogueDeTest({ ...livre, 'races.json': edites });
   expect(yeux(sous)).toMatchObject({ genre: 'valeur', donnee: { genre: 'yeux', couleurs: [{ ref: { id: 'gris', colonne: 'humain' }, nom: 'Gris perle' }] } });
   expect(heros.details?.eyes).toEqual([{ id: 'gris', colonne: 'humain' }]);
 });

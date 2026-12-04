@@ -75,8 +75,8 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
     });
     const catB = catalogueDeTest({ 'careers.json': [carriere] });
     const inverseA = [{
-      category: 'races', title: 'Races y accédant',
-      referrers: [{ category: 'races', id: 'humains-reiklander', label: 'Espèce effective' }],
+      category: 'especes', title: 'Races y accédant',
+      referrers: [{ category: 'especes', id: 'humains-reiklander', label: 'Espèce effective' }],
     }];
 
     expect(reverseGroups('careers', 'artisan', bibliotheque, catA)).toEqual(inverseA);

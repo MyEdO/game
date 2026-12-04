@@ -1143,9 +1143,9 @@ const retraitsDeLEtat = (etat: EtatNarratif): CheminsOfferts => {
 /** Les choix que le contexte de l'état `etat` pose au chemin `chemin` de sa donnée : au rang qui suit sa dernière valeur
  *  déclarée, la valeur neuve, d'identifiant frais (`idFrais`), libellée de son rang (`NarratifEditor`, « Ajouter une
  *  valeur ») ; à son identité absente, l'identité neuve (`identiteNeuve`) ; au rang qui suit son dernier repère, le
- *  repère neuf (`repereNeuf`) ; au rang qui suit sa dernière ligne, chaque ligne neuve (`lignesNeuves`), libellée de son
- *  espèce et de son sexe, que l'écriture de l'état couvre (`etatCouvert`). #3606 */
-function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
+ *  repère neuf (`repereNeuf`) ; au rang qui suit sa dernière ligne, chaque ligne neuve (`lignesNeuves`) d'une race du catalogue, libellée de
+ *  son espèce et de son sexe, que l'écriture de l'état couvre (`etatCouvert`). #3606 */
+function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const valeurs = valeursDeclarees(etat);
   if (FORMES_D_ETAT[etat.forme.kind].valeursDeclarees) {
     return auRangNeuf(chemin, VALEURS_D_ETAT, valeurs.length) ? poseNeuf({ id: idFrais('valeur', valeurs), label: t('ecran.editeur.narratif.valeurNeuve', { n: valeurs.length + 1 }) }) : undefined;
@@ -1153,7 +1153,7 @@ function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[]): readonly 
   const identite = identiteDe(etat);
   if (!identite) return chemin.length === IDENTITE.length && IDENTITE.every((cle, i) => chemin[i] === cle) ? [{ valeur: identiteNeuve(), libelle: t('ecran.editeur.narratif.identiteNeuve'), refus: null }] : undefined;
   if (auRangNeuf(chemin, REPERES, identite.reperes.length)) return poseNeuf(repereNeuf(identite));
-  return auRangNeuf(chemin, LIGNES, identite.lignes.length) ? lignesNeuves(identite).map((l) => ({ valeur: l, libelle: libelleDeLigne(l), refus: null })) : undefined;
+  return auRangNeuf(chemin, LIGNES, identite.lignes.length) ? lignesNeuves(identite, collectionDuCatalogue('races', cadre.catalogue).map((r) => r.id)).map((l) => ({ valeur: l, libelle: libelleDeLigne(l, cadre.catalogue), refus: null })) : undefined;
 }
 
 /** Les choix que le contexte du PNJ `preset`, dans le cadre `cadre`, pose au chemin `chemin` de sa donnée : à

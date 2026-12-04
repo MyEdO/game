@@ -134,7 +134,7 @@ export {
   findTalentById,
   findTrappingById,
   idDObjet,
-  names,
+  races,
   skills,
   spells,
   symptomLabel,

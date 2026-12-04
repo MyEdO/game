@@ -8,10 +8,10 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { motifEnMot } from '../../data/schemas/grammaire/campagne';
-import type { RaceKey, Sexe } from '../../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 
 /** Le couple figé d'un état `heros`. */
-export interface CoupleDIdentite { readonly espece: RaceKey; readonly sexe: Sexe }
+export interface CoupleDIdentite { readonly espece: string; readonly sexe: Sexe }
 
 /** Les identités en vigueur : texte d'un repère → texte de sa valeur, et leur motif compilé une fois. */
 export interface Identites { readonly table: ReadonlyMap<string, string>; readonly motif: RegExp }

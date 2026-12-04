@@ -86,7 +86,7 @@
         },
         {
           "files": [
-            "names.json"
+            "races.json"
           ],
           "desc": "Document de chaque race : noms, dés d'âge et de taille, tableaux de couleur des yeux et des cheveux"
         },
