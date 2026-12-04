@@ -1,7 +1,7 @@
 /**
- * La fiche du héros, au gabarit commun (`./ecran`) et à la disposition de la fiche des maquettes : l'identité, la
- * bande des Caractéristiques, les Compétences (ou, en route, ce qui se fait entre deux salles), Talents, Sorts et
- * Équipement en onglets. Talents, sorts, provisions et prières sont des lignes de liste (`ligneDeListe`), armes et
+ * La fiche du héros, posée sur la fiche d'un personnage du kit (`hotes/kit/fiche`) : l'identité, la bande des
+ * Caractéristiques, les Compétences (ou, en route, ce qui se fait entre deux salles), Talents, Sorts et Équipement en
+ * onglets. Talents, sorts, provisions et prières sont des lignes de liste (`ligneDeListe`), armes et
  * armures des cases (`caseObjet`), toutes avec leur aperçu. Ce qui s'achète en PX est un bloc unique (`progressionDuHeros`), que la
  * salle d'armes (`./services`) et l'onglet Progression de la fiche posent tels quels.
  */
@@ -29,10 +29,12 @@ import {
 } from '../noyau';
 import { apercuDe, caseObjet, esc, glose, medaillon, onglets, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { ligneDeListe, puce } from '../../../../hotes/kit/listes';
-import { CADRES, CADRES_DE_L_HOTE, ecran } from './ecran';
+import { cadreA } from '../../../../hotes/kit/ecran';
+import { caseDeCarac, fiche, type CaseDeCarac, type Identite } from '../../../../hotes/kit/fiche';
+import { CADRES_DE_L_HOTE, ecran } from './ecran';
 import {
-  achat, apercuDePiece, ditLePrix, apercuDeProvision, busteDuHeros, cadreA, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,
-  etiquettesDeSequelles, etiquettesDeSouillure, icone, iconeDArme, iconeDeProvision, ligneDeVie, sejourDe,
+  achat, apercuDePiece, ditLePrix, apercuDeProvision, busteDuHeros, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,
+  etiquettesDeSequelles, etiquettesDeSouillure, icone, iconeDArme, iconeDeProvision, sejourDe,
 } from './pieces';
 
 export type Onglet = 'progression' | 'talents' | 'sorts' | 'equipement';
@@ -134,19 +136,19 @@ function planConseille(e: J.PartieDuRoguelite, h: J.Heros): string {
   return `<div class="plan"${apercuDe({ nom: t('plan.nom'), nature, texte })}>${achat({ verbe: t('plan.suivre'), prix: total, avoir: xp, attrs: `data-a="plan" data-id="${h.c.id}"`, refus, ...(objets.length ? { suite: ditLePrix(argent) } : {}) })}</div>`;
 }
 
-/** Les Caractéristiques en cases : celles de la carrière, cernées de laiton, portent la marque de leurs Augmentations
- *  et, à la progression (`achats`), le geste de leur pas ; `toutes` : le profil entier (la bande de la fiche). */
-function caracteristiques(h: J.Heros, o: Offres, toutes: boolean, achats: boolean): string {
+/** Les Caractéristiques en cases du kit (`caseDeCarac`) : celles de la carrière, cernées de laiton, portent la marque de
+ *  leurs Augmentations et, à la progression (`achats`), le geste de leur pas ; `toutes` : le profil entier (la bande de
+ *  la fiche). */
+function caracteristiques(h: J.Heros, o: Offres, toutes: boolean, achats: boolean): CaseDeCarac[] {
   const parCarac = new Map(o.caracs.map((k) => [k.id, k]));
   return (toutes ? CARACS_DU_PROFIL : o.caracs.map((k) => k.id)).map((k) => {
     const of = parCarac.get(k);
     const { abr, label } = libelleDeCarac(k);
-    const cellule = `<span class="ab">${esc(abr)}</span><span class="v chiffres">${carac(h.c, k)}</span>`;
-    const livre = (pied?: string) => apercuDe({ nom: label, nature: `Caractéristique · ${carac(h.c, k)}`, texte: texteDeCarac(k), ...(pied ? { pied } : {}) });
-    if (!of) return `<div class="c"${livre()}>${cellule}</div>`;
+    const livre = (pied?: string): Apercu => ({ nom: label, nature: `Caractéristique · ${carac(h.c, k)}`, texte: texteDeCarac(k), ...(pied ? { pied } : {}) });
+    if (!of) return { abr, valeur: carac(h.c, k), apercu: livre() };
     const augs = o.exigence?.type === 'completion' ? `${label} : +${of.points} sur +${o.exigence.points} pour ce niveau` : `${label} : +${of.points}`;
-    return `<div class="c carr${tient(of.points, o.exigence) ? ' faite' : ''}"${livre(augs)}>${cellule}${marqueDesPoints(of.points, o.exigence)}${achats ? pasAAcheter(h, { genre: 'carac', id: k }, label) : ''}</div>`;
-  }).join('');
+    return { abr, valeur: carac(h.c, k), marquee: true, apercu: livre(augs), sous: `${marqueDesPoints(of.points, o.exigence)}${achats ? pasAAcheter(h, { genre: 'carac', id: k }, label) : ''}` };
+  });
 }
 
 /** L'aperçu d'une Compétence : son texte du livre, la valeur de son Test, et où elle sert dans le roguelite. */
@@ -205,7 +207,7 @@ function sortsAApprendre(h: J.Heros): string {
 export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): string {
   const o = J.offresDeCarriere(h);
   return `<div class="progression"><div class="porteur">${herosEnTete(h)}${bourseDePX(h, o)}${niveauSuivant(e, h, o)}${planConseille(e, h)}</div>
-    <div class="colonne"><div class="rub">Caractéristiques</div><div class="caracs">${caracteristiques(h, o, false, true)}</div>
+    <div class="colonne"><div class="rub">Caractéristiques</div><div class="caracs">${caracteristiques(h, o, false, true).map(caseDeCarac).join('')}</div>
       <div class="rub">Talents ${glose('ceux qui agissent en combat')}</div>${talentsDuNiveau(h, o)}</div>
     <div class="colonne"><div class="rub">Compétences ${glose('celles qui servent ici')}</div><div class="deux-colonnes">${competences(e, h, o, true)}</div>${sortsAApprendre(h)}</div></div>`;
 }
@@ -219,17 +221,21 @@ function ongletSorts(h: J.Heros): string {
 
 // ─── La fiche ───────────────────────────────────────────────────────────────────────────────────────────────
 
-function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
+/** L'identité du héros, à l'identité de la fiche du kit : portrait, nom, espèce, carrière, Destin et expéditions, sa
+ *  devise, ses Blessures, puis son séjour, ses États et ses marques ; au pied, son renvoi. */
+function identite(ctx: Contexte, h: J.Heros, progresse: boolean): Identite {
   const { e } = ctx;
   const c = h.c;
   const progression = progresse || e.expedition ? '' : glose('Relevez la salle d’armes pour dépenser les PX.');
   const refusDeRenvoi = J.refusDeRenvoi(e, h);
-  const renvoi = e.expedition ? '' : `<div class="gestes-ident">${ctx.congediement === c.id
+  const renvoi = e.expedition ? '' : ctx.congediement === c.id
     ? `${plaque('Confirmer le renvoi', `data-a="congedier-ok" data-id="${c.id}"`, { taille: 'petite', armee: true })}${plaque('Garder', 'data-a="congedier-non"', { taille: 'petite' })}`
-    : `<button type="button" class="lien" data-a="congedier" data-id="${c.id}"${refusDeRenvoi ? ` disabled data-bulle="${esc(refusDeRenvoi)}"` : ''}>Renvoyer de la compagnie</button>`}</div>`;
-  return `<div class="tete">${portraitDeHeros(h, 'grand')}<div class="q"><div class="nom-propre moyen gothique">${esc(c.label)}</div>
-    <div class="l">${esc(h.espece)}</div><div class="l">${esc(carriereDe(h))}</div><div class="l">Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}</div></div></div>
-    ${glose(esc(J.deviseDe(h.c.career)))}${ligneDeVie(c)}${h.sejour ? sejourDe(h.sejour) : ''}${etats(c)}${etiquettesDeSequelles(c)}${etiquettesDeSouillure(c)}${progression}${renvoi}`;
+    : `<button type="button" class="lien" data-a="congedier" data-id="${c.id}"${refusDeRenvoi ? ` disabled data-bulle="${esc(refusDeRenvoi)}"` : ''}>Renvoyer de la compagnie</button>`;
+  return {
+    portrait: portraitDeHeros(h, 'grand'), nom: c.label, lignes: [h.espece, carriereDe(h), `Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}`],
+    precision: J.deviseDe(h.c.career), blessures: { pv: Math.max(0, c.wounds.current), max: c.wounds.max },
+    corps: `${h.sejour ? sejourDe(h.sejour) : ''}${etats(c)}${etiquettesDeSequelles(c)}${etiquettesDeSouillure(c)}${progression}`, pied: renvoi,
+  };
 }
 
 /** En route : les provisions du héros et sa prière, en entrées. */
@@ -300,10 +306,11 @@ export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): 
   return ecran({
     nom: h.c.label,
     cadres: actif === 'progression' ? cadreA(CADRES_DE_L_HOTE.batiment, progressionDuHeros(e, h), { classe: 'progresser', tete: onglets(noms, actif), etire: true })
-      : `${cadreA(CADRES.identite, identite(ctx, h, progresse), { classe: 'ident' })}
-      ${cadreA(CADRES.bande, caracteristiques(h, o, true, false), { ruban: 'Caractéristiques', classe: 'bande' })}
-      ${cadreA(CADRES.gauche, panneauGauche(e, h, o, enRoute, progresse), { ruban: enRoute ? 'Entre deux salles' : 'Compétences', classe: 'competences' })}
-      ${cadreA(CADRES.droite, droite, { classe: 'droite', tete: onglets(noms, actif) })}`,
+      : fiche({
+        identite: identite(ctx, h, progresse), bande: caracteristiques(h, o, true, false),
+        gauche: { contenu: panneauGauche(e, h, o, enRoute, progresse), ruban: enRoute ? 'Entre deux salles' : 'Compétences' },
+        droite: { contenu: droite, onglets: onglets(noms, actif) },
+      }),
     socle: { heros: enRoute ? J.herosDuGroupe(e) : e.roster, geste: 'heros', choisi: (x) => x.c.id === h.c.id, progresse: (x) => J.peutProgresser(e, x) },
   });
 }

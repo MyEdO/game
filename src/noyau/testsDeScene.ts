@@ -12,7 +12,7 @@ import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
 import { curseurPose, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
-import { FLOWS, type CloturesDuJet } from './rollFlowSpecs';
+import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
@@ -180,9 +180,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const pt = get().pendingTest;
       if (!pt) return;
       const lance = garanti(pt.roll, pt.actorId, 'jet du Test');
-      // ACQUITTEMENT par le goulot (`FLOWS.test.apply`) : l'issue est déclarée AU FLUX (`spec.issue`),
-      // journalisée là — ici on acquitte, avant de fermer (l'issue se lit sur le pending qui l'a produite).
-      FLOWS.test.apply(get);
       // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
       // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
       sortirDeLHote(get, set, { pendingTest: null }, () => {

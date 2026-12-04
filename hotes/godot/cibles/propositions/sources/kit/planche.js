@@ -39,7 +39,7 @@ const FEUILLES = {
         piece("{ fermee, bulle: raison(texte) }", `<div style="position:relative;display:flex;justify-content:center;margin-top:40px">${Kit.plaque('Lancer', '', { fermee: true, bulle: raison('Plus de Chance à dépenser.') })}</div>`, 'width:220px'),
         piece("onglets(noms, active)", `<div style="position:relative;width:300px;height:30px">${onglets(['État', 'Charge', 'Cargaison'], 'État')}</div>`)),
       suite(piece("{ taille: 'appel' }", Kit.plaque('Commencer', '', { taille: 'appel', armee: true, icone: dessin('route') }), 'width:230px'), piece('{ numero: 2 }', Kit.plaque('Parlons.', '', { numero: 2, gauche: true }), 'width:190px'),
-        ...[['carte(nom, sous, { portrait })', {}], ['{ armee, marque }', { armee: true, marque: 'Action et Mouvement' }], ['{ fermee: true }', { fermee: true }]].map(([a, o]) => piece(a, large(220, carte('Bjorn', 'Chasseur', { portrait: portrait('bjorn', { taille: 'petit' }), ...o })))))),
+        ...[['carte({ nom, sous, portrait })', {}], ['{ armee, marque }', { armee: true, marque: 'Action et Mouvement' }], ['{ fermee: true }', { fermee: true }]].map(([a, o]) => piece(a, large(220, Kit.carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portrait('bjorn', { taille: 'petit' }), ...o })))))),
     page('saisies', 24, 426, 700, 270, 'parchemin', 'bourse(…) · champ(…) — parchemin',
       suite(piece('bourse({ heros, avoir })', large(220, bourse({ heros: 'Bjorn', avoir: '14/-' }))), piece("bourse({ parts, total })", large(300, bourse({ parts: [['Bjorn', '10/-', '14/-'], ['Mira', '5/-', '9/-']], total: '15/-' })))),
       suite(piece('{ …, reglable: false }', large(260, bourse({ parts: [['Bjorn', '10/-', '14/-']], total: '10/-', reglable: false }))), piece("champ('Nom', 'Bjorn')", champ('Nom', 'Bjorn')), piece("champ('Nom', '', { attente })", champ('Nom', '', { attente: 'Un nom…' })))),
@@ -73,7 +73,7 @@ const FEUILLES = {
     page('marques-parchemin', 488, 282, 768, 236, 'parchemin', 'Marques · parchemin', ...marques('parchemin')),
     cadre('clous', 488, 542, 240, 154, 'bois', `<div style="padding:48px 14px 0;color:var(--creme-2)">${appel('{ ruban, tete: clouer() }')}</div>`, { ruban: 'ruban(libelle)', tete: clouer() }),
     cadre('quarts', 752, 542, 240, 154, 'parchemin', `<div style="padding:48px 14px 0;color:var(--encre-2)">${appel('cadre(…, { tete: clouer(4) })')}</div>`, { tete: clouer(4) }),
-    cadre('rubans', 1016, 542, 240, 154, 'bois', `<div style="position:relative;height:100%;color:var(--creme-2)">${ruban('Rubrique', { style: 'top:36px' })}<div style="position:absolute;left:14px;top:72px">${appel("ruban('Rubrique')")}</div></div>`),
+    cadre('rubans', 1016, 542, 240, 154, 'bois', `<div style="position:relative;height:100%;color:var(--creme-2)"><div style="position:relative;top:45px">${Kit.ruban('Rubrique')}</div><div style="position:absolute;left:14px;top:72px">${appel("ruban('Rubrique')")}</div></div>`),
   ],
   /* les pièces d'un écran de gestion et d'une issue : leur place est celle de leur gabarit (`../../dispositions.md`) */
   annonces: () => [
@@ -90,13 +90,13 @@ const FEUILLES = {
 /* les titres (#4585) : le cartouche de titre, le ruban, le titre de panneau, l'intertitre et le filet posé au-dessus de
    lui, sur bois et sur parchemin */
 const titres = () => [
-  suite(piece("titre({ texte })", titre({ texte: 'Un héritage à Bögenhafen' }))),
-  suite(piece("rubrique({ texte, note })", rubrique({ texte: 'Compétences de carrière', note: 'une Augmentation à la fois' })),
-    piece("filet() + rubrique({ texte })", large(220, `${filet()}${rubrique({ texte: 'Lots en cale' })}`))),
+  suite(piece("titre({ texte })", Kit.titre({ texte: 'Un héritage à Bögenhafen' }))),
+  suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Compétences de carrière', note: 'une Augmentation à la fois' })),
+    piece("filet() + Kit.rubrique({ texte })", large(220, `${filet()}${Kit.rubrique({ texte: 'Lots en cale' })}`))),
 ];
 FEUILLES.titres = () => [
   cartouche({ icone: 'carte', nom: 'Carnet d’enquête', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre' }),
-  `<div class="bois" style="position:absolute;left:420px;top:34px;padding:12px 16px">${titre({ texte: 'Compendium', ecran: true })}${appel("titre({ texte, ecran: true })")}</div>`,
+  `<div class="bois" style="position:absolute;left:420px;top:34px;padding:12px 16px">${Kit.titre({ texte: 'Compendium', ecran: true })}${appel("titre({ texte, ecran: true })")}</div>`,
   page('titres-bois', 24, 160, 600, 250, 'bois', "ruban(libelle) · bois", ...titres()),
   page('titres-parchemin', 656, 160, 600, 250, 'parchemin', "ruban(libelle) · parchemin", ...titres()),
 ];
@@ -108,9 +108,9 @@ const textes = () => [
   suite(piece("{ variante: 'empilee' }", large(160, ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' }))),
     piece("{ variante: 'mesure', dessous }", large(200, ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
   suite(piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table style="width:100%;border-collapse:collapse">${ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
-  suite(piece("rubrique({ texte, note })", rubrique({ texte: 'Blessures', note: 'Changer coûte 100 PX.' })), piece("sousTitre({ texte })", sousTitre({ texte: 'Chasseur · Argent 1' }))),
+  suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Blessures', note: 'Changer coûte 100 PX.' })), piece("sousTitre({ texte })", Kit.sousTitre({ texte: 'Chasseur · Argent 1' }))),
   suite(piece("glose({ texte })", glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", glose({ texte: 'Coût doublé', variante: 'avertissement' }))),
-  suite(...['grand', 'moyen', 'petit'].map((t) => piece(t === 'moyen' ? 'nom({ texte })' : `{ taille: '${t}' }`, nom({ texte: 'Aldric Haas', taille: t })))),
+  suite(...['grand', 'moyen', 'petit'].map((t) => piece(t === 'moyen' ? 'nom({ texte })' : `{ taille: '${t}' }`, Kit.nom({ texte: 'Aldric Haas', taille: t })))),
 ];
 const consigne = () => suite(piece("glose({ texte, variante: 'consigne' })", large(220, glose({ texte: 'Choisissez une cible.', variante: 'consigne' }))));
 FEUILLES.textes = () => [
@@ -126,7 +126,7 @@ const listes = () => [
     piece("{ precision }", large(260, ligneDeListe({ puce: 'losange', nom: 'Garder les jets', precision: 'Intelligence · Ténacité' })))),
   suite(piece("{ puce: 'coche', choisie: true }", large(260, ligneDeListe({ puce: 'coche', nom: 'Lettrés', choisie: true }))),
     piece("{ marque, refusee: true }", large(260, ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refusee: true })))),
-  suite(piece("{ nom: nom({ taille: 'petit' }) }", large(260, ligneDeListe({ nom: nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
+  suite(piece("{ nom: Kit.nom({ taille: 'petit' }) }", large(260, ligneDeListe({ nom: Kit.nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
     piece("nom trop long : deux lignes", large(260, ligneDeListe({ puce: 'losange', nom: 'Composant d’incantation · Mur de feu de Kaldor' })))),
   suite(piece("puce('losange')", puce('losange')), piece("puce('coche')", puce('coche')), piece("separateur('median')", `<span>Fer${separateur('median')}Bois</span>`)),
 ];

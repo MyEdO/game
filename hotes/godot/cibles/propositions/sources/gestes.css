@@ -1,8 +1,9 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) et sa plaque (`hotes/kit/plaques.css`), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) et ses titres (`hotes/kit/titres.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
 @import url(../../../../kit/ronds.css);
 @import url(../../../../kit/plaques.css);
+@import url(../../../../kit/titres.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
@@ -27,11 +28,8 @@
 #titre .fond{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;column-gap:10px;padding:0 12px 0 14px}
 #titre .fond>:first-child{justify-self:center}
 #titre .fond>div:last-child{height:70px}
-#titre .n,.titre.ecran{font-size:31px;line-height:44px;margin:-6px 0 -5px;color:var(--ivoire);text-shadow:0 2px 3px var(--noir);white-space:nowrap}
+#titre .n{font-size:31px;line-height:44px;margin:-6px 0 -5px;color:var(--ivoire);text-shadow:0 2px 3px var(--noir);white-space:nowrap}
 #titre .sous-titre{white-space:nowrap;margin-top:1px;display:flex;align-items:center;gap:6px}
-
-/* le ruban : le titre d'un cadre, centré sur son `left` */
-.ruban{position:absolute;z-index:1;left:50%;top:-9px;transform:translateX(-50%);padding:1px 34px 4px;font-size:18px;letter-spacing:.6px;color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre));box-shadow:0 2px 5px var(--ombre),inset 0 0 0 1px var(--filet-or);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);white-space:nowrap}
 
 /* le portrait : camp, taille, choisi */
 .portrait{position:relative;flex:none;border-radius:3px;box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour)}
@@ -66,25 +64,6 @@
 .rang.ennemi .nom{color:#f0a48e}
 .rang .sous-titre{white-space:nowrap}
 .parchemin .rang .nom{color:var(--sepia);text-shadow:none}
-/* le titre d'un panneau ; sur parchemin, à l'encre */
-.titre{font-size:28px;line-height:40px;margin:-7px 0 -5px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
-.parchemin .titre:not(.ecran){color:var(--sepia);text-shadow:none}
-/* le nom : trois tailles ; sur la scène, à l'ivoire ombré ; sur bois, à l'ivoire, ombre courte ; sur parchemin, à la sépia */
-.nom-propre{margin:0;color:var(--ivoire);text-shadow:0 1px 2px var(--noir),0 0 10px var(--ombre-forte),0 0 22px var(--ombre-forte)}
-.nom-propre.grand{font-size:22px;line-height:30px}
-.nom-propre.moyen{font-size:18px;line-height:24px}
-.nom-propre.petit{font-size:16px;line-height:22px}
-.bois .nom-propre{text-shadow:0 1px 2px var(--noir)}
-.parchemin .nom-propre{color:var(--sepia);text-shadow:none}
-.parchemin .bois .nom-propre{color:var(--ivoire);text-shadow:0 1px 2px var(--noir)}
-/* le sous-titre ; sur parchemin, à l'encre brune */
-.sous-titre{font-family:"Fell SC",serif;font-size:12.5px;line-height:14px;letter-spacing:1.1px;color:var(--creme-2)}
-.parchemin .sous-titre{color:var(--encre-2)}
-/* l'intertitre d'un bloc et sa note ; sur un fond de bois, à la crème ; sur parchemin, à la rouille ; sur la scène, à l'ivoire ombré */
-.rub{font-family:"Fell SC",serif;font-size:13px;line-height:16px;letter-spacing:1.1px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
-.bois .rub{color:var(--creme-2);text-shadow:none}
-.parchemin .rub{color:var(--rouille);text-shadow:none}
-.rub .glose{display:inline}
 /* la ligne libellé-valeur : le libellé en rubrique, la valeur sur la ligne du libellé, en Fell 15 ou en chiffres 14 ;
    empilée, la valeur dessous ; la jauge d'une mesure sous les deux ; tabulaire, une entrée en Spectral 13,5 et sa
    valeur à droite, sur 24 */
@@ -191,42 +170,9 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
 .pas.clous>i:nth-child(5){margin-right:4px}
 
-/* la carte : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand la carte est
-   étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée à parts égales ; sous 200 de large, ou à
-   partir de quatre, la rangée se lit en liste (`ranger`), une ligne par carte, ou ses deux lignes quand elles n'y tiennent
-   pas en une */
-.plaque.carte{flex:1 1 0;min-width:200px;max-width:262px;height:92px;min-height:0}
-/* la carte courte, à la hauteur d'une bande : son nom et la valeur qui décide sur une ligne */
-.plaque.carte.courte{height:26px}
-.plaque.carte>div{justify-content:flex-start;gap:13px;padding:0 13px;text-align:left}
-.plaque.carte .qui{flex:1 1 0;min-width:0}
-/* la marque, sur sa ligne sous le portrait et le texte, de toute la largeur intérieure ; en liste, à la suite du texte */
-.plaque.carte>div{flex-wrap:wrap;align-content:center;row-gap:6px}
-.plaque.carte .marque-de-carte{flex:0 0 100%;display:flex}
-.cartes.liste>.carte>div{flex-wrap:nowrap}
-.cartes.liste>.carte .marque-de-carte{flex:none}
-.cartes.liste>.carte:has(.marque-de-carte) .qui{flex:0 1 auto}
-.plaque.carte :is(.n,.c){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
-.plaque.carte .c{-webkit-line-clamp:3}
-.plaque.carte .n{font-size:16px;line-height:19px;letter-spacing:.3px;color:var(--ivoire)}
-.plaque.carte .c{font-family:"Spectral";font-size:13px;letter-spacing:0;line-height:16px;color:var(--creme-2)}
-.cartes{flex:1 1 0;display:flex;justify-content:center;gap:9px;min-width:0}
-.cartes.liste{flex-direction:column;gap:5px}
-.cartes.liste>.carte{flex:none;max-width:none;height:36px}
-.cartes.liste>.carte .portrait{display:none}
-.cartes.liste>.carte .qui{flex:1;display:flex;align-items:baseline;gap:12px}
-.cartes.liste>.carte .c{flex:1;min-width:0}
-.plaque.carte .c .separateur:has(+br),.cartes.liste>.carte:not(.deux-lignes) .c br{display:none}
-.cartes.liste>.carte:not(.deux-lignes) .c .separateur:has(+br){display:contents}
-.cartes.liste>.carte :is(.n,.c){-webkit-line-clamp:1}
-.cartes.liste>.carte.deux-lignes{height:44px}
-.cartes.liste>.carte.deux-lignes .c{-webkit-line-clamp:2}
-/* la page d'une liste paginée : son rang et ses flèches, au pied à droite */
+/* la page d'une liste paginée de cartes : son rang et ses flèches, au pied à droite */
 .cartes.liste>.page-de-liste{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4a3420}
 .cartes.liste>.page-de-liste b{font-weight:400;white-space:nowrap}
-.plaque.carte.armee .n{color:var(--encre)}
-.plaque.carte.armee .c{color:var(--encre-2)}
-.plaque.carte.fermee :is(.n,.c){color:var(--eteint)}
 
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
 .filet{display:flex;align-items:center;color:var(--creme-2)}

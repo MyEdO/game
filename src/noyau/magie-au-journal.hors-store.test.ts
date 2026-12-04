@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { applyFullPower, type CastResult, type CritChoice, type FocusResult } from '../engine/magic';
@@ -118,8 +118,9 @@ describe('le refus d’incanter sans la Compétence (LDB 09 l.17 ; LDB 17 l.24)'
 });
 
 describe('la Focalisation au journal : une issue dérivée de son résultat (#4574)', () => {
-  /** L'entrée de Focalisation qu'un Round joué par ses verbes écrit au journal, `jouer` entre l'ouverture et la clôture. */
-  function focaliser(jouer: (s: ReturnType<ReturnType<typeof ouvrirLeBanc>['getState']>) => void): EntreeDuJournal[] {
+  /** Les entrées de Focalisation et de Résilience qu'un Round joué par ses verbes écrit au journal, `jouer` entre
+   *  l'ouverture et la clôture, et la Focalisation acquise. */
+  function focaliser(jouer: (banc: Banc) => void): { entrees: EntreeDuJournal[]; acquis?: number } {
     const banc = ouvrirLeBanc();
     const L = lanceur();
     L.resilience = 2;
@@ -127,9 +128,12 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
     banc.setState({ battle: null, party: [L] });
     const entrees = capterLesEntrees(banc);
     banc.getState().focaliserLeSort(L.id, SORT.id);
-    jouer(banc.getState());
+    jouer(banc);
     banc.getState().jetValider('focalisation');
-    return entrees.filter((e) => e.sorte === 'focalisation');
+    return {
+      entrees: entrees.filter((e) => e.sorte === 'focalisation' || (e.sorte === 'fait' && e.fait.genre === 'resilience')),
+      acquis: banc.getState().party[0]?.focus?.dr,
+    };
   }
 
   /** Le Round dont le jet naturel `naturel` est remplacé par le dé posé `de` (« Dés fixés ») : son entrée au journal et
@@ -157,9 +161,19 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
     expect(versEchec.acquis ?? 0, 'un échec n’ajoute aucun DR').toBe(0);
   });
 
-  it('la réussite forcée par Résilience se dit forcée (LDB 17 l.68)', () => {
-    expect(focaliser((s) => s.jetForcerLaReussite('focalisation'))).toEqual([
-      { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'forcee' } },
-    ]);
+  it('la réussite forcée par Résilience, avant le jet comme après un échec, se dit réussie au DR acquis, et le point sacrifié en fait (LDB 17 l.68)', () => {
+    const rate: FocusResult = { dr: 0, success: false, isCritical: false, isFumble: false, roll: 87, target: 60, sl: -2 };
+    const avantLeJet = focaliser((banc) => banc.getState().jetForcerLaReussite('focalisation'));
+    const apresUnEchec = focaliser((banc) => {
+      banc.setState({ pendingFocus: { ...banc.getState().pendingFocus!, result: rate } });
+      banc.getState().jetForcerLaReussite('focalisation');
+    });
+    for (const { entrees, acquis } of [avantLeJet, apresUnEchec]) {
+      expect(acquis, 'la réussite forcée gagne du DR').toBeGreaterThan(0);
+      expect(entrees).toEqual([
+        { sorte: 'fait', fait: { genre: 'resilience', cible: 'L', camp: 'groupe', valeur: -1 }, nom: 'Lanceur' },
+        { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'reussie', dr: acquis } },
+      ]);
+    }
   });
 });

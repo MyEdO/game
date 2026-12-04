@@ -2,18 +2,20 @@
  *  tirent, à l'ouverture d'un Test social (`openSkillTest`), au dé que porte la table. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, type EntreesDuBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type EntreesDuBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { battleRng, seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
-import { sousLeDe } from '../data/deDeLaTable.testkit';
 import type { JeuDeRegles } from '../engine/policy';
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDe } from '../engine/modLine.testkit';
-import { composerLeJeu } from '../hote/catalogue';
+const catalogueDeBase = catalogueDuBanc();
+const documents = livreDe(catalogueDeBase);
+const composerLeJeu = (composition: { regles: JeuDeRegles }) => catalogueDeTest({ ...documents, ...composition });
 
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
@@ -24,9 +26,9 @@ function ouvrirLeTest(spec: Parameters<typeof testFlow>[0], options: {
   face?: number;
   niveau?: number;
 } = {}) {
-  const { catalogue, face, niveau = 2 } = options;
+  const { catalogue = catalogueDeTest(documents), face, niveau = 2 } = options;
   const banc = ouvrirLeBanc({ catalogue, desFixes: false });
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'bourgeois', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'bourgeois', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE }, catalogue);
   h.careerLevel = niveau;
   h.characteristics.sociabilite = 45;
   h.characteristics.force = 45;
@@ -50,21 +52,23 @@ const OR = { tier: 'or', standing: 1 } as const;
 
 describe('Tables sociales — tirées au dé de leur table', () => {
   it('Capricieux : un seul tirage, au d4 posé sur la table, et la rangée de sa face', () => {
-    sousLeDe('tableauCapricieux', { n: 1, sides: 4 }, () => {
-      const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsCapricieux: true });
-      expect(int.mock.calls).toEqual([[1, 4]]);
-      expect(pt.capriciousRoll).toBe(4);
-      expect(pt.capriciousDR).toBeUndefined(); // face 4 : « Utiliser le DR indiqué »
+    const catalogue = catalogueDeTest({ ...documents,
+      'tableau-capricieux.json': { ...catalogueDeBase['tableau-capricieux.json']!, die: { n: 1, sides: 4 } },
     });
+    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsCapricieux: true }, { catalogue });
+    expect(int.mock.calls).toEqual([[1, 4]]);
+    expect(pt.capriciousRoll).toBe(4);
+    expect(pt.capriciousDR).toBeUndefined(); // face 4 : « Utiliser le DR indiqué »
   });
 
   it('Réaction au Statut : un seul tirage, au d2 posé sur la table, « Braver le Statut » annule le mod', () => {
-    sousLeDe('reactionAuStatut', { n: 1, sides: 2 }, () => {
-      const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { catalogue: composerLeJeu({ regles: REACTION }) });
-      expect(int.mock.calls).toEqual([[1, 2]]);
-      expect(ligneDe(pt.mods, RULE_REF.statut)).toBeUndefined();
-      expect(pt.target).toBe(50);
+    const catalogue = catalogueDeTest({ ...documents, regles: REACTION,
+      'reaction-au-statut.json': { ...catalogueDeBase['reaction-au-statut.json']!, die: { n: 1, sides: 2 } },
     });
+    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { catalogue });
+    expect(int.mock.calls).toEqual([[1, 2]]);
+    expect(ligneDe(pt.mods, RULE_REF.statut)).toBeUndefined();
+    expect(pt.target).toBe(50);
   });
 });
 

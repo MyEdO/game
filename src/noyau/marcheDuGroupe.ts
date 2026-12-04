@@ -14,21 +14,24 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
 import { activeCombatant } from './combatFlow';
 import type { IdDePorte } from './designations';
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : une case voisine à pied de la sienne (`walkNeighbors`, la
  *  connectivité du pathfinder) ? La garde du verbe `deplacerLeGroupe`, que l'écran lit avant d'animer un pas. */
-export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos'>, pt: Pt): boolean =>
-  !!s.scene && walkNeighbors(s.scene, s.partyPos).some((n) => memeCase(n, pt));
+export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, pt: Pt): boolean =>
+  !!s.scene && walkNeighbors(s.scene, s.partyPos, catalogueDu(s)).some((n) => memeCase(n, pt));
 
 /** POSE le groupe sur `pt`, sans garde de contiguïté : le pas validé (`deplacerLeGroupe`), le saut, l'escalade, la chute et
  *  les téléports d'outil. `false` : la case ne reçoit pas le groupe (`groupePosable`). */
 export function poserLeGroupe(get: Get, set: Set, pt: Pt): boolean {
-  const { scene, mode, partyPos } = get();
-  if (!scene || mode !== 'exploration' || !groupePosable(scene, pt)) return false;
+  const { scene, mode, partyPos, catalogue } = get();
+  if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue)) return false;
   const from = partyPos; // case quittée → oriente le meneur le long du pas
   // MARCHER, C'EST SE LEVER : le meneur assis qui fait un pas quitte sa place. Libéré AVANT
   // l'écriture de `partyPos`, dans la MÊME écriture — aucun état intermédiaire ne le montre assis
@@ -65,8 +68,8 @@ export const gesteDuPas = (chemin: readonly Pt[], i: number): { verbe: 'sauter';
 
 /** Le chemin se marche-t-il de bout en bout : chaque pas un saut (`gesteDuPas`), ou une case voisine à pied
  *  (`walkNeighbors`) ? Un chemin du pathfinder peut emprunter ce que la marche ne joue pas (nage, escalade). */
-export const cheminMarchable = (scene: Scene, chemin: readonly Pt[]): boolean =>
-  chemin.every((p, i) => i === 0 || gesteDuPas(chemin, i).verbe === 'sauter' || walkNeighbors(scene, chemin[i - 1]).some((n) => memeCase(n, p)));
+export const cheminMarchable = (scene: Scene, chemin: readonly Pt[], cat: Catalogue = catalogueDuProcessus()): boolean =>
+  chemin.every((p, i) => i === 0 || gesteDuPas(chemin, i).verbe === 'sauter' || walkNeighbors(scene, chemin[i - 1], cat).some((n) => memeCase(n, p)));
 
 /** La marche du groupe est-elle ouverte : en exploration, hors dialogue. La garde de tout pas du groupe (`pasDeLaMarche`,
  *  `avancerDUnPas`), de la marche tenue de l'écran et de son aperçu au survol. */
@@ -85,7 +88,7 @@ function faireLePas(s: JeuDuNoyau, dest: Pt | null): boolean {
 /** Le pas `i` d'une marche du groupe sur `chemin`, dans la scène `sceneId`, s'il se joue encore (`gesteDuPas`) : le
  *  groupe explore cette scène, hors dialogue (`marcheOuverte`), depuis la case d'avant, et le pas passe sa garde (`pasDuGroupe`) ; un saut
  *  se garde lui-même. `null` : la marche s'arrête. La garde de `marcherLeChemin`. */
-export function pasDeLaMarche(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene' | 'partyPos'>, sceneId: string, chemin: readonly Pt[], i: number): ReturnType<typeof gesteDuPas> | null {
+export function pasDeLaMarche(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, sceneId: string, chemin: readonly Pt[], i: number): ReturnType<typeof gesteDuPas> | null {
   if (!marcheOuverte(s) || s.scene?.id !== sceneId || i >= chemin.length || !memeCase(s.partyPos, chemin[i - 1])) return null;
   const pas = gesteDuPas(chemin, i);
   return pas.verbe === 'sauter' || pasDuGroupe(s, chemin[i]) ? pas : null;
@@ -118,9 +121,9 @@ export const porteActionnable = (mode: Jeu['mode'], portail: Pick<RoomPortal, 'k
 
 /** Les accès que le mobile du monde emprunte (`portalsForParty`) : depuis la case du groupe, en combat depuis celle de
  *  l'actif. */
-export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle'>): RoomPortal[] {
+export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle'> & Partial<CatalogueDeLaPartie>): RoomPortal[] {
   const depuis = s.mode === 'battle' ? (s.battle && activeCombatant(s.battle))?.pos : s.partyPos;
-  return s.scene && depuis ? portalsForParty(s.scene, depuis) : [];
+  return s.scene && depuis ? portalsForParty(s.scene, depuis, catalogueDu(s)) : [];
 }
 
 /** Le geste qu'ouvre l'activation d'un accès. */
@@ -140,7 +143,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const etat = get();
       if (!etat.scene || etat.mode !== 'exploration') return;
       if (!pasDuGroupe(etat, pt)) {
-        const etage = walkNeighbors(etat.scene, etat.partyPos).find((n) => n.x === pt.x && n.y === pt.y);
+        const etage = walkNeighbors(etat.scene, etat.partyPos, etat.catalogue).find((n) => n.x === pt.x && n.y === pt.y);
         return void refuserGeste(get, set, etage ? t('marche.autreEtage', { z: etage.z ?? 0 }) : t('marche.horsDePas'));
       }
       poserLeGroupe(get, set, pt);
@@ -166,7 +169,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const cur = capDuGroupe(s) ?? 'S';
       // Cap MONDE du pas = regard tourné de 0/2/4/6 crans (2 crans = 90° par cadran relatif).
       const worldDir = rotateDir8(cur, { avant: 0, droite: 2, arriere: 4, gauche: 6 }[rel]);
-      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir))) return;
+      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir, s.catalogue))) return;
       // Un pas ≠ avant ne doit pas tourner le regard : `deplacerLeGroupe` a posé le cap du groupe le long du
       // pas → on restaure le cap d'origine (l'avance, elle, aligne naturellement regard et déplacement).
       if (rel !== 'avant') set((st) => ({ facing: poserCapDuGroupe(st.facing, cur) }));
@@ -180,7 +183,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         refuserGeste(get, set, t('saut.horsDuGroupe'));
         return false;
       }
-      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(party)).some((a) => memeCase(a, cur))) {
+      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(party), catalogue).some((a) => memeCase(a, cur))) {
         refuserGeste(get, set, t('saut.horsDePortee'));
         return false;
       }

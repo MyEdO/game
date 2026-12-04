@@ -187,7 +187,7 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-  if (!target.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(target, auteur, undefined, cat);
+  poserInconscientSiAbsent(target, auteur, cat);
   log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
 }
 
@@ -1235,6 +1235,11 @@ export function poserInconscient(
   c: Combatant, auteur: string | null, locks: ConditionLocks | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): void {
   poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...locks }, undefined, cat);
+}
+
+/** `poserInconscient` seulement s'il est absent, sans toucher au pion déjà porté : #5693. */
+export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
+  if (!c.conditions.some((x) => x.id === COND.inconscient)) poserInconscient(c, auteur, undefined, cat);
 }
 
 /** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */

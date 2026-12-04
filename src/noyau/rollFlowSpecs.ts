@@ -245,8 +245,8 @@ import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
-import { describeTest, describeBargain, describeReload, describeStateRecovery, describeFrenzy } from './flowOutcomes';
-import { findSpellById, byId } from '../data/index';
+import { describeBargain, describeReload, describeStateRecovery, describeFrenzy } from './flowOutcomes';
+import { findSpellById } from '../data/index';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -303,14 +303,14 @@ export function parryWeaponOf(defender: Combatant, p: PendingDefense): Weapon | 
 function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult, dodgeMods: ModLine[] | undefined): AttackResult {
   const metresPerTile = sceneMetresPerTile(s.scene);
   const binome = bouclierDuBinomeEnJeu(s, defender);
-  const sub = defenseSubOf(defender, p);
+  const cat = catalogueDu(s);
+  const sub = defenseSubOf(defender, p, cat);
   const parry = parryWeaponOf(defender, p);
   const atk = forcedOpposedAtk(p, def);
   // LDB 18 l.53 ; AA 07 l.32
   const tirage = { rng: battleRng(), fige: p.result?.critLocation ?? p.critLocation };
   // La Difficulté de l'attaque a été FIGÉE à l'ouverture de la fenêtre (`atkCompo`) : le jet est
   // antérieur, et son contexte (flanc/dos notamment) ne voyage pas jusqu'ici.
-  const cat = catalogueDu(s);
   return p.weapon.type === 'distance'
     ? finishRanged(objetDuNarratif(s.campaignNarratif), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, dodgeMods, metresPerTile, p.atkCompo, !!p.withhold, binome, cat)
     : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], dodgeMods, p.dmgProxy, parry, !!p.withhold, sub, p.atkCompo, binome, cat);
@@ -368,9 +368,9 @@ function forcedOpposedAtk(p: PendingDefense, def: TestResult): TestResult {
 /** Descripteur de la défense par SUBSTITUTION sociale (Intimidation/Dressage, LDB 09 l.207/287), ou
  *  `undefined` hors mode 'social'. Base = valeur de Test de la Compétence figée au choix
  *  (`substituteSkillId`, `skillBaseValue`) ; libellé = son nom d'affichage. */
-export function defenseSubOf(defender: Combatant, p: PendingDefense): SubstitutionJetee | undefined {
+export function defenseSubOf(defender: Combatant, p: PendingDefense, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee | undefined {
   if (p.mode !== 'social' || !p.substituteSkillId) return undefined;
-  return { base: skillBaseValue(defender, { skill: { id: p.substituteSkillId } }), label: byId('skill', p.substituteSkillId)?.label ?? DEFENSE_LABEL_FALLBACK, skillId: p.substituteSkillId };
+  return { base: skillBaseValue(defender, { skill: { id: p.substituteSkillId } }, cat), label: entreeDe('skills', p.substituteSkillId, cat)?.label ?? DEFENSE_LABEL_FALLBACK, skillId: p.substituteSkillId };
 }
 
 /** Ce que teste la défense de `defender` dans `p` : la Compétence substituée, sinon Parade ou Esquive (`defenseTestOf`,
@@ -1214,7 +1214,8 @@ export const FLOWS = paresseux({
       }
       // LDB 62 l.298-302
       const dodgeMods = defenseDodgeMods(s, actor);
-      const def = rollMeleeDefender(actor, p.mode, battleRng(), dodgeMods, parryWeaponOf(actor, p), p.weapon, defenseSubOf(actor, p), get().catalogue);
+      const cat = get().catalogue;
+      const def = rollMeleeDefender(actor, p.mode, battleRng(), dodgeMods, parryWeaponOf(actor, p), p.weapon, defenseSubOf(actor, p, cat), cat);
       return { def, result: finishDefenseResult(s, attacker, actor, p, def, dodgeMods) };
     },
     outcome: (p) => testOutcome(p.def),
@@ -2584,8 +2585,6 @@ export const FLOWS = paresseux({
     rolled: (p) => p.roll != null,
     actor: (s, p) => actorIn(s, p.actorId),
     touch: touchActors,
-    // ISSUE au goulot (`apply`) — canal NARRATIF : `jetValider('test')` acquitte, il ne compose plus sa ligne.
-    issue: (p, s) => describeTest(p, nomDeLActeur(s, p.actorId)),
     caps: { forcer: true },
     resolve: (_s, p, actor, _get, forced) => {
       const jet: JetDeTest = { porteur: p.actorId, teste: designeGaranti(p.sujet ?? {}, p.actorId) };

@@ -8,7 +8,7 @@
  */
 import {
   campaignStart, chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
-  cumulerLesRetraits, premierTour, refusDuProfil, refusDuReglageDuTour, sansPilotageInconnu,
+  cumulerLesRetraits, elaguerLePersiste, premierTour, refusDuProfil, refusDuReglageDuTour, sansPilotageInconnu,
   type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type Money, type PrefValue, type ProfilsDeCompagnie, type ReglageDuTour, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
@@ -180,7 +180,9 @@ export function rouvrirLaSauvegarde(
   premierJeton = 0,
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
-  const { etat, regles, graine, retraits } = chargerLaSave(save);
+  const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
+  const catalogue = composerLeJeu({ regles: reglesRetenues, modifications: jeu.composition.modifications });
+  const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
   return {

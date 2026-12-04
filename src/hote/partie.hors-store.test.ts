@@ -5,9 +5,14 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { ErreurDeGeste, nouvellesEntrees, ouvrirAuGroupe, rouvrirLaSauvegarde, tenueDesJetons, type JeuOuvert } from './partie';
 import { GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, LIVRE_A_UN_GROUPE, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { JEU_DE_TEST } from '../noyau/banc.testkit';
-import { exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
+import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { remplacerLaBibliotheque } from './catalogue';
+import { ecrireLaSauvegarde, lireLaSauvegarde } from './sauvegardes';
+import { stockageEnMemoire } from '../lib/stockage.testkit';
+import { emptyScene } from '../noyau/monde/scene';
+import { catalogueDuBanc, JEU_DE_TEST } from '../noyau/banc.testkit';
+import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
@@ -112,6 +117,34 @@ describe('l’ouverture d’une partie', () => {
 
 describe('l’ouverture d’une partie sous la composition de son jeu (#5232, #5218)', () => {
   afterEach(remettreLaBibliotheque);
+
+  it('un emplacement conserve l’assise du meuble privé du jeu à la lecture et à la réouverture', () => {
+    const stock = catalogueDuBanc();
+    const table = { ...entreeDe('props', 'table-ronde-4-tabourets', stock)!, id: 'table-privee-de-la-sauvegarde' };
+    const livre = livreDe(stock);
+    const catalogue = catalogueDeTest({ ...livre, 'props.json': [...(livre['props.json'] ?? []), table] });
+    remplacerLaBibliotheque(bibliothequeDe(catalogue));
+    const jeu = { ...JEU_DE_TEST, id: 'jeu-a-table-privee' };
+    const scene = emptyScene('scene-table-privee', 6, 6);
+    scene.entities.push(
+      { id: 'table', kind: 'prop', pos: { x: 2, y: 3 }, decor: { id: table.id }, facing: 'N' },
+      { id: 'attable', kind: 'personnage', pos: { x: 2, y: 2 }, creature: { id: 'humain' } },
+    );
+    scene.seatAssignments = { table: { 'place-1': { kind: 'entite', entityId: { id: 'attable' } } } };
+    const save = snapshotSave({ ...etatInitialDuJeu(), scene, catalogue }, '2026-12-03T00:00:00.000Z');
+    save.rules['regle-retiree-depuis-la-sauvegarde'] = true;
+    const stockage = stockageEnMemoire();
+    expect(ecrireLaSauvegarde(stockage, jeu, 1, save)).toBe(true);
+    const lue = lireLaSauvegarde(stockage, jeu, 1);
+    if (!lue) throw new Error('La sauvegarde du meuble privé a été écartée');
+    const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu, () => {});
+    try {
+      expect(retraits?.regles).toEqual(['regle-retiree-depuis-la-sauvegarde']);
+      expect(partie.etat().scene?.seatAssignments).toEqual(scene.seatAssignments);
+    } finally {
+      partie.fermer();
+    }
+  });
 
   it('la partie ouverte lit l’entrée que son jeu modifie, et la garde sauvée puis rouverte', () => {
     poserLeGroupeAModifier();

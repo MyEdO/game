@@ -18,7 +18,7 @@ import { dessinerLePlateau } from './plateau';
  *     4  . . . . . . . .
  * ```
  */
-const o = partieDuScenario('salle-et-reduit', 7);
+const o = partieDuScenario('salle-et-reduit', 7, 'auto');
 afterAll(() => o.partie.fermer());
 const terrain = terrainEnVue(o.partie.etat());
 const racine = document.createElement('div');

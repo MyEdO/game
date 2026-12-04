@@ -4,17 +4,14 @@
  * noyau par sa porte, et n'offre aucun geste.
  */
 import { apparenceDuCombattant, horsCombat } from '../../src/hote/projection';
-import { cadre, esc, jauge, portrait } from '../kit/kit';
+import { cadre, esc, portrait } from '../kit/kit';
+import { mesureDesBlessures } from '../kit/fiche';
 import { rang } from '../kit/figures';
 import { etiquette, ligne, rubrique } from '../kit/textes';
 import { buste } from './figures';
 
 /** Un membre de la bande : le porteur du noyau, tel que l'hôte le lit (`apparenceDuCombattant`). */
 export type Membre = Parameters<typeof apparenceDuCombattant>[0];
-
-/** Les Blessures `pv` sur `max`, en mesure du kit, et leur jauge. */
-export const mesureDesBlessures = (pv: number, max: number): string =>
-  ligne({ libelle: 'Blessures', valeur: `${pv} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(pv / Math.max(1, max), { taille: 'forte' }) });
 
 /** Les séquelles d'un porteur par nature (`label`) : leur nombre, leur issue (« repos N j », les jours de convalescence
  *  les plus longs ; « chirurgie », sinon « permanente », LDB 18 l.208, l.239) et le texte du livre de la première. */

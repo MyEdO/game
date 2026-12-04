@@ -5,6 +5,8 @@
  */
 import { sansLesEntites, type Scene, type SceneEntity } from './scene';
 import { pruneSeatAssignments, type SeatAssignments } from './seating';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 
 /** Mutation runtime d'une scène (delta vs le document authored), persistée par `sceneId`. */
@@ -68,7 +70,7 @@ export function captureMutation(current: Scene, authored: Scene): SceneMutation 
  *  sans le groupe, on ne peut pas distinguer « héros parti » de « groupe inconnu », et un élagage
  *  muet supprimerait l'assise du meneur. Absent = superposition nue.
  *  No-op complet si `mutation` absente ET aucun élagage demandé. */
-export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined, partySize?: number): Scene {
+export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Scene {
   if (!mutation && partySize === undefined) return cloned;
   const changees = new Map((mutation?.entitesChangees ?? []).map((e) => [e.id, structuredClone(e)]));
   const sans = mutation ? sansLesEntites(cloned, new Set(mutation.removedEntityIds)) : cloned;
@@ -78,5 +80,5 @@ export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined
   const flags = mutation ? { ...cloned.flags, ...mutation.flags } : cloned.flags;
   const assise = mutation?.seatAssignments === undefined ? {} : { seatAssignments: mutation.seatAssignments };
   const out: Scene = { ...sans, entities, flags, ...assise };
-  return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize) };
+  return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize, cat) };
 }

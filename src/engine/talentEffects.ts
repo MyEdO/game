@@ -27,6 +27,7 @@
  * par l'espèce. Les autres talents (combat, social…) sont hors périmètre.
  */
 import type { Combatant, CharKey, TalentInstance } from './types';
+import { faitDeResilience, type FaitDeResilience } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe } from './modeleDeProgression';
@@ -122,10 +123,11 @@ export function poserLaDetermination(hero: Combatant, points: number): void {
   hero[modeleDe(hero).reserves.determination] = points;
 }
 
-/** Perte permanente d'un Point de Résilience. LDB 17 l.7, l.63-68 ; CRB 116 l.35 */
-export function perdreUnPointDeResilience(hero: Combatant): void {
+/** Perte permanente d'un Point de Résilience, et son fait. LDB 17 l.7, l.63-68 ; CRB 116 l.35 */
+export function perdreUnPointDeResilience(hero: Combatant): FaitDeResilience {
   const champ = modeleDe(hero).reserves.perteDeResilience;
   hero[champ] = (hero[champ] ?? 0) - 1;
+  return faitDeResilience(hero);
 }
 
 /** La Résilience et la Détermination PROPRES de `hero` à afficher, `null` pour celle qui se lit sur le Destin ou la
