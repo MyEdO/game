@@ -80,6 +80,15 @@
     }
   },
   {
+    "id": "taverne",
+    "type": "lieux-services",
+    "label": "Taverne",
+    "icon": "repos/chope",
+    "merchantArchetype": {
+      "id": "taverniere"
+    }
+  },
+  {
     "id": "guilde",
     "type": "lieux-services",
     "label": "Guilde",
