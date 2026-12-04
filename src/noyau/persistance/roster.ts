@@ -47,7 +47,7 @@ interface RosterLu {
   retraits: RetraitsDElagage | null;
 }
 
-/** Le roster stocké `brut`, élagué de ce qu'il nomme hors du catalogue `cat` de son jeu (`elaguerLePersiste`, #1463 LD.1) ;
+/** Le roster stocké `brut`, élagué de ce qu'`elaguerLePersiste` refuse sous le catalogue `cat` de son jeu (#1463 LD.1) ;
  *  `null` s'il est d'un autre format ou illisible. MyEdO/game#5218 */
 export function lireLeRoster(brut: string, cat: Catalogue): RosterLu | null {
   let doc: Partial<RosterStocke> | null;
@@ -102,8 +102,8 @@ export type RosterImportResult = { entry: RosterEntry; retraits?: RetraitsDElaga
 
 /** Lit une chaîne `rosterExport` → `RosterEntry` sous le catalogue `cat` du jeu qui importe, ou une erreur EXPLICITE :
  *  un fichier illisible ou d'un autre `kind` est invalide, un export d'un autre format est d'un autre format, un
- *  brouillon que `cat` refuse est refusé de ce refus (`refusDuBrouillon`). Le héros qui nomme ce que `cat` ne connaît
- *  pas en est élagué, retrait rendu (`elaguerLePersiste`, #1463 LD.1). MyEdO/game#5218 */
+ *  brouillon que `cat` refuse est refusé de ce refus (`refusDuBrouillon`). Le héros est élagué de ce
+ *  qu'`elaguerLePersiste` refuse sous `cat`, retrait rendu (#1463 LD.1). MyEdO/game#5218 */
 export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   let parsed: unknown;
   try {
