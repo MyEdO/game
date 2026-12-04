@@ -27,7 +27,7 @@ export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}"
 /** Un cadre du kit posé à son rectangle de la scène fixe ; `etire` : il prend la place que l'écran laisse au-delà de la
  *  vue de référence (`ajusterLaScene`). */
 export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean } = {}) =>
-  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, balise: 'div', tete: o.tete ?? '' })}</div>`;
+  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '' })}</div>`;
 
 /** Le socle au pied de l'écran : ses `cartes`, déjà rendues (`carte`), en rangée ; `consigne` : l'écran attend qu'on y
  *  choisisse, et le dit sur son ruban ; `vide` : ce qu'il dit sans carte. */
