@@ -1,0 +1,97 @@
+/**
+ * LES CANDIDATS À ENGAGER À GAGES (MyEdO/game#5236, lot B1.6) : la zone `groupe.candidats` liste la réserve d'une autre
+ * compagnie au lieu de la compagnie du groupe ; « Engager », au prix de la première semaine, joue l'intention
+ * `changerDeCompagnie` à gages par la porte de l'hôte (`jouerLAppel`) ; refusé avant le clic de la raison que le clic dit
+ * au journal.
+ * LDB 75 l.5 ; CRB 101 l.13
+ */
+import { describe, expect, it } from 'vitest';
+import { ENTREES_DU_BANC, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { deuxCompagnies } from '../noyau/compagnies.testkit';
+import { engage } from '../noyau/creation/engagement.testkit';
+import { creditBourse, drainGroup } from '../noyau/bourseFlow';
+import { placeDuHeros } from '../noyau/compagnies';
+import { creerPartie, formatMoney, type Jeu } from '../noyau/index';
+import { gagesHebdo, semaineCourante } from '../engine/gages';
+import { bourseOf } from '../engine/bourse';
+import { fromBrass, toBrass } from '../engine/money';
+import { texteDe } from '../engine/journal.testkit';
+import { t } from '../i18n';
+import { zonesDeLaPartie } from './groupe';
+import { SANS_ROSTER } from './roster';
+import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
+import type { Appel, Bouton, Puce } from './elements';
+
+const RICHE = 100_000;
+
+/** Une partie dont la Bande, compagnie du groupe qui tient une réserve, a `b1` riche, vidé par `vider`, et dont la
+ *  compagnie Candidats a `m` en réserve, au même lieu. */
+function partie(vider = false) {
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, gameTime: 0, lastUpkeepDay: 0, tientUneReserve: true } });
+  const { bande, candidats } = deuxCompagnies(banc.getState);
+  banc.getState().recruterLeHeros(engage('b1'));
+  creditBourse(banc.getState, banc.setState, 'b1', fromBrass(RICHE));
+  banc.getState().recruterLeHeros(engage('m'), candidats);
+  if (vider) drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), 'compagnie');
+  return { p: creerPartie(banc.getState(), ENTREES_DU_BANC), bande, candidats };
+}
+
+const candidats = (etat: Jeu) => zonesDeLaPartie(etat, SANS_ROSTER, [])['groupe.candidats'];
+const engager = (etat: Jeu): Bouton => candidats(etat).find((e) => e.id === 'candidat/m')!.elements.find((x): x is Bouton => x.type === 'bouton')!;
+const bourse = (etat: Jeu, id: string) => toBrass(bourseOf(placeDuHeros(etat, id)!.heros));
+
+describe('la zone des candidats à engager à gages', () => {
+  it('liste le candidat : sa puce des gages, « Engager » au prix de sa première semaine', () => {
+    const { p } = partie();
+    try {
+      const etat = p.etat();
+      const semaine = gagesHebdo(placeDuHeros(etat, 'm')!.heros);
+      const [m] = candidats(etat);
+      expect(candidats(etat).map((e) => e.id), 'la réserve de l’autre compagnie, sans la Bande').toEqual(['candidat/m']);
+      expect(m.elements.find((x): x is Puce => x.type === 'puce')).toMatchObject({ id: 'gages', libelle: t('ecran.groupe.gages'), valeur: formatMoney(semaine) });
+      expect(engager(etat)).toMatchObject({
+        libelle: t('ecran.aCout', { nom: t('ecran.groupe.engager'), prix: formatMoney(semaine) }), refus: null,
+      });
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it('l’intention d’« Engager » passe le contrôle des verbes avec ses trois arguments', () => {
+    const { p, bande } = partie();
+    try {
+      const jeu = JSON.parse(JSON.stringify(engager(p.etat()).jeu)) as Appel;
+      expect(gesteDuVerbe(p.etat(), jeu, SANS_PISTE)).toMatchObject({ type: 'changerDeCompagnie', args: ['m', bande, { aGages: true }] });
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it('« Engager » joué : le candidat rejoint la compagnie du groupe, la bourse de la Bande paie sa semaine', () => {
+    const { p, bande } = partie();
+    try {
+      const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
+      jouerLAppel(p, engager(p.etat()).jeu as Appel);
+      const s = p.etat();
+      expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
+      expect({ b1: bourse(s, 'b1'), m: bourse(s, 'm') }).toEqual({ b1: avant.b1 - avant.semaine, m: avant.m });
+      expect(candidats(s), 'engagé, il n’est plus candidat').toEqual([]);
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it('bourse vide : « Engager » refusé de la raison du noyau, celle que le clic dit', () => {
+    const { p, candidats: compagnie } = partie(true);
+    try {
+      const refus = t('bourse.montantRefuse', { cost: formatMoney(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) });
+      const b = engager(p.etat());
+      expect(b.refus).toBe(refus);
+      jouerLAppel(p, b.jeu as Appel);
+      expect(texteDe(p.etat().journal[p.etat().journal.length - 1]), 'hors combat, le clic dit son refus au journal').toBe(refus);
+      expect(placeDuHeros(p.etat(), 'm')).toMatchObject({ ou: 'reserve', compagnie });
+    } finally {
+      p.fermer();
+    }
+  });
+});

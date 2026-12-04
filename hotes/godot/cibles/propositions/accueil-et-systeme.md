@@ -31,10 +31,11 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## nouvelle-partie
 - L'écran du gabarit `gestion` du kit (`hotes/kit/gabarits.ts`) sur la salle d'une auberge-relais, le groupe attablé
   devant une chaise libre. Le cartouche nomme la compagnie, puis en un sous-titre ce que fait l'écran et ses places ;
-  « Recruter » porte les pré-tirés et le roster à leur rang, chacun ses gestes au bout, puis « Importer un
+  « Recruter » porte les candidats à gages, les pré-tirés et le roster à leur rang, chacun ses gestes au bout (un
+  candidat, ses gages en puce et « Engager » au prix de sa première semaine), puis « Importer un
   personnage… » ; « Campagnes » porte chaque campagne à son rang, « Lancer » au bout ; le contenu de chaque cadre défile ;
   le socle porte le groupe en cartes, « Renvoyer » en plaque petite sous la carte. L'écran se ferme par la croix.
-- Zones : `groupe.titre`, `groupe.pretires`, `groupe.roster`, `groupe.import`, `groupe.campagnes` (`zonesDeLaPartie`,
+- Zones : `groupe.titre`, `groupe.candidats`, `groupe.pretires`, `groupe.roster`, `groupe.import`, `groupe.campagnes` (`zonesDeLaPartie`,
   `src/hote/groupe.ts`), `groupe.heros` (`herosDuGroupe`, `src/hote/ecran.ts`), `salon.sieges` (`zonesDuSalon`,
   `src/hote/salon.ts`).
 - État `roster` : chaque héros du roster à son rang, « Recruter », « Supprimer » et « Exporter » au bout

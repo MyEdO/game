@@ -5,7 +5,9 @@
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
 import type { IdDeMotif } from '../data/schemas/motifs';
+import { formatMoney } from '../noyau/index';
 import type {
+  CoutDeLaValeur,
   CreatorDraft,
   DecorDuPlan,
   Etiquette,
@@ -317,6 +319,13 @@ export const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choi
 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });
+
+/** Une puce : son libellé, sa valeur, ce qu'elle tait. */
+export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
+
+/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
+export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
+  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
 
 /** Une jauge de `courant` sur `max`. */
 export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number]): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: t('ecran.jauge', { courant, max }) });

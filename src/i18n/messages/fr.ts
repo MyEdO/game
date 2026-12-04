@@ -1569,6 +1569,8 @@ export const fr = {
   'ecran.groupe.lancer': 'Lancer',
   'ecran.groupe.composer': 'Composer le groupe',
   'ecran.groupe.places': 'Places',
+  'ecran.groupe.engager': 'Engager',
+  'ecran.groupe.gages': 'Gages',
   'ecran.partie.sauvegardes': 'Sauvegardes',
   'ecran.partie.reglages': 'Options',
   'ecran.reglages.fermer': 'Fermer',

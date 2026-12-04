@@ -644,6 +644,7 @@ export {
   type RosterEntry,
 } from './persistance/roster';
 export {
+  candidatsOfferts,
   engagement,
   herosDuRosterOfferts,
   intentionDAffectationAuPatron,
@@ -653,6 +654,7 @@ export {
   pretiresOfferts,
   refusDEngagement,
   refusDUnNouveauHeros,
+  type CandidatOffert,
   type IntentionDEngagement,
 } from './creation/engagement';
 export {

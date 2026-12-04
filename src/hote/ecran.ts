@@ -78,7 +78,6 @@ import {
   type FaitApplique,
   type Equipe,
   type Money,
-  type CoutDeLaValeur,
   type EntreeDeLaFiche,
   type IconId,
   type IdDeCouche,
@@ -116,10 +115,12 @@ import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
+  avecCout,
   bouton,
   elementsDesGestes,
   jauge,
   ligne,
+  puce,
   resume,
   type Bouton,
   type Choix,
@@ -327,8 +328,6 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
 }
 
 type Combat = NonNullable<Projection['combat']>;
-
-const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
 
 /** Les modificateurs de la cible et de DR, chacun une puce. */
 const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[]): Puce[] => [
@@ -649,10 +648,6 @@ const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libel
 
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
-
-/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
-const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
-  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
 
 /** L'interlude ouvert (`Projection.interlude`) : chaque héros en entité, ses Activités restantes, ses PX, sa bourse et
  *  l'Événement de sa période en puces, puis chaque choix de l'Activité qu'il compose, chaque valeur dite avec son coût,

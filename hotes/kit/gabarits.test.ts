@@ -25,6 +25,11 @@ const ZONES = {
     { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
     { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 / 4' },
   ])],
+  'groupe.candidats': [entite('candidat/kurt', 'Kurt', [
+    { type: 'ligne', id: 'fiche', ton: 'neutre', texte: 'Humain · Mercenaire', detail: null, touche: null },
+    { type: 'puce', id: 'gages', ton: 'neutre', libelle: 'Gages', valeur: '1 CO', detail: null, jeu: null },
+    bouton('engager/kurt', 'Engager · 1 CO', { type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] }, 'Pas assez d’argent : il faut 1 CO.'),
+  ])],
   'groupe.pretires': [entite('pretire/wanda', 'Wanda', [
     { type: 'ligne', id: 'fiche', ton: 'neutre', texte: 'Humaine · Sorcière', detail: null, touche: null },
     bouton('recruter/wanda', 'Recruter', { type: 'recruter', args: ['wanda'] }, 'Le groupe est plein.'),
@@ -53,7 +58,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 describe('le gabarit de la gestion', () => {
   it('un cadre dont toutes les zones sont vides ne se pose pas', () => {
-    const page = poser({ ...ZONES, 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [] });
+    const page = poser({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [] });
     expect(cadreAuRole(page, 'colonne-gauche')).toBeNull();
     expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
   });
@@ -62,14 +67,14 @@ describe('le gabarit de la gestion', () => {
     const page = poser(ZONES);
     const colonne = cadreAuRole(page, 'colonne-gauche')!;
     expect(colonne.querySelector('.ruban')!.textContent).toBe('Recruter');
-    expect([...colonne.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['pretire/wanda', 'roster/astrid']);
+    expect([...colonne.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['candidat/kurt', 'pretire/wanda', 'roster/astrid']);
     expect(colonne.querySelector('[data-element="bouton"][data-id="importer"]')).not.toBeNull();
     expect(cadreAuRole(page, 'campagnes')!.querySelector('.ruban')!.textContent).toBe('Campagnes');
   });
 
   it('le contenu d’un cadre défile et le déclare', () => {
     const colonne = cadreAuRole(poser(ZONES), 'colonne-gauche')!;
-    expect(colonne.querySelectorAll('[data-defile="liste"] [data-element="entite"]')).toHaveLength(2);
+    expect(colonne.querySelectorAll('[data-defile="liste"] [data-element="entite"]')).toHaveLength(3);
   });
 
   it('dans un cadre, une entité se pose au rang du kit, tous ses boutons au bout du rang', () => {
@@ -126,6 +131,20 @@ describe('le gabarit de la gestion', () => {
     expect(jeuDuClic(page.querySelector('[data-id="retirer/astrid"] span'))).toEqual({ roster: { retirer: 'astrid' } });
     expect(jeuDuClic(page.querySelector('[data-id="lancer/ennemi"] span'))).toEqual({ lancer: 'ennemi' });
     expect(jeuDuClic(page.querySelector('[data-id="heros/bjorn"] > .carte .n'))).toEqual({ fiche: { porteur: 'bjorn' } });
+  });
+
+  it('un candidat se pose au rang : ses gages en puce, « Engager » à son coût, refusé en bulle ; rebranché, son clic joue l’intention', () => {
+    const page = poser(ZONES);
+    const rang = page.querySelector('[data-entite][data-id="candidat/kurt"] > .rang')!;
+    expect(rang.querySelector('.carte')).toBeNull();
+    expect(rang.querySelector('[data-element="puce"][data-id="gages"]')!.textContent).toContain('1 CO');
+    const engager = rang.querySelector<HTMLButtonElement>(':scope > .plaque.petite[data-element="bouton"][data-id="engager/kurt"]')!;
+    expect(engager.textContent).toContain('Engager · 1 CO');
+    expect(engager.disabled).toBe(true);
+    expect(engager.dataset.bulle).toBe('Pas assez d’argent : il faut 1 CO.');
+    const [kurt] = ZONES['groupe.candidats'];
+    const ouvert = poser({ ...ZONES, 'groupe.candidats': [{ ...kurt, elements: kurt.elements.map((x) => (x.type === 'bouton' ? { ...x, refus: null } : x)) }] });
+    expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
   });
 
   it('la table des gabarits est sérialisable', () => {

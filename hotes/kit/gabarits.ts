@@ -28,7 +28,7 @@ export const GABARITS = {
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
-      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.pretires', 'groupe.roster', 'groupe.import'] },
+      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import'] },
       { role: 'campagnes', ruban: 'Campagnes', zones: ['groupe.campagnes'] },
     ],
     socle: ['groupe.heros', 'salon.sieges'],

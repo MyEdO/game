@@ -40,6 +40,7 @@ const GROUPE = groupe().slice(0, 3);
 
 const ZONES: Zones = {
   'groupe.titre': [{ type: 'entite', id: 'compagnie', ton: 'neutre', nom: 'La Compagnie', elements: [ligne('sous', 'Composer le groupe'), jauge('places', 'Places', GROUPE.length, 4)] }],
+  'groupe.candidats': [],
   'groupe.pretires': PRETIRES,
   'groupe.roster': [],
   'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
