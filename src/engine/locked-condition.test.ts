@@ -1,10 +1,10 @@
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
-import { describe, it, expect, afterEach } from 'vitest';
-import type { Combatant, ConditionUnlock } from './types';
+import { describe, it, expect } from 'vitest';
+import type { Combatant, ConditionLocks, ConditionUnlock } from './types';
 import type { Condition } from './flowCore';
 import {
   addCondition,
+  type EtatSansAuteur,
   removeCondition,
   hasCondition,
   stacks,
@@ -16,21 +16,28 @@ import {
 } from './conditions';
 import { t } from '../i18n';
 import { applyOps } from './ops';
-import { CRITIQUE_DOCS } from '../data/criticals';
 import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as etatsSchema } from '../data/schemas/defs/etats';
-import { etats, findConditionById } from '../data';
-import { resetData, setDataset } from '../data/overrides';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const documents = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(documents);
+
+function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1, verrou?: ConditionLocks, catalogue = cat): void {
+  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, verrou, undefined, undefined, catalogue);
+}
 
 /** Toutes les rangées de Blessure critique, les 8 documents-tables confondus (LDB + Aux Armes) —
  *  la lecture ne nomme aucune famille : un 9ᵉ tableau y entre sans une ligne. */
-const rangees = () => CRITIQUE_DOCS.flatMap((d) => d.entries);
+const rangees = () => (cat['criticals.json'] ?? []).flatMap((d) => d.entries);
 
 function mk(): Combatant {
   return blessuresSurLeProfil({
@@ -45,43 +52,43 @@ const noHemo: Condition = { kind: 'compare', subject: { who: 'target', condition
 describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
   it('Aveuglé verrouillé tant qu’un Hémorragique subsiste : removeCondition inerte', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'hemorragique', 2, null);
-    addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { lockedUntil: noHemo });
-    expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c)).toBe(true);
-    removeCondition(c, 'aveugle', 1, []); // auto-dissipation / soin : bloqué
-    expect(hasCondition(c, 'aveugle')).toBe(true);
+    poserEtatAAuteur(c, 'hemorragique', 2, null, {}, undefined, cat);
+    ajouter(c, 'aveugle', 1, { lockedUntil: noHemo });
+    expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c, cat)).toBe(true);
+    removeCondition(c, 'aveugle', 1, [], cat); // auto-dissipation / soin : bloqué
+    expect(hasCondition(c, 'aveugle', cat)).toBe(true);
   });
 
   it('une fois les Hémorragique éliminés, l’Aveuglé se déverrouille et part', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'hemorragique', 1, null);
-    addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { lockedUntil: noHemo });
-    removeCondition(c, 'hemorragique', 1, []); // Hémorragique = 0
-    expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c)).toBe(false);
-    removeCondition(c, 'aveugle', 1, []);
-    expect(hasCondition(c, 'aveugle')).toBe(false);
+    poserEtatAAuteur(c, 'hemorragique', 1, null, {}, undefined, cat);
+    ajouter(c, 'aveugle', 1, { lockedUntil: noHemo });
+    removeCondition(c, 'hemorragique', 1, [], cat); // Hémorragique = 0
+    expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c, cat)).toBe(false);
+    removeCondition(c, 'aveugle', 1, [], cat);
+    expect(hasCondition(c, 'aveugle', cat)).toBe(false);
   });
 
   it('sans lockedUntil : aucun verrou (comportement inchangé)', () => {
     const c = mk();
-    addCondition(c, 'sonne', 2);
-    removeCondition(c, 'sonne', 1, []);
-    expect(stacks(c, 'sonne')).toBe(1);
+    ajouter(c, 'sonne', 2);
+    removeCondition(c, 'sonne', 1, [], cat);
+    expect(stacks(c, 'sonne', cat)).toBe(1);
   });
 });
 
 describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / magic)', () => {
   const withLock = (cond: string, unlockBy: ConditionUnlock): Combatant => {
     const c = mk();
-    poserEtatAAuteur(c, cond, 1, null, { ...{ unlockBy } });
+    poserEtatAAuteur(c, cond, 1, null, { ...{ unlockBy } }, undefined, cat);
     return c;
   };
 
   it('unlockBy verrouille l’État : removeCondition (récupération naturelle) inerte tant qu’il tient', () => {
     const c = withLock('sonne', 'medicalAid');
-    expect(isConditionLocked(c.conditions[0], c)).toBe(true);
-    removeCondition(c, 'sonne', 1, []); // auto-dissipation / récupération par Round : bloquée
-    expect(hasCondition(c, 'sonne')).toBe(true);
+    expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
+    removeCondition(c, 'sonne', 1, [], cat); // auto-dissipation / récupération par Round : bloquée
+    expect(hasCondition(c, 'sonne', cat)).toBe(true);
   });
 
   // Matrice croisée : chaque verrou n’est levé QUE par le bon acte (et magie ⊇ Aide Médicale).
@@ -96,10 +103,10 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
       const shouldLift = lifts[lock].includes(act);
       it(`verrou ${lock} ${shouldLift ? 'LEVÉ' : 'INTACT'} par l’acte ${act}`, () => {
         const c = withLock('aveugle', lock);
-        const log = releaseConditionLocks(c, act);
-        expect(hasCondition(c, 'aveugle')).toBe(!shouldLift);
+        const log = releaseConditionLocks(c, act, cat);
+        expect(hasCondition(c, 'aveugle', cat)).toBe(!shouldLift);
         expect(log.length > 0).toBe(shouldLift);
-        if (!shouldLift) expect(isConditionLocked(c.conditions[0], c)).toBe(true); // toujours verrouillé
+        if (!shouldLift) expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true); // toujours verrouillé
       });
     }
   }
@@ -111,21 +118,21 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
 
   it('op condition { unlockBy } : figée sur l’instance par applyOps ; un soin de sort (magie) la lève', () => {
     const c = mk();
-    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, unlockBy: 'medicalAid' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Critique' });
+    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, unlockBy: 'medicalAid' }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Critique' });
     expect(c.conditions.find((x) => x.id === 'inconscient')!.unlockBy).toBe('medicalAid');
     // Soin d’un SORT (ctx.sourceSpellId) = magie ⊇ Aide Médicale → l’op heal lève le verrou medicalAid.
-    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction', sourceSpellId: 'benediction-soin' });
-    expect(hasCondition(c, 'inconscient')).toBe(false);
+    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction', sourceSpellId: 'benediction-soin' });
+    expect(hasCondition(c, 'inconscient', cat)).toBe(false);
   });
 
   it('op heal SANS sort (potion/objet) = Aide Médicale : lève medicalAid mais PAS un verrou surgery', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'hemorragique', 1, null, { ...{ unlockBy: 'surgery' } });
-    addCondition(c, 'sonne', 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
-    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
-    expect(hasCondition(c, 'sonne')).toBe(false); // verrou medicalAid levé
-    expect(hasCondition(c, 'hemorragique')).toBe(true); // verrou surgery INTACT
-    expect(isConditionLocked(c.conditions.find((x) => x.id === 'hemorragique')!, c)).toBe(true);
+    poserEtatAAuteur(c, 'hemorragique', 1, null, { ...{ unlockBy: 'surgery' } }, undefined, cat);
+    ajouter(c, 'sonne', 1, { unlockBy: 'medicalAid' });
+    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
+    expect(hasCondition(c, 'sonne', cat)).toBe(false); // verrou medicalAid levé
+    expect(hasCondition(c, 'hemorragique', cat)).toBe(true); // verrou surgery INTACT
+    expect(isConditionLocked(c.conditions.find((x) => x.id === 'hemorragique')!, c, cat)).toBe(true);
   });
 });
 
@@ -167,14 +174,14 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
 
   it('Imparfaite « Tenue indisciplinée » (LDB 46) : Empêtré avec Force d’évasion 1d10×5', () => {
     // Adressée PAR ID stable (le libellé est de l'affichage — et il est HOMONYME entre les jeux LDB et VDM).
-    const ligne = miscastTableRows('miscast-mineure', catalogueDuProcessus()).find((e) => e.id === 'mineure-tenue-indisciplinee');
+    const ligne = miscastTableRows('miscast-mineure', cat).find((e) => e.id === 'mineure-tenue-indisciplinee');
     if (!ligne) throw new Error('ligne « mineure-tenue-indisciplinee » absente de miscast-mineure');
-    const { ops } = tirerAuDe('mineure', ligne.min);
+    const { ops } = tirerAuDe('mineure', ligne.min, cat);
     expect(ops.find((o) => o.op === 'condition')).toMatchObject({ id: { id: 'empetre' } });
     // Résolution du 1d10×5 (multiple de 5, borné 5..50) via applyOps.
     for (let i = 0; i < 20; i++) {
       const c = mk();
-      applyOps(c, structuredClone(ops), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
+      applyOps(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       expect(inst.escapeStrength! % 5).toBe(0);
       expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
@@ -195,24 +202,24 @@ describe('le verrou s’évalue contre la vue COMPLÈTE du porteur (#1599)', () 
   it('verrou sur une CARACTÉRISTIQUE : verrouillé tant qu’elle n’atteint pas le seuil', () => {
     const c = mk();
     c.characteristics.force = 20;
-    addCondition(c, 'sonne', 1, undefined, undefined, undefined, undefined, { lockedUntil: forceAuMoins30 });
-    expect(isConditionLocked(c.conditions[0], c), 'Force 20 : le verrou doit TENIR').toBe(true);
-    removeCondition(c, 'sonne', 1, []);
-    expect(hasCondition(c, 'sonne')).toBe(true);
+    ajouter(c, 'sonne', 1, { lockedUntil: forceAuMoins30 });
+    expect(isConditionLocked(c.conditions[0], c, cat), 'Force 20 : le verrou doit TENIR').toBe(true);
+    removeCondition(c, 'sonne', 1, [], cat);
+    expect(hasCondition(c, 'sonne', cat)).toBe(true);
     c.characteristics.force = 35;
-    expect(isConditionLocked(c.conditions[0], c), 'Force 35 : le verrou doit TOMBER').toBe(false);
-    removeCondition(c, 'sonne', 1, []);
-    expect(hasCondition(c, 'sonne')).toBe(false);
+    expect(isConditionLocked(c.conditions[0], c, cat), 'Force 35 : le verrou doit TOMBER').toBe(false);
+    removeCondition(c, 'sonne', 1, [], cat);
+    expect(hasCondition(c, 'sonne', cat)).toBe(false);
   });
 
   it('verrou sur les PB du porteur (`woundsCurrent`) : lu, jamais rabattu à 0', () => {
     const c = mk();
     c.wounds.current = 2;
     const pbPleins: Condition = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 10 };
-    addCondition(c, 'a-terre', 1, undefined, undefined, undefined, undefined, { lockedUntil: pbPleins });
-    expect(isConditionLocked(c.conditions[0], c)).toBe(true);
+    ajouter(c, 'a-terre', 1, { lockedUntil: pbPleins });
+    expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
     c.wounds.current = 10;
-    expect(isConditionLocked(c.conditions[0], c)).toBe(false);
+    expect(isConditionLocked(c.conditions[0], c, cat)).toBe(false);
   });
 });
 
@@ -228,13 +235,13 @@ describe('la donnée ne peut pas authorer un verrou sur un sujet non garanti (#1
       for (const op of (e as { ops?: unknown[] }).ops ?? []) {
         const o = op as Record<string, unknown>;
         if (o.op !== 'condition' || o.lockedUntil == null) continue;
-        expect(parserSousCatalogue(gameOpSchema, o, catalogueDuProcessus()).success, `verrou refusé sur « ${String(e.id)} »`).toBe(true);
+        expect(parserSousCatalogue(gameOpSchema, o, cat).success, `verrou refusé sur « ${String(e.id)} »`).toBe(true);
       }
     }
   });
 
   it('un verrou sur un DRAPEAU de scène est REFUSÉ, en nommant la famille fautive', () => {
-    const res = parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, lockedUntil: { kind: 'flag', expr: 'porte-ouverte' } }, catalogueDuProcessus());
+    const res = parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, lockedUntil: { kind: 'flag', expr: 'porte-ouverte' } }, cat);
     expect(res.success).toBe(false);
     expect(res.success ? '' : res.error.issues.map((i) => i.message).join('\n')).toContain('« flag »');
   });
@@ -243,7 +250,7 @@ describe('la donnée ne peut pas authorer un verrou sur un sujet non garanti (#1
     const res = parserSousCatalogue(gameOpSchema, {
       op: 'condition', id: { id: 'sonne' },
       lockedUntil: { kind: 'all', of: [noHemo, { kind: 'time', window: { afterHour: 6 } }] },
-    }, catalogueDuProcessus());
+    }, cat);
     expect(res.success).toBe(false);
     expect(res.success ? '' : res.error.issues.map((i) => i.message).join('\n')).toContain('« time »');
   });
@@ -255,17 +262,17 @@ describe('la donnée ne peut pas authorer un verrou sur un sujet non garanti (#1
  */
 describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
   it('À Terre à 0 Blessure : `removeCondition` est inerte, et se lève dès 1 Blessure regagnée', () => {
-    expect(findConditionById('a-terre')!.lockedUntil, 'la donnée ne porte plus le verrou : la sonde ne mesure rien').toBeDefined();
+    expect(entreeDe('etats', 'a-terre', cat)!.lockedUntil, 'la donnée ne porte plus le verrou : la sonde ne mesure rien').toBeDefined();
     const c = mk();
     c.wounds.current = 0;
-    addCondition(c, 'a-terre', 1); // pose NUE : aucun verrou d'instance
-    expect(isConditionLocked(c.conditions[0], c)).toBe(true);
-    removeCondition(c, 'a-terre', 1, []);
-    expect(hasCondition(c, 'a-terre'), 'À Terre retiré à 0 Blessure (LDB 18 l.15)').toBe(true);
+    ajouter(c, 'a-terre', 1); // pose NUE : aucun verrou d'instance
+    expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
+    removeCondition(c, 'a-terre', 1, [], cat);
+    expect(hasCondition(c, 'a-terre', cat), 'À Terre retiré à 0 Blessure (LDB 18 l.15)').toBe(true);
     c.wounds.current = 1;
-    expect(isConditionLocked(c.conditions[0], c)).toBe(false);
-    removeCondition(c, 'a-terre', 1, []);
-    expect(hasCondition(c, 'a-terre')).toBe(false);
+    expect(isConditionLocked(c.conditions[0], c, cat)).toBe(false);
+    removeCondition(c, 'a-terre', 1, [], cat);
+    expect(hasCondition(c, 'a-terre', cat)).toBe(false);
   });
 
   // La raison rendue est celle du verrou QUI TIENT : à 5 Blessures, le verrou de TYPE d'À Terre est
@@ -273,25 +280,25 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
   it('verrou d’INSTANCE sur un État qui porte AUSSI un verrou de type : la raison est celle de l’instance', () => {
     const c = mk();
     c.wounds.current = 5;
-    poserEtatAAuteur(c, 'hemorragique', 1, null);
-    addCondition(c, 'a-terre', 1, undefined, undefined, undefined, undefined, { lockedUntil: noHemo });
+    poserEtatAAuteur(c, 'hemorragique', 1, null, {}, undefined, cat);
+    ajouter(c, 'a-terre', 1, { lockedUntil: noHemo });
     const inst = c.conditions.find((x) => x.id === 'a-terre')!;
-    expect(isConditionLocked(inst, c), 'l’Hémorragique tient encore : l’État est verrouillé').toBe(true);
-    expect(raisonVerrouEtat(inst, c)).toBe(t('cond.locked'));
-    expect(raisonVerrouEtat(inst, c), 'raison du verrou de TYPE alors que le porteur a 5 Blessures')
-      .not.toBe(findConditionById('a-terre')!.lockedReason);
+    expect(isConditionLocked(inst, c, cat), 'l’Hémorragique tient encore : l’État est verrouillé').toBe(true);
+    expect(raisonVerrouEtat(inst, c, cat)).toBe(t('cond.locked'));
+    expect(raisonVerrouEtat(inst, c, cat), 'raison du verrou de TYPE alors que le porteur a 5 Blessures')
+      .not.toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
     // TÉMOIN — à 0 Blessure, sans verrou d'instance, c'est bien la raison du TYPE qui est rendue.
     const d = mk();
     d.wounds.current = 0;
-    addCondition(d, 'a-terre', 1);
-    expect(raisonVerrouEtat(d.conditions[0], d)).toBe(findConditionById('a-terre')!.lockedReason);
+    ajouter(d, 'a-terre', 1);
+    expect(raisonVerrouEtat(d.conditions[0], d, cat)).toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
   });
 
   it('la donnée ne peut pas authorer un verrou de TYPE sur un sujet non garanti', () => {
     const res = parserSousCatalogue(etatsSchema, [{
       id: 'x', type: 'etats', label: 'X', desc: 'x', source: { book: 'livre-de-base', page: 1 },
       lockedUntil: { kind: 'flag', expr: 'porte-ouverte' },
-    }], catalogueDuProcessus());
+    }], cat);
     expect(res.success).toBe(false);
     expect(res.success ? '' : res.error.issues.map((i) => i.message).join('\n')).toContain('« flag »');
   });
@@ -308,28 +315,30 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
   }]);
   const pbPleins = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 } as const;
 
-  afterEach(() => resetData());
-
   it('chaque champ du verrou s’authore SEUL, et un verrou sans libellé rend la raison générique', () => {
-    expect(parserSousCatalogue(etatsSchema, etat({ lockedUntil: pbPleins }), catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(etatsSchema, etat({ lockedReason: 'parce que' }), catalogueDuProcessus()).success).toBe(true);
-    setDataset('etats', etats.map((e) => (e.id === 'sonne' ? { ...e, lockedUntil: pbPleins } : e)));
+    expect(parserSousCatalogue(etatsSchema, etat({ lockedUntil: pbPleins }), cat).success).toBe(true);
+    expect(parserSousCatalogue(etatsSchema, etat({ lockedReason: 'parce que' }), cat).success).toBe(true);
+    const sansLibelle = catalogueDeTest({
+      ...documents,
+      'etats.json': documents['etats.json']?.map((etat) =>
+        etat.id === 'sonne' ? { ...etat, lockedUntil: pbPleins } : etat),
+    });
     const c = mk();
     c.wounds.current = 0;
-    addCondition(c, 'sonne', 1);
+    ajouter(c, 'sonne', 1, undefined, sansLibelle);
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
-    expect(isConditionLocked(inst, c), 'le verrou de TYPE tient, libellé ou non').toBe(true);
-    expect(raisonVerrouEtat(inst, c)).toBe(t('cond.locked'));
+    expect(isConditionLocked(inst, c, sansLibelle), 'le verrou de TYPE tient, libellé ou non').toBe(true);
+    expect(raisonVerrouEtat(inst, c, sansLibelle)).toBe(t('cond.locked'));
     // TÉMOIN — l'État qui PORTE son libellé authoré rend celui-là, jamais le générique.
     const d = mk();
     d.wounds.current = 0;
-    addCondition(d, 'a-terre', 1);
-    expect(raisonVerrouEtat(d.conditions[0], d)).toBe(findConditionById('a-terre')!.lockedReason);
+    ajouter(d, 'a-terre', 1);
+    expect(raisonVerrouEtat(d.conditions[0], d, cat)).toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
   });
 
   it('un soin de Détermination nul ou fractionnaire est refusé', () => {
-    expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 1 }), catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 0 }), catalogueDuProcessus()).success, '0 n’est pas un soin : l’absence du champ le dit').toBe(false);
-    expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 1.5 }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 1 }), cat).success).toBe(true);
+    expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 0 }), cat).success, '0 n’est pas un soin : l’absence du champ le dit').toBe(false);
+    expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 1.5 }), cat).success).toBe(false);
   });
 });
