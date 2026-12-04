@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu } from '../../../src/hote/elements';
@@ -7,6 +7,7 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { garder, leverLaBande, ouvrir, reprendre } from '../partie';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
+import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -78,17 +79,7 @@ function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeL
 }
 
 describe('la page du projet malepierre jouée au clic (#5205)', () => {
-  /** jsdom ne connaît ni l'écran (`matchMedia`) ni la toile : le mouvement réduit, une toile qui ne peint rien (les
-   *  marques des États du rejeu, `poserLesMarques`). */
-  beforeAll(() => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  });
-  beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(new Proxy({}, { get: () => () => {} }) as never);
-  });
-  afterAll(() => {
-    vi.unstubAllGlobals();
-  });
+  poserLEcranDeJsdom();
 
   it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; un membre ouvre sa fiche', () => {
     const p = page(stockageEnMemoire());

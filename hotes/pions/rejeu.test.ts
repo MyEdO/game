@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
+import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
 
@@ -117,21 +118,8 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
   const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
 
-  /** jsdom ne connaît ni l'écran (`matchMedia`), ni la toile, ni les animations du DOM : le mouvement réduit, une toile
-   *  sans contexte, des animations vides. */
-  const proto = Element.prototype as unknown as Record<string, unknown>;
-  beforeAll(() => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    proto.getAnimations = () => [];
-    proto.animate = () => ({});
-  });
-  afterAll(() => {
-    vi.unstubAllGlobals();
-    delete proto.getAnimations;
-    delete proto.animate;
-  });
+  poserLEcranDeJsdom();
   beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     vi.useFakeTimers();
   });
   afterEach(() => {
