@@ -1049,6 +1049,10 @@ export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catal
   return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d, cat), level: draftLevel(d, 1, cat), cat });
 }
 
+/** La première étape invalide du brouillon `d` sous le catalogue `cat` (`validateStep`) ; `null` s'il est complet. */
+export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
+  stepIds(d, cat).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
+
 // ── Construction finale ──
 /** Le héros que bâtit le brouillon `d`, sous l'id `id` (absent : un id neuf de `idNeuf`) ; `idNeuf` forge aussi les uids de
  *  ses objets (`createHero`). */

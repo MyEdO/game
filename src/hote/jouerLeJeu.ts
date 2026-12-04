@@ -4,11 +4,10 @@
  * appel ou une suite d'appels joués par la porte (`jouerLAppel`), la fiche ouverte ou fermée, un geste de la création,
  * un geste du Compendium ; la
  * création qu'un appel demande (`demandeUnHeros`) ; les lignes que le journal ajoute. Ce que chaque hôte fait d'un
- * résultat (ses jetons vidés ou programmés) et le stockage de son roster sont à lui (`HoteDuPanneau`). Un état de
+ * résultat (ses jetons vidés ou programmés) et le roster de son jeu sont à lui (`HoteDuPanneau`). Un état de
  * l'hôte, jamais de la partie.
  */
 import { horlogeVirtuelle, pagesDeCreation, type ResultatDeLAppel } from '../noyau/index';
-import type { Stockage } from '../lib/stockage';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { apresLaCreation } from './creation';
 import { lignesDuJournal } from './ecran';
@@ -17,7 +16,7 @@ import { idDEntropie } from './entropie';
 import { envoyerLIntention, jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
-import { engagerLeHeros } from './roster';
+import { engagerLeHeros, type RosterDuJeu } from './roster';
 
 /** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
  *  dernière (`lignesDuJournal`). */
@@ -27,10 +26,10 @@ export interface PartieDeLHote extends PartieAuGroupe {
 }
 
 /** Ce que l'hôte joint au jeu : ce qu'il fait du résultat de chaque appel joué (ses jetons vidés, programmés), et le
- *  stockage du roster où l'engagement d'un héros écrit son entrée (`engagerLeHeros`), `null` sans. */
+ *  roster de son jeu où l'engagement d'un héros écrit son entrée (`engagerLeHeros`), `null` sans. */
 export interface HoteDuPanneau {
   apresLAppel: (resultat: ResultatDeLAppel) => void;
-  stockage: Stockage | null;
+  roster: RosterDuJeu | null;
 }
 
 /** Ce qu'un geste laisse à l'hôte : le panneau qu'il tient, les lignes que le journal ajoute, et les résultats de ses
@@ -77,7 +76,7 @@ function panneauDuCompendium(o: PartieDeLHote, jeu: { compendium: Parameters<typ
  *  `hote.apresLAppel` : un appel, sauf un formulaire des zones du Compendium ouvert, qui s'y joue, ou une suite
  *  d'appels qui s'arrête dès qu'une fenêtre tient la main (`fenetreADessiner`) ; la fiche ouverte, ou fermée ; un
  *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création, dont l'engagement écrit l'entrée du héros au
- *  roster de `hote.stockage` et envoie l'intention qui l'engage au groupe, puis ferme la création. */
+ *  roster de son jeu (`hote.roster`) et envoie l'intention qui l'engage au groupe, puis ferme la création. */
 export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote {
   const jouer = (a: Appel) => hote.apresLAppel(jouerLAppel(o.partie, a));
   if ('type' in jeu) {
@@ -105,7 +104,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
     const ouverte = panneau && 'creation' in panneau ? panneau.creation : null;
     if (!ouverte) throw new ErreurDeGeste('regle', `creation : ${g.geste}, sans création ouverte`);
     if (g.geste !== 'engager') return { creation: apresLaCreation(ouverte, g, o.partie.etat().catalogue) };
-    const engage = engagerLeHeros(hote.stockage, o.partie.etat(), ouverte.brouillon, idDEntropie);
+    const engage = engagerLeHeros(hote.roster, o.partie.etat(), ouverte.brouillon, idDEntropie);
     if ('refus' in engage) throw new ErreurDeGeste('regle', engage.refus);
     hote.apresLAppel(envoyerLIntention(o.partie, engage.intention));
     return null;
@@ -142,7 +141,7 @@ function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauD
       return o.jetons.programmes(repris);
     }, o.jetons.programmes(r)).vider();
   };
-  const panneau = jouer({ apresLAppel, stockage: null });
+  const panneau = jouer({ apresLAppel, roster: null });
   return {
     panneau: panneauDesEvenements(o, panneau, resultats.flatMap((r) => r.evenements)),
     journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)),

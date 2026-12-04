@@ -143,7 +143,8 @@ déclare les seules zones du dépôt.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, le catalogue de la partie (règles maison comprises), l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
-  persisté (`persisterLeHeros`, le roster de l'hôte qui a un stockage : `src/hote/roster.ts`), et,
+  persisté sous le catalogue de la partie (`persisterLeHeros`, le roster du jeu de l'hôte qui a un stockage :
+  `src/hote/roster.ts`), et,
   pour `validateScene`, les pistes de musique que l'hôte sait jouer.
 - **La cadence après une approche** (#3839) dépend du parcours présenté. L'autorité du combat arme le geste
   depuis le noyau et le reprend une seule fois. Son jeton donne les identifiants des porteurs dont le déplacement
@@ -607,8 +608,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             gestes et leurs refus dans les rubriques. Le parcours direct peut élargir les choix aux
                             lignées, carrières et spécialités accessibles et fournir la graine du nom.
   persistance/              documents PERSISTÉS, sans stockage : `elagage.ts` (`elaguerLePersiste`, seul élagage
-                            des ids hors registre — règles, États, Cible d'un Trait psychologique hors
-                            `groups.json`, Trait retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
+                            des ids hors du catalogue `cat` de la partie qui reprend le document — règles, États,
+                            plans de carrière et doctrines, Cible d'un Trait psychologique hors de ses Groupes, Trait
+                            retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
                             export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
                             `savedProjectSchema` : relecture prouvée, refusée ou indésignable, ce qu'une écriture en
@@ -616,7 +618,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte ; `snapshotSave`, la
                             forme texte `lireSave` (la save, au format du contenu de projet du jeu qui lit, ou la
                             cause de son refus, `ObsoleteCause`) avec `exporterLaSauvegarde`,
-                            `chargerLaSave` qui rend l'état de jeu à ouvrir élagué, ses règles
+                            `chargerLaSave` qui rend l'état de jeu à ouvrir élagué sous le catalogue de la partie qui la
+                            reprend (`rouvrirLaSauvegarde` le compose une fois, livre compris, sous ses règles), ses règles
                             maison, la graine qui reprend ses dés (`SaveGame.tirage`) et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et
                             l'export ne se lisent qu'à leur format courant.
@@ -641,8 +644,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             de l'écran d'un hôte qui dessine la partie et ses éléments, leurs textes tirés du catalogue
                             et des lecteurs du noyau), `editeur.ts` (`zonesDeLEditeur` : les zones de l'éditeur de carte,
                             lues de la session d'édition du noyau, et la surcouche du geste en cours, #3508),
-                            `roster.ts` (la procédure du roster
-                            sur le `Stockage` que l'hôte fournit : charger, ajouter, retirer, mettre à jour — le
+                            `roster.ts` (la procédure du roster d'un jeu (`RosterDuJeu`, clés à l'id du jeu)
+                            sur le `Stockage` que l'hôte fournit, chaque geste jugé sous le catalogue du jeu qu'il
+                            reçoit : charger, ajouter, retirer, mettre à jour — le
                             service `persisterLeHeros` d'un hôte qui a un stockage ; le chargement REND ses témoins de
                             retrait et d'élagage, que `avisDuRoster` dit ; `rosterAMontrer` rend les héros et l'avis
                             qu'un hôte montre tant que le groupe se compose, zones `groupe.roster` et `groupe.avis` ;
