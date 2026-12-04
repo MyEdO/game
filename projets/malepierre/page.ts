@@ -2,7 +2,7 @@
  *  neuve ou reprise sans membre vivant, au gabarit `gestion` du kit (`monterLeGabarit`), le chef créé, les candidats
  *  hommes de main (`leverLesCandidats`) engagés et liés au chef (`lierAuChef`), « Livrer la bataille » en action de
  *  coin, refusé tant que la bande n'aligne pas ses membres (`refusDeLivrer`), l'écran seul, ni tête ni cadence ni onglets,
- *  sa scène posée à l'écran (`ajusterLaScene`) (MyEdO/game#5742) ; les survols du kit (`installerLesSurvols`) ; puis la partie de sa
+ *  sa scène posée à l'écran, ses survols et le glossaire du livre (`installerLaPage`) (MyEdO/game#5742) ; puis la partie de sa
  *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
  *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), livrée en cadence `auto` puis rejouée par les
@@ -19,26 +19,25 @@ import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import {
-  DESSINS_DES_MOTIFS,
   formatMoney,
   gesteDuRepos,
-  ICON_DEFS,
   membresDeLaCompagnieDuGroupe,
+  porteurParId,
   preferenceDef,
   totalDesBourses,
   type AdversaireDuCombat,
   type ResultatDeLAppel,
 } from '../../src/noyau';
-import { ajusterLaScene, CADRES, place } from '../../hotes/kit/ecran';
-import { brancherLesElements, type DessinsDeLHote } from '../../hotes/kit/elements';
+import { CADRES, place } from '../../hotes/kit/ecran';
+import { brancherLesElements } from '../../hotes/kit/elements';
 import { esc, onglets, plaque } from '../../hotes/kit/kit';
 import { monterLeGabarit } from '../../hotes/kit/gabarits';
-import { installerLesSurvols } from '../../hotes/kit/survols';
 import { glose } from '../../hotes/kit/textes';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
 import { ouvrirLeCombatTenu } from '../../hotes/pions/combatTenu';
 import { dessinerLesZones } from '../../hotes/pions/elements';
+import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
 import { cliquerDansLeRejeu, ouvrirLeRejeu } from '../../hotes/pions/rejeu';
 import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
@@ -50,16 +49,6 @@ import {
 /** Le nombre de candidats hommes de main levés à l'ouverture d'une partie neuve, valeur d'adaptation.
  *  MyEdO/game#5201 § 7 */
 const CANDIDATS = 9;
-
-/** Les dessins de la page : les icônes du registre, ses motifs ; ni fond, ni paysage, ni portrait. */
-const DESSINS: DessinsDeLHote = {
-  icone: (id) => ICON_DEFS[id as keyof typeof ICON_DEFS]?.svg ?? '',
-  fond: () => '',
-  paysage: () => '',
-  portrait: () => '',
-  motifs: { largeur: 100, hauteur: 100, dessins: DESSINS_DES_MOTIFS },
-  decor: { largeur: 100, hauteur: 64 },
-};
 
 /** Les onglets de la page, par la clé de leur titre. */
 const ONGLETS = { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' } as const satisfies Record<string, MsgKey>;
@@ -78,12 +67,15 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
   chargerLesPreferences(stockage);
   const reprise = reprendre(stockage);
   const o: PartieDeLHote = reprise ?? ouvrir(graine);
+  /** Les dessins de la page, chaque portrait au combattant de la partie (`porteurParId`). */
+  const dessins = dessinsDeLaPage((id) => porteurParId(o.partie.etat(), id));
   let panneau: PanneauDeLHote = null;
   let onglet: Onglet = 'partie';
   let lignes: Ligne[] = reprise ? [] : leverLesCandidats(o, CANDIDATS);
   /** La page est-elle à la fondation de la bande : aucun membre vivant. */
   let fonder = !membresDeLaCompagnieDuGroupe(o.partie.etat()).some((h) => !h.dead);
   let refus: string | null = null;
+  const poserLaVue = installerLaPage();
   racine.innerHTML = '<header class="tete"></header><div class="cadence"></div><div class="vue"></div><div class="combat" hidden></div>';
   const tete = racine.querySelector<HTMLElement>('.tete')!;
   const cadence = racine.querySelector<HTMLElement>('.cadence')!;
@@ -115,23 +107,23 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
       tete.innerHTML = '';
       cadence.innerHTML = '';
       if (panneau !== null) {
-        vue.innerHTML = (avis ? `<div class="refus">${avis}</div>` : '') + dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS);
-        return;
+        vue.innerHTML = (avis ? `<div class="refus">${avis}</div>` : '') + dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, dessins);
+        return poserLaVue(vue);
       }
       const livrer = plaque(esc(t(GESTES.bataille)), 'data-geste="bataille"', { armee: true, taille: 'appel', fermee: ferme.bataille, titre: esc(raisons.bataille!) });
-      vue.innerHTML = monterLeGabarit('gestion', { ...ecranDe(o, null), 'salon.sieges': [] }, DESSINS, { geste: livrer });
+      vue.innerHTML = monterLeGabarit('gestion', { ...ecranDe(o, null), 'salon.sieges': [] }, dessins, { geste: livrer });
       if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
-      ajusterLaScene(720);
-      return;
+      return poserLaVue(vue, 720);
     }
     tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
       + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
       + (avis ? `<div class="refus">${avis}</div>` : '');
-    cadence.innerHTML = dessinerLaCadence(DESSINS);
+    cadence.innerHTML = dessinerLaCadence(dessins);
     vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
       + (onglet === 'bande'
         ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
-        : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS));
+        : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, dessins));
+    poserLaVue(vue);
   };
 
   /** Un écran de combat, rejeu ou combat tenu, tient la main : il est montré dans `combat`, qu'il cache avant de
@@ -172,14 +164,12 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     lignes = [...lignes, ...journal];
     if (preferenceDef('combat-cadence')!.get() !== 'auto') {
       const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
-      ouvrirLeCombatTenu(combat, o, [entree], { habillage: {}, dessins: DESSINS, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
+      ouvrirLeCombatTenu(combat, o, [entree], { dessins, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
       return;
     }
     const issue = livrerBataille(o, adversaire);
     ouvrirLeRejeu(combat, {
-      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},
-      icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      gloser: () => {},
+      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse),
     });
   };
 
@@ -204,7 +194,6 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     lignes = [...lignes, ...lierAuChef(o)];
   }));
   brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
-  installerLesSurvols((texte) => [document.createTextNode(texte)]);
   racine.addEventListener('click', (ev) => {
     const cible = ev.target as Element;
     if (combatOuvert()) {

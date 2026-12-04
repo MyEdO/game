@@ -8,23 +8,19 @@ import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type RencontreDeLaCarte } f
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { esc, plaque } from '../../hotes/kit/kit';
 import { ligneDeListe, puce } from '../../hotes/kit/listes';
-import { installerLesSurvols } from '../../hotes/kit/survols';
+import { installerLaPage } from '../../hotes/pions/page';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, type EntreeDuJournal } from '../../src/noyau';
+import { MOTIFS_DES_PLANS, traceDeLIcone } from '../../src/hote/elements';
+import { placeById, type EntreeDuJournal } from '../../src/noyau';
 import { jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
 interface RencontreDuTour { numero: number; jouee: RencontreJouee }
 /** Les faits du tour `numero` joué dans la session (`sorte: 'tour'`), pris au journal de ses appels au monde. */
 interface ChroniqueDuTour { numero: number; faits: EntreeDuJournal[] }
-
-/** Les dessins des symboles, du registre des motifs. */
-const MOTIFS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS };
-/** Le dessin d'une icône du catalogue. */
-const icone = (id: string) => ICON_DEFS[id].svg;
 
 /** Où se tient la rencontre `r` de la partie `o` : son lieu, ou les deux bouts de sa route, et son nom. */
 function endroit(o: PartieAuGroupe, r: RencontreJouee): { ou: RencontreDeLaCarte['ou']; nom: string } {
@@ -65,7 +61,7 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
  *  choix survivent au tour, et se perdent au rechargement, comme les rencontres jouées et la chronique. */
 export function demarrer(page: HTMLElement): void {
   page.innerHTML = '<div class="monde"></div><div class="combat" hidden></div>';
-  installerLesSurvols((texte) => [document.createTextNode(texte)]);
+  installerLaPage();
   const racine = page.querySelector<HTMLElement>('.monde')!;
   const combat = page.querySelector<HTMLElement>('.combat')!;
   const o = ouvrir(1);
@@ -76,17 +72,17 @@ export function demarrer(page: HTMLElement): void {
     const p = projeterLaPartie(o);
     const numero = o.partie.etat().tourDeCampagne!.numero;
     return {
-      titre: { nom: 'Le Reikland', sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: icone('expedition/cartographie') },
+      titre: { nom: 'Le Reikland', sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: traceDeLIcone('expedition/cartographie') },
       monde: p.monde!,
-      motifs: MOTIFS,
+      motifs: MOTIFS_DES_PLANS,
       rencontres: rencontres.flatMap((r, i) => (r.numero === numero - 1 ? [rencontreDeLaCarte(o, r, i)] : [])),
       panneaux: [
-        { id: 'chronique', nom: 'Chronique', icone: icone('navigation/compendium'), contenu: chronique(tours) },
-        { id: 'rencontres', nom: 'Rencontres', icone: icone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
+        { id: 'chronique', nom: 'Chronique', icone: traceDeLIcone('navigation/compendium'), contenu: chronique(tours) },
+        { id: 'rencontres', nom: 'Rencontres', icone: traceDeLIcone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
       ],
-      appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: icone('interface/fin-du-tour') },
+      appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: traceDeLIcone('interface/fin-du-tour') },
       avertissement: refus,
-      icones: { fermer: icone('interface/fermer'), zoomAvant: icone('interface/zoom-avant'), zoomArriere: icone('interface/zoom-arriere'), centrer: icone('interface/oeil') },
+      icones: { fermer: traceDeLIcone('interface/fermer'), zoomAvant: traceDeLIcone('interface/zoom-avant'), zoomArriere: traceDeLIcone('interface/zoom-arriere'), centrer: traceDeLIcone('interface/oeil') },
     };
   };
   const ecran = ouvrirLEcranDeLaCarte(racine, modele);
@@ -113,9 +109,7 @@ export function demarrer(page: HTMLElement): void {
     const revoir = cible.closest<HTMLElement | SVGElement>('[data-revoir]');
     if (!revoir) return;
     ouvrirLeRejeu(combat, {
-      issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {}, habillage: {},
-      icones: { combat: icone('action/attaquer'), journal: icone('navigation/compendium') },
-      gloser: () => {},
+      issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {},
     });
   });
 }

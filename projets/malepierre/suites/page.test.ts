@@ -259,6 +259,14 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.vue [data-a="onglet"]')], 'la page quitte la fondation').toEqual([null, true]);
   }, 60_000);
 
+  it('le chef créé, sa carte au gabarit montre le buste du pion de son combattant (MyEdO/game#5236)', () => {
+    const p = page(stockageEnMemoire());
+    p.creer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    const [chef] = p.gardee().party;
+    const buste = p.$(`.vue [data-entite][data-id="heros/${chef!.id}"] [data-primitive="portrait"] svg`);
+    expect(buste?.childElementCount, 'le buste du pion du chef').toBeGreaterThan(0);
+  }, 60_000);
+
   it('refusDeLivrer refuse une bande de moins de MEMBRES_POUR_LIVRER membres vivants', () => {
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER - 1);

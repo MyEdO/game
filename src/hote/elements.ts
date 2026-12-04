@@ -5,7 +5,7 @@
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
 import type { IdDeMotif } from '../data/schemas/motifs';
-import { formatMoney } from '../noyau/index';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, ICON_DEFS } from '../noyau/index';
 import type {
   CoutDeLaValeur,
   CreatorDraft,
@@ -286,6 +286,12 @@ export interface Portrait { type: 'portrait'; id: string; combattant: string }
 
 /** Une icône : son id au registre des icônes (`src/data/schemas/icons`), dont l'hôte tient le dessin. */
 export interface Icone { type: 'icone'; id: string; icone: string }
+
+/** Le tracé de l'icône `id` du registre des icônes, celui que l'hôte dessine pour une `Icone` ou un bouton qui la cite. */
+export const traceDeLIcone = (id: string): string => ICON_DEFS[id].svg;
+
+/** Les dessins des symboles d'un plan (`Plan`) : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`. */
+export const MOTIFS_DES_PLANS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS };
 
 /** Un fond d'ambiance : son id au registre des fonds (`src/data/schemas/fonds`), dont l'hôte tient le dessin. */
 export interface Fond { type: 'fond'; id: string; fond: string }

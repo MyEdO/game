@@ -18,6 +18,8 @@ import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
 import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
+import { traceDeLIcone } from '../../src/hote/elements';
+import { gloserLeLivre } from './page';
 
 /** Le plateau dessiné dans chaque conteneur. */
 const dessines = new WeakMap<HTMLElement, Plateau>();
@@ -101,21 +103,29 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
 // ─── L'écran du rejeu ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Ce que le projet donne au rejeu de l'`issue` : `suite`, ce que l'issue laisse (le butin), dit sous sa bannière ;
- *  `fin`, qui reprend la main ; l'`habillage` du plateau ; les dessins du cartouche et du bouton du journal
- *  (`icones`) ; `gloser`, ses bulles sur une ligne du journal. */
+ *  `fin`, qui reprend la main ; et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DU_REJEU`) : l'`habillage` du
+ *  plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une ligne du journal. */
 export interface RejeuDuProjet {
   issue: IssueDuCombat;
   suite: string;
   fin: () => void;
-  habillage: Habillage;
-  icones: { combat: string; journal: string };
-  gloser: (el: HTMLElement) => void;
+  habillage?: Habillage;
+  icones?: { combat: string; journal: string };
+  gloser?: (el: HTMLElement) => void;
 }
+
+/** Les défauts de l'hôte du rejeu : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
+ *  livre (`gloserLeLivre`). */
+const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser'>> = {
+  habillage: {},
+  icones: { combat: traceDeLIcone('action/attaquer'), journal: traceDeLIcone('navigation/compendium') },
+  gloser: gloserLeLivre,
+};
 
 /** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en
  *  vol (`differer`), que `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, et les
  *  animations des pions arrêtées sur image. */
-let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
+let rejeu: (Required<RejeuDuProjet> & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -185,7 +195,8 @@ function differer(f: () => void, ms: number): number {
 }
 
 /** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`), à la place du rejeu encore ouvert. */
-export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
+export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
+  const o = { ...DEFAUTS_DU_REJEU, ...projet };
   if (rejeu) arreterLesEffets();
   scene = ecran;
   ecran.hidden = false;
