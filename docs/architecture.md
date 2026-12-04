@@ -124,6 +124,7 @@ déclare les seules zones du dépôt.
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
+| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `kit` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
@@ -348,7 +349,9 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
                             du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
-                            lue par l'exception `outillage` de la ligne de `COUCHES` du projet
+                            lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
+                            des pages des projets (`construire-le-site.mjs`, accueil sous `accueil/`, #5804),
+                            publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),
@@ -716,9 +719,10 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             noyau), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
-                            polices, jetons de teinte, remise à zéro, matières), `ronds.css` (le disque numéroté),
+                            polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
+                            `plaques.css` (la plaque et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
-                            `kit.css` : pièces en flux, plaque, rond, gestes et signets en boutons, case d'objet,
+                            `kit.css` : pièces en flux, signets en boutons, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
                             `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, rond et ses
                             gestes, médaillon, jauge, portrait, note, onglets et signets, case d'objet, carton),

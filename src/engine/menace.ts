@@ -19,7 +19,8 @@
  */
 import type { Combatant } from './types';
 import { bonus, effectiveChar } from './characteristics';
-import { findTalentById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SpecId } from '../data/schemas/grammaire/ref';
 import { effectiveTalents } from './talentEffects';
 
@@ -33,14 +34,15 @@ export type MenaceId = SpecId<'talent', 'resistance'>;
  * liste : jugé en donnée par `menaceSchema` (`data/schemas/grammaire/mecanique.ts`), au code par son
  * type `MenaceId`.
  */
-export function menaceIds(): string[] {
-  return (findTalentById('resistance')?.specs ?? []).map((s) => s.id);
+export function menaceIds(cat: Catalogue = catalogueDuProcessus()): string[] {
+  return (entreeDe('talents', 'resistance', cat)?.specs ?? []).map((s) => s.id);
 }
 
 /** La spec du talent Résistance de `c` couvrant `menaceId` et NON consommée cette séance — sinon null.
  *  (Le talent peut être pris plusieurs fois avec des specs différentes : chacune a SON usage.) */
-export function availableResistance(c: Combatant, menaceId: string): string | null {
-  const spec = effectiveTalents(c).find(
+export function availableResistance(c: Combatant, menaceId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (!menaceIds(cat).includes(menaceId)) return null;
+  const spec = effectiveTalents(c, cat).find(
     (t) => t.talentId === 'resistance' && t.spec === menaceId,
   )?.spec;
   if (spec == null) return null;
@@ -53,8 +55,8 @@ export function markResistanceUsed(c: Combatant, spec: string): void {
 }
 
 /** DR de l'auto-succès : « utilisez votre Bonus d'Endurance comme DR pour le Test » (LDB 10). */
-export function resistanceForcedSL(c: Combatant): number {
-  return bonus(effectiveChar(c, 'endurance'));
+export function resistanceForcedSL(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return bonus(effectiveChar(c, 'endurance', cat));
 }
 
 /**
@@ -64,6 +66,6 @@ export function resistanceForcedSL(c: Combatant): number {
  * bouton — l'auto-succès REMPLACE l'issue posée (il ne s'y ajoute pas), donc un jet déjà réussi
  * avec au moins autant de DR n'a rien à y gagner : le verbe n'y consomme pas l'usage de séance.
  */
-export function resistanceImproves(c: Combatant, posed: { won: boolean; sl: number } | null): boolean {
-  return !posed || !posed.won || posed.sl < resistanceForcedSL(c);
+export function resistanceImproves(c: Combatant, posed: { won: boolean; sl: number } | null, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !posed || !posed.won || posed.sl < resistanceForcedSL(c, cat);
 }

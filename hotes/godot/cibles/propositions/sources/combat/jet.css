@@ -51,17 +51,12 @@
 #jet .dr-du-jet{height:14px;line-height:14px;font-size:12px;letter-spacing:.6px;color:#4a3420;display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
 #jet .dr-du-jet b{font-weight:400;font-size:12px;color:#2a1d12}
 #jet :is([data-place="fenetre/issue-phrase"],[data-place="fenetre/reglage-phrase"])>.glose{padding:0 6px;text-align:center}
-#suites .place>.plaque{width:100%}
 
 
 /* avant le dé, chaque nature à sa place (`PLACES_DU_REGLAGE`, `../rendu.js`) : la sorte du Test en grande ligne, une
    carte à la hauteur de sa bande, son nom à gauche, sa valeur à droite */
 #jet [data-place="fenetre/reglage-mot"]>.nom-propre{text-align:center;white-space:nowrap}
 #jet .place>.plaque.carte.courte{width:100%;max-width:none;min-width:0}
-.plaque.carte.courte>div{gap:6px;padding:0 8px}
-.plaque.carte.courte .qui{flex:1;display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}
-.plaque.carte.courte .n{font-size:13px;line-height:12px}
-.plaque.carte.courte .c{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:14px;line-height:15px;-webkit-line-clamp:1}
 #jet .place>.glose .etiquette{margin:0 3px}
 /* avant le dé : le testeur, désigné aux suites, les réglages */
 .testeurs{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:11.5px;color:#4a3420}

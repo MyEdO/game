@@ -76,7 +76,7 @@ function jouer(id: IdDeCompagnie): void {
 }
 
 /** Entre dans l'arène pour la rencontre `duel` contre `adversaire`, par la porte de `Partie.entrer`. */
-const entrer = (adversaire: AdversaireDuCombat) => entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', adversaire } });
+const entrer = (adversaire: AdversaireDuCombat) => entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', camps: { adverses: [adversaire] } } });
 
 const positions = (s: Jeu) => [s.compagnieDuGroupe, ...s.compagnies.map((c) => [c.id, c.position])];
 

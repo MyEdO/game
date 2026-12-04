@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { socialPsychMod, socialPsychLabel, isSocialTest, partyBest } from './skills';
+import { socialPsychMod, socialPsychLabel, isSocialTest, partyBest, socialPsychLines } from './skills';
 import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+
+const documents = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(documents);
 
 function mk(opts: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({ id: 'c', label: 'c', kind: 'ennemi', advantage: 0, conditions: [], characteristics: { sociabilite: 40 } as never, psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts }) as Combatant;
@@ -11,36 +17,36 @@ function mk(opts: Partial<Combatant>): Combatant {
 describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () => {
   it('Animosité POSSÉDÉE (trait), non testée → −20 « contenu » (hors combat : pas d’affliction, l.22)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
-    expect(socialPsychMod(tester, ['elfe', 'soldat'])).toBe(-20);
-    expect(socialPsychMod(tester, ['humain'])).toBe(0); // hors groupe
+    expect(socialPsychMod(tester, ['elfe', 'soldat'], cat)).toBe(-20);
+    expect(socialPsychMod(tester, ['humain'], cat)).toBe(0); // hors groupe
   });
   it('Animosité ACTIVE (Test de Psy ÉCHOUÉ) → 0 : compulsion d’attaque, PAS le malus social contenu (LDB 21 l.21)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: true }] });
-    expect(socialPsychMod(tester, ['elfe'])).toBe(0);
+    expect(socialPsychMod(tester, ['elfe'], cat)).toBe(0);
   });
   it('Animosité RÉSISTÉE (Test de Psy RÉUSSI, active:false) → −20 : c’est précisément l’effet du succès (LDB 21 l.19)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: false }] });
-    expect(socialPsychMod(tester, ['elfe'])).toBe(-20);
+    expect(socialPsychMod(tester, ['elfe'], cat)).toBe(-20);
   });
   it('Préjugé (trait possédé) vs le groupe → −10 (l.43-52)', () => {
     const tester = mk({ psychTraits: [{ type: 'prejuge', cible: ciblePsy.groupe('nain') }] });
-    expect(socialPsychMod(tester, ['nain'])).toBe(-10);
-    expect(socialPsychMod(tester, ['elfe'])).toBe(0);
+    expect(socialPsychMod(tester, ['nain'], cat)).toBe(-10);
+    expect(socialPsychMod(tester, ['elfe'], cat)).toBe(0);
   });
   it('Animosité + Préjugé cumulent (−30)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }] });
-    expect(socialPsychMod(tester, ['peau-verte'])).toBe(-30);
+    expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(-30);
   });
   it('ignoreAnimosity (« meilleur ami ») : le malus contenu d’Animosité/Préjugé DISPARAÎT tant que l’effet dure', () => {
     const tester = mk({
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }],
       activeEffects: [{ label: 'Ivresse', bonus: 0, duration: { scale: 'permanent' }, ignoreAnimosity: true }],
     });
-    expect(socialPsychMod(tester, ['peau-verte'])).toBe(0);
+    expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(0);
   });
   it('effet EXPIRÉ (activeEffects vide) → le malus contenu revient', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }], activeEffects: [] });
-    expect(socialPsychMod(tester, ['peau-verte'])).toBe(-20);
+    expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(-20);
   });
   it('socialPsychLabel : libellé lisible du malus (ou undefined)', () => {
     expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), ['elfe'])).toBe('Animosité −20');
@@ -51,13 +57,13 @@ describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () =
 
 describe('isSocialTest — un Test est-il de Sociabilité ? (LDB 21)', () => {
   it('Caractéristique Soc → vrai', () => {
-    expect(isSocialTest({ characteristic: 'sociabilite' })).toBe(true);
-    expect(isSocialTest({ characteristic: 'force' })).toBe(false);
+    expect(isSocialTest({ characteristic: 'sociabilite' }, cat)).toBe(true);
+    expect(isSocialTest({ characteristic: 'force' }, cat)).toBe(false);
   });
   it('Compétence basée sur Soc (Charme, Marchandage) → vrai ; autre → faux', () => {
-    expect(isSocialTest({ skill: { id: 'charme' } })).toBe(true);
-    expect(isSocialTest({ skill: { id: 'marchandage' } })).toBe(true);
-    expect(isSocialTest({ skill: { id: 'escalade' } })).toBe(false);
+    expect(isSocialTest({ skill: { id: 'charme' } }, cat)).toBe(true);
+    expect(isSocialTest({ skill: { id: 'marchandage' } }, cat)).toBe(true);
+    expect(isSocialTest({ skill: { id: 'escalade' } }, cat)).toBe(false);
   });
 });
 
@@ -65,9 +71,21 @@ describe('partyBest — modificateur par acteur (sélection avec malus psy inté
   it('choisit le membre dont la valeur EFFECTIVE (avec malus) est la meilleure', () => {
     const a = mk({ id: 'a', label: 'A', characteristics: { sociabilite: 50 } as never, psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }); // 50 − 20 = 30
     const b = mk({ id: 'b', label: 'B', characteristics: { sociabilite: 40 } as never }); // 40, pas de malus
-    const mod = (c: Combatant) => socialPsychMod(c, ['elfe']);
-    const best = partyBest([a, b], { characteristic: 'sociabilite' }, mod);
+    const mod = (c: Combatant) => socialPsychMod(c, ['elfe'], cat);
+    const best = partyBest([a, b], { characteristic: 'sociabilite' }, mod, undefined, cat);
     expect(best?.actor.id).toBe('b'); // B (40) > A (30 après malus) malgré la Soc brute plus basse
     expect(best?.value).toBe(40);
   });
+});
+
+it('nomme et applique le malus social que déclare le catalogue reçu', () => {
+  const trait = entreeDe('psychologies', 'animosite', cat)!;
+  const a = catalogueDeTest({ ...documents, 'psychology.json': [{ ...trait, label: 'Animosité du Nord', containedSocialMod: -7 }] });
+  const b = catalogueDeTest({ ...documents, 'psychology.json': [{ ...trait, label: 'Animosité du Sud', containedSocialMod: -13 }] });
+  const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
+
+  expect([a, b, a].map((sous) => {
+    const [ligne] = socialPsychLines(tester, ['elfe'], sous);
+    return [socialPsychMod(tester, ['elfe'], sous), ligne.label, ligne.value];
+  })).toEqual([[-7, 'Animosité du Nord', -7], [-13, 'Animosité du Sud', -13], [-7, 'Animosité du Nord', -7]]);
 });

@@ -30,7 +30,7 @@ export type IssueDeLaBataille = IssueDuCombat & { chefAdverse: string };
  *  chef de la bande tel qu'il était à l'entrée ; la victoire rapportera l'objectif principal. */
 export function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat): { entree: ResultatDeLAppel; chefAdverse: string } {
   const chefAdverse = chefDe(o, adversaire);
-  return { entree: o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, adversaire, onVictory: PX_DE_LA_VICTOIRE } }), chefAdverse };
+  return { entree: o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] }, onVictory: PX_DE_LA_VICTOIRE } }), chefAdverse };
 }
 
 /** Le groupe de `o` entre en bataille contre la bande `adversaire` (`entrerEnBataille`) et l'y affronte jusqu'à

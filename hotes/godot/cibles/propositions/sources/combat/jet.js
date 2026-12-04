@@ -18,7 +18,7 @@ const camp = ({ cote = '', portrait, nom, carac, seuil, des = ['', ''], regles =
 const fiche = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issue = '', classe = '' }) => `
   <div class="camp ${cote} ${classe}" data-primitive="fiche">${places('fenetre', {
     [`${cote || 'gauche'}-portrait`]: portrait,
-    [`${cote || 'gauche'}-identite`]: `${nom({ texte: nomme })}${sousTitre({ texte: ligne, cle: 'Test' })}`,
+    [`${cote || 'gauche'}-identite`]: `${Kit.nom({ texte: nomme })}${Kit.sousTitre({ texte: ligne, cle: 'Test' })}`,
     [`${cote || 'gauche'}-des`]: rangee,
     [`${cote || 'gauche'}-issue`]: issue,
   })}</div>`;
@@ -28,7 +28,7 @@ const fiche = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issue = ''
    (`dr`) ; la phrase d'issue. Rend le contenu de chaque place de la fenêtre */
 const verdict = ({ sous, mot, sens, consequences, dr, phrase }) => ({
   centre: '<div id="verdict" class="grille" data-primitive="verdict"></div>',
-  'issue-sous': `${sousTitre({ texte: sous, cle: 'sous-titre' })}`,
+  'issue-sous': `${Kit.sousTitre({ texte: sous, cle: 'sous-titre' })}`,
   'issue-mot': `<div class="issue-du-jet gothique ${sens}" data-primitive="verdict" data-texte="issue"><span>${mot}</span></div>`,
   'issue-consequences': consequences,
   'issue-dr': `<div class="dr-du-jet rubrique" data-primitive="verdict" data-texte="DR">${dr}</div>`,
@@ -55,8 +55,8 @@ const testeurs = (genres, choisi = 0) => `<div class="testeurs" data-primitive="
    phrase. Une nature absente laisse sa place vide. Rend le contenu de chaque place de la fenêtre */
 const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '', phrase = '' }) => ({
   centre: '<div id="verdict" class="grille" data-primitive="reglage"></div>',
-  'reglage-sous': `${sousTitre({ texte: sous, cle: 'sous-titre' })}`,
-  'reglage-mot': nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
+  'reglage-sous': `${Kit.sousTitre({ texte: sous, cle: 'sous-titre' })}`,
+  'reglage-mot': Kit.nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
   'reglage-figure': figure,
   ...Object.fromEntries(lignes.map((l, k) => [`reglage-${figure ? 'ligne' : 'pleine'}-${k + 1}`, l])),
   ...Object.fromEntries(cartes.map((c, k) => [`reglage-carte-${k + 1}`, c])),
@@ -64,7 +64,7 @@ const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '',
   'reglage-phrase': phrase && glose({ texte: phrase, cle: 'phrase' }),
 });
 /* un choix exclusif court : une plaque par option, la choisie en laiton plein */
-const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => plaque(libelle, { taille: 'petite', ...o })).join('')}</div>`;
+const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => Kit.plaque(libelle, '', { taille: 'petite', ...o })).join('')}</div>`;
 /* une option qui s'allume ou s'éteint */
 const bascule = (libelle, allumee = false) => `<div class="bascule${allumee ? ' allumee' : ''}" data-primitive="bascule"><i class="fer"><b class="laiton"></b></i><span class="rubrique">${libelle}</span></div>`;
 

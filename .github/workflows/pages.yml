@@ -1,0 +1,58 @@
+name: Pages
+
+# Le site des pages web des projets (`scripts/web/construire-le-site.mjs`, #5804) publié sur GitHub Pages à chaque push
+# sur `main` : l'accueil et la page de chaque projet, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
+# sans historique ; Pages a pour source « GitHub Actions » (réglage du dépôt). Seul le dépôt construit part.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - name: Construire le site
+        run: node scripts/web/construire-le-site.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/site
+      - id: deploiement
+        uses: actions/deploy-pages@v4
+
+      # Ce workflow n'a pas de porte : il se NOMME en rougissant — registre scripts/gates/workflowsDuDepot.mjs
+      # (#1779). Le signaleur est posé par `actions/checkout` et n'importe que `node:*`.
+      - name: Se nommer en rougissant
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STATUT: ${{ job.status }}
+        run: |
+          RAPPORT="$RUNNER_TEMP/pages-rapport.md"
+          echo "Run $RUN_URL : job \`$STATUT\`" > "$RAPPORT"
+          node scripts/ops/signaler-rouge.mjs \
+            --titre "Pages de main rouges" \
+            --label canari \
+            --corps "$RAPPORT" \
+            --verdict "$([ "$STATUT" = success ] && echo vert || echo rouge)"

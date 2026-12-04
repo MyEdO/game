@@ -144,7 +144,10 @@ import advancementCostsRawJson from './advancementCosts.json';
 import encumbranceTiersRawJson from './encumbranceTiers.json';
 import { MISHAP_TABLE } from '../engine/drivingMishap';
 import { TABLE_DE_DISPERSION } from '../engine/scatter';
-import { TABLE_DE_REACTION_AU_STATUT, TABLE_DU_CAPRICIEUX } from '../engine/social';
+import capricieuxJson from './tableau-capricieux.json';
+import reactionAuStatutJson from './reaction-au-statut.json';
+import type * as capricieux from './schemas/defs/tableau-capricieux';
+import type * as reactionAuStatut from './schemas/defs/reaction-au-statut';
 import { DRUNK_TABLE } from '../engine/drunkenness';
 // #422 (FINAL) : dernières 3 exemptions AUDIT — Empoignade (LDB 14, fiche de règle UNIQUE, même
 // patron que `disponibilite`/`riverNavigation`), Incantations Imparfaites/Colère des dieux (LDB 46/40,
@@ -166,7 +169,8 @@ import { arcanePhenomenaData } from './arcanePhenomena';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { VDM_OVERCAST } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
-import { windsOfMagicTable } from '../engine/windsOfMagic';
+import ventsJson from './vents-tourbillonnants.json';
+import type * as vents from './schemas/defs/vents-tourbillonnants';
 import { NAVAL_PROGRESSION } from '../engine/shipNavigation';
 import { estObjet } from '../lib/objet.mjs';
 
@@ -289,8 +293,8 @@ const ARRAYS = {
   drivingMishap: MISHAP_TABLE,
   dispersion: TABLE_DE_DISPERSION,
   drunkenness: DRUNK_TABLE,
-  reactionAuStatut: TABLE_DE_REACTION_AU_STATUT,
-  tableauCapricieux: TABLE_DU_CAPRICIEUX,
+  reactionAuStatut: rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson),
+  tableauCapricieux: rangeesDe<typeof capricieux>(capricieuxJson),
   encumbranceTiers: encumbranceTiersRawJson,
   // Incantations Imparfaites Mineures/Majeures (LDB 46 ; VDM 02 l.218-263) + Colère des dieux (LDB 40)
   // — les rangées des 5 DOCUMENTS de `miscast.json`, adressées par leur id (#1467 L1b, #1667).
@@ -316,9 +320,9 @@ const ARRAYS = {
   surincantation: VDM_OVERCAST,
   // #1467 L1b V-FLIP-TABLE : deux tableaux déjà EXPOSÉS au Codex (`artilleryMisfire`,
   // `ventsTourbillonnants`) qui n'étaient pas ÉDITABLES — même couture que leurs 13 frères, aucun
-  // régime à part. MÊME référence que le moteur (`engine/artilleryMisfire.ts`, `engine/windsOfMagic.ts`).
+  // régime à part. La collection des Vents est celle du document que la composition du jeu reçoit.
   artilleryMisfire: ARTILLERY_MISFIRE,
-  ventsTourbillonnants: windsOfMagicTable,
+  ventsTourbillonnants: rangeesDe<typeof vents>(ventsJson),
 } as const;
 
 export type DatasetKey = keyof typeof ARRAYS;

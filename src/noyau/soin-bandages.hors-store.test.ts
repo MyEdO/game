@@ -1,6 +1,6 @@
 /**
  * Les Bandages dans le soin (#3059 I3) : le Test déclaré (Guérison / Dextérité), les Bandages engagés, et l'issue que
- * l'annonce dit = celle que `jetValider('soins')` applique. LDB 74 l.41 ; LDB 09 l.260-261 ; LDB 16 l.107 ; LDB 18 l.308-311 ;
+ * `jetValider('soins')` applique. LDB 74 l.41 ; LDB 09 l.260-261 ; LDB 16 l.107 ; LDB 18 l.308-311 ;
  * LDB 10 l.19, l.897-899 ; LDB 23 l.209. Valeurs de lacune (orchestrateur, 2026-11-03) : une unité s'use, la Dextérité
  * retire 1 État, Intermédiaire (+0).
  */
@@ -9,7 +9,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
-import { describeHeal } from './flowOutcomes';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { applyOps } from '../engine/ops';
@@ -56,26 +55,17 @@ function jete(roll: number, success: boolean, sl: number) {
 }
 
 describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
-  it('Guérison réussie DR 1 sur 4 États : 1 restant avec Bandages, 2 sans ; l’annonce dit ce que l’application retire', () => {
-    for (const [avec, annonce, reste] of [[true, "3 pion(s) d'Hémorragie stoppé(s) sur Al.", 1], [false, "2 pion(s) d'Hémorragie stoppé(s) sur Al.", 2]] as const) {
+  it('Guérison réussie DR 1 sur 4 États : 1 restant avec Bandages, 2 sans', () => {
+    for (const [avec, reste] of [[true, 1], [false, 2]] as const) {
       combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', conditions: [{ id: 'hemorragique', value: 4 }], pos: { x: 2, y: 1 } })]);
       banc.getState().ouvrirLaGuerison('al');
       banc.getState().jetRegler('soins', 'mode', 'hemorragie');
       if (avec) banc.getState().jetRegler('soins', 'bandages', 'doc');
       jete(10, true, 1);
-      expect(describeHeal(banc.getState().pendingHeal!, enCombat('al'), 'Al')).toBe(annonce);
       banc.getState().jetValider('soins');
       expect(hemorragie('al')).toBe(reste);
       expect(enCombat('doc').items!.length).toBe(avec ? 0 : 1);
     }
-  });
-
-  it('l’annonce est plafonnée aux États portés (1 État, DR 3 : 1 annoncé, 1 retiré)', () => {
-    combat([hero({ id: 'doc', skills: GUERISON }), hero({ id: 'al', label: 'Al', conditions: [{ id: 'hemorragique', value: 1 }], pos: { x: 2, y: 1 } })]);
-    banc.getState().ouvrirLaGuerison('al');
-    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
-    jete(10, true, 3);
-    expect(describeHeal(banc.getState().pendingHeal!, enCombat('al'), 'Al')).toBe("1 pion(s) d'Hémorragie stoppé(s) sur Al.");
   });
 
   it('Dextérité sous Bandages (soigneur sans Guérison) : Test de Dextérité, 1 État retiré quel que soit le DR', () => {

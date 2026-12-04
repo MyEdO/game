@@ -179,7 +179,6 @@ import { applyOps } from '../engine/ops';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, startAdvantagePools } from './combat/advantagePool';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
-import { byId } from '../data/index';
 import { rule } from '../engine/policy';
 import {
   isArcaneSpell,
@@ -314,7 +313,7 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { compagnieParId, membreParId } from './compagnies';
+import { compagnieParId, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -452,7 +451,7 @@ function refusDuSortDeDomaine(lanceur: Combatant, sort: SpellData): string | nul
  *  Quand l'acteur est piloté (`controlsCombatant`), `refuserGesteDuSiege` dit le refus au siège qui a agi.
  *  `true` = refusé. */
 function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatant, battle: BattleState, args?: ContexteDOffre): boolean {
-  const verdict = actionGate(entree, { active, battle, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, args });
+  const verdict = actionGate(entree, { active, battle, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue: get().catalogue, args });
   if (verdict.ok) return false;
   if (controlsCombatant(get(), active)) refuserGesteDuSiege(get, set, verdict.reason!);
   return true;
@@ -1809,22 +1808,19 @@ export function createCombatSlice(get: Get, set: Set) {
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
       const { scene, party, partyPos } = get();
-      if (!scene || refusDeLancerLeCombat(get(), encounterId, opts?.adversaire)) return;
+      const camps = opts?.camps;
+      if (!scene || refusDeLancerLeCombat(get(), encounterId, camps)) return;
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une
       // cascade active (ex. un abordage déclenché par l'applier d'une étape de voyage) la PARQUE au
       // lieu de la perdre au `resetFields('combatStart')` ci-dessous — jamais un cas spécial « mer ».
       suspendActiveCascade(get, set);
-      // Placer les héros près de leur position de groupe, les ennemis selon l'encounter.
-      // Couture d'ENTRÉE (`entreeEnRencontre`, #2312) ; on n'instancie pas les morts/éjectés.
-      const livingParty = party.filter((h) => !h.dead && !h.outOfRencontre);
       // Les cases des membres de la rencontre ne reçoivent aucun héros (`formationDeCombat`).
       const prises = new Set((enc.members ?? []).flatMap((m) => {
         const ent = scene.entities.find((e) => e.id === m.entityId.id);
         return ent?.pos ? [tileKey(ent.pos.x, ent.pos.y, ent.z ?? 0)] : [];
       }));
-      const formation = formationDeCombat(scene, partyPos, livingParty.length, prises);
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif);
       const sortieALEntree: Applique = [];
@@ -1838,16 +1834,25 @@ export function createCombatSlice(get: Get, set: Set) {
         for (const rw of c.weapons.filter((w) => w.type === 'distance')) loadWeapon(resolveTrapping, c, rw);
         return c;
       };
-      const heroes = livingParty.map((h, i) => entree(h, { pos: formation[i] }));
-      // La compagnie adverse (#5252, D3 de #5199) : ses membres en camp ennemi, formés à l'ancre de la rencontre.
-      const adverse = opts?.adversaire;
-      const reserveAdverse = adverse ? garanti(compagnieParId(get(), adverse.compagnie), adverse.compagnie, 'compagnie adverse').reserve.map((m) => m.heros) : [];
-      const casesAdverses = adverse
-        ? formationDeCombat(scene, garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'), adverse.membres.length,
-          new Set([...prises, ...formation.map((p) => tileKey(p.x, p.y, p.z ?? 0))]))
+      // Les héros engagés des compagnies `liste`, pris à leur réserve (#5252, D3 de #5199 ; MyEdO/game#5753).
+      const engages = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie, membres }) => {
+        const reserve = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie engagée').reserve;
+        return membres.map((id) => garanti(reserve.find((m) => m.heros.id === id)?.heros, id, 'membre engagé'));
+      });
+      // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
+      // depuis `depart` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
+      const former = (heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt): Combatant[] => {
+        const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
+        const cases = formationDeCombat(scene, depart, vivants.length, prises);
+        for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
+        return vivants.map((h, i) => entree(h, { kind, pos: cases[i] }));
+      };
+      // Le camp du groupe, au départ de la scène : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
+      // l'ancre de la rencontre.
+      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', partyPos);
+      const adverses = camps
+        ? former(engages(camps.adverses), 'ennemi', garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'))
         : [];
-      const adverses = (adverse?.membres ?? []).map((id, i) =>
-        entree(garanti(reserveAdverse.find((h) => h.id === id), id, 'membre adverse'), { kind: 'ennemi', pos: casesAdverses[i] }));
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),
@@ -2281,13 +2286,13 @@ export function createCombatSlice(get: Get, set: Set) {
     // (`combatAdvantage` lu par `jetValider('test')`). Data-driven : l'action n'existe que si `skillAdvantageCap`
     // (donnée `SkillData.combatAdvantage`) est > 0 — aucune Compétence nommée en dur.
     gagnerLAvantage: (skillId: string) => {
-      const battle = get().battle;
+      const { battle, catalogue: cat } = get();
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active)) return;
-      const cap = skillAdvantageCap(active, skillId);
+      const cap = skillAdvantageCap(active, skillId, cat);
       if (cap <= 0 || (active.advantage ?? 0) >= cap) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
-      const sd = byId('skill', skillId);
+      const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
       // (LDB 09 l.304+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
@@ -2498,12 +2503,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     },
     defense: {
       reaction: (mode) => {
-        const { pendingDefense: pd, battle } = get();
+        const { pendingDefense: pd, battle, catalogue: cat } = get();
         if (!pd || !battle) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287
-        const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense')?.skillId : undefined;
+        const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
         set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut } });
       },
       armeDeParade: (uid) => {

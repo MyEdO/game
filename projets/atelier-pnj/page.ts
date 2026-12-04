@@ -1,0 +1,553 @@
+/** La page de l'Atelier des PNJ : chaque geste écrit l'entité personnage du PNJ par la façade (`atelier.ts`), et la
+ *  fiche montrée est toujours celle que rend le noyau pour elle (`ficheDuPersonnage`), ou ses fautes. Modes de création
+ *  (profil du bestiaire, PNJ de carrière, façon PJ, statbloc), aides de création, options, Mes PNJ, troupe, export, import,
+ *  conversion d'un export v1, impression et copies.
+ *  MyEdO/game#5705 */
+import { cadre, esc, plaque } from '../../hotes/kit/kit';
+import { segments, champ } from '../../hotes/kit/saisies';
+import { rubrique, sousTitre } from '../../hotes/kit/textes';
+import { t } from '../../src/i18n';
+import { REFERENCE_DES_AIDES, type Aide } from './aides';
+import {
+  aidesDeCreation,
+  aLIdentifiant,
+  aLInventaire,
+  ajouterAuStatbloc,
+  appliquerLesAides,
+  auProfil,
+  auStatbloc,
+  auStatblocDuProfil,
+  auxMutations,
+  auxSorts,
+  carrieresOuvertes,
+  charAbr,
+  cheminLisible,
+  CLES_DU_PROFIL,
+  competencesDuCatalogue,
+  dEspece,
+  especeDuPersonnage,
+  especesDeCreation,
+  especesDuProfil,
+  faconPJ,
+  ficheDuPersonnage,
+  libelleDe,
+  mutationsDuCatalogue,
+  niveauxDeLaCarriere,
+  nomme,
+  personnageDuProfil,
+  possessionsDuCatalogue,
+  prixDeLaPossession,
+  profilsDuBestiaire,
+  refusDesAides,
+  sortsAChoisir,
+  talentsDuCatalogue,
+  traitsDuCatalogue,
+  varie,
+  statblocDe,
+  type AidesChoisies,
+  type CleDuProfil,
+  type CodexItem,
+  type Faute,
+  type Choix,
+  type Parcours,
+  type SceneEntity,
+  type Statbloc,
+} from './atelier';
+import { convertirLExportV1 } from './conversion-v1';
+import { ficheEnHtml, ficheEnTexte, pieces } from './fiche';
+import { chargerMesPnj, ecrireLeDocument, garderMesPnj, lireLeDocument, type PnjGarde } from './mesPnj';
+
+/** Les modes de création d'un PNJ. */
+type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
+const MODES: [Mode, string][] = [['profil', 'Profil du bestiaire'], ['carriere', 'PNJ de carrière'], ['heros', 'Façon PJ'], ['statbloc', 'Statbloc']];
+
+/** Les sortes d'entrées d'un statbloc que la page édite, leur titre, et les champs de chacune. */
+type SorteDuStatbloc = 'skills' | 'talents' | 'traits';
+const SORTES_DU_STATBLOC: [SorteDuStatbloc, string, [string, string, 'nombre' | 'texte'][]][] = [
+  ['skills', 'Compétences', [['spec', 'Spécialisation', 'texte'], ['value', 'Valeur', 'nombre']]],
+  ['talents', 'Talents', [['spec', 'Spécialisation', 'texte'], ['times', 'Fois', 'nombre']]],
+  ['traits', 'Traits', [['arg', 'Argument', 'texte'], ['value', 'Indice', 'nombre']]],
+];
+/** Les entrées de la sorte `sorte` du statbloc `sb`, champ par champ. */
+const entreesDu = (sb: Statbloc, sorte: SorteDuStatbloc): readonly Record<string, unknown>[] => (sb[sorte] ?? []) as readonly object[] as readonly Record<string, unknown>[];
+/** Les sortes d'aides de création, et leur titre. */
+const SORTES_D_AIDES: Record<Aide['sorte'], string> = { modele: 'Modèle de carrière', renfort: 'Renfort', role: 'Rôle de bête' };
+
+/** L'état de la page : l'entité du PNJ, et ce que le formulaire tient hors d'elle. */
+interface Etat {
+  ent: SceneEntity;
+  mode: Mode;
+  /** Le profil du bestiaire repris en quittant la façon PJ. */
+  profil: string;
+  ignorer: boolean;
+  /** Le tirage du PNJ courant : son id `pnj-<tirage>`, la graine de sa fiche façon PJ. */
+  tirage: number;
+  /** L'id du PNJ gardé qu'on a rouvert, que « Garder » remplace. */
+  ouvert?: string;
+  notes: string;
+  rencontre: string;
+  mes: PnjGarde[];
+  recherche: string;
+  choisis: Set<number>;
+  message: string;
+  /** L'aide de création choisie (`<sorte>:<id>`), et le Niveau d'un modèle de carrière. */
+  aide: string;
+  niveauDAide: number;
+  /** Le statbloc avant les aides appliquées, et ces aides : réappliquer une aide repart de lui. */
+  aides?: { base: Statbloc; choisies: AidesChoisies };
+}
+
+/** La capacité de téléchargement d'un artefact claude.ai. */
+interface Telechargements { save(f: { filename: string; data: string }): Promise<unknown> }
+declare global { interface Window { claude?: { use?: (capacite: string) => Promise<Telechargements> } } }
+
+/** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
+const parcoursDe = (ent: SceneEntity): Parcours => ent.heros?.carrieres ?? ent.carrieres ?? {};
+/** Le nom que la fiche du noyau donne à `ent`, son identifiant s'il est refusé. */
+const nomDe = (ent: SceneEntity): string => {
+  const r = ficheDuPersonnage(ent);
+  return 'fiche' in r ? r.fiche.nom : ent.label ?? ent.id;
+};
+/** Les fautes d'un personnage refusé, chacune à son lieu. */
+const fautes = (liste: readonly Faute[]): string =>
+  `<ul class="fautes">${liste.map((x) => `<li>${esc(`${cheminLisible(x.lieu)} : ${x.message}`)}</li>`).join('')}</ul>`;
+
+/** Une liste déroulante libellée : ses options, groupées si elles le sont, la valeur `la` tenue. */
+function menu(libelle: string, attrs: string, liste: readonly Choix[], la: string | undefined, vide = ''): string {
+  const opt = (o: Choix) => `<option value="${esc(o.id)}"${o.id === la ? ' selected' : ''}>${esc(o.label)}</option>`;
+  const groupes = new Map<string, Choix[]>();
+  for (const o of liste) groupes.set(o.group ?? '', [...(groupes.get(o.group ?? '') ?? []), o]);
+  const corps = [...groupes].map(([g, os]) => (g ? `<optgroup label="${esc(g)}">${os.map(opt).join('')}</optgroup>` : os.map(opt).join(''))).join('');
+  return `<label class="champ">${libelle ? `<span class="rubrique">${esc(libelle)}</span>` : ''}<select ${attrs}>${vide ? `<option value="">${esc(vide)}</option>` : ''}${corps}</select></label>`;
+}
+
+/** Une case à cocher libellée. */
+const coche = (libelle: string, attrs: string, oui: boolean): string => `<label class="coche"><input type="checkbox" ${attrs}${oui ? ' checked' : ''}> ${esc(libelle)}</label>`;
+
+/** L'abréviation de la clé `k` du profil. */
+const abrege = (k: CleDuProfil): string => (k === 'M' ? t('ecran.statbloc.m') : k === 'B' ? t('ecran.statbloc.b') : charAbr(k));
+/** Le début de la ligne de notes qu'écrit un modèle de carrière appliqué. */
+const PREFIXE_DU_MODELE = 'Modèle de carrière ';
+/** La ligne de notes du modèle de carrière `m` : sa bourse, en dés à tirer à la table, et ses possessions hors du
+ *  catalogue. */
+const noteDuModele = (m: Extract<Aide, { sorte: 'modele' }>): string =>
+  `${PREFIXE_DU_MODELE}${m.label} : bourse ${t(`money.${m.bourse.piece}`, { n: `${m.bourse.des}d10`, s: 's' })}${m.horsCatalogue.length ? ` ; possessions : ${m.horsCatalogue.join(', ')}` : ''}`;
+/** La clé d'une aide de création dans son menu. */
+const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
+/** `ent` sans le libellé de son statbloc, posé faute de nom : le statbloc quitté ou remplacé l'emporte. */
+function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
+  const { label, ...reste } = ent;
+  return label === ent.statblock?.label ? reste : ent;
+}
+
+/** Les profils du bestiaire en options. */
+const profils = (): Choix[] => profilsDuBestiaire().map((p: CodexItem) => ({ id: p.id, label: p.label, group: p.group }));
+
+/** La page de l'atelier sous `racine`. */
+export function demarrer(racine: HTMLElement): void {
+  const premier = profilsDuBestiaire()[0].id;
+  const lu = chargerMesPnj();
+  const e: Etat = {
+    ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
+    notes: '', rencontre: '', mes: lu.pnj, recherche: '', choisis: new Set(), message: lu.refus.join('\n'),
+    aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
+  };
+
+  /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche. */
+  function auParcours(p: Parcours, espece?: string): void {
+    if (e.mode === 'heros') {
+      const sp = espece ?? e.ent.heros?.species.id ?? especesDeCreation()[0].id;
+      const parcours = Object.keys(p).length ? p : { [carrieresOuvertes(sp, e.ignorer)[0].id]: 1 };
+      try {
+        e.ent = faconPJ(e.ent, sp, parcours, e.tirage);
+      } catch (err) {
+        e.message = `Fiche refusée : ${(err as Error).message}`;
+      }
+    } else {
+      e.ent = auProfil(espece ? dEspece(e.ent, espece) : e.ent, e.ent.creature?.id ?? e.profil, e.mode === 'carriere' ? p : undefined);
+    }
+  }
+
+  /** Le PNJ ouvert : son entité, son mode, ses notes et sa rencontre. */
+  function ouvrir(p: PnjGarde): void {
+    e.ent = p.entite;
+    e.ouvert = p.entite.id;
+    e.mode = p.entite.heros ? 'heros' : p.entite.carrieres ? 'carriere' : p.entite.statblock ? 'statbloc' : 'profil';
+    if (p.entite.creature) e.profil = p.entite.creature.id;
+    e.notes = p.notes ?? '';
+    e.rencontre = p.rencontre ?? '';
+  }
+
+  /** Les ids des PNJ gardés. */
+  const pris = (): Set<string> => new Set(e.mes.map((m) => m.entite.id));
+
+  /** Le PNJ courant à un tirage neuf, d'id libre dans Mes PNJ, sa fiche façon PJ tirée sur sa graine. */
+  function nouveauTirage(): void {
+    const ids = pris();
+    do e.tirage += 1; while (ids.has(`pnj-${e.tirage}`));
+    e.ent = aLIdentifiant(e.ent, `pnj-${e.tirage}`);
+    if (e.mode === 'heros') auParcours(parcoursDe(e.ent));
+  }
+
+  /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id. */
+  function garder(pnj: readonly PnjGarde[]): void {
+    for (const p of pnj) {
+      const i = e.mes.findIndex((m) => m.entite.id === p.entite.id);
+      if (i >= 0) e.mes[i] = p;
+      else e.mes.push(p);
+    }
+    e.choisis.clear();
+    if (!garderMesPnj(e.mes)) e.message = 'Le stockage du navigateur est indisponible : exportez vos PNJ pour les garder.';
+  }
+
+  /** L'enveloppe du PNJ courant. */
+  const courant = (): PnjGarde => ({ entite: e.ent, ...(e.notes ? { notes: e.notes } : {}), ...(e.rencontre ? { rencontre: e.rencontre } : {}) });
+  /** Les PNJ choisis dans Mes PNJ, sinon le courant. */
+  const selection = (): PnjGarde[] => (e.choisis.size ? [...e.choisis].map((i) => e.mes[i]) : [courant()]);
+  /** Les fiches de `pnj` que le noyau rend. */
+  const fichesDe = (pnj: readonly PnjGarde[]) => pnj.flatMap((p) => {
+    const r = ficheDuPersonnage(p.entite);
+    return 'fiche' in r ? [r.fiche] : [];
+  });
+
+  /** Le formulaire du mode courant. */
+  function formulaire(): string {
+    const ent = e.ent;
+    const corps: string[] = [segments(MODES.map(([k, n]) => [k, esc(n)] as const), e.mode, 'data-a="mode"', { egaux: true })];
+    if (e.mode !== 'heros') corps.push(menu('Profil du bestiaire', 'data-a="profil"', profils(), ent.creature?.id ?? e.profil));
+    if (ent.statblock) corps.push(statbloc(ent.statblock));
+    const espece = e.mode === 'heros' ? ent.heros?.species.id : especeDuPersonnage(ent);
+    if (e.mode === 'carriere') {
+      const especes = especesDuProfil(ent);
+      corps.push(especes.length ? menu('Espèce', 'data-a="espece"', especes, espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
+    }
+    if (e.mode === 'heros') corps.push(menu('Espèce', 'data-a="espece"', especesDeCreation(), espece));
+    if (e.mode !== 'profil') {
+      const ouvertes = carrieresOuvertes(espece, e.ignorer);
+      const lignes = Object.entries(parcoursDe(ent)).map(([id, niveau], rang) => `<div class="carriere" data-rang="${rang}">${
+        menu(rang ? 'Carrière suivante' : 'Carrière', 'data-a="carriere"', ouvertes.some((o) => o.id === id) ? ouvertes : [{ id, label: libelleDe('careers', id) }, ...ouvertes], id)
+      }${menu('Niveau', 'data-a="niveau"', niveauxDeLaCarriere(id).map((n) => ({ id: String(n.niveau), label: `${n.niveau} · ${n.label}` })), String(niveau))}${rang ? plaque('Retirer', 'data-a="retirerCarriere"', { taille: 'petite' }) : ''}</div>`);
+      corps.push(coche('Ignorer les restrictions de race', 'data-a="ignorer"', e.ignorer), ...lignes, plaque('Ajouter une carrière suivante', 'data-a="ajouterCarriere"', { taille: 'petite', fermee: !ouvertes.length }));
+    }
+    corps.push(aides());
+    corps.push(champ(ent.statblock ? 'Nom (vide : celui du statbloc)' : 'Nom (vide : tiré)', 'data-a="nom"', { valeur: ent.label ?? '' }));
+    if (e.mode !== 'heros') corps.push(coche('Variation du profil', 'data-a="variation"', !!ent.combat?.randomChars));
+    corps.push(plaque('Re-tirer', 'data-a="retirer"'));
+    const sorts = sortsAChoisir(ent);
+    if (sorts.length) corps.push(liste('Sorts', 'sort', ent.combat?.spells ?? [], sorts, (id) => libelleDe('spells', id)));
+    corps.push(liste('Mutations', 'mutation', ent.mutations ?? [], mutationsDuCatalogue(), (id) => libelleDe('mutations', id)));
+    const possessions = possessionsDuCatalogue().map((p) => ({ id: p.id, label: p.label, group: p.group }));
+    corps.push(liste('Possessions', 'possession', Object.keys(ent.inventaire ?? {}), possessions, (id) => `${esc(libelleDe('trappings', id))} ${prixDeLaPossession(id) ? pieces(prixDeLaPossession(id)!) : ''}`, true));
+    corps.push(champ('Notes', 'data-a="notes"', { valeur: e.notes, nature: 'lignes' }), champ('Rencontre', 'data-a="rencontre"', { valeur: e.rencontre }));
+    return corps.join('');
+  }
+
+  /** Le statbloc `sb` éditable : son profil, ses Compétences, Talents et Traits, chacun retirable et ses champs saisis,
+   *  et le menu qui en ajoute un. */
+  function statbloc(sb: Statbloc): string {
+    const profil = `<div class="barre profil-du-statbloc">${CLES_DU_PROFIL.map((k) => champ(esc(abrege(k)), `data-a="car" data-k="${k}"`, { valeur: String(sb.char[k] ?? ''), nature: 'nombre' })).join('')}</div>`;
+    const offerts: Record<SorteDuStatbloc, Choix[]> = { skills: competencesDuCatalogue(), talents: talentsDuCatalogue(), traits: traitsDuCatalogue() };
+    const listes = SORTES_DU_STATBLOC.map(([sorte, titre, champs]) => {
+      const entrees = entreesDu(sb, sorte);
+      const lignes = entrees.map((x, rang) => `<div class="entree-du-statbloc" data-sorte="${sorte}" data-rang="${rang}"><span>${esc(libelleDe(sorte, String(x.id)))}</span>${champs.map(([cle, libelle, nature]) => {
+        const v = x[cle];
+        return champ(esc(libelle), `data-a="champDuStatbloc" data-champ="${cle}"${nature === 'nombre' && v !== undefined && typeof v !== 'number' ? ' disabled' : ''}`, { valeur: typeof v === 'number' || typeof v === 'string' ? String(v) : '', nature });
+      }).join('')}${plaque('Retirer', 'data-a="retirerDuStatbloc"', { taille: 'petite' })}</div>`).join('');
+      return `<div class="statbloc" data-sorte="${sorte}">${rubrique({ texte: esc(titre) })}${lignes}${menu('', `data-a="ajouterAuStatbloc" data-sorte="${sorte}"`, offerts[sorte], '', `Ajouter : ${titre.toLowerCase()}`)}</div>`;
+    }).join('');
+    return `${rubrique({ texte: 'Profil' })}${profil}${listes}`;
+  }
+
+  /** Les aides de création : le menu, le Niveau d'un modèle, le bouton qui l'applique ; ou pourquoi elles ne s'offrent
+   *  pas. */
+  function aides(): string {
+    const refus = refusDesAides(e.ent);
+    const titre = rubrique({ texte: 'Aides de création' });
+    if (refus) return `<div class="aides">${titre}<p class="message">${esc(refus)}</p></div>`;
+    const liste = aidesDeCreation();
+    const choisie = liste.find((a) => cleDAide(a) === e.aide);
+    const ref = REFERENCE_DES_AIDES;
+    return `<div class="aides">${titre}${menu('', 'data-a="aide"', liste.map((a) => ({ id: cleDAide(a), label: a.label, group: SORTES_D_AIDES[a.sorte] })), e.aide)}${
+      choisie?.sorte === 'modele' ? menu('Niveau', 'data-a="niveauDAide"', [1, 2, 3, 4].map((n) => ({ id: String(n), label: String(n) })), String(e.niveauDAide)) : ''
+    }${plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' })}${sousTitre({ texte: esc(`${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`) })}</div>`;
+  }
+
+  /** La liste des `tenus` d'une sorte `sorte` (sorts, mutations, possessions), chacun retirable, et le menu qui en ajoute
+   *  un de `offerts` ; `html` : le libellé est déjà du HTML. */
+  function liste(titre: string, sorte: string, tenus: readonly string[], offerts: readonly Choix[], libelle: (id: string) => string, html = false): string {
+    return `<div class="tenus" data-sorte="${sorte}">${rubrique({ texte: esc(titre) })}${tenus.map((id) => `<div class="tenu" data-id="${esc(id)}">${html ? libelle(id) : esc(libelle(id))} ${plaque('Retirer', `data-a="retirerTenu" data-sorte="${sorte}" data-id="${esc(id)}"`, { taille: 'petite' })}</div>`).join('')}${
+      menu('', `data-a="ajouterTenu" data-sorte="${sorte}"`, offerts.filter((o) => !tenus.includes(o.id)), '', `Ajouter : ${titre.toLowerCase()}`)}</div>`;
+  }
+
+  /** La liste de Mes PNJ, filtrée par la recherche, rangée par rencontre. */
+  function mesPnj(): string {
+    const q = e.recherche.trim().toLowerCase();
+    const groupes = new Map<string, [number, PnjGarde, string][]>();
+    e.mes.forEach((p, i) => {
+      const n = nomDe(p.entite);
+      if (q && ![n, p.rencontre ?? '', p.notes ?? ''].some((x) => x.toLowerCase().includes(q))) return;
+      const g = p.rencontre ?? '';
+      groupes.set(g, [...(groupes.get(g) ?? []), [i, p, n]]);
+    });
+    return [...groupes].sort(([a], [b]) => a.localeCompare(b)).map(([g, ps]) => `<section class="rencontre" data-rencontre="${esc(g)}">${rubrique({ texte: esc(g || 'Sans rencontre') })}${ps.map(([i, , n]) => `<div class="garde" data-i="${i}">${
+      coche(n, `data-a="choisir" data-i="${i}"`, e.choisis.has(i))} ${plaque('Ouvrir', `data-a="ouvrir" data-i="${i}"`, { taille: 'petite' })} ${plaque('Supprimer', `data-a="supprimer" data-i="${i}"`, { taille: 'petite' })}</div>`).join('')}</section>`).join('') || '<p class="message">Aucun PNJ gardé.</p>';
+  }
+
+  /** Redessine la page. */
+  function montrer(): void {
+    const r = ficheDuPersonnage(e.ent);
+    racine.innerHTML = cadre(
+      `<div class="barre">${[
+        plaque('Garder', 'data-a="garder"', { armee: true }),
+        champ('Troupe', 'min="2" max="30" data-a="nombre"', { valeur: '5', nature: 'nombre' }),
+        plaque('Garder en troupe', 'data-a="troupe"', { fermee: e.mode === 'heros' }),
+        plaque('Exporter', 'data-a="exporter"'), plaque('Importer', 'data-a="importerFichier"'), '<input type="file" accept=".json,application/json" data-a="importer" hidden>',
+        plaque('Convertir un export v1', 'data-a="convertirFichier"'), '<input type="file" accept=".json,application/json" data-a="convertir" hidden>',
+        plaque('Imprimer', 'data-a="imprimer"'), plaque('Copier le texte', 'data-a="copierTexte"'), plaque('Copier en Markdown', 'data-a="copierMarkdown"'),
+      ].join('')}</div><p class="message" role="status">${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
+      <div class="atelier-corps"><div class="formulaire">${formulaire()}</div><div class="fiche">${'fiche' in r ? ficheEnHtml(r.fiche) : fautes(r.fautes)}</div></div>
+      <section class="mes-pnj">${rubrique({ texte: 'Mes PNJ' })}${champ('', 'data-a="recherche"', { valeur: e.recherche, attente: 'Chercher un nom, une rencontre, une note' })}<div class="liste">${mesPnj()}</div></section>
+      <div class="impression"></div>`,
+      { ruban: 'Atelier des PNJ', classe: 'atelier' },
+    );
+  }
+
+  /** Copie `texte` au presse-papiers, sinon le sélectionne dans le champ de repli. */
+  function copier(texte: string, ok: string): void {
+    const repli = () => {
+      const t = racine.querySelector<HTMLTextAreaElement>('.repli')!;
+      t.hidden = false;
+      t.value = texte;
+      t.select();
+      dire('Copie refusée par ce navigateur : le texte est sélectionné ci-dessous, faites Ctrl+C.');
+    };
+    if (!navigator.clipboard?.writeText) return repli();
+    navigator.clipboard.writeText(texte).then(() => dire(ok), repli);
+  }
+
+  /** Dit `m` sans redessiner. */
+  function dire(m: string): void {
+    e.message = m;
+    racine.querySelector('.message[role="status"]')!.textContent = m;
+  }
+
+  /** Exporte `pnj` en fichier : par la capacité de téléchargement de l'artefact, sinon un lien de téléchargement, sinon
+   *  le presse-papiers. */
+  async function exporter(pnj: readonly PnjGarde[]): Promise<void> {
+    const data = ecrireLeDocument(pnj);
+    const rencontres = [...new Set(pnj.map((p) => p.rencontre ?? ''))];
+    const filename = `${pnj.length === 1 ? nomDe(pnj[0].entite) : rencontres.length === 1 && rencontres[0] ? rencontres[0] : `Mes PNJ (${pnj.length})`}.json`;
+    const dl = await window.claude?.use?.('downloads').catch(() => undefined);
+    if (dl) return void dl.save({ filename, data }).then(() => dire('Fichier enregistré'), () => dire('Enregistrement impossible ici.'));
+    if (typeof URL.createObjectURL === 'function') {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = filename;
+      a.click();
+      return dire('Fichier téléchargé');
+    }
+    copier(data, 'Téléchargement indisponible ici : le document est copié, collez-le dans un fichier .json.');
+  }
+
+  /** Imprime les fiches de `pnj` : `print()`, sinon l'invite à le faire, l'artefact sans `allow-modals` l'ignorant
+   *  (LISEZMOI de l'atelier d'origine, § Impression). */
+  function imprimer(pnj: readonly PnjGarde[]): void {
+    racine.querySelector('.impression')!.innerHTML = fichesDe(pnj).map((f) => `<article class="fiche">${ficheEnHtml(f)}</article>`).join('');
+    let ouverte = false;
+    const marque = () => { ouverte = true; };
+    addEventListener('beforeprint', marque, { once: true });
+    try { print(); } catch { /* le cadre de l'artefact refuse la fenêtre */ }
+    setTimeout(() => {
+      removeEventListener('beforeprint', marque);
+      if (!ouverte) dire(`${matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.`);
+    }, 400);
+  }
+
+  /** Le geste `a` sur l'élément `el`. */
+  function geste(a: string, el: HTMLElement): void {
+    const valeur = (el as HTMLInputElement).value;
+    const i = Number(el.dataset.i);
+    e.message = '';
+    const statblocAvant = e.ent.statblock;
+    switch (a) {
+      case 'mode': {
+        const mode = el.dataset.k as Mode;
+        if (mode === e.mode) return;
+        if (e.ent.creature) e.profil = e.ent.creature.id;
+        const parcours = parcoursDe(e.ent);
+        const quitte = e.mode;
+        e.mode = mode;
+        if (mode === 'statbloc') {
+          e.ent = auStatblocDuProfil(e.ent, e.profil);
+          break;
+        }
+        if (quitte === 'statbloc') e.ent = sansLibelleDuStatbloc(e.ent);
+        if (mode === 'heros') e.ent = varie(e.ent, false);
+        if (mode === 'carriere' && !Object.keys(parcours).length) {
+          const ouverte = carrieresOuvertes(especeDuPersonnage(auProfil(e.ent, e.profil)), e.ignorer)[0];
+          auParcours(ouverte ? { [ouverte.id]: 1 } : {});
+        } else auParcours(mode === 'profil' ? {} : parcours);
+        break;
+      }
+      case 'profil':
+        e.ent = e.mode === 'statbloc' ? auStatblocDuProfil(sansLibelleDuStatbloc(e.ent), valeur) : auProfil(e.ent, valeur, e.mode === 'carriere' ? parcoursDe(e.ent) : undefined);
+        e.profil = valeur;
+        break;
+      case 'car': {
+        const sb = e.ent.statblock!;
+        const { [el.dataset.k as CleDuProfil]: _v, ...char } = sb.char;
+        e.ent = auStatbloc(e.ent, { ...sb, char: valeur === '' ? char : { ...char, [el.dataset.k!]: Number(valeur) } });
+        break;
+      }
+      case 'ajouterAuStatbloc': case 'retirerDuStatbloc': case 'champDuStatbloc': {
+        const sb = e.ent.statblock!;
+        const ligne = el.closest<HTMLElement>('[data-rang]');
+        const sorte = (ligne ?? el).dataset.sorte as SorteDuStatbloc;
+        const entrees = [...entreesDu(sb, sorte)];
+        const rang = Number(ligne?.dataset.rang);
+        if (a === 'ajouterAuStatbloc') {
+          if (valeur) e.ent = auStatbloc(e.ent, ajouterAuStatbloc(sb, sorte, valeur));
+          break;
+        }
+        if (a === 'retirerDuStatbloc') entrees.splice(rang, 1);
+        else {
+          const champ = el.dataset.champ!;
+          const { [champ]: _v, ...reste } = entrees[rang];
+          entrees[rang] = valeur === '' ? reste : { ...reste, [champ]: (el as HTMLInputElement).type === 'number' ? Number(valeur) : valeur };
+        }
+        const { [sorte]: _l, ...autres } = sb;
+        e.ent = auStatbloc(e.ent, (entrees.length ? { ...autres, [sorte]: entrees } : autres) as Statbloc);
+        break;
+      }
+      case 'aide': e.aide = valeur; break;
+      case 'niveauDAide': e.niveauDAide = Number(valeur); break;
+      case 'appliquerAide': {
+        const aide = aidesDeCreation().find((x) => cleDAide(x) === e.aide)!;
+        const base = e.aides?.base ?? statblocDe(e.ent);
+        const choisies: AidesChoisies = { ...e.aides?.choisies, [aide.sorte]: { id: aide.id, niveau: e.niveauDAide } };
+        const { ent, modele } = appliquerLesAides(e.ent, base, choisies);
+        e.ent = ent;
+        e.mode = 'statbloc';
+        e.aides = { base, choisies };
+        if (modele) e.notes = [...e.notes.split('\n').filter((l) => l && !l.startsWith(PREFIXE_DU_MODELE)), noteDuModele(modele)].join('\n');
+        e.message = `${aide.label} appliqué.`;
+        return montrer();
+      }
+      case 'espece': auParcours(e.mode === 'heros' ? {} : parcoursDe(e.ent), valeur); break;
+      case 'ignorer': e.ignorer = (el as HTMLInputElement).checked; break;
+      case 'carriere': case 'niveau': {
+        const rang = Number(el.closest<HTMLElement>('.carriere')!.dataset.rang);
+        const etapes = Object.entries(parcoursDe(e.ent));
+        etapes[rang] = a === 'carriere' ? [valeur, 1] : [etapes[rang][0], Number(valeur)];
+        auParcours(Object.fromEntries(etapes));
+        break;
+      }
+      case 'ajouterCarriere': {
+        const p = parcoursDe(e.ent);
+        const libre = carrieresOuvertes(e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent), e.ignorer).find((o) => !(o.id in p));
+        if (libre) auParcours({ ...p, [libre.id]: 1 });
+        break;
+      }
+      case 'retirerCarriere': {
+        const rang = Number(el.closest<HTMLElement>('.carriere')!.dataset.rang);
+        auParcours(Object.fromEntries(Object.entries(parcoursDe(e.ent)).filter((_, k) => k !== rang)));
+        break;
+      }
+      case 'nom': e.ent = nomme(e.ent, valeur); break;
+      case 'variation': e.ent = varie(e.ent, (el as HTMLInputElement).checked); break;
+      case 'retirer': nouveauTirage(); break;
+      case 'ajouterTenu': case 'retirerTenu': {
+        const sorte = el.dataset.sorte!;
+        const id = a === 'ajouterTenu' ? valeur : el.dataset.id!;
+        if (!id) return;
+        const avec = (tenus: readonly string[]) => (a === 'ajouterTenu' ? [...tenus, id] : tenus.filter((x) => x !== id));
+        if (sorte === 'sort') e.ent = auxSorts(e.ent, avec(e.ent.combat?.spells ?? []));
+        if (sorte === 'mutation') e.ent = auxMutations(e.ent, avec(e.ent.mutations ?? []));
+        if (sorte === 'possession') e.ent = aLInventaire(e.ent, avec(Object.keys(e.ent.inventaire ?? {})));
+        break;
+      }
+      case 'notes': e.notes = valeur; break;
+      case 'rencontre': e.rencontre = valeur.trim(); break;
+      case 'garder':
+        if (e.ouvert !== e.ent.id && pris().has(e.ent.id)) nouveauTirage();
+        garder([courant()]);
+        e.message ||= `${nomDe(e.ent)} est gardé.`;
+        break;
+      case 'troupe': {
+        const n = Math.min(30, Math.max(2, Number(racine.querySelector<HTMLInputElement>('[data-a="nombre"]')!.value) || 2));
+        const ids: string[] = [];
+        const deja = pris();
+        for (let k = 1; ids.length < n; k++) if (!deja.has(`${e.ent.id}-${k}`)) ids.push(`${e.ent.id}-${k}`);
+        garder(ids.map((id) => ({ ...courant(), entite: varie(aLIdentifiant(e.ent, id), true) })));
+        e.message ||= `Troupe de ${n} gardée.`;
+        break;
+      }
+      case 'choisir': if ((el as HTMLInputElement).checked) e.choisis.add(i); else e.choisis.delete(i); return;
+      case 'ouvrir': ouvrir(e.mes[i]); break;
+      case 'supprimer':
+        e.mes.splice(i, 1);
+        e.choisis.clear();
+        garderMesPnj(e.mes);
+        break;
+      case 'exporter': void exporter(e.choisis.size ? selection() : e.mes.length ? e.mes : [courant()]); return;
+      case 'importerFichier': racine.querySelector<HTMLInputElement>('[data-a="importer"]')!.click(); return;
+      case 'convertirFichier': racine.querySelector<HTMLInputElement>('[data-a="convertir"]')!.click(); return;
+      case 'importer': case 'convertir': {
+        const fichier = (el as HTMLInputElement).files?.[0];
+        if (fichier) void fichier.text().then((texte) => (a === 'importer' ? importer(texte) : convertir(texte)));
+        return;
+      }
+      case 'imprimer': imprimer(selection()); return;
+      case 'copierTexte': copier(fichesDe(selection()).map((f) => ficheEnTexte(f)).join('\n\n'), 'Copié'); return;
+      case 'copierMarkdown': copier(fichesDe(selection()).map((f) => ficheEnTexte(f, true)).join('\n\n---\n\n'), 'Copié en Markdown'); return;
+      case 'recherche':
+        e.recherche = valeur;
+        racine.querySelector('.mes-pnj .liste')!.innerHTML = mesPnj();
+        return;
+      default: return;
+    }
+    if (e.ent.statblock !== statblocAvant) e.aides = undefined;
+    montrer();
+  }
+
+  /** Importe le document `texte` dans Mes PNJ, et dit ce qu'il écarte. */
+  function importer(texte: string): void {
+    const lu = lireLeDocument(texte);
+    if ('erreur' in lu) {
+      e.message = lu.erreur;
+    } else {
+      garder(lu.pnj);
+      e.message = [`${lu.pnj.length} PNJ importé(s).`, ...lu.refus].join('\n');
+    }
+    montrer();
+  }
+
+  /** Convertit l'export v1 `texte` (`convertirLExportV1`), garde ses PNJ admis dans Mes PNJ, et affiche le rapport de
+   *  conversion. */
+  function convertir(texte: string): void {
+    const lu = convertirLExportV1(texte, pris());
+    if ('erreur' in lu) {
+      e.message = lu.erreur;
+    } else {
+      garder(lu.pnj);
+      e.message = [`${lu.pnj.length} PNJ converti(s).`, ...lu.rapport].join('\n');
+    }
+    montrer();
+  }
+
+  racine.addEventListener('click', (ev) => {
+    const el = (ev.target as HTMLElement).closest<HTMLElement>('button[data-a]');
+    if (el) geste(el.dataset.a!, el);
+  });
+  racine.addEventListener('change', (ev) => {
+    const el = ev.target as HTMLElement;
+    if (el.dataset.a && el.dataset.a !== 'recherche') geste(el.dataset.a, el);
+  });
+  racine.addEventListener('input', (ev) => {
+    const el = ev.target as HTMLElement;
+    if (el.dataset.a === 'recherche') geste('recherche', el);
+  });
+  montrer();
+}
+
+if (import.meta.main) demarrer(document.getElementById('atelier-pnj')!);

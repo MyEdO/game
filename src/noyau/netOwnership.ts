@@ -712,6 +712,8 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLesJeux: null,
   ouvrirLeRepos: null,
   laisserPasserLeTemps: null,
+  ordonner: (_s, args) => [idArg(args[0])],
+  resoudreLeTour: null,
   restaurerLaFortune: null,
 };
 

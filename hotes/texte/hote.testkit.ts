@@ -6,6 +6,7 @@
  */
 import { creerHote, type Disque, type EntreesDeLire, type EntreesDeNouvelle, type GesteDeLAgent, type Reponse } from './serveur';
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
+import type { JeuOuvert } from '../../src/hote/partie';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 
 /** Le nom de la partie d'une table. */
@@ -23,11 +24,9 @@ export function fermerLaTable(): void {
 const avecLignes = (r: Reponse) => ({ ...r, lignes: r.texte.split('\n') });
 
 /** Une table : la partie `PARTIE` posée à `texte` (aucune sans lui), les trois outils, le fichier et ses verrous ;
- *  l'hôte joue le catalogue commun et les scénarios `scenarios` que remet un jeu, au groupe de `tailleDuGroupe` héros,
- *  avec une réserve si `tientUneReserve` (`creerHote`). */
-export function table(
-  texte?: string, scenarios: ContenuDUnJeu['scenarios'] = [], tailleDuGroupe = contenuDuCommun.tailleDuGroupe, tientUneReserve = contenuDuCommun.tientUneReserve,
-) {
+ *  l'hôte joue le catalogue commun et les scénarios `scenarios` que remet un jeu, sous ce que ce jeu déclare (`jeu`, le
+ *  contenu du commun à défaut, `creerHote`). */
+export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = [], jeu: Partial<JeuOuvert> = {}) {
   fermerLaTable();
   const fichiers = new Map<string, string>(texte === undefined ? [] : [[PARTIE, texte]]);
   const tenues = new Set<string>();
@@ -38,7 +37,7 @@ export function table(
     prendre: (nom) => (tenues.add(nom), null),
     rendre: (nom) => void tenues.delete(nom),
   };
-  const hote = creerHote(disque, { ...contenuDuCommun, scenarios, tailleDuGroupe, tientUneReserve });
+  const hote = creerHote(disque, { ...contenuDuCommun, scenarios, ...jeu });
   derniere = hote;
   return {
     hote,

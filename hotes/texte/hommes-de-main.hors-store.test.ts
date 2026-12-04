@@ -18,11 +18,11 @@ afterEach(fermerLaTable);
 
 describe('les Hommes de main à l’hôte texte', () => {
   it('lier, refuser, rejouer, délier', () => {
-    const t = table(undefined, [], TAILLE);
+    const t = table(undefined, [], { tailleDuGroupe: TAILLE });
     expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
     const patronDe = (id: string) => {
       const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-      const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, composition: { regles: {} } }, entete, gestes);
+      const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
       try {
         return placeDuHeros(r.partie.etat(), id)?.heros.patron;
       } finally {
