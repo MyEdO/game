@@ -181,6 +181,10 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     }]);
   });
 
+  it('un sort raté sur une cible hors du plateau se voit sur son lanceur : l’échec ne dépend que de lui (#5929)', () => {
+    expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'hors', defense: 'aucune', result: incantation({ cast: false, hit: false }), spell: 'cauteriser' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: false });
+  });
+
   it('à bout portant, le vol garde sa durée la plus courte ; un combattant hors du plateau ne rend aucun coup', () => {
     const arc = arme({ type: 'distance', subType: 'arc' });
     expect(unSeul(emis({ kind: 'distance', from: 'a', to: 'a', defense: 'aucune', result: coup({}), weapon: arc }))).toMatchObject({ trajet: { dureeS: 0.08, hauteurM: 0 } });

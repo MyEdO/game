@@ -85,6 +85,7 @@ _data = {
 [node name="encorne" type="Node3D" unique_id=1877907916]
 
 [node name="Pointe" type="CPUParticles3D" parent="." unique_id=2080957299 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
 cast_shadow = 0
 amount = 18
 lifetime = 0.25
@@ -100,8 +101,8 @@ initial_velocity_min = 3.0
 initial_velocity_max = 5.0
 damping_min = 8.0
 damping_max = 12.0
-scale_amount_min = 0.05
-scale_amount_max = 0.09
+scale_amount_min = 0.1
+scale_amount_max = 0.16
 color_ramp = SubResource("Gradient_encor1")
 
 [node name="Corne" type="CPUParticles3D" parent="." unique_id=714490078]
@@ -113,7 +114,7 @@ explosiveness = 1.0
 local_coords = true
 mesh = ExtResource("2_mat")
 emission_shape = 4
-emission_points = PackedVector3Array(-0.7, -0.15, 0.3, -0.6409, -0.1544, 0.3, -0.5818, -0.1569, 0.3, -0.5227, -0.1559, 0.3, -0.4636, -0.15, 0.3, -0.4045, -0.1383, 0.3, -0.3455, -0.1201, 0.3, -0.2864, -0.0955, 0.3, -0.2273, -0.065, 0.3, -0.1682, -0.0296, 0.3, -0.1091, 0.0093, 0.3, -0.05, 0.05, 0.3)
+emission_points = PackedVector3Array(-0.7, -0.15, 0.55, -0.6409, -0.1544, 0.55, -0.5818, -0.1569, 0.55, -0.5227, -0.1559, 0.55, -0.4636, -0.15, 0.55, -0.4045, -0.1383, 0.55, -0.3455, -0.1201, 0.55, -0.2864, -0.0955, 0.55, -0.2273, -0.065, 0.55, -0.1682, -0.0296, 0.55, -0.1091, 0.0093, 0.55, -0.05, 0.05, 0.55)
 direction = Vector3(1, 0, 0)
 spread = 0.0
 gravity = Vector3(0, 0, 0)

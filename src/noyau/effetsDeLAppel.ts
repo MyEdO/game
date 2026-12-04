@@ -50,7 +50,7 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
  */
 export type Effet =
   /**
-   * Un `coup` (une arme, une attaque naturelle, un Projectile magique) va du combattant `de` au combattant `vers` : la
+   * Un `coup` (une arme, une attaque naturelle, l'attaque spéciale d'une créature sur sa cible, un Projectile magique) va du combattant `de` au combattant `vers` : la
    * phase `depart` joue à l'attaquant (`de`, `depart` et `trajet` valent `null` quand l'attaquant est hors de la vue du
    * groupe : seule l'arrivée se joue), le projectile du `trajet` (`null` en mêlée) vole jusqu'à la cible en `dureeS`
    * secondes, sa cloche haute de `hauteurM` mètres à mi-vol (la vitesse et la cloche de son rendu sur la distance des
@@ -250,6 +250,9 @@ const depart = (r: RenduDef): PhaseRendue | null => phase(r.departVisuel, r.depa
 /** La phase d'arrivée du rendu `r` : son impact, ou son manque. */
 const arriveeDe = (r: RenduDef, manque: boolean): PhaseRendue | null => (manque ? phase(r.manqueVisuel, r.manqueSon) : phase(r.impactVisuel, r.impactSon));
 
+/** Le rendu de la manœuvre de la sorte d'attaque naturelle `kind` (`maneuvers.json › rendu`), `undefined` sans elle. */
+const renduDeLaSorte = (kind: string | undefined, cat: Catalogue) => (kind ? collectionDuCatalogue('maneuvers', cat).find((m) => m.kind === kind && m.rendu)?.rendu : undefined);
+
 /** Le rendu de l'arme `w` : celui de sa fiche, celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`), celui
  *  de son Groupe, à défaut le repli de sa sorte. */
 function renduDeLArme(w: Weapon, cat: Catalogue): RenduDef {
@@ -257,8 +260,7 @@ function renduDeLArme(w: Weapon, cat: Catalogue): RenduDef {
   const fiche: TrappingData | EntreeDuDataset<'siegeEngines'> | undefined = w.subType && porteLeMarqueur('weaponGroup', 'siege', w.subType, cat)
     ? entreeDe('siegeEngines', w.trappingId, cat)
     : entreeDe('trappings', w.trappingId, cat);
-  const manoeuvre = w.attackKind ? collectionDuCatalogue('maneuvers', cat).find((m) => m.kind === w.attackKind && m.rendu) : undefined;
-  const propre = fiche?.rendu ?? manoeuvre?.rendu ?? (groupe?.kind === 'weapon' ? groupe.rendu : undefined);
+  const propre = fiche?.rendu ?? renduDeLaSorte(w.attackKind, cat) ?? (groupe?.kind === 'weapon' ? groupe.rendu : undefined);
   return renduParId(propre?.id ?? (w.natural ? REPLI.naturelle : REPLI[w.type]), cat);
 }
 
@@ -397,11 +399,15 @@ function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) =
   });
 }
 
-/** L'effet de l'attaque `a`, entre deux combattants posés à `distanceM` mètres l'un de l'autre. */
-function effetDeLAttaque(a: Exclude<ChargeDAttaque, { kind: 'creature' }>, distanceM: number, cat: Catalogue): EffetEmis {
+/** L'effet de l'attaque `a`, entre deux combattants posés à `distanceM` mètres l'un de l'autre : l'attaque spéciale d'une
+ *  créature sur sa cible, le coup du rendu de sa manœuvre, touché quand ses effets s'appliquent, manqué sinon. */
+function effetDeLAttaque(a: ChargeDAttaque, distanceM: number, cat: Catalogue): EffetEmis {
+  if (a.kind === 'creature') {
+    const rendu = renduParId(renduDeLaSorte(a.creatureAttack, cat)?.id ?? REPLI.naturelle, cat);
+    return coup(rendu, rendu.couleur, a.result.hit ? 'touche' : 'manque', a.from, a.to, distanceM, null, []);
+  }
   if (a.kind === 'spell') {
     const { rendu, couleur } = renduDuSort(a.spell, cat);
-    if (!a.result.cast) return incantationRatee(couleur, a.from, cat);
     if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
     return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
@@ -426,7 +432,7 @@ function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | n
 
 /**
  * - Un coup, une incantation ou une zone dont un combattant n'est pas posé sur le plateau, ou l'attaque spéciale d'une
- *   créature sur elle-même, ne rend aucun effet.
+ *   créature sur elle-même, ne rend aucun effet ; l'incantation ratée ne dépend que de son lanceur.
  * - Ce que le groupe ne voit pas ne se montre pas (`src/noyau/visionDuGroupe.ts`) : un coup ou une incantation sur une
  *   cible hors de vue, un flottant sur un combattant hors de vue ou sur une case que le groupe ne voit pas, une zone
  *   dont il ne voit aucune case, le déplacement d'un combattant qui finit hors de vue ne rendent aucun effet. Une zone
@@ -443,7 +449,8 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 }
 
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
- *  un combattant n'est pas posé, ou l'attaque spéciale d'une créature sur elle-même, n'en rend aucun. Un déplacement
+ *  un combattant n'est pas posé, ou l'attaque spéciale d'une créature sur elle-même, n'en rend aucun ; une incantation
+ *  ratée ne dépend que de son lanceur. Un déplacement
  *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
  *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
@@ -452,7 +459,8 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.type === 'etatGagne') return [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', texteDeLEtat(e.etat, 1, cat)) }];
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
-      if (e.payload.kind === 'creature') return [];
+      if (e.payload.kind === 'creature' && e.payload.to === e.payload.from) return [];
+      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(renduDuSort(e.payload.spell, cat).couleur, e.payload.from, cat)] : [];
       const distanceM = distanceDesCombattants(etat, e.payload.from, e.payload.to);
       return distanceM === null ? [] : [effetDeLAttaque(e.payload, distanceM, cat)];
     }

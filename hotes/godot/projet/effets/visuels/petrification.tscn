@@ -86,8 +86,8 @@ initial_velocity_min = 0.0
 initial_velocity_max = 0.0
 radial_accel_min = -12.0
 radial_accel_max = -10.0
-scale_amount_min = 0.05
-scale_amount_max = 0.08
+scale_amount_min = 0.1
+scale_amount_max = 0.15
 color_ramp = SubResource("Gradient_petri1")
 
 [node name="Pierre" type="CPUParticles3D" parent="." unique_id=1711495813]
@@ -101,14 +101,14 @@ lifetime_randomness = 0.2
 local_coords = true
 mesh = ExtResource("2_mat")
 emission_shape = 3
-emission_box_extents = Vector3(0.25, 0.6, 0.1)
+emission_box_extents = Vector3(0.4, 0.6, 0.4)
 direction = Vector3(0, 1, 0)
 spread = 180.0
 gravity = Vector3(0, 0, 0)
 initial_velocity_min = 0.0
 initial_velocity_max = 0.05
-scale_amount_min = 0.12
-scale_amount_max = 0.2
+scale_amount_min = 0.2
+scale_amount_max = 0.32
 color_ramp = SubResource("Gradient_petri2")
 
 [node name="Eclair" type="OmniLight3D" parent="." unique_id=1769873984 groups=["teinte"]]
