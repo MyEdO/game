@@ -505,7 +505,8 @@ export interface Logement {
 export type SejourDeLaReserve = Logement & { jusqua: number };
 
 /** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
- *  le temps ne lui joue que l'entretien de son sac). MyEdO/game#5302 ; MyEdO/game#5474 */
+ *  le temps lui joue l'entretien de son sac, et sa nuit si sa compagnie se tient au monde, `compagnieAuMonde`).
+ *  MyEdO/game#5302 ; MyEdO/game#5474 ; MyEdO/game#5585 */
 export interface MembreDeLaReserve {
   heros: Combatant;
   lieu: Logement | null;

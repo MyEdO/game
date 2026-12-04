@@ -95,11 +95,17 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
   return undefined;
 }
 
-/** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 */
-export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] {
+/** La compagnie `c` se tient-elle au monde : posée (`position`), ou en route sur un trajet du tour (`TourDeCampagne.trajets`) ?
+ *  Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; MyEdO/game#5585 */
+export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne'>, c: Compagnie): boolean =>
+  c.position !== null || !!s.tourDeCampagne?.trajets[c.id];
+
+/** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
+export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>): MembreDeLaReserve[] {
   return [
     ...reserveDuGroupe(s),
-    ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? [] : c.reserve.filter((m) => m.lieu || m.sejoursPasses?.length))),
+    ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? []
+      : compagnieAuMonde(s, c) ? c.reserve : c.reserve.filter((m) => m.lieu || m.sejoursPasses?.length))),
   ];
 }
 

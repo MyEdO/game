@@ -688,8 +688,16 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export {
-  gesteDeResoudreLeTour, partieDeLaRencontre, premierTour, rapportDeLaRencontre, refusDuReglageDuTour,
-  type RapportDeRencontre, type ReglageDuTour,
+  gesteDeResoudreLeTour,
+  ouDeLaRencontre,
+  partieDeLaRencontre,
+  premierTour,
+  rapportDeLaRencontre,
+  refusDesCompagniesDeDepart,
+  refusDuReglageDuTour,
+  type OuDeLaRencontre,
+  type RapportDeRencontre,
+  type ReglageDuTour,
 } from './tourDeCampagne';
 export { sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
