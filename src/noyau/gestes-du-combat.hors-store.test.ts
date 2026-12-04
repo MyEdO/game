@@ -1,8 +1,9 @@
 /**
  * #5876 — chaque geste du combat se lit sur sa ligne : elle nomme son entité (`entiteDeLaLigne`) et porte son auteur
  * (`actorId`), d'où la partie tire sa vignette (`capter`). Une famille de sites par cas : la sortie d'une action du joueur
- * (`finishPlayerAction`), une action du joueur écrite au journal (`evDAction`), le tour de l'IA, la ligne d'une
- * Psychologie, l'effet déclenché d'un trait, la Fuite, la Charge et l’attaque gratuite d’un talent. Les entités que le
+ * (`finishPlayerAction`), une action du joueur écrite au journal (`evDAction`), le tour de l'IA (libération d'un État,
+ * mise en selle), la ligne d'une Psychologie, l'effet déclenché d'un trait, la Fuite, la Charge, l’attaque gratuite d’un
+ * talent et le choix d'une munition. Les entités que le
  * test nomme sont des fixtures posées au catalogue de la partie, ou les ids d'actions que le code joue.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -20,10 +21,12 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, EffectSource } from '../engine/types';
 
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
- *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche. */
+ *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
+ *  fait de son porteur une monture. */
 const LIBERATION = 'liberation-de-la-fixture-5876';
 const TRAIT = 'trait-de-la-fixture-5876';
 const TALENT = 'talent-de-la-fixture-5876';
+const MONTURE = 'monture-de-la-fixture-5876';
 const SOURCE = { book: 'livre-de-base', page: 1 };
 
 function catalogueDesGestes() {
@@ -38,7 +41,7 @@ function catalogueDesGestes() {
         kind: 'test', test: { characteristic: 'intelligence', difficulty: 'facile', label: 'Trait de la fixture' },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } },
       } }],
-    }] as never,
+    }, { id: MONTURE, type: 'traits', label: 'Monture de la fixture', desc: 'Texte.', source: SOURCE, capabilities: { monture: true } }] as never,
     'talents.json': [...(base['talents.json'] ?? []), {
       id: TALENT, type: 'talents', label: 'Talent de la fixture', desc: 'Texte.', source: SOURCE, max: null, test: null, specs: [], rendu: null,
       effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }],
@@ -114,6 +117,18 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     expect(gestes()).toEqual([['e', action(LIBERATION)]]);
   });
 
+  it('au tour de l’IA, la mise en selle nomme son action', () => {
+    seedBattleRng(1);
+    const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
+    const h = combattant({ id: 'h', pos: { x: 10, y: 10 }, weapons: arme });
+    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme });
+    const m = combattant({ id: 'm', kind: 'ennemi', pos: { x: 6, y: 5 }, traits: [{ id: MONTURE }], mountable: true });
+    poser([e, m, h], 'e');
+    runEnemyAI(g, banc.setState, 'e');
+    banc.abandonner();
+    expect(gestes().slice(0, 1)).toEqual([['e', action('mise-en-selle')]]);
+  });
+
   it('un Test de Psychologie joué sans fenêtre nomme sa Psychologie', () => {
     setCadence('auto');
     seedBattleRng(1);
@@ -153,6 +168,14 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     const avant = g().battle!.log.length;
     resolveFreeAttacks(g, banc.setState, H, 'onHit', E);
     expect(gestes(avant).slice(0, 1)).toEqual([[H.id, { kind: 'talent', id: TALENT }]]);
+  });
+
+  it('le choix d’une munition nomme son action, au tireur', () => {
+    const arc = [{ uid: 'arc', label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: false, flat: 3 }, range: 50, qualities: [] }] as never;
+    const fleches = [{ uid: 'fleches', label: 'Flèches', kind: 'ammo', subType: 'arc', qty: 10, qualities: [], enc: 0, equipped: false }] as never;
+    poser([combattant({ id: 'h', weapons: arc, items: fleches })], 'h');
+    g().approvisionnerLArme('fleches', 'arc');
+    expect(gestes()).toEqual([['h', action('munition')]]);
   });
 
   it('la Charge nomme la charge, au chargeur', () => {
