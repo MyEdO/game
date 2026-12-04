@@ -46,7 +46,8 @@ type CleDeLaSousListe<T extends TypeEntite, S> = S extends string ? (string exte
 
 /** Id d'une référence de `type` : l'union GÉNÉRÉE (`IdsParEspace`), instantané au commit, de l'espace qui fait autorité
  *  sur son type (`TYPES`), de sa sous-liste discriminée `S` quand elle est nommée — un id absent ne compile pas. Un id
- *  frappé à l'exécution passe par la porte zod (`idDe`). */
+ *  frappé à l'exécution passe par la porte zod (`idDe`), jugé sous le catalogue du parse, livre d'un jeu compris : il
+ *  peut sortir de l'union, et une table totale sur `Id<T>` y mentirait (`IdDuJeu`, MyEdO/game#5849). */
 export type Id<T extends TypeEntite, S = undefined> = IdsParEspace[[CleDeLaSousListe<T, S>] extends [never] ? (typeof TYPES)[T]['espace'] : CleDeLaSousListe<T, S>];
 
 /** Ce qu'un type d'entité déclare : son espace de noms et le nom de son catalogue. */

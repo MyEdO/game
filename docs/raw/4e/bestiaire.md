@@ -294,11 +294,13 @@ Une créature plus grande peut effectuer une **Attaque de Piétinement comme Act
 
 **Source RAW** : `LDB 77 l.108` (chapitre Les populations du Reikland)
 
-Pour les bêtes sauvages, les profils du bestiaire sont **arrondis à des multiples de 5 ou 10**. Le MJ peut individualiser une créature :
+Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.85`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
 
 > « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.108`
 
 Les Caractéristiques inexistantes (« – » → 0) **ne sont pas tirées**.
+
+Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairecaracteristiques-aleatoires)
 

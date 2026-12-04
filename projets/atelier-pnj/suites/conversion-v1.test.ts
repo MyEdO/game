@@ -120,6 +120,12 @@ describe('convertisseur v1', () => {
     expect(lu.pnj[0].entite.combat).toBeUndefined();
   });
 
+  it('apparie au catalogue le sort du guide homonyme d’une entrée officielle, que le rapport ne nomme plus', () => {
+    const lu = converti([{ ...NU, sp: ['guide-tremor', 'guide-mystic-mist'] }]);
+    expect(lu.pnj[0].entite.combat).toEqual({ spells: ['tremblement', 'brume-mystique-magie-du-marais'] });
+    expect(lu.rapport).toEqual([]);
+  });
+
   it('résout par la porte la spécialisation ou l’argument écrit en libellé ou en id, et retire seul ce qui ne se résout pas ni ne se désigne, le PNJ restant', () => {
     const valeur = (adv: number) => NU.base[CHAR_KEYS.indexOf(caracteristiqueDeLaCompetence(aSpecs)) + 1]! + adv;
     const lu = converti([{

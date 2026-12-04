@@ -1,10 +1,15 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { CastingKind } from './combatFeatures/types';
 
 export const TALENT_MINEUR = 'magie-mineure-du-catalogue-de-test';
 export const CREATURE_A_SORTS = 'creature-a-sorts-du-catalogue-de-test';
 export const SORTS_IMPRIMES = ['alerte', 'bruits'] as const;
+/** Sort d'Arcane ordinaire ni commun, ni d'un Domaine, ni listé par un Domaine. MyEdO/game#5868 */
+export const SORT_SANS_DOMAINE = 'arcane-sans-domaine-de-test';
+/** Sort d'Arcane sans Domaine propre que le Domaine du Feu de test liste (`extraSpells`). MyEdO/game#5868 */
+export const SORT_LISTE_PAR_LE_FEU = 'arcane-liste-par-le-feu-de-test';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
@@ -51,12 +56,14 @@ const LIVRE: LivreDeTest = {
   ],
   'gods.json': [SHALLYA, SIGMAR, ULRIC, TAAL, TZEENTCH, NURGLE, SLAANESH],
   'domains.json': [
-    { id: 'feu', type: 'domains', label: 'Feu de test' },
+    { id: 'feu', type: 'domains', label: 'Feu de test', extraSpells: [idDeFixture('spell', SORT_LISTE_PAR_LE_FEU)] },
     { id: 'ombres', type: 'domains', label: 'Ombres de test' },
   ],
   'spells.json': [
     ...['alerte', 'bruits', 'choc', 'conservation', 'flechette', 'drain'].map((id) => sort(id, 'mineure', 'Magie mineure')),
-    sort('arme-aethyrique', 'arcane', 'Magie des Arcanes'),
+    { ...sort('arme-aethyrique', 'arcane', 'Magie des Arcanes'), commun: true },
+    sort(SORT_SANS_DOMAINE, 'arcane', 'Magie des Arcanes'),
+    sort(SORT_LISTE_PAR_LE_FEU, 'arcane', 'Magie des Arcanes'),
     ...['cauteriser', 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii']
       .map((id) => sort(id, 'arcane', 'Magie des Arcanes', 'Feu', { id: 'feu' })),
     sort('destrier-d-ombre', 'arcane', 'Magie des Arcanes', 'Ombres', { id: 'ombres' }),

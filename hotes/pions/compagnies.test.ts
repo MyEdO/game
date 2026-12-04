@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { dessinerLesCompagnies, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
+import { horsDesNoms } from '../../src/hote/projection';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
 /** Les marques de fixture : chaque aperçu à son nom, rien de choisi, une rencontre au gué et une sur la route du gué
@@ -19,7 +20,7 @@ const MARQUES: MarquesDesCompagnies = {
 /** Le calque dessiné au niveau `niveau`, aux marques `m`, dans un `<svg>` du document. */
 function calque(niveau: number, m: MarquesDesCompagnies = MARQUES) {
   const racine = document.createElement('div');
-  racine.innerHTML = `<svg>${dessinerLesCompagnies(MONDE, niveau, m)}</svg>`;
+  racine.innerHTML = `<svg>${dessinerLesCompagnies(MONDE, niveau, 1, m)}</svg>`;
   return racine;
 }
 const proches = (valeurs: number[]) => valeurs.map((v) => expect.closeTo(v, 9));
@@ -29,12 +30,26 @@ describe('le point d’une compagnie et de son pion', () => {
     expect([pointDeLaCompagnie(MONDE, LANCIERS), pointDeLaCompagnie(MONDE, COLONNE)]).toEqual([{ x: 0.2, y: 0.3 }, { x: expect.closeTo(0.275, 9), y: expect.closeTo(0.35, 9) }]);
   });
 
-  it('les pions d’un même lieu côte à côte, centrés sur lui, au-dessus de son point ; celui d’une marche à son point ; plus serrés au cran plus fort', () => {
-    const pieds = (niveau: number) => [LANCIERS, GARDE, COLONNE].map((c) => piedsDesPions(MONDE, niveau).get(c.id)!);
+  it('sans nom qui gêne, les pions d’un même lieu côte à côte, centrés sur lui, au-dessus de son point ; celui d’une marche à son point ; plus serrés au cran plus fort', () => {
+    const sansNoms = { ...MONDE, lieux: MONDE.lieux.map((l) => ({ ...l, etiquette: null, apparition: null })) };
+    const pieds = (niveau: number) => [LANCIERS, GARDE, COLONNE].map((c) => piedsDesPions(sansNoms, niveau, 1).get(c.id)!);
     const [l, g, c] = pieds(0);
     expect([(l.x + g.x) / 2, l.y === g.y, l.y < 0.3 * 64, c.x, c.y]).toEqual([...proches([20]), true, true, ...proches([27.5, 22.4])]);
     const [l2, g2] = pieds(2);
     expect(g2.x - l2.x).toBeCloseTo((g.x - l.x) / 4, 9);
+  });
+
+  it('une rangée qui couvrirait un nom montré se plante dessous, à droite ou à gauche de son point, et n’en couvre aucun ; à l’échelle des noms', () => {
+    const bourg = MONDE.lieux[0];
+    const auDessus = { ...MONDE, lieux: [{ ...bourg, lignes: [], etiquette: { dx: -0.03, dy: -0.07, ancre: 'debut' as const, corps: 0.014, largeur: 0.06 } }, ...MONDE.lieux.slice(1)] };
+    const pions = (monde: typeof MONDE, echelle: number) => {
+      const pieds = piedsDesPions(monde, 0, echelle);
+      const largeur = monde.symbole * monde.cadre.w * 0.62;
+      return [LANCIERS, GARDE].map((c) => pieds.get(c.id)!).map((p) => ({ x: p.x - largeur / 2, y: p.y - largeur * 1.2, l: largeur, h: largeur * 1.2 }));
+    };
+    const couverts = (monde: typeof MONDE, echelle: number) => pions(monde, echelle).filter((p) => !horsDesNoms(monde, 0, echelle)(p)).length;
+    expect([couverts(auDessus, 1), pions(auDessus, 1)[0].y > 0.3 * 64]).toEqual([0, true]);
+    expect([couverts(auDessus, 0.1), pions(auDessus, 0.1)[0].y < 0.3 * 64]).toEqual([0, true]);
   });
 });
 
@@ -60,7 +75,8 @@ describe('le calque des compagnies (`dessinerLesCompagnies`)', () => {
     const trajets = [...calque(0).querySelectorAll<SVGGElement>('.trajets > .trajet')];
     expect(trajets.map((g) => g.dataset.trajet)).toEqual(['colonne']);
     const trait = trajets[0].querySelector('line:not(.sous-trait)')!;
-    expect(['x1', 'y1', 'x2', 'y2'].map((a) => Number(trait.getAttribute(a)))).toEqual(proches([27.5, 22.4, 50, 32]));
+    const pied = piedsDesPions(MONDE, 0, 1).get('colonne')!;
+    expect(['x1', 'y1', 'x2', 'y2'].map((a) => Number(trait.getAttribute(a)))).toEqual(proches([pied.x, pied.y, 50, 32]));
     expect(trajets[0].querySelector('path')).not.toBeNull();
   });
 

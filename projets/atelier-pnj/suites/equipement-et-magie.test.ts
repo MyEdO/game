@@ -159,6 +159,19 @@ describe('Magie', () => {
     expect(invocations().map((t) => t.libelle)).toEqual([`${entreeDe('talents', invocation, cat)!.label} (${entreeDe('gods', dieu, cat)!.label})`]);
   });
 
+  it('la réserve de Magie des Arcanes d’un Domaine offre exactement ses sorts, ceux qu’il liste, les communs et les Rituels qu’il ouvre (MyEdO/game#5868)', () => {
+    const racine = page();
+    presser(racine, 'onglet', 'magie');
+    const domaine = cles(racine, 'domaine').find((k) => k !== '(aucun)')!;
+    choisir(racine, 'domaine', domaine);
+    const listes: readonly string[] = entreesDuCodex('domains').map((d) => entreeDe('domains', d.id, cat)!).find((d) => d.id === domaine)!.extraSpells ?? [];
+    const ouverts = entreesDuCodex('spells').map((x) => entreeDe('spells', x.id, cat)!).filter((sp) => sp.family === 'arcane' && (sp.ritual
+      ? !sp.ritual.domains.length || sp.ritual.domains.some((d) => d === domaine)
+      : sp.commun || sp.domainId?.id === domaine || listes.includes(sp.id))).map((sp) => sp.id);
+    const offerts = [...racine.querySelectorAll<HTMLElement>('details.reserve button[data-a="ajouterSort"]')].map((b) => b.dataset.k!);
+    expect(offerts.sort()).toEqual(ouverts.sort());
+  });
+
   it('« Tout ajouter » d’une réserve écrit chacun de ses sorts, que la fiche tient en tableau sous sa liste', () => {
     const racine = page();
     presser(racine, 'onglet', 'magie');

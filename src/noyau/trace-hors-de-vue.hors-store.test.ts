@@ -14,6 +14,7 @@ import { resolveFlowTest, runCombatFlow } from './combat/triggeredTest';
 import { jetsEnVue } from './jetsEnVue';
 import { appliquerLaRecharge, jetDeRecharge, openAttackCascade, openRoundEndCascade } from './combatFlow';
 import { draineEtLit } from './cascade.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -171,7 +172,7 @@ describe('sourceName de la psychologie — la Peur surmontée nomme sa source pa
     heros.psychState = [{ type: 'peur', sourceId: s[source].id, indice: 1, calmeDR: 0 }];
     s.banc.setState({ battle: { ...etat.battle!, round: etat.battle!.round + 1 }, pendingCascade: null });
     openRoundEndCascade(s.banc.getState, s.banc.setState);
-    const lues = draineEtLit(s.banc.getState);
+    const lues = draineEtLit(s.banc.getState, texteRedige);
     return { lignes: lues.filter((l) => l.includes(heros.label)), nom: s[source].label };
   }
 
