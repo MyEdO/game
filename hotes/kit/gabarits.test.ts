@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+// MyEdO/game#5236
+import { afterEach, describe, expect, it } from 'vitest';
+import type { Bouton, Element, Entite, Jeu } from '../../src/hote/elements';
+import { CADRES } from './ecran';
+import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { GABARITS, monterLeGabarit } from './gabarits';
+
+/** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
+const DESSINS: DessinsDeLHote = {
+  icone: () => '',
+  fond: () => '',
+  paysage: () => '',
+  portrait: () => '',
+  motifs: { largeur: 100, hauteur: 100, dessins: {} },
+  decor: { largeur: 100, hauteur: 64 },
+};
+
+const bouton = (id: string, libelle: string, jeu: Jeu, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
+const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
+
+/** Les zones de la compagnie à composer, à la forme que `zonesDeLaPartie` leur donne (`src/hote/groupe.ts`). */
+const ZONES = {
+  'groupe.titre': [entite('compagnie', 'La Compagnie', [
+    { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
+    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 / 4' },
+  ])],
+  'groupe.pretires': [entite('pretire/wanda', 'Wanda', [
+    { type: 'ligne', id: 'fiche', ton: 'neutre', texte: 'Humaine · Sorcière', detail: null, touche: null },
+    bouton('recruter/wanda', 'Recruter', { type: 'recruter', args: ['wanda'] }, 'Le groupe est plein.'),
+  ])],
+  'groupe.roster': [entite('roster/astrid', 'Astrid', [
+    bouton('recruter/astrid', 'Recruter', { roster: { recruter: 'astrid' } }),
+    bouton('retirer/astrid', 'Supprimer', { roster: { retirer: 'astrid' } }),
+    bouton('exporter/astrid', 'Exporter', { roster: { exporter: 'astrid' } }),
+  ])],
+  'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
+  'groupe.campagnes': [entite('campagne/ennemi', 'L’Ennemi Intérieur', [bouton('lancer/ennemi', 'Lancer', { lancer: 'ennemi' })])],
+  'groupe.heros': [
+    entite('heros/bjorn', 'Bjorn', [{ type: 'portrait', id: 'portrait', combattant: 'bjorn' }, bouton('fiche/bjorn', 'Fiche', { fiche: { porteur: 'bjorn' } })]),
+    entite('heros/mira', 'Mira', [bouton('fiche/mira', 'Fiche', { fiche: { porteur: 'mira' } }), bouton('renvoyer/mira', 'Renvoyer', { type: 'renvoyer', args: ['mira'] })]),
+  ],
+} satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
+
+const poser = (zones: typeof ZONES) => {
+  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS);
+  return document.body;
+};
+/** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
+const cadreAuRole = (page: HTMLElement, role: keyof typeof CADRES) => page.querySelector(`.place-cadre[data-rect="${CADRES[role].join(' ')}"]`);
+afterEach(() => { document.body.innerHTML = ''; });
+
+describe('le gabarit de la gestion', () => {
+  it('un cadre dont toutes les zones sont vides ne se pose pas', () => {
+    const page = poser({ ...ZONES, 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [] });
+    expect(cadreAuRole(page, 'colonne-gauche')).toBeNull();
+    expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
+  });
+
+  it('chaque cadre porte le ruban de la table et ses zones dans leur ordre', () => {
+    const page = poser(ZONES);
+    const colonne = cadreAuRole(page, 'colonne-gauche')!;
+    expect(colonne.querySelector('.ruban')!.textContent).toBe('Recruter');
+    expect([...colonne.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['pretire/wanda', 'roster/astrid']);
+    expect(colonne.querySelector('[data-element="bouton"][data-id="importer"]')).not.toBeNull();
+    expect(cadreAuRole(page, 'campagnes')!.querySelector('.ruban')!.textContent).toBe('Campagnes');
+  });
+
+  it('le cartouche porte le nom de la compagnie, ce que fait l’écran et la jauge de ses places', () => {
+    const page = poser(ZONES);
+    const titre = cadreAuRole(page, 'cartouche')!;
+    expect(titre.querySelector('.cartouche .n')!.textContent).toBe('La Compagnie');
+    expect(titre.textContent).toContain('Composer le groupe');
+    expect(titre.querySelector('[data-element="jauge"][data-id="places"]')!.textContent).toContain('3 / 4');
+    expect(page.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('La Compagnie');
+  });
+
+  it('le socle montre chaque héros en carte, ses autres gestes hors de la carte', () => {
+    const socle = poser(ZONES).querySelector('.socle-compagnie')!;
+    expect([...socle.querySelectorAll('[data-entite] > .carte .n')].map((n) => n.textContent)).toEqual(['Bjorn', 'Mira']);
+    const mira = socle.querySelector('[data-entite][data-id="heros/mira"]')!;
+    expect(mira.querySelector(':scope > [data-element="bouton"][data-id="renvoyer/mira"]')).not.toBeNull();
+  });
+
+  it('aucun bouton dans un bouton : chaque geste reste dans la carte de son entité', () => {
+    const page = poser(ZONES);
+    expect(page.querySelectorAll('button button')).toHaveLength(0);
+    const astrid = page.querySelector('[data-entite][data-id="roster/astrid"]')!;
+    expect([...astrid.querySelectorAll('[data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['recruter/astrid', 'retirer/astrid', 'exporter/astrid']);
+  });
+
+  it('la carte d’un bouton refusé est fermée et porte sa raison en bulle', () => {
+    const carte = poser(ZONES).querySelector<HTMLButtonElement>('[data-entite][data-id="pretire/wanda"] > .carte')!;
+    expect(carte.disabled).toBe(true);
+    expect(carte.dataset.bulle).toBe('Le groupe est plein.');
+    expect(jeuDuClic(carte.querySelector('.n'))).toBeNull();
+  });
+
+  it('un clic sur la carte joue le geste principal, un geste suivant joue le sien', () => {
+    const page = poser(ZONES);
+    expect(jeuDuClic(page.querySelector('[data-id="roster/astrid"] > .carte .n'))).toEqual({ roster: { recruter: 'astrid' } });
+    expect(jeuDuClic(page.querySelector('[data-id="retirer/astrid"] span'))).toEqual({ roster: { retirer: 'astrid' } });
+    expect(jeuDuClic(page.querySelector('[data-id="campagne/ennemi"] > .carte'))).toEqual({ lancer: 'ennemi' });
+  });
+
+  it('la table des gabarits est sérialisable', () => {
+    expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
+  });
+});

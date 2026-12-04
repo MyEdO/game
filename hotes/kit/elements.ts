@@ -5,8 +5,10 @@
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
-import type { Appel, Bouton, Choix, Curseur, Element, Formulaire, Jet, Jeu, Plan, Saisie, Ton } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Ligne, Plan, Saisie, Ton } from '../../src/hote/elements';
+import { carte } from './figures';
 import { esc, jauge, picto, plaque } from './kit';
+import { separateur } from './listes';
 import { d10 } from './marques';
 import { defile } from './pages';
 import { champ, segments } from './saisies';
@@ -160,6 +162,23 @@ function element(e: Element, d: DessinsDeLHote): string {
 
 /** Les éléments `elements`, dans leur ordre. */
 export const dessinerLesElements = (elements: readonly Element[], d: DessinsDeLHote): string => elements.map((e) => element(e, d)).join('');
+
+/** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
+ *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
+ *  éléments au corps ; ses boutons suivants en plaques, hors de la carte. MyEdO/game#5236 */
+export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
+  const [principal, ...autres] = e.elements.filter((x): x is Bouton => x.type === 'bouton');
+  const portrait = e.elements.find((x) => x.type === 'portrait' || x.type === 'icone');
+  const lignes = e.elements.filter((x): x is Ligne => x.type === 'ligne');
+  const corps = e.elements.filter((x) => x.type !== 'bouton' && x.type !== 'ligne' && x !== portrait);
+  const geste = principal
+    ? { attrs: `${nomme('bouton', principal.id)} ${joue(principal.jeu)}`, armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
+    : { attrs: '' };
+  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({
+    nom: esc(e.nom), sous: lignes.map((l) => esc(l.texte)).join(separateur()), portrait: portrait ? dessinerLesElements([portrait], d) : '',
+    corps: dessinerLesElements(corps, d), ...geste,
+  })}${dessinerLesElements(autres, d)}</div>`;
+}
 
 /** Le texte `texte` lu en JSON, `null` s'il est illisible (`JSON.parse_string`, `saisie.gd`). */
 function jsonLu(texte: string): unknown {

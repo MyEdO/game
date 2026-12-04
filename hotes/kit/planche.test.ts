@@ -5,14 +5,15 @@ import { planche } from './planche';
 /** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et hors la planche. */
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./planche.ts'], { eager: true });
 /** Les exports du kit qui ne sont pas une primitive de la planche. Les outils DOM : l'échappement, « de » élidé,
- *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle, l'échelle de la scène, le
- *  filtre des listes à choisir, l'id des motifs d'un plan, et la lecture du jeu d'un clic, d'un curseur ou d'un
- *  formulaire et son branchement. Les interprètes du type de l'hôte qui composent les primitives : les éléments de la
- *  vue (`Element`) et les symboles et le décor d'un plan. */
+ *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle et le cartouche de titre
+ *  posé à la sienne, l'échelle de la scène, le filtre des listes à choisir, l'id des motifs d'un plan, et la lecture du
+ *  jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes du type de l'hôte qui composent
+ *  les primitives : les éléments de la vue (`Element`), la carte d'une entité, les symboles et le décor d'un plan, et
+ *  le gabarit d'un écran. */
 const OUTILS = new Set([
-  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'ajusterLaScene', 'installerLesListesAChoisir',
+  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
-  'dessinerLesElements', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor',
+  'dessinerLesElements', 'carteDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 
