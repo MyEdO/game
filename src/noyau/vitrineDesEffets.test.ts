@@ -35,6 +35,7 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
     },
     { id: 'sort-arcane', type: 'rendus', label: 'Vents', couleur: '#9b7bff', impactVisuel: 'eclat-magique' },
     { id: 'priere', type: 'rendus', label: 'Prière', couleur: '#efefef', impactVisuel: 'halo' },
+    { id: 'incantation-ratee', type: 'rendus', label: 'Échec', couleur: '#777777', departVisuel: 'dissipation' },
     { id: 'hurlement', type: 'rendus', label: 'Cri', couleur: '#366753', zoneVisuel: 'onde' },
     {
       id: 'souffle-de-feu', type: 'rendus', label: 'Souffle brûlant', couleur: '#9b3423',
@@ -151,7 +152,7 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     const feu = v.sorts.find((s) => s.id === 'feu')!;
     expect(feu.variantes.map((x) => x.variante)).toEqual(['touche', 'manque', 'incantation', 'incantation-ratee', 'zone']);
     expect(coupDe(feu.variantes[0].effet)).toMatchObject({ couleur: '#ff5a2a', arrivee: { visuel: 'gerbe-de-flammes' } });
-    expect(feu.variantes[3].effet).toMatchObject({ quoi: 'incantation', reussie: false, arrivee: null });
+    expect(feu.variantes[3].effet).toMatchObject({ quoi: 'incantation', de: v.de, vers: v.de, reussie: false, couleur: '#ff5a2a', depart: { visuel: 'dissipation' }, arrivee: null });
     expect(v.sorts.find((s) => s.id === 'priere')!.variantes[2].effet).toMatchObject({ arrivee: { visuel: 'halo' } });
     expect(v.armes.map((a) => a.id)).toEqual(['arme-blanche', 'arc', 'canon', 'catapulte', 'canon-a-repetition', 'belier']);
   });

@@ -1100,6 +1100,9 @@
     "type": "domains",
     "label": "Sorcellerie",
     "couleur": "#7a3fbf",
+    "rendu": {
+      "id": "sort-de-dhar"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1109,7 +1112,7 @@
       "page": 255
     },
     "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7)."
   },
   {
     "id": "dhar",
@@ -1172,6 +1175,9 @@
     "type": "domains",
     "label": "Magie naturelle",
     "couleur": "#7fb35a",
+    "rendu": {
+      "id": "sort-de-vie"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1180,7 +1186,7 @@
       "book": "livre-de-base",
       "page": 44
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796)."
   },
   {
     "id": "magie-des-mers-de-triton",
@@ -1216,6 +1222,10 @@
     "id": "ruine",
     "type": "domains",
     "label": "Ruine",
+    "couleur": "#6ee03a",
+    "rendu": {
+      "id": "sort-de-feu"
+    },
     "arcane": {
       "id": "feu"
     },
@@ -1269,12 +1279,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181)."
   },
   {
     "id": "peste",
     "type": "domains",
     "label": "Peste",
+    "couleur": "#9a9a3a",
+    "rendu": {
+      "id": "sort-de-dhar"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1318,12 +1332,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283)."
   },
   {
     "id": "ruse",
     "type": "domains",
     "label": "Ruse",
+    "couleur": "#4a4658",
+    "rendu": {
+      "id": "sort-des-ombres"
+    },
     "arcane": {
       "id": "fumee"
     },
@@ -1367,12 +1385,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11)."
   },
   {
     "id": "waaagh-mineure",
     "type": "domains",
     "label": "Waaagh mineure",
+    "couleur": "#5aa02c",
+    "rendu": {
+      "id": "sort-de-la-bete"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -1383,12 +1405,16 @@
       "book": "guide-frenchy",
       "page": 449
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh."
   },
   {
     "id": "waaagh-majeure",
     "type": "domains",
     "label": "Waaagh majeure",
+    "couleur": "#3f8a1e",
+    "rendu": {
+      "id": "sort-de-la-bete"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -1399,6 +1425,6 @@
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh."
   }
 ]

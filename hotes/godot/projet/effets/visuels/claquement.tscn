@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_claqu1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_claqu2"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.02, 0), 0.0, 0.0, 0, 0, Vector2(0.06, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_claqu3"]
+colors = PackedColorArray(0.92, 0.95, 0.85, 0.9, 0.8, 0.85, 0.7, 0)
+
+[sub_resource type="Animation" id="Animation_claqu4"]
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Langue:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Bave:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Eclair:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [3.0, 0.0]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.9),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_claqu5"]
+_data = {
+&"eclat": SubResource("Animation_claqu4")
+}
+
+[node name="claquement" type="Node3D" unique_id=971124788]
+
+[node name="Langue" type="CPUParticles3D" parent="." unique_id=1843122666 groups=["teinte"]]
+cast_shadow = 0
+amount = 40
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(-0.9, 0.05, 0.3, -0.8526, 0.0572, 0.3, -0.8053, 0.0642, 0.3, -0.7579, 0.0707, 0.3, -0.7105, 0.0763, 0.3, -0.6632, 0.081, 0.3, -0.6158, 0.0844, 0.3, -0.5684, 0.0865, 0.3, -0.5211, 0.0871, 0.3, -0.4737, 0.0861, 0.3, -0.4263, 0.0835, 0.3, -0.3789, 0.0792, 0.3, -0.3316, 0.0734, 0.3, -0.2842, 0.066, 0.3, -0.2368, 0.0573, 0.3, -0.1895, 0.0474, 0.3, -0.1421, 0.0365, 0.3, -0.0947, 0.0247, 0.3, -0.0474, 0.0125, 0.3, 0, 0, 0.3)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.1
+scale_amount_max = 0.14
+scale_amount_curve = SubResource("Curve_claqu2")
+color_ramp = SubResource("Gradient_claqu1")
+
+[node name="Bave" type="CPUParticles3D" parent="." unique_id=1101275566]
+cast_shadow = 0
+amount = 16
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+lifetime_randomness = 0.3
+local_coords = true
+mesh = ExtResource("2_mat")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 1.8
+scale_amount_min = 0.03
+scale_amount_max = 0.06
+color_ramp = SubResource("Gradient_claqu3")
+
+[node name="Eclair" type="OmniLight3D" parent="." unique_id=1761515818 groups=["teinte"]]
+light_energy = 3.0
+omni_range = 4.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2026226879]
+libraries/ = SubResource("AnimationLibrary_claqu5")
+autoplay = &"eclat"

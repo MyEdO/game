@@ -34,9 +34,9 @@ export interface EcrivainDuFormulaire<P = unknown> {
 /** Le formulaire de `ecrivain` qui change l'identité que la liste de nœud `noeud` tient à son élément `e`, au chemin
  *  `la` (`identiteTenue`, `EcrivainDuFormulaire.identifie`), hors d'une clé que le code fige (`identiteFigee`) ; aucun
  *  sinon. */
-function identiteDeLElement(ecrivain: EcrivainDuFormulaire, noeud: unknown, e: unknown, la: Segment[]): Formulaire[] {
-  const [cle] = identiteTenue(noeud, e);
-  return cle === undefined || !ecrivain.identifie || identiteFigee(noeud, e) ? [] : [ecrivain.identifie(la, String((e as Record<string, unknown>)[cle] ?? ''))];
+function identiteDeLElement(ecrivain: EcrivainDuFormulaire, f: FieldDesc, e: unknown, la: Segment[]): Formulaire[] {
+  const [cle] = identiteTenue(f.noeud, e);
+  return cle === undefined || !ecrivain.identifie || identiteFigee(f.noeud, e, catalogueDu(f.contexte ?? {})) ? [] : [ecrivain.identifie(la, String((e as Record<string, unknown>)[cle] ?? ''))];
 }
 
 /** Le jeu qui écrit `valeur` au chemin `chemin` du porteur de `ecrivain` (absente : le champ se retire). */
@@ -124,7 +124,7 @@ function elementDuGeste(cle: string, verbe: string, args: ArgumentDuGeste[], lib
  *  `valeur` qui pose le porteur et le chemin (`elementDuGeste`), son choix parmi des entrées si son nœud désigne des
  *  entrées (`designeDesEntrees`), hors du choix des variantes d'une union (`unionDuNoeud`), ensemble fermé. */
 const elementDeValeur = (id: string, ecrivain: EcrivainDuFormulaire, chemin: Segment[], f: FieldDesc, a: ArgumentDuGeste): Bouton | Choix | Formulaire =>
-  elementDuGeste(id, 'valeur', [fixe('porteur', ecrivain.porteur), fixe('chemin', chemin), a], (rendu) => (rendu === 'formulaire' ? t('ecran.formulaire.valeur.ecrire') : f.label), designeDesEntrees(f.noeud) && !unionDuNoeud(f.noeud));
+  elementDuGeste(id, 'valeur', [fixe('porteur', ecrivain.porteur), fixe('chemin', chemin), a], (rendu) => (rendu === 'formulaire' ? t('ecran.formulaire.valeur.ecrire') : f.label), designeDesEntrees(f.noeud) && !unionDuNoeud(f.noeud, catalogueDu(f.contexte ?? {})));
 
 /** Les saisies de texte, qui, laissées vides, retirent leur champ. */
 const SAISIES_DE_TEXTE: readonly string[] = ['saisieTexte', 'saisieMultiligne'];
@@ -145,9 +145,10 @@ function retraitDeclare(ecrivain: EcrivainDuFormulaire, elements: ElementDuFormu
  *  ne les exige (`ContexteDuChamp.exige`). */
 const champsSous = (f: FieldDesc, ici: Segment[], noeud: unknown, objet: Record<string, unknown>, tenus?: readonly string[]): FieldDesc[] => {
   const { contexte } = f;
+  const champs = champsOfferts(noeud, objet, tenus, catalogueDu(contexte ?? {}));
   return contexte
-    ? champsOfferts(noeud, objet, tenus, contexte.catalogue).filter((c) => contexte.offert([...ici, c.key])).map((c) => ({ ...c, nullable: c.nullable && !contexte.exige([...ici, c.key]), contexte }))
-    : champsOfferts(noeud, objet, tenus);
+    ? champs.filter((c) => contexte.offert([...ici, c.key])).map((c) => ({ ...c, nullable: c.nullable && !contexte.exige([...ici, c.key]), contexte }))
+    : champs;
 };
 
 /** Les éléments du formulaire tiré du schéma des champs `champs` (`FieldDesc`) du porteur de `ecrivain`, de donnée
@@ -167,6 +168,7 @@ function elementsDuFormulaire(ecrivain: EcrivainDuFormulaire, champs: readonly F
  *  son absence est admise, « Aucune » sous un choix, pressé quand il est absent ou vide (`null`), ou « Retirer » sous un champ présent.
  *  « Retirer » ne se pose que là où son contexte écrit le champ entier (`ContexteDuChamp.ecrivable`). */
 function elementsDuChamp(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], tenus: readonly string[] = []): ElementDuFormulaire[] {
+  const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}`;
   const retirable = valeur != null && f.nullable && (f.contexte?.ecrivable(ici, valeur) ?? true);
   const retirer = retirable ? [bouton(`${id}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: f.label }), ecrire(ecrivain, ici))] : [];
@@ -176,11 +178,11 @@ function elementsDuChamp(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: u
     const objet = valeur as Record<string, unknown>;
     return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(f, ici, f.noeud, objet, tenus), objet, ici), ...retirer];
   }
-  if (unionDuNoeud(f.noeud)) return elementsDeLUnion(ecrivain, f, valeur, ici, tenus);
+  if (unionDuNoeud(f.noeud, cat)) return elementsDeLUnion(ecrivain, f, valeur, ici, tenus);
   if (elementDuNoeud(f.noeud) !== undefined) return elementsDeLaListe(ecrivain, f, valeur, ici, retirer);
-  if (clesPosees(f, ici, catalogueDu(f.contexte ?? {}))) return elementsDuRecord(ecrivain, f, valeur, ici, retirer);
+  if (clesPosees(f, ici, cat)) return elementsDuRecord(ecrivain, f, valeur, ici, retirer);
   if (recordDuNoeud(f.noeud)) return elementsDuRecordOuvert(ecrivain, f, valeur, ici, retirer);
-  const forme = formeAuPoint(f.noeud, valeur, catalogueDu(f.contexte ?? {}))?.noeud;
+  const forme = formeAuPoint(f.noeud, valeur, cat)?.noeud;
   if (estObjet(valeur) && champsDeclares(forme)) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(f, ici, forme, valeur, tenus), valeur, ici), ...retirer];
   const a = argumentDeValeur(f, valeur, ici);
   const aucune = a.saisie === 'choix' && f.nullable ? [bouton(`${id}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
@@ -219,14 +221,14 @@ function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
   const id = `valeur/${ici.join('/')}`;
   const libelleAjout = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const cat = catalogueDu(f.contexte ?? {});
-  if (!estObjet(valeur)) return champsDuRecord(f, {}, ici, cat).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))] : [];
+  if (!estObjet(valeur)) return champsDuRecord(f, {}, ici, cat).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))] : [];
   const champs = champsDuRecord(f, valeur, ici, cat);
   const noeudDeListe = recordDuNoeud(f.noeud)!.valeur;
   if (elementDuNoeud(noeudDeListe) === undefined) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champs, valeur, ici), ...retirer];
 
   const clesPresentes = new Set(Object.keys(valeur));
   const presents = champs.filter(({ key }) => clesPresentes.has(key));
-  const neuve = valeurNeuveDe(noeudDeListe);
+  const neuve = valeurNeuveDe(noeudDeListe, cat);
   const ajouts = champs.flatMap(({ key, label }) => {
     const chemin = [...ici, key];
     return clesPresentes.has(key) || !(f.contexte?.ecrivable(chemin, undefined) ?? true)
@@ -247,9 +249,10 @@ function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
  *  objet, chacune retirée là où son record ne l'exige pas, le formulaire « Ajouter » d'une clé (`ajoutDUneCle`), et
  *  « Retirer » ; absent, « Ajouter », qui le pose vide (`valeurNeuveDe`). */
 function elementsDuRecordOuvert(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], retirer: Bouton[]): ElementDuFormulaire[] {
+  const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}`;
-  if (!estObjet(valeur)) return [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))];
-  return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici, catalogueDu(f.contexte ?? {})), valeur, ici), ajoutDUneCle(ecrivain, f, ici), ...retirer];
+  if (!estObjet(valeur)) return [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))];
+  return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici, cat), valeur, ici), ajoutDUneCle(ecrivain, f, ici), ...retirer];
 }
 
 /** Le formulaire « Ajouter » d'une clé au record à clé ouverte `f`, au chemin `ici`, d'id `valeur/<chemin>/ajouter`, du
@@ -257,7 +260,7 @@ function elementsDuRecordOuvert(ecrivain: EcrivainDuFormulaire, f: FieldDesc, va
  *  clé, que le nœud de clé du record juge (`valeurDuFormulaire` le relit). */
 function ajoutDUneCle(ecrivain: EcrivainDuFormulaire, f: FieldDesc, ici: Segment[]): Formulaire {
   const cle: ArgumentDuGeste = { nom: CLE_AJOUTEE, optionnel: false, saisie: 'texte', libelle: t('ecran.formulaire.valeur.cle'), valeur: '', valeurs: null, bornes: null, note: null, champs: null };
-  const neuve = valeurNeuveDe(recordDuNoeud(f.noeud)!.valeur);
+  const neuve = valeurNeuveDe(recordDuNoeud(f.noeud)!.valeur, catalogueDu(f.contexte ?? {}));
   return elementDuGeste(`valeur/${ici.join('/')}/ajouter`, 'valeur', [fixe('porteur', ecrivain.porteur), fixe('chemin', ici), fixe('valeur', neuve), cle], () => t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), false) as Formulaire;
 }
 
@@ -272,17 +275,18 @@ const CLE_AJOUTEE = 'cle';
  *  choisie sous le même chemin, ses champs offerts, les éléments de sa liste (`elementsDeLaListe`) ou la saisie
  *  de sa valeur hors objet (le nombre d'une formule). */
 function elementsDeLUnion(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], tenus: readonly string[] = []): ElementDuFormulaire[] {
+  const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}`;
-  const u = unionDuNoeud(f.noeud)!;
+  const u = unionDuNoeud(f.noeud, cat)!;
   const idDuChoix = `${id}/${u.discriminant || 'forme'}`;
-  const variantes = f.contexte?.choix(ici) ?? variantesAChoisir(f.noeud, valeur)!.map((v) => ({ valeur: v.valeur, libelle: v.libelle, refus: null }));
+  const variantes = f.contexte?.choix(ici) ?? variantesAChoisir(f.noeud, valeur, cat)!.map((v) => ({ valeur: v.valeur, libelle: v.libelle, refus: null }));
   const a: ArgumentDuGeste = { nom: 'valeur', optionnel: false, saisie: 'choix', libelle: f.label, valeur: valeur ?? null, valeurs: [...variantes], bornes: null, note: null, champs: null };
   const aucune = f.nullable ? [bouton(`${idDuChoix}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
   const courante = varianteCourante(u, valeur);
   const choisis = [...tenus, u.discriminant];
   const suite = (): ElementDuFormulaire[] => {
     if (!courante) return [];
-    if (unionDuNoeud(courante.noeud)) return elementsDeLUnion(ecrivain, { ...f, label: courante.libelle, nullable: false, noeud: courante.noeud }, valeur, ici, choisis);
+    if (unionDuNoeud(courante.noeud, cat)) return elementsDeLUnion(ecrivain, { ...f, label: courante.libelle, nullable: false, noeud: courante.noeud }, valeur, ici, choisis);
     if (elementDuNoeud(courante.noeud) !== undefined) return elementsDeLaListe(ecrivain, { ...f, label: courante.libelle, noeud: courante.noeud }, valeur, ici, []);
     if (!champsDeclares(courante.noeud)) {
       const scalaire = { ...f, label: courante.libelle, noeud: courante.noeud };
@@ -308,6 +312,7 @@ function elementsDeLUnion(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
  *  « Monter » ni « Ajouter » à son rang, puis « Retirer » `retirer` du tuple entier ; absent, « Ajouter », qui le pose
  *  entier (`valeurNeuveDe`). */
 function elementsDeLaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], retirer: Bouton[]): ElementDuFormulaire[] {
+  const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}`;
   const liste = Array.isArray(valeur) ? valeur : [];
   const champ = (e: unknown, rang: number): FieldDesc => {
@@ -317,17 +322,17 @@ function elementsDeLaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur:
   };
   if (ariteDuNoeud(f.noeud) !== undefined) {
     return valeur === undefined
-      ? [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))]
+      ? [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))]
       : [ligne(id, f.label), ...liste.flatMap((e, rang) => elementsDuChamp(ecrivain, champ(e, rang), e, [...ici, rang])), ...retirer];
   }
-  if (!(f.contexte?.ecrivable(ici, valeur) ?? true)) return [ligne(id, f.label), ...liste.flatMap((e, rang) => [...elementsDuChamp(ecrivain, champ(e, rang), e, [...ici, rang], identiteTenue(f.noeud, e)), ...identiteDeLElement(ecrivain, f.noeud, e, [...ici, rang])]), ...ajoutAuRangNeuf(ecrivain, f, [...ici, liste.length])];
+  if (!(f.contexte?.ecrivable(ici, valeur) ?? true)) return [ligne(id, f.label), ...liste.flatMap((e, rang) => [...elementsDuChamp(ecrivain, champ(e, rang), e, [...ici, rang], identiteTenue(f.noeud, e)), ...identiteDeLElement(ecrivain, f, e, [...ici, rang])]), ...ajoutAuRangNeuf(ecrivain, f, [...ici, liste.length])];
   const element = elementDuNoeud(f.noeud);
   const elements = liste.flatMap((e, rang) => {
     const { label } = champ(e, rang);
     const la = [...ici, rang];
     return [
       ...elementsDuChamp(ecrivain, champ(e, rang), e, la, identiteTenue(f.noeud, e)),
-      ...identiteDeLElement(ecrivain, f.noeud, e, la),
+      ...identiteDeLElement(ecrivain, f, e, la),
       bouton(`${id}/${rang}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: label }), ecrire(ecrivain, la)),
       ...(rang ? [bouton(`${id}/${rang}/monter`, t('ecran.formulaire.valeur.monter', { libelle: label }), ecrivain.emballe({ geste: 'monter', porteur: ecrivain.porteur, chemin: la }))] : []),
     ];
@@ -353,10 +358,11 @@ function ajoutAuRangNeuf(ecrivain: EcrivainDuFormulaire, f: FieldDesc, rangNeuf:
  *  parmi ceux que son contexte y pose (`FieldDesc.contexte`), aucun s'il n'en pose aucun, sinon le bouton qui écrit sa
  *  valeur neuve (`valeurNeuveDe`). */
 function ajoutDeLObjet(ecrivain: EcrivainDuFormulaire, f: FieldDesc, ici: Segment[]): (Bouton | Choix | Formulaire)[] {
+  const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}/ajouter`;
   const libelle = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const valeurs = f.contexte?.choix(ici);
-  if (!valeurs) return [bouton(id, libelle, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))];
+  if (!valeurs) return [bouton(id, libelle, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))];
   const a: ArgumentDuGeste = { nom: 'valeur', optionnel: false, saisie: 'choix', libelle, valeur: null, valeurs: [...valeurs], bornes: null, note: null, champs: null };
   return valeurs.length ? [elementDeValeur(id, ecrivain, ici, { ...f, label: libelle }, a)] : [];
 }
@@ -366,12 +372,13 @@ function ajoutDeLObjet(ecrivain: EcrivainDuFormulaire, f: FieldDesc, ici: Segmen
  *  sinon, d'un élément à choix (`choixDuNoeud`), parmi ses valeurs ; sinon, le bouton qui écrit sa valeur neuve
  *  (`valeurNeuveDe`) ; `undefined` sans elle. */
 function ajoutALaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, liste: readonly unknown[], ici: Segment[], element: unknown): Bouton | Choix | Formulaire | undefined {
+  const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}/ajouter`;
   const libelle = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const rangNeuf = [...ici, liste.length];
-  const valeurs = f.contexte?.choix(rangNeuf) ?? choixDuNoeud(element, catalogueDu(f.contexte ?? {}))?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
+  const valeurs = f.contexte?.choix(rangNeuf) ?? choixDuNoeud(element, cat)?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
   if (!valeurs) {
-    const neuve = valeurNeuveDe(element);
+    const neuve = valeurNeuveDe(element, cat);
     return neuve === undefined ? undefined : bouton(id, libelle, ecrire(ecrivain, rangNeuf, neuve));
   }
   const a: ArgumentDuGeste = { nom: 'valeur', optionnel: false, saisie: 'choix', libelle, valeur: null, valeurs: [...valeurs], bornes: null, note: null, champs: null };

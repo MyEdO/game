@@ -16,7 +16,9 @@
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "griffes"
+    }
   },
   {
     "id": "morsure",
@@ -35,7 +37,9 @@
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "morsure"
+    }
   },
   {
     "id": "caudale",
@@ -102,7 +106,9 @@
     },
     "stake": "La touche n’inflige que ses Dégâts, sauf à une cible PLUS PETITE que l’attaquant qui y perd des Points de Blessure : elle gagne en plus l’État À Terre si elle ne l’a pas déjà.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "caudale"
+    }
   },
   {
     "id": "cornes",
@@ -121,7 +127,9 @@
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "cornes"
+    }
   },
   {
     "id": "tentacules",
@@ -175,7 +183,9 @@
     },
     "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré — une empoignade dont la Force d’évasion est la Force de l’attaquant — si la cible n’y est pas déjà.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "tentacules"
+    }
   },
   {
     "id": "langue-prehensile",
@@ -243,7 +253,9 @@
     },
     "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "langue-prehensile"
+    }
   },
   {
     "id": "etreinte-glaciale",
@@ -292,7 +304,9 @@
     },
     "stake": "La touche inflige 1d10 Blessures, +1 par DR, en ignorant le Bonus d’Endurance et les PA.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "etreinte-glaciale"
+    }
   },
   {
     "id": "regard-petrifiant",
@@ -385,7 +399,9 @@
     },
     "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "regard-petrifiant"
+    }
   },
   {
     "id": "souffle",
@@ -736,7 +752,9 @@
     },
     "stake": "Esquive — réussie : le frisson est évité. Ratée : aucun Dégât, mais 1 État Sonné par DR.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "etreinte-glaciale"
+    }
   },
   {
     "id": "forme-hybride-ulric",
@@ -1038,6 +1056,8 @@
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": {
+      "id": "pietinement"
+    }
   }
 ]

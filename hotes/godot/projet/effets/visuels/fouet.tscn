@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_fouet1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_fouet2"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.03, 0), 0.0, 0.0, 0, 0, Vector2(0.07, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_fouet3"]
+colors = PackedColorArray(0.45, 0.15, 0.4, 1, 0.25, 0.05, 0.2, 0)
+
+[sub_resource type="Animation" id="Animation_fouet4"]
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tentacule:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sang:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Eclair:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [3.0, 0.0]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.9),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fouet5"]
+_data = {
+&"eclat": SubResource("Animation_fouet4")
+}
+
+[node name="fouet" type="Node3D" unique_id=2126454263]
+
+[node name="Tentacule" type="CPUParticles3D" parent="." unique_id=961031339 groups=["teinte"]]
+cast_shadow = 0
+amount = 48
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(-0.8, 0.35, 0.3, -0.7652, 0.3216, 0.3, -0.7304, 0.2967, 0.3, -0.6957, 0.2743, 0.3, -0.6609, 0.2528, 0.3, -0.6261, 0.2305, 0.3, -0.5913, 0.2061, 0.3, -0.5565, 0.1789, 0.3, -0.5217, 0.1492, 0.3, -0.487, 0.1181, 0.3, -0.4522, 0.0876, 0.3, -0.4174, 0.0602, 0.3, -0.3826, 0.0383, 0.3, -0.3478, 0.0241, 0.3, -0.313, 0.0185, 0.3, -0.2783, 0.0214, 0.3, -0.2435, 0.0312, 0.3, -0.2087, 0.0451, 0.3, -0.1739, 0.0597, 0.3, -0.1391, 0.071, 0.3, -0.1043, 0.0755, 0.3, -0.0696, 0.0709, 0.3, -0.0348, 0.0564, 0.3, 0, 0.033, 0.3)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.12
+scale_amount_max = 0.18
+scale_amount_curve = SubResource("Curve_fouet2")
+color_ramp = SubResource("Gradient_fouet1")
+
+[node name="Sang" type="CPUParticles3D" parent="." unique_id=385358960]
+cast_shadow = 0
+amount = 12
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+lifetime_randomness = 0.3
+local_coords = true
+mesh = ExtResource("2_mat")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -5, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.2
+scale_amount_min = 0.03
+scale_amount_max = 0.06
+color_ramp = SubResource("Gradient_fouet3")
+
+[node name="Eclair" type="OmniLight3D" parent="." unique_id=272852472 groups=["teinte"]]
+light_energy = 3.0
+omni_range = 4.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=490410427]
+libraries/ = SubResource("AnimationLibrary_fouet5")
+autoplay = &"eclat"

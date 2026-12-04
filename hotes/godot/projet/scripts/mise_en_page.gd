@@ -1212,3 +1212,9 @@ static func coin_de_la_vitrine(distance_m: float) -> Vector3:
 ## L'étendue de cette boîte : deux fois la distance de la cible en largeur et en profondeur, deux fois la hauteur du coup.
 static func etendue_de_la_vitrine(distance_m: float) -> Vector3:
 	return Vector3(distance_m * 2.0, HAUTEUR_DU_COUP * 2.0, distance_m * 2.0)
+
+
+## Le point que vise, à la hauteur `hauteur`, ce qui s'y tourne vers l'œil `oeil` en lacet seul : l'œil ramené à
+## cette hauteur.
+static func visee_a_plat(oeil: Vector3, hauteur: float) -> Vector3:
+	return Vector3(oeil.x, hauteur, oeil.z)
