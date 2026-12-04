@@ -22,7 +22,10 @@
 import { tableTotale } from '../../lib/tableTotale';
 import type { Scene, SceneEffectZone, WallOverlay, WallSeg } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { DEFAULT_TERRAIN, heightAt, isDescriptiveZone, porteAuteur, tileAt, wallOverlayOf, WALL_OVERLAY_KEYS } from './scene';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../../engine/catalogueDu';
+import { heightAt, isDescriptiveZone, porteAuteur, tileAt, wallOverlayOf, WALL_OVERLAY_KEYS } from './scene';
 import { sceneZoneTiles } from './zones';
 import { glypheDe, terrainAbsent, terrainsAvecGlyphe } from './terrain';
 import { FOND_ECRIT, GLYPHES_RESERVES, GRAMMAIRE_ASCII, MARQUES_DU_PLAN } from '../../data/schemas/grammaire/carte-ascii';
@@ -137,7 +140,7 @@ export interface SceneAsciiExport {
 
 /** Exporte une `Scene` compilée (`buildScene`) vers les grilles ASCII du format `MapSpec` — l'inverse
  *  de `buildScene`. Voir le commentaire d'en-tête du fichier pour la portée exacte du round-trip. */
-export function sceneToAscii(scene: Scene): SceneAsciiExport {
+export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus()): SceneAsciiExport {
   const { w, h } = scene.dimensions;
   const zs = [...new Set(scene.layers.map((l) => l.z))].sort((a, b) => a - b);
   const warnings: string[] = [];
@@ -149,19 +152,19 @@ export function sceneToAscii(scene: Scene): SceneAsciiExport {
   // ── Légende de terrain (partagée par toutes les couches) ─────────────────────────────────────────
   // Le pool est celui de l'alphabet MOINS les glyphes que la donnée a déjà attribués : terrains, murs
   // et zones tirent tous du même pool réduit, aucun ne peut réclamer un `#`/`~`/`D` déclaré.
-  const declares = terrainsAvecGlyphe();
+  const declares = terrainsAvecGlyphe(cat);
   const pool = ALPHABET.filter((c) => !(c in declares));
   const alloc = makeAllocators(pool);
   const legend: Record<string, Terrain> = {};
-  const base0 = mostFrequentTerrain(scene, 0) ?? DEFAULT_TERRAIN;
-  const baseOf = (z: number) => (z === 0 ? base0 : terrainAbsent());
+  const base0 = mostFrequentTerrain(scene, 0) ?? cat['semences-de-scene.json'].terrain.id;
+  const baseOf = (z: number) => (z === 0 ? base0 : terrainAbsent(cat));
   const fondParZ: Record<string, Terrain> = Object.fromEntries(zs.map((z) => [`z${z}`, baseOf(z)]));
   const tileGlyph = (t: Terrain, base: Terrain): string => {
     if (t === base) return FOND_ECRIT;
     // Un terrain à glyphe DÉCLARÉ sort sous SON glyphe — le texte exporté s'écrit dans le vocabulaire
     // d'authoring, pas dans un alphabet d'allocation. `legend` le porte quand même : le round-trip par
     // `MapSpec.legend` ne dépend alors d'aucune donnée chez celui qui relit.
-    const ch = glypheDe(t) ?? alloc.legend(t);
+    const ch = glypheDe(t, cat) ?? alloc.legend(t);
     legend[ch] = t;
     return ch;
   };
@@ -262,7 +265,7 @@ export function sceneToAscii(scene: Scene): SceneAsciiExport {
         }
         const x = (rx - 1) / 2, y = (ry - 1) / 2;
         const diag = diagAt.get(diagKey(x, y, z));
-        const t = tileAt(scene, x, y, z);
+        const t = tileAt(scene, x, y, z, cat);
         if (diag) {
           // Une DIAGONALE n'a pas de char de légende : `parseWalledAscii` ne lit `wallLegend` que sur les
           // arêtes N/E, un `/`/`\` réimporté revient donc TOUJOURS nu. Perte nommée, jamais silencieuse.
@@ -370,7 +373,8 @@ export function planDeLaCouche(
   oeil: OeilDuPlan | null,
 ): string {
   const { scene } = jeu;
-  const exporte = sceneToAscii(scene);
+  const cat = catalogueDu(jeu);
+  const exporte = sceneToAscii(scene, cat);
   const lignes = exporte.walled[`z${z}`].slice(1, -1).split('\n').map((ligne) => [...ligne]);
   const sens = new Map<string, string>();
   const marquer = (p: { x: number; y: number; z?: number }, glyphe: string, quoi: string) => {
@@ -381,10 +385,10 @@ export function planDeLaCouche(
   };
   const autres = jeu.battle
     ? jeu.battle.combatants
-      .filter((c) => c.kind !== 'heros' && c.pos && !estPoseParSesPonts(scene, c.id) && combattantEnVue(jeu, c))
+      .filter((c) => c.kind !== 'heros' && c.pos && !estPoseParSesPonts(scene, c.id, cat) && combattantEnVue(jeu, c))
       .map((c) => c.pos!)
     : scene.entities
-      .filter((e) => e.kind === 'personnage' && !estPoseParSesPonts(scene, e.id) && entiteConnue(jeu, e))
+      .filter((e) => e.kind === 'personnage' && !estPoseParSesPonts(scene, e.id, cat) && entiteConnue(jeu, e))
       .map((e) => ({ ...e.pos, z: e.z }));
   const decors = scene.entities.filter((e) => e.kind === 'prop').map((e) => ({ ...e.pos, z: e.z }));
   for (const p of decors) marquer(p, MARQUES_DU_PLAN.decor, SENS_DES_MARQUES.decor);

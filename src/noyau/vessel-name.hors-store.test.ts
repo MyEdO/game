@@ -6,7 +6,8 @@ import { finalizeBattle } from './combatFlow';
 import { seaMagicContext } from './combatOrParty';
 import { createHero } from '../engine/character';
 import { findVehicleById } from '../data';
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import type { CampaignVessel } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -51,7 +52,7 @@ describe('#230 — voyageShip (coque de trajet maritime) porte le nom d’instan
 
 describe('#4227 — identité du navire de campagne en combat', () => {
   const scene = (): Scene => ({
-    type: 'scene', id: 's', label: 'Bataille navale', dimensions: { w: 8, h: 8 }, reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+    type: 'scene', id: 's', label: 'Bataille navale', dimensions: { w: 8, h: 8 }, ...reliefEtToitureDeTest(),
     layers: [{ z: 0, tiles: new Array(64).fill('eau') }],
     entities: [
       { id: 'coque-campagne', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 1, y: 1 } },
