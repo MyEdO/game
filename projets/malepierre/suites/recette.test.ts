@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  brouillonDeLaPartie, exporterLaSauvegarde, gesteDuRepos, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
+  brouillonDeLaPartie, especesOffertes, exporterLaSauvegarde, newDraft, withSpecies, gesteDuRepos, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
   placeDuHeros, type Intention, type ResultatDeLAppel, type SaveGame,
 } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -19,12 +19,25 @@ import { testValue } from '../../../src/engine/skills';
 import { brouillonMene, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
 import { deuxBandes } from './bandes.testkit';
 import { bourg, MARCHAND } from '../bourg';
 import { livrerBataille, solderLaBataille } from '../bataille';
 import { ruines } from '../ruines';
 
 const DATE = '2026-01-01T00:00:00.000Z';
+
+describe('la création menée par le projet, sous le catalogue qu’elle reçoit (MyEdO/game#5218)', () => {
+  it('un brouillon de l’espèce d’un livre se mène sous le catalogue à livre ; sous la base, qui l’ignore, il est mené vers une espèce qu’elle offre, hors partie branchée', () => {
+    const avecLivre = composerLeJeu({ regles: { 'creation-5e': true }, livre: LIVRE_D_UNE_ESPECE });
+    const base = composerLeJeu({ regles: { 'creation-5e': true } });
+    const d = withSpecies(newDraft(1, avecLivre), ESPECE_DU_LIVRE);
+    expect(brouillonMene(d, avecLivre).speciesId).toBe(ESPECE_DU_LIVRE);
+    const sousLaBase = brouillonMene(d, base).speciesId;
+    expect([sousLaBase === ESPECE_DU_LIVRE, especesOffertes(d, base).map((e): string => e.id).includes(sousLaBase)]).toEqual([false, true]);
+  });
+});
 
 /** La sauvegarde `save` exportée puis relue, comme l'hôte la garde. */
 function relue(save: SaveGame): SaveGame {
@@ -72,7 +85,7 @@ describe('recette du projet malepierre', () => {
   poserLaTableDesSites();
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
-    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(1, 0)) }] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(1, 0), o.partie.etat().catalogue) }] }).issue).toBe('appliquee');
     expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
     const heure = o.partie.etat().gameTime;
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
@@ -86,7 +99,7 @@ describe('recette du projet malepierre', () => {
     const o = ouvrir(7);
     const brouillon = brouillonDeLaPartie(7, 0);
     expect(brouillon.procedure).toBe('5e');
-    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillon) }] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillon, o.partie.etat().catalogue) }] }).issue).toBe('appliquee');
     const [heros] = o.partie.etat().party;
     expect(heros.progression).toBe('5e');
     const rechargee = recharger(relue(sauver(o, DATE)));
@@ -121,7 +134,7 @@ describe('recette du projet malepierre', () => {
   it('les membres d’une bande se lient à son patron ; mort, son meilleur Homme de main en Commandement lui succède, et la succession revient de la sauvegarde', () => {
     const o = ouvrir(12);
     for (let i = 0; i < 5; i++) {
-      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(12, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(12, i), o.partie.etat().catalogue) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
     const [patron, ...membres] = o.partie.etat().party.map((h) => h.id);
     for (const id of membres) expect(o.partie.envoyer({ type: 'affecterAuPatron', args: [id, patron] }).issue, id).toBe('appliquee');
@@ -151,7 +164,7 @@ describe('recette du projet malepierre', () => {
   it('la bande entre au site par le dé à graine fixe puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
     const o = ouvrir(13);
     for (let i = 0; i < 3; i++) {
-      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(13, i), o.partie.etat().catalogue) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [] }).issue).toBe('appliquee');
     const etape = o.partie.etat().pendingCascade!.participants[0];

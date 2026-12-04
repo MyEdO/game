@@ -1,6 +1,6 @@
 /**
  * L'ENTRÉE D'UN DÉ NE NOMME PAS UN COMBATTANT HORS DE VUE (#4017) : `CampDuJet.nom` s'écrit par `nomDe`, comme
- * `OpposedFreeze.attackerName` ; l'issue d'une Approche nomme sa source par `nomEnVue`, celle d'un jet (`describeReload`…) son acteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
+ * `OpposedFreeze.attackerName` ; l'issue d'une Approche nomme sa source par `nomEnVue`, celle d'un rechargement (entrée `recharge`) son porteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
  */
 import { findTrappingById, psychologyLabel } from '../data';
 import { describe, expect, it } from 'vitest';
@@ -136,7 +136,7 @@ describe('PendingApproach — l’issue d’une Approche nomme sa source par `no
   });
 });
 
-describe('actorName — l’issue d’un jet nomme son acteur par `nomEnVue`', () => {
+describe('porteur — le rechargement nomme son porteur par `nomDe`', () => {
   /** La ligne de journal du Rechargement inachevé, par `qui`, d'une arme d'assaillant (`appliquerLaRecharge`, le tour de l'IA). */
   function ligneDeRecharge(qui: 'cache' | 'vu'): { ligne: string; nom: string } {
     const s = siege();
@@ -144,7 +144,7 @@ describe('actorName — l’issue d’un jet nomme son acteur par `nomEnVue`', (
     const arme = [s.cache, s.vu].flatMap((x) => x.weapons)[0]; // l'assaillant en vue peut n'en porter aucune
     const jeu = s.banc.getState() as unknown as Jeu;
     const pr = { ...jetDeRecharge(findTrappingById, jeu.scene, c, arme, jeu.battle!.combatants), reload: 3, roll: 40, sl: 1, success: true };
-    appliquerLaRecharge(s.banc.getState, s.banc.setState, pr, arme);
+    appliquerLaRecharge(s.banc.getState, s.banc.setState, pr, arme, false);
     const log = (s.banc.getState() as unknown as Jeu).battle!.log;
     return { ligne: texteOuNomDe(log[log.length - 1].entree), nom: c.label };
   }

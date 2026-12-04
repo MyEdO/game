@@ -18,7 +18,7 @@ import type { CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get } from './flowTypes';
-import type { Jeton } from './plateforme';
+import type { Jeton, Plateforme } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
 import { rattraperLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
@@ -89,7 +89,7 @@ export interface EntreesDeLaPartie {
   catalogue: Catalogue;
   cadence: Cadence;
   desFixes: boolean;
-  persisterLeHeros: (heros: Combatant) => void;
+  persisterLeHeros: Plateforme['persisterLeHeros'];
 }
 
 /** Une ligne écrite pendant un appel : au journal de la partie (`journal`), ou au journal du combat

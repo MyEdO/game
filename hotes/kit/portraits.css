@@ -1,0 +1,40 @@
+/* Le portrait et le rang d'un personnage du kit (#5236) : le cadre de portrait (`portrait`, `kit.ts`) à ses camps, ses
+   tailles, choisi ou place libre, autour d'un buste (`bustes.ts`), et le rang (`rang`, `figures.ts`), une seule source,
+   que `kit.css` et la feuille des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après
+   `jauges.css`. Cotes et teintes : `hotes/godot/cibles/propositions/kit.md`. */
+/* le portrait : camp, taille, choisi */
+.portrait{position:relative;flex:none;border-radius:3px;box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour)}
+.portrait>div{width:100%;height:100%;overflow:hidden;background:radial-gradient(90% 80% at 50% 28%,var(--toile-clair),var(--toile) 62%,var(--toile-sombre));box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 0 12px var(--ombre)}
+.portrait svg{display:block;width:100%;height:100%;fill:var(--buste)}
+.portrait .s{fill:var(--chevelure)}
+.portrait .c{fill:var(--creme)}
+.portrait.ennemi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir)}
+.portrait.ennemi>div{background:radial-gradient(90% 80% at 50% 28%,var(--ennemi-clair),var(--ennemi) 60%,var(--ennemi-sombre))}
+.portrait.ennemi svg{fill:var(--buste-ennemi)}
+.portrait.pnj>div{background:radial-gradient(90% 80% at 50% 28%,var(--pnj-clair),var(--pnj) 62%,var(--pnj-sombre))}
+.portrait.pnj svg{fill:var(--buste-pnj)}
+.portrait.choisi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour),0 0 18px var(--halo-vif)}
+.portrait.ennemi.choisi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir),0 0 18px var(--halo-ennemi)}
+.portrait.menu{width:26px;height:32px;padding:2px}
+.portrait.petit{width:38px;height:46px;padding:3px}
+.portrait.moyen{width:48px;height:58px;padding:3px}
+.portrait.grand{width:74px;height:92px;padding:4px}
+.portrait.maitre{width:96px;height:118px;padding:4px}
+.portrait.affiche{width:136px;height:168px;padding:5px}
+.portrait.esquisse>div{background:radial-gradient(90% 80% at 50% 28%,#efe1bc,#d6c296 62%,#b79e6c)}
+.portrait.esquisse svg{fill:none;stroke:var(--sanguine);stroke-width:1.3}
+.portrait.esquisse .s{fill:var(--sanguine-voile)}
+.portrait.esquisse .repere{stroke-dasharray:2 3;stroke-width:.7}
+.portrait.vide>div{display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 28%,#2a2420,#14110e 70%);box-shadow:inset 0 0 0 1px var(--ombre)}
+.portrait.vide svg{width:36%;height:auto;fill:none;color:var(--creme-2)}
+/* le rang d'un personnage : le nom sur une ligne, tronqué par points de suspension */
+.rang{display:flex;align-items:center;gap:10px;min-width:0}
+.rang .qui{flex:1;min-width:0}
+.rang .nom{font-size:13.5px;color:#eadfc4}
+.rang :is(.nom,.nom-propre){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rang.ennemi .nom{color:#f0a48e}
+.rang .sous-titre{white-space:nowrap}
+.parchemin .rang .nom{color:var(--sepia);text-shadow:none}
+/* le rang hors de combat (`classe: 'hors'`) : le portrait désaturé, le nom voilé */
+.rang.hors .portrait{filter:grayscale(1);opacity:.6}
+.rang.hors :is(.nom,.nom-propre){opacity:.6}

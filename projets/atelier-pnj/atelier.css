@@ -11,7 +11,8 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 .atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
 .atelier .saisie { margin-top: 14px; }
 .atelier .saisie { display: flex; flex-direction: column; }
-.atelier .saisie > .onglets { position: relative; order: -1; top: auto; left: auto; flex-wrap: wrap; gap: 6px; margin: -20px 0 8px 10px; }
+.atelier .saisie > .onglets { position: relative; order: -1; top: auto; left: auto; flex-wrap: nowrap; gap: 4px; margin: -20px 0 8px 10px; }
+.atelier .saisie > .onglets > button { white-space: nowrap; }
 .atelier .saisie > .fond { padding-top: 18px; }
 .atelier .bloc + .bloc { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--filet-encre); }
 .atelier .bloc > * + * { margin-top: 10px; }
@@ -24,6 +25,32 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 .atelier .entree-du-statbloc { display: grid; grid-template-columns: minmax(0, 1fr) 130px 76px auto; gap: 6px; align-items: end; }
 .atelier .entree-du-statbloc > span { align-self: center; }
 .atelier .carriere { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+/* MyEdO/game#5815 : grille des Caractéristiques, Compétences et Talents éditables, puces des talents de carrière. */
+.atelier .grilles { display: flex; }
+.atelier .grilles > table:first-child { flex: 7 1 0; }
+.atelier .grilles > table + table { flex: 6 1 0; }
+.atelier .grilles > table + table th:first-child { display: none; }
+.atelier .accroche { font-style: italic; margin: 2px 0 6px; }
+.atelier .sources-des-modif { margin: 4px 0; font-size: 13px; }
+.atelier .recapitulatif > summary { cursor: pointer; }
+.atelier .recapitulatif > summary > * { display: inline-block; margin-left: 4px; }
+.atelier .grille-des-caracteristiques { width: 100%; border-collapse: collapse; text-align: center; color: var(--encre); table-layout: fixed; }
+.atelier .grille-des-caracteristiques th { font-family: "Fell SC", serif; font-weight: 400; color: var(--rouille); padding: 2px 0; }
+.atelier .grille-des-caracteristiques th[scope="row"] { text-align: left; width: 52px; }
+.atelier .grille-des-caracteristiques th[title] { cursor: help; }
+.atelier .grille-des-caracteristiques td { padding: 1px; border-top: 1px solid var(--filet-encre); }
+.atelier .grille-des-caracteristiques .champ input { width: 100%; padding: 2px; text-align: center; }
+.atelier .competence { display: grid; grid-template-columns: minmax(0, 1fr) 44px 64px 40px 82px; gap: 6px; align-items: center; padding: 1px 0; }
+.atelier :is(.competence, .talent) > :first-child { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.atelier :is(.competence, .talent) > :first-child > .liste-a-choisir { flex: 1 1 140px; min-width: 0; }
+.atelier .competence.entete { font-family: "Fell SC", serif; color: var(--rouille); }
+.atelier .competence .total { text-align: center; }
+.atelier .talent { display: grid; grid-template-columns: minmax(0, 1fr) 64px 44px 82px; gap: 6px; align-items: center; padding: 1px 0; }
+.atelier .trait { display: grid; grid-template-columns: minmax(0, 1fr) 120px 64px 82px; gap: 6px; align-items: center; padding: 1px 0; }
+.atelier .talent .max.depasse { color: var(--sang); font-weight: 700; }
+.atelier .niveau-de-carriere .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.atelier .talents-de-carriere, .atelier .genre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.atelier .fiche .apparence, .atelier .fiche .description { margin: 4px 0; color: var(--encre); }
 .atelier .tenu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--filet-encre); }
 .atelier .encadre { position: sticky; top: 12px; }
 .atelier .encadre > .gestes { justify-content: flex-end; margin-bottom: 14px; }
@@ -64,6 +91,15 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
   .atelier .encadre-du-pnj .fond { max-height: none; }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier .les-camps { grid-template-columns: 1fr; }
+  .atelier .saisie > .onglets { flex-wrap: wrap; }
+  .atelier .competence { grid-template-columns: minmax(0, 1fr) 40px 56px 36px auto; }
+  .atelier .grille-des-caracteristiques { font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .atelier .grilles { flex-direction: column; gap: 6px; }
+  .atelier .grilles > table + table th:first-child { display: table-cell; }
+  .atelier :is(.competence, .talent) > :first-child { grid-column: 1 / -1; }
+  .atelier :is(.competence, .talent) > :nth-child(2) { grid-column: 2; }
 }
 @media (min-width: 901px) {
   .atelier .saisie > .onglets > [data-k="encadre"] { display: none; }

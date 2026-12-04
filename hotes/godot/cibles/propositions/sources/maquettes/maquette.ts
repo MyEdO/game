@@ -16,7 +16,7 @@ export type Etat = EtatDeCombat | TourDeCombat | IssueDuCombat | Options | Nuit 
 
 /* ───────── le combat ───────── */
 
-/** Un combattant : son nom, le buste qui le dessine (`BUSTES`, `../gestes.js`), son camp, ses Blessures, ses États. */
+/** Un combattant : son nom, le buste qui le dessine (`BUSTES`, `hotes/kit/bustes.ts`), son camp, ses Blessures, ses États. */
 export interface Combattant {
   nom: string;
   buste: string;
@@ -886,7 +886,7 @@ export interface TitreDuLieu {
   meteo?: { temps: 'gel' | 'beau'; ciel: string };
 }
 
-/** L'hôte d'un lieu : son buste (`BUSTES`, `../gestes.js`) ou le pictogramme de son métier, son nom, sa qualité, sa
+/** L'hôte d'un lieu : son buste (`BUSTES`, `hotes/kit/bustes.ts`) ou le pictogramme de son métier, son nom, sa qualité, sa
  *  compétence et son seuil, ce qu'il dit. */
 export interface HoteDuLieu {
   buste?: string;

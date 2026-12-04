@@ -6,10 +6,9 @@ import { createHero } from '../engine/character';
 import { startCascade, runCascadeImmediate } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { FLOWS } from './rollFlowSpecs';
-import type { CascadeStep, PendingReload } from './pendings';
+import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,22 +59,8 @@ describe('partition anti-doublon — l’entrée de dé n’existe QUE sans fen�
 });
 
 describe('le verbe terminal `apply` — l’issue se journalise UNE fois, au goulot', () => {
-  it('canal COMBAT (rechargement) : `apply` REND la ligne sans écrire au journal narratif (le site la tisse dans son `set`)', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
-    banc.setState({ party: [h] });
-    const pr: PendingReload = {
-      actorId: h.id, weaponUid: 'w1', reload: 3, progressBefore: 0,
-      skillValue: 50, difficulty: 'intermediaire', roll: 12, target: 50, sl: 2, success: true,
-    } as PendingReload;
-    const lines = FLOWS.rechargement.apply(banc.getState, { p: pr, ctx: { after: 2, weapon: 'Arquebuse' } });
-    expect(lines).toHaveLength(1);
-    expect(texteDe(lines[0])).toContain('Arquebuse');
-    expect(texteDe(lines[0])).toContain('Brawn');
-    expect(banc.getState().journal, 'canal COMBAT : rien dans le journal narratif').toEqual([]);
-  });
-
-  it('aucun pending, aucune issue déclarée → aucune ligne (le verbe est inerte, jamais une ligne forgée)', () => {
-    expect(FLOWS.rechargement.apply(banc.getState)).toEqual([]);
-    expect(FLOWS.attaque.apply(banc.getState)).toEqual([]);
+  it('aucun pending → aucune ligne (le verbe est inerte, jamais une ligne forgée)', () => {
+    FLOWS.marchandage.apply(banc.getState);
+    expect(banc.getState().journal).toEqual([]);
   });
 });

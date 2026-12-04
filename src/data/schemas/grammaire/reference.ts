@@ -317,7 +317,7 @@ export const traitPoseDeSceneSchema = poseDeTrait('scene');
  *  Les trois clés sont ÉCRITES, jamais épandues d'un autre schéma : le mesureur de redéclarations lit
  *  les littéraux par AST et ne résout pas un spread — la forme épandue lui présenterait la signature
  *  `times` seule, qu'il attribuerait à ce schéma sur tout littéral à clé `times` unique. */
-export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({ id: idDe('talent', undefined, { nue: true }), spec: z.string().optional(), times: z.number().optional() }), (lire) => {
+export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({ id: idDe('talent', undefined, { nue: true }), spec: z.string().optional(), times: z.number().int().min(1).optional() }), (lire) => {
   const specialisations = lire.specialisations('talent');
   return (r, ctx) => {
     if (r.spec === undefined) return;

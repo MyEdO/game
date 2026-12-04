@@ -26,6 +26,7 @@ import {
   type OptionalSwap,
 } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
+import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
@@ -243,6 +244,22 @@ export function skillsFromBook(list: readonly SkillRef[] | undefined, printedCha
   return competencesDesignees(list, seed, cat).map((ref) => skillInstance(ref.id, ref.spec, ref.value, printedChars, cat));
 }
 
+/** Les entrées `livre` d'un profil (Compétences, Talents), celles de l'auteur `auteur` posées par-dessus : une entrée de
+ *  l'auteur remplace celle du profil qu'elle désigne (`meme`, même id et Spécialisation), les autres s'ajoutent.
+ *  MyEdO/game#5815 */
+const parDessus = <T>(livre: readonly T[], auteur: readonly T[], meme: (a: T, b: T) => boolean): T[] =>
+  [...livre.filter((s) => !auteur.some((a) => meme(a, s))), ...auteur];
+/** Deux entrées de même id et Spécialisation (`memeSpecialisation`). */
+const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && memeSpecialisation(a.spec, b.spec);
+/** Les Talents d'un profil `livre`, ceux de l'auteur (`SpawnExtras.talents`) posés par-dessus (`parDessus`). */
+const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnExtras | undefined): TalentRef[] => parDessus(livre ?? [], extras?.talents ?? [], memeEntree);
+/** `chars` sans les Augmentations d'auteur `augmentations` : le profil où se pose l'écart des Blessures imprimées. */
+const sansLesAugmentations = (chars: Characteristics, augmentations: Partial<Record<CharKey, number>>): Characteristics => {
+  const out = { ...chars };
+  for (const [k, n] of Object.entries(augmentations)) out[k as CharKey] -= n;
+  return out;
+};
+
 /** Talents d'une créature/statbloc → `TalentInstance[]` (`talentId` + `spec` + `times`), depuis les refs
  *  STRUCTURÉES `TalentRef` ; un id hors catalogue est écarté. */
 export function talentsFromBook(list: readonly TalentRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): TalentInstance[] {
@@ -263,6 +280,8 @@ export interface SpawnExtras {
   spells?: string[];
   /** Caractéristiques aléatoires (LDB 77 l.108). */
   randomChars?: boolean;
+  /** Graine du tirage de `randomChars`, mêlée à l'id ; absente, l'id seul. MyEdO/game#5815 */
+  graineDuTirage?: number;
   /** Override DIRECT des caractéristiques (tirage FIGÉ d'une Possession — `Possession.charsRolled`,
    *  LDB 77 l.108 seedé sur l'`uid` d'instance, jamais relancé) — PRIME sur `randomChars`. */
   charsRolled?: Characteristics;
@@ -281,6 +300,10 @@ export interface SpawnExtras {
    *  celles du bestiaire au spawn. Qualifie p.ex. un servant de pièce pour le Groupe de Projectiles APPROPRIÉ
    *  à son engin (AA 10 l.230 : sans cette Compétence, il n'est « pas un membre de l'équipe », AA 10 l.253). */
   skills?: SkillRef[];
+  /** Talents d'AUTEUR posés par-dessus ceux du profil, chacun à son rang (LDB 10 l.9). MyEdO/game#5815 */
+  talents?: TalentRef[];
+  /** Augmentations d'AUTEUR de Caractéristiques, ajoutées au profil de l'individu (LDB 05 l.463). MyEdO/game#5815 */
+  charAdvances?: Partial<Record<CharKey, number>>;
 }
 
 /** Traits d'un individu : ses poses tirées pour lui (`traitsDuPorteur`), puis ses Traits APPRIS (dresse-*
@@ -348,16 +371,19 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     return out;
   };
   const competencesDAuteur = skillsFromBook(extras?.skills, surLImprime(avantTirage), `spec:auteur:${id}`, cat);
-  let chars = profilDeLIndividu(avantTirage, id, extras?.charsRolled, extras?.randomChars);
+  let chars = profilDeLIndividu(avantTirage, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.charsRolled, extras?.randomChars);
   const optSize = sizeFromTraits(optPoses) ?? swaps.map((s) => s.size).find((x): x is SizeCategory => !!x) ?? null;
   const resize = optSize != null && optSize !== tailleDeBase;
   if (resize) chars = resizeBySteps(chars, SIZE_ORDER[optSize] - SIZE_ORDER[tailleDeBase]);
+  const augmentations = extras?.charAdvances ?? {};
+  for (const [k, n] of Object.entries(augmentations)) chars = { ...chars, [k]: chars[k as CharKey] + n }; // LDB 05 l.463
   const swapSkillRefs = swapGrants.flatMap((g) => ('id' in g ? [{ id: g.id, spec: g.spec, value: g.value }] : []));
   return {
-    avantTirage, chars, optPoses,
+    avantTirage, chars, optPoses, optSize,
     size: optSize ?? tailleDeBase,
     /** LDB 77 l.91-95 ; ZI 02 l.138-140 */
     profilChange: !!extras?.randomChars || !!extras?.charsRolled || resize,
+    augmentations,
     retires: new Set(swaps.flatMap((s) => s.remove)),
     blessuresImposees: swaps.map((s) => s.wounds).find((w): w is number => w != null),
     competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`, cat)],
@@ -366,10 +392,10 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
 
 export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142.
-  const auteur = profilDAuteur(charsFrom(creature.char, 0), {}, tailleDuProfil(creature, cat), id, extras, cat);
+  const auteur = profilDAuteur(charsFrom(creature.char, 0), {}, tailleDuProfil({ ...creature, talents: talentsDAuteur(creature.talents, extras) }, cat), id, extras, cat);
   const { optPoses, size } = auteur;
   let { chars } = auteur;
-  const talents = talentsFromBook(creature.talents, cat);
+  const talents = talentsFromBook(talentsDAuteur(creature.talents, extras), cat);
   const poses = [...creature.traits, ...optPoses];
   const appris = posesApprises(poses, extras);
   const charsEff = withTraitChars(chars, [...optPoses, ...appris], cat);
@@ -382,7 +408,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const ajoutes = new Set(individu.slice(creature.traits.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
-  const skills = [...skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`, cat), ...auteur.competences];
+  const skills = parDessus(skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`, cat), auteur.competences, memeEntree);
   const swarm = isSwarm(traits, cat);
   const imprimes = traits.filter((t) => !ajoutes.has(t));
   if (swarm && !isSwarm(imprimes, cat)) chars = applySwarmBuild(chars);
@@ -413,9 +439,12 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     movement,
     ...(pos ? { pos } : {}),
   };
-  // Écart du livre posé sur le profil imprimé, sans les facultatifs, qui déplacent ensuite le maximum :
-  // LDB 77 l.91-95, LDB 05 l.1001.
-  const imprime: Omit<Combatant, 'wounds'> = { ...sansBlessures, traits: imprimes, liveTraits: [] };
+  // Écart du livre posé sur le profil imprimé, sans les facultatifs ni les Talents et Augmentations d'auteur, qui
+  // déplacent ensuite le maximum : LDB 77 l.91-95, LDB 05 l.1001.
+  const imprime: Omit<Combatant, 'wounds'> = {
+    ...sansBlessures, traits: imprimes, liveTraits: [], characteristics: sansLesAugmentations(chars, auteur.augmentations),
+    talents: talentsFromBook(creature.talents, cat), size: auteur.optSize ?? tailleDuProfil(creature, cat),
+  };
   const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits, cat);
@@ -451,14 +480,14 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   // Traits à modificateurs de PROFIL (Élite, Coriace, Brutal, Rapide… — LDB 85) : un statbloc d'ÉDITEUR
   // part d'un profil standard et AJOUTE les Traits (LDB 77) → tous appliqués en DIRECT via `liveTraits`
   // (collecteur passif). `characteristics` reste le profil de BASE saisi ; `effectiveChar` ajoute les traits.
-  const auteur = profilDAuteur(charsFrom(sb.char), modsDesTraitsImprimes(sb.traits ?? [], cat), tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }, cat), id, extras, cat);
+  const auteur = profilDAuteur(charsFrom(sb.char), modsDesTraitsImprimes(sb.traits ?? [], cat), tailleDuProfil({ size: sb.size, traits: sb.traits, talents: talentsDAuteur(sb.talents, extras) }, cat), id, extras, cat);
   const { size } = auteur;
   let { chars } = auteur;
   const poses = [...sb.traits ?? [], ...auteur.optPoses];
   const appris = posesApprises(poses, extras);
   const designes = [...poses, ...appris];
-  const skills = [...skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, cat), ...auteur.competences];
-  const talents = talentsFromBook(sb.talents, cat);
+  const skills = parDessus(skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, cat), auteur.competences, memeEntree);
+  const talents = talentsFromBook(talentsDAuteur(sb.talents, extras), cat);
   // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.91-95), écart figé à la naissance
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
@@ -493,9 +522,14 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
     movement,
     ...(pos ? { pos } : {}),
   };
-  // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253 ; facultatifs hors de l'écart : LDB 77 l.91-95.
+  // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253 ; facultatifs, Talents et Augmentations d'auteur hors
+  // de l'écart : LDB 77 l.91-95.
   const horsNuee = traits.filter((t) => !isSwarm([t], cat) && !ajoutes.has(t));
-  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees({ ...sansBlessures, traits: horsNuee, liveTraits: horsNuee }, livre, undefined, cat) };
+  const imprime: Omit<Combatant, 'wounds'> = {
+    ...sansBlessures, traits: horsNuee, liveTraits: horsNuee, characteristics: sansLesAugmentations(chars, auteur.augmentations),
+    talents: talentsFromBook(sb.talents, cat), size: auteur.optSize ?? tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }, cat),
+  };
+  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits, cat);
   appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109

@@ -87,16 +87,21 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
 
   // (4) Dispatch IA `reload` INLINE : Test étendu de Projectiles, cumul de DR → restaure `loaded`.
   describe('(c) l\'action reload de l\'IA résout le Test étendu et restaure loaded', () => {
-    it('arme déchargée + cible en vue → reload accumule les DR et recharge (Indice 1 atteint)', () => {
-      seedBattleRng(7); // 1er d100 = 2 → réussite franche (CT 60) → DR ≥ Indice 1
-      const enemy = enemyWith({ pos: { x: 5, y: 5 }, weapons: [{ ...CROSSBOW, uid: 'w-arb', loaded: false, reloadProgress: 0 }] });
-      const hero = heroAt(1, 1); // visible + en portée, NON adjacent (pas de mêlée) → l'IA doit recharger
+    /** Le tour de `enemy`, un héros en vue à (1, 1). */
+    function auTourDeLArbaletrier(enemy: Combatant): void {
+      const hero = heroAt(1, 1);
       const battle = {
         combatants: [enemy, hero], order: [enemy.id, hero.id], baseOrder: [enemy.id, hero.id],
         turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
         movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
       } as unknown as BattleState;
       banc.setState({ battle, scene: emptyScene('scene-test', 16, 16), party: [], partyPos: { x: 0, y: 0 }, mode: 'battle' });
+    }
+
+    it('arme déchargée + cible en vue → reload accumule les DR et recharge (Indice 1 atteint)', () => {
+      seedBattleRng(7); // 1er d100 = 2 → réussite franche (CT 60) → DR ≥ Indice 1
+      const enemy = enemyWith({ pos: { x: 5, y: 5 }, weapons: [{ ...CROSSBOW, uid: 'w-arb', loaded: false, reloadProgress: 0 }] });
+      auTourDeLArbaletrier(enemy); // le héros en vue et en portée, NON adjacent (pas de mêlée) → l'IA doit recharger
 
       runEnemyAI(banc.getState, banc.setState, enemy.id); // le reload INLINE est synchrone (avant advanceTurn différé)
 
@@ -104,6 +109,19 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
       expect(rangedOf(e).loaded).toBe(true);        // Indice 1 atteint → rechargée
       expect(rangedOf(e).reloadProgress ?? 0).toBe(0); // cumul remis à zéro après complétion
       expect(banc.getState().battle!.acted).toBe(true); // recharger coûte l'Action
+    });
+
+    it('le tour sans fenêtre écrit son jet, puis la `recharge` (le journal est sa seule surface, #4574)', () => {
+      seedBattleRng(7);
+      const enemy = enemyWith({ pos: { x: 5, y: 5 }, weapons: [{ ...CROSSBOW, uid: 'w-arb', loaded: false, reloadProgress: 0 }] });
+      auTourDeLArbaletrier(enemy);
+
+      runEnemyAI(banc.getState, banc.setState, enemy.id);
+
+      const entrees = banc.getState().battle!.log.filter((x) => x.kind === 'rechargement' && x.actorId === enemy.id).map((x) => x.entree);
+      expect(entrees.map((x) => x.sorte)).toEqual(['jet', 'recharge']);
+      expect(entrees[0]).toMatchObject({ camp: { nom: 'Arbalétrier', sujet: { teste: { skill: { id: 'projectiles' } } } } });
+      expect(entrees[1]).toMatchObject({ porteur: 'Arbalétrier', arme: 'Arbalète', indice: 1 });
     });
 
     // La munition se fixe au CHARGEMENT : la voie IA (dispatch INLINE, aucune fenêtre) pose la MÊME capture
@@ -119,13 +137,7 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
           { uid: 'am2', label: 'Carreau perçant', kind: 'ammo', subType: 'Arbalète', qty: 3, qualities: [], enc: 0, equipped: false },
         ] as never,
       });
-      const hero = heroAt(1, 1);
-      const battle = {
-        combatants: [enemy, hero], order: [enemy.id, hero.id], baseOrder: [enemy.id, hero.id],
-        turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
-        movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-      } as unknown as BattleState;
-      banc.setState({ battle, scene: emptyScene('scene-test', 16, 16), party: [], partyPos: { x: 0, y: 0 }, mode: 'battle' });
+      auTourDeLArbaletrier(enemy);
 
       runEnemyAI(banc.getState, banc.setState, enemy.id);
 

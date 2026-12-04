@@ -673,18 +673,18 @@ interface FormulaireDuPorteur<D> {
   choix?: (donnee: D, chemin: readonly Segment[], cadre: CadreDuPorteur) => readonly ChoixDuContexte[] | undefined;
 }
 
-/** Les champs que le formulaire d'un personnage offre : de son rôle au combat, ses options, ses Compétences, le tirage de
- *  ses Caractéristiques et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; sa contrepartie d'amateur
+/** Ce que le formulaire d'un PNJ créé façon PJ (`heros`) n'offre pas : les champs de combat que sa fiche ne lit pas
+ *  (`HORS_DE_LA_FICHE_DE_HEROS`, `refusDeLEntite`). */
+const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.map((k) => ['combat', k]);
+
+/** Les champs que le formulaire d'un personnage offre : de son rôle au combat, ceux que seul le profil d'un corps ou d'un
+ *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`) et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; sa contrepartie d'amateur
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son apparence, son animation. */
-const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [['combat', 'optionals'], ['combat', 'skills'], ['combat', 'randomChars'], ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
+const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
 
 /** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
  *  et sa fiche de héros. */
 const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
-
-/** Ce que le formulaire d'un PNJ créé façon PJ (`heros`) n'offre pas : les champs de combat que sa fiche ne lit pas
- *  (`HORS_DE_LA_FICHE_DE_HEROS`, `refusDeLEntite`). */
-const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.map((k) => ['combat', k]);
 
 /** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
  *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle

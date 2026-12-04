@@ -4,7 +4,7 @@
 import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
-import { traumaCharPenaltiesLabeled, passiveCharSum, passiveMods, sommeAttrMods } from './trauma';
+import { traumaCharPenaltiesLabeled, passiveCharLines, passiveCharSum, passiveMods, sommeAttrMods } from './trauma';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -128,6 +128,13 @@ function charDesBlessures(c: Combatant, key: CharKey, cat: Catalogue): number {
  *  vivent dans `effectiveChar`, aucun plafond de combinaison. */
 export function volatileCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   return volatileCharEntries(c, key, () => true, cat).map((e) => ({ label: e.label, value: e.value, famille: 'jet', ref: e.ref }));
+}
+
+/** Lignes ÉTIQUETÉES de tout ce qui porte la Caractéristique `key` de `c` au-delà de son profil
+ *  (`characteristics`) : ses passifs additifs (`passiveCharLines`), puis ses contributions volatiles retenues
+ *  (`volatileCharLines`) ; leur Σ fait `effectiveChar` moins le profil. MyEdO/game#5815 */
+export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return [...passiveCharLines(c, key, cat), ...volatileCharLines(c, key, cat)];
 }
 
 /** LDB 47 ; VDM 05 ; LDB 85 l.39. */

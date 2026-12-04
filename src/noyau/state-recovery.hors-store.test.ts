@@ -269,19 +269,21 @@ describe('Récupération d’État sans surface (cadence Rapide) : le jet a le j
 });
 
 describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a pas de trace au journal', () => {
-  it.each(['frenesie', 'recuperation'] as const)('%s de l’invité : aucune entrée `jet` ni `opposition` du flux', (flux) => {
+  it.each(['frenesie', 'recuperation', 'rechargement'] as const)('%s de l’invité : aucune entrée `jet` ni `opposition` du flux', (flux) => {
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     if (flux === 'frenesie') { H.traits = [{ id: 'frenesie' }]; H.characteristics['force-mentale'] = 60; }
-    else H.conditions = [{ id: 'en-flammes', value: 2 }];
+    else if (flux === 'recuperation') H.conditions = [{ id: 'en-flammes', value: 2 }];
+    else H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;
-    withActingSeat(1, () => (flux === 'frenesie' ? banc.getState().entrerEnFrenesie() : banc.getState().seRemettreDeLEtat('en-flammes')));
-    expect(banc.getState().pendingFrenzy ?? banc.getState().pendingStateRecovery, 'la fenêtre de l’invité est ouverte').toBeTruthy();
+    const ouvrir = { frenesie: () => banc.getState().entrerEnFrenesie(), recuperation: () => banc.getState().seRemettreDeLEtat('en-flammes'), rechargement: () => banc.getState().rechargerLArme() };
+    withActingSeat(1, ouvrir[flux]);
+    expect(banc.getState().pendingFrenzy ?? banc.getState().pendingStateRecovery ?? banc.getState().pendingReload, 'la fenêtre de l’invité est ouverte').toBeTruthy();
     withActingSeat(1, () => { banc.getState().jetLancer(flux); banc.getState().jetValider(flux); });
     expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
-    const duFlux = banc.getState().battle!.log.slice(l0).filter((x) => x.kind === (flux === 'frenesie' ? 'frenesie' : 'etat'));
+    const duFlux = banc.getState().battle!.log.slice(l0).filter((x) => x.kind === (flux === 'recuperation' ? 'etat' : flux));
     expect(duFlux.filter((x) => x.entree.sorte === 'jet' || x.entree.sorte === 'opposition')).toEqual([]);
   });
 });

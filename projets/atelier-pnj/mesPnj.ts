@@ -1,21 +1,30 @@
 /** Le document de l'Atelier des PNJ (version 2) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
- *  son enveloppe (notes, rencontre), gardé au stockage du navigateur, exporté et importé en fichier. Validé à sa
+ *  son enveloppe (notes, rencontre, apparence et description), gardé au stockage du navigateur, exporté et importé en fichier. Validé à sa
  *  frontière : l'enveloppe par son schéma, chaque entité par celui du noyau (`fautesDuPersonnage`), une entité fautive
  *  écartée avec sa faute. MyEdO/game#5705 */
 import { z } from 'zod';
 import { stockageWeb } from '../../src/hote/stockageWeb';
-import { cheminLisible, fautesDuPersonnage, type SceneEntity } from './atelier';
+import { cheminLisible, fautesDuPersonnage, lireLeBrouillon, type ChoixDuBrouillon, type SceneEntity } from './atelier';
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';
 /** La clé du document au stockage du navigateur ; `pnj-saved` est celle de la version 1. */
 export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v2';
 
-/** Un PNJ gardé : son entité, ses notes, la rencontre qui le range. */
-export interface PnjGarde { entite: SceneEntity; notes?: string; rencontre?: string }
+/** Un PNJ gardé : son entité, ses notes, la rencontre qui le range ; ce que l'encadré imprime au-dessus de sa fiche, son
+ *  sous-titre s'il l'écrit, sa description d'accroche et, si l'auteur les y met, son apparence et ses notes
+ *  (MyEdO/game#5815) ; créé façon PJ, les choix du brouillon que sa fiche suit. */
+export interface PnjGarde {
+  entite: SceneEntity; notes?: string; rencontre?: string; sousTitre?: string;
+  apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; brouillon?: ChoixDuBrouillon;
+}
 
 /** L'enveloppe d'un PNJ, l'entité jugée à part. */
-const enveloppeSchema = z.strictObject({ entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional() });
+const enveloppeSchema = z.strictObject({
+  entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional(), sousTitre: z.string().optional(),
+  apparence: z.string().optional(), description: z.string().optional(), apparenceDansLEncadre: z.literal(true).optional(), notesDansLEncadre: z.literal(true).optional(),
+  brouillon: z.unknown().optional(),
+});
 /** Le document : sa marque, sa version, ses PNJ. */
 const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) });
 
@@ -47,7 +56,11 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
     if (fautes.length || (env.data.entite as { kind?: unknown }).kind !== 'personnage') {
       return void lecture.refus.push(`PNJ ${i + 1} : ${fautes.map((f) => `${cheminLisible(f.lieu)} : ${f.message}`).join(' ; ') || 'ce n’est pas un personnage'}`);
     }
-    lecture.pnj.push({ ...env.data, entite: env.data.entite as SceneEntity });
+    const { brouillon: brut, ...enveloppe } = env.data;
+    const entite = env.data.entite as SceneEntity;
+    const lu = brut === undefined ? {} : lireLeBrouillon(entite, brut);
+    if ('refus' in lu) return void lecture.refus.push(`PNJ ${i + 1} : ${lu.refus}`);
+    lecture.pnj.push({ ...enveloppe, entite, ...lu });
   });
   return lecture;
 }

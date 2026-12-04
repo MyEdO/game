@@ -142,8 +142,9 @@ describe('MyEdO/game#5786 — l’ennemi authoré d’une entité personnage, in
     competencesDeCarriere: { 'carriere-de-la-fixture': [{ id: 'competence-de-la-fixture' }] },
     dotationsDeCarriere: { 'adresse-de-la-fixture': 1 }, mutations: ['mutation-de-la-fixture'],
     combat: {
-      optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true,
-      skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], hiddenUntilCombat: true,
+      optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true, graineDuTirage: 7,
+      skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], talents: [{ id: 'talent-d-auteur-de-la-fixture', times: 2 }],
+      charAdvances: { force: 5 }, hiddenUntilCombat: true,
     },
   };
 

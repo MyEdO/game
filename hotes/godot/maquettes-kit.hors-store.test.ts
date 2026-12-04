@@ -7,7 +7,7 @@
  * le paquet du kit commun juste avant. La tête du kit (polices, jetons `:root`, matières) n'a qu'une source, `hotes/kit/jetons.css`,
  * que `kit.css` et `gestes.css` importent : aucune autre feuille de `sources/` ou `hotes/kit` ne déclare `:root` ni
  * `@font-face` ; `gestes.css` importe les feuilles que `kit.css` importe. Une primitive que le kit commun exporte ne se
- * définit plus dans un fichier du kit des maquettes, hors de celles que `DEUX_SOURCES` nomme.
+ * définit dans aucun fichier du kit des maquettes.
  */
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -92,13 +92,11 @@ describe('la tête du kit', () => {
     const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
       .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
     expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css', 'hotes/kit/titres.css', 'hotes/kit/cadres.css', 'hotes/kit/lignes.css',
-      'hotes/kit/jauges.css']);
+      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css', 'hotes/kit/bourses.css', 'hotes/kit/saisies.css']);
     expect(importe(`${SOURCES}gestes.css`)).toEqual(importe('hotes/kit/kit.css'));
   });
 });
 
-/** Les primitives que le kit des maquettes définit à côté du kit commun ; chaque lot de #5236 en retire sa famille. */
-const DEUX_SOURCES = ['bourse', 'champ', 'colonne', 'defile', 'issue', 'onglets', 'portrait', 'rang', 'rangeeDeBourses', 'signets'];
 /** Les noms d'export de `exports` que `fichiers` définissent (`const`, `let`, `function`), triés. PURE. */
 const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new Set(fichiers
   .flatMap(({ texte }) => [...texte.matchAll(/\b(?:const|let|function)\s+(\w+)/g)].map(([, n]) => n ?? '')))]
@@ -107,6 +105,6 @@ const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new 
 describe('une primitive du kit commun', () => {
   it('ne se définit pas dans le kit des maquettes, qui la lit sous `Kit`', () => {
     const fichiers = KIT.filter((k) => k.startsWith(SOURCES)).map((chemin) => ({ texte: readFileSync(join(RACINE, chemin), 'utf8') }));
-    expect(redefinis(fichiers, Object.keys(Kit))).toEqual(DEUX_SOURCES);
+    expect(redefinis(fichiers, Object.keys(Kit))).toEqual([]);
   });
 });

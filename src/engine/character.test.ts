@@ -1,22 +1,16 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  findSpeciesById,
-  talentConcrete,
-  talents,
-  talentsAleatoires,
-  tableDeTalents,
-  specPoolOf,
-  firstLevel,
-  careerLevels,
-  species,
-  levelsForCareer,
-} from '../data';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { tableDeTalents } from '../data/schemas/catalogue/creation';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { availableChars, candidatsDuSlot, designationsFor, skillSlots, talentSlots } from './careerSlots';
 import { isCareerLevelComplete, validateCareerChange } from './advancement';
 import { isHeld } from './weaponLoad';
 import { loadoutSetActive, recomputeLoadout } from './items';
-import { setDataset } from '../data/overrides';
 import { findTableEntry } from './tables';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from './types';
@@ -37,13 +31,23 @@ import { acquerirTalent } from './careerSlots';
 import { traitConsumptionFactor } from './provisions';
 import { traitEncumbranceFactor } from './combatFeatures/dispatch';
 
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(livre);
+const talents = collectionDuCatalogue('talents', cat);
+const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
+const careerLevels = collectionDuCatalogue('careerLevels', cat);
+const species = collectionDuCatalogue('species', cat);
+const findSpeciesById = (id: string) => entreeDe('species', id, cat);
+const firstLevel = (id: string) => levelsForCareer(id, cat)[0];
+const talentConcrete = (t: { talentId: string; spec?: string }) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat);
+
 const REIK = 'humains-reiklander';
 const TABLE = { id: 'talents-aleatoires' } as const;
 const sp = () => findSpeciesById(REIK)!;
 
 describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 05 l.484)', () => {
   it('par défaut : 3 premières compétences +5, 3 suivantes +3', () => {
-    const m = speciesSkillDefaults(sp());
+    const m = speciesSkillDefaults(sp(), undefined, undefined, cat);
     // Reiklander : Calme, Charme, Commandement, Corps à corps (Base), Évaluation, Langue (Bretonnien)…
     expect(m.plus5).toEqual([{ id: 'calme' }, { id: 'charme' }, { id: 'commandement' }]);
     expect(m.plus3).toEqual([{ id: 'corps-a-corps', spec: 'base' }, { id: 'evaluation' }, { id: 'langue', spec: 'bretonnien' }]);
@@ -53,12 +57,12 @@ describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 05 l.484)', () => {
 describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l.484)', () => {
   // Le tirage vit à l'adresse `especeTirage(PREALABLES, 0)`, quels que soient les Talents possédés : les
   // emplacements préalables non tenus portent un Talent hors du Tableau.
-  const DU_TABLEAU = new Set<string>(tableDeTalents(TABLE).entries.map((r) => r.id));
-  const PREALABLES = Math.max(1, ...talents.filter((t) => DU_TABLEAU.has(t.id)).map((t) => specPoolOf(t).length));
-  const horsTableau = talents.find((t) => !DU_TABLEAU.has(t.id) && !specPoolOf(t).length)!;
-  const tirage = (seed: number, possedes: RefDesignee[] = [], opts: { randomSpecPicks?: Record<string, string> } = {}) => {
+  const DU_TABLEAU = new Set<string>(tableDeTalents(TABLE, cat).entries.map((r) => r.id));
+  const PREALABLES = Math.max(1, ...talents.filter((t) => DU_TABLEAU.has(t.id)).map((t) => poolDeSpecs(t, cat).length));
+  const horsTableau = talents.find((t) => !DU_TABLEAU.has(t.id) && !poolDeSpecs(t, cat).length)!;
+  const tirage = (seed: number, possedes: RefDesignee[] = [], opts: { randomSpecPicks?: Record<string, string> } = {}, catDeTirage = cat) => {
     const prealables = [...possedes, ...Array.from({ length: PREALABLES - possedes.length }, () => ({ id: horsTableau.id }))];
-    const out = resolveSpeciesTalentsDetail({ ...sp(), talents: [...prealables, { pick: 1, table: TABLE }] }, { seed, ...opts });
+    const out = resolveSpeciesTalentsDetail({ ...sp(), talents: [...prealables, { pick: 1, table: TABLE }] }, { seed, ...opts }, catDeTirage);
     const t = out[out.length - 1];
     return { ref: t.ref, doublon: t.tirage!.doublon };
   };
@@ -80,9 +84,9 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
   });
 
   it('LDB 10 l.17 : une AUTRE utilisation possédée fait du tirage un doublon ; il prend une utilisation non possédée, tirée au dé', () => {
-    const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => specPoolOf(talents.find((t) => t.id === tirage(s).ref.id)!).length > 1)!;
+    const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => poolDeSpecs(talents.find((t) => t.id === tirage(s).ref.id)!, cat).length > 1)!;
     const { id, spec } = tirage(seed).ref;
-    const pool = specPoolOf(talents.find((t) => t.id === id)!);
+    const pool = poolDeSpecs(talents.find((t) => t.id === id)!, cat);
     expect(pool).toContain(spec);
     const autre = tirage(seed, [{ id, spec }]);
     expect(autre.doublon).toBe(true);
@@ -96,14 +100,10 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
 
   it('le tirage suit le `die` du document `talents-aleatoires`, jamais un d100 recopié (LDB 05 l.514 ; #3578)', () => {
     const imprimes = [...talentsAleatoires];
-    setDataset('talentsAleatoires', imprimes.map((d) => ({ ...d, die: { n: 1, sides: 10 } })));
-    try {
-      const atteignables = new Set(Array.from({ length: 10 }, (_, i) => findTableEntry(tableDeTalents(TABLE).entries, i + 1).id));
-      const tires = new Set(Array.from({ length: 200 }, (_, i) => tirage(i + 1).ref.id));
-      expect(tires, 'un 1d10 n’atteint que les rangées de 1 à 10').toEqual(atteignables);
-    } finally {
-      setDataset('talentsAleatoires', imprimes);
-    }
+    const cat = catalogueDeTest({ ...livre, 'talents-aleatoires.json': imprimes.map((d) => ({ ...d, die: { n: 1, sides: 10 } })) });
+    const atteignables = new Set(Array.from({ length: 10 }, (_, i) => findTableEntry(tableDeTalents(TABLE, cat).entries, i + 1).id));
+    const tires = new Set(Array.from({ length: 200 }, (_, i) => tirage(i + 1, [], {}, cat).ref.id));
+    expect(tires, 'un 1d10 n’atteint que les rangées de 1 à 10').toEqual(atteignables);
   });
 
   it('à graine égale, la suite des tirages est celle du d100 d’avant le document (témoin : b1acab5ac, `roll(1, 100)`)', () => {
@@ -122,7 +122,7 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
       'doue-en-calcul tres-resistant affable maitre-artisan guerrier-ne doue-en-calcul!',
       'ame-pure vision-nocturne doigts-de-fee sixieme-sens imperturbable attirant',
     ];
-    const suite = (seed: number) => resolveSpeciesTalentsDetail({ ...sp(), talents: [{ pick: 6, table: TABLE }] }, { seed })
+    const suite = (seed: number) => resolveSpeciesTalentsDetail({ ...sp(), talents: [{ pick: 6, table: TABLE }] }, { seed }, cat)
       .map((t) => `${t.ref.id}${t.tirage!.doublon ? '!' : ''}`).join(' ');
     expect(TEMOIN.map((_, i) => suite(i + 1))).toEqual(TEMOIN);
   });
@@ -130,102 +130,102 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
 
 describe('resolveSpeciesTalents — fixes / choix / aléatoires', () => {
   it('Reiklander : Destinée (fixe), un choix résolu, et 3 tirages à leur adresse', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 7 });
+    const out = resolveSpeciesTalentsDetail(sp(), { seed: 7 }, cat);
     expect(out.map((t) => t.ref)).toContainEqual({ id: 'destinee' });
     expect(out).toHaveLength(5);
     expect(out.flatMap((t) => (t.tirage ? [t.tirage.adresse] : []))).toEqual([0, 1, 2].map((j) => adresseDeCreation.especeTirage(2, j)));
   });
 
   it('LDB 05 l.484 : sans choix, l\'option « A ou B » est tirée au dé de la création, la même pour la même graine', () => {
-    const option = (seed: number) => resolveSpeciesTalents(sp(), { seed, talentsRolled: false })[0];
+    const option = (seed: number) => resolveSpeciesTalents(sp(), { seed, talentsRolled: false }, cat)[0];
     const graines = Array.from({ length: 40 }, (_, i) => i);
     expect(new Set(graines.map((g) => option(g).id))).toEqual(new Set(['affable', 'perspicace']));
     expect(graines.map(option)).toEqual(graines.map(option));
   });
 
   it('le choix « A ou B » est surchargeable, par adresse d\'emplacement', () => {
-    const out = resolveSpeciesTalents(sp(), { seed: 7, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } });
+    const out = resolveSpeciesTalents(sp(), { seed: 7, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } }, cat);
     expect(out).toContainEqual({ id: 'perspicace' });
     expect(out).not.toContainEqual({ id: 'affable' });
   });
 
   it('LDB 05 l.484 : une option hors des choix « A ou B » est refusée, jamais remplacée par un tirage', () => {
-    expect(() => resolveSpeciesTalents(sp(), { seed: 7, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'vision-nocturne' } } })).toThrow(/hors des options/);
+    expect(() => resolveSpeciesTalents(sp(), { seed: 7, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'vision-nocturne' } } }, cat)).toThrow(/hors des options/);
   });
 
   // Graine 169 : Doué en calcul au tirage 0 puis au tirage 1.
   const tirage1 = adresseDeCreation.especeTirage(2, 1);
   it('LDB 05 l.484 : un doublon est GARDÉ sans relance décidée', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169 });
+    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169 }, cat);
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doue-en-calcul', 0, true], ['sixieme-sens', 0, false],
     ]);
   });
 
   it('LDB 05 l.484 : la relance décidée remplace CE SEUL tirage, les autres gardent leur d100', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 1 } });
+    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 1 } }, cat);
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doigts-de-fee', 1, false], ['sixieme-sens', 0, false],
     ]);
   });
 
   it('une relance au-delà du premier non-doublon est ignorée', () => {
-    const une = resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 1 } });
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 5 } })).toEqual(une);
+    const une = resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 1 } }, cat);
+    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 5 } }, cat)).toEqual(une);
   });
 
   // Graine 5 : Perspicace au tirage 1 — doublon sous « Perspicace », pas sous « Affable ».
   const affable = { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } };
   const perspicaceChoisi = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
   it('le statut doublon d\'un tirage suit les Talents résolus avant lui (choix « A ou B »), à d100 inchangé', () => {
-    const perspicace = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi });
-    const avecAffable = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable });
+    const perspicace = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi }, cat);
+    const avecAffable = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable }, cat);
     expect(perspicace[3]).toEqual({ ref: { id: 'perspicace' }, tirage: { adresse: tirage1, rang: 0, doublon: true, utilisations: [] } });
     expect(avecAffable[3]).toEqual({ ref: { id: 'perspicace' }, tirage: { adresse: tirage1, rang: 0, doublon: false, utilisations: [] } });
     expect(avecAffable.slice(2).map((t) => t.ref)).toEqual(perspicace.slice(2).map((t) => t.ref));
   });
 
   it('une relance devenue sans objet (le tirage n\'est plus un doublon) ne s\'applique pas', () => {
-    const relance = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } });
-    expect(relance).toEqual(resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable }));
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi, talentRerolls: { [tirage1]: 1 } })[3].tirage?.rang).toBe(1);
+    const relance = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } }, cat);
+    expect(relance).toEqual(resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable }, cat));
+    expect(resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi, talentRerolls: { [tirage1]: 1 } }, cat)[3].tirage?.rang).toBe(1);
   });
 
   it('l\'option « A ou B » se garde par son identité (`cleDOption`), quel que soit l\'ordre de `of`', () => {
     const inverse = { ...sp(), talents: sp().talents.map((t) => ('of' in t ? { ...t, of: [...t.of].reverse() } : t)) };
-    const fixes = (espece: typeof inverse) => resolveSpeciesTalents(espece, { seed: 1, talentsRolled: false, speciesTalentChoices: affable });
+    const fixes = (espece: typeof inverse) => resolveSpeciesTalents(espece, { seed: 1, talentsRolled: false, speciesTalentChoices: affable }, cat);
     expect(fixes(sp())).toEqual([{ id: 'affable' }, { id: 'destinee' }]);
     expect(fixes(inverse)).toEqual(fixes(sp()));
   });
 
   it('#393 : `talentsRolled: false` résout les tirages sans les rendre ; absent, ils sont rendus', () => {
-    const tous = resolveSpeciesTalentsDetail(sp(), { seed: 169 });
+    const tous = resolveSpeciesTalentsDetail(sp(), { seed: 169 }, cat);
     expect(tous.filter((t) => t.tirage)).toHaveLength(3);
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentsRolled: false })).toEqual(tous.filter((t) => !t.tirage));
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentsRolled: true })).toEqual(tous);
+    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentsRolled: false }, cat)).toEqual(tous.filter((t) => !t.tirage));
+    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentsRolled: true }, cat)).toEqual(tous);
   });
 });
 
 describe('acquerirTalent — Maxi (LDB 05 l.475, LDB 10 l.18)', () => {
   it('une acquisition de plus sous le Maxi ; aucune au Maxi', () => {
-    const heros = { characteristics: createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed: 3 }).characteristics, talents: [] as Combatant['talents'] };
-    acquerirTalent(heros, { id: 'perspicace' });
-    acquerirTalent(heros, { id: 'perspicace' });
+    const heros = { characteristics: createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed: 3 }, cat).characteristics, talents: [] as Combatant['talents'] };
+    acquerirTalent(heros, { id: 'perspicace' }, cat);
+    acquerirTalent(heros, { id: 'perspicace' }, cat);
     expect(heros.talents).toEqual([{ talentId: 'perspicace', spec: undefined, times: 1 }]);
   });
 
   it('createHero : un doublon gardé au Maxi n\'ajoute pas d\'acquisition', () => {
     // Graine 5 : Perspicace (Maxi 1) choisi, puis tiré en doublon au tirage 1.
     const choix = { seed: 5, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } };
-    expect(resolveSpeciesTalentsDetail(sp(), choix)[3]).toMatchObject({ ref: { id: 'perspicace' }, tirage: { doublon: true } });
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', ...choix });
+    expect(resolveSpeciesTalentsDetail(sp(), choix, cat)[3]).toMatchObject({ ref: { id: 'perspicace' }, tirage: { doublon: true } });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', ...choix }, cat);
     expect(hero.talents.find((t) => t.talentId === 'perspicace')?.times).toBe(1);
   });
 });
 
 describe('createHero — applique compétences et talents raciaux', () => {
   it('le héros reçoit ses compétences d’espèce (advances ≥ valeur raciale) et ses talents', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'Test', seed: 3 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'Test', seed: 3 }, cat);
     const calme = hero.skills.find((s) => s.id === 'calme');
     expect(calme).toBeTruthy();
     expect(calme!.advances).toBeGreaterThanOrEqual(5); // +5 d'espèce (additif si aussi en carrière)
@@ -236,14 +236,14 @@ describe('createHero — applique compétences et talents raciaux', () => {
 
   it('aucun libellé « (Au choix) » résiduel sur le héros (specs résolues)', () => {
     for (const seed of [1, 5, 9]) {
-      const hero = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'artisan', label: 'T', seed });
+      const hero = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'artisan', label: 'T', seed }, cat);
       for (const s of hero.skills) expect(s.spec ?? '').not.toMatch(/au choix|\sou\s/i);
       for (const t of hero.talents) expect(talentConcrete(t)).not.toMatch(/\(.*au choix.*\)/i);
     }
   });
 
   it('5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 05 l.459)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3 }, cat);
     const total = Object.values(hero.charAdvances ?? {}).reduce((a, b) => a + (b ?? 0), 0);
     expect(total).toBe(5);
     // La répartition explicite s'ajoute aux valeurs initiales.
@@ -257,7 +257,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       careerTalent: { id: 'infatigable' }, // PAS Guerrier né (+5 CC), pour isoler les Augmentations
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
       talentsRolled: false,
-    });
+    }, cat);
     expect(manual.talents.map((t) => t.talentId)).toEqual(['affable', 'destinee', 'infatigable']);
     expect(manual.charAdvances!['capacite-de-combat']).toBe(5);
     expect(manual.characteristics['capacite-de-combat']).toBe(35);
@@ -273,10 +273,10 @@ describe('createHero — applique compétences et talents raciaux', () => {
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
       talentsRolled: false,
       seed: 3,
-    });
+    }, cat);
     // La valeur brute reste 30 (passif non cuit) ; baseWithTalents lit le charMod du talent.
     expect(hero.characteristics.sociabilite).toBe(30); // base INCHANGÉE
-    expect(baseWithTalents(hero, 'sociabilite')).toBe(35); // base + passif Affable = 35
+    expect(baseWithTalents(hero, 'sociabilite', cat)).toBe(35); // base + passif Affable = 35
     expect(hero.charAdvances?.sociabilite ?? 0).toBe(0);
   });
 
@@ -290,7 +290,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       charAdvancesAlloc: { 'capacite-de-combat': 5 },
       careerTalent: { id: 'dur-a-cuire' },
       seed: 3,
-    });
+    }, cat);
     expect(hero.talents.find((t) => talentConcrete(t) === 'Dur à cuire')!.times).toBe(2);
     // Blessures = BF+2BE+BFM (3+6+3=12) + 2 × BE (Dur à cuire ×2) = 18.
     expect(hero.wounds.max).toBe(18);
@@ -307,7 +307,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
         age: 22, height: 178, eyes: [{ id: 'bleu', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' },
         ambitionShort: 'X', ambitionLong: 'Y',
       },
-    });
+    }, cat);
     expect(hero.xp).toBe(95);
     expect(hero.details?.age).toBe(22);
     expect(hero.details?.ambitionLong).toBe('Y');
@@ -321,14 +321,14 @@ describe('createHero — applique compétences et talents raciaux', () => {
       careerTalent: { id: 'sens-aiguise', spec: 'gout' },
       talentsRolled: false,
       seed: 3,
-    });
+    }, cat);
     expect(hero.talents.map((t) => t.talentId)).toEqual(['petit', 'resistance', 'sens-aiguise', 'vision-nocturne']);
     expect(hero.talents.find((t) => talentConcrete(t) === 'Sens aiguisé (Goût)')!.times).toBe(2);
   });
 
   it('Talent de carrière : pris au Niveau 1 (LDB 05 l.535), un emplacement « (Au choix) » exige sa spécialisation (LDB 10 l.17)', () => {
     const cree = (careerTalent: { id: string; spec?: string }) =>
-      () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'T', careerTalent, seed: 5 });
+      () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'T', careerTalent, seed: 5 }, cat);
     expect(cree({ id: 'beni' })).toThrow(/Talent de carrière « beni ».*pretre.*exige une spécialisation \(LDB 10 l\.17\)/);
     expect(cree({ id: 'acrobate' })).toThrow(/Talent de carrière « acrobate ».*absent du Niveau 1 de « pretre » \(LDB 05 l\.535\)/);
     const hero = cree({ id: 'beni', spec: 'sigmar' })();
@@ -341,14 +341,14 @@ describe('createHero — applique compétences et talents raciaux', () => {
     const out = resolveSpeciesTalents(middenland, {
       seed: 11,
       speciesTalentChoices: { [adresseDeCreation.especeTalent(1)]: { pick: 1, table: TABLE } }, // « Destinée ou Talent aléatoire » → la branche aléatoire
-    });
+    }, cat);
     expect(out).not.toContainEqual({ id: 'destinee' });
     expect(out.length).toBeGreaterThanOrEqual(2);
   });
 });
 
 describe('createHero — sorts de Magie mineure par id (LDB 10 l.714)', () => {
-  const sorcier = (pettySpells: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, pettySpells });
+  const sorcier = (pettySpells: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, pettySpells }, cat);
   it('un sort mineur choisi est appris par son id', () => {
     expect(sorcier(['alerte']).spells).toContain('alerte');
   });
@@ -360,25 +360,25 @@ describe('createHero — sorts de Magie mineure par id (LDB 10 l.714)', () => {
 
 describe('createHero — Trait racial + Taille par talent (#572)', () => {
   it('un héros Ogre porte le trait racial `ogre` (encombrance/consommation ×2) et sa Taille est Grande', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'ratier', label: 'Grosminet', seed: 3 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'ratier', label: 'Grosminet', seed: 3 }, cat);
     expect(hero.traits).toEqual([{ id: 'ogre' }]);
     expect(hero.talents.some((t) => t.talentId === 'massif')).toBe(true);
     expect(hero.size).toBe('grande');
-    expect(traitConsumptionFactor(hero)).toBe(2);
-    expect(traitEncumbranceFactor(hero)).toBe(2);
+    expect(traitConsumptionFactor(hero, cat)).toBe(2);
+    expect(traitEncumbranceFactor(hero, cat)).toBe(2);
   });
 
   it('un héros Halfling (talent Petit) a une Taille Petite, sans trait racial ni facteur ×2', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'halflings', careerId: 'marchand', label: 'Bilbon', seed: 3 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'halflings', careerId: 'marchand', label: 'Bilbon', seed: 3 }, cat);
     expect(hero.talents.some((t) => t.talentId === 'petit')).toBe(true);
     expect(hero.size).toBe('petite');
     expect(hero.traits ?? []).toEqual([]);
-    expect(traitConsumptionFactor(hero)).toBe(1);
-    expect(traitEncumbranceFactor(hero)).toBe(1);
+    expect(traitConsumptionFactor(hero, cat)).toBe(1);
+    expect(traitEncumbranceFactor(hero, cat)).toBe(1);
   });
 
   it('un héros humain (ni Massif ni Petit) a une Taille Moyenne', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3 });
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3 }, cat);
     expect(hero.size).toBe('moyenne');
   });
 });
@@ -388,7 +388,7 @@ describe('createHero — Signe astral à Talent non désigné (ADE II 03 l.235)'
     const hero = createHero({ idNeuf: idsDeTest,
       speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3, talentsRolled: false,
       starId: 'les-deux-boeufs', specChoices: { [adresseDeCreation.signe(1)]: 'armurier' },
-    });
+    }, cat);
     expect(hero.talents.filter((t) => t.talentId === 'maitre-artisan')).toEqual([{ talentId: 'maitre-artisan', spec: 'armurier', times: 1 }]);
   });
 });
@@ -396,7 +396,7 @@ describe('createHero — Signe astral à Talent non désigné (ADE II 03 l.235)'
 describe('joker de création — une référence déjà tenue par un autre emplacement (LDB 05 l.535, l.484)', () => {
   const sansEspece = { plus5: [], plus3: [] };
   const gladiateur = (spec: string) =>
-    createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'gladiateur', label: 'g', seed: 1, speciesSkillAdvances: sansEspece, specChoices: { [adresseDeCreation.carriereCompetence(2)]: spec } });
+    createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'gladiateur', label: 'g', seed: 1, speciesSkillAdvances: sansEspece, specChoices: { [adresseDeCreation.carriereCompetence(2)]: spec } }, cat);
 
   it('gladiateur : le joker Corps à corps qui désigne Bagarre, déjà au Niveau 1, est refusé par son nom', () => {
     expect(() => gladiateur('bagarre')).toThrow(/Compétence de carrière « corps-a-corps\|bagarre » : déjà pris par un autre emplacement/);
@@ -409,7 +409,7 @@ describe('joker de création — une référence déjà tenue par un autre empla
   });
 
   const piedpaille = (plus5: RefDesignee[]) =>
-    createHero({ idNeuf: idsDeTest, speciesId: 'halflings-piedpaille', careerId: 'gladiateur', label: 'h', seed: 1, speciesSkillAdvances: { plus5, plus3: [] } });
+    createHero({ idNeuf: idsDeTest, speciesId: 'halflings-piedpaille', careerId: 'gladiateur', label: 'h', seed: 1, speciesSkillAdvances: { plus5, plus3: [] } }, cat);
 
   it('Halfling Piedpaille : le joker Métier qui désigne Cuisinier, déjà dans la liste, est refusé par son nom', () => {
     expect(() => piedpaille([{ id: 'metier', spec: 'cuisinier' }, { id: 'metier', spec: 'cuisinier' }, { id: 'charme' }])).toThrow(
@@ -428,13 +428,13 @@ describe('joker de création — une référence déjà tenue par un autre empla
   });
 
   it('le libre d\'un joker de carrière exclut la référence d\'un autre emplacement et garde sa propre désignation', () => {
-    const [c] = competencesDeCarriere(firstLevel('gladiateur'), { characteristics: {}, talents: [] } as unknown as Combatant, { [adresseDeCreation.carriereCompetence(2)]: 'escrime' }).filter((e) => e.adresse === adresseDeCreation.carriereCompetence(2));
+    const [c] = competencesDeCarriere(firstLevel('gladiateur'), { characteristics: {}, talents: [] } as unknown as Combatant, { [adresseDeCreation.carriereCompetence(2)]: 'escrime' }, cat).filter((e) => e.adresse === adresseDeCreation.carriereCompetence(2));
     expect(c.libre('bagarre')).toBe(false);
     expect(c.libre('escrime')).toBe(true);
   });
 
   it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 03 l.322)', () => {
-    const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), { characteristics: {}, talents: [] } as unknown as Combatant);
+    const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees.find((e) => e.designee?.id === 'savoir' && e.designee.spec === 'guerre')?.ref).toEqual({ id: 'savoir', spec: 'guerre' });
     expect(entrees.some((e) => e.ref.choix != null && e.ref.id === 'savoir')).toBe(false);
   });
@@ -445,49 +445,41 @@ describe('deux jokers de même id non désignés : chacun prend le premier LIBRE
     const origine = [...careerLevels];
     const glad = origine.find((l) => l.id === 'gladiateur-1')!;
     const fixture = { ...glad, skills: glad.skills.map((r, i) => (i === 1 ? { id: 'corps-a-corps', choix: true as const } : r)) };
-    setDataset('careerLevels', origine.map((l) => (l === glad ? fixture : l)));
-    try {
-      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'gladiateur', label: 'g', seed: 1, speciesSkillAdvances: { plus5: [], plus3: [] } });
-      const cac = h.skills.filter((s) => s.id === 'corps-a-corps').map((s) => s.spec);
-      expect(cac).toHaveLength(3);
-      expect(new Set(cac).size).toBe(3);
-      expect(cac).toContain('bagarre');
-    } finally {
-      setDataset('careerLevels', origine);
-    }
+    const cat = catalogueDeTest({ ...livre, 'careerLevels.json': origine.map((l) => (l === glad ? fixture : l)) });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'gladiateur', label: 'g', seed: 1, speciesSkillAdvances: { plus5: [], plus3: [] } }, cat);
+    const cac = h.skills.filter((s) => s.id === 'corps-a-corps').map((s) => s.spec);
+    expect(cac).toHaveLength(3);
+    expect(new Set(cac).size).toBe(3);
+    expect(cac).toContain('bagarre');
   });
 
   it('liste d\'espèce : deux jokers Métier retenus prennent deux spécialisations distinctes, hors Cuisinier', () => {
     const origine = [...species];
     const pp = origine.find((s) => s.id === 'halflings-piedpaille')!;
     const fixture = { ...pp, skills: [{ id: 'metier', choix: true as const }, { id: 'metier', choix: true as const }, ...pp.skills] };
-    setDataset('species', origine.map((s) => (s === pp ? fixture : s)));
-    try {
-      const defauts = speciesSkillDefaults(fixture);
-      expect(defauts.plus5[0].spec).not.toBe(defauts.plus5[1].spec);
-      const h = createHero({ idNeuf: idsDeTest, speciesId: 'halflings-piedpaille', careerId: 'gladiateur', label: 'h', seed: 1, speciesSkillAdvances: { plus5: [{ id: 'metier' }, { id: 'metier' }, { id: 'metier', spec: 'cuisinier' }], plus3: [] } });
-      const metiers = h.skills.filter((s) => s.id === 'metier').map((s) => s.spec);
-      expect(new Set(metiers).size).toBe(3);
-    } finally {
-      setDataset('species', origine);
-    }
+    const cat = catalogueDeTest({ ...livre, 'species.json': origine.map((s) => (s === pp ? fixture : s)) });
+    const defauts = speciesSkillDefaults(fixture, undefined, undefined, cat);
+    expect(defauts.plus5[0].spec).not.toBe(defauts.plus5[1].spec);
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'halflings-piedpaille', careerId: 'gladiateur', label: 'h', seed: 1, speciesSkillAdvances: { plus5: [{ id: 'metier' }, { id: 'metier' }, { id: 'metier', spec: 'cuisinier' }], plus3: [] } }, cat);
+    const metiers = h.skills.filter((s) => s.id === 'metier').map((s) => s.spec);
+    expect(new Set(metiers).size).toBe(3);
   });
 });
 
 describe('répartition par défaut des 40 Augmentations de carrière (LDB 05 l.535 ; AA 02 l.134)', () => {
   it('archer (dix Compétences) : createHero et le créateur lisent la même répartition, 8 Compétences, 40 Augmentations', () => {
-    const entrees = competencesDeCarriere(firstLevel('archer'), { characteristics: {}, talents: [] } as unknown as Combatant);
+    const entrees = competencesDeCarriere(firstLevel('archer'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees).toHaveLength(10);
     const r = repartitionDeCarriere(entrees);
     expect(Object.values(r)).toEqual([5, 5, 5, 5, 5, 5, 5, 5]);
-    const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'archer', label: 'a', seed: 1, speciesSkillAdvances: { plus5: [], plus3: [] } });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'archer', label: 'a', seed: 1, speciesSkillAdvances: { plus5: [], plus3: [] } }, cat);
     expect(h.skills.reduce((a, s) => a + s.advances, 0)).toBe(40);
     expect(h.skills.filter((s) => s.advances > 0)).toHaveLength(8);
   });
 });
 
 describe('createHero — les Possessions du premier Échelon, argent, valeur et mentions comprises (LDB 05 l.572)', () => {
-  const heros = (careerId: string, speciesId = REIK, seed = 4) => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'T', seed });
+  const heros = (careerId: string, speciesId = REIK, seed = 4) => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'T', seed }, cat);
   const bourse = (h: Combatant) => h.items!.filter((i) => i.trappingId === 'bourse');
 
   it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.419)', () => {
@@ -515,9 +507,9 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
 });
 
 describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé par achats (LDB 07 l.124, l.137)', () => {
-  const recrue = (careerLevel: number) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed: 11, careerLevel });
-  const levels = levelsForCareer('chasseur');
-  const acheve = (h: Combatant, n: number) => isCareerLevelComplete(h, n, { skillSlots: skillSlots(levels, n), talentSlots: talentSlots(levels, n), careerChars: availableChars(levels, n), designations: designationsFor(h, 'chasseur') });
+  const recrue = (careerLevel: number) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed: 11, careerLevel }, cat);
+  const levels = levelsForCareer('chasseur', cat);
+  const acheve = (h: Combatant, n: number) => isCareerLevelComplete(h, n, { skillSlots: skillSlots(levels, n, cat), talentSlots: talentSlots(levels, n, cat), careerChars: availableChars(levels, n), designations: designationsFor(h, 'chasseur', cat) }, cat);
   const ctx = (completed: boolean) => ({ completed, sameClass: true, targetLevelExists: true });
 
   it('Chasseur 2 : Niveau 1 achevé, ses Caractéristiques de carrière à 5 Augmentations, le Niveau 2 à achever', () => {
@@ -559,8 +551,8 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
   it('LDB 05 l.535 ; LDB 07 l.124 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
     const graines = Array.from({ length: 40 }, (_, i) => i);
     const duNiveau = (seed: number, n: number) => {
-      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, talentsRolled: false });
-      const offerts = new Set(talentSlots(levels, n).flatMap((s) => s.options.map((o) => o.optionId)));
+      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, talentsRolled: false }, cat);
+      const offerts = new Set(talentSlots(levels, n, cat).flatMap((s) => s.options.map((o) => o.optionId)));
       return h.talents.filter((t) => offerts.has(t.talentId)).map((t) => t.talentId).sort().join('+');
     };
     for (const n of [1, 2]) expect(new Set(graines.map((g) => duNiveau(g, n))).size, `Niveau ${n}`).toBeGreaterThan(1);
@@ -573,7 +565,7 @@ describe('createHero — chaque choix du joueur absent est tiré au dé de la cr
   it('les 3 Compétences d\'espèce à +5 et les 3 à +3, six distinctes de la liste, la même pour la même graine', () => {
     const retenues = (seed: number) => {
       const rng = fluxDeCreation(seed, 'competences-espece');
-      return speciesSkillDefaults(sp(), (n) => rng.int(0, n - 1));
+      return speciesSkillDefaults(sp(), (n) => rng.int(0, n - 1), undefined, cat);
     };
     const cle = (seed: number) => [...retenues(seed).plus5, ...retenues(seed).plus3].map((r) => `${r.id}:${r.spec ?? ''}`).join('+');
     for (const g of graines) expect(new Set(cle(g).split('+')).size).toBe(6);
@@ -582,15 +574,15 @@ describe('createHero — chaque choix du joueur absent est tiré au dé de la cr
   });
 
   it('la spécialisation d\'une Compétence de carrière « au choix » du Niveau 1', () => {
-    const duelliste = levelsForCareer('duelliste');
-    const [joker] = skillSlots(duelliste, 1).filter((s) => s.needsChoice && candidatsDuSlot(s).length > 1);
-    const designee = (seed: number) => designationsFor(createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'duelliste', label: 'Recrue', seed }), 'duelliste')[joker.key];
+    const duelliste = levelsForCareer('duelliste', cat);
+    const [joker] = skillSlots(duelliste, 1, cat).filter((s) => s.needsChoice && candidatsDuSlot(s, cat).length > 1);
+    const designee = (seed: number) => designationsFor(createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'duelliste', label: 'Recrue', seed }, cat), 'duelliste', cat)[joker.key];
     expect(new Set(graines.map(designee)).size).toBeGreaterThan(1);
   });
 });
 
 describe('une arme de dotation se tient par la panoplie, elle ne naît pas portée (#4831)', () => {
-  const chasseur = () => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Chasseur', seed: 7 });
+  const chasseur = () => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Chasseur', seed: 7 }, cat);
 
   it('aucune arme de dotation ne naît « équipée » ; la Fronde n\'est tenue que quand son set est actif', () => {
     const h = chasseur();
@@ -600,7 +592,7 @@ describe('une arme de dotation se tient par la panoplie, elle ne naît pas port�
     expect(h.activeLoadoutId).not.toBe(set.id);
     expect(isHeld(h, fronde)).toBe(false);
     loadoutSetActive(h, set.id);
-    recomputeLoadout(h);
+    recomputeLoadout(h, cat);
     expect(isHeld(h, fronde)).toBe(true);
     expect(h.weapons.map((w) => w.uid)).toContain(fronde.uid);
   });

@@ -10,8 +10,9 @@ import { engage } from './creation/engagement.testkit';
 import { withActingSeat } from './netOwnership';
 import { refusDeLancer, refusDeRecruter } from './partyFlow';
 import { emplacementsDuGroupe } from './sieges';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { snapshotSave } from './persistance/save';
 import { ouvrirAuGroupe } from '../hote/partie';
+import { rouvrirParLeJeu } from '../hote/sauvegardes.testkit';
 import { catalogueDeLaPartie } from '../hote/contenu';
 import { nouvelEntete, ouvrirLaPartie } from '../hote/partieDeTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -30,8 +31,8 @@ describe('la taille engagée du groupe', () => {
     expect(emplacementsDuGroupe(s).map((e) => e.heroId)).toEqual(ids(15, 'h'));
     expect(refusDeRecruter(s, engage('h16'))).toBe(t('pf.partyFull', { max: 15 }));
 
-    const lue = lireSave(JSON.stringify(snapshotSave(s, '2026-11-29T00:00:00Z')), null) as SaveGame;
-    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, () => {}, 0, chargerLaSave(lue).etat);
+    const jeu = { id: 'jeu-de-quinze', tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+    const { partie } = rouvrirParLeJeu(jeu, snapshotSave(s, '2026-11-29T00:00:00Z'), ENTREES);
     try {
       const rechargee = partie.etat();
       expect(rechargee.tailleDuGroupe).toBe(15);

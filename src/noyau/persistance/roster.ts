@@ -6,7 +6,7 @@
 import type { Combatant } from '../../engine/types';
 import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Money } from '../../engine/money';
-import type { CreatorDraft } from '../creation/brouillon';
+import { refusDuBrouillon, type CreatorDraft } from '../creation/brouillon';
 import { t } from '../../i18n';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
@@ -47,9 +47,9 @@ interface RosterLu {
   retraits: RetraitsDElagage | null;
 }
 
-/** Le roster stocké `brut`, élagué de ses États et Traits psychologiques à Cible inconnus (#1463 LD.1) ; `null` s'il est d'un autre format ou
- *  illisible. */
-export function lireLeRoster(brut: string): RosterLu | null {
+/** Le roster stocké `brut`, élagué de ce qu'`elaguerLePersiste` refuse sous le catalogue `cat` de son jeu (#1463 LD.1) ;
+ *  `null` s'il est d'un autre format ou illisible. MyEdO/game#5218 */
+export function lireLeRoster(brut: string, cat: Catalogue): RosterLu | null {
   let doc: Partial<RosterStocke> | null;
   try {
     doc = JSON.parse(brut) as Partial<RosterStocke> | null;
@@ -57,7 +57,7 @@ export function lireLeRoster(brut: string): RosterLu | null {
     return null;
   }
   if (doc?.version !== FORMAT_ROSTER || !Array.isArray(doc.heros)) return null;
-  const { porteurs, retraits } = elaguerLePersiste({ porteurs: doc.heros.map((e) => e.hero) });
+  const { porteurs, retraits } = elaguerLePersiste({ porteurs: doc.heros.map((e) => e.hero) }, cat);
   return { heros: doc.heros.map((e, i) => ({ ...e, hero: { ...porteurs[i], id: e.hero.id } })), retraits: rienDElague(retraits) ? null : retraits };
 }
 
@@ -100,10 +100,11 @@ export function rosterExport(entry: RosterEntry): string {
  *  joueur), soit un message d'erreur EXPLICITE (jamais un `null` muet) — l'appelant UI l'affiche tel quel. */
 export type RosterImportResult = { entry: RosterEntry; retraits?: RetraitsDElagage; error?: undefined } | { entry?: undefined; retraits?: undefined; error: string };
 
-/** Lit une chaîne `rosterExport` → `RosterEntry`, ou une erreur EXPLICITE : un fichier illisible ou
- *  d'un autre `kind` est invalide, un export d'un autre format est d'un autre format. Le héros qui porte un
- *  État, ou un Trait psychologique à Cible hors de `groups.json`, est importé sans eux, retrait rendu (#1463 LD.1). */
-export function rosterImport(str: string): RosterImportResult {
+/** Lit une chaîne `rosterExport` → `RosterEntry` sous le catalogue `cat` du jeu qui importe, ou une erreur EXPLICITE :
+ *  un fichier illisible ou d'un autre `kind` est invalide, un export d'un autre format est d'un autre format, un
+ *  brouillon que `cat` refuse est refusé de ce refus (`refusDuBrouillon`). Le héros est élagué de ce
+ *  qu'`elaguerLePersiste` refuse sous `cat`, retrait rendu (#1463 LD.1). MyEdO/game#5218 */
+export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(str);
@@ -114,6 +115,8 @@ export function rosterImport(str: string): RosterImportResult {
   if (!doc || typeof doc !== 'object' || doc.kind !== EXPORT_KIND) return { error: t('picker.import.error') };
   if (doc.version !== FORMAT_EXPORT_HEROS) return { error: t('picker.import.error.autreFormat') };
   if (!doc.hero || typeof doc.hero.id !== 'string' || !doc.wealth || !doc.draft) return { error: t('picker.import.error') };
-  const { porteurs: [hero], retraits } = elaguerLePersiste({ porteurs: [doc.hero] });
+  const refus = refusDuBrouillon(doc.draft, cat);
+  if (refus) return { error: refus };
+  const { porteurs: [hero], retraits } = elaguerLePersiste({ porteurs: [doc.hero] }, cat);
   return { entry: { hero: { ...hero, id: doc.hero.id }, wealth: doc.wealth, draft: doc.draft }, ...(rienDElague(retraits) ? {} : { retraits }) };
 }
