@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { tilesBetween, lineOfSightCover, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { coverModifier, cranDeCouvertEnMoins } from '../../engine/cover';
+import { chebyshev } from '../../engine/grid';
 import {
   Scene,
   SceneEntity,
@@ -351,7 +352,7 @@ describe('un plancher sépare le dessous du dessus, au tir et à la vue (#4106)'
     const cases = fluviale.layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w), z })))
       .filter((p) => isWalkable(fluviale, p.x, p.y, p.z));
     const separees = cases.flatMap((bas) => cases
-      .filter((haut) => Math.max(Math.abs(bas.x - haut.x), Math.abs(bas.y - haut.y)) === 1)
+      .filter((haut) => chebyshev(bas, haut) === 1)
       .filter((haut) => heightAt(fluviale, bas.x, bas.y, bas.z) <= heightAt(fluviale, haut.x, haut.y, haut.z))
       .filter((haut) => solSepare(fluviale, bas, heightAt(fluviale, haut.x, haut.y, haut.z), CAT))
       .map((haut) => [bas, haut] as const));
