@@ -405,18 +405,19 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const fromCarrierId = porteurDuGroupe(get, set, uid);
   if (!fromCarrierId) return;
   const state = get();
+  const cat = state.catalogue;
   const from = resolveCarrier(state, fromCarrierId)!;
   const to = resolveCarrier(state, toCarrierId);
   const fromItems = from.kind === 'heros' ? (from.hero.items ?? []) : from.possession.items;
   const item = fromItems.find((i) => i.uid === uid)!;
   if (!to) return void refuserGeste(get, set, t('pf.giveNotFound'));
-  if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, t('pf.giveSelf', { from: nomDuPorteur(from), item: item.label }));
+  if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, t('pf.giveSelf', { from: nomDuPorteur(from, cat), item: item.label }));
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
-    return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from), to: nomDuPorteur(to), item: item.label }));
+    return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from, cat), to: nomDuPorteur(to, cat), item: item.label }));
   }
   const lot = lotDeLObjet(fromItems, uid);
-  const fromLabel = nomDuPorteur(from);
-  const toLabel = nomDuPorteur(to);
+  const fromLabel = nomDuPorteur(from, cat);
+  const toLabel = nomDuPorteur(to, cat);
   set((s) => ecrireLesPorteurs(s, {
     [fromCarrierId]: (items) => sansLeLot(items, lot),
     [toCarrierId]: (items) => avecLeLot(items, lot, to.kind === 'heros'),
@@ -832,7 +833,7 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
     ...(texte === undefined ? {} : { destinee: { nature: 'proposee', texte } }),
   })));
   const hero = membreParId(get(), heroId);
-  if (hero) persisterLeHeros(hero);
+  if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
 /** CRB 021 l.203 */
@@ -850,7 +851,7 @@ function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: strin
     destinee: accord ? { nature: 'convenue', texte: prediction.texte } : undefined,
   })));
   const hero = membreParId(get(), heroId);
-  if (hero) persisterLeHeros(hero);
+  if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
 /** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */

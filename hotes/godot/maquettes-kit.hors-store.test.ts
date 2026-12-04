@@ -7,7 +7,7 @@
  * le paquet du kit commun juste avant. La tête du kit (polices, jetons `:root`, matières) n'a qu'une source, `hotes/kit/jetons.css`,
  * que `kit.css` et `gestes.css` importent : aucune autre feuille de `sources/` ou `hotes/kit` ne déclare `:root` ni
  * `@font-face` ; `gestes.css` importe les feuilles que `kit.css` importe. Une primitive que le kit commun exporte ne se
- * définit plus dans un fichier du kit des maquettes, hors de celles que `DEUX_SOURCES` nomme.
+ * définit dans aucun fichier du kit des maquettes.
  */
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -51,6 +51,17 @@ describe('data-primitive', () => {
   });
 });
 
+/** Les lignes de `fichiers` hors de `hotes/kit/` qui écrivent la classe `cadre` à la main, `chemin:ligne`. PURE. */
+const cadresALaMain = (fichiers: { chemin: string; texte: string }[]) => fichiers
+  .filter(({ chemin }) => !chemin.startsWith('hotes/kit/'))
+  .flatMap(({ chemin, texte }) => texte.split('\n').flatMap((l, k) => (/class="[^"]*(?<![\w-])cadre(?![\w-])/.test(l) ? [`${chemin}:${k + 1}`] : [])));
+
+describe('le cadre', () => {
+  it('ne s’écrit que par `Kit.cadre`', () => {
+    expect(cadresALaMain(fichiersDe(SOURCES).map((chemin) => ({ chemin, texte: readFileSync(join(RACINE, chemin), 'utf8') })))).toEqual([]);
+  });
+});
+
 describe('les pages des maquettes', () => {
   it('chargent le paquet du kit commun juste avant gestes.js ; rendu.html, puis rendu.js', () => {
     const scripts = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/<script src="([^"]+)"/g)]
@@ -80,15 +91,12 @@ describe('la tête du kit', () => {
     expect(feuilles.find(({ chemin }) => chemin === JETONS)?.texte).toMatch(/:root\{/);
     const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
       .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
-    expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css', 'hotes/kit/titres.css']);
+    expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css', 'hotes/kit/titres.css', 'hotes/kit/cadres.css', 'hotes/kit/lignes.css',
+      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css', 'hotes/kit/bourses.css', 'hotes/kit/saisies.css']);
     expect(importe(`${SOURCES}gestes.css`)).toEqual(importe('hotes/kit/kit.css'));
   });
 });
 
-/** Les primitives que le kit des maquettes définit à côté du kit commun ; chaque lot de #5236 en retire sa famille. */
-const DEUX_SOURCES = ['bourse', 'cadre', 'cartouche', 'champ', 'clouer', 'colonne', 'defile', 'etiquette',
-  'filet', 'glose', 'issue', 'jauge', 'ligne', 'ligneDeListe', 'onglets', 'portrait', 'puce', 'rang',
-  'rangDePas', 'rangeeDeBourses', 'reglette', 'segments', 'separateur', 'signets'];
 /** Les noms d'export de `exports` que `fichiers` définissent (`const`, `let`, `function`), triés. PURE. */
 const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new Set(fichiers
   .flatMap(({ texte }) => [...texte.matchAll(/\b(?:const|let|function)\s+(\w+)/g)].map(([, n]) => n ?? '')))]
@@ -97,6 +105,6 @@ const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new 
 describe('une primitive du kit commun', () => {
   it('ne se définit pas dans le kit des maquettes, qui la lit sous `Kit`', () => {
     const fichiers = KIT.filter((k) => k.startsWith(SOURCES)).map((chemin) => ({ texte: readFileSync(join(RACINE, chemin), 'utf8') }));
-    expect(redefinis(fichiers, Object.keys(Kit))).toEqual(DEUX_SOURCES);
+    expect(redefinis(fichiers, Object.keys(Kit))).toEqual([]);
   });
 });

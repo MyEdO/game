@@ -8,8 +8,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { compagnieParId, placeDuHeros } from './compagnies';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { ouvrirAuGroupe } from '../hote/partie';
+import { snapshotSave } from './persistance/save';
+import { rouvrirParLeJeu } from '../hote/sauvegardes.testkit';
 import { bourseOf } from '../engine/bourse';
 import { faitsDe } from '../engine/faits';
 import { toBrass, type Money } from '../engine/money';
@@ -65,9 +65,8 @@ describe('la richesse de départ d’une compagnie', () => {
   it('le versement revient de la sauvegarde : la compagnie rouverte ne la verse plus', () => {
     const { banc, bande: groupe } = bande(RICHESSE);
     banc.getState().recruterLeHeros(engage('a'));
-    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-02T00:00:00Z')), null) as SaveGame;
-    const jeu = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: RICHESSE, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
-    const { partie } = ouvrirAuGroupe(ENTREES, jeu, () => {}, 0, chargerLaSave(lue).etat);
+    const jeu = { id: 'jeu-a-richesse-de-depart', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: RICHESSE, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+    const { partie } = rouvrirParLeJeu(jeu, snapshotSave(banc.getState(), '2026-12-02T00:00:00Z'), ENTREES);
     try {
       expect(versee(partie.etat(), groupe)).toBe(true);
       expect(partie.envoyer({ type: 'recruterLeHeros', args: [engage('b')] }).issue).toBe('appliquee');

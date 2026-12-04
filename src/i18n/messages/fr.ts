@@ -128,6 +128,9 @@ export const fr = {
   'focalisation.nonMaitrisee': '{name} ne maîtrise pas {competence}.',
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
+  // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
+  'recharge.complete': '{porteur} a rechargé {arme}.',
+  'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
   // La ligne d'une Blessure critique d'un combattant (entrée `critique`, `redigerLEntree`, `hote/journal.ts`).
@@ -1507,7 +1510,7 @@ export const fr = {
   'saveload.error.import': 'Fichier de sauvegarde illisible.',
   'saveload.error.import.autreFormat': 'Sauvegarde d’un autre format : elle ne peut pas être importée.',
   'saveload.error.import.sceneInvalide': 'Sauvegarde dont une scène n’est plus valide : elle ne peut pas être importée.',
-  // Sauvegarde chargée ÉLAGUÉE (`noyau/persistance/elagage.ts`) : ce qu'elle nommait hors du registre courant.
+  // Sauvegarde chargée ÉLAGUÉE (`noyau/persistance/elagage.ts`) : ce qu'elle nommait hors du catalogue de la partie qui la reprend.
   'saveload.elague.titre': 'Sauvegarde chargée',
   'saveload.elague': 'Cette version du jeu ne connaît plus ce que la sauvegarde nommait : {liste}. La partie est chargée sans eux.',
   'elagage.regles': 'règles optionnelles {ids}',
@@ -1964,13 +1967,6 @@ export const fr = {
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
   'out.bargainTitreBillet': 'Marchander le billet',
-  'out.stateRecovery': '{name} {body}.',
-  'out.stateRecoveryWin': 'se dégage ({sign}{netSL} DR net) : {removed} pion{s} retiré{s}',
-  'out.stateRecoveryFail': 'n’y parvient pas — aucun pion retiré',
-  'out.reloadDone': '{weapon} rechargé ✓',
-  'out.reload': '{name} recharge {weapon} ({after}/{reload} DR).',
-  'out.frenzyEnter': '{name} entre en Frénésie : +1 BF, immunité psy, attaque obligatoire.',
-  'out.frenzyNo': '{name} reste de marbre — le sang ne monte pas ce tour.',
   'jet.refus.renoncerEngage': 'Renoncement refusé : {name} a déjà engagé son action, elle se joue jusqu’au bout.',
   'psy.determinationImmune': "{name} : immunisé à la Psychologie jusqu'à la fin du prochain Round (Détermination).",
   'psy.determinationSocial': '{name} puise dans sa Détermination : insensible à la Psychologie — malus social ignoré.',
@@ -2260,10 +2256,6 @@ export const fr = {
   'cf.talentDePriereManquant': '{name} ne possède pas le Talent {talent} : la Prière est refusée.',
   'cf.sortHorsDePortee': '{spell} : cible hors de portée ({range} cases).',
   'cf.souffleSansGenre': 'Souffle : lanceur sans Domaine des Arcanes — Souffle sans Type.',
-  'cf.ennemiLibere': '{name} se libère ({removed} État Empêtré retiré).',
-  'cf.ennemiEtouffeLesFlammes': '{name} étouffe les flammes ({removed} État En flammes retiré).',
-  'cf.ennemiResteEmpetre': '{name} reste Empêtré.',
-  'cf.ennemiResteEnFlammes': '{name} reste En flammes.',
   'cf.coupBlessant': 'Frappe blessante : {name} perd {n} Blessure(s) de plus.',
   'cf.rechuteHemorragie': 'Plaie rouverte ({loc}) : {name} gagne {n} État(s) Hémorragique.',
   'cf.sortRebondit': '{spell} rebondit sur {name} !',

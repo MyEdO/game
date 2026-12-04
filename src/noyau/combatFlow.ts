@@ -38,7 +38,7 @@ import type {
   ReactionDeBouclier,
   RevealEntry,
 } from './pendings';
-import { FLOWS, ligneDeFrenesie } from './rollFlowSpecs';
+import { ligneDeFrenesie } from './rollFlowSpecs';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import {
   Combatant,
@@ -53,7 +53,7 @@ import {
 } from '../engine/types';
 import { rule } from '../engine/policy';
 import { battleRng } from './battleRng';
-import { ev, evDEtat, evLines, journaliser, type CombatEvent, type CombatEventKind } from './combatLog';
+import { ev, evLines, journaliser, type CombatEvent, type CombatEventKind } from './combatLog';
 import { discreetPrayerDifficulty } from '../engine/prayer';
 import { t as tr } from '../i18n';
 import {
@@ -412,7 +412,6 @@ import {
   loseWounds,
   inDeathCondition,
   stacks,
-  recoveredStacks,
   incomingMeleeAdvantage,
   effectRef,
   COND,
@@ -683,7 +682,7 @@ import { teamCommandMod } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant } from './netOwnership';
 import { jetSurfaced, tenuParUnHumain } from './sieges';
-import { resolveRecoverTest } from './combat/recover';
+import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
   fireTurnStartTriggers,
@@ -9331,9 +9330,10 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
 
 /** Applique le jet de recharge `pr` jeté sur `arme` : cumul du Test étendu dans son registre, Avantage d'Évaluer, et
  *  l'Action du porteur dépensée (celle du Tour s'il est l'actif ; sinon son engagement du Round), son équipage engagé.
+ *  Journalise le cumul (entrée `recharge`), précédé du jet quand aucune surface ne l'a montré (`sansTemoin`).
  *  Lu par `jetValider('rechargement')` et le tour de l'IA. LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9/90 ;
  *  MDG 14 l.37 */
-export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arme: Weapon): void {
+export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arme: Weapon, sansTemoin: boolean): void {
   const battle = get().battle;
   const porteur = battle && inBattleId(battle, pr.actorId);
   if (!battle || !porteur) return;
@@ -9342,13 +9342,16 @@ export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arm
   if (done) loadWeapon(objetDuNarratif(get().campaignNarratif), porteur, arme);
   else setReloadProgress(porteur, arme, total);
   if (pr.success && reloadGrantsAssessAdvantage(porteur)) campGain(get, porteur, 1);
-  const issue = FLOWS.rechargement.apply(get, { p: pr, ctx: { after: total, weapon: arme.label } });
+  const trace: EntreeDuJournal[] = sansTemoin
+    ? [{ sorte: 'jet', camp: { nom: nomDe(porteur), sujet: { teste: pr.teste, difficulte: pr.difficulty }, roll: garanti(pr.roll, pr.actorId, 'jet de recharge'), cible: pr.target, dr: pr.sl }, reussi: pr.success }]
+    : [];
+  const recharge: EntreeDuJournal = { sorte: 'recharge', porteur: nomDe(porteur), arme: dataLabel(arme.label), cumul: total, indice: pr.reload };
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const coque = piece && posteDeLaBataille(piece.item.uid, battle.combatants)?.porteur;
   const b = activeCombatant(battle)?.id === porteur.id ? markActed(get, set) : get().battle!;
   set({ battle: { ...b, action: null,
     crewActed: piece && coque ? withCrewActed(b.crewActed, coque.id, piece.crewIds ?? []) : b.crewActed,
-    log: [...b.log, ...evLines(issue, 'rechargement', porteur.id)] } });
+    log: [...b.log, ...evLines([...trace, recharge], 'rechargement', porteur.id)] } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -10091,14 +10094,14 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       attackThenAdvance(targetOf(action.targetId), action.weaponUid, action.deuxArmes);
       return;
     case 'rechargement': {
-      // Sans fenêtre ni Chance : le jet de `rechargerLArme`, jeté sur place. LDB 62 l.335
+      // Sans fenêtre ni Chance : le jet de `rechargerLArme`, jeté sur place ; le journal est sa seule surface. LDB 62 l.335
       if (!canAct) return advanceTurn(get, set);
       const rw = enemy.weapons.find((w) => w.type === 'distance');
       const recharge = rw && rechargeDuTour(enemy, battle, rw.uid);
       if (!recharge) return advanceTurn(get, set);
       const jet = jetDeRecharge(objetDuNarratif(get().campaignNarratif), get().scene, recharge.porteur, recharge.arme, battle.combatants);
       const test = rollSansPilote(get, recharge.porteur, jet.teste, jet.skillValue, 'intermediaire', battleRng());
-      appliquerLaRecharge(get, set, { ...jet, roll: test.roll, target: test.target, sl: test.sl, success: test.success }, recharge.arme);
+      appliquerLaRecharge(get, set, { ...jet, roll: test.roll, target: test.target, sl: test.sl, success: test.success }, recharge.arme, true);
       armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'afterMove'));
       return;
     }
@@ -10106,38 +10109,27 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       attackThenAdvance(targetOf(action.targetId), action.weaponUid, action.deuxArmes);
       return;
     case 'liberation': {
-      // Se libérer (Empêtré, Test opposé de Force, l.66) / se rouler (En flammes, Athlétisme, l.84).
-      // Paramètres du Test lus de la DONNÉE (`EtatData.recover`) par la SOURCE UNIQUE `resolveRecoverTest`
-      // (même résolution que le flux joueur). IA = résolution INSTANTANÉE (pas de modale ni de Chance). Coûte l'Action.
+      // L'IA résout sur place, sans fenêtre ni Chance, par la même lecture et la même application que le joueur
+      // (`resolveRecoverTest`, `appliquerLaRecuperation`) ; son jet n'a que le journal pour surface. Coûte l'Action.
       if (!canAct) return advanceTurn(get, set);
       const rt = resolveRecoverTest(enemy, action.state, battle);
       if (!rt) return advanceTurn(get, set); // État non récupérable par Action (pas de `recover` en donnée)
-      let success: boolean, netSL: number;
+      let success: boolean, netSL: number, jet: EntreeDuJournal;
       if (rt.opposition) {
-        // LDB 12 l.160 : les DEUX camps portent leur nue ET leur Difficulté (`RecoverOpposition` les porte
-        // ENSEMBLE), comme la voie joueur (`FLOWS.recuperation`) — mêmes accesseurs.
+        // LDB 12 l.160
         const opp = opposedTest({ attacker: { porteur: enemy.id, teste: rt.teste }, defender: rt.opposition.jet }, rt.skillValue, rt.opposition.value, battleRng(), rt.difficulty, rt.opposition.difficulty, {
           attacker: rt.skillBase, defender: rt.opposition.base,
         });
         success = opp.attackerWins; netSL = opp.netSL;
+        jet = entreeDeLaRecuperation(enemy, rt, opp.attacker, success, { jet: opp.defender, vainqueur: opp.winner });
       } else {
         const t = rollSansPilote(get, enemy, rt.teste, rt.skillValue, rt.difficulty, battleRng());
         netSL = Math.max(0, t.sl);
-        success = rt.requireSl != null ? t.success && netSL >= rt.requireSl : t.success; // Filets (Zoo Impérial p.29) : DR ≥ Indice
+        success = rt.requireSl != null ? t.success && netSL >= rt.requireSl : t.success; // ZI 02 l.176
+        jet = entreeDeLaRecuperation(enemy, rt, t, success);
       }
-      // Filets barbelés (Zoo Impérial p.29) : Dégâts ignorant l'armure à CHAQUE tentative, réussie ou ratée.
-      const struggleLines: EntreeDuJournal[] = rt.struggleDamage != null
-        ? applyOps(enemy, [{ op: 'wounds', amount: rt.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: enemy, auteurId: sourceDeLEtat(enemy, action.state) })
-        : [];
-      const removed = recoveredStacks(netSL, stacks(enemy, action.state), success);
-      const sortie: Applique = [];
-      if (removed > 0) removeCondition(enemy, action.state, removed, sortie);
-      // Filets (Zoo Impérial p.29) : un échec de libération AGGRAVE l'Empêtré (≠ Immobilisante générique).
-      if (!success && rt.entangleOnFail) poserEtatAAuteur(enemy, action.state, 1, sourceDeLEtat(enemy, action.state));
-      const line = removed > 0
-        ? (action.state === COND.empetre ? tr('cf.ennemiLibere', { name: nomDe(enemy), removed }) : tr('cf.ennemiEtouffeLesFlammes', { name: nomDe(enemy), removed }))
-        : (action.state === COND.empetre ? tr('cf.ennemiResteEmpetre', { name: nomDe(enemy) }) : tr('cf.ennemiResteEnFlammes', { name: nomDe(enemy) }));
-      set({ battle: { ...battle, log: [...battle.log, ...struggleLines.map((l) => ev('degats', l, enemy.id)), evDEtat(action.state, line, enemy.id), ...evLines(sortie, 'etat', enemy.id)] } });
+      const lignes = appliquerLaRecuperation(get, enemy, action.state, { ...rt, success, netSL });
+      set({ battle: { ...battle, log: [...battle.log, ...evLines([jet, ...lignes], 'etat', enemy.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
       armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'afterMove'));
       return;

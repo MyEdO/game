@@ -10,7 +10,8 @@ import { describe, it, expect } from 'vitest';
 import { compagnieParId } from '../noyau/compagnies';
 import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { ouvrirAuGroupe, ouvrirLeLancement, tenueDesJetons, type PartieOuverte } from './partie';
+import { ouvrirLeLancement, tenueDesJetons, type PartieOuverte } from './partie';
+import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { jouerLaRencontre } from './rencontre';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { buildScene } from '../noyau/mapSpec';
@@ -35,8 +36,8 @@ import type { GameOp } from '../engine/ops';
 
 const ENTREES = { graine: 5252, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
-/** Le jeu ouvert : douze héros au groupe, sans format de contenu. */
-const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
+/** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
+const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 /** Le profil des compagnies que l'IA pilote, sans recrue pendant le test. */
 const PILOTES: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
@@ -129,9 +130,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     // LDB 18 l.34 : Inconscient, 0 Blessure, plus de Blessures critiques que son Bonus d'Endurance.
     const mourant = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'c1'
       ? { ...m, heros: { ...m.heros, wounds: { ...m.heros.wounds, current: 0 }, criticalWounds: limiteDeCritiques(m.heros) + 1, conditions: [...m.heros.conditions, { id: 'inconscient', value: 1 }] } } : m)) })) };
-    const lue = lireSave(JSON.stringify({ ...save, data: mourant }), JEU.formatDuContenu);
-    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const rouverte = ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, chargerLaSave(lue).etat);
+    const rouverte = rouvrirParLeJeu(JEU, { ...save, data: mourant }, ENTREES);
     const { partie } = rouverte;
     try {
       const destinAvant = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!.fate!;
@@ -188,9 +187,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       o.partie.fermer();
     }
     const mort = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'c1' ? { ...m, heros: { ...m.heros, dead: true } } : m)) })) };
-    const lue = lireSave(JSON.stringify({ ...save, data: mort }), JEU.formatDuContenu);
-    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const { partie } = ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, chargerLaSave(lue).etat);
+    const { partie } = rouvrirParLeJeu(JEU, { ...save, data: mort }, ENTREES);
     try {
       const avant = partie.etat();
       const message = t('combat.refus.membreMort', { name: nomDe(effectifDeLaCompagnie(avant, o.candidats).find((h) => h.id === 'c1')!) });

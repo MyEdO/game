@@ -6,7 +6,8 @@
  *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
-import { cadre, esc, glose, onglets, plaque } from '../../hotes/kit/kit';
+import { cadre, esc, onglets, plaque } from '../../hotes/kit/kit';
+import { glose } from '../../hotes/kit/textes';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { rubrique, titre } from '../../hotes/kit/textes';
@@ -289,10 +290,10 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         sb ? bloc('Profil', [`<div class="barre profil-du-statbloc">${CLES_DU_PROFIL.map((k) => champ(esc(abrege(k)), `data-a="car" data-k="${k}"`, { valeur: String(sb.char[k] ?? ''), nature: 'nombre' })).join('')}</div>`]) : '',
         e.mode !== 'heros' ? bloc('Variation', [coche('Variation du profil', 'data-a="variation"', !!ent.combat?.randomChars)]) : '',
         sb ? sorteDuStatbloc(sb, SORTES_DU_STATBLOC[0]) : '',
-        sb ? '' : glose('Le profil et les Compétences viennent du bestiaire ou de la carrière : le mode Statbloc les rend éditables.'),
+        sb ? '' : glose({ texte: 'Le profil et les Compétences viennent du bestiaire ou de la carrière : le mode Statbloc les rend éditables.' }),
       ].join('');
       case 'talents': return [
-        ...(sb ? SORTES_DU_STATBLOC.slice(1).map((s) => sorteDuStatbloc(sb, s)) : [glose('Les Talents et les Traits viennent du bestiaire ou de la carrière : le mode Statbloc les rend éditables.')]),
+        ...(sb ? SORTES_DU_STATBLOC.slice(1).map((s) => sorteDuStatbloc(sb, s)) : [glose({ texte: 'Les Talents et les Traits viennent du bestiaire ou de la carrière : le mode Statbloc les rend éditables.' })]),
         liste('Mutations', 'mutation', 'mutations', ent.mutations ?? [], mutationsDuCatalogue(), parGroupe('mutations'), (id) => esc(libelleDe('mutations', id))),
       ].join('');
       case 'equipement': return liste('Possessions', 'possession', 'trappings', Object.keys(ent.inventaire ?? {}), possessionsDuCatalogue(), parSousTitre('trappings'),
@@ -300,7 +301,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'magie': {
         const sorts = sortsAChoisir(ent);
         return sorts.length ? liste('Sorts', 'sort', 'spells', ent.combat?.spells ?? [], sorts, parSousTitre('spells'), (id) => esc(libelleDe('spells', id)))
-          : glose('Aucune liste de sorts n’est ouverte à ce PNJ, ou son profil imprime les siens.');
+          : glose({ texte: 'Aucune liste de sorts n’est ouverte à ce PNJ, ou son profil imprime les siens.' });
       }
       case 'encadre': return '';
     }

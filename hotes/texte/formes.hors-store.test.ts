@@ -13,6 +13,7 @@ import { newDraft, stepIds, validateStep, type CreatorDraft } from '../../src/no
 import { fillDraftDefaults } from '../../src/noyau/creation/defauts';
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type GesteDuBrouillon } from '../../src/noyau/creation/vueDeLaCreation';
 import { ecrireLeRoster, lireLeRoster } from '../../src/noyau/persistance/roster';
+import { catalogueDuBanc } from '../../src/noyau/banc.testkit';
 import { gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../../src/hote/geste';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
@@ -132,7 +133,7 @@ describe('la frontière lit le brouillon entier, à la forme du type du verbe', 
         if (validateStep(d, etape) !== null) d = fillDraftDefaults(d, etape);
       }
       brouillons.push([`complété ${graine}`, d]);
-      for (const e of lireLeRoster(ecrireLeRoster([engagement(d, rosterDeTest('roster'))]))?.heros ?? []) brouillons.push([`roster ${graine}`, e.draft]);
+      for (const e of lireLeRoster(ecrireLeRoster([engagement(d, rosterDeTest('roster'))]), catalogueDuBanc())?.heros ?? []) brouillons.push([`roster ${graine}`, e.draft]);
     }
     const refuses = brouillons.flatMap(([nom, d]) => {
       const l = lire('recruterLeHeros', [JSON.parse(JSON.stringify({ brouillon: d, id: 'h1' }))]);

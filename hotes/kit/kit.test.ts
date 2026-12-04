@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bourse, carte, cartouche } from './figures';
-import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
+import { apercuDe, cadre, caseObjet, esc, fondDeCarton, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
 import { ligneDeListe } from './listes';
+import { colonne } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';
-import { ligne } from './textes';
+import { glose, ligne } from './textes';
 
 /** Le fragment HTML `html` posé dans un conteneur. */
 const poser = (html: string) => {
@@ -90,6 +91,7 @@ describe('les primitives du kit', () => {
   it('les signets font de chaque section un bouton à sa clé, l’ouverte pressée', () => {
     const s = poser(signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat' }], 'combat'));
     expect([...s.querySelectorAll('button')].map((b) => [b.dataset.k, b.getAttribute('aria-pressed')])).toEqual([['tests', 'false'], ['combat', 'true']]);
+    expect(poser(signets([{ id: 'tests', nom: 'Tests' }], 'tests', { attrs: 'id="registre-signets"' })).querySelector('.signets')?.id).toBe('registre-signets');
   });
 
   it('le champ est une saisie de texte qui garde sa valeur ou son attente, échappées', () => {
@@ -150,7 +152,7 @@ describe('les primitives du kit', () => {
   });
 
   it('la glose est une note à sa variante', () => {
-    expect(poser(glose('Coûte 20 PX', 'avertissement')).querySelector('.glose.avertissement')?.textContent).toBe('Coûte 20 PX');
+    expect(poser(glose({ texte: 'Coûte 20 PX', variante: 'avertissement' })).querySelector('.glose.avertissement')?.textContent).toBe('Coûte 20 PX');
   });
 
   it('l’aperçu d’une chose se relit tel quel sur son porteur', () => {
@@ -170,6 +172,15 @@ describe('les primitives du kit', () => {
     const o = poser(onglets([['talents', 'Talents'], ['sorts', 'Sorts']], 'talents')).querySelector('.onglets')!;
     expect(o.querySelector(':scope > .ruban')?.textContent).toBe('Talents');
     expect([...o.querySelectorAll<HTMLButtonElement>(':scope > button.plaque')].map((b) => b.dataset.k)).toEqual(['sorts']);
+  });
+
+  it('les onglets et la colonne posent chaque part dans la place que `place` nomme, par son id', () => {
+    const place = (nom: string) => `data-place="panneau/${nom}"`;
+    const o = poser(onglets([['talents', 'Talents'], ['sorts', 'Sorts']], 'talents', { place })).querySelector('.onglets')!;
+    expect([...o.querySelectorAll<HTMLElement>(':scope > .place')].map((p) => [p.dataset.place, p.firstElementChild?.className.split(' ')[0]])).toEqual([['panneau/talents', 'ruban'], ['panneau/sorts', 'plaque']]);
+    const c = poser(colonne({ tete: 'Titre', corps: 'Corps', place })).querySelector('.colonne-de-panneau')!;
+    expect([...c.querySelectorAll<HTMLElement>(':scope > .place')].map((p) => p.dataset.place)).toEqual(['panneau/tete', 'panneau/corps']);
+    expect([...poser(colonne({ tete: 'Titre' })).querySelectorAll<HTMLElement>('.place')].map((p) => p.dataset.place)).toEqual(['tete']);
   });
 
   it('le fond du carton pose sa vignette, sa tête, son texte et ses gestes à leurs places', () => {

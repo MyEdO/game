@@ -12,7 +12,8 @@ import { describe, it, expect } from 'vitest';
 import { statblockToCombatant } from './monde/spawn';
 import { parseProject } from './worldMap';
 import type { CustomStatblock } from '../engine/statblock';
-import { mutations } from '../data';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { SCENARIOS } from '../scenes/test-scenarios/_registry.generated';
 import { effectiveChar } from '../engine/characteristics';
 import { type TraitList } from '../engine/statEntry';
@@ -21,10 +22,10 @@ import { fautesDuPorteur, ORIGINE, porteursDuBestiaire, porteursDuPaquet, SPAWN_
 import { file as PAQUET_DE_TEST } from '../data/schemas/defs-scenes/paquet-de-test';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDuBanc } from './banc.testkit';
 
-const CAT = catalogueDuBanc();
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const mutations = collectionDuCatalogue('mutations', cat);
 
 /** Op-kinds du `passive` d'une mutation, classés. Un op-kind NEUF non classé rougit la garde. */
 const OPS_ACQUISITION = ['grantTrait', 'grantPsychTrait', 'grantTalent'] as const; // (c), (d)
@@ -45,10 +46,10 @@ function opsDe(node: unknown): string[] {
 
 /** Les porteurs du commun : le bestiaire, les scénarios de test et le paquet de test ; un projet joue les siens dans sa suite. */
 function tousLesPorteurs(): Porteur[] {
-  const out: Porteur[] = [...porteursDuBestiaire(), ...porteursDuPaquet(PAQUET_DE_TEST, parseProject(paquetDeTest))];
+  const out: Porteur[] = [...porteursDuBestiaire(cat), ...porteursDuPaquet(PAQUET_DE_TEST, parseProject(paquetDeTest, cat), cat)];
   for (const s of SCENARIOS) {
-    const built = s.construire(idsDeTest, CAT);
-    out.push(...porteursDuPaquet(`scénario ${s.id}`, { narratif: built.narratif, scenes: [built.scene, ...(built.extraScenes ?? [])] }));
+    const built = s.construire(idsDeTest, cat);
+    out.push(...porteursDuPaquet(`scénario ${s.id}`, { narratif: built.narratif, scenes: [built.scene, ...(built.extraScenes ?? [])] }, cat));
   }
   return out;
 }
@@ -84,8 +85,8 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
   });
 
   it('un Trait accordé par une mutation ne lève pas l’immunité psy d’un Fabriqué ni d’une Nuée (LDB 85 l.142, l.253)', () => {
-    const golem = statblockToCombatant({ label: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation', arg: 'cretin' }] } as CustomStatblock, 'golem', ORIGINE);
-    const nuee = statblockToCombatant({ label: 'Nuée', char: {}, traits: [{ id: 'nuee' }, { id: 'mutation', arg: 'chair-necrosee' }] } as CustomStatblock, 'nuee', ORIGINE);
+    const golem = statblockToCombatant({ label: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation', arg: 'cretin' }] } as CustomStatblock, 'golem', ORIGINE, undefined, undefined, cat);
+    const nuee = statblockToCombatant({ label: 'Nuée', char: {}, traits: [{ id: 'nuee' }, { id: 'mutation', arg: 'chair-necrosee' }] } as CustomStatblock, 'nuee', ORIGINE, undefined, undefined, cat);
     expect(golem.traits?.some((t) => t.id === 'stupide')).toBe(true);
     expect(golem.psychImmune).toBe(true);
     expect(nuee.causesPeur).toBe(3);
@@ -95,7 +96,7 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
   it('Crétin : Int 30 − 40, jusqu’à un minimum de 10 (EDO 11 l.190 ; arbitrage #1853 du 2026-10-04)', () => {
     const cretins = porteurs.filter((p) => p.traits.some((t) => t.id === 'mutation' && t.arg === 'cretin'));
     expect(cretins.some((p) => p.ou.startsWith('scénario embuscade'))).toBe(true);
-    for (const p of cretins) expect(effectiveChar(p.spawn(), 'intelligence'), p.ou).toBe(10);
+    for (const p of cretins) expect(effectiveChar(p.spawn(), 'intelligence', cat), p.ou).toBe(10);
   });
 
   it('déterminisme : même id, même résultat', () => {
@@ -104,7 +105,7 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
 
   it('Nuée : le delta de Blessures d’une mutation est celui d’une créature type, ×5 (LDB 85 l.253)', () => {
     const profil = { label: 'Rats', char: { force: 30, endurance: 35, 'force-mentale': 30 } };
-    const max = (traits: TraitList): number => statblockToCombatant({ ...profil, traits } as CustomStatblock, 'n', ORIGINE).wounds.max;
+    const max = (traits: TraitList): number => statblockToCombatant({ ...profil, traits } as CustomStatblock, 'n', ORIGINE, undefined, undefined, cat).wounds.max;
     const typeDelta = max([{ id: 'mutation', arg: 'corpulent' }]) - max([]);
     expect(typeDelta).toBeGreaterThan(0);
     expect(max([{ id: 'nuee' }, { id: 'mutation', arg: 'corpulent' }]) - max([{ id: 'nuee' }])).toBe(5 * typeDelta);
@@ -115,17 +116,17 @@ describe('porte de SCHÉMA : l’arg d’un trait à source FERMÉE résout dans
   const statbloc = (traits: TraitList): unknown => ({ type: 'statblock', label: 'X', char: {}, traits });
 
   it('un arg inconnu ou un libellé est REFUSÉ au parse, l’id est admis', () => {
-    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'mutation', arg: 'Cornes' }]), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'corruption-mentale', arg: 'Totalement déséquilibré' }]), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'corruption-mentale', arg: 'totalement-desequilibre' }]), catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'mutation' }]), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'mutation', arg: 'Cornes' }]), cat).success).toBe(false);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'corruption-mentale', arg: 'Totalement déséquilibré' }]), cat).success).toBe(false);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'corruption-mentale', arg: 'totalement-desequilibre' }]), cat).success).toBe(true);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'mutation' }]), cat).success).toBe(true);
   });
 
   it('un statbloc VALIDÉ ne fait jamais lever le spawn, quel que soit l’arg de mutation', () => {
     const args = [...mutations.flatMap((m) => [m.id, m.label]), 'Cornes', ''];
     for (const traitId of SPAWN_TRAITS) for (const arg of args) {
-      const parse = parserSousCatalogue(customStatblockSchema, statbloc([{ id: traitId, arg }]), catalogueDuProcessus());
-      if (parse.success) expect(() => statblockToCombatant(parse.data as CustomStatblock, 'x', ORIGINE), `${traitId}(${arg})`).not.toThrow();
+      const parse = parserSousCatalogue(customStatblockSchema, statbloc([{ id: traitId, arg }]), cat);
+      if (parse.success) expect(() => statblockToCombatant(parse.data as CustomStatblock, 'x', ORIGINE, undefined, undefined, cat), `${traitId}(${arg})`).not.toThrow();
     }
   });
 });

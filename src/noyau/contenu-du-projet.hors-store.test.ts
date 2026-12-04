@@ -8,8 +8,8 @@ import { capterLeJournal, ouvrirLeBanc } from './banc.testkit';
 import { initialNet, type ValeurJson } from './etat';
 import { instantaneDeLaCoop } from './coop';
 import { refusDeLIntention } from './intentionsDeSiege';
-import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { ouvrirAuGroupe } from '../hote/partie';
+import { exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { rouvrirParLeJeu } from '../hote/sauvegardes.testkit';
 import { t } from '../i18n';
 
 const FORMAT = 'format-du-projet';
@@ -25,9 +25,10 @@ describe('le contenu du projet', () => {
     expect(banc.getState().contenuDuProjet).toBeNull();
     banc.getState().poserLeContenuDuProjet(DONNEES);
     expect(banc.getState().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
-    const lue = lireSave(texteDeSave(banc), FORMAT) as SaveGame;
-    expect('formatDuContenu' in lue.data, 'le format se déclare à l’ouverture, jamais par la save').toBe(false);
-    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 4, formatDuContenu: FORMAT, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, () => {}, 0, chargerLaSave(lue).etat);
+    const jeu = { id: 'jeu-a-contenu-de-projet', tailleDuGroupe: 4, formatDuContenu: FORMAT, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+    const save = snapshotSave(banc.getState(), '2026-11-29T00:00:00Z');
+    expect('formatDuContenu' in save.data, 'le format se déclare à l’ouverture, jamais par la save').toBe(false);
+    const { partie } = rouvrirParLeJeu(jeu, save, ENTREES);
     try {
       expect(partie.etat().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
       expect(partie.etat().formatDuContenu).toBe(FORMAT);

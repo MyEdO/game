@@ -12,8 +12,11 @@ import {
   validateStep,
 } from './brouillon';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
 
-const page = () => newDraft(7);
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const page = () => newDraft(7, cat);
 const pret = () => withCareer(withSpecies(page(), 'humains-reiklander'), 'soldat');
 
 describe('Caractéristiques : méthode et réassignation', () => {
@@ -46,9 +49,9 @@ describe('Carrière : filtre par espèce', () => {
 
   it('une carrière hors de la liste de l’espèce ne valide l’étape que sous le filtre levé', () => {
     const libre = withCareer(withIgnoreRestrictions(withSpecies(page(), 'humains-reiklander'), true), 'tueur');
-    expect(validateStep(libre, 'career')).toBeNull();
-    expect(validateStep(withIgnoreRestrictions(libre, false), 'career')).toBe('Cette carrière n’est pas ouverte à votre race : choisissez-en une autre, ou levez les restrictions de race.');
-    expect(validateStep(pret(), 'career')).toBeNull();
+    expect(validateStep(libre, 'career', cat)).toBeNull();
+    expect(validateStep(withIgnoreRestrictions(libre, false), 'career', cat)).toBe('Cette carrière n’est pas ouverte à votre race : choisissez-en une autre, ou levez les restrictions de race.');
+    expect(validateStep(pret(), 'career', cat)).toBeNull();
   });
 });
 
@@ -70,22 +73,22 @@ describe('signe astral', () => {
 
 describe('Compétences et Talent de carrière', () => {
   it('répartition par défaut des Compétences de race : 3 à +5, 3 à +3 ; sans espèce, inchangé', () => {
-    const d = withSpeciesSkillDefaults(pret());
+    const d = withSpeciesSkillDefaults(pret(), cat);
     expect(d.speciesPlus5).toEqual([{ id: 'calme' }, { id: 'charme' }, { id: 'commandement' }]);
     expect(d.speciesPlus3).toEqual([{ id: 'corps-a-corps', spec: 'base' }, { id: 'evaluation' }, { id: 'langue', spec: 'bretonnien' }]);
     const vide = page();
-    expect(withSpeciesSkillDefaults(vide)).toBe(vide);
+    expect(withSpeciesSkillDefaults(vide, cat)).toBe(vide);
   });
 
   it('répartition simple : +5 sur les huit Compétences de carrière', () => {
-    expect(withEvenCareerSkillAdvances(pret()).skillAdvances).toEqual({
+    expect(withEvenCareerSkillAdvances(pret(), cat).skillAdvances).toEqual({
       athletisme: 5, calme: 5, 'corps-a-corps|base': 5, escalade: 5, esquive: 5, 'langue|bataille': 5, musicien: 5, resistance: 5,
     });
   });
 
   it('spécialisation d’un Talent joker : il devient le Talent de carrière ; vide, il se retire, un autre Talent reste', () => {
     const d = withCareer(withSpecies(page(), 'humains-reiklander'), 'artisan');
-    const [artiste, , maitre] = careerTalentOptions(d).map((o) => o.ref);
+    const [artiste, , maitre] = careerTalentOptions(d, cat).map((o) => o.ref);
     const pris = withCareerTalentSpec(d, maitre, 'alchimiste');
     expect(pris.careerTalent).toEqual({ id: 'maitre-artisan', spec: 'alchimiste' });
     expect(withCareerTalentSpec(pris, maitre, '').careerTalent).toBeUndefined();
@@ -98,16 +101,16 @@ describe('Magie mineure', () => {
 
   it('quota 2 : deux sorts se retiennent, le troisième rend le brouillon inchangé ; un sort retenu se retire', () => {
     const s = sorcier();
-    expect(pettySpellQuota(s)).toBe(2);
-    const deux = withPettySpellToggled(withPettySpellToggled(s, 'alerte'), 'bruits');
+    expect(pettySpellQuota(s, cat)).toBe(2);
+    const deux = withPettySpellToggled(withPettySpellToggled(s, 'alerte', cat), 'bruits', cat);
     expect(deux.pettySpells).toEqual(['alerte', 'bruits']);
-    expect(withPettySpellToggled(deux, 'choc')).toBe(deux);
-    expect(withPettySpellToggled(deux, 'alerte').pettySpells).toEqual(['bruits']);
+    expect(withPettySpellToggled(deux, 'choc', cat)).toBe(deux);
+    expect(withPettySpellToggled(deux, 'alerte', cat).pettySpells).toEqual(['bruits']);
   });
 
   it('sans le Talent, aucun sort ne se retient', () => {
     const d = pret();
-    expect(withPettySpellToggled(d, 'alerte')).toBe(d);
+    expect(withPettySpellToggled(d, 'alerte', cat)).toBe(d);
   });
 });
 
@@ -117,7 +120,7 @@ describe('dotation', () => {
   });
   it('changer d’espèce efface les dotations choisies, dont le domaine suit le porteur de l’espèce (`draftPorteur`)', () => {
     const d = withTrappingChoice(pret(), adresseDeCreation.dotation([0]), 1);
-    expect([draftPorteur(d).size, draftPorteur(withSpecies(d, 'ogres')).size]).toEqual(['moyenne', 'grande']);
+    expect([draftPorteur(d, cat).size, draftPorteur(withSpecies(d, 'ogres'), cat).size]).toEqual(['moyenne', 'grande']);
     expect(withSpecies(d, 'ogres').trappingChoices).toEqual({});
   });
 });
@@ -136,16 +139,16 @@ describe('état civil', () => {
   });
 
   it('le physique tiré (graine 7, Reiklander) ; sans espèce, inchangé', () => {
-    expect(rollDraftDetails(pret())).toMatchObject({
+    expect(rollDraftDetails(pret(), cat)).toMatchObject({
       age: 25, height: 172, eyes: [{ id: 'gris', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' },
     });
     const vide = page();
-    expect(rollDraftDetails(vide)).toBe(vide);
+    expect(rollDraftDetails(vide, cat)).toBe(vide);
   });
 
   it('le nom tiré au générateur (graine 42, Reiklander, Masculin) ; sans espèce, inchangé', () => {
-    expect(rollDraftName(pret(), 42).label).toBe('Lupold Kalberer');
+    expect(rollDraftName(pret(), 42, undefined, cat).label).toBe('Lupold Kalberer');
     const vide = page();
-    expect(rollDraftName(vide, 42)).toBe(vide);
+    expect(rollDraftName(vide, 42, undefined, cat)).toBe(vide);
   });
 });

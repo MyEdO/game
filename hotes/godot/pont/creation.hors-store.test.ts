@@ -27,7 +27,7 @@ describe('la création d’un héros par le pont', () => {
   afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
 
   it('chaque page jouée par ses boutons, le héros engagé rejoint le groupe avec ses valeurs', () => {
-    const { pont, appel, stockage } = table();
+    const { pont, appel, roster, catalogue } = table();
     ouvert = pont;
     let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 7 })).suite;
     while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
@@ -129,7 +129,7 @@ describe('la création d’un héros par le pont', () => {
     expect(fin.vue.zones['groupe.heros'].map((c) => c.nom), 'le héros rejoint le groupe').toEqual([...avant, nom]);
     expect(fin.vue.projection.exploration!.heros.some((h) => h.nom === nom), 'la partie le porte').toBe(true);
     expect(fin.zones['journal.lignes'].some((l) => l.texte.includes(nom)), 'sa bourse de départ au journal').toBe(true);
-    const [entree] = chargerLeRoster(stockage);
+    const [entree] = chargerLeRoster(roster, catalogue);
     expect([entree.hero.label, `heros/${entree.hero.id}`], 'son entrée au roster de l’hôte, sous l’id du héros du groupe').toEqual([nom, fin.vue.zones['groupe.heros'].slice(-1)[0].id]);
 
     s = suiteDe(appel('fiche', ficheDuHeros(fin.vue, nom).jeu));

@@ -16,13 +16,13 @@ Règle 1 du plan `docs/plans/2026-11-21-maquettes-en-donnees.md` (#4585). Cette 
 
 #### Ligne libellé-valeur : `ligne`
 
-Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, `S/gestes.js:366`, `S/gestes.css:89-105`. Le libellé est une `rubrique` 13 / 16 ; `format` : `texte` (Fell 15 / 20) ou `nombre` (Chiffres 600 14) ; `dessous` est un emplacement (la jauge d'une mesure) ; `etat` : `somme` (filet au-dessus, gras), `tombee` (au sang), `seuil`, `grise` ; `cle` nomme la valeur au relevé. La classe émise est `.libelle-valeur`, `.ligne` gardant d'autres sens.
+Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, `ligne` de `hotes/kit/textes.ts`, `.libelle-valeur` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Le libellé est une `rubrique` 13 / 16 ; `format` : `texte` (Fell 15 / 20) ou `nombre` (Chiffres 600 14) ; `dessous` est un emplacement (la jauge d'une mesure) ; `etat` : `somme` (filet au-dessus, gras), `tombee` (au sang), `seuil`, `grise` ; `cle` nomme la valeur au relevé. La classe émise est `.libelle-valeur`, `.ligne` gardant d'autres sens.
 
 | Variante | Forme | Portée |
 |---|---|---|
 | `courante` | la valeur à droite, sur la ligne du libellé ; voyage, poursuite, bord, réglages de la fenêtre du bas (`regle`, `R:194`), inspecteur des éditeurs | C |
 | `empilee` | la valeur dessous, à gauche ; création, fiche, acquis, physique, équipage | C |
-| `mesure` | « x / y » en chiffres à droite, sa jauge dessous à 6 px ; combat (`S/combat/socle.js:21`), dossier d'un navire, identité (`mesureDe`, `R:1288`) | C |
+| `mesure` | « x / y » en chiffres 12 à droite, libellé Fell SC 12 interlettré 0,6, sa jauge collée dessous (#5220, § Mesure) ; combat (`S/combat/socle.js:21`), dossier d'un navire, identité (`mesureDe`, `R:1288`) | C |
 | `tabulaire` | la rangée d'un tableau, 24 de haut : l'entrée en Spectral 13,5 `--encre` (`--ivoire` sur bois), la valeur à droite ; aperçus, enjeu, points, comptes du commerce, tests du verdict | C |
 
 Variantes : **4**, celles du kit. Restent hors de la ligne : la préférence des options et la règle maison (liste « hors des natures »), la case de caractéristique `.carac` et le jeton de la barre de l'actif.
@@ -47,7 +47,7 @@ Variantes : **1**, celle du kit. Les sous-titres de `bataille-de-masse-issue` re
 
 #### Note : `glose`
 
-Signature : `glose({ texte, variante, cle, secondaire })`, `S/gestes.js:374`, `S/gestes.css:107-110`. Spectral italique 12,5 / 16, `--creme-2` sur bois, `--encre-2` sur parchemin. `cle` nomme le texte au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`). La classe émise est `.glose`, `note` gardant d'autres sens.
+Signature : `glose({ texte, variante, cle, secondaire })`, `glose` de `hotes/kit/textes.ts`, `.glose` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Spectral italique 12,5 / 16, `--creme-2` sur bois, `--encre-2` sur parchemin. `cle` nomme le texte au relevé ; `secondaire` : une raison de refus peut prendre sa place (`poserLesBulles`). La classe émise est `.glose`, `note` gardant d'autres sens.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -59,7 +59,7 @@ Variantes : **3**, celles du kit. Restent hors de la note : la prose (`p.prose`,
 
 #### Étiquette : `etiquette`
 
-Signature : `etiquette({ texte, variante, teinte, valeur })`, `S/gestes.js:377`, `S/gestes.css:113-122`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
+Signature : `etiquette({ texte, variante, teinte, valeur })`, `etiquette` de `hotes/kit/textes.ts`, `.etiquette` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -71,14 +71,14 @@ Variantes : **3** et **3 teintes**, celles du kit ; les surcharges de famille de
 
 #### Puce et liste : `ligneDeListe`, `puce`, `separateur`
 
-Signature : `ligneDeListe({ puce, marque, nom, precision, fin, choisie, refusee, cle })`, `S/gestes.js:384`, `S/gestes.css:298-321`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `puce` : `losange` ou `coche` (`puce`, `S/gestes.js:379`) ; `marque` et `fin` sont des emplacements (pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier`, `S/gestes.js:424`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refusee` : pâlie. La classe émise est `.ligne-de-liste`.
+Signature : `ligneDeListe({ marque, nom, precision, fin, choisie, refusee, apercu, cle })`, `ligneDeListe` de `hotes/kit/listes.ts`, `.ligne-de-liste` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `marque` et `fin` sont des emplacements (une `puce(coche)` de `hotes/kit/listes.ts` : le losange, ou la coche au dessin `interface/fait` passé ; pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier` de `S/gestes.js`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refusee` : pâlie. La classe émise est `.ligne-de-liste`.
 
 | Variante | Forme | Portée |
 |---|---|---|
 | ligne | création, fiche, progression, commerce, soins, Compendium (rangées, renvois, familles), coop, éditeurs (Scènes, lieux, routes), fin de combat, naval, bord, bataille | C |
-| puce `losange` | losange, ou coche quand la ligne est choisie | C |
-| puce `coche` | coche en trait | C |
-| séparateur `median` | « · » entre deux espaces, sans boîte (`display:contents`) ; les « · » écrits en texte dans `rendu.js` passent tous par lui, sauf le texte SVG de la frise (`R:910`) | C |
+| `puce()` | losange, ou coche quand la ligne est choisie | C |
+| `puce(coche)` | coche en trait | C |
+| `separateur()` | « · » entre deux espaces, sans boîte (`display:contents`) ; les « · » écrits en texte dans `rendu.js` passent tous par lui, sauf le texte SVG de la frise (`R:910`) | C |
 
 Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaque, d'un prix) est du placement de la feuille de famille. Restent hors de la liste : la case à cocher de la séance (chapitre, fin de séance), la ligne de l'Index du Compendium (`ligneDIndex`, nom et compte en colonnes), la couche du bivouac, la ligne du butin, l'objet du partage, la ligne du jet de nuit, la pastille posée sur une entité du combat (`R:518`) et les cartes de choix en liste (liste « hors des natures »).
 
@@ -89,7 +89,7 @@ Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaqu
 | Primitive, signature | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|
 | `ruban(libelle)` ; `ruban` de `hotes/kit/kit.ts`, sous `Kit` | une forme : gothique 18, inter-lettre 0,6 (`hotes/kit/titres.css`) ; sa place hors du bord haut de son cadre se pose par un sélecteur de son conteneur ; les onglets la gardent (`.onglets .ruban`) | C | 1 |
-| `cartouche({ icone, nom, sous, marque, taille })` ; `S/gestes.js:315` | `titre` 31 / 44, marge −6 0 −5 (`S/gestes.css:28`), seule taille variable : la réduction par script d'un nom long (`R:1816`) ; `ligne` : son nom au cran `grand` du `nom`, le cartouche ouvert de la fiche du héros compris | C, C | 2 |
+| `cartouche({ icone, nom, sous, marque, taille, ferme, cle, attrs })` ; `cartouche` de `hotes/kit/figures.ts`, sous `Kit` | `titre` 31 / 44, marge −6 0 −5 (`hotes/kit/cadres.css`), dans le `cadre` du kit, `attrs` ceux de ce cadre (`AU_TITRE` de `S/gestes.js`), seule taille variable : la réduction par script d'un nom long (`R:1816`) ; `ligne` : son nom au cran `grand` du `nom`, le cartouche ouvert de la fiche du héros compris | C, C | 2 |
 | `titre({ texte, cle, ecran })` ; `titre` de `hotes/kit/textes.ts`, sous `Kit` | le titre d'un panneau : gothique 28 / 40, marge −7 0 −5 (`hotes/kit/titres.css`), `--ivoire` ombré sur bois, `--sepia` sans ombre sur parchemin ; `ecran` : la forme du cartouche de titre, pour un titre de barre (Compendium, éditeurs) ; `cle` : le `data-texte` du relevé | C | 2 |
 | `titreLibre` ; `R:621` | 80 px (`S/accueil-et-systeme/ouverture.css:5`) | C | 1 |
 | `nom({ texte, taille, cle })` ; `nom` de `hotes/kit/textes.ts`, sous `Kit`, `hotes/kit/titres.css` | le nom gothique d'un acteur, trois crans : `grand` 22 / 30, `moyen` 18 / 24, `petit` 16 / 22 ; `--ivoire` ombré, `--sepia` sans ombre sur parchemin ; la classe émise est `.nom-propre` | C | 3 |
@@ -98,11 +98,11 @@ Variantes : **9**, celles du kit. Aucune feuille de famille ne change la forme d
 
 #### Filets : `filet`
 
-Signature : `filet({ fondu, losange, or })`, `S/gestes.js:388`. `filet()` nu se pose au-dessus d'une `rubrique` qui veut un trait. Le filet n'a pas de marge : l'écart à ses voisins et son retrait latéral sont posés par sa disposition (`#affaire>.fond>.filet`, `.affiche .filet`, `#rail .filet`…).
+Signature : `filet({ fondu, losange, or })`, `filet` de `hotes/kit/listes.ts`, `.filet` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. `filet()` nu se pose au-dessus d'une `rubrique` qui veut un trait. Le filet n'a pas de marge : l'écart à ses voisins et son retrait latéral sont posés par sa disposition (`#affaire>.fond>.filet`, `.affiche .filet`, `#rail .filet`…).
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
-| `nu`, `fondu`, `losange`, `fondu-losange` | partout ; 15, 5, 8 et 18 appels hors du kit, `or` 2 (accueil, menu de la partie) ; `S/gestes.css:286` | C |
+| `nu`, `fondu`, `losange`, `fondu-losange` | partout ; 15, 5, 8 et 18 appels hors du kit, `or` 2 (accueil, menu de la partie) | C |
 
 Variantes : **4**, celles du kit. Le trait de l'inspecteur, des options et de la nouvelle partie est un `filet()`, celui des entrées du menu un `filet({ fondu, or })`, la borne d'un round dans l'ordre du combat un `filet({ fondu })`. Les filets de bloc (bordure d'une rubrique ou d'une ligne) appartiennent à leur nature.
 
@@ -143,27 +143,57 @@ Signature : `carte({ nom, sous, attrs, portrait, corps, marque, titre, bulle, ap
 
 Variantes : **6 aujourd'hui** (3 propres). **Cible : 3.**
 
-#### Jauges : `jauge`, `rangDePas`, `reglette`
+#### Jauges, pas, réglette et segments : `jauge`, `rangDePas`, `reglette`, `segments`
+
+Signatures : `jauge(part, { teinte, taille, ajout })` de `hotes/kit/kit.ts` ; `rangDePas({ pleins, total, taille, teinte, forme })`
+et `reglette(part, largeur)` de `hotes/kit/marques.ts` ; `segments(options, la, attrs, { egaux })` de `hotes/kit/saisies.ts`,
+chaque option `[clé, nom, refus]` un bouton. Leurs règles : `.jauge`, `.pas`, `.reglette`, `.segments` de `hotes/kit/jauges.css`.
+Les maquettes les lisent sous `Kit` ; `ouiNon(v)` (`S/gestes.js`) appelle `Kit.segments`.
 
 | Primitive | Forme | Portée |
 |---|---|---|
-| `jauge(part, { teinte, taille, ajout })` | `fine` 6, `forte` 8 ; teintes `cire`, `or` ; `S/gestes.js:395`, `S/gestes.css:171` | C |
-| `reglette(part, largeur)` | options ; `S/gestes.js:393`, `S/gestes.css:336` | P |
-| `rangDePas({ pleins, total, taille, teinte, forme })` | `losanges` (défaut) : écart 8, `moyen` ou `petit` 11, teinte `cire` ; bois par défaut, parchemin sous `.parchemin` ; `clous` : ronds d'or de 9, écart 3, un écart de plus après le cinquième ; `S/gestes.js:399`, `S/gestes.css:181-191` | C |
+| `jauge` | `fine` 6, `forte` 8 ; teintes `cire`, `or` ; `ajout` hachuré à la suite | C |
+| `reglette` | `largeur` 118 par défaut, `null` : celle de son hôte | P |
+| `rangDePas` | `losanges` (défaut) : écart 8, `moyen` ou `petit` 11, teinte `cire` ; bois par défaut, parchemin sous `.parchemin` ; `clous` : ronds d'or de 9, écart 3, un écart de plus après le cinquième | C |
+| `segments` | Fell SC 13, marge `3px 11px 4px` ; `egaux` : cases de même largeur, celle du plus long nom, 46 au moins, marge horizontale 6 | C |
 
 Variantes : **5**, celles du kit ; les deux `pas-petit` et les `clous` de la création n'ont plus de règle propre.
+
+#### Portrait et rang : `portrait`, `rang`
+
+Signatures : `portrait(buste, camp, { taille, choisi, classe })` de `hotes/kit/kit.ts`, `buste` un dessin rendu (un buste
+de `BUSTES`, `hotes/kit/bustes.ts` ; d'une place `libre`, son pictogramme) ; `rang({ portrait, nom, gothique, sous,
+corps, fin, ennemi, classe, cle })` de `hotes/kit/figures.ts`. Leurs règles : `.portrait` et `.rang` de
+`hotes/kit/portraits.css`. Les maquettes les lisent sous `Kit` ; `portraitDuBuste(nom, { camp, taille, choisi, classe })`
+(`S/gestes.js`) appelle `Kit.portrait` avec le buste nommé et son camp (`CAMP`, `heros` sinon), la place libre sans nom.
+Le nom du rang tient sur une ligne, tronqué par points de suspension ; `cle` nomme ce nom au relevé.
+
+#### Défilé, colonne et issue : `defile`, `colonne`, `issue`
+
+Signatures : `defile(contenu, { classe, liste, cle })`, `colonne({ tete, corps, pied, geste, note, liste, place })` et
+`issue(texte, { suite, geste, cle, attrs })` de `hotes/kit/pages.ts` ; `place` (type `Place`) rend les attributs de la
+place d'une part, de son nom (`data-place="<nom>"` sans elle). Leurs règles : `.defile`, `.colonne-de-panneau` et
+`.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)` et
+`issueAuxPlaces(texte, { suite, geste })` (`S/gestes.js`) posent chaque part au rect de sa place (`aLaPlace` :
+`cadre/<part>`, `cadre/plein` sans tête ; `issue/suite`, `issue/geste`) ; `suites` et `paginer` (`S/gestes.js`) et le
+fondu sans barre (`.defile` de `S/gestes.css`) restent aux maquettes.
+
+#### Onglets et signets : `onglets`, `signets`
+
+Signatures : `onglets(noms, actif, { place })` (`noms` en `[id, nom]`, l'actif par son id, ruban ; les autres des
+plaques `data-a="onglet" data-k`) et `signets(sections, ouverte, { attrs })` (des `<button>` par `id`, l'ouverte
+pressée) de `hotes/kit/kit.ts`. Leurs règles : `.onglets`, `.signets` et `.signet` de `hotes/kit/onglets.css`. Les
+maquettes les lisent sous `Kit` ; `ongletsAuxPlaces(noms, active, cadre)` (`S/gestes.js`) pose chaque onglet au rect
+de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
 
 #### Les autres primitives
 
 | Nature, primitive | Signature cible | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|---|
-| Bourse : `bourse`, `rangeeDeBourses` ; `S/gestes.js:455`, `:461` | `bourse({ heros, avoir, parts, total, reglable })`, sans mot écrit | `seule`, `a-parts`, `rangee` | C | 3 |
+| Bourse : `bourse`, `rangeeDeBourses` de `hotes/kit/figures.ts`, `.qui-paie`, `.bourses`, `.case-bourse` de `hotes/kit/bourses.css` | `bourse({ icone, heros, avoir } \| { icone, parts, total })`, chaque part `{ nom, part, avoir, reglage }` ; `rangeeDeBourses({ icone, parts, total })`, chaque part avec son `portrait`, son détail en `data-bulle` | `seule`, `a-parts`, `rangee` | C | 3 |
 | Réserve : `reserves` de `hotes/kit/marques.ts`, `.en-reserve` de `hotes/kit/ronds.css` | `reserves(jetons, taille)`, au kit | `petit`, `grand` ; le compteur nommé est parti (fiche du combat en `grand`, nom au survol) | C | 2 |
 | Conséquence : `consequences` ; `S/combat/jet.js:40` | `consequences({ liste })` | `avec-icone`, `sans-icone` | C | 2 |
-| Issue : `issue`, `verdict` ; `S/gestes.js:353`, `S/combat/jet.js:29` | `issue({ titre, suite, action })`, `verdict({ … })` | `banniere`, `mot-du-jet`, `issue-de-camp` (`S/combat/jet.js:13`), `issue-subie` (`R:233`, `R:246`) | C | 3 |
-| Colonne : `colonne` ; `S/gestes.js:333` | `colonne({ tete, corps, pied, geste, note })`, cinq emplacements | `tete-et-corps`, `plein` | C | 2 |
-| Défilement : `defile` ; `S/gestes.js:405` | `defile({ contenu, variante })` | `contenu`, `liste`, `au-pied`, `pages` | C | 4 |
-| Onglets : `onglets`, `signets` ; `S/gestes.js:337`, `:336` | `onglets({ noms, ouvert })` | `places`, `en-flux`, `signets` | C | 3 |
+| Issue d'un jet : `verdict` ; `S/combat/jet.js:29` | `verdict({ … })` | `mot-du-jet`, `issue-de-camp` (`S/combat/jet.js:13`), `issue-subie` (`R:233`, `R:246`) | C | 2 |
 
 Variantes : **22 aujourd'hui** (1 propre). **Cible : 19.**
 
@@ -181,7 +211,7 @@ Lues dans `voyage`, la fiche du héros et la création seulement (`docs/plans/20
 | Chemin : `chemin({ etapes, rang })` | étapes de création `R:1478`, stations de carrière `R:1692` | 1 |
 | Tirage : `tirage({ sceau, rubrique, valeur })` | `R:1521`, `R:1576` | 1 |
 | Objet : `objet({ illustration, nom, note, choisi })` | `R:1575` | 1 |
-| Saisie : `saisie({ libelle, texte, enSaisie })` | ligne écrite `R:1586`, `champ` du kit `S/gestes.js:466` | 1 |
+| Saisie : `saisie({ libelle, texte, enSaisie })` | ligne écrite `R:1586`, `champ(libelle, attrs, { valeur, attente, nature })` de `hotes/kit/saisies.ts` (`.champ` de `hotes/kit/saisies.css`) | 1 |
 | Prose : `prose({ texte, variante })` | `prose`, `pied`, `nature` (`R:1519`, `R:1562`, `R:1643`) | 1 |
 | Fond : `fond({ matiere })` | le mur, `R:1652` | 1 |
 | Récit : `recit({ rubrique, texte })` | `R:884` | 1 |
@@ -292,9 +322,9 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 
 | Pièce | Valeur retenue | Valeurs écartées (fichier:ligne) | Raison |
 |---|---|---|---|
-| **Cadre** (`.cadre`, `.fond`, ferrures, clou) | `S/gestes.css:10-19` tel quel ; liseré du fond = `--filet-or`, y compris sur `.fond.bois` | `commun.css:4` (liseré `.3`, ombre intérieure `30px` noire) | une seule règle de fond ; l'écart `.3`/`.35` ne se voit pas |
-| **Cadre : fonction** | `cadre(id, x, y, w, h, matiere, contenu, { ruban, classe, tete })` de `S/heros/heros.js:46`, montée dans `gestes.js` | assemblages à la main de `titre`, `bandeau`, `rail` (`commun.js:120-135`), `meuble` (`socle.js:76`), `bandeauDuJet` (`jet.js:14`) | seule fonction existante, déjà la plus générale |
-| **Clous d'un meuble** | `clouer(cases)` : sans `cases`, le rythme du meuble (haut .0593 .2797 .7203 .9407, bas + .5 ; y = 3) ; avec `cases`, celui d'un bandeau de `cases` héros (.05, chaque séparation, .945, haut et bas : .05 .25 .5 .75 .945 pour quatre) | positions en pixels du bandeau (`commun.js:144`) ; `clouer` logé dans `jet.js:19` | les clous `quarts` tombent sur les séparations des quatre héros : deux rythmes réels, pas un. **Clous et ruban** : le ruban se dessine au-dessus de tout son cadre, clous compris, et aucun clou du haut ne reste à moins de 12 px d'un bord du ruban (queues comprises) : `cadre(…, { ruban })` retire ce clou, il ne le déplace pas. Les clous du bas ne sont jamais touchés |
+| **Cadre** (`.cadre`, `.fond`, ferrures, clou) | `hotes/kit/cadres.css` ; liseré du fond = `--filet-or`, y compris sur `.fond.bois` | `commun.css:4` (liseré `.3`, ombre intérieure `30px` noire) | une seule règle de fond ; l'écart `.3`/`.35` ne se voit pas |
+| **Cadre : fonction** | `cadre(contenu, { ruban, fond, classe, tete, attrs, ferre })`, `cadre` de `hotes/kit/kit.ts`, sous `Kit` (`ferre: false` : sans ferrures, `#regard`, les parts du carton) ; sa place dans une maquette (`id`, `data-piece`, géométrie en px) : `attrs: pose(id, { piece, left, top, width, height })` de `S/gestes.js` | assemblages à la main de `titre`, `bandeau`, `rail` (`commun.js:120-135`), `meuble` (`socle.js:76`), `bandeauDuJet` (`jet.js:14`) | seule fonction existante, déjà la plus générale |
+| **Clous d'un meuble** | `clouer(cases)`, `clouer` de `hotes/kit/marques.ts`, sous `Kit` : sans `cases`, le rythme du meuble (haut .0593 .2797 .7203 .9407, bas + .5 ; y = 3) ; avec `cases`, celui d'un bandeau de `cases` héros (.05, chaque séparation, .945, haut et bas : .05 .25 .5 .75 .945 pour quatre) | positions en pixels du bandeau (`commun.js:144`) ; `clouer` logé dans `jet.js:19` | les clous `quarts` tombent sur les séparations des quatre héros : deux rythmes réels, pas un. **Clous et ruban** : le ruban se dessine au-dessus de tout son cadre, clous compris, et aucun clou du haut ne reste à moins de 12 px d'un bord du ruban (queues comprises) : `cadre(…, { ruban })` retire ce clou, il ne le déplace pas. Les clous du bas ne sont jamais touchés |
 | **Grain** | opacité `.2`, posée par `#grain` en CSS ; `monter(pieces)` unique = pose des pièces + grain, sans clou | `.3` en ligne (`socle.js:100`) ; `monter` à clous (`socle.js:97-101`, `commun.js:141-146`) | `.2` sert 97 pages et laisse les petits corps italiques nets ; les clous relèvent du gabarit, qui appelle `clouer` |
 | **Dégradé `vignette`** | `#000` 0 à .5, .4 à .82, **.8** à 1 ; centre .5/.44, rayon .74 | .82 (`commun.js:9`) | écart invisible ; valeur du socle le plus ancien |
 | **Dégradé `haut`** | `#000` **.6** → 0 | `#080a14` .78 (`socle.js:10`) | le bleu nuit est le ciel de la cour, pas une matière : il assombrirait les 97 scènes de jour ; la cour le repose dans `cour.js` si elle le veut |
@@ -325,27 +355,27 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Sceau** | radial `circle at 38% 30%`, `--cire-clair` → `--cire` 50 % → `--cire-sombre`, rayon `48% 52% 55% 45% / 52% 46% 54% 48%`, ombre et reliefs de `commun.css:19` ; contenu : pictogramme `--encre-cire`, ou chiffre Grenze 600 ; états `reussite` (verts) et `vide` (empreinte, `jet.css:30`) | `#d2553a` → `--cire-clair` ; deux règles identiques (`combat.css:57`, `commun.css:19`) ; `.resultat` à part (`jet.css:19`) | le résultat du jet est le même sceau, plus grand |
 | **Sceau : échelle** | `menu` **20** (picto 12) · `petit` **28** (picto 15) · `moyen` **38** (picto 20) · `grand` **50** (picto 26, chiffre 27 px) · `maitre` **62** (picto 32) | 19 (`.etat-porte`), 22, 24 → `menu` ; 26 (`commun.css:19`), 30 (`combat.css:57`) → `petit` ; 58 (`recit.css:110`) → `maitre` ; pictos libres 11 à 17 | 26 et 30 tranchés au milieu : aucun des deux ne l'emporte, 28 existe déjà (`sauvegardes.css:17`) |
 | **Ruban** | gothique **18 px**, marge `1px 34px 4px`, interlettrage .6, `--ivoire`, `--lie` → `--lie-sombre`, liseré `--filet-or`, queues 9 px ; centré sur son cadre (`left:50%`, `top:-9px`, `translateX(-50%)`) ; `ruban(texte)`, une seule forme | marge 22, 14 px, non centré (`combat.css:5`) ; 19 px, `top:-6px` (`jet.css:29`) | centré est le cas de tous les cadres sauf un ; 18 et 19 ne se distinguent pas |
-| **Cartouche** | une pièce, deux tailles : `cartouche({ icone, nom, sous, marque, taille, largeur })`. `titre` : posé dans un cadre bois h 96 (104 avec la ligne de météo), médaillon `grand` inerte, nom gothique 31/44 `--ivoire`, sous-titre rubrique 12.5 px `--creme-2`, écart 14 ; `ligne` (défaut) : sans cadre, médaillon `moyen`, nom gothique 22/30, sous-titre rubrique 11.5 px, écart 11 ; sur parchemin `--sepia` / `--rouille` | la fonction `titre()` à part (`commun.css:38-46`, `commun.js:119`) ; `#round` (`combat.css:12-15`, 66 de haut, 30 px) reste propre au combat | même dessin (médaillon, nom gothique, sous-titre) à deux échelles : comme le portrait ou le sceau, une pièce et une échelle nommée |
-| **Signets** | `signets(sections, ouverte)` : colonne de fanions, chacun **160 × 38**, écart 4, pointe rentrante de 10 px à droite, `--lie` → `--lie-sombre`, liseré `--filet-or` ; libellé rubrique 13 px `--ivoire`, interlettrage .6 ; compte à droite en `.chiffres` 10.5 px ; marque de section modifiée : point de cire de 8 px après le libellé. Ouvert : **176** de large (il dépasse de 16 px), laiton armé, texte `--encre`, libellé 14.5 px. Quinze signets au plus à l'écran, puis la colonne défile | définition de page (`accueil-et-systeme/options.css:48-55`), montage dans `rendu.js:171` | c'est la forme verticale des onglets (`dispositions.md`, arbitrage 21) : pièce commune aux options et au compendium |
+| **Cartouche** | une pièce, deux tailles : `cartouche({ icone, nom, sous, marque, taille, ferme, cle, attrs })` (`hotes/kit/figures.ts`, `hotes/kit/cadres.css`). `titre` : posé dans un cadre bois h 96 (104 avec la ligne de météo), médaillon `grand` inerte, nom gothique 31/44 `--ivoire`, sous-titre rubrique 12.5 px `--creme-2`, écart 14 ; `ligne` (défaut) : sans cadre, médaillon `moyen`, nom gothique 22/30, sous-titre rubrique 11.5 px, écart 11 ; sur parchemin `--sepia` / `--rouille` | la fonction `titre()` à part (`commun.css:38-46`, `commun.js:119`) ; `#round` (`combat.css:12-15`, 66 de haut, 30 px) reste propre au combat | même dessin (médaillon, nom gothique, sous-titre) à deux échelles : comme le portrait ou le sceau, une pièce et une échelle nommée |
+| **Signets** | `signets(sections, ouverte, { attrs })` (`hotes/kit/kit.ts`) : colonne de fanions, chacun **160 × 38**, écart 4, pointe rentrante de 10 px à droite, `--lie` → `--lie-sombre`, liseré `--filet-or` ; libellé rubrique 13 px `--ivoire`, interlettrage .6 ; compte à droite en `.chiffres` 10.5 px ; marque de section modifiée : point de cire de 8 px après le libellé. Ouvert : **176** de large (il dépasse de 16 px), laiton armé, texte `--encre`, libellé 14.5 px. Quinze signets au plus à l'écran, puis la colonne défile | définition de page (`accueil-et-systeme/options.css:48-55`), montage dans `rendu.js:171` | c'est la forme verticale des onglets (`dispositions.md`, arbitrage 21) : pièce commune aux options et au compendium |
 | **Aperçu au survol** | `apercu({ nom, sous, corps, vers })` : parchemin, largeur **300**, la hauteur suit le texte, marge `11px 14px`, rayon 2, ombre portée `0 10px 22px var(--ombre)` ; tête : nom gothique 22/24 `--sepia`, à droite rubrique 12 px `--rouille` ; corps Spectral 14/19 ; pointe : losange de 16 px `--parchemin` sur le bord tourné vers l'élément survolé (`vers` : `gauche`, `droite`, `haut`, `bas`), à 12 px de lui | trois définitions et trois largeurs : `#apercu` (`combat.css:60-65`, 300), `.apercu` de `commun.css` (236), fiche d'un sort (322) | une largeur pour un rôle (`dispositions.md`, arbitrage 23) |
-| **Bannière d'issue** | `issue(texte)` : ruban large **560 × 150**, queues en pointe rentrante, `--lie` → `--lie-sombre`, deux liserés `--filet-or` (bord, et un cadre intérieur à 10 px), titre gothique **60 px** `--ivoire` centré ; une plaque `appel` centrée 28 px dessous | carton de 960 pour un simple verdict | « Victoire », « Défaite », « Repli » sont une annonce, pas un texte à lire : la bannière est le ruban à l'échelle de l'écran. Place : `dispositions.md`, gabarit 7 |
+| **Bannière d'issue** | `issue(texte, { suite, geste })` (`hotes/kit/pages.ts`) : ruban large **560 × 150**, queues en pointe rentrante, `--lie` → `--lie-sombre`, deux liserés `--filet-or` (bord, et un cadre intérieur à 10 px), titre gothique **60 px** `--ivoire` centré ; une plaque `appel` centrée 28 px dessous | carton de 960 pour un simple verdict | « Victoire », « Défaite », « Repli » sont une annonce, pas un texte à lire : la bannière est le ruban à l'échelle de l'écran. Place : `dispositions.md`, gabarit 7 |
 | **Filets : famille** | une classe `.filet` : deux traits de 1 px (`::before`, `::after`) à opacité .5, teinte héritée : `--creme-2` sur bois, `--encre-2` sur parchemin, `--or` avec `.or`. Paramètres : `.fondu` (les traits s'éteignent vers les bords), `<i class="losange">` au milieu (écart 10). Sans marge : son écart est du placement. `filet({ fondu, losange, or })` | trois copies du dégradé crème (`voyage.css:21`, `interlude-en-ville.css:40`, `nuit-a-l-auberge.css:18`) ; `.page .filet` (`commun.css:111`, .42) ; `#feuille .filet` (`recit.css:103-105`, .6) ; `.orne` (`combat.css:219-221`, .45) ; `.filet-l` (`systeme.css:18-20`, .55) | quatre dessins = deux paramètres et une teinte de contexte |
 | **Losange** | `.losange` : plein, **7 px**, teinte du filet | 8 px (`systeme.css:20`) ; 6 px évidé, bord 1.2 px (`heros.css:45`) | plein partout ailleurs ; l'évidé de 6 px ne se lit pas à l'échelle 1 |
 | **Segments** | `.segments` : Fell SC 13 px, interlettrage **.8**, marge `3px 11px 4px`, rayon 3, contour `--trait-encre`, repos `--voile` + `--encre-2`, tenu = `--or-eclat` / `--or-moyen` 60 % / `--laiton` + `--encre`, séparation `--filet-encre` ; sur bois : repos `--lit` + `#a8997a` → `--creme-2`, contour `--contour` + `--filet-or` (`commun.css:157-164`) | `#a8997a` (`commun.css:153,162`) | `--creme-2` existe et se lit mieux sur le lit sombre |
-| **Oui / Non** | `ouiNon(v)` = `segments(['Non', 'Oui'], …)` avec `.egaux` (cases de 46 px, marge horizontale 0) | règle `.oui-non` recopiée (`commun.css:144-149`), interlettrage 1 | même CSS, seule la largeur diffère (inventaire, doublon 5) |
+| **Oui / Non** | `ouiNon(v)` = `Kit.segments([['non', 'Non'], ['oui', 'Oui']], …, { egaux: true })` (cases égales, 46 px au moins) | règle `.oui-non` recopiée (`commun.css:144-149`), interlettrage 1 | même CSS, seule la largeur diffère (inventaire, doublon 5) |
 | **Curseur** | `.reglette` de `commun.css:150-156` : hauteur 18, piste 3 px, plein `--sang` (sur bois : `--cire-clair` → `--sang`), poignée losange 12 px `--or-eclat` → `--laiton` ; `reglette(part, largeur = 118)` | `curseur(v, min, max, texte, l)` (`rendu.js:308`) reste le gabarit d'options (réglette + valeur) et appelle `reglette` | une seule définition existait |
 | **Moins / plus** | `moinsPlus` de `hotes/kit/kit.ts`, que les maquettes appellent avec `REGLAGE` (`gestes.js`) ; ronds `menu` 20 | 16 px (`jet.css:59`) ; fermé `#7d7668` | 16 px est sous la taille d'un clic ; la colonne des dés gagne 8 px de haut |
 | **Champ** | `gestes.css:405-413` tel quel, en jetons : libellé `--rouille`, valeur `--encre`, fond `--voile-fort` ; sur bois `--lit`, valeur `--ivoire`, vide `--eteint` | vide sur bois `#8d7f66` | une teinte d'éteint |
 | **Bulle de refus** | `raison(texte, { survolee })`, `.bulle-refus` (`gestes.css`) ; une ligne jusqu'à 320 px ; pointe `--parchemin` ; mobile `survol`, `data-dessus` (cachée : `survolee: false`, sans `data-dessus`). `poserLesBulles` la pose sans couvrir aucun texte (règle : `dispositions.md`, « Bulle de refus ») ; faute de place, la raison remplace la ligne `data-secondaire` de l'élément refusé, en `.raison-de-refus`. Elle porte aussi les influences d'un jet au survol du seuil d'un camp (`camp`, `combat/jet.js`), une ligne par modificateur | pointe `#cdb88a` | inchangée |
-| **Défilement** | `defile(contenu, classe)` : `data-defile`, sans barre, le défilement vertical seul ; `suites` pose le fondu de pied (`.suite`) et de tête (`.avant`), haut de `--fondu` ; `au-pied` : il montre sa fin, sinon sa dernière action principale (plaque armée, `.en-cours`) vient au-dessus du fondu du pied ; `pages` : `paginer` règle sa hauteur sur un nombre entier de lignes et écrit « Page 1 sur N » au `.folio` de son cadre, caché sous deux pages | hauteur de contenu des panneaux | le cadre garde son rect (`dispositions.md`, « Débordement ») |
+| **Défilement** | `defile(contenu, { classe, liste, cle })` (`hotes/kit/pages.ts`) : `data-defile`, sans barre aux maquettes, le défilement vertical seul ; `suites` pose le fondu de pied (`.suite`) et de tête (`.avant`), haut de `--fondu` ; `au-pied` : il montre sa fin, sinon sa dernière action principale (plaque armée, `.en-cours`) vient au-dessus du fondu du pied ; `pages` : `paginer` règle sa hauteur sur un nombre entier de lignes et écrit « Page 1 sur N » au `.folio` de son cadre, caché sous deux pages | hauteur de contenu des panneaux | le cadre garde son rect (`dispositions.md`, « Débordement ») |
 | **Mobile** | `mobile(ancre)` : `data-mobile data-ancre="survol \| scene \| ancre"` sur ce qui suit ce qu'il désigne, hors de la table des cadres | liste de noms exemptés | une marque dans le DOM, jamais une liste |
-| **Portrait : gabarit** | `gestes.css:34-58` ; camps : `heros` (laiton, fond toile, buste `--buste`), `ennemi` (fer, contour `--noir`, fond ennemi, buste `--buste-ennemi`), `pnj` (fer, fond pnj, buste `--buste-pnj`) ; état `choisi` : halo `0 0 18px var(--halo-vif)` (ennemi : `--halo-ennemi`) | halo .55 (`combat.css:27`), .7 (`commun.css:17`), .8 (`combat.css:139`), .95 (`jet.css:46`) ; `.ennemi` seul côté combat (`combat.css:8-9`), `.pnj` / `.choisi` seuls côté commun (`commun.css:16-17`) | un portrait choisi, actif ou lu est le même état |
+| **Portrait : gabarit** | `.portrait` de `hotes/kit/portraits.css` ; camps : `heros` (laiton, fond toile, buste `--buste`), `ennemi` (fer, contour `--noir`, fond ennemi, buste `--buste-ennemi`), `pnj` (fer, fond pnj, buste `--buste-pnj`) ; état `choisi` : halo `0 0 18px var(--halo-vif)` (ennemi : `--halo-ennemi`) | halo .55 (`combat.css:27`), .7 (`commun.css:17`), .8 (`combat.css:139`), .95 (`jet.css:46`) ; `.ennemi` seul côté combat (`combat.css:8-9`), `.pnj` / `.choisi` seuls côté commun (`commun.css:16-17`) | un portrait choisi, actif ou lu est le même état |
 | **Portrait : échelle** | `menu` **26 × 32** (marge 2) · `petit` **38 × 46** (marge 3) · `moyen` **48 × 58** (marge 3) · `grand` **74 × 92** (marge 4) · `maitre` **96 × 118** (marge 4) · `affiche` **136 × 168** (marge 5) | 22×25, 26×26, 26×30, 28×34 → `menu` ; 32×38, 32×40, 34×40, 40×50, 42×50, 42×52 → `petit` ; 46×56, 50×62, 52×62, 54×66, 56×68 → `moyen` ; 62×76, 66×80, 74×90, 74×94, 78×96 → `grand` ; 88×108 → `maitre` ; 118×146 → `affiche` | 26 tailles pour six rôles : testeur, onglet, rang, bandeau, actif, fiche ; rapport constant ≈ .82 |
-| **Vie et jauge** | une classe `.jauge` : lit `--lit`, liseré `--filet-or` (sur parchemin `--trait-encre`), rayon 1 ; teintes `cire` (`--cire-clair` → `--sang`, la vie) et `or` (`--or-eclat` → `--laiton`) ; ajout prévu `<u>` hachuré (`commerce.css:23`) ; `jauge(part, { teinte = 'cire', taille, ajout })`, `vie(pv, max)` = `jauge(pv / max)` | `.vie` (`gestes.css:40-42`) et `.jauge` (`commun.css:139-141`) à mêmes valeurs ; `jauge()` de `commerce.js:32` et `voyage.js:211` ; `#b9412c` → `--cire-clair` ; or `#e2c06a` → `#8a6a26` (`commerce.css:22`) | une pièce, deux teintes |
+| **Vie et jauge** | une classe `.jauge` : lit `--lit`, liseré `--filet-or` (sur parchemin `--trait-encre`), rayon 1 ; teintes `cire` (`--cire-clair` → `--sang`, la vie) et `or` (`--or-eclat` → `--laiton`) ; ajout prévu `<u>` hachuré (`commerce.css:23`) ; `jauge(part, { teinte = 'cire', taille, ajout })` | `.vie` (`gestes.css:40-42`) et `.jauge` (`commun.css:139-141`) à mêmes valeurs ; `jauge()` de `commerce.js:32` et `voyage.js:211` ; `#b9412c` → `--cire-clair` ; or `#e2c06a` → `#8a6a26` (`commerce.css:22`) | une pièce, deux teintes |
 | **Jauge : échelle** | `fine` **6** (défaut) · `forte` **8** | 5 (`combat.css:24`) → `fine` ; 7 (`combat.css:97`, `commerce.css:21`) → `forte` | deux épaisseurs : dans un rang, en tête d'une mesure |
 | **Pas en losanges** | `rangDePas({ pleins, total, taille, teinte, forme })` ; losange 15 px, écart 8, plein `--ivoire` → `--creme-2`, vide `--lit` + `--filet-creme` (`combat.css:50-53`) | `#f0e4c6` → `#b9a57b` | une seule définition existait ; elle monte en jetons |
 | **Pictogramme** | une icône du catalogue (`src/data/schemas/icons`) : `ICONE` (`gestes.js`) nomme celle de chaque nom de pictogramme des maquettes, `dessin(nom)` en lit le tracé, que `picto` (`hotes/kit/kit.ts`) dessine ; le trait est celui de l'icône | la table `PICTOS` de `gestes.js`, ses tracés et son trait réglé par appel | un dessin, une source : le catalogue que lisent le jeu et les pages web |
-| **`BUSTES`** | union : `ilyanwe`, `berta`, `gobelin`, `orc`, `cheval` (`socle.js:19-25`), `bjorn`, `mira`, `aldric`, `greta` (`bustes.js:5-8`), `hote`, `docteur`, `brasseur`, `batelier`, `cocher` (`commun.js:60-64`) ; détails sombres en classe `.s` (`--chevelure`), clairs en `.c` (`--creme`) au lieu de `fill` en dur | `#15100c`, `#0c0605`, `#e6d6b0` | les clés sont disjointes ; `bustes.js` ne garde que `HEROS`. Second passage : `astrid` et `esquisse` y entrent ; les `ilyanwe` et `berta` redessinés de `heros.js` cèdent à ceux du kit. `drapier`, le négociant du Marchandage, et `gustav`, l'aubergiste de La Diligence, y entrent en PNJ (`CAMP`). Les voyageurs à recruter de la nouvelle partie y entrent : `kirsten`, `harbull`, `sigrid`, `malmir`, et `wanda`, qui porte le buste de `mira` |
+| **`BUSTES`** | `hotes/kit/bustes.ts`, chacun un `<svg>` rendu ; union : `ilyanwe`, `berta`, `gobelin`, `orc`, `cheval` (`socle.js:19-25`), `bjorn`, `mira`, `aldric`, `greta` (`bustes.js:5-8`), `hote`, `docteur`, `brasseur`, `batelier`, `cocher` (`commun.js:60-64`) ; détails sombres en classe `.s` (`--chevelure`), clairs en `.c` (`--creme`) au lieu de `fill` en dur | `#15100c`, `#0c0605`, `#e6d6b0` | les clés sont disjointes ; `bustes.js` ne garde que `HEROS`. Second passage : `astrid` et `esquisse` y entrent ; les `ilyanwe` et `berta` redessinés de `heros.js` cèdent à ceux du kit. `drapier`, le négociant du Marchandage, et `gustav`, l'aubergiste de La Diligence, y entrent en PNJ (`CAMP`). Les voyageurs à recruter de la nouvelle partie y entrent : `kirsten`, `harbull`, `sigrid`, `malmir`, et `wanda`, qui porte le buste de `mira` |
 | **Rond chiffré** | `rond(contenu, libelle, attrs, taille)` de `hotes/kit/kit.ts` : un dessin du catalogue, sinon le chiffre en Grenze 600 18 px `--ivoire` | rond de 30 px monté à la main (`combat/socle.js:30`) | même pièce que tout rond, seul le contenu change |
 | **Sceau de dé** | `sceau(jet, taille, { de })` de `hotes/kit/marques.ts`, `.sceau` de `hotes/kit/ronds.css` : le chiffre (Grenze 700 28/26) et, 5 px dessous, le dé en Fell SC 10 px | deux sceaux montés à la main (`evenement.js:22`, `mer.js:56`) | même sceau, le dé en plus |
 | **Verdict** | `verdict({ sous, mot, sens, consequences, dr, phrase })` (`combat/jet.js`) : le centre de tout jet tombé, rendu en contenu de places de la fenêtre (`PLACES_DE_L_ISSUE`, `rendu.js`) : le cadre du centre vide, puis cinq places fixes, sous-titre **14**, grande ligne **38** (le mot générique gothique **27 px** de la couleur de `sens`, `reussite` vert, `echec` `--sang`, `critique` sur marque d'or), conséquences **22**, DR rubrique **12/14** (le cumul d'un Test étendu en losanges sur la même ligne), phrase italique **12,5/17** sur deux lignes | quatre rangs en flux, le mot propre à la situation et son effet en 18 px, le prix ou le cumul en `suite` | un seul centre de jet tombé, ses rangs à des rects fixes quelle que soit la situation |
@@ -368,20 +398,22 @@ fermé, `--encre-cire` dans un sceau) ; `couleur` ne se passe que hors pièce.
 | `PICTOS.coque`, `PICTOS.barre` (ajoutés par `voyage/navale.js`) | `dessin('coque')`, `dessin('barre')` |
 | couleur d'état passée à la main (`'#2a1a08'`, `'#7d7668'`, `'#8d8474'`, `'#3a0c06'`, `'#e2c06a'`) | argument retiré |
 
-**`portrait`**. Retenue : `portrait(genre, { camp, taille, choisi, classe, style })`. `camp` vaut `'pnj'` par défaut
-pour `hote`, `docteur`, `brasseur`, `batelier`, `cocher` (la table `CAMP`), `'esquisse'` pour le héros qui se dessine
-(trait de sanguine sur toile claire), `'heros'` sinon ; `'ennemi'` se passe toujours. Sans `genre`, la place est
-libre : fer, fond sombre, pictogramme `plus` `--creme-2`.
+**`portrait`**. Retenue : `portrait(buste, camp, { taille, choisi, classe })` du kit, que les maquettes appellent par
+`portraitDuBuste(nom, { camp, taille, choisi, classe })`. `camp` vaut `'pnj'` par défaut pour `hote`, `docteur`,
+`brasseur`, `batelier`, `cocher`, `drapier`, `gustav` (la table `CAMP`), `'esquisse'` pour le héros qui se dessine
+(trait de sanguine sur toile claire), `'heros'` sinon ; `'ennemi'` se passe toujours. Sans nom, la place est libre
+(`'libre'`) : fer, fond sombre, pictogramme `plus` `--creme-2`. Ni `style` : son placement est celui de son conteneur.
 
 | Avant | Après |
 |---|---|
-| socle : `portrait(g, 'ennemi')` | `portrait(g, { camp: 'ennemi' })` |
-| socle : `portrait(g, 'heros')`, `portrait(g, camp, '')` | `portrait(g)`, `portrait(g, { camp })` |
-| socle : `portrait(g, camp, style)` | `portrait(g, { camp, style })` |
-| commun : `portrait(g, { classe: 'choisi' })` | `portrait(g, { choisi: true })` |
-| commun : `portrait(g)`, `portrait(g, { classe, style })` | inchangé |
+| socle : `portrait(g, 'ennemi')` | `portraitDuBuste(g, { camp: 'ennemi' })` |
+| socle : `portrait(g, 'heros')`, `portrait(g, camp, '')` | `portraitDuBuste(g)`, `portraitDuBuste(g, { camp })` |
+| socle : `portrait(g, camp, style)` | `portraitDuBuste(g, { camp })` dans un conteneur que sa feuille place |
+| commun : `portrait(g, { classe: 'choisi' })` | `portraitDuBuste(g, { choisi: true })` |
+| commun : `portrait(g)`, `portrait(g, { classe, style })` | `portraitDuBuste(g)`, `portraitDuBuste(g, { classe })` |
 | taille posée par le contexte (`.rang .portrait{46×56}`…) | `taille` de l'échelle, règle de contexte retirée |
-| `.replace('class="portrait', 'id="actif-portrait" …')` (`socle.js:85`) | `portrait(g, { camp, taille: 'maitre', classe })` dans un hôte `#actif-portrait` |
+| `.replace('class="portrait', 'id="actif-portrait" …')` (`socle.js:85`) | `portraitDuBuste(g, { camp, taille: 'maitre', classe })` dans un hôte `#actif-portrait` |
+| `rang(genre, { camp, taille, choisi, nom, … })` (`S/gestes.js`) | `Kit.rang({ portrait: portraitDuBuste(genre, { camp, taille, choisi }), nom, cle, ennemi, … })` |
 
 **`medaillon` et disque numéroté**. `medaillon` garde le pictogramme ; le disque prend deux noms neufs.
 
@@ -409,7 +441,7 @@ libre : fer, fond sombre, pictogramme `plus` `--creme-2`.
 | `carte(nom, sous, { armee, fermee, portrait, classe })` (`jet.js:31`) | `carte({ nom, sous, attrs, … })`, `carte` de `hotes/kit/figures.ts`, lue sous `Kit` ; ses règles à `hotes/kit/plaques.css` |
 | `<div class="ruban rubrique">…</div>` écrit à la main | `ruban(texte)` |
 | `<div class="ruban rubrique" style="left:880px;top:-9px">` (`socle.js:84`) | `ruban('Action')` dans un conteneur que sa feuille place : le ruban est centré sur son `left` |
-| `<div class="vie"><i style="width:…%">` | `vie(pv, max)` ; `.mesure .vie`, `#apercu .pv .vie` → `jauge(part, { taille: 'forte' })` |
+| `<div class="vie"><i style="width:…%">` | `jauge(pv / max)` ; `.mesure .vie`, `#apercu .pv .vie` → `jauge(part, { taille: 'forte' })` |
 | `jauge(pris, total, ajout)` (`commerce.js:32`) | `jauge(pris / total, { teinte: 'or', taille: 'forte', ajout: ajout / total })` |
 | `jauge(part, classe)` (`voyage.js:211`) | `jauge(part, { teinte: classe === 'cire' ? 'cire' : 'or', taille: 'forte' })` |
 | `<div class="filet">` (bois, 4 feuilles) | `filet({ fondu: true })` |
@@ -504,4 +536,4 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
    pris de la création ; un `rang(genre, { nom, gothique, sous, corps, fin })` au kit (nom rubrique 13.5 px, `gothique`
    19 px pour celui qui agit), que portent l'ordre du combat (`combattant()`), l'attribution du salon et les activités
    de l'interlude ; un seul `bandeau(dits, { groupe })` de `commun.js` pour toute rangée de héros (création, fiche,
-   compagnie), une place sans `id` y étant libre ; `onglets(noms, active)` au kit, à `top:-9px` comme un ruban.
+   compagnie), une place sans `id` y étant libre ; `onglets(noms, actif)` au kit, à `top:-9px` comme un ruban.

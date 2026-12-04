@@ -1,11 +1,13 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
  * plaque, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
- * portrait, note, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
+ * portrait, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
  * (`apercuDe`, posé par `./survols`). Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
  * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
  */
+import type { Place } from './pages';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Un pictogramme : un dessin du catalogue d'icônes (`IconDef.svg`, `src/data/schemas/icons`), intérieur d'un `viewBox`
@@ -34,9 +36,10 @@ const FERRURES = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="
 export const ruban = (texte: string): string => `<div class="ruban gothique" data-primitive="ruban">${texte}</div>`;
 
 /** Le cadre de chêne ferré du kit, son fond (`bois` sombre ou `parchemin`), sa tête (des onglets, des clous, posés sur le
- *  cadre) et son ruban de titre. */
-export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', balise = 'section', tete = '' } = {}): string =>
-  `<${balise} class="cadre bois ${classe}" data-primitive="cadre"><div class="fond ${fond}">${contenu}</div>${tete}${FERRURES}${titre ? ruban(titre) : ''}</${balise}>`;
+ *  cadre) et son ruban de titre ; `attrs`, ceux de sa racine ; `ferre: false` : sans ses ferrures. Son fond est
+ *  l'emplacement `contenu` du relevé `brut` des maquettes (`hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', tete = '', attrs = '', ferre = true } = {}): string =>
+  `<section class="cadre bois ${classe}"${attrs ? ` ${attrs}` : ''} data-primitive="cadre"><div class="fond ${fond}" data-emplacement="contenu">${contenu}</div>${tete}${ferre ? FERRURES : ''}${titre ? ruban(titre) : ''}</section>`;
 
 /** La plaque du kit en bouton : repos laiton, `armee` (l'appel principal), `fermee` (désactivée), `survol` (l'allure du
  *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au
@@ -110,10 +113,6 @@ export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** La note du kit : une précision, une aide (`courante`), ce que le joueur a à faire (`consigne`), ou un coût, un refus
- *  (`avertissement`). */
-export const glose = (texte: string, variante: 'courante' | 'consigne' | 'avertissement' = 'courante') => `<span class="glose ${variante}" data-primitive="glose">${texte}</span>`;
-
 /** Ce qu'un aperçu montre : le nom, ce qu'il est, le texte (du livre, ou des chiffres), et au pied un refus ; ou, à la
  *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */
 export interface Apercu { nom: string; nature?: string; texte?: string; planche?: string; pied?: string }
@@ -131,14 +130,19 @@ export function caseObjet(o: { icone?: string; nom: string; apercu: Apercu; comp
   return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}" data-primitive="caseObjet">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
 }
 
-/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques. */
-export const onglets = (noms: [string, string][], actif: string) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme]) => (id === actif ? ruban(nomme) : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' }))).join('')}</div>`;
+/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques ; `place`, chacun dans
+ *  sa place, nommée par son id. */
+export const onglets = (noms: [string, string][], actif: string, { place }: { place?: Place } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme]) => {
+  const onglet = id === actif ? ruban(nomme) : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' });
+  return place ? `<div class="place" ${place(id)}>${onglet}</div>` : onglet;
+}).join('')}</div>`;
 
 /** Une section d'un registre en signets : sa clé, son nom, son compte, et `marque` : une de ses règles est modifiée. */
 export interface Signet { id: string; nom: string; compte?: number; marque?: boolean }
-/** Les sections d'un registre en signets, la forme verticale des onglets au bord droit : l'ouverte est de laiton. */
-export const signets = (sections: Signet[], ouverte: string) =>
-  `<div class="signets" data-primitive="signets">${sections.map(({ id, nom, compte, marque = false }) => `<button type="button" class="signet${id === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}" data-a="onglet" data-k="${id}" aria-pressed="${id === ouverte}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</button>`).join('')}</div>`;
+/** Les sections d'un registre en signets, la forme verticale des onglets au bord droit : l'ouverte est de laiton ;
+ *  `attrs` les nomme à leur place. */
+export const signets = (sections: Signet[], ouverte: string, { attrs = '' } = {}) =>
+  `<div class="signets"${attrs ? ` ${attrs}` : ''} data-primitive="signets">${sections.map(({ id, nom, compte, marque = false }) => `<button type="button" class="signet${id === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}" data-a="onglet" data-k="${id}" aria-pressed="${id === ouverte}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</button>`).join('')}</div>`;
 
 /** Les places du carton, relatives à son fond (`carton/*` de `rendu.js`). Sans sceau à droite, le texte prend la
  *  largeur du titre ; les gestes, au pied, se centrent sur toute la largeur du carton. */
