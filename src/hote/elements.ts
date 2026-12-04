@@ -23,6 +23,7 @@ import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { t } from '../i18n';
 
 /** Les tons qu'une variation du thème de l'hôte dessine, chacun à son nom. */
 export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
@@ -316,6 +317,9 @@ export const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choi
 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });
+
+/** Une jauge de `courant` sur `max`. */
+export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number]): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: t('ecran.jauge', { courant, max }) });
 
 /** Les arguments du geste `g`, l'argument `nom` valant `valeur` : chaque argument posé par la fenêtre, puis la valeur
  *  courante de chaque argument requis ; un argument optionnel sans valeur clôt la liste. */

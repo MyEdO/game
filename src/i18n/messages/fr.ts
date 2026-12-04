@@ -1560,6 +1560,8 @@ export const fr = {
   'ecran.groupe.recruter': 'Recruter',
   'ecran.groupe.renvoyer': 'Renvoyer',
   'ecran.groupe.lancer': 'Lancer',
+  'ecran.groupe.composer': 'Composer le groupe',
+  'ecran.groupe.places': 'Places',
   'ecran.partie.sauvegardes': 'Sauvegardes',
   'ecran.partie.reglages': 'Options',
   'ecran.reglages.fermer': 'Fermer',

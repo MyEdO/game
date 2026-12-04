@@ -118,6 +118,7 @@ import type { RosterMontre } from './roster';
 import {
   bouton,
   elementsDesGestes,
+  jauge,
   ligne,
   resume,
   type Bouton,
@@ -1159,9 +1160,6 @@ function issueDeLEtape(etat: Jeu): Element[] {
   if (!etape || etape.reveal) return [];
   return (etape.outcome ?? []).flatMap((l, i) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
 }
-
-/** Une jauge de `courant` sur `max`. */
-const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number]): Element => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: t('ecran.jauge', { courant, max }) });
 
 /** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste. */
 const mouvementEnJetons = ([restant, total]: readonly [number, number]): Entite => ({
