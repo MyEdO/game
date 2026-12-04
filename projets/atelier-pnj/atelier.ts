@@ -47,7 +47,6 @@ export {
   cheminLisible,
   formatMoney,
   ICON_DEFS,
-  refLabel,
   texteDeLEtat,
   weaponStatParts,
   type CharKey,
