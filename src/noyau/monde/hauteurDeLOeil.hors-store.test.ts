@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { EYE_H, hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
 import { emptyScene, tileAt, type Scene } from './scene';
 import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
+import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Un couloir de quatre cases au rez, la dernière, (3, 0), couverte d'un plancher à `plancher` m sur la couche 1. */
 function couloir(plancher: number): Scene {
@@ -35,6 +37,19 @@ describe('hauteurDeLOeil', () => {
     const s = couloir(plancher);
     expect([0, 1, 2, 3].map((x) => oeilDeLaCase(s, { x, y: 0, z: 0 }))).toEqual([EYE_H, EYE_H, EYE_H, sous]);
     expect(oeilDeLaCase(s, { x: 3, y: 0, z: 1 })).toBe(EYE_H);
+  });
+
+  it('le rôle d’absence du catalogue change le plafond visible sans changer la scène', () => {
+    const cat = catalogueDuBanc();
+    const autre = catalogueDeTest({
+      ...livreDe(cat),
+      'terrains.json': cat['terrains.json'].map((t) => ({ ...t, absence: t.id === 'eau' ? true : undefined })),
+    });
+    const scene = paintTiles(couloir(plancher), { x: 3, y: 0 }, 'eau', 1, 1);
+    expect(oeilDeLaCase(scene, { x: 3, y: 0 }, cat)).toBe(sous);
+    expect(hauteurDeLOeil(scene, { x: 2, y: 0 }, cat)).toBe(sous);
+    expect(oeilDeLaCase(scene, { x: 3, y: 0 }, autre)).toBe(EYE_H);
+    expect(hauteurDeLOeil(scene, { x: 2, y: 0 }, autre)).toBe(EYE_H);
   });
 
   it('un plancher assez haut laisse l’œil debout', () => {

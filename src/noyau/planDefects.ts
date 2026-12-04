@@ -793,7 +793,7 @@ export function auditSuspensions(scene: Scene, z: number, cat: Catalogue = catal
 
 /** Famille 13 (#4790) — ornement de façade dont la vignette se pose au faîte (`FacadeFeatureViz.base: 'faite'`) sur une
  *  arête qu'aucun pignon ne prolonge (`sommetDuPignon`) : il ne se pose pas (`ornementsDuBati`). */
-export function auditFaitages(scene: Scene): PlanDefect[] {
+export function auditFaitages(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const out: PlanDefect[] = [];
   for (const body of scene.architecture ?? [])
     for (const section of body.facades)
@@ -801,7 +801,7 @@ export function auditFaitages(scene: Scene): PlanDefect[] {
         if (facadeFeatureViz(section.appearance, feature.kind)?.base !== 'faite') continue;
         const { x, y, side } = feature.edge;
         const z = feature.edge.z ?? section.z;
-        if (sommetDuPignon(scene, { x, y, side, z })) continue;
+        if (sommetDuPignon(scene, { x, y, side, z }, cat)) continue;
         out.push({
           family: 'faitage-hors-pignon',
           at: side === 'N' || side === 'E' ? { kind: 'edge', x, y, side, z } : { kind: 'cell', x, y, z },
@@ -847,6 +847,6 @@ function buildPlanDefects(scene: Scene, cat: Catalogue): PlanDefect[] {
   }
   out.push(...auditZoneFootprint(scene, cat));
   for (const z of scenesZ(scene)) out.push(...auditEnclosureAtBorder(scene, z), ...auditWallDeadEndsAtBorder(scene, z), ...auditWallDeadEndsInside(scene, z, cat), ...auditOrphanDoors(scene, z), ...auditSuspensions(scene, z, cat));
-  out.push(...auditFaitages(scene));
+  out.push(...auditFaitages(scene, cat));
   return out;
 }

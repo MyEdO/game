@@ -51,7 +51,10 @@ import { roomTilesById, isRoomZone, occupiedRoomIds, roomTiles } from '../rooms'
 import { cutawayForSection, type ClearedSpace } from './architectureVisibility';
 import type { Face, GP, RoofEl } from './types';
 import { viewedBuilder, type Viewed, type ViewRule } from './viewTruth';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { parUnitesDeCode } from '../../../lib/ordre.mjs';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 
 const EPS = 1e-9;
 
@@ -962,9 +965,9 @@ export function massCovers(mass: Pick<BuildingMass, 'z'>, cells: ReadonlySet<str
 export interface ShelterColumn { topZ: number; ceilingM: number; sectionId: string }
 
 /** Le couvert bâti de `scene` (`shelterField`), calculé. */
-function couvertDe(scene: Scene): ReadonlyMap<string, ShelterColumn> {
+function couvertDe(scene: Scene, cat: Catalogue): ReadonlyMap<string, ShelterColumn> {
   const out = new Map<string, ShelterColumn>();
-  for (const nappe of resolveNappes(scene).values())
+  for (const nappe of resolveNappes(scene, cat).values())
     for (const key of nappe.cells) {
       const prev = out.get(key);
       const arreteLaPluie = !prev || nappe.shape.eaveHeightM > prev.ceilingM; // l'égout le plus HAUT
@@ -980,10 +983,14 @@ function couvertDe(scene: Scene): ReadonlyMap<string, ShelterColumn> {
 /** COUVERT BÂTI de la scène, par colonne — l'agrégat de `massCovers` sur toutes les nappes
  *  (`resolveNappes`, la source unique des hauteurs de toit). Il ne dépend NI de la
  *  vue NI du dégagement : une nappe levée par le cutaway reste un toit, et il n'y pleut pas dessous.
- *  Mémoïsé par scène et version des datasets (`memoByRef`) : tout plan modifié — l'éditeur qui retire une masse
+ *  Mémoïsé par scène et catalogue : tout plan modifié — l'éditeur qui retire une masse
  *  (`noyau/sceneEdit.ts`) — recalcule son couvert. Aucun mécanisme de PARTIE n'abat de masse :
  *  `structureDown` (`noyau/monde/scene.ts`) porte sur les arêtes de mur. */
-export const shelterField: (scene: Scene) => ReadonlyMap<string, ShelterColumn> = memoByRef(couvertDe);
+const couvertRetenu = memoByRefDeps<Scene, ReadonlyMap<string, ShelterColumn>>();
+
+export function shelterField(scene: Scene, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, ShelterColumn> {
+  return couvertRetenu(scene, [cat], () => couvertDe(scene, cat));
+}
 
 /** La case `x,y` est-elle SOUS COUVERT à la cote `hM` ? Sous l'égout de la nappe qui la coiffe. */
 export function isSheltered(field: ReadonlyMap<string, ShelterColumn>, x: number, y: number, hM: number): boolean {
@@ -1021,19 +1028,19 @@ const espaceRetenu = memoByRefDeps<SceneDesToits, ClearedSpace>();
  *
  *  Un allié à ciel ouvert ne dégage rien — aucune pièce, aucune emprise ne le contient ni ne le coiffe.
  *
- *  Résolu une fois par scène, par version des datasets et par cases des alliés (`memoByRefDeps`) : ses lecteurs d'un même pas (nappes,
+ *  Résolu une fois par scène, par catalogue et par cases des alliés (`memoByRefDeps`) : ses lecteurs d'un même pas (nappes,
  *  arêtes, couvercle) reçoivent le même espace. */
-export function clearedSpace(scene: SceneDesToits, allies: readonly { x: number; y: number; z?: number }[]): ClearedSpace {
-  return espaceRetenu(scene, allies.flatMap((a) => [a.x, a.y, a.z]), () => espaceDegage(scene, allies));
+export function clearedSpace(scene: SceneDesToits, allies: readonly { x: number; y: number; z?: number }[], cat: Catalogue = catalogueDuProcessus()): ClearedSpace {
+  return espaceRetenu(scene, [cat, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => espaceDegage(scene, allies, cat));
 }
 
-function espaceDegage(scene: SceneDesToits, allies: readonly { x: number; y: number; z?: number }[]): ClearedSpace {
+function espaceDegage(scene: SceneDesToits, allies: readonly { x: number; y: number; z?: number }[], cat: Catalogue): ClearedSpace {
   const zoneIds = new Set<string>();
   const zoneCells = new Map<string, ReadonlySet<string>>();
   const roomlessCells = new Set<string>();
   const overheadCells = new Set<string>();
   if (!allies.length) return { zoneIds, zoneCells, roomlessCells, overheadCells };
-  const masses = effectiveArchitecture(scene).flatMap((body) =>
+  const masses = effectiveArchitecture(scene, cat).flatMap((body) =>
     body.masses.map((mass) => ({ mass, cells: massFootprintCells(mass.footprint) })));
   const tilesById = roomTilesById(scene); // les cases d'une pièce : UNE dérivation (`noyau/monde/rooms`)
   const couches = scene.layers.map((layer) => layer.z);
@@ -1116,7 +1123,7 @@ type ResolvedMass = { mass: BuildingMass; cells: Set<string>; shape: RoofShapeSp
  *  la borne de comble #947 est celle du corps, jamais une seconde copie ; sans arrondi, puisque rien ne l'écrit). La portée que cette borne lit
  *  est celle que la montée franchit à `portée/2` : la plus large tranche ⊥ au faîtage (`localCrossSpans`)
  *  pour un `gable`, `2 × profondeur` pour une croupe. */
-function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, group: readonly ResolvedMass[]): RoofField {
+function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, group: readonly ResolvedMass[], cat: Catalogue): RoofField {
   const domain = new Set<string>();
   for (const r of group) for (const key of r.cells) domain.add(key);
   const ridge = group[0].shape.ridge;
@@ -1135,7 +1142,7 @@ function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: 
     portee,
     metresPerTile,
     Math.max(...group.map((r) => r.mass.pitchDeg)),
-    toitureEffective(scene, body).riseMaxStoreys,
+    toitureEffective(scene, body, cat).riseMaxStoreys,
   );
   return roofField(domain, {
     profile: gable ? 'gable' : 'hip',
@@ -1157,7 +1164,7 @@ const mayShareNappe = (a: ResolvedMass, b: ResolvedMass): boolean => {
   return a.mass.profile === b.mass.profile && a.mass.pitchDeg === b.mass.pitchDeg;
 };
 
-function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody): MassNappe[] {
+function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue): MassNappe[] {
   const resolved: ResolvedMass[] = body.masses.map((mass) => ({ mass, ...resolveMass(scene, mass) }));
   const owner = new Map<string, number>();
   resolved.forEach((r, i) => { for (const key of r.cells) if (!owner.has(key)) owner.set(key, i); });
@@ -1188,7 +1195,7 @@ function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers'
       out.push({ bodyId: body.id, ...group[0], field: roofField(group[0].cells, group[0].shape), groupId });
       continue;
     }
-    const commun = groupField(scene, body, group);
+    const commun = groupField(scene, body, group, cat);
     const champs = group.map((r) => (r.shape.profile === commun.shape.profile ? commun : { ...commun, propre: roofField(r.cells, r.shape) }));
     // Le demi-pas se décide sur TOUT le domaine, chaque case sous la hauteur de la masse qui la pave.
     const champDe = new Map<string, RoofField>();
@@ -1206,28 +1213,38 @@ function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers'
 /** Clé d'indexation d'une nappe — `bodyId` compris : deux corps peuvent nommer leurs masses pareil. */
 export const nappeKey = (bodyId: string, massId: string): string => `${bodyId}|${massId}`;
 
+const nappesRetenues = memoByRefDeps<SceneDesToits, ReadonlyMap<string, MassNappe>>();
+
 /** Nappes de la scène, par `nappeKey` — SOURCE UNIQUE de la hauteur de toit : `buildRoofs` (pans et
- *  pignons), `./ornements.ts` (ornements de faîte) et `../facades` (décors posés sur le toit) lisent LE MÊME champ,
- *  jamais deux formules qui pourraient diverger. Mémoïsée par scène et version des datasets (`memoByRef`). */
-export const resolveNappes = memoByRef((scene: SceneDesToits): ReadonlyMap<string, MassNappe> => {
-  const out = new Map<string, MassNappe>();
-  for (const body of effectiveArchitecture(scene))
-    for (const nappe of nappesOfBody(scene, body)) out.set(nappeKey(body.id, nappe.mass.id), nappe);
-  return out;
-});
+ *  pignons), `./ornements.ts` (ornements de faîte) et `../facades` (décors posés sur le toit) lisent LE MÊME champ.
+ *  Mémoïsées par scène et catalogue. */
+export function resolveNappes(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, MassNappe> {
+  return nappesRetenues(scene, [cat], () => {
+    const out = new Map<string, MassNappe>();
+    for (const body of effectiveArchitecture(scene, cat))
+      for (const nappe of nappesOfBody(scene, body, cat)) out.set(nappeKey(body.id, nappe.mass.id), nappe);
+    return out;
+  });
+}
 
 /** Les pans de chaque nappe de `scene`, par `nappeKey` : `roofPans` de ses cellules sur le champ de son groupe, à
  *  l'avant-toit de sa couverture (`eaveOverhangM` en cases, `fasciaDropM`). SOURCE UNIQUE des pans que servent
- *  `buildRoofs` et des faîtes qu'en tire `../piecesDeToit.ts`. Mémoïsés par scène et version des datasets (`memoByRef`). */
-export const pansDesNappes = memoByRef((scene: SceneDesToits): ReadonlyMap<string, RoofPanGeometry[]> => {
+ *  `buildRoofs` et des faîtes qu'en tire `../piecesDeToit.ts`. Mémoïsés par scène et catalogue. */
+export function pansDesNappes(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, RoofPanGeometry[]> {
+  return pansRetenus(scene, [cat], () => calculerLesPans(scene, cat));
+}
+
+const pansRetenus = memoByRefDeps<SceneDesToits, ReadonlyMap<string, RoofPanGeometry[]>>();
+
+function calculerLesPans(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<string, RoofPanGeometry[]> {
   const out = new Map<string, RoofPanGeometry[]>();
-  for (const [cle, { cells, mass, field }] of resolveNappes(scene)) {
-    const def = roofMaterial(mass.material.id);
+  for (const [cle, { cells, mass, field }] of resolveNappes(scene, cat)) {
+    const def = roofMaterial(mass.material.id, cat);
     const eave = { overhang: (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene), fasciaDrop: def.fasciaDropM ?? 0 };
     out.set(cle, roofPans(cells, mass.material.id, eave, field.shape, field).pans);
   }
   return out;
-});
+}
 
 /** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment. Les corps se lisent par
  *  `effectiveArchitecture` (`noyau/sceneEdit.ts`) : les masses `derived` se RECALCULENT du plan à
@@ -1240,13 +1257,19 @@ export const pansDesNappes = memoByRef((scene: SceneDesToits): ReadonlyMap<strin
 /** Les pignons de chaque nappe de `scene`, par `nappeKey` : `gableEnds` de ses cellules sur le champ de son groupe, une
  *  extrémité jointive à un volume contigu de son niveau ou au bout de faîtage d'une nappe voisine de son groupe ne se
  *  fermant pas. SOURCE UNIQUE des pignons que dressent `buildRoofs` et que coiffent les ornements de faîte
- *  (`sommetDuPignon`). Mémoïsés par scène et version des datasets (`memoByRef`). */
-export const pignonsDesNappes = memoByRef((scene: SceneDesToits): ReadonlyMap<string, GableEnd[]> => {
-  const nappes = resolveNappes(scene);
+ *  (`sommetDuPignon`). Mémoïsés par scène et catalogue. */
+export function pignonsDesNappes(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, GableEnd[]> {
+  return pignonsRetenus(scene, [cat], () => calculerLesPignons(scene, cat));
+}
+
+const pignonsRetenus = memoByRefDeps<SceneDesToits, ReadonlyMap<string, GableEnd[]>>();
+
+function calculerLesPignons(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<string, GableEnd[]> {
+  const nappes = resolveNappes(scene, cat);
   // Cases COUVERTES par une nappe, par niveau — la jointure de deux volumes contigus se lit ici, case
   // par case (`gableEnds(..., covered)`).
   const roofedAtZ = new Map<number, Set<string>>();
-  for (const body of effectiveArchitecture(scene))
+  for (const body of effectiveArchitecture(scene, cat))
     for (const mass of body.masses) {
       const set = roofedAtZ.get(mass.z) ?? roofedAtZ.set(mass.z, new Set<string>()).get(mass.z)!;
       for (const key of massFootprintCells(mass.footprint)) set.add(key);
@@ -1266,7 +1289,7 @@ export const pignonsDesNappes = memoByRef((scene: SceneDesToits): ReadonlyMap<st
     out.set(cle, gableEnds(cells, shape, (x, y) => roofedAtZ.get(mass.z)?.has(vk(x, y)) ?? false, field, voisine));
   }
   return out;
-});
+}
 
 /** Le SOMMET du pignon que borde l'arête `edge` de `scene` (`pignonsDesNappes`) : son point (repère des cases centrées),
  *  sa hauteur (m) et sa nappe (`nappeKey`) ; `null` quand aucun pignon d'une masse qui bâtit l'étage de l'arête ne la
@@ -1274,10 +1297,11 @@ export const pignonsDesNappes = memoByRef((scene: SceneDesToits): ReadonlyMap<st
 export function sommetDuPignon(
   scene: SceneDesToits,
   edge: { x: number; y: number; side: WallSide; z?: number },
+  cat: Catalogue = catalogueDuProcessus(),
 ): { x: number; y: number; hM: number; nappe: string } | null {
   const z = edge.z ?? 0;
-  const nappes = resolveNappes(scene);
-  for (const [cle, pignons] of pignonsDesNappes(scene)) {
+  const nappes = resolveNappes(scene, cat);
+  for (const [cle, pignons] of pignonsDesNappes(scene, cat)) {
     const { mass } = nappes.get(cle)!;
     if (z > mass.z || z < mass.z - mass.levels + 1) continue;
     const pignon = pignons.find((p) => p.edges.some((e) => e.x === edge.x && e.y === edge.y && e.side === edge.side));
@@ -1288,10 +1312,10 @@ export function sommetDuPignon(
   return null;
 }
 
-function roofGeometry(scene: SceneDesToits): Viewed<RoofEl, ClearedSpace>[] {
+function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, ClearedSpace>[] {
   const out: Viewed<RoofEl, ClearedSpace>[] = [];
-  const bodies = effectiveArchitecture(scene);
-  const nappes = resolveNappes(scene);
+  const bodies = effectiveArchitecture(scene, cat);
+  const nappes = resolveNappes(scene, cat);
   for (const body of bodies) {
     // ESPACE du CORPS entier : dernière lecture de matière d'une fermeture (`closureAppearance`).
     const bodySpace = new Set<string>();
@@ -1309,7 +1333,7 @@ function roofGeometry(scene: SceneDesToits): Viewed<RoofEl, ClearedSpace>[] {
         const [x, y] = key.split(',').map(Number);
         return { x, y };
       });
-      for (const pan of pansDesNappes(scene).get(nappeKey(body.id, mass.id))!) {
+      for (const pan of pansDesNappes(scene, cat).get(nappeKey(body.id, mass.id))!) {
         const panCellsList = panCells(pan.face, sectionCells);
         const minX = Math.min(...panCellsList.map((cell) => cell.x));
         const minY = Math.min(...panCellsList.map((cell) => cell.y));
@@ -1345,7 +1369,7 @@ function roofGeometry(scene: SceneDesToits): Viewed<RoofEl, ClearedSpace>[] {
       //    ce mur. Le traitement d'extrémité reste celui de LA MASSE (`shape`) — le champ
       //    du groupe donne les hauteurs, il ne décide pas si une extrémité se ferme.
       const closureSide: CellSide = shape.ridge === 'x' ? 'E' : 'N';
-      pignonsDesNappes(scene).get(nappeKey(body.id, mass.id))!.forEach((end, i) => {
+      pignonsDesNappes(scene, cat).get(nappeKey(body.id, mass.id))!.forEach((end, i) => {
         const edges = [];
         for (let z = mass.z; z >= mass.z - mass.levels + 1; z--)
           for (const edge of end.edges) edges.push({ ...edge, z });
@@ -1383,13 +1407,15 @@ function roofGeometry(scene: SceneDesToits): Viewed<RoofEl, ClearedSpace>[] {
  *  re-dérive AUCUNE masse — il ne rejoue que le DÉGAGEMENT, et rend le TABLEAU PRÉCÉDENT tant que
  *  l'espace dégagé ne change pas. Le dégagement est calculé UNE fois par masse et porté par TOUS ses
  *  pans : deux pans d'une même nappe ne se lèvent jamais l'un sans l'autre. */
-export const buildRoofs: (scene: SceneDesToits, view?: RoofView) => RoofEl[] = (() => {
-  const build = viewedBuilder<SceneDesToits, RoofEl, RoofView, ClearedSpace>({
-    derive: roofGeometry,
+export function buildRoofs(scene: SceneDesToits, view?: RoofView, cat: Catalogue = catalogueDuProcessus()): RoofEl[] {
+  return builderDesToits(cat)(scene, undefined, view);
+}
+
+const builderDesToits = memoParIdentite((cat: Catalogue) =>
+  viewedBuilder<SceneDesToits, RoofEl, RoofView, ClearedSpace>({
+    derive: (scene) => roofGeometry(scene, cat),
     key: () => '', // la géométrie des nappes ne dépend d'AUCUN paramètre de vue
-    context: (scene, view) => clearedSpace(scene, view?.allies ?? []),
+    context: (scene, view) => clearedSpace(scene, view?.allies ?? [], cat),
     withTruth: (off) => ({ ...off, states: { ...off.states, roofOccupied: true } }),
-  });
-  return (scene, view) => build(scene, undefined, view);
-})();
+  }));
 

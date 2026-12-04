@@ -36,12 +36,9 @@ import type {
   victoryConditionSchema, wallClimbSchema, faceDAreteSchema, wallSecretSchema, wallSegSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { wallSideSchema } from '../../data/schemas/defs-scenes/communs';
-// Seul import runtime de ce module vers `src/data` : l'opacité d'une arête est une propriété de sa
-// STRUCTURE, lue au dataset — même couture que `lineOfSight.ts`. `src/data` n'importe pas le noyau
-// (`scripts/guards/lib/couches.mjs`), donc pas de cycle.
-import { findStructureById, semencesDeScene } from '../../data';
+import { semencesDeScene } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile as metresParCaseDeScene } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
@@ -965,29 +962,21 @@ export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || (!!seg.structure && structureIsDown(scene, seg));
 }
 
-/** La Structure `id` coupe-t-elle la Ligne de Vue ? Défaut OCCULTANT : une arête sans structure (mur nu
- *  d'authoring), une structure inconnue du dataset, ou une entrée sans champ `occulte` occultent toutes.
- *  Seul `occulte: false` — qui exige son `maison` au schéma (`defs/structures.ts`) — laisse voir. */
-function structureOccultante(id?: string): boolean {
-  if (!id) return true;
-  return findStructureById(id)?.occulte !== false;
-}
-
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
  *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos) et la croisée sans
  *  `shuttered` (arbitrage #1712, 2026-09-08) laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
-export function areteOcculte(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && structureOccultante(seg.structure);
+export function areteOcculte(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
  *  qui tient et dont la Structure déclare `arreteLeCoup` : on la regarde à travers sans frapper par-dessus.
  *  LDB 13 l.114 ; #4105. */
-export function areteSepareLeCoup(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
-  return areteOcculte(scene, seg) || (!wallIsOpen(scene, seg) && !!seg.structure && findStructureById(seg.structure)?.arreteLeCoup === true);
+export function areteSepareLeCoup(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
 
 /** Croisée sans `shuttered` (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
@@ -1034,14 +1023,14 @@ export function wallBetween(scene: Scene, ax: number, ay: number, bx: number, by
 /** Une arête coupe-t-elle la LIGNE DE VUE entre deux cases adjacentes du même étage ? Pendant exact de
  *  `wallBetween` pour la VUE — même arête, même géométrie, prédicat `areteOcculte`. Les deux verdicts
  *  divergent sur une Structure déclarée `occulte: false` : elle barre le pas sans couper la vue. */
-export function areteOcculteEntre(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0): boolean {
-  return areteEntre(scene, ax, ay, bx, by, z, (w) => areteOcculte(scene, w));
+export function areteOcculteEntre(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return areteEntre(scene, ax, ay, bx, by, z, (w) => areteOcculte(scene, w, cat));
 }
 
 /** Une arête sépare-t-elle pour le CORPS À CORPS deux cases adjacentes du même étage ? Même arête, même géométrie que
  *  `areteOcculteEntre`, prédicat `areteSepareLeCoup`. */
-export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0): boolean {
-  return areteEntre(scene, ax, ay, bx, by, z, (w) => areteSepareLeCoup(scene, w));
+export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return areteEntre(scene, ax, ay, bx, by, z, (w) => areteSepareLeCoup(scene, w, cat));
 }
 
 /** Un mur d'arête (`Scene.walls`) est-il franchi par la ligne `from`→`to` ? Bloque la vue
@@ -1051,9 +1040,9 @@ export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx:
  *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La vision injecte un prédicat dont
  *  le verdict est déjà CUIT (Set d'arêtes de l'`Occ`, même verdict). Les diagonales ne croisent pas d'arête
  *  cardinale. */
-export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks?: (ax: number, ay: number, bx: number, by: number) => boolean): boolean {
+export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks?: (ax: number, ay: number, bx: number, by: number) => boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!scene.walls?.length) return false;
-  const blk = edgeBlocks ?? ((ax, ay, bx, by) => areteOcculteEntre(scene, ax, ay, bx, by, z));
+  const blk = edgeBlocks ?? ((ax, ay, bx, by) => areteOcculteEntre(scene, ax, ay, bx, by, z, cat));
   // Supercover de `from` à `to`, extrémités incluses, parcouru EN PLACE : ce chemin est le plus chaud du
   // brouillard — un rayon par case vue, une case par pas — et n'a besoin d'aucun tableau ni point
   // intermédiaire matérialisé.

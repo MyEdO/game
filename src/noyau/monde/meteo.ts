@@ -68,8 +68,8 @@ export interface OpenRun {
 
 /** Les bandes à ciel ouvert de la carte, rangée par rangée : une colonne coiffée par une masse (`shelterField`, la
  *  vérité d'abri du dépôt) en est exclue à toute hauteur. */
-export function openSkyRuns(scene: Scene): OpenRun[] {
-  const abris = shelterField(scene);
+export function openSkyRuns(scene: Scene, cat: Catalogue = catalogueDuProcessus()): OpenRun[] {
+  const abris = shelterField(scene, cat);
   const { w, h } = scene.dimensions;
   const runs: OpenRun[] = [];
   for (let y = 0; y < h; y++) {
@@ -189,5 +189,5 @@ export function meteoSurLesBandes(
  *  (`openSkyRuns`), entre les cotes de son sol (`sceneGroundSpan`), `null` sans météo à montrer (`sceneWeatherFx`). */
 export function meteoDuRegard(scene: Scene, regard: Regard, cat: Catalogue = catalogueDuProcessus()): MeteoDuRegard | null {
   const fx = sceneWeatherFx(scene, cat);
-  return fx && meteoSurLesBandes(fx, openSkyRuns(scene), sceneMetresPerTile(scene), sceneGroundSpan(scene), regard);
+  return fx && meteoSurLesBandes(fx, openSkyRuns(scene, cat), sceneMetresPerTile(scene), sceneGroundSpan(scene), regard);
 }

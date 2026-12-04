@@ -372,7 +372,7 @@ function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
   const activeZ = regard === 'plateau' ? couche : undefined;
   const pied = Math.max(-Infinity, ...allies.map((a) => piedDe(scene, a)));
   const auDessus = (cle: string): boolean => { const [x, y, z] = cle.split(',').map(Number); return heightAt(scene, x, y, z) > pied; };
-  const couvercle = regard === 'tactique' ? new Set([...clearedSpace(scene, allies).overheadCells].filter(auDessus))
+  const couvercle = regard === 'tactique' ? new Set([...clearedSpace(scene, allies, cat).overheadCells].filter(auDessus))
     : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter(auDessus)) : new Set<string>();
   const ponts = [...provenanceDesNavires(scene, cat).cases].map(([cle, navire]) => {
     const [x, y, z] = cle.split(',').map(Number);
@@ -426,7 +426,7 @@ const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> 
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         if (!solPraticable(scene, x, y, z, undefined, cat)) continue;
-        const oeil = hauteurDeLOeil(scene, { x, y, z });
+        const oeil = hauteurDeLOeil(scene, { x, y, z }, cat);
         if (oeil < EYE_H) oeils[spaceCellKey(x, y, z)] = oeil;
       }
   return oeils;
@@ -526,7 +526,7 @@ const aretesRetenues = memoByRefDeps<Scene, { aretes: AreteDessinee[]; cle: stri
 
 const aretesEtEmpreinte = (scene: Scene, cat: Catalogue) => aretesRetenues(scene, [cat], () => {
   const aretes = aretesHorsDesNavires(scene, cat).map((seg) => areteDessinee(scene, seg, cat));
-  return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene).map(jsonCanonique), ...piecesDeToitDeLaScene(scene).map(jsonCanonique)).toString(36) };
+  return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene).map(jsonCanonique), ...piecesDeToitDeLaScene(scene, cat).map(jsonCanonique)).toString(36) };
 });
 
 /** Les arêtes dessinées de toutes les couches de `scene` hors des ponts de ses navires (`aretesEtEmpreinte`). */
@@ -556,7 +556,7 @@ function plateauDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
   const { activeZ, couvercle, coupes } = retraitDuRegard(scene, allies, regard, cat);
   const dessinees = aretesHorsDesNavires(scene, cat);
   const aretesRetirees = (): AreteDegagee[] => {
-    if (regard === 'tactique') return aretesDegagees(scene, dessinees, clearedSpace(scene, allies));
+    if (regard === 'tactique') return aretesDegagees(scene, dessinees, clearedSpace(scene, allies, cat));
     if (regard === 'immersion') return [];
     return surLesAretes(scene, dessinees).filter(({ panneau }) => (panneau.z ?? 0) > coucheDuGroupe(scene, allies, cat)).map(({ cle }) => ({ cle, abattueSous: [...CRANS] }));
   };
@@ -565,7 +565,7 @@ function plateauDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
     cleDuMonde: cleDuMonde(scene, regard, cat),
     cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle)).toString(36),
     cleDesAretes: aretesEtEmpreinte(scene, cat).cle, aretesDegagees: aretesRetirees(),
-    toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies) : regard === 'plateau' ? toutesLesNappes(scene) : [],
+    toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies, cat) : regard === 'plateau' ? toutesLesNappes(scene, cat) : [],
     couronnesAbattues: couronnesAbattues(scene, dessinees, cat),
     coupesDesNavires: coupes,
   };
