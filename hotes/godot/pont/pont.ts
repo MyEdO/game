@@ -654,7 +654,11 @@ export interface Suite {
  * donnée (`libelleDeLEntite`), le texte de son cartouche.
  * @contrat Effets
  */
-export type EffetServi = Exclude<Effet, { quoi: 'geste' }> | (Extract<Effet, { quoi: 'geste' }> & { libelle: PlayerText });
+export type EffetServi =
+  /** tout effet autre qu'un geste, tel que le noyau le rend */
+  | Exclude<Effet, { quoi: 'geste' }>
+  /** un geste, avec le nom de son entité (`libelle`) */
+  | (Extract<Effet, { quoi: 'geste' }> & { libelle: PlayerText });
 
 /** L'effet `e` tel que le pont le sert (`EffetServi`). */
 const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
