@@ -127,9 +127,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -246,9 +260,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -365,9 +393,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -484,9 +526,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -603,9 +659,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -722,9 +792,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -841,9 +925,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -960,9 +1058,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1079,9 +1191,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1198,9 +1324,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1317,9 +1457,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1436,9 +1590,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1555,9 +1723,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1674,9 +1856,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1793,9 +1989,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -1912,9 +2122,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2031,9 +2255,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2150,9 +2388,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2269,9 +2521,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2388,9 +2654,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2507,9 +2787,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2626,9 +2920,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2745,9 +3053,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2864,9 +3186,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -2983,9 +3319,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3102,9 +3452,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3221,9 +3585,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3340,9 +3718,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3459,9 +3851,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3578,9 +3984,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3697,9 +4117,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3816,9 +4250,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -3935,9 +4383,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4054,9 +4516,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4173,9 +4649,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4292,9 +4782,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4411,9 +4915,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4530,9 +5048,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4649,9 +5181,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4768,9 +5314,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -4887,9 +5447,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5006,9 +5580,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5125,9 +5713,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5244,9 +5846,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5363,9 +5979,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5482,9 +6112,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5601,9 +6245,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5720,9 +6378,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5839,9 +6511,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -5958,9 +6644,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6077,9 +6777,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6196,9 +6910,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6315,9 +7043,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6434,9 +7176,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6553,9 +7309,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6672,9 +7442,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6791,9 +7575,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -6910,9 +7708,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7029,9 +7841,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7148,9 +7974,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7267,9 +8107,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7386,9 +8240,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7505,9 +8373,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7624,9 +8506,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7743,9 +8639,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7862,9 +8772,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -7981,9 +8905,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8100,9 +9038,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8219,9 +9171,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8338,9 +9304,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8457,9 +9437,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8576,9 +9570,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8695,9 +9703,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8814,9 +9836,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -8933,9 +9969,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9052,9 +10102,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9171,9 +10235,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9290,9 +10368,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9409,9 +10501,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9528,9 +10634,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9647,9 +10767,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9766,9 +10900,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -9885,9 +11033,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10004,9 +11166,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10123,9 +11299,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10242,9 +11432,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10361,9 +11565,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10480,9 +11698,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10599,9 +11831,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10718,9 +11964,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10837,9 +12097,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -10956,9 +12230,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -11075,9 +12363,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -11194,9 +12496,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -11313,9 +12629,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -11432,9 +12762,23 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   },
@@ -11551,9 +12895,156 @@
      }
     }
    ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
    "dialogues": [],
    "triggers": [],
-   "encounters": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-en-chemin",
+   "label": "En chemin",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
    "flags": {},
    "desc": "Arène de test."
   }
@@ -11645,7 +13136,16 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-wheburg"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Main pourpre de Wheburg",
+      "profil": "conquerants",
+      "faction": {
+       "id": "main-pourpre"
+      }
+     }
+    ]
    },
    {
     "id": "helmgart",
@@ -11669,7 +13169,16 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-bogenhafen"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Main pourpre de Bögenhafen",
+      "profil": "conquerants",
+      "faction": {
+       "id": "main-pourpre"
+      }
+     }
+    ]
    },
    {
     "id": "tahme",
@@ -11681,7 +13190,16 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-tahme"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Main pourpre de Tahme",
+      "profil": "conquerants",
+      "faction": {
+       "id": "main-pourpre"
+      }
+     }
+    ]
    },
    {
     "id": "fielbach",
@@ -11693,7 +13211,16 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-fielbach"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Couronne rouge de Fielbach",
+      "profil": "conquerants",
+      "faction": {
+       "id": "couronne-rouge"
+      }
+     }
+    ]
    },
    {
     "id": "grunburg",
@@ -11705,7 +13232,16 @@
     "taille": 3,
     "scene": {
      "id": "rencontre-grunburg"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Couronne rouge de Grünburg",
+      "profil": "conquerants",
+      "faction": {
+       "id": "couronne-rouge"
+      }
+     }
+    ]
    },
    {
     "id": "auerswald",
@@ -12041,7 +13577,16 @@
     "taille": 2,
     "scene": {
      "id": "rencontre-havelfurt"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Couronne rouge de Havelfurt",
+      "profil": "conquerants",
+      "faction": {
+       "id": "couronne-rouge"
+      }
+     }
+    ]
    },
    {
     "id": "siedlung",

@@ -221,10 +221,12 @@ describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses 
 
   it('une opération abandonnée avant sa première passe rembourse la compagnie, groupe vide', () => {
     const { banc, bourse } = aLHospice('compagnie', 'chirurgie');
+    banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.max } })));
     banc.getState().mettreEnReserve('g');
     expect(banc.getState().party).toEqual([]);
     const avant = { g: bourse('g'), r: bourse('r') };
     banc.getState().jouerAction('soeur', 'soigner');
+    expect(placeDuHeros(banc.getState(), 'r')?.heros.conditions.map((c) => c.id), 'le réserviste saigne encore au chevet de la sœur').toEqual(['hemorragique']);
     banc.getState().jetLancer('soins');
     expect(banc.getState().pendingSurgery, 'l’opération est armée').toBeTruthy();
     expect(bourse('r')).toBeLessThan(avant.r);
