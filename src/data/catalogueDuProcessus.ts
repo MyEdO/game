@@ -11,7 +11,9 @@ import { memoByDeps } from '../lib/memoParIdentite';
 
 const retenu = memoByDeps<Catalogue>();
 
-/** Le catalogue de la partie branchée ; hors partie, celui de la base vivante (`BIBLIOTHEQUE`, les objets que mute
- *  `overrides.ts`) sous les règles posées hors partie, mémoïsé par `versionDesDatasets`. */
-export const catalogueDuProcessus = (): Catalogue =>
-  catalogueBranche() ?? retenu([versionDesDatasets()], () => composer(BIBLIOTHEQUE, { regles: surchargesHorsPartie() }));
+/** Le catalogue de la partie branchée, puis celui de la base vivante sous les règles hors partie.
+ *  Le mode `bibliotheque` sert aux lectures historiques d'État qui valident le registre vivant même
+ *  lorsqu'une partie au catalogue partiel est branchée (#5073). */
+export const catalogueDuProcessus = (origine: 'partie' | 'bibliotheque' = 'partie'): Catalogue =>
+  (origine === 'partie' ? catalogueBranche() : null)
+  ?? retenu([versionDesDatasets()], () => composer(BIBLIOTHEQUE, { regles: surchargesHorsPartie() }));

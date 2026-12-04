@@ -25,7 +25,7 @@ import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeu
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { fromBrass, toBrass } from '../engine/money';
-import { devisDeTrajet, hoursTravelledToday, refusDeDepart } from './travelFlow';
+import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import { applyEffects } from './combatEffects';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
@@ -182,7 +182,7 @@ it('le devis et la journée lisent le même profil fluvial dans le catalogue de 
   const b = catalogueDeLaBarge(5, 48);
   for (const [catalogue, kmh, max] of [[a, 8, 60], [b, 5, 48], [a, 8, 60]] as const) {
     const getDuVoyage = () => ({ ...get(), catalogue });
-    const devis = devisDeTrajet(getDuVoyage(), getDuVoyage().party, hoursTravelledToday(getDuVoyage()), trajet, lieuDeTest('A'), 'barge-fluviale');
+    const devis = devisDeTrajet(getDuVoyage(), 'groupe', trajet, lieuDeTest('A'), 'barge-fluviale');
     expect(devis.kmh).toBe(kmh);
     expect(devis.coqueFluviale?.wounds.max).toBe(max);
     const plan = garanti(buildRiverPlan(getDuVoyage, trajet.id, lieuDeTest('A'), lieuDeTest('B'), trajet, 'barge-fluviale'), trajet.id, 'plan fluvial');
@@ -414,7 +414,7 @@ describe('devis et départ fluviaux', () => {
     const r = get().worldMap!.routes[0];
     const opts = { cadence: 'jourParJour' } as const;
 
-    const devis = devisDeTrajet(get(), get().party, hoursTravelledToday(get()), r, lieuDeTest('A'), mode, opts);
+    const devis = devisDeTrajet(get(), 'groupe', r, lieuDeTest('A'), mode, opts);
     expect(devis).toMatchObject({ kmh, hours: 6, passage: null, coqueFluviale: { creatureId: mode } });
     expect(refusDeDepart(get(), r.id, mode, opts)).toBeNull();
 
@@ -459,7 +459,7 @@ describe('devis et départ fluviaux', () => {
     const destination = { id: lieuDeTest('C'), label: 'Quai aval', pos: { x: 100, y: 0 }, scene: { id: 'quai-c' } };
     const descente: MapRoute = { ...route, a: route.b, b: { id: destination.id }, modes: ['barge-fluviale'] };
     set({ worldMap: { ...carte, places: [...carte.places, destination], routes: [descente] } });
-    const devis = devisDeTrajet(get(), get().party, hoursTravelledToday(get()), descente, lieuDeTest('B'), 'barge-fluviale');
+    const devis = devisDeTrajet(get(), 'groupe', descente, lieuDeTest('B'), 'barge-fluviale');
     expect(devis.coqueFluviale).toMatchObject({ creatureId: 'barge-fluviale' });
     expect(estLeNavireDeCampagne(devis.coqueFluviale, get().vessel)).toBe(false);
     seedBattleRng(9);
@@ -470,6 +470,15 @@ describe('devis et départ fluviaux', () => {
     draineCascade(get, 200, () => 1);
     expect(positionDuGroupe(get())?.lieu).toBe(destination.id);
     expect(get().vessel).toMatchObject(bargeAmarree);
+  });
+
+  it('le devis d’une compagnie du tour, passagère, ne lit jamais la coque du groupe et ne paie aucun passage (plan tour-de-campagne § 3.14, MyEdO/game#5585)', () => {
+    launch(false, 100);
+    const route = get().worldMap!.routes[0];
+    const deLaCompagnie = devisDeTrajet(get(), get().party, route, lieuDeTest('A'), 'barge-fluviale');
+    expect(devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale').coqueFluviale, 'le groupe et son batelier ont leur coque').toMatchObject({ creatureId: 'barge-fluviale' });
+    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile') })) });
+    expect(deLaCompagnie, 'le devis du groupe sans batelier, passager, sans son passage payant').toEqual({ ...devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale'), passage: null });
   });
 
   // LDB 51 l.185-187
@@ -484,7 +493,7 @@ describe('devis et départ fluviaux', () => {
     const avant = toBrass(totalDesBourses(party));
     const opts = { classeId } as const;
 
-    const devis = devisDeTrajet(get(), get().party, hoursTravelledToday(get()), get().worldMap!.routes[0], lieuDeTest('A'), 'barge-fluviale', opts);
+    const devis = devisDeTrajet(get(), 'groupe', get().worldMap!.routes[0], lieuDeTest('A'), 'barge-fluviale', opts);
     expect(devis).toMatchObject({ kmh: 8, coqueFluviale: null, passage: { classeId, cost: fromBrass(prix) } });
 
     get().partirEnVoyage('r-reik', 'barge-fluviale', opts);

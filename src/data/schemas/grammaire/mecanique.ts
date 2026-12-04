@@ -1307,7 +1307,7 @@ const metaDeLArmeInvoquee = { op: { label: "opération"  }, damage: { label: "d�
 
 /** La forme fixe de campagne d'une arme invoquée doit déclarer une forme, et exclut le choix de la forme. */
 const controleDeLaFormeInvoquee: ControleSousPortee = (valeur, entree) => {
-  if (!estObjet(valeur) || !estObjet(valeur.form) || typeof valeur.form.id !== 'string') return [];
+  if (!estObjet(valeur.form) || typeof valeur.form.id !== 'string') return [];
   const modele = entree(valeur.form.id);
   if (!estObjet(modele)) return [];
   if (valeur.chooseForm === true) return [{ path: ['form', 'id'], message: 'Une forme fixe de campagne est incompatible avec le choix de la forme.' }];
