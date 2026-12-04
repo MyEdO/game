@@ -64,11 +64,13 @@ function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apres
   jouerLesToursDesCompagnies(get, set);
 }
 
-/** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous une fenêtre qui tient la
- *  main (`surfaceTientLaMain`), ou une durée qui n'est pas un nombre entier de minutes, au moins une ; `null` : le
- *  temps passe. Verdict UNIQUE du verbe et de son offre (`gesteDeLaisserPasserLeTemps`). PUR. */
+/** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous un tour de campagne (le temps
+ *  y passe par `resoudreLeTour`, plan § 3.12), sous une fenêtre qui tient la main (`surfaceTientLaMain`), ou une durée qui
+ *  n'est pas un nombre entier de minutes, au moins une ; `null` : le temps passe. Verdict UNIQUE du verbe et de son offre
+ *  (`gesteDeLaisserPasserLeTemps`). PUR. */
 function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): string | null {
   if (s.battle) return t('temps.refus.enCombat');
+  if (s.tourDeCampagne) return t('temps.refus.sousTour');
   if (surfaceTientLaMain(s)) return t('temps.refus.mainTenue');
   return Number.isInteger(minutes) && minutes > 0 ? null : t('temps.refus.duree');
 }

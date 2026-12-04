@@ -348,10 +348,11 @@ function champAuChemin(objet: z.ZodObject<z.ZodRawShape>, chemin: string): unkno
   );
 }
 
-/** Un CONTRÔLE SOUS PORTÉE : les fautes de la valeur `valeur` d'un nœud qui dépendent des entrées de la collection d'une
- *  portée, que `entree` résout par id (`undefined` pour un id hors de la collection, ou dont l'entrée est refusée par son
- *  propre nœud), chacune à son path relatif. */
-export type ControleSousPortee = (valeur: unknown, entree: (id: string) => unknown) => readonly { readonly path: readonly (string | number)[]; readonly message: string }[];
+/** Un CONTRÔLE SOUS PORTÉE : les fautes de la valeur objet `valeur` d'un nœud qui dépendent des entrées de la collection
+ *  d'une portée, que `entree` résout par id (`undefined` pour un id hors de la collection, ou dont l'entrée est refusée par
+ *  son propre nœud), chacune à son path relatif. Une valeur qui n'est pas un objet (le `null` d'un nœud `.nullable()`, une
+ *  forme que son propre nœud refuse) n'est pas contrôlée. */
+export type ControleSousPortee = (valeur: Readonly<Record<string, unknown>>, entree: (id: string) => unknown) => readonly { readonly path: readonly (string | number)[]; readonly message: string }[];
 
 /** Les nœuds construits par `controlerSousPortee`, avec leur portée et leur contrôle. */
 const CONTROLES_SOUS_PORTEE = new WeakMap<object, { readonly portee: PorteeLocale; readonly controle: ControleSousPortee }>();
@@ -469,7 +470,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
       for (const noeud of noeuds) {
         const sous = estObjet(noeud) ? CONTROLES_SOUS_PORTEE.get(noeud) : undefined;
         const admises = sous && ici.includes(sous.portee) ? entrees.get(sous.portee) : undefined;
-        if (sous && admises)
+        if (sous && admises && estObjet(id))
           for (const f of sous.controle(id, (cle) => acceptee(admises.get(cle)))) jugements.push({ chemin: [...chemin, ...f.path], message: f.message });
         const cles = defDe(noeud)?.type === 'record' ? enfantsDe(noeud).find((e) => e.segment === '{clé}')?.noeud : undefined;
         if (cles !== undefined && estObjet(id))

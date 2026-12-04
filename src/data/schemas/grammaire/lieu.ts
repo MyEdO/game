@@ -35,7 +35,7 @@ export const refDeLieuSchema = controlerSousPortee(nommerChamps(z.strictObject({
   lieu: ref(LIEUX_DU_PROJET),
   etablissement: ref(idDEtablissementSchema).optional(),
 }), { lieu: { label: 'lieu', texte: { regime: 'technique' } }, etablissement: { label: 'établissement', texte: { regime: 'technique' } } }), LIEUX_DU_PROJET, (valeur, entree) => {
-  const v = valeur as { lieu?: { id?: string }; etablissement?: { id?: string } };
+  const v: { lieu?: { id?: string }; etablissement?: { id?: string } } = valeur;
   if (v.etablissement?.id === undefined || v.lieu?.id === undefined) return [];
   const lieu = entree(v.lieu.id) as { services?: readonly { id: string }[] } | undefined;
   if (lieu === undefined || (lieu.services ?? []).some((s) => s.id === v.etablissement!.id)) return [];

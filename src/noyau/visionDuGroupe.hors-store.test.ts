@@ -125,6 +125,17 @@ describe('combattantEnVue — le couple monté, la structure de siège', () => {
   });
 });
 
+describe('combattantEnVue — sans héros au groupe (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16)', () => {
+  it('le camp du groupe tout hors d’action : avec des héros au groupe, aucun ennemi en vue ; sans héros, tous', () => {
+    poserLesCombattants(Object.fromEntries(heros().map((h) => [h.id, { dead: true }])));
+    const vus = () => ennemis().map((c) => [c.id, combattantEnVue(etat(), c)]);
+    expect(etat().party.length, 'témoin : des héros au groupe').toBeGreaterThan(0);
+    expect(vus(), 'le brouillard : nul ne voit pour le groupe').toEqual(ennemis().map((c) => [c.id, false]));
+    banc.setState({ party: [] });
+    expect(vus(), 'sans héros au groupe, la vision ne cache rien').toEqual(ennemis().map((c) => [c.id, true]));
+  });
+});
+
 describe('entiteConnue — embusqué, personnage, décor', () => {
   it('un embusqué n’est jamais connu ; un personnage l’est sur une case vue, un décor sur une case vue ou explorée', () => {
     explorer([NON_VUE]);
