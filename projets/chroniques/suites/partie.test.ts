@@ -1,8 +1,10 @@
-/** La partie du projet ouverte sur la carte du Reikland : le monde de sa projection, le temps qui passe, la sauvegarde
- *  et le rechargement. MyEdO/game#5584 */
+/** La partie du projet ouverte sur la carte du Reikland : le monde de sa projection, ses compagnies de départ, le temps
+ *  qui ne passe que par le tour, la sauvegarde et le rechargement, qui garde la carte, les compagnies, les tenants et le
+ *  tour. MyEdO/game#5584 ; MyEdO/game#5585 */
 import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
-import { ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
+import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
+import { contenu } from '../contenu';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 const o = ouvrir(1);
@@ -14,10 +16,18 @@ describe('la partie du projet chroniques sur sa carte', () => {
     expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id).sort()).toEqual(carte.places.map((p) => p.id).sort());
   });
 
-  it('le temps passé, sauvée puis rechargée, la partie garde son état et sa carte', () => {
+  it('chaque compagnie de départ de la carte est posée à son lieu, ralliée à sa faction', () => {
+    const attendues = o.partie.etat().worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
+    const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
+    expect(posees).toEqual(attendues);
+  });
+
+  it('le tour passe la durée du réglage ; la partie sauvée puis rechargée garde son état et sa carte', () => {
     const avantLeTemps = o.partie.etat().gameTime;
-    expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [24 * 60] }).issue).toBe('appliquee');
-    expect(o.partie.etat().gameTime).toBe(avantLeTemps + 24 * 60);
+    const numero = o.partie.etat().tourDeCampagne!.numero;
+    jouerLeTour(o);
+    expect(o.partie.etat().gameTime).toBe(avantLeTemps + contenu.reglageDuTour!.duree);
+    expect(o.partie.etat().tourDeCampagne?.numero).toBe(numero + 1);
     const avant = sauver(o, DATE);
     const lue = lireSave(exporterLaSauvegarde(avant), null);
     if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
@@ -25,7 +35,8 @@ describe('la partie du projet chroniques sur sa carte', () => {
     try {
       expect(rechargee.partie.etat().worldMap).toEqual(o.partie.etat().worldMap);
       expect(projeterLaPartie(rechargee).monde).toEqual(projeterLaPartie(o).monde);
-      expect(sauver(rechargee, DATE).data).toEqual({ ...avant.data, screen: 'campaign' });
+      const monde = ({ compagnies, tenants, tourDeCampagne, gameTime }: typeof avant.data) => ({ compagnies, tenants, tourDeCampagne, gameTime });
+      expect(monde(sauver(rechargee, DATE).data)).toEqual(monde(avant.data));
     } finally {
       rechargee.partie.fermer();
     }

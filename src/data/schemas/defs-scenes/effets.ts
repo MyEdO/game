@@ -193,7 +193,7 @@ export const givePossessionSchema = nommerChamps(z.strictObject({
 /** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
  *  compagnie. #5252 */
 const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
-  const id = estObjet(valeur) && typeof valeur.id === 'string' ? valeur.id : undefined;
+  const id = typeof valeur.id === 'string' ? valeur.id : undefined;
   const rencontre = id === undefined ? undefined : entree(id);
   return estObjet(rencontre) && rencontre.adversaire !== undefined
     ? [{ path: ['id'], message: `la rencontre « ${id} » oppose une compagnie de héros (adversaire) : elle s’ouvre à l’entrée en scène, qui nomme la compagnie, jamais par un effet « startCombat ».` }]
