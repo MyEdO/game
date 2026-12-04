@@ -38,6 +38,11 @@ const CATALOGUE = catalogueDeTest({
       impactVisuel: 'gerbe-de-flammes', impactSon: { id: 'sort-feu' },
     },
     { id: 'priere', type: 'rendus', label: 'Prière', couleur: '#efefef', departVisuel: 'canalisation', impactVisuel: 'halo' },
+    { id: 'course', type: 'rendus', label: 'Trace', couleur: '#5e4d3c', traineeVisuel: 'glissade', traineeSon: { id: 'heurt' } },
+  ],
+  'actions.json': [
+    { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'grille', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
+    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement' },
   ],
   'weaponGroups.json': [
     { id: 'armes-de-siege', type: 'weaponGroups', label: 'Siège', kind: 'weapon', maniement: 'arme_feu', siege: true, rendu: { id: 'jet' } },
@@ -188,12 +193,20 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     const [parcours, pas] = effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'anim_move', payload: { id: 'b', path: chemin } }]);
     expect(parcours).toEqual({ quoi: 'deplacement', qui: 'b', cases: [
       { x: 0, y: 0, z: 0, metres: 0 }, { x: 1, y: 0, z: 0, metres: 2 }, { x: 2, y: 0, z: 1, metres: Math.hypot(2, 3) }, { x: 0, y: 0, z: 0, metres: Math.hypot(4, 3) },
-    ] });
+    ], allure: null, trainee: null });
     expect(pas).toMatchObject({ quoi: 'son', son: { id: SONS_DE_LA_PARTIE.pas }, fois: 2 });
   });
 
   it('un déplacement sans chemin (sa seule case d’arrivée) ne rend que ses pas', () => {
     expect(effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'anim_move', payload: { id: 'a', path: [{ x: 2, y: 0 }] } }]).map((e) => e.quoi)).toEqual(['son']);
+  });
+
+  it('un déplacement à l’allure d’une action porte la traînée du rendu de l’action ; sans rendu ou sans allure, aucune (#5871)', () => {
+    const chemin = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+    const parcours = (allure?: 'course' | 'mouvement') => effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'anim_move', payload: { id: 'a', path: chemin, allure } }])[0];
+    expect(parcours('course')).toMatchObject({ quoi: 'deplacement', allure: 'course', trainee: { visuel: 'glissade', son: { id: 'heurt' }, couleur: '#5e4d3c' } });
+    expect(parcours('mouvement')).toMatchObject({ quoi: 'deplacement', allure: 'mouvement', trainee: null });
+    expect(parcours()).toMatchObject({ quoi: 'deplacement', allure: null, trainee: null });
   });
 
   it('chaque son de la partie est au registre', () => {

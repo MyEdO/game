@@ -139,6 +139,9 @@ const champs = {
   /** ENTRÉE HÔTE d'un geste secondaire (`surface: 'geste-secondaire'` uniquement, requis) : l'action
    *  dont l'alvéole porte le geste. Déclaré ICI pour qu'aucune console ne teste un id. */
   hote: ref('action').optional(),
+  /** Le rendu de l'action résolue (`rendus.json`) : la traînée d'un déplacement à son allure, l'impact joué sur son
+   *  porteur (`src/noyau/effetsDeLAppel.ts`). */
+  rendu: ref('rendu').optional(),
 };
 
 /** L'entrée que les deux raffinements lisent, au type de ses champs. */
@@ -172,6 +175,7 @@ const doc = document(
     exitSafe: { label: 'Sortie sans perte', hint: 'La touche d’annulation peut déclencher cette sortie sans rien commettre' },
     role: { label: 'Rôle de la sortie', hint: 'Valide le geste, ou y renonce — la proéminence du bouton s’en déduit' },
     hote: { label: 'Action hôte', hint: 'Action dont l’alvéole porte ce geste secondaire' },
+    rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’action résolue (`rendus.json`) : traînée d’un déplacement, impact sur son porteur' },
   },
   {
     codex: {

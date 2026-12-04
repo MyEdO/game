@@ -456,6 +456,15 @@ text = "Zones et souffles"
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="TitreAllures" type="Label" parent="Interface/Panneau/Racine/DefilementEffets/Colonne"]
+layout_mode = 2
+theme_type_variation = &"HeaderSmall"
+text = "Allures"
+
+[node name="VitrineAllures" type="HFlowContainer" parent="Interface/Panneau/Racine/DefilementEffets/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="TitreLumieres" type="Label" parent="Interface/Panneau/Racine/DefilementEffets/Colonne"]
 layout_mode = 2
 theme_type_variation = &"HeaderSmall"
