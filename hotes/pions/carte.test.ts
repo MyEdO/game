@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { MOTIFS } from './carte.testkit';
 
@@ -9,6 +9,12 @@ import { MOTIFS } from './carte.testkit';
 function carteA(vue: VueDeLaCarte) {
   const racine = document.createElement('div');
   racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, vue);
+  return racine;
+}
+/** Le sol de la carte, dans un conteneur du document. */
+function solA() {
+  const racine = document.createElement('div');
+  racine.innerHTML = dessinerLeSol(MONDE, MOTIFS);
   return racine;
 }
 const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
@@ -94,7 +100,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   it('un lieu à symbole qui n’est pas nommé au niveau y est son symbole réduit, centré sur sa position ; entier à partir de son apparition (#5728)', () => {
     const symbole = (niveau: number) => lieuDe(carteA({ niveau, centre: { x: 0.5, y: 0.5 } }), 'fort');
     const reduit = ((LARGEUR_DU_SYMBOLE * 100) / 2) * ECHELLE_DU_LIEU_SANS_NOM;
-    expect([nombres(symbole(1).querySelector('use.symbole')!, ['x', 'y', 'width', 'height']), symbole(1).querySelector('circle')])
+    expect([nombres(symbole(1).querySelector('use.symbole')!, ['x', 'y', 'width', 'height']), symbole(1).querySelector('circle:not(.prise)')])
       .toEqual([proches([70 - reduit / 2, 38.4 - (reduit * 0.8) / 2, reduit, reduit * 0.8]), null]);
     const entier = (LARGEUR_DU_SYMBOLE * 100) / 4;
     expect(nombres(symbole(2).querySelector('use.symbole')!, ['x', 'width'])).toEqual(proches([70 - entier / 2, entier]));
@@ -127,22 +133,41 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect(Number(garde.getAttribute('dy'))).toBeCloseTo(((-0.025 + 0.04 + 0.02) * 64) / 4, 9);
   });
 
-  it('dessine le décor sous les routes : ses fragments tels quels, puis chaque pose à la largeur d’un symbole à son échelle sur la carte, quel que soit le niveau, retournée en miroir autour de son axe (#5630)', () => {
-    const racine = carteA({ niveau: 2, centre: { x: 0.5, y: 0.5 } });
-    const decor = racine.querySelector('g.decor')!;
+  it('chaque lieu porte sa prise, un disque large d’un symbole au niveau centré sur sa position ; le lieu choisi, marqué, son anneau sous son symbole', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { choisi: 'gue' });
+    const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
+    expect(nombres(lieuDe(racine, 'tour').querySelector('.prise')!, ['cx', 'cy', 'r'])).toEqual(proches([80, 12.8, cote / 2]));
+    expect([...racine.querySelectorAll<SVGGElement>('.lieu.choisi')].map((g) => g.dataset.lieu)).toEqual(['gue']);
+    expect([...racine.querySelectorAll('.anneau-du-lieu')].map((c) => c.closest<SVGGElement>('.lieu')!.dataset.lieu)).toEqual(['gue']);
+  });
+
+  it('à l’échelle que l’écran donne, chaque nom et ses lignes se réduisent autour de leur ancre ; le symbole garde sa taille (#5858)', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { echelle: 0.5 });
+    const [ax, ay] = [20 + 3 / 2, 19.2 - 1.28 / 2];
+    const g = nomDe(racine, 'bourg').firstElementChild!;
+    expect([g.tagName, g.getAttribute('transform'), ...nombres(g.querySelector('text')!, ['x', 'y'])]).toEqual(['g', `matrix(0.5 0 0 0.5 ${ax * 0.5} ${ay * 0.5})`, ...proches([ax, ay])]);
+    expect(nombres(lieuDe(racine, 'tour').querySelector('use.symbole')!, ['width'])).toEqual(proches([(LARGEUR_DU_SYMBOLE * 100) / 2]));
+  });
+});
+
+describe('le sol de la carte du monde des pions, le même à tous les niveaux (#5630, #5858)', () => {
+  it('dessine le décor sous les routes : ses fragments tels quels, puis chaque pose à la largeur d’un symbole à son échelle sur la carte, retournée en miroir autour de son axe, son dessin posé une fois', () => {
+    const racine = solA();
+    const decor = racine.querySelector('svg.sol-de-la-carte > g.decor')!;
     expect([decor.nextElementSibling?.getAttribute('class'), decor.querySelector('path.fixture-lac')?.getAttribute('d')]).toEqual(['routes', 'M10 10L20 10L15 20Z']);
     const cote = LARGEUR_DU_SYMBOLE * 100;
     const [une, miroir] = [...decor.querySelectorAll('use')];
-    expect([une.getAttribute('href'), ...nombres(une, ['x', 'y', 'width', 'height']), une.getAttribute('transform')])
-      .toEqual([lieuDe(racine, 'tour').querySelector('use.symbole')!.getAttribute('href'), ...proches([30 - cote / 2, 25.6 - (cote * 0.8) / 2, cote, cote * 0.8]), null]);
+    expect([racine.querySelectorAll('defs > symbol').length, racine.querySelector(une.getAttribute('href')!)!.querySelector('path.dessin-tour'), ...nombres(une, ['x', 'y', 'width', 'height']), une.getAttribute('transform')])
+      .toEqual([1, expect.anything(), ...proches([30 - cote / 2, 25.6 - (cote * 0.8) / 2, cote, cote * 0.8]), null]);
     expect([...nombres(miroir, ['x', 'width']), miroir.getAttribute('transform')]).toEqual([...proches([60 - cote / 4, cote / 2]), 'matrix(-1 0 0 1 120 0)']);
   });
 
   it('dessine un segment par route, d’un lieu à l’autre', () => {
-    const racine = carteA(VUE_D_ENSEMBLE);
-    const segments = [...racine.querySelectorAll<SVGLineElement>('line.route')];
+    const segments = [...solA().querySelectorAll<SVGLineElement>('line.route')];
     expect(segments.map((l) => l.dataset.route)).toEqual(['bourg-gue', 'gue-tour']);
-    const cercle = (id: string) => lieuDe(racine, id).querySelector('circle')!;
+    const cercle = (id: string) => lieuDe(carteA(VUE_D_ENSEMBLE), id).querySelector('circle')!;
     expect(attributs(segments[0], ['x1', 'y1'])).toEqual(attributs(cercle('bourg'), ['cx', 'cy']));
     expect(attributs(segments[0], ['x2', 'y2'])).toEqual(attributs(cercle('gue'), ['cx', 'cy']));
   });

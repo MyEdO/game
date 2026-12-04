@@ -19,6 +19,7 @@ import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
 import { t } from '../i18n';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import type { Combatant, Jeton, ResultatDeLAppel, SaveGame } from '../noyau/index';
 import { jetonNeuf } from '../noyau/plateforme';
 import { catalogueDeLaPartie } from './contenu';
@@ -161,7 +162,7 @@ describe('l’ouverture d’une partie sous la composition de son jeu (#5232, #5
   });
 
   it('la partie ouverte lit l’entrée que le livre de son jeu ajoute', () => {
-    const jeu: JeuOuvert = { ...JEU_DE_TEST, composition: { regles: {}, livre: LIVRE_A_UN_GROUPE } };
+    const jeu: JeuOuvert<Livre> = { ...JEU_DE_TEST, composition: { regles: {}, livre: LIVRE_A_UN_GROUPE } };
     const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1 }), jeu, () => {});
     expect(entreeDe('weaponGroups', GROUPE_DU_LIVRE, partie.etat().catalogue)?.label).toBe('Groupe du livre');
     partie.fermer();
@@ -170,7 +171,7 @@ describe('l’ouverture d’une partie sous la composition de son jeu (#5232, #5
 
 describe('la sauvegarde rouverte sous la composition de son jeu et les règles de la sauvegarde (MyEdO/game#5081)', () => {
   /** Le catalogue de la partie que le jeu `jeu` ouvre sous les règles `regles`. */
-  const catalogueDeLaPartieDuJeu = (jeu: JeuOuvert, regles: Record<string, unknown> = {}) => {
+  const catalogueDeLaPartieDuJeu = (jeu: JeuOuvert<Livre>, regles: Record<string, unknown> = {}) => {
     const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1, regles }), jeu, () => {});
     const { catalogue } = partie.etat();
     partie.fermer();
@@ -178,11 +179,10 @@ describe('la sauvegarde rouverte sous la composition de son jeu et les règles d
   };
   const JEU_SANS_LIVRE = { ...JEU_DE_TEST, id: 'jeu-a-livre-d-un-heros' };
   const JEU_A_LIVRE = { ...JEU_SANS_LIVRE, composition: { regles: {}, livre: LIVRE_D_UN_HEROS } };
-  /** La sauvegarde d'un héros qui porte le plan de carrière, l'État et le Groupe (Cible d'une Haine) du livre ; l'id du
-   *  plan, hors des ids générés de la bibliothèque, se force à leur type. */
+  /** La sauvegarde d'un héros qui porte le plan de carrière, l'État et le Groupe (Cible d'une Haine) du livre. */
   const saveDuHerosDuLivre = (): SaveGame => {
     const heros = combattantDeTest({
-      id: 'heros-du-livre', planDeCarriere: PLAN_DU_LIVRE as Combatant['planDeCarriere'], conditions: [{ id: ETAT_DU_LIVRE, value: 1 }],
+      id: 'heros-du-livre', planDeCarriere: PLAN_DU_LIVRE, conditions: [{ id: ETAT_DU_LIVRE, value: 1 }],
       psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE_PSY_DU_LIVRE) }],
     });
     return snapshotSave({ ...etatInitialDuJeu(), party: [heros], catalogue: catalogueDeLaPartieDuJeu(JEU_A_LIVRE) }, '2026-12-04T00:00:00.000Z');

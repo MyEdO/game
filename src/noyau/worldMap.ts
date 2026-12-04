@@ -49,7 +49,7 @@ import { type LandMarketProfile } from '../engine/landCargo';
 import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
-import { findNavalPortById, libelleOuAbsence, semencesDeScene } from '../data';
+import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
@@ -233,8 +233,8 @@ export function carteEcrite(c: CarteEcrite): WorldMap {
 }
 
 /** Carte neuve, au libellé de la semence (`semences-de-scene.json`, `carte`) ; l'`id` vient de l'appelant, que l'hôte forge unique (`idDEntropie`, #2817). */
-export function emptyWorldMap(id: string): WorldMap {
-  return { id, label: semencesDeScene.carte, places: [], routes: [] };
+export function emptyWorldMap(id: string, cat: Catalogue = catalogueDuProcessus()): WorldMap {
+  return { id, label: cat['semences-de-scene.json'].carte, places: [], routes: [] };
 }
 
 /**
@@ -247,9 +247,9 @@ export function emptyWorldMap(id: string): WorldMap {
  * le profil par celui du catalogue).
  * Inverse : `portVersDepot`.
  */
-export function resolvePortRef(port: PortDuDocument | undefined): MapPlace['port'] {
+export function resolvePortRef(port: PortDuDocument | undefined, cat: Catalogue = catalogueDuProcessus()): MapPlace['port'] {
   if (!port || port.ref === undefined) return port;
-  const trouve = findNavalPortById(port.ref);
+  const trouve = entreeDe('navalPorts', port.ref, cat);
   if (!trouve) {
     throw new Error(`Lieu-port : réf de port inconnue "${port.ref}" (absente de naval-ports.json).`);
   }
@@ -281,9 +281,9 @@ function egalJson(a: unknown, b: unknown): boolean {
  * est rendu tel quel (même référence). Avec `ref`, il ne garde que `ref` et chaque champ qui DIFFÈRE du défaut que `resolvePortRef({ ref })` en tire — source UNIQUE des défauts
  * comme de l'erreur de `ref` inconnue.
  */
-export function portVersDepot(port: MapPlace['port']): PortDuDocument | undefined {
+export function portVersDepot(port: MapPlace['port'], cat: Catalogue = catalogueDuProcessus()): PortDuDocument | undefined {
   if (!port || port.ref === undefined) return port;
-  const { ref: _ref, ...defauts } = resolvePortRef({ ref: port.ref })!;
+  const { ref: _ref, ...defauts } = resolvePortRef({ ref: port.ref }, cat)!;
   const clesSurchargees = (Object.keys(defauts) as (keyof typeof defauts)[]).filter(
     (k) => port[k] !== undefined && !egalJson(port[k], defauts[k]),
   );
@@ -412,9 +412,9 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat:
 }
 
 /** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>): { escale?: IdDeLieu } {
+export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (lieu.port || estBateauFluvial(vessel)) ? { escale: lieu.id } : {};
+  return lieu && (lieu.port || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
@@ -518,7 +518,7 @@ export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge'
  * à la Taille et à la Richesse du lieu ; il n'en est jamais recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
  */
-export function placeServices(place: MapPlace, scene?: Scene, cat: Catalogue = catalogueDuProcessus()): ResolvedPlaceService[] {
+export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedPlaceService[] {
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
@@ -662,7 +662,7 @@ import { projetSchema, regionsDuPaquetSchema } from '../data/schemas/defs-scenes
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467
@@ -785,7 +785,7 @@ export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | num
 export function parseSceneDeProjet(scene: unknown, cat: Catalogue = catalogueDuProcessus()): Scene {
   const refus = validerFormeVivante(sceneSchema, scene, cat);
   if (refus) throw refusDeFormeVivante('Scène', refus);
-  return normalizeScene(scene as Scene);
+  return normalizeScene(scene as Scene, cat);
 }
 
 function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: RefusDeFormeVivante): ProjetRefuse {
@@ -818,10 +818,10 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
     ...carteRecue,
     places: carteRecue.places.map((p) => {
       const { port, ...lieu } = p;
-      return port ? { ...p, port: resolvePortRef(port) } : lieu;
+      return port ? { ...p, port: resolvePortRef(port, cat) } : lieu;
     }),
   };
-  return { ...identite, scenes: scenes.map(normalizeScene), worldMap, activeAxes, narratif, ...(regions ? { regions } : {}) };
+  return { ...identite, scenes: scenes.map((scene) => normalizeScene(scene, cat)), worldMap, activeAxes, narratif, ...(regions ? { regions } : {}) };
 }
 
 export function exigerLesRegionsDuPaquet(scenes: readonly Scene[], regions: RegionsDeProjet | undefined, cat: Catalogue): void {
@@ -835,14 +835,14 @@ export function exigerLesRegionsDuPaquet(scenes: readonly Scene[], regions: Regi
  * TOUTES les matérialisations du chargement, la prose adressée (`versDisque`) et les ports par
  * référence (`portVersDepot`). Fonction PURE, elle rend une copie.
  */
-export function projetVersDepot<T extends { worldMap?: WorldMap }>(doc: T): Omit<T, 'worldMap'> & { worldMap?: CarteDuDocument } {
+export function projetVersDepot<T extends { worldMap?: WorldMap }>(doc: T, cat: Catalogue = catalogueDuProcessus()): Omit<T, 'worldMap'> & { worldMap?: CarteDuDocument } {
   const disque = versDisque(doc);
   const carte = disque.worldMap;
   if (!carte) return disque;
-  return { ...disque, worldMap: { ...carte, places: carte.places.map((p) => (p.port ? { ...p, port: portVersDepot(p.port) } : p)) } };
+  return { ...disque, worldMap: { ...carte, places: carte.places.map((p) => (p.port ? { ...p, port: portVersDepot(p.port, cat) } : p)) } };
 }
 
 /** Le TEXTE du fichier commité d'un document de projet : sa forme dépôt (`projetVersDepot`), au format du dépôt. */
-export function texteDuDepot<T extends { worldMap?: WorldMap }>(doc: T): string {
-  return `${JSON.stringify(projetVersDepot(doc), null, 1)}\n`;
+export function texteDuDepot<T extends { worldMap?: WorldMap }>(doc: T, cat: Catalogue = catalogueDuProcessus()): string {
+  return `${JSON.stringify(projetVersDepot(doc, cat), null, 1)}\n`;
 }

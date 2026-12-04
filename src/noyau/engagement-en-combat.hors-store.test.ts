@@ -1,10 +1,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { autoCleave, buildAiInput, doAttack, etatDeTourNeuf, mobileDuTour, resumeCleaveChain } from './combatFlow';
+import { attackPlan, autoCleave, buildAiInput, doAttack, etatDeTourNeuf, mobileDuTour, resumeCleaveChain } from './combatFlow';
+import { selectedAttackOption } from './combatManeuvers';
+import { refusDAttaque } from './targetingModes';
 import { createHero } from '../engine/character';
 import { poserEtatAAuteur } from '../engine/conditions';
-import { engage, isEngaged } from '../engine/engagement';
+import { disengageFrom, engage, isEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant } from '../engine/types';
@@ -83,6 +85,62 @@ describe('L’IA Engagée ne quitte le contact que par une voie du Désengagemen
     const input = buildAiInput(reluDans(get, e), get);
     expect(input.movement).toBe(0); // LDB 15 l.49
     expect(chooseEnemyAction(input).kind).not.toBe('tir');
+  });
+});
+
+describe('Engagé, on ne frappe au Corps à corps que ses Engagés (LDB 13 l.90, l.114 ; CRB 036 l.5, #5865)', () => {
+  it('la porte du geste refuse la mêlée sur un autre adversaire au contact, l’ouvre sur l’Engagé, et sur l’autre une fois désengagé', () => {
+    const get = banc.getState;
+    const { heros: [h], ennemis: [e1, e2] } = combat(1, 2);
+    h.pos = { x: 10, y: 10 };
+    e1.pos = { x: 11, y: 10 };
+    e2.pos = { x: 10, y: 11 };
+    engage(h, e1);
+    aSonTour(h);
+    const refus = (cible: Combatant) => {
+      const heros = reluDans(get, h);
+      const option = selectedAttackOption(get().scene, heros, get().battle!)!;
+      return refusDAttaque(get, heros, reluDans(get, cible), option, attackPlan(get, heros, reluDans(get, cible)), { approche: false });
+    };
+    expect(refus(e2)).toMatchObject({ reason: 'engaged' });
+    expect(refus(e1)).toBeNull();
+    disengageFrom(reluDans(get, h), reluDans(get, e1));
+    expect(refus(e2)).toBeNull();
+  });
+
+  it('plus grand que tous ses Engagés, il frappe un autre adversaire au contact sans se Désengager (LDB 85 l.373-374)', () => {
+    const get = banc.getState;
+    const { heros: [h], ennemis: [e1, e2] } = combat(1, 2);
+    h.pos = { x: 10, y: 10 };
+    e1.pos = { x: 11, y: 10 };
+    e2.pos = { x: 10, y: 11 };
+    for (const e of [e1, e2]) e.size = 'moyenne';
+    engage(h, e1);
+    aSonTour(h);
+    const refus = () => {
+      const heros = reluDans(get, h);
+      return refusDAttaque(get, heros, reluDans(get, e2), selectedAttackOption(get().scene, heros, get().battle!)!, attackPlan(get, heros, reluDans(get, e2)), { approche: false });
+    };
+    reluDans(get, h).size = 'moyenne';
+    expect(refus()).toMatchObject({ reason: 'engaged' });
+    reluDans(get, h).size = 'grande';
+    expect(refus()).toBeNull();
+  });
+
+  it('l’IA Engagée frappe son Engagé, pas l’adversaire qu’elle préfère et qui la touche aussi', () => {
+    const get = banc.getState;
+    const { heros: [h1, h2], ennemi } = combat(2);
+    ennemi.pos = { x: 10, y: 10 };
+    h1.pos = { x: 11, y: 10 };
+    h2.pos = { x: 10, y: 11 };
+    for (const c of [ennemi, h1, h2]) { c.size = 'moyenne'; c.advantage = 0; }
+    aSonTour(ennemi);
+    const choix = chooseEnemyAction(buildAiInput(reluDans(get, ennemi), get));
+    expect(choix.kind).toBe('melee');
+    const prefere = 'targetId' in choix ? choix.targetId : '';
+    const autre = [h1, h2].find((h) => h.id !== prefere)!;
+    engage(reluDans(get, ennemi), reluDans(get, autre));
+    expect(chooseEnemyAction(buildAiInput(reluDans(get, ennemi), get))).toMatchObject({ kind: 'melee', targetId: autre.id });
   });
 });
 

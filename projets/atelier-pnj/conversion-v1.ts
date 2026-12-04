@@ -87,6 +87,8 @@ const SORTS_V1: Readonly<Record<string, string>> = {
   'guide-aspect-of-the-horned-rat': 'avatar-du-rat-cornu',
   'guide-waaagh': 'waaagh',
   'guide-spirit-walk': 'forme-spectrale',
+  'guide-tremor': 'tremblement',
+  'guide-mystic-mist': 'brume-mystique-magie-du-marais',
 };
 
 /** Les libellés que l'atelier d'origine montrait pour ses Traits et sorts du guide de Frenchy absents du catalogue
@@ -112,7 +114,6 @@ const LIBELLES_V1: Readonly<Record<string, string>> = {
   'guide-snitch': 'Mouchard',
   'guide-soporific-lull': 'Berceuse Soporifique',
   'guide-beast-tongue': 'Langue des Gors',
-  'guide-tremor': 'Secousse Tellurique',
   'guide-zone-of-sanctuary': 'Sanctuaire',
   'guide-rhya-s-abundance': 'Abondance de Rhya',
   'guide-rhya-s-taming': 'Dressage de Rhya',
@@ -128,7 +129,6 @@ const LIBELLES_V1: Readonly<Record<string, string>> = {
   'guide-itchy-nuisance': 'Démangeaison Agaçante',
   'guide-the-great-green-spite': 'Malveillance Absolue',
   'guide-bash-em-lads': 'Cogne-Fort',
-  'guide-mystic-mist': 'Brume Mystique',
   'guide-favour-of-the-horned-rat': 'Faveur du Rat Cornu',
   'guide-bonesnapper': 'Pierre de Souffrance',
 };

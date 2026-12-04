@@ -560,16 +560,16 @@ export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 't
   return { ...sb, traits: [...(sb.traits ?? []), { id }] };
 }
 
-/** `ent` en individu anonyme, sans nom d'auteur, à l'identifiant `ent.id` marqué de la graine `graine` : ce sur quoi le
- *  noyau tire un nom et une apparence neufs (`nomDEntite`, `ficheEditee`). MyEdO/game#5815 */
-function anonymeTire(ent: SceneEntity, graine: number): SceneEntity {
-  const { label: _l, ...reste } = ent;
-  return { ...reste, id: `${ent.id}~${graine}` };
-}
+/** `ent` à l'identifiant `ent.id` marqué de la graine `graine` : ce sur quoi le noyau tire un nom et une apparence neufs
+ *  (`nomDEntite`, `ficheEditee`). MyEdO/game#5815 */
+const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}` });
 
-/** Le nom que le noyau tire à `ent` sur la graine `graine` (`nomDEntite`) : celui d'un individu de son espèce et de son
- *  sexe, sinon celui de sa fiche. MyEdO/game#5815 */
-export const nomTire = (ent: SceneEntity, graine: number): string => nomDEntite(anonymeTire(ent, graine), () => undefined, CATALOGUE) ?? ent.id;
+/** Le nom que le noyau tire à `ent` sur la graine `graine` (`nomDEntite`), son nom d'auteur retiré : celui d'un individu
+ *  de son espèce et de son sexe, sinon celui de sa fiche. MyEdO/game#5815 */
+export function nomTire(ent: SceneEntity, graine: number): string {
+  const { label: _l, ...reste } = aLaGraine(ent, graine);
+  return nomDEntite(reste, () => undefined, CATALOGUE) ?? ent.id;
+}
 
 /** `ent` au nom fixé : le sien, sinon celui que le noyau lui donne (`nomDEntite`), qui le suit dans Mes PNJ et au
  *  combat. MyEdO/game#5815 */
@@ -582,9 +582,9 @@ export function duSexe(ent: SceneEntity, sexe: 'M' | 'F'): SceneEntity {
 }
 
 /** L'apparence que le noyau tire à `ent` sur la graine `graine` (âge, taille, yeux, cheveux, `ficheEditee` d'un individu
- *  anonyme), en une ligne ; `undefined` s'il n'est pas d'une race qui en tire. MyEdO/game#5815 */
+ *  de race), en une ligne ; `undefined` s'il n'est pas d'une race qui en tire. MyEdO/game#5815 */
 export function apparenceTiree(ent: SceneEntity, graine: number): string | undefined {
-  const d = ficheEditee(anonymeTire(ent, graine), NARRATIF, CATALOGUE)?.details;
+  const d = ficheEditee(aLaGraine(ent, graine), NARRATIF, CATALOGUE)?.details;
   if (!d) return undefined;
   const yeux = (d.eyes ?? []).map((x) => libelleDeCouleur('eyes', x, CATALOGUE)).filter((x) => x).join(' et ');
   const cheveux = libelleDeCouleur('hairs', d.hair, CATALOGUE);

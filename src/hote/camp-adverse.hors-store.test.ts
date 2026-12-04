@@ -9,7 +9,6 @@
 import { describe, it, expect } from 'vitest';
 import { compagnieParId } from '../noyau/compagnies';
 import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
-import type { Id } from '../data/schemas/grammaire/ref';
 import { ouvrirLeLancement, tenueDesJetons, type PartieOuverte } from './partie';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { jouerLaRencontre } from './rencontre';
@@ -40,7 +39,7 @@ const TAILLE = 12;
 const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 /** Le profil des compagnies que l'IA pilote, sans recrue pendant le test. */
 const PILOTES: ProfilDeCompagnie = {
-  effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
+  effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
   periode: 10_000_000, recompense: { bareme: 'seance/bonne' },
 };
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);

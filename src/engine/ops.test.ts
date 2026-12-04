@@ -46,7 +46,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     const catalogue = (psychImmune: boolean) => catalogueDeTest({
       'psychology.json': [
         { id: immunite, type: 'psychology', label: 'Veille immunisante du témoin', source, psychImmune },
-        { id: choc, type: 'psychology', label: 'Choc du témoin', source },
+        { id: choc, type: 'psychology', label: 'Choc du témoin', cibles: ['individu'], source },
       ],
     });
     const avec = catalogue(true);
@@ -54,12 +54,16 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     expect(entreeDe('psychologies', immunite, cat)).toBeUndefined();
     expect(entreeDe('psychologies', choc, cat)).toBeUndefined();
 
-    const op: GameOp = { op: 'beginPsych', type: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) } };
+    const op: GameOp = {
+      op: 'beginPsych',
+      type: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
+      cible: { personnage: 'interlocuteur-du-temoin' },
+    };
     const jouer = (cat: Catalogue) => {
       const cible = hero({ psychState: [{ type: immunite }] });
       const contexte = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Épreuve' };
       const refus = opSansObjet(cible, op, contexte);
-      const journal = applyOps(cible, [op], contexte).map((ligne) => texteDe(ligne));
+      const journal = faitsDe(applyOps(cible, [op], contexte));
       return { refus, journal, etats: cible.psychState?.map(({ type }) => type) };
     };
     const a = jouer(avec);
@@ -70,8 +74,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
 
     const b = jouer(sans);
     expect(b.refus).toBeNull();
-    expect(b.journal).toHaveLength(1);
-    expect(b.journal[0]).toContain('Choc du témoin');
+    expect(b.journal).toMatchObject([{ genre: 'psychologie', id: choc, valeur: 1 }]);
     expect(b.etats).toEqual([immunite, choc]);
     expect(jouer(avec)).toEqual(a);
   });

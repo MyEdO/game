@@ -22,7 +22,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade } from './visionDuGroupe';
 import { etiquetteDeScene, etiquettesDesObjetsPortes } from './monde/porteurs';
 import { encounterPsych } from '../engine/encounterPsych';
-import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
+import { estCibleType, identiteDeCiblage, libelleDePsy } from '../engine/psych/ciblage';
 import {
   cibleLabel,
   idDeSource,
@@ -31,10 +31,10 @@ import {
   type SourceEnVue,
   PSY,
   psychTest,
-  failConditionAmount,
   psychResolution,
   psychBranchOps,
   psychBranchFlow,
+  type PsychStake,
   supersededLines,
   isPsychImmune,
   refreshAllDefendedPsych,
@@ -43,9 +43,7 @@ import {
 } from '../engine/psychology';
 import { refLabel, combatStakeRef } from '../data';
 import { applyOps } from '../engine/ops';
-import { t } from '../i18n';
 import { startCascade, denouerLaRangee } from './cascade';
-import { describeEncounterPsych } from './flowOutcomes';
 import { makeBandFactory, rollStep } from './rollSeam';
 import { actorIn } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
@@ -54,22 +52,8 @@ import { dataLabel } from '../data';
 import { stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { battleRng } from './battleRng';
-import { nomDe } from '../engine/nom';
 import { type Applique } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
-
-/** Forme d'un Test de Psychologie de rencontre résolu — conservée pour `describeEncounterPsych`
- *  (l'applier en construit une à partir de l'étape de cascade). */
-export interface PendingEncounterPsych {
-  heroId: string;
-  kind: string;
-  sourceId: string;
-  sourceName: PlayerText;
-  indice: number;
-  cible?: CiblePsy;
-  result: { success: boolean; brise?: number; sl?: number } | null;
-  rerolled?: boolean;
-}
 
 /** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size).
  *  Un embusqueur caché n'inspire pas la Peur avant le combat. */
@@ -205,39 +189,32 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
 
+/** Applique à `hero` les conséquences de la branche `outcome` du Test de Psychologie `stake` (`psychBranchOps`), au DR
+ *  `sl` du jet, la source nommée `sourceName` ; rend ce que l'application a fait. SEUL contexte d'application des
+ *  résolveurs de combat et de rencontre. LDB 21 l.9 */
+export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], sl: number | undefined, sourceName: PlayerText): Applique {
+  return applyOps(hero, psychBranchOps(stake, outcome), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, sl, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue: get().catalogue });
+}
+
 /**
  * Conséquence d'un Test de Calme de rencontre POUR UNE RANGÉE : applique les `GameOp` de la branche
- * réalisée (`psychBranchOps`, dérivées de `psychology.json`) — les MÊMES ops que la surface annonce.
- * La résolution kind-agnostique (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on ne
- * décide que de l'ISSUE et du cumul. SOURCE UNIQUE de la résolution par héros — l'applier de bande
- * l'appelle pour CHACUNE de ses rangées. Issue de modale = `describeEncounterPsych` (les lignes
- * génériques d'`applyOps` sont couvertes par ce verdict rédigé). La Terreur subie se mémorise par
- * `subirLaTerreur`, sa cause lue parmi les sources de la scène (`sceneFearSources`) ; elle peut ajouter son étape
- * `cibleAcquise`.
+ * réalisée (`appliquerLaBrancheDePsychologie`) — les MÊMES ops que la surface annonce — et rend ce qu'elles
+ * ont fait. La résolution kind-agnostique (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on
+ * ne décide que du cumul. SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle pour
+ * CHACUNE de ses rangées. La Terreur subie se mémorise par `subirLaTerreur`, sa cause lue parmi les sources
+ * de la scène (`sceneFearSources`) ; elle peut ajouter son étape `cibleAcquise`.
  */
 function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: { success: boolean; sl: number }, immune: boolean, sansPeur: boolean): Applique {
   // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE (« Demeurer immunisé à Psychologie jusqu'à la fin
   // du prochain Round »). Pour un Test de rencontre ONE-SHOT (pas de Test étendu), « immune » ≈ « inerte »
   // = même état final qu'un succès (la source ne se re-déclenche pas) : on applique les ops de la branche
-  // de RÉUSSITE — avec une issue distincte au journal. Ce qui protège le porteur pendant la durée est le
-  // marqueur d'immunité lui-même : la Peur héritée d'une Terreur se pose à PLEIN Indice, NON surmontée
-  // (LDB 21 l.56), sans quoi l'immunité du Round vaudrait une Peur vaincue à jamais.
-  if (immune) {
-    applyOps(hero, psychBranchOps(ep, { success: true, calmeDR: ep.indice, surmontee: true }), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: { kind: 'psychologie', id: ep.kind } });
-    return [ligneDeTexte(t('cf.immunitePsychologique', { name: nomDe(hero) }))];
-  }
-  const res = psychResolution(ep.kind); // mode + conséquences en DONNÉES (psychology.json)
-  const brise = r.success ? 0 : failConditionAmount(res.failAmount, ep.indice, r.sl);
-  // Le DR du jet est versé au contexte : la quantité d'État de l'échec (`valuePerSL{onFailure}` de la
-  // branche) s'y résout — même arithmétique que `failConditionAmount`, une seule fois.
-  applyOps(hero, psychBranchOps(ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, sl: r.sl, source: { kind: 'psychologie', id: ep.kind } });
-  const pe: PendingEncounterPsych = {
-    heroId: hero.id, kind: ep.kind, sourceId: ep.sourceId, sourceName: ep.sourceName, indice: ep.indice, cible: ep.cible,
-    result: { success: r.success, brise, sl: r.sl },
-  };
-  const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, { etat: res.failCondition, nombre: brise }, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
+  // de RÉUSSITE ; la dépense de Détermination se journalise à son verbe. La Peur héritée d'une Terreur se
+  // pose à PLEIN Indice, NON surmontée (LDB 21 l.56).
+  if (immune) return appliquerLaBrancheDePsychologie(get, hero, ep, { success: true, calmeDR: ep.indice, surmontee: true }, undefined, ep.sourceName);
+  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, r.sl, ep.sourceName);
+  const phobie = psychResolution(ep.kind).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return [describeEncounterPsych(pe, nomDe(hero)), ...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x));
+  return [...applique, ...[...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x))];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
