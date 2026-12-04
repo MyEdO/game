@@ -447,3 +447,20 @@ describe('le renommage d’une entrée du narratif se juge sous le catalogue de 
     expect(projetEdite(editer(sansElle, nommer)).narratif.affaires.map((a) => a.id)).toEqual([FICHE]);
   });
 });
+
+describe('les Caractéristiques aléatoires d’un individu nommé sont sans objet à l’inspecteur (LDB 77 l.85, MyEdO/game#5883)', () => {
+  const NOMME = 'nomme-de-la-suite';
+  const ANONYME = 'anonyme-de-la-suite';
+  const CAT_NOMME = catalogueAvec({ 'creatures.json': [{ ...fiche(NOMME), named: true }, fiche(ANONYME)] });
+  /** Les valeurs de la bascule `combat.randomChars` de l'entité posée sur la fiche `id`, chacune `[valeur, refusée]`. */
+  const bascule = (id: string) => {
+    const s = ouverteSous(CAT_NOMME, bassin({ id: 'p', kind: 'personnage', creature: { id }, pos: { x: 1, y: 1 }, combat: {} }), 'p');
+    const el = inspecteurDeLaSession(s).find((e) => e.id === 'valeur/combat/randomChars');
+    return el && 'valeurs' in el ? el.valeurs.map((b) => [(b.jeu as { args: unknown[] }).args[2], b.refus !== null]) : undefined;
+  };
+
+  it('sur la fiche nommée, le tirage est refusé, sa raison dite ; sur la fiche anonyme, offert', () => {
+    expect(bascule(NOMME)).toEqual([[false, false], [true, true]]);
+    expect(bascule(ANONYME)).toEqual([[false, false], [true, false]]);
+  });
+});

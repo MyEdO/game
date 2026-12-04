@@ -118,7 +118,7 @@ import {
 } from '../data';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
-import { ficheDuPersonnage, nomDEntite } from './monde/sceneNpc';
+import { ficheDuPersonnage, ficheNommee, nomDEntite } from './monde/sceneNpc';
 import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
 import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
@@ -705,6 +705,18 @@ const APPARENCE_DU_PNJ_DE_CARRIERE: CheminsOfferts = champsDeclares(entityAppear
 /** Les sorts que l'auteur choisit pour un personnage. */
 const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
+/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.108). */
+const CARACTERISTIQUES_ALEATOIRES = ['combat', 'randomChars'] as const;
+
+/** Les choix que le contexte du personnage `ent` pose à ses Caractéristiques aléatoires : sur la fiche d'un individu
+ *  nommé (`ficheNommee`), ceux du nœud, le tirage refusé, sans objet ; `undefined` : ceux du nœud. LDB 77 l.85,
+ *  MyEdO/game#5883 */
+function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  if (!ficheNommee(ent, presetDuNarratif(narratif), catalogue)) return undefined;
+  const valeurs = choixDuNoeud(noeudsAuChemin(sceneEntitySchema, ent, CARACTERISTIQUES_ALEATOIRES)[0], catalogue) ?? [];
+  return valeurs.map((c) => ({ ...c, refus: c.valeur === true ? t('ecran.editeur.combat.tirageDuNomme') : null }));
+}
+
 /** Les champs que le formulaire du personnage `ent` offre (`CHAMPS_DU_PERSONNAGE`), dans son cadre : son preset s'il en
  *  porte un ou si son narratif en déclare ; son dialogue s'il en porte un ou si sa scène en déclare
  *  (`dialoguesDeLaScene`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
@@ -853,13 +865,14 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
  *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
- *  (`armesDEntite`, `equipementDAuteurDe`), d'un sort choisi (`choixDesSorts`), de ses options
- *  (`choixDesOptions`). */
+ *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
+ *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
 function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const { narratif } = cadre.projet;
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
+  if (jsonCanonique(chemin) === jsonCanonique(CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
     const objet = objetDuNarratif(narratif, cadre.catalogue);
     return choixDesApparencesDObjets(
