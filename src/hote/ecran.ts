@@ -69,6 +69,8 @@ import {
   refKey,
   locationLabel,
   refLabel,
+  libelleDeSequelle,
+  traumaFicheById,
   TITRE_DE_LA_NUIT,
   toneOf,
   nomEnVue,
@@ -104,7 +106,7 @@ import {
   ordreDuRoundSuivant,
   type Renvoyable,
 } from '../noyau/index';
-import { elision, estUneCle, pluriel, t } from '../i18n';
+import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
@@ -1115,6 +1117,11 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'avantage': return puce(`${cle}/avantage/${i}`, t('ecran.avantage'), avecSigne(f.valeur), null, ton);
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'psychologie': return puce(`${cle}/psychologie/${f.id}/${i}`, refLabel('psychologies', { id: f.id }), avecSigne(f.valeur), null, ton);
+    case 'sequelle': {
+      const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
+      const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
+      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), detail || null, ton);
+    }
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);

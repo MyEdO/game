@@ -627,10 +627,8 @@ function applyBoatCritical(get: Get, set: Set, plan: TravelPlan, river: RiverVoy
   const equipage = exposedCrew(get().party);
   if (resolu.crewHit) {
     const coup = applyCrewHit(coque, equipage, resolu.crewHit, rng, get().forgerUnId, null, catalogue);
-    if (coup.hits.length) {
-      set({ party: [...get().party] });
-      tell([ligneDeTexte(t('shipCrit.crewTakes', { n: coup.hits.length, label: resolu.label }))]);
-    }
+    if (coup.hits.length) set({ party: [...get().party] });
+    if (coup.applique.length) tell(coup.applique);
     if (coup.testFlow) {
       const victimes = coup.victims.map((id) => equipage.find((c) => c.id === id)).filter(Boolean) as Combatant[];
       const bande = bandeTriggeredTest(get, set, victimes, coup.testFlow, `${idPrefix}-crew-hit`, { idNeuf: get().forgerUnId, rng: rng, auteurId: null, label: resolu.label, hull: coque });

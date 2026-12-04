@@ -1743,7 +1743,8 @@ export const fr = {
   'op.sansSoinAApporter': '{name} n’a aucune Blessure à regagner ni aucune Aide Médicale à recevoir.',
   'op.sansCritiqueAPanser': '{name} n’a aucune Blessure critique de la rencontre à panser.',
   'op.sansCritiqueAGuerir': "{name} n'a aucune Blessure critique guérissable (les amputations sont hors d'atteinte).",
-  'op.amputer': '{name} : {label} ({loc}).',
+  'op.sequelle': '{name} : {label} ({loc}).',
+  'op.sequelle.unites': '{n} × ',
   'op.talentAccorde': '{name} gagne le Talent {talent} ({src}).',
   'op.talentsSuspendus': '{name} perd les Talents {talents} pour {duree} ({src}).',
   'op.talentAccorde.maximum': '{name} porte déjà le Talent {talent} au Maxi — aucune acquisition de plus ({src}).',
@@ -3989,7 +3990,6 @@ export const fr = {
   'shipCrit.crewNoneExposed': "Coup à l'Équipage, aucun marin exposé : le coup porte sur {loc}.",
   'shipCrit.stationFermee': "Coup à l'Équipage sur {loc}, que ce bateau n'a pas : personne n'est touché.",
   'shipCrit.crewExpose': 'Équipage touché : {name} encaisse le coup.',
-  'shipCrit.crewTakes': "{n} membre(s) d'équipage encaisse(nt) le Critique ({label}).",
   'cascade.coqueDisparue': 'Conséquence de « {label} » non appliquée : le bateau concerné n’est plus en jeu.',
   'cascade.cibleDisparue': 'Conséquence de « {label} » non appliquée : la cible n’est plus en jeu.',
   'cascade.refus.aucuneSequence': 'Geste de séquence refusé : aucune séquence n’est en cours.',
@@ -4004,7 +4004,6 @@ export const fr = {
   'cascade.attend.quantite': 'une quantité',
   'cascade.attend.choix': 'un choix',
   'cascade.attend.affichage': 'd’être validée',
-  'shipCrit.shrapnelHits': 'Éclats {indice} : {n} marin(s) touché(s).',
 
   // ── #1318 V8c₄ — PORTÉE / CIBLE / DURÉE d'un sort (`engine/spellRangeFormat.ts`, `spellFmt.*`,
   // LDB 47). Ce module EST la source unique de cette prose (`spells.json` ne la stocke pas) : elle
