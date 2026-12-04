@@ -33,10 +33,12 @@ export interface HoteDuPanneau {
   stockage: Stockage | null;
 }
 
-/** Ce qu'un geste laisse à l'hôte : le panneau qu'il tient, et les lignes que le journal ajoute. */
+/** Ce qu'un geste laisse à l'hôte : le panneau qu'il tient, les lignes que le journal ajoute, et les résultats de ses
+ *  appels, reprises de l'horloge comprises, dans leur ordre. */
 export interface CoupJoue {
   panneau: PanneauDeLHote;
   journal: Ligne[];
+  resultats: ResultatDeLAppel[];
 }
 
 /** L'événement du noyau qui demande la création d'un héros neuf (`EVT.HEROS_A_CREER`, `src/noyau/bus.ts`). */
@@ -128,7 +130,8 @@ export function lignesSuivantes(o: PartieDeLHote, journal: ResultatDeLAppel['jou
 
 /** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que
  *  `jouer` remet à son `apresLAppel` sur `o` : le panneau que `jouer` rend, rouvert sur la création quand un événement
- *  la demande (`panneauDesEvenements`), et les lignes du journal de chaque résultat, reprises de l'horloge comprises. */
+ *  la demande (`panneauDesEvenements`), les lignes du journal de chaque résultat et ces résultats, reprises de
+ *  l'horloge comprises. */
 function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauDeLHote): CoupJoue {
   const resultats: ResultatDeLAppel[] = [];
   const apresLAppel = (r: ResultatDeLAppel): void => {
@@ -143,6 +146,7 @@ function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauD
   return {
     panneau: panneauDesEvenements(o, panneau, resultats.flatMap((r) => r.evenements)),
     journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)),
+    resultats,
   };
 }
 

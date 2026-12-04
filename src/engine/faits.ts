@@ -115,6 +115,12 @@ export interface FaitDeFuite extends FaitSurUneCible {
   valeur: -1;
 }
 
+/** Un Point de Résilience sacrifié. LDB 17 l.65-68 */
+export interface FaitDeResilience extends FaitSurUneCible {
+  genre: 'resilience';
+  valeur: -1;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -194,7 +200,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
@@ -227,6 +233,9 @@ export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: numbe
 
 /** Le fait de fuite de `cible`. */
 export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });
+
+/** Le fait d'un Point de Résilience sacrifié par `cible`. */
+export const faitDeResilience = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeResilience => ({ genre: 'resilience', cible: cible.id, camp: campOf(cible), valeur: -1 });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';
 

@@ -4,7 +4,10 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { betesHorsRencontre } from './monde/combatants';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
 import { createHero } from '../engine/character';
@@ -13,13 +16,15 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const heros = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+
+const heros = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 }, cat);
 const mule = (ownerId: string, extra: Partial<Possession & { nature: 'bete' }> = {}): Possession & { nature: 'bete' } => ({
   uid: 'pos-mule', nature: 'bete', ownerId, label: 'Marguerite', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' }, blessures: 1, ...extra,
 });
 const profil = (p: Possession & { nature: 'bete' }) => {
-  const c = projeterLaBete(p, undefined);
-  return { max: c.wounds.max, be: bonus(effectiveChar(c, 'endurance')) };
+  const c = projeterLaBete(p, undefined, cat);
+  return { max: c.wounds.max, be: bonus(effectiveChar(c, 'endurance', cat)) };
 };
 const blessuresDe = (ps: readonly Possession[], max: number) => {
   const p = ps.find((x) => x.uid === 'pos-mule');
@@ -33,7 +38,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
     const bete = mule(h.id);
     const { max, be } = profil(bete);
     expect(1 + 2 * be, 'prémisse : deux jours de repos ne la remettent pas au maximum par le seul BE').toBeLessThan(max);
-    const banc = ouvrirLeBanc({ etat: { party: [h], possessions: [bete] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
     const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: true });
     expect(bilan.filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation')).toHaveLength(2);
     expect(blessuresDe(banc.getState().possessions, max)).toBeGreaterThanOrEqual(1 + 2 * be);
@@ -43,7 +48,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
     const h = heros();
     const bete = mule(h.id);
     const { max, be } = profil(bete);
-    const banc = ouvrirLeBanc({ etat: { party: [h], possessions: [bete] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
     const { steps } = buildNightCascade(banc.getState, banc.setState as never, pendingDe(h.id), { fedDaily: true });
     const bande = steps.find((s) => s.kind === 'recuperation');
     expect(bande?.participants?.map((r) => r.id)).toContain('pos-mule');
@@ -57,9 +62,27 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
     ['détruite', { destroyed: true }],
   ] as const)('une bête %s ne se repose pas avec le groupe', (_cas, extra) => {
     const h = heros();
-    const banc = ouvrirLeBanc({ etat: { party: [h], possessions: [mule(h.id, extra as Partial<Possession & { nature: 'bete' }>)] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [mule(h.id, extra as Partial<Possession & { nature: 'bete' }>)] } });
     const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: true });
     expect(bilan.filter((e) => e.actorId === 'pos-mule')).toEqual([]);
     expect(blessuresDe(banc.getState().possessions, 99)).toBe(1);
   });
+});
+
+it('projette une même possession séparément sous chaque catalogue de la partie', () => {
+  const fiche = entreeDe('creatures', 'mule', cat)!;
+  const sous = (label: string) => catalogueDeTest({ ...livreDe(cat), 'creatures.json': [{ ...fiche, label, genre: undefined }] });
+  const a = sous('Mule du Nord');
+  const b = sous('Mule du Sud');
+  const h = heros();
+  const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [h], possessions: [mule(h.id)] } });
+  const lire = () => betesHorsRencontre(banc.getState())[0];
+
+  const auNord = lire();
+  banc.recomposer(b);
+  const auSud = lire();
+  banc.recomposer(a);
+
+  expect([auNord.label, auSud.label, lire().label]).toEqual(['Mule du Nord', 'Mule du Sud', 'Mule du Nord']);
+  expect(lire()).toBe(auNord);
 });

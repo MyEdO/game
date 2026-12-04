@@ -174,8 +174,12 @@ describe('Compétences et Talents hors statbloc', () => {
 
 describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiaire', () => {
   it('le rang d’un Talent d’auteur ne dépasse jamais son Maxi (LDB 10 l.18)', () => {
-    const ent = auRangDuTalent(personnageDuProfil('humain'), { id: 'tres-fort' }, 3);
-    expect(ent.combat?.talents).toEqual([{ id: 'tres-fort' }]);
+    const racine = page();
+    choisir(racine, 'profil', profilDEspece);
+    const id = cles(racine, 'ajouterTalent').find((k) => !specialisationsDe('talents', k) && typeof entreeDe('talents', k, cat)?.max === 'number')!;
+    const max = entreeDe('talents', id, cat)!.max as number;
+    const ent = auRangDuTalent(personnageDuProfil(profilDEspece), { id }, max + 2);
+    expect(ent.combat?.talents).toEqual([max > 1 ? { id, times: max } : { id }]);
   });
 
   it('une puce Facultatif ou Standard pose le Trait en option (`combat.optionals`), sa Précision et son Indice saisis, retirable', () => {

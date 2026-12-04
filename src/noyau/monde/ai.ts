@@ -22,6 +22,7 @@
  * ÉVITEMENT du DANGER (`dangerAt` : danger-map des héros, l'ennemi fuit les cases exposées) et COHÉSION
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { Combatant, Weapon } from '../../engine/types';
 import { Scene, sceneMetresPerTile } from './scene';
 import { positionPosee } from './spawn';
@@ -129,6 +130,7 @@ export type EnemyAction =
   | { kind: 'fin' }; // rien à faire, passe la main
 
 export interface EnemyTurnInput {
+  catalogue?: Catalogue;
   /** Résolution du projet, fournie par le tour du noyau. Une décision isolée utilise le catalogue. */
   resolveTrapping?: TrappingResolver;
   /** L'ennemi qui agit (doit avoir `pos`). */
@@ -1001,7 +1003,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   for (const def of selfManeuversOf(enemy)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
     let v = 0;
-    for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) v += opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE });
+    for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) v += opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
   }
 
@@ -1013,7 +1015,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   if (!frenzied) {
     for (const sp of spells) {
       if (sp.active) continue; // Unicité : un effet/une invocation de CE sort est déjà actif → on ne le relance pas
-      const ctx = { landProb: sp.landProb, refEnemy, horizon: HORIZON_DE_BENEFICE };
+      const ctx = { landProb: sp.landProb, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue };
       if (focalisable(sp) && sp.shape !== 'self' && spellIsOffensive(sp.data)) {
         // Focalisation (LDB 46 l.128-132) : le sort se lance au NI 0 après `rounds` Rounds. Son utilité (valeur et
         // menace de la cible, comme un coup) se répartit sur ces Rounds et celui de l'incantation, escomptée par la
@@ -1022,7 +1024,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const contactFallback = adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot);
         if (!contactFallback && refEnemy) {
           const { rounds, landProbNI0 } = sp.focusState;
-          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy }, { landProb: landProbNI0, refEnemy, horizon: HORIZON_DE_BENEFICE });
+          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy }, { landProb: landProbNI0, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
           const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
           const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
           candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });

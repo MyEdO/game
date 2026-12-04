@@ -8,7 +8,7 @@
  */
 import {
   campaignStart, chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
-  cumulerLesRetraits, premierTour, refusDuProfil, refusDuReglageDuTour, sansPilotageInconnu,
+  cumulerLesRetraits, elaguerLePersiste, premierTour, refusDuProfil, refusDuReglageDuTour, sansPilotageInconnu,
   type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type Money, type PrefValue, type ProfilsDeCompagnie, type ReglageDuTour, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
@@ -138,12 +138,12 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte et les scènes de la partie : un profil ou un
  *  réglage refusé ferme la partie. Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)
  *  d'un jeu qui déclare un réglage s'ouvre au tour 1 (`premierTour`). Son catalogue est la bibliothèque sous les règles
- *  des entrées et les modifications de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
+ *  des entrées, les modifications et le livre de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const catalogue = composerLeJeu({ regles: entrees.regles, modifications: jeu.composition.modifications });
+  const catalogue = composerLeJeu({ ...jeu.composition, regles: entrees.regles });
   const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
   const partie = creerPartie({
@@ -180,7 +180,9 @@ export function rouvrirLaSauvegarde(
   premierJeton = 0,
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
-  const { etat, regles, graine, retraits } = chargerLaSave(save);
+  const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
+  const catalogue = composerLeJeu({ regles: reglesRetenues, modifications: jeu.composition.modifications });
+  const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
   return {

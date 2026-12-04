@@ -29,7 +29,7 @@ import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
 import { addCondition, stacks, hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { testValue } from '../engine/skills';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { surfaceOf, rollSansPilote } from './rollSeam';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal, humanControlled } from './netOwnership';
@@ -46,7 +46,7 @@ const g = () => banc.getState();
 
 /** Monte un combat réel, puis pose les sièges : HÔTE au siège 0, le héros appartient au siège 1 (invité). */
 function setupCoop(withTalent = false): Combatant {
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, g().catalogue);
   if (withTalent) hero.talents = [...hero.talents, { talentId: 'controle-de-la-frenesie', times: 1 }];
   banc.setState({ party: [hero] });
   g().lancerLaScene(testScene());
@@ -86,7 +86,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     seedBattleRng(5); // graine où la Résistance RÉUSSIT : un jet inline aurait déjà retiré le poison ici
     const H = setupCoop();
     H.characteristics.endurance = 90;
-    poserEtatAAuteur(H, COND.empoisonne, 1, null);
+    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, g().catalogue);
 
     franchitLeRound();
 
@@ -117,7 +117,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
 
   it('Effort soutenu (règle optionnelle) : aucun Exténué posé en silence, une étape `fatigue` à la place', () => {
     seedBattleRng(4);
-    setRule('combat-se-fatiguer', true);
+    reglerLaPartie('combat-se-fatiguer', true);
     const H = setupCoop();
     H.characteristics.endurance = 1; // seuil bas + Résistance ratée garantie
     H.effortRounds = 9;
@@ -139,7 +139,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     H.characteristics.endurance = 10;
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, g().catalogue);
 
     const b = g().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingRoundStart: null });
@@ -160,7 +160,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     H.characteristics.endurance = 1; // BE 0 : dès le 1er Round à 0
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, g().catalogue);
 
     franchitLeRound();
 
@@ -202,7 +202,7 @@ describe('#1262 lot 2 — les deux prédicats du circuit sont COUPLÉS (le déca
     seedBattleRng(5);
     const H = setupCoop();
     H.characteristics.endurance = 90;
-    poserEtatAAuteur(H, COND.empoisonne, 1, null);
+    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, g().catalogue);
 
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
@@ -236,7 +236,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
   function porteurCharge(): Combatant {
     const H = setupCoop();
     H.characteristics.endurance = 45;
-    addCondition(H, COND.sonne, 2);
+    addCondition(H, COND.sonne, 2, undefined, undefined, undefined, undefined, undefined, undefined, undefined, g().catalogue);
     H.auraMods = [{ op: { op: 'testMod', amount: -20 } }];
     return H;
   }
@@ -248,12 +248,12 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = porteurCharge();
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, g().catalogue);
 
     expect(ouvrirLeTestDePerteDeSang(g, banc.setState, H)).toBe(true);
     const step = etapes().find((s) => s.kind === 'hemorragieInconscient')!;
     expect(step, 'l’étape est produite').toBeTruthy();
-    expect(step.target, 'CIBLE inchangée : celle du montage manuscrit (`base: res, target: res`)').toBe(testValue(H, { skill: { id: 'resistance' } }));
+    expect(step.target, 'CIBLE inchangée : celle du montage manuscrit (`base: res, target: res`)').toBe(testValue(H, { skill: { id: 'resistance' } }, undefined, g().catalogue));
     expect(step.base, 'la base n’est plus la valeur fondue : c’est le Niveau de Compétence NU').toBeGreaterThan(step.target!);
     expect(sommeLigne(step), 'base + Σ mods = cible : aucun écart « autres »').toBe(step.target);
     expect(step.mods?.some((m) => m.value === -20), 'les 2 Sonné sortent en ligne NOMMÉE').toBe(true);
@@ -264,13 +264,13 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
   });
 
   it('Effort soutenu (LDB 16 l.97) : cible INCHANGÉE (`testValue`), base NUE et États en lignes nommées', () => {
-    setRule('combat-se-fatiguer', true);
+    reglerLaPartie('combat-se-fatiguer', true);
     const H = porteurCharge();
     H.effortRounds = 9;
 
     const step = collectHeroRoundEndUpkeep(g, H).find((s) => s.kind === 'fatigue')!;
     expect(step, 'l’étape est produite').toBeTruthy();
-    expect(step.target, 'CIBLE inchangée : celle du montage manuscrit (`base: res, target: res`)').toBe(testValue(H, { skill: { id: 'resistance' } }));
+    expect(step.target, 'CIBLE inchangée : celle du montage manuscrit (`base: res, target: res`)').toBe(testValue(H, { skill: { id: 'resistance' } }, undefined, g().catalogue));
     expect(step.base).toBeGreaterThan(step.target!);
     expect(sommeLigne(step), 'base + Σ mods = cible : aucun écart « autres »').toBe(step.target);
     expect(step.mods?.some((m) => m.value === -20), 'les 2 Sonné sortent en ligne NOMMÉE').toBe(true);

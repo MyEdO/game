@@ -2,7 +2,6 @@
  * Rédaction des issues de jet que les flux journalisent (`RollFlowSpec.issue`, Test de Psychologie de rencontre).
  */
 import type {
-  PendingTest,
   PendingFrenzy,
   PendingReload,
   PendingStateRecovery,
@@ -15,14 +14,6 @@ import { psychologyLabel } from '../data';
 import { SL_ASTOUNDING } from '../engine/tests';
 import { hausseDeVente, issueDuMarchandage, variationDuMarchandage, type BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
-
-/** Test de scène (LDB 12) : réussite / échec / réussite garantie par Résilience. Le DR figure déjà
- *  dans le breakdown au-dessus — l'issue reste une phrase courte. `name` = l'acteur. */
-export function describeTest(pt: PendingTest, name: string): string {
-  if (pt.roll == null) return '';
-  if (pt.forcee) return t('out.testForced', { name });
-  return pt.success ? t('out.testSuccess', { name }) : t('out.testFail', { name });
-}
 
 /** Psychologie À LA RENCONTRE, hors combat (couture C) : Trait ciblé social, Terreur ou Peur face à
  *  une source nommée. `name` = héros concerné. */

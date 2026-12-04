@@ -103,25 +103,24 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
   }]);
 }
 
-/**
- * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
- * (`jouerLaRencontre`), et relève chaque pas qu'un résultat laisse : ses entrées de journal, le plateau, ses coups et
- * ses États. `ecoute` répond aux choix sans défaut (`choisir`) et reçoit les reprises de chaque vidage de l'horloge
- * (`surVidage`), comme l'écoute de la rencontre (`EcouteDeLaRencontre`).
- */
-export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
-  const groupe = structuredClone(o.partie.etat().party);
-  let coups: Coup[] = [];
-  let etats: EtatGagne[] = [];
+/** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
+ *  rend les pas relevés jusque-là. Un résultat ajoute un pas de ses entrées de journal, du plateau, de ses coups
+ *  (`EVT.ANIM_ATTACK`) et de ses États (`etatGagne`) ; sans rien de neuf, il n'en ajoute aucun ; un pas sans journal
+ *  ni coup au même plateau reçoit ceux du suivant. Hors combat, aucun : ses coups et ses États passent au pas suivant. */
+export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
   let vus = 0;
-  let combattants: Combatant[] = [];
-
-  const releve = () => {
+  let coups: Coup[] = [];
+  let etats: EtatGagne[] = [];
+  const relever = (res: ResultatDeLAppel): void => {
+    for (const e of res.evenements) {
+      if (e.type === 'etatGagne') etats.push({ porteur: e.porteur, etat: e.etat });
+      if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;
+      coups.push(coupDe(e.payload as ChargeDAttaque));
+    }
     const e = o.partie.etat();
     const b = e.battle;
     if (!b) return;
-    combattants = structuredClone(b.combatants);
     const journal = b.log.slice(vus).map((l) => l.entree);
     vus = b.log.length;
     const plateau = plateauEnVue(e);
@@ -137,16 +136,26 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
     coups = [];
     etats = [];
   };
+  return { relever, pas };
+}
 
+/**
+ * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
+ * (`jouerLaRencontre`), relève chaque pas qu'un résultat laisse (`releveDesPas`) et, à côté, l'état de chaque
+ * combattant de la bataille (`IssueDuCombat.combattants`). `ecoute` répond aux choix sans défaut (`choisir`) et
+ * reçoit les reprises de chaque vidage de l'horloge (`surVidage`), comme l'écoute de la rencontre
+ * (`EcouteDeLaRencontre`).
+ */
+export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
+  const groupe = structuredClone(o.partie.etat().party);
+  const { relever, pas } = releveDesPas(o);
+  let combattants: Combatant[] = [];
   const r = jouerLaRencontre(o, recus, {
     ...ecoute,
     ecouter: (res) => {
-      for (const e of res.evenements) {
-        if (e.type === 'etatGagne') etats.push({ porteur: e.porteur, etat: e.etat });
-        if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;
-        coups.push(coupDe(e.payload as ChargeDAttaque));
-      }
-      releve();
+      relever(res);
+      const b = o.partie.etat().battle;
+      if (b) combattants = structuredClone(b.combatants);
     },
   });
   if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };

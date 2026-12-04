@@ -18,8 +18,16 @@ it('la fiche du même veilleur dépend du catalogue reçu', () => {
     id: HEAL_SKILL, type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: 'avancee',
     source: creature.source,
   }];
-  const avecGuerison = catalogueDeTest({ 'creatures.json': [creature], 'skills.json': skills });
-  const sansGuerison = catalogueDeTest({ 'creatures.json': [{ ...creature, label: 'Sentinelle', skills: [] }], 'skills.json': skills });
+  const commun = {
+    'skills.json': skills,
+    'trappings.json': [{
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee',
+      subType: null, availability: null, qualities: [], price: null, unarmed: true,
+      damage: { plusBF: true, flat: 0 }, source: creature.source,
+    }],
+  } satisfies LivreDeTest;
+  const avecGuerison = catalogueDeTest({ ...commun, 'creatures.json': [creature] });
+  const sansGuerison = catalogueDeTest({ ...commun, 'creatures.json': [{ ...creature, label: 'Sentinelle', skills: [] }] });
   const presetId = 'veilleuse-de-scene';
   const narratif = { ...emptyNarratif(), presetsPnj: [{ id: presetId, base: { id } }] };
   const s = emptyScene('scene-test', 8, 8);
