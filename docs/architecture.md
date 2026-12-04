@@ -711,8 +711,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
                             de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
                             `ouvrirLeRejeu` : l'écran qui rejoue une `IssueDuCombat`, cartouche, ordre du
-                            round, vitesse, coups, annonces, journal et issue, sur les mots, l'habillage et la suite
-                            que le projet donne, `RejeuDuProjet`), `combatTenu.ts` (`ouvrirLeCombatTenu` : la
+                            round, vitesse, coups, annonces, journal et issue, sur la suite que le projet donne et
+                            ce qu'il surcharge des défauts de l'hôte, habillage, icônes et glossaire, `RejeuDuProjet`), `combatTenu.ts` (`ouvrirLeCombatTenu` : la
                             rencontre ouverte jouée à la main au clic, en cadence `manuel` ou `rapide`, ses pas posés
                             par `poserLePas`, ses cases atteignables et ses combattants désignés portant leur `Jeu`,
                             la main rendue au projet à sa fin, `CombatTenuDuProjet`), `cadence.ts`
@@ -721,7 +721,15 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             combat), `bande.ts` (`ecranDeLaBande` : la composition d'une
                             bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
                             noyau), `elements.ts` (`dessinerLesZones` : les zones d'un écran, panneau par panneau, aux éléments du
-                            kit), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
+                            kit), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
+                            affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
+                            n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
+                            et les symboles des plans (`traceDeLIcone`, `motifsDesPlans` de `src/hote/elements.ts`),
+                            le portrait d'un combattant au buste de son pion, trouvé par l'id que le projet résout au
+                            noyau (`porteurParId`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
+                            non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
+                            pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
+                            `ajusterLaScene`), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
@@ -754,7 +762,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; leur pictogramme est le
-                            dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
+                            dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que l'hôte passe, leur
                             buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
                             des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
