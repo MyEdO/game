@@ -13,7 +13,6 @@ import { tableTotale } from '../../../src/lib/tableTotale';
 import type { Stockage } from '../../../src/lib/stockage';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import type { RosterDuJeu } from '../../../src/hote/roster';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { creerPont, type ReseauDuPont, type MondeDuPont, type MorceauxDuPont, type Pont, type Suite, type VueDuPont } from './pont';
@@ -30,7 +29,7 @@ export type Reponse = ({ ok: true } & Partial<Suite> & Record<string, unknown>) 
 /** Un pont neuf sur le stockage `stockage`, en mémoire et vide par défaut, sur le réseau `reseau`, aucun par
  *  défaut, et sur le contenu `contenu` d'un jeu, la seule campagne de test par défaut, et ses appels : `entree` passe en JSON, absente sans entrée ;
  *  le roster du jeu dans ce stockage, et le catalogue de ses parties sans règle maison, sous lequel il se lit. */
-export function table(stockage: Stockage = stockageEnMemoire(), reseau: ReseauDuPont | null = null, contenu: ContenuDUnJeu = contenuDeTest) {
+export function table(stockage: Stockage = stockageEnMemoire(), reseau: ReseauDuPont | null = null, contenu: Parameters<typeof creerPont>[2] = contenuDeTest) {
   const pont: Pont = creerPont(stockage, reseau, contenu);
   const appel = (methode: string, entree?: unknown): Reponse => {
     const brut = pont.appeler(methode, entree === undefined ? undefined : JSON.stringify(entree));

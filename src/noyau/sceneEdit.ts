@@ -82,7 +82,7 @@ import {
 import { t as tr, type MsgKey } from '../i18n';
 import { nextEntityId } from '../lib/entityId';
 import { idDEntiteNeuf, idsDesAutresScenes, type IdsDesAutresScenes } from './monde/idsDEntites';
-import { creatures, findCreatureById, findPropById, findSiegeEngineById, refEstVolumique, semencesDeScene } from '../data';
+import { creatures, findCreatureById, findSiegeEngineById, semencesDeScene } from '../data';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
 import { estAbsent, terrainAbsent, terrainsAvecGlyphe } from './monde/terrain';
@@ -170,7 +170,8 @@ import {
   ficheDePersonnage,
 } from './sceneEditLecture';
 import { tableTotale } from '../lib/tableTotale';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -894,8 +895,8 @@ export function placeEntity(scene: Scene, autres: IdsDesAutresScenes, outil: Ent
   const base: SceneEntity = { id, kind: outil.kind, pos: borneALaCarte(scene, p, outil.kind === 'heroStart') };
   // #1463 S3 · #1882 : `nomDEntite`.
   const decor = (ref: string): SceneEntity => {
-    const ent: SceneEntity = { ...base, ...propRefPatch(ref, undefined), label: findPropById(ref)?.label, ...(z ? { z } : {}) };
-    return { ...ent, ...poseAuPoint(scene, ent, point) };
+    const ent: SceneEntity = { ...base, ...propRefPatch(ref, undefined, cat), label: entreeDe('props', ref, cat)?.label, ...(z ? { z } : {}) };
+    return { ...ent, ...poseAuPoint(scene, ent, point, cat) };
   };
   const personnage = (ref: string | null): SceneEntity => {
     if (ref === null || !ficheDePersonnage(ref, cat))
@@ -920,11 +921,11 @@ const aimante = (c: number): number => (Math.abs(c) < AIMANT_DU_CALAGE ? 0 : Mat
  *  dont le centre est le plus proche du point, son calage dans son jeu libre (`calageDuDecalage`, aimanté, absent au
  *  centre) et le décor sur le dessus duquel elle tombe alors (`appuiSous`, jamais `ent` ni ce qu'il porte). La règle
  *  unique de la pose au point : la palette et le glissé la partagent. */
-function poseAuPoint(scene: Scene, ent: SceneEntity, a: Pt): { pos: Pt; calage?: Calage; sur?: string } {
-  const brut = poseDeLAncre(scene, ent, a);
+function poseAuPoint(scene: Scene, ent: SceneEntity, a: Pt, cat: Catalogue = catalogueDuProcessus()): { pos: Pt; calage?: Calage; sur?: string } {
+  const brut = poseDeLAncre(scene, ent, a, cat);
   const calage: Calage = { x: aimante(brut.calage.x), y: aimante(brut.calage.y) };
   const pose = { pos: brut.pos, calage: calage.x || calage.y ? calage : undefined };
-  const support = appuiSous(scene, ancreDuDecor({ ...ent, ...pose }, sceneMetresPerTile(scene)), ent.z ?? 0, ent.id);
+  const support = appuiSous(scene, ancreDuDecor({ ...ent, ...pose }, sceneMetresPerTile(scene), cat), ent.z ?? 0, ent.id, cat);
   return { ...pose, sur: support?.id };
 }
 
@@ -945,10 +946,10 @@ export function poserLeDecorAuPoint(scene: Scene, id: string, a: Pt): Scene {
  *  existante. L'empreinte n'est PAS patchée : elle vient du catalogue (`PropData.foot`) et suit la ref
  *  au rendu. Un cap que le nouveau type refuse (`capDecorAdmis`) retombe au cap d'identité dans le
  *  MÊME patch : le geste ne crée pas de faute. PUR. */
-export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'facing'> | undefined): Partial<SceneEntity> {
+export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'facing'> | undefined, cat: Catalogue = catalogueDuProcessus()): Partial<SceneEntity> {
   const usable = avant?.usable;
-  const cap = capDecorAdmis(refEstVolumique(ref), avant?.facing) ? {} : { facing: CAP_IDENTITE_PROP };
-  if (findPropById(ref)?.searchable && !usable?.actions?.length)
+  const cap = capDecorAdmis(porteLeMarqueur('prop', 'volume', ref, cat), avant?.facing) ? {} : { facing: CAP_IDENTITE_PROP };
+  if (entreeDe('props', ref, cat)?.searchable && !usable?.actions?.length)
     return { decor: { id: ref }, ...cap, usable: { ...usable, actions: [actionNeuve([])] } };
   return { decor: { id: ref }, ...cap };
 }
