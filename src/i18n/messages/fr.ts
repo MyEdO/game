@@ -2702,8 +2702,8 @@ export const fr = {
   'mf.bourseDuPayeurInsuffisante': 'La bourse de {name} ne couvre pas le panier ({cost}).',
   'mf.rienAVendre': 'Rien à vendre : aucun objet du panier ne trouve preneur ici.',
   'mf.panierVide': 'Le panier est vide.',
-  'lm.evaluationDuVin': '{name} — Évaluation du {offre} ({roll}) : qualité jugée « {qualite} ».',
-  'lm.evaluationDuVinIncertaine': '{name} — Évaluation du {offre} ({roll}) : qualité jugée « {qualite} » — jugement peu sûr…',
+  // La ligne d'une qualité jugée (entrée `qualiteJugee`, `redigerLEntree`, `hote/journal.ts`). MSRC 13 l.95.
+  'lm.evaluationDuVin': '{name} — Évaluation du {offre} : qualité jugée « {qualite} ».',
   'lm.offreAbsente': 'Cette cargaison n’est plus proposée.',
   'lm.horsDeLaHalle': 'Aucune halle ouverte.',
   'lm.pasDuVin': '{label} n’est ni du vin ni de l’eau-de-vie : sa qualité ne s’évalue pas.',
