@@ -1,0 +1,122 @@
+/** Les listes à choisir de l'Atelier des PNJ et leurs fiches : chaque liste en arbre de groupes (`Branche` du kit), tirée
+ *  du Compendium par la façade, et la fiche de chacune de ses entrées rendue depuis le catalogue (faits, profil,
+ *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
+ *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
+import { esc } from '../../hotes/kit/kit';
+import type { Branche } from '../../hotes/kit/saisies';
+import { ligne, nom, sousTitre } from '../../hotes/kit/textes';
+import { t } from '../../src/i18n';
+import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
+import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
+import { pieces } from './fiche';
+
+/** Les catégories du Compendium dont une liste de la page montre les fiches. */
+export type CleDuCodex = 'creatures' | 'careers' | 'races' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings';
+
+/** Les entrées du Compendium de chaque catégorie, par id, lues une fois. */
+const INDEX = new Map<string, Map<string, CodexItem>>();
+/** L'entrée `id` du Compendium de la catégorie `cle`. */
+export function entreeDuCodex(cle: string, id: string): CodexItem | undefined {
+  if (!INDEX.has(cle)) INDEX.set(cle, new Map(entreesDuCodex(cle).map((x) => [x.id, x])));
+  return INDEX.get(cle)!.get(id);
+}
+
+/** L'arbre des entrées `items`, chacune rangée sous le chemin de groupes que `chemin` lui donne, dans l'ordre. */
+export function arbre(items: readonly { id: string; label: string; precision?: string }[], chemin: (id: string) => readonly (string | undefined)[] = () => []): Branche {
+  const racine: Branche = {};
+  for (const { id, label, precision } of items) {
+    let b = racine;
+    for (const n of chemin(id)) {
+      if (!n) continue;
+      b.groupes ??= [];
+      let g = b.groupes.find((x) => x.nom === n);
+      if (!g) b.groupes.push((g = { nom: n }));
+      b = g;
+    }
+    (b.entrees ??= []).push({ cle: id, nom: label, ...(precision ? { precision } : {}) });
+  }
+  return racine;
+}
+
+/** Le chemin d'une entrée du Compendium de `cle` : les parts de son sous-titre (« Catégorie · Groupe »). */
+export const parSousTitre = (cle: CleDuCodex) => (id: string): string[] => entreeDuCodex(cle, id)?.sub?.split(' · ') ?? [];
+/** Le chemin d'une entrée du Compendium de `cle` : son groupe. */
+export const parGroupe = (cle: CleDuCodex) => (id: string): (string | undefined)[] => [entreeDuCodex(cle, id)?.group];
+
+/** Le nom du livre d'abréviation `abr`. */
+const livre = (abr: string): string => entreesDuCodex('books').find((b) => b.sub === abr)?.label ?? abr;
+/** Les profils du bestiaire, par livre puis par chapitre. */
+export const arbreDesProfils = (): Branche => {
+  const profils = entreesDuCodex('creatures');
+  return arbre(profils, (id) => {
+    const p = entreeDuCodex('creatures', id)!;
+    return [p.source?.book && livre(p.source.book), p.group];
+  });
+};
+
+/** Le texte Markdown `md` du catalogue en paragraphes, son gras et son italique rendus, échappé. */
+const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())
+  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\n/g, '<br>')}</p>`).join('');
+
+/** La fiche `x` du Compendium : son nom, ses faits (le prix d'une possession en pièces), son profil, puis `corps` et
+ *  son texte, et sa source. */
+function ficheDe(x: CodexItem, faits: [string, string][], corps = ''): string {
+  const profil = x.statblock ? `<table class="profil"><tr>${x.statblock.profile.map((f) => `<th>${esc(f.label)}</th>`).join('')}</tr><tr>${x.statblock.profile.map((f) => `<td>${esc(f.value)}</td>`).join('')}</tr></table>` : '';
+  const traits = x.statblock?.traits.flatMap((r) => (r.t === 'ref' ? [r.show] : [])) ?? [];
+  return `<div class="fiche-du-codex">${nom({ texte: esc(x.label), taille: 'petit' })}${
+    faits.map(([libelle, valeur]) => ligne({ libelle: esc(libelle), valeur })).join('')}${profil}${traits.length ? ligne({ libelle: 'Traits', valeur: esc(traits.join(', ')) }) : ''}${corps}${
+    x.desc ? `<div class="texte">${prose(x.desc)}</div>` : ''}${x.source ? sousTitre({ texte: esc(`${x.source.book} p.${x.source.page}`) }) : ''}</div>`;
+}
+
+/** Les rangées d'une section du Compendium, rangées sous leurs sous-titres : « Compétences : a, b ». */
+function rangees(rows: NonNullable<CodexItem['sections']>[number]['rows']): [string, string][] {
+  const parts: [string, string[]][] = [];
+  for (const r of rows) {
+    if (r.t === 'sub') parts.push([r.label, []]);
+    else if (r.t === 'ref' || r.t === 'chip') (parts[parts.length - 1] ?? (parts[0] = ['', []]))[1].push(r.t === 'ref' ? r.show : r.label);
+  }
+  return parts.filter(([, l]) => l.length).map(([s, l]) => [s, esc(l.join(', '))]);
+}
+
+/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveau` : d'une carrière, ce seul Niveau. */
+export function ficheDuCodex(cle: CleDuCodex, id: string, niveau?: number): string {
+  const x = entreeDuCodex(cle, id);
+  if (!x) return '';
+  const prix = cle === 'trappings' ? prixDeLaPossession(id) : undefined;
+  const faits: [string, string][] = [
+    ...(cle === 'trappings' ? (x.sub?.split(' · ') ?? []).map((v, i): [string, string] => [i ? 'Groupe' : 'Catégorie', esc(v)]) : []),
+    ...(x.meta ?? []).map((m): [string, string] => [m.label, m.label === 'Prix' && prix ? pieces(prix) : esc(m.value)]),
+  ];
+  if (cle === 'trappings') {
+    const qualites = x.sections?.find((s) => s.title === 'Qualités')?.rows.flatMap((r) => (r.t === 'ref' ? [r] : [])) ?? [];
+    if (qualites.length) faits.push(['Atouts et défauts', esc(qualites.map((q) => q.show).join(', '))]);
+    const textes = qualites.map((q) => {
+      const desc = entreeDuCodex('qualities', q.id)?.desc;
+      return desc ? `<div class="qualite"><b>${esc(q.show)}</b> ${prose(desc)}</div>` : '';
+    }).join('');
+    return ficheDe(x, faits, textes);
+  }
+  if (cle === 'careers') {
+    const niveaux = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveau === undefined || i === niveau - 1);
+    return ficheDe(x, faits, niveaux.map((s) => `<div class="niveau"><div class="rub">${esc(s.title)}</div>${rangees(s.rows).map(([l, v]) => ligne({ libelle: esc(l), valeur: v })).join('')}</div>`).join(''));
+  }
+  return ficheDe(x, faits);
+}
+
+/** Le libellé d'une Compétence d'aide, sa spécialisation entre parenthèses. */
+const competence = (c: CompetenceDAide): string => `${libelleDe('skills', c.id)}${c.spec ? ` (${c.spec})` : ''}`;
+/** Le libellé de la Caractéristique `k`. */
+const caracteristique = (k: string): string => entreeDuCodex('characteristics', k)?.label ?? k;
+
+/** La fiche de l'aide de création `a` : ce qu'elle donne, et le passage du livre qui la donne. */
+export function ficheDeLAide(a: Aide): string {
+  const liste = (cle: 'talents' | 'traits' | 'trappings', ids: readonly string[] = []) => ids.map((id) => libelleDe(cle, id)).join(', ');
+  const faits: [string, string][] = a.sorte === 'modele'
+    ? [['Caractéristiques', a.caracteristiques.map(caracteristique).join(', ')], ['Compétences', a.competences.map(competence).join(', ')], ['Talents', liste('talents', a.talents)],
+      ['Traits facultatifs', liste('traits', a.traitsFacultatifs)], ['Possessions', [liste('trappings', a.possessions), ...a.horsCatalogue].filter(Boolean).join(', ')], ['Bourse', t(`money.${a.bourse.piece}`, { n: `${a.bourse.des}d10`, s: 's' })]]
+    : a.sorte === 'renfort'
+      ? [['Caractéristiques', Object.entries(a.profil).filter(([, n]) => n).map(([k, n]) => `${caracteristique(k)} +${n}`).join(', ')], ['Arme', a.arme ? `+${a.arme}` : ''], ['Armure', a.armure ? `+${a.armure}` : ''], ['Traits', liste('traits', a.traits)], ['Talents', liste('talents', a.talents)]]
+      : [['Compétence', competence(a.competence)], ['Talent', libelleDe('talents', a.talent)]];
+  const ref = REFERENCE_DES_AIDES;
+  return `<div class="fiche-du-codex">${nom({ texte: esc(a.label), taille: 'petit' })}${faits.filter(([, v]) => v).map(([l, v]) => ligne({ libelle: esc(l), valeur: esc(v) })).join('')}${sousTitre({ texte: esc(`${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`) })}</div>`;
+}

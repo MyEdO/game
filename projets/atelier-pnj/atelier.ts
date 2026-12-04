@@ -76,6 +76,9 @@ export interface Choix { id: string; label: string; group?: string }
 
 /** Les entrées de la catégorie `cle` du Compendium. */
 const entreesDe = (cle: string): readonly CodexItem[] => categoryByKey(cle, bibliothequeDeLHote(), CATALOGUE)!.items;
+/** Les entrées du Compendium de la catégorie `cle`, telles qu'il les liste : ce que les listes de la page montrent et la
+ *  matière de leurs fiches. MyEdO/game#5814 */
+export const entreesDuCodex = (cle: string): readonly CodexItem[] => entreesDe(cle);
 /** Les entrées `liste` en choix de menu. */
 const options = (liste: readonly { id: string; label: string }[]): Choix[] => liste.map(({ id, label }) => ({ id, label }));
 
