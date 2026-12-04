@@ -4693,7 +4693,6 @@ export const fr = {
   'trv.forcedMarchLabel': 'marche forcée : Test de {skill}',
   'trv.issueHold': "il tient l'allure",
   'trv.issueFail': 'ÉCHEC, +{n} Exténué{over}',
-  'trv.fatigue': '{name} termine la journée fourbu sous sa charge : +{n} Exténué (Encombrement).',
 
   // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`,
   // LDB 07 l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.

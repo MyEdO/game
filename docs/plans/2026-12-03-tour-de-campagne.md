@@ -396,12 +396,47 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   `reprendreLeTour`, avant les arrivées, chaque trajet qu'aucune rencontre du tour ne retient juge ses tranches dont la
   marche finit dans la fenêtre du tour (fin des heures de la tranche, ou arrivée). Un trajet retenu par une rencontre se
   juge dans `apresLaRencontreEnChemin`, sur le trajet réécrit (le vaincu qui rebrousse chemin marche ce qu'il a
-  réellement marché), pour la même fenêtre. Les étapes se jouent d'office : pendant un tour, aucun porteur n'est surfacé
-  (la compagnie du groupe n'est pas au monde avec un membre vivant, `refusDeResoudreLeTour` ; les autres sont des
-  réservistes hors du groupe, `estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`). Deux valeurs maison : une tranche
+  réellement marché), pour la même fenêtre. Les étapes de marche se jouent d'office : leurs porteurs sont des
+  réservistes hors du groupe (`estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`), jamais surfacés. Le groupe, lui,
+  peut l'être pendant un tour quand il est vivant hors de la carte (`refusDeResoudreLeTour` ne refuse qu'un groupe au
+  monde) : un Test surfacé que l'avance du temps ouvre suspend le pas, qui reprend par sa continuation. Deux valeurs maison : une tranche
   jugée à une clôture ne se rejuge pas quand une retraite née plus tard d'un croisement rétroactif (§ 3.13) réécrit sa
   marche ; les tranches se comptent par trajet, si bien qu'avec un tour plus court qu'un jour, deux trajets d'une même
   journée ne cumulent pas leurs heures.
+- **La fatigue tombe à la fin de la marche, avant la nuit qui la suit** (2026-12-04, grief A1 de la ronde 2 du juge de
+  diff ; amende la puce précédente). LDB 61 l.48 : « Des États *Exténué* sont accumulés à la fin d'une journée de
+  voyage et peuvent seulement être annulés grâce à un long repos. » Le groupe la prend en fin de journée, avant sa
+  halte (`travelFlow.ts:730-749`). Sous un tour qui franchit une aube (Chroniques : 24 heures), juger à la clôture
+  plaçait la nuit (`applyRecoveryDay`) avant la fatigue de la veille, qui survivait au long repos.
+- **Le pas** : `resoudreLeTour` n'avance plus le temps d'un bloc. Il l'avance jusqu'à la prochaine fin de tranche à pied
+  non jugée de la fenêtre, strictement après `gameTime` (minute de fin d'une tranche que rend `tranchesFinissantEntre`, toutes
+  compagnies confondues ; sans elle, la fin du tour), y juge les tranches, et recommence jusqu'à la fin du tour, où
+  vient le reste de la clôture (arrivées, rencontres, prises, § 3.9). La clôture `reprendreLeTour` devient ce pas : à
+  chaque entrée, elle juge, puis avance au pas suivant ou clôt ; une séquence ouverte par l'entretien d'un pas la rend
+  comme continuation (`confierLaSuite`), dont la reprise juge à son tour. Une tranche qui finit à la minute d'une aube
+  se juge après la nuit de cette aube, nuit qu'elle a marchée.
+- **Une tranche se juge une fois, par son rang** : la tranche `k` d'un trajet est son `k`-ième jour de marche depuis
+  `depart`. Le trajet porte le nombre de ses tranches jugées (`TrajetDuTour.tranchesJugees`, sauvegardé, requis, posé à 0 au
+  départ par `revelerEtPartir`). `tranchesFinissantEntre` rend, par tranche, son rang, ses heures et sa minute de fin
+  (`finDeMarche`).
+  Juger, c'est juger dans l'ordre chaque tranche de rang au moins ce nombre dont la marche finit dans la fenêtre du
+  tour et au plus tard à `gameTime`, puis porter le nombre au rang suivant. Le jugement est donc idempotent à la
+  reprise, et la borne basse de la fenêtre écarte les jours d'un trajet antérieurs au tour.
+- **Toute tranche se juge à sa fin, sur le trajet tel qu'il est posé au pas**, qu'une rencontre en chemin le retienne
+  ou non : un pas ne lit pas les rencontres, qui ne se lisent qu'à la clôture. Valeur maison, qui étend celle de la
+  rétroactivité ci-dessus : la retraite d'un vaincu, décidée à la clôture, garde `depart`, `H` et `tranchesJugees`, et
+  ne rejuge aucune tranche jugée ; sa tranche qui chevauche le croisement reste jugée sur ses heures ordonnées.
+  `apresLaRencontreEnChemin` juge, sur le trajet réécrit, les tranches non jugées qui finissent dans la fenêtre ; les
+  suivantes se jugent aux pas des tours suivants.
+- **Reste nommé, porté à #5898** : une tranche que seule la retraite d'un vaincu fait naître dans la fenêtre (rang
+  absent du trajet posé, ou fin avancée par la retraite) se juge à la clôture, donc après une aube tombée entre sa fin
+  et la clôture. La cause est la rétroactivité de la rencontre en chemin (§ 3.13), connue à la clôture seulement : elle
+  ne se ferme qu'en jouant la rencontre à la minute de son croisement (#5898), qui fera tomber les deux valeurs maison
+  de ce paragraphe.
+- **La fatigue s'écrit en fait, pas en texte** : `applyTravelFatigue` (`src/engine/travel.ts`) rend les faits d'État
+  qu'elle pose (`faitsDesPoses`, `src/engine/conditions.ts`) au lieu d'une phrase composée (`trv.fatigue`), pour le
+  groupe (`travelFlow.ts`) comme pour la compagnie ; le stock de `ligneDeTexte` ne grandit pas
+  (`src/ligne-de-texte-counter.test.ts`).
 - **Le camp** : une compagnie au monde autre que celle du groupe, dont des membres vivants ne sont pas logés, campe à
   chaque aube franchie. La compagnie du groupe en est exclue : `party` a la nuit de `restFlow`, et ses réservistes sont
   surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
@@ -513,3 +548,14 @@ aurait refusé toute marche forcée ; la suspension de la clôture visait un por
 camp de la compagnie du groupe ne pouvait se jouer dans l'itération de l'aube. Corrigés ci-dessus : l'égalité d'ordres
 ignore l'allure, les étapes de fatigue se jouent d'office, la compagnie du groupe ne campe pas (#5859). Un mineur
 intégré : les tranches se comptent par trajet sous un tour plus court qu'un jour.
+
+Ronde 1 de « La fatigue tombe à la fin de la marche » (§ 3.17, juge neuf, 2026-12-04, grief A1 du juge de diff) :
+CORRIGER. Renvoyer les trajets retenus à `apresLaRencontreEnChemin` laissait le défaut entier pour toute rencontre en
+chemin de Chroniques ; relire les rencontres à chaque pas rendait le jugement double ou absent, la vivacité d'une
+compagnie changeant dans la fenêtre ; une minute par trajet était ambiguë. Réécrits ci-dessus : toute tranche se juge à
+sa fin sans lire les rencontres, par son rang et un compteur porté par le trajet.
+
+Ronde 2 (juge neuf, 2026-12-04) : CORRIGER. Une tranche que seule la retraite d'un vaincu fait naître se juge encore
+après une aube tombée avant la clôture ; la cause est la rétroactivité du § 3.13, et la fermer exige de jouer la
+rencontre à sa minute : le lot se recadre, ce reste est nommé et porté à #5898. `tranchesFinissantEntre` rendra rang,
+heures et minute de fin ; `tranchesJugees` est requis, posé à 0 au départ.

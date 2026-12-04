@@ -1,10 +1,10 @@
 /**
  * LE TOUR DE CAMPAGNE (MyEdO/game#5753, #5695 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3) : chaque compagnie de
  * la carte reçoit un ordre (`ordonner`), celles de l'IA le leur à la révélation ; la révélation (`resoudreLeTour`) fait
- * partir les compagnies qui marchent, avance le temps d'un tour, puis, en clôture (`reprendreLeTour`), fait arriver celles
- * dont la marche s'achève, révèle les rencontres des camps hostiles qui se croisent sur une route ou se réunissent à un
- * même lieu, donne à une faction seule le
- * lieu qu'elle doit conquérir, et clôt le tour quand aucune n'attend. Une partie neuve pose les compagnies de départ de sa
+ * partir les compagnies qui marchent et avance le temps du tour pas à pas (`reprendreLeTour`), chaque fin de tranche de
+ * marche y jugeant sa fatigue, puis, à la fin du tour, fait arriver celles dont la marche s'achève, révèle les rencontres
+ * des camps hostiles qui se croisent sur une route ou se réunissent à un même lieu, donne à une faction seule le lieu
+ * qu'elle doit conquérir, et clôt le tour quand aucune n'attend. Une partie neuve pose les compagnies de départ de sa
  * carte (`poserLesCompagniesDeDepart`, plan § 3.12). Un seul écrivain de la position : l'op `deplacerCompagnie`.
  */
 import type { Get, Set } from './flowTypes';
@@ -30,7 +30,7 @@ import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { condCtx } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue } from '../engine/travel';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeFait } from '../engine/faits';
 import { openSequence } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
@@ -58,9 +58,10 @@ export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: I
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu) : sa minute de départ
  *  (`depart`), ses heures de marche pour la route entière (`heures`) et ses heures de route par jour (`H`), lues au devis
  *  du départ, et la minute d'où ses croisements restent à confronter (`aConfronterDepuis`) : son départ, la fin du tour
- *  d'une rencontre en chemin qui l'a confrontée, la minute de cette rencontre quand il rebrousse chemin (plan § 3.13) ; sa
- *  position reste `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour { route: IdDeRoute; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number }
+ *  d'une rencontre en chemin qui l'a confrontée, la minute de cette rencontre quand il rebrousse chemin (plan § 3.13) ; le
+ *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; sa position reste `Compagnie.position`, `null`
+ *  en route. */
+export interface TrajetDuTour { route: IdDeRoute; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number }
 
 /** Où se tient une rencontre du tour : à un lieu, ou sur une route (plan § 3.13). */
 export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
@@ -348,41 +349,64 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage. */
 const finDuTour = (s: Jeu): number => s.tourDeCampagne!.debut + s.reglageDuTour!.duree;
 
-/** Les heures marchées de chaque tranche de 24 h du trajet `tr` (loi de `heuresMarchees`, comptée de son départ) dont la
- *  marche finit, à la fin de ses heures ou à l'arrivée, dans la fenêtre ]`debut`, `fin`]. PUR. */
-function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: number): number[] {
+/** Une tranche de 24 h d'un trajet : son rang (`rang`, son jour de marche compté de 0 depuis le départ), ses heures
+ *  marchées et la minute où sa marche finit (`fin`, à la fin de ses heures ou à l'arrivée). */
+interface TrancheDeMarche { rang: number; heures: number; fin: number }
+
+/** Les tranches du trajet `tr` (loi de `heuresMarchees`, comptée de son départ) dont la marche finit dans la fenêtre
+ *  ]`debut`, `fin`]. PUR. */
+function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: number): TrancheDeMarche[] {
   const total = heuresMarchees(tr.arrivee - tr.depart, tr.H);
-  const tranches: number[] = [];
-  for (let k = 0; k * tr.H < total - 1e-9; k++) {
-    const heures = Math.min(tr.H, total - k * tr.H);
-    const finDeMarche = Math.min(tr.depart + k * MINUTES_PER_DAY + Math.round(heures * 60), tr.arrivee);
-    if (finDeMarche > debut && finDeMarche <= fin) tranches.push(heures);
+  const tranches: TrancheDeMarche[] = [];
+  for (let rang = 0; rang * tr.H < total - 1e-9; rang++) {
+    const heures = Math.min(tr.H, total - rang * tr.H);
+    const finDeMarche = Math.min(tr.depart + rang * MINUTES_PER_DAY + Math.round(heures * 60), tr.arrivee);
+    if (finDeMarche > debut && finDeMarche <= fin) tranches.push({ rang, heures, fin: finDeMarche });
   }
   return tranches;
 }
 
-/** La fatigue de marche du trajet `tr` de la compagnie `id`, à pied seulement (`modeDeLaCompagnie`), pour chaque tranche
- *  dont la marche finit dans la fenêtre du tour (`tranchesFinissantEntre`), aux seuils du groupe (`travelFlow.ts`) : des
- *  heures qui atteignent la base (`baseHoursPerDay`) donnent à chaque membre vivant la Fatigue d'Encombrement
- *  (`applyTravelFatigue`), des heures qui la passent lui font passer le Test de marche forcée, étape `marche-forcee` jouée
- *  par la porte des jets (`openSequence`). LDB 61 l.35-48 ; LDB 51 l.195 ; plan § 3.17 */
-function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie, tr: TrajetDuTour): void {
+/** Les tranches à pied (`modeDeLaCompagnie`) non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id`
+ *  au tour de `s` qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
+function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
+  const tr = s.tourDeCampagne!.trajets[id];
+  const route = tr && s.worldMap?.routes.find((r) => r.id === tr.route);
+  if (!tr || !route || modeDeLaCompagnie(route) !== 'pied') return [];
+  return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
+}
+
+/** La fatigue de marche du trajet de la compagnie `id` : chaque tranche non jugée qui finit dans la fenêtre du tour et au
+ *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
+ *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre vivant la Fatigue d'Encombrement
+ *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`). Le trajet porte ensuite `tranchesJugees` au rang
+ *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; plan § 3.17 */
+function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
-  const route = s.worldMap?.routes.find((r) => r.id === tr.route);
-  if (!route || modeDeLaCompagnie(route) !== 'pied') return;
+  const tranches = tranchesAJuger(s, id, s.tourDeCampagne!.debut, Math.min(finDuTour(s), s.gameTime));
+  if (!tranches.length) return;
   const base = baseHoursPerDay(s.worldMap);
-  for (const heures of tranchesFinissantEntre(tr, s.tourDeCampagne!.debut, finDuTour(s))) {
+  for (const { heures } of tranches) {
     const { catalogue } = get();
     const membres = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead);
     if (heures >= base - 1e-9) {
-      const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue));
+      const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue).map((f) => entreeDeFait(h, f)));
       set(touchActors(get()));
-      if (fatigue.length) get().ecrireAuJournal(fatigue.map((l) => ligneDeTexte(l)));
+      if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
     if (heures <= base + 1e-9) continue;
     const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, catalogue) ?? []);
     openSequence(get, set, { title: t('step.marcheForcee'), purpose: 'test', steps: nightBands(etapes) });
   }
+  const tranchesJugees = tranches[tranches.length - 1].rang + 1;
+  avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...tour.trajets[id]!, tranchesJugees } } }));
+}
+
+/** La minute du prochain pas du tour de `s` : la plus proche fin de tranche à pied non jugée strictement après
+ *  `gameTime` (`tranchesAJuger`), toutes compagnies confondues, sinon la fin du tour. PUR. plan § 3.17 */
+function minuteDuProchainPas(s: Jeu): number {
+  const fin = finDuTour(s);
+  return Math.min(fin, ...s.compagnies.flatMap(({ id }) => tranchesAJuger(s, id, s.gameTime, fin).map((x) => x.fin)));
 }
 
 /** Les croisements à confronter au tour de `s` entre les compagnies `ids`, hostiles deux à deux (`hostilite`) : leurs
@@ -467,25 +491,35 @@ function revelerEtPartir(get: Get, set: Set): void {
     const { kmh, hours: H } = garanti(marche.devis, id, 'devis de la marche ordonnée');
     const heures = route.km / kmh;
     const arrivee = debut + minuteDeMarche(heures, H);
-    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut } } }));
+    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0 } } }));
     deplacer(get, set, id, null);
     journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), arrivee });
   }
 }
 
-/** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), la fatigue de marche des
- *  trajets qu'aucune rencontre en chemin ne retient (`jugerLaMarche`), les arrivées échues hors
+/** Étape 3, le pas du temps du tour : la fatigue de marche de chaque trajet (`jugerLaMarche`), sans lire les rencontres ;
+ *  avant la fin du tour, le temps avance au prochain pas (`minuteDuProchainPas`), et si cette avance ouvre une suite, le
+ *  pas suivant lui est confié (`confierLaSuite`, clôture `reprendreLeTour`) ; à la fin du tour, sa clôture
+ *  (`cloreLeTempsDuTour`). plan § 3.17 */
+function reprendreLeTour(get: Get, set: Set): void {
+  for (;;) {
+    for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
+    const pas = minuteDuProchainPas(get());
+    if (get().gameTime >= pas) return cloreLeTempsDuTour(get, set);
+    const avant = comptePorteursDeSuite(get());
+    get().avancerLeTemps(pas - get().gameTime);
+    if (comptePorteursDeSuite(get()) > avant) return void confierLaSuite(set, [{ verbe: 'reprendreLeTour' }]);
+  }
+}
+
+/** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), les arrivées échues hors
  *  des compagnies qui se battent en chemin, les rencontres de lieu, les rencontres révélées (de route, puis de lieu), la
  *  prise sans combat (`prendreLesLieuxSansCombat`), et sans rencontre, la clôture du tour (numéro suivant, début à
  *  `gameTime`, ordres vidés, graine de reprise du tirage). */
-function reprendreLeTour(get: Get, set: Set): void {
+function cloreLeTempsDuTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   const enChemin = rencontresDesRoutes(get());
   const retenues = new Set(enChemin.flatMap(compagniesDe));
-  for (const { id } of get().compagnies) {
-    const trajet = get().tourDeCampagne!.trajets[id];
-    if (trajet && !retenues.has(id)) jugerLaMarche(get, set, id, trajet);
-  }
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime || retenues.has(id)) continue;
@@ -634,10 +668,11 @@ function prendreLeLieu(get: Get, set: Set, r: RencontreDuTour & { lieu: RefDeLie
 
 /** L'après de la rencontre en chemin `r` à l'issue `issue`, plan § 3.13 : chaque trajet de ses compagnies reste à
  *  confronter depuis la fin du tour (`aConfronterDepuis`) ; les survivants du camp vaincu rebroussent chemin, valeur maison
- *  du tour : chaque trajet vaincu d'une compagnie à membre vivant garde `depart` et `heures`, échange `depuis` et `vers`,
- *  arrive à la minute où ses heures marchées atteignent le double de celles marchées jusqu'à la minute `m` de la rencontre
+ *  du tour : chaque trajet vaincu d'une compagnie à membre vivant garde `depart`, `heures`, `H` et `tranchesJugees`,
+ *  échange `depuis` et `vers`, arrive à la minute où ses heures marchées atteignent le double de celles marchées jusqu'à la minute `m` de la rencontre
  *  (`minuteDeMarche`), le premier croisement de ses compagnies (`croisementsEntre`), et reste à confronter depuis `m` ; le
- *  vainqueur poursuit sa marche, une impasse aussi. Chaque trajet réécrit juge sa fatigue de marche (`jugerLaMarche`). */
+ *  vainqueur poursuit sa marche, une impasse aussi. Chaque trajet réécrit juge ses tranches non jugées qui finissent dans
+ *  la fenêtre du tour (`jugerLaMarche`). plan § 3.17 */
 function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeRencontre['issue']): void {
   const s = get();
   const m = Math.min(...croisementsEntre(s, compagniesDe(r)));
@@ -652,7 +687,7 @@ function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour, issue:
     return [[id, { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
-  for (const [id, tr] of apres) jugerLaMarche(get, set, id, tr);
+  for (const [id] of apres) jugerLaMarche(get, set, id);
 }
 
 /** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la
@@ -695,9 +730,6 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       donnerLesOrdresDeLIA(get);
       revelerEtPartir(get, set);
-      const avant = comptePorteursDeSuite(get());
-      get().avancerLeTemps(get().reglageDuTour!.duree);
-      if (comptePorteursDeSuite(get()) > avant) return void confierLaSuite(set, [{ verbe: 'reprendreLeTour' }]);
       reprendreLeTour(get, set);
     },
   } satisfies FabriqueDuNoyau;
@@ -706,7 +738,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
-    /** Le tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
+    /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set) => reprendreLeTour(get, set),
   },
 } satisfies FragmentDeTables;

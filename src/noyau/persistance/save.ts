@@ -259,7 +259,7 @@ const tourDeCampagneSchema = z.strictObject({
   ])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
-    aConfronterDepuis: z.number(),
+    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
