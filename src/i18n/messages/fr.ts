@@ -128,6 +128,9 @@ export const fr = {
   'focalisation.nonMaitrisee': '{name} ne maîtrise pas {competence}.',
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
+  // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
+  'recharge.complete': '{porteur} a rechargé {arme}.',
+  'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
   // La ligne d'une Blessure critique d'un combattant (entrée `critique`, `redigerLEntree`, `hote/journal.ts`).
@@ -1964,8 +1967,6 @@ export const fr = {
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
   'out.bargainTitreBillet': 'Marchander le billet',
-  'out.reloadDone': '{weapon} rechargé ✓',
-  'out.reload': '{name} recharge {weapon} ({after}/{reload} DR).',
   'jet.refus.renoncerEngage': 'Renoncement refusé : {name} a déjà engagé son action, elle se joue jusqu’au bout.',
   'psy.determinationImmune': "{name} : immunisé à la Psychologie jusqu'à la fin du prochain Round (Détermination).",
   'psy.determinationSocial': '{name} puise dans sa Détermination : insensible à la Psychologie — malus social ignoré.',
