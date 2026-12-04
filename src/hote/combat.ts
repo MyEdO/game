@@ -3,27 +3,45 @@
  * `areneDuCombat` en pose l'arène par la couture du noyau (`arena`, `avecRencontres`), que le projet fait entrer dans
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
- * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu ; et l'état de chaque
- * combattant de la bataille à son dernier relevé, hors de la vue du groupe (MyEdO/game#5794).
+ * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups, ce qu'ils donnent à voir (`effetsDeLAppel`) et le
+ * journal, pour le rejeu ; et l'état de chaque combattant de la bataille à son dernier relevé, hors de la vue du groupe
+ * (MyEdO/game#5794).
  */
 import {
-  arena, avecRencontres, coupApplique, EVT, porteurEnVue,
-  type AuthoredEnemy, type ChargeDAttaque, type EnnemiSansPosition, type FlowDeScene, type Combatant, type EntreeDuCoup, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
+  arena,
+  avecRencontres,
+  coupApplique,
+  effetsDeLAppel,
+  EVT,
+  porteurEnVue,
+  type AuthoredEnemy,
+  type ChargeDAttaque,
+  type Effet,
+  type FlowDeScene,
+  type Combatant,
+  type EntreeDuCoup,
+  type EntreeDuJournal,
+  type ResultatDeLAppel,
+  type Scene,
+  type EnnemiSansPosition,
+  type MarqueDEtat,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
-import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
+import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
  *  cible (tir dévié…). */
-export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; critique: boolean; defense: 'parade' | 'esquive' | 'aucune'; sort?: string; coup?: EntreeDuCoup }
+export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
-/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, le terrain connu (`terrainEnVue`, l'objet du
- *  pas précédent tant qu'il ne change pas), les coups portés, l'actif et l'ordre du round tels que le groupe les voit
+/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
+ *  marques de ses États (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
+ *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
+ *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
  *  (`ordreEnVue`), l'actif `null` hors de sa vue. */
-export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; actif: string | null; ordre: string[] }
+export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; marques: Record<string, MarqueDEtat[]>; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[] }
 export interface IssueDuCombat {
   issue: 'victoire' | 'defaite' | 'impasse';
   pas: Pas[];
@@ -45,14 +63,14 @@ export interface IssueDuCombat {
 /** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
  *  (`MissileResult.hit`) ; un autre sort porte s'il est lancé et non dissipé (`CastResult.cast`). */
 function coupDe(a: ChargeDAttaque): Coup {
-  const base = { de: a.from, vers: a.to, genre: a.kind, defense: a.defense };
+  const base = { de: a.from, vers: a.to, genre: a.kind };
   if (a.kind === 'spell') {
     const r = a.result;
     const touche = a.projectile ? !!a.result.hit : r.cast && !r.dispelled;
-    return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, critique: r.isCritical, sort: a.spell };
+    return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, sort: a.spell };
   }
-  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0, critique: false };
-  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, critique: !!a.result.critical, coup: coupApplique(a.result) };
+  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0 };
+  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: coupApplique(a.result) };
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son
@@ -105,14 +123,17 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
 
 /** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
  *  rend les pas relevés jusque-là. Un résultat ajoute un pas de ses entrées de journal, du plateau, de ses coups
- *  (`EVT.ANIM_ATTACK`) et de ses États (`etatGagne`) ; sans rien de neuf, il n'en ajoute aucun ; un pas sans journal
- *  ni coup au même plateau reçoit ceux du suivant. Hors combat, aucun : ses coups et ses États passent au pas suivant. */
+ *  (`EVT.ANIM_ATTACK`), de ses États (`etatGagne`) et de ce qu'il donne à voir (`effetsDeLAppel`) ; sans rien de neuf,
+ *  il n'en ajoute aucun ; un pas sans journal, coup ni effet au même plateau reçoit ceux du suivant. Hors combat,
+ *  aucun : ses coups, ses États et ses effets passent au pas suivant. */
 export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
   let vus = 0;
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
+  let effets: Effet[] = [];
   const relever = (res: ResultatDeLAppel): void => {
+    effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
     for (const e of res.evenements) {
       if (e.type === 'etatGagne') etats.push({ porteur: e.porteur, etat: e.etat });
       if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;
@@ -130,11 +151,16 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     const vu = terrainEnVue(e);
     const terrain = precedent && JSON.stringify(precedent.terrain) === JSON.stringify(vu) ? precedent.terrain : vu;
     const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && JSON.stringify(precedent.plateau) === JSON.stringify(plateau);
-    if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0) return;
-    if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0) { precedent.journal.push(...journal); precedent.coups.push(...coups); precedent.etats.push(...etats); }
-    else pas.push({ journal, plateau, terrain, round: b.round, coups, etats, actif, ordre: ordreEnVue(e) });
+    if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
+    if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
+      precedent.journal.push(...journal);
+      precedent.coups.push(...coups);
+      precedent.etats.push(...etats);
+      precedent.effets.push(...effets);
+    } else pas.push({ journal, plateau, marques: marquesEnVue(plateau, e.catalogue), terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
     coups = [];
     etats = [];
+    effets = [];
   };
   return { relever, pas };
 }

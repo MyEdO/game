@@ -10,6 +10,8 @@ import { refusDuBudget, type BudgetDEngagement } from './creation/engagement';
 import { t } from '../i18n';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import type { IdDeProfil } from './designations';
+import type { WorldMap } from './worldMap';
+import { allureRefusee } from './tourDeCampagne';
 
 /** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
  *  budget qui la porte (`BudgetDEngagement`), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
@@ -29,8 +31,9 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   periode: number;
   recompense: TermeDeBareme;
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
-   *  `noyau/tourDeCampagne.ts`). MyEdO/game#5695 */
-  ordres?: { cible: 'conquerir' };
+   *  `noyau/tourDeCampagne.ts`), et l'allure de ses marches, en heures de route par jour (absente : la base de la carte).
+   *  MyEdO/game#5695, MyEdO/game#5803 */
+  ordres?: { cible: 'conquerir'; heuresParJour?: number };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -55,12 +58,14 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | nul
   return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus });
 }
 
-/** Ce qui refuse le profil `p` sous `cat` : une recrue refusée (`refusDeLaRecrue`), un effectif non entier, nul ou
- *  au-delà de ses recrues, chacune une place, une période non entière ou non positive, ou un terme de récompense refusé
- *  (`refusDuTermeDeBareme`) ; `null` s'il est admis. */
-export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue): string | null {
+/** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
+ *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
+ *  refusé (`refusDuTermeDeBareme`), ou, la carte connue, une allure qu'elle refuse (`allureRefusee`) ; `null` s'il est admis. */
+export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): string | null {
+  const allure = p.ordres?.heuresParJour;
   return p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : t('profil.periode', { periode: p.periode }))
-    ?? refusDuTermeDeBareme(p.recompense);
+    ?? refusDuTermeDeBareme(p.recompense)
+    ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? t('profil.allure', { heures: allure }) : null);
 }

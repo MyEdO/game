@@ -118,6 +118,9 @@
     "type": "domains",
     "label": "Lumière",
     "couleur": "#fff6d0",
+    "rendu": {
+      "id": "sort-de-lumiere"
+    },
     "arcane": {
       "id": "electrique"
     },
@@ -316,6 +319,9 @@
     "type": "domains",
     "label": "Mort",
     "couleur": "#a77bd6",
+    "rendu": {
+      "id": "sort-de-mort"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -459,6 +465,9 @@
     "type": "domains",
     "label": "Vie",
     "couleur": "#5fd35f",
+    "rendu": {
+      "id": "sort-de-vie"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -669,6 +678,9 @@
     "type": "domains",
     "label": "Cieux",
     "couleur": "#5fb8ff",
+    "rendu": {
+      "id": "sort-des-cieux"
+    },
     "arcane": {
       "id": "electrique"
     },
@@ -776,6 +788,9 @@
     "type": "domains",
     "label": "Métal",
     "couleur": "#ffd23f",
+    "rendu": {
+      "id": "sort-de-metal"
+    },
     "arcane": {
       "id": "corrosif"
     },
@@ -836,6 +851,9 @@
     "type": "domains",
     "label": "Ombres",
     "couleur": "#9a9aa8",
+    "rendu": {
+      "id": "sort-des-ombres"
+    },
     "arcane": {
       "id": "fumee"
     },
@@ -890,6 +908,9 @@
     "type": "domains",
     "label": "Bête",
     "couleur": "#b5651d",
+    "rendu": {
+      "id": "sort-de-la-bete"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -1009,6 +1030,9 @@
     "type": "domains",
     "label": "Gueule",
     "couleur": "#c0392b",
+    "rendu": {
+      "id": "sort-de-la-gueule"
+    },
     "arcane": {
       "id": "corrosif"
     },
@@ -1043,6 +1067,9 @@
     "type": "domains",
     "label": "Dhar",
     "couleur": "#5a1a6a",
+    "rendu": {
+      "id": "sort-de-dhar"
+    },
     "wind": "Dhar",
     "desc": "*Dhar*, connu généralement sous le nom de Magie noire, est une méthode bien plus dangereuse pour lancer des Sorts en utilisant plusieurs Vents. Elle n'est généralement pratiquée que par les enchanteurs maléfiques, les nécromanciens, et par de puissantes sorcières, car elle offre une source séduisante de puissance brute, mais souillée de terribles effets secondaires.",
     "source": {
@@ -1055,6 +1082,9 @@
     "type": "domains",
     "label": "Nécromancie",
     "couleur": "#6fae6f",
+    "rendu": {
+      "id": "sort-de-mort"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1071,6 +1101,9 @@
     "type": "domains",
     "label": "Démonologie",
     "couleur": "#c02060",
+    "rendu": {
+      "id": "sort-de-demonologie"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -1105,6 +1138,9 @@
     "type": "domains",
     "label": "Magie des mers de Triton",
     "couleur": "#3fa0bf",
+    "rendu": {
+      "id": "sort-de-vie"
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 148
@@ -1115,6 +1151,9 @@
     "type": "domains",
     "label": "Magie du marais de Mòna",
     "couleur": "#6b8e23",
+    "rendu": {
+      "id": "sort-de-dhar"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 216

@@ -26,8 +26,6 @@ import {
   ICON_DEFS,
   membresDeLaCompagnieDuGroupe,
   preferenceDef,
-  refLabel,
-  texteDeLEtat,
   totalDesBourses,
   type AdversaireDuCombat,
   type ResultatDeLAppel,
@@ -171,7 +169,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     ouvrirLeRejeu(combat, {
       issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},
       icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+      gloser: () => {},
     });
   };
 

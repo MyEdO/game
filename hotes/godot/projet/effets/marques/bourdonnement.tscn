@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="1_i353f"]
+
+[sub_resource type="Gradient" id="Gradient_u7e65"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_fvy9h"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="bourdonnement" type="Node3D" unique_id=1062115667]
+
+[node name="Gauche" type="CPUParticles3D" parent="." unique_id=1139199754 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.75, 0)
+cast_shadow = 0
+amount = 16
+lifetime = 0.7
+preprocess = 0.7
+local_coords = true
+mesh = ExtResource("1_i353f")
+direction = Vector3(-1, 0, 0)
+spread = 25.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 0.55
+scale_amount_min = 0.14
+scale_amount_max = 0.18
+color_ramp = SubResource("Gradient_u7e65")
+
+[node name="Droite" type="CPUParticles3D" parent="." unique_id=1530629126 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.75, 0)
+cast_shadow = 0
+amount = 16
+lifetime = 0.7
+preprocess = 0.7
+local_coords = true
+mesh = ExtResource("1_i353f")
+direction = Vector3(1, 0, 0)
+spread = 25.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 0.55
+scale_amount_min = 0.14
+scale_amount_max = 0.18
+color_ramp = SubResource("Gradient_fvy9h")

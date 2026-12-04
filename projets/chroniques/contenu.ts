@@ -12,12 +12,13 @@ export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'c
 /** Une recrue de la carrière `carriere`, engagée sans budget. */
 const recrue = (carriere: ProfilsDeCompagnie[string]['recrues'][number]['carriere']) => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } });
 
-/** Les conquérants, profil de toutes les compagnies de départ : trois guerriers, une recrue par jour, qui conquièrent.
- *  Valeur d'adaptation MyEdO/game#5585 */
+/** Les conquérants, profil de toutes les compagnies de départ : deux guerriers et un éclaireur, une recrue par jour, qui
+ *  conquièrent à huit heures de route par jour ; un éclaireur nourrit la compagnie au camp. Valeur d'adaptation
+ *  MyEdO/game#5585, MyEdO/game#5803 */
 const PROFILS: ProfilsDeCompagnie = {
   conquerants: {
-    effectif: 3, recrues: [recrue('soldat'), recrue('garde'), recrue('soldat')],
-    periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
+    effectif: 3, recrues: [recrue('soldat'), recrue('garde'), recrue('eclaireur')],
+    periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir', heuresParJour: 8 },
   },
 };
 

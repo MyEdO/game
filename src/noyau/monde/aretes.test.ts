@@ -10,14 +10,18 @@ import { volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
 import { depuisBase64 } from '../../lib/base64';
 import { METRES_PER_LEVEL } from './relief';
-import { structureAppearances, terrains } from '../../data';
-import { datasetArray, setDataset } from '../../data/overrides';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { setDataset } from '../../data/overrides';
 import { garanti } from '../../lib/garanti';
 import { estAbsent, terrainAbsent } from './terrain';
 import { bassinDeLaCaraque } from '../planDeNavire.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { paintHeight } from '../sceneEdit';
+
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const structureAppearances = CAT['structureAppearance.json'];
+const terrains = collectionDuCatalogue('terrains', CAT);
 
 /** Une scène dont `walls` sont les murs, et dont un corps de bâtiment porte une façade d'auberge sur l'arête nord de (1, 1). */
 function scene(walls: WallSeg[]): Scene {
@@ -27,6 +31,29 @@ function scene(walls: WallSeg[]): Scene {
     architecture: [{ id: 'auberge', storeys: [], masses: [], facades: [{ id: 'devanture', z: 0, edges: [{ x: 1, y: 1, side: 'N' }], appearance: 'auberge-relais-imperiale' }] }],
   };
 }
+
+describe('les arêtes sous le catalogue du plateau', () => {
+  it('la même scène présente son mur et le pourtour de sa porte sous deux palettes privées', () => {
+    const base = catalogueDuBanc();
+    const mur = { ...structureAppearances.find((a) => a.id === 'plain')!, id: 'mur-du-livre-prive' };
+    const catalogue = (kit: typeof mur.kit, face: string) => catalogueDeTest({
+      ...livreDe(base),
+      'structureAppearance.json': [...base['structureAppearance.json'], { ...mur, kit, face }],
+    });
+    const a = catalogue('colombage', '#256237');
+    const b = catalogue('moellons', '#9f1732');
+    const cote: WallSeg = { x: 0, y: 0, side: 'N', appearance: mur.id };
+    const porte: WallSeg = { x: 1, y: 0, side: 'N', door: true, closed: true };
+    const s = scene([cote, porte]);
+    const premiere = aretesDeLaScene(s, a);
+    const seconde = aretesDeLaScene(s, b);
+    const teintes = (aretes: AreteDessinee[]) => aretes.map(({ famille, palette }) => [famille, palette.corps]);
+    expect(teintes(premiere)).toEqual([['colombage', '#256237'], ['colombage', '#256237']]);
+    expect(teintes(seconde)).toEqual([['moellons', '#9f1732'], ['moellons', '#9f1732']]);
+    expect(teintes(aretesDeLaScene(s, a))).toEqual(teintes(premiere));
+    expect(plateauDeLaScene(s, [], 'immersion', a).cleDesAretes).not.toBe(plateauDeLaScene(s, [], 'immersion', b).cleDesAretes);
+  });
+});
 
 describe('areteDessinee — la pièce', () => {
   const piece = (s: Scene, seg: WallSeg) => areteDessinee(s, seg).piece;
@@ -490,19 +517,17 @@ describe('les arêtes dessinées suivent le catalogue des terrains édité (#404
       layers: [{ ...base.layers[0], tiles: base.layers[0].tiles.map((t, i) => (i === bas ? autre : t)), height: base.layers[0].tiles.map((_, i) => (i === bas ? 0 : 2)) }],
       walls: [{ x: 1, y: 2, side: 'N' }],
     };
-    const lu = () => plateauDeLaScene(s, [{ x: 3, y: 3, z: 0 }], 'tactique');
+    const lu = (cat = CAT) => plateauDeLaScene(s, [{ x: 3, y: 3, z: 0 }], 'tactique', cat);
     expect(s.layers[0].tiles.filter((t) => t === autre), `seule la case (1, 2) porte « ${autre} »`).toHaveLength(1);
     const avant = lu();
-    expect(areteDessinee(s, { x: 1, y: 2, side: 'N' }).pied, `la case (1, 2) de « ${autre} », au sol 0, porte le pied`).toBe(0);
-    const catalogue = [...datasetArray('terrains')];
-    const vide = terrainAbsent();
-    try {
-      setDataset('terrains', catalogue.map((t) => (t.id === autre ? { ...t, absence: true } : t.id === vide ? { ...t, absence: undefined } : t)));
-      expect(lu().cleDesAretes, `« ${autre} » absent : la clé des arêtes change`).not.toBe(avant.cleDesAretes);
-      expect(aretesDeLaScene(s).map((a) => a.pied), `« ${autre} » absent : le pied passe à la case (1, 1), au sol 2`).toEqual([2]);
-    } finally {
-      setDataset('terrains', catalogue);
-    }
+    expect(areteDessinee(s, { x: 1, y: 2, side: 'N' }, CAT).pied, `la case (1, 2) de « ${autre} », au sol 0, porte le pied`).toBe(0);
+    const vide = terrainAbsent(CAT);
+    const edite = catalogueDeTest({
+      ...livreDe(CAT),
+      'terrains.json': terrains.map((t) => (t.id === autre ? { ...t, absence: true } : t.id === vide ? { ...t, absence: undefined } : t)),
+    });
+    expect(lu(edite).cleDesAretes, `« ${autre} » absent : la clé des arêtes change`).not.toBe(avant.cleDesAretes);
+    expect(aretesDeLaScene(s, edite).map((a) => a.pied), `« ${autre} » absent : le pied passe à la case (1, 1), au sol 2`).toEqual([2]);
     expect(lu().cleDesAretes, 'catalogue restauré : la clé des arêtes d’avant').toBe(avant.cleDesAretes);
   });
 });
@@ -511,7 +536,7 @@ describe('plateau de la caraque — édition des terrains', () => {
   it('le plateau et son masque suivent le catalogue des terrains édité, sur la même scène et les mêmes alliés, et reviennent à sa restauration (#4040)', () => {
     const base = bassinDeLaCaraque('E', ['nid-de-pie']);
     const { w } = base.dimensions;
-    const catalogue = [...datasetArray('terrains')];
+    const catalogue = [...terrains];
     const vide = terrainAbsent();
     const poses = new Set(base.layers.flatMap((l) => l.tiles));
     const avecSol = (sol: string): Scene => ({ ...base, layers: base.layers.map((l) => (l.z === 3 ? { ...l, tiles: l.tiles.map((t, i) => (i === 4 * w + 11 ? sol : t)) } : l)) });

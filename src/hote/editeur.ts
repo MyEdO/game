@@ -2481,7 +2481,7 @@ export function surcoucheDeLEdition(s: SessionDEdition): SurcoucheDeLEdition {
   const aLaCouche = (c: { x: number; y: number }) => ({ x: c.x, y: c.y, z: s.z });
   return {
     cases: [...cases, ...s.volee].map(aLaCouche),
-    arete: seg ? areteDessinee(scene, seg) : null,
+    arete: seg ? areteDessinee(scene, seg, s.catalogue) : null,
     reperes: reperes(s),
     zones: [
       ...[...zonesLues(scene), ...(s.outil.mode === 'architecture' ? ouvragesLus(s) : [])].filter((z) => z.z === s.z).map((z) => ({ sorte: z.sorte, nom: z.nom, cases: z.cases.map(aLaCouche), choisi: sameSel(z.sel, s.sel) })),

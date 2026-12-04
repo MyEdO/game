@@ -1443,15 +1443,24 @@
     "hint": "L’eau est réputée abondante au Reikland (rivières, puits, auberges) → aucune Soif par défaut. Activer pour un contexte À SEC (siège, désert, souterrain prolongé) : chaque jour sans eau impose un Test de Résistance (de plus en plus dur) — 1ᵉʳ échec −10 Int/FM/Soc, puis −10 le reste + 1d10 Blessures (LDB 18 l.340). En mer, la Soif suit automatiquement les tonneaux du navire, sans cette règle."
   },
   {
-    "id": "compagnies-vivent-sur-le-pays",
+    "id": "campement-difficulte",
     "type": "reglesOptionnelles",
-    "label": "Les compagnies de l’IA vivent sur le pays (maison)",
-    "ref": "LDB 18 l.336-342 ; LDB 09 l.558-560",
-    "maison": "Lacune du système (#5585, #5803) : une compagnie tenue par l’IA n’a ni achat de vivres ni cueillette. La Faim (LDB 18 l.336-342) et la recherche de nourriture (LDB 09 l.558-560) restent la règle ; celle-ci tombe avec la logistique des compagnies (#5803).",
+    "label": "Camp d’une compagnie : Difficulté du Test de Survie en extérieur",
+    "ref": "LDB 09 l.554",
+    "maison": "LDB 09 l.554 modifie le Test du camp « par la rudesse des conditions » (Intermédiaire (+0) sous la pluie, Difficile (-20) dans une tempête) et laisse au MJ la suite d’un Échec Stupéfiant. Sans météo au lieu d’une compagnie, Difficulté maison, défaut Accessible (+20), plus douce que la pluie ; l’Échec Stupéfiant n’a pas d’autre effet que l’échec.",
     "group": "Voyage",
-    "kind": "flag",
-    "default": true,
-    "hint": "Un membre sans logement d’une compagnie tenue par l’IA, posée ou en route, se nourrit chaque jour sur le pays, sans entamer son sac ni souffrir de la Faim. Désactivez cette règle pour qu’il mange les rations de son sac. La compagnie du groupe mange toujours son sac."
+    "kind": "mode",
+    "default": "accessible",
+    "options": [
+      "tresFacile",
+      "facile",
+      "accessible",
+      "intermediaire",
+      "complexe",
+      "difficile",
+      "tresDifficile"
+    ],
+    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : son meilleur membre sans logement fait un Test de Survie en extérieur, Soutenu par les autres (LDB 09 l.554). Un succès procure une ration, plus une par DR ; un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "equipage-zero-dr-succes",

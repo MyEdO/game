@@ -85,7 +85,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/targetingModes.ts': 1,
   'src/noyau/tavernFlow.ts': 36,
   'src/noyau/testsDeScene.ts': 5,
-  'src/noyau/travelFlow.ts': 50,
+  'src/noyau/travelFlow.ts': 49,
   'src/noyau/travelPostes.ts': 9,
   'src/noyau/upkeep.ts': 8,
   'src/noyau/voyageCadence.ts': 2,

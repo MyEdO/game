@@ -5,8 +5,8 @@ extends SceneTree
 ## sa case centrale ; une fumée, sa nappe sans son ; la même zone reposée reste telle quelle, une zone qui ne dure plus
 ## est retirée ; la même clé aux cases changées garde son nœud, les nappes de ses cases gardées et son crépitement, qui
 ## suit sa case centrale. Un porteur En flammes et Hémorragique 3 montre leurs deux textes l'un au-dessus de l'autre, le feu de la
-## première et son crépitement, la lueur de la seconde ; les mêmes marques ne changent rien, aucune marque n'en laisse
-## aucune.
+## première (famille `flammes`) et son crépitement, le saignement de la seconde (famille `marques`) ; les mêmes marques
+## ne changent rien, aucune marque n'en laisse aucune.
 
 const RECETTE_AUTONOME := true
 const METRES_PAR_CASE := 2.0
@@ -17,8 +17,8 @@ const CASES_DEPLACEES := [{x = 2, y = 0}, {x = 3, y = 0}, {x = 4, y = 0}]
 const FEU := {cle = "mur-de-feu@2,0,0", cases = CASES, centre = {x = 2, y = 0}, couleur = "#ff5a2a", visuel = "nappe-de-flammes", boucle = CREPITEMENT}
 const FUMEE := {cle = "souffle-de-fumee@5,5,0", cases = [{x = 5, y = 5}], centre = {x = 5, y = 5}, couleur = "#8a8a8a", visuel = "nuage", boucle = null}
 const MARQUES := [
-	{id = "en-flammes", texte = "En flammes", couleur = "#ff7a2a", visuel = "feu", son = CREPITEMENT},
-	{id = "hemorragique", texte = "Hémorragique 3", couleur = "#d02828", visuel = "lueur", son = null},
+	{id = "en-flammes", texte = "En flammes", couleur = "#ff7a2a", visuel = "feu", famille = "flammes", son = CREPITEMENT},
+	{id = "hemorragique", texte = "Hémorragique 3", couleur = "#d02828", visuel = "saignement", famille = "marques", son = null},
 ]
 var _fautes: Array[String] = []
 
@@ -72,8 +72,8 @@ func _recetter() -> void:
 		_fautes.append("marques : %s, attendu les deux textes" % [textes.map(func(t: Label3D) -> String: return t.text)])
 	elif not ((textes[1] as Node3D).position.y > (textes[0] as Node3D).position.y) or (textes[0] as Label3D).billboard != BaseMaterial3D.BILLBOARD_ENABLED:
 		_fautes.append("marques : la seconde doit se poser au-dessus de la première, face à la caméra")
-	if marques.get_node_or_null("feu") == null or marques.get_node_or_null("lueur") == null or marques.get_node_or_null("son-crepitement") == null:
-		_fautes.append("marques : le feu, son crépitement et la lueur attendus, posés %s" % [marques.get_children().map(func(n: Node) -> String: return n.name)])
+	if marques.get_node_or_null("feu") == null or marques.get_node_or_null("saignement") == null or marques.get_node_or_null("son-crepitement") == null:
+		_fautes.append("marques : le feu, son crépitement et le saignement attendus, posés %s" % [marques.get_children().map(func(n: Node) -> String: return n.name)])
 	var premier: Node = textes[0] if not textes.is_empty() else null
 	marques.montrer(MARQUES, METRES_PAR_CASE)
 	if premier != null and premier.is_queued_for_deletion():

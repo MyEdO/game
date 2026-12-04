@@ -10,6 +10,7 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { garder, leverLaBande, MEMBRES_POUR_LIVRER, ouvrir, refusDeLivrer, reprendre } from '../partie';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
+import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
 
@@ -105,6 +106,7 @@ function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeL
 }
 
 describe('la page du projet malepierre jouée au clic (#5205)', () => {
+  poserLEcranDeJsdom();
   sousLaCadence('auto');
 
   it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; un membre ouvre sa fiche', () => {
@@ -220,6 +222,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 });
 
 describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/game#5742)', () => {
+  poserLEcranDeJsdom();
   sousLaCadence('auto');
 
   /** L'action de coin de la page et sa plaque « Livrer la bataille ». */
