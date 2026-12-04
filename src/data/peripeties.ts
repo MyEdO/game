@@ -3,7 +3,7 @@
  * `tirageQuotidien` en donnée ; sa face, `MapRoute.perilDie`, défaut 8, 0 = éteint).
  *
  * La DONNÉE vit dans `peripeties.json` (éditable, comme `creatures.json`), dé `die` compris ; ce
- * module = chargement. Ajouter/régler une péripétie = éditer le JSON, jamais ce fichier. Le
+ * module lit le dé de seuil sous le catalogue reçu. Le
  * tirage est une étape de MONDE à table (`perilATerreTable`, `noyau/travelFlow.ts`).
  *
  * `kind` = ce que le MOTEUR sait jouer :
@@ -14,9 +14,9 @@
  */
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue } from './schemas/catalogue/catalogue';
-import { garanti } from '../lib/garanti';
-import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
+import { deDuSeuilDesPeripeties } from './schemas/catalogue/peripeties';
+import type { DeDeTable } from '../engine/tables';
 
 /** Le dé du seuil quotidien des Péripéties (`tirageQuotidien`), lu à l'appel. */
 export const peripetieSeuilDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable =>
-  deDeLaTableTiree(garanti(cat['peripeties.json'], 'peripeties.json', 'table des Péripéties').tirageQuotidien);
+  deDuSeuilDesPeripeties(cat);

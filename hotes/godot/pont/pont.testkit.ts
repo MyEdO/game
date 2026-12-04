@@ -14,6 +14,8 @@ import type { Stockage } from '../../../src/lib/stockage';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
+import type { RosterDuJeu } from '../../../src/hote/roster';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 import { creerPont, type ReseauDuPont, type MondeDuPont, type MorceauxDuPont, type Pont, type Suite, type VueDuPont } from './pont';
 import { gestesDessines } from './dessines';
 export { enFocus, gestesDessines } from './dessines';
@@ -26,7 +28,8 @@ import type { Bouton, Choix, Element, Entite, Formulaire, Jeu, Ligne, Saisie } f
 export type Reponse = ({ ok: true } & Partial<Suite> & Record<string, unknown>) | { ok: false; erreur: { categorie: CategorieDuPont; message: string } };
 
 /** Un pont neuf sur le stockage `stockage`, en mémoire et vide par défaut, sur le réseau `reseau`, aucun par
- *  défaut, et sur le contenu `contenu` d'un jeu, la seule campagne de test par défaut, et ses appels : `entree` passe en JSON, absente sans entrée. */
+ *  défaut, et sur le contenu `contenu` d'un jeu, la seule campagne de test par défaut, et ses appels : `entree` passe en JSON, absente sans entrée ;
+ *  le roster du jeu dans ce stockage, et le catalogue de ses parties sans règle maison, sous lequel il se lit. */
 export function table(stockage: Stockage = stockageEnMemoire(), reseau: ReseauDuPont | null = null, contenu: ContenuDUnJeu = contenuDeTest) {
   const pont: Pont = creerPont(stockage, reseau, contenu);
   const appel = (methode: string, entree?: unknown): Reponse => {
@@ -34,7 +37,8 @@ export function table(stockage: Stockage = stockageEnMemoire(), reseau: ReseauDu
     expect(typeof brut, 'le pont rend une chaîne JSON').toBe('string');
     return JSON.parse(brut) as Reponse;
   };
-  return { pont, appel, stockage };
+  const roster: RosterDuJeu = { stockage, jeu: contenu };
+  return { pont, appel, stockage, roster, catalogue: composerLeJeu(contenu.composition) };
 }
 
 /** Le manifeste du monde de la partie (`monde`). */

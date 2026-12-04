@@ -114,7 +114,9 @@ export type FaitDuTour = { numero: number } & (
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
  *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
- *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. `tour` : un fait du tour de campagne. */
+ *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. `tour` : un fait du tour de campagne.
+ *  `recharge` : le cumul de DR d'un rechargement vers l'Indice de l'arme, `porteur` et `arme` tels que le groupe les connaît
+ *  à sa naissance. LDB 62 l.335 */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
@@ -132,6 +134,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'tour'; fait: FaitDuTour }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
+  | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

@@ -16,7 +16,7 @@ import type { IdDeCompagnie, IdDeHerosPlace, IdDePretire } from '../designations
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree, type OptionsDeRecrutement } from '../partyFlow';
-import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
+import { buildHero, draftLevel, draftWealth, refusDuBrouillon, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
@@ -66,10 +66,6 @@ interface EngagementDuBrouillon {
 /** Ce qu'un siège engage au groupe : un brouillon de création ou un pré-tiré par son id. Le noyau en bâtit le héros
  *  (`herosDeLEngagement`). */
 export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire };
-
-/** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
-const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
-  stepIds(d, cat).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
  *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,

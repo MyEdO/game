@@ -245,7 +245,7 @@ import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
-import { describeBargain, describeReload, describeStateRecovery, describeFrenzy } from './flowOutcomes';
+import { describeBargain } from './flowOutcomes';
 import { findSpellById } from '../data/index';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
@@ -1022,6 +1022,16 @@ const TEST_DE_FRENESIE = { characteristic: 'force-mentale' } as const;
 /** LDB 21 l.31 */
 export function ligneDeFrenesie(actor: Combatant): RollLineParts {
   return rollLine({ actor, test: TEST_DE_FRENESIE, difficulty: difficulteDEntreeEnFrenesie() });
+}
+
+/** L'entrée du Test d'entrée en Frénésie `r` de `actor`, pour un jet qu'aucune surface n'a montré. LDB 21 l.31 */
+export function entreeDuJetDeFrenesie(actor: Combatant, r: NonNullable<PendingFrenzy['result']>): EntreeDuJournal {
+  const ligne = ligneDeFrenesie(actor);
+  return {
+    sorte: 'jet',
+    camp: { nom: nomDe(actor), sujet: { teste: TEST_DE_FRENESIE, difficulte: ligne.difficulty }, roll: r.roll, cible: r.target ?? cibleBrute(ligne), ...(r.sl != null ? { dr: r.sl } : {}) },
+    reussi: r.success,
+  };
 }
 
 /** Le d100 du battle RNG jeté pour `jet` contre la cible d'une ligne (`rollLine`) : la cible que la fenêtre annonce est
@@ -2315,10 +2325,6 @@ export const FLOWS = paresseux({
       return { result: jetPose(jetDeLaLigne(jet, ligneDeFrenesie(actor))) };
     },
     outcome: (p) => testOutcome(p.result),
-    // ISSUE au goulot (`apply`) — canal COMBAT (`jetValider('frenesie')` la tisse dans son `set({ battle })`).
-    // Le porteur est garanti au site (`if (!c) return` avant l'appel).
-    issueChannel: 'battle',
-    issue: (p, s) => describeFrenzy(p, nomDeLActeur(s, p.combatantId)),
   }),
 
   /** Approche d'une source de Peur (LDB 21 l.27) : Test SEC de `p.test` pour oser se rapprocher —
@@ -2493,7 +2499,7 @@ export const FLOWS = paresseux({
   }),
 
   /** Rechargement (LDB 62 l.335) : Test ÉTENDU de Projectiles — le DR se cumule à l'Appliquer. */
-  rechargement: () => makeRollFlow<PendingReload, PendingReload, { after: number; weapon: string }>({
+  rechargement: () => makeRollFlow<PendingReload>({
     key: 'pendingReload',
     rolled: (p) => p.roll != null,
     actor: (s, p) => actorIn(s, p.actorId),
@@ -2505,11 +2511,6 @@ export const FLOWS = paresseux({
     // Chance « +1 DR » (le Test étendu cumule le DR) + Résilience GLOBALE via la lentille plate ; le garde du
     // forceSuccess (déjà réussi → rien à forcer, LDB 17 l.68) vit dans `dieTarget` (→ null), pas dans `actorTR`.
     lens: flatRollLens((p) => p.success ? null : cibleBrute(p), testeDuRechargement),
-    // ISSUE au goulot (`apply`) — canal COMBAT : le site tisse la ligne rendue dans son `set({ battle })`.
-    // `ctx` : le DR cumulé RÉALISÉ (bonus de Talent compris) et le NOM résolu de l'arme, connus de la
-    // seule application. La voie IA (aucune fenêtre) acquitte le MÊME goulot avec son pending fourni.
-    issueChannel: 'battle',
-    issue: (p, s, ctx: { after: number; weapon: string }) => describeReload(p, nomDeLActeur(s, p.actorId), ctx.after, ctx.weapon),
   }),
 
   /** Main ensanglantée (AA 07 l.117) : Test de Dextérité Accessible (+20) PAR ACTION, AVANT d'ouvrir une
@@ -2552,13 +2553,13 @@ export const FLOWS = paresseux({
       const actorT = { ...rollTest({ porteur: p.actorId, teste: p.teste }, p.skillValue, p.difficulty, battleRng()), base: p.skillBase };
       if (p.opposition) {
         // LDB 12 l.160 : les DEUX camps portent leur nue ET leur Difficulté (`resolveRecoverTest`), comme
-        // la voie IA (`runEnemyAI`, `case 'recover'`).
+        // la voie IA (`runEnemyAI`, `case 'liberation'`).
         const oppT = { ...rollTest(p.opposition.jet, p.opposition.value, p.opposition.difficulty, battleRng()), base: p.opposition.base };
         const opp = resolveOpposed(actorT, oppT);
         return { roll: actorT, opponentRoll: oppT, netSL: opp.netSL, success: opp.attackerWins };
       }
       const netSL = Math.max(0, actorT.sl);
-      // Filets (Zoo Impérial p.29) : Test NON opposé, réussite exige DR ≥ Indice du filet (`requireSl`).
+      // ZI 02 l.176
       return { roll: actorT, netSL, success: p.requireSl != null ? actorT.success && netSL >= p.requireSl : actorT.success };
     },
     reresolve: (_s, p) => {
@@ -2572,9 +2573,6 @@ export const FLOWS = paresseux({
     },
     outcome: (p) => sealOutcome(!!p.success, p.netSL ?? 0, p.roll?.roll ?? 0, p.roll?.target ?? 0),
     bonus: { derive: (_s, p) => ({ netSL: p.netSL + 1, success: p.requireSl != null ? (p.netSL + 1 >= p.requireSl) : p.success }) },
-    // ISSUE au goulot (`apply`) — canal COMBAT : `jetValider('recuperation')` la tisse dans ses lignes d'Action.
-    issueChannel: 'battle',
-    issue: (p, s) => describeStateRecovery(p, nomDeLActeur(s, p.actorId)),
   }),
 
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */
