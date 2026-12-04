@@ -38,7 +38,7 @@ import { remplacerLaBibliotheque } from './catalogue';
 import { t } from '../i18n';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
-import { bouton, choix, ligne, SANS_BORNE, type Appel, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
+import { bouton, choix, ligne, puce, SANS_BORNE, type Appel, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
 import { ErreurDeGeste, valider } from './partie';
 import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 
@@ -99,7 +99,6 @@ const boutonDuGeste = (s: SessionDuCompendium, id: string, libelle: string, g: G
 const suivre = (id: string, ref: { category: string; id: string; label: string; show?: string }, texte = ref.show ?? ref.label): Bouton =>
   bouton(id, texte, jeu({ geste: 'suivre', categorie: ref.category, id: ref.id, ...(ref.show !== undefined && ref.show !== ref.label ? { instance: ref.show } : {}) }));
 
-const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null): Puce => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail, jeu: null });
 
 /** Les éléments de la rangée `r` de la fiche de `s`, d'id `id` : une prose, une ligne ; un couple clé/valeur, une puce, un bouton
  *  qui suit son libellé lié ; une référence, un bouton qui la suit ; une pastille, une puce ; un choix d'avancement, sa

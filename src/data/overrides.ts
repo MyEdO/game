@@ -119,7 +119,6 @@ import {
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
 // vient déjà d'`engine/massBattle.ts`). Le module JSON est un singleton ESM : cette référence EST la
 // même que celle lue par le moteur → l'édition Codex (splice en place) reste visible en jeu.
-import { TRAUMA_FICHES } from '../engine/trauma';
 import type { DiceSpec } from '../engine/dice';
 import { versDisque } from './schemas/grammaire/prose';
 import { MOUNT_INCIDENTS, VEHICLE_PROBLEMS } from '../engine/travelTables';
@@ -136,7 +135,8 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
 import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
-import type { EntreeVivante } from './schemas/datasets';
+import { datasetDe, type EntreeVivante } from './schemas/datasets';
+import type * as traumasDef from './schemas/defs/traumas';
 import { critiqueEntries } from './criticals';
 // #422 : famille RÈGLES LDB — Coût des Augmentations (07), % de Disponibilité (59), Accidents de
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
@@ -253,7 +253,7 @@ const ARRAYS = {
   vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, navalTraits: NAVAL_TRAITS,
   montures: MOUNT_PROFILES, incidentsMonture: MOUNT_INCIDENTS, problemesVehicule: VEHICLE_PROBLEMS,
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
-  structureCriticals: STRUCTURE_CRITICALS, traumas: TRAUMA_FICHES,
+  structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),
   // Catalogue des cargaisons (#1684) : le dataset éditable est le tableau BRUT du JSON (marchandises ET
   // marqueurs de l'Index, des deux voies), pas la vue filtrée `marchandisesDe` — sinon une réécriture
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la

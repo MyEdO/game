@@ -6,6 +6,7 @@ import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { ReferenceDeJet } from './jetsEnVue';
 import type { EntreeDuJournal } from '../engine/journal';
+import type { ActionId } from '../data/index';
 
 type Handler<E extends NomDuBus> = (payload: ChargesDuBus[E]) => void;
 
@@ -37,7 +38,7 @@ export const EVT = {
   /** store → rendu : flottant TYPÉ au-dessus d'un combattant pour les retours
    *  hors-touche (soin, État appliqué…) — la touche/raté/parade/mort passent déjà par ANIM_IMPACT. */
   ANIM_FLOAT: 'anim_float',
-  /** store → rendu : déplacement animé d'un token {id,path}. */
+  /** store → rendu : déplacement animé d'un token (`ChargeDeDeplacement`). */
   ANIM_MOVE: 'anim_move',
   /** store → rendu/audio : pas clavier d'exploration REFUSÉ (aucune surface suffisamment alignée sur la
    *  direction poussée, #792) — retour non-directionnel {} : micro-shake du jeton + heurt sourd. */
@@ -82,6 +83,10 @@ export type ChargeDAttaque =
  *  sort. */
 export interface ChargeDeZone { de: string; centre: Case; tiles: Case[]; sort?: string; rendu?: string }
 
+/** La charge d'`ANIM_MOVE` : le combattant `id` parcourt `path` ; `allure`, l'action (`actions.json`) que résout le site
+ *  qui le déplace, absente d'un déplacement qu'aucune action ne nomme. */
+export interface ChargeDeDeplacement { id: string; path: Case[]; allure?: ActionId }
+
 /** La charge de `TEST_JETE` : son porteur (`null` sans fiche, ou hors de la vue du groupe), ce qu'il teste comme la
  *  ligne de jet le nomme, ou la Puissance d'une armée, et son issue. Un jet que le groupe ne voit pas (jet figé
  *  d'un Test opposé, `jetsEnVue`) sort à l'appel qui le révèle. `cible` et `dr` valent `null` pour une valeur masquée.
@@ -100,7 +105,7 @@ export interface ChargesDuBus {
   anim_attack: ChargeDAttaque;
   anim_impact: { to: string; result: ChargeDAttaque['result'] };
   anim_float: { to?: string; pos?: Case; text: string; kind: 'blessures' | 'rate' | 'etat' | 'soin' };
-  anim_move: { id: string; path: Case[] };
+  anim_move: ChargeDeDeplacement;
   move_blocked: Record<string, never>;
   anim_aoe: ChargeDeZone;
   dice_roll: undefined;

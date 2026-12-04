@@ -23,6 +23,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
+  compagnieParId,
   effectifDeLaCompagnie,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -607,7 +608,7 @@ export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
-export { refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { siteEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
@@ -654,6 +655,7 @@ export {
   type RosterEntry,
 } from './persistance/roster';
 export {
+  candidatsOfferts,
   engagement,
   herosDuRosterOfferts,
   intentionDAffectationAuPatron,

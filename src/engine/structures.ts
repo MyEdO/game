@@ -21,9 +21,8 @@ import { traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { hasCapability } from './capabilities';
-import { findStructureById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { inanimateCombatant } from './inanimate';
 import { isVehicle } from './coque';
 import { chebyshev } from './grid';
@@ -74,8 +73,8 @@ function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', 
 /** Catégorie physique de la structure cible (`porte`/`mur`), lue dans le catalogue par son `id` (posé sur
  *  `creatureId` au build) — pour la règle « Bélier : portes uniquement ». `undefined` si la cible n'est pas
  *  une structure du catalogue. */
-function structureKind(target: Combatant): 'porte' | 'mur' | undefined {
-  return target.creatureId ? findStructureById(target.creatureId)?.kind : undefined;
+function structureKind(target: Combatant, cat: Catalogue): 'porte' | 'mur' | undefined {
+  return entreeDe('structures', target.creatureId, cat)?.kind;
 }
 
 /** Catégorie de Taille de la structure cible, lue dans le CATALOGUE par son `id` (posé sur `creatureId`
@@ -84,19 +83,19 @@ function structureKind(target: Combatant): 'porte' | 'mur' | undefined {
  *  multiplicateur de Dégâts, le Test de Force opposé et la Peur/Terreur — un mur n'entre dans aucun de ces
  *  comptes (AA 10 l.96 : toute attaque au corps à corps contre une Structure touche automatiquement).
  *  `undefined` si la cible n'est pas une structure du catalogue. */
-export function structureTaille(target: Pick<Combatant, 'bodyShape' | 'creatureId'>): SizeCategory | undefined {
+export function structureTaille(target: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): SizeCategory | undefined {
   if (!isStructure(target)) return undefined;
-  return target.creatureId ? findStructureById(target.creatureId)?.taille : undefined;
+  return entreeDe('structures', target.creatureId, cat)?.taille;
 }
 
 /** ADE II 08 l.249 */
-export function ramVsNonDoor(weapon: Pick<Weapon, 'qualities'> | undefined, target: Combatant): boolean {
-  return weaponHasCap(weapon, 'ram', catalogueDuProcessus()) && structureKind(target) !== 'porte';
+export function ramVsNonDoor(weapon: Pick<Weapon, 'qualities'> | undefined, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return weaponHasCap(weapon, 'ram', cat) && structureKind(target, cat) !== 'porte';
 }
 
 /** ADE II 08 l.296/300 */
-export function structureImmune(weapon: Weapon | undefined, target: Combatant): boolean {
-  const siege = weaponHasCap(weapon, 'siege', catalogueDuProcessus());
+export function structureImmune(weapon: Weapon | undefined, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const siege = weaponHasCap(weapon, 'siege', cat);
   if (!siege && hasCapability(target, 'structImpenetrable')) return true;
   if (!siege && weapon?.type === 'distance' && hasCapability(target, 'structResistant')) return true;
   return false;
@@ -112,9 +111,10 @@ export function structureEnduranceMult(
   weapon: Pick<Weapon, 'qualities'> | undefined,
   target: Pick<Combatant, 'bodyShape' | 'creatureId'>,
   attackerSize: SizeCategory | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  if (!isStructure(target) || weaponHasCap(weapon, 'siege', catalogueDuProcessus())) return 1;
-  return 1 + Math.max(0, sizeGap(structureTaille(target), attackerSize));
+  if (!isStructure(target) || weaponHasCap(weapon, 'siege', cat)) return 1;
+  return 1 + Math.max(0, sizeGap(structureTaille(target, cat), attackerSize));
 }
 
 /** Les DEUX cases bordant l'arête d'une structure (ses deux FACES) — calque `parapetTilesAbove` au sol
@@ -143,14 +143,14 @@ export function structureAimCell(from: { x: number; y: number }, target: Pick<Co
  *  (`structures.json`). `E = BE × 10` (la table ADE II donne le Bonus d'Endurance ⇒ `bonus(E)` retrouve
  *  `BE`) ; `wounds = Blessures`. Les Atouts Résistant/Impénétrable sont posés en `traits` (lus par
  *  `hasCapability` dans `structureImmune`). */
-export function structureCombatant(struct: StructureData, id = `structure-${struct.id}`): Combatant {
+export function structureCombatant(struct: StructureData, id = `structure-${struct.id}`, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = inanimateCombatant({
     id,
     label: struct.label,
     refId: struct.id, // clé du catalogue (porte/mur) — lue par `structureKind`
     bodyShape: 'structure',
     hull: { e: struct.char.BE * 10, woundsB: struct.char.B }, // ADE II donne le Bonus d'Endurance ⇒ E = BE × 10 (verbatim)
-  });
-  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c, catalogueDuProcessus()) });
+  }, cat);
+  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c, cat) });
   return c;
 }

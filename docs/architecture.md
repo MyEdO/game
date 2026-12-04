@@ -119,7 +119,7 @@ déclare les seules zones du dépôt.
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, le combat tenu joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
-| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | rien |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | `hote` en type seul |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
@@ -720,8 +720,9 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             joué par les réglages communs, dans le combat tenu comme sur la page d'un projet hors
                             combat), `bande.ts` (`ecranDeLaBande` : la composition d'une
                             bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
-                            noyau), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
-hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du
+                            noyau), `elements.ts` (`dessinerLesZones` : les zones d'un écran, panneau par panneau, aux éléments du
+                            kit), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
+hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
                             `plaques.css` (la plaque, l'action de coin et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
@@ -738,8 +739,19 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, action de coin, rond et ses
                             gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton, aperçu et bulle),
                             `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
-                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque
-                            part) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque part) ; `elements.ts` (#5236 :
+                            `dessinerLesElements`, chaque `Element` de `src/hote/elements.ts` en primitives du kit, sur
+                            les dessins que le projet donne, `DessinsDeLHote` et `MotifsDuProjet` ; `brancherLesElements`,
+                            `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire` : le `Jeu` que joue un clic ou un réglage ;
+                            `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
+                            boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
+                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans, chaque cadre
+                            à son rôle de `CADRES`, son ruban et les zones de `ZonesDeLEcran` et `ZonesDuSalon` qu'il porte,
+                            chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
+                            socle, chaque entité en carte ;
+                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
+                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et le geste qui fait avancer
+                            l'écran, que le projet lui passe, en `actionDeCoin`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
@@ -750,7 +762,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
                             `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
-                            `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`), et leur `gestes.css`
+                            `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`

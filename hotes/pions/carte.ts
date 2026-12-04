@@ -10,6 +10,7 @@
  * donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651, MyEdO/game#5652, MyEdO/game#5728
  */
 import { etiquetteAuNiveau, marqueAuNiveau, type Projection } from '../../src/hote/projection';
+import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -18,30 +19,6 @@ type LieuAMontrer = MondeAMontrer['lieux'][number];
 
 /** L'ancre SVG (`text-anchor`) de chaque ancre d'étiquette. */
 const ANCRE = { debut: 'start', milieu: 'middle', fin: 'end' } as const;
-
-/** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
- *  (`CADRE_DES_MOTIFS`, `DESSINS_DES_MOTIFS`). */
-export interface MotifsDuProjet { largeur: number; hauteur: number; dessins: Readonly<Record<string, string>> }
-
-/** Le `<use>` du dessin d'id `id`, large de `l` au cadre des motifs `motifs`, centré sur `x`, `y`, retourné autour de
- *  son axe en `miroir`. */
-export const poseDuSymbole = (id: string, motifs: MotifsDuProjet, x: number, y: number, l: number, miroir = false): string => {
-  const h = (l * motifs.hauteur) / motifs.largeur;
-  return `<use class="symbole" href="#${esc(id)}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"${miroir ? ` transform="matrix(-1 0 0 1 ${2 * x} 0)"` : ''}/>`;
-};
-
-/** L'id de chaque dessin que citent les clés `cles` (`<motif>/<n>`), posé une fois : `<prefixe>motif-<rang>`. */
-export const refDesMotifs = (cles: readonly string[], prefixe: string): ReadonlyMap<string, string> =>
-  new Map([...new Set(cles)].map((cle, n) => [cle, `${prefixe}motif-${n}`]));
-
-/** Le `<symbol>` de chaque dessin de `ref` (sa clé `<motif>/<n>` vers son id), au cadre des motifs `motifs`. */
-export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet): string =>
-  [...ref].map(([cle, id]) => `<symbol id="${esc(id)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`).join('');
-
-/** Le groupe du décor `decor` d'un plan au cadre `L` × `H` : ses fragments tels quels, puis chaque pose à la largeur
- *  `cote` d'un symbole à son échelle, citant son dessin par `ref`. */
-export const groupeDuDecor = (decor: MondeAMontrer['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
-  `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
 
 /** Ce que la page montre du plan : l'indice de son niveau de zoom (`MondeAMontrer.niveaux`) et le centre de sa fenêtre,
  *  en fractions du plan. */

@@ -1253,6 +1253,17 @@
     "hint": "Avec « Les Vents à l’œuvre », le lieu modifie les Tests d’Incantation et de Focalisation. La Saturation entraîne −1 DR quand elle est basse, +1 DR pour les Vents prépondérants quand elle est élevée, et +2/+1 DR quand elle est extrême. Les lignes de force, les pierres gardiennes (Réfraction, Atténuation, Amplification), les cercles d’oghams, les nexus de puissance, les appuis arcaniques, les Tempêtes de Magie et certains lieux (forge d’Henoth, taverne d’Uli, Pierres de Barbaneagra) influencent aussi la magie. Par défaut, les règles du Livre de base s’appliquent."
   },
   {
+    "id": "magie-skaven-sorts-ordinaires",
+    "type": "reglesOptionnelles",
+    "label": "Lanceurs skavens : sorts ordinaires (maison)",
+    "ref": "LRCC 23 l.15, l.37",
+    "maison": "LRCC 23 l.15 et l.37 laissent au MJ l’accès des lanceurs skavens aux Sorts d’Arcane communs et à la Magie mineure ordinaire. Par défaut, ils choisissent dans leurs propres listes (LRCC 23 l.15).",
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activez cette option pour qu’un lanceur skaven puisse apprendre les Sorts d’Arcane communs et la Magie mineure ordinaire. Par défaut, il choisit ses sorts dans les listes skavens. La Magie mineure skaven reste réservée aux skavens."
+  },
+  {
     "id": "corruption-tables-edoc",
     "type": "reglesOptionnelles",
     "label": "Tables de Corruption étendues (EDOC)",

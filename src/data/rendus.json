@@ -705,5 +705,41 @@
       "id": "hurlement"
     },
     "zoneVisuel": "onde"
+  },
+  {
+    "id": "course",
+    "type": "rendus",
+    "label": "Course",
+    "couleur": "#c8b48a",
+    "traineeVisuel": "poussiere-de-course",
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.39-41"
+    }
+  },
+  {
+    "id": "charge",
+    "type": "rendus",
+    "label": "Charge",
+    "couleur": "#d08a3a",
+    "traineeVisuel": "elan-de-charge",
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.33-37"
+    }
+  },
+  {
+    "id": "repousse",
+    "type": "rendus",
+    "label": "Recul",
+    "couleur": "#9c8462",
+    "traineeVisuel": "glissade",
+    "source": {
+      "book": "livre-de-base",
+      "page": 298,
+      "note": "LDB 62 l.272-274"
+    }
   }
 ]

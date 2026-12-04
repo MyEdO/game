@@ -109,7 +109,7 @@ export const COUCHES = Object.freeze({
   hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   pions: { dossier: 'hotes/pions', importe: ['hote', 'kit', ...FEUILLES], survit: true },
-  kit: { dossier: 'hotes/kit', importe: [], survit: true },
+  kit: { dossier: 'hotes/kit', importe: [], types: ['hote'], survit: true },
   godot: {
     dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
