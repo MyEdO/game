@@ -54,7 +54,7 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
     const autresDieux = [...chaosSpellsOf('nurgle'), ...chaosSpellsOf('slaanesh')];
     for (const id of sorts) {
       const sp = sortDeTest(id);
-      const sortDArcane = sp.family === 'arcane' && sp.domainId === undefined && !sp.ritual;
+      const sortDArcane = sp.commun === true;
       expect(sortDArcane || (sp.family === 'chaos' && !autresDieux.includes(id))).toBe(true);
     }
   });
