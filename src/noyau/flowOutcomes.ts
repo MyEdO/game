@@ -1,7 +1,7 @@
 /**
  * Rédaction des issues de jet que les flux journalisent (`RollFlowSpec.issue`, Test de Psychologie de rencontre).
  */
-import type { PendingReload, PendingBargain } from './pendings';
+import type { PendingBargain } from './pendings';
 import type { PendingEncounterPsych } from './encounterPsychFlow';
 import { estCibleType } from '../engine/psych/ciblage';
 import { PSY } from '../engine/psychology';
@@ -41,11 +41,4 @@ function verdictDeVente(o: BargainOutcome): string {
   if (!o.won) return t('out.bargainLostSell');
   const hausse = hausseDeVente(o);
   return t('out.bargainWonSell', { hausse: hausse ? t('out.fragHausse', { pct: hausse }) : '' });
-}
-
-/** Rechargement = Test étendu de Projectiles (LDB 62 l.335) : issue.
- *  `after` = DR cumulé après ce jet (plafond 0). `weaponName` = NOM résolu de l'arme (uid → nom à l'appel), `name` = le tireur. */
-export function describeReload(pr: PendingReload, name: string, after: number, weaponName: string): string {
-  if (pr.roll == null) return '';
-  return after >= pr.reload ? t('out.reloadDone', { weapon: weaponName }) : t('out.reload', { name, weapon: weaponName, after, reload: pr.reload });
 }
