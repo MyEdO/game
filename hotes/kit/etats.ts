@@ -5,7 +5,7 @@
  * de `MARQUES` sont ceux des visuels de marque du noyau (`src/data/schemas/defs/etats.ts`, `marqueVisuel`).
  */
 import { calqueDEffets, type CalqueDEffets, type Dessin, type Encre, type Point } from './effets';
-import { bosses, cloche, ENCRE, etoile, fenetre, flamme, hachures, hasard, LUMIERE, melange, pinceau, sortie, tache, volute } from './peinture';
+import { bosses, cloche, ENCRE, etoile, fenetre, flamme, hachures, hasard, LUMIERE, melange, pinceau, polygone, sortie, tache, volute } from './peinture';
 
 /** La hauteur, au-dessus de la tête, du bas de la pile des noms, à l'échelle 1. */
 const NOMS = 28;
@@ -282,11 +282,7 @@ export const MARQUES = {
           haut.push([px, cy - demi + vague]);
           bas.push([px, cy + demi + vague * 0.6 + onde(p, 2, o + s * 0.5) * 0.6 * k]);
         }
-        ctx.beginPath();
-        ctx.moveTo(...haut[0]);
-        for (const q of haut.slice(1)) ctx.lineTo(...q);
-        for (const q of [...bas].reverse()) ctx.lineTo(...q);
-        ctx.closePath();
+        polygone(ctx, [...haut, ...[...bas].reverse()]);
         ctx.fillStyle = fond;
         ctx.fill();
         ctx.lineJoin = 'round';

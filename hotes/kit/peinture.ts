@@ -103,13 +103,41 @@ export function pinceau(ctx: CanvasRenderingContext2D, pts: readonly Point[], la
     gauche.push([pts[i][0] + nx * w, pts[i][1] + ny * w]);
     droite.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
   }
-  ctx.beginPath();
-  ctx.moveTo(...gauche[0]);
-  for (const p of gauche.slice(1)) ctx.lineTo(...p);
-  for (const p of droite.reverse()) ctx.lineTo(...p);
-  ctx.closePath();
+  polygone(ctx, [...gauche, ...droite.reverse()]);
   ctx.fillStyle = fond;
   ctx.fill();
+}
+
+/** Un trait d'égale largeur `largeur` le long de `pts`, aux coudes vifs, de teinte `teinte`. */
+export function trace(ctx: CanvasRenderingContext2D, pts: readonly Point[], largeur: number, teinte: string) {
+  if (pts.length < 2 || largeur <= 0.1) return;
+  ctx.beginPath();
+  ctx.moveTo(...pts[0]);
+  for (const p of pts.slice(1)) ctx.lineTo(...p);
+  ctx.lineWidth = largeur;
+  ctx.lineJoin = 'miter';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = teinte;
+  ctx.stroke();
+}
+
+/** Pose le chemin du polygone fermé de sommets `pts`, que l'appelant remplit ou cerne. */
+export function polygone(ctx: CanvasRenderingContext2D, pts: readonly Point[]) {
+  ctx.beginPath();
+  ctx.moveTo(...pts[0]);
+  for (const p of pts.slice(1)) ctx.lineTo(...p);
+  ctx.closePath();
+}
+
+/** Une ligne brisée de `de` à `vers` en `n` segments, chaque coude écarté au hasard de `r` d'au plus `ampleur` de part
+ *  et d'autre ; ses bouts restent en place. */
+export function brisee(r: () => number, de: Point, vers: Point, n: number, ampleur: number): Point[] {
+  const [dx, dy] = [vers[0] - de[0], vers[1] - de[1]];
+  const l = Math.hypot(dx, dy) || 1;
+  return Array.from({ length: n + 1 }, (_, i): Point => {
+    const e = i === 0 || i === n ? 0 : (r() - 0.5) * 2 * ampleur;
+    return [de[0] + (dx * i) / n - (dy / l) * e, de[1] + (dy * i) / n + (dx / l) * e];
+  });
 }
 
 /** Des hachures de gravure dans le disque (`x`, `y`, `rayon`), espacées de `pas`, à l'opacité `alpha`. */

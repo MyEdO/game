@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_rayon1"]
+colors = PackedColorArray(1, 1, 1, 0.6, 1, 1, 1, 0.3)
+
+[sub_resource type="Gradient" id="Gradient_rayon2"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8)
+
+[sub_resource type="Gradient" id="Gradient_rayon3"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="rayon" type="Node3D" unique_id=2002846718]
+
+[node name="Corps" type="Node3D" parent="." unique_id=1245369565]
+
+[node name="Halo" type="CPUParticles3D" parent="Corps" unique_id=381572420 groups=["teinte"]]
+cast_shadow = 0
+amount = 34
+lifetime = 0.12
+preprocess = 0.12
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(0, 0, 0.1, 0, 0, 0.0182, 0, 0, -0.0636, 0, 0, -0.1455, 0, 0, -0.2273, 0, 0, -0.3091, 0, 0, -0.3909, 0, 0, -0.4727, 0, 0, -0.5545, 0, 0, -0.6364, 0, 0, -0.7182, 0, 0, -0.8, 0, 0, -0.8818, 0, 0, -0.9636, 0, 0, -1.0455, 0, 0, -1.1273, 0, 0, -1.2091, 0, 0, -1.2909, 0, 0, -1.3727, 0, 0, -1.4545, 0, 0, -1.5364, 0, 0, -1.6182, 0, 0, -1.7, 0, 0, -1.7818, 0, 0, -1.8636, 0, 0, -1.9455, 0, 0, -2.0273, 0, 0, -2.1091, 0, 0, -2.1909, 0, 0, -2.2727, 0, 0, -2.3545, 0, 0, -2.4364, 0, 0, -2.5182, 0, 0, -2.6)
+direction = Vector3(0, 0, 1)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.28
+scale_amount_max = 0.34
+color_ramp = SubResource("Gradient_rayon1")
+
+[node name="Coeur" type="CPUParticles3D" parent="Corps" unique_id=149917732]
+cast_shadow = 0
+amount = 34
+lifetime = 0.12
+preprocess = 0.12
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(0, 0, 0.1, 0, 0, 0.0182, 0, 0, -0.0636, 0, 0, -0.1455, 0, 0, -0.2273, 0, 0, -0.3091, 0, 0, -0.3909, 0, 0, -0.4727, 0, 0, -0.5545, 0, 0, -0.6364, 0, 0, -0.7182, 0, 0, -0.8, 0, 0, -0.8818, 0, 0, -0.9636, 0, 0, -1.0455, 0, 0, -1.1273, 0, 0, -1.2091, 0, 0, -1.2909, 0, 0, -1.3727, 0, 0, -1.4545, 0, 0, -1.5364, 0, 0, -1.6182, 0, 0, -1.7, 0, 0, -1.7818, 0, 0, -1.8636, 0, 0, -1.9455, 0, 0, -2.0273, 0, 0, -2.1091, 0, 0, -2.1909, 0, 0, -2.2727, 0, 0, -2.3545, 0, 0, -2.4364, 0, 0, -2.5182, 0, 0, -2.6)
+direction = Vector3(0, 0, 1)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.12
+scale_amount_max = 0.14
+color_ramp = SubResource("Gradient_rayon2")
+
+[node name="Tete" type="CPUParticles3D" parent="Corps" unique_id=2094409739]
+cast_shadow = 0
+amount = 2
+lifetime = 0.1
+preprocess = 0.1
+local_coords = true
+mesh = ExtResource("1_lum")
+direction = Vector3(0, 0, 1)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.5
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_rayon3")
+
+[node name="Lampe" type="OmniLight3D" parent="Corps" unique_id=1759721984 groups=["teinte"]]
+light_energy = 1.5
+omni_range = 2.5

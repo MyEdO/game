@@ -325,6 +325,186 @@
     "manqueVisuel": "eclat-magique"
   },
   {
+    "id": "sort-des-cieux",
+    "type": "rendus",
+    "label": "Sort des Cieux",
+    "couleur": "#5fb8ff",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "eclair",
+    "vitesseMs": 12,
+    "cloche": 0,
+    "impactVisuel": "foudre",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "foudre"
+  },
+  {
+    "id": "sort-de-lumiere",
+    "type": "rendus",
+    "label": "Sort de Lumière",
+    "couleur": "#fff6d0",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "rayon",
+    "vitesseMs": 25,
+    "cloche": 0,
+    "impactVisuel": "eblouissement",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "eblouissement"
+  },
+  {
+    "id": "sort-de-metal",
+    "type": "rendus",
+    "label": "Sort de Métal",
+    "couleur": "#ffd23f",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "poussiere-d-or",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "poussiere-d-or"
+  },
+  {
+    "id": "sort-des-ombres",
+    "type": "rendus",
+    "label": "Sort des Ombres",
+    "couleur": "#9a9aa8",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "brume-rampante",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "brume-rampante"
+  },
+  {
+    "id": "sort-de-la-bete",
+    "type": "rendus",
+    "label": "Sort de la Bête",
+    "couleur": "#b5651d",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "griffes-d-ambre",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "griffes-d-ambre"
+  },
+  {
+    "id": "sort-de-vie",
+    "type": "rendus",
+    "label": "Sort de Vie",
+    "couleur": "#5fd35f",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "ronces",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "ronces"
+  },
+  {
+    "id": "sort-de-mort",
+    "type": "rendus",
+    "label": "Sort de Mort",
+    "couleur": "#a77bd6",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "suaires",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "suaires"
+  },
+  {
+    "id": "sort-de-dhar",
+    "type": "rendus",
+    "label": "Sort de Dhar",
+    "couleur": "#5a1a6a",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "bourbier",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "bourbier"
+  },
+  {
+    "id": "sort-de-la-gueule",
+    "type": "rendus",
+    "label": "Sort de la Gueule",
+    "couleur": "#c0392b",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "crocs-du-sol",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "crocs-du-sol"
+  },
+  {
+    "id": "sort-de-demonologie",
+    "type": "rendus",
+    "label": "Sort de Démonologie",
+    "couleur": "#c02060",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "dechirure",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "dechirure"
+  },
+  {
     "id": "sort-de-feu",
     "type": "rendus",
     "label": "Sort de feu",
