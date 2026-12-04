@@ -13,7 +13,8 @@
  * appel, de ses panneaux, de ses rencontres) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type MondeAMontrer, type VueDeLaCarte } from './carte';
+import type { MotifsDuProjet } from '../kit/elements';
 import {
   dessinerLesCompagnies, ecuDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions,
   type CompagnieAMontrer, type RencontreAMarquer,

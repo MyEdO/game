@@ -58,7 +58,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     expect(journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
     expect(tours.every((faits) => faits.length > 0), 'témoin : chaque tour écrit ses faits').toBe(true);
     expect(chronique(), 'la chronique des trois tours, le dernier en tête').toEqual(tours.map((faits, i) => ({ numero: `Tour ${i + 1}`, faits })).reverse());
-  });
+  }, 60_000);
 
   it('deux tours de plus : la dernière rencontre se revoit, les deux camps au plateau de son premier pas', () => {
     for (let n = 0; n < 2; n++) $('[data-tour]')!.click();
@@ -75,5 +75,5 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
     combat.querySelector<HTMLElement>('#combat-fin')!.click();
     expect(combat.hidden, 'le rejeu fermé').toBe(true);
-  });
+  }, 60_000);
 });

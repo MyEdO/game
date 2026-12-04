@@ -143,7 +143,7 @@ func _vitrine(atelier: Node, pont: PontFige, cles: Array, lu: Dictionary) -> voi
 			for variante in entree.variantes:
 				effets.append(variante.effet)
 				cles_des_boutons.append("effet/%s/%s" % [entree.id, variante.variante])
-	for famille in [["manoeuvre", vitrine.manoeuvres], ["souffle", vitrine.souffles], ["son", vitrine.sons], ["flottant", vitrine.flottants]]:
+	for famille in [["manoeuvre", vitrine.manoeuvres], ["souffle", vitrine.souffles], ["allure", vitrine.allures], ["son", vitrine.sons], ["flottant", vitrine.flottants]]:
 		for entree in famille[1]:
 			effets.append(entree.effet)
 			cles_des_boutons.append("%s/%s" % [famille[0], entree.id])
@@ -299,7 +299,8 @@ func _ecouter(atelier: Node, musiques: Array) -> void:
 	_verifier(musique.get_child_count() == 0, "les musiques éteintes de la vitrine restent posées")
 
 
-## Chaque phase de l'effet `effet` d'un visuel dont la scène existe, son trajet d'un projectile dont la scène existe, et
+## Chaque phase de l'effet `effet` d'un visuel dont la scène existe, sa traînée d'une scène qui existe, son trajet d'un
+## projectile dont la scène existe, et
 ## chaque son de fichiers posés sous `res://sons/`, sur un canal qui est un bus d'`AudioServer`.
 func _connu(effet: Dictionary) -> void:
 	var sons: Array = []
@@ -312,6 +313,11 @@ func _connu(effet: Dictionary) -> void:
 		_verifier(phase.visuel == null or ResourceLoader.exists(Effets.chemin_de_l_effet(Effets.FAMILLE_DES_VISUELS, phase.visuel)), "visuel inconnu de Godot : %s" % phase.visuel)
 		if phase.son != null:
 			sons.append(phase.son)
+	var trainee: Variant = effet.get("trainee")
+	if trainee != null:
+		_verifier(trainee.visuel == null or ResourceLoader.exists(Effets.chemin_de_l_effet(Effets.FAMILLE_DES_TRAINEES, trainee.visuel)), "traînée inconnue de Godot : %s" % trainee.visuel)
+		if trainee.son != null:
+			sons.append(trainee.son)
 	var trajet: Variant = effet.get("trajet")
 	_verifier(trajet == null or ResourceLoader.exists(Effets.chemin_de_l_effet(Effets.FAMILLE_DES_PROJECTILES, trajet.projectile)), "projectile inconnu de Godot : %s" % [null if trajet == null else trajet.projectile])
 	for son in sons:

@@ -73,6 +73,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
  *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, l.93-104). `wine` : cargaison à
@@ -573,12 +574,12 @@ export const TABLES = {
       const st = get().landMarket;
       const offer = st?.offers.find((o) => o.cargoId === cargoId);
       if (!st || !offer) return {};
-      const { success, sl, roll } = step.result;
+      const { success, sl } = step.result;
       const qualite = garanti(offer.qualiteSecreteDuVin, cargoId, 'qualité secrète du vin');
       const rang = wineEvalReveal(qualite, success, sl);
       set({ landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === cargoId ? { ...o, vinEvalue: { rang, fiable: success } } : o) } });
       const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
-      return { applique: [ligneDeTexte(t(success ? 'lm.evaluationDuVin' : 'lm.evaluationDuVinIncertaine', { name: nomDe(garanti(actor, step.actorId, 'évaluation du vin')), offre: offer.label, roll: garanti(roll, step.id, 'dé de l’évaluation du vin'), qualite: qualite.libelles[rang] }))] };
+      return { applique: [{ sorte: 'qualiteJugee', evaluateur: nomDe(garanti(actor, step.actorId, 'évaluation du vin')), lot: dataLabel(offer.label), qualite: dataLabel(qualite.libelles[rang]) }] };
     },
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {
       if (!step.result) return {};

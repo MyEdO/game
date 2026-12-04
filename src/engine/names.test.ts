@@ -6,16 +6,15 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import type { RNG } from './dice';
-import { sexeSchema, type RaceKey, type Sexe } from '../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs';
 const startsWithOne = (name: string, pool: string[]) => pool.some((p) => name.startsWith(p + ' '));
 const endsWithOne = (name: string, pool: string[]) => pool.some((p) => name.endsWith(' ' + p));
-/** Banque d'une race, retrouvée par son id — `names.json` est une LISTE de documents (#1467 L1b). */
+/** Document d'une race, retrouvé par son id. */
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
-const banque = (id: RaceKey) => entreeDe('names', id, cat)!;
-const tirer = (race: RaceKey, sexe: Sexe, rng: RNG, style?: 'humain') => generateName(race, sexe, rng, style, cat);
+const banque = (id: string) => entreeDe('races', id, cat)!;
+const tirer = (race: string, sexe: Sexe, rng: RNG, style?: 'humain') => generateName(race, sexe, rng, style, cat);
 
-// generateName est keyé par `species.refChar` (`RaceKey`, #313) et le document de banque porte le
-// MÊME id (#1467 L1b) : la résolution est directe, sans conversion (cf. `engine/names.ts`).
+// generateName est keyé par `species.refChar`, l'id du document de race.
 describe('generateName — banques de noms', () => {
   it('Humain : « Prénom Famille », prénom du pool du SEXE', () => {
     for (let s = 1; s <= 25; s++) {
@@ -88,7 +87,7 @@ describe('generateName — banques de noms', () => {
     // Preuve du routage par refChar : on parcourt les VRAIES espèces (les 20 variantes régionales
     // partagent la banque de leur race — `humain`, `halfling`, `nain`…).
     for (const sp of collectionDuCatalogue('species', cat)) {
-      expect(entreeDe('names', sp.refChar, cat), `${sp.label} → refChar ${JSON.stringify(sp.refChar)} absent de names.json`).toBeTruthy();
+      expect(entreeDe('races', sp.refChar, cat), `${sp.label} → refChar ${JSON.stringify(sp.refChar)} absent de races.json`).toBeTruthy();
       for (const sex of sexeSchema.options) {
         const n = tirer(sp.refChar, sex, makeRNG(11));
         expect(n, `${sp.label} (${sp.refChar}) ${sex}`).toBeTruthy();

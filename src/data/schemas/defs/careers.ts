@@ -7,9 +7,7 @@
  * `labelF` (clé d'ENVELOPPE) est la forme féminine d'AFFICHAGE — le LDB n'imprime QUE le masculin
  * (fiches ch. 07-08), donc féminisation standard FR MAISON ; omise = forme épicène.
  */
-import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { raceKeySchema } from '../grammaire/valeurs';
 import { ref, refs, specRef } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -28,7 +26,7 @@ const doc = document(
      *  sa Classe. Absent = la carrière n'ouvre aucun Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** AA 02 l.137 ; ADE I 07 l.11-23 */
-    races: z.array(raceKeySchema).optional(),
+    races: refs('race').optional(),
     /** ADE I 07 l.11-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
     aLaPlaceDe: ref('career').optional(),
     /** Middenheim 09 l.57 ; AA 05 l.135 ; ADE I 07 l.11 */

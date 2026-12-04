@@ -394,7 +394,7 @@ export interface OptionsDocument {
   readonly affinerEntree?: (entree: z.ZodObject<z.ZodRawShape>) => z.ZodType<unknown>;
   /**
    * Raffinement du DATASET, appliqué APRÈS l'emballage par famille.
-   * Consommateurs mesurés : `names` (exhaustivité des ids du dataset-liste). Un invariant de record se
+   * Un contrôle qui croise les entrées du dataset s'y écrit. Un invariant de record se
    * porte, lui, par `affinerEntree` — en famille `record` l'entrée EST le document, `entries` comprise.
    */
   readonly affinerDataset?: (dataset: z.ZodType<unknown>) => z.ZodType<unknown>;

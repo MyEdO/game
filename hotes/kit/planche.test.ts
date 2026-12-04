@@ -5,10 +5,17 @@ import { planche } from './planche';
 /** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et outils de test, hors la planche et hors les outils de
  *  peinture (`peinture.ts`), qui ne rendent aucune pièce. */
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
-/** Les exports du kit qui ne rendent aucune pièce : l'échappement, « de » élidé, l'attribut d'aperçu, celui du relevé,
- *  les textures, les survols, la place d'un rectangle, l'échelle de la scène, le filtre des listes à choisir et la
- *  préférence de mouvement réduit. */
-const OUTILS = new Set(['esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit']);
+/** Les exports du kit qui ne sont pas une primitive de la planche. Les outils DOM : l'échappement, « de » élidé,
+ *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle et le cartouche de titre
+ *  posé à la sienne, l'échelle de la scène, le filtre des listes à choisir, la préférence de mouvement réduit, l'id des
+ *  motifs d'un plan, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
+ *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), la carte et le rang d'une entité,
+ *  les symboles et le décor d'un plan, et le gabarit d'un écran. */
+const OUTILS = new Set([
+  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit',
+  'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
+  'dessinerLesElements', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit',
+]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 
 describe('la planche du kit', () => {

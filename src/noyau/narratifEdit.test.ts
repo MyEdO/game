@@ -6,10 +6,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { porteurDeLId, refusDeRenommage, refusDeRetrait, renommeAuProjet, retireDuProjet, type ProjetEdite } from './narratifEdit';
+import { libelleDeLigne, porteurDeLId, refusDeRenommage, refusDeRetrait, renommeAuProjet, retireDuProjet, type ProjetEdite } from './narratifEdit';
 import { narratifSchema, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { fautesDeSites, sitesDuProjet } from '../data/schemas/defs-scenes/refs-narratives';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { lignesNeuves } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import * as collectionCle from '../data/schemas/grammaire/collection-cle';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
@@ -190,5 +191,14 @@ describe('objets du narratif : sites par clé ∪ sites de la portée ouverte su
       expect(effets(renommeAuProjet(p, { registre: 'documents', id: 'doc-affiche' }, 'doc-placard', CAT))[0]).toEqual({ type: 'document', documentId: 'doc-placard' });
     })).toBe(0);
     expect(coDescentes(() => refusDeRetrait(p, cible, CAT))).toBe(1);
+  });
+});
+
+describe('libelleDeLigne — une ligne d’identité se libelle de l’individu de sa race (#5892)', () => {
+  it('une race ajoutée par un livre se lit au libellé d’individu de son document, jamais à son id', () => {
+    const race = { ...documentDeRaceDeTest('race-du-livre-de-test', { book: 'livre-de-base', page: 1 }), individu: 'Ressortissant du livre' };
+    const cat = catalogueDeTest({ 'races.json': [race] });
+    const libelles = lignesNeuves({ ancres: ['ancre'], reperes: [], lignes: [] }, [race.id]).map((l) => libelleDeLigne(l, cat));
+    expect(libelles).toEqual(['Ressortissant du livre masculin', 'Ressortissant du livre féminin']);
   });
 });

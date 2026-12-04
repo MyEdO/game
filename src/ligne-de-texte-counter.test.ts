@@ -55,7 +55,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/interactionsDExploration.ts': 6,
   'src/noyau/interludeFlow.ts': 60,
   'src/noyau/issueDeCombat.ts': 2,
-  'src/noyau/landMarketFlow.ts': 8,
+  'src/noyau/landMarketFlow.ts': 7,
   'src/noyau/massBattleFlow.ts': 21,
   'src/noyau/medicFlow.ts': 4,
   'src/noyau/merchantFlow.ts': 20,

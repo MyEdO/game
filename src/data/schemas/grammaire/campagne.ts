@@ -7,7 +7,8 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { raceKeySchema, sexeSchema, sourceRefSchema } from './valeurs';
+import { sexeSchema, sourceRefSchema } from './valeurs';
+import { idDe } from './ref';
 import { conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
@@ -88,9 +89,9 @@ export const valeurDIdentiteSchema = nommerChamps(z.strictObject({
     if (v.source === undefined && v.adapteDe === undefined) ctx.addIssue({ code: 'custom', path: ['source'], message: 'provenance manquante : la page copiée (source) ou le passage adapté (adapté de).' });
   }), { repere: { label: "repère", texte: { regime: "technique" } }, valeur: { label: "valeur", texte: { regime: "designation" } }, source: { label: "source" }, ...META_ADAPTE_DE });
 
-/** Une ligne d'identité : la valeur de chaque repère pour une espèce (`RaceKey`) et un sexe. */
+/** Une ligne d'identité : la valeur de chaque repère pour une race et un sexe. */
 export const ligneDIdentiteSchema = nommerChamps(z.strictObject({
-  espece: raceKeySchema,
+  espece: idDe('race', undefined, { nue: true }),
   sexe: sexeSchema,
   valeurs: listeCle(valeurDIdentiteSchema, 'repere'),
 }), { espece: { label: "espèce" }, sexe: { label: "sexe" }, valeurs: { label: "valeurs" } });

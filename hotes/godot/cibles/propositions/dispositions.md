@@ -422,7 +422,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `NouvellePartie` :1894 | `'nouvelle-partie'` | `decor` `compagnie` |
+| `Compagnie` | `'nouvelle-partie'` | `decor` `compagnie` |
 | `FinDeSeance` :1849 | `'fin-de-seance'` | `decor` `jeu` de `gestion` |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |

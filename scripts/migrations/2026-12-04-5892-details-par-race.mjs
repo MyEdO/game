@@ -15,13 +15,13 @@
  * Chaque document de race reçoit aussi la provenance de ses listes de noms, à sa racine : la `source` du livre
  * qui les imprime, ou la raison `maison` d'une banque choisie par l'application.
  *
- * Entrées : src/data/names.json, src/data/details.json, src/data/eyes.json, src/data/hairs.json (lues et écrites).
+ * Entrées : src/data/names.json (src/data/races.json depuis 2026-12-04-5892-race-entite.mjs), src/data/details.json, src/data/eyes.json, src/data/hairs.json (lues et écrites).
  *
  * Rejouée sur l'arbre migré : no-op byte-identique, sortie 0. ARRÊT nominatif (sortie 1), AUCUNE écriture : un
  * fichier non canonique, un état à moitié migré, une race sans colonne, une colonne sans race, un `alsoIn` inattendu,
  * une race sans provenance de noms connue, des documents de race dont une partie seulement porte la sienne.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -116,7 +116,7 @@ function rangeesDeLaRace(table, race, fichier) {
 }
 
 function preparer() {
-  const noms = lire('names.json');
+  const noms = lire(existsSync(join(RACINE, 'src/data/names.json')) ? 'names.json' : 'races.json');
   const details = lire('details.json');
   const tables = { eyes: lire('eyes.json'), hairs: lire('hairs.json') };
   exiger(Array.isArray(noms.doc), 'names.json : la racine n\'est pas une liste de documents');

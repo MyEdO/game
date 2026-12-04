@@ -67,6 +67,7 @@ func _ready() -> void:
 	_effets.depart.connect(_agir)
 	_effets.arrivee.connect(_subir)
 	_effets.deplacement.connect(_parcourir)
+	_effets.trainee.connect(_trainer)
 
 
 ## Montre la vue.
@@ -184,6 +185,15 @@ func _subir(vers: String, touche: bool) -> void:
 func _parcourir(qui: String, lieux: Array, metres: Array) -> void:
 	if _modeles.has(qui):
 		_modeles[qui].parcourir(lieux, metres)
+
+
+## Le combattant `qui`, s'il est dessiné, porte la traînée `trace` le long de son parcours (`Combattant.trainer`) ; sinon,
+## elle se libère.
+func _trainer(qui: String, trace: Node3D) -> void:
+	if _modeles.has(qui):
+		_modeles[qui].trainer(trace)
+	else:
+		trace.free()
 
 
 ## Chaque entité de `entites` nommée au-dessus de sa case, à la place des précédentes (`Monde.etiqueter`).

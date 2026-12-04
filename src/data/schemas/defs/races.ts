@@ -1,14 +1,13 @@
-import { nommerChamps } from '../grammaire/meta';
 /** LDB 05 ; LDB 05 l.594-699, l.705-768 ; NADJ 15 l.63-72, l.80-112 ; ADE II 02 l.278-382 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { jetDeRaceSchema, tableauDeCouleurSchema, type TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
+import { jetDeRaceSchema, suffixesPatronymiquesSchema, tableauDeCouleurSchema, type TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
 import { raffinementDeCatalogue } from '../grammaire/ref';
-import { ecartsDuDeDeLaTable, raceKeySchema } from '../grammaire/valeurs';
+import { ecartsDuDeDeLaTable } from '../grammaire/valeurs';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';
 
-export const file = 'names.json';
+export const file = 'races.json';
 export const famille = 'entite';
 
 const composantesDePrenoms = z.array(z.string().regex(/^\S+$/, 'La composante doit former un seul mot.')).min(1);
@@ -36,17 +35,13 @@ const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
 });
 
 const champs = {
+  individu: z.string().min(1),
   maleFirstNames: z.array(z.string()),
   femaleFirstNames: z.array(z.string()),
   lastNames: z.array(z.string()),
   firstNamePrefixes: composantesDePrenoms.optional(),
   firstNameSuffixes: composantesDePrenoms.optional(),
-  lastNameSuffixes: nommerChamps(z
-    .strictObject({
-      M: z.array(z.string()),
-      F: z.array(z.string()),
-    }), { M: { label: 'Masculin' }, F: { label: 'Féminin' } })
-    .optional(),
+  lastNameSuffixes: suffixesPatronymiquesSchema.optional(),
   age: jetDeRaceSchema,
   taille: jetDeRaceSchema,
   eyes: tableauDeCouleurSchema,
@@ -54,10 +49,11 @@ const champs = {
 };
 
 const doc = document(
-  'names',
+  'races',
   famille,
   champs,
   {
+    individu: { label: 'Libellé de l’individu', hint: 'Nom singulier d’un individu de cette race', texte: { regime: 'designation' } },
     maleFirstNames: { label: 'Prénoms masculins', hint: 'Prénoms masculins tirés à la création pour cette race' },
     femaleFirstNames: { label: 'Prénoms féminins', hint: 'Prénoms féminins tirés à la création pour cette race' },
     lastNames: {
@@ -76,8 +72,8 @@ const doc = document(
     hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {
-    codex: { keys: ['names'] },
-    edit: { dataset: 'names' },
+    codex: { keys: ['races'] },
+    edit: { dataset: 'races' },
   },
   // Un document de race porte la provenance de ses listes de noms : la référence au livre ou la raison maison.
   {
@@ -104,19 +100,7 @@ const doc = document(
         ctx.addIssue({ code: 'custom', message: 'La banque doit pouvoir former un nom pour chaque sexe.' });
       }
     }),
-    affinerDataset: (dataset) =>
-      dataset.superRefine((v, ctx) => {
-        const ids = (v as { id: string }[]).map((d) => d.id);
-        const attendus = [...raceKeySchema.options].sort();
-        const mesures = [...ids].sort();
-        if (mesures.join(',') !== attendus.join(',')) {
-          ctx.addIssue({
-            code: 'custom',
-            path: [],
-            message: `names.json : les ids du dataset (${mesures.join(', ')}) ne sont pas exactement les races jouables (${attendus.join(', ')}) — une banque par \`RaceKey\`, ni plus ni moins.`,
-          });
-        }
-      }).check(verifierLesTableauxDeCouleur),
+    affinerDataset: (dataset) => dataset.check(verifierLesTableauxDeCouleur),
   },
 );
 

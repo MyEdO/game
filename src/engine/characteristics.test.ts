@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { charModLines, effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
 import { testValue } from './skills';
 import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
@@ -76,7 +78,7 @@ describe('volatileCharLines — décomposition étiquetée des contributions ret
   it('invariant : Σ(lines.value) = effectiveChar − characteristics − passiveCharSum, pour tout combattant', () => {
     const c = mk([{ characteristic: 'capacite-de-combat', bonus: 20, label: 'Bénédiction de Bataille', source: SORT('a') }, { characteristic: 'capacite-de-combat', bonus: 10, label: 'Autre buff', source: SORT('b') }, { characteristic: 'capacite-de-combat', bonus: -10, label: 'Malédiction' }]);
     const sum = volatileCharLines(c, 'capacite-de-combat', CAT).reduce((s, l) => s + l.value, 0);
-    expect(sum).toBe(effectiveChar(c, 'capacite-de-combat', CAT) - c.characteristics['capacite-de-combat'] - passiveCharSum(c, 'capacite-de-combat'));
+    expect(sum).toBe(effectiveChar(c, 'capacite-de-combat', CAT) - c.characteristics['capacite-de-combat'] - passiveCharSum(c, 'capacite-de-combat', CAT));
   });
 
   it('un seul buff +10 CC → une ligne étiquetée, `famille: jet` (hors table des Difficultés)', () => {
@@ -116,13 +118,16 @@ describe('volatileCharLines — décomposition étiquetée des contributions ret
 });
 
 describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique (LDB 20 l.170, #1827)', () => {
-  const catalogue = catalogueDeTest({
+  const donnees: LivreDeTest = {
     'symptoms.json': [{
       type: 'symptoms', id: 'fievre', label: 'Fièvre',
       source: { book: 'livre-de-base', page: 189 },
       passive: [{ op: 'testMod', characteristic: 'force', amount: -10 }],
     }],
-  });
+  };
+  const sansFicheDeFaim = catalogueDeTest(donnees);
+  const ficheDeFaim = entreeDe('regles', RULE_REF['faim-et-soif'].id, catalogueDuBanc())!;
+  const catalogue = catalogueDeTest({ ...donnees, 'regles.json': [ficheDeFaim] });
   const fievreux = () => mk([], 40, { diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
   it('la Force effective (donc BF, dégâts, Blessures) reste intacte', () => {
     expect(effectiveChar(fievreux(), 'force', catalogue)).toBe(40);
@@ -133,6 +138,7 @@ describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique 
   it('faim + fièvre : la Force effective porte la Faim seule, le Test de Force la Faim et la Fièvre (LDB 18 l.342, LDB 20 l.170)', () => {
     const affame = mk([], 40, { hunger: { days: 4, tests: 1, failures: 1 }, diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
     expect(volatileCharLines(affame, 'force', catalogue).map((l) => [l.ref, l.value])).toEqual([[RULE_REF['faim-et-soif'], -10]]);
+    expect(volatileCharLines(affame, 'force', sansFicheDeFaim).map((l) => [l.ref, l.value])).toEqual([[undefined, -10]]);
     expect(effectiveChar(affame, 'force', catalogue)).toBe(30);
     expect(testValue(affame, { characteristic: 'force' }, undefined, catalogue)).toBe(20);
   });

@@ -8,7 +8,7 @@ import { violationsDesLivres } from '../../../scripts/source/porteDuSource.mjs';
 import { parseProject, type ProjectDoc } from '../../../src/noyau/worldMap';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { idDuCorps } from '../../../src/noyau/monde/scene';
-import { books, findCrewRoleById, findVehicleById } from '../../../src/data';
+import { books, findCrewRoleById, findVehicleById, races } from '../../../src/data';
 import { carriedFlows, findManannFactor, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
 import type { Effect, Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import { coupeAuMot } from '../../../src/lib/coupeAuMot.mjs';
@@ -18,7 +18,7 @@ import { projetSchema } from '../../../src/data/schemas/defs-scenes/projet';
 import { identiteSchema, motifEnMot } from '../../../src/data/schemas/grammaire/campagne';
 import { identitesDe, nommer } from '../../../src/noyau/monde/identites';
 import { metaDesChamps } from '../../../src/data/schemas/grammaire/meta';
-import { raceKeySchema, sexeSchema } from '../../../src/data/schemas/grammaire/valeurs';
+import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs';
 
 /**
  * Garde TRANSVERSE (#809) : tout paquet livré `projets/<projet>/…/<x>-projet.json` doit se relire dans
@@ -400,8 +400,8 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
     ]);
   });
 
-  it('chaque identité couvre la totalité espèce × sexe', () => {
-    const manquants = identites.flatMap(({ f, etat, identite }) => raceKeySchema.options.flatMap((espece) => sexeSchema.options
+  it('chaque identité couvre la totalité race du catalogue × sexe', () => {
+    const manquants = identites.flatMap(({ f, etat, identite }) => races.map((r) => r.id).flatMap((espece) => sexeSchema.options
       .filter((sexe) => !identite.lignes.some((l) => l.espece === espece && l.sexe === sexe))
       .map((sexe) => `${f} ${etat} : ${espece} ${sexe}`)));
     expect(manquants).toEqual([]);

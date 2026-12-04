@@ -3104,8 +3104,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       displaceSmaller(get, geom);
       get().orienterSelonLeChemin(c.id, sub);
       if (geom !== c) get().orienterSelonLeChemin(geom.id, sub);
-      bus.emit(EVT.ANIM_MOVE, { id: c.id, path: sub });
-      if (geom !== c) bus.emit(EVT.ANIM_MOVE, { id: geom.id, path: sub });
+      bus.emit(EVT.ANIM_MOVE, { id: c.id, path: sub, allure: 'course' });
+      if (geom !== c) bus.emit(EVT.ANIM_MOVE, { id: geom.id, path: sub, allure: 'course' });
       const short = stop.x !== pr.dest.x || stop.y !== pr.dest.y;
       // Budget du Tour = Marche + Course + DR (LDB 15 l.41), lu par `movementRemaining` ; le reliquat ne se
       // dépense en segments que si `canMove` l'admet (aucune Marche avant l'Action).
