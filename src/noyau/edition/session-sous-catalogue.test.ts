@@ -142,16 +142,19 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
   const ficheDuPorteur = fiche('porteur-de-la-suite');
   const porteur = { id: 'p', kind: 'personnage', creature: { id: ficheDuPorteur.id }, pos: { x: 1, y: 1 } } satisfies SceneEntity;
   const source = { book: 'livre-de-base', page: 300 };
-  const commun = { 'creatures.json': [ficheDuPorteur] };
+  const commun = {
+    'creatures.json': [ficheDuPorteur],
+    'trappings.json': [{
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', categorie: 'melee',
+      subType: null, availability: null, qualities: [], price: null, unarmed: true,
+      damage: { plusBF: true, flat: 0 }, source: { ...source, page: 294 },
+    }],
+  } satisfies LivreDeTest;
   const a = catalogueDeTest({
     ...commun,
     'weaponGroups.json': [{ id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, seuil: 2, source }],
     'trappings.json': [
-      {
-        id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', categorie: 'melee',
-        subType: null, availability: null, qualities: [], price: null, unarmed: true,
-        damage: { plusBF: true, flat: 0 }, source: { ...source, page: 294 },
-      },
+      ...commun['trappings.json'],
       {
         id, type: 'trappings', label: 'Chemise de mailles de la suite', categorie: 'armor', subType: { id: 'mailles' },
         loc: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,

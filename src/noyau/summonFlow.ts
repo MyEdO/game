@@ -101,9 +101,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
   const invoque = 'porteur' in summon ? nomDe(caster) : summon.creature.id;
   const rng = opts.rng;
-  const count = Math.max(1, resolveFormula(summon.count, caster, rng) + slBonus(opts.sl, summon.countPerSL));
-  const battle = get().battle;
-  const scene = get().scene;
+  const { battle, scene, catalogue: cat } = get();
+  const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts.sl, summon.countPerSL));
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
     return [ligneDeTexte(t('summon.horsCombat', { name: nomDe(caster), n: count, label: invoque, tag: hostile ? t('summon.fragHostileHorsCombat') : '' }))];
@@ -113,10 +112,10 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const base = battle.combatants.length;
   const invoquer = (i: number): Combatant => {
     const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
-    const c = spawnEnemy(porteur, id, undefined);
+    const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c) }, { dejaPortes: c.traits })) grantTrait(c, t); // traits surchargés (Frénésie, Magique…)
+    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t); // traits surchargés (Frénésie, Magique…)
     return c;
   };
   const premier = invoquer(0);

@@ -1,27 +1,127 @@
 // @vitest-environment jsdom
-// MyEdO/game#5805
-import { describe, expect, it } from 'vitest';
-import { caseACocher, installerLesListesAChoisir, listeAChoisir } from './saisies';
+// MyEdO/game#5805, MyEdO/game#5814
+import { beforeEach, describe, expect, it } from 'vitest';
+import { caseACocher, installerLesListesAChoisir, listeAChoisir, type Branche } from './saisies';
 
-describe('les saisies du kit', () => {
-  it('la liste à choisir groupe ses entrées en boutons à leur clé, la choisie pressée, et se filtre sans accents', () => {
-    document.body.innerHTML = listeAChoisir([
-      { nom: 'Humains', entrees: [{ cle: 'reiklander', nom: 'Reiklander' }, { cle: 'middenlander', nom: 'Middenlander', precision: 'Middenheim' }] },
-      { nom: 'Elfes', entrees: [{ cle: 'elfe', nom: 'Elfe des forêts' }] }], 'middenlander', 'data-a="espece"', { libelle: 'Espèce', coche: '<path/>' });
-    const entrees = [...document.querySelectorAll<HTMLButtonElement>('.entree')];
-    expect(entrees.map((e) => [e.dataset.a, e.dataset.k, e.getAttribute('aria-pressed')])).toEqual([['espece', 'reiklander', 'false'], ['espece', 'middenlander', 'true'], ['espece', 'elfe', 'false']]);
-    expect(entrees[1].querySelector('.ligne-de-liste.choisie .coche')).not.toBeNull();
-    expect([...document.querySelectorAll('.groupe')].map((g) => g.getAttribute('aria-label'))).toEqual(['Humains', 'Elfes']);
+/** Un arbre à deux niveaux de groupes, et une entrée à la racine. */
+const ARBRE: Branche = {
+  groupes: [
+    { nom: 'Armes', groupes: [{ nom: 'Arcs', entrees: [{ cle: 'arc-long', nom: 'Arc long' }, { cle: 'arc-court', nom: 'Arc court', precision: 'Elfique' }] }, { nom: 'Lames', entrees: [{ cle: 'epee', nom: 'Épée' }] }] },
+    { nom: 'Objets', entrees: [{ cle: 'corde', nom: 'Corde' }] },
+  ],
+  entrees: [{ cle: 'rien', nom: 'Rien' }],
+};
 
-    installerLesListesAChoisir();
-    const filtre = document.querySelector<HTMLInputElement>('[data-filtre]')!;
-    filtre.value = 'FORET';
-    filtre.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(entrees.map((e) => e.hidden)).toEqual([true, true, false]);
-    expect([...document.querySelectorAll<HTMLElement>('.groupe')].map((g) => g.hidden)).toEqual([true, false]);
-    filtre.value = 'middenheim';
-    filtre.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(entrees.map((e) => e.hidden)).toEqual([true, false, true]);
+/** Les choix que la page reçoit, par le clic sur un bouton à sa clé. */
+let choix: string[] = [];
+/** La page : la liste, choisie `la`, dans un hôte qui écoute les clics comme une page. */
+function monter(la = '', o: { libre?: boolean } = {}): HTMLElement {
+  document.body.innerHTML = `<main>${listeAChoisir(ARBRE, la, 'data-a="objet"', { libelle: 'Objet', coche: '<path/>', ...o })}</main><button id="ailleurs">ailleurs</button>`;
+  choix = [];
+  document.querySelector('main')!.addEventListener('click', (ev) => {
+    const b = (ev.target as Element).closest<HTMLElement>('button[data-a]');
+    if (b) choix.push(b.dataset.k!);
+  });
+  return document.querySelector<HTMLElement>('.liste-a-choisir')!;
+}
+const champ = () => document.querySelector<HTMLInputElement>('[data-filtre]')!;
+const deroulant = () => document.querySelector<HTMLElement>('.deroulant')!;
+const colonnes = () => [...deroulant().querySelectorAll('.colonne')].map((c) => [...c.querySelectorAll('.ligne-groupe > span, .entree .n')].map((l) => (l.querySelector(':scope > span') ?? l).textContent));
+const touche = (key: string) => champ().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const taper = (texte: string) => {
+  champ().value = texte;
+  champ().dispatchEvent(new Event('input', { bubbles: true }));
+};
+const survoler = (el: Element) => el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+
+beforeEach(() => installerLesListesAChoisir({ fiche: (liste, cle) => `<b class="fiche-${liste.dataset.attrs === 'data-a="objet"' ? 'objet' : 'autre'}">${cle}</b>` }));
+
+describe('la liste à choisir', () => {
+  it('se replie sous son champ, qui porte le nom de la choisie, et se déroule au clic en colonnes ouvertes sur elle', () => {
+    monter('epee');
+    expect([champ().value, deroulant().hidden]).toEqual(['Épée', true]);
+    champ().click();
+    expect(deroulant().hidden).toBe(false);
+    expect(colonnes()).toEqual([['Armes', 'Objets', 'Rien'], ['Arcs', 'Lames'], ['Épée']]);
+    expect(deroulant().querySelector('.entree[aria-selected="true"] .coche')).not.toBeNull();
+    document.getElementById('ailleurs')!.click();
+    expect(deroulant().hidden).toBe(true);
+  });
+
+  it('le survol d’un groupe ouvre sa colonne ; celui d’une entrée montre sa fiche, rendue par l’hôte', () => {
+    monter();
+    champ().click();
+    expect([colonnes(), deroulant().querySelector('.fiche-de-liste')!.textContent]).toEqual([[['Armes', 'Objets', 'Rien']], 'Survolez une entrée pour lire sa fiche.']);
+    survoler(deroulant().querySelector('.ligne-groupe')!);
+    survoler(deroulant().querySelectorAll('.colonne')[1].querySelector('.ligne-groupe')!);
+    expect(colonnes()).toEqual([['Armes', 'Objets', 'Rien'], ['Arcs', 'Lames'], ['Arc long', 'Arc court']]);
+    survoler(deroulant().querySelector('.entree[data-k="arc-court"]')!);
+    expect(deroulant().querySelector('.fiche-de-liste .fiche-objet')!.textContent).toBe('arc-court');
+  });
+
+  it('la frappe filtre à plat, chaque mot sans accents, sous les en-têtes des groupes', () => {
+    monter();
+    taper('ARMES  epe');
+    expect(colonnes()).toEqual([['Épée']]);
+    expect([...deroulant().querySelectorAll('.en-tete')].map((e) => e.textContent)).toEqual(['Armes › Lames']);
+    taper('arc');
+    expect(colonnes()).toEqual([['Arc long', 'Arc court']]);
+    expect([...deroulant().querySelectorAll('.en-tete')].map((e) => e.textContent)).toEqual(['Armes › Arcs']);
+    taper('elfique');
+    expect(colonnes()).toEqual([['Arc court']]);
+    taper('licorne');
+    expect(deroulant().querySelector('.aucun')!.textContent).toBe('Aucun résultat');
+  });
+
+  it('au clavier : ↓ déroule et parcourt, → entre dans un groupe, ← remonte, Entrée choisit, Échap replie', () => {
+    monter();
+    touche('ArrowDown');
+    expect(deroulant().hidden).toBe(false);
+    touche('ArrowDown');
+    touche('ArrowRight');
+    expect(deroulant().querySelector('.tenue')!.textContent).toBe('Arcs');
+    touche('ArrowRight');
+    touche('ArrowDown');
+    expect(deroulant().querySelector('.tenue .n')!.textContent).toContain('Arc court');
+    expect(deroulant().querySelector('.fiche-de-liste')!.textContent).toBe('arc-court');
+    touche('ArrowLeft');
+    expect(deroulant().querySelector('.tenue')!.textContent).toBe('Arcs');
+    touche('ArrowDown');
+    touche('Enter');
+    touche('Enter');
+    expect([choix, champ().value, deroulant().hidden]).toEqual([['epee'], 'Épée', true]);
+    taper('cor');
+    touche('Escape');
+    expect([deroulant().hidden, champ().value]).toEqual([true, 'Épée']);
+  });
+
+  it('le clic sur une entrée la choisit et poursuit vers la page ; le bouton × vide le champ, le chevron montre la liste', () => {
+    const liste = monter('corde');
+    champ().click();
+    deroulant().querySelector<HTMLElement>('.entree[data-k="rien"]')!.click();
+    expect([choix, champ().value, liste.dataset.la, deroulant().hidden]).toEqual([['rien'], 'Rien', 'rien', true]);
+    liste.querySelector<HTMLElement>('[data-vider]')!.click();
+    expect([champ().value, deroulant().hidden]).toEqual(['', false]);
+    liste.querySelector<HTMLElement>('[data-voir]')!.click();
+    expect(deroulant().hidden).toBe(true);
+  });
+
+  it('libre : la saisie hors de la liste se choisit par Entrée, sa clé le texte saisi ; sinon Entrée prend le premier résultat', () => {
+    monter('', { libre: true });
+    taper('Bâton de pèlerin');
+    touche('Enter');
+    expect([choix, champ().value]).toEqual([['Bâton de pèlerin'], 'Bâton de pèlerin']);
+    monter();
+    taper('lames');
+    touche('Enter');
+    expect(choix).toEqual(['epee']);
+  });
+
+  it('une liste plate est un arbre d’un seul niveau', () => {
+    document.body.innerHTML = listeAChoisir({ entrees: [{ cle: '1', nom: 'Un' }, { cle: '2', nom: 'Deux' }] }, '2', 'data-a="niveau"', { coche: '<path/>' });
+    champ().click();
+    expect(colonnes()).toEqual([['Un', 'Deux']]);
+    expect(deroulant().querySelector('.fiche-de-liste')!.textContent).toBe('2');
   });
 
   it('la case à cocher porte ses attributs sur la case native, cochée ou non, avec son libellé', () => {
