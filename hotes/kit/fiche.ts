@@ -5,13 +5,13 @@
  * du HTML déjà rendu par ses primitives. Chaînes HTML que dessine `fiche.css`.
  */
 import { CADRES, cadreA, type Rect } from './ecran';
-import { apercuDe, esc, glose, jauge, moinsPlus, type Apercu, type Reglage } from './kit';
-import { ligne, nom as nomme } from './textes';
+import { apercuDe, esc, jauge, moinsPlus, type Apercu, type Reglage } from './kit';
+import { glose, ligne, nom as nomme } from './textes';
 
-/** Les Blessures `pv` sur `max`, en mesure du kit (`ligne`), et leur jauge ; sa racine porte le nom de cette primitive. */
+/** Les Blessures `pv` sur `max`, en mesure du kit (`ligne`), et leur jauge, sous une racine sans boîte
+ *  (`.mesure-des-blessures`, `lignes.css`). */
 export const mesureDesBlessures = (pv: number, max: number): string =>
-  ligne({ libelle: 'Blessures', valeur: `${pv} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(pv / Math.max(1, max), { taille: 'forte' }) })
-    .replace('data-primitive="ligne"', 'data-primitive="mesureDesBlessures"');
+  `<div class="mesure-des-blessures" data-primitive="mesureDesBlessures">${ligne({ libelle: 'Blessures', valeur: `${pv} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(pv / Math.max(1, max), { taille: 'forte' }) })}</div>`;
 
 /** Une case de Caractéristique : son abréviation, sa valeur, `sous` ce qui se lit sous la valeur (HTML rendu),
  *  `marquee` : cernée de laiton ; `reglage` : son −/+ autour de la valeur (`moinsPlus`) ; `apercu` : son détail au
@@ -33,7 +33,7 @@ export function fiche(o: { identite: Identite; bande: CaseDeCarac[]; gauche: Pan
   const { portrait, nom, lignes, precision, blessures, corps = '', pied = '' } = o.identite;
   const identite = `<div class="tete">${portrait}<div class="q">${nomme({ texte: esc(nom) })}
     ${lignes.map((l) => `<div class="l">${esc(l)}</div>`).join('')}</div></div>
-    ${precision ? glose(esc(precision)) : ''}${mesureDesBlessures(blessures.pv, blessures.max)}${corps}${pied ? `<div class="gestes-ident">${pied}</div>` : ''}`;
+    ${precision ? glose({ texte: esc(precision) }) : ''}${mesureDesBlessures(blessures.pv, blessures.max)}${corps}${pied ? `<div class="gestes-ident">${pied}</div>` : ''}`;
   const panneau = (rect: Rect, cote: 'gauche' | 'droite', p: Panneau) => cadreA(rect, p.contenu, { ruban: p.ruban, tete: p.onglets, classe: `fiche-${cote}` });
   return `<div class="fiche-de-personnage" data-primitive="fiche">${cadreA(CADRES.identite, identite, { classe: 'ident' })}
       ${cadreA(CADRES.bande, o.bande.map(caseDeCarac).join(''), { ruban: 'Caractéristiques', classe: 'bande' })}

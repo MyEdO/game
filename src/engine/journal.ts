@@ -88,16 +88,19 @@ type Coup =
 /** Une compagnie ou un lieu d'un fait du tour : son id, et son nom tel que le groupe le connaît à la naissance de l'entrée. */
 export interface Designe { id: string; nom: string }
 
+/** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
+export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
+
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
- *  marche, `null` : elle tient), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée et ses deux
- *  camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
+ *  marche, `null` : elle tient), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
+ *  tient (`OuDuFait`) et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la clôture du tour. */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; arrivee: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
-  | { genre: 'rencontre'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]] }
-  | { genre: 'issue'; lieu: Designe; vainqueurs: readonly Designe[] | null }
+  | ({ genre: 'rencontre'; camps: readonly [readonly Designe[], readonly Designe[]] } & OuDuFait)
+  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe }
   | { genre: 'cloture' }
 );

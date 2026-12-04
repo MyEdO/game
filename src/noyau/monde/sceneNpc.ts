@@ -9,6 +9,7 @@ import { nomDe } from '../../engine/nom';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
 import type { TrappingResolver } from '../../engine/items';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
@@ -120,7 +121,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   const anonyme = individuAnonyme(ent, cat);
-  if (anonyme && cat['details.json'] && cat['eyes.json'] && cat['hairs.json']) {
+  if (anonyme && porteLesDetails(cat)) {
     c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
   }
   return c;

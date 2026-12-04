@@ -6,10 +6,10 @@
  *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
-import { cadre, esc, glose, onglets, plaque } from '../../hotes/kit/kit';
+import { cadre, esc, onglets, plaque } from '../../hotes/kit/kit';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
-import { rubrique, titre } from '../../hotes/kit/textes';
+import { glose, rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { parseRefKey, refKey } from '../../src/noyau';
@@ -395,7 +395,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'magie': {
         const sorts = sortsAChoisir(ent);
         return sorts.length ? liste('Sorts', 'sort', 'spells', ent.combat?.spells ?? [], sorts, parSousTitre('spells'), (id) => esc(libelleDe('spells', id)))
-          : glose('Aucune liste de sorts n’est ouverte à ce PNJ, ou son profil imprime les siens.');
+          : glose({ texte: 'Aucune liste de sorts n’est ouverte à ce PNJ, ou son profil imprime les siens.' });
       }
       case 'encadre': return '';
     }
@@ -436,7 +436,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const table = `<div class="grilles">${tableDe(colonnes.slice(0, moitie))}${tableDe(colonnes.slice(moitie))}</div>`;
     const sources = sourcesDesModificateurs(e.ent).map((x) => `${x.source} (${x.abrege} ${signe(x.valeur)})`);
     const modif = sources.length ? `<p class="sources-des-modif">Modif. : ${esc(sources.join(', '))}</p>` : '';
-    const blessures = sb ? coche('Blessures calculées', 'data-a="blessuresCalculees"', sb.char.B === undefined) : glose('Blessures calculées par le noyau sur le profil.');
+    const blessures = sb ? coche('Blessures calculées', 'data-a="blessuresCalculees"', sb.char.B === undefined) : glose({ texte: 'Blessures calculées par le noyau sur le profil.' });
     return `<section class="bloc grille" data-rafraichir="grille">${rubrique({ texte: 'Caractéristiques' })}${table}${modif}${blessures}</section>`;
   }
 
@@ -486,7 +486,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
    *  la liste qui en ajoute un ; les puces de ses Traits facultatifs et des Traits standard (`traitsAProposer`). Un PNJ
    *  façon PJ n'en porte pas. MyEdO/game#5815 */
   function traits(): string {
-    if (e.ent.heros) return bloc('Traits', [glose('Un PNJ créé façon PJ ne porte pas de Traits.')]);
+    if (e.ent.heros) return bloc('Traits', [glose({ texte: 'Un PNJ créé façon PJ ne porte pas de Traits.' })]);
     const lignes = traitsDAuteur(e.ent).map((x) => `<div class="trait" data-rang="${x.rang}"><span>${esc(x.libelle)}</span>${
       champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
       champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${

@@ -139,6 +139,13 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
     expect(t.e.pos!.x, 'il a marché vers le héros').toBeLessThan(8);
   });
 
+  it('(v) Test raté : son jet au journal, exactement une entrée `jet` ratée, aucun état posé', () => {
+    const t = tourDuFrenetique(4, 99, 100);
+    const jets = t.log.filter((l) => l.entree.sorte === 'jet');
+    expect(jets.map((l) => l.entree)).toMatchObject([{ sorte: 'jet', camp: { sujet: { teste: { characteristic: 'force-mentale' } }, roll: 100 }, reussi: false }]);
+    expect(t.e.psychState ?? []).toEqual([]);
+  });
+
   it('aucun adversaire en Ligne de Vue (mur plein) : pas de Test, et pas d’Exténué au tour suivant (LDB 21 l.33-35)', () => {
     const t = tourDuFrenetique(8, 99, 1, { scene: murPlein(testScene(), 8) });
     expect(t.actionALaCloture, 'aucun Test d’entrée').toBeUndefined();
@@ -174,7 +181,7 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
     const t = tourDuFrenetique(4, 99, 1, { etat: 'en-flammes' });
     expect(t.actionALaCloture, 'aucun Test d’entrée').toBeUndefined();
     expect(t.frenetique).toBe(false);
-    expect(t.log.some((l) => l.kind === 'etat' && l.etat === 'en-flammes'), 'la libération est jouée').toBe(true);
+    expect(t.log.some((l) => l.entree.sorte === 'fait' && l.entree.fait.genre === 'etat' && l.entree.fait.id === 'en-flammes' && l.entree.fait.valeur < 0), 'la libération est jouée').toBe(true);
   });
 
   it('un sort décidé prime : le lanceur capable de Frénésie lance son sort sans entrer', () => {

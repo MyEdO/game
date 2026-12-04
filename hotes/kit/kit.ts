@@ -1,7 +1,7 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
  * plaque, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
- * portrait, note, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
+ * portrait, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
  * (`apercuDe`, posé par `./survols`). Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
  * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
@@ -34,9 +34,10 @@ const FERRURES = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="
 export const ruban = (texte: string): string => `<div class="ruban gothique" data-primitive="ruban">${texte}</div>`;
 
 /** Le cadre de chêne ferré du kit, son fond (`bois` sombre ou `parchemin`), sa tête (des onglets, des clous, posés sur le
- *  cadre) et son ruban de titre. */
-export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', balise = 'section', tete = '' } = {}): string =>
-  `<${balise} class="cadre bois ${classe}" data-primitive="cadre"><div class="fond ${fond}">${contenu}</div>${tete}${FERRURES}${titre ? ruban(titre) : ''}</${balise}>`;
+ *  cadre) et son ruban de titre ; `attrs`, ceux de sa racine ; `ferre: false` : sans ses ferrures. Son fond est
+ *  l'emplacement `contenu` du relevé `brut` des maquettes (`hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', tete = '', attrs = '', ferre = true } = {}): string =>
+  `<section class="cadre bois ${classe}"${attrs ? ` ${attrs}` : ''} data-primitive="cadre"><div class="fond ${fond}" data-emplacement="contenu">${contenu}</div>${tete}${ferre ? FERRURES : ''}${titre ? ruban(titre) : ''}</section>`;
 
 /** La plaque du kit en bouton : repos laiton, `armee` (l'appel principal), `fermee` (désactivée), `survol` (l'allure du
  *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au
@@ -109,10 +110,6 @@ export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins
 
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-
-/** La note du kit : une précision, une aide (`courante`), ce que le joueur a à faire (`consigne`), ou un coût, un refus
- *  (`avertissement`). */
-export const glose = (texte: string, variante: 'courante' | 'consigne' | 'avertissement' = 'courante') => `<span class="glose ${variante}" data-primitive="glose">${texte}</span>`;
 
 /** Ce qu'un aperçu montre : le nom, ce qu'il est, le texte (du livre, ou des chiffres), et au pied un refus ; ou, à la
  *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */

@@ -47,7 +47,7 @@ import { fermetureHoteDeToutResoudre, maladresseCourante, stepInteraction } from
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
-import { siegeDe } from './sieges';
+import { siegeDe, tenuParUnHumain } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
@@ -490,6 +490,13 @@ export function willAutoResolve(s: Jeu): boolean {
       return stepAutoResolved(s, pc.participants[pc.cursor], siege);
     }
   }
+}
+
+/** La fenêtre active de `porteurId` se joue-t-elle sans qu'aucun humain la voie : aucun humain ne tient son porteur, ou
+ *  le pilote de cadence la résout masquée (`willAutoResolve`) ? Lue avant que la clôture ferme son pending : son jet
+ *  n'a alors que le journal pour surface. */
+export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
+  return !tenuParUnHumain(s, porteurId) || willAutoResolve(s);
 }
 
 /**
