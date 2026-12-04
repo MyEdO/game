@@ -188,7 +188,7 @@
   const qui = (id) => etat.combattants[id];
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
-  const portraitDe = (id, taille = 'grand') => portrait(qui(id).buste, { camp: campDe(id), taille });
+  const portraitDe = (id, taille = 'grand') => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille });
   const libelleDuModificateur = (m) => ('de' in m ? `${m.nom} : ${m.de} → ${d100(m.vers)}` : 'rang' in m ? `${m.nom} ${m.rang} sur ${m.sur}` : 'facteur' in m ? `${m.nom} ×${m.facteur}` : m.valeur === undefined ? m.nom : `${m.nom} ${signe(m.valeur)}`);
   const porte = ({ arme, cible }) => `${echapper(arme)}${Kit.separateur()}Cible : ${echapper(qui(cible).nom)}`;
   const regle = (libelle, corps, variante) => Kit.ligne({ libelle: echapper(libelle), valeur: corps, variante });
@@ -244,7 +244,7 @@
       rangee: `<div class="pv">${Kit.jauge(qui(v.qui).blessures / qui(v.qui).max, { taille: 'forte' })}<b class="rubrique">${qui(v.qui).blessures} / ${qui(v.qui).max}</b></div>` }),
     touche: (t, cote = 'droite') => fiche({ cote, classe: 'touche', portrait: portraitDe(t.qui), nom: echapper(qui(t.qui).nom), ligne: echapper(t.atteinte),
       rangee: `<div class="des">${silhouette(50, { [t.zone]: 'touchee' })}${Kit.sceau(t.blessures, 'grand')}<div class="issue"><b>Blessures</b><b>perdues</b></div></div>` }),
-    rangees: (r) => `<div class="rangees">${Kit.rubrique({ texte: 'Chacun lance son jet, les DR s’additionnent' })}${r.rangees.map((x) => Kit.ligneDeListe({ marque: portrait(qui(x.qui).buste, { taille: 'menu' }), nom: Kit.nom({ texte: echapper(qui(x.qui).nom), taille: 'petit' }), cle: `rangée ${echapper(qui(x.qui).nom)}`, precision: `${echapper(x.poste)}${Kit.separateur()}${echapper(x.competence)}`, fin: `<span class="seuil">≤ ${x.seuil}</span>` })).join('')}</div>`,
+    rangees: (r) => `<div class="rangees">${Kit.rubrique({ texte: 'Chacun lance son jet, les DR s’additionnent' })}${r.rangees.map((x) => Kit.ligneDeListe({ marque: portraitDuBuste(qui(x.qui).buste, { taille: 'menu' }), nom: Kit.nom({ texte: echapper(qui(x.qui).nom), taille: 'petit' }), cle: `rangée ${echapper(qui(x.qui).nom)}`, precision: `${echapper(x.poste)}${Kit.separateur()}${echapper(x.competence)}`, fin: `<span class="seuil">≤ ${x.seuil}</span>` })).join('')}</div>`,
     interlocuteur: (i, cote = 'droite') => fiche({ cote, classe: 'parle', portrait: portraitDe(i.qui), nom: echapper(qui(i.qui).nom), ligne: echapper(i.comme), rangee: `<p data-texte="réplique">${echapper(i.dit)}</p>` }),
   };
 
@@ -260,7 +260,7 @@
   const carteDe = (c) => {
     const lignes = c.detail.map(ligneDeCarte);
     const marque = !c.marque ? '' : c.marque.valeur === undefined ? echapper(c.marque.nom) : `${c.marque.valeur < 0 ? signe(c.marque.valeur) : c.marque.valeur} ${echapper(c.marque.nom)}`;
-    return Kit.carte({ nom: echapper(c.nom ?? qui(c.qui).nom), sous: lignes.join(`${Kit.separateur()}<br>`), attrs: '', armee: !!c.choisie, fermee: !!c.refus, bulle: c.refus && c.survol ? raison(echapper(c.refus)) : '', funeste: !!c.funeste, marque, portrait: c.qui ? portrait(qui(c.qui).buste, { camp: campDe(c.qui) }) : '' });
+    return Kit.carte({ nom: echapper(c.nom ?? qui(c.qui).nom), sous: lignes.join(`${Kit.separateur()}<br>`), attrs: '', armee: !!c.choisie, fermee: !!c.refus, bulle: c.refus && c.survol ? raison(echapper(c.refus)) : '', funeste: !!c.funeste, marque, portrait: c.qui ? portraitDuBuste(qui(c.qui).buste, { camp: campDe(c.qui) }) : '' });
   };
   /* au-delà de trois cartes, la liste se pagine par trois, à la page de la carte choisie (`../dispositions.md`, « Débordement ») */
   const PAR_PAGE = 3;
@@ -458,7 +458,7 @@
     const c = qui(b.qui), ouverte = b.familles.find((f) => f.id === b.ouverte);
     return [
       Kit.cadre(`<div id="etat">${valeursDe(b)}</div><div id="gestes" class="${ouverte.id}">${FAMILLES[ouverte.id](ouverte, b)}</div>`, { classe: b.adverse ? 'adverse' : '', tete: `${onglets(Object.keys(FAMILLES).map((id) => { const f = b.familles.find((x) => x.id === id); return f && echapper(f.nom); }), echapper(ouverte.nom), 'socle')}<div id="tour-outils">${b.outils.map((a) => Kit.rond(dessin(PICTO_DE_L_ACTION[a.id]), echapper(a.libelle), '', 'petit', { ferme: fermeeDe(a, b.adverse) })).join('')}</div>${Kit.clouer()}`, attrs: pose('barre', { piece: 'socle' }) }),
-      `<div id="actif-portrait">${portrait(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}</div>`,
+      `<div id="actif-portrait">${portraitDuBuste(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}</div>`,
       `<div id="actif-nom">${Kit.nom({ texte: echapper(c.nom), cle: "nom de l'actif" })}<div class="a rubrique">${echapper(b.arme)}</div></div>`,
     ];
   };
@@ -483,7 +483,7 @@
     const c = qui(f.qui);
     return [`<div id="fiche-lue"${mobile('ancre')}>`,
       Kit.cadre(`
-        <div class="tete">${portrait(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}<div>${Kit.nom({ texte: echapper(c.nom), taille: 'grand' })}${Kit.sousTitre({ texte: echapper(f.peuple) })}${Kit.sousTitre({ texte: echapper(f.carriere) })}</div></div>
+        <div class="tete">${portraitDuBuste(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}<div>${Kit.nom({ texte: echapper(c.nom), taille: 'grand' })}${Kit.sousTitre({ texte: echapper(f.peuple) })}${Kit.sousTitre({ texte: echapper(f.carriere) })}</div></div>
         ${mesure('Blessures', `${c.blessures} / ${c.max}`)}${Kit.filet({ losange: true })}
         ${Kit.reserves(f.reserves.map(jetonDe), 'grand')}
       `, { fond: 'parchemin', attrs: pose('f-identite', { piece: 'fiche-identite' }) }),
@@ -530,7 +530,7 @@
   const butin = (b, action) => bandeauDuJet('Butin', 'butin', places('fenetre', {
     gauche: `<div class="gains">${Kit.reserves([jetonDe({ id: 'experience', nom: 'Expérience', valeur: b.experience })], 'grand')}<div class="argent"><b class="gothique">${b.argent.shillings}/${b.argent.pence}</b><span class="rubrique">Argent</span></div></div>`,
     centre: `<div class="vaincus">${Kit.rubrique({ texte: 'Vaincus' })}${b.vaincus.map((v) => Kit.ligneDeListe({ nom: `${echapper(v.nom)} ×${v.nombre}`, fin: v.depecer ? options([['Dépecer']]) : '' })).join('')}</div>`,
-    droite: `<div class="lignes-b">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span><i class="rubrique">Attribuer</i>${o.pour.map((h) => portrait(h, { taille: 'menu' })).join('')}</div>`).join('')}</div>` }),
+    droite: `<div class="lignes-b">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span><i class="rubrique">Attribuer</i>${o.pour.map((h) => portraitDuBuste(h, { taille: 'menu' })).join('')}</div>`).join('')}</div>` }),
   [Kit.plaque(echapper(action), '', { armee: true, taille: 'geste' })]);
 
   /* ───────── les options ───────── */
@@ -598,7 +598,7 @@
   const ambitionDe = (s, h, t) => blocDeSeance(`Ambition à ${TERMES[t]} terme`, '', `${ecritDe(h[t], `Aucune Ambition à ${TERMES[t]} terme notée`)}${caseDAmbition(s, h, t)}
     ${h.nouvelle === t ? `<div class="nouvelle-ambition">${Kit.picto(dessin('plume'), 15, '#5a2a12')}<em>Nouvelle Ambition à ${TERMES[t]} terme</em><i></i></div>` : ''}`);
   const feuilletDeSeance = (s) => (h) => Kit.cadre(`
-    <div class="tete">${portrait(h.id)}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
+    <div class="tete">${portraitDuBuste(h.id)}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
     ${blocDeSeance('Motivation', `Détermination ${h.determination.n} / ${h.determination.sur}`, `${ecritDe(h.motivation)}${caseDeMotivation(h)}`)}
     ${ambitionDe(s, h, 'courte')}${ambitionDe(s, h, 'longue')}
   `, { fond: 'parchemin', classe: 'seance-heros' });
@@ -646,7 +646,7 @@
     <div class="deux"><div>${bande('Lieux révélés')}<p class="ombre" data-texte="lieux">${c.lieux.map(echapper).join(Kit.separateur())}</p></div>
       <div>${bande('Tombés en chemin')}<p class="ombre" data-texte="tombés">${c.tombes.length ? c.tombes.map(echapper).join(Kit.separateur()) : 'Aucune perte : la compagnie est entière.'}</p></div></div>`;
   /* la fin de séance que la clôture ouvre : une colonne par héros, ses trois cases ; celle du groupe */
-  const colonneDeSeance = (s) => (h) => `<div class="col"><div class="tete">${portrait(h.id, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
+  const colonneDeSeance = (s) => (h) => `<div class="col"><div class="tete">${portraitDuBuste(h.id, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
     ${caseDeMotivation(h)}${caseDAmbition(s, h, 'courte')}${caseDAmbition(s, h, 'longue')}</div>`;
   const seanceDuChapitre = (s) => Kit.cadre(`${s.heros.map(colonneDeSeance(s)).join('')}
     <div class="col groupe"><div class="tete"><div class="qui">${Kit.nom({ texte: 'Le groupe' })}${Kit.sousTitre({ texte: echapper(s.chance), cle: 'chance' })}</div></div>${casesDuGroupe(s)}</div>
@@ -765,7 +765,7 @@
      rejoindre par le code et héberger ; en salon, l'invitation et l'attribution des héros et du Maître du Jeu */
   const siegeDe = (s) => (s.joueur
     ? `<div class="siege bois${s.joueur.vous ? ' vous' : ''}${s.joueur.absent ? ' absent' : ''}"><div class="q">${s.joueur.absent ? Kit.sceau(dessin('reseau')) : Kit.medaillon(dessin('personnage'), { taille: 'moyen' })}<div>${Kit.nom({ texte: echapper(s.joueur.nom), taille: 'grand', cle: `siège ${echapper(s.joueur.nom)}` })}<span class="rubrique">${echapper(s.joueur.qualite)}</span></div></div>
-      <div class="tient">${s.heros.length ? s.heros.map((h) => portrait(h, { taille: 'petit' })).join('') : '<i>Aucun héros</i>'}</div></div>`
+      <div class="tient">${s.heros.length ? s.heros.map((h) => portraitDuBuste(h, { taille: 'petit' })).join('') : '<i>Aucun héros</i>'}</div></div>`
     : '<div class="siege vide"><div class="q"><div><b>Un siège à pourvoir</b></div></div></div>');
   const tableeDe = (c) => `<div id="tablee" data-piece="tablee">${tableDuSalon()}${c.sieges.map(siegeDe).join('')}<div class="legende rubrique ombre">${echapper(c.legende)}</div></div>`;
   const feuilletCoop = (id, piece, titre, corps) => Kit.cadre(corps, { fond: 'parchemin', ruban: titre, classe: 'feuillet-coop', attrs: pose(id, { piece }) });
@@ -781,7 +781,7 @@
     tableeDe(c),
     ...(c.heberger ? [feuilletCoop('heberger', 'volet-droit', 'Héberger une partie', `<p data-texte="aide">${echapper(c.heberger.aide)}</p>${champ('Votre nom', '', { attente: echapper(c.heberger.attente) })}
       ${Kit.plaque(echapper(c.heberger.geste), '', { fermee: true })}<div class="refus">${Kit.sceau(dessin('disque'), 'menu')}<span>${echapper(c.heberger.refus)}</span></div>`)] : []),
-    ...(c.attribution ? [Kit.cadre(`${c.attribution.heros.map((h) => rang(h.id, { nom: echapper(h.nom), gothique: 'moyen', sous: echapper(h.carriere), fin: Kit.segments(c.attribution.joueurs.map(echapper).map((o) => [o, o]), echapper(h.joueur), '') })).join('')}
+    ...(c.attribution ? [Kit.cadre(`${c.attribution.heros.map((h) => Kit.rang({ portrait: portraitDuBuste(h.id), nom: echapper(h.nom), cle: `rang ${echapper(h.nom)}`, gothique: 'moyen', sous: echapper(h.carriere), fin: Kit.segments(c.attribution.joueurs.map(echapper).map((o) => [o, o]), echapper(h.joueur), '') })).join('')}
       <div class="mj"><div class="r">${Kit.nom({ texte: 'Maître du Jeu', taille: 'grand' })}<i>${echapper(c.attribution.maitre.note)}</i></div>${Kit.segments([c.attribution.maitre.sans, ...c.attribution.joueurs].map(echapper).map((o) => [o, o]), echapper(c.attribution.maitre.joueur ?? c.attribution.maitre.sans), '')}</div>`, { fond: 'parchemin', ruban: 'Attribution des héros', attrs: pose('attribution', { piece: 'volet-droit' }) })] : []),
     Kit.croix(dessin('croix'), 'data-piece="fermer"')];
 
@@ -911,7 +911,7 @@
   const friseDuTrajet = (f) => frise({ part: f.part, bornes: [echapper(f.de), echapper(f.vers)], trace: '#b9412c', nuits: f.nuits, reste: `<b class="gothique">${f.reste}</b> ${f.unite} avant ${echapper(f.vers)}` });
   /* la Chance qui reste à ceux qui ont lancé un jet, au pied de son billet (LDB 17 l.23-24) : l'étoile de la Chance, un
      jeton par lanceur identifié par son portrait */
-  const chanceDu = (ids) => `<div class="pied"><div class="chance">${Kit.picto(dessin(PICTO_DE_LA_RESERVE.chance), 20)}${Kit.reserves(ids.map(([valeur, id]) => ({ valeur, icone: portrait(qui(id).buste, { taille: 'menu' }), nom: `Chance ${de(prenomDe(id))}` })))}</div></div>`;
+  const chanceDu = (ids) => `<div class="pied"><div class="chance">${Kit.picto(dessin(PICTO_DE_LA_RESERVE.chance), 20)}${Kit.reserves(ids.map(([valeur, id]) => ({ valeur, icone: portraitDuBuste(qui(id).buste, { taille: 'menu' }), nom: `Chance ${de(prenomDe(id))}` })))}</div></div>`;
   /* l'aperçu du Test d'équipage joué : chaque poste, son DR, la somme ; la Chance de ceux qui l'ont lancé */
   const apercuDuTest = (a) => `<div id="apercu-test">${apercu({ nom: echapper(a.nom), sous: echapper(a.test), vers: 'bas', corps: `${tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: `${echapper(qui(l.qui).nom)}, ${echapper(l.poste)}`, valeur: `${signe(l.dr)} DR${l.double ? ' ×2' : ''}`, variante: 'tabulaire', format: 'nombre' })).join('')}
     ${Kit.ligne({ libelle: 'Somme', valeur: `${signe(a.lignes.reduce((t, l) => t + l.dr * (l.double ? 2 : 1), 0))} DR`, variante: 'tabulaire', format: 'nombre', etat: 'somme' })}`)}${a.chance ? chanceDu(a.chance.map((c) => [c.valeur, c.qui])) : ''}` })}</div>`;
@@ -1032,7 +1032,7 @@
   /* une Scène sur son emplacement du champ : ses postés (ou son pictogramme), la place offerte, son effet, son geste */
   const EMPLACEMENTS = [[180, 280], [470, 280], [760, 280]];
   const sceneDu = (sc, [cx, y]) => `<div class="poste scene ${sc.postes.length ? 'occupe' : 'vide'}${sc.visee ? ' vise' : ''}" data-piece="scène ${sc.id}"${mobile('scene')} style="left:${cx}px;top:${y}px">
-    <div class="postes-de-scene">${sc.postes.length ? sc.postes.map((id) => portrait(qui(id).buste)).join('') : Kit.medaillon(dessin(PICTO_DE_LA_SCENE[sc.id]), { taille: 'moyen', vise: !!sc.visee })}${sc.place ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise: !!sc.visee }) : ''}</div>
+    <div class="postes-de-scene">${sc.postes.length ? sc.postes.map((id) => portraitDuBuste(qui(id).buste)).join('') : Kit.medaillon(dessin(PICTO_DE_LA_SCENE[sc.id]), { taille: 'moyen', vise: !!sc.visee })}${sc.place ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise: !!sc.visee }) : ''}</div>
     <div class="et bois">${Kit.nom({ texte: echapper(sc.nom), taille: 'petit' })}<span class="rubrique">${echapper(sc.effet)}</span>${sc.rupture ? `<span class="rubrique position">Point de rupture ${sc.rupture.points}/${sc.rupture.sur}</span>` : ''}${Kit.plaque(echapper(sc.geste), '', { armee: !!sc.visee, taille: 'petite' })}</div></div>`;
   const apercuDeLaScene = (a, scenes) => {
     const k = scenes.findIndex((sc) => sc.id === a.scene), [cx, y] = EMPLACEMENTS[k];
@@ -1065,7 +1065,7 @@
      lieux, le lieu choisi (ses forces sous son nom) et ses Activités, la prise en entier, les autres en une rangée de médaillons ; la carte se trace une fois posée (`lieux-et-nuit/carte-de-la-ville.js`) */
   const lieuSurLaCarte = (l) => { const { x, y, icone } = LIEUX_DE_LA_VILLE[l.id];
     /* l'étiquette d'un lieu près d'un bord de la carte s'ouvre vers l'intérieur */
-    return `<div class="lieu bois${l.choisi ? ' choisi' : ''}${x < 211 ? ' gauche' : x > 633 ? ' droite' : ''}" data-cle="${l.id}" style="left:${(100 * x) / 844}%;top:${(100 * y) / 572}%">${Kit.medaillon(dessin(icone), { taille: 'petit' })}<div>${Kit.nom({ texte: echapper(l.nom), taille: 'petit' })}<span class="rubrique">${echapper(l.quoi)}</span></div><div class="qui">${l.heros ? portrait(l.heros, { taille: 'menu' }) : ''}${l.fantome ? portrait(l.fantome, { taille: 'menu', classe: 'fantome' }) : ''}</div></div>`; };
+    return `<div class="lieu bois${l.choisi ? ' choisi' : ''}${x < 211 ? ' gauche' : x > 633 ? ' droite' : ''}" data-cle="${l.id}" style="left:${(100 * x) / 844}%;top:${(100 * y) / 572}%">${Kit.medaillon(dessin(icone), { taille: 'petit' })}<div>${Kit.nom({ texte: echapper(l.nom), taille: 'petit' })}<span class="rubrique">${echapper(l.quoi)}</span></div><div class="qui">${l.heros ? portraitDuBuste(l.heros, { taille: 'menu' }) : ''}${l.fantome ? portraitDuBuste(l.fantome, { taille: 'menu', classe: 'fantome' }) : ''}</div></div>`; };
   /* une Activité non prise : son médaillon seul, son nom, son Test et son enjeu dans la bulle du survol (fiche
      `user-doctrine-icone-identifie-survol-detaille`), la raison qui la ferme dans la bulle de refus */
   const activiteBreve = (a) => `<div class="activite-breve${a.refus ? ' fermee' : ''}">${Kit.medaillon(dessin(a.id), { taille: 'moyen', ferme: !!a.refus })}${raison(echapper(a.refus && a.survol ? a.refus : [a.nom, a.test, a.enjeu ?? a.refus].filter(Boolean).join(Kit.separateur())), { survolee: !!(a.refus && a.survol) })}</div>`;
@@ -1079,11 +1079,11 @@
     return [
       Kit.cartouche({ icone: dessin('ville'), nom: echapper(i.ville.nom), sous: echapper(i.ville.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
       Kit.cadre(colonne('colonne-gauche', { tete: `${Kit.titre({ texte: 'Activités restantes' })}${Kit.sousTitre({ texte: 'Une par semaine, trois au plus' })}`,
-        corps: i.restantes.map((r) => rang(r.qui, { taille: 'petit', choisi: r.qui === choisi, nom: nomDe(r.qui), gothique: 'moyen', sous: `Événement${Kit.separateur()}${echapper(r.evenement)}`, fin: `<div class="r">${pips(r.activites)}</div>` })).join('') }), { fond: 'bois', ruban: 'L’interlude', attrs: pose('interlude', { piece: 'colonne-gauche' }) }),
+        corps: i.restantes.map((r) => Kit.rang({ portrait: portraitDuBuste(r.qui, { taille: 'petit', choisi: r.qui === choisi }), nom: nomDe(r.qui), cle: `rang ${nomDe(r.qui)}`, gothique: 'moyen', sous: `Événement${Kit.separateur()}${echapper(r.evenement)}`, fin: `<div class="r">${pips(r.activites)}</div>` })).join('') }), { fond: 'bois', ruban: 'L’interlude', attrs: pose('interlude', { piece: 'colonne-gauche' }) }),
       `<div id="avis" data-piece="note">${Kit.sceau(dessin('pieces'))}<span class="ombre" data-texte="avis">${echapper(i.avis)}</span></div>`,
       Kit.cadre(`<svg viewBox="0 0 844 572" preserveAspectRatio="none"></svg>${i.lieux.map(lieuSurLaCarte).join('')}`, { fond: 'parchemin', attrs: pose('carte', { piece: 'carte-de-la-ville' }) }),
       Kit.cadre(colonne('colonne-droite', { tete: `${Kit.titre({ texte: echapper(i.lieu.nom), cle: 'lieu' })}${i.lieu.forces ? `<div class="forces rubrique">Armée des Personnages ${i.lieu.forces.allies}${Kit.separateur()}Horde ennemie ${i.lieu.forces.ennemis}</div>` : ''}`,
-        corps: `${i.lieu.hote ? `<div class="pnj">${portrait(i.lieu.hote.buste)}<div><b>${echapper(i.lieu.hote.nom)}</b><p>${echapper(i.lieu.hote.dit)}</p></div></div>` : ''}
+        corps: `${i.lieu.hote ? `<div class="pnj">${portraitDuBuste(i.lieu.hote.buste)}<div><b>${echapper(i.lieu.hote.nom)}</b><p>${echapper(i.lieu.hote.dit)}</p></div></div>` : ''}
         ${prises.map(activiteDu).join('')}${autres.length + fermees.length ? `<div class="activites-breves">${[...autres, ...fermees].map(activiteBreve).join('')}</div>` : ''}`,
         geste: Kit.plaque(echapper(i.lieu.envoi), '', { armee: true, icone: dessin('route') }) }), { fond: 'bois', ruban: echapper(i.lieu.quartier), attrs: pose('lieu', { piece: 'colonne-droite' }) }),
       bandeauDu(i.groupe), Kit.retour(echapper(i.retour), dessin('sablier'), 'data-piece="retour"'), coinsHorsCombat(),
@@ -1137,7 +1137,7 @@
   /* qui dort où : l'abri tenu (le Test d'un abri au survol) et ses places, ceux qui restent dehors, le sac de couchage ; le temps, ce que la nuit
      jouera en une rangée (le jet de chacun, son nom au survol), la note, qui défilent au-dessus de l'action */
   const PICTO_DE_LA_NUIT = { froid: 'flocon', repos: 'sommeil' };
-  const couche = (libelle, ids, places, fin = '') => `<div class="couche"><span class="lab rubrique">${libelle}</span><div class="places">${Array.from({ length: places }, (_, k) => portrait(ids[k], { taille: 'petit' })).join('')}</div>${fin}</div>`;
+  const couche = (libelle, ids, places, fin = '') => `<div class="couche"><span class="lab rubrique">${libelle}</span><div class="places">${Array.from({ length: places }, (_, k) => portraitDuBuste(ids[k], { taille: 'petit' })).join('')}</div>${fin}</div>`;
   const dortoirDu = (d, meteo) => Kit.cadre(colonne('colonne-droite', { corps: `
     ${d.abris ? `<div class="rang-c abri"><span class="lab rubrique">Abri</span>${Kit.segments(d.abris.map((a) => [echapper(a.nom), echapper(a.nom)]), echapper(d.abri.nom), '')}${raison(d.abris.filter((a) => a.test).map((a) => `${echapper(a.nom)} : Test ${de(echapper(a.test))}`).join(Kit.separateur()), { survolee: false })}</div>` : ''}
     ${Kit.rubrique({ texte: 'Qui dort où' })}
@@ -1154,7 +1154,7 @@
     corps: `<p>${echapper(p.jeu.regle)}</p>
     <div class="autres">${p.jeux.map((j) => Kit.plaque(echapper(j.nom), '', { armee: j.id === p.jeu.id, icone: dessin(PICTO_DU_ROLE[j.id]), taille: 'petite' })).join('')}</div>
     ${Kit.filet()}${Kit.rubrique({ texte: 'À la table' })}
-    <div class="sieges">${p.table.map((s) => `<div class="siege">${portrait(s.qui, { choisi: s.qui === p.mise.heros })}${Kit.nom({ texte: echapper(s.nom), taille: 'petit' })}<span class="rubrique">${echapper(s.role)}</span></div>`).join('')}</div>`,
+    <div class="sieges">${p.table.map((s) => `<div class="siege">${portraitDuBuste(s.qui, { choisi: s.qui === p.mise.heros })}${Kit.nom({ texte: echapper(s.nom), taille: 'petit' })}<span class="rubrique">${echapper(s.role)}</span></div>`).join('')}</div>`,
     pied: `<div class="mise">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div class="somme">${PILE}<b>${prix(p.mise.mise)}</b></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}
       <table class="compte">${Kit.ligne({ libelle: `Le pot, à ${p.mise.joueurs}`, valeur: prix(p.mise.pot), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: `Bourse ${de(prenomDe(p.mise.heros))}`, valeur: prix(p.mise.avoir), variante: 'tabulaire', format: 'nombre' })}</table></div>`,
     geste: Kit.plaque(echapper(p.action), '', { armee: true, icone: dessin('des') }) })}
@@ -1291,12 +1291,12 @@
     livre: (b) => `<p class="livre" data-texte="texte du livre">${echapper(b.texte)}</p>`,
     cale: (b) => mesureDe({ nom: 'Cale', valeur: b.porte, sur: b.capacite, teinte: 'or' }),
     lots: (b) => `${Kit.filet()}${Kit.rubrique({ texte: 'Lots en cale' })}<div class="cartes">${b.lots.map((l) => Kit.carte({ nom: echapper(l.nom), sous: `${l.enc} Enc`, attrs: '', courte: true, armee: !!l.choisi })).join('')}</div>`,
-    deplacer: (b) => `${Kit.filet()}${Kit.rubrique({ texte: `Déplacer ${echapper(b.lot)} vers`, note: 'les porteurs qui sont là où est le navire' })}<div class="cartes">${b.vers.map((v) => Kit.carte({ nom: echapper(v.nom), sous: `de ${prenomDe(v.de)}${Kit.separateur()}${v.porte} / ${v.charge} Enc`, attrs: '', armee: !!v.choisi, portrait: portrait(v.genre, { taille: 'petit' }) })).join('')}
+    deplacer: (b) => `${Kit.filet()}${Kit.rubrique({ texte: `Déplacer ${echapper(b.lot)} vers`, note: 'les porteurs qui sont là où est le navire' })}<div class="cartes">${b.vers.map((v) => Kit.carte({ nom: echapper(v.nom), sous: `de ${prenomDe(v.de)}${Kit.separateur()}${v.porte} / ${v.charge} Enc`, attrs: '', armee: !!v.choisi, portrait: portraitDuBuste(v.genre, { taille: 'petit' }) })).join('')}
       <div class="quantite">${Kit.moinsPlus(`<b class="chiffres">${b.quantite.valeur} Enc</b>`, { ...REGLAGE, plus: b.quantite.valeur < Math.min(b.quantite.sur, b.quantite.place) })}<span class="rubrique">sur ${b.quantite.sur}${Kit.separateur()}${b.quantite.place} de place</span>${Kit.plaque('Déplacer', '', { armee: true })}</div></div>`,
-    aBord: (b) => `${Kit.filet()}${Kit.rubrique({ texte: 'À bord', fin: `<b class="chiffres">${b.porte} / ${b.capacite} Enc</b>` })}${b.possessions.map((x) => `<div class="embarquee">${portrait(x.genre, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(x.nom), taille: 'grand' })}${Kit.sousTitre({ texte: `${echapper(x.modele)} ${de(prenomDe(x.de))}${Kit.separateur()}${x.enc} Enc à bord` })}</div>${Kit.plaque('Débarquer', '')}</div>`).join('')}`,
+    aBord: (b) => `${Kit.filet()}${Kit.rubrique({ texte: 'À bord', fin: `<b class="chiffres">${b.porte} / ${b.capacite} Enc</b>` })}${b.possessions.map((x) => `<div class="embarquee">${portraitDuBuste(x.genre, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(x.nom), taille: 'grand' })}${Kit.sousTitre({ texte: `${echapper(x.modele)} ${de(prenomDe(x.de))}${Kit.separateur()}${x.enc} Enc à bord` })}</div>${Kit.plaque('Débarquer', '')}</div>`).join('')}`,
     lieu: (b) => `<div class="ou"><div class="l"><span class="rubrique">Se trouve</span><b>${echapper(b.ou)}</b></div><div class="plaques">${b.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal, fermee: !!g.refus, bulle: g.refus && g.survol ? raison(echapper(g.refus)) : '' })).join('')}</div></div>`,
     embarquer: (b, d) => { const n = b.navires.find((x) => x.choisi);
-      return `${Kit.filet()}${Kit.rubrique({ texte: 'Embarquer sur', note: 'les navires du groupe qui ont la place' })}<div class="cartes">${b.navires.map((x) => Kit.carte({ nom: echapper(x.nom), sous: `${echapper(x.modele)}${Kit.separateur()}${x.porte} / ${x.capacite} Enc à bord`, attrs: '', armee: !!x.choisi, portrait: portrait('navire', { taille: 'petit' }) })).join('')}
+      return `${Kit.filet()}${Kit.rubrique({ texte: 'Embarquer sur', note: 'les navires du groupe qui ont la place' })}<div class="cartes">${b.navires.map((x) => Kit.carte({ nom: echapper(x.nom), sous: `${echapper(x.modele)}${Kit.separateur()}${x.porte} / ${x.capacite} Enc à bord`, attrs: '', armee: !!x.choisi, portrait: portraitDuBuste('navire', { taille: 'petit' }) })).join('')}
         <div class="quantite"><span class="rubrique">${echapper(d.possession.nom)} et sa charge${Kit.separateur()}${b.charge} Enc</span>${Kit.plaque(`Embarquer sur ${echapper(n.nom)}`, '', { armee: true })}</div></div>`; },
     abandon: (b) => `${Kit.filet()}${Kit.rubrique({ texte: `Abandonner ${echapper(b.nom)}` })}<div class="plaques confirme">${Kit.plaque('Confirmer l’abandon', '', { armee: true })}${Kit.plaque('Annuler', '')}</div>`,
   };
@@ -1371,7 +1371,7 @@
   /* la fouille, dans la fenêtre du bas : ce qu'on trouve, l'argent réparti et à qui va ce qui reste ; une case par héros
      (sa charge, en rouge quand elle est pleine) et « Laisser » pour chaque objet */
   const chargeDu = (c) => { const plein = c.enc >= c.max;
-    return `<div class="col">${portrait(c.qui, { taille: 'menu' })}<div class="q">${Kit.nom({ texte: prenomDe(c.qui), taille: 'petit' })}<span class="chiffres${plein ? ' plein' : ''}">Enc ${c.enc} / ${c.max}</span>${Kit.jauge(c.enc / c.max, { teinte: plein ? 'cire' : 'or' })}</div></div>`; };
+    return `<div class="col">${portraitDuBuste(c.qui, { taille: 'menu' })}<div class="q">${Kit.nom({ texte: prenomDe(c.qui), taille: 'petit' })}<span class="chiffres${plein ? ' plein' : ''}">Enc ${c.enc} / ${c.max}</span>${Kit.jauge(c.enc / c.max, { teinte: plein ? 'cire' : 'or' })}</div></div>`; };
   const fouilleDu = (f) => bandeauDuJet('Butin', 'fouille', places('fenetre', {
     gauche: `<div class="trouve">${Kit.titre({ texte: echapper(f.sur), cle: 'butin titre' })}${Kit.sousTitre({ texte: `Fouillé par ${prenomDe(f.par)}` })}
       <p data-texte="butin récit">${echapper(f.texte)}</p>
@@ -1424,7 +1424,7 @@
     <div class="etapes">${d.etapes.map((x, k) => `${x.km ? `<div class="t"><u></u><span class="chiffres">${x.km} km</span></div>` : ''}<div class="e${k ? '' : ' ici'}"><i></i><span class="rubrique">${echapper(x.nom)}</span></div>`).join('')}</div>
     ${d.moyens.map(moyenDu).join('')}`, geste: Kit.plaque(echapper(d.geste.libelle), '', { armee: !!d.geste.principal, icone: dessin('route') }) }), { fond: 'bois', ruban: 'Destination', attrs: pose('destination', { piece: 'colonne-droite' }) });
   const lieuDuMonde = (l, groupe) => { const { x, y, icone } = LIEUX_DU_REIKLAND[l.id];
-    return `<div class="lieu bois${l.choisi ? ' choisi' : ''}${l.ici ? ' sous' : ''}" style="left:${(100 * x) / 1225}%;top:${(100 * y) / 572}%">${Kit.medaillon(dessin(icone), { taille: 'petit' })}<div>${Kit.nom({ texte: echapper(l.nom), taille: 'petit' })}<span class="rubrique">${[echapper(l.nature), l.distance && `${l.distance} km`, l.ici && 'le groupe est ici'].filter(Boolean).join(Kit.separateur())}</span></div>${l.ici ? `<div class="ici">${groupe.map((h) => portrait(h.id, { taille: 'menu' })).join('')}</div>` : ''}</div>`; };
+    return `<div class="lieu bois${l.choisi ? ' choisi' : ''}${l.ici ? ' sous' : ''}" style="left:${(100 * x) / 1225}%;top:${(100 * y) / 572}%">${Kit.medaillon(dessin(icone), { taille: 'petit' })}<div>${Kit.nom({ texte: echapper(l.nom), taille: 'petit' })}<span class="rubrique">${[echapper(l.nature), l.distance && `${l.distance} km`, l.ici && 'le groupe est ici'].filter(Boolean).join(Kit.separateur())}</span></div>${l.ici ? `<div class="ici">${groupe.map((h) => portraitDuBuste(h.id, { taille: 'menu' })).join('')}</div>` : ''}</div>`; };
   const carteDuMonde = (c) => [
     titreDuLieu(c.titre, 'carte'),
     Kit.cadre(`<svg viewBox="0 0 1225 572" preserveAspectRatio="none"></svg>${c.lieux.map((l) => lieuDuMonde(l, c.groupe)).join('')}`, { fond: 'parchemin', attrs: pose('reikland', { piece: 'carte-du-monde' }) }),
@@ -1588,7 +1588,7 @@
         <div class="faits quatre">${p.physique.map((x) => faitDu({ rubrique: x.nom, valeur: x.valeur })).join('')}</div>
         ${p.ecrits.map(ecrit).join('')}<div class="signature">${SIGNATURE}${Kit.sceau(dessin(p.marque), 'moyen')}</div>`];
     },
-    presentation: (p) => [places('choix', { corps: `<div class="tete">${portrait(p.buste, { taille: 'affiche' })}<div class="q">${Kit.nom({ texte: echapper(p.nom), taille: 'grand', cle: 'nom' })}<div class="l">${echapper(p.espece)}</div><div class="l">${echapper(p.carriere)}${Kit.separateur()}${echapper(p.classe)}</div>
+    presentation: (p) => [places('choix', { corps: `<div class="tete">${portraitDuBuste(p.buste, { taille: 'affiche' })}<div class="q">${Kit.nom({ texte: echapper(p.nom), taille: 'grand', cle: 'nom' })}<div class="l">${echapper(p.espece)}</div><div class="l">${echapper(p.carriere)}${Kit.separateur()}${echapper(p.classe)}</div>
         <div class="faits">${p.physique.map(faitDu).join('')}</div></div></div>
       ${Kit.ligne({ libelle: 'Blessures', valeur: `${p.blessures.n} / ${p.blessures.sur}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(p.blessures.n / p.blessures.sur, { taille: 'forte' }) })}
       ${Kit.filet({ fondu: true, losange: true })}${Kit.reserves(p.reserves.map(jetonDe), 'grand')}${Kit.filet({ fondu: true, losange: true })}
@@ -1611,7 +1611,7 @@
   };
 
   /* la tête d'une identité : le portrait, le nom, ce qu'il est */
-  const teteDe = (id, nomme, lignes) => `<div class="tete">${portrait(id, { taille: 'affiche' })}<div class="q">${Kit.nom({ texte: nomme, taille: 'grand', cle: 'nom' })}${lignes.map((l) => `<div class="l">${l}</div>`).join('')}</div></div>`;
+  const teteDe = (id, nomme, lignes) => `<div class="tete">${portraitDuBuste(id, { taille: 'affiche' })}<div class="q">${Kit.nom({ texte: nomme, taille: 'grand', cle: 'nom' })}${lignes.map((l) => `<div class="l">${l}</div>`).join('')}</div></div>`;
   /* l'identité d'un héros ou d'une possession, chaque bloc à sa place : la tête, ses mesures (une jauge chacune), sous le filet
      les réserves d'un héros (`reserves`, nom au survol) ou les compteurs nommés d'une possession */
   const identiteDe = (id, nom, lignes, mesures, enReserve) => Kit.cadre(places('identite', {

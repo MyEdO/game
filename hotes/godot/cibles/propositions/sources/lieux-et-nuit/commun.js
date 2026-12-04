@@ -54,7 +54,7 @@ const fermer = () => { // le fond se ferme : coins, bas sous l'interface
 /* `groupe` : les héros du bandeau, une place sans `id` est libre ; `dits` : par id, { texte, icone, mal, choisi, html } ;
    quatre cases, chacune à sa place, celles sans héros restent vides */
 const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = '' } = {}) => Kit.cadre(places('socle', Object.fromEntries(groupe.map((h, k) => { const d = dits[h.id ?? 'libre'] ?? {}; return [`case-${k + 1}`, `
-  <div class="heros ${d.choisi ? 'choisi' : ''}" data-primitive="bandeau">${portrait(h.id, { taille: 'grand', choisi: d.choisi })}
+  <div class="heros ${d.choisi ? 'choisi' : ''}" data-primitive="bandeau">${portraitDuBuste(h.id, { taille: 'grand', choisi: d.choisi })}
     <div class="qui">${Kit.nom({ texte: h.nom, cle: `héros ${h.nom}` })}
       <div class="l2">${Kit.sousTitre({ texte: h.car })}${h.max ? `<span class="pv chiffres">${h.pv} / ${h.max}</span>` : ''}</div>
       ${h.max ? Kit.jauge(h.pv / h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
@@ -76,7 +76,7 @@ const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => Ki
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
    `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */
 const poste = (cx, y, { nom: nomme, sous, icone, heros = [], ferme = false, vise = false, plus = false, piece = '', pointe = 0 }) => { const tenants = [heros].flat(); return `<div class="poste ${tenants.length ? 'occupe' : 'vide'} ${ferme ? 'ferme' : ''} ${vise ? 'vise' : ''}" data-primitive="poste"${piece ? ` data-piece="${piece}"${mobile('scene')}` : ''} style="left:${cx}px;top:${y}px${pointe ? `;--pointe:${pointe}px` : ''}">
-  ${tenants.length ? `<div class="tenants">${tenants.map((h) => portrait(h, { choisi: vise })).join('')}${plus ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise }) : ''}</div>` : Kit.medaillon(dessin(icone), { taille: 'moyen', ferme, vise })}
+  ${tenants.length ? `<div class="tenants">${tenants.map((h) => portraitDuBuste(h, { choisi: vise })).join('')}${plus ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise }) : ''}</div>` : Kit.medaillon(dessin(icone), { taille: 'moyen', ferme, vise })}
   <div class="et bois">${Kit.nom({ texte: nomme, taille: 'petit' })}${sous ? `<span class="rubrique">${sous}</span>` : ''}</div></div>`; };
 // Partagé avec les scripts de page chargés après celui-ci.
 Object.assign(globalThis, { radial, rims, sapin, perso, flammes, toile, fermer, bandeau, hote, rail, poste });
