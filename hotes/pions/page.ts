@@ -6,7 +6,7 @@
  * rendue, son glossaire et sa scène posée à l'écran.
  */
 import { apparenceDuCombattant } from '../../src/hote/projection';
-import { MOTIFS_DES_PLANS, traceDeLIcone } from '../../src/hote/elements';
+import { motifsDesPlans, traceDeLIcone } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
@@ -17,7 +17,7 @@ import { buste } from './figures';
 
 /** Les dessins des éléments d'une page : l'icône du catalogue (`traceDeLIcone`), ni fond ni paysage, le portrait du
  *  combattant que `porteur` trouve par son id (`porteurParId` du noyau) au buste de son pion, les symboles des plans
- *  (`MOTIFS_DES_PLANS`) et le cadre de leur décor. */
+ *  (`motifsDesPlans`) et le cadre de leur décor. */
 export const dessinsDeLaPage = (porteur: (id: string) => Membre | undefined): DessinsDeLHote => ({
   icone: traceDeLIcone,
   fond: () => '',
@@ -27,7 +27,7 @@ export const dessinsDeLaPage = (porteur: (id: string) => Membre | undefined): De
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
     return portrait(buste(apparenceDuCombattant(c), camp), camp);
   },
-  motifs: MOTIFS_DES_PLANS,
+  motifs: motifsDesPlans(),
   decor: { largeur: 100, hauteur: 64 },
 });
 

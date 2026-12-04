@@ -13,7 +13,7 @@ import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { MOTIFS_DES_PLANS, traceDeLIcone } from '../../src/hote/elements';
+import { motifsDesPlans, traceDeLIcone } from '../../src/hote/elements';
 import {
   placeById,
   type EntreeDuJournal,
@@ -77,7 +77,7 @@ export function demarrer(page: HTMLElement): void {
     return {
       titre: { nom: 'Le Reikland', sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: traceDeLIcone('expedition/cartographie') },
       monde: p.monde!,
-      motifs: MOTIFS_DES_PLANS,
+      motifs: motifsDesPlans(),
       rencontres: rencontres.flatMap((r, i) => (r.numero === numero - 1 ? [rencontreDeLaCarte(o, r, i)] : [])),
       panneaux: [
         { id: 'chronique', nom: 'Chronique', icone: traceDeLIcone('navigation/compendium'), contenu: chronique(tours) },

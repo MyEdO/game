@@ -291,10 +291,10 @@ export interface Icone { type: 'icone'; id: string; icone: string }
 export const traceDeLIcone = (id: string): string => ICON_DEFS[id].svg;
 
 /** Les dessins des symboles d'un plan (`Plan`) : le cadre de chaque dessin, chaque dessin par sa clé `<motif>/<n>`, et
- *  les emblèmes de la garde-robe par leur id (`DessinsDeLaCarte`). MyEdO/game#5638 */
-export const MOTIFS_DES_PLANS = {
+ *  les emblèmes de la garde-robe par leur id (`DessinsDeLaCarte`), lus à l'appel sur la garde-robe vivante. MyEdO/game#5638 #1692 */
+export const motifsDesPlans = () => ({
   ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS, emblemes: Object.fromEntries(gardeRobe.flatMap((e) => (e.kind === 'embleme' ? [[e.id, e.svg]] : []))),
-};
+});
 
 /** Un fond d'ambiance : son id au registre des fonds (`src/data/schemas/fonds`), dont l'hôte tient le dessin. */
 export interface Fond { type: 'fond'; id: string; fond: string }

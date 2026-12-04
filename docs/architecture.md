@@ -724,7 +724,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             kit), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
-                            et les symboles des plans (`traceDeLIcone`, `MOTIFS_DES_PLANS` de `src/hote/elements.ts`),
+                            et les symboles des plans (`traceDeLIcone`, `motifsDesPlans` de `src/hote/elements.ts`),
                             le portrait d'un combattant au buste de son pion, trouvé par l'id que le projet résout au
                             noyau (`porteurParId`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
