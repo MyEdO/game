@@ -176,7 +176,8 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
   it('pour chaque combinaison des règles qui gatent une espèce, exactement une table s’applique, à rangées égales aux races ouvertes', () => {
     const regles = [...new Set(species.flatMap((s) => (s.gatedByRule ? [s.gatedByRule.id] : [])))];
     for (let masque = 0; masque < 2 ** regles.length; masque++) {
-      const cat = catalogueDeTest({ ...livre, regles: Object.fromEntries(regles.map((r, i) => [r, (masque & (2 ** i)) !== 0])) });
+      const choix = tableTotale(regles, (_regle, i) => (masque & (2 ** i)) !== 0);
+      const cat = catalogueDeTest({ ...livre, regles: choix });
       const ouvertes = new Set(species.filter((s) => ouvertParSaRegle(s, cat)).map((s) => s.refChar));
       const races = randomSpeciesTable(undefined, cat).entries.map((e) => entreeDe('species', e.ids[0], cat)!.refChar);
       expect(new Set(races), regles.filter((_, i) => masque & (2 ** i)).join('+') || 'aucune').toEqual(ouvertes);
