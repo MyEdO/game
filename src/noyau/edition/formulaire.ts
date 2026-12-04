@@ -97,6 +97,7 @@ export function champsDuFormulaire({ noeud, champs }: FormeDuFormulaire, donnee:
   const decrits = inferFields([donnee as Record<string, unknown>], { noeud, niveau: 'profondeur' }, cat);
   const lire = lecteurDesPoints(noeud, donnee);
   const contexte: ContexteDuChamp = {
+    catalogue: cat,
     offert: (chemin) => cheminOffert(champs, chemin) && !estCheminDerive(noeud, donnee, chemin),
     ecrivable: (chemin, actuelle) => ecritureOfferte(champs, chemin, actuelle),
     exige: (chemin) => exigeParSonPorteur((j) => lire(chemin.slice(0, j)).noeuds, chemin.length) || cleExigeeParSonRecord(lire, chemin, cat),
@@ -123,7 +124,7 @@ const vidableANull = (noeud: unknown): boolean => { const r = retraitDuNoeud(noe
  *  le catalogue `cat`. */
 function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalogue): boolean {
   if (valeur === undefined) return retirable(noeud);
-  const choix = choixDuNoeud(noeud);
+  const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix.some((o) => o.valeur === valeur);
   if (champsDeclares(noeud)) return jsonCanonique(valeur) === jsonCanonique(valeurNeuveDe(noeud));
   const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;
@@ -235,6 +236,21 @@ function cheminDuRetrait(objet: unknown, donnee: Objet, chemin: readonly Segment
     if (vide) return { chemin: chemin.slice(0, rang + 1), vide: vide.vide };
   }
   return 'requis';
+}
+
+/** La donnée `donnee` de l'objet de schéma `objet` sans chacun des champs aux chemins `chemins` qu'elle porte, retiré
+ *  là où s'écrit son retrait (`cheminDuRetrait`), un objet qu'il vide retiré avec lui (`ecrit`), aux choix `choix`, sous
+ *  le catalogue `cat` ; ou le refus du premier qui ne se retire pas. */
+export function sansLesChamps<T>(objet: unknown, donnee: T, chemins: CheminsOfferts, choix: ChoixDuFormulaire, cat: Catalogue): EcritureDeValeur<T> {
+  let sans = donnee as Objet;
+  for (const chemin of chemins) {
+    if (auChemin(sans, chemin) === undefined) continue;
+    const retrait = cheminDuRetrait(objet, sans, chemin, choix, cat);
+    if (typeof retrait === 'string') return { ok: false, refus: retrait };
+    const { noeuds } = noeudsDuChemin(objet, sans, retrait.chemin, choix, cat)!;
+    sans = ecrit(sans, retrait.chemin, retrait.vide, (rang) => retirable(noeuds[rang])) as Objet;
+  }
+  return { ok: true, valeur: sans as T };
 }
 
 /** Pourquoi une valeur ne s'écrit pas : le formulaire n'offre pas son chemin, elle n'est pas de la sorte du champ, elle

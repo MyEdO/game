@@ -50,8 +50,19 @@ export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBr
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
-export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
+export {
+  ligneDeTexte,
+  type ContexteDuJet,
+  type EntreeDuCoup,
+  type EntreeDuJournal,
+  type FaitDuTour,
+  type RecapTone,
+  type SujetDuCamp,
+} from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
+export type { CritiqueDuCombattant } from '../engine/critical';
+export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
+export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';
@@ -104,7 +115,7 @@ export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
-export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
+export { avecRencontres, ennemiAuthoreDe, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
   bandeDe,
@@ -129,7 +140,6 @@ export {
   weaponGroups,
   type PorteurDeSexe,
   findSpellById,
-  levelsForCareer,
   libelleDAuteur,
   lightLevels,
   lightTones,
@@ -176,6 +186,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   candidatsDuSlot,
   parseRefKey,
@@ -482,6 +493,7 @@ export {
   capsDeLaPose,
   effectZoneRect,
   entiteDeLaSelection,
+  fautesDeLEntite,
   ficheEditee,
   FACES_D_ARETE,
   ficheDePersonnage,
@@ -559,6 +571,8 @@ export {
   carteEnVue,
   lieuDuPlan,
   mondeEnVue,
+  montreAuNiveau,
+  ECHELLE_DU_LIEU_SANS_NOM,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
@@ -643,7 +657,11 @@ export {
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
-export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
+export { buildHero, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './creation/brouillon';
+export { fillDraftDefaults } from './creation/defauts';
+export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
+export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
@@ -669,6 +687,12 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
+export {
+  gesteDeResoudreLeTour, partieDeLaRencontre, premierTour, rapportDeLaRencontre, refusDuReglageDuTour,
+  type RapportDeRencontre, type ReglageDuTour,
+} from './tourDeCampagne';
+export { sceneDuRegistre } from './monde/registreDesScenes';
+export { desFixes } from '../engine/fixedDie';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
@@ -703,6 +727,7 @@ export {
   documentDeProjet,
   lieuDuGroupe,
   nomDuPoi,
+  placeById,
   placeServices,
   type ProjectDoc,
   type ReposDAuberge,
@@ -714,3 +739,6 @@ export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient }
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
+export { statblockDeLaCreature } from './monde/spawn';

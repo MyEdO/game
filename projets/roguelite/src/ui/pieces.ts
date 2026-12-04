@@ -28,9 +28,10 @@ import {
   type Money,
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
-import { mesureDesBlessures, sequellesDe } from '../../../../hotes/pions/bande';
+import { sequellesDe } from '../../../../hotes/pions/bande';
+import { mesureDesBlessures } from '../../../../hotes/kit/fiche';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
-import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
+import { apercuDe, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { carte, rang } from '../../../../hotes/kit/figures';
 import { ligne } from '../../../../hotes/kit/textes';
 
@@ -222,9 +223,3 @@ export function achat(o: ({ prix: number; avoir: number } | { prix: Money; parti
   return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ? icone(o.icone) : '', titre: refus ? esc(refus) : '' });
 }
 
-/** Ce qui se pose à un rectangle de la scène fixe : `data-rect`, que `ajusterLaScene` ancre au bord le plus proche. */
-export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}" style="left:${rect[0]}px;top:${rect[1]}px${rect[2] ? `;width:${rect[2]}px;height:${rect[3]}px` : ''}"`;
-/** Un cadre du kit posé à son rectangle d'une scène fixe (`CADRES` des maquettes) ; `etire` : il prend la place que
- *  l'écran laisse au-delà de la vue de référence (`ajusterLaScene`). */
-export const cadreA = (rect: [number, number, number, number], contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean } = {}) =>
-  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''}>${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '' })}</div>`;

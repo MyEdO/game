@@ -7,6 +7,9 @@ import type { VainqueurOppose } from './tests';
 import type { CauseDuDeces, Difficulty, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
+import type { CritiqueDuCombattant } from './critical';
+import type { CritiqueDuNavire } from './shipCritical';
+import type { CritiqueDeStructure } from './structureCritical';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -82,13 +85,33 @@ type Coup =
   | ({ sorte: 'coup'; issue: Exclude<IssueDuCoup, ToucheDuCoup> } & Incidents)
   | ({ sorte: 'coup'; issue: ToucheDuCoup; chiffres: ChiffresDuCoup; sansPrise?: SansPrise } & Incidents);
 
+/** Une compagnie ou un lieu d'un fait du tour : son id, et son nom tel que le groupe le connaît à la naissance de l'entrée. */
+export interface Designe { id: string; nom: string }
+
+/** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
+ *  marche, `null` : elle tient), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée et ses deux
+ *  camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
+ *  qui le tient après la prise), la clôture du tour. */
+export type FaitDuTour = { numero: number } & (
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null }
+  | { genre: 'depart'; compagnie: Designe; vers: Designe; arrivee: number }
+  | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
+  | { genre: 'rencontre'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]] }
+  | { genre: 'issue'; lieu: Designe; vainqueurs: readonly Designe[] | null }
+  | { genre: 'prise'; lieu: Designe; tenant: Designe }
+  | { genre: 'cloture' }
+);
+
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, le libellé du lot
  *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
- *  d'Incantation Imparfaite ou de Colère des dieux. */
+ *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
+ *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
+ *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
+ *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. `tour` : un fait du tour de campagne. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
@@ -100,6 +123,12 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
   | { sorte: 'fiasco'; tirage: TirageDeFiasco }
+  | { sorte: 'critique'; critique: CritiqueDuCombattant }
+  | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }
+  | { sorte: 'critiqueDeStructure'; critique: CritiqueDeStructure }
+  | { sorte: 'tour'; fait: FaitDuTour }
+  | { sorte: 'effondrementDeStructure'; structure: PlayerText }
+  | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

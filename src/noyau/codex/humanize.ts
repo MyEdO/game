@@ -276,6 +276,10 @@ function dedupSubjects(parts: string[]): string[] {
 const lieuEcrit = (r: RefDeLieuEcrite): string =>
   (r.etablissement ? t('codex.lieu.etablissement', { etablissement: r.etablissement.id, lieu: r.lieu.id }) : t('codex.lieu', { lieu: r.lieu.id }));
 
+/** La compagnie que désigne une op du monde, par son id ; absente, celle du groupe. #5753 */
+const compagnieEcrite = (c: { id: string } | undefined): string =>
+  (c ? t('codex.op.compagnie', { compagnie: c.id }) : t('codex.tenant.compagnie'));
+
 /** La faction `f` par son libellé au catalogue `cat`. */
 const factionEcrite = (f: { id: string }, cat: Catalogue): string => refLabel('factions', f, undefined, cat);
 
@@ -390,6 +394,12 @@ const armourBypassCatLabel = (b: ArmourBypass | undefined): string | undefined =
 export function humanizePerSL(p: { every: number; amount: number; onFailure?: boolean }): string {
   const pas = p.every > 1 ? `${p.every} DR` : 'DR';
   return t(p.onFailure ? 'codex.parDR.echec' : 'codex.parDR', { n: `${p.amount >= 0 ? '+' : '−'}${Math.abs(p.amount)}`, pas });
+}
+
+/** Les mètres qu'une poussée ou une téléportation gagne par DR (`perSL`), ou rien. */
+function distanceParDR(o: Extract<GameOp, { op: 'push' | 'teleport' }>, cat: Catalogue): string {
+  if (!o.perSL) return '';
+  return t('codex.op.distanceParDR', { m: humanizeFormula(o.perSL.metersFormula, cat), pas: o.perSL.every > 1 ? `${o.perSL.every} DR` : 'DR' });
 }
 
 /**
@@ -557,16 +567,27 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'grantFreeAttack': return t('codex.op.attaqueGratuite');
     case 'interruptFocus': return t('codex.op.focalisationInterrompue');
     case 'breakBlade': return t('codex.op.lameBrisee');
-    case 'push': return t('codex.op.poussee', { distance: deFormule(o.meters, cat) });
-    case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters, cat) });
+    case 'push': {
+      const { impact } = o;
+      const collision = impact
+        ? t(`codex.op.poussee.${impact.personnages ? 'collision' : 'obstacle'}${impact.degats === 'distance' ? '.distance' : ''}` as const, {
+          degats: impact.degats === 'distance' ? '' : humanizeFormula(impact.degats, cat),
+        })
+        : '';
+      return t('codex.op.poussee', {
+        distance: deFormule(o.meters, cat), parDR: distanceParDR(o, cat), collision,
+        direction: o.direction === undefined ? '' : o.direction === 'auChoix' ? t('codex.op.poussee.auChoix') : t('codex.op.poussee.direction', { direction: t(`incantation.direction.${o.direction}`) }),
+      });
+    }
+    case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters, cat), parDR: distanceParDR(o, cat) });
     case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), m: humanizeFormula(o.hopMeters, cat) });
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: CHAR_LABELS[o.rangeChar], ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
     case 'poserAttitude': return t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) });
-    case 'changerDeFaction': return o.faction === null ? t('codex.op.changerDeFaction.sansFaction') : t('codex.op.changerDeFaction', { faction: factionEcrite(o.faction, cat) });
-    case 'deplacerCompagnie': return o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux') : t('codex.op.deplacerCompagnie', { lieu: lieuEcrit(o.vers) });
+    case 'changerDeFaction': return o.faction === null ? t('codex.op.changerDeFaction.sansFaction', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.changerDeFaction', { compagnie: compagnieEcrite(o.compagnie), faction: factionEcrite(o.faction, cat) });
+    case 'deplacerCompagnie': return o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.deplacerCompagnie', { compagnie: compagnieEcrite(o.compagnie), lieu: lieuEcrit(o.vers) });
     case 'tirageDeDivinite': return t('codex.op.tirageDeDivinite', { dieux: o.dieux.map((id) => refLabel('gods', { id }, undefined, cat)).join(', '), ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'rollThreshold': return t('codex.op.seuilDeJet', { faces: o.sides });
     case 'rollTable': return t('codex.op.jetSurTable', {

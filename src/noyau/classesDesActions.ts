@@ -129,6 +129,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   affecterAuRoleABord: 'monde', affecterALaStation: 'monde',
   // La table de jeu, le repos, le temps, la Chance regagnée (règle optionnelle).
   ouvrirLesJeux: 'monde', ouvrirLeRepos: 'monde', laisserPasserLeTemps: 'monde', restaurerLaFortune: 'monde',
+  // Le tour de campagne : l'ordre d'une compagnie et la révélation (MyEdO/game#5753).
+  ordonner: 'monde', resoudreLeTour: 'monde',
   // ═══ hôte / local : l'administration de la partie, l'état d'écran du client ═══
   // Élection LOCALE d'écran, hors réseau PAR CONSTRUCTION (même famille que `localIntent`) : le clic
   // qui élit le porteur du mode Dissiper n'engage rien — il ouvre le choix du Sort CHEZ CE JOUEUR.

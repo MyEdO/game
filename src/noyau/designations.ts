@@ -38,7 +38,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn } from './monde/combatants';
-import { choixDeCiblesEnAttente } from './reglagesDIncantation';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -86,6 +86,8 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
+/** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
+export type IdDeCapDePoussee = string;
 /** Un choix de paie que le choix `conseil.paie` accepte (`choixDePaieOuverts`, `shipCrew.ts`). */
 export type IdDeChoixDePaie = string;
 /** Une créature que le choix `victoire.depecer` accepte (`creaturesADepecer`, `combatEffects.ts`). */
@@ -285,7 +287,10 @@ const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
 const lesEtablissements = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => p.services ?? []);
 const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s)) : []);
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
-const lesEntrainements = (s: Jeu) => s.party.flatMap(entrainementOptions);
+const lesEntrainements = (s: JeuDesDesignations) => {
+  const cat = catalogueDu(s);
+  return s.party.flatMap((h) => entrainementOptions(h, cat));
+};
 /** Les armes dont le lanceur du Sort en attente peut donner la forme (`conjureFormOptions`), LDB 47. */
 const formesConjurables = (s: JeuDesDesignations): string[] => {
   const lanceur = s.pendingCast ? actorIn(s, s.pendingCast.casterId) : undefined;
@@ -298,8 +303,9 @@ const lesAttaques = (s: Jeu) => {
   return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
-  const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
-  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol));
+  const cat = catalogueDu(s);
+  const objetDe = objetDuNarratif(s.campaignNarratif, cat);
+  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol, cat));
 };
 const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? null;
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);
@@ -343,6 +349,11 @@ export const DESIGNATIONS = {
     mot: 'id de choix de cibles',
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
+  },
+  IdDeCapDePoussee: {
+    mot: 'id de cap de poussée',
+    lire: (s) => ids(capsDePousseeEnAttente(s)),
+    nom: (s) => parLabel(capsDePousseeEnAttente(s)),
   },
   IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: nomDeLEntree('crewMoraleFactors') },
   IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },
@@ -447,7 +458,14 @@ export const DESIGNATIONS = {
       return (id) => competence(id) ?? talent(id);
     },
   },
-  IdDEntrainement: { mot: 'id d’Entraînement', lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)), nom: (_s) => (cle) => libelleDEntrainement(parseRefKey(cle)) },
+  IdDEntrainement: {
+    mot: 'id d’Entraînement',
+    lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+    },
+  },
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },
   IdDEchoppeDuLieu: { mot: 'id d’échoppe du lieu', lire: (s) => sansDoublon(ids(echoppesDesCompagnies(s))), nom: (s) => parLabel(echoppesDesCompagnies(s)) },
   IdDHebergementDuLieu: { mot: 'id d’hébergement du lieu', lire: (s) => ids(hebergementsDuLieu(s)), nom: (s) => parLabel(hebergementsDuLieu(s)) },

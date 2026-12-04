@@ -24,14 +24,13 @@ import { battleRng } from './battleRng';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { zoneCovers } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { recomputeLoadout } from '../engine/items';
+import { attacherLaMutation } from '../engine/items';
 import { basculerHorsDeCombat } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
   corruptionGain,
   recoitLaCorruption,
   mutationLimitExceeded,
-  attachMutation,
   type ChaosAlign,
   type Mutation,
 } from '../engine/corruption';
@@ -322,9 +321,7 @@ function finishMutation(
   const rng = battleRng();
   const lines: EntreeDuJournal[] = [];
   const { catalogue: cat } = get();
-  attachMutation(hero, m, rng, cat);
-  // Effet dérivé immédiat : PA naturels (loadout).
-  if (hero.items?.length) recomputeLoadout(hero);
+  attacherLaMutation(hero, m, rng, cat);
   // Le dé de table (`m.roll`) est DÉJÀ affiché par la rangée `TableRollLine` (dice: m.roll, révélation
   // ci-dessous) — pas de re-print (#295 Lot 4). Le jet du Test `corrompu` est lui aussi
   // déjà affiché par SA propre rangée (Corruption/Renounce) en amont — jamais réimprimé ici (#295 Lot 5).

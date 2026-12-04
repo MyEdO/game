@@ -85,7 +85,8 @@ import { idsDe, idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
-import { CONDITION_TOUJOURS, recast, statblockDeLaCreature } from '../../data/valeursNeuves';
+import { CONDITION_TOUJOURS, recast } from '../../data/valeursNeuves';
+import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_LABELS } from '../../engine/types';
 import { estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, type GameOp } from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
@@ -562,7 +563,7 @@ describe('une union sans discriminant se lit à la forme de ses branches : la Bo
 
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
-    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!) };
+    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };
     const parStatbloc = { ...effet, ref: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
     const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'ref').noeud;
@@ -934,8 +935,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       'route/speed/pied': 'nombre',
       'presetsPnj/profil/appearance/apparencesObjets': 'aucune',
       'presetsPnj/profil/trappings': 'ajouter',
-      'presetsPnj/profil/trappings/0': 'variantes',
-      'presetsPnj/profil/trappings/0<forme=0>/of/0': 'variantes',
+      'declencheur/flow<kind=effet>/effet<type=givePossession>/ref<forme=1>/custom/trappings/0': 'variantes',
+      'declencheur/flow<kind=effet>/effet<type=givePossession>/ref<forme=1>/custom/trappings/0<forme=0>/of/0': 'variantes',
       'presetsPnj/profil/skills/0/choix': 'variantes',
       'presetsPnj/profil/skills/0/choix<forme=1>': 'ajouter',
     };
@@ -1064,6 +1065,14 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect([offert(['poi', 0, 'label'], 'Chapelle'), offert(['poi', 1, 'label'], 'Forge'), offert(['poi', 0, 'pos'], { x: 2, y: 2 }), offert(['poi', 0, 'id'], 'x'), offert(['poi', 0, 'sceneId'], { id: 'salle' }), offert(['poi'], [])]).toEqual([true, false, false, false, false, false]);
     expect([offert(['services', 0, 'label'], 'Le Cerf'), offert(['services', 0, 'rest'], {}), offert(['services', 0, 'id'], 'x'), offert(['services', 0, 'kind'], { id: 'temple' }), offert(['services'], [])]).toEqual([true, true, false, false, false]);
     expect([offert(['services', 0, 'scene'], { id: SALLE.id }), offert(['services', 0, 'scene'], { id: 'hors-projet' })], 'la scène d’un établissement, parmi les scènes du projet').toEqual([true, false]);
+  });
+
+  it('un amarrage simple ou retiré exclut les options de la cale sèche ; la cale sèche les garde', () => {
+    const sansCale = CARTE.places[0];
+    const lieuACale: MapPlace = { ...sansCale, amarrage: 'cale-seche', constructeurDeBateaux: 80, materiauxCaleSeche: true };
+    expect(avecLaValeurDuPorteur('lieu', lieuACale, ['amarrage'], 'simple', cadre)).toEqual({ ok: true, valeur: { ...sansCale, amarrage: 'simple' } });
+    expect(avecLaValeurDuPorteur('lieu', lieuACale, ['amarrage'], undefined, cadre)).toEqual({ ok: true, valeur: sansCale });
+    expect(avecLaValeurDuPorteur('lieu', lieuACale, ['label'], 'Y', cadre)).toEqual({ ok: true, valeur: { ...lieuACale, label: 'Y' } });
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé et ses réglages', () => {

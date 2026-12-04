@@ -26,7 +26,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
-import { findTrappingById } from '../data';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
@@ -100,12 +100,13 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
 
 /** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu. */
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
+  const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? t('interlude.sansCible'), cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
-  const invention = inventionPlanifiee(h)?.resultat;
-  const inventee = invention ? garanti(findTrappingById(invention), invention, 'invention planifiée') : undefined;
-  const aCommander = [...(inventee ? [{ id: inventee.id, label: inventee.label, priceBrass: prixDeLaCommande(h, inventee) }] : []), ...orderCatalog().filter((o) => o.id !== invention)];
+  const invention = inventionPlanifiee(h, cat)?.resultat;
+  const inventee = invention ? garanti(entreeDe('trappings', invention, cat), invention, 'invention planifiée') : undefined;
+  const aCommander = [...(inventee ? [{ id: inventee.id, label: inventee.label, priceBrass: prixDeLaCommande(h, inventee, cat) }] : []), ...orderCatalog(cat).filter((o) => o.id !== invention)];
   return [
     parCible('order', t('interlude.commande'), aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
@@ -164,26 +165,27 @@ export function libelleDuDepot(d: PresentationDuDepot): string {
 }
 
 /** L'événement que tire le dé `jet` sur la table d'intermède `tableId`. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-const evenementDe = (tableId: string, jet: number): { id: string; nom: string } => {
-  const { id, label } = evenementDuJet(tableId, jet);
+const evenementDe = (tableId: string, jet: number, cat: Catalogue): { id: string; nom: string } => {
+  const { id, label } = evenementDuJet(tableId, jet, cat);
   return { id, nom: label };
 };
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le
  *  jet d'une Activité). PUR. */
-export function interludeEnVue(s: Jeu): InterludeEnVue | null {
+export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): InterludeEnVue | null {
   const itl = s.interlude;
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
+  const cat = catalogueDu(s);
   return {
     semaines: itl.weeks,
-    regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll),
+    regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];
       return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.eventRoll == null ? null : evenementDe(tableDuHeros(h), st.eventRoll),
+        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.eventRoll == null ? null : evenementDe(tableDuHeros(h), st.eventRoll, cat),
         ...compositionDuHeros(s, h), activites: activitesDuHeros(s, h), depot: depotDuHeros(s, h),
       };
     }),

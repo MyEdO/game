@@ -5,8 +5,7 @@ import { createHero } from './character';
 import { effectiveChar } from './characteristics';
 import { designationsFor, skillSlots, talentSlots, availableChars } from './careerSlots';
 import { isCareerLevelComplete } from './advancement';
-import { levelsForCareer, pregens } from '../data';
-import { ficheDuPretire } from '../data/pregens';
+import { levelsForCareer } from '../data';
 import { idsDeTest } from './idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { CHAR_KEYS, type Characteristics, type Combatant } from './types';
@@ -140,7 +139,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
 
   // ZI 14 l.125
   it('une possession de fiche à Atout attaché donne un objet qui porte cet Atout', () => {
-    const h = heroDeFiche(ficheDuPretire({ ...pregens[0], trappings: [{ id: 'vetements', qualities: [{ id: 'raffine' }] }] }), idsDeTest);
+    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [{ id: 'vetements', qualities: [{ id: 'raffine' }], qte: 1 }] }, idsDeTest);
     expect(h.items?.find((i) => i.trappingId === 'vetements')?.qualities?.map((q) => q.id)).toContain('raffine');
   });
 

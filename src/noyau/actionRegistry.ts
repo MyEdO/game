@@ -14,12 +14,13 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
+import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
 import type { Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
-import type { FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type { AttackKind } from '../engine/creatureAttacks';
 import type {
@@ -29,7 +30,7 @@ import type {
 import { refuserGesteDuSiege } from './refusVisible';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { currentTargetingMode } from './targetingModes';
+import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
@@ -90,7 +91,7 @@ export interface ActionGate {
 
 /** Contexte d'évaluation — PUR : l'acteur et son combat suffisent aux prédicats de règle. Les rares
  *  gates de TABLE (coop) lisent `netMode`, jamais le store entier. */
-export interface ActionCtx {
+export interface ActionCtx extends Partial<CatalogueDeLaPartie> {
   active: Combatant;
   battle: BattleState;
   scene: Scene | null;
@@ -246,8 +247,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  case reste dessinée : la faire disparaître privait le joueur de la raison. La méthode visée vient
    *  des ARGS de la case — les mêmes que le verbe `gagnerLAvantage` reçoit. */
   'avantage-sous-plafond': (ctx) =>
-    et(ACTION_GATES['action-libre-hors-frenesie'], ({ active, args }) => {
-      const methode = combatAdvantageSkills(active).find((s) => s.skillId === args?.skillId);
+    et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
+      const { active, args } = contexte;
+      const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
       return methode && active.advantage >= methode.cap
         ? no(t('agate.advantageCapped', { n: methode.cap }))
         : ok;
@@ -381,7 +383,7 @@ export function actionGate(actionId: string, ctx: ActionCtx): ActionGate {
 
 /** Contexte des sélecteurs : impurs par nature (ils lisent le combat, parfois la scène). */
 export interface ActionSelectorCtx extends ActionCtx {
-  state: Jeu;
+  state: Jeu & Partial<CatalogueDeLaPartie>;
   /** Arme visée quand le sélecteur dépend d'une arme précise (munitions compatibles). */
   weaponUid?: string;
 }
@@ -422,8 +424,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   /** Méthodes d'Avantage POSSÉDÉES (dédupliquées par Compétence : un Savoir groupé = une case). Le
    *  PLAFOND ne filtre plus ici : il est le verdict d'offre `avantage-sous-plafond`, qui laisse la case
    *  dessinée fermée avec sa raison — une seule source, jamais un filtre muet doublé d'un gate. */
-  'competences-avantage': ({ active }) =>
-    [...new Map(combatAdvantageSkills(active).map((s) => [s.skillId, s])).values()],
+  'competences-avantage': ({ active, state }) =>
+    [...new Map(combatAdvantageSkills(active, catalogueDu(state)).map((s) => [s.skillId, s])).values()],
   /** Attaques de TRAIT qui ARMENT le clic, une cible ou un point à désigner (`attaque-trait`), et attaques IMMÉDIATES,
    *  sans cible (`attaque-zone`) : le tri se lit à la forme de ciblage de leur manœuvre (`attaqueImmediate`). L'attaque
    *  d'ARME est le geste du conduit (`attaque`), jamais une case de la grille. */
@@ -457,6 +459,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'objets-au-sol': ({ active, state }) => {
     if (!state || !active.pos) return [];
     const flags = state.flags ?? {};
+    const cat = catalogueDu(state);
+    const objetDe = objetDuNarratif(state.campaignNarratif, cat);
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
@@ -464,7 +468,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       // L'ÉPUISEMENT n'est plus une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
-      .flatMap((e) => entityPickables(e, flags, objetDuNarratif(state.campaignNarratif), state.objetsAuSol).map((p) => ({ entityId: e.id, ...p })));
+      .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
   },
 };
 
@@ -825,10 +829,12 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
     }
   }),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
-  /** Téléportation (`combatFlow.ts:5381` : `action: 'teleportation'` + `reachable` = `flyReachable` depuis la case du lanceur,
-   *  qui contient donc SA case au coût 0, `path.ts:318`) : la sortie de l'interlude est un ARRIVAGE sur place — le même
-   *  clic que le clic-sol. */
-  resterSurPlace: horsDuTour(({ active }) => (active?.pos ? geste('cliquerLaCase', { ...active.pos }) : null)),
+  /** Téléportation (`crochetDeTeleportation` : `reachable` = `flyReachable` depuis la case du téléporté, qui contient donc
+   *  SA case au coût 0) : la sortie de l'interlude est un ARRIVAGE sur place — le même clic que le clic-sol. */
+  resterSurPlace: horsDuTour(({ etat }) => {
+    const depart = teleporteDe(etat)?.pos;
+    return depart ? geste('cliquerLaCase', { ...depart }) : null;
+  }),
 };
 
 /** Les entrées des offres, par `run` : celle de chaque verbe de la barre, et les autres. */
@@ -865,11 +871,11 @@ function gesteSurLActif(etat: Jeu, active: Combatant | undefined, def: ActionDef
  * celui de ses gates, sur le combat en cours ; le verbe qu'elle déclare juge ensuite, avec sa route. Une offre de la barre
  * se juge par le geste qui la joue (`refusDuGeste`).
  */
-export function refusDeLOffreHorsDuTour(s: Jeu, actionId: string): string | null {
+export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): string | null {
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
   if (!b || !active) return t('barre.personneNAgit');
-  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime });
+  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue });
   return gate.ok ? null : garanti(gate.reason, actionId, 'raison du refus de l’offre');
 }
 
@@ -946,12 +952,12 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
  * La première entrée qui passe admet le geste ; sinon la raison est celle de la première entrée pertinente que ses gates
  * refusent, à défaut celle de sa désignation.
  */
-export function refusDuGeste(s: Jeu, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: string } {
+export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: string } {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return { refus: barre.raison };
   if (!estVerbeDeLaBarre(g.verbe)) return { refus: t('offre.sansEntree') };
   const lecture: LectureDuVerbe = ARGUMENTS_DE_LA_BARRE[g.verbe];
-  const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s };
+  const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: s.catalogue };
   const defs = ACTIONS.filter((def) => def.run === g.verbe && entreeDesignee(lecture, def, g.args));
   if (!defs.length) return { refus: t('offre.sansEntree') };
   const pertinentes = defs.filter((def) => pertinente(def, base));
@@ -1057,7 +1063,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   const interlude = currentInterludeAction(() => etat);
   const offre = (def: ActionDef, args: ContexteDOffre, p?: ActionPorteur): Offre => ({
     actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label } : {}),
-    icon: def.icon, cost: actionCostLabel(def), args, gate: actionGate(def.id, { ...ctx, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
+    icon: def.icon, cost: actionCostLabel(def), args, gate: actionGate(def.id, { ...ctx, args, catalogue: ctx.state.catalogue }), geste: gesteSurLActif(etat, ctx.active, def, args),
   });
   return ACTIONS.flatMap((def): Offre[] => {
     if (def.surface === 'interlude' && def !== interlude) return [];

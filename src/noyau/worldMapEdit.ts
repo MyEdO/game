@@ -5,7 +5,9 @@
  * d'une route neuve vient de l'hôte (#2817).
  */
 import { idDeLieuSchema, idDEtablissementSchema } from '../data/schemas/grammaire/lieu';
-import { lieuxServices, semencesDeScene } from '../data';
+import { semencesDeScene } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { uniqueSlugId } from '../data/schemas/slug';
 import { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { choixDuNoeud } from './codex/editFields';
@@ -132,12 +134,12 @@ export function ciblerPoi(map: WorldMap, lieu: string, id: string, cible: CibleD
 
 /** Les types d'établissement qu'un lieu déclare (`MapPlace.services`) : chaque entrée du catalogue `lieux-services.json`
  *  hors du port et du marché, que le lieu porte en profil (`MapPlace.port`, `MapPlace.market`). #4277 */
-export const typesDEtablissement = () => lieuxServices.filter((sv) => sv.id !== SERVICE_CITE.port && sv.id !== SERVICE_CITE.marche);
+export const typesDEtablissement = (cat: Catalogue = catalogueDuProcessus()) => (cat['lieux-services.json'] ?? []).filter((sv) => sv.id !== SERVICE_CITE.port && sv.id !== SERVICE_CITE.marche);
 
 /** Le patch du lieu `lieu` où un établissement neuf du type `kind` s'ajoute à ses services, sous un identifiant dérivé du
  *  type qu'aucun service du lieu ne porte, déclaré ou automatique (`uniqueSlugId`, `placeServices`). #4277 */
-export function etablissementAjoute(lieu: MapPlace, kind: PlaceService['kind']['id']): PatchDeLieu {
-  const pris = new Set(placeServices(lieu).map((sv) => sv.id));
+export function etablissementAjoute(lieu: MapPlace, kind: PlaceService['kind']['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu {
+  const pris = new Set(placeServices(lieu, undefined, cat).map((sv) => sv.id));
   const neuf: PlaceService = { id: idDEtablissementSchema.parse(uniqueSlugId(kind, pris)), kind: { id: kind } };
   return { services: [...(lieu.services ?? []), neuf] };
 }
@@ -147,9 +149,9 @@ const poiQuiVise = (lieu: MapPlace, id: string): PlacePoi | undefined => lieu.po
 
 /** Ce qui refuse de retirer l'établissement `id` du lieu `lieu` : le point d'intérêt qui le vise (`poiQuiVise`), dit ;
  *  `undefined` sans lui. #4277 */
-export function refusDeRetirerLEtablissement(lieu: MapPlace, id: string): string | undefined {
+export function refusDeRetirerLEtablissement(lieu: MapPlace, id: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const poi = poiQuiVise(lieu, id);
-  return poi && t('ecran.editeur.lieu.etablissement.vise', { poi: nomDuPoi(poi, placeServices(lieu)) });
+  return poi && t('ecran.editeur.lieu.etablissement.vise', { poi: nomDuPoi(poi, placeServices(lieu, undefined, cat)) });
 }
 
 /** Le patch du lieu `lieu` où son établissement `id` est retiré, la liste vidée retirée ; refusé (`undefined`) tant
@@ -171,9 +173,13 @@ interface OffresDUnHebergement {
 /** Ajouter ou retirer une offre d'auberge, par son id (`offresChangees`). */
 export type ChangementDOffre = { ajouter: OffreDAuberge['id'] } | { retirer: OffreDAuberge['id'] };
 
-/** Chaque offre d'auberge du schéma (`offreDAubergeSchema`), à son libellé, vendue ou non par l'hébergement `h`. #4277 */
-export function offresAuChoix(h: OffresDUnHebergement): { id: OffreDAuberge['id']; libelle: string; vendue: boolean }[] {
-  return choixDuNoeud(offreDAubergeSchema.shape.id)!.map((o) => ({ id: o.valeur as OffreDAuberge['id'], libelle: o.libelle, vendue: h.vendues.some((v) => v.id === o.valeur) }));
+/** Les offres d'auberge vendues par l'hébergement `h` ou proposées par son type, aux libellés du schéma (`offreDAubergeSchema`). #4277 */
+export function offresAuChoix(h: OffresDUnHebergement, cat: Catalogue = catalogueDuProcessus()): { id: OffreDAuberge['id']; libelle: string; vendue: boolean }[] {
+  return choixDuNoeud(offreDAubergeSchema.shape.id, cat)!.flatMap(({ valeur, libelle }) => {
+    const id = valeur as OffreDAuberge['id'];
+    const vendue = h.vendues.some((offre) => offre.id === id);
+    return vendue || h.duType.some((offre) => offre.id === id) ? [{ id, libelle, vendue }] : [];
+  });
 }
 
 /** Les offres que vend l'hébergement `h` après le changement `c` : l'offre ajoutée à la source de cette offre de son type
@@ -187,42 +193,42 @@ export function offresChangees(h: OffresDUnHebergement, c: ChangementDOffre): Of
 
 /** Les offres de l'établissement `id` du lieu `lieu` : celles qu'il déclare, sinon celles de son type (`offresDuType`) ;
  *  `undefined` pour un établissement absent ou qui n'héberge pas (`estUnHebergement`). */
-function offresDeLHebergement(lieu: MapPlace, id: string): OffresDUnHebergement | undefined {
+function offresDeLHebergement(lieu: MapPlace, id: string, cat: Catalogue): OffresDUnHebergement | undefined {
   const service = lieu.services?.find((sv) => sv.id === id);
-  if (!service || !estUnHebergement(service)) return undefined;
-  const duType = offresDuType(service.kind.id);
+  if (!service || !estUnHebergement(service, cat)) return undefined;
+  const duType = offresDuType(service.kind.id, cat);
   return { vendues: service.rest?.offres ?? duType, duType };
 }
 
 /** Les offres de l'auberge de la scène `scene` : celles qu'elle déclare (`rest.offres`), sinon celles de l'auberge de
  *  scène (`offresDeLAubergeDeScene`) ; `undefined` pour une scène qui n'offre pas l'auberge (`sceneAubergeOffer`). #5149 */
-export function offresDeLaScene(scene: Scene): OffresDUnHebergement | undefined {
+export function offresDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): OffresDUnHebergement | undefined {
   if (!sceneAubergeOffer(scene)) return undefined;
-  const duType = offresDeLAubergeDeScene();
+  const duType = offresDeLAubergeDeScene(cat);
   return { vendues: scene.rest?.offres ?? duType, duType };
 }
 
 /** Chaque offre d'auberge vendue ou non par l'établissement `id` du lieu `lieu` (`offresAuChoix`) ; `undefined` pour un
  *  établissement absent ou qui n'héberge pas. #4277 */
-export function offresDeLEtablissement(lieu: MapPlace, id: string): ReturnType<typeof offresAuChoix> | undefined {
-  const h = offresDeLHebergement(lieu, id);
-  return h && offresAuChoix(h);
+export function offresDeLEtablissement(lieu: MapPlace, id: string, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof offresAuChoix> | undefined {
+  const h = offresDeLHebergement(lieu, id, cat);
+  return h && offresAuChoix(h, cat);
 }
 
 /** Le patch du lieu `lieu` où son établissement `id` vend ses offres changées par `c` (`offresChangees`) ; refusé
  *  (`undefined`) pour un établissement absent ou qui n'héberge pas, ou quand le changement est refusé. #4277 */
-function surLesOffres(lieu: MapPlace, id: string, c: ChangementDOffre): PatchDeLieu | undefined {
-  const h = offresDeLHebergement(lieu, id);
+function surLesOffres(lieu: MapPlace, id: string, c: ChangementDOffre, cat: Catalogue): PatchDeLieu | undefined {
+  const h = offresDeLHebergement(lieu, id, cat);
   const offres = h && offresChangees(h, c);
   if (!offres) return undefined;
   return { services: lieu.services!.map((sv) => (sv.id === id ? { ...sv, rest: { ...sv.rest, offres } } : sv)) };
 }
 
 /** Le patch du lieu `lieu` où son établissement `id` vend en plus l'offre `offre` (`surLesOffres`). #4277 */
-export const offreAjoutee = (lieu: MapPlace, id: string, offre: OffreDAuberge['id']): PatchDeLieu | undefined => surLesOffres(lieu, id, { ajouter: offre });
+export const offreAjoutee = (lieu: MapPlace, id: string, offre: OffreDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesOffres(lieu, id, { ajouter: offre }, cat);
 
 /** Le patch du lieu `lieu` où son établissement `id` ne vend plus l'offre `offre` (`surLesOffres`). #4277 */
-export const offreRetiree = (lieu: MapPlace, id: string, offre: OffreDAuberge['id']): PatchDeLieu | undefined => surLesOffres(lieu, id, { retirer: offre });
+export const offreRetiree = (lieu: MapPlace, id: string, offre: OffreDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesOffres(lieu, id, { retirer: offre }, cat);
 
 /** Coche ou décoche `mode` sur la route `id`. */
 export function basculerMode(map: WorldMap, id: string, mode: TravelMode): WorldMap {

@@ -9,11 +9,14 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { porterAuParcours } from '../../engine/pnjDeCarriere';
 import { itemFromTrappingById } from '../../engine/items';
 import { ouvrirLeBanc } from '../banc.testkit';
+import { refusDeLInterlude } from '../interludeFlow';
+import { enjeuDuTirage, evenementDuJet, voiesDeGain } from '../verdictsDInterlude';
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { dotationsDuBrouillon, newDraft } from './brouillon';
 import { herosDeLEngagement, verdictDEngagement } from './engagement';
+import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 
 const vide = catalogueDeTest({});
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-privee-dotation', undefined, vide);
@@ -43,6 +46,10 @@ const mainsNues: Objet = {
 };
 
 const livre: LivreDeTest = {
+  'reglesOptionnelles.json': [
+    { type: 'reglesOptionnelles', id: 'creation-5e', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'creation-signes-astraux', label: 'Signes astraux', ref: 'ADE II 03 l.36', group: 'Création', kind: 'flag', default: false },
+  ],
   'classes.json': [{
     id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.',
     source: SOURCE, trappings: [{ id: MANTEAU }],
@@ -61,7 +68,7 @@ const a = catalogueDeTest({
 const b = catalogueDeTest({ ...livre, 'careerLevels.json': [niveau(1, [])] });
 
 it('compose la dotation de classe et celle du niveau suivant choisi dans le catalogue du brouillon', () => {
-  const d = { ...newDraft(3), careerId: CARRIERE, dotationsDuNiveauSuivant: [0] };
+  const d = { ...newDraft(3, a), careerId: CARRIERE, dotationsDuNiveauSuivant: [0] };
   expect(dotationsDuBrouillon(d, a)).toEqual([{ id: MANTEAU }, { id: CUIRASSE }]);
   expect(dotationsDuBrouillon(d, b)).toEqual([{ id: MANTEAU }]);
   expect(dotationsDuBrouillon(d, a)).toEqual([{ id: MANTEAU }, { id: CUIRASSE }]);
@@ -188,7 +195,7 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
     'pregens.json': [{
       id: pretire, type: 'pregens', label: 'Prétiré privé', source: SOURCE, desc: 'Fiche de test.',
       species: { id: espece }, carrieres: { [CARRIERE]: 1 }, initiales: caracteristiques,
-      charAdvances: {}, skills: {}, talents: [], trappings: [{ id: CUIRASSE }], spells: [],
+      charAdvances: {}, skills: [], talents: [], trappings: [{ id: CUIRASSE }], spells: [],
       fate: 2, resilience: 1, xp: 0, motivation: 'Curiosité', age: 30, sex: 'M',
       richesse: { monnaie: 'brass', count: { fixed: 1 } },
     }],
@@ -237,5 +244,69 @@ it('affiche, simule et débite la même augmentation sous le catalogue d’avanc
     banc.actions.acheterLaCaracteristique(...achat.geste.args);
     expect(banc.getState().party[0]).toMatchObject({ xp: 100 - cout, characteristics: { force: force + 1 } });
     expect(heros).toMatchObject({ xp: 100, characteristics: { force } });
+  }
+});
+
+it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de gain dans le catalogue actif', () => {
+  const skill = idDeFixtureSousCatalogue('skill', 'competence-privee-interlude', undefined, vide);
+  const table = 'table-privee-interlude';
+  const catalogueDInterlude = (ouvert: boolean, rang: string) => catalogueDeTest({
+    ...livre,
+    'reglesOptionnelles.json': [
+      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Interlude', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: ouvert },
+    ],
+    'careerLevels.json': [
+      ouvert ? { ...niveau(1, []), skills: [{ id: skill }], gain: { id: skill } } : niveau(1, []),
+    ],
+    'skills.json': [{ id: skill, type: 'skills', label: 'Compétence de gain', characteristic: 'sociabilite', acces: 'base', source: SOURCE }],
+    'tables.json': [{
+      id: table, type: 'tables', label: 'Table privée', die: { n: 1, sides: 10 },
+      enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+      entries: [{ id: rang, label: rang, min: 1, max: 10, ops: [] }],
+    }],
+  });
+  const a = catalogueDInterlude(true, 'rang-a');
+  const b = catalogueDInterlude(false, 'rang-b');
+  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1 });
+  const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
+  for (const [cat, ouvert, rang] of [[a, true, 'rang-a'], [b, false, 'rang-b'], [a, true, 'rang-a']] as const) {
+    banc.recomposer(cat);
+    expect(refusDeLInterlude(banc.getState()) === null).toBe(ouvert);
+    expect(voiesDeGain(heros, cat)).toEqual(ouvert ? [{ skill: { id: skill } }] : []);
+    expect(enjeuDuTirage(table, cat).key.kind).toBe('interlude-evenement');
+    expect(evenementDuJet(table, 4, cat).id).toBe(rang);
+  }
+});
+
+it('rend et joue les tirages de création sous le catalogue de la même partie', () => {
+  const espece = idDeFixtureSousCatalogue('species', 'espece-privee-dotation', undefined, vide);
+  const colonne = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-privee-dotation', 'colonne', vide);
+  const composer = (prenom: string, faces: number, signes: boolean) => catalogueDeTest({
+    ...livre,
+    regles: { 'creation-signes-astraux': signes },
+    'species.json': [{
+      id: espece, type: 'species', label: 'Espèce de test', family: 'Espèce de test', refChar: 'humain',
+      refCareer: colonne, movement: 4, fate: { fate: 2, resilience: 1, extra: 0 },
+      baseChar: combattantDeTest().characteristics, skills: [], talents: [], grantGroups: [], source: SOURCE,
+    }],
+    'especes-aleatoires.json': [{
+      id: 'races-ldb', type: 'especes-aleatoires', label: 'Table des races de test', source: SOURCE,
+      die: { n: 1, sides: faces }, entries: [{ min: 1, max: faces, id: espece }],
+    }],
+    'names.json': [{ id: 'humain', type: 'names', label: 'Humain', maleFirstNames: [prenom], femaleFirstNames: [], lastNames: ['Test'] }],
+  });
+  const armand = composer('Armand', 12, true);
+  const benoit = composer('Benoît', 20, false);
+  for (const [cat, prenom, faces, signes] of [[armand, 'Armand', 12, true], [benoit, 'Benoît', 20, false], [armand, 'Armand', 12, true]] as const) {
+    const d = brouillonDeLaPartie(13, 0, cat);
+    expect(pagesDeCreation(d, cat).includes('star')).toBe(signes);
+    const tirage = rubriquesDeLaPage(d, 'species', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerLEspece');
+    expect(tirage).toMatchObject({ donnees: { de: { n: 1, sides: faces } } });
+    if (tirage?.genre !== 'geste') throw new Error('Tirage d’espèce absent');
+    const tire = apresLeGeste(d, tirage.geste, cat);
+    expect(tire.speciesRoll?.ids).toEqual([espece]);
+    const nom = rubriquesDeLaPage(tire, 'details', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerUnNom');
+    if (nom?.genre !== 'geste') throw new Error('Tirage de nom absent');
+    expect(apresLeGeste(tire, nom.geste, cat).label).toBe(`${prenom} Test`);
   }
 });

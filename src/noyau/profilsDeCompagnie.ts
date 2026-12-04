@@ -27,6 +27,9 @@ export interface ProfilDeCompagnie {
   recrues: readonly RecrueDuProfil[];
   periode: number;
   recompense: TermeDeBareme;
+  /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
+   *  `noyau/tourDeCampagne.ts`). MyEdO/game#5695 */
+  ordres?: { cible: 'conquerir' };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id. */
@@ -39,7 +42,7 @@ export type ProfilsDeCompagnie = Readonly<Record<IdDeProfil, ProfilDeCompagnie>>
 function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
   if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
-  const offrent = especesQuiOffrent(newDraft(0), r.carriere);
+  const offrent = especesQuiOffrent(newDraft(0, cat), r.carriere, cat);
   if (r.espece === undefined && offrent.length === 0) return t('profil.aucuneEspece', { carriere: r.carriere });
   if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return t('profil.especeSansCarriere', { espece: r.espece, carriere: r.carriere });
   if (r.plan !== undefined) {

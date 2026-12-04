@@ -37,6 +37,10 @@ import {
   estNomDOpDifferee,
   estNomDOpDuGroupe,
   estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
+  estNomDePoussee,
+  estNomDeRebond,
+  estNomDeTeleportation,
   estOpDuMonde,
   messageRecurrenceHorloge,
   opsJoueesEnPlace,
@@ -46,6 +50,7 @@ import {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type NomDOpDuWalkerDeCombat,
 } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
@@ -54,6 +59,7 @@ import {
   DECLENCHEURS_SANS_STORE,
   INDICE_TEMPLATE,
   flowHasFreeAttack,
+  flowHasImpureOp,
   flowHasOpADe,
   isEffectOp,
   isFlowNode,
@@ -73,6 +79,7 @@ import {
   deDeTirageSchema,
   diceSpecSchema,
   difficultySchema,
+  dir8Schema,
   effetSigneSchema,
   idDIconeSchema,
   enumNomme,
@@ -226,6 +233,8 @@ export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 
 /** `PerSL` (`src/engine/ops.ts:146`) — échelle « par +N DR » d'un payload d'op. */
 export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" } });
+/** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
+const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
 /** PORTÉE d'attaque d'un ASSAILLANT que vise un passif du défenseur (`incomingAttackMod`,
  *  `incomingAdvantage`, `src/engine/ops.ts`) ; `all` = mêlée ET distance. Source du type moteur. */
@@ -511,6 +520,10 @@ export const tenantDesigneSchema = z.union([
 ]);
 export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
 
+/** La compagnie de la partie qu'une op du monde désigne : son id, forgé en partie (`forgerUnId('compagnie')`), hors de
+ *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
+const compagnieDeLaPartieSchema = ref(z.string());
+
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
  * vérifié sur toutes les occurrences réelles de l'op dans les 2 racines authorées. Une entrée est un
@@ -723,12 +736,22 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, plusBF: { label: "ajouter le Bonus de Force" }, bare: { label: "à mains nues" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, attackKind: { label: "type d’attaque" }, subType: { label: "sous-type" , texte: { regime: "technique"} } }),
   light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: z.number().min(1), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, radiusM: { label: "rayon (m)" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
   lifeSteal: nommerChamps(z.strictObject({ op: z.literal('lifeSteal'), num: z.number().min(1), den: z.number().min(1), round: arrondiSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, round: { label: "arrondi" } }),
-  push: nommerChamps(z.strictObject({ op: z.literal('push'), meters: formulaSchema }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  /** LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465, l.491 */
+  push: nommerChamps(z.strictObject({
+    op: z.literal('push'),
+    meters: formulaSchema,
+    perSL: distanceParDRSchema.optional(),
+    direction: z.union([z.literal('auChoix'), dir8Schema]).optional(),
+    impact: nommerChamps(z.strictObject({
+      degats: z.union([z.literal('distance'), formulaSchema]),
+      personnages: z.literal(true).optional(),
+    }), { degats: { label: "Dégâts", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire, ou la distance parcourue" } }, personnages: { label: "contre un personnage" } }).optional(),
+  }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, direction: { label: "direction" }, impact: { label: "impact" } }),
   chain: nommerChamps(z.strictObject({ op: z.literal('chain'), maxBounces: formulaSchema, hopMeters: formulaSchema }), { op: { label: "opération"  }, maxBounces: { label: "rebonds max" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hopMeters: { label: "saut (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   teleport: nommerChamps(z.strictObject({
     op: z.literal('teleport'),
     meters: formulaSchema,
-    perSL: nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
+    perSL: distanceParDRSchema.optional(),
   }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" } }),
   armourPierce: nommerChamps(z.strictObject({ op: z.literal('armourPierce'), amount: z.number().min(0), bypass: armourBypassSchema.optional() }), { op: { label: "opération"  }, amount: { label: "PA retirés" }, bypass: { label: "armure ignorée" } }),
   condition: nommerChamps(z.strictObject({
@@ -785,11 +808,12 @@ const DECLARATIONS_D_OPS = {
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
   poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
-  /** La faction de la compagnie du groupe ; `null` : elle quitte la sienne. #5474 */
-  changerDeFaction: nommerChamps(z.strictObject({ op: z.literal('changerDeFaction'), faction: ref('faction').nullable() }), { op: { label: "opération" }, faction: { label: "faction" } }),
-  /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie du groupe,
-   *  `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 */
-  deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, vers: { label: "vers" } }),
+  /** La faction de la compagnie `compagnie` (absente : la compagnie du groupe) ; `null` : elle quitte la sienne. #5474 ;
+   *  #5753 */
+  changerDeFaction: nommerChamps(z.strictObject({ op: z.literal('changerDeFaction'), compagnie: compagnieDeLaPartieSchema.optional(), faction: ref('faction').nullable() }), { op: { label: "opération" }, compagnie: { label: "compagnie" }, faction: { label: "faction" } }),
+  /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie `compagnie`
+   *  (absente : la compagnie du groupe), `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 ; #5753 */
+  deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), compagnie: compagnieDeLaPartieSchema.optional(), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, compagnie: { label: "compagnie" }, vers: { label: "vers" } }),
   /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
    *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
   /** CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
@@ -1502,10 +1526,11 @@ export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHo
  *  (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 #5676 */
 type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomsDesClasses['marqueursDeCombat'] }>;
 type ListesDuNavire = FermerOp<{ [K in keyof DeclarationsDuNavire]: AlternativesStrictes<z.output<DeclarationsDuNavire[K]>> }[keyof DeclarationsDuNavire], true>;
-type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire }> | ListesDuNavire;
+type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire;
 /** L'op d'auteur hors des familles de scène : ni charge de scène, ni op du groupe, ni op différée, qu'aucune liste
- *  d'auteur hors d'elles ne joue (la différée d'un consommable : `FlowDeConsommableAuteur`). #5663 #5676 */
-type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees'] }>;
+ *  d'auteur hors d'elles ne joue (la différée d'un consommable : `FlowDeConsommableAuteur`), ni téléportation ni rebond,
+ *  que seul le sort joue (sa famille, `mecaniqueDe`). #5663 #5676 #5698 */
+type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds'] }>;
 /** La liste passive de la famille fermée (`passifsDe()`) : aucune classe à chemin restreint. */
 type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
@@ -1580,7 +1605,7 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
 type RegimeDeFormule = { formule: 'peche' };
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
- *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 */
+ *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 #5698 */
 const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
   opsDesHerosVises: { estNom: estNomDOpDesHerosVises, genre: 'une op du monde' },
@@ -1599,6 +1624,14 @@ const OPS_A_CHEMIN_RESTREINT = {
   attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
   /** Marqueurs des Flows que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne les admet. */
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
+  /** Jouées par un crochet du walker de combat (`applyLeafOps`, `noyau/combatEffects.ts`). */
+  opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
+  /** Jouée par le walker de combat (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. */
+  poussees: { estNom: estNomDePoussee, genre: 'une poussée' },
+  /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort. */
+  teleportations: { estNom: estNomDeTeleportation, genre: 'une téléportation' },
+  /** Déclaré par `applyCast` (`noyau/combatFlow.ts`) sur la touche d'un Projectile magique. */
+  rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
 } as const;
 type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;
 const CLASSES_RESTREINTES = Object.keys(OPS_A_CHEMIN_RESTREINT) as ClasseRestreinte[];
@@ -1615,6 +1648,10 @@ type NomsDesClasses = {
   zones: 'zone';
   attaquesGratuites: 'grantFreeAttack';
   marqueursDeCombat: NomDeMarqueurDeCombat;
+  opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
+  poussees: 'push';
+  teleportations: 'teleport';
+  rebonds: 'chain';
 };
 /** La sortie de l'union des ops `D` au régime `R` : sans les ops qu'il refuse. */
 type SortieDesOps<D extends Readonly<Record<string, z.ZodType>>, R> = Exclude<z.output<D[keyof D]>, { op: OpsRefusees<R> }>;
@@ -1638,11 +1675,11 @@ export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admi
 export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
 
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
- *  zone, posée à sa durée par le walker de combat (`crochetDeZone`) hors des déclencheurs tirés sans store
- *  (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux déclencheurs
- *  `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette énumération, restent
- *  à la famille fermée. #5676 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
+ *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
+ *  déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
+ *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette
+ *  énumération, restent à la famille fermée. #5676 #5698 */
+export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
 
@@ -2446,8 +2483,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   changerDeTenant: 'Changer le tenant d’un lieu',
   presenceDeFaction: 'Présence d’une faction en un lieu',
   poserAttitude: 'Attitude d’une faction envers une autre',
-  changerDeFaction: 'Changer la faction de la compagnie du groupe',
-  deplacerCompagnie: 'Déplacer la compagnie du groupe',
+  changerDeFaction: 'Changer la faction d’une compagnie',
+  deplacerCompagnie: 'Déplacer une compagnie',
   perteDeBourse: 'Perte d’une part de la bourse (intermède)',
   revenusDIntermede: 'Revenus de l’intermède (±%)',
   revenusInterdits: 'Revenus interdits pendant l’intermède',
@@ -2657,6 +2694,31 @@ function nommerCleRefusee(issue: z.core.$ZodIssue, refus: CleRefusee): z.core.$Z
   return cles.length ? [auChamp, { ...issue, keys: cles, message: `Clés non reconnues : « ${cles.join(' », « ')} ».` }] : [auChamp];
 }
 
+/** Une table référencée (`rollTable`, `tables.json`) que tire une op de ce conteneur ne porte, à aucune profondeur de ses
+ *  rangées, une op d'une classe restreinte que `refusee` nomme : elle y serait aussi inerte qu'écrite en place. #5698 */
+const tablesJoueesSans = (refusee: (op: string) => ClasseRestreinte | undefined) => raffinementDeCatalogue<unknown>((lire) => {
+  const catalogue = lire.catalogueLu('table');
+  const refuseeDans = (id: string, vues: Set<string>): { op: string; classe: ClasseRestreinte } | undefined => {
+    if (vues.has(id)) return undefined;
+    vues.add(id);
+    for (const o of entreeDe('effectTables', id, catalogue())?.entries.flatMap((r) => r.ops) ?? []) {
+      const classe = refusee(o.op);
+      if (classe) return { op: o.op, classe };
+      const imbriquee = o.op === 'rollTable' && 'table' in o ? refuseeDans(o.table.id, vues) : undefined;
+      if (imbriquee) return imbriquee;
+    }
+    return undefined;
+  };
+  return (o, ctx) => {
+    if (!estObjet(o) || o.op !== 'rollTable' || !estObjet(o.table) || typeof o.table.id !== 'string') return;
+    const refus = refuseeDans(o.table.id, new Set());
+    if (refus) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'],
+      message: `« rollTable » : la table « ${o.table.id} » porte « ${refus.op} », ${OPS_A_CHEMIN_RESTREINT[refus.classe].genre} : ce conteneur ne la joue pas.`,
+    });
+  };
+});
+
 /** L'union des ops de `charges` ; une op d'une classe à chemin restreint que `refusee` nomme n'y est ni offerte ni
  *  admise : elle est refusée nommément. #5650 #5663 */
 function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Regimes>(
@@ -2669,6 +2731,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
   },
 ) {
   const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && OPS_A_CHEMIN_RESTREINT[classe].estNom(op));
+  const tablesJouees = z.unknown().check(tablesJoueesSans(refusee));
   const chargeDe = (v: unknown): D[keyof D] | undefined =>
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
   const partagee = (v: unknown) => groupe !== undefined && estObjet(v) && !groupe.particulieres.some(op => op === v.op);
@@ -2693,7 +2756,10 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
       return z.NEVER;
     }
     const res = charge.safeParse(v);
-    if (res.success) return res.data as SortieDesOps<D, R>;
+    if (res.success) {
+      if (estObjet(v) && v.op === 'rollTable' && estObjet(v.table)) for (const { path, message } of tablesJouees.safeParse(v).error?.issues ?? []) ctx.addIssue({ code: 'custom', path, message });
+      return res.data as SortieDesOps<D, R>;
+    }
     const relue = relireChargeSansReperes(charge, v, res.error.issues);
     if (relue?.success) {
       for (const issue of res.error.issues) ctx.addIssue({ ...issue, continue: true });
@@ -2849,6 +2915,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
     // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
     if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
+    else if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur se tire sans store, où aucun crochet ne la joue.` });
   }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" } }), 'construire', 'triggeredEffect');
 }
 

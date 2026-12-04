@@ -2593,7 +2593,7 @@ export function applyVesselCritical(
   if (!coup?.testFlow) return;
   const victimes = coup.victims.flatMap((id) => party.find((c) => c.id === id) ?? []);
   pushStep(set, (index) => bandeTriggeredTest(
-    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.id}-${index}`, { idNeuf: forgerUnId, rng, auteurId: null, label: crit.label, hull: coque },
+    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: forgerUnId, rng, auteurId: null, label: crit.label, hull: coque },
   ), revealPurpose('travelDay', false));
   // Voie INLINE (personne à bord sans siège) : ses lignes partent dans la file différée — la mer n'a
   // pas de `battle.log`, on les déverse dans le journal du voyage (source unique `drainPendingLog`).

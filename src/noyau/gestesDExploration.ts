@@ -26,6 +26,8 @@ import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { avecLeMontant } from '../engine/money';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
@@ -37,10 +39,10 @@ export interface GesteDExploration {
 
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
  *  fermée (`marcheOuverte`) ou sans chemin à pied qui y finisse. */
-function marcheVers(s: Jeu, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
-  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins) : null;
+function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
+  const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
-  return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
+  return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s)) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
 }
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
@@ -61,22 +63,23 @@ function gestesSansScene(s: Jeu): GesteDExploration[] {
 
 /** Les gestes d'exploration du groupe ; aucun hors exploration ; sans scène, ceux qui ne la lisent pas
  *  (`gestesSansScene`). */
-export function gestesDExploration(s: Jeu): GesteDExploration[] {
+export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
   if (s.mode !== 'exploration') return [];
   const { scene, partyPos } = s;
   if (!scene) return gestesSansScene(s);
   const visible = computeStateVisible(s);
-  const chemins = cheminsDuGroupe(scene, partyPos, s.party);
+  const cat = catalogueDu(s);
+  const chemins = cheminsDuGroupe(scene, partyPos, s.party, cat);
   const out: GesteDExploration[] = [];
   const z = partyPos.z ?? 0;
-  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, activeZ: z });
+  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, activeZ: z, catalogue: cat });
   for (const arete of aretesOffertes(duGroupe, gestesDeplacantsOuverts(s))) {
     const geste = gesteDeLArete(s, arete);
     if (!geste) continue;
     const marche = geste.verbe === 'cliquerLaCase' ? marcheVers(s, chemins, geste.args[0]) : { gestes: [geste] };
     if (marche) out.push({ libelle: arete.libelle, gestes: marche.gestes });
   }
-  for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(s.party)) : []) {
+  for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(s.party), cat) : []) {
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
   for (const trig of scene.triggers) {
@@ -99,9 +102,9 @@ export function gestesDExploration(s: Jeu): GesteDExploration[] {
   if (!gestesDeplacantsOuverts(s)) return out;
   const bordees = new Set(duGroupe.map((a) => a.cle));
   const ailleurs: (GesteDExploration & { pas: number; arete: string })[] = [];
-  for (const { x, y } of casesADenivele(scene, z)) {
+  for (const { x, y } of casesADenivele(scene, z, cat)) {
     if (x === partyPos.x && y === partyPos.y) continue;
-    for (const arete of aretesUtilisables({ scene, visible, controleur: { x, y, z }, activeZ: z }, GESTES_DEPLACANTS)) {
+    for (const arete of aretesUtilisables({ scene, visible, controleur: { x, y, z }, activeZ: z, catalogue: cat }, GESTES_DEPLACANTS)) {
       const geste = gesteDeDenivele(arete);
       if (!geste || bordees.has(arete.cle)) continue;
       bordees.add(arete.cle);

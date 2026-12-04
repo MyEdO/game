@@ -1,0 +1,93 @@
+/**
+ * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
+ * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
+ */
+import { buildHero, ID_D_APERCU, type CreatorDraft } from './brouillon';
+import { buildAdvancementView } from '../monde/advancement';
+import { HORS_COMBAT, porterAuNiveau } from '../monde/planDuNiveau';
+import { simulerAchatsDeProgression } from '../partyFlow';
+import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
+import { unitesDeLObjet } from '../../engine/items';
+import { baseWithTalents } from '../../engine/talentsPossedes';
+import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import { CHAR_KEYS, type Combatant, type ItemInstance } from '../../engine/types';
+import { tableTotale } from '../../lib/tableTotale';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { qualityInstance } from '../../data/schemas/catalogue/objets';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
+
+/** `c` pris au Niveau 1 de la carrière `carriere`, hors partie : le coût du changement (`changeCostFor`) crédité puis
+ *  dépensé par le geste `changerDeCarriere` (`simulerAchatsDeProgression`). Lève sur son refus. LDB 07 l.144 ;
+ *  CRB 048 l.72 */
+function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Combatant {
+  const etat = { ...HORS_COMBAT, catalogue: cat };
+  const cout = buildAdvancementView(etat, c).changeCostFor(carriere);
+  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, 1] }]);
+  if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${r.refus})`);
+  return r.heros;
+}
+
+/** Les possessions de `c` en dotations : un objet du catalogue par son id, sa précision et les Atouts que sa fiche ne
+ *  porte pas, un objet hors catalogue par son libellé ; les dotations égales comptées ensemble (`unitesDeLObjet`). */
+function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
+  const attaches = (i: ItemInstance & { trappingId: string }) => {
+    const reste = (entreeDe('trappings', i.trappingId, cat)?.qualities ?? []).map((q) => JSON.stringify(qualityInstance(q)));
+    return i.qualities.filter((q) => {
+      const k = reste.indexOf(JSON.stringify(q));
+      if (k < 0) return true;
+      reste.splice(k, 1);
+      return false;
+    });
+  };
+  const lignes = new Map<string, { dotation: object; n: number }>();
+  for (const i of c.items ?? []) {
+    const qualities = i.trappingId ? attaches({ ...i, trappingId: i.trappingId }) : [];
+    const dotation = i.trappingId
+      ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}) }
+      : { text: i.label };
+    const cle = JSON.stringify(dotation);
+    const ligne = lignes.get(cle) ?? { dotation, n: 0 };
+    ligne.n += unitesDeLObjet(i);
+    lignes.set(cle, ligne);
+  }
+  return [...lignes.values()].map(({ dotation, n }) => (n === 1 ? dotation : { ...dotation, count: { fixed: n } }));
+}
+
+/** La fiche de héros du héros `c` au parcours `carrieres` : ses Initiales, ses Caractéristiques avec les `charMod` de ses
+ *  Talents (`baseWithTalents`), sans ses Augmentations. */
+function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], cat: Catalogue): FicheDeHerosEcrite {
+  const charAdvances = c.charAdvances ?? {};
+  const lu = parserSousCatalogue(ficheDeHerosSchema, {
+    species: { id: c.species },
+    carrieres,
+    initiales: tableTotale(CHAR_KEYS, (k) => baseWithTalents(c, k, cat) - (charAdvances[k] ?? 0)),
+    charAdvances: Object.fromEntries(Object.entries(charAdvances).filter(([, n]) => n)),
+    skills: c.skills.map(({ id, spec, advances }) => ({ id, ...(spec ? { spec } : {}), advances })),
+    talents: c.talents.map(({ talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
+    trappings: possessionsDe(c, cat),
+    spells: c.spells ?? [],
+    fate: c.fate ?? 0,
+    resilience: c.resilience ?? 0,
+  }, cat);
+  if (!lu.success) throw new Error(`Fiche du brouillon : ${lu.error.message}`);
+  return lu.data;
+}
+
+/** La fiche de héros du brouillon `d` (`ficheDeHerosSchema`), au parcours `carrieres` (absent : la carrière du brouillon
+ *  au Niveau 1) : le héros qu'il bâtit (`buildHero`), porté au Niveau de sa carrière (`porterAuNiveau`), puis chaque
+ *  carrière suivante prise à son Niveau 1 (`changerDeCarriere`) et portée à son Niveau. Lève sur un parcours qui ne
+ *  commence pas par la carrière du brouillon, ou que la progression refuse. */
+export function ficheDeHerosDuBrouillon(
+  d: CreatorDraft,
+  carrieres: ParcoursDeCarriere['carrieres'] = { [d.careerId]: 1 },
+  cat: Catalogue = catalogueDuProcessus(),
+): FicheDeHerosEcrite {
+  const etapes = Object.entries(carrieres);
+  if (etapes[0]?.[0] !== d.careerId) throw new Error(`Fiche du brouillon : le parcours commence par ${etapes[0]?.[0]}, pas par la carrière du brouillon ${d.careerId}`);
+  const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
+  let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
+  for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat);
+  return ficheDuHeros(c, carrieres, cat);
+}

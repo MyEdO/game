@@ -1,11 +1,12 @@
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import {
   rollShipCritical, resolveShipCriticalHit, shipCritEntryCodexCategory, appliquerCritiqueDeNavire, avarieDeVoile,
   cleDuCritiqueDeNavire, drDuCritiqueDeNavire, type ShipCriticalResolved, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire, synchroniserLesEtatsNavals,
 } from './shipCritical';
-import { jeuDesCritiquesMaritimes, jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { jeuDesCritiquesMaritimes, jeuDesCritiquesFluviales, type ShipCritKey, type ShipCritSet } from '../data/schemas/catalogue/shipCriticals';
 import { exposition as expositionNavale } from '../data/schemas/defs/ship-criticals';
 import { exposition as expositionFluviale } from '../data/schemas/defs/river-criticals';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
@@ -48,7 +49,7 @@ it('le dé et la rangée du critique maritime suivent le catalogue reçu', () =>
 describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json', () => {
   it("Coque 8 → Voie d'eau 1 (Éclats 6) : op condition voie-d-eau, posée via applyOps", () => {
     const r = rollShipCritical('coque', makeRNG(1), 8);
-    expect(r.id).toBe('voie-d-eau-au-dessus-de-la-ligne-de-flottaison'); // réf par id, jamais le label
+    expect(r.critique.rangee.id).toBe('voie-d-eau-au-dessus-de-la-ligne-de-flottaison'); // réf par id, jamais le label
     expect(r.shrapnel).toBe(6);
     expect(r.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }]);
     const c = ship();
@@ -64,7 +65,7 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     expect(stacks(c, 'en-flammes-navire')).toBe(1);
 
     const boom = rollShipCritical('cargaison', makeRNG(7), 10);
-    expect(boom.id).toBe('explosion-du-depot-de-munitions');
+    expect(boom.critique.rangee.id).toBe('explosion-du-depot-de-munitions');
     expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3 }]);
     expect(boom.extraHullCrits).toBeGreaterThanOrEqual(1); // 1d10
     expect(boom.extraHullCrits).toBeLessThanOrEqual(10);
@@ -72,7 +73,7 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
 
   it('Gréement 10 → Mât brisé, Éclats 10 (rendu pour l’équipage, pas appliqué au navire)', () => {
     const r = rollShipCritical('greement', makeRNG(1), 10);
-    expect(r.id).toBe('mat-brise');
+    expect(r.critique.rangee.id).toBe('mat-brise');
     expect(r.shrapnel).toBe(10);
     expect(r.ops).toEqual([]);
     expect(r.note).toContain('Éclats 10'); // l'effet verbatim est conservé
@@ -129,8 +130,9 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
   it('la Voie d’eau d’un Critique de coque a pour source l’attaquant : MDG 13 l.664 ; #5347', () => {
     const coque = ship();
     const critique: ShipCriticalResolved = {
-      location: 'coque', id: 'critique-de-test', label: 'Critique de test', roll: null, shrapnel: 0, extraHullCrits: 0,
-      ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }], note: '', log: 'Critique de test',
+      critique: { localisation: 'coque', rangee: { category: shipCritEntryCodexCategory(jeuDesCritiquesMaritimes(catalogueDuProcessus()), 'coque'), id: 'critique-de-test' } },
+      label: 'Critique de test', roll: null, shrapnel: 0, extraHullCrits: 0,
+      ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }], note: '',
     };
     appliquerCritiqueDeNavire(coque, [], critique, makeRNG(1), idsDeTest, 'assaillant');
     expect(sourceDeLEtat(coque, 'voie-d-eau')).toBe('assaillant');
@@ -160,7 +162,7 @@ describe('resolveShipCriticalHit — brain du coup critique naval (localisation 
     const h = resolveShipCriticalHit('voile', makeRNG(1), 15, 2); // loc 15 = gréement ; d10=2 → Voiles trouées
     expect(h.location).toBe('greement');
     expect(h.crewHit).toBe(false);
-    expect(h.crit?.id).toBe('voiles-trouees');
+    expect(h.crit?.critique.rangee.id).toBe('voiles-trouees');
   });
   it('d100≤9 → Équipage → la touche revient à un marin (Critique de personnage, appelant)', () => {
     const h = resolveShipCriticalHit('mixte', makeRNG(1), 5);
@@ -171,8 +173,15 @@ describe('resolveShipCriticalHit — brain du coup critique naval (localisation 
   it('bateau à avirons, d100=15 → Avirons (≠ voilier) → Critique des avirons', () => {
     const h = resolveShipCriticalHit('avirons', makeRNG(1), 15, 3); // d10=3 → Avirons dégradés
     expect(h.location).toBe('avirons');
-    expect(h.crit?.id).toBe('avirons-degrades');
+    expect(h.crit?.critique.rangee.id).toBe('avirons-degrades');
   });
+});
+
+it('une Localisation sans table dans le jeu est une anomalie nommée, jamais une fausse rangée', () => {
+  const cat = catalogueDuCritique(10, 'sans table');
+  const maritime: ShipCritSet = jeuDesCritiquesMaritimes(cat);
+  expect(maritime.tables.gouvernail, 'prémisse : le jeu maritime du témoin n’a pas de table du gouvernail').toBeUndefined();
+  expect(() => rollShipCritical('gouvernail', makeRNG(1), 1, maritime, cat)).toThrow(`[table de Critique de coque de la Localisation] « ${maritime.id}.gouvernail » introuvable`);
 });
 
 describe('shipCritEntryCodexCategory — la catégorie de chaque table est celle que déclare l’exposition du jeu', () => {
@@ -186,7 +195,8 @@ describe('shipCritEntryCodexCategory — la catégorie de chaque table est celle
     expect(Object.keys(declarees)).toHaveLength(5);
     for (const loc of LOCALISATIONS) {
       const attendue = Object.keys(declarees).find((c) => declarees[c] === suiteAvecPas('tables', { champ: loc }));
-      expect(shipCritEntryCodexCategory(jeu, loc), `${jeu.id}/${loc}`).toBe(attendue);
+      if (attendue) expect(shipCritEntryCodexCategory(jeu, loc), `${jeu.id}/${loc}`).toBe(attendue);
+      else expect(() => shipCritEntryCodexCategory(jeu, loc), `${jeu.id}/${loc}`).toThrow(`« ${jeu.id}.${loc} » introuvable`);
     }
   });
 });

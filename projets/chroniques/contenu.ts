@@ -1,6 +1,5 @@
 /** LE CONTENU DU PROJET CHRONIQUES (#5631) : la taille de son groupe, ce qu'il déclare à l'ouverture de sa partie et sa
- *  campagne, le paquet du Reikland (`ContenuDUnJeu`, `src/hote/contenu.ts`), que remettent sa partie (`partie.ts`) et
- *  son entrée du pont (`godot.ts`). */
+ *  campagne, le paquet du Reikland (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { campagneDuPaquet, type BuiltinCampaign } from '../../src/noyau';
 import chroniquesProjet from './chroniques-projet.json';
@@ -17,7 +16,7 @@ export const contenu: ContenuDUnJeu = {
   successionDuPatron: null,
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
-  profilsDeCompagnie: {},
+  profilsDeCompagnie: {}, reglageDuTour: null,
   composition: { regles: {} },
   tailleDuGroupe: 4,
   campagnes: [chroniques],

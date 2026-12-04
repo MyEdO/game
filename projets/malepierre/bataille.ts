@@ -30,7 +30,7 @@ export type IssueDeLaBataille = IssueDuCombat & { chefAdverse: string };
  *  choix et recevant les reprises de l'horloge (`jouerLeCombat`) ; la victoire rapporte l'objectif principal. */
 export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat, ecoute?: Omit<EcouteDeLaRencontre, 'ecouter'>): IssueDeLaBataille {
   const chefAdverse = chefDe(o, adversaire);
-  const entree = o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, adversaire, onVictory: PX_DE_LA_VICTOIRE } });
+  const entree = o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] }, onVictory: PX_DE_LA_VICTOIRE } });
   return { ...jouerLeCombat(o, [entree], ecoute), chefAdverse };
 }
 

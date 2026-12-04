@@ -19,7 +19,8 @@ import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 export const file = 'tables.json';
 export const famille = 'entite';
 
-const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...REGIMES_DU_MONDE }).gameOp);
+/** La poussée d'une rangée se joue sur la grille du combat (`crochetDePoussee`), tirée d'un conteneur qui l'admet (`tablesJoueesSans`). #5698 */
+const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis' }).gameOp);
 
 /** Une rangée peut porter un `id` stable (une rangée tirée par une étape de cascade, `TableStepRow.id`), l'adresse
  *  de sa prose au livre (`descRef`, jamais recopiée) et, après ses `ops` jouées d'office, sa `consequence` : la suite

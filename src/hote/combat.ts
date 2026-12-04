@@ -3,11 +3,12 @@
  * `areneDuCombat` en pose l'arène par la couture du noyau (`arena`, `avecRencontres`), que le projet fait entrer dans
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
- * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu.
+ * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu ; et l'état de chaque
+ * combattant de la bataille à son dernier relevé, hors de la vue du groupe (MyEdO/game#5794).
  */
 import {
   arena, avecRencontres, coupApplique, EVT, porteurEnVue,
-  type AuthoredEnemy, type ChargeDAttaque, type FlowDeScene, type Combatant, type EntreeDuCoup, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
+  type AuthoredEnemy, type ChargeDAttaque, type EnnemiSansPosition, type FlowDeScene, type Combatant, type EntreeDuCoup, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
 import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
@@ -36,6 +37,9 @@ export interface IssueDuCombat {
   destinDepense: Record<string, number>;
   /** Les héros que la rencontre a mis hors d'elle vivants, par leur raison (`RencontreClose.sorties`), vide en impasse. */
   sorties: RencontreClose['sorties'];
+  /** L'état de chaque combattant de la bataille, tous camps, à son dernier relevé, hors de la vue du groupe : le compte
+   *  rendu de la bataille, comme `groupe`, là où les pas sont sa vue. MyEdO/game#5794 */
+  combattants: Combatant[];
 }
 
 /** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
@@ -52,8 +56,8 @@ function coupDe(a: ChargeDAttaque): Coup {
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son
- *  pilotage), que l'arène place. */
-export type Adversaire = AuthoredEnemy extends infer E ? (E extends unknown ? Omit<E, 'pos'> : never) : never;
+ *  pilotage), que l'arène place ; celui d'une entité personnage se lit par `ennemiAuthoreDe`. */
+export type Adversaire = EnnemiSansPosition;
 
 /** Ce qu'un projet décrit d'un combat : l'effectif du groupe, ses adversaires, la lumière de la scène (id d'un
  *  `lightLevels`, posé en `ambientLight` ; sans elle, l'arène suit l'horloge), son terrain (id d'un terrain ; sans lui,
@@ -69,19 +73,32 @@ export interface CampsDuCombat {
 
 /** L'id de la rencontre de l'arène. */
 export const RENCONTRE_DE_L_ARENE = 'rencontre';
-/** Les cases entre la ligne des adversaires et la tête du groupe. */
+/** Les cases entre la ligne des ennemis et la tête du groupe. */
 const ECART = 10;
 
-/** L'arène d'un combat des `camps`, à leur mesure, et sa rencontre (`RENCONTRE_DE_L_ARENE`) : les adversaires en ligne
- *  au nord, tournés vers le sud ; le noyau pose le groupe dans son ordre en file depuis son départ
- *  (`formationDeCombat`), que l'arène tourne vers eux, le premier du groupe en tête. */
+/** Les cases de la ligne d'un camp de `n` combattants sur la `largeur` de l'arène, réparties de bord à bord. */
+const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 + Math.round((i + 0.5) * (largeur - 2) / n - 0.5), y });
+
+/** L'arène d'un combat des `camps`, à leur mesure, et sa rencontre (`RENCONTRE_DE_L_ARENE`). Chaque camp des
+ *  adversaires tient sa ligne, à sa propre largeur : les ennemis (sans `side` ou `side: 'ennemi'`) au nord, tournés vers
+ *  le sud ; les alliés (`side: 'allie'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
+ *  noyau pose le groupe dans son ordre en file depuis son départ (`formationDeCombat`), une rangée au sud des alliés,
+ *  que l'arène tourne vers le nord, le premier du groupe en tête. MyEdO/game#5786 */
 export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire }: CampsDuCombat): Scene {
-  const largeur = Math.max(6, Math.max(effectif, adversaires.length) * 2);
+  const allie = (a: Adversaire) => a.side === 'allie';
+  const allies = adversaires.filter(allie).length;
+  const ennemis = adversaires.length - allies;
+  const largeur = Math.max(6, Math.max(effectif, ennemis, allies) * 2);
   const hauteur = ECART + effectif + 2;
   const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
+  const auNord = ligne(ennemis, largeur, 1);
+  const devantLeGroupe = ligne(allies, largeur, ECART);
+  const rang = { allie: 0, ennemi: 0 };
   return avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
     id: RENCONTRE_DE_L_ARENE,
-    enemies: adversaires.map((a, i) => ({ ...a, pos: { x: 1 + Math.round((i + 0.5) * (largeur - 2) / adversaires.length - 0.5), y: 1 }, facing: a.facing ?? 'S' }) as AuthoredEnemy),
+    enemies: adversaires.map((a) => (allie(a)
+      ? { ...a, pos: devantLeGroupe(rang.allie++), facing: a.facing ?? 'N' }
+      : { ...a, pos: auNord(rang.ennemi++), facing: a.facing ?? 'S' }) as AuthoredEnemy),
     ...(victoire ? { onVictory: victoire } : {}),
   }]);
 }
@@ -98,11 +115,13 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
   let etats: EtatGagne[] = [];
   const pas: Pas[] = [];
   let vus = 0;
+  let combattants: Combatant[] = [];
 
   const releve = () => {
     const e = o.partie.etat();
     const b = e.battle;
     if (!b) return;
+    combattants = structuredClone(b.combatants);
     const journal = b.log.slice(vus).map((l) => l.entree);
     vus = b.log.length;
     const plateau = plateauEnVue(e);
@@ -130,6 +149,6 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
       releve();
     },
   });
-  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {} };
-  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties };
+  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };
+  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties, combattants };
 }

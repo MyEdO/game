@@ -20,7 +20,7 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -181,8 +181,8 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
     for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds).toBe(1);
-    const journal = banc.getState().battle!.log.map((l) => texteDe(l.entree));
-    expect(journal, 'la table de coque a tiré ce d10').toContain(rollShipCritical('coque', makeRNG(0), D10_DE_COQUE).log);
+    const rangees = critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree)).map((c) => c.rangee);
+    expect(rangees, 'la table de coque a tiré ce d10').toContainEqual(rollShipCritical('coque', makeRNG(0), D10_DE_COQUE).critique.rangee);
     expect(jet()).toBe(D100_NAVIRE);
     expect(jet()).not.toBe(D10_DE_COQUE);
     expect(jet()).not.toBe(33);

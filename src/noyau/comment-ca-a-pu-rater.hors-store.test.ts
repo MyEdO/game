@@ -1,7 +1,7 @@
 /**
  * « Comment ça a pu rater ? » (LDB 17 l.32) : le coup nié ne laisse rien sur le porteur — Blessures, Blessures
  * critiques, séquelles, historique des Critiques, États —, le Point de Destin reste dépensé ; « Meurs un autre jour »
- * (l.31) garde les effets du coup. #3988
+ * (l.31) garde les effets du coup hors Hémorragique. #3988 ; #5693
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
@@ -85,13 +85,14 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect(H.dead).toBeFalsy();
   });
 
-  it('« Meurs un autre jour » (l.31) : les effets du coup restent sur le porteur, Destin −1', () => {
+  it('« Meurs un autre jour » (l.31 ; arbitrage #5693) : les effets du coup restent sur le porteur hors Hémorragique, 1 Blessure au moins, Destin −1', () => {
     const { banc, H, avant, apresLeCoup } = coupADeuxCritiques();
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const { conditions, ...reste } = etatDuPorteur(H);
     const { conditions: conditionsDuCoup, ...resteDuCoup } = apresLeCoup;
-    expect(reste).toEqual(resteDuCoup);
-    expect(conditions).toEqual(expect.arrayContaining(conditionsDuCoup));
+    expect(reste).toEqual({ ...resteDuCoup, wounds: Math.max(1, resteDuCoup.wounds) });
+    expect(conditions).toEqual(expect.arrayContaining(conditionsDuCoup.filter((c) => c.id !== COND.hemorragique)));
+    expect(conditions.some((c) => c.id === COND.hemorragique)).toBe(false);
     expect(H.fate).toBe(avant.fate - 1);
     expect(H.outOfRencontre).toBe(true);
   });

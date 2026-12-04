@@ -70,7 +70,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['Corruption', 'exposition du groupe (corruptionFlow — Lot E)'],
   // Reconstitution différée — op `scheduleRespawn` du Flow `onSlain` : programme la ré-invocation à
   // gameTime + d10 j (file scheduledEffects, horloge) ; fireScheduledEffects → applySummon ; précautions = cancelFlag.
-  ['Gardien éternel', 'reconstitution d10 j si tué (op scheduleRespawn onSlain → resolveTriggerImpureOps → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
+  ['Gardien éternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
   // Désespoir (VDM 09 l.280) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
   // déclencheur d'HORLOGE `onWake` est dispatché par `fireClockTriggers` (noyau/clockHooks, bus-owned),
   // cadencé par `runDailyUpkeep` le jour d'une nuit JOUÉE.

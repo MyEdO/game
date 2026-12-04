@@ -118,6 +118,7 @@ import {
   monteeAuFormulaire,
   rescellementAuFormulaire,
   retraitAuFormulaire,
+  sansLesChamps,
   type ChoixDuFormulaire,
   type EcritureDeValeur,
   type Segment,
@@ -146,6 +147,7 @@ import {
   choixDuChamp,
   DOCUMENTS,
   noeudNeuf,
+  exclusDuPorteur,
   formeDuPorteur,
   projetAvecLePorteur,
   type CadreDuPorteur,
@@ -1242,16 +1244,13 @@ export const retraitOffert = <S extends SorteDePorteur>(sorte: S, donnee: Donnee
   retraitAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, choixDuPorteur(sorte, donnee, cadre), cadre.catalogue);
 
 /** La donnée `donnee` du porteur de sorte `sorte` où `valeur` s'écrit au chemin `chemin` de son formulaire
- *  (`ecritureAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte, sur le `Source/` et sous le
- *  catalogue du cadre `cadre`) ; ou son refus. */
+ *  (`ecritureAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix que son contexte offre à `donnee`, sur le `Source/`
+ *  et sous le catalogue du cadre `cadre`), sans ce qu'elle exclut (`exclusDuPorteur`), retiré par son retrait
+ *  (`sansLesChamps`) ; ou son refus. */
 export const avecLaValeurDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], valeur: unknown, cadre: CadreDuPorteur): EcritureDeValeur<DonneeDuPorteur[S]> => {
-  if (sorte === 'lieu' && chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple')) {
-    const sansCale = { ...donnee } as typeof donnee & Pick<MapPlace, 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
-    delete sansCale.constructeurDeBateaux;
-    delete sansCale.materiauxCaleSeche;
-    donnee = sansCale;
-  }
-  return ecritureAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, valeur, choixDuPorteur(sorte, donnee, cadre), cadre.source, cadre.catalogue);
+  const choix = choixDuPorteur(sorte, donnee, cadre);
+  const retire = sansLesChamps(formeDuPorteur(sorte, donnee, cadre).noeud, donnee, exclusDuPorteur(sorte, chemin, valeur), choix, cadre.catalogue);
+  return retire.ok ? ecritureAuFormulaire(formeDuPorteur(sorte, retire.valeur, cadre), retire.valeur, chemin, valeur, choix, cadre.source, cadre.catalogue) : retire;
 };
 
 /** La donnée `donnee` du porteur de sorte `sorte` où l'élément de liste au chemin `chemin` de son formulaire passe
@@ -1379,9 +1378,9 @@ function embuscadesDeLaRencontre(projet: ProjetDEdition, sceneId: string, id: st
 
 /** Ce qui refuse de retirer l'établissement `element` du lieu `id` de la carte du projet `projet`
  *  (`refusDeRetirerLEtablissement`) ; `undefined` hors d'un établissement. #4277 */
-function refusDeRetirerLElement(projet: ProjetDEdition, _sceneId: string, id: string, element?: string): string | undefined {
+function refusDeRetirerLElement(projet: ProjetDEdition, _sceneId: string, id: string, element: string | undefined, cat: Catalogue): string | undefined {
   const lieu = projet.worldMap?.places.find((p) => p.id === id);
-  return lieu && element !== undefined ? refusDeRetirerLEtablissement(lieu, element) : undefined;
+  return lieu && element !== undefined ? refusDeRetirerLEtablissement(lieu, element, cat) : undefined;
 }
 
 /** Le projet `projet` où la rencontre `de` de la scène `sceneId` prend l'identifiant `vers` (`renameEncounter`), propagé

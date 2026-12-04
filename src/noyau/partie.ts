@@ -45,6 +45,9 @@ import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { installerLeReserviste, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { ReposDAuberge } from './worldMap';
+import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
+import type { CreatorDraft } from './creation/brouillon';
+import { brouillonDeLaPartie } from './creation/vueDeLaCreation';
 
 function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
@@ -115,6 +118,9 @@ export interface Partie {
   /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
   etat: Get;
   reprojeterLEquipement: () => void;
+  /** Le prochain brouillon de la suite de la partie (`suiteDesBrouillons`, `brouillonDeLaPartie`), dont il avance le
+   *  rang. #5717 */
+  tirerUnBrouillon: () => CreatorDraft;
   /** Remplace le catalogue de la partie par `catalogue` (#5069). */
   recomposer: (catalogue: Catalogue) => void;
   /** Relance les automates de la partie à la cadence choisie par son hôte. */
@@ -141,6 +147,9 @@ export interface Partie {
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
   renvoyerLesHeros: (ids: readonly string[], portee: PorteeDeSuccession) => ResultatDeLAppel;
   remettreLesDotations: (remises: Readonly<Record<string, readonly DemandeDeDotation[]>>) => ResultatDeLAppel;
+  /** Rend au monde le rapport d'une rencontre du tour jouée dans sa partie dérivée (`rendreLaRencontre`), sous
+   *  l'autorité du jeu ; refusé par `refusDeRendreLaRencontre`. MyEdO/game#5753 */
+  rendreLaRencontre: (rapport: RapportDeRencontre) => ResultatDeLAppel;
   reprendre: (jeton: Jeton) => ResultatDeLAppel;
   /** L'abonnement du propriétaire (`ProprietaireDuJeu.abonner`) : `fn` après chaque écriture, appel ou réseau ;
    *  rend le désabonnement. `fn` ne rappelle pas la partie. */
@@ -309,6 +318,12 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       const patch = patchDeLEquipement(get());
       if (patch) set(patch);
     },
+    tirerUnBrouillon: () => {
+      brancheePour('tirerUnBrouillon');
+      const { suiteDesBrouillons: { graine, rang }, catalogue } = get();
+      set({ suiteDesBrouillons: { graine, rang: rang + 1 } });
+      return brouillonDeLaPartie(graine, rang, catalogue);
+    },
     recomposer: (catalogue) => {
       brancheePour('recomposer');
       proprietaire.recomposer(catalogue);
@@ -387,6 +402,14 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         refus = detientLAutoriteDuJeu(get())
           ? refusDeLaTenue(premiereCompagnieTenante(get(), ids)) ?? renvoyerLesHeros(get, set, ids, portee)
           : t('coop.intentRefused');
+        return refus ? 'refusee' : 'appliquee';
+      });
+      return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
+    },
+    rendreLaRencontre: (rapport) => {
+      let refus: string | null = null;
+      const resultat = appeler('rendreLaRencontre', () => {
+        refus = detientLAutoriteDuJeu(get()) ? rendreLaRencontre(get, set, rapport) : t('coop.intentRefused');
         return refus ? 'refusee' : 'appliquee';
       });
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;

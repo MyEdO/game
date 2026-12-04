@@ -1,0 +1,26 @@
+/* L'écran de fiche d'un personnage du kit (`fiche.ts`, MyEdO/game#5805) : l'identité, la bande des Caractéristiques et
+   ses cases, les deux panneaux ; sur un écran étroit, la bande passe sur deux rangs. */
+.fiche-de-personnage { display: contents; }
+.place-cadre > .cadre.bande > .fond { display: grid; overflow: visible; flex-direction: row; }
+.place-cadre > .cadre.fiche-droite > .fond { padding-top: 34px; }
+.fiche-droite .rub, .fiche-gauche .rub { white-space: normal; }
+.fiche-gauche > .fond > .defile, .fiche-droite > .fond { overflow-y: auto; scrollbar-width: thin; }
+.fiche-gauche > .fond > .defile { flex: 1; min-height: 0; }
+.fiche-droite .rub { margin-top: 9px; }
+.fiche-droite .rub:first-child { margin-top: 0; }
+.ident > .fond { overflow-y: auto; scrollbar-width: thin; gap: 6px; }
+.ident .tete { display: flex; gap: 14px; }
+.ident .tete > .q { flex: 1; min-width: 0; }
+.ident .l { font-family: "Fell SC"; font-size: 12.5px; line-height: 19px; letter-spacing: 1px; color: var(--rouille); white-space: nowrap; }
+.gestes-ident { margin-top: auto; padding-top: 8px; }
+.bande > .fond { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); padding: 0 6px; }
+/* la case d'une Caractéristique : abréviation, valeur, ce qui se lit dessous ; marquée, cernée de laiton */
+.carac { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 10px; }
+.carac + .carac { border-left: 1px solid var(--filet-encre); }
+.carac .ab { font-family: "Fell SC"; font-size: 12.5px; line-height: 15px; letter-spacing: 1px; color: var(--rouille); }
+.carac .v { font-family: "Chiffres"; font-size: 23px; line-height: 27px; color: var(--encre); }
+.carac.marquee::before { content: ""; position: absolute; inset: 6px 3px 5px; border: 2px solid var(--laiton); border-radius: 3px; background: rgba(255,246,208,.45); box-shadow: 0 0 0 1px var(--contour); }
+.carac > * { position: relative; }
+@media (max-width: 899px) {
+  .place-cadre > .cadre.bande > .fond { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 6px; padding: 18px 6px 8px; }
+}

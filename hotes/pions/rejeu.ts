@@ -13,7 +13,7 @@ import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion, type Habillage, type Plateau } from './plateau';
 import { buste, figurine } from './figures';
-import { mesureDesBlessures } from './bande';
+import { mesureDesBlessures } from '../kit/fiche';
 
 /** Le plateau dessiné dans chaque conteneur. */
 const dessines = new WeakMap<HTMLElement, Plateau>();

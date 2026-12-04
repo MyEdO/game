@@ -15,6 +15,7 @@ import { hasCondition } from '../../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
+import { critEntryCodexCategory } from '../../engine/critical';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { texteRedige } from '../../hote/journal.testkit';
 
@@ -149,7 +150,7 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
       faitDEtat('p', 'hemorragique'),
       faitDEtat('p', 'a-terre'),
       faitDEtat('p', 'inconscient'),
-      'Blessure critique (Corps) — Chairs déchirées.',
+      { localisation: 'corps', forme: 'humanoide', rangee: { category: critEntryCodexCategory('corps', 'ldb'), id: 'chairs-dechirees' }, mortelle: false },
       faitDEtat('p', 'hemorragique', 2),
       'Gagnez 2 États Hémorragique.',
       'Patient survit à l\'hémorragie (50 > 40).',

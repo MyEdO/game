@@ -137,6 +137,20 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
     }
   });
 
+  it('jet naturel : un double raté porte `isDouble` au pending et brise l’outil Bâclé (LDB 60 l.50)', () => {
+    const partie = partieALEtabli('bacle', 0, { entrees: { ...ENTREES, graine: 21, desFixes: false } });
+    try {
+      const pose = partie.etat().pendingTest!;
+      expect({ roll: pose.roll, target: pose.target }).toEqual({ roll: 44, target: 27 });
+      expect(evaluateTest(44, 27)).toMatchObject({ success: false, isDouble: true });
+      expect(pose).toMatchObject({ success: false, isDouble: true });
+      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      expect(marteauDe(partie).destroyed).toBe(true);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('jet naturel : Pratique repêche un d100 réussi sous le seuil d’un DR', () => {
     const partie = partieALEtabli('pratique', 1, { entrees: { ...ENTREES, graine: 9, desFixes: false } });
     try {

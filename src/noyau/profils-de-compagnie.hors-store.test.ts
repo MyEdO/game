@@ -22,6 +22,13 @@ import type { RuleValue } from '../engine/policy';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
+  'reglesOptionnelles.json': [
+    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+  ],
+  'carrieres-aleatoires.json': [{
+    id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Carrières humaines', source: SOURCE,
+    die: { n: 1, sides: 2 }, entries: [{ id: 'chasseur', min: 1, max: 2 }],
+  }],
   'careers.json': (['chasseur', 'alchimiste'] as const).map((id) => ({ id, type: 'careers' as const, label: id, class: { id: 'citadins' as const }, source: SOURCE })),
   'species.json': [{
     id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, family: 'Humains', refChar: 'humain', refCareer: 'humain',
@@ -51,6 +58,7 @@ describe('la frontière du profil de compagnie', () => {
   it.each([
     ['carrière inconnue', avec({ carriere: 'agitateur', plan: undefined }), 'carrière inconnue : agitateur'],
     ['espèce inconnue', avec({ espece: 'humains-tileens' }), 'espèce inconnue : humains-tileens'],
+    ['carrière hors de la colonne privée', avec({ carriere: 'alchimiste', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « alchimiste »'],
     ['plan inconnu', avec({ plan: 'chamane' }), 'plan de carrière inconnu : chamane'],
     ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), 'le plan « alchimiste » ne vise pas la carrière « chasseur »'],
     ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(-1, 0, 0, 0)],
@@ -81,7 +89,7 @@ describe('la frontière du profil de compagnie', () => {
   /** Le jeu qui déclare le seul profil `errants`. */
   const jeuDeclarant = (errants: ProfilDeCompagnie): JeuOuvert => ({
     tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
-    profilsDeCompagnie: { errants }, composition: { regles: {} },
+    profilsDeCompagnie: { errants }, reglageDuTour: null, composition: { regles: {} },
   });
   const ouvrirLeJeu = (errants: ProfilDeCompagnie, regles: Record<string, RuleValue> = {}) => () =>
     ouvrirAuGroupe({ graine: 1, regles, cadence: 'manuel', desFixes: false }, jeuDeclarant(errants), () => {});
@@ -131,7 +139,7 @@ describe('le pilotage d’une compagnie', () => {
     const { pilotage: _pilotage, ...bande } = pilotee;
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-03T00:00:00Z')), null) as SaveGame;
     expect(compagnieParId(chargerLaSave(lue).etat, bande.id)?.pilotage?.profil, 'la sauvegarde garde le pilotage').toBe('pillards');
-    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, composition: { regles: {} } });
+    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, reglageDuTour: null, composition: { regles: {} } });
     const lire = (profils: JeuOuvert['profilsDeCompagnie']) => {
       const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu(profils), () => {});
       try {

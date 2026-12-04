@@ -808,6 +808,7 @@ export function clicDuCombattant(vue: VueDuPont, id: string): { type: typeof CLI
 const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => ResultatDeLAppel): Partie => ({
   etat: partie.etat,
   reprojeterLEquipement: partie.reprojeterLEquipement,
+  tirerUnBrouillon: partie.tirerUnBrouillon,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -819,6 +820,7 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   transfererLeReservisteSurPlace: (id, compagnie) => verser(partie.transfererLeReservisteSurPlace(id, compagnie)),
   renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
   remettreLesDotations: (remises) => verser(partie.remettreLesDotations(remises)),
+  rendreLaRencontre: (rapport) => verser(partie.rendreLaRencontre(rapport)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
@@ -1167,8 +1169,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /**
    * @contrat Méthodes
    * La création d'un héros est un état du pont aussi (`CreationOuverte` : un brouillon du noyau et sa page ouverte),
-   * qu'aucun verbe n'ouvre ni ne ferme. `{ geste: 'ouvrir' }` l'ouvre sur un brouillon neuf, dont la graine dérive de
-   * celle de la partie et du rang de la création (`brouillonDeLaPartie`), à sa première page, et ferme la fiche
+   * qu'aucun verbe n'ouvre ni ne ferme. `{ geste: 'ouvrir' }` l'ouvre sur le prochain brouillon de la partie
+   * (`Partie.tirerUnBrouillon`), à sa première page, et ferme la fiche
    * (`PanneauDeLHote`, `src/hote/elements.ts` : la fiche ou la création, une seule à la fois) ; un appel dont le noyau
    * émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même, sauf si une création est déjà
    * ouverte ; ouvrir la fiche la ferme. Chaque geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur),
@@ -1266,11 +1268,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** La graine des dés d'une partie du jeu : celle de l'entrée `e`, sinon tirée de l'entropie de l'hôte. */
   const graineDUnePartieDuJeu = (e: Record<string, unknown>): number => (e.graine as number | undefined) ?? graineDEntropie();
-  /** La partie `o` devenue celle du pont, à la graine `graine` : son pas, son journal, son panneau et son regard à
+  /** La partie `o` devenue celle du pont : son pas, son journal, son panneau et son regard à
    *  leur départ ; sa file tient son lancement, quand elle en a un, puis chaque résultat que sa partie (`enFile`) ou la
    *  reprise d'un jeton rend et qui porte un événement ou une ligne ; son drapeau `aDire` se lève à chaque écriture de
    *  son état. L'appelant la pose (`ouverte`, `jonction`). */
-  const tenir = (o: PartieAuGroupe & { lancement?: ResultatDeLAppel }, graine: number): Tenue => {
+  const tenir = (o: PartieAuGroupe & { lancement?: ResultatDeLAppel }): Tenue => {
     const file: ResultatDeLAppel[] = o.lancement ? [o.lancement] : [];
     const verser = (resultat: ResultatDeLAppel): ResultatDeLAppel => {
       if (resultat.evenements.length || resultat.journal.length) file.push(resultat);
@@ -1279,7 +1281,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const jetons = { ...o.jetons, reprendre: (id: number) => verser(o.jetons.reprendre(id)) };
     const tenue: Tenue = {
       partie: enFile(o.partie, verser), jetons, file, refusRecus: [], refusPrioritaire: false, aDire: false, miroir: false,
-      graine, pas: 0, lignes: 0, jour: null, panneau: null, roster: SANS_ROSTER, brouillons: 0, regard: 'tactique',
+      pas: 0, lignes: 0, jour: null, panneau: null, roster: SANS_ROSTER, regard: 'tactique',
     };
     tenue.partie.abonner(() => { tenue.aDire = true; });
     return relireLeRoster(tenue);
@@ -1311,12 +1313,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(e.essai === true && essai, 'demarrer : essai, aucune scène mise à l’essai par editer');
         const entrees = nouvellesEntrees({ graine: e.graine as number | undefined, regles });
         const o = ouvrirLeLancement(entrees, contenu, essai!, persisterLeHeros, premierJeton);
-        return suite((ouverte = tenir(o, entrees.graine)));
+        return suite((ouverte = tenir(o)));
       }
       valider(typeof e.scenario === 'string', 'demarrer : scenario, l’id d’un scénario de test');
       const entete = nouvelEntete(catalogue, e.scenario as string, { graine: e.graine as number | undefined });
       const o = ouvrirLaPartie(catalogue, contenu, entete, persisterLeHeros, premierJeton);
-      return suite((ouverte = tenir(o, entete.graine)));
+      return suite((ouverte = tenir(o)));
     },
     /**
      * `{ graine? }` : la graine des dés (entier ; sans elle, tirée de l'entropie de l'hôte, `graineDEntropie`)
@@ -1331,7 +1333,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('ouvrir');
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
-      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine)));
+      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton))));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
@@ -1428,8 +1430,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const save = lireLaSauvegarde(stockage, contenu, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
       reposerLesReglages();
-      const { retraits, graine, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
-      const o = (ouverte = tenir(rouverte, graine));
+      const { retraits, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
+      const o = (ouverte = tenir(rouverte));
       if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: o.partie.etat().gameTime }] });
       return suite(o);
     },
@@ -1936,7 +1938,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
         const entrees = entreesDuJeu(graineDEntropie(), regles);
-        const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine));
+        const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton)));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);
         void leSalon.rejoindre(

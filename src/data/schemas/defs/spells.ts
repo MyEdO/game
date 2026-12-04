@@ -113,21 +113,22 @@ const ritualSchema = nommerChamps(z.strictObject({
   consequences: { label: 'Conséquences' },
 });
 
-/** La zone d'un sort est posée par `placeSpellZone` (`noyau/combatFlow.ts`), qui lit la première zone des feuilles
- *  `on: caster` et lui donne la durée du sort : une zone par sort, sans `durationRounds`, dans une feuille `on: caster` de
- *  premier niveau, jouée quelle que soit l'issue d'un Test. #5676 */
-function refuserLaZoneHorsDuSort(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
-  let zones = 0;
+/** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
+ *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
+ *  niveau, joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
+function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+  const vues = { zone: 0, chain: 0 };
+  const nom = { zone: 'la zone', chain: 'le rebond' } as const;
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     const feuille = noeud.effet;
     const premierNiveau = chemin.length === 0 || (chemin.length === 2 && chemin[0] === 'etapes');
     feuille.ops.forEach((o, i) => {
-      if (o.op !== 'zone') return;
+      if (o.op !== 'zone' && o.op !== 'chain') return;
       const path = [...chemin, 'effet', 'ops', i];
-      if (++zones > 1) ctx.addIssue({ code: 'custom', path, message: 'un sort pose une seule zone.' });
-      if (o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
-      if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: 'la zone d’un sort se pose depuis une feuille « on: caster » de premier niveau.' });
+      if (++vues[o.op] > 1) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
+      if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
+      if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
     });
   });
 }
@@ -162,9 +163,21 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   /** Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge (VDM 10 l.327-330) ; l'op
-   *  différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`) ; la zone est celle du sort (`refuserLaZoneHorsDuSort`). */
-  effects: mecaniqueDe({ 'grantPsychTrait.envers': 'admis', 'grantPsychTrait.resistanceSiAmis': 'admis', 'grantPsychTrait.durationHours': 'admis', 'grantPsychTrait.durationWeeks': 'admis', opsDifferees: 'admis', zones: 'admis' }).flow
-    .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLaZoneHorsDuSort(v, ctx); }).optional(),
+   *  différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops des autres crochets du
+   *  walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
+  effects: mecaniqueDe({
+    'grantPsychTrait.envers': 'admis',
+    'grantPsychTrait.resistanceSiAmis': 'admis',
+    'grantPsychTrait.durationHours': 'admis',
+    'grantPsychTrait.durationWeeks': 'admis',
+    opsDifferees: 'admis',
+    zones: 'admis',
+    opsDuWalkerDeCombat: 'admis',
+    poussees: 'admis',
+    teleportations: 'admis',
+    rebonds: 'admis',
+  }).flow
+    .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); }).optional(),
 };
 
 /**
@@ -235,6 +248,10 @@ const doc = document(
         // LDB 47 l.15 ; #4202.
         if (!opsRetenues(e.effects, (n) => n.op === 'zone' && n.durationRounds !== undefined).next().done) {
           ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « zone » d’un sort : « durationRounds » interdit, la zone dure le temps du sort.' });
+        }
+        // LDB 47 l.340
+        if (!(v as { missile?: boolean }).missile && !opsRetenues(e.effects, (n) => n.op === 'chain').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
         }
         if (e.duration != null && e.duration.kind !== 'instant') return;
         // #1695

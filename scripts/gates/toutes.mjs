@@ -621,21 +621,6 @@ export const ECRIT_LU = {
       '(`hotes/godot/lot-de-recettes.mjs`, #3945) en natif sur son entrée (`projets/jeu-de-role/godot.ts`) ; mêmes ' +
       'écritures que `godot:recette`, ses journaux sous `dist/jeu-de-role-recettes/`, que git ignore et qu’aucune gate ne lit',
   },
-  'chroniques:recette': {
-    ecrit: [],
-    ecritFerme: {
-      'hotes/godot/projet/modeles/':
-        'le même dépôt que `godot:recette` (`deposerLesAssets` par `preparerLePilotage`) : un `<id>.glb` absent ou de ' +
-        'somme fausse, par temporaire exclusif puis renommage ; dans la lane `types` du rejeu local (`LANE_LOCALE_DE_JOB`), ' +
-        'une SÉRIE ; en CI, son job `chroniques-recette`, sur son runner (#5037)',
-    },
-    ...lectureDesZones(['chroniques'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
-    raison:
-      'Le lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`, #5631) joue ses jeux par `jouerLeLot` ' +
-      '(`hotes/godot/lot-de-recettes.mjs`, #3945) en natif sur son entrée (`projets/chroniques/godot.ts`) ; ' +
-      'mêmes écritures que `godot:recette`, ses journaux et captures sous `dist/chroniques-recettes/`, que git ignore et ' +
-      'qu’aucune gate ne lit',
-  },
   'roguelite:construire': {
     ecrit: [],
     ecritFerme: {
@@ -684,6 +669,17 @@ export const ECRIT_LU = {
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/malepierre/construire.mjs, #5582, #5205) empaquette la façade du noyau du projet malepierre (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/malepierre/ (`ecritFerme`)',
+  },
+  'atelier-pnj:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/atelier-pnj/':
+        'la page de l’Atelier des PNJ et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['atelier-pnj'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`)',
   },
   'personnage-3d:tests': {
     ecrit: [],

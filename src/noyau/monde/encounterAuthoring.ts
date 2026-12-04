@@ -17,11 +17,12 @@ import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { SkillRefDesignee } from '../../data';
 import type { Dir8 } from '../../geometry/dir8';
 import type { ThreatTier } from '../../engine/advantagePool';
+import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 
 /** Un ennemi authoré NOMME sa fiche (`AuMoinsUnPorteurDeFiche`, #1882) : son corps (`creature`, `vehicule`, `engin`),
- *  `statblock` ou `presetId` (`narratif.presetsPnj`, #671), recopiés tels quels sur la `SceneEntity`, avec son parcours
- *  de carrière (`ParcoursDeCarriere`) s'il en a un. */
-export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrieres' | 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> & {
+ *  `statblock`, `presetId` (`narratif.presetsPnj`, #671) ou `heros` (#5704), recopiés tels quels sur la `SceneEntity`, avec
+ *  son parcours de carrière (`ParcoursDeCarriere`) s'il en a un et ses mutations choisies. */
+export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrieres' | 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere' | 'mutations'> & {
   pos: { x: number; y: number };
   appearance?: EntityAppearance;
   inventaire?: SceneEntity['inventaire'];
@@ -87,38 +88,53 @@ export interface BuiltEncounter {
   encounter: EncounterDef;
 }
 
+/** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels dans les deux sens. MyEdO/game#5786 */
+export const CHAMPS_DE_L_ENTITE = [
+  'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire',
+  'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
+] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
+
+/** Les champs qu'un ennemi authoré range sous le rôle de combat de son entité (`SceneEntity.combat`), chacun vers sa
+ *  clé. MyEdO/game#5786 */
+export const CHAMPS_DU_COMBAT = {
+  hidden: 'hiddenUntilCombat', optionals: 'optionals', spells: 'spells', randomChars: 'randomChars', skills: 'skills',
+} as const satisfies { [K in keyof AuthoredEnemy]?: keyof NonNullable<SceneEntity['combat']> };
+
+/** Un ennemi authoré sans sa position, variante par variante de `AuMoinsUnPorteurDeFiche`. */
+export type EnnemiSansPosition = AuthoredEnemy extends infer E ? (E extends unknown ? Omit<E, 'pos'> : never) : never;
+
+/** Une valeur d'auteur posée : ni absente, ni un drapeau à `false` (absent vaut `false`). */
+const posee = (v: unknown): boolean => v !== undefined && v !== false;
+
+/** Les paires `[de, vers]` de `paires` dont `source[de]` est posée, recopiées en `vers`. */
+function recopier(source: object, paires: readonly (readonly [string, string])[]): Record<string, unknown> {
+  const s = source as Record<string, unknown>;
+  return Object.fromEntries(paires.filter(([de]) => posee(s[de])).map(([de, vers]) => [vers, s[de]]));
+}
+
+const PAIRES_DE_L_ENTITE = CHAMPS_DE_L_ENTITE.map((c) => [c, c] as const);
+const PAIRES_DU_COMBAT = Object.entries(CHAMPS_DU_COMBAT);
+const PAIRES_DU_COMBAT_INVERSES = PAIRES_DU_COMBAT.map(([de, vers]) => [vers, de] as const);
+
+/** L'ennemi authoré, sans position, de l'entité personnage `ent` : l'inverse de `buildEncounter` sur `CHAMPS_DE_L_ENTITE`
+ *  et `CHAMPS_DU_COMBAT`. Son camp et son pilotage (`side`, `ai`, `mount`…) sont ceux du membre, que l'appelant pose.
+ *  Une entité qui ne nomme aucune fiche (`typeNonNomme`) lève. PUR. MyEdO/game#5786 */
+export function ennemiAuthoreDe(ent: SceneEntity): EnnemiSansPosition {
+  const faute = typeNonNomme(ent);
+  if (faute) throw new Error(faute);
+  return {
+    ...recopier(ent, PAIRES_DE_L_ENTITE),
+    ...recopier(ent.combat ?? {}, PAIRES_DU_COMBAT_INVERSES),
+  } as EnnemiSansPosition;
+}
+
 /** Expanse une rencontre terse en `{ entities, encounter(members) }`. PUR. */
 export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   const ids = a.enemies.map((_, i) => `enemy-${a.id}-${i}`);
   const entities: SceneEntity[] = a.enemies.map((e, i) => {
-    const ent: SceneEntity = {
-      id: ids[i], kind: 'personnage', pos: { ...e.pos },
-      ...(e.creature ? { creature: e.creature } : {}),
-      ...(e.vehicule ? { vehicule: e.vehicule } : {}),
-      ...(e.engin ? { engin: e.engin } : {}),
-      ...(e.statblock ? { statblock: e.statblock } : {}),
-      ...(e.presetId !== undefined ? { presetId: e.presetId } : {}),
-    };
-    if (e.crewIds) ent.crewIds = e.crewIds;
-    if (e.postes) ent.postes = e.postes;
-    if (e.upgrades) ent.upgrades = e.upgrades;
-    if (e.appearance) ent.appearance = e.appearance;
-    if (e.inventaire) ent.inventaire = e.inventaire;
-    if (e.facing) ent.facing = e.facing;
-    if (e.label) ent.label = e.label;
-    if (e.anim) ent.anim = e.anim;
-    if (e.carrieres) ent.carrieres = e.carrieres;
-    if (e.talentsDeCarriere) ent.talentsDeCarriere = e.talentsDeCarriere;
-    if (e.competencesDeCarriere) ent.competencesDeCarriere = e.competencesDeCarriere;
-    if (e.dotationsDeCarriere) ent.dotationsDeCarriere = e.dotationsDeCarriere;
-    const hidden = e.hidden ?? a.hidden ?? false;
-    const combat: NonNullable<SceneEntity['combat']> = {};
-    if (hidden) combat.hiddenUntilCombat = true;
-    if (e.optionals) combat.optionals = e.optionals;
-    if (e.spells) combat.spells = e.spells;
-    if (e.randomChars) combat.randomChars = e.randomChars;
-    if (e.skills) combat.skills = e.skills;
-    if (Object.keys(combat).length) ent.combat = combat;
+    const ent = { id: ids[i], kind: 'personnage', pos: { ...e.pos }, ...recopier(e, PAIRES_DE_L_ENTITE) } as SceneEntity;
+    const combat = recopier({ ...e, hidden: e.hidden ?? a.hidden }, PAIRES_DU_COMBAT);
+    if (Object.keys(combat).length) ent.combat = combat as SceneEntity['combat'];
     return ent;
   });
   const members: EncounterMember[] = a.enemies.map((e, i) => {

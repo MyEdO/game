@@ -28,9 +28,10 @@ import { cartouche } from '../../../../hotes/kit/figures';
 import { nom } from '../../../../hotes/kit/textes';
 import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
-import { CADRES, CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
+import { CADRES, cadreA, place } from '../../../../hotes/kit/ecran';
+import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
-import { busteDuHeros, cadreA, casesDuSac, herosEnLigne, icone, place } from './pieces';
+import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
 import { PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
 /** Les cases du fond de l'expédition. */

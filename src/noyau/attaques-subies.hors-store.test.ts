@@ -43,7 +43,7 @@ import type { CampaignVessel } from './etat';
 import { nomDe } from '../engine/nom';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
+import { critiquesDe, texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -229,7 +229,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(etape.deviation, 'le pli pose le Critique hors bataille').toBeTruthy();
     expect(s.party[0].criticalWounds).toBe(1);
     expect(s.party[0].wounds.current).toBe(H.wounds.current - coup.woundsLost! - 1);
-    expect(s.journal.some((l) => texteDe(l).includes(etape.table!.result!.lines[0]))).toBe(true);
+    expect(critiquesDe(s.journal), 'le journal dit la Blessure tirée à l’étape').toEqual([etape.deviation!.crit.critique]);
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
     expect(defendre(banc, 5).hit).toBe(false);

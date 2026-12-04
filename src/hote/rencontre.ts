@@ -67,33 +67,58 @@ export interface EcouteDeLaRencontre {
   surVidage?: (reprises: number) => void;
 }
 
+/** Où s'arrête la boucle des gestes (`jouerLesGestesAttendus`) : sur ce que son juge rend (`fin`), ou au repos, la
+ *  fenêtre qui tient la main sans geste attendu ni choix de l'écoute, ou le plafond atteint (`fenetre` : sa clé, `null`
+ *  sans fenêtre). */
+export type ArretDesGestes<R> = { fin: R } | { fenetre: RencontreEnImpasse['fenetre'] };
+
 /**
- * Joue la rencontre ouverte de `o` jusqu'à son issue : reprend les jetons de `recus`, les résultats reçus dont les jetons
- * ne sont pas repris, dans l'ordre de leur réception (le lancement, puis l'entrée en scène qui ouvre le combat ; aucun à
- * la reprise d'une rencontre qui en suit une autre), puis, tant que la rencontre dure, ceux de chaque reprise et de
- * chaque geste joué, chaque résultat passé d'abord à l'écoute de l'hôte (`EcouteDeLaRencontre`). La rencontre est close
- * quand l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel
- * appel joue.
- * Lève une erreur de validation sans rencontre ouverte.
+ * Joue sur `o` les gestes attendus jusqu'au repos : reprend les jetons de `recus`, les résultats reçus dont les jetons ne
+ * sont pas repris, dans l'ordre de leur réception, puis, tant que `juger` ne rend rien (`null`), ceux de chaque reprise de
+ * l'horloge virtuelle et de chaque geste joué, chaque résultat passé d'abord à l'écoute de l'hôte
+ * (`EcouteDeLaRencontre`) ; chaque tour joue le geste attendu du drive de la fenêtre qui tient la main
+ * (`fenetreADessiner`), ou, sans geste attendu, le choix que l'écoute rend. La boucle commune d'une rencontre
+ * (`jouerLaRencontre`) et des fenêtres du monde (`hote/tour.ts`).
  */
-export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[] = [], ecoute: EcouteDeLaRencontre = {}): IssueDeRencontre {
+export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null): ArretDesGestes<R> {
   const { partie, jetons } = o;
   const { ecouter, choisir, surVidage } = ecoute;
-  const avant = partie.etat();
-  valider(avant.battle, 'aucune rencontre ouverte');
-  const groupe = structuredClone(avant.party);
-  const solAvant = { ...avant.objetsAuSol };
   const recevoir = (r: ResultatDeLAppel) => {
     ecouter?.(r);
     return jetons.programmes(r);
   };
   const horloge = horlogeVirtuelle((id) => recevoir(jetons.reprendre(id)), recus.flatMap(recevoir));
-  let issue: RencontreClose['issue'] | null = null;
-  let sorties: RencontreClose['sorties'] = {};
   for (let n = 0; ; n++) {
     const reprises = horloge.vider();
     surVidage?.(reprises);
     const e = partie.etat();
+    const fin = juger(e);
+    if (fin !== null) return { fin };
+    const fenetre = fenetreADessiner(e);
+    const attendu = fenetre?.gestes.find((g) => g.attendu);
+    const tenue = fenetreDuJeu(e);
+    const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
+    if (!(attendu || choix) || n === PLAFOND_DE_GESTES) return { fenetre: tenue?.cle ?? null };
+    horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
+  }
+}
+
+/**
+ * Joue la rencontre ouverte de `o` jusqu'à son issue, par la boucle des gestes attendus (`jouerLesGestesAttendus`) : les
+ * résultats reçus `recus` (le lancement, puis l'entrée en scène qui ouvre le combat ; aucun à la reprise d'une rencontre
+ * qui en suit une autre), puis chaque reprise et chaque geste joué tant que la rencontre dure. La rencontre est close
+ * quand l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel
+ * appel joue.
+ * Lève une erreur de validation sans rencontre ouverte.
+ */
+export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[] = [], ecoute: EcouteDeLaRencontre = {}): IssueDeRencontre {
+  const avant = o.partie.etat();
+  valider(avant.battle, 'aucune rencontre ouverte');
+  const groupe = structuredClone(avant.party);
+  const solAvant = { ...avant.objetsAuSol };
+  let issue: RencontreClose['issue'] | null = null;
+  let sorties: RencontreClose['sorties'] = {};
+  const arret = jouerLesGestesAttendus<IssueDeRencontre>(o, recus, ecoute, (e) => {
     if (issue && !e.battle?.over) {
       return {
         issue,
@@ -106,13 +131,10 @@ export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLA
         sorties,
       };
     }
-    const fenetre = fenetreADessiner(e);
-    const attendu = fenetre?.gestes.find((g) => g.attendu);
-    const tenue = e.battle ? fenetreDuJeu(e) : null;
-    const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
-    if (!e.battle || !(attendu || choix) || n === PLAFOND_DE_GESTES) return { issue: 'impasse', fenetre: tenue?.cle ?? null };
+    if (!e.battle) return { issue: 'impasse', fenetre: null };
     issue = e.battle.over;
     if (issue) sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
-    horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
-  }
+    return null;
+  });
+  return 'fin' in arret ? arret.fin : { issue: 'impasse', fenetre: arret.fenetre };
 }

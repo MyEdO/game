@@ -11,7 +11,7 @@ import { champsDAura, mecaniqueDe, metaDAura, passifsDe, porteLaCondition, REGIM
 export const file = 'traits.json';
 export const famille = 'entite';
 
-/** Source de `TraitCapabilities` (`src/data/index.ts`) et des clés de `suppressesCapabilities`. */
+/** Source du type des capacités et des clés de `suppressesCapabilities`. */
 export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBE: z.boolean().optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
@@ -147,6 +147,12 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   castingChar: { label: 'Caractéristique d’incantation' },
   castingHunger: { label: 'Faim à l’incantation' },
 });
+
+/** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de
+ *  résolution de combat, capacités de construction/déplacement/vision : NI un modificateur (`passive`)
+ *  NI un effet déclenché (`effects`), mais une règle que le moteur INTERROGE. Édité au Codex. Le
+ *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, pas d'ici. */
+export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 
 /** Une capacité de `traitCapabilitiesSchema`, nommée par le libellé de son champ (`suppressesCapabilities`). */
 const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyof().options, (cle) => metaDesChamps(traitCapabilitiesSchema, { exigees: true })[cle].label));

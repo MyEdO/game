@@ -320,27 +320,6 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # `chroniques:recette` (#5631) : les jeux du lot du projet chroniques (`projets/chroniques/recettes/lot.mjs`) sur son
-  # entrée (`projets/chroniques/godot.ts`), en natif.
-  chroniques-recette:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: ./.github/actions/caches-3d
-      - name: Chroniques — recettes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' chroniques:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run chroniques:recette
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
   # `godot:recette` (#3945) : les jeux `combat`, `editeur` et `compendium` des recettes natives de l'hôte Godot
   # (`lot-de-recettes.mjs --natif`), sans export ni navigateur ; `canari.yml` joue le lot natif entier.
   godot-recette:
@@ -366,7 +345,8 @@ jobs:
   # recettes (`projets/roguelite/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page
   # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
-  # `malepierre:construire` (#5205) : la page du projet malepierre sous `dist/malepierre/`, de même.
+  # `malepierre:construire` (#5205) : la page du projet malepierre sous `dist/malepierre/`, de même ;
+  # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même.
   roguelite-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -386,6 +366,9 @@ jobs:
       - name: Malepierre — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:construire
+      - name: Atelier des PNJ — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-pnj:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run atelier-pnj:construire
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npx playwright install chromium
       - name: Roguelite — recettes

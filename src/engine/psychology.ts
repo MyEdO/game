@@ -16,9 +16,9 @@ import { getTestPolicy } from './testPolicy';
 import { rule } from './policy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
-import { dataLabel, findGroupById, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
+import { dataLabel, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -112,40 +112,40 @@ export const sourceDejaAffrontee = (self: Combatant, id: string): boolean =>
 type Lecture = 'appartenance' | 'percu';
 
 /** Les Groupes de la source selon la `lecture` ; un interlocuteur ou une étiquette n'a que ceux qu'il déclare. */
-const groupesLus = (s: SourcePsy, lecture: Lecture): readonly string[] =>
-  s.genre !== 'combattant' ? s.groups : lecture === 'appartenance' ? groupesDe(s.c) : groupesPercus(s.c);
+const groupesLus = (s: SourcePsy, lecture: Lecture, cat: Catalogue): readonly string[] =>
+  s.genre !== 'combattant' ? s.groups : lecture === 'appartenance' ? groupesDe(s.c, cat) : groupesPercus(s.c, cat);
 
 /** La source est-elle le porteur lui-même ? */
 const estLePorteur = (s: SourcePsy, porteur: Combatant): boolean => s.genre === 'combattant' && s.c.id === porteur.id;
 
 /** La source est-elle visée par un lien du porteur, un Trait qui le fait venir en aide à sa Cible menacée
  *  (`triggerOn: 'threatened'`) ? Un lien à Cible relative ne compte pas. LDB 21 l.75, l.81 ; #3045 */
-const lieAuPorteur = (s: SourcePsy, porteur: Combatant, lecture: Lecture): boolean =>
-  effectivePsychTraits(porteur).some((t) => t.cible !== undefined && findPsychologyById(t.type)?.triggerOn === 'threatened' && viseSelon(t.cible, s, lecture, porteur, false));
+const lieAuPorteur = (s: SourcePsy, porteur: Combatant, lecture: Lecture, cat: Catalogue): boolean =>
+  effectivePsychTraits(porteur, cat).some((t) => t.cible !== undefined && entreeDe('psychologies', t.type, cat)?.triggerOn === 'threatened' && viseSelon(t.cible, s, lecture, porteur, false, cat));
 
 /** La lecture de chaque Groupe relatif (`GroupData.relatif`), rapportée au porteur. #3045 */
-const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lecture) => boolean> = {
+const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lecture, cat: Catalogue) => boolean> = {
   // LDB 85 l.282 ; Q12 B, #3045
   engagesAvecPorteur: (s, porteur) => s.genre === 'combattant' && isEngagedWith(porteur, s.c),
   // Q15 A, #3045
-  etrangersAuPorteur: (s, porteur, lecture) =>
-    !lieAuPorteur(s, porteur, lecture) &&
+  etrangersAuPorteur: (s, porteur, lecture, cat) =>
+    !lieAuPorteur(s, porteur, lecture, cat) &&
     (s.genre !== 'combattant' || relationBetween({ id: s.c.id, camp: campOf(s.c) }, { id: porteur.id, camp: campOf(porteur) }) === 'adversaire'),
   // LDB 19 l.152 ; EDOC 12 l.219 ; #3045
-  autresRacesQueLePorteur: (s, porteur, lecture) => {
-    const siennes = racesDe(groupesDe(porteur));
-    return !estLePorteur(s, porteur) && !racesDe(groupesLus(s, lecture)).some((r) => siennes.includes(r));
+  autresRacesQueLePorteur: (s, porteur, lecture, cat) => {
+    const siennes = racesDe(groupesDe(porteur, cat), cat);
+    return !estLePorteur(s, porteur) && !racesDe(groupesLus(s, lecture, cat), cat).some((r) => siennes.includes(r));
   },
 };
 
 /** `vise`, les Groupes relatifs lus ou non (`relatifs`). */
-function viseSelon(cible: CiblePsy, s: SourcePsy, lecture: Lecture, porteur: Combatant, relatifs: boolean): boolean {
+function viseSelon(cible: CiblePsy, s: SourcePsy, lecture: Lecture, porteur: Combatant, relatifs: boolean, cat: Catalogue): boolean {
   return selonCible(cible, {
     groupe: (id) => {
-      const g = findGroupById(id);
+      const g = entreeDe('groups', id, cat);
       // Une étiquette n'est visée ni par un Groupe relatif ni par un joker. #3045
       if (s.genre === 'etiquette' && (g?.relatif || g?.matchesAll)) return false;
-      return g?.relatif ? relatifs && RELATIFS[g.relatif](s, porteur, lecture) : groupMatch(id, groupesLus(s, lecture));
+      return g?.relatif ? relatifs && RELATIFS[g.relatif](s, porteur, lecture, cat) : groupMatch(id, groupesLus(s, lecture, cat), cat);
     },
     individu: (id) => s.genre === 'combattant' && s.c.id === id,
   });
@@ -154,8 +154,8 @@ function viseSelon(cible: CiblePsy, s: SourcePsy, lecture: Lecture, porteur: Com
 /** La Cible `cible` d'un Trait psy de `porteur` vise-t-elle la source `s`, selon la `lecture` du lecteur ?
  *  Seul prédicat de ciblage d'un Trait psy : les jokers se résolvent par `groupMatch`, les Groupes relatifs
  *  par rapport au porteur (`RELATIFS`), un individu par l'id du combattant. #3045 */
-export function vise(cible: CiblePsy, s: SourcePsy, lecture: Lecture, porteur: Combatant): boolean {
-  return viseSelon(cible, s, lecture, porteur, true);
+export function vise(cible: CiblePsy, s: SourcePsy, lecture: Lecture, porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return viseSelon(cible, s, lecture, porteur, true, cat);
 }
 
 /** Sujet à la Peur. LDB 21 l.25 */
@@ -442,17 +442,17 @@ export function peurTerreurFromSize(foe?: SizeCategory, self?: SizeCategory): { 
  * Round-indépendant : utilisable autant dans les déclencheurs (collectRoundStartPsych/collectRoundEndPsych…) que
  * dans les modificateurs purs (attackModifiers). Futurs Talents/effets d'immunité psy : ajouter ICI.
  */
-export function isPsychImmune(c: Combatant, foesMaxAdvantage?: number): boolean {
+export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Belliqueux (LDB 85 l.49) : « Tant qu'elle a plus d'Avantages que son adversaire, elle gagne
   // Immunité Psychologique » — `foesMaxAdvantage` = le meilleur Avantage de ses adversaires ENGAGÉS
   // (fourni par les appelants qui ont le contexte de bataille ; absent ⇒ trait inerte).
-  if (foesMaxAdvantage != null && bellicosePsychImmune(c, foesMaxAdvantage)) return true;
+  if (foesMaxAdvantage != null && bellicosePsychImmune(c, foesMaxAdvantage, cat)) return true;
   // Immunité par DONNÉE : trait « Immunité (Psychologie) » (`c.psychImmune`), Détermination temporaire
   // (`ActiveEffect.psychImmune`), OU un état psy porté qui l'accorde (Frénésie → `psychology.json`
   // `psychImmune:true`, LDB 21 l.33) — lu GÉNÉRIQUEMENT, jamais par-nom.
   return !!c.psychImmune
     || (c.activeEffects ?? []).some((e) => e.psychImmune)
-    || (c.psychState ?? []).some((p) => findPsychologyById(p.type)?.psychImmune);
+    || (c.psychState ?? []).some((p) => entreeDe('psychologies', p.type, cat)?.psychImmune);
 }
 
 const EFFET_IMMUNITE_PSY = 'determination-psych';
@@ -565,8 +565,8 @@ const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e)
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsConferes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`. LDB 43 l.70 ; LDB 09 l.480 ;
  *  LDB 10 l.548 */
-export function effectivePsychTraits(c: Combatant): PsychTrait[] {
-  const derived = psySuspendue(c) ? [] : [...diseasePsychTraits(c), ...(parsePsychTraits(traitsConferes(c)).psychTraits ?? [])];
+export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
+  const derived = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
   const all = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
   if ((c.activeEffects ?? []).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);

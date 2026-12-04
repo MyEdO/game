@@ -38,20 +38,17 @@ import type { Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
-  type CountSpec,
 } from './schemas/grammaire/valeurs';
 import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
-import type { traitCapabilitiesSchema } from './schemas/defs/traits';
 import type { authoredStakeSchema } from './schemas/grammaire/mecanique';
 import { slugId } from './schemas/slug';
 import { emplacementsDesPieces } from '../engine/classementDeTrait';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
 import { tableTotale } from '../lib/tableTotale';
-import { garanti } from '../lib/garanti';
 import { effectiveEntry } from '../engine/variants';
 import { CATEGORY_BY_SOURCE_KIND, type CouleurDePersonnage, type EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
@@ -79,13 +76,13 @@ import {
   collectionDuCatalogue,
   entreeDe,
 } from './schemas/catalogue/catalogue';
-export { offertSousSonEffet } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
   advancementLabel as advancementLabelSousCatalogue,
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr as charAbrSousCatalogue,
+  sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
   libelleDAuteur as libelleDAuteurSousCatalogue,
@@ -103,6 +100,8 @@ import {
   type AdvancementRef,
   type PorteurDeSexe,
   type TestDeclare,
+  groupLabel as groupLabelSousCatalogue,
+  groupesLabel as groupesLabelSousCatalogue,
 } from './schemas/catalogue/libelles';
 import {
   choixDeLaFeuilleDId as choixDeLaFeuilleDIdSousCatalogue,
@@ -196,6 +195,7 @@ import type * as couleurDesCheveux from './schemas/defs/hairs';
 import type * as tableauDesOups from './schemas/defs/oups';
 import type * as tableDesTalentsAleatoires from './schemas/defs/talents-aleatoires';
 import * as carrieresSousCatalogue from './schemas/catalogue/carrieresAleatoires';
+import * as creationSousCatalogue from './schemas/catalogue/creation';
 import type * as tableDesCarrieresAleatoires from './schemas/defs/carrieres-aleatoires';
 import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoires';
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
@@ -653,17 +653,10 @@ export type EtatData = EntreeDe<typeof etatsDef>;
 
 /** État psychologique (LDB 21), son id fermé sur l'union générée (`Id<'psychology'>`). */
 export type PsychologyData = EntreeDe<typeof psychologyDef>;
-/** Rangée des Tableaux de couleur des yeux / des cheveux (LDB 05 l.742-768), par colonne `RaceKey` (#313). */
-export type DetailColorData = RangeeDe<typeof couleurDesYeux>;
 /** Manœuvre au catalogue (LDB 85), son id fermé sur l'union générée (`Id<'maneuver'>`) ; la joue `resolveManeuver` (`noyau/combatManeuvers`). */
 export type ManeuverDef = EntreeDe<typeof maneuversDef>;
 /** Portée/Souffle d'une manœuvre en mètres (`measureMeters`, `noyau/combatManeuvers`). */
 export type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
-/** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de
- *  résolution de combat, capacités de construction/déplacement/vision : NI un modificateur (`passive`)
- *  NI un effet déclenché (`effects`), mais une règle que le moteur INTERROGE. Édité au Codex. Le
- *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, pas d'ici. */
-export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 /** Trait de créature (LDB 85), son id fermé sur l'union générée (`Id<'trait'>`). */
 export type TraitData = EntreeDe<typeof traitsDef>;
 /** Atout/Défaut d'arme, d'armure ou d'objet. LDB 60 ; LDB 62-63 */
@@ -688,9 +681,6 @@ export type BookData = EntreeDe<typeof booksDef>;
 /** Une espèce du plan de bestiaire (`planDeBestiaire.json`, #2993) : la base humanoïde à sa race de rendu, un corps
  *  de générateur, ou omise et son motif ; l'échelle d'art de qui porte un corps. */
 type PlanDEspece = EntreeDe<typeof planDeBestiaireDef>;
-/** Banque de noms d'UNE race jouable : prénoms M/F + noms de famille (LDB 05). L'`id` est le
- *  `RaceKey` de la race (`species.refChar`) ; le `label` est de l'AFFICHAGE. */
-export type NamePool = EntreeDe<typeof namesDef>;
 
 import { indexParChamp, indexParId, memoParVersion } from './versionDataset';
 /** Mémo d'une vue dérivée d'un dataset vivant (#1692). */
@@ -1071,23 +1061,11 @@ type CouleurDeCheveux = RangeeDe<typeof couleurDesCheveux>;
 export const hairs: CouleurDeCheveux[] = rangeesDe<typeof couleurDesCheveux>(tableDesCheveux);
 
 type TableDeCouleur = 'eyes' | 'hairs';
-const rangeeDeCouleur = { eyes: indexParId('eyes', eyes), hairs: indexParId('hairs', hairs) };
-
-const celluleDeCouleur = (color: Readonly<Partial<Record<RaceKey, string>>>, colonne: RaceKey): string =>
-  color[colonne] ?? color.humain ?? '';
-
 /** Libellé de la cellule de couleur au Codex. L'ancien libellé non résolu est déjà du texte d'affichage. */
 export function libelleDeCouleur(table: TableDeCouleur, choix: CouleurDePersonnage | undefined): PlayerText | null {
-  if (!choix) return null;
-  if ('label' in choix) return dataLabel(choix.label);
-  const rangee = rangeeDeCouleur[table](choix.id);
-  return rangee ? dataLabel(celluleDeCouleur(rangee.color, choix.colonne)) : null;
+  return creationSousCatalogue.libelleDeCouleur(table, choix, catalogueDuProcessus());
 }
 
-/** Le dé du Tableau de couleur des yeux, lu à l'appel. */
-export const eyesDie = (): DeDeTable => deDeTirageDe<typeof couleurDesYeux>(tableDesYeux);
-/** Le dé du Tableau de couleur des cheveux, lu à l'appel. */
-export const hairsDie = (): DeDeTable => deDeTirageDe<typeof couleurDesCheveux>(tableDesCheveux);
 /** Calendrier impérial — tables de CONTENU éditables au Codex (cf. `engine/clock.ts` pour la mécanique). */
 export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonthsJson);
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
@@ -1120,9 +1098,9 @@ export const semencesDeScene = datasetDe<typeof semencesDeSceneDef>(semencesDeSc
 /** Défauts du COMPILATEUR de scène (#1716) — lus par `mapSpec.ts`/`buildBoardingScene`, éditables au Codex. */
 export const defautsDeCompilation = datasetDe<typeof defautsDeCompilationDef>(defautsDeCompilationJson);
 /** Les rangées du Tableau des Signes astrologiques (`stars.json`). */
-export const stars = rangeesDe<typeof signesAstrologiques>(starsJson);
+export const stars: StarData[] = rangeesDe<typeof signesAstrologiques>(starsJson);
 /** Le dé du Tableau des Signes astrologiques, lu à l'appel. */
-export const starDie = (): DeDeTable => deDeTirageDe<typeof signesAstrologiques>(starsJson);
+export const starDie = (): DeDeTable => creationSousCatalogue.starDie(catalogueDuProcessus());
 /** Le dé qui départage les variantes d'un même seuil (`StarData.sub`), lu à l'appel. */
 export const starSubDie = (): DeDeTable => deDeLaTableTiree(starsJson.sub);
 /** Les 5 demeures célestes (ADE II 3 l.502-512, « Déterminer les demeures célestes ») — ossature
@@ -1178,7 +1156,7 @@ export function findBookById(id: string | null | undefined): BookData | undefine
 /** Libellé d'AFFICHAGE d'une réf de source (« Archives de l'Empire II p. 41 ») : titre du livre résolu
  *  par son `id` (l'id si inconnu), puis la page. */
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
-  return t('ref.sourcePage', { livre: dataLabel(livreParId(ref.book)?.label, ref.book), page: ref.page });
+  return sourceRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
 /** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
  *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
@@ -1202,12 +1180,8 @@ export const oups = rangeesDe<typeof tableauDesOups>(oupsJson);
 /** Les documents du Tableau des Talents aléatoires (LDB 05 l.514-531), patron `mutationTables` : le dé est
  *  un champ de l'entrée-document — app-owned éditable au Codex (`setDataset`), même référence. */
 export const talentsAleatoires = datasetDe<typeof tableDesTalentsAleatoires>(talentsAleatoiresJson);
-const tableDeTalentsParId = indexParId('talentsAleatoires', talentsAleatoires);
 /** Le document vivant que désigne le tirage d'une espèce. */
-export const tableDeTalents = ({ id }: TirageDeTalents['table']) => {
-  const table = garanti(tableDeTalentsParId(id), id, 'table de Talents aléatoires');
-  return { entries: table.entries, die: deDeLaTableTiree(table) };
-};
+export const tableDeTalents = (table: TirageDeTalents['table']) => creationSousCatalogue.tableDeTalents(table, catalogueDuProcessus());
 /** Les documents du Tableau des Classes et Carrières aléatoires (LDB 05 l.214-299), par `kind` : une colonne
  *  par colonne imprimée, les portions (MDG 09 l.9) et les variantes (AA 02 l.109-128) — app-owned éditable au
  *  Codex (`setDataset`), même référence. */
@@ -1215,9 +1189,6 @@ export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>
 /** LDB 05 l.214-299 */
 export const colonneDeCarrieres = (id: string) =>
   carrieresSousCatalogue.colonneDeCarrieres(id, catalogueDuProcessus());
-/** MDG 09 l.9 */
-export const portionDeLaColonne = (colonne: string) =>
-  carrieresSousCatalogue.portionDeLaColonne(colonne, catalogueDuProcessus());
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
@@ -1230,9 +1201,6 @@ export function substitutionsDe(tiree: string, sp: SpeciesData): string[] {
 export function varianteDe(tiree: string, sp: SpeciesData) {
   return carrieresSousCatalogue.varianteDe(tiree, sp, catalogueDuProcessus());
 }
-/** Un jet de carrière : son d100 et la carrière tirée, puis le second lancer sur sa variante (`varianteDe`) s'il a été
- *  fait. AA 02 l.109-113 ; VDM 03 l.17-19 */
-export interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
 /** AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }): string[] {
   return carrieresSousCatalogue.offreDuJet(sp, jet, catalogueDuProcessus());
@@ -1243,12 +1211,7 @@ export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: st
 export const especesAleatoires = datasetDe<typeof tableauDesRacesAleatoires>(especesAleatoiresJson);
 /** La seule table du Tableau des Races aléatoires dont les races des rangées égalent `races`, lue à l'appel. */
 export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>): (typeof especesAleatoires)[number] {
-  const racesDe = (t: (typeof especesAleatoires)[number]) => new Set(t.entries.map((r) => garanti(findSpeciesById(r.id), r.id, 'espèce du Tableau des Races aléatoires').refChar));
-  const tables = especesAleatoires.filter((t) => {
-    const r = racesDe(t);
-    return r.size === races.size && [...races].every((x) => r.has(x));
-  });
-  return garanti(tables.length === 1 ? tables[0] : undefined, [...races].join(', '), `table unique du Tableau des Races aléatoires (${tables.length} trouvée(s)) pour les races`);
+  return creationSousCatalogue.tableDesRacesAleatoires(races, catalogueDuProcessus());
 }
 /** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 02 l.172-177 ;
  *  NADJ 15 l.173) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
@@ -1383,8 +1346,6 @@ const classeParId = indexParId('classes', classes);
 export function findClassById(id: string | undefined): ClassData | undefined {
   return classeParId(id);
 }
-/** Libellé de la Classe `id`, ou son absence nommée — SOURCE UNIQUE du libellé de Classe. */
-export const libelleDeClasse = (id: string): PlayerText => libelleOuAbsence(findClassById(id), 'classe', id);
 export function levelsForCareer(careerId: string): CareerLevelData[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
@@ -1461,11 +1422,11 @@ export function findGroupById(id: string | null | undefined): GroupData | undefi
 }
 /** Libellé d'affichage d'un Groupe d'appartenance par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
 export function groupLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? groupeParId(id)?.label : '', id ?? '');
+  return groupLabelSousCatalogue(id, catalogueDuProcessus());
 }
 /** Libellés d'une liste de Groupes, joints comme le Test les décrit (`FlowTest.vsGroups`). */
 export function groupesLabel(ids: readonly string[]): PlayerText {
-  return dataLabel(ids.map(groupLabel).join('/'));
+  return groupesLabelSousCatalogue(ids, catalogueDuProcessus());
 }
 /** Type de Souffle — argument du Trait Souffle et règle du Type, composée par `souffleDuType`
  *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 13 l.237 */
@@ -1499,11 +1460,6 @@ export { isNamed } from './schemas/catalogue/porteurs';
 /** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */
 export function findSpell(label: string): SpellData | undefined {
   return effectiveEntry(spells.find((s) => s.label === label));
-}
-const signeAstralParId = indexParId('stars', stars);
-/** Signe astral par `id` STABLE — lookup RUNTIME indépendant de la langue (`Combatant.star` = id). */
-export function findStarById(id: string | null | undefined): StarData | undefined {
-  return signeAstralParId(id);
 }
 
 export { groupeDeLArme } from './schemas/catalogue/objets';
@@ -1588,8 +1544,8 @@ export function chaosSpellsOf(god: string): string[] {
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
-export type { CountSpec, Somme, TrappingRef };
-export { estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
+export type { Somme, TrappingRef };
+export { estDotationDObjet, estMention } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son
  *  chemin dans la racine vivante de son fichier (`DATASET_DE_LA_CATEGORIE`, `RACINES_VIVANTES`) — par
@@ -1690,7 +1646,7 @@ export function specLabel(category: string, refId: string, specId: string): Play
 }
 
 export { dataLabel } from './schemas/dataLabel';
-export { libelleOuAbsence, specEntryLabel, type AdvancementRef, type NatureAbsente } from './schemas/catalogue/libelles';
+export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */

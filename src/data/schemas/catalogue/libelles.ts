@@ -13,7 +13,7 @@ import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec, Sexe } from '../grammaire/valeurs';
+import type { CountSpec, Sexe, SourceRef } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
@@ -31,6 +31,21 @@ export function libelleOuAbsence(e: { label: string } | undefined, nature: Natur
 /** Le sigle du livre qui porte la source, ou son id si le catalogue ne le contient pas. */
 export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerText {
   return dataLabel(id ? entreeDe('books', id, cat)?.abbr : '', id ?? '');
+}
+
+/** Titre du livre source et sa page, ou id du livre s'il est absent. */
+export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>, cat: Catalogue): PlayerText {
+  return t('ref.sourcePage', { livre: dataLabel(entreeDe('books', ref.book, cat)?.label, ref.book), page: ref.page });
+}
+
+/** Libellé d’un Groupe d’appartenance et repli sur son id. */
+export function groupLabel(id: string | null | undefined, cat: Catalogue): PlayerText {
+  return dataLabel(id ? entreeDe('groups', id, cat)?.label : '', id ?? '');
+}
+
+/** Libellés des Groupes que vise le Test. */
+export function groupesLabel(ids: readonly string[], cat: Catalogue): PlayerText {
+  return dataLabel(ids.map((id) => groupLabel(id, cat)).join('/'));
 }
 
 const etatsParLivre = memoParIdentite((cat: Catalogue) => {

@@ -13,10 +13,11 @@ import {
 import { apercuDe, croix, esc, glose, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
 import { cartouche } from '../../../../hotes/kit/figures';
 import { rangDePas } from '../../../../hotes/kit/marques';
+import { cadreA } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
-  achat, sejours, apercuDeProvision, cadreA, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
+  achat, sejours, apercuDeProvision, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
   icone, iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
 } from './pieces';
 

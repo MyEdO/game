@@ -16,6 +16,7 @@ import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
@@ -207,6 +208,9 @@ export interface BattleState {
    *  implicite + le mode manœuvre/tentacule armé. */
   selectedAttack?: string;
   reachable: Map<string, number>;
+  /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant et sa portée en cases : la
+   *  tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive (`teleportationEnTete`). */
+  teleportes?: { id: string; cases: number }[];
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →
@@ -515,8 +519,9 @@ export interface Compagnie {
   label: string;
   reserve: MembreDeLaReserve[];
   position: RefDeLieu | null;
-  /** Absente : aucune faction. Posée par l'op `changerDeFaction` (`noyau/tenueFlow.ts`) ; lue par `factionDuMembre`
-   *  (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 */
+  /** Absente : aucune faction. Posée par l'op `changerDeFaction` qui désigne la compagnie (`noyau/tenueFlow.ts`) ; lue
+   *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md`
+   *  § 3.4 ; MyEdO/game#5753 */
   faction?: Id<'faction'>;
   /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
   richesseVersee?: true;
@@ -570,6 +575,12 @@ export interface EtatDeJeu {
   /** Les profils de compagnie que le jeu déclare, par id, posés par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `{}` : aucun. MyEdO/game#5214 */
   profilsDeCompagnie: ProfilsDeCompagnie;
+  /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
+  reglageDuTour: ReglageDuTour | null;
+  /** Le tour de campagne en cours (`noyau/tourDeCampagne.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
+   *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
+  tourDeCampagne: TourDeCampagne | null;
   /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
@@ -601,6 +612,9 @@ export interface EtatDeJeu {
   refus: RefusIHM | null;
   /** Rang du prochain id du monde (`forgerUnId`, `idsDuMonde.ts`) : clé réservée, écrite par sa seule fabrique. #2907 */
   prochainId: number;
+  /** La suite des brouillons de création de la partie (`brouillonDeLaPartie`) : sa graine et le rang du prochain. Clé
+   *  réservée, écrite par `Partie.tirerUnBrouillon`. #5717 */
+  suiteDesBrouillons: { graine: number; rang: number };
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -1016,6 +1030,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tientUneReserve: false,
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
+    reglageDuTour: null,
+    tourDeCampagne: null,
     site: null,
     meneurChoisi: null,
     scene: null,
@@ -1026,6 +1042,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     localIntent: null,
     dispelCarrierId: null,
     prochainId: 1,
+    suiteDesBrouillons: { graine: 0, rang: 0 },
     partyPos: { x: 0, y: 0 },
     lightLevel: null,
     flags: {},

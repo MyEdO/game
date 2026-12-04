@@ -5,7 +5,7 @@
  */
 import type { Combatant } from './types';
 import type { PlayerText } from '../i18n/playerText';
-import { libelleOuAbsence, type NatureAbsente } from '../data';
+import { libelleOuAbsence, type NatureAbsente } from '../data/schemas/catalogue/libelles';
 
 /** Le nom du combattant `id` tel que le groupe le connaît ; `null` quand il ne le porte pas. */
 export type Nommeur = (id: string) => PlayerText | null;
