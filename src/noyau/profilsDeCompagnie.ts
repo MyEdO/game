@@ -4,7 +4,7 @@
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDuBudget, type BudgetDEngagement } from './creation/engagement';
 import { t } from '../i18n';
@@ -14,19 +14,20 @@ import type { WorldMap } from './worldMap';
 import { allureRefusee } from './tourDeCampagne';
 
 /** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
- *  budget qui la porte (`BudgetDEngagement`). */
-export interface RecrueDuProfil {
-  carriere: Id<'career'>;
-  espece?: Id<'species'>;
-  plan?: Id<'planDeCarriere'>;
+ *  budget qui la porte (`BudgetDEngagement`), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
+ *  variance en `L`, que TypeScript ne mesure pas à travers le type conditionnel d'`IdDuLivre`. */
+export interface RecrueDuProfil<out L extends Livre = LivreVide> {
+  carriere: IdDuJeu<'career', L>;
+  espece?: IdDuJeu<'species', L>;
+  plan?: IdDuJeu<'planDeCarriere', L>;
   budget: BudgetDEngagement;
 }
 
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
-export interface ProfilDeCompagnie {
+export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   effectif: number;
-  recrues: readonly RecrueDuProfil[];
+  recrues: readonly RecrueDuProfil<L>[];
   periode: number;
   recompense: TermeDeBareme;
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
@@ -35,14 +36,14 @@ export interface ProfilDeCompagnie {
   ordres?: { cible: 'conquerir'; heuresParJour?: number };
 }
 
-/** Les profils de compagnie que le jeu déclare, par id. */
-export type ProfilsDeCompagnie = Readonly<Record<IdDeProfil, ProfilDeCompagnie>>;
+/** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
+export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<IdDeProfil, ProfilDeCompagnie<L>>>;
 
 /** Ce qui refuse la recrue `r` sous `cat` : carrière, espèce ou plan inconnus, carrière qu'aucune espèce n'offre ou que
  *  son espèce n'offre pas sous la procédure de création du catalogue branché
  *  (`especesQuiOffrent`), plan d'une autre carrière, budget refusé
  *  (`refusDuBudget`) ; `null` si elle est admise. */
-function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
+function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | null {
   if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
   const offrent = especesQuiOffrent(newDraft(0, cat), r.carriere, cat);
@@ -60,7 +61,7 @@ function refusDeLaRecrue(r: RecrueDuProfil, cat: Catalogue): string | null {
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
  *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
  *  refusé (`refusDuTermeDeBareme`), ou, la carte connue, une allure qu'elle refuse (`allureRefusee`) ; `null` s'il est admis. */
-export function refusDuProfil(p: ProfilDeCompagnie, cat: Catalogue, carte: WorldMap | null): string | null {
+export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): string | null {
   const allure = p.ordres?.heuresParJour;
   return p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))

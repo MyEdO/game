@@ -38,7 +38,7 @@
 #attribution .mj{padding:14px 0 4px}
 #attribution .mj .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 #attribution .mj i{font-size:13px;color:#4a3420}
-#attribution .segments b{padding:4px 9px 5px;font-size:13px}
+#attribution .segments>button{padding:4px 9px 5px;font-size:13px}
 
 /* ───────── l'éditeur ───────── */
 #barre .fond{display:flex;align-items:center;gap:8px;padding:0 16px 0 12px}
@@ -46,7 +46,7 @@
 #barre .sous-titre{white-space:nowrap}
 #barre .espace{flex:1}
 #barre .plaque{flex:none}
-#barre .segments b{padding:6px 10px 7px;font-size:13px}
+#barre .segments>button{padding:6px 10px 7px;font-size:13px}
 #barre .croix{position:static}
 #barre .plaque:not(.armee)>div{padding:0 9px}
 /* les lots de la barre : le titre, les documents, chaque lot de gestes, à 17 l’un de l’autre */
@@ -71,7 +71,7 @@
 #pied{display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:3px;box-shadow:0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.25);font-size:13.5px;color:#f0e2c2;white-space:nowrap}
 #pied .v{margin-left:auto;color:var(--creme-2)}
 #inspecteur .fond{height:100%;box-sizing:border-box}
-#inspecteur .defile.corps{gap:0}
+#inspecteur .colonne-de-panneau>.place>.defile{gap:0}
 #inspecteur .sous-titre{white-space:nowrap}
 #inspecteur .filet{margin:9px 0 3px}
 /* les propriétés de l'inspecteur, une par rangée, au centre de sa hauteur ; la grisée n'a pas cours ici */
@@ -81,13 +81,13 @@
 #inspecteur .pas-a-pas b{min-width:0;font-size:11.5px;letter-spacing:.3px}
 #inspecteur .rub:not(.libelle-valeur>.rub){margin:0;padding:11px 0 4px}
 #inspecteur .place>.rub:first-child{padding-top:0}
-#inspecteur .champ>b{height:34px;font-size:15.5px}
+#inspecteur .champ>input{height:34px;font-size:15.5px}
 #inspecteur .plan-du-lieu{height:74px;margin:0;display:grid;place-items:center;text-align:center;padding:0 16px;font-style:italic;font-size:13px;line-height:17px;color:#4a3420;border:1px dashed rgba(60,40,20,.55);border-radius:2px}
 #inspecteur .geste{padding-top:7px}
 #inspecteur .geste>.plaque{width:100%}
 #inspecteur [data-place="inspecteur/geste"]{display:flex;flex-direction:column;justify-content:flex-end}
 #inspecteur [data-place="inspecteur/geste"]>.plaque{flex:none}
-#inspecteur .segments b{font-size:11.5px;padding:3px 7px 4px;letter-spacing:.3px}
+#inspecteur .segments>button{font-size:11.5px;padding:3px 7px 4px;letter-spacing:.3px}
 
 .facettes{display:flex;flex-wrap:wrap;gap:6px}
 
@@ -101,7 +101,7 @@
 #barre-du-compendium .medaillon{flex:none}
 #barre-du-compendium .titre{margin-right:6px}
 #barre-du-compendium>.fond{width:440px;flex:none;background:none}
-#barre-du-compendium .champ>b{height:32px;font-size:15px}
+#barre-du-compendium .champ>input{height:32px;font-size:15px}
 #barre-du-compendium .fil{flex:1;min-width:0;font-size:13.5px;color:var(--creme-2);white-space:nowrap}
 #barre-du-compendium .fil .lien{color:#f0d48a;border-bottom:1px solid rgba(240,212,138,.5)}
 #barre-du-compendium .fil b{font-weight:400;color:#f4e8ca}
@@ -151,11 +151,9 @@
 .formulaire{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 .formulaire .deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .formulaire .un.long{flex:1;min-height:0;display:flex;flex-direction:column}
-.formulaire .un.long>div,.formulaire .champ.long{flex:1;min-height:0;display:flex;flex-direction:column}
-.formulaire .champ>b{height:34px;font-size:15.5px}
-.formulaire .champ.long>b{flex:1;height:auto;overflow-y:auto;scrollbar-width:none;display:block;padding:8px 12px 0;white-space:normal;font-size:15px;line-height:21px}
-.formulaire .champ .curseur-texte{display:none}
-.formulaire .champ.saisi .curseur-texte{display:block}
+.formulaire .un.long>div,.formulaire .long>.champ{flex:1;min-height:0;display:flex;flex-direction:column}
+.formulaire .champ>input{height:34px;font-size:15.5px}
+.formulaire .champ>textarea{flex:1;min-height:0;scrollbar-width:none;padding:8px 12px 0;font-size:15px;line-height:21px}
 .formulaire .glose{margin-top:3px}
 .formulaire .glose .lien{font-style:normal}
 .formulaire>.rub{margin:0 0 -6px}
@@ -167,7 +165,7 @@
 #index-du-compendium .fond{box-sizing:border-box}
 .tete-d-index{position:absolute;left:18px;right:18px;top:12px;display:flex;align-items:center;gap:18px}
 .tete-d-index .champ{width:380px}
-.tete-d-index .champ>b{height:34px;font-size:15px}
+.tete-d-index .champ>input{height:34px;font-size:15px}
 .tete-d-index>.rubrique{font-size:12.5px;color:var(--creme-2);white-space:nowrap}
 #index-du-compendium .familles{position:absolute;left:14px;top:64px;width:220px}
 #index-du-compendium .categories{position:absolute;left:256px;right:18px;top:64px;bottom:12px;columns:3;column-gap:24px}
@@ -177,7 +175,7 @@
 
 /* l'éditeur : les options d'un outil, la suppression de ce qui est choisi */
 #inspecteur .pinceau .segments{display:flex;margin-top:4px}
-#inspecteur .pinceau .segments b{flex:1;text-align:center;font-size:13px;padding:5px 0 6px}
+#inspecteur .pinceau .segments>button{flex:1;text-align:center;font-size:13px;padding:5px 0 6px}
 .terrains{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin-top:5px}
 .terrains b{font-weight:400;font-size:13px;line-height:26px;height:26px;padding:0 9px;border-radius:2px;color:#2a1d12;background:rgba(255,245,215,.3);box-shadow:0 0 0 1px rgba(60,40,20,.5);white-space:nowrap}
 .terrains b.la{font-weight:600;background:linear-gradient(180deg,#f3dc93,#c39c44 60%,#9a7830);box-shadow:0 0 0 1px rgba(60,40,10,.85)}

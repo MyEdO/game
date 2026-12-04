@@ -1,3 +1,4 @@
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from '../../engine/items';
@@ -199,6 +200,14 @@ describe('computeVisible — union de tous les viewers', () => {
 });
 
 describe('ambientScalar — niveau de lumière de la scène (dataset)', () => {
+  it('garde un champ et une portée définis quand le catalogue ne fournit aucun palier', () => {
+    const prive = catalogueDeTest({});
+    const s = { ...scene(2, 2), ambiance: 'exterieur' } as const;
+    expect(ambientScalar(s, DAY, null, prive)).toBe(0);
+    expect(baseSightTiles(s, DAY, prive)).toBe(0);
+    expect(ambientScalar(s, DAY, 0.3, prive)).toBeCloseTo(0.3);
+    expect(ambientScalar(s, DAY)).toBe(1);
+  });
   const out = (ambientLight?: string) => ({ ...scene(2, 2), ambiance: 'exterieur', ambientLight } as unknown as Scene);
   it('niveau explicite lit le dataset', () => {
     expect(ambientScalar(out('jour'), DAY)).toBeCloseTo(1);
@@ -399,7 +408,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
 
   /** Les postes : un dans chaque aile, sur le SEUIL de la porte, contre la FENÊTRE, aux quatre coins,
    *  et deux à l'ÉTAGE. Empreintes MESURÉES sur la fixture (croisée transparente : #1712), l'air vu par sa colonne
-   *  compris (#4471). */
+   *  compris (#4471), le rez que le plancher de l'étage couvre ou cache exclu (#4106). */
   const POSTES: [number, number, number, string][] = [
     [0, 0, 0, '94:342098e6'],
     [2, 3, 0, '111:94fbcc4c'],
@@ -408,8 +417,8 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
     [4, 5, 0, '124:53a9cd51'],
     [9, 7, 0, '78:5f4d77e'],
     [0, 7, 0, '118:abcb0fbd'],
-    [6, 1, 1, '160:dfced8f5'],
-    [8, 2, 1, '160:dfced8f5'],
+    [6, 1, 1, '36:5bb98f9'],
+    [8, 2, 1, '20:9b0592b1'],
   ];
 
   const vueAu = (carte: Scene, x: number, y: number, z: number) =>

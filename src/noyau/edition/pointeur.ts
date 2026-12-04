@@ -408,7 +408,7 @@ function appuyerAuDecor(carte: WorldMap, outil: OutilDuDecor, geste: GesteEnCour
  *  tout outil de la carte, sauf à l'outil chemin, où il ouvre la route tirée depuis lui ; hors d'un lieu, un outil du
  *  décor pose au point (`appuyerAuDecor`), la sélection désigne ce qu'elle touche (`selectionnerSurLaCarte`), l'outil
  *  lieu pose un lieu neuf au point, sélectionné (`lieuNeuf`), l'outil chemin ne fait rien. Un autre outil ne fait rien. */
-export function appuyerSurLaCarte(carte: WorldMap, scenes: readonly { id: string }[], outil: { mode: string } | OutilDuDecor, geste: GesteEnCours | null, pt: PointDeCarte): EffetSurLaCarte {
+export function appuyerSurLaCarte(carte: WorldMap, scenes: readonly { id: string }[], outil: { mode: string } | OutilDuDecor, geste: GesteEnCours | null, pt: PointDeCarte, cat: Catalogue): EffetSurLaCarte {
   const lieu = lieuSous(carte, pt.f);
   if (lieu) {
     const sel = selDuLieu(lieu.id);
@@ -418,7 +418,7 @@ export function appuyerSurLaCarte(carte: WorldMap, scenes: readonly { id: string
   if (estOutilDuDecor(outil)) return appuyerAuDecor(carte, outil, geste, pt);
   if (outil.mode === 'selection') return selectionnerSurLaCarte(carte, pt);
   if (outil.mode !== 'lieu') return { geste: null };
-  const pose = lieuNeuf(carte, pt.f, scenes);
+  const pose = lieuNeuf(carte, pt.f, scenes, cat);
   return { geste: null, carte: pose.carte, cran: true, sel: selDuLieu(pose.id) };
 }
 

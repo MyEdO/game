@@ -7,6 +7,14 @@ import { findConditionById } from '../data';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
+import { seedBattleRng } from './battleRng';
+import { runEnemyAI } from './combatFlow';
+import { stacks } from '../engine/conditions';
+import type { CombatEvent } from './combatLog';
+import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
+import { initialNet } from './etat';
+import { withActingSeat } from './netOwnership';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -200,5 +208,82 @@ describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
     banc.getState().jetAnnuler('recuperation');
     expect(banc.getState().pendingStateRecovery).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
+  });
+});
+
+/** En flammes : 1 pion NATIF sous 2 pions PORTÉS par un effet (LDB 16 l.11) — seul le natif se retire. */
+function sousLesFlammesPortees(c: Combatant): Combatant {
+  c.conditions = [{ id: 'en-flammes', value: 1 }];
+  applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' }, value: 2, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, label: 'Flammes portées' });
+  return c;
+}
+
+/** Les faits `etat` d'En flammes que les entrées `log` portent. */
+const faitsDesFlammes = (log: CombatEvent[]) => log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'en-flammes' ? [e.entree.fait.valeur] : []));
+
+describe('Récupération d’État — joueur et IA, une application : le fait dit le compte RÉELLEMENT retiré (LDB 16 l.84)', () => {
+  it('joueur : 3 pions dont 2 portés, réussite forcée → un fait de −1, le seul pion retiré', () => {
+    const h = sousLesFlammesPortees(hero({ id: 'h', resilience: 1 }));
+    setBattle([h], 'h');
+    expect(stacks(h, 'en-flammes')).toBe(3);
+    banc.getState().seRemettreDeLEtat('en-flammes');
+    banc.getState().jetLancer('recuperation');
+    banc.getState().jetForcerLaReussite('recuperation');
+    expect(banc.getState().pendingStateRecovery!.success).toBe(true);
+    const l0 = banc.getState().battle!.log.length;
+    banc.getState().jetValider('recuperation');
+    const apres = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
+    expect(stacks(apres, 'en-flammes')).toBe(2);
+    expect(faitsDesFlammes(banc.getState().battle!.log.slice(l0))).toEqual([-1]);
+  });
+
+  it('IA : même cas — son jet au journal, puis un fait de −1', () => {
+    const e = sousLesFlammesPortees(enemy({ id: 'e', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 99, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } }));
+    const h = hero({ id: 'h', pos: { x: 9, y: 9 } });
+    setBattle([e, h], 'e');
+    seedBattleRng(1);
+    runEnemyAI(banc.getState, banc.setState, 'e');
+    banc.reprendreTout();
+    const log = banc.getState().battle!.log.filter((x) => x.actorId === 'e');
+    const jet = log.find((x) => x.entree.sorte === 'jet');
+    expect(jet?.entree, 'le jet de l’IA est au journal').toMatchObject({ sorte: 'jet', camp: { nom: 'Bête', sujet: { teste: { skill: { id: 'athletisme' } } } }, reussi: true });
+    expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === 'e')!, 'en-flammes')).toBe(2);
+    expect(faitsDesFlammes(log)).toEqual([-1]);
+  });
+});
+
+describe('Récupération d’État sans surface (cadence Rapide) : le jet a le journal pour surface (LDB 16 l.84)', () => {
+  it('le héros se roule au sol en cadence Rapide : exactement une entrée `jet`, puis le fait de son retrait', () => {
+    banc = ouvrirLeBanc({ cadence: 'rapide' });
+    const h = hero({ id: 'h', conditions: [{ id: 'en-flammes', value: 1 }] });
+    setBattle([h], 'h');
+    seedBattleRng(1);
+    banc.getState().seRemettreDeLEtat('en-flammes');
+    banc.reprendreTout();
+    const log = banc.getState().battle!.log;
+    const jets = log.filter((x) => x.entree.sorte === 'jet');
+    expect(jets.map((x) => x.entree)).toMatchObject([{ sorte: 'jet', camp: { nom: 'Héros', sujet: { teste: { skill: { id: 'athletisme' } } } } }]);
+    const reussi = jets[0].entree.sorte === 'jet' && jets[0].entree.reussi;
+    expect(faitsDesFlammes(log)).toEqual(reussi ? [-1] : []);
+  });
+});
+
+describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a pas de trace au journal', () => {
+  it.each(['frenesie', 'recuperation', 'rechargement'] as const)('%s de l’invité : aucune entrée `jet` ni `opposition` du flux', (flux) => {
+    banc = ouvrirLeBanc({ cadence: 'rapide' });
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    if (flux === 'frenesie') { H.traits = [{ id: 'frenesie' }]; H.characteristics['force-mentale'] = 60; }
+    else if (flux === 'recuperation') H.conditions = [{ id: 'en-flammes', value: 2 }];
+    else H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
+    banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
+    seedBattleRng(1);
+    const l0 = banc.getState().battle!.log.length;
+    const ouvrir = { frenesie: () => banc.getState().entrerEnFrenesie(), recuperation: () => banc.getState().seRemettreDeLEtat('en-flammes'), rechargement: () => banc.getState().rechargerLArme() };
+    withActingSeat(1, ouvrir[flux]);
+    expect(banc.getState().pendingFrenzy ?? banc.getState().pendingStateRecovery ?? banc.getState().pendingReload, 'la fenêtre de l’invité est ouverte').toBeTruthy();
+    withActingSeat(1, () => { banc.getState().jetLancer(flux); banc.getState().jetValider(flux); });
+    expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
+    const duFlux = banc.getState().battle!.log.slice(l0).filter((x) => x.kind === (flux === 'recuperation' ? 'etat' : flux));
+    expect(duFlux.filter((x) => x.entree.sorte === 'jet' || x.entree.sorte === 'opposition')).toEqual([]);
   });
 });

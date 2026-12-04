@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** La rencontre de deux camps de PNJ de l'atelier, sans héros : jouée par la capacité commune de combat jusqu'à son
  *  issue, chaque pas posé dans les pions ; composée et lancée depuis la page, rejouée, puis la main rendue à l'atelier
- *  avec ses camps. MyEdO/game#5706 */
+ *  avec ses camps, gardés au rechargement (MyEdO/game#5817). MyEdO/game#5706 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gisant, pionsDu, poserLePas, rejeuOuvert } from '../../../hotes/pions/rejeu';
 import {
@@ -18,7 +18,7 @@ import {
 } from '../atelier';
 import { isOutOfAction } from '../../../src/noyau';
 import { ecrireLeDocument } from '../mesPnj';
-import { cat, GRAINE, page } from './page.testkit';
+import { cat, GRAINE, gardes, page, presser, recharger } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -70,8 +70,12 @@ describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée 
 describe('la rencontre composée et lancée depuis la page', () => {
   beforeEach(() => localStorage.clear());
 
-  /** La page dont Mes PNJ gardent `pnj`, dans cet ordre. */
-  const pageAvec = (pnj: readonly SceneEntity[]) => page(ecrireLeDocument(pnj.map((entite) => ({ entite }))));
+  /** La page dont Mes PNJ gardent `pnj`, dans cet ordre, son dialogue ouvert. */
+  const pageAvec = (pnj: readonly SceneEntity[]) => {
+    const racine = page(ecrireLeDocument(pnj.map((entite) => ({ entite }))));
+    presser(racine, 'voirMesPnj');
+    return racine;
+  };
   /** Presse le bouton qui range le PNJ gardé de rang `i` dans le camp `camp`. */
   const auCamp = (racine: HTMLElement, camp: keyof CampsDeLaRencontre, i: number) =>
     racine.querySelector<HTMLElement>(`button[data-a="auCamp"][data-camp="${camp}"][data-i="${i}"]`)!.click();
@@ -88,6 +92,24 @@ describe('la rencontre composée et lancée depuis la page', () => {
     expect([lancer(racine).disabled, racine.querySelector('.refus-de-lancer'), engages(racine, 'ennemis')]).toEqual([false, null, 2]);
     racine.querySelector<HTMLElement>('button[data-a="retirerDuCamp"][data-camp="ennemis"][data-r="0"]')!.click();
     expect(engages(racine, 'ennemis')).toBe(1);
+  });
+
+  it('ses camps rouverts au rechargement, tels que composés ; un PNJ ouvert puis regardé garde son camp', () => {
+    const racine = pageAvec([CARRIERE, STATBLOC, PROFIL]);
+    auCamp(racine, 'allies', 0);
+    auCamp(racine, 'ennemis', 1);
+    auCamp(racine, 'ennemis', 2);
+    auCamp(racine, 'ennemis', 2);
+    auCamp(racine, 'allies', 1);
+    const noms = (r: HTMLElement, camp: keyof CampsDeLaRencontre) => [...r.querySelectorAll(`.camps .camp[data-camp="${camp}"] .engage`)].map((x) => x.firstChild!.textContent!.trim());
+    const avant = [noms(racine, 'allies'), noms(racine, 'ennemis')];
+    expect(avant.map((l) => l.length)).toEqual([2, 2]);
+    const rouverte = recharger();
+    presser(rouverte, 'voirMesPnj');
+    expect([noms(rouverte, 'allies'), noms(rouverte, 'ennemis')]).toEqual(avant);
+    rouverte.querySelector<HTMLElement>('button[data-a="ouvrir"][data-i="2"]')!.click();
+    presser(rouverte, 'garder');
+    expect(gardes()[2].dansLeCamp).toEqual({ camp: 'ennemis', fois: 2 });
   });
 
   it('lancée : le rejeu s’ouvre, sa suite dit l’issue pour le camp allié ; sa fin rend l’atelier avec ses camps', () => {

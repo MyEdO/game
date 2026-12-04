@@ -5,6 +5,7 @@
  */
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { Combatant, CharKey, CHAR_LABELS, ItemInstance, MAINS, type Main } from '../engine/types';
+import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -144,6 +145,7 @@ import {
   refusAutreLieu,
   refusEnRoute,
   reserveDuHeros,
+  type EtatDesCompagnies,
   type PlaceDuHeros,
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
@@ -405,18 +407,19 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const fromCarrierId = porteurDuGroupe(get, set, uid);
   if (!fromCarrierId) return;
   const state = get();
+  const cat = state.catalogue;
   const from = resolveCarrier(state, fromCarrierId)!;
   const to = resolveCarrier(state, toCarrierId);
   const fromItems = from.kind === 'heros' ? (from.hero.items ?? []) : from.possession.items;
   const item = fromItems.find((i) => i.uid === uid)!;
   if (!to) return void refuserGeste(get, set, t('pf.giveNotFound'));
-  if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, t('pf.giveSelf', { from: nomDuPorteur(from), item: item.label }));
+  if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, t('pf.giveSelf', { from: nomDuPorteur(from, cat), item: item.label }));
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
-    return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from), to: nomDuPorteur(to), item: item.label }));
+    return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from, cat), to: nomDuPorteur(to, cat), item: item.label }));
   }
   const lot = lotDeLObjet(fromItems, uid);
-  const fromLabel = nomDuPorteur(from);
-  const toLabel = nomDuPorteur(to);
+  const fromLabel = nomDuPorteur(from, cat);
+  const toLabel = nomDuPorteur(to, cat);
   set((s) => ecrireLesPorteurs(s, {
     [fromCarrierId]: (items) => sansLeLot(items, lot),
     [toCarrierId]: (items) => avecLeLot(items, lot, to.kind === 'heros'),
@@ -832,7 +835,7 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
     ...(texte === undefined ? {} : { destinee: { nature: 'proposee', texte } }),
   })));
   const hero = membreParId(get(), heroId);
-  if (hero) persisterLeHeros(hero);
+  if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
 /** CRB 021 l.203 */
@@ -850,7 +853,7 @@ function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: strin
     destinee: accord ? { nature: 'convenue', texte: prediction.texte } : undefined,
   })));
   const hero = membreParId(get(), heroId);
-  if (hero) persisterLeHeros(hero);
+  if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
 /** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */
@@ -1073,8 +1076,8 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const recrue = recrutement(s, heros, compagnie);
-  const avance = 'refus' in recrue ? undefined : avanceDesGages(s, heros, recrue.entree, options);
-  const refus = 'refus' in recrue ? recrue.refus : avance && refusDuMontant(s, avance.montant, avance.cotisation);
+  const avance = 'refus' in recrue ? undefined : avanceDesGages(s, carriereDeLEngagement(heros, s.catalogue), compagnieDeLEntree(s, recrue.entree), options);
+  const refus = 'refus' in recrue ? recrue.refus : avance?.refus;
   if ('refus' in recrue || refus) {
     compositionRefusee(get, set, refus ?? null);
     return;
@@ -1107,21 +1110,29 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, richesse.compagnie, (c) => ({ ...c, richesseVersee: true as const })) }));
     get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
   }
-  if (avance) {
-    payerLesGages(get, set, avance.montant, { ...avance.cotisation, sauf: recrute.id });
-    set((etat) => ecrireActeur(etat, recrute.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat) } })));
-    get().ecrireAuJournal(entreeDeFait(recrute, faitDeGages(recrute, toBrass(avance.montant))));
-  }
+  if (avance) payerLAvanceDesGages(get, set, recrute, avance);
 }
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
 export interface OptionsDeRecrutement { aGages?: true }
 
-/** La première semaine de gages que coûte `heros`, recruté à gages à l'entrée `entree`, et la cotisation de la compagnie
- *  qu'il rejoint ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
-function avanceDesGages(s: Pick<Jeu, 'compagnieDuGroupe'> & CatalogueDeLaPartie, heros: HerosEngage, entree: EntreeDuRecrute, options: OptionsDeRecrutement): { montant: Money; cotisation: { compagnie: IdDeCompagnie } } | undefined {
+/** La première semaine de gages d'un engagé : son montant, la cotisation qui la paie et son refus. */
+interface AvanceDesGages { montant: Money; cotisation: { compagnie: IdDeCompagnie }; refus: string | null }
+
+/** La première semaine de gages d'un engagé à gages au Statut de `porteur`, payée d'avance par la compagnie `compagnie`
+ *  qu'il rejoint, refusée quand ses bourses ne la couvrent pas (`refusDuMontant`) ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
+function avanceDesGages(s: EtatDesCompagnies & CatalogueDeLaPartie, porteur: PorteurDeStatut, compagnie: IdDeCompagnie, options: OptionsDeRecrutement): AvanceDesGages | undefined {
   if (!options.aGages) return undefined;
-  return { montant: gagesHebdo(carriereDeLEngagement(heros, s.catalogue), s.catalogue), cotisation: { compagnie: compagnieDeLEntree(s, entree) } };
+  const montant = gagesHebdo(porteur, s.catalogue);
+  const cotisation = { compagnie };
+  return { montant, cotisation, refus: refusDuMontant(s, montant, cotisation) };
+}
+
+/** Paie l'avance `avance` sans `heros`, qui la reçoit, et marque sa semaine payée. MyEdO/game#5222 */
+function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
+  payerLesGages(get, set, avance.montant, { ...avance.cotisation, sauf: heros.id });
+  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat) } })));
+  get().ecrireAuJournal(entreeDeFait(heros, faitDeGages(heros, toBrass(avance.montant))));
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */
@@ -1346,18 +1357,23 @@ export function refusDeChangerDeCompagnie(
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
  *  porte, sans logement (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
-  const refus = transfererLeReserviste(get(), set, heroId, compagnie, false);
+  const refus = transfererLeReserviste(get, set, heroId, compagnie, false);
   if (refus) compositionRefusee(get, set, refus);
 }
 
-/** LDB 09 l.265 */
-export function transfererLeReserviste(s: Jeu, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean): string | null {
+/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie` ; à gages (`options.aGages`), sa première
+ *  semaine se paie d'avance par la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 */
+export function transfererLeReserviste(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean, options: OptionsDeRecrutement = {}): string | null {
+  const s = get();
   const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
   if (refus) return refus;
   const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
+  const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
+  if (avance?.refus) return avance.refus;
   const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
+  if (avance) payerLAvanceDesGages(get, set, place.membre.heros, avance);
   return null;
 }
 

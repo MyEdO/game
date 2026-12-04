@@ -45,11 +45,7 @@ import type {
   WallOverlay,
   WallSeg,
 } from './monde/scene';
-import { DEFAULT_TERRAIN, canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './monde/scene';
-// DÉFAUTS DE COMPILATION (#1716) : ce que ce compilateur pose quand la déclaration laisse le terrain
-// implicite — chemin de ronde et masse d'une `cells` d'enceinte. Donnée éditable au Codex, même patron
-// que `DEFAULT_TERRAIN = semencesDeScene.terrain.id` (`noyau/monde/scene.ts`).
-import { defautsDeCompilation } from '../data';
+import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './monde/scene';
 // PLAGE de pente : la source UNIQUE est le schéma de scène, qui en borne DÉJÀ le parse
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
@@ -225,7 +221,7 @@ export interface MapSpec {
   startMessage?: Scene['startMessage'];
   rest?: Scene['rest'];
   flags?: Record<string, boolean>;
-  /** Terrain de base (z0 / couche unique). Absent = la SEMENCE du dépôt (`DEFAULT_TERRAIN`). */
+  /** Terrain de base (z0 / couche unique). Absent = la semence du catalogue. */
   terrain?: Terrain;
   /** Légende ASCII (char → terrain) partagée par tous les étages. */
   legend?: Record<string, Terrain>;
@@ -359,7 +355,7 @@ function applyRelief(s: Scene, r: ReliefSpec): Scene {
  *  `surfaceLink`/`walkNeighbors` — AUCUN escalier au pathfinding, la volée n'est qu'un relief. Chaque garde
  *  échoue vite plutôt que de compiler une carte incohérente (run mélangé, ramifié, trop court, trémie
  *  bouchée, étage absent, orientation ambiguë). */
-function applyStairs(s: Scene, spec: MapSpec, cellCells: { char: string; x: number; y: number; z: number }[]): Scene {
+function applyStairs(s: Scene, spec: MapSpec, cellCells: { char: string; x: number; y: number; z: number }[], cat: Catalogue): Scene {
   type Cell = { char: string; x: number; y: number; z: number };
   const stairCells = cellCells.filter((c) => spec.cells![c.char].stair);
   if (!stairCells.length) return s;
@@ -397,7 +393,7 @@ function applyStairs(s: Scene, spec: MapSpec, cellCells: { char: string; x: numb
     if (recs.some((r) => r.to !== to)) throw new Error(`${label} : volée mélange plusieurs \`to\``);
 
     const z = first.z;
-    const plan = planStairFlight(out, run, z, parseInt(to.replace('z', ''), 10));
+    const plan = planStairFlight(out, run, z, parseInt(to.replace('z', ''), 10), cat);
     if (!plan.ok) throw new Error(`${label} : ${plan.reason}`);
     out = applyStairFlight(out, plan.steps, z);
   }
@@ -417,12 +413,12 @@ function applyStairs(s: Scene, spec: MapSpec, cellCells: { char: string; x: numb
  *     personne (hors emprise d'un corps borné, hors masse authorée, hors ciel ouvert).
  *  2. DONNÉE MORTE — un corps non borné qui ne déclare RIEN (aucun `part`, `roomZoneIds`, façade, masse
  *     authorée ni `roofExclusions`) et ne porte AUCUNE masse dérivée : il ne décrit aucun bâti. */
-export function validateArchitectureResiduals(scene: Scene): void {
+export function validateArchitectureResiduals(scene: Scene, cat: Catalogue = catalogueDuProcessus()): void {
   const bodies = scene.architecture ?? [];
   const unbounded = bodies.filter((body) => bodyFootCells(body).size === 0);
   if (!unbounded.length) return;
 
-  const floorAt = realFloorAt(scene);
+  const floorAt = realFloorAt(scene, cat);
   const spokenFor = new Set<string>();
   for (const body of bodies) {
     for (const key of bodyFootCells(body)) spokenFor.add(key);
@@ -463,8 +459,8 @@ export function validateArchitectureResiduals(scene: Scene): void {
  *  les masses d'un corps et, PAR ÉTAGE, sur l'emprise que ce corps y déclare — `bodyFootCellsByZ`,
  *  jamais sur le plancher de la scène entière que `realFloorAt` rend tous corps confondus) ; puis la
  *  SCÈNE (toute case de plancher réel relève d'un corps — masse ou exclusion à ciel ouvert). */
-function validateBuildingMasses(scene: Scene): void {
-  validateArchitectureResiduals(scene); // à qui revient le plancher non déclaré : à UN seul corps
+function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
+  validateArchitectureResiduals(scene, cat); // à qui revient le plancher non déclaré : à UN seul corps
   const isContiguous = (cells: ReadonlySet<string>): boolean => {
     if (cells.size <= 1) return true;
     const start = [...cells][0];
@@ -480,7 +476,7 @@ function validateBuildingMasses(scene: Scene): void {
     return seen.size === cells.size;
   };
   const layerZs = new Set(scene.layers.map((l) => l.z));
-  const floorAt = realFloorAt(scene);
+  const floorAt = realFloorAt(scene, cat);
   /** Ce que CHAQUE corps couvre (masses par étage) ou dispense (ciel ouvert) — relu par la règle de
    *  COMPLÉTUDE de scène, une fois tous les corps passés. */
   const covered: { coverage: Map<number, Map<string, string>>; sky: ReadonlySet<string> }[] = [];
@@ -539,7 +535,7 @@ function validateBuildingMasses(scene: Scene): void {
     for (const mass of body.masses) {
       const cells = massFootprintCells(mass.footprint);
       const floorTop = floorAt(mass.z);
-      const adoptable = adoptableOpeningsAt(scene, mass.z);
+      const adoptable = adoptableOpeningsAt(scene, mass.z, cat);
       const bearing = (key: string): boolean => {
         if (!adoptable.has(key)) return false;
         for (let z = mass.z - mass.levels + 1; z < mass.z; z++) if (floorAt(z).has(key)) return true;
@@ -605,21 +601,21 @@ function validateBuildingMasses(scene: Scene): void {
  *  fautives sur un plan EXISTANT (`MapSpec.knownUnsupportedFloor`), tolérées ICI le temps du lot de
  *  correction du plan qui les traite — jamais un contournement silencieux : chaque case tolérée est
  *  NOMMÉE par son auteur. */
-function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>): void {
+function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>, cat: Catalogue): void {
   if (!(scene.architecture ?? []).some((body) => body.masses.length)) return; // aucun bâtiment authoré
   const { w, h } = scene.dimensions;
   // Sols NUS lus à la DONNÉE (`groundTerrains`, complément de `built`) : réciter trois ids laissait
   // les 14 autres sols nus (`sable`, `boue`, `neige`, `eau`, `lave`…) hors de la règle — la même case
   // d'étage levait sur « herbe » et passait en silence sur « sable ».
-  const solsNus = groundTerrains();
+  const solsNus = groundTerrains(cat);
   for (const layer of scene.layers) {
     if (layer.z <= 0) continue;
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        if (estAbsent(tileAt(scene, x, y, layer.z))) continue;
+        if (estAbsent(tileAt(scene, x, y, layer.z, cat), cat)) continue;
         if (tolerated.has(`${x},${y},${layer.z}`)) continue;
         const belowZ = layer.z - 1;
-        const belowTerrain = tileAt(scene, x, y, belowZ);
+        const belowTerrain = tileAt(scene, x, y, belowZ, cat);
         if (!solsNus.has(belowTerrain)) continue;
         const built = (scene.architecture ?? []).some((body) =>
           body.masses.some((mass) => belowZ >= mass.z - mass.levels + 1 && belowZ <= mass.z
@@ -632,12 +628,12 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>): voi
 
 /** Compile un `MapSpec` en `Scene`, ses ids jugés sous `cat` — PUR, rejoue les primitives de `sceneEdit` dans l'ordre
  *  figé (cf. header). */
-export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
-  const cat = catalogue ?? catalogueDuProcessus();
+export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus()): Scene {
   const [w, h] = spec.size;
 
   // 1. base + scalaires
-  let s = emptyScene(spec.id, w, h);
+  let s = emptyScene(spec.id, w, h, cat);
+  const terrainDeBase = spec.terrain ?? cat['semences-de-scene.json'].terrain.id;
   s.label = spec.label;
   if (spec.desc !== undefined) s.desc = spec.desc;
   if (spec.ambiance !== undefined) s.ambiance = spec.ambiance;
@@ -657,7 +653,7 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
   // l'ASCII, en surchargeant `legend` et les glyphes `ascii` de `terrains.json` → un `#` d'enceinte tombe
   // sur la fondation de la lettre, pas sur le terrain que le glyphe désigne par défaut ni sur la base.
   const cellTerrains: Record<string, Terrain> = {};
-  for (const [ch, rec] of Object.entries(spec.cells ?? {})) cellTerrains[ch] = rec.terrain ?? spec.terrain ?? DEFAULT_TERRAIN;
+  for (const [ch, rec] of Object.entries(spec.cells ?? {})) cellTerrains[ch] = rec.terrain ?? terrainDeBase;
   const effLegend = { ...spec.legend, ...cellTerrains };
   // Cases repérées dans l'ASCII pour les char-maps coordonnée-free (`elevate` hauteur/rempart, `cells`
   // recette de case) — le char est de LÉGENDE (marqueurs déjà nettoyés → markerFill).
@@ -679,8 +675,8 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
       const z = parseInt(key.replace('z', ''), 10);
       const { positions, cleaned } = scanMarkers(rowsOf(rows), bindChars, spec.markerFill);
       for (const [ch, list] of Object.entries(positions)) for (const p of list) scanned.push({ char: ch, pos: p, z });
-      const base: Terrain = z === 0 ? (spec.terrain ?? DEFAULT_TERRAIN) : terrainAbsent(catalogue);
-      const tiles = parseAsciiRows(cleaned, base, effLegend, catalogue).tiles;
+      const base: Terrain = z === 0 ? terrainDeBase : terrainAbsent(cat);
+      const tiles = parseAsciiRows(cleaned, base, effLegend, cat).tiles;
       s = putLayer(s, z, tiles);
       scanChars(cleaned, z, (r, x) => r[x] ?? ' ');
     }
@@ -690,16 +686,16 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
     // recomplétée à 2W+1 (les ASCII éditables retirent les espaces de fin) ; les murs héritent du `z` de l'étage.
     for (const [key, rows] of Object.entries(spec.walled)) {
       const z = parseInt(key.replace('z', ''), 10);
-      const base: Terrain = z === 0 ? (spec.terrain ?? DEFAULT_TERRAIN) : terrainAbsent(catalogue);
+      const base: Terrain = z === 0 ? terrainDeBase : terrainAbsent(cat);
       const padded = walledRowsOf(rows, w);
-      const parsed = parseWalledAscii(padded, base, effLegend, { wallLegend: spec.wallLegend, catalogue });
+      const parsed = parseWalledAscii(padded, base, effLegend, { wallLegend: spec.wallLegend, catalogue: cat });
       s = putLayer(s, z, parsed.tiles);
       for (const seg of parsed.walls) walledWalls.push({ x: seg.x, y: seg.y, side: seg.side, ...(z ? { z } : {}), ...(porteAuteur(seg) ? { door: true } : {}), ...(seg.window ? { window: true } : {}), ...wallOverlayOf(seg) });
       scanChars(padded.filter((_, i) => i % 2 === 1), z, (r, x) => r[2 * x + 1] ?? ' '); // tuiles aux slots impairs
     }
   }
   if (!spec.levels && !spec.walled) {
-    s = putLayer(s, 0, new Array(w * h).fill(spec.terrain ?? DEFAULT_TERRAIN) as Terrain[]);
+    s = putLayer(s, 0, new Array(w * h).fill(terrainDeBase) as Terrain[]);
   }
   for (const { rect: [x, y, rw, rh], terrain, z = 0 } of spec.terrainRects ?? []) {
     s = fillTerrainRect(s, { x, y, w: rw, h: rh }, terrain, z);
@@ -730,6 +726,7 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
     const build = rec.wall ?? rec.gate;
     if (build) {
       const zz = c.z + 1;
+      const defautsDeCompilation = cat['defauts-de-compilation.json'];
       const height = rec.wall?.height ?? CELL_WALL_HEIGHT_M;
       // MASSE : un mur plein → le BLOC PLEIN du défaut de compilation, posé au SOL (le moteur en dérive
       // toutes les faces à partir du relief, dont la PAROI
@@ -737,7 +734,7 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
       if (rec.wall) s = paintTiles(s, { x: c.x, y: c.y }, defautsDeCompilation.masse.id, 1, c.z);
       // CHEMIN DE RONDE : une COUCHE DE SOL marchable posée par-dessus, à `height` m (dessus du bloc / toit
       // du tunnel). Sur une porte, ce sol coiffe un vide → SURPLOMB → son dessous = le plafond (règle générale).
-      s = addLayer(s, zz);
+      s = addLayer(s, zz, cat);
       s = paintTiles(s, { x: c.x, y: c.y }, defautsDeCompilation.cheminDeRonde.id, 1, zz);
       s = paintHeight(s, { x: c.x, y: c.y }, height, 1, zz);
       // CRÉNELURE (décoration) : marque le chemin de ronde → merlons sur le PÉRIMÈTRE de la bande.
@@ -756,7 +753,7 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
   }
 
   // 3quater. stair : volées d'escalier — rampe interpolée entre deux surfaces + trémie (#780).
-  s = applyStairs(s, spec, cellCells);
+  s = applyStairs(s, spec, cellCells, cat);
 
   // 4. walls : arêtes extraites de `walled`, PUIS les herses de `cells`, PUIS les `walls` déclaratifs
   //    en coordonnées.
@@ -882,7 +879,7 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
         if (occupant.kind === 'entite') exigeFixe(occupant.entityId.id, "l'occupant");
     }
     s = { ...s, seatAssignments: spec.seatAssignments };
-    const defauts = seatAssignmentDefects(s);
+    const defauts = seatAssignmentDefects(s, cat);
     if (defauts.length) throw new Error(`buildScene: ${defauts.map((d) => d.message).join(' ; ')}`);
   }
 
@@ -995,12 +992,12 @@ export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
   // masses de `spec.architecture` deviennent des SURCHARGES ; le reste du plancher les reçoit sans
   // déclaration. Après les zones (`interiorFloorAt0` en dépend) et avant la validation, qui tourne sur
   // ce résultat combiné.
-  if (spec.architecture?.length) s = { ...s, architecture: deriveArchitectureMasses(s) };
+  if (spec.architecture?.length) s = { ...s, architecture: deriveArchitectureMasses(s, cat) };
 
   // 9. validation : les 6 règles fail-fast d'une masse (#823) tournent ICI, une fois le plancher réel
   //    et les zones connus — une masse se valide contre le bâtiment RÉEL, jamais contre elle-même.
-  if (spec.architecture?.length) validateBuildingMasses(s);
-  validateFloorSupport(s, new Set((spec.knownUnsupportedFloor ?? []).map((c) => `${c.x},${c.y},${c.z}`)));
+  if (spec.architecture?.length) validateBuildingMasses(s, cat);
+  validateFloorSupport(s, new Set((spec.knownUnsupportedFloor ?? []).map((c) => `${c.x},${c.y},${c.z}`)), cat);
   assertAuthoredIds(spec, s, cat);
   // La scène compilée passe la porte de TOUT document de scène (unicité des ids à clé comprise).
   const refus = validerFormeVivante(sceneSchema, s, cat);
@@ -1069,7 +1066,7 @@ export function arena(opts: {
   h?: number;
   terrain?: Terrain;
   heroStart?: { x: number; y: number };
-}): Scene {
+}, cat: Catalogue = catalogueDuProcessus()): Scene {
   const w = opts.w ?? 16;
   const h = opts.h ?? 10;
   const hs = opts.heroStart ?? { x: 2, y: Math.floor(h / 2) };
@@ -1080,5 +1077,5 @@ export function arena(opts: {
     size: [w, h],
     terrain: opts.terrain,
     heroStart: [hs.x, hs.y],
-  });
+  }, cat);
 }

@@ -10,9 +10,8 @@ import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { soutenuPar, testValue } from '../engine/skills';
 import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
-import type { EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { formatMoney, type Money } from '../engine/money';
-import { nomDe } from '../engine/nom';
 import { estJete, hydrateTR, type TestResult, type VainqueurOppose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
@@ -73,21 +72,20 @@ export function oppositionDuMarchand(aT: TestResult, sens: SensDuPrix, drDuGroup
 }
 
 /** L'issue d'un Marchandage de cargaison : la variation signée du prix, le marchandeur du groupe (`null` sans
- *  marchandeur) et la ligne qui la dit. */
+ *  marchandeur), et sans Marchandage la ligne qui dit le prix tel quel ; le prix marchandé se dit par son fait
+ *  (`entreesDuNegoce`). */
 export interface IssueDuNegoce {
   pct: number;
   negociateur: Combatant | null;
-  ligne: PlayerText;
+  ligne?: PlayerText;
 }
 
 const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
- *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `vendeur` : le fragment du DR de camp.
- *  LDB 12 l.160 ; MSRC 13 l.127, l.158 */
+ *  `marchandNegociateur` : le marchand porte le Talent Négociateur. LDB 12 l.160 ; MSRC 13 l.127, l.158 */
 export function issueDuNegoce(
-  s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean,
-  vendeur: PlayerText | '' = '', cat: Catalogue = catalogueDuProcessus(),
+  s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, cat: Catalogue = catalogueDuProcessus(),
 ): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
   const fige = garanti(stepOpposedFreeze(step), step.id, 'opposition figée du Marchandage');
@@ -96,14 +94,15 @@ export function issueDuNegoce(
   const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
     joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
   });
-  const effet = sens === 'achat'
-    ? pct === 0 ? t('port.priceUnchanged') : pct < 0 ? t('port.discount', { pct: -pct }) : t('port.surcharge', { pct })
-    : pct === 0 ? t('port.noEffect') : t('port.pctPlain', { pct: `${pct > 0 ? '+' : ''}${pct}` });
-  return { pct, negociateur: acteur, ligne: t('port.bargainLine', { name: nomDe(acteur), roll: jet.roll, opp: fige.aT.roll, seller: vendeur, issue: effet }) };
+  return { pct, negociateur: acteur };
 }
 
-/** L'issue qu'une vente rejoue à sa conclusion : la variation du prix et la ligne du Marchandage, texte de journal. */
-export type IssueConclue = Pick<IssueDuNegoce, 'pct'> & { ligne: string };
+/** L'issue qu'une vente rejoue à sa conclusion : la variation du prix et, sans Marchandage, la ligne du prix tel quel,
+ *  texte de journal. */
+export type IssueConclue = Pick<IssueDuNegoce, 'pct'> & { ligne?: string };
+
+/** La ligne qui dit le prix tel quel d'une issue sans Marchandage ; aucune pour un prix marchandé. */
+export const ligneDuPrixTelQuel = (issue: Pick<IssueConclue, 'ligne'>): EntreeDuJournal[] => (issue.ligne ? [ligneDeTexte(issue.ligne)] : []);
 
 /** L'issue sans marchandeur dans le groupe : le prix tel quel, dit par `ligne`. */
 export const sansMarchandeur = (ligne: PlayerText): IssueDuNegoce => ({ pct: 0, negociateur: null, ligne });
@@ -154,7 +153,7 @@ export function etapeDeConclusion(
     outcome: recapDe(vente.applique), options: [renoncer], defaultChoice: renoncer.key, meta: transaction,
   }), kind, 'vente refusée');
   const conclure = { key: 'conclure', label: t('cargo.conclure', { prix: formatMoney(vente.prix) }) };
-  const meta = { ...transaction, pct: issue.pct, ligne: issue.ligne };
+  const meta = { ...transaction, pct: issue.pct, ...(issue.ligne ? { ligne: issue.ligne } : {}) };
   const marchander = optionMarchander();
   return garanti(choiceStep({
     kind,
@@ -199,7 +198,7 @@ export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: n
 }
 
 /** L'issue figée sur l'étape de conclusion `step` par `etapeDeConclusion`. */
-export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(step.meta?.pct ?? 0), ligne: String(step.meta?.ligne ?? '') });
+export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(step.meta?.pct ?? 0), ...(step.meta?.ligne ? { ligne: String(step.meta.ligne) } : {}) });
 
 /** L'application de l'étape de choix de négoce validée `step` : « Marchander » insère l'étape de `marchandage` sur son
  *  `meta` ; l'option `cle` (« Conclure », « Acheter ») applique `appliquer` ; toute autre

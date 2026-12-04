@@ -15,8 +15,8 @@ planches du kit se dessinent à cette base, sans facteur. Les décors restent pe
 `toile()` (`sources/lieux-et-nuit/commun.js`) rogne à la vue, centrée.
 
 **La table des cadres est la référence.** Chaque cadre récurrent a un rôle (son `data-piece`) et ce rôle a UN
-rectangle (x, y, largeur, hauteur), le même dans tous les états et sur tous les écrans : la table `CADRES` de
-`sources/rendu.js`, seule copie des nombres. Une ligne de deux cotes place sans dimensionner (le grand titre libre).
+rectangle (x, y, largeur, hauteur), le même dans tous les états et sur tous les écrans : la table `CADRES` du
+kit commun (`hotes/kit/ecran.ts`), que `sources/rendu.js` lit sous `Kit.CADRES`, seule copie des nombres.
 Ce qui n'y figure pas suit ce qu'il désigne et porte `data-mobile` (« Mobiles » plus bas). Le relevé `bouge` de
 `sources/rendre.mjs` compare chaque pièce fixe à sa ligne et signale toute pièce sans ligne.
 
@@ -111,7 +111,7 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 
 Rien ne se tronque ; le relevé de `rendre.mjs` refuse le texte coupé (`coupe`, `rogne`), ce qui sort du fond d'un
 cadre (`deborde`), une action principale cachée (`cache`), ce qui défile et déborde sans être une liste longue par
-nature (`masque` : seule la liste que `defile(contenu, classe, { liste: true })` marque `data-defile="liste"` déborde)
+nature (`masque` : seule la liste que `Kit.defile(contenu, { liste: true })` marque `data-defile="liste"` déborde)
 et une pièce du kit écrasée sous sa taille (`retrecit`).
 
 - **Défilement** (`defile()`, `kit.md`) : une colonne, une page ou une liste trop longue défile dans son cadre, sans
@@ -120,7 +120,7 @@ et une pièce du kit écrasée sous sa taille (`retrecit`).
 - **Action principale visible.** Une plaque armée, ou l'étape en cours, se voit sans défiler : jamais sous le bord ni
   sous un fondu de ce qui défile : le défilement amène la dernière au-dessus du fondu du pied (`suites`, `gestes.js`) ;
   celles qui ne tiennent pas avec elle sortent au pied fixe du cadre.
-- **Document paginé** (`defile(contenu, 'pages')`, `paginer()`) : la prose d'un document se lit par pages d'un nombre
+- **Document paginé** (`Kit.defile(contenu, { classe: 'pages' })`, `paginer()`) : la prose d'un document se lit par pages d'un nombre
   entier de lignes ; le folio du cadre dit « Page 1 sur N » à partir de deux pages.
 - **Liste de cartes paginée par trois** (`cartesDu`, `rendu.js`) : jusqu'à trois cartes de choix côte à côte ; au-delà,
   une liste paginée par trois, à la page de la carte choisie, « 1-3 sur 5 ».

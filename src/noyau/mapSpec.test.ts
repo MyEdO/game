@@ -11,9 +11,7 @@ import { perimeterEdges } from './sceneEdit.testkit';
 import { PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { builtTerrains, groundTerrains } from './planDefects';
 import { tousLesTerrains } from './monde/terrain';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 
 const CAT = catalogueDuBanc();
@@ -1400,6 +1398,31 @@ describe('vitrine des bâtiments — chaque corps porte SON toit (#1158)', () =>
   });
 });
 
+describe('buildScene prend ses semences et ses défauts de compilation dans le catalogue reçu', () => {
+  it('le même plan change de sol, d’échelle et de chemin de ronde sous deux catalogues', () => {
+    const semence = CAT['semences-de-scene.json'];
+    const defauts = CAT['defauts-de-compilation.json'];
+    const autre = catalogueDeTest({
+      ...livreDe(CAT),
+      'semences-de-scene.json': { ...semence, metresPerTile: 3, terrain: defauts.cheminDeRonde },
+      'defauts-de-compilation.json': { ...defauts, cheminDeRonde: defauts.pont },
+    });
+    const spec: MapSpec = {
+      id: 'plan-prive', label: 'Plan', size: [2, 1], levels: { z0: 'X.' },
+      cells: { X: { wall: { structure: 'mur-en-pierre', height: 3 } } },
+    };
+    const a = buildScene(spec, CAT);
+    const b = buildScene(spec, autre);
+    expect(a.metresPerTile).toBe(semence.metresPerTile);
+    expect(b.metresPerTile).toBe(3);
+    expect(tileAt(a, 1, 0, 0, CAT)).toBe(semence.terrain.id);
+    expect(tileAt(b, 1, 0, 0, autre)).toBe(defauts.cheminDeRonde.id);
+    expect(tileAt(a, 0, 0, 1, CAT)).toBe(defauts.cheminDeRonde.id);
+    expect(tileAt(b, 0, 0, 1, autre)).toBe(defauts.pont.id);
+    expect(buildScene(spec, CAT)).toEqual(a);
+  });
+});
+
 describe('buildScene juge les arêtes sous le catalogue passé (#5070)', () => {
   const STRUCTURE = 'structure-du-livre-de-test';
   /** La structure que seule la suite déclare. */
@@ -1409,7 +1432,7 @@ describe('buildScene juge les arêtes sous le catalogue passé (#5070)', () => {
   const spec: MapSpec = { id: 'arete', label: 'Arête', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, structure: STRUCTURE }] };
 
   it('la structure d’une arête s’admet sous le catalogue qui la porte, et se refuse sous un catalogue sans elle', () => {
-    expect(buildScene(spec, catalogueAvec({ 'structures.json': [structure] })).walls?.map((w) => w.structure)).toEqual([STRUCTURE]);
-    expect(() => buildScene(spec, catalogueDuProcessus())).toThrow(STRUCTURE);
+    expect(buildScene(spec, catalogueDeTest({ ...livreDe(CAT), 'structures.json': [structure] })).walls?.map((w) => w.structure)).toEqual([STRUCTURE]);
+    expect(() => buildScene(spec, CAT)).toThrow(STRUCTURE);
   });
 });

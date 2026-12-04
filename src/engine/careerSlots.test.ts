@@ -20,13 +20,19 @@ import {
   competenceDeGain,
   type EmplacementsDuNiveau,
 } from './careerSlots';
-import { careerLevels, levelsForCareer, specLabel, type CareerLevelData } from '../data';
-import { setDataset } from '../data/overrides';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { specLabel } from '../data/schemas/catalogue/libelles';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { idDeFixture } from '../data/idDeFixture.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { TypeEntite } from '../data/schemas/grammaire/ref';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(livre);
+const careerLevels = collectionDuCatalogue('careerLevels', cat);
+type CareerLevelData = EntreeDuDataset<'careerLevels'>;
+const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, cat);
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -66,9 +72,9 @@ const C1: (EmplacementsDuNiveau & Pick<CareerLevelData, 'characteristics'>)[] = 
 
 describe('disponibilité par niveaux (LDB 07 l.43/76/103)', () => {
   it('skillSlots : cumul des niveaux ≤ courant ; talentSlots : niveau courant seul', () => {
-    expect(skillSlots(C1, 1).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)']);
-    expect(skillSlots(C1, 2).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)', 'Ragot', 'Savoir (Au choix)']);
-    expect(talentSlots(C1, 2).map((s) => s.entry)).toEqual(['Sens aiguisé (Au choix)', 'Sociable']);
+    expect(skillSlots(C1, 1, cat).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)']);
+    expect(skillSlots(C1, 2, cat).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)', 'Ragot', 'Savoir (Au choix)']);
+    expect(talentSlots(C1, 2, cat).map((s) => s.entry)).toEqual(['Sens aiguisé (Au choix)', 'Sociable']);
     expect(availableChars(C1, 2)).toEqual(['force', 'endurance', 'sociabilite', 'agilite']);
   });
 });
@@ -78,41 +84,41 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
   // la couverture d'un joker juge la spec contre le catalogue de l'entrée (`slotCovers`).
   it('1) désignation GRATUITE de la spec déjà possédée → in-carrière, montable (200 PX au ×2)', () => {
     const h = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }] });
-    const slots1 = talentSlots(C1, 1);
+    const slots1 = talentSlots(C1, 1, cat);
     // Avant désignation : le slot libre couvre Goût.
-    expect(inCareerStatus(slots1, {}, 'sens-aiguise', 'gout')).toBe('free');
-    const slot = freeSlotFor(slots1, {}, 'sens-aiguise', 'gout')!;
-    expect(designateSlot(h, 'C1', slot, 'sens-aiguise', 'gout', slots1).ok).toBe(true);
-    expect(inCareerStatus(slots1, designationsFor(h, 'C1'), 'sens-aiguise', 'gout')).toBe('designated');
+    expect(inCareerStatus(slots1, {}, 'sens-aiguise', 'gout', undefined, cat)).toBe('free');
+    const slot = freeSlotFor(slots1, {}, 'sens-aiguise', 'gout', undefined, cat)!;
+    expect(designateSlot(h, 'C1', slot, 'sens-aiguise', 'gout', slots1, cat).ok).toBe(true);
+    expect(inCareerStatus(slots1, designationsFor(h, 'C1', cat), 'sens-aiguise', 'gout', undefined, cat)).toBe('designated');
     // Une AUTRE spec n'est plus couverte par ce slot (désigné).
-    expect(inCareerStatus(slots1, designationsFor(h, 'C1'), 'sens-aiguise', 'ouie')).toBe(null);
+    expect(inCareerStatus(slots1, designationsFor(h, 'C1', cat), 'sens-aiguise', 'ouie', undefined, cat)).toBe(null);
   });
 
   it('2) au niveau 2, le NOUVEAU slot peut désigner la spec prise au niveau 1 (LDB 08 l.140)', () => {
     const h = hero({ careerLevel: 2, talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }, { talentId: 'sens-aiguise', spec: 'ouie', times: 1 }] });
-    const slots1 = talentSlots(C1, 1);
-    const slots2 = talentSlots(C1, 2);
+    const slots1 = talentSlots(C1, 1, cat);
+    const slots2 = talentSlots(C1, 2, cat);
     const all = [...slots1, ...slots2];
     // Niveau 1 : Ouïe avait été désignée (achat à 100 PX à l'époque).
-    designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'ouie', all);
-    const des = designationsFor(h, 'C1');
+    designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'ouie', all, cat);
+    const des = designationsFor(h, 'C1', cat);
     // L'exclusion ne porte que sur les emplacements du MÊME niveau : Ouïe reste libre au niveau 2.
-    expect(inCareerStatus(slots2, des, 'sens-aiguise', 'ouie', all)).toBe('free');
-    expect(inCareerStatus(slots2, des, 'sens-aiguise', 'toucher', all)).toBe('free');
-    expect(designateSlot(h, 'C1', slots2[0], 'sens-aiguise', 'ouie', all).ok).toBe(true);
+    expect(inCareerStatus(slots2, des, 'sens-aiguise', 'ouie', all, cat)).toBe('free');
+    expect(inCareerStatus(slots2, des, 'sens-aiguise', 'toucher', all, cat)).toBe('free');
+    expect(designateSlot(h, 'C1', slots2[0], 'sens-aiguise', 'ouie', all, cat).ok).toBe(true);
   });
 
   it('3) changement de carrière : les désignations sont PAR carrière — tout sens redevient désignable', () => {
     const h = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }, { talentId: 'sens-aiguise', spec: 'ouie', times: 1 }] });
-    const slots1 = talentSlots(C1, 1);
-    designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'ouie', slots1);
+    const slots1 = talentSlots(C1, 1, cat);
+    designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'ouie', slots1, cat);
     // Carrière C2 (autre carrière, même type de slot) : aucune désignation → tout est libre.
     const C2: EmplacementsDuNiveau[] = [C1[0]];
-    const slots = talentSlots(C2, 1);
-    const des = designationsFor(h, 'C2');
+    const slots = talentSlots(C2, 1, cat);
+    const des = designationsFor(h, 'C2', cat);
     expect(des).toEqual({});
     for (const spec of ['gout', 'ouie', 'toucher']) {
-      expect(inCareerStatus(slots, des, 'sens-aiguise', spec)).toBe('free');
+      expect(inCareerStatus(slots, des, 'sens-aiguise', spec, undefined, cat)).toBe('free');
     }
   });
 
@@ -122,129 +128,129 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
       talents: [{ id: 'sens-aiguise', spec: 'vue' }, { id: 'sens-aiguise', choix: true }],
     }];
     const h = hero();
-    const slots = talentSlots(LV, 1);
-    expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'vue', slots).ok).toBe(false);
-    expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'odorat', slots).ok).toBe(true);
+    const slots = talentSlots(LV, 1, cat);
+    expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'vue', slots, cat).ok).toBe(false);
+    expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'odorat', slots, cat).ok).toBe(true);
   });
 
   it('5) joker RESTREINT « (Goût ou Toucher) » : limité à la liste', () => {
     const LV: EmplacementsDuNiveau[] = [{ ...C1[0], talents: [{ id: 'sens-aiguise', choix: ['gout', 'toucher'] }] }];
-    const slots = talentSlots(LV, 1);
-    expect(inCareerStatus(slots, {}, 'sens-aiguise', 'gout')).toBe('free');
-    expect(inCareerStatus(slots, {}, 'sens-aiguise', 'vue')).toBe(null);
+    const slots = talentSlots(LV, 1, cat);
+    expect(inCareerStatus(slots, {}, 'sens-aiguise', 'gout', undefined, cat)).toBe('free');
+    expect(inCareerStatus(slots, {}, 'sens-aiguise', 'vue', undefined, cat)).toBe(null);
   });
 });
 
 describe('Maxi des Talents (LDB 10 « Schéma des Talents »)', () => {
   it('Maxi en Bonus de Caractéristique : lu avec les charMod permanents des Talents (LDB 10 l.17)', () => {
     const porteur = combattantDeTest({ characteristics: { endurance: 38 }, talents: [{ talentId: 'tres-resistant', times: 1 }] });
-    expect(talentMaxById(porteur, 'dur-a-cuire')).toBe(4); // E 38 + 5 = 43
-    expect(talentMaxById({ ...porteur, talents: [] }, 'dur-a-cuire')).toBe(3);
+    expect(talentMaxById(porteur, 'dur-a-cuire', undefined, cat)).toBe(4); // E 38 + 5 = 43
+    expect(talentMaxById({ ...porteur, talents: [] }, 'dur-a-cuire', undefined, cat)).toBe(3);
   });
   it('Maxi 1 (Lire/Écrire) : atteint dès la 1re acquisition', () => {
     const h = hero({ talents: [{ talentId: 'lire-ecrire', times: 1 }] });
-    expect(talentMaxById(h, 'lire-ecrire')).toBe(1);
-    expect(talentMaxReached(h, 'lire-ecrire')).toBe(true);
-    expect(talentMaxReached(h, 'baratiner')).toBe(false);
+    expect(talentMaxById(h, 'lire-ecrire', undefined, cat)).toBe(1);
+    expect(talentMaxReached(h, 'lire-ecrire', undefined, cat)).toBe(true);
+    expect(talentMaxReached(h, 'baratiner', undefined, cat)).toBe(false);
   });
   it('Maxi « Bonus de Caractéristique » : compte les acquisitions de TOUTES les utilisations (LDB 10 l.17-18)', () => {
     // Sens aiguisé : Maxi = Bonus d'Initiative (I 30 → 3).
     const auMaxi = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 3 }] });
-    expect(talentMaxById(auMaxi, 'sens-aiguise')).toBe(3);
-    expect(talentMaxReached(auMaxi, 'sens-aiguise', 'ouie')).toBe(true);
+    expect(talentMaxById(auMaxi, 'sens-aiguise', undefined, cat)).toBe(3);
+    expect(talentMaxReached(auMaxi, 'sens-aiguise', 'ouie', cat)).toBe(true);
     const sous = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 2 }] });
-    expect(talentMaxReached(sous, 'sens-aiguise', 'ouie')).toBe(false);
+    expect(talentMaxReached(sous, 'sens-aiguise', 'ouie', cat)).toBe(false);
   });
   it('Magie des Arcanes (`grantsArcaneDomain`) : Maxi 1 PAR Domaine (LDB 46 l.177)', () => {
     const h = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
-    expect(talentMaxReached(h, 'magie-des-arcanes', 'feu')).toBe(true);
-    expect(talentMaxReached(h, 'magie-des-arcanes', 'cieux')).toBe(false);
+    expect(talentMaxReached(h, 'magie-des-arcanes', 'feu', cat)).toBe(true);
+    expect(talentMaxReached(h, 'magie-des-arcanes', 'cieux', cat)).toBe(false);
   });
 });
 
 describe('désignation d\'un emplacement de Groupe d\'arme par specId (données réelles, Phase 3 weapon-groups)', () => {
   it('Gladiateur N2 « Corps à corps (Fléau ou À deux mains) » : désigne par specId réel, affichage via specLabel', () => {
-    const levels = levelsForCareer('gladiateur');
-    const sSlots = skillSlots(levels, 2);
+    const levels = levelsForCareer('gladiateur', cat);
+    const sSlots = skillSlots(levels, 2, cat);
     const slot = sSlots.find((s) => s.level === 2 && s.options[0]?.optionId === 'corps-a-corps' && s.options[0]?.specOptions)!;
     expect(slot).toBeTruthy();
     expect(slot.options[0].specOptions).toEqual(['fleau', 'deux-mains']); // specs = ids de Groupe d'arme, pas des libellés FR
     const h = hero({ career: 'gladiateur', careerLevel: 2 });
     // Désignation par (optionId, specId) — jamais un libellé reparsé.
-    expect(designateSlot(h, 'gladiateur', slot, 'corps-a-corps', 'deux-mains', sSlots).ok).toBe(true);
-    expect(inCareerStatus(sSlots, designationsFor(h, 'gladiateur'), 'corps-a-corps', 'deux-mains')).toBe('designated');
+    expect(designateSlot(h, 'gladiateur', slot, 'corps-a-corps', 'deux-mains', sSlots, cat).ok).toBe(true);
+    expect(inCareerStatus(sSlots, designationsFor(h, 'gladiateur', cat), 'corps-a-corps', 'deux-mains', undefined, cat)).toBe('designated');
     // L'affichage résout l'id de Groupe d'arme en libellé FR (jamais l'id brut à l'écran).
-    expect(specLabel('skills', 'corps-a-corps', 'deux-mains')).toBe('Deux-mains');
+    expect(specLabel('skills', 'corps-a-corps', 'deux-mains', cat)).toBe('Deux-mains');
   });
 });
 
 describe('un emplacement « (Au choix) » se désigne par une spécialisation (LDB 10 l.17)', () => {
-  const tSlots = talentSlots(levelsForCareer('pretre'), 1);
+  const tSlots = talentSlots(levelsForCareer('pretre', cat), 1, cat);
   const beni = tSlots.find((s) => s.options.some((o) => o.optionId === 'beni' && o.wildcard))!;
   it('Béni (Au choix) du Prêtre : couvert par une spécialisation, jamais nu', () => {
     expect(beni, 'Prêtre N1 porte « Béni (Au choix) »').toBeDefined();
-    expect(slotCovers(beni, 'beni', undefined)).toBe(false);
-    expect(slotCovers(beni, 'beni', 'sigmar')).toBe(true);
+    expect(slotCovers(beni, 'beni', undefined, cat)).toBe(false);
+    expect(slotCovers(beni, 'beni', 'sigmar', cat)).toBe(true);
   });
   it('une désignation « beni » nue déjà persistée n\'est pas lue : l\'emplacement redevient à désigner', () => {
     const h = hero({ career: 'pretre', careerSlotChoices: { pretre: { [beni.key]: 'beni' } } });
-    expect(designationsFor(h, 'pretre')).toEqual({});
-    expect(inCareerStatus(tSlots, designationsFor(h, 'pretre'), 'beni', undefined)).toBeNull();
-    expect(freeSlotFor(tSlots, designationsFor(h, 'pretre'), 'beni', 'sigmar')).toBe(beni);
-    expect(designateSlot(h, 'pretre', beni, 'beni', 'sigmar', tSlots).ok).toBe(true);
+    expect(designationsFor(h, 'pretre', cat)).toEqual({});
+    expect(inCareerStatus(tSlots, designationsFor(h, 'pretre', cat), 'beni', undefined, undefined, cat)).toBeNull();
+    expect(freeSlotFor(tSlots, designationsFor(h, 'pretre', cat), 'beni', 'sigmar', undefined, cat)).toBe(beni);
+    expect(designateSlot(h, 'pretre', beni, 'beni', 'sigmar', tSlots, cat).ok).toBe(true);
     expect(h.careerSlotChoices?.pretre).toEqual({ [beni.key]: 'beni|sigmar' });
   });
   it('Béni du Prêtre (catalogue FERMÉ) : la sentinelle et une spécialisation hors pool ne couvrent pas', () => {
-    expect(slotCovers(beni, 'beni', 'Au choix')).toBe(false);
-    expect(slotCovers(beni, 'beni', 'zzz-inexistant')).toBe(false);
+    expect(slotCovers(beni, 'beni', 'Au choix', cat)).toBe(false);
+    expect(slotCovers(beni, 'beni', 'zzz-inexistant', cat)).toBe(false);
   });
   it('un joker de Compétence (spécialisations OUVERTES) est couvert par un texte libre, jamais par la sentinelle', () => {
-    const savoir = skillSlots(levelsForCareer('enqueteur'), 3).find((s) => s.options.some((o) => o.optionId === 'savoir' && o.wildcard))!;
+    const savoir = skillSlots(levelsForCareer('enqueteur', cat), 3, cat).find((s) => s.options.some((o) => o.optionId === 'savoir' && o.wildcard))!;
     expect(savoir, 'Enquêteur N3 porte « Savoir (Au choix) »').toBeDefined();
-    expect(slotCovers(savoir, 'savoir', 'une-specialisation-creee')).toBe(true);
-    expect(slotCovers(savoir, 'savoir', 'Au choix')).toBe(false);
+    expect(slotCovers(savoir, 'savoir', 'une-specialisation-creee', cat)).toBe(true);
+    expect(slotCovers(savoir, 'savoir', 'Au choix', cat)).toBe(false);
   });
   it('un joker de Compétence au catalogue FERMÉ (`specsOpen` absent de l’entrée) n’est couvert que par son pool', () => {
-    const cac = skillSlots(levelsForCareer('milicien'), 1).find((s) => s.options.some((o) => o.optionId === 'corps-a-corps' && o.wildcard))!;
+    const cac = skillSlots(levelsForCareer('milicien', cat), 1, cat).find((s) => s.options.some((o) => o.optionId === 'corps-a-corps' && o.wildcard))!;
     expect(cac, 'Milicien N1 porte « Corps à corps (Au choix) »').toBeDefined();
-    expect(slotCovers(cac, 'corps-a-corps', 'une-specialisation-creee')).toBe(false);
-    expect(slotCovers(cac, 'corps-a-corps', 'escrime')).toBe(true);
+    expect(slotCovers(cac, 'corps-a-corps', 'une-specialisation-creee', cat)).toBe(false);
+    expect(slotCovers(cac, 'corps-a-corps', 'escrime', cat)).toBe(true);
   });
   it('un joker de Talent à entrée OUVERTE (`specsOpen` de l’entrée) est couvert par un texte libre, jamais par la sentinelle', () => {
-    const savant = talentSlots(levelsForCareer('erudit'), 3).find((s) => s.options.some((o) => o.optionId === 'savant' && o.wildcard))!;
+    const savant = talentSlots(levelsForCareer('erudit', cat), 3, cat).find((s) => s.options.some((o) => o.optionId === 'savant' && o.wildcard))!;
     expect(savant, 'Érudit N3 porte « Savant (Au choix) »').toBeDefined();
-    expect(slotCovers(savant, 'savant', 'une-specialisation-creee')).toBe(true);
-    expect(slotCovers(savant, 'savant', 'Au choix')).toBe(false);
+    expect(slotCovers(savant, 'savant', 'une-specialisation-creee', cat)).toBe(true);
+    expect(slotCovers(savant, 'savant', 'Au choix', cat)).toBe(false);
   });
   it('freeSlotFor / designateSlot refusent Béni nu', () => {
-    expect(freeSlotFor(tSlots, {}, 'beni', undefined)).toBeUndefined();
+    expect(freeSlotFor(tSlots, {}, 'beni', undefined, undefined, cat)).toBeUndefined();
     const h = hero({ career: 'pretre' });
-    expect(designateSlot(h, 'pretre', beni, 'beni', undefined, tSlots).ok).toBe(false);
-    expect(designationsFor(h, 'pretre')).toEqual({});
+    expect(designateSlot(h, 'pretre', beni, 'beni', undefined, tSlots, cat).ok).toBe(false);
+    expect(designationsFor(h, 'pretre', cat)).toEqual({});
   });
 });
 
 describe('wildcardSpecs — pool d’un joker (SOURCE UNIQUE créateur + avancement)', () => {
   const joker = (optionId: string, specOptions?: string[]) => ({ optionId, ...(specOptions ? { specOptions } : {}) });
   it('Béni → cultes du registre (ids ; dont les dieux gnomes NADJ)', () => {
-    const s = wildcardSpecs(joker('beni'), 'talent');
+    const s = wildcardSpecs(joker('beni'), 'talent', cat);
     expect(s).toContain('sigmar');
     expect(s).toContain('evawn');
   });
   it('Magie des Arcanes → ids de domaine (specs id-based, data-driven)', () => {
-    expect(wildcardSpecs(joker('magie-des-arcanes'), 'talent')).toEqual(expect.arrayContaining(['feu', 'ombres', 'metal']));
+    expect(wildcardSpecs(joker('magie-des-arcanes'), 'talent', cat)).toEqual(expect.arrayContaining(['feu', 'ombres', 'metal']));
   });
   it('Magie du Chaos → ids nurgle / slaanesh / tzeentch', () => {
-    expect(wildcardSpecs(joker('magie-du-chaos'), 'talent').sort()).toEqual(['nurgle', 'slaanesh', 'tzeentch']);
+    expect(wildcardSpecs(joker('magie-du-chaos'), 'talent', cat).sort()).toEqual(['nurgle', 'slaanesh', 'tzeentch']);
   });
   it('Invocation → cultes (ids)', () => {
-    expect(wildcardSpecs(joker('invocation'), 'talent')).toContain('sigmar');
+    expect(wildcardSpecs(joker('invocation'), 'talent', cat)).toContain('sigmar');
   });
   it('id absent du catalogue → []', () => {
-    expect(wildcardSpecs(joker('inexistant-xyz'), 'skill')).toEqual([]);
+    expect(wildcardSpecs(joker('inexistant-xyz'), 'skill', cat)).toEqual([]);
   });
   it('liste restreinte « (A ou B) » : prime sur le pool de la def', () => {
-    expect(wildcardSpecs(joker('beni', ['sigmar']), 'talent')).toEqual(['sigmar']);
+    expect(wildcardSpecs(joker('beni', ['sigmar']), 'talent', cat)).toEqual(['sigmar']);
   });
 });
 
@@ -255,23 +261,23 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
 
   it('heldArcaneDomains : sépare Domaine(s) sombre(s) (Nécromancie/Démonologie) des autres', () => {
     const h = hero({ talents: [domainTalent('feu'), domainTalent('necromancie')] });
-    expect(heldArcaneDomains(h)).toEqual({ normal: ['feu'], dark: ['necromancie'] });
+    expect(heldArcaneDomains(h, cat)).toEqual({ normal: ['feu'], dark: ['necromancie'] });
   });
 
   it('arcaneDomainCap : 1 hors elfe, Bonus de Force Mentale pour un lanceur elfe (SpeciesData.arcaneDomainsBonusOf)', () => {
     const human = hero();
-    expect(arcaneDomainCap(human)).toBe(1);
+    expect(arcaneDomainCap(human, cat)).toBe(1);
     const elf = hero({ species: 'hauts-elfes', characteristics: { ...human.characteristics, 'force-mentale': 42 } });
-    expect(arcaneDomainCap(elf)).toBe(4); // Bonus FM 42 → 4
+    expect(arcaneDomainCap(elf, cat)).toBe(4); // Bonus FM 42 → 4
   });
 
   it('1er Domaine non sombre : toujours autorisé (aucun plafond franchi)', () => {
-    expect(arcaneDomainGate(hero(), 'feu').ok).toBe(true);
+    expect(arcaneDomainGate(hero(), 'feu', cat).ok).toBe(true);
   });
 
   it('REFUSÉ : un lanceur non-elfe ne peut pas apprendre un 2e Domaine non sombre (plafond 1)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
-    const gate = arcaneDomainGate(h, 'metal');
+    const gate = arcaneDomainGate(h, 'metal', cat);
     expect(gate.ok).toBe(false);
     expect(gate.reason).toMatch(/plafond/);
   });
@@ -283,7 +289,7 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
       talents: [domainTalent('feu')],
       skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }],
     });
-    const gate = arcaneDomainGate(h, 'metal');
+    const gate = arcaneDomainGate(h, 'metal', cat);
     expect(gate.ok).toBe(false);
     expect(gate.reason).toMatch(/Domaine précédent.*Feu.*5\/20.*0\/8/);
   });
@@ -296,40 +302,40 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
       skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 20 }],
       spells: FEU_SPELLS,
     });
-    expect(arcaneDomainGate(h, 'metal').ok).toBe(true);
+    expect(arcaneDomainGate(h, 'metal', cat).ok).toBe(true);
   });
 
   it('Domaine sombre : autorisé EN PLUS d\'un Domaine non sombre, même hors carrière elfe (l.192)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
-    expect(arcaneDomainGate(h, 'necromancie').ok).toBe(true);
+    expect(arcaneDomainGate(h, 'necromancie', cat).ok).toBe(true);
   });
 
   it('REFUSÉ : un Domaine sombre ne peut pas être le PREMIER Domaine appris (LDB 46 l.177 : « en plus d\'un autre Domaine »)', () => {
-    const gate = arcaneDomainGate(hero(), 'necromancie');
+    const gate = arcaneDomainGate(hero(), 'necromancie', cat);
     expect(gate.ok).toBe(false);
     expect(gate.reason).toMatch(/en plus d.un autre Domaine/);
   });
 
   it('REFUSÉ : un 2e Domaine sombre (un seul autorisé)', () => {
     const h = hero({ talents: [domainTalent('necromancie')] });
-    const gate = arcaneDomainGate(h, 'demonologie');
+    const gate = arcaneDomainGate(h, 'demonologie', cat);
     expect(gate.ok).toBe(false);
     expect(gate.reason).toMatch(/sombre/);
   });
 
   it('Domaine déjà possédé : toujours autorisé (relève de talentMaxReached, pas de ce gate)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
-    expect(arcaneDomainGate(h, 'feu').ok).toBe(true);
+    expect(arcaneDomainGate(h, 'feu', cat).ok).toBe(true);
   });
 });
 
 describe('prisParLesAutres — pool libre d\'un joker (LDB 05 l.535)', () => {
-  const levels = levelsForCareer('gladiateur');
-  const slots = skillSlots(levels, 1);
+  const levels = levelsForCareer('gladiateur', cat);
+  const slots = skillSlots(levels, 1, cat);
   const joker = slots.find((s) => s.needsChoice)!;
   const libres = (designations: Record<string, string>) => {
     const pris = prisParLesAutres(joker, slots, designations);
-    return wildcardSpecs(joker.options[0], 'skill').filter((spec) => !pris.has(`${joker.options[0].optionId}|${spec}`));
+    return wildcardSpecs(joker.options[0], 'skill', cat).filter((spec) => !pris.has(`${joker.options[0].optionId}|${spec}`));
   };
   it('le pool libre ne contient pas la référence d\'un autre emplacement, et CONTIENT sa propre désignation', () => {
     const pool = libres({ [joker.key]: 'corps-a-corps|escrime' });
@@ -340,43 +346,43 @@ describe('prisParLesAutres — pool libre d\'un joker (LDB 05 l.535)', () => {
 
 describe('portée de l\'exclusion : les emplacements du MÊME niveau (LDB 05 l.535 ; LDB 08 l.140)', () => {
   it('au Niveau 2, un joker désigne une spécialisation tenue au Niveau 1 ; au même niveau, il ne peut pas', () => {
-    const soldat = skillSlots(levelsForCareer('soldat'), 2);
+    const soldat = skillSlots(levelsForCareer('soldat', cat), 2, cat);
     const joker2 = soldat.find((s) => s.level === 2 && s.needsChoice && s.options[0].optionId === 'corps-a-corps')!;
     expect(soldat.some((s) => s.level === 1 && !s.needsChoice && s.options[0].optionId === 'corps-a-corps' && s.options[0].spec === 'base')).toBe(true);
-    expect(designateSlot(hero({ career: 'soldat', careerSlotChoices: {} }), 'soldat', joker2, 'corps-a-corps', 'base', soldat)).toEqual({ ok: true });
+    expect(designateSlot(hero({ career: 'soldat', careerSlotChoices: {} }), 'soldat', joker2, 'corps-a-corps', 'base', soldat, cat)).toEqual({ ok: true });
 
-    const glad = skillSlots(levelsForCareer('gladiateur'), 1);
+    const glad = skillSlots(levelsForCareer('gladiateur', cat), 1, cat);
     const joker1 = glad.find((s) => s.needsChoice)!;
-    expect(designateSlot(hero({ career: 'gladiateur', careerSlotChoices: {} }), 'gladiateur', joker1, 'corps-a-corps', 'bagarre', glad).ok).toBe(false);
+    expect(designateSlot(hero({ career: 'gladiateur', careerSlotChoices: {} }), 'gladiateur', joker1, 'corps-a-corps', 'bagarre', glad, cat).ok).toBe(false);
   });
 });
 
 describe('emplacements de carrière — la clé résume l’emplacement en ids (#1924)', () => {
   it('Soldat, Niveau 1, 7e Compétence : « Musicien » se résume en ids, jamais en libellés', () => {
-    const levels = levelsForCareer('soldat');
-    const cle = [...skillSlots(levels, 4), ...talentSlotsUpTo(levels, 4)].find((s) => s.key.startsWith('1:skill:6:'))!.key;
+    const levels = levelsForCareer('soldat', cat);
+    const cle = [...skillSlots(levels, 4, cat), ...talentSlotsUpTo(levels, 4, cat)].find((s) => s.key.startsWith('1:skill:6:'))!.key;
     expect(cle).toBe('1:skill:6:musicien*');
   });
 });
 
 describe('un emplacement « (Toutes) » couvre chaque spécialisation de son pool sans désignation (CRB 018 l.107)', () => {
   const NIVEAU: EmplacementsDuNiveau[] = [{ level: 1, skills: [{ id: 'savoir', choix: 'toutes' }], talents: [{ id: 'sens-aiguise', choix: 'toutes' }] }];
-  const [savoir] = skillSlots(NIVEAU, 1);
-  const [sens] = talentSlots(NIVEAU, 1);
+  const [savoir] = skillSlots(NIVEAU, 1, cat);
+  const [sens] = talentSlots(NIVEAU, 1, cat);
   it('ni la Compétence ni le Talent n’attendent de désignation', () => {
     expect(savoir.needsChoice).toBe(false);
     expect(sens.needsChoice).toBe(false);
     expect(savoir.entry).toBe('Savoir (Toutes)');
   });
   it('deux spécialisations distinctes sont l’une et l’autre de carrière', () => {
-    expect(inCareerStatus([savoir], {}, 'savoir', 'region')).toBe('explicit');
-    expect(inCareerStatus([savoir], {}, 'savoir', 'remedes')).toBe('explicit');
-    const [une, autre] = wildcardSpecs(sens.options[0], 'talent').slice(0, 2);
-    expect(inCareerStatus([sens], {}, 'sens-aiguise', une)).toBe('explicit');
-    expect(inCareerStatus([sens], {}, 'sens-aiguise', autre)).toBe('explicit');
+    expect(inCareerStatus([savoir], {}, 'savoir', 'region', undefined, cat)).toBe('explicit');
+    expect(inCareerStatus([savoir], {}, 'savoir', 'remedes', undefined, cat)).toBe('explicit');
+    const [une, autre] = wildcardSpecs(sens.options[0], 'talent', cat).slice(0, 2);
+    expect(inCareerStatus([sens], {}, 'sens-aiguise', une, undefined, cat)).toBe('explicit');
+    expect(inCareerStatus([sens], {}, 'sens-aiguise', autre, undefined, cat)).toBe('explicit');
   });
   it('l’entrée nue, sans spécialisation, ne le couvre pas', () => {
-    expect(inCareerStatus([savoir], {}, 'savoir', undefined)).toBeNull();
+    expect(inCareerStatus([savoir], {}, 'savoir', undefined, undefined, cat)).toBeNull();
   });
 });
 
@@ -414,8 +420,8 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
     expect(slotCovers(slot, optionId, spec, CAT)).toBe(couvert);
   });
 
-  it('une spécialisation présente seulement au catalogue passé n’est pas couverte sous le catalogue du processus', () => {
-    expect(slotCovers(joker('skill', 'cs-source'), 'cs-source', 'cs-groupe-neuf', catalogueDuProcessus())).toBe(false);
+  it('une spécialisation présente seulement au catalogue passé n’est pas couverte sous le catalogue du livre initial', () => {
+    expect(slotCovers(joker('skill', 'cs-source'), 'cs-source', 'cs-groupe-neuf', cat)).toBe(false);
   });
 
   it('`wildcardSpecs` lit le pool d’une `specsSource` sous le catalogue passé', () => {
@@ -428,28 +434,19 @@ describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 
   const career = { id: idDeFixture('career', 'cs-carriere-de-gain') };
   const competence = (id: string) => ({ id: idDeFixture('skill', id) });
   const niveau = (level: number, skills: CareerLevelData['skills'], gain?: CareerLevelData['gain']): CareerLevelData => ({ ...careerLevels[0], career, level, skills, gain });
-  const avecNiveaux = <T>(niveaux: CareerLevelData[], fn: () => T): T => {
-    const avant = [...careerLevels];
-    setDataset('careerLevels', [...avant, ...niveaux]);
-    try {
-      return fn();
-    } finally {
-      setDataset('careerLevels', avant);
-    }
-  };
+  const sousLesNiveaux = (niveaux: CareerLevelData[]) =>
+    catalogueDeTest({ ...livre, 'careerLevels.json': [...careerLevels, ...niveaux] });
 
   it('rend l’emplacement désigné du Niveau 1, joker compris, à sa clé de désignation', () => {
     const joker = { ...competence('cs-b'), choix: true as const };
     const n1 = niveau(1, [competence('cs-a'), competence('cs-b'), joker, competence('cs-c')], joker);
     const n2 = niveau(2, [competence('cs-d')]);
-    avecNiveaux([n2, n1], () => {
-      expect(competenceDeGain({ career: career.id })).toEqual(skillSlots([n1], 1)[2]);
-    });
+    const cat = sousLesNiveaux([n2, n1]);
+    expect(competenceDeGain({ career: career.id }, cat)).toEqual(skillSlots([n1], 1, cat)[2]);
   });
   it('rien sans `gain` au Niveau 1, ni sans carrière', () => {
-    avecNiveaux([niveau(1, [competence('cs-a')])], () => {
-      expect(competenceDeGain({ career: career.id })).toBeUndefined();
-    });
-    expect(competenceDeGain({})).toBeUndefined();
+    const cat = sousLesNiveaux([niveau(1, [competence('cs-a')])]);
+    expect(competenceDeGain({ career: career.id }, cat)).toBeUndefined();
+    expect(competenceDeGain({}, cat)).toBeUndefined();
   });
 });

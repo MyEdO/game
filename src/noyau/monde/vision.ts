@@ -2,7 +2,7 @@
  * Vision — moteur PUR de visibilité & champ de lumière (brouillard de guerre). Vit au noyau
  * (couplé à `Scene`, comme `lineOfSight.ts`) ; aucune dépendance au store/RNG → testable.
  *
- * Un viewer voit une case si la Ligne de Vue passe les murs, les masses opaques et la fumée ET (elle est dans sa portée de vision nocturne, OU elle est dans son rayon
+ * Un viewer voit une case si la Ligne de Vue passe les murs, les masses opaques, les planchers et la fumée ET (elle est dans sa portée de vision nocturne, OU elle est dans son rayon
  * de vue ET éclairée au-dessus du seuil). L'ensemble visible = UNION de tous les viewers.
  *
  * RÈGLE 1 : la portée de vue de base et le seuil d'éclairement n'ont pas de valeur canon (le LDB ne
@@ -13,7 +13,17 @@
  */
 import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, edgeOf, sceneMetresPerTile, areteOcculte, tileAt, wallOnSight } from './scene';
 import { estAbsent } from './terrain';
-import { caseDansGrille, grilleDesMasses, masseOcculte, rayonTraverse, type GrilleDesMasses } from './opacite';
+import {
+  caseDansGrille,
+  colonnesDuRayon,
+  grilleDesMasses,
+  grilleDesPlanchers,
+  masseOcculte,
+  plancherFranchi,
+  type GrilleDesMasses,
+  type GrilleDesPlanchers,
+} from './opacite';
+import { oeilDeLaCase } from './iso';
 import { METRES_PER_LEVEL } from './relief';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
@@ -22,9 +32,10 @@ import { Pt } from './path';
 import { chebyshev } from '../../engine/grid';
 import { isHeld } from '../../engine/weaponLoad';
 import { effectiveTalents, type PorteurDeTalents } from '../../engine/talentEffects';
-import { findLightLevelById, findTraitById, findPropById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, CAP_IDENTITE_PROP, type PropData } from '../../data/schemas/props.types';
-import { memoByRef } from './sceneMemo';
+import { memoByRef, memoByRefDeps } from './sceneMemo';
 
 /** Un observateur : sa case, son rayon de vue (cases éclairées qu'il distingue) et sa portée de
  *  vision nocturne (cases qu'il distingue même dans le noir). */
@@ -82,6 +93,7 @@ export const LIT_THRESHOLD = 0.18;
 
 export interface Occ extends GrilleDesMasses {
   walls: Set<string>;
+  planchers: GrilleDesPlanchers;
 }
 
 export const buildOpaque = memoByRef((scene: Scene): Occ => {
@@ -92,7 +104,7 @@ export const buildOpaque = memoByRef((scene: Scene): Occ => {
     if (!areteOcculte(scene, seg)) continue;
     walls.add(`${seg.x},${seg.y},${seg.side}`);
   }
-  return { ...grilleDesMasses(scene), walls };
+  return { ...grilleDesMasses(scene), walls, planchers: grilleDesPlanchers(scene) };
 });
 
 /** Prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
@@ -106,13 +118,19 @@ const edgeBlockerOf = memoByRef((occ: Occ) => (ax: number, ay: number, bx: numbe
  *  Plus strict que le combat : TOUTE case opaque sur la ligne (même collée à la cible) cache — on ne
  *  voit pas à travers un mur. Les couverts PARTIELS (haie, tonneau…) ne sont pas opaques → laissent voir.
  *  `ignoreEdges` : vue VERS LE BAS (viewer au-dessus, cf. `computeVisible`) — on regarde par-dessus les
- *  arêtes fines (parapet/créneaux, comme la LdV de combat cross-z), donc seules les TUILES opaques coupent. */
-function rayBlocked(scene: Scene, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, ignoreEdges = false, viewerH = 0): boolean {
+ *  arêtes fines (parapet/créneaux, comme la LdV de combat cross-z), donc seules les TUILES opaques coupent.
+ *  `regard` : hauteurs (m) de l'œil du spectateur et de la surface de la case visée ; un plancher que ce segment franchit
+ *  (`plancherFranchi`) cache la case, comme au tir. */
+function rayBlocked(
+  scene: Scene, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, ignoreEdges = false, viewerH = 0,
+  regard?: { oeil: number; cible: number },
+): boolean {
   if (smoke.size && (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`))) return true;
   if (!ignoreEdges && occ.walls.size) {
     if (wallOnSight(scene, from, to, 0, edgeBlockerOf(occ))) return true;
   }
-  return rayonTraverse(occ, from, to, (_x, _y, index) => masseOcculte(occ, index, viewerH))
+  return colonnesDuRayon(occ, from, to, (_x, _y, index, tIn, tOut, extremite) =>
+    (!extremite && masseOcculte(occ, index, viewerH)) || (!!regard && plancherFranchi(occ.planchers, index, tIn, tOut, regard.oeil, regard.cible)))
     || fumeeSurLeRayon(occ, smoke, from, to);
 }
 
@@ -133,21 +151,21 @@ function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: Pt, to: Pt): boolea
 
 /** Niveau de lumière effectif d'une scène : `Scene.ambientLight` explicite, sinon `auto`/absent →
  *  dérivé de l'horloge (`sceneIsDark` : extérieur de nuit = sombre). */
-function levelOf(scene: Scene, gameTime: number) {
+function levelOf(scene: Scene, gameTime: number, cat: Catalogue) {
   const id = scene.ambientLight && scene.ambientLight !== 'auto' ? scene.ambientLight : sceneIsDark(scene, gameTime) ? 'nuit' : 'jour';
-  return findLightLevelById(id) ?? findLightLevelById('jour')!;
+  return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat);
 }
 
 /** Scalaire d'éclairement 0..1 de la scène (assombrissement du rendu + plancher du champ de lumière).
  *  `override` = `setLight` runtime (prime sur le niveau authored). */
-export function ambientScalar(scene: Scene, gameTime: number, override: number | null = null): number {
+export function ambientScalar(scene: Scene, gameTime: number, override: number | null = null, cat: Catalogue = catalogueDuProcessus()): number {
   if (override != null) return Math.max(0, Math.min(1, override));
-  return levelOf(scene, gameTime).scalar;
+  return levelOf(scene, gameTime, cat)?.scalar ?? 0;
 }
 
 /** Rayon de vue de base (cases) du niveau de lumière — réglage MAISON (data, éditable au Codex). */
-export function baseSightTiles(scene: Scene, gameTime: number): number {
-  return levelOf(scene, gameTime).baseSightTiles;
+export function baseSightTiles(scene: Scene, gameTime: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelOf(scene, gameTime, cat)?.baseSightTiles ?? 0;
 }
 
 /**
@@ -160,9 +178,13 @@ export function baseSightTiles(scene: Scene, gameTime: number): number {
 export const rayonEnCases = (radiusM: number, mpt: number): number => radiusM / mpt;
 
 /** Sources de lumière POSÉES sur la carte : props dont le TYPE (`props.json` `light`) émet, ou
- *  override d'instance `SceneEntity.light`. Retenues par `scene` et la version des datasets qu'elles lisent
- *  (`memoByRef`). PUR. */
-export const mapLights = memoByRef((scene: SceneDuVolume): readonly LightSource[] => {
+ *  override d'instance `SceneEntity.light`. Retenues par la scène et le catalogue. */
+const lumieresPosees = memoByRefDeps<SceneDuVolume, readonly LightSource[]>();
+
+export const mapLights = (scene: SceneDuVolume, cat: Catalogue = catalogueDuProcessus()): readonly LightSource[] =>
+  lumieresPosees(scene, [cat], () => placerLesLumieres(scene, cat));
+
+function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly LightSource[] {
   const out: LightSource[] = [];
   const mpt = sceneMetresPerTile(scene);
   for (const e of scene.entities) {
@@ -170,13 +192,13 @@ export const mapLights = memoByRef((scene: SceneDuVolume): readonly LightSource[
     // Rayon et TON se surchargent CHAMP PAR CHAMP : une instance qui ne pose qu'un rayon garde le ton
     // de son type de prop, et réciproquement — un override d'instance ne déshabille pas le reste.
     const inst = e.light;
-    const prop = findPropById(e.decor?.id);
+    const prop = entreeDe('props', e.decor?.id, cat);
     const type = prop?.light;
     const rM = inst?.radiusM ?? type?.radiusM;
-    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt) });
+    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt, cat) });
   }
   return out;
-});
+}
 
 /** Hauteur (m) par DÉFAUT d'une flamme au-dessus du sol de sa case — le foyer d'un émetteur qui n'a
  *  AUCUNE primitive déclarée : un billboard (dont le dessin n'a pas de volume monde où pointer) ou une
@@ -202,12 +224,12 @@ export const FLAME_LIFT_M = 1;
  *
  * Rien à rendre sans type résolu : la source garde alors le défaut du rendu. PUR.
  */
-function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefined, mpt: number): { foyer?: LightSource['foyer'] } {
+function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefined, mpt: number, cat: Catalogue): { foyer?: LightSource['foyer'] } {
   if (!prop) return {};
   const emettrice = prop.volume.primitives.find((p) => p.emet);
-  const ancre = ancreDuDecor(ent, mpt);
+  const ancre = ancreDuDecor(ent, mpt, cat);
   const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent.facing ?? CAP_IDENTITE_PROP) : [0, 0];
-  const surleve = piedDuDecor(scene, ent) - heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+  const surleve = piedDuDecor(scene, ent, cat) - heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
   return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: surleve + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
 }
 
@@ -247,15 +269,15 @@ export function combatantLights(c: {
 /** Portée de vision dans le noir (cases) d'un combattant : max des `darkSightTiles` de ses traits ;
  *  le talent Vision nocturne réutilise la valeur du trait homonyme. `null` : LDB 85 l.191, portée du
  *  niveau de lumière `jour`. 0 = aveugle dans le noir. */
-export function darkSightTiles(c: PorteurDeTalents<{ talentId: string }>): number {
+export function darkSightTiles(c: PorteurDeTalents<{ talentId: string }>, cat: Catalogue = catalogueDuProcessus()): number {
   const porteeDuTrait = (id: string): number => {
-    const caps = findTraitById(id)?.capabilities;
-    if (caps?.darkSightTiles === null) return findLightLevelById('jour')!.baseSightTiles;
+    const caps = entreeDe('traits', id, cat)?.capabilities;
+    if (caps?.darkSightTiles === null) return entreeDe('lightLevels', 'jour', cat)?.baseSightTiles ?? 0;
     return caps?.darkSightTiles ?? 0;
   };
   let m = 0;
   for (const t of c.traits ?? []) m = Math.max(m, porteeDuTrait(t.id));
-  if (effectiveTalents(c).some((t) => t.talentId === 'vision-nocturne')) m = Math.max(m, porteeDuTrait('vision-nocturne'));
+  if (effectiveTalents(c, cat).some((t) => t.talentId === 'vision-nocturne')) m = Math.max(m, porteeDuTrait('vision-nocturne'));
   return m;
 }
 
@@ -324,6 +346,7 @@ export function computeVisible(scene: Scene, viewers: Viewer[], light: LightFiel
   for (const v of viewers) {
     const z = v.z ?? 0;
     const viewerH = hauteurDe(scene, { ...v.pos, z });
+    const oeil = viewerH + oeilDeLaCase(scene, { ...v.pos, z });
     // Étage le plus HAUT révélé = celui que la HAUTEUR du viewer atteint (pas seulement son index d'étage) :
     // au SOMMET d'une rampe (case z0 élevée à 4 m), on voit le chemin de ronde z1 d'à côté, à la même
     // hauteur — sinon on reste aveugle à l'étage du dessus alors qu'on est physiquement à son niveau.
@@ -346,7 +369,7 @@ export function computeVisible(scene: Scene, viewers: Viewer[], light: LightFiel
           if (!inDark && !lit) continue;
           // Même étage : LdV 2D pleine (murs d'arête compris). Étage inférieur (cross-z) : on regarde
           // par-dessus les arêtes fines (cf. LdV de combat) → seules les tuiles opaques coupent (`ignoreEdges`).
-          if (d > 0 && rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, zr !== z, viewerH)) continue;
+          if ((d > 0 || zr !== z) && rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, zr !== z, viewerH, { oeil, cible: heightAt(scene, x, y, zr) })) continue;
           vis.add(k);
         }
       }
@@ -362,7 +385,8 @@ export function computeVisible(scene: Scene, viewers: Viewer[], light: LightFiel
         const vz = v.z ?? 0;
         if (vz < z) continue; // pas de vision vers le haut : le viewer doit être au niveau de la source OU au-dessus
         const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
-        if (chebyshev(v.pos, { x, y }) === 0 || !rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, vz !== z, viewerH)) {
+        const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }), cible: heightAt(scene, x, y, z) };
+        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, occ, smokeSet, v.pos, { x, y }, vz !== z, viewerH, regard)) {
           vis.add(k);
           break;
         }

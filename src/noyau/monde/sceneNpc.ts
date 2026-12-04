@@ -9,6 +9,7 @@ import { nomDe } from '../../engine/nom';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
 import type { TrappingResolver } from '../../engine/items';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
@@ -107,9 +108,10 @@ function fiche(
   resolveTrapping: TrappingResolver | undefined, cat: Catalogue,
 ): Combatant {
   const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, {
-    appearance: p.appearance, inventaire: ent.inventaire, resolveTrapping,
-    optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, // LDB 76/78
+    appearance: p.appearance, inventaire: ent.inventaire, objetsLibres: ent.objetsLibres, resolveTrapping,
+    optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 10 l.142-146
+    talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 05 l.463
     crewIds: ent.crewIds, // MDG 14
     postes: ent.postes, // MDG 12-13
     upgrades: ent.upgrades, // MDG 12
@@ -119,7 +121,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   const anonyme = individuAnonyme(ent, cat);
-  if (anonyme && cat['details.json'] && cat['eyes.json'] && cat['hairs.json']) {
+  if (anonyme && porteLesDetails(cat)) {
     c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
   }
   return c;

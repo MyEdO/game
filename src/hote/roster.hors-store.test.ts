@@ -2,23 +2,42 @@
  * LA PROCÉDURE DU ROSTER sur le `Stockage` d'un hôte (#3041) : charger, ajouter, retirer, mettre à jour ; tout
  * chargement qui retire (autre format) ou élague (#1463 LD.1) écrit son témoin dans le même stockage, consommé
  * par `prendreLesTemoinsDuRoster`, quel que soit le geste qui a chargé. Un stockage absent ou qui lève ne casse
- * aucun geste.
+ * aucun geste. Le roster d'un jeu se juge sous le catalogue de ce jeu, jamais sous la partie branchée, et aucun jeu
+ * ne voit ni ne réécrit celui d'un autre (MyEdO/game#5218).
  */
 import { idsDeTest, rosterDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ajouterAuRoster, chargerLeRoster, mettreAJourLeRoster, prendreLesTemoinsDuRoster, retirerDuRoster } from './roster';
+import {
+  ajouterAuRoster, chargerLeRoster, fichierDuHeros, importerAuRoster, mettreAJourLeRoster, prendreLesTemoinsDuRoster, retirerDuRoster,
+  type RosterDuJeu,
+} from './roster';
+import { ESPECE_DU_LIVRE, ETAT_DU_LIVRE, LIVRE_D_UN_HEROS, LIVRE_D_UNE_ESPECE } from './catalogue.testkit';
+import { panneauApres } from './jouerLeJeu';
+import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
+import type { Livre } from '../data/schemas/catalogue/composition';
+import { rouvrirParLeJeu } from './sauvegardes.testkit';
+import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
+import { fillDraftDefaults } from '../noyau/creation/defauts';
+import { pagesDeCreation } from '../noyau/creation/vueDeLaCreation';
+import { snapshotSave } from '../noyau/index';
 import { engagerSurLeJeu } from './roster.testkit';
-import { ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
+import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
 import { newDraft } from '../noyau/creation/brouillon';
 import { createHero } from '../engine/character';
 import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } from '../noyau/index';
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
+import type { Stockage } from '../lib/stockage';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
 
-const CLE = 'wfrp4.roster';
+/** Le jeu dont les suites lisent le roster, et le catalogue sous lequel elles le lisent, celui du banc. */
+const JEU = { id: 'jeu-du-roster' };
+const CAT = catalogueDuBanc();
+const CLE = `wfrp4.roster.${JEU.id}`;
+/** Le roster de `JEU` dans le stockage `s`, aucun sans stockage. */
+const r = (s: Stockage | null): RosterDuJeu | null => s && { stockage: s, jeu: JEU };
 /** `FORMAT_ROSTER` avant que l'id d'un héros de roster soit un `IdDeHerosDuRoster` (#2907 L3). */
 const FORMAT_ROSTER_SANS_ID_DE_ROSTER = '0b4ad0cb46304157';
 const ETAT_CONNU = 'a-terre';
@@ -30,87 +49,87 @@ const entry = (id: string, label?: string): RosterEntry => ({ hero: hero(id, lab
 describe('la procédure du roster sur un stockage', () => {
   it('vide au départ, sans témoin', () => {
     const s = stockageEnMemoire();
-    expect(chargerLeRoster(s)).toEqual([]);
-    expect(prendreLesTemoinsDuRoster(s)).toBeNull();
+    expect(chargerLeRoster(r(s), CAT)).toEqual([]);
+    expect(prendreLesTemoinsDuRoster(r(s))).toBeNull();
   });
 
   it('ajouter puis charger ; ajouter le même héros le remplace ; retirer garde les autres', () => {
     const s = stockageEnMemoire();
-    ajouterAuRoster(s, entry('h1'));
-    ajouterAuRoster(s, entry('h2'));
-    ajouterAuRoster(s, entry('h1', 'Renommé'));
-    expect(chargerLeRoster(s)).toEqual([entry('h2'), entry('h1', 'Renommé')]);
-    retirerDuRoster(s, 'h2');
-    expect(chargerLeRoster(s)).toEqual([entry('h1', 'Renommé')]);
-    expect(prendreLesTemoinsDuRoster(s)).toBeNull();
+    ajouterAuRoster(r(s), CAT, entry('h1'));
+    ajouterAuRoster(r(s), CAT, entry('h2'));
+    ajouterAuRoster(r(s), CAT, entry('h1', 'Renommé'));
+    expect(chargerLeRoster(r(s), CAT)).toEqual([entry('h2'), entry('h1', 'Renommé')]);
+    retirerDuRoster(r(s), CAT, 'h2');
+    expect(chargerLeRoster(r(s), CAT)).toEqual([entry('h1', 'Renommé')]);
+    expect(prendreLesTemoinsDuRoster(r(s))).toBeNull();
     expect(s.contenu.get(CLE)).toBe(ecrireLeRoster([entry('h1', 'Renommé')]));
   });
 
   it('mettre à jour porte le héros présent, et n’ajoute pas un héros absent', () => {
     const s = stockageEnMemoire();
-    ajouterAuRoster(s, entry('h1'));
+    ajouterAuRoster(r(s), CAT, entry('h1'));
     const edite = { ...hero('h1'), motivation: 'Foi' } as unknown as Combatant;
-    mettreAJourLeRoster(s, edite);
-    mettreAJourLeRoster(s, hero('absent'));
-    expect(chargerLeRoster(s)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'Foi', ambitionShort: '', ambitionLong: '' } }]);
+    mettreAJourLeRoster(r(s), CAT, edite);
+    mettreAJourLeRoster(r(s), CAT, hero('absent'));
+    expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'Foi', ambitionShort: '', ambitionLong: '' } }]);
   });
 
   it('un roster d’un autre format, ou illisible : RETIRÉ du stockage, témoin `retire` posé, pris une fois', () => {
     for (const brut of [JSON.stringify({ version: 'autre-format', heros: [entry('h1')] }), '{pas du json']) {
       const s = stockageEnMemoire();
       s.contenu.set(CLE, brut);
-      expect(chargerLeRoster(s)).toEqual([]);
+      expect(chargerLeRoster(r(s), CAT)).toEqual([]);
       expect(s.contenu.has(CLE)).toBe(false);
-      chargerLeRoster(s);
-      expect(prendreLesTemoinsDuRoster(s)).toEqual({ retire: true, elagage: null });
-      expect(prendreLesTemoinsDuRoster(s), 'le témoin pris ne se reprend pas').toBeNull();
+      chargerLeRoster(r(s), CAT);
+      expect(prendreLesTemoinsDuRoster(r(s))).toEqual({ retire: true, elagage: null });
+      expect(prendreLesTemoinsDuRoster(r(s)), 'le témoin pris ne se reprend pas').toBeNull();
     }
   });
 
   it('un roster stocké sous le format d’avant l’id de roster (#2907), aux héros `hero-N` : RETIRÉ au chargement', () => {
     const s = stockageEnMemoire();
     s.contenu.set(CLE, JSON.stringify({ version: FORMAT_ROSTER_SANS_ID_DE_ROSTER, heros: [entry('hero-1')] }));
-    expect(chargerLeRoster(s)).toEqual([]);
+    expect(chargerLeRoster(r(s), CAT)).toEqual([]);
     expect(s.contenu.has(CLE)).toBe(false);
-    expect(prendreLesTemoinsDuRoster(s)).toEqual({ retire: true, elagage: null });
+    expect(prendreLesTemoinsDuRoster(r(s))).toEqual({ retire: true, elagage: null });
   });
 
   it('le témoin survit à un geste d’ÉCRITURE : `ajouterAuRoster` sur un roster d’un autre format', () => {
     const s = stockageEnMemoire();
     s.contenu.set(CLE, JSON.stringify({ version: 'autre-format', heros: [entry('h0')] }));
-    ajouterAuRoster(s, entry('h1'));
-    expect(chargerLeRoster(s)).toEqual([entry('h1')]);
-    expect(prendreLesTemoinsDuRoster(s)?.retire).toBe(true);
-    expect(prendreLesTemoinsDuRoster(s)).toBeNull();
+    ajouterAuRoster(r(s), CAT, entry('h1'));
+    expect(chargerLeRoster(r(s), CAT)).toEqual([entry('h1')]);
+    expect(prendreLesTemoinsDuRoster(r(s))?.retire).toBe(true);
+    expect(prendreLesTemoinsDuRoster(r(s))).toBeNull();
   });
 
   it('le témoin survit à un geste d’ÉCRITURE : `mettreAJourLeRoster` sur un roster qui porte un État inconnu', () => {
     const s = stockageEnMemoire();
     const porteur = { ...entry('h1'), hero: { ...hero('h1'), conditions: [{ id: ETAT_INCONNU, value: 1 }] } as unknown as HerosDuRoster };
     s.contenu.set(CLE, ecrireLeRoster([porteur]));
-    mettreAJourLeRoster(s, hero('h1', 'Édité'));
-    expect(prendreLesTemoinsDuRoster(s)?.elagage?.etats).toContain(ETAT_INCONNU);
+    mettreAJourLeRoster(r(s), CAT, hero('h1', 'Édité'));
+    expect(prendreLesTemoinsDuRoster(r(s))?.elagage?.etats).toContain(ETAT_INCONNU);
   });
 
   it('un héros qui porte un État hors du registre : gardé sans lui, roster RÉÉCRIT élagué, témoin `elagage` posé (#1463 LD.1)', () => {
     const s = stockageEnMemoire();
     const porteur = { ...entry('h2'), hero: { ...hero('h2'), conditions: [{ id: ETAT_CONNU, value: 1 }, { id: ETAT_INCONNU, value: 1 }] } as unknown as HerosDuRoster };
     s.contenu.set(CLE, ecrireLeRoster([entry('h1'), porteur]));
-    const heros = chargerLeRoster(s);
+    const heros = chargerLeRoster(r(s), CAT);
     expect(heros[1].hero.conditions).toEqual([{ id: ETAT_CONNU, value: 1 }]);
     expect(s.contenu.get(CLE)).toBe(ecrireLeRoster(heros));
-    expect(prendreLesTemoinsDuRoster(s)).toEqual({ retire: false, elagage: { regles: [], etats: [ETAT_INCONNU], groupes: [], entrees: {}, profils: [] } });
-    chargerLeRoster(s);
-    expect(prendreLesTemoinsDuRoster(s), 'le roster réécrit ne se ré-élague pas').toBeNull();
+    expect(prendreLesTemoinsDuRoster(r(s))).toEqual({ retire: false, elagage: { regles: [], etats: [ETAT_INCONNU], groupes: [], entrees: {}, profils: [] } });
+    chargerLeRoster(r(s), CAT);
+    expect(prendreLesTemoinsDuRoster(r(s)), 'le roster réécrit ne se ré-élague pas').toBeNull();
   });
 
   it('sans stockage, ou un stockage qui lève : roster vide, aucun geste ne lève', () => {
     for (const s of [null, stockageQuiLeve]) {
-      expect(chargerLeRoster(s)).toEqual([]);
-      expect(prendreLesTemoinsDuRoster(s)).toBeNull();
-      expect(() => ajouterAuRoster(s, entry('h1'))).not.toThrow();
-      expect(() => retirerDuRoster(s, 'h1')).not.toThrow();
-      expect(() => mettreAJourLeRoster(s, hero('h1'))).not.toThrow();
+      expect(chargerLeRoster(r(s), CAT)).toEqual([]);
+      expect(prendreLesTemoinsDuRoster(r(s))).toBeNull();
+      expect(() => ajouterAuRoster(r(s), CAT, entry('h1'))).not.toThrow();
+      expect(() => retirerDuRoster(r(s), CAT, 'h1')).not.toThrow();
+      expect(() => mettreAJourLeRoster(r(s), CAT, hero('h1'))).not.toThrow();
     }
   });
 });
@@ -118,12 +137,12 @@ describe('la procédure du roster sur un stockage', () => {
 describe('ré-importer un export (#2907)', () => {
   it('l’export d’un héros du roster, ré-importé, met à jour son entrée ; un héros neuf s’ajoute', () => {
     const s = stockageEnMemoire();
-    ajouterAuRoster(s, entry('h1', 'Avant'));
+    ajouterAuRoster(r(s), CAT, entry('h1', 'Avant'));
     for (const e of [entry('h1', 'Après'), entry('h2', 'Neuf')]) {
-      const lu = rosterImport(rosterExport(e));
-      ajouterAuRoster(s, lu.entry!);
+      const lu = rosterImport(rosterExport(e), CAT);
+      ajouterAuRoster(r(s), CAT, lu.entry!);
     }
-    expect(chargerLeRoster(s).map((e) => `${e.hero.id}:${e.hero.label}`)).toEqual(['h1:Après', 'h2:Neuf']);
+    expect(chargerLeRoster(r(s), CAT).map((e) => `${e.hero.id}:${e.hero.label}`)).toEqual(['h1:Après', 'h2:Neuf']);
   });
 });
 
@@ -134,8 +153,8 @@ describe('engager un brouillon de création (#3059)', () => {
     const s = stockageEnMemoire();
     const banc = ouvrirLeBanc();
     const d = brouillonComplet();
-    expect(engagerSurLeJeu(s, banc.getState(), d, rosterDeTest('session'))).toBeNull();
-    const [entree] = chargerLeRoster(s);
+    expect(engagerSurLeJeu(r(s), banc.getState(), d, rosterDeTest('session'))).toBeNull();
+    const [entree] = chargerLeRoster(r(s), CAT);
     expect(entree.draft).toEqual(d);
     expect(banc.getState().party.map((h) => h.id)).toEqual([entree.hero.id]);
   });
@@ -143,35 +162,35 @@ describe('engager un brouillon de création (#3059)', () => {
   it('une étape invalide refuse, sans rien écrire', () => {
     const s = stockageEnMemoire();
     const banc = ouvrirLeBanc();
-    expect(engagerSurLeJeu(s, banc.getState(), newDraft(4242), rosterDeTest('session'))).toBe('Choisissez votre race.');
-    expect(chargerLeRoster(s)).toEqual([]);
+    expect(engagerSurLeJeu(r(s), banc.getState(), newDraft(4242), rosterDeTest('session'))).toBe('Choisissez votre race.');
+    expect(chargerLeRoster(r(s), CAT)).toEqual([]);
     expect(banc.getState().party).toEqual([]);
   });
 
   it('un groupe complet refuse, sans rien écrire', () => {
     const s = stockageEnMemoire();
     const banc = ouvrirLeBanc({ etat: { party: [1, 2, 3, 4].map(membre) } });
-    expect(engagerSurLeJeu(s, banc.getState(), brouillonComplet(), rosterDeTest('session'))).toBe('Le groupe est complet (4 héros).');
-    expect(chargerLeRoster(s)).toEqual([]);
+    expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(), rosterDeTest('session'))).toBe('Le groupe est complet (4 héros).');
+    expect(chargerLeRoster(r(s), CAT)).toEqual([]);
   });
 
   it('deux sessions engagent chacune un brouillon au même roster : il garde les deux héros (#2907 S2)', () => {
     const s = stockageEnMemoire();
-    for (const label of ['Alda', 'Bruno']) surUnBancHorsTest((banc) => expect(engagerSurLeJeu(s, banc.getState(), brouillonComplet(label), rosterDeTest(label))).toBeNull());
-    expect(chargerLeRoster(s).map((e) => e.hero.label)).toEqual(['Alda', 'Bruno']);
+    for (const label of ['Alda', 'Bruno']) surUnBancHorsTest((banc) => expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(label), rosterDeTest(label))).toBeNull());
+    expect(chargerLeRoster(r(s), CAT).map((e) => e.hero.label)).toEqual(['Alda', 'Bruno']);
   });
 
   it('en édition, le héros remplace en place celui qu’il modifie ; son id de roster, ou de pré-tiré, est conservé', () => {
     const s = stockageEnMemoire();
     const auRoster = { ...membre(1), id: rosterDeTest('avant')('hero') };
-    ajouterAuRoster(s, { hero: auRoster, wealth: { gold: 0, silver: 0, brass: 0 }, draft: brouillonComplet() });
+    ajouterAuRoster(r(s), CAT, { hero: auRoster, wealth: { gold: 0, silver: 0, brass: 0 }, draft: brouillonComplet() });
     poserLesPretires();
     const pretire = { ...membre(2), id: idDuPretire(PRETIRE_DE_TEST.id) };
     const banc = ouvrirLeBanc({ etat: { party: [auRoster, pretire] } });
-    for (const h of [auRoster, pretire]) expect(engagerSurLeJeu(s, banc.getState(), brouillonComplet(), rosterDeTest('session'), h.id)).toBeNull();
+    for (const h of [auRoster, pretire]) expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(), rosterDeTest('session'), h.id)).toBeNull();
     expect(banc.getState().party.map((h) => h.id)).toEqual([auRoster.id, pretire.id]);
     expect(banc.getState().party.map((h) => h.label)).toEqual([brouillonComplet().label, brouillonComplet().label]);
-    expect(chargerLeRoster(s).map((e) => e.hero.id)).toEqual([auRoster.id, pretire.id]);
+    expect(chargerLeRoster(r(s), CAT).map((e) => e.hero.id)).toEqual([auRoster.id, pretire.id]);
   });
 
   it('en édition, un héros sans id de roster garde son id : ce que l’état cite de lui pointe toujours vers lui ; une seule entrée de roster', () => {
@@ -183,14 +202,88 @@ describe('engager un brouillon de création (#3059)', () => {
       etats: { sosie: a.id },
       pendingOrders: [{ heroId: a.id, trappingId: 'corde' }],
     } });
-    for (const label of ['Édité', 'Rééditée']) expect(engagerSurLeJeu(s, banc.getState(), brouillonComplet(label), rosterDeTest(label), a.id)).toBeNull();
+    for (const label of ['Édité', 'Rééditée']) expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(label), rosterDeTest(label), a.id)).toBeNull();
     const etat = banc.getState();
     expect(etat.party.map((h) => h.id)).toEqual([a.id, b.id]);
     const cites = [...etat.possessions.map((p) => p.ownerId), ...Object.values(etat.etats), ...etat.pendingOrders.map((o) => o.heroId)];
     expect(cites).toEqual([a.id, a.id, a.id]);
-    const roster = chargerLeRoster(s);
+    const roster = chargerLeRoster(r(s), CAT);
     expect(roster.map((e) => `${e.hero.id}:${e.hero.label}`)).toEqual(['Édité-hero-1:Rééditée']);
     expect(etat.party[0].idDeRoster).toBe('Édité-hero-1');
     expect(etat.party[0].label).toBe('Rééditée');
+  });
+});
+
+describe('le roster d’un jeu, jugé sous le catalogue de ce jeu (MyEdO/game#5218)', () => {
+  const REGLES = { 'creation-5e': true };
+  /** Le jeu A, à livre : l'espèce, le plan de carrière, l'État et le Groupe de fixture ; le jeu B, sans livre. */
+  const JEU_A = { ...JEU_DE_TEST, id: 'jeu-a-livre', composition: { regles: REGLES, livre: { ...LIVRE_D_UNE_ESPECE, ...LIVRE_D_UN_HEROS } } };
+  const JEU_B = { ...JEU_DE_TEST, id: 'jeu-sans-livre', composition: { regles: REGLES } };
+  /** La partie au groupe du jeu `jeu`, ouverte sous ses règles et branchée, tenue par un hôte. */
+  const ouvrir = (jeu: JeuOuvert<Livre>) => {
+    const o = { ...ouvrirAuGroupe(nouvellesEntrees({ graine: 1, regles: REGLES }), jeu, () => {}), lignes: 0, jour: null };
+    o.partie.etat();
+    return o;
+  };
+
+  it('A crée sous la création de la 5e, engage, sauvegarde et rouvre un héros de l’espèce de son livre ; B ne l’offre pas, ne voit pas le roster de A et refuse l’import de son export', () => {
+    const stockage = stockageEnMemoire();
+    const a = ouvrir(JEU_A);
+    const catA = a.partie.etat().catalogue;
+    const rosterA = { stockage, jeu: JEU_A };
+    const tire = a.partie.tirerUnBrouillon();
+    expect([tire.procedure, especesOffertes(tire, catA).map((e): string => e.id).includes(ESPECE_DU_LIVRE)], 'A offre l’espèce de son livre, en 5e').toEqual(['5e', true]);
+    const d = fillDraftDefaults(withSpecies(tire, ESPECE_DU_LIVRE), 'presentation', catA);
+    const pages = pagesDeCreation(d, catA);
+    const creation = { brouillon: d, page: pages[pages.length - 1] };
+    expect(panneauApres(a, { creation: { geste: 'engager', args: [] } }, { creation }, { apresLAppel: () => {}, roster: rosterA }), 'engagé, la création se ferme').toBeNull();
+    const [entree] = chargerLeRoster(rosterA, catA);
+    const [heros] = a.partie.etat().party;
+    expect([entree.draft, heros.id, heros.species]).toEqual([d, entree.hero.id, ESPECE_DU_LIVRE]);
+    const save = snapshotSave(a.partie.etat(), '2026-12-04T00:00:00.000Z');
+    a.partie.fermer();
+    const rouverte = rouvrirParLeJeu(JEU_A, save);
+    try {
+      expect([rouverte.retraits, rouverte.partie.etat().party]).toEqual([null, [heros]]);
+    } finally {
+      rouverte.partie.fermer();
+    }
+
+    const b = ouvrir(JEU_B);
+    try {
+      const catB = b.partie.etat().catalogue;
+      const rosterB = { stockage, jeu: JEU_B };
+      expect(especesOffertes(b.partie.tirerUnBrouillon(), catB).map((e) => e.id), 'B n’offre pas l’espèce du livre de A').not.toContain(ESPECE_DU_LIVRE);
+      expect(chargerLeRoster(rosterB, catB), 'B ne voit pas le roster de A').toEqual([]);
+      const refus = refusDuBrouillon(d, catB);
+      expect(refus, 'témoin : B refuse le brouillon de A').not.toBeNull();
+      expect(importerAuRoster(rosterB, catB, fichierDuHeros(rosterA, catA, entree.hero.id)!.texte)).toEqual({ refus });
+      expect([chargerLeRoster(rosterB, catB), chargerLeRoster(rosterA, catA)]).toEqual([[], [entree]]);
+    } finally {
+      b.partie.fermer();
+    }
+  });
+
+  it('un roster de A qui porte l’État de son livre se lit pareil sous A branchée, B branchée ou sans partie, et le chargement de B ne réécrit jamais le stockage de A', () => {
+    const stockage = stockageEnMemoire();
+    const a = ouvrir(JEU_A);
+    const catA = a.partie.etat().catalogue;
+    a.partie.fermer();
+    const rosterA = { stockage, jeu: JEU_A };
+    const porteur = { ...entry('h1'), hero: { ...hero('h1'), conditions: [{ id: ETAT_DU_LIVRE, value: 1 }] } as unknown as HerosDuRoster };
+    ajouterAuRoster(rosterA, catA, porteur);
+    const ecrit = new Map(stockage.contenu);
+    const lectures = [JEU_A, JEU_B, null].map((branche) => {
+      if (!branche) return chargerLeRoster(rosterA, catA);
+      const o = ouvrir(branche);
+      try {
+        chargerLeRoster({ stockage, jeu: branche }, o.partie.etat().catalogue);
+        return chargerLeRoster(rosterA, catA);
+      } finally {
+        o.partie.fermer();
+      }
+    });
+    expect(lectures).toEqual([[porteur], [porteur], [porteur]]);
+    expect([stockage.contenu, prendreLesTemoinsDuRoster(rosterA)], 'le stockage de A n’est jamais réécrit, rien n’est élagué').toEqual([ecrit, null]);
   });
 });

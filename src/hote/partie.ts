@@ -42,7 +42,7 @@ import {
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { CompositionDeclaree } from '../data/schemas/catalogue/composition';
+import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
  *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, le critère de
@@ -50,16 +50,17 @@ import type { CompositionDeclaree } from '../data/schemas/catalogue/composition'
  *  (`EtatDeJeu.tientUneReserve`), la richesse de départ d'une compagnie (`EtatDeJeu.richesseDeDepartDeCompagnie`),
  *  `null` sans richesse, ses profils de compagnie (`EtatDeJeu.profilsDeCompagnie`), `{}` sans profil, le réglage de son
  *  tour de campagne (`EtatDeJeu.reglageDuTour`), `null` sans tour, et sa composition (`CompositionDeclaree`), dont la partie
- *  compose ses modifications. */
-export interface JeuOuvert {
+ *  compose ses modifications et dont le livre `L` type les ids de ses profils (`IdDuJeu`) ; l'hôte, qui reçoit tout jeu,
+ *  le prend sous `JeuOuvert<Livre>`. */
+export interface JeuOuvert<out L extends Livre = LivreVide> {
   readonly tailleDuGroupe: number;
   readonly formatDuContenu: string | null;
   readonly successionDuPatron: SujetDuJet | null;
   readonly tientUneReserve: boolean;
   readonly richesseDeDepartDeCompagnie: Money | null;
-  readonly profilsDeCompagnie: ProfilsDeCompagnie;
+  readonly profilsDeCompagnie: ProfilsDeCompagnie<L>;
   readonly reglageDuTour: ReglageDuTour | null;
-  readonly composition: CompositionDeclaree;
+  readonly composition: CompositionDeclaree & { readonly livre?: L };
 }
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -159,9 +160,9 @@ export interface PartieOuverte extends PartieAuGroupe {
 }
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
- *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). La suite des brouillons part de la graine des entrées, celle d'une sauvegarde
- *  reprise telle qu'elle (#5717). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
+ *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`). Une sauvegarde se
+ *  rouvre par `rouvrirLaSauvegarde`, qui partage cette ouverture sous le catalogue qu'il a composé. La suite des
+ *  brouillons part de la graine des entrées, celle d'une sauvegarde reprise telle qu'elle (#5717). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
  *  ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie, branché par sa création,
  *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte et les scènes de la partie : un profil ou un
@@ -171,10 +172,14 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  d'un jeu qui déclare un réglage s'ouvre au tour 1 (`premierTour`). Son catalogue est la bibliothèque sous les règles
  *  des entrées, les modifications et le livre de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
-export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
+export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
+  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu({ ...jeu.composition, regles: entrees.regles }), persisterLeHeros, premierJeton, etat);
+}
+
+/** Ouvre ce qu'ouvre `ouvrirAuGroupe`, sous le catalogue `catalogue` déjà composé. */
+function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const catalogue = composerLeJeu({ ...jeu.composition, regles: entrees.regles });
   const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
   const partie = creerPartie({
@@ -210,30 +215,31 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
 }
 
 /** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; une compagnie sauvegardée y perd le
+ *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`). La composition du jeu sous les règles
+ *  de la save, composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
  *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). `retraits` : ce que cette version du jeu ne
  *  connaît plus et que le chargement a retiré, ces profils compris. MyEdO/game#5214 */
 export function rouvrirLaSauvegarde(
   save: SaveGame,
-  jeu: JeuOuvert,
+  jeu: JeuOuvert<Livre>,
   persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'],
   premierJeton = 0,
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
   const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
-  const catalogue = composerLeJeu({ regles: reglesRetenues, modifications: jeu.composition.modifications });
+  const catalogue = composerLeJeu({ ...jeu.composition, regles: reglesRetenues });
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
   return {
-    ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, { ...etat, compagnies }),
+    ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, { ...etat, compagnies }),
     retraits: profils.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils }) : retraits,
   };
 }
 
 /** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que
  *  `lancement` construit aux ids de la partie (`forgerUnId`) sous son catalogue. Un lancement qui lève ferme la partie. */
-export function ouvrirLeLancement(entrees: EntreesDeLEntete, jeu: JeuOuvert, lancement: (idNeuf: FabriqueDId, cat: Catalogue) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+export function ouvrirLeLancement(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, lancement: (idNeuf: FabriqueDId, cat: Catalogue) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
   const o = ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton);
   try {
     return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId, o.partie.etat().catalogue)) };

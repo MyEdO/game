@@ -1,7 +1,7 @@
-import { findTrappingById } from '../data';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import * as donnees from '../data';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -26,13 +26,16 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
  * Mortier (AA 10 l.192) ; Boulet des fanatiques : +10 (ZI 02 l.171).
  */
 
+const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261115); });
+const cat = () => banc.getState().catalogue;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); seedBattleRng(20261115); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
-const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
+const instance = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat())!;
+const arme = (id: string): Weapon => weaponFromItem(instance(id), undefined, undefined, undefined, cat());
 
 const lanceur = (w: Weapon): Combatant => (blessuresSurLeProfil({
   id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: 0, conditions: [],
@@ -66,7 +69,9 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const [h, e] = acteurs();
   const avant = e.wounds.current;
   const res: AttackResult = touche
-    ? resolveRanged(findTrappingById, h, e, w, deMin, 6, undefined, [], undefined, 1)
+    ? resolveRanged(
+      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, cat(),
+    )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
   const zones: ChargeDeZone[] = [];
@@ -136,7 +141,7 @@ describe('Dégâts « – » (LDB 62 l.76 ; AA 10 l.192) et Boulet (ZI 02 l.171)
   });
 
   it('Mortier + bombe de mortier : la munition seule, +12', () => {
-    const tir = weaponWithAmmo(armeDePosteDeTest('mortier'), itemFromTrappingById('bombe-de-mortier', idsDeTest)!);
+    const tir = weaponWithAmmo(armeDePosteDeTest('mortier'), instance('bombe-de-mortier'), cat());
     expect(tir.damage).toEqual({ plusBF: false, flat: 12 });
   });
 
@@ -147,19 +152,23 @@ describe('Dégâts « – » (LDB 62 l.76 ; AA 10 l.192) et Boulet (ZI 02 l.171)
 
 describe('zone posée par un effet « à la mort » (onSlain)', () => {
   it('une seule zone, posée par le walker de combat', () => {
-    const fumee = { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: 3 };
-    const trait = { id: 'trait-de-test-fumee', label: 'Fumée à la mort', effects: [{ trigger: 'onSlain', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [fumee] } } }] };
-    const ns = donnees as unknown as Record<string, unknown>;
-    const vrai = ns.findTraitById as (id: string) => unknown;
-    vi.spyOn(ns, 'findTraitById', 'get').mockReturnValue((id: string) => (id === trait.id ? trait : vrai(id)));
-    try {
-      poserLaBataille([lanceur(arme('lasso')), { ...cible(), traits: [{ id: trait.id }] } as Combatant]);
-      const [, e] = acteurs();
-      e.wounds.current = 0;
-      e.dead = true;
-      constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
-      draineCascade(banc.getState, 20);
-    } finally { vi.restoreAllMocks(); }
+    const trait: NonNullable<LivreDeTest['traits.json']>[number] = {
+      id: 'trait-de-test-fumee', type: 'traits', label: 'Fumée à la mort', source: { book: 'livre-de-base', page: 338 },
+      effects: [{
+        trigger: 'onSlain', on: 'soi',
+        flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
+          { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: 3 },
+        ] } },
+      }],
+    };
+    const livre = livreDe(cat());
+    banc.recomposer(catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), trait] }));
+    poserLaBataille([lanceur(arme('lasso')), { ...cible(), traits: [{ id: trait.id }] }]);
+    const [, e] = acteurs();
+    e.wounds.current = 0;
+    e.dead = true;
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    draineCascade(banc.getState, 20);
     const zs = bataille().zones ?? [];
     expect(zs).toHaveLength(1);
     expect(zs[0]).toMatchObject({ rounds: 3, blocksLoS: true, casterId: 'e1' });

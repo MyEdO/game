@@ -57,7 +57,7 @@ type PossessionEcrite = FicheDeHerosEcrite['trappings'][number];
 const estTiree = (t: PossessionEcrite): t is Extract<PossessionEcrite, { id: string }> & { count: { roll: DiceSpec } } => !!t.count && 'roll' in t.count;
 
 /** La quantité fixe imprimée d'une possession : `count.fixed`, 1 sans `count`. */
-const quantite = (count: CountSpec | undefined): number => (count && 'fixed' in count ? count.fixed : 1);
+export const quantiteImprimee = (count: CountSpec | undefined): number => (count && 'fixed' in count ? count.fixed : 1);
 
 /** Ce qu'une fiche de héros porte hors de sa part mécanique : son identité. */
 export type IdentiteDeLaFiche = Omit<FicheDeHeros, keyof PartDeLaFiche>;
@@ -73,7 +73,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     charAdvances: d.charAdvances,
     skills: d.skills,
     talents: d.talents.map(({ id, spec, times }) => ({ id, ...(spec ? { spec } : {}), times: times ?? 1 })),
-    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantite(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantite(t.count) })),
+    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
     spells: d.spells,
     fate: d.fate,
     resilience: d.resilience,

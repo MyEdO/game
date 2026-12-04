@@ -12,6 +12,8 @@
  * silence, jamais une carte incohérente compilée.
  */
 import type { Scene } from './monde/scene';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { heightAt, tileAt, solPraticable } from './monde/scene';
 import { estAbsent } from './monde/terrain';
 import { paintHeight } from './sceneEdit';
@@ -93,7 +95,7 @@ export function orderStairRun(cells: readonly StairCell[]): { ok: true; ordered:
  * basse au plancher de la couche `toZ`, par une rampe de cotes interpolées (cran ≤ `STEP_MAX_M`).
  * Chaque surface est lue dans la scène TELLE QU'ELLE EST — la volée ne cote que ses propres cases.
  */
-export function planStairFlight(scene: Scene, cells: readonly StairCell[], z: number, toZ: number): StairFlightPlan {
+export function planStairFlight(scene: Scene, cells: readonly StairCell[], z: number, toZ: number, cat: Catalogue = catalogueDuProcessus()): StairFlightPlan {
   const run = orderStairRun(cells);
   if (!run.ok) return run;
   const ordered = run.ordered;
@@ -104,11 +106,11 @@ export function planStairFlight(scene: Scene, cells: readonly StairCell[], z: nu
   // Extrémité HAUTE = celle qui affleure le plancher de `toZ` ; hauteurs MINIMALES des candidats
   // (déterministe quand plusieurs planchers de hauteurs différentes jouxtent la même extrémité).
   const toNeighbours = (p: StairCell) =>
-    chebyNeighbours(p.x, p.y).filter((n) => !estAbsent(tileAt(scene, n.x, n.y, toZ)) && solPraticable(scene, n.x, n.y, toZ));
+    chebyNeighbours(p.x, p.y).filter((n) => !estAbsent(tileAt(scene, n.x, n.y, toZ, cat), cat) && solPraticable(scene, n.x, n.y, toZ, undefined, cat));
   const touchesTo = (p: StairCell) => toNeighbours(p).length > 0;
   const minToNeighbourHeight = (p: StairCell) => Math.min(...toNeighbours(p).map((n) => heightAt(scene, n.x, n.y, toZ)));
   const minLowSupportHeight = (p: StairCell) => {
-    const cands = chebyNeighbours(p.x, p.y).filter((n) => !runSet.has(cellKey(n)) && solPraticable(scene, n.x, n.y, z));
+    const cands = chebyNeighbours(p.x, p.y).filter((n) => !runSet.has(cellKey(n)) && solPraticable(scene, n.x, n.y, z, undefined, cat));
     return cands.length ? Math.min(...cands.map((n) => heightAt(scene, n.x, n.y, z))) : null;
   };
 
@@ -144,7 +146,7 @@ export function planStairFlight(scene: Scene, cells: readonly StairCell[], z: nu
     return { ok: false, reason: `volée de ${L} case${L > 1 ? 's' : ''} insuffisante pour Δh=${delta} m ; minimum = ${minCells} (STEP_MAX_M=${STEP_MAX_M} m)` };
 
   for (const c of ordered)
-    if (!estAbsent(tileAt(scene, c.x, c.y, toZ)))
+    if (!estAbsent(tileAt(scene, c.x, c.y, toZ, cat), cat))
       return { ok: false, reason: 'trémie bouchée — la case de to au-dessus de la volée doit être vide (surface fantôme)' };
 
   // Crans depuis l'extrémité BASSE (k=1..L) : la case du haut affleure exactement le plancher visé.
@@ -162,7 +164,7 @@ export function applyStairFlight(scene: Scene, steps: readonly StairStep[], z: n
 
 /** Pose la volée tracée `cells` de la couche `z` vers l'étage `toZ` : des COTES, la traversée verticale
  *  s'en dérive. null si le plan est refusé (`planStairFlight`). */
-export function placeStairFlight(scene: Scene, cells: readonly StairCell[], z: number, toZ: number): Scene | null {
-  const plan = planStairFlight(scene, cells, z, toZ);
+export function placeStairFlight(scene: Scene, cells: readonly StairCell[], z: number, toZ: number, cat: Catalogue = catalogueDuProcessus()): Scene | null {
+  const plan = planStairFlight(scene, cells, z, toZ, cat);
   return plan.ok ? applyStairFlight(scene, plan.steps, z) : null;
 }
