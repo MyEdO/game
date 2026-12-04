@@ -13,17 +13,18 @@ export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v2';
 
 /** Un PNJ gardé : son entité, ses notes, la rencontre qui le range ; ce que l'encadré imprime au-dessus de sa fiche, son
  *  sous-titre s'il l'écrit, sa description d'accroche et, si l'auteur les y met, son apparence et ses notes
- *  (MyEdO/game#5815) ; créé façon PJ, les choix du brouillon que sa fiche suit. */
+ *  (MyEdO/game#5815), sa bourse sauf s'il l'en ôte (MyEdO/game#5816) ; créé façon PJ, les choix du brouillon que sa
+ *  fiche suit. */
 export interface PnjGarde {
   entite: SceneEntity; notes?: string; rencontre?: string; sousTitre?: string;
-  apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; brouillon?: ChoixDuBrouillon;
+  apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; bourseHorsDeLEncadre?: true; brouillon?: ChoixDuBrouillon;
 }
 
 /** L'enveloppe d'un PNJ, l'entité jugée à part. */
 const enveloppeSchema = z.strictObject({
   entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional(), sousTitre: z.string().optional(),
   apparence: z.string().optional(), description: z.string().optional(), apparenceDansLEncadre: z.literal(true).optional(), notesDansLEncadre: z.literal(true).optional(),
-  brouillon: z.unknown().optional(),
+  bourseHorsDeLEncadre: z.literal(true).optional(), brouillon: z.unknown().optional(),
 });
 /** Le document : sa marque, sa version, ses PNJ. */
 const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) });

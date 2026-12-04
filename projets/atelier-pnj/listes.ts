@@ -38,6 +38,9 @@ export function arbre(items: readonly { id: string; label: string; precision?: s
   return racine;
 }
 
+/** Les faits de l'entrée `id` du Compendium de `cle`, par libellé (« NI », « Portée », « Dégâts »…). MyEdO/game#5816 */
+export const faitsDuCodex = (cle: CleDuCodex, id: string): Record<string, string> => Object.fromEntries((entreeDuCodex(cle, id)?.meta ?? []).map((m) => [m.label, m.value]));
+
 /** Le chemin d'une entrée du Compendium de `cle` : les parts de son sous-titre (« Catégorie · Groupe »). */
 export const parSousTitre = (cle: CleDuCodex) => (id: string): string[] => entreeDuCodex(cle, id)?.sub?.split(' · ') ?? [];
 /** Le chemin d'une entrée du Compendium de `cle` : son groupe. */

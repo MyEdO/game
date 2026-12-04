@@ -49,6 +49,17 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 .atelier .trait { display: grid; grid-template-columns: minmax(0, 1fr) 120px 64px 82px; gap: 6px; align-items: center; padding: 1px 0; }
 .atelier .talent .max.depasse { color: var(--sang); font-weight: 700; }
 .atelier .niveau-de-carriere .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+/* Possessions et sorts en tableaux, bourse, réserves de sorts. MyEdO/game#5816 */
+.atelier :is(table.possessions, table.sorts) { width: 100%; border-collapse: collapse; color: var(--encre); margin-bottom: 8px; }
+.atelier :is(table.possessions, table.sorts) th { font-family: "Fell SC", serif; font-weight: 400; color: var(--rouille); text-align: left; padding: 2px 4px; }
+.atelier :is(table.possessions, table.sorts) td { padding: 1px 4px; border-top: 1px solid var(--filet-encre); vertical-align: middle; }
+.atelier table.possessions td:nth-last-child(2) { width: 64px; }
+.atelier table.possessions .champ input { width: 100%; padding: 2px; text-align: center; }
+.atelier :is(table.possessions, table.sorts) td:last-child { width: 40px; }
+.atelier .champ-de-piece { display: inline-flex; align-items: center; gap: 4px; }
+.atelier .champ-de-piece .champ input { width: 64px; }
+.atelier details.reserve > summary { cursor: pointer; color: var(--encre); padding: 2px 0; }
+.atelier details.reserve .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .atelier .talents-de-carriere, .atelier .genre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .atelier .fiche .apparence, .atelier .fiche .description { margin: 4px 0; color: var(--encre); }
 .atelier .tenu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--filet-encre); }
@@ -80,7 +91,7 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 .pieces { display: inline-flex; gap: 4px; vertical-align: middle; }
 .piece { display: inline-block; min-width: 1.5em; padding: 0 4px; border-radius: 1em; text-align: center; font-size: 0.85em; color: var(--encre); box-shadow: inset 0 0 0 1px var(--trait-encre); }
 .piece.or { background: var(--or); }
-.piece.argent { background: var(--fer-clair); }
+.piece.argent { background: var(--eteint); }
 .piece.cuivre { background: var(--rouille); color: var(--ivoire); }
 #atelier-pnj > .impression { display: none; }
 @media (max-width: 900px) {

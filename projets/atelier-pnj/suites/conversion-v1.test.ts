@@ -103,8 +103,11 @@ describe('convertisseur v1', () => {
     expect(f.competences.map((c) => c.valeur)).toEqual([v1.ch[modifiee] + 7]);
     expect(lu.pnj[0].entite.statblock!.traits).toEqual([{ id: 'armure', value: renfort.armure }, ...(renfort.traits ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0].entite.statblock!.talents).toEqual([{ id: talent }, ...(renfort.talents ?? []).map((id) => ({ id }))]);
-    expect(lu.pnj[0]).toMatchObject({ entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true } }, rencontre: PNJ_V1.renc });
-    for (const x of [PNJ_V1.notes, 'Objet de test']) expect(lu.pnj[0].notes).toContain(x);
+    expect(lu.pnj[0]).toMatchObject({
+      entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true, bourse: { money: { gold: 1, silver: 2, brass: 3 } } }, objetsLibres: [{ text: 'Objet de test' }] },
+      rencontre: PNJ_V1.renc, notes: PNJ_V1.notes,
+    });
+    expect(lu.pnj[0].bourseHorsDeLEncadre).toBeUndefined();
     expect(lu.pnj[0]).toMatchObject({ sousTitre: PNJ_V1.sous, description: PNJ_V1.desc, apparence: PNJ_V1.appV, apparenceDansLEncadre: true, notesDansLEncadre: true });
   });
 
@@ -145,16 +148,15 @@ describe('convertisseur v1', () => {
     expect(calculees.pnj[0].entite.statblock!.char.B).toBeUndefined();
   });
 
-  it('porte l’espèce du catalogue et nomme au rapport l’espèce et la quantité perdues', () => {
+  it('porte l’espèce du catalogue et le nombre de chaque possession, nomme au rapport l’espèce perdue, et ôte de l’encadré la bourse que la v1 n’y montrait pas', () => {
     const espece = 'humains-reiklander';
     expect(entreeDe('species', espece, cat)).toBeDefined();
     const possession = ids('trappings')[0];
-    const lu = converti([{ ...NU, origin: espece, it: [{ i: possession, nb: 3 }] }, { ...NU, nom: 'Autre', origin: 'espece-hors-du-catalogue' }]);
+    const lu = converti([{ ...NU, origin: espece, it: [{ i: possession, nb: 3 }, { t: 'Objet de test', nb: 2 }] }, { ...NU, nom: 'Autre', origin: 'espece-hors-du-catalogue' }]);
     expect(lu.pnj.map((x) => x.entite.appearance?.species)).toEqual([espece, undefined]);
-    expect(lu.rapport).toEqual([
-      `Nu : Possession « ${libelleDe('trappings', possession)} » : 3 exemplaires, l’inventaire n’en porte qu’un`,
-      'Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue',
-    ]);
+    expect(lu.pnj[0].entite).toMatchObject({ inventaire: { [possession]: { porte: true, nombre: 3 } }, objetsLibres: [{ text: 'Objet de test', count: { fixed: 2 } }] });
+    expect(lu.pnj[0].bourseHorsDeLEncadre).toBe(true);
+    expect(lu.rapport).toEqual(['Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue']);
   });
 
   it('donne à chaque PNJ converti un id que ni les PNJ gardés ni la conversion ne tiennent', () => {

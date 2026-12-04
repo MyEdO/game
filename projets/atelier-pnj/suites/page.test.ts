@@ -96,10 +96,13 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     })!;
     const racine = page();
     choisir(racine, 'profil', lanceur.id);
-    const [sort, mutation, possession] = ['sort', 'mutation', 'possession'].map((sorte) => cles(racine, 'ajouterTenu', sorte)[0]);
-    choisir(racine, 'ajouterTenu', sort, { sorte: 'sort' });
+    presser(racine, 'onglet', 'magie');
+    const sort = racine.querySelector<HTMLElement>('.reserve button[data-a="ajouterSort"]')!.dataset.k!;
+    presser(racine, 'ajouterSort', sort);
+    const mutation = cles(racine, 'ajouterTenu', 'mutation')[0];
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
-    choisir(racine, 'ajouterTenu', possession, { sorte: 'possession' });
+    const possession = cles(racine, 'ajouterPossession')[0];
+    choisir(racine, 'ajouterPossession', possession);
     presser(racine, 'varier');
     const anonyme: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true, graineDuTirage: GRAINE }, mutations: [mutation], inventaire: { [possession]: true } };
     montreLaFiche(racine, anonyme);

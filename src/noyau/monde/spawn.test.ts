@@ -784,6 +784,41 @@ describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (ED
   it('un PNJ sans carrière n’a pas de Statut : il n’en tire aucune', () => {
     expect(ficheDEntite({ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } }, sansPreset, undefined, cat).items ?? []).toEqual([]);
   });
+
+  it('le PNJ créé façon PJ, qui a un Statut, tire aussi la sienne (EDO 11 l.44) ; MyEdO/game#5816', () => {
+    const c = ficheDEntite({ id: 'herboriste', kind: 'personnage', pos: { x: 0, y: 0 }, heros: FICHE_DE_HEROS_DE_TEST }, sansPreset, undefined, cat);
+    expect(toBrass(bourseOf(c))).toBeGreaterThan(0);
+    expect((c.items ?? []).filter((i) => i.trappingId === 'bourse'), 'une seule Bourse').toHaveLength(1);
+  });
+
+  it('la somme que l’auteur écrit à sa Bourse (`inventaire`) prime : le noyau n’en tire aucune ; MyEdO/game#5816', () => {
+    const somme = { gold: 1, silver: 2, brass: 3 };
+    const c = ficheDEntite({ ...doktor('langstrasse'), inventaire: { bourse: { money: somme } } }, sansPreset, undefined, cat);
+    expect(bourseOf(c)).toEqual(somme);
+    expect((c.items ?? []).filter((i) => i.trappingId === 'bourse'), 'une seule Bourse').toHaveLength(1);
+  });
+});
+
+describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors catalogue (MyEdO/game#5816)', () => {
+  const sansPreset = () => undefined;
+  const unites = (c: Combatant, id: string) => (c.items ?? []).filter((i) => i.trappingId === id).reduce((n, i) => n + (i.qty ?? 1), 0);
+  const pnj = (extra: Partial<SceneEntity>): SceneEntity => ({ id: 'pnj-du-banc', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, ...extra });
+
+  it('un objet d’auteur à 3 exemplaires en donne trois ; une munition à 7, sept unités ; deux armures portées de même couche, une seule portée', () => {
+    const c = ficheDEntite(pnj({ inventaire: { dague: { porte: true, nombre: 3 }, fleche: { nombre: 7 }, 'cotte-de-mailles': { porte: true, nombre: 2 } } }), sansPreset, undefined, cat);
+    expect([unites(c, 'dague'), unites(c, 'fleche'), unites(c, 'cotte-de-mailles')]).toEqual([3, 7, 2]);
+    expect((c.items ?? []).filter((i) => i.trappingId === 'cotte-de-mailles' && i.equipped)).toHaveLength(1);
+  });
+
+  it('un objet d’auteur que sa fiche de héros tient déjà le redéfinit, à son nombre', () => {
+    const c = ficheDEntite(pnj({ creature: undefined, heros: FICHE_DE_HEROS_DE_TEST, inventaire: { dague: { nombre: 2 } } }), sansPreset, undefined, cat);
+    expect(unites(c, 'dague')).toBe(2);
+  });
+
+  it('chaque objet hors catalogue devient un objet sans stats, autant de fois que son nombre', () => {
+    const c = ficheDEntite(pnj({ objetsLibres: [{ text: 'Lettre de la fixture', count: { fixed: 2 } }, { text: 'Clé de la fixture' }] }), sansPreset, undefined, cat);
+    expect((c.items ?? []).filter((i) => !i.trappingId).map((i) => i.label)).toEqual(['Lettre de la fixture', 'Lettre de la fixture', 'Clé de la fixture']);
+  });
 });
 
 describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine de son id (LDB 05 l.701-768 ; #3712)', () => {

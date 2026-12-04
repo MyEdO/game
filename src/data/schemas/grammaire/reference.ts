@@ -6,11 +6,13 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './met
  * la migration de la donnée se font aux lots L2/L3 (#1463).
  */
 import { z } from 'zod';
+import { structureDuDomaine } from './interne/domaine';
 import {
   avecApparenceDObjetDonne,
   caracteristiqueChiffreeSchema,
   countSpecSchema,
   monnaieSchema,
+  moneySchema,
   natureDeMentionSchema,
   OBJETS_DU_PROJET,
   difficultySchema,
@@ -471,6 +473,16 @@ export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 
 /** Dotation d'une ligne hors catalogue : son texte imprimé et sa quantité. */
 export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ text: z.string(), count: countSpecSchema.optional() }), { text: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
+
+/** Un objet de l'inventaire d'auteur d'un personnage de scène : vrai s'il le porte, ou son port, le nombre d'exemplaires
+ *  qu'il en tient et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
+ *  compte ses unités. MyEdO/game#5816 */
+export const objetDAuteurSchema = z.union([
+  nommerNoeud(z.boolean(), { nom: 'porté' }),
+  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().min(1).optional(), money: moneySchema.optional() }), {
+    porte: { label: 'porté' }, nombre: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
+  }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
+]);
 
 /** Ce qu'un effet `givePossession` donne hors du sac : une bête du bestiaire ou un véhicule (SOCLE POSSESSIONS #615). */
 const LIBELLES_DE_POSSESSION = { creature: 'Créature', vehicle: 'Véhicule' } as const;

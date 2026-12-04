@@ -26,6 +26,7 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   pos: { x: number; y: number };
   appearance?: EntityAppearance;
   inventaire?: SceneEntity['inventaire'];
+  objetsLibres?: SceneEntity['objetsLibres'];
   facing?: Dir8;
   label?: string;
   anim?: SceneEntity['anim'];
@@ -95,7 +96,7 @@ export interface BuiltEncounter {
 
 /** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels dans les deux sens. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
-  'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire',
+  'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
   'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
 ] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
 

@@ -19,10 +19,12 @@ describe('la mise en page de l’atelier', () => {
     presser(racine, 'onglet', 'caracteristiques');
     expect([racine.querySelector('.saisie .onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Variation', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');
-    expect(blocs(racine)).toEqual(['Possessions']);
+    expect(blocs(racine)).toEqual(['Possessions', 'Bourse']);
     presser(racine, 'mode', 'statbloc');
     presser(racine, 'onglet', 'talents');
     expect(blocs(racine)).toEqual(['Talents', 'Traits', 'Mutations']);
+    presser(racine, 'onglet', 'magie');
+    expect(blocs(racine)).toEqual(['Magie et foi']);
   });
 
   it('« Garder » au premier clic, après une saisie que le clic fait quitter', () => {
@@ -41,7 +43,7 @@ describe('la mise en page de l’atelier', () => {
     choisir(racine, 'profil', profils[1].id);
     choisir(racine, 'nom', 'Nom de test');
     choisir(racine, 'notes', 'Note de test');
-    choisir(racine, 'ajouterTenu', cles(racine, 'ajouterTenu', 'possession')[0], { sorte: 'possession' });
+    choisir(racine, 'ajouterPossession', cles(racine, 'ajouterPossession')[0]);
     presser(racine, 'garder');
     presser(racine, 'nouveau');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['', '']);

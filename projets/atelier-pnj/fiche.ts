@@ -39,19 +39,24 @@ const sections = (f: FicheDuPorteur) => SECTIONS_DE_LA_FICHE.flatMap(([cle, band
   return liste.length ? [{ cle, bandeau: t(bandeau), liste }] : [];
 });
 
+/** Les sortes de pièces d'une somme, chacune la clé de `Money` qu'elle compte. MyEdO/game#5816 */
+export const SORTES_DE_PIECES = [['or', 'gold'], ['argent', 'silver'], ['cuivre', 'brass']] as const;
+/** Une pièce colorée de la sorte `sorte`, qui porte `texte`. MyEdO/game#5816 */
+export const piece = (sorte: (typeof SORTES_DE_PIECES)[number][0], texte: string | number): string => `<span class="piece ${sorte}">${texte}</span>`;
+
 /** Les pièces d'une somme `m` : or, argent, cuivre, chacune colorée, la nulle tue, tout à zéro au sou de cuivre. */
 export function pieces(m: Partial<Money>): string {
-  const sortes = [['or', m.gold ?? 0], ['argent', m.silver ?? 0], ['cuivre', m.brass ?? 0]] as const;
+  const sortes = SORTES_DE_PIECES.map(([sorte, cle]) => [sorte, m[cle] ?? 0] as const);
   const montrees = sortes.filter(([, n]) => n > 0);
-  return `<span class="pieces">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => `<span class="piece ${sorte}">${n}</span>`).join('')}</span>`;
+  return `<span class="pieces">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => piece(sorte, n)).join('')}</span>`;
 }
 
 /** Ce que l'auteur imprime autour de la fiche du noyau : le sous-titre, l'apparence et la description d'accroche sous
- *  l'en-tête, les notes du MJ à la fin. MyEdO/game#5815 */
-export interface Habillage { sousTitre?: string; apparence?: string; description?: string; notes?: string }
+ *  l'en-tête, les notes du MJ à la fin (MyEdO/game#5815) ; `sansBourse`, la bourse hors de l'encadré (MyEdO/game#5816). */
+export interface Habillage { sousTitre?: string; apparence?: string; description?: string; notes?: string; sansBourse?: true }
 
 /** La fiche `f` en HTML du kit : son nom, le sous-titre, l'apparence et la description de l'habillage `h`,
- *  son profil, sa bourse, chaque section non vide, ses notes, la source de son profil. */
+ *  son profil, sa bourse sauf `h.sansBourse`, chaque section non vide, ses notes, la source de son profil. */
 export function ficheEnHtml(f: FicheDuPorteur, h: Habillage = {}): string {
   const cols = colonnes(f);
   const profil = `<table class="profil"><tr>${cols.map(([a]) => `<th>${esc(a)}</th>`).join('')}</tr><tr>${cols.map(([, v]) => `<td>${v}</td>`).join('')}</tr></table>`;
@@ -59,7 +64,7 @@ export function ficheEnHtml(f: FicheDuPorteur, h: Habillage = {}): string {
     marque: puce(), nom: esc(e.nom), precision: e.precision ? esc(e.precision) : '',
     fin: e.valeur === undefined ? '' : etiquette({ texte: esc(e.valeur), variante: 'compte' }),
   })).join('')}</section>`).join('');
-  const bourse = `<div class="bourse" data-section="bourse">${rubrique({ texte: esc(t('ecran.bourse')), fin: pieces(f.bourse) })}</div>`;
+  const bourse = h.sansBourse ? '' : `<div class="bourse" data-section="bourse">${rubrique({ texte: esc(t('ecran.bourse')), fin: pieces(f.bourse) })}</div>`;
   const source = f.source ? sousTitre({ texte: esc(t('ecran.statbloc.source', { source: f.source.libelle })) }) : '';
   const tete = `${h.apparence ? `<p class="apparence" data-section="apparence">${esc(h.apparence)}</p>` : ''}${h.description ? `<p class="description" data-section="description"><i>${esc(h.description)}</i></p>` : ''}`;
   const notes = h.notes ? `<div class="notes" data-section="notes">${rubrique({ texte: 'Notes' })}<p>${esc(h.notes)}</p></div>` : '';
@@ -83,7 +88,7 @@ export function ficheEnTexte(f: FicheDuPorteur, markdown = false, h: Habillage =
     '',
     ...profil,
     '',
-    `${markdown ? '**' : ''}${t('ecran.bourse')}${markdown ? '**' : ''} : ${formatMoney(f.bourse)}`,
+    ...(h.sansBourse ? [] : [`${markdown ? '**' : ''}${t('ecran.bourse')}${markdown ? '**' : ''} : ${formatMoney(f.bourse)}`]),
     ...sections(f).map(({ bandeau, liste }) => `${markdown ? `**${bandeau}**` : bandeau} : ${liste.map(enLigne).join(', ')}`),
     ...(h.notes ? ['', `${markdown ? '**Notes**' : 'Notes'} : ${h.notes}`] : []),
     ...(f.source ? ['', t('ecran.statbloc.source', { source: f.source.libelle })] : []),
