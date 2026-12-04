@@ -373,7 +373,7 @@ function ouvrirLeDocument(s: SessionDEdition, document: SorteDeDocument): Sessio
   const { projet, sceneId } = s.historique.present;
   const ouvert = { ...remiseAZero(s), document };
   if (lire(projet, sceneId) !== undefined) return ouvert;
-  return neuf ? { ...ouvert, historique: poser(s.historique, { projet: ecrire(projet, sceneId, neuf(projet)), sceneId }, true) } : s;
+  return neuf ? { ...ouvert, historique: poser(s.historique, { projet: ecrire(projet, sceneId, neuf(projet, s.catalogue)), sceneId }, true) } : s;
 }
 
 /** La session `s` qui montre la scène `id` de son projet, sans cran : une navigation, remise à zéro (`remiseAZero`).
@@ -783,7 +783,7 @@ function documentEdite(s: SessionDEdition): ProjectDoc {
  *  dépôt (`texteDuDepot`) ; ou le refus de la porte. */
 export function texteAEnregistrer(s: SessionDEdition) {
   const doc = documentEdite(s);
-  return aLaPorte('export', () => (parseProject(doc, s.catalogue), texteDuDepot(doc)));
+  return aLaPorte('export', () => (parseProject(doc, s.catalogue), texteDuDepot(doc, s.catalogue)));
 }
 
 /** L'essai de la scène éditée de la session `s` : son projet édité, passé par la porte, et ce qui construit son
@@ -968,7 +968,7 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
 /** Le pointeur sur le plan de la carte du monde (`appuyerSurLaCarte`, `glisserSurLaCarte`, `relacherSurLaCarte`), les
  *  lieux neufs liés à la première scène du projet. */
 const pointeurDeLaCarte = (): PointeurDuDocument => ({
-  appui: (s, point) => porterSurLaCarte(s, appuyerSurLaCarte(carteEditee(s), projetEdite(s).scenes, s.outil, s.geste, point)),
+  appui: (s, point) => porterSurLaCarte(s, appuyerSurLaCarte(carteEditee(s), projetEdite(s).scenes, s.outil, s.geste, point, s.catalogue)),
   glisse: (s, point) => porterSurLaCarte(s, glisserSurLaCarte(carteEditee(s), s.geste, point)),
   relache: (s, point) => porterSurLaCarte(s, relacherSurLaCarte(carteEditee(s), s.geste, point)),
 });
@@ -1316,7 +1316,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return porteurDuProjet(accesDe(sorte), projetEdite(s), idDeLaSceneEditee(s), id) ? { ...s, sel: selDuPorteur(sorte, id), geste: null, brouillon: null } : s;
     }
     case 'ajouter': {
-      const cree = ECRITURES_DES_PORTEURS[g.sorte].creer?.(projetEdite(s), idDeLaSceneEditee(s), s.sel, g.avec, s.entreesDeFiche);
+      const cree = ECRITURES_DES_PORTEURS[g.sorte].creer?.(projetEdite(s), idDeLaSceneEditee(s), s.sel, g.avec, s.entreesDeFiche, s.catalogue);
       return cree ? ecrireLeProjet(s, cree.projet, selDuPorteur(g.sorte, cree.id)) : s;
     }
     case 'document':

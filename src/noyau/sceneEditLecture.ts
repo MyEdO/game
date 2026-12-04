@@ -108,7 +108,6 @@ import { walkFlow } from '../engine/flowCore';
 import { isDoorEdgeStructure, isWallEdgeStructure } from '../engine/structures';
 import type { Combatant, StructureData } from '../engine/types';
 import {
-  navalPorts,
   libelleDAuteur,
   refEstVolumique,
   spells,
@@ -592,7 +591,7 @@ export interface DocumentDuProjet<T> {
   lire: (projet: ProjetDEdition, sceneId: string) => T | undefined;
   ecrire: (projet: ProjetDEdition, sceneId: string, doc: T) => ProjetDEdition;
   schema: unknown;
-  neuf?: (projet: ProjetDEdition) => T;
+  neuf?: (projet: ProjetDEdition, cat: Catalogue) => T;
 }
 
 /** Les documents du projet édité : la scène montrée, sous son identifiant, la carte du monde et le narratif, chacun seul
@@ -611,7 +610,7 @@ export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<Type
     lire: (projet) => projet.worldMap,
     ecrire: (projet, _sceneId, worldMap) => ({ ...projet, worldMap }),
     schema: worldMapSchema,
-    neuf: (projet) => emptyWorldMap(nextEntityId('carte', projet.scenes.map((sc) => sc.id))),
+    neuf: (projet, cat) => emptyWorldMap(nextEntityId('carte', projet.scenes.map((sc) => sc.id)), cat),
   },
   narratif: { id: () => 'narratif', lire: (projet) => projet.narratif, ecrire: (projet, _sceneId, narratif) => ({ ...projet, narratif }), schema: narratifSchema },
   projet: {
@@ -972,8 +971,8 @@ const PROFILS_NEUFS_DU_LIEU = {
 
 /** Les ports du catalogue qu'un lieu reçoit à son port absent : chaque port de l'Index (`navalPorts`), son profil
  *  entier tiré du catalogue (`resolvePortRef`). MDG 15 */
-const portsDuCatalogue = (): readonly ChoixDuContexte[] =>
-  navalPorts.map((p) => ({ valeur: resolvePortRef({ ref: p.id }), libelle: `${p.label} (${p.region})`, refus: null }));
+const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
+  collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ ref: p.id }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
 
 /** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : à son point d'entrée, ceux de sa
  *  scène (`entreesDeLaScene`) ; à son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au
@@ -984,7 +983,7 @@ function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuP
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;
   const { neuf, libelle } = PROFILS_NEUFS_DU_LIEU[cle];
-  return [{ valeur: neuf(), libelle: t(libelle), refus: null }, ...(cle === 'port' ? portsDuCatalogue() : [])];
+  return [{ valeur: neuf(), libelle: t(libelle), refus: null }, ...(cle === 'port' ? portsDuCatalogue(cadre.catalogue) : [])];
 }
 
 /** Les lieux d'où part un billet de la route `route` (`routeBilletSchema.depuis`) : son lieu de départ si elle est à sens
@@ -993,18 +992,20 @@ const departsDuBillet = (route: MapRoute, cle: Segment | undefined, { projet }: 
   (route.from ? [route.from] : [route.a, route.b]).map(({ id }) => ({ valeur: cle === undefined ? { id } : id, libelle: projet.worldMap?.places.find((p) => p.id === id)?.label ?? id, refus: null }));
 
 /** Les modes de la route `route` que retient `retenu`, chacun à son libellé (`travelModeLabels`). */
-const modesDeLaRoute = (route: MapRoute, retenu: (mode: string) => boolean = () => true): ChoixDuContexte[] =>
-  route.modes.filter(retenu).map((mode) => ({ valeur: mode, libelle: travelModeLabels()[mode] ?? mode, refus: null }));
+function modesDeLaRoute(route: MapRoute, cat: Catalogue, retenu: (mode: string) => boolean = () => true): ChoixDuContexte[] {
+  const libelles = travelModeLabels(cat);
+  return route.modes.filter(retenu).map((mode) => ({ valeur: mode, libelle: libelles[mode] ?? mode, refus: null }));
+}
 
 /** Les modes de voyage catalogués ou réservés, hors des doublons de la route. */
-const modesDeVoyage = (route: MapRoute, rang: number): ChoixDuContexte[] =>
-  Object.entries(travelModeLabels())
+const modesDeVoyage = (route: MapRoute, rang: number, cat: Catalogue): ChoixDuContexte[] =>
+  Object.entries(travelModeLabels(cat))
     .filter(([mode]) => mode === route.modes[rang] || !route.modes.some((m) => m === mode))
     .map(([valeur, libelle]) => ({ valeur, libelle, refus: null }));
 
 /** Les clés des prix d'un billet en `mode` (`prixParClasseSchema`) : chaque classe de passage de son véhicule. */
-const classesDuBillet = (mode: Segment): ChoixDuContexte[] =>
-  (typeof mode === 'string' ? vehicleTravel(mode)?.classes ?? [] : []).map((c) => ({ valeur: c.id, libelle: c.label, refus: null }));
+const classesDuBillet = (mode: Segment, cat: Catalogue): ChoixDuContexte[] =>
+  (typeof mode === 'string' ? vehicleTravel(mode, cat)?.classes ?? [] : []).map((c) => ({ valeur: c.id, libelle: c.label, refus: null }));
 
 /** Les routes que la suite du billet en `mode` de la route `route` couvre au rang `rang` : chaque autre route de la carte
  *  qui offre ce mode, hors de celles que sa suite couvre déjà, la courante restant offerte, chacune nommée par ses
@@ -1024,10 +1025,10 @@ function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }
 function choixDuBillet(route: MapRoute, mode: Segment, reste: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...sous] = reste;
   if (cle === 'depuis' && (sous.length === 0 || (sous.length === 1 && sous[0] === 'id'))) return departsDuBillet(route, sous[0], cadre);
-  if (cle === 'prix' && !sous.length) return classesDuBillet(mode);
+  if (cle === 'prix' && !sous.length) return classesDuBillet(mode, cadre.catalogue);
   if (cle === 'suite' && sous.length === 1 && typeof sous[0] === 'number') return suitesDuBillet(route, mode, sous[0], cadre);
   const [paliers, rang, prix, ...plus] = sous;
-  return cle === 'marchandage' && paliers === 'paliers' && typeof rang === 'number' && prix === 'prix' && !plus.length ? classesDuBillet(mode) : undefined;
+  return cle === 'marchandage' && paliers === 'paliers' && typeof rang === 'number' && prix === 'prix' && !plus.length ? classesDuBillet(mode, cadre.catalogue) : undefined;
 }
 
 /** Les choix que le contexte de la route `route` pose au chemin `chemin` de sa donnée : chacun de ses modes
@@ -1038,9 +1039,9 @@ function choixDuBillet(route: MapRoute, mode: Segment, reste: readonly Segment[]
  *  scène. #3606 */
 function choixDeLaRoute(route: MapRoute, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [ambush, cle, ...reste] = chemin;
-  if (ambush === 'billets') return cle === undefined ? modesDeLaRoute(route, (mode) => vehicleTravel(mode) !== undefined) : choixDuBillet(route, cle, reste, cadre);
-  if (ambush === 'speed') return cle === undefined ? modesDeLaRoute(route) : undefined;
-  if (ambush === 'modes' && typeof cle === 'number' && !reste.length) return modesDeVoyage(route, cle);
+  if (ambush === 'billets') return cle === undefined ? modesDeLaRoute(route, cadre.catalogue, (mode) => vehicleTravel(mode, cadre.catalogue) !== undefined) : choixDuBillet(route, cle, reste, cadre);
+  if (ambush === 'speed') return cle === undefined ? modesDeLaRoute(route, cadre.catalogue) : undefined;
+  if (ambush === 'modes' && typeof cle === 'number' && !reste.length) return modesDeVoyage(route, cle, cadre.catalogue);
   if (ambush === 'perils' && cle === (route.perils?.length ?? 0) && !reste.length) {
     const neuve = peripetieNeuve();
     return [{ valeur: neuve, libelle: neuve.label, refus: null }];

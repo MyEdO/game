@@ -1136,10 +1136,10 @@ export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogu
  * sur `Scene`). Appelée APRÈS la porte du schéma, par `parseProject` (`projetSchema`) et
  * `parseSceneDeProjet` (`sceneSchema`) (`worldMap.ts`) : jamais un `?? []` saupoudré côté
  * consommateur. PUR — ne mute pas `s`. */
-export function normalizeScene(s: Scene): Scene {
+export function normalizeScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
   return {
     ...s,
-    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h, semencesDeScene.terrain.id),
+    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h, cat['semences-de-scene.json'].terrain.id),
     entities: s.entities ?? [],
     dialogues: s.dialogues ?? [],
     triggers: s.triggers ?? [],
