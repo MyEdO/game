@@ -1,17 +1,15 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { avecLesTables } from './noyau.testkit';
-import { setRule, resetRule } from '../engine/policy';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Contexte minimal : les hooks de test n'utilisent que `sink`/des effets de bord locaux. */
-const ctx = (): CombatHookCtx => ({ get: (() => {}) as never, set: (() => {}) as never, battle: {} as never, sink: () => {} });
+const ctx = (catalogue = catalogueDeTest({})): CombatHookCtx => ({ get: (() => ({ catalogue })) as never, set: (() => {}) as never, battle: {} as never, sink: () => {} });
 
 beforeEach(() => { ouvrirLeBanc(); });
 
 describe('combatHooks — hooks de cycle de vie posés (`TablesDuJeu.crochetsDeCombat`)', () => {
-  afterEach(() => resetRule('combat-frappe-mortelle'));
-
   it('exécute les hooks d’une phase dans l’ordre `order` croissant', () => {
     const seen: string[] = [];
     avecLesTables({ crochetsDeCombat: [
@@ -24,13 +22,19 @@ describe('combatHooks — hooks de cycle de vie posés (`TablesDuJeu.crochetsDeC
   });
 
   it('enabledIf : un hook gardé par une règle optionnelle INACTIVE est sauté', () => {
-    let ran = false;
-    avecLesTables({ crochetsDeCombat: [{ id: 't-gated', phase: 'onCombatEnd', enabledIf: 'combat-frappe-mortelle', run: () => { ran = true; } }] });
-    runCombatHooks('onCombatEnd', ctx()); // règle off par défaut
-    expect(ran).toBe(false);
-    setRule('combat-frappe-mortelle', true);
-    runCombatHooks('onCombatEnd', ctx());
-    expect(ran).toBe(true);
+    let appels = 0;
+    const livre: LivreDeTest = {
+      'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: 'combat-frappe-mortelle',
+        label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false }],
+    };
+    const actif = catalogueDeTest({ ...livre, regles: { 'combat-frappe-mortelle': true } });
+    const inactif = catalogueDeTest(livre);
+    avecLesTables({ crochetsDeCombat: [{ id: 't-gated', phase: 'onCombatEnd', enabledIf: 'combat-frappe-mortelle', run: () => { appels++; } }] });
+    runCombatHooks('onCombatEnd', ctx(inactif));
+    expect(appels).toBe(0);
+    runCombatHooks('onCombatEnd', ctx(actif));
+    runCombatHooks('onCombatEnd', ctx(inactif));
+    expect(appels).toBe(1);
   });
 
   it('un hook sans enabledIf est toujours actif', () => {

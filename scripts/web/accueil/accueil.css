@@ -1,0 +1,9 @@
+/* L'accueil du site (`accueil.ts`) : le titre, puis les cadres des pages en grille. */
+body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
+#accueil { max-width: 860px; margin: 0 auto; padding: 32px 16px; }
+#accueil > .titre.ecran { margin: 0 0 4px; white-space: normal; }
+#accueil > .glose { font-size: 15px; line-height: 20px; }
+#accueil .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px 20px; margin-top: 36px; }
+#accueil .cadre > .fond { display: grid; gap: 16px; height: 100%; box-sizing: border-box; padding-top: 30px; }
+#accueil .cadre .glose { font-size: 15px; line-height: 21px; }
+#accueil .plaque { align-self: end; }

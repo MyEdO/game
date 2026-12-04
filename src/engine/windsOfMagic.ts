@@ -18,19 +18,14 @@ import { rollDice } from './dice';
 import { findTableEntry } from './tables';
 import type { Combatant } from './types';
 import type { ModLine } from './combat';
-import ventsJson from '../data/vents-tourbillonnants.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
-import type * as vents from '../data/schemas/defs/vents-tourbillonnants';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { deDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
 import { effectiveTalents } from './talentEffects';
 
-/** Le Tableau VIVANT — la collection que le Codex expose et édite (`ventsTourbillonnants`,
- *  `data/overrides.ts`, `src/noyau/codex/registry.ts`) ; le lookup n'en lit que `min`/`max`/`mod`. */
-type LigneDesVents = RangeeDe<typeof vents>;
-export const windsOfMagicTable: LigneDesVents[] = rangeesDe<typeof vents>(ventsJson);
-
 /** Modificateur (LDB 46 l.183-190) pour un jet donné — lecture LIVE de la donnée éditable. */
-export function windsModFromRoll(roll: number): number {
-  return findTableEntry(windsOfMagicTable, roll).mod;
+export function windsModFromRoll(roll: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return findTableEntry(collectionDuCatalogue('ventsTourbillonnants', cat), roll).mod;
 }
 
 export interface WindsRoll { roll: number; mod: number }
@@ -39,19 +34,19 @@ export interface WindsRoll { roll: number; mod: number }
  *  modale de Focalisation) : le libellé EST celui de la ligne tirée du Tableau (« Vents forts »), sa
  *  `ref` la fiche Codex de cette ligne — label et référence dérivent de la MÊME donnée. `null` quand
  *  aucun Vent n'est tiré ou que la force est neutre (rien à afficher). */
-export function windsModLine(winds: WindsRoll | null | undefined): ModLine | null {
+export function windsModLine(winds: WindsRoll | null | undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   if (!winds?.mod) return null;
-  const e = findTableEntry(windsOfMagicTable, winds.roll);
+  const e = findTableEntry(collectionDuCatalogue('ventsTourbillonnants', cat), winds.roll);
   return { label: e.label, value: winds.mod, famille: 'jet', ref: { category: 'ventsTourbillonnants', id: e.id } };
 }
 
 /** Tirage de la force des Vents (LDB 46 l.183-190). */
-export function rollWindsOfMagic(rng: RNG): WindsRoll {
-  const roll = rollDice(deDeTirageDe<typeof vents>(ventsJson), rng);
-  return { roll, mod: windsModFromRoll(roll) };
+export function rollWindsOfMagic(rng: RNG, cat: Catalogue = catalogueDuProcessus()): WindsRoll {
+  const roll = rollDice(deDesVents(cat), rng);
+  return { roll, mod: windsModFromRoll(roll, cat) };
 }
 
 /** Le personnage possède-t-il le Talent Seconde vue (id direct, pas de `hasTalent()` littéral) ? */
-export function hasSecondeVue(c: Combatant): boolean {
-  return effectiveTalents(c).some((t) => t.talentId === 'seconde-vue' && (t.times ?? 1) >= 1);
+export function hasSecondeVue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return effectiveTalents(c, cat).some((t) => t.talentId === 'seconde-vue' && (t.times ?? 1) >= 1);
 }
