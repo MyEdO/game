@@ -86,6 +86,7 @@
 .carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu.ici circle { fill: var(--or-eclat); }
 .carte-du-monde .lieu .prise { fill: transparent; stroke: none; }
+.carte-du-monde .lieu .embleme-du-lieu circle { fill: var(--ivoire); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu .anneau-du-lieu { fill: rgba(255,226,166,.3); stroke: var(--or-eclat); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu text { font-family: "Fell", serif; dominant-baseline: text-before-edge; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); }
 .carte-du-monde .lieu .tenant { font-family: "Fell SC", serif; fill: var(--or-eclat); }
@@ -103,8 +104,8 @@
 .pion-de-compagnie { cursor: pointer; }
 .pion-de-compagnie .ecu, .ecu-de-compagnie .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
+.pion-de-compagnie .fond-d-embleme, .ecu-de-compagnie .fond-d-embleme { fill: var(--ivoire); }
 .pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.ecu-de-compagnie .effectif { font-size: 11px; }
 .pion-de-compagnie:hover .ecu { stroke-width: 2.5; }
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: anneau 1.4s ease-in-out infinite; }

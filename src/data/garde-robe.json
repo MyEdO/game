@@ -758,6 +758,42 @@
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#c9ccd1\" stroke=\"#3a3c40\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M20 40 L84 66 L84 50 L172 50 L172 66 L236 40 L236 136 L172 110 L172 126 L84 126 L84 110 L20 136 Z\"/><path d=\"M116 126 L140 126 L140 236 L116 236 Z\"/><path d=\"M128 62 L142 88 L128 114 L114 88 Z\"/></g></svg>"
   },
   {
+    "id": "armoiries-d-altdorf",
+    "type": "garde-robe",
+    "label": "Armoiries d'Altdorf",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 33,
+      "note": "ACE 03 l.91-93"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#c9ccd1\" stroke=\"#3a3c40\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M78 66 L72 14 L100 36 L128 8 L156 36 L184 14 L178 66 Z\"/><g transform=\"translate(64 70) scale(0.5)\" stroke-width=\"12\"><path d=\"M20 40 L84 66 L84 50 L172 50 L172 66 L236 40 L236 136 L172 110 L172 126 L84 126 L84 110 L20 136 Z\"/><path d=\"M116 126 L140 126 L140 236 L116 236 Z\"/><path d=\"M128 62 L142 88 L128 114 L114 88 Z\"/></g><path fill-rule=\"evenodd\" d=\"M100 250 C96 224 104 200 126 192 L118 176 L136 188 C150 186 162 192 168 202 L194 212 L170 222 C168 236 158 246 152 250 Z M144 204 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z\"/></g></svg>"
+  },
+  {
+    "id": "symbole-de-la-main-pourpre",
+    "type": "garde-robe",
+    "label": "Symbole de la Main Pourpre",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 74,
+      "note": "EDOC 13 l.58-60"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#6e1f73\"><rect x=\"86\" y=\"40\" width=\"26\" height=\"90\" rx=\"13\"/><rect x=\"116\" y=\"22\" width=\"26\" height=\"108\" rx=\"13\"/><rect x=\"146\" y=\"34\" width=\"26\" height=\"96\" rx=\"13\"/><rect x=\"174\" y=\"62\" width=\"24\" height=\"76\" rx=\"12\"/><path d=\"M84 120 L198 120 L198 172 C198 214 170 240 134 240 C104 240 86 224 76 200 L42 146 C34 132 50 120 62 130 L84 154 Z\"/></g></svg>"
+  },
+  {
+    "id": "symbole-de-la-couronne-rouge",
+    "type": "garde-robe",
+    "label": "Symbole de la Couronne Rouge",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 95,
+      "note": "MSRC 17 l.46-48"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#b01c1c\"><path d=\"M40 192 L26 70 L84 126 L128 44 L172 126 L230 70 L216 192 Z\"/><path d=\"M40 202 H216 V230 H40 Z\"/></g></svg>"
+  },
+  {
     "id": "uniforme-de-soldat",
     "type": "garde-robe",
     "label": "Uniforme de soldat",

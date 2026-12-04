@@ -13,9 +13,9 @@
  * appel, de ses panneaux, de ses rencontres) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte } from './carte';
 import {
-  dessinerLesCompagnies, ecuDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions,
+  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
@@ -39,7 +39,7 @@ export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
 export interface EcranDeLaCarte {
   titre: { nom: string; sous: string; marque: string; icone: string };
   monde: MondeAMontrer;
-  motifs: MotifsDuProjet;
+  motifs: DessinsDeLaCarte;
   rencontres: readonly RencontreDeLaCarte[];
   panneaux: readonly PanneauDeLaCarte[];
   appel: { libelle: string; attrs: string; icone: string };
@@ -134,7 +134,7 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
   const liste = c.membres.length
     ? c.membres.map((x) => ligneDeListe({ marque: puce(), nom: esc(x.nom), precision: esc(x.carriere ?? '') })).join('')
     : `<p class="aucun">${glose({ texte: 'Aucun membre.' })}</p>`;
-  return `<div class="fiche-de-la-carte"><div class="tete">${ecuDeLaCompagnie(teinte, c.membres.length, 48)}<div><div class="nom-propre moyen gothique">${esc(c.nom)}</div><div class="sous-titre">${esc(c.faction?.nom ?? 'Sans faction')}</div></div></div>`
+  return `<div class="fiche-de-la-carte"><div class="tete">${ecuDeLaCompagnie(teinte, c.membres.length, 48, emblemeDeLaCompagnie(c, m.motifs.emblemes))}<div><div class="nom-propre moyen gothique">${esc(c.nom)}</div><div class="sous-titre">${esc(c.faction?.nom ?? 'Sans faction')}</div></div></div>`
     + `${centrerLaVue(m)}${ligne({ libelle: 'Effectif', valeur: membres(c.membres.length) })}${ou}${rubrique({ texte: 'Membres' })}<div class="membres">${liste}</div></div>`;
 }
 
@@ -146,7 +146,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMont
   const l = monde.lieux.find((x) => x.id === id)!;
   const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
   const ligneDeCompagnie = (c: CompagnieAMontrer) => ligneDeListe({
-    marque: ecuDeLaCompagnie(teinte(c), c.membres.length, 26), nom: esc(c.nom), precision: esc(c.faction?.nom ?? 'Sans faction'),
+    marque: ecuDeLaCompagnie(teinte(c), c.membres.length, 26, emblemeDeLaCompagnie(c, m.motifs.emblemes)), nom: esc(c.nom), precision: esc(c.faction?.nom ?? 'Sans faction'),
     fin: plaque('Voir', `data-choisir-compagnie="${esc(c.id)}"`, { taille: 'petite' }),
   });
   const liste = (titre: string, cs: CompagnieAMontrer[]) => (cs.length ? `${rubrique({ texte: titre })}${cs.map(ligneDeCompagnie).join('')}` : '');
@@ -181,7 +181,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   const svg = () => fond.querySelector<SVGSVGElement>('svg.carte-du-monde')!;
   /** Les deux `<svg>` de la carte, le sol puis les lieux, qui montrent la même `viewBox`, et le plan qui les porte, que
    *  le glisser transforme d'un bloc. */
-  const couches = () => fond.querySelectorAll<SVGSVGElement>('svg');
+  const couches = () => fond.querySelectorAll<SVGSVGElement>('.plan-de-la-carte > svg');
   const plan = () => fond.querySelector<HTMLElement>('.plan-de-la-carte')!;
   const teinte = () => teintesDesFactions(m.monde.compagnies);
   const compagnieChoisie = () => (choix && 'compagnie' in choix ? choix.compagnie : null);
@@ -197,7 +197,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
 
   const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, echelle, {
-    apercu: (c) => apercuDeLaCompagnie(m.monde, c), choisie: compagnieChoisie(),
+    apercu: (c) => apercuDeLaCompagnie(m.monde, c), choisie: compagnieChoisie(), emblemes: m.motifs.emblemes,
     rencontres: m.rencontres,
   });
   /** Redessine les lieux au cran de la vue, sous la `viewBox` de la carte ; `avecLeSol` : le sol aussi, s'il a changé
@@ -235,7 +235,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const cartes = m.monde.compagnies.map((c) => carte({
       nom: esc(c.nom), sous: esc('lieu' in c.ou ? `À ${nomDuLieu(m.monde, c.ou.lieu)}` : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
       attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(m.monde, c),
-      portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c), c.membres.length, 44)}</div>`,
+      portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
       choisie: c.id === compagnieChoisie(),
     }));
     hud.innerHTML = ecran({
