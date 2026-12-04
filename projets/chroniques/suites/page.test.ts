@@ -2,8 +2,8 @@
 /** La page du projet chroniques jouée au clic (MyEdO/game#5585) : « Tour suivant » joue le tour, la date et le numéro du
  *  tour avancent ; la chronique garde les faits de chaque tour joué, le dernier en tête, que le journal plafonné de l'état
  *  a déjà perdus ; la dernière rencontre jouée se revoit, les deux camps sur le plateau de son premier pas (plan
- *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), le rejeu ouvert puis refermé. */
-import { describe, expect, it } from 'vitest';
+ *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), le rejeu ouvert puis refermé sans animation en vol. */
+import { describe, expect, it, vi } from 'vitest';
 import { redigerLEntree } from '../../../src/hote/journal';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir } from '../partie';
@@ -51,6 +51,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     const combat = $('.combat')!;
     const revoir = page.querySelectorAll<HTMLElement>('[data-revoir]');
     expect(revoir.length, 'une rencontre jouée').toBeGreaterThan(0);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     revoir[0].click();
     expect(combat.hidden, 'le rejeu de la dernière rencontre ouvert').toBe(false);
     const camps = (camp: string) => combat.querySelectorAll(`.plateau .pion.camp-${camp}`).length;
@@ -58,5 +59,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
     combat.querySelector<HTMLElement>('#combat-fin')!.click();
     expect(combat.hidden, 'le rejeu fermé').toBe(true);
+    expect(vi.getTimerCount(), 'le rejeu fermé ne laisse aucune animation en vol').toBe(0);
+    vi.useRealTimers();
   });
 });
