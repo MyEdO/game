@@ -198,9 +198,9 @@ const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière. */
 export interface Figes { espece?: string; carriere?: string; classe?: string }
 /** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
- *  carrière comme à la création d'un héros (gestes de tirage des pages `species` et `career`, LDB 04 l.91, LDB 05
- *  l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et le sexe.
- *  MyEdO/game#5817 */
+ *  carrière comme à la création d'un héros (gestes de tirage des pages `species` et `career`, LDB 04 l.91,
+ *  LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et
+ *  le sexe. MyEdO/game#5817 */
 export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F' } {
   const rng = makeRNG(graine);
   const neuf = newDraft(graine);
