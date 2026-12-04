@@ -67,6 +67,34 @@ export interface EcouteDeLaRencontre {
   surVidage?: (reprises: number) => void;
 }
 
+/** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient son issue et les
+ *  héros qu'elle a mis hors d'elle dès que le combat est fini (`battle.over`), et rend la rencontre close
+ *  (`RencontreClose`) à la sortie de l'écran de fin, `null` avant. */
+export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | null {
+  const groupe = structuredClone(avant.party);
+  const solAvant = { ...avant.objetsAuSol };
+  let issue: RencontreClose['issue'] | null = null;
+  let sorties: RencontreClose['sorties'] = {};
+  return (e) => {
+    if (issue && !e.battle?.over) {
+      return {
+        issue,
+        groupe: structuredClone(e.party),
+        auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
+        destinDepense: Object.fromEntries(groupe.flatMap((h) => {
+          const apres = e.party.find((x) => x.id === h.id);
+          return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
+        })),
+        sorties,
+      };
+    }
+    if (!e.battle?.over) return null;
+    issue = e.battle.over;
+    sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
+    return null;
+  };
+}
+
 /** Où s'arrête la boucle des gestes (`jouerLesGestesAttendus`) : sur ce que son juge rend (`fin`), ou au repos, la
  *  fenêtre qui tient la main sans geste attendu ni choix de l'écoute, ou le plafond atteint (`fenetre` : sa clé, `null`
  *  sans fenêtre). */
@@ -114,27 +142,7 @@ export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly Res
 export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[] = [], ecoute: EcouteDeLaRencontre = {}): IssueDeRencontre {
   const avant = o.partie.etat();
   valider(avant.battle, 'aucune rencontre ouverte');
-  const groupe = structuredClone(avant.party);
-  const solAvant = { ...avant.objetsAuSol };
-  let issue: RencontreClose['issue'] | null = null;
-  let sorties: RencontreClose['sorties'] = {};
-  const arret = jouerLesGestesAttendus<IssueDeRencontre>(o, recus, ecoute, (e) => {
-    if (issue && !e.battle?.over) {
-      return {
-        issue,
-        groupe: structuredClone(e.party),
-        auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
-        destinDepense: Object.fromEntries(groupe.flatMap((h) => {
-          const apres = e.party.find((x) => x.id === h.id);
-          return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
-        })),
-        sorties,
-      };
-    }
-    if (!e.battle) return { issue: 'impasse', fenetre: null };
-    issue = e.battle.over;
-    if (issue) sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
-    return null;
-  });
+  const clore = temoinDeLaRencontre(avant);
+  const arret = jouerLesGestesAttendus<IssueDeRencontre>(o, recus, ecoute, (e) => clore(e) ?? (e.battle ? null : { issue: 'impasse', fenetre: null }));
   return 'fin' in arret ? arret.fin : { issue: 'impasse', fenetre: arret.fenetre };
 }

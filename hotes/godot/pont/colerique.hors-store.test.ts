@@ -10,7 +10,7 @@ import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared'
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import { clicDuCombattant } from './pont';
+import { clicDuCombattant } from '../../../src/hote/projection';
 import { suiteDe, table } from './pont.testkit';
 
 const cleDeLaCase = ({ x, y, z }: NonNullable<Combatant['pos']>) => `${x},${y},${z ?? 0}`;

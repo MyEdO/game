@@ -1336,14 +1336,13 @@ export function issueDuJetDIncantation(sort: SpellLike, res: CastResult): Exclud
   return res.cast ? { id: 'lance', dr: res.sl } : { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
 }
 
-/** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` (sans
- *  cible hors réussite forcée : le refus sans la Compétence) ; `forcee` : la réussite est forcée par Résilience.
- *  LDB 46 l.128-132 ; LDB 17 l.68 */
-export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult, forcee: boolean): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
+/** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` : une
+ *  réussite, forcée ou non, à son DR ; un échec sans cible, le refus sans la Compétence. LDB 46 l.128-132 */
+export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
   const spec = focusSpecOf(sort);
-  const issue: IssueDeLaFocalisation = forcee ? { id: 'forcee' }
+  const issue: IssueDeLaFocalisation = res.success ? { id: 'reussie', dr: res.dr }
     : res.target == null ? { id: 'nonMaitrisee', competence: { skill: { id: 'focalisation', ...(spec ? { spec } : {}) } } }
-      : res.success ? { id: 'reussie', dr: res.dr } : { id: 'echec' };
+      : { id: 'echec' };
   return { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
 }
 
