@@ -24,6 +24,11 @@
         "book": "vents-de-la-magie",
         "page": 134,
         "quote": "Vous pouvez infliger +1 État *En flammes* à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent *Magie des Arcanes (Feu)*. Chaque État *En flammes* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 12,
+        "quote": "Vous pouvez infliger +1 État *En flammes* à quiconque est ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État *En flammes* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*."
       }
     ],
     "windModifiers": [
@@ -138,6 +143,11 @@
         "book": "vents-de-la-magie",
         "page": 62,
         "quote": "Vous pouvez choisir d'infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, sauf si elles possèdent le Talent *Magie des Arcanes (Lumière)*."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 6,
+        "quote": "Vous pouvez infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière).\n\nSi une cible possède les Traits de créature Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire avec un nombre de Dégâts égal à votre Bonus d'Intelligence qui ignore le Bonus d'Endurance et les PA."
       }
     ],
     "effects": [
@@ -425,6 +435,11 @@
         "book": "vents-de-la-magie",
         "page": 122,
         "quote": "Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 11,
+        "quote": "Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois."
       }
     ],
     "windModifiers": [
@@ -480,6 +495,13 @@
       "book": "livre-de-base",
       "page": 48
     },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 8,
+        "quote": "Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes, par exemple celles ne possédant pas les Traits Démoniaque ou Mort-vivant, ciblées par des Sorts d'Arcane issus du Domaine de la Vie se voient retirer tous les États *Exténué* et *Hémorragique*, après que tous les autres effets ont été appliqués, alors que des flots magiques de vie les traversent. Les créatures avec le Trait de créature Mort-vivant, à l'inverse, subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale, ignorant le Bonus d'Endurance et les PA, si elles sont affectées par un Sort issu du Domaine de la Vie."
+      }
+    ],
     "environmentBonus": {
       "environments": [
         "rural",
@@ -740,6 +762,11 @@
         "book": "vents-de-la-magie",
         "page": 98,
         "quote": "Les Sorts qui infligent des Dégâts ignorent les Points d'Armure des armures en métal et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de celles qui possèdent le Talent *Magie des Arcanes (Cieux)*, à qui ils infligent un nombre de Dégâts égal à votre Bonus de Force Mentale et sont traités comme un *Projectile magique*."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 9,
+        "quote": "Les Sorts infligeant des Dégâts ignorent les PA des armures en métal, et se propagent à tous les autres adversaires dans les 2 mètres de la cible, à l'exception de ceux possédant le Talent Magie des Arcanes (Cieux), infligeant un nombre de Dégâts égal à votre Bonus de Force Mentale, traités comme un *Projectile magique*."
       }
     ],
     "missile": {
@@ -808,6 +835,11 @@
         "book": "vents-de-la-magie",
         "page": 74,
         "quote": "Les Sorts infligeant des Dégâts ignorent les Points d'Armure des armures métalliques et imposent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 7,
+        "quote": "Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée."
       }
     ],
     "missile": {
@@ -866,6 +898,18 @@
       "book": "livre-de-base",
       "page": 48
     },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 110,
+        "quote": "Tous les Sorts de protection que vous lancerez vous envelopperont dans des ombres et dans des volutes de fumée, vous accordant un bonus de +20 pour les Tests de Discrétion pendant la Durée d'un Sort. De plus, les Sorts lancés depuis le Domaine des Ombres qui infligent des Dégâts ignorent tous les Points d'Armure non magiques."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 10,
+        "quote": "N'importe lequel des Sorts de protection que vous lancerez vous enveloppera dans les ombres et dans des volutes de fumée, vous rendant immatériel, permettant même parfois que les lames vous traversent sans vous blesser. De plus, les Sorts du Domaine des Ombres ignorent tous les PA non magiques et confèrent un bonus de +20 en Discrétion."
+      }
+    ],
     "missile": {
       "bypass": "nonMagic"
     },
@@ -946,6 +990,11 @@
         "book": "vents-de-la-magie",
         "page": 146,
         "quote": "Domaine de la Bête, vous pouvez aussi gagner le Trait de créature *Peur (1)* (**WFJDR**, page 190) pendant les 1d10 prochains Rounds."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 5,
+        "quote": "Chaque fois que vous lancez avec succès un Sort du Domaine de la Bête, vous pouvez aussi gagner le Trait de créature Peur 1 (voir **WFJDR**, page 341) pour les 1d10 prochains Rounds."
       }
     ],
     "windModifiers": [
