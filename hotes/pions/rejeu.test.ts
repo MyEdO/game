@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
+import { teteDeLaFigurine } from './figures';
 import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
 
@@ -30,6 +31,13 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       const poses = [...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => [el.dataset.id, Number(el.dataset.px), Number(el.dataset.py)]);
       const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte)]);
       expect(poses.sort()).toEqual(attendus.sort());
+    }
+  });
+
+  it('chaque pas porte, par combattant de son plateau, les marques de ses États telles que le noyau les donne', () => {
+    for (const p of issue.pas) {
+      expect(Object.keys(p.marques).sort()).toEqual(p.plateau.map((c) => c.id).sort());
+      for (const c of p.plateau) expect(p.marques[c.id].map((m) => m.id)).toEqual(c.etats.map((e) => e.id));
     }
   });
 
@@ -140,6 +148,45 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     expect([textes(repere), repere.style.left, repere.style.top]).toEqual([['Dévie'], pion(b.id).style.left, pion(b.id).style.top]);
     vi.advanceTimersByTime(2000);
     expect(ecran.querySelector('.repere')).toBeNull();
+  });
+
+  it('chaque pion montre les marques de ses États que le pas lui donne, et les perd avec elles', () => {
+    const marque = { id: 'etat-de-test', texte: 'Marqué 2', couleur: '#123456', visuel: null, famille: null, son: null };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    const marques = { ...base.marques, [b.id]: [marque] };
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
+    expect(noms(b.id)).toEqual([['Marqué 2', 'rgb(18, 52, 86)']]);
+    expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [m.texte, expect.any(String)]));
+    vi.runAllTimers();
+    expect(noms(b.id)).toEqual(base.marques[b.id].map((m) => [m.texte, expect.any(String)]));
+  });
+
+  it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
+    const marque = { id: 'etat-de-test', texte: 'Marqué', couleur: '#123456', visuel: null, famille: null, son: null };
+    const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
+    const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
+    const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, sorti: false } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const pile = (id: string) => {
+      const el = pion(id).querySelector<HTMLElement>('.marques-d-etat')!;
+      return [parseFloat(el.style.left), parseFloat(el.style.top)];
+    };
+    const debout = tombes.map((c) => pile(c.id));
+    vi.runAllTimers();
+    tombes.forEach((c, i) => {
+      expect(pion(c.id).classList.contains('gisant'), c.id).toBe(true);
+      const [tx, ty, angle] = (pion(c.id).style.getPropertyValue('--gisant').match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+      const a = (angle * Math.PI) / 180;
+      const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+      const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
+      const [l, t] = pile(c.id);
+      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 6);
+      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 6);
+    });
   });
 
   it('« Passer » pendant un coup ne laisse aucune cible marquée', () => {

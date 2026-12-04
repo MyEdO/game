@@ -6,15 +6,32 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
-import { couleurHexSchema, difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { couleurHexSchema, difficultySchema, enumNomme, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { conditionSchema, executeesDe, jetSchema, passifsDe, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { visuelDeLumiereSchema } from './lightTones';
+import { VISUELS_DE_LUMIERE } from './lightTones';
 
 export const file = 'etats.json';
 export const famille = 'entite';
+
+/** Les marques qu'un État montre sur son porteur (#5808) : un visuel de lumière (`res://effets/flammes/`) ou une
+ *  marque de figure (`res://effets/marques/`). */
+export const visuelDeMarqueSchema = enumNomme({
+  ...VISUELS_DE_LUMIERE,
+  etoiles: 'Étoiles',
+  sommeil: 'Sommeil',
+  effroi: 'Effroi',
+  sursaut: 'Sursaut',
+  voile: 'Voile',
+  bourdonnement: 'Bourdonnement',
+  liens: 'Liens',
+  'souffle-court': 'Souffle court',
+  saignement: 'Saignement',
+  bulles: 'Bulles',
+});
+export type VisuelDeMarque = z.infer<typeof visuelDeMarqueSchema>;
 
 const recoverSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
@@ -74,7 +91,7 @@ const doc = document(
     /** LDB 85 l.174 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),
     marqueCouleur: couleurHexSchema,
-    marqueVisuel: visuelDeLumiereSchema.optional(),
+    marqueVisuel: visuelDeMarqueSchema.optional(),
     marqueSon: ref('son').optional(),
   },
   {

@@ -2,7 +2,7 @@
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
-.pion, .repere { position: absolute; width: 100px; height: 150px; transform: scale(var(--s, 1)); transform-origin: 50px 130px; }
+.pion, .repere { position: absolute; width: 100px; height: 150px; transform: scale(var(--s, 1)); transform-origin: 50px 130px; } /* `PIED_DU_PION`, `plateau.ts` */
 .pion { transition: left .45s ease, top .45s ease; }
 .repere { pointer-events: none; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
@@ -35,8 +35,7 @@
 @keyframes flotte { 50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); } }
 .pion .pv-fig { position: absolute; left: 31px; width: 38px; top: calc(130px - var(--haut)); height: 6px; background: #0d0806; box-shadow: 0 0 0 .8px rgba(233,220,192,.55); border-radius: 1px; }
 .pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #b9412c; transition: width .3s; }
-.pion.gisant .corps { transform: translate(-28px, -6px) rotate(84deg); }
-.pion.camp-ennemi.gisant .corps { transform: translate(28px, -6px) rotate(-84deg); }
+.pion.gisant .corps { transform: var(--gisant); }
 .pion.gisant .pv-fig { opacity: 0; }
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }

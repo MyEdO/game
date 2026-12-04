@@ -122,7 +122,6 @@ import {
   type MusiqueDeLaPartie,
   zonesQuiDurentEnVue,
   type ZoneQuiDure,
-  marquesDesEtats,
   type MarqueDEtat,
   type MeteoDuRegard,
   type MorceauDuMonde,
@@ -155,7 +154,15 @@ import {
 } from '../../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
 import { envoyerLIntention } from '../../../src/hote/geste';
-import { casesAtteignables, horsCombat, PROJECTION_SANS_BORNE, projeter, type CaseAtteignable, type Projection } from '../../../src/hote/projection';
+import {
+  casesAtteignables,
+  horsCombat,
+  marquesEnVue,
+  PROJECTION_SANS_BORNE,
+  projeter,
+  type CaseAtteignable,
+  type Projection,
+} from '../../../src/hote/projection';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
@@ -553,7 +560,7 @@ export interface VueDuPont {
    */
   zonesQuiDurent: ZoneQuiDure[];
   /**
-   * par id d'un combattant dessiné, les marques de ses États (`marquesDesEtats`, `src/noyau/marquesDesEtats.ts`),
+   * par id d'un combattant dessiné, les marques de ses États (`marquesEnVue`, `src/hote/projection.ts`),
    * dans leur ordre : le texte, la teinte, le visuel et le son en boucle de chacune (#3834).
    */
   marques: Record<string, MarqueDEtat[]>;
@@ -1144,7 +1151,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard) : null,
       musique: musiqueDeLaPartie(etat),
       zonesQuiDurent: zonesQuiDurentEnVue(etat),
-      marques: Object.fromEntries((combat?.voisins.liste ?? projection.exploration?.heros ?? []).map((c) => [c.id, marquesDesEtats(c.etats, etat.catalogue)])),
+      marques: marquesEnVue(combat?.voisins.liste ?? projection.exploration?.heros ?? [], etat.catalogue),
       champ: (combat ? combat.barre.forme === 'ouverte' : projection.exploration && !fenetre) ? CLIC_DU_CHAMP : null,
       occupants: Object.fromEntries(etat.battle
         ? etat.battle.combatants.flatMap((c) => {

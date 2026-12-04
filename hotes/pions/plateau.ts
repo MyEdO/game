@@ -41,11 +41,14 @@ const HAUTEUR_D_ARETE = TH * 1.25;
 const TETE = 150 * ECHELLE_DES_FIGURINES;
 const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
 
+/** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
+export const PIED_DU_PION = [50, 130] as const;
+
 /** La position d'un pion de `n` cases de côté posé en (x, y) sur `plateau` : son centre au sol, le coin de sa boîte,
  *  son rang de profondeur et son échelle. */
 export function placeDuPion(plateau: Plateau, x: number, y: number, n: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
   const [px, py] = plateau.centre(x, y, n);
-  return { px, py, gauche: px - 50, haut: py - 130, rang: Math.round(py), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(py), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
 }
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;

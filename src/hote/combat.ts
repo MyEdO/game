@@ -24,9 +24,10 @@ import {
   type ResultatDeLAppel,
   type Scene,
   type EnnemiSansPosition,
+  type MarqueDEtat,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
-import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
+import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
@@ -35,11 +36,12 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
-/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, le terrain connu (`terrainEnVue`, l'objet du
+/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
+ *  marques de ses États (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
  *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
  *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
  *  (`ordreEnVue`), l'actif `null` hors de sa vue. */
-export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[] }
+export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; marques: Record<string, MarqueDEtat[]>; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[] }
 export interface IssueDuCombat {
   issue: 'victoire' | 'defaite' | 'impasse';
   pas: Pas[];
@@ -154,7 +156,7 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
       precedent.coups.push(...coups);
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
-    } else pas.push({ journal, plateau, terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
+    } else pas.push({ journal, plateau, marques: marquesEnVue(plateau, e.catalogue), terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
     coups = [];
     etats = [];
     effets = [];

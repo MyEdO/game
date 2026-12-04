@@ -6,7 +6,8 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { VisuelDeLumiere } from '../data/schemas/defs/lightTones';
+import type { VisuelDeMarque } from '../data/schemas/defs/etats';
+import { visuelDeLumiereSchema } from '../data/schemas/defs/lightTones';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { t as tr } from '../i18n';
 
@@ -22,11 +23,17 @@ export interface MarqueDEtat {
   texte: string;
   /** sa teinte `#rrggbb`. */
   couleur: string;
-  /** le visuel de lumière qui entoure le porteur (`res://effets/flammes/<visuel>.tscn`) ; `null` : son nom seul. */
-  visuel: VisuelDeLumiere | null;
+  /** le visuel qui entoure le porteur (`res://effets/<famille>/<visuel>.tscn`) ; `null` : son nom seul. */
+  visuel: VisuelDeMarque | null;
+  /** la famille de scènes de son visuel : `flammes` pour un visuel de lumière, `marques` pour une marque de figure ;
+   *  `null` sans visuel. */
+  famille: 'flammes' | 'marques' | null;
   /** le son joué en boucle sur le porteur ; `null` : aucun. */
   son: SonDEffet | null;
 }
+
+const familleDuVisuel = (visuel: VisuelDeMarque): 'flammes' | 'marques' =>
+  visuelDeLumiereSchema.safeParse(visuel).success ? 'flammes' : 'marques';
 
 /** Le texte de l'État d'id `id` porté à la valeur `valeur`. */
 export function texteDeLEtat(id: string, valeur: number, cat: Catalogue = catalogueDuProcessus()): string {
@@ -38,6 +45,13 @@ export function texteDeLEtat(id: string, valeur: number, cat: Catalogue = catalo
 export function marquesDesEtats(etats: readonly { id: string; valeur: number }[], cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   return etats.map(({ id, valeur }) => {
     const { marqueCouleur, marqueVisuel, marqueSon } = entreeDe('etats', id, cat)!;
-    return { id, texte: texteDeLEtat(id, valeur, cat), couleur: marqueCouleur, visuel: marqueVisuel ?? null, son: marqueSon ? sonDEffet(marqueSon.id) : null };
+    return {
+      id,
+      texte: texteDeLEtat(id, valeur, cat),
+      couleur: marqueCouleur,
+      visuel: marqueVisuel ?? null,
+      famille: marqueVisuel ? familleDuVisuel(marqueVisuel) : null,
+      son: marqueSon ? sonDEffet(marqueSon.id) : null,
+    };
   });
 }

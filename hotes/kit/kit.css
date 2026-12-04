@@ -304,3 +304,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .fond.bois .champ>input,.fond.bois .champ>textarea{color:var(--ivoire);caret-color:var(--ivoire);background:var(--lit);box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
 .fond.bois .champ>input::placeholder,.fond.bois .champ>textarea::placeholder{color:var(--eteint)}
 
+
+/* les noms des marques des États au-dessus d'un porteur (`poserLesMarques`, `etats.ts`), cernés d'encre, par-dessus leur calque (`calqueDEffets`) */
+.marques-d-etat{position:absolute;z-index:3001;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap}
+.marque-d-etat{font-family:"Fell SC",serif;font-size:12.5px;line-height:14px;letter-spacing:.8px;text-shadow:1px 0 0 var(--encre),-1px 0 0 var(--encre),0 1px 0 var(--encre),0 -1px 0 var(--encre),0 0 3px var(--encre),0 0 7px rgba(233,220,192,.45)}

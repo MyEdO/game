@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { calqueDEffets, PROJECTILES, VISUELS, type Dessin } from './effets';
+import { MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
 
 /** Un contexte de toile qui relève chaque appel de peinture, sans rien peindre. */
 function toileEnregistree() {
@@ -71,5 +72,155 @@ describe('le calque d’effets', () => {
     for (let i = 0; i < 4; i++) images.shift()!((maintenant += 16));
     hote.remove();
     expect(ages).toEqual([16, 32, 48, 64]);
+  });
+
+  /** Un calque sur un hôte du document, son horloge et ses images à la main, l'écran réduisant ou non le mouvement. */
+  const calqueALaMain = (reduit: boolean) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: reduit }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
+    let maintenant = 0;
+    const images: FrameRequestCallback[] = [];
+    vi.spyOn(performance, 'now').mockImplementation(() => maintenant);
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
+    const hote = document.createElement('div');
+    document.body.append(hote);
+    const calque = calqueDEffets(hote, { x: 0, y: 0, largeur: 10, hauteur: 10 }, 1);
+    /** Joue les `n` images suivantes, 16 ms chacune. */
+    const jouer = (n: number) => {
+      for (let i = 0; i < n && images.length; i++) images.shift()!((maintenant += 16));
+    };
+    return { calque, hote, images, jouer };
+  };
+
+  it('un dessin posé en boucle se peint au temps pris modulo sa durée, n’expire jamais, et se retire quand on le demande', () => {
+    const { calque, hote, images, jouer } = calqueALaMain(false);
+    const ages: number[] = [];
+    const retirer = calque.poser({ dureeMs: 40, peindre: (_ctx, ms) => void ages.push(ms) }, true);
+    jouer(6);
+    expect(ages).toEqual([16, 32, 8, 24, 0, 16]);
+    expect(images).toHaveLength(1);
+    retirer();
+    jouer(1);
+    expect(ages).toHaveLength(6);
+    expect(images).toHaveLength(0);
+    hote.remove();
+  });
+
+  it('sous mouvement réduit, un dessin en boucle se peint une fois, immobile, et son retrait l’efface ; un dessin hors boucle ne se peint pas', () => {
+    const { calque, hote, images } = calqueALaMain(true);
+    const ages: number[] = [];
+    calque.poser({ dureeMs: 40, peindre: (_ctx, ms) => void ages.push(-ms) });
+    const retirer = calque.poser({ dureeMs: 40, peindre: (_ctx, ms) => void ages.push(ms) }, true);
+    expect(ages).toEqual([0]);
+    expect(images).toHaveLength(0);
+    retirer();
+    expect(ages).toEqual([0]);
+    hote.remove();
+  });
+});
+
+describe('les marques des États, peintes en boucle', () => {
+  it.each(Object.entries(MARQUES))('%s peint dès son début la même image à ms et à ms + sa période', (_nom, f) => {
+    const d = f([200, 300], [200, 238], { ...encre, graine: 5 });
+    expect(d.dureeMs).toBeGreaterThan(0);
+    expect(peinture(d, 0).some((a) => a.startsWith('fill(') || a.startsWith('stroke(')), 'elle se voit à son début').toBe(true);
+    for (const ms of [0, 137, Math.round(d.dureeMs * 0.43), Math.round(d.dureeMs * 0.91)]) expect(peinture(d, ms + d.dureeMs), `à ${ms} ms`).toEqual(peinture(d, ms));
+  });
+
+  it.each(Object.entries(MARQUES))('%s se raccorde sans saut : la fin de sa période touche son début', (_nom, f) => {
+    const d = f([200, 300], [200, 238], { ...encre, graine: 5 });
+    const nombres = (appels: string[]) => appels.flatMap((a) => (a.match(/-?\d+(\.\d+)?/g) ?? []).map(Number));
+    const formes = (appels: string[]) => appels.map((a) => a.replace(/-?\d+(\.\d+)?/g, '#'));
+    const [fin, debut] = [peinture(d, d.dureeMs - 0.01), peinture(d, 0)];
+    expect(formes(fin)).toEqual(formes(debut));
+    const ecart = Math.max(...nombres(fin).map((n, i) => Math.abs(n - nombres(debut)[i])));
+    expect(ecart).toBeLessThan(0.5);
+  });
+
+  it.each(Object.entries(MARQUES))('%s tire sa forme de sa graine : deux graines, deux peintures', (_nom, f) => {
+    const a = f([200, 300], [200, 238], { ...encre, graine: 5 });
+    const b = f([200, 300], [200, 238], { ...encre, graine: 6 });
+    expect(peinture(a, a.dureeMs * 0.4)).not.toEqual(peinture(b, b.dureeMs * 0.4));
+  });
+});
+
+describe('les marques posées sur un porteur', () => {
+  const sonne: MarqueAPeindre = { texte: 'Sonné', couleur: '#e0d060', visuel: 'etoiles' };
+  const aTerre: MarqueAPeindre = { texte: 'À Terre', couleur: '#b08a5a', visuel: null };
+  const saigne: MarqueAPeindre = { texte: 'Hémorragique', couleur: '#d02828', visuel: 'saignement' };
+  const porteur = { pied: [50, 130] as const, tete: [50, 68] as const, graine: 3, finesse: 1 };
+  let images: FrameRequestCallback[];
+  let appels: string[];
+  let hote: HTMLElement;
+
+  /** L'écran, qui demande ou non à réduire le mouvement ; chaque toile peint dans un contexte qui relève ses appels. */
+  const ecran = (reduit: boolean) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: reduit }));
+    const toile = toileEnregistree();
+    appels = toile.appels;
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
+    images = [];
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    hote = document.createElement('div');
+    document.body.append(hote);
+  };
+  const noms = () => [...hote.querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
+
+  afterEach(() => {
+    hote.remove();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('pose les noms à leur teinte, l’un au-dessus de l’autre au-dessus de sa tête, et peint leurs visuels en boucle sur un seul calque qui suit le porteur', () => {
+    ecran(false);
+    poserLesMarques(hote, [sonne, aTerre, saigne], porteur);
+    expect(noms()).toEqual([['Sonné', 'rgb(224, 208, 96)'], ['À Terre', 'rgb(176, 138, 90)'], ['Hémorragique', 'rgb(208, 40, 40)']]);
+    expect(hote.querySelector<HTMLElement>('.marques-d-etat')!.style.left).toBe('50px');
+    expect(hote.querySelectorAll(':scope > canvas.calque-d-effets')).toHaveLength(1);
+    expect(images).toHaveLength(1);
+    images.shift()!(500);
+    expect(appels.some((a) => a.startsWith('fill('))).toBe(true);
+    images.shift()!(100_000);
+    expect(images, 'la boucle ne finit jamais').toHaveLength(1);
+  });
+
+  it('reposer les mêmes marques ne recrée rien et ne relance aucune boucle', () => {
+    ecran(false);
+    poserLesMarques(hote, [sonne, aTerre], porteur);
+    const toile = hote.querySelector('canvas');
+    const pile = hote.querySelector('.marques-d-etat');
+    poserLesMarques(hote, [{ ...sonne }, { ...aTerre }], porteur);
+    expect(hote.querySelector('canvas')).toBe(toile);
+    expect(hote.querySelector('.marques-d-etat')).toBe(pile);
+    expect(images).toHaveLength(1);
+  });
+
+  it('d’autres marques remplacent les précédentes, une liste vide retire tout', () => {
+    ecran(false);
+    poserLesMarques(hote, [sonne], porteur);
+    poserLesMarques(hote, [aTerre], porteur);
+    expect(noms()).toEqual([['À Terre', 'rgb(176, 138, 90)']]);
+    expect(hote.querySelectorAll('canvas')).toHaveLength(0);
+    poserLesMarques(hote, [saigne], porteur);
+    poserLesMarques(hote, [], porteur);
+    expect(hote.children).toHaveLength(0);
+  });
+
+  it('la boucle s’arrête quand le porteur quitte le document', () => {
+    ecran(false);
+    poserLesMarques(hote, [sonne], porteur);
+    hote.remove();
+    images.shift()!(16);
+    expect(images).toHaveLength(0);
+  });
+
+  it('sous mouvement réduit, chaque visuel est peint une fois, immobile, sans boucle', () => {
+    ecran(true);
+    poserLesMarques(hote, [sonne, saigne], porteur);
+    expect(appels.some((a) => a.startsWith('fill('))).toBe(true);
+    expect(images).toHaveLength(0);
+    expect(noms()).toHaveLength(2);
   });
 });

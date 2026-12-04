@@ -29,6 +29,7 @@ import {
   type Reglage,
 } from './kit';
 import { calqueDEffets, PROJECTILES, secouer, VISUELS, type Dessin, type NomDeProjectile, type NomDeVisuel } from './effets';
+import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
@@ -216,8 +217,42 @@ const effets = () => feuille('Effets', 'parchemin',
   suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
   '</div>');
 
+/** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'un État qui la porte
+ *  (`src/data/etats.json`) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
+ *  flamme. */
+const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
+  feu: { texte: 'En flammes', couleur: '#ff7a2a', visuel: 'feu' },
+  flammeche: { texte: 'Flammèche', couleur: '#ffd070', visuel: 'flammeche' },
+  lueur: { texte: 'Lueur', couleur: '#ffd070', visuel: 'lueur' },
+  etoiles: { texte: 'Sonné', couleur: '#e0d060', visuel: 'etoiles' },
+  sommeil: { texte: 'Inconscient', couleur: '#6a6a90', visuel: 'sommeil' },
+  effroi: { texte: 'Brisé', couleur: '#c060c0', visuel: 'effroi' },
+  sursaut: { texte: 'Surpris', couleur: '#e8b830', visuel: 'sursaut' },
+  voile: { texte: 'Aveuglé', couleur: '#8a8aa8', visuel: 'voile' },
+  bourdonnement: { texte: 'Assourdi', couleur: '#9aa4b0', visuel: 'bourdonnement' },
+  liens: { texte: 'Empêtré', couleur: '#7aa050', visuel: 'liens' },
+  'souffle-court': { texte: 'Exténué', couleur: '#8a8aa0', visuel: 'souffle-court' },
+  saignement: { texte: 'Hémorragique', couleur: '#d02828', visuel: 'saignement' },
+  bulles: { texte: 'Empoisonné', couleur: '#5fc05a', visuel: 'bulles' },
+};
+/** Plusieurs États sur une figure, leurs noms l'un au-dessus de l'autre ; À Terre n'a que son nom. */
+const ENSEMBLE: MarqueAPeindre[] = [MARQUES_DE_LA_PLANCHE.etoiles, MARQUES_DE_LA_PLANCHE.saignement, MARQUES_DE_LA_PLANCHE.bulles, { texte: 'À Terre', couleur: '#b08a5a', visuel: null }];
+/** Le pied et la tête de la figure d'une scène de marque, dans son repère. */
+const FIGURE_DE_LA_SCENE = { pied: [75, 182] as const, tete: [75, 120] as const };
+/** La figure d'une scène de marque, son pied et sa tête en `FIGURE_DE_LA_SCENE` : une silhouette d'encre, sa tête à
+ *  hauteur de celle d'un pion. */
+const silhouette = `<svg width="150" height="200" viewBox="-75 -182 150 200" style="position:absolute;left:0;top:0"><ellipse cx="3" cy="2" rx="22" ry="8" fill="#000" opacity=".3"/><path d="M-8 0L-6-26-12-28-13-50-6-54H6L13-50 12-28 6-26 8 0H2L0-22-2 0Z" fill="#6a5038" stroke="#1b120a" stroke-width="1.4"/><circle cy="-62" r="9" fill="#d8b090" stroke="#1b120a" stroke-width="1.4"/><circle cx="4" cy="-63" r="1.3" fill="#1b120a"/></svg>`;
+/** La scène d'une marque de la planche, que `jouerLesEffets` pose en boucle sur sa figure. */
+const sceneDeMarque = (cle: string) => `<div class="scene-de-marque" data-marques="${cle}" style="position:relative;width:150px;height:200px">${silhouette}</div>`;
+
+const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des États · ${fond}`, fond,
+  `<div data-primitive="poserLesMarques">`,
+  suite(...(Object.keys(MARQUES) as NomDeMarque[]).map((n) => piece(`MARQUES['${n}']`, sceneDeMarque(n)))),
+  suite(piece('poserLesMarques(pion, [Sonné, Hémorragique, Empoisonné, À Terre], { pied, tete, graine, finesse })', sceneDeMarque('ensemble'))),
+  '</div>');
+
 /** La planche entière, ses feuilles l'une sous l'autre. */
-export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages(), effets()].join('');
+export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages(), effets(), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
@@ -227,11 +262,13 @@ function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });
 }
 
-/** Rejoue en boucle chaque effet de la planche posée dans `racine`, chacun sur son calque. */
+/** Rejoue en boucle chaque effet de la planche posée dans `racine`, chacun sur son calque, et pose chaque marque d'État
+ *  sur sa figure. */
 export function jouerLesEffets(racine: HTMLElement): void {
   const k = 1.2;
+  const finesse = Math.min(2, window.devicePixelRatio || 1);
   for (const el of racine.querySelectorAll<HTMLElement>('.scene-d-effet')) {
-    const calque = calqueDEffets(el, { x: 0, y: 0, largeur: el.clientWidth, hauteur: el.clientHeight }, Math.min(2, window.devicePixelRatio || 1));
+    const calque = calqueDEffets(el, { x: 0, y: 0, largeur: el.clientWidth, hauteur: el.clientHeight }, finesse);
     let graine = 1;
     const rejouer = () => {
       const dessin = dessinDeLaScene(el, k, graine++);
@@ -241,4 +278,8 @@ export function jouerLesEffets(racine: HTMLElement): void {
     };
     rejouer();
   }
+  racine.querySelectorAll<HTMLElement>('.scene-de-marque').forEach((el, i) => {
+    const cle = el.dataset.marques!;
+    poserLesMarques(el, cle === 'ensemble' ? ENSEMBLE : [MARQUES_DE_LA_PLANCHE[cle as NomDeMarque]], { ...FIGURE_DE_LA_SCENE, graine: i + 1, finesse });
+  });
 }

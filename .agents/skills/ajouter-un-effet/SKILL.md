@@ -25,7 +25,8 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
   un son de la partie (pas, heurt, victoire, dés) : son id dans `SONS_DE_LA_PARTIE` (`effetsDeLAppel.ts`).
 - Une zone qui dure (`battle.zones`) : la nappe de son rendu, son son en boucle `zoneBoucle` ; une zone de scène
   ne se voit qu'avec son `rendu`. Ses cases changent sous la même `cle` (`caseDeZoneEnVue`) : réconcilier par case ; une zone qui coupe la vue se
-  montre entière dès que le groupe en voit le bord. Un État : sa marque (`etats.json` : `marqueCouleur`, `marqueVisuel` de lumière, `marqueSon` en boucle).
+  montre entière dès que le groupe en voit le bord. Un État : sa marque (`etats.json` : `marqueCouleur`, `marqueVisuel` de marque (`effets/marques/`) ou de lumière
+  (`effets/flammes/`), sa famille rendue par `marquesDesEtats`, `marqueSon` en boucle).
   Une météo : ses valeurs (nombre, vitesse, sens, taille, teinte, opacité, couches de brume) et son `son` en boucle
   (`ambiance.json › iso.weather`), que le noyau rend par regard (`meteoDuRegard`, `src/noyau/monde/meteo.ts`).
 - Une musique : une définition `music: true` du registre (`src/data/schemas/sons/defs/`) ; le noyau la choisit
@@ -49,16 +50,20 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
 
 ## 3. Le visuel, s'il est neuf
 Le vocabulaire est fermé de chaque côté, à étendre ensemble :
-- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), peinte à l'encre, au pinceau et au
-  lavis, jamais en pixel art ; sa teinte à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`). Le rejeu des pions
-  (`hotes/pions/rejeu.ts`) ne peint que les phases et trajets reçus ; le son de l'hôte 2D est #5792 ;
-- schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema` (`lightTones.ts`), puis le
+- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), ou de `MARQUES` pour la marque d'un
+  État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
+  d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
+  (`marqueCouleur`). Le rejeu des pions (`hotes/pions/rejeu.ts`) ne peint que les phases et
+  trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; le son de l'hôte 2D est #5792 ;
+- schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema` (`lightTones.ts`),
+  `visuelDeMarqueSchema` (`etats.ts`, qui reprend les visuels de lumière), puis le
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
-- Godot : une scène sous `hotes/godot/projet/effets/<famille>/<id>.tscn` (`visuels`, `projectiles`, `flammes` ; le nom
+- Godot : une scène sous `hotes/godot/projet/effets/<famille>/<id>.tscn` (`visuels`, `projectiles`, `flammes`, `marques` ; le nom
   du fichier est l'id de la donnée), réglée dans l'éditeur par `npm run godot:ouvrir`. Un éclat : ses gerbes
   `CPUParticles3D` en enfants directs, son `OmniLight3D` `Eclair`, son `AnimationPlayer` dont l'animation `eclat`
-  (jouée à la pose) pose l'émission à 0, éteint l'éclair et retire la scène au bout de sa vie. Une flamme : ses gerbes
-  enregistrées continues. Une météo : sa structure dans `effets/meteo/averse.tscn` (repère, boîte, alignement, goutte et
+  (jouée à la pose) pose l'émission à 0, éteint l'éclair et retire la scène au bout de sa vie. Une flamme ou une marque : ses gerbes
+  enregistrées continues, sans autre enfant ; une marque place les siennes depuis `MiseEnPage.point_du_visuel_de_marque`
+  (la tête au-dessus, les jambes en dessous). Une météo : sa structure dans `effets/meteo/averse.tscn` (repère, boîte, alignement, goutte et
   sa matière, locales à la scène) et `effets/meteo/nappe.tscn`, que `Meteo`
   (`hotes/godot/projet/scripts/meteo.gd`) instancie en n'y écrivant que la donnée (#4081). Un projectile : `Corps`, sa
   maille, et s'il luit sa traînée et sa lampe. Les gerbes prennent leur quad dans `effets/particule_lumineuse.tres` ou

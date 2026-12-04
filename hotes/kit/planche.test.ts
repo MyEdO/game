@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { planche } from './planche';
 
-/** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et hors la planche. */
-const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./planche.ts'], { eager: true });
+/** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests, hors la planche et hors les outils de
+ *  peinture (`peinture.ts`), qui ne rendent aucune pièce. */
+const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
 /** Les exports du kit qui ne rendent aucune pièce : l'échappement, l'attribut d'aperçu, les textures, les survols et la
  *  préférence de mouvement réduit. */
 const OUTILS = new Set(['esc', 'apercuDe', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'mouvementReduit']);

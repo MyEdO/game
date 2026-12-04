@@ -12,9 +12,10 @@ import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait } from '../kit/kit';
 import { calqueDEffets, mouvementReduit, PROJECTILES, secouer, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
+import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion, type Habillage, type Plateau } from './plateau';
-import { buste, figurine } from './figures';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
+import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from './bande';
 
 /** Le plateau dessiné dans chaque conteneur. */
@@ -23,6 +24,17 @@ const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
 export const pionsDu = (p: Pas): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
+
+/** Un pion gisant : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
+ *  `recul` px et se lève de `levee` px (`.gisant .corps`, `pions.css`). */
+const GISANT = { angle: 84, recul: 28, levee: 6 };
+/** La pose couchée d'une figure tournée vers `sens` (1 : vers la droite), sa transformation CSS. */
+const poseGisante = (sens: number) => `translate(${-sens * GISANT.recul}px, ${-GISANT.levee}px) rotate(${sens * GISANT.angle}deg)`;
+/** Le point `[x, y]` d'une figure (repère de son pied) une fois couchée vers `sens` (`poseGisante`). */
+const couche = ([x, y]: Point, sens: number): Point => {
+  const a = (sens * GISANT.angle * Math.PI) / 180;
+  return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
+};
 
 /** Le pion gît-il : tombé hors du combat (pas sorti de la rencontre), ou Inconscient ? */
 export const gisant = (c: CombattantProjete): boolean => (c.horsCombat && !c.sorti) || c.etats.some((e) => e.id === 'inconscient');
@@ -69,6 +81,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     el.style.zIndex = String(place.rang);
     el.style.setProperty('--s', String(place.echelle));
     el.classList.toggle('gisant', gisant(c));
+    el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
   }
   return plateau;
@@ -279,13 +292,17 @@ const piedDe = (el: HTMLElement): Point => [Number(el.dataset.px), Number(el.dat
 /** L'échelle des effets peints sur un pion d'échelle `s` : à la mesure de sa figurine. */
 const aLaMesure = (s: number) => 1.8 * s;
 
+/** La finesse des calques du rejeu ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
+function finesseDuCalque(): number {
+  const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
+  return Math.min(4096 / plateau!.cadrage.largeur, k * Math.min(2, window.devicePixelRatio || 1));
+}
+
 /** Le calque des effets du rejeu ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
 function calque(): CalqueDEffets {
   const r = rejeu!;
   if (r.calque?.toile.isConnected) return r.calque;
-  const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
-  const finesse = Math.min(4096 / plateau!.cadrage.largeur, k * Math.min(2, window.devicePixelRatio || 1));
-  r.calque = calqueDEffets($('.plateau'), plateau!.cadrage, finesse);
+  r.calque = calqueDEffets($('.plateau'), plateau!.cadrage, finesseDuCalque());
   r.calque.vitesse = r.vitesse;
   return r.calque;
 }
@@ -442,6 +459,16 @@ function annoncerLesCoupsSurUnAllie(coups: readonly Coup[]) {
   }
 }
 
+/** Le pied et la tête de la figure d'un pion dans sa boîte, couchés s'il gît (`couche`) : là où se posent les marques
+ *  de ses États. */
+function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
+  const sens = q.camp === 'heros' ? 1 : -1;
+  const [pied, tete] = ([[0, 0], teteDeLaFigurine(q, q.camp)] as Point[]).map((pt) => (q.hors ? couche(pt, sens) : pt));
+  return { pied: [PIED_DU_PION[0] + pied[0], PIED_DU_PION[1] + pied[1]], tete: [PIED_DU_PION[0] + tete[0], PIED_DU_PION[1] + tete[1]] };
+}
+/** La graine stable des marques d'un pion, tirée de son id. */
+const grainePar = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
 /** Pose un pas du rejeu ouvert, chaque pion avec sa jauge de Blessures et sa marque d'actif ; `anime` faux le pose sans
  *  jouer ses effets (« Passer »). */
 function poserLePasDuRejeu(p: Pas, anime = true) {
@@ -456,6 +483,7 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.classList.toggle('actif', q.id === p.actif);
     (el.querySelector('.pv-fig i') as HTMLElement).style.width = `${(100 * q.pv) / Math.max(1, q.max)}%`;
+    poserLesMarques(el, p.marques[q.id], { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   }
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ');

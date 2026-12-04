@@ -54,6 +54,7 @@ const CONTOUR_D_ETIQUETTE := 10
 const FAMILLE_DES_VISUELS := "visuels"
 const FAMILLE_DES_PROJECTILES := "projectiles"
 const FAMILLE_DES_FLAMMES := "flammes"
+const FAMILLE_DES_MARQUES := "marques"
 ## Le groupe des nœuds d'une scène d'effet qui prennent la couleur de l'effet (`teinter`).
 const GROUPE_DE_LA_TEINTE := "teinte"
 
