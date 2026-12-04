@@ -29185,9 +29185,19 @@
         "bonusOf": "force-mentale"
       },
       "affects": {
-        "kind": "relation",
-        "who": "target",
-        "is": "allie"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
       }
     },
     "duration": {
