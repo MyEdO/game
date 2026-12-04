@@ -6,6 +6,8 @@ import type { Pt } from './path';
 import { nappeKey, pansDesNappes } from './volume/toits';
 import { toitsLeves } from './volume/volume';
 import { roofMaterial } from './volume/matieres';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
 
 /**
  * Les faîtières (#4471) : un faîte par segment SAILLANT HORIZONTAL que portent deux pans d'un groupe de nappes, servi une
@@ -45,6 +47,21 @@ describe('piecesDeToitDeLaScene — le faîte d’un pignon (#4471)', () => {
       expect(f.pied).toBeCloseTo(f.entree, 9);
     }
     expect(new Set(pieces.map((f) => f.cle)).size).toBe(pieces.length);
+  });
+
+  it('le même faîte suit le débord et la palette de sa couverture privée', () => {
+    const ardoise = roofMaterial('toit-ardoise', catalogueDuBanc());
+    const couverture = { ...ardoise, id: 'toit-ardoise', eaveOverhangM: 0.15, ridgeCap: '#642613' };
+    const autreCouverture = { ...couverture, eaveOverhangM: 0.6, ridgeCap: '#134f64' };
+    const toitCourt = catalogueDeTest({ 'materials.json': [couverture] });
+    const toitLong = catalogueDeTest({ 'materials.json': [autreCouverture] });
+    const courtes = piecesDeToitDeLaScene(scene, toitCourt);
+    const longues = piecesDeToitDeLaScene(scene, toitLong);
+
+    expect(courtes[0]?.palette.corps).toBe('#642613');
+    expect(longues[0]?.palette.corps).toBe('#134f64');
+    expect(bouts(longues)[0][0]).toBeLessThan(bouts(courtes)[0][0]);
+    expect(piecesDeToitDeLaScene(scene, toitCourt)[0]?.palette.corps).toBe('#642613');
   });
 
   it('le V épouse les deux pans : demi-différence des pentes = pente du pan', () => {

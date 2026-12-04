@@ -450,7 +450,7 @@ const PREFIXE_DE_CLE = { architecture: 'architecture', ornament: 'ornement', sou
 /** Les ornements du bâti de `scene` qui portent un cap (`ornementsDuBati`), posés (`poser`), chacun sur sa nappe
  *  porteuse s'il en a une. PUR. */
 const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
-  ornementsDuBati(scene).flatMap((o) => o.cap ? poser(scene, {
+  ornementsDuBati(scene, cat).flatMap((o) => o.cap ? poser(scene, {
     cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap,
     ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
   }, cat) : []);
@@ -461,10 +461,10 @@ const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
 function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVolume[] {
   const { w, h } = scene.dimensions;
   const mpt = sceneMetresPerTile(scene);
-  const luminaires = new Set(mapLights(scene).map((source) => source.srcId));
+  const luminaires = new Set(mapLights(scene, cat).map((source) => source.srcId));
   const duTerrain = scene.layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => {
     const [x, y] = [i % w, Math.floor(i / w)];
-    const decor = decorDuTerrain(tileAt(scene, x, y, z), x, y, z, cat);
+    const decor = decorDuTerrain(tileAt(scene, x, y, z, cat), x, y, z, cat);
     return decor ? poser(scene, {
       cle: (c) => `terrain/${spaceCellKey(c.x, c.y, c.z)}`, ref: decor.prop, facing: decor.cap,
       ancre: { x, y }, piedM: heightAt(scene, x, y, z), cell: { x, y, z },
@@ -509,7 +509,7 @@ function parArete(walls: readonly WallSeg[]): Map<string, WallSeg[]> {
 /** Les cases `(x, y, z)` de `scene` dont le sol est à refaire depuis `avant` : dans toutes les couches, celles à
  *  `RAYON_DU_SOL` au plus d'une case dont la tuile, la hauteur, le crénelage ou un segment de `walls` (même objet, sinon
  *  même contenu) diffère ; et celles dont les montants diffèrent par contenu. */
-function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montants: EtatDuVolume['montants']): (x: number, y: number, z: number) => boolean {
+function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montants: EtatDuVolume['montants'], cat: Catalogue): (x: number, y: number, z: number) => boolean {
   const { w, h } = scene.dimensions;
   const a = avant.scene;
   const touchees: [number, number][] = [];
@@ -517,7 +517,7 @@ function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montan
     const { z } = couche;
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        const change = couche !== a.layers[i] && (tileAt(a, x, y, z) !== tileAt(scene, x, y, z)
+        const change = couche !== a.layers[i] && (tileAt(a, x, y, z, cat) !== tileAt(scene, x, y, z, cat)
           || heightAt(a, x, y, z) !== heightAt(scene, x, y, z) || crenellatedAt(a, x, y, z) !== crenellatedAt(scene, x, y, z));
         if (change) touchees.push([x, y]);
       }
@@ -601,7 +601,7 @@ export function volumeDepuis(
   const provenance = provenanceDesNavires(scene, cat);
   const avant = precedent?.catalogue === cat && memeCadre(precedent, scene) ? precedent : null;
   const montants = new Map(scene.layers.map(({ z }) => [z, montantsDeLaCouche(scene, z)]));
-  const aRefaire = avant ? solARefaire(avant, scene, montants) : () => true;
+  const aRefaire = avant ? solARefaire(avant, scene, montants, cat) : () => true;
   const parCase = <T>(f: (x: number, y: number, z: number, i: number) => T) => new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => f(i % w, Math.floor(i / w), z, i))]));
   const sols = parCase((x, y, z, i) =>
     avant && !aRefaire(x, y, z) ? avant.sols.get(z)![i] : floorFaces(scene, x, y, z, isOverhang(scene, x, y, z), montants.get(z)!.get(`${x},${y}`) ?? []));
@@ -748,7 +748,7 @@ export function toitsDuMonde(
   const selection = decorsServis ? [...decorsServis].sort() : [];
   return toitsParScene(scene, [cat, ...selection], () => toitsRetenus([cat, ...CHAMPS_DU_BATI.map((c) => vue[c]), ...selection], () => {
     const parNappe = new Map<string, FaceListee[]>();
-    for (const el of buildRoofs(vue)) {
+    for (const el of buildRoofs(vue, undefined, cat)) {
       const cle = nappeKey(el.bodyId!, el.sectionId!);
       const faces = parNappe.get(cle) ?? parNappe.set(cle, []).get(cle)!;
       for (const face of el.faces) faces.push({ face, cell: el.cell });
@@ -780,13 +780,13 @@ const nappe = (scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, cle: string, 
 
 /** Les nappes de toit que le groupe dégage, posé sur `allies` (`clearedSpace`, `cutawayForSection`) : celles qui
  *  couvrent l'espace où il se tient. PUR. */
-export function toitsLeves(scene: Scene, allies: readonly { x: number; y: number; z?: number }[]): string[] {
-  return [...new Set(buildRoofs(scene, { allies: [...allies] }).filter((el) => el.states.roofOccupied).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
+export function toitsLeves(scene: Scene, allies: readonly { x: number; y: number; z?: number }[], cat: Catalogue = catalogueDuProcessus()): string[] {
+  return [...new Set(buildRoofs(scene, { allies: [...allies] }, cat).filter((el) => el.states.roofOccupied).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
 }
 
 /** Les clés (`nappeKey`) de toutes les nappes de toit de `scene` (`toitsDuMonde`). PUR. */
-export function toutesLesNappes(scene: Scene): string[] {
-  return [...new Set(buildRoofs(scene).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
+export function toutesLesNappes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return [...new Set(buildRoofs(scene, undefined, cat).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
 }
 
 /** Les dernières couronnes calculées, par le catalogue et les champs de la scène
@@ -807,7 +807,7 @@ export function couronnesDuMonde(scene: Scene, cat: Catalogue = catalogueDuProce
       const app = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
       if (!app.parapet) return [];
       const [a, b] = wallEnds(seg);
-      const faces = crownFaces(app, a, b, piedDeLArete(vue, seg) + (app.wallHeightM ?? WALL_H_M));
+      const faces = crownFaces(app, a, b, piedDeLArete(vue, seg, cat) + (app.wallHeightM ?? WALL_H_M));
       const listees = faces.map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } }));
       return [nappe(vue, edgeKey(seg), listees, undefined, cat)];
     });

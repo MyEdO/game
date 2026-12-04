@@ -412,11 +412,11 @@ export function addFacadeSection(scene: Scene, bodyId: string, edge: Architectur
   return { scene: updateArchitectureBody(scene, bodyId, (candidate) => ({ ...candidate, facades: [...candidate.facades, section] })), id };
 }
 
-export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases, z: number): { scene: Scene; id: string } | null {
+export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases, z: number, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   const body = scene.architecture?.find((candidate) => candidate.id === bodyId);
   if (!body) return null;
   const id = nextEntityId('masse', body.masses.map((mass) => mass.id));
-  const toiture = toitureEffective(scene, body);
+  const toiture = toitureEffective(scene, body, cat);
   const mass: BuildingMass = {
     id,
     z,
@@ -2301,7 +2301,7 @@ export function roofExclusionsByZ(body: ArchitectureBody): Map<number, Set<strin
  * rendus tels que le corps les porte — absents, ils restent des CHOIX du socle : le profil se lit sur
  * la PORTÉE, la pente se dérive.
  */
-export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: ArchitectureBody): {
+export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue = catalogueDuProcessus()): {
   material: SceneRoofDefaults['material'];
   riseMaxStoreys: number;
   penteReference: number;
@@ -2312,7 +2312,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
   const corps = body.roofDefaults;
   const scenique: SceneRoofDefaults = scene.roofDefaults;
   return {
-    material: corps?.material ?? buildingRoofMaterial(body.style) ?? scenique.material,
+    material: corps?.material ?? buildingRoofMaterial(body.style, cat) ?? scenique.material,
     riseMaxStoreys: corps?.riseMaxStoreys ?? scenique.riseMaxStoreys,
     penteReference: scenique.pitchDeg,
     ...(corps?.profile !== undefined ? { profile: corps.profile } : {}),
@@ -2675,7 +2675,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
 
   return bodies.map((body) => {
     const overrides = body.masses.filter((mass) => !mass.derived);
-    const defaults = toitureEffective(scene, body);
+    const defaults = toitureEffective(scene, body, cat);
     // BORNE d'emprise : un corps ne dérive que SUR SON PROPRE plancher (`bodyFootCells`), jamais sur
     // celui d'un voisin — `floorAt` rend le plancher de la scène ENTIÈRE, tous corps confondus.
     // Emprise vide (corps sans volume déclaré) = aucune borne : le pool partagé `claimed` reste le
