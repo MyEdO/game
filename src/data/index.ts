@@ -88,7 +88,6 @@ import {
   sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
-  libelleDAuteur as libelleDAuteurSousCatalogue,
   libelleDeSource,
   libelleDeSpecSource,
   libelleOuAbsence,
@@ -1107,11 +1106,6 @@ export function findBookById(id: string | null | undefined): BookData | undefine
  *  par son `id` (l'id si inconnu), puis la page. */
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
   return sourceRefLabelSousCatalogue(ref, catalogueDuProcessus());
-}
-/** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
- *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
-export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }): PlayerText {
-  return libelleDAuteurSousCatalogue(entree, catalogueDuProcessus());
 }
 /** Culte/Dieu (LDB 41) : `id` = slug STABLE (« sigmar »), `label` = nom affiché (« Sigmar »), Bénédictions/
  *  Miracles en ids de sort, desc = lore en Markdown (Codex). Dataset éditable (Compendium). */

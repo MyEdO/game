@@ -153,12 +153,8 @@ export {
   weaponGroups,
   type PorteurDeSexe,
   findSpellById,
-  libelleDAuteur,
   lightLevels,
   lightTones,
-  matieresCouvrantes,
-  matieresDe,
-  props,
   refLabel,
   seasonLabel,
   siegeEngines,
@@ -501,7 +497,7 @@ export {
   type EmplacementSur,
   type SorteDeRepere,
 } from './edition/calque';
-export { terrainIds, terrainLabel } from './monde/terrain';
+export { terrainIds } from './monde/terrain';
 export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, sceneMetresPerTile, secretAuteur } from './monde/scene';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
