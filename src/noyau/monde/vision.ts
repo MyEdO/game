@@ -132,11 +132,14 @@ function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: Pt, to: Pt): boolea
   return false;
 }
 
+/** Sans palier dans le catalogue, aucune lumière ambiante ni portée n'est ajoutée. */
+const SANS_PALIER = { scalar: 0, baseSightTiles: 0 };
+
 /** Niveau de lumière effectif d'une scène : `Scene.ambientLight` explicite, sinon `auto`/absent →
  *  dérivé de l'horloge (`sceneIsDark` : extérieur de nuit = sombre). */
 function levelOf(scene: Scene, gameTime: number, cat: Catalogue) {
   const id = scene.ambientLight && scene.ambientLight !== 'auto' ? scene.ambientLight : sceneIsDark(scene, gameTime) ? 'nuit' : 'jour';
-  return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat)!;
+  return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat) ?? SANS_PALIER;
 }
 
 /** Scalaire d'éclairement 0..1 de la scène (assombrissement du rendu + plancher du champ de lumière).
@@ -255,7 +258,7 @@ export function combatantLights(c: {
 export function darkSightTiles(c: PorteurDeTalents<{ talentId: string }>, cat: Catalogue = catalogueDuProcessus()): number {
   const porteeDuTrait = (id: string): number => {
     const caps = entreeDe('traits', id, cat)?.capabilities;
-    if (caps?.darkSightTiles === null) return entreeDe('lightLevels', 'jour', cat)!.baseSightTiles;
+    if (caps?.darkSightTiles === null) return entreeDe('lightLevels', 'jour', cat)?.baseSightTiles ?? 0;
     return caps?.darkSightTiles ?? 0;
   };
   let m = 0;
