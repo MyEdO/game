@@ -591,7 +591,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
       ...(documents['creatures.json'] ?? []),
       {
         id: CREATURE, type: 'creatures', label: 'Créature de test', title: null, folder: null,
-        char: { M: 4, ...Object.fromEntries(CHAR_KEYS.map((k) => [k, 30])), B: 99 }, appearance: { species: 'humain' },
+        char: { M: 4, ...tableTotale(CHAR_KEYS, () => 30), B: 99 }, appearance: { species: 'humain' },
         traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: SOURCE_5815,
       },
     ],
@@ -635,7 +635,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
   });
 
   it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.108, MyEdO/game#5815)', () => {
-    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: Object.fromEntries(CHAR_KEYS.map((k) => [k, 40])) };
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: tableTotale(CHAR_KEYS, () => 40) };
     const tirage = (graineDuTirage?: number) => CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', at, undefined, { randomChars: true, ...(graineDuTirage === undefined ? {} : { graineDuTirage }) }).characteristics[k]);
     expect(tirage(1)).toEqual(tirage(1));
     expect(tirage(1)).not.toEqual(tirage(2));
