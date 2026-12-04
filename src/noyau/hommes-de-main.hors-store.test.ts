@@ -311,7 +311,7 @@ describe('la moitié des PX du patron (lot C)', () => {
     const entrees = capterLesEntrees(banc);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 100, b: 50, c: 50, r: 0 });
     expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source])).toEqual([
-      ['a', 100, t('pf.ambitionAccomplie')], ['b', 50, t('pf.ambitionAccomplie')], ['c', 50, t('pf.ambitionAccomplie')],
+      ['a', 100, { libelle: t('pf.ambitionAccomplie') }], ['b', 50, { libelle: t('pf.ambitionAccomplie') }], ['c', 50, { libelle: t('pf.ambitionAccomplie') }],
     ]);
   });
 

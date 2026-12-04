@@ -903,7 +903,8 @@
       "page": 116
     },
     "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de l’Action du tour.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": null
   },
   {
     "id": "forme-humaine-ulric",
@@ -941,7 +942,8 @@
       "page": 116
     },
     "stake": "Sur soi : la forme hybride prend fin, au prix de l’Action du tour.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": null
   },
   {
     "id": "rage-haine",
@@ -982,7 +984,10 @@
       "note": "LDB 85 l.282"
     },
     "stake": "Sur soi : tous les Avantages (au moins 1) dépensés, la créature tombe sous la Haine envers ses adversaires Engagés.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "rage-frenesie",
@@ -1020,7 +1025,10 @@
       "note": "LDB 85 l.282"
     },
     "stake": "Sur soi : tous les Avantages (au moins 3) dépensés, la créature entre en Frénésie, sans Test.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "pietinement",

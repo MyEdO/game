@@ -6,7 +6,16 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { document } from '../grammaire/document';
-import { champsDAura, mecaniqueDe, metaDAura, passifsDe, porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
+import {
+  champsDAura,
+  exigerLeRenduDuGeste,
+  mecaniqueDe,
+  metaDAura,
+  passifsDe,
+  porteLaCondition,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  type EntreeAGeste,
+} from '../grammaire/mecanique';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -198,6 +207,8 @@ const doc = document(
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
     aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
     standard: z.boolean().optional(),
+    /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
+    rendu: ref('rendu').nullable().optional(),
   },
   {
     indice: {
@@ -249,6 +260,7 @@ const doc = document(
     suppressesCapabilities: { label: 'Capacités supprimées' },
     aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés/ennemis/tous' },
     standard: { label: 'Trait standard' },
+    rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
   },
   {
     codex: { keys: ['traits', 'psychologie'] },
@@ -259,6 +271,7 @@ const doc = document(
     exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['indice', 'parLocalisation', 'range', 'specsOpen', 'attaque', 'bfInclus', 'difficulte'] },
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
+        exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {
           ctx.addIssue({ code: 'custom', path: ['bonusDeCaracteristiqueAppris'], message: 'Le bonus doit désigner exactement une caractéristique.' });

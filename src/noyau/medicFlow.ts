@@ -129,7 +129,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
     perdreDesBlessures(get, set, patient, harm, plaie?.location ?? 'corps', log, avantLaPasse); // #5173 c.7261759180 Q2
   }
-  finishPlayerAction(get, set, log, 'soin');
+  finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   if (get().pendingFateSave?.heroId === patient.id) return;
   suivreLaPasse(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined);
 }
@@ -178,11 +178,11 @@ function poursuivreLOperation(get: Get, set: Set): void {
         source: { kind: 'regle', id: 'blessures-critiques' },
       }));
     }
-    return finishPlayerAction(get, set, log, 'soin');
+    return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid).map((l) => ligneDeTexte(l)));
   log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue)); // LDB 18
-  finishPlayerAction(get, set, log, 'soin');
+  finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
 }
 

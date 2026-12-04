@@ -76,19 +76,19 @@ describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () =
     combattantDeTest({ id: 'ship', label: 'Cogue', kind: 'ennemi', pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
   it('vire tribord 90° (N → E)', () => {
-    banc.setState({ battle: { combatants: [ship()], order: ['ship'], turn: 0 } as never, facing: { ship: 'N' } });
+    banc.setState({ battle: { combatants: [ship()], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
     banc.getState().virerLeNavire('ship', 2);
     expect(banc.getState().facing.ship).toBe('E'); // firedAttackBlock/targeting reliront ce cap → arcs re-mappés
   });
 
   it('vire bâbord 90° (N → O)', () => {
-    banc.setState({ battle: { combatants: [ship()], order: ['ship'], turn: 0 } as never, facing: { ship: 'N' } });
+    banc.setState({ battle: { combatants: [ship()], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
     banc.getState().virerLeNavire('ship', -2);
     expect(banc.getState().facing.ship).toBe('O');
   });
 
   it('navire sans cap → no-op (aucun virage fantôme)', () => {
-    banc.setState({ battle: { combatants: [], order: [], turn: 0 } as never, facing: {} });
+    banc.setState({ battle: { combatants: [], order: [], turn: 0, log: [] } as never, facing: {} });
     banc.getState().virerLeNavire('ghost', 2);
     expect(banc.getState().facing.ghost).toBeUndefined();
   });
@@ -131,7 +131,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
 
   it('vire le navire SSI le Test réussit (virage ⇔ réussite ; barreur = meilleur en Voile)', () => {
     seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship(), helmsman()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' } });
+    banc.setState({ battle: { combatants: [ship(), helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
     const before = banc.getState().facing.ship;
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     expect(r).toBeTruthy();
@@ -145,7 +145,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
   it('la même barge manœuvre avec M8 en scène fluviale et M3 sur un trajet maritime', () => {
     const barge = { ...ship(), creatureId: 'barge-fluviale' };
     const equipage = { ...helmsman(), skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite' as const, advances: 40 }] };
-    banc.setState({ battle: { combatants: [barge, equipage], order: ['ship', 'helm'], turn: 0 } as never, travelPlan: null });
+    banc.setState({ battle: { combatants: [barge, equipage], order: ['ship', 'helm'], turn: 0, log: [] } as never, travelPlan: null });
     seedBattleRng(7);
     const fleuve = rollShipManeuver(banc.getState, 'ship')!;
 
@@ -176,7 +176,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     // La cogue : Man −1 (colonne) ET Trait « Peu maniable » (−1 DR) → DR final = DR brut − 2 (colonnes distinctes).
     const cogue = { ...ship(), creatureId: 'cogue' } as Combatant;
     seedBattleRng(7);
-    banc.setState({ battle: { combatants: [cogue, helmsman()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' } });
+    banc.setState({ battle: { combatants: [cogue, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     expect(r.dr).toBe(r.navDR - 2); // Man (−1) + Peu maniable (−1)
   });
@@ -187,7 +187,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     const run = (upgrades?: NavalTraitRef[]) => {
       seedBattleRng(7);
       const s = { ...ship(), upgrades } as Combatant; // bateau-de-patrouille (aucun Lissage de TYPE)
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' } });
+      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
       return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     };
     const plain = run();
@@ -201,7 +201,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     const run = (upgrades?: NavalTraitRef[]) => {
       seedBattleRng(7);
       const s = { ...ship(), upgrades } as Combatant; // bateau-de-patrouille (aucun navTestMod de TYPE)
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
       return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     };
     const plain = run();
@@ -214,7 +214,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     const run = (upgrades?: NavalTraitRef[]) => {
       seedBattleRng(7);
       const s = { ...ship(), upgrades } as Combatant;
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
       return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     };
     const plain = run();
@@ -227,7 +227,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     const s = ship();
     const h = helmsman();
     h.pos = { x: 5, y: 4 }; // équipier décalé d'une case → vérifie que l'offset est conservé
-    banc.setState({ battle: { combatants: [s, h], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+    banc.setState({ battle: { combatants: [s, h], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     expect(r.success).toBe(true); // (seed 7 : manœuvre réussie — cf. test ci-dessus)
     expect(r.advanced).toBeGreaterThan(0); // le navire AVANCE
@@ -245,7 +245,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     ok.characteristics = { ...ok.characteristics, agilite: 30 };
     ok.skills = [{ id: 'voile', characteristic: 'agilite', advances: 10 } as never]; // conscient mais moins bon
     const s = { ...ship(), crewIds: ['ace', 'helm'] } as Combatant;
-    banc.setState({ battle: { combatants: [s, down, ok], order: ['ship'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+    banc.setState({ battle: { combatants: [s, down, ok], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     expect(r.helmsman).toBe('Timonier'); // pas « As » malgré sa meilleure Voile : il est hors-combat
   });
@@ -255,7 +255,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     const run = (postes?: ShipPoste[]) => {
       seedBattleRng(7);
       const s = { ...ship(), postes } as Combatant; // bateau-de-patrouille : Contenance 80, Man 0, aucun Trait à passif
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
       return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     };
     const plain = run();
@@ -271,7 +271,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     weak.characteristics = { ...weak.characteristics, agilite: 18 };
     const cogue = { ...ship(), creatureId: 'cogue' } as Combatant;
     seedBattleRng(3);
-    banc.setState({ battle: { combatants: [cogue, weak], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+    banc.setState({ battle: { combatants: [cogue, weak], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     expect(r.success).toBe(false); // manœuvre ratée
     expect(banc.getState().facing.ship).toBe('N'); // le cap TIENT (aucun virage)
@@ -289,7 +289,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   it('cap E, 3 cases → coque +3x ; équipage translaté du MÊME delta (offsets conservés) ; renvoie 3', () => {
     const m1 = sailor('m1', { x: 4, y: 4 });
     const m2 = sailor('m2', { x: 4, y: 6 });
-    banc.setState({ battle: { combatants: [hull(), m1, m2], order: ['ship'], turn: 0 } as never, facing: { ship: 'E' }, scene: null as never });
+    banc.setState({ battle: { combatants: [hull(), m1, m2], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'E' }, scene: null as never });
     expect(banc.getState().avancerLeNavire('ship', 3)).toBe(3);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 8, y: 5 });
@@ -299,7 +299,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   it('clampe aux bornes de scène : coque près du bord → moved < cases, équipage translaté du même moved', () => {
     const m1 = sailor('m1', { x: 4, y: 5 });
-    banc.setState({ battle: { combatants: [hull({ crewIds: ['m1'] }), m1], order: ['ship'], turn: 0 } as never, facing: { ship: 'E' }, scene: emptyScene('scene-test', 7, 10) });
+    banc.setState({ battle: { combatants: [hull({ crewIds: ['m1'] }), m1], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'E' }, scene: emptyScene('scene-test', 7, 10) });
     expect(banc.getState().avancerLeNavire('ship', 5)).toBe(1); // bord est à x=6 → 1 seule case dispo depuis x=5
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 6, y: 5 });
@@ -309,13 +309,13 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   it('s’arrête au bord de la zone jouable, pas à celui de la grille (#4392)', () => {
     const m1 = sailor('m1', { x: 4, y: 5 });
     const scene = { ...emptyScene('scene-test', 12, 10), zoneJouable: { x: 0, y: 0, w: 7, h: 10 } };
-    banc.setState({ battle: { combatants: [hull({ crewIds: ['m1'] }), m1], order: ['ship'], turn: 0 } as never, facing: { ship: 'E' }, scene });
+    banc.setState({ battle: { combatants: [hull({ crewIds: ['m1'] }), m1], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'E' }, scene });
     expect(banc.getState().avancerLeNavire('ship', 5)).toBe(1);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 6, y: 5 });
   });
 
   it('cap absent OU 0 case dispo → no-op, renvoie 0 (aucune mutation)', () => {
-    banc.setState({ battle: { combatants: [hull()], order: ['ship'], turn: 0 } as never, facing: {}, scene: null as never });
+    banc.setState({ battle: { combatants: [hull()], order: ['ship'], turn: 0, log: [] } as never, facing: {}, scene: null as never });
     expect(banc.getState().avancerLeNavire('ship', 3)).toBe(0); // pas de cap
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 5, y: 5 }); // intacte
   });
@@ -332,7 +332,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   it('rollShipManeuver NE MUTE RIEN (ni cap, ni position) — il ne fait que résoudre le Test', () => {
     seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship2(), helm2()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+    banc.setState({ battle: { combatants: [ship2(), helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
     const res = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
     expect(res.advanced).toBe(0); // non appliqué à ce stade (résolution du Test seule)
     expect(banc.getState().facing.ship).toBe('N'); // cap INCHANGÉ par le jet
@@ -344,7 +344,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     const ko = { ...helm2(), conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Combatant;
     for (const [nom, h, imposee] of [['sans Voile', sansVoile, 'helm'], ['Inconsciente', ko, 'helm'], ['aucun barreur', ko, undefined]] as const) {
       seedBattleRng(7);
-      banc.setState({ battle: { combatants: [ship2(), h], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+      banc.setState({ battle: { combatants: [ship2(), h], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
       const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
       expect(res.helmsman, `${nom} : le barreur imposé, sinon personne`).toBe(imposee ? h.label : undefined);
       expect(res.roll, `${nom} : aucun jet`).toBeUndefined();
@@ -356,7 +356,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     const sansVoile = { ...helm2(), skills: [] } as unknown as Combatant;
     const { id: skill, spec } = shipManeuverParams(ship2(), 'maritime', banc.getState().catalogue).competence;
     for (const [imposee, attendu] of [['helm', refusNePeutTenter(sansVoile, { skill: { id: skill, spec } })], [undefined, refusPersonneNePeutTenter({ skill: { id: skill, spec } })]] as const) {
-      banc.setState({ battle: { combatants: [ship2(), sansVoile], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never, journal: [] });
+      banc.setState({ battle: { combatants: [ship2(), sansVoile], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never, journal: [] });
       const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
       expect(res.refus).toBe(attendu);
       applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 2);
@@ -369,7 +369,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     const esquif = { ...ship2(), creatureId: 'esquif', crewIds: [] } as unknown as Combatant;
     const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
     expect(manoeuvre).toBeGreaterThan(0);
-    banc.setState({ battle: { combatants: [esquif], order: ['ship'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+    banc.setState({ battle: { combatants: [esquif], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
     const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
     expect(r.success).toBe(false);
     expect(r.dr).toBe(ECHEC_SANS_JET.sl);
@@ -380,7 +380,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   it('applyShipManeuver vire (si succès) + avance le long du cap', () => {
     seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship2(), helm2()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+    banc.setState({ battle: { combatants: [ship2(), helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
     const res = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
     expect(res.success).toBe(true); // seed 7 → réussite (cf. tests maneuverShip)
     const advanced = applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 2); // tribord 90°
@@ -393,7 +393,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     let diverged = false;
     for (const seed of Array.from({ length: 30 }, (_, i) => i + 1)) {
       seedBattleRng(seed);
-      banc.setState({ battle: { combatants: [{ ...ship2(), creatureId: 'cogue' }, helm2()], order: ['ship', 'helm'], turn: 0 } as never, facing: { ship: 'N' }, scene: null as never });
+      banc.setState({ battle: { combatants: [{ ...ship2(), creatureId: 'cogue' }, helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
       const r = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
       expect(r.success).toBe(evaluateTest(r.roll!, r.target!).success); // succès ⇔ verdict du d100 (LDB 12 l.25-28), indépendant du Man / du dr
       if (evaluateTest(r.roll!, r.target!).success !== (r.dr >= 0)) diverged = true; // le signe du DR final et le d100 divergent
@@ -410,7 +410,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   it('avance vers une AUTRE coque → s’arrête ADJACENT (pas de chevauchement) et les deux coques encaissent', () => {
     const ship = navHull('ship', 5, 'cogue', 45, 50);
     const other = navHull('other', 8, 'knarr', 40, 30);
-    banc.setState({ battle: { combatants: [ship, other], order: ['ship'], turn: 0 } as never, facing: { ship: 'E', other: 'O' }, scene: null as never });
+    banc.setState({ battle: { combatants: [ship, other], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'E', other: 'O' }, scene: null as never });
     expect(banc.getState().avancerLeNavire('ship', 5)).toBe(2); // cap E : cases 6,7 libres ; 8 occupée → stop à 7
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 7, y: 5 }); // adjacent, PAS sur (8,5)
@@ -421,7 +421,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   it('tuile cible libre (aucune coque sur le chemin) → avance pleine, AUCUNE collision', () => {
     const ship = navHull('ship', 5, 'cogue', 45, 50);
     const other = navHull('other', 20, 'knarr', 40, 30); // hors de portée
-    banc.setState({ battle: { combatants: [ship, other], order: ['ship'], turn: 0 } as never, facing: { ship: 'E', other: 'O' }, scene: null as never });
+    banc.setState({ battle: { combatants: [ship, other], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'E', other: 'O' }, scene: null as never });
     expect(banc.getState().avancerLeNavire('ship', 3)).toBe(3); // rien devant → avance pleine
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'other')!.wounds.current).toBe(30); // intacte
   });
@@ -439,7 +439,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
 
   it('manoeuvrerLeNavire ouvre le Test d’équipage (participants) ; setTurn ; roll PJ ; confirm → Action consommée', () => {
     seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false } as never, party: [helm()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     const p = banc.getState().pendingShipManeuver!;
     expect(p.shipId).toBe('ship');
@@ -461,7 +461,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   const ouvreAvecSansVoile = (): void => {
     seedBattleRng(7);
     const shipC = { ...ship(), crewIds: ['helm', 'muet'] } as unknown as Combatant;
-    banc.setState({ battle: { combatants: [shipC, helm(), sansVoile()], order: ['helm'], turn: 0, acted: false } as never, party: [helm(), sansVoile()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [shipC, helm(), sansVoile()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm(), sansVoile()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
   };
 
@@ -499,13 +499,13 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   });
 
   it('héros qui ne sert aucun navire → manoeuvrerLeNavire n’ouvre rien', () => {
-    banc.setState({ battle: { combatants: [helm()], order: ['helm'], turn: 0, acted: false } as never, party: [], facing: {}, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [], facing: {}, pendingShipManeuver: null, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     expect(banc.getState().pendingShipManeuver).toBeNull();
   });
 
   it('Action déjà dépensée → manoeuvrerLeNavire n’ouvre rien', () => {
-    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: true } as never, party: [], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: true, log: [] } as never, party: [], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     expect(banc.getState().pendingShipManeuver).toBeNull();
   });
@@ -531,7 +531,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     const spy = vi.spyOn(navalTraitsMod, 'navalTestTypeDR').mockImplementation((_traits, testTypeId) => (testTypeId === 'manoeuvre' ? 3 : 0));
     try {
       seedBattleRng(7);
-      banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false } as never, party: [helm()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+      banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
       banc.getState().manoeuvrerLeNavire('helm');
       const p = banc.getState().pendingShipManeuver!;
       expect(p.extraDR).toBe(3); // openCrewTestPending : SEUL site d'addition du mod
@@ -576,7 +576,7 @@ describe('Test d’équipage : un rôle devenu non tentable au jet pose le refus
       skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
     const ship = combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
-    banc.setState({ battle: { combatants: [ship, helm], order: ['helm'], turn: 0, acted: false } as never, party: [helm], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [ship, helm], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     const part = banc.getState().pendingShipManeuver!.participants.find((x) => x.id === 'helm')!;
     expect(part.result).toBeNull();

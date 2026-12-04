@@ -147,7 +147,7 @@ describe('candidates des modes à liste', () => {
     const avecFougue = catalogueDeTest({
       ...livre,
       'psychology.json': [...(livre['psychology.json'] ?? []), {
-        id, type: 'psychology', label: 'Fougue de ciblage', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 },
+        id, type: 'psychology', label: 'Fougue de ciblage', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
         passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }],
       }],
     });

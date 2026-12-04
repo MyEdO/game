@@ -3,7 +3,7 @@
  * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { Combatant, CharKey, CHAR_LABELS, ItemInstance, MAINS, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -455,7 +455,7 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
 /** SEUL crédit de PX : chaque héros `ids` vivant et sans patron reçoit `montant` lu sur lui (arrondi), et chacun de ses
  *  Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; un fait `px` par héros crédité, sous
  *  `source`. LDB 75 l.11 ; CRB 101 l.17 */
-export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: string): EntreeDuJournal[] {
+export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: SourceDuFait): EntreeDuJournal[] {
   const s = get();
   const gains = new Map<string, { heros: Combatant; n: number }>();
   for (const id of ids) {
@@ -887,7 +887,7 @@ export function terminerLaSeance(get: Get, set: Set): void {
   const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
   const group = { short: groupe.ambitionCourte, long: groupe.ambitionLongue };
   const ids = herosDeLaSeance(get()).map((h) => h.id);
-  const lignes = crediterLesPx(get, set, ids, (h) => heroSessionXp({ short: heros[h.id]?.ambitionPersonnelleCourte, long: heros[h.id]?.ambitionPersonnelleLongue }, group), t('pf.ambitionAccomplie'));
+  const lignes = crediterLesPx(get, set, ids, (h) => heroSessionXp({ short: heros[h.id]?.ambitionPersonnelleCourte, long: heros[h.id]?.ambitionPersonnelleLongue }, group), { libelle: t('pf.ambitionAccomplie') });
   const motivations = new Map<string, EntreeDuJournal>();
   set((s) => ecrireActeur(s, ids.filter((id) => heros[id]?.motivation), (h) => {
     const clone: Combatant = structuredClone(h);

@@ -10,9 +10,10 @@
  * que l'hôte pose sur le monde, et le calque du plan ouvert, à l'affichage du calque (`calqueAffiche`), avec la planche
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { refLabel as libelleDeRefAuCatalogue, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue, trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
   calqueOuvert,
   emplacementOuvert,
@@ -32,15 +33,12 @@ import {
   fichesDePersonnage,
   nomDEntite,
   presetDuNarratif,
-  props,
   assoirALaPlace,
   idDuCorps,
   labelEmplacement,
-  libelleDAuteur,
   lightTones,
   lumiereAllumee,
   seatSlotsOf,
-  siegeEngines,
   type SeatOccupant,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_LABELS,
@@ -58,12 +56,10 @@ import {
   sceneEditee,
   secretAuteur,
   segmentDeLaSelection,
-  structureAppearances,
   apparencesCrenelables,
   structuresDeLArete,
   crenellatedAt,
   terrainIds,
-  terrainLabel,
   tileAt,
   ACTIONS_D_ARCHITECTURE,
   avertissementsDeLaSession,
@@ -78,10 +74,8 @@ import {
   QUALITES_DE_REPOS,
   PARTS_RELIEF,
   lightLevels,
-  matieresDe,
   reposDeScene,
   sceneMetresPerTile,
-  matieresCouvrantes,
   PENTE_TOIT_DEG,
   PROFILS_DE_TOIT,
   toitureEffective,
@@ -156,7 +150,6 @@ import {
   valeursDeLEmplacement,
   type EmplacementDeDotation,
   type ParcoursDeCarriere,
-  findSpellById,
   listesDeSorts,
   sortsImprimes,
   aLEchelleDesPonts,
@@ -820,7 +813,7 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   const outil = s.outil;
   if (outil.mode === 'selection' || outil.mode === 'gomme' || outil.mode === 'entree' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || (outil.mode === 'entite' && outil.kind === 'heroStart')) return [];
   if (estOutilDuDecor(outil)) {
-    return [choix('motifs', t('ecran.editeur.motifs'), choixDuNoeud(MOTIFS_DES_OUTILS[outil.mode])!.map(({ valeur, libelle }) =>
+    return [choix('motifs', t('ecran.editeur.motifs'), choixDuNoeud(MOTIFS_DES_OUTILS[outil.mode], s.catalogue)!.map(({ valeur, libelle }) =>
       boutonDEdition(`motif/${String(valeur)}`, libelle, { geste: 'outil', outil: { mode: outil.mode, motif: valeur } as OutilDuDecor }, outil.motif === valeur)), 'liste')];
   }
   if (outil.mode === 'escalier') return optionsDeLaVolee(s, outil.toZ);
@@ -833,7 +826,7 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   if (outil.mode === 'casesDeZone') return [...emprise(outil.zoneId, outil), boutonDEdition('emprise/finir', t('ecran.editeur.zone.emprise.finir'), { geste: 'outil', outil: { mode: 'selection' } })];
   if (outil.mode === 'emplacement') {
     return [choix('engins', t('ecran.editeur.engins'),
-      siegeEngines().map((e) => boutonDEdition(`engin/${e.id}`, libelleDAuteur(e), { geste: 'outil', outil: { mode: 'emplacement', trappingId: e.id } }, outil.trappingId === e.id)), 'liste')];
+      collectionDuCatalogue('siegeEngines', s.catalogue).map((e) => boutonDEdition(`engin/${e.id}`, libelleDAuteur(e, s.catalogue), { geste: 'outil', outil: { mode: 'emplacement', trappingId: e.id } }, outil.trappingId === e.id)), 'liste')];
   }
   if (outil.mode === 'navire') {
     const scene = sceneEditee(s);
@@ -846,19 +839,19 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   }
   if (outil.mode === 'entite') {
     const kind = outil.kind;
-    const offerts = kind === 'prop' ? props : fichesDePersonnage(s.catalogue);
+    const offerts = kind === 'prop' ? collectionDuCatalogue('props', s.catalogue) : fichesDePersonnage(s.catalogue);
     return [choix(kind === 'prop' ? 'decors' : 'fiches', t(kind === 'prop' ? 'ecran.editeur.decors' : 'ecran.editeur.fiches'),
       offerts.map((o) => boutonDEdition(`${kind}/${o.id}`, o.label, { geste: 'outil', outil: { mode: 'entite', kind, ref: o.id } }, outil.ref === o.id)), 'liste')];
   }
   const pinceaux = PINCEAUX.map((n) => boutonDEdition(`pinceau/${n}`, t('ecran.editeur.pinceau.taille', { n }), { geste: 'pinceau', taille: n }, s.pinceau === n && !s.rectangle));
   if (outil.mode === 'terrain') {
     const rectangle = boutonDEdition('pinceau/rectangle', t('ecran.editeur.pinceau.rectangle'), { geste: 'rectangle', actif: !s.rectangle }, s.rectangle);
-    const terrains = terrainIds().map((id) => boutonDEdition(`terrain/${id}`, terrainLabel(id), { geste: 'outil', outil: { mode: 'terrain', terrain: id } }, outil.terrain === id));
+    const terrains = collectionDuCatalogue('terrains', s.catalogue).map(({ id, label }) => boutonDEdition(`terrain/${id}`, label, { geste: 'outil', outil: { mode: 'terrain', terrain: id } }, outil.terrain === id));
     return [choix('pinceau', t('ecran.editeur.pinceau'), [...pinceaux, rectangle]), choix('terrains', t('ecran.editeur.terrains'), terrains, 'liste')];
   }
   if (outil.mode === 'arete') {
     const peintures = PEINTURES.map((paint) => boutonDEdition(`arete/${paint}`, t(`ecran.editeur.arete.${paint}`), { geste: 'outil', outil: { mode: 'arete', paint } }, outil.paint === paint));
-    const posables = structuresDeLArete(outil.paint);
+    const posables = structuresDeLArete(outil.paint, s.catalogue);
     if (!posables.length) return [choix('aretes', t('ecran.editeur.aretes'), peintures)];
     const structuresDeLOutil = [
       boutonDEdition('structure/defaut', t('ecran.editeur.structure.defaut'), { geste: 'outil', outil: { mode: 'arete', paint: outil.paint } }, outil.structure === undefined),
@@ -868,7 +861,7 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   }
   if (outil.mode === 'crenelage') {
     const parapets = [
-      ...apparencesCrenelables().map((st) => boutonDEdition(`crenelage/${st.id}`, st.label, { geste: 'outil', outil: { mode: 'crenelage', structure: st.id } }, outil.structure === st.id)),
+      ...apparencesCrenelables(s.catalogue).map((st) => boutonDEdition(`crenelage/${st.id}`, st.label, { geste: 'outil', outil: { mode: 'crenelage', structure: st.id } }, outil.structure === st.id)),
       boutonDEdition('crenelage/gomme', t('ecran.editeur.crenelage.gomme'), { geste: 'outil', outil: { mode: 'crenelage', structure: null } }, outil.structure === null),
     ];
     return [choix('pinceau', t('ecran.editeur.pinceau'), pinceaux), choix('parapets', t('ecran.editeur.crenelage'), parapets, 'liste')];
@@ -882,14 +875,14 @@ function ligneDeLArete(s: SessionDEdition): Ligne[] {
   const seg = segmentDeLaSelection(sceneEditee(s), s.sel);
   if (!seg) return [];
   const sorte = porteAuteur(seg) ? 'porte' : seg.window ? 'fenetre' : 'mur';
-  const structure = libelleDeStructure(seg.structure) ?? t('ecran.editeur.structure.defaut');
+  const structure = libelleDeStructure(seg.structure, s.catalogue) ?? t('ecran.editeur.structure.defaut');
   return [ligne('arete', t('ecran.editeur.areteChoisie', { x: seg.x, y: seg.y, cote: seg.side, z: seg.z ?? 0, sorte: t(`ecran.editeur.sorte.${sorte}`), structure }))];
 }
 
 /** Le nom de l'entité `ent` de la scène éditée de `s` : celui que l'auteur lui donne, celui de sa fiche
  *  (`nomDEntite`), ou sa sorte. */
 const nomALEcran = (s: SessionDEdition, ent: Scene['entities'][number]): string =>
-  nomDEntite(ent, presetDuNarratif(projetEdite(s).narratif)) ?? t(`ecran.editeur.entite.${ent.kind}`);
+  nomDEntite(ent, presetDuNarratif(projetEdite(s).narratif), s.catalogue) ?? t(`ecran.editeur.entite.${ent.kind}`);
 
 /** L'entrée sélectionnée de la session `s` : son nom et sa case, `undefined` hors d'une entrée sélectionnée. */
 function entreeDeLaSelection(s: SessionDEdition): { nom: string; x: number; y: number; z: number } | undefined {
@@ -1023,7 +1016,7 @@ const choixDeLaCouche = (s: SessionDEdition, id: string, z: number, jeu: (z: num
  *  couvre ; le formulaire tiré du schéma de son type (`formulaireDe`) ; la supprimer. */
 function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton | Formulaire)[] {
   const fiches = fichesDePersonnage(s.catalogue);
-  const types = ent.kind === 'prop' ? props : fiches.some((f) => f.id === ent.creature?.id) ? fiches : [];
+  const types = ent.kind === 'prop' ? collectionDuCatalogue('props', s.catalogue) : fiches.some((f) => f.id === ent.creature?.id) ? fiches : [];
   const scene = sceneEditee(s);
   const pose = capsDeLaPose(scene, ent, s.catalogue);
   const caps = pose.caps.map(({ cap: c, refus }) => boutonDEdition(
@@ -1103,7 +1096,7 @@ const rangLePlusHaut = (scene: Scene): number =>
  *  pas le jeu qui le jouera (#5250). */
 function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   const scene = sceneEditee(s);
-  const slots = seatSlotsOf(scene, ent.id);
+  const slots = seatSlotsOf(scene, ent.id, s.catalogue);
   if (!slots.length) return [];
   const tenues = scene.seatAssignments?.[ent.id] ?? {};
   const occupants: { occupant: SeatOccupant; nom: string }[] = [
@@ -1119,7 +1112,7 @@ function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bo
         boutonDEdition(`${id}/personne`, t('ecran.editeur.place.personne'), { geste: 'place', place: slotId, occupant: null }, !tenant),
         ...occupants.map(({ occupant, nom }) => {
           const tient = !!tenant && cleDeLOccupant(tenant) === cleDeLOccupant(occupant);
-          const res = tient ? null : assoirALaPlace(scene, ent.id, slotId, occupant);
+          const res = tient ? null : assoirALaPlace(scene, ent.id, slotId, occupant, s.catalogue);
           return boutonDEdition(`${id}/${cleDeLOccupant(occupant)}`, nom, { geste: 'place', place: slotId, occupant }, tient,
             res && !res.ok ? t(`ecran.editeur.place.refus.${res.reason}`) : null);
         }),
@@ -1135,7 +1128,7 @@ function poste(s: SessionDEdition, ent: Scene['entities'][number], p: NonNullabl
   const parId = new Map(sceneEditee(s).entities.map((e) => [e.id, e]));
   const nom = (id: string) => { const e = parId.get(id); return e ? nomALEcran(s, e) : id; };
   return [
-    choix('poste/engin', t('ecran.editeur.poste.engin'), siegeEngines().map((e) => boutonDEdition(`poste/engin/${e.id}`, libelleDAuteur(e), { geste: 'poste', patch: { engin: e.id } }, p.engin.id === e.id)), 'liste'),
+    choix('poste/engin', t('ecran.editeur.poste.engin'), collectionDuCatalogue('siegeEngines', s.catalogue).map((e) => boutonDEdition(`poste/engin/${e.id}`, libelleDAuteur(e, s.catalogue), { geste: 'poste', patch: { engin: e.id } }, p.engin.id === e.id)), 'liste'),
     choix('poste/arc', t('ecran.editeur.poste.arc'), [
       boutonDEdition('poste/arc/omni', t('ecran.editeur.poste.arc.omni'), { geste: 'poste', patch: { arc: null } }, !p.side),
       ...FIRE_ARCS.map((a) => boutonDEdition(`poste/arc/${a}`, t(`ecran.editeur.poste.arc.${a}`), { geste: 'poste', patch: { arc: a } }, p.side === a)),
@@ -1273,10 +1266,10 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
 function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   const fiche = ficheEditee(ent, projetEdite(s).narratif, s.catalogue);
   if (!fiche) return [];
-  const liste = (ids: readonly string[]) => ids.map((id) => findSpellById(id)?.label ?? id).join(', ') || t('ecran.editeur.profil.aucun');
-  const imprimes = sortsImprimes(fiche.porteurDeFiche);
+  const liste = (ids: readonly string[]) => ids.map((id) => entreeDe('spells', id, s.catalogue)?.label ?? id).join(', ') || t('ecran.editeur.profil.aucun');
+  const imprimes = sortsImprimes(fiche.porteurDeFiche, s.catalogue);
   if (imprimes) return [ligne('sorts/imprimes', t('ecran.editeur.sorts.imprimes', { liste: liste(imprimes) }))];
-  return listesDeSorts(fiche).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];
+  return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];
 }
 
 /** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
@@ -1367,7 +1360,7 @@ function inspecteurDArchitecture(s: SessionDEdition): (Choix | Ligne | Bouton | 
   const corps = corpsActif(s);
   const supprimer = (refus: string | null = null) => boutonDEdition('architecture/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' }, false, refus);
   if (sel?.type === 'architectureBody' && corps) {
-    const styles = Object.values(buildingsMeta());
+    const styles = Object.values(buildingsMeta(s.catalogue));
     return [
       formulaireDuNom(corps.label, true),
       choix('corps/style', t('ecran.editeur.corps.style'), [
@@ -1375,7 +1368,7 @@ function inspecteurDArchitecture(s: SessionDEdition): (Choix | Ligne | Bouton | 
         ...styles.map((m) => boutonDEdition(`corps/style/${m.id}`, m.label, { geste: 'architecture', patch: { style: { id: m.id } } }, corps.style?.id === m.id)),
       ], 'liste'),
       ligne('corps/etages', t('ecran.editeur.corps.etages', { n: corps.storeys.length, s: pluriel(corps.storeys.length) })),
-      ...toitureDuCorps(scene, corps),
+      ...toitureDuCorps(scene, corps, s.catalogue),
       supprimer(),
     ];
   }
@@ -1391,8 +1384,8 @@ function inspecteurDArchitecture(s: SessionDEdition): (Choix | Ligne | Bouton | 
       supprimer(corps.storeys.length > 1 ? null : t('ecran.editeur.etage.dernier')),
     ];
   }
-  if (sel?.type === 'facadeSection' && corps) return [...inspecteurDeFacade(scene, corps, corps.facades.find((f) => f.id === sel.id)!), supprimer()];
-  if (sel?.type === 'roofSection' && corps) return [ligne('architecture/poignee', t('ecran.editeur.zone.poignee')), ...reglagesDeLaMasse(corps, corps.masses.find((m) => m.id === sel.id)!), supprimer()];
+  if (sel?.type === 'facadeSection' && corps) return [...inspecteurDeFacade(scene, corps, corps.facades.find((f) => f.id === sel.id)!, s.catalogue), supprimer()];
+  if (sel?.type === 'roofSection' && corps) return [ligne('architecture/poignee', t('ecran.editeur.zone.poignee')), ...reglagesDeLaMasse(corps, corps.masses.find((m) => m.id === sel.id)!, s.catalogue), supprimer()];
   if (sel?.type === 'architecturePart') return [ligne('architecture/poignee', t('ecran.editeur.zone.poignee')), supprimer()];
   return [];
 }
@@ -1429,20 +1422,20 @@ const choixDEgout = (id: string, cote: string | undefined, jeu: (c: (typeof COTE
 
 /** La couverture `material` : le bouton qui la fait suivre, s'il est donné (pressé sans couverture), puis chaque matière
  *  couvrante. */
-const choixDeCouverture = (id: string, material: { id: string } | undefined, jeu: (m: { id: string }) => GesteDEdition, suit: GesteDEdition | null): Choix =>
+const choixDeCouverture = (id: string, material: { id: string } | undefined, jeu: (m: { id: string }) => GesteDEdition, suit: GesteDEdition | null, cat: Catalogue): Choix =>
   choix(id, t('ecran.editeur.toiture.couverture'), [
     ...(suit ? [boutonDEdition(`${id}/suit`, t('ecran.editeur.toiture.suit'), suit, material === undefined)] : []),
-    ...matieresCouvrantes().map((m) => boutonDEdition(`${id}/${m.id}`, m.label, jeu({ id: m.id }), material?.id === m.id)),
+    ...matieresDuCatalogue('roof', cat).filter((m) => m.couverture).map((m) => boutonDEdition(`${id}/${m.id}`, m.label, jeu({ id: m.id }), material?.id === m.id)),
   ], 'liste');
 
 /** La toiture du corps `corps` : celle qui s'applique, puis chaque champ de son intention, profil, côté d'égout d'un
  *  appentis, pente, comble et couverture, chacun réglé ou suivant (`toitureEffective`) ; ses exclusions, chacune à
  *  retirer. */
-function toitureDuCorps(scene: Scene, corps: Corps): (Choix | Ligne | Bouton)[] {
-  const effective = toitureEffective(scene, corps);
+function toitureDuCorps(scene: Scene, corps: Corps, cat: Catalogue): (Choix | Ligne | Bouton)[] {
+  const effective = toitureEffective(scene, corps, cat);
   const rd = corps.roofDefaults;
   const sur = (toiture: Toiture): GesteDEdition => ({ geste: 'architecture', patch: { toiture } });
-  const couverture = matieresCouvrantes().find((m) => m.id === effective.material.id)?.label ?? effective.material.id;
+  const couverture = matieresDuCatalogue('roof', cat).find((m) => m.couverture && m.id === effective.material.id)?.label ?? effective.material.id;
   return [
     ligne('toiture', t('ecran.editeur.toiture', { couverture, pente: effective.penteReference, comble: effective.riseMaxStoreys })),
     choix('toiture/profil', t('ecran.editeur.toiture.profil'), [
@@ -1454,7 +1447,7 @@ function toitureDuCorps(scene: Scene, corps: Corps): (Choix | Ligne | Bouton)[] 
       (v) => sur({ pitchDeg: v }), { libelle: t('ecran.editeur.toiture.suit'), jeu: sur({ pitchDeg: null }), presse: rd?.pitchDeg === undefined }),
     ...reglette('toiture/comble', t('ecran.editeur.toiture.comble', { v: effective.riseMaxStoreys }), effective.riseMaxStoreys, PAS_D_ETAGE,
       (v) => sur({ riseMaxStoreys: v }), { libelle: t('ecran.editeur.toiture.suit'), jeu: sur({ riseMaxStoreys: null }), presse: rd?.riseMaxStoreys === undefined }),
-    choixDeCouverture('toiture/couverture', rd?.material, (m) => sur({ material: m }), sur({ material: null })),
+    choixDeCouverture('toiture/couverture', rd?.material, (m) => sur({ material: m }), sur({ material: null }), cat),
     ...(corps.roofExclusions ?? []).flatMap((ex, i) => [
       ligne(`toiture/exclusion/${i}`, t('ecran.editeur.toiture.exclusion', { ...ex.rect, z: ex.z })),
       boutonDEdition(`toiture/exclusion/${i}/retirer`, t('ecran.editeur.toiture.exclusion.retirer'), { geste: 'architecture', patch: { retirerExclusion: i } }),
@@ -1464,7 +1457,7 @@ function toitureDuCorps(scene: Scene, corps: Corps): (Choix | Ligne | Bouton)[] 
 
 /** Les réglages de la masse de toiture `masse` du corps `corps` : son étage sommet, ses niveaux, son profil, l'axe de
  *  son faîtage, le côté d'égout d'un appentis, sa pente et sa couverture. */
-function reglagesDeLaMasse(corps: Corps, masse: Corps['masses'][number]): (Choix | Ligne | Bouton)[] {
+function reglagesDeLaMasse(corps: Corps, masse: Corps['masses'][number], cat: Catalogue): (Choix | Ligne | Bouton)[] {
   const sur = (m: ReglageDeMasse): GesteDEdition => ({ geste: 'architecture', patch: { masse: m } });
   return [
     choix('masse/couche', t('ecran.editeur.masse.sommet'), corps.storeys.map((e) => e.z).sort((a, b) => a - b)
@@ -1474,7 +1467,7 @@ function reglagesDeLaMasse(corps: Corps, masse: Corps['masses'][number]): (Choix
     choix('masse/faitage', t('ecran.editeur.masse.faitage'), ([null, 'x', 'y'] as const).map((a) => boutonDEdition(`masse/faitage/${a ?? 'auto'}`, t(`ecran.editeur.masse.faitage.${a ?? 'auto'}`), sur({ ridge: a }), (masse.ridge ?? null) === a))),
     ...(masse.profile === 'shed' ? [choixDEgout('masse/egout', masse.eaveSide, (c) => sur({ eaveSide: c }))] : []),
     ...reglette('masse/pente', t('ecran.editeur.toiture.pente', { v: masse.pitchDeg }), masse.pitchDeg, PAS_DE_PENTE, (v) => sur({ pitchDeg: v })),
-    choixDeCouverture('masse/couverture', masse.material, (m) => sur({ material: m }), null),
+    choixDeCouverture('masse/couverture', masse.material, (m) => sur({ material: m }), null, cat),
   ];
 }
 
@@ -1485,7 +1478,7 @@ const PAS_D_OUVERTURE = 0.05;
  *  de ses ouvertures (sa sorte ; sa position et sa largeur à la réglette, ou le défaut du rendu ; son apparence en
  *  liste, le défaut du rendu ou l'une de celles que sa sorte nomme, `apparencesDeLOuverture` ; la retirer), en ajouter
  *  une (refusé sans arête), les pièces de son étage qu'elle révèle. */
-function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof corpsActif>>, facade: NonNullable<ReturnType<typeof corpsActif>>['facades'][number]): (Choix | Ligne | Bouton)[] {
+function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof corpsActif>>, facade: NonNullable<ReturnType<typeof corpsActif>>['facades'][number], cat: Catalogue): (Choix | Ligne | Bouton)[] {
   const sur = (patch: Extract<GesteDEdition, { geste: 'architecture' }>['patch']): GesteDEdition => ({ geste: 'architecture', patch });
   const pieces = piecesDeLaCouche(scene, facade.z);
   const revelees = facade.roomZoneIds ?? [];
@@ -1505,7 +1498,7 @@ function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof c
       ...regler('width', 'largeur'),
       choix(`${id}/apparence`, t('ecran.editeur.baie.apparence'), [
         boutonDEdition(`${id}/apparence/defaut`, t('ecran.editeur.baie.auDefaut'), jeu({ apparence: null }), o.appearance === undefined),
-        ...apparencesDeLOuverture(o.kind).map((a) => boutonDEdition(`${id}/apparence/${a.id}`, a.label, jeu({ apparence: a.id }), o.appearance === a.id)),
+        ...apparencesDeLOuverture(o.kind, cat).map((a) => boutonDEdition(`${id}/apparence/${a.id}`, a.label, jeu({ apparence: a.id }), o.appearance === a.id)),
       ], 'liste'),
       boutonDEdition(`${id}/retirer`, t('ecran.editeur.baie.retirer'), jeu(null)),
     ];
@@ -1685,11 +1678,11 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   elements.push(
     choix('arete/structure', t('ecran.editeur.structures'), [
       boutonDEdition('arete/structure/defaut', t('ecran.editeur.structure.defaut'), surLArete({ structure: null }), seg.structure === undefined),
-      ...structuresDeLArete(porte ? 'door' : 'wall').map((st) => boutonDEdition(`arete/structure/${st.id}`, st.label, surLArete({ structure: st.id }), seg.structure === st.id)),
+      ...structuresDeLArete(porte ? 'door' : 'wall', s.catalogue).map((st) => boutonDEdition(`arete/structure/${st.id}`, st.label, surLArete({ structure: st.id }), seg.structure === st.id)),
     ], 'liste'),
     choix('arete/apparence', t('ecran.editeur.inspecteur.apparence'), [
       boutonDEdition('arete/apparence/derivee', t('ecran.editeur.inspecteur.apparence.derivee'), surLArete({ appearance: null }), seg.appearance === undefined),
-      ...structureAppearances.map((a) => boutonDEdition(`arete/apparence/${a.id}`, a.label, surLArete({ appearance: a.id }), seg.appearance === a.id)),
+      ...(s.catalogue['structureAppearance.json'] ?? []).map((a) => boutonDEdition(`arete/apparence/${a.id}`, a.label, surLArete({ appearance: a.id }), seg.appearance === a.id)),
     ], 'liste'),
     choix('arete/escalade', t('ecran.editeur.inspecteur.escalade'), [
       boutonDEdition('arete/escalade/non', t('ecran.editeur.inspecteur.escalade.non'), surLArete({ climb: null }), !climb),
@@ -1726,7 +1719,7 @@ function logique(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
     const offerts = avecs?.(projet, sceneId, s.sel, s.entreesDeFiche) ?? [];
     const ajouts = !creer ? []
       : avecs ? (offerts.length ? [choix(`logique/${sorte}/ajouter`, t(texte('.avecs')), offerts.map((avec) => boutonDEdition(`logique/${sorte}/ajouter/${avec}`, t(texte('.avec'), { avec }), { geste: 'ajouter', sorte, avec })), 'liste')] : [])
-        : [boutonDEdition(`logique/${sorte}/ajouter`, t(texte('.ajouter')), { geste: 'ajouter', sorte }, false, refusDeCreer?.(projet, sceneId, s.sel) ?? null)];
+        : [boutonDEdition(`logique/${sorte}/ajouter`, t(texte('.ajouter')), { geste: 'ajouter', sorte }, false, refusDeCreer?.(projet, sceneId, s.sel, s.catalogue) ?? null)];
     return [
       ligne(`logique/${sorte}`, t(texte(''), { n: ids.length })),
       ...(ids.length ? [choix(`logique/${sorte}/liste`, t(texte('.choisir')), ids.map((id) =>
@@ -1990,7 +1983,7 @@ const musiqueDeLaScene = (scene: Scene): Choix[] => (['ambient', 'combat'] as co
  *  pointée), la retirer ; puis en liste, chaque Scène de Round à ancrer. */
 function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   const stations = sceneEditee(s).stations ?? [];
-  const cibles = ciblesDAncreDeBataille();
+  const cibles = ciblesDAncreDeBataille(s.catalogue);
   const sur = (p: NonNullable<PatchDeScene['stations']>): GesteDEdition => ({ geste: 'scene', patch: { stations: p } });
   const p = s.pointee;
   return [
@@ -2035,7 +2028,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
     ...reglette('scene/bord/nord', t('ecran.editeur.scene.bord.nord', { v: h }), h, PAS_DE_GRILLE, (v) => sur({ dimensions: { w, h: v, decalage: { x: 0, y: v - h } } })),
     ...reglette('scene/bord/sud', t('ecran.editeur.scene.bord.sud', { v: h }), h, PAS_DE_GRILLE, (v) => sur({ dimensions: { w, h: v } })),
     ...couverture(s, 'scene/couvre', scene.couvre, (couvre) => scalaire({ couvre })),
-    ...listeDIds('scene/groupes', 'scene.groupes', scene.groups, new Map(groupesDuLieu().map((g) => [String(g.valeur), g.libelle])), (groups) => scalaire({ groups })),
+    ...listeDIds('scene/groupes', 'scene.groupes', scene.groups, new Map(groupesDuLieu(s.catalogue).map((g) => [String(g.valeur), g.libelle])), (groups) => scalaire({ groups })),
     choix('scene/ambiance', t('ecran.editeur.scene.ambiance'), AMBIANCES.map((a) => boutonDEdition(`scene/ambiance/${a}`, t(`ecran.editeur.scene.ambiance.${a}`), scalaire({ ambiance: a }), (scene.ambiance ?? 'exterieur') === a))),
     ...reglette('scene/echelle', t('ecran.editeur.scene.echelle', { v: echelle }), echelle, PAS_D_ECHELLE, (v) => scalaire({ metresPerTile: v })),
     choix('scene/lumiere', t('ecran.editeur.scene.lumiere'), [
@@ -2052,12 +2045,12 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
     ], 'liste'),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene),
-    ...PARTS_RELIEF.map((part) => choix(`scene/relief/${part}`, t(`ecran.editeur.scene.relief.${part}`), matieresDe('relief').map((m) => {
+    ...PARTS_RELIEF.map((part) => choix(`scene/relief/${part}`, t(`ecran.editeur.scene.relief.${part}`), matieresDuCatalogue('relief', s.catalogue).map((m) => {
       const matiere: Scene['reliefDefaults'][typeof part] = { id: m.id };
       return boutonDEdition(`scene/relief/${part}/${m.id}`, m.label, sur({ relief: { [part]: matiere } }), scene.reliefDefaults[part].id === m.id);
     }), 'liste')),
     ligne('scene/toiture', t('ecran.editeur.scene.toiture')),
-    choixDeCouverture('scene/toiture/couverture', toit.material, (m) => sur({ toiture: { material: m } }), null),
+    choixDeCouverture('scene/toiture/couverture', toit.material, (m) => sur({ toiture: { material: m } }), null, s.catalogue),
     ...reglette('scene/toiture/pente', t('ecran.editeur.toiture.pente', { v: toit.pitchDeg }), toit.pitchDeg, PAS_DE_PENTE, (v) => sur({ toiture: { pitchDeg: v } })),
     ...reglette('scene/toiture/comble', t('ecran.editeur.toiture.comble', { v: toit.riseMaxStoreys }), toit.riseMaxStoreys, PAS_D_ETAGE, (v) => sur({ toiture: { riseMaxStoreys: v } })),
     choix('scene/repos', t('ecran.editeur.scene.repos'), LIEUX.map((l) => boutonDEdition(`scene/repos/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ repos: { lieux: { [l]: !repos[l] } } }), !!repos[l]))),
@@ -2077,7 +2070,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
 function ligneDuParapet(s: SessionDEdition): Ligne[] {
   const p = s.pointee;
   const parapet = p ? crenellatedAt(sceneEditee(s), p.x, p.y, p.z) : null;
-  return parapet === null ? [] : [ligne('crenelage', t('ecran.editeur.pointee.crenelage', { structure: structureAppearances.find((apparence) => apparence.id === parapet)?.label ?? parapet }))];
+  return parapet === null ? [] : [ligne('crenelage', t('ecran.editeur.pointee.crenelage', { structure: s.catalogue['structureAppearance.json']?.find((apparence) => apparence.id === parapet)?.label ?? parapet }))];
 }
 
 /** Le pas de la réglette d'opacité du calque. */
@@ -2263,25 +2256,27 @@ function refusDEnregistrer(s: SessionDEdition): string | null {
  *  la scène (`vueDeLaScene`), ses navires posés par leurs ponts. */
 function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
   const scene = sceneEditee(s);
-  const terrain = s.outil.mode === 'terrain' ? s.outil.terrain : terrainIds()[0];
+  const terrain = s.outil.mode === 'terrain' ? s.outil.terrain : terrainIds(s.catalogue)[0];
   const outil = s.outil;
   const kindDeLOutil = (kind: 'prop' | 'personnage') => (outil.mode === 'entite' && outil.kind === kind ? outil.ref : undefined);
   const etages = couchesDeLaVue(s);
   const navires = typesDeNavire(s.catalogue);
   const typeDeNavire = (outil.mode === 'navire' ? navires.find(({ id }) => id === outil.ref) : undefined) ?? navires[0];
   const navire = typeDeNavire && { ref: typeDeNavire.id, cap: outil.mode === 'navire' ? outil.cap : CAPS_DES_PONTS[0] };
+  const decor = kindDeLOutil('prop') ?? collectionDuCatalogue('props', s.catalogue)[0]?.id;
+  const engin = outil.mode === 'emplacement' ? outil.trappingId : collectionDuCatalogue('siegeEngines', s.catalogue)[0]?.id;
   const fiche = kindDeLOutil('personnage') ?? fichesDePersonnage(s.catalogue)[0]?.id ?? null;
   const outils = [
     boutonDEdition('outil/select', t('ecran.editeur.outil.select'), { geste: 'outil', outil: { mode: 'selection' } }, s.outil.mode === 'selection'),
-    boutonDEdition('outil/tile', t('ecran.editeur.outil.tile'), { geste: 'outil', outil: { mode: 'terrain', terrain } }, s.outil.mode === 'terrain'),
+    ...(terrain ? [boutonDEdition('outil/tile', t('ecran.editeur.outil.tile'), { geste: 'outil', outil: { mode: 'terrain', terrain } }, s.outil.mode === 'terrain')] : []),
     boutonDEdition('outil/height', t('ecran.editeur.outil.height'), { geste: 'outil', outil: { mode: 'hauteur', metres: HAUTEURS[0].metres } }, s.outil.mode === 'hauteur'),
     boutonDEdition('outil/wall', t('ecran.editeur.outil.wall'), { geste: 'outil', outil: { mode: 'arete', paint: 'wall' } }, s.outil.mode === 'arete'),
     boutonDEdition('outil/stair', t('ecran.editeur.outil.stair'), { geste: 'outil', outil: { mode: 'escalier', toZ: etages.find((z) => z > s.z) ?? s.z } }, s.outil.mode === 'escalier'),
-    boutonDEdition('outil/crenellated', t('ecran.editeur.outil.crenellated'), { geste: 'outil', outil: { mode: 'crenelage', structure: apparencesCrenelables()[0]?.id ?? null } }, s.outil.mode === 'crenelage'),
-    boutonDEdition('outil/prop', t('ecran.editeur.outil.prop'), { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: kindDeLOutil('prop') ?? props[0].id } }, kindDeLOutil('prop') !== undefined),
+    boutonDEdition('outil/crenellated', t('ecran.editeur.outil.crenellated'), { geste: 'outil', outil: { mode: 'crenelage', structure: apparencesCrenelables(s.catalogue)[0]?.id ?? null } }, s.outil.mode === 'crenelage'),
+    ...(decor ? [boutonDEdition('outil/prop', t('ecran.editeur.outil.prop'), { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: decor } }, kindDeLOutil('prop') !== undefined)] : []),
     boutonDEdition('outil/personnage', t('ecran.editeur.outil.personnage'), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: fiche } }, kindDeLOutil('personnage') !== undefined, refusDuPersonnage(s)),
     ...(navire ? [boutonDEdition('outil/navire', t('ecran.editeur.outil.navire'), { geste: 'outil', outil: { mode: 'navire', ...navire } }, outil.mode === 'navire', refusDuNavire(scene))] : []),
-    boutonDEdition('outil/emplacement', t('ecran.editeur.outil.emplacement'), { geste: 'outil', outil: { mode: 'emplacement', trappingId: outil.mode === 'emplacement' ? outil.trappingId : siegeEngines()[0].id } }, outil.mode === 'emplacement'),
+    ...(engin ? [boutonDEdition('outil/emplacement', t('ecran.editeur.outil.emplacement'), { geste: 'outil', outil: { mode: 'emplacement', trappingId: engin } }, outil.mode === 'emplacement')] : []),
     boutonDEdition('outil/heroStart', t('ecran.editeur.outil.heroStart'), { geste: 'outil', outil: { mode: 'entite', kind: 'heroStart' } }, s.outil.mode === 'entite' && s.outil.kind === 'heroStart'),
     boutonDEdition('outil/entry', t('ecran.editeur.outil.entry'), { geste: 'outil', outil: { mode: 'entree' } }, s.outil.mode === 'entree'),
     boutonDEdition('outil/architecture', t('ecran.editeur.outil.architecture'), { geste: 'outil', outil: { mode: 'architecture', action: 'selection' } }, outil.mode === 'architecture'),
@@ -2291,6 +2286,7 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
   const couches = etages.map((z) => boutonDEdition(`couche/${z}`, t('ecran.editeur.couche', { z }), { geste: 'couche', z }, s.z === z));
   const p = s.pointee;
   const vue = vueDeLaScene(s);
+  const terrainPointe = p ? tileAt(vue, p.x, p.y, p.z, s.catalogue) : '';
   return {
     'editeur.titre': [ligne('scene', scene.label || scene.id)],
     'editeur.scenes': scenesDuProjet(s),
@@ -2304,7 +2300,7 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
     ],
     'editeur.presse': presse(s),
     'editeur.pointee': [
-      ...(p ? [ligne('pointee', t('ecran.editeur.pointee', { x: p.x, y: p.y, z: p.z, terrain: terrainLabel(tileAt(vue, p.x, p.y, p.z)), hauteur: heightAt(vue, p.x, p.y, p.z) }))] : []),
+      ...(p ? [ligne('pointee', t('ecran.editeur.pointee', { x: p.x, y: p.y, z: p.z, terrain: entreeDe('terrains', terrainPointe || undefined, s.catalogue)?.label ?? terrainPointe, hauteur: heightAt(vue, p.x, p.y, p.z) }))] : []),
       ...ligneDuParapet(s),
       ...ligneDeLArete(s),
       ...ligneDeLaSelection(s),

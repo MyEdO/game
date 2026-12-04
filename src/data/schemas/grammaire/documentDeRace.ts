@@ -39,14 +39,28 @@ export const rangeeDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictObj
   choixLibre: { label: 'Couleur au choix', hint: 'La rangée laisse choisir la couleur' },
 }), DU_DOCUMENT_DE_RACE);
 
-/** Tableau de couleur d'une race, à sa provenance, tiré au dé de `eyes.json` ou de `hairs.json`. */
-export const tableauDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const FORME_DU_TABLEAU = {
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
   entries: listeCle(rangeeDeCouleurSchema, 'id'),
-}).superRefine((tableau, ctx) => refuserSansProvenance(tableau, ctx, 'du tableau')), {
+};
+const META_DU_TABLEAU = {
   ...PROVENANCE,
   entries: { label: 'Rangées', hint: 'Couleurs de la race, chacune à sa fourchette du dé du tableau' },
+} as const;
+
+/** Tableau de couleur des cheveux d'une race, à sa provenance, tiré au dé de `hairs.json`. */
+export const tableauDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictObject(FORME_DU_TABLEAU)
+  .superRefine((tableau, ctx) => refuserSansProvenance(tableau, ctx, 'du tableau')), META_DU_TABLEAU), DU_DOCUMENT_DE_RACE);
+
+/** Tableau de couleur des yeux d'une race, à sa provenance, tiré au dé de `eyes.json` autant de fois que ses `tirages`
+ *  (`CouleursDesYeux`, deux couleurs au plus). LDB 05 l.716 */
+export const tableauDesYeuxSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...FORME_DU_TABLEAU,
+  tirages: z.number().int().min(1).max(2),
+}).superRefine((tableau, ctx) => refuserSansProvenance(tableau, ctx, 'du tableau')), {
+  ...META_DU_TABLEAU,
+  tirages: { label: 'Tirages', hint: 'Nombre de lancers sur le tableau, une couleur par lancer' },
 }), DU_DOCUMENT_DE_RACE);
 export type TableauDeCouleurDeRace = z.output<typeof tableauDeCouleurSchema>;
 

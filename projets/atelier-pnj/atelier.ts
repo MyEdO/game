@@ -75,7 +75,6 @@ export {
   charAbr,
   cheminLisible,
   formatMoney,
-  ICON_DEFS,
   texteDeLEtat,
   weaponStatParts,
   type CharKey,

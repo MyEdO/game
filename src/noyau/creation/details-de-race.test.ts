@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { nombreDeTiragesDesYeux } from '../../engine/creation';
 import { catalogueDuBanc } from '../banc.testkit';
 import { raceDetailSection } from '../codex/registry';
 import { draftSpecies, newDraft, rollDraftDetails, withSpecies } from './brouillon';
@@ -14,14 +13,15 @@ import { draftSpecies, newDraft, rollDraftDetails, withSpecies } from './brouill
 const livre = livreDe(catalogueDuBanc());
 const source = { book: 'livre-de-base', page: 40 };
 
-/** Chaque race reçoit des tables propres : un dé à une face d'Âge et de Taille, une rangée unique de couleur sur le dé du tableau. */
+/** Chaque race reçoit des tables propres : un dé à une face d'Âge et de Taille, une rangée unique de couleur sur le dé du tableau,
+ *  un ou deux tirages des yeux en alternance. */
 const fixture: LivreDeTest = {
   ...livre,
   'races.json': livre['races.json']!.map((race, k) => ({
     ...race,
     age: { dice: { n: 1, sides: 1, plus: 100 + k }, source },
     taille: { dice: { n: 1, sides: 1, plus: 200 + k }, source },
-    eyes: { source, entries: [{ id: 'yeux-de-test', label: `Yeux ${race.id}`, min: 2, max: 20 }] },
+    eyes: { source, tirages: (k % 2) + 1, entries: [{ id: 'yeux-de-test', label: `Yeux ${race.id}`, min: 2, max: 20 }] },
     hairs: { source, entries: [{ id: 'cheveux-de-test', label: `Cheveux ${race.id}`, min: 2, max: 20 }] },
   })),
 };
@@ -50,7 +50,7 @@ describe('détails physiques au document de la race', () => {
       expect({ age: d.age, taille: d.height, yeux: d.eyes, cheveux: d.hair }, id).toEqual({
         age: 101 + k,
         taille: 201 + k,
-        yeux: nombreDeTiragesDesYeux(race) === 2 ? [yeux, yeux] : [yeux],
+        yeux: k % 2 ? [yeux, yeux] : [yeux],
         cheveux: { id: 'cheveux-de-test', colonne: race },
       });
       expect([libelleDeCouleur('eyes', d.eyes?.[0], cat), libelleDeCouleur('hairs', d.hair, cat)], id).toEqual([`Yeux ${race}`, `Cheveux ${race}`]);

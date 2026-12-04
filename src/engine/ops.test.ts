@@ -45,8 +45,8 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     const source = { book: 'livre-de-base' as const, page: 21 };
     const catalogue = (psychImmune: boolean) => catalogueDeTest({
       'psychology.json': [
-        { id: immunite, type: 'psychology', label: 'Veille immunisante du témoin', source, psychImmune },
-        { id: choc, type: 'psychology', label: 'Choc du témoin', cibles: ['individu'], source },
+        { id: immunite, type: 'psychology', rendu: null, label: 'Veille immunisante du témoin', source, psychImmune },
+        { id: choc, type: 'psychology', rendu: null, label: 'Choc du témoin', cibles: ['individu'], source },
       ],
     });
     const avec = catalogue(true);

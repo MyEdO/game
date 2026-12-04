@@ -144,7 +144,10 @@
         }
       }
     ],
-    "icon": "drapeau/frenesie"
+    "icon": "drapeau/frenesie",
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "peur",
@@ -181,7 +184,10 @@
       "difficulty": "intermediaire"
     },
     "stake": "Test étendu : les DR se cumulent d’un Test à l’autre vers l’Indice {indice}. Tant qu’il n’est pas atteint, vous restez sujet à la Peur — −1 DR à vos attaques contre sa source.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "effroi"
+    }
   },
   {
     "id": "terreur",
@@ -224,7 +230,10 @@
       "difficulty": "intermediaire"
     },
     "stake": "Échec : État Brisé — {indice} rang(s), +1 par DR d’échec. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice} : la réussite n’exempte que de la Terreur.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "effroi"
+    }
   },
   {
     "id": "animosite",
@@ -337,7 +346,10 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "haine",
@@ -430,7 +442,10 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "prejuge",
@@ -537,7 +552,10 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "amour",
@@ -581,7 +599,8 @@
       "difficulty": "intermediaire"
     },
     "stake": "Échec : l’Amour devient ACTIF — +1 DR quand vous défendez l’être aimé, et vous ignorez la Peur tant que vous le défendez, à ses côtés.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": null
   },
   {
     "id": "camaraderie",
@@ -623,7 +642,8 @@
       "difficulty": "intermediaire"
     },
     "stake": "Échec : la Camaraderie devient ACTIVE — +1 DR quand vous défendez vos compagnons.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": null
   },
   {
     "id": "phobie",
@@ -655,6 +675,9 @@
     "targetCauses": {
       "kind": "peur",
       "indice": 1
+    },
+    "rendu": {
+      "id": "effroi"
     }
   }
 ]
