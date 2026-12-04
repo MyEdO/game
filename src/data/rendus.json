@@ -674,6 +674,16 @@
     "manqueVisuel": "halo"
   },
   {
+    "id": "incantation-ratee",
+    "type": "rendus",
+    "label": "Incantation ratée",
+    "couleur": "#9b7bff",
+    "departVisuel": "dissipation",
+    "departSon": {
+      "id": "souffle"
+    }
+  },
+  {
     "id": "souffle",
     "type": "rendus",
     "label": "Souffle",

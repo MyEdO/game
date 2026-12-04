@@ -3,7 +3,8 @@
  * d'effet (#3783) et chaque son que l'appel a émis sur le bus (`EVT.ANIM_ATTACK`, `EVT.ANIM_AOE`, `EVT.SFX`), son rendu
  * résolu au catalogue `rendus.json` ; les flottants d'un coup, d'une incantation et du bus (`EVT.ANIM_FLOAT`), le chemin
  * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
- * celui d'un sort, celui de son Domaine ; une Prière a le sien ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
+ * celui d'un sort, celui de son Domaine ; une Prière a le sien ; une incantation ratée, le rendu commun de l'échec, teint
+ * du sort, sur son seul lanceur (#5929) ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
  * celui de son Type ; celui de l'allure d'un déplacement, le rendu de son action (`actions.json › rendu`). L'hôte ne décide rien : il dessine la phase et
  * joue le son qu'il reçoit. Aucune conséquence de règle.
  */
@@ -62,8 +63,10 @@ export type Effet =
   | { quoi: 'coup'; de: string | null; vers: string; issue: IssueDuCoup; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
   /**
    * Une `incantation` (un sort sans projectile : bénédiction, soin, sort sur soi, où `vers` vaut `de`) joue son
-   * `depart` au lanceur, puis, `reussie`, son `arrivee` sur sa cible ; `de` et `depart` valent `null` quand le lanceur
-   * est hors de la vue du groupe.
+   * `depart` au lanceur, puis son `arrivee` sur sa cible ; `de` et `depart` valent `null` quand le lanceur est hors de
+   * la vue du groupe. Un sort dont l'incantation échoue, à projectile ou non, rend une incantation non `reussie` sur
+   * son seul lanceur (`vers` vaut `de`, `arrivee` vaut `null`) : son `depart` est celui du rendu de l'échec
+   * (`rendus.json › incantation-ratee`), teint de la couleur du sort, et son flottant dit l'échec au-dessus de lui.
    */
   | { quoi: 'incantation'; de: string | null; vers: string; reussie: boolean; couleur: string; depart: PhaseRendue | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
   /**
@@ -230,12 +233,12 @@ function flottantsDeLaTouche(r: BilanDeTouche, critique: boolean, defendue: bool
   ];
 }
 
-/** Le flottant d'une incantation ratée. */
-const incantationRatee = (): Flottant => flottant('rate', tr('fx.incantationRatee'));
-
 /** Les rendus de repli : une arme de mêlée, de tir, naturelle, sans rendu propre ni de Groupe ; un sort hors Domaine ;
  *  une Prière. */
 const REPLI = { melee: 'arme-blanche', distance: 'jet', naturelle: 'attaque-naturelle', sort: 'sort-arcane', priere: 'priere' } as const;
+
+/** Le rendu commun de l'échec d'une incantation, que chaque sort teint de sa couleur. */
+const RENDU_DE_L_ECHEC = 'incantation-ratee';
 
 const renduParId = (id: string, cat: Catalogue): RenduDef => entreeDe('rendus', id, cat)!;
 
@@ -305,10 +308,14 @@ function coup(rendu: RenduDef, couleur: string, issue: IssueDuCoup, de: string, 
   return { quoi: 'coup', de, vers, issue, couleur, depart: depart(rendu), trajet: trajet(rendu, distanceM), arrivee, flottants };
 }
 
-/** L'incantation du rendu `rendu`, teinte de `couleur`, de `de` sur `vers`, sa phase d'arrivée nulle et son flottant dit
- *  quand elle échoue. */
-const incantation = (rendu: RenduDef, couleur: string, reussie: boolean, de: string, vers: string): EffetEmis =>
-  ({ quoi: 'incantation', de, vers, reussie, couleur, depart: depart(rendu), arrivee: reussie ? arriveeDe(rendu, false) : null, flottants: reussie ? [] : [incantationRatee()] });
+/** L'incantation réussie du rendu `rendu`, teinte de `couleur`, de `de` sur `vers`. */
+const incantation = (rendu: RenduDef, couleur: string, de: string, vers: string): EffetEmis =>
+  ({ quoi: 'incantation', de, vers, reussie: true, couleur, depart: depart(rendu), arrivee: arriveeDe(rendu, false), flottants: [] });
+
+/** L'incantation ratée du lanceur `de`, teinte de `couleur` : sur lui seul, la phase de départ du rendu de l'échec et
+ *  son flottant ; ni cible, ni trajet, ni arrivée. */
+const incantationRatee = (couleur: string, de: string, cat: Catalogue): EffetEmis =>
+  ({ quoi: 'incantation', de, vers: de, reussie: false, couleur, depart: depart(renduParId(RENDU_DE_L_ECHEC, cat)), arrivee: null, flottants: [flottant('rate', tr('fx.incantationRatee'))] });
 
 /** La zone `z` du rendu `rendu`, teinte de `couleur`, dont l'auteur est à `distanceM` mètres du centre : sa nappe est
  *  la phase de zone du rendu, à défaut celle de son impact. */
@@ -394,10 +401,10 @@ function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) =
 function effetDeLAttaque(a: Exclude<ChargeDAttaque, { kind: 'creature' }>, distanceM: number, cat: Catalogue): EffetEmis {
   if (a.kind === 'spell') {
     const { rendu, couleur } = renduDuSort(a.spell, cat);
-    if (!a.projectile) return incantation(rendu, couleur, a.result.cast, a.from, a.to);
+    if (!a.result.cast) return incantationRatee(couleur, a.from, cat);
+    if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
-    const flottants = a.result.cast ? flottantsDeLaTouche(a.result, issue === 'critique', false) : [incantationRatee()];
-    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottants);
+    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
   }
   const rendu = renduDeLArme(a.weapon, cat);
   const pare = !a.result.hit && a.parryWeapon !== undefined;
@@ -615,13 +622,13 @@ function zoneDeLaVitrine(de: string, centre: CaseDEffet, origine: Pick<ChargeDeZ
 }
 
 /** Les variantes d'un sort de rendu `rendu` teint de `couleur` : son trait qui touche ou manque, son incantation sans
- *  projectile, réussie ou ratée, et sa zone autour de la case `centre` de la cible. */
-function variantesDuSort({ rendu, couleur }: { rendu: RenduDef; couleur: string }, de: string, vers: string, distanceM: number, centre: CaseDEffet): EntreeDeVitrine['variantes'] {
+ *  projectile réussie, son incantation ratée sur le lanceur, et sa zone autour de la case `centre` de la cible. */
+function variantesDuSort({ rendu, couleur }: { rendu: RenduDef; couleur: string }, de: string, vers: string, distanceM: number, centre: CaseDEffet, cat: Catalogue): EntreeDeVitrine['variantes'] {
   return [
     { variante: 'touche', effet: coup(rendu, couleur, 'touche', de, vers, distanceM, null, flottantsDeLaVitrine('touche')) },
     { variante: 'manque', effet: coup(rendu, couleur, 'manque', de, vers, distanceM, null, flottantsDeLaVitrine('manque')) },
-    { variante: 'incantation', effet: incantation(rendu, couleur, true, de, vers) },
-    { variante: 'incantation-ratee', effet: incantation(rendu, couleur, false, de, vers) },
+    { variante: 'incantation', effet: incantation(rendu, couleur, de, vers) },
+    { variante: 'incantation-ratee', effet: incantationRatee(couleur, de, cat) },
     { variante: 'zone', effet: zone(rendu, couleur, { de, centre, tiles: discTiles(centre, RAYON_DE_ZONE_DE_LA_VITRINE) }, distanceM) },
   ];
 }
@@ -646,7 +653,7 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   const etats = collectionDuCatalogue('etats', cat);
   const actionsRendues = (cat['actions.json'] ?? []).flatMap((a) => (a.rendu ? [{ action: a, rendu: renduParId(a.rendu.id, cat) }] : []));
   const pasDArme = new Set<string>([
-    REPLI.sort, REPLI.priere,
+    REPLI.sort, REPLI.priere, RENDU_DE_L_ECHEC,
     ...domains.flatMap((d) => (d.rendu ? [d.rendu.id] : [])),
     ...deZone.flatMap((m) => (m.rendu ? [m.rendu.id] : [])),
     ...breathTypes.map((b) => b.rendu.id),
@@ -664,9 +671,9 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   const horsDomaine = renduParId(REPLI.sort, cat);
   const priere = renduDeLaPriere(cat);
   const sorts: EntreeDeVitrine[] = [
-    ...domains.map((d) => ({ id: d.id, label: d.label, variantes: variantesDuSort(renduDuDomaine(d, cat), de, vers, distanceM, caseDeLaCible) })),
-    { id: horsDomaine.id, label: horsDomaine.label, variantes: variantesDuSort(renduDuDomaine(undefined, cat), de, vers, distanceM, caseDeLaCible) },
-    { id: priere.rendu.id, label: priere.rendu.label, variantes: variantesDuSort(priere, de, vers, distanceM, caseDeLaCible) },
+    ...domains.map((d) => ({ id: d.id, label: d.label, variantes: variantesDuSort(renduDuDomaine(d, cat), de, vers, distanceM, caseDeLaCible, cat) })),
+    { id: horsDomaine.id, label: horsDomaine.label, variantes: variantesDuSort(renduDuDomaine(undefined, cat), de, vers, distanceM, caseDeLaCible, cat) },
+    { id: priere.rendu.id, label: priere.rendu.label, variantes: variantesDuSort(priere, de, vers, distanceM, caseDeLaCible, cat) },
   ];
   const manoeuvres = deZone.map((m): EffetDeVitrine => ({
     id: m.id,

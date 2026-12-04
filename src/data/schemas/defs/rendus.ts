@@ -48,6 +48,7 @@ export const visuelDEffetSchema = enumNomme({
   givre: 'Givre',
   petrification: 'Pétrification',
   secousse: 'Secousse',
+  dissipation: 'Dissipation',
 });
 export type VisuelDEffet = z.infer<typeof visuelDEffetSchema>;
 

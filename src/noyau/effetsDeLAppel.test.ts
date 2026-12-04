@@ -41,6 +41,7 @@ const CATALOGUE = catalogueDeTest({
       impactVisuel: 'gerbe-de-flammes', impactSon: { id: 'sort-feu' },
     },
     { id: 'priere', type: 'rendus', label: 'Prière', couleur: '#efefef', departVisuel: 'canalisation', impactVisuel: 'halo' },
+    { id: 'incantation-ratee', type: 'rendus', label: 'Incantation ratée', couleur: '#777777', departVisuel: 'dissipation', departSon: { id: 'souffle' } },
     { id: 'course', type: 'rendus', label: 'Trace', couleur: '#5e4d3c', traineeVisuel: 'glissade', traineeSon: { id: 'heurt' } },
   ],
   'actions.json': [
@@ -166,9 +167,18 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ hit: true }), spell: 'cauteriser' }))).toMatchObject({ quoi: 'coup', issue: 'touche', couleur: '#ff5a2a', arrivee: { visuel: 'gerbe-de-flammes', son: { id: 'sort-feu' } } });
   });
 
-  it('un sort de soutien : une incantation, sans trajet ; une Prière a son rendu ; échouée, rien n’arrive', () => {
+  it('un sort de soutien : une incantation, sans trajet ; une Prière a son rendu ; échouée, rien n’arrive sur sa cible', () => {
     expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'a', defense: 'aucune', result: incantation({}), spell: 'benediction-de-bataille' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: true, depart: { visuel: 'canalisation' }, arrivee: { visuel: 'halo' } });
-    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ quoi: 'incantation', reussie: false, couleur: '#9b7bff', arrivee: null });
+    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#9b7bff', depart: { visuel: 'dissipation', son: { id: 'souffle' } }, arrivee: null });
+  });
+
+  it('un Projectile magique raté ne vole pas : un seul effet, sur son lanceur, la dissipation teinte de son Domaine (#5929)', () => {
+    const effets = effetsDeLAppel(ETAT, [emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false, hit: false }), spell: 'cauteriser' })]);
+    expect(effets).toEqual([{
+      quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#ff5a2a',
+      depart: { visuel: 'dissipation', son: expect.objectContaining({ id: 'souffle' }) }, arrivee: null,
+      flottants: [expect.objectContaining({ genre: 'rate', texte: 'Incantation ratée' })],
+    }]);
   });
 
   it('à bout portant, le vol garde sa durée la plus courte ; un combattant hors du plateau ne rend aucun coup', () => {
@@ -196,8 +206,8 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(flottants('aucune', { hit: false })).toEqual([['rate', 'Raté', TEINTE_DU_FLOTTANT.rate]]);
   });
 
-  it('une incantation ratée le dit sur sa cible ; un Projectile magique dit ses Blessures', () => {
-    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ flottants: [{ genre: 'rate', texte: 'Incantation ratée' }] });
+  it('une incantation ratée le dit au-dessus de son lanceur ; un Projectile magique dit ses Blessures', () => {
+    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ vers: 'a', flottants: [{ genre: 'rate', texte: 'Incantation ratée' }] });
     expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'a', defense: 'aucune', result: incantation({}), spell: 'benediction-de-bataille' }))).toMatchObject({ flottants: [] });
     expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ hit: true, woundsLost: 6 }), spell: 'cauteriser' }))).toMatchObject({ flottants: [{ genre: 'blessures', texte: '-6' }] });
   });

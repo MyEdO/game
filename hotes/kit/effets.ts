@@ -1274,6 +1274,50 @@ export const VISUELS = {
       },
     };
   },
+  /** La magie qui se dissipe aux mains du lanceur dont l'incantation échoue : une lueur qui crachote, des filets de sa
+   *  teinte qui se brisent, puis une bouffée de fumée grise qui monte et s'efface. */
+  dissipation: (x, pied, { couleur, echelle: k, graine }) => {
+    const y = pied - CORPS * k;
+    const r = hasard(graine);
+    const filets = Array.from({ length: 5 }, (_, i) => {
+      const a = -Math.PI / 2 + (i - 2) * 0.55 + (r() - 0.5) * 0.3;
+      return { a, pts: brisee(r, [x, y], [x + Math.cos(a) * (26 + r() * 12) * k, y + Math.sin(a) * (26 + r() * 12) * k], 4, 5 * k), d: r() * 80 };
+    });
+    const fumees = gerbe(r, 7, { v: [10, 26], t: [7, 12], ouverture: Math.PI * 0.8, axe: -Math.PI / 2, d: [180, 380] });
+    const braises = gerbe(r, 8, { v: [20, 50], t: [1, 2], d: [60, 200] });
+    const lueur = bosses(r, 8, 0.4);
+    return {
+      dureeMs: 1100,
+      peindre(ctx, ms) {
+        const crachote = (1 - fenetre(ms, 160, 460)) * (0.7 + 0.3 * Math.sin(ms / 18 + graine));
+        tache(ctx, x, y, 14 * k * crachote, lueur, melange(couleur, LUMIERE, 0.4, 0.8 * crachote), melange(ENCRE, ENCRE, 0, 0.6 * crachote), graine);
+        for (const f of filets) {
+          const v = fenetre(ms, f.d, f.d + 300);
+          if (v <= 0 || v >= 1) continue;
+          const tete = Math.max(2, Math.ceil(f.pts.length * sortie(v * 2)));
+          const queue = Math.min(tete - 1, Math.floor(f.pts.length * v));
+          const p = f.pts.slice(queue, tete);
+          trace(ctx, p, 3.4 * k * (1 - v) + 1.4, melange(ENCRE, ENCRE, 0, 0.8 * (1 - v)));
+          trace(ctx, p, 2.2 * k * (1 - v), melange(couleur, LUMIERE, 0.3, 1 - v));
+        }
+        for (const b of braises) {
+          if (ms < b.d) continue;
+          const [px, py] = placeDeLEclat(b, x, y, (ms - b.d) / 1000, 120);
+          const vie = 1 - fenetre(ms, b.d, b.d + 500);
+          tache(ctx, px, py, b.t * k * vie, b.b, melange(couleur, '#5a5048', fenetre(ms, b.d, b.d + 400)), melange(ENCRE, ENCRE, 0, 0.6 * vie));
+        }
+        for (const f of fumees) {
+          const u = fenetre(ms, f.d, 1100);
+          if (u <= 0) continue;
+          const [px, py] = [x + Math.cos(f.a) * f.v * k * sortie(u), y - 6 * k + Math.sin(f.a) * f.v * k * sortie(u) - 22 * k * u];
+          const voile = cloche(u * 0.6 + 0.4) * sortie(fenetre(ms, f.d, f.d + 120));
+          const rayon = f.t * k * (0.5 + sortie(u) * 1.1);
+          tache(ctx, px, py, rayon, f.b, melange(couleur, '#d8d0c4', 0.55 + 0.3 * u, 0.6 * voile), melange(ENCRE, ENCRE, 0, 0.4 * voile));
+          hachures(ctx, px, py, rayon * 0.8, 5, 0.12 * voile);
+        }
+      },
+    };
+  },
 } satisfies Record<string, FaiseurDeVisuel>;
 
 /** Le nom d'un visuel du kit. */
