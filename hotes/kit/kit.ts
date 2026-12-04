@@ -7,7 +7,7 @@
  * `data-primitive`, le nom de sa primitive.
  */
 import type { Place } from './pages';
-import { nom, sousTitre } from './textes';
+import { nom, sousTitre } from './textes.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 
