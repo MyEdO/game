@@ -28859,6 +28859,2163 @@
     ]
   },
   {
+    "id": "appat",
+    "type": "spells",
+    "label": "Appât",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sorts-mineurs-de-slaanesh",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "50e9b2acf058f07d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Toute personne qui serait normalement attirée par ce genre d'objet ne peut pas s'empêcher de le trouver incroyablement tentant."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.9"
+    }
+  },
+  {
+    "id": "benediction-de-slaanesh",
+    "type": "spells",
+    "label": "Bénédiction de Slaanesh",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-slaanesh",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "c65a939e7062d7f5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "choix",
+      "invite": "Bénédiction de Slaanesh : augmenter votre Intelligence de +10 (sinon votre Sociabilité)",
+      "oui": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "charMod",
+              "characteristic": "intelligence",
+              "mod": 10
+            }
+          ]
+        }
+      },
+      "non": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "charMod",
+              "characteristic": "sociabilite",
+              "mod": 10
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.17"
+    }
+  },
+  {
+    "id": "detection-du-vice",
+    "type": "spells",
+    "label": "Détection du vice",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "detection-du-vice",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "123a20e9fa6cf6a6"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Faites un Test opposé d'**Intuition/ Calme**."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Si vous réussissez, vous découvrez une chose appréciée par votre cible."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.25"
+    }
+  },
+  {
+    "id": "embrouiller",
+    "type": "spells",
+    "label": "Embrouiller",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "embrouiller",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "201dc95c9236226b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.37"
+    }
+  },
+  {
+    "id": "endurer-l-exces",
+    "type": "spells",
+    "label": "Endurer l'excès",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endurer-l-exces",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b6cc432c74f98f39"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Vous pouvez ignorer tous vos États *Exténué*, tant que vous pratiquez une activité que vous appréciez vraiment."
+              },
+              {
+                "op": "narrative",
+                "text": "Cependant, dès que vous arrêtez, ces États reviennent en force et vous infligent 1 point de Blessure qui ignore votre Bonus d'Endurance et votre armure."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.47"
+    }
+  },
+  {
+    "id": "regard-lubrique",
+    "type": "spells",
+    "label": "Regard lubrique",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regard-lubrique",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "ed22d92b626c5c66"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Vous pouvez désigner une localisation avant de frapper, sans subir le malus de -20 habituel."
+              },
+              {
+                "op": "narrative",
+                "text": "Ce sort cesse de faire effet quand vous avez attaqué votre cible, ou quand vous la perdez des yeux."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.53"
+    }
+  },
+  {
+    "id": "toilette",
+    "type": "spells",
+    "label": "Toilette",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Slaanesh",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "toilette",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0f6145e77553965e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Votre corps, vos cheveux et vos vêtements sont instantanément propres et présentables."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.65"
+    }
+  },
+  {
+    "id": "aura-de-consentement",
+    "type": "spells",
+    "label": "Aura de consentement",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 12,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
+      "excludesCaster": true
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aura-de-consentement",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "29f0e7623ff5f1f9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Cette version plus puissante de *Consentement* affecte plusieurs cibles, mais à part ça, les deux sorts sont en tout point semblables."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.73"
+    }
+  },
+  {
+    "id": "caresse-de-succube",
+    "type": "spells",
+    "label": "Caresse de succube",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caresse-de-succube",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "cb49299e57f9bff1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Pendant toute la durée du sort, la cible doit faire un Test de **Calme Accessible (+20)** une fois par heure pour ne pas être submergée de plaisir."
+              },
+              {
+                "op": "narrative",
+                "text": "Après cela, chaque nouveau Test échoué lui confère 1 État *Aveuglé* et 1 État *Assourdi* (cumulatifs, tant que le sort fait effet) : ses sens s'engourdissent et deviennent insensibles au monde matériel, intoxiqués par la stimulation aethyrique."
+              },
+              {
+                "op": "narrative",
+                "text": "Quand la somme de tous ses États *Aveuglé* et *Assourdi* devient supérieure ou égale à son bonus d'Initiative, elle prend l'État *Inconscient*."
+              },
+              {
+                "op": "narrative",
+                "text": "Quand le sort cesse de faire effet, ces États disparaissent, la cible reste simplement *Exténué*."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.91"
+    }
+  },
+  {
+    "id": "caresse-maudite",
+    "type": "spells",
+    "label": "Caresse maudite",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caresse-maudite",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "482fa3811a50ddaa"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La victime doit lancer un dé et consulter le tableau des *Blessures critiques à la tête* (**WFJDR**, p. 174)."
+              },
+              {
+                "op": "narrative",
+                "text": "Le résultat obtenu se produit alors, mais sans os brisés."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.103"
+    }
+  },
+  {
+    "id": "convocation-de-demonette",
+    "type": "spells",
+    "label": "Convocation de démonette",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 12,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "convocation-de-demonette",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1300c4c340047a20"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "demonette-de-slaanesh"
+                },
+                "count": 1,
+                "allyOfCaster": false
+              },
+              {
+                "op": "narrative",
+                "text": "Vous ne la contrôlez pas, mais vous pouvez la persuader de faire ce que vous lui demandez (cependant, gardez en tête qu'elle peut refuser)."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.127"
+    }
+  },
+  {
+    "id": "convocation-de-meute-de-demonettes",
+    "type": "spells",
+    "label": "Convocation de meute de démonettes",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 25,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "convocation-de-meute-de-demonettes",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d77ba696e48187c3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "demonette-de-slaanesh"
+                },
+                "count": {
+                  "bonusOf": "force-mentale"
+                },
+                "allyOfCaster": false
+              },
+              {
+                "op": "narrative",
+                "text": "Vous ne les contrôlez pas, mais vous pouvez les persuader de faire ce que vous leur demandez."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.139"
+    }
+  },
+  {
+    "id": "delicieuse-torture",
+    "type": "spells",
+    "label": "Délicieuse torture",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "delicieuse-torture",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e990cd985f5a0185"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "brise"
+                },
+                "all": true
+              },
+              {
+                "op": "narrative",
+                "text": "et ne peut pas en gagner d'autres tant que le sort fait effet"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.151"
+    }
+  },
+  {
+    "id": "don-de-slaanesh",
+    "type": "spells",
+    "label": "Don de Slaanesh",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "don-de-slaanesh",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "don-de-slaanesh",
+          "finSecOcc": 2,
+          "b1": 7,
+          "sum": "28ae650eb4332011"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "grantNaturalWeapon",
+                        "label": "Griffe de démonette",
+                        "damage": 9,
+                        "qualities": [
+                          "magique"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 2,
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "peur",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 3,
+                    "max": 3,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "votre volonté domine n'importe quel ennemi engagé en combat avec vous : vous pouvez le forcer à attaquer toute créature se trouvant dans un rayon égal en mètres à votre Bonus de Force Mentale."
+                      }
+                    ]
+                  },
+                  {
+                    "min": 4,
+                    "max": 4,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Toute personne engagée en combat contre vous doit réussir un Test de **Force Mentale Intermédiaire (+0)** par Round."
+                      }
+                    ]
+                  },
+                  {
+                    "min": 5,
+                    "max": 5,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "vous appelez un ennemi visible présent dans votre zone de portée (qui correspond à votre Force Mentale en mètres)."
+                      }
+                    ]
+                  },
+                  {
+                    "min": 6,
+                    "max": 6,
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "perturbant"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 7,
+                    "max": 7,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "vous gagnez +10 aux Tests d'Initiative et d'Agilité par DR obtenu lors du lancement du sort."
+                      }
+                    ]
+                  },
+                  {
+                    "min": 8,
+                    "max": 10,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Lancer deux fois"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.163"
+    }
+  },
+  {
+    "id": "engeance-du-chaos",
+    "type": "spells",
+    "label": "Engeance du Chaos",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "engeance-du-chaos",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5853e9c27ae48d3f"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Engeance du Chaos : tirer la Corruption au Tableau de Corruption mentale (sinon physique)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollMutation",
+                    "table": {
+                      "id": "mentale"
+                    }
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollMutation",
+                    "table": {
+                      "id": "physique"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Pour chaque DR sur le Test d'Incantation, la cible doit tirer au dé une Corruption parmi le *Tableau de Corruption Mentale* ou *Physique* (**WFJDR**, p. 185)."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 38,
+      "note": "PDTC 27 l.198"
+    }
+  },
+  {
+    "id": "fantasmagorie",
+    "type": "spells",
+    "label": "Fantasmagorie",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fantasmagorie",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9d183503bfd324b0"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "perturbant"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 38,
+      "note": "PDTC 27 l.210"
+    }
+  },
+  {
+    "id": "fleau-de-la-chair",
+    "type": "spells",
+    "label": "Fléau de la chair",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-de-la-chair",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "ab4194f30623f4e8"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "loseTurn"
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Tant qu'elle est affectée par ce sort, la victime se tord de douleur, ne peut pas agir, et est considérée sans défense."
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Elle peut tenter d'y résister une première fois au lancement du sort, puis à la fin de chaque Round qui suit, en réussissant un Test de **Calme Difficile (–20)**."
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "À chaque Round après avoir lancé le sort, lancez 1d10 et consultez le tableau des *Effets du Fléau de la Chair* pour déterminer les effets pendant ce Round-là."
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Même après la fin du sort, ses effets restent permanents si des mesures drastiques ne sont pas prises : l'amputation des excroissances, le recours à une forme de magie encore plus dangereuse, ou le sacrifice d'un Point de Destin."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 38,
+      "note": "PDTC 27 l.222"
+    }
+  },
+  {
+    "id": "fouet-de-slaanesh",
+    "type": "spells",
+    "label": "Fouet de Slaanesh",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fouet-de-slaanesh",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "3bff6839e0cd3f62"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 5,
+                "perSL": {
+                  "every": 1,
+                  "amount": 1
+                },
+                "ignoreTB": false,
+                "ignoreAP": false
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "la difficulté augmente d'un cran par DR sur le Test d'**Incantation**"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.245"
+    }
+  },
+  {
+    "id": "illusion-irresistible",
+    "type": "spells",
+    "label": "Illusion irrésistible",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Voir description"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "illusion-irresistible",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "32c94ee81eea2f1b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Une illusion ultra réaliste surgit de nulle part, et tous les ennemis qui la voient doivent réussir un Test de **Force Mentale Intermédiaire (+0)** à chaque nouveau Round, sans quoi ils sont forcés de se diriger vers elle le plus vite possible."
+              },
+              {
+                "op": "narrative",
+                "text": "Ceux qui atteignent l'illusion doivent faire un Test de **Force Mentale Intermédiaire (+0)** par Round."
+              },
+              {
+                "op": "narrative",
+                "text": "S'ils échouent, ils doivent le passer à tenter vainement de toucher l'image trompeuse."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.257"
+    }
+  },
+  {
+    "id": "liens-de-slaanesh",
+    "type": "spells",
+    "label": "Liens de Slaanesh",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "liens-de-slaanesh",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "790d87d63b219ddd"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.281"
+    }
+  },
+  {
+    "id": "marionnette-de-chair",
+    "type": "spells",
+    "label": "Marionnette de chair",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marionnette-de-chair",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "cf1289cc80e5b883"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Après avoir réussi à lancer le sort, faites un Test opposé étendu de **Calme**."
+              },
+              {
+                "op": "narrative",
+                "text": "6 DR sont nécessaires pour réussir."
+              },
+              {
+                "op": "narrative",
+                "text": "Si vous gagnez, vous prenez le contrôle de votre cible pendant la durée du sort."
+              },
+              {
+                "op": "narrative",
+                "text": "Vous contrôlez ses mouvements et ses actions, vous pouvez la faire parler, mais vous ne pouvez pas lui faire lancer de sorts, même si elle en est capable en temps normal."
+              },
+              {
+                "op": "narrative",
+                "text": "Si elle réussit un Test d'**Intuition Intermédiaire (+0)**, elle sait intuitivement qui l'a contrôlée (mais elle aura peut-être du mal à le prouver)."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.293"
+    }
+  },
+  {
+    "id": "masque-de-desir",
+    "type": "spells",
+    "label": "Masque de désir",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "masque-de-desir",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "55e27ac15b49ed72"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "removeCondition"
+              },
+              {
+                "op": "testMod",
+                "amount": 10,
+                "characteristic": "sociabilite"
+              },
+              {
+                "op": "narrative",
+                "text": "pendant toute la durée du sort, toute trace de blessure visible sur son corps est cachée (mais les Points de Blessure perdus ne sont pas regagnés)"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.305"
+    }
+  },
+  {
+    "id": "merveilleuse-agonie",
+    "type": "spells",
+    "label": "Merveilleuse agonie",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Instantanée, Spéciale (voir ci-dessous)"
+    },
+    "missile": true,
+    "damage": 6,
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "merveilleuse-agonie",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "2a9f788e63d7f673"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "location",
+            "is": "tete"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empetre"
+                  },
+                  "durationRounds": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "escapeStrength": {
+                    "charOf": "force-mentale"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.317"
+    }
+  },
+  {
+    "id": "murmures-imprudents",
+    "type": "spells",
+    "label": "Murmures imprudents",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": 1.5,
+      "unit": "km"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "murmures-imprudents",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a430b660429dfbd7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Après avoir réussi à lancer le sort, faites un Test opposé étendu de **Calme**."
+              },
+              {
+                "op": "narrative",
+                "text": "6 DR sont nécessaires pour réussir."
+              },
+              {
+                "op": "narrative",
+                "text": "Le gagnant peut choisir d'entendre l'Ambition actuelle du perdant."
+              },
+              {
+                "op": "narrative",
+                "text": "Le gagnant doit aussi réussir un Test de **Calme Intermédiaire (+0)** ou contracter 1 Point de Corruption."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 40,
+      "note": "PDTC 27 l.329"
+    }
+  },
+  {
+    "id": "pavane-de-slaanesh",
+    "type": "spells",
+    "label": "Pavane de Slaanesh",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "charOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pavane-de-slaanesh",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "f15328f4a385adbd"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "surpris"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Celles qui échouent ne peuvent pas s'empêcher de danser de façon lascive."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 40,
+      "note": "PDTC 27 l.339"
+    }
+  },
+  {
+    "id": "plaisir-dans-la-douleur",
+    "type": "spells",
+    "label": "Plaisir dans la douleur",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plaisir-dans-la-douleur",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "be52a6a0a51d5ff7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "insensible-a-la-douleur"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Si elle subit une Blessure Critique, elle doit réussir un Test de **Calme Accessible (+20)** pour ne pas laisser tomber ses armes et s'abandonner à l'extase de la destruction de son propre corps, complètement sans défense."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 40,
+      "note": "PDTC 27 l.351"
+    }
+  },
+  {
+    "id": "souffle-d-inspiration",
+    "type": "spells",
+    "label": "Souffle d'inspiration",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": 1,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "souffle-d-inspiration",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3b7ef98887d527e5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Elle gagne un bonus égal à la Force Mentale du lanceur de sort, utilisable sur n'importe quel Test."
+              },
+              {
+                "op": "narrative",
+                "text": "L'effet se dissipe après le Test, qu'il soit réussi ou non."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 40,
+      "note": "PDTC 27 l.363"
+    }
+  },
+  {
+    "id": "tourment-somptueux",
+    "type": "spells",
+    "label": "Tourment somptueux",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tourment-somptueux",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "c7f6877154d58e16"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "frenesie"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "attaquent toutes les créatures qui les entourent, amies ou ennemies"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 40,
+      "note": "PDTC 27 l.373"
+    }
+  },
+  {
     "id": "courage-du-loup",
     "type": "spells",
     "label": "Cœur du loup",
@@ -28937,6 +31094,476 @@
         "page": 93
       }
     ]
+  },
+  {
+    "id": "aneantissement-des-faibles",
+    "type": "spells",
+    "label": "Anéantissement des faibles",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ulric",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aneantissement-des-faibles",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "aa6148f20968bd0d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Une fois par Round, vous pouvez relancer une attaque manquée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.13"
+    }
+  },
+  {
+    "id": "engelure",
+    "type": "spells",
+    "label": "Engelure",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ulric",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "spéciale (voir ci-dessous)"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "engelure",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4c96da83635cefea"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "ignoreTB": true,
+                "ignoreAP": true,
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "loseTurn"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.33"
+    }
+  },
+  {
+    "id": "force-du-givre",
+    "type": "spells",
+    "label": "Force du givre",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ulric",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "force-du-givre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "fbd9ce0f40a8d1da"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "weatherWard"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.41"
+    }
+  },
+  {
+    "id": "hurlement-de-la-bataille",
+    "type": "spells",
+    "label": "Hurlement de la bataille",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ulric",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hurlement-de-la-bataille",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d2f293b60740e99b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "charge-berserk"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Si vous le possédez déjà, vous le gagnez à nouveau et ignorez le maximum normal si nécessaire."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.51"
+    }
+  },
+  {
+    "id": "morsure-du-loup",
+    "type": "spells",
+    "label": "Morsure du loup",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ulric",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "morsure-du-loup",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a60086b353ff851c"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "à chaque Blessure que vous infligez, ajoutez +20 au lancer sur le Tableau des Critique."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.59"
+    }
+  },
+  {
+    "id": "tempete-de-glace",
+    "type": "spells",
+    "label": "Tempête de glace",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ulric",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tempete-de-glace",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "b8e595c480a31581"
+        }
+      ]
+    },
+    "missile": true,
+    "damage": 5,
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.69"
+    }
+  },
+  {
+    "id": "mouchard",
+    "type": "spells",
+    "label": "Mouchard",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "commun": true,
+    "cn": 2,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mouchard",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "70583107bfe4c87a"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Chaque fois qu'une créature vivante de taille Petite ou plus grande entre dans la Zone d'Effet du sort, vous êtes averti de sa présence."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 110,
+      "note": "PDTC 76 l.27"
+    }
   },
   {
     "id": "piste-froide",

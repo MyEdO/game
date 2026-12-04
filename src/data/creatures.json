@@ -1558,6 +1558,12 @@
       "book": "livre-de-base",
       "page": 317
     },
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 132
+      }
+    ],
     "appearance": {
       "species": "serpent"
     },
@@ -54580,7 +54586,8 @@
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 304
+      "page": 304,
+      "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "demon"
@@ -54743,7 +54750,8 @@
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 307
+      "page": 307,
+      "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "demon"
@@ -54906,7 +54914,8 @@
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 312
+      "page": 312,
+      "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "demon"
@@ -62723,7 +62732,8 @@
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 415
+      "page": 415,
+      "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.145-155) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "skaven"
@@ -63002,7 +63012,8 @@
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 420
+      "page": 420,
+      "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.145-155) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "skaven"

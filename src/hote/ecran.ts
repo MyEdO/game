@@ -69,6 +69,8 @@ import {
   refKey,
   locationLabel,
   refLabel,
+  libelleDeSequelle,
+  traumaFicheById,
   TITRE_DE_LA_NUIT,
   toneOf,
   nomEnVue,
@@ -78,7 +80,6 @@ import {
   type FaitApplique,
   type Equipe,
   type Money,
-  type CoutDeLaValeur,
   type EntreeDeLaFiche,
   type IconId,
   type IdDeCouche,
@@ -105,7 +106,7 @@ import {
   ordreDuRoundSuivant,
   type Renvoyable,
 } from '../noyau/index';
-import { elision, estUneCle, pluriel, t } from '../i18n';
+import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
@@ -116,9 +117,12 @@ import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
+  avecCout,
   bouton,
   elementsDesGestes,
+  jauge,
   ligne,
+  puce,
   resume,
   type Bouton,
   type Choix,
@@ -326,8 +330,6 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
 }
 
 type Combat = NonNullable<Projection['combat']>;
-
-const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
 
 /** Les modificateurs de la cible et de DR, chacun une puce. */
 const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[]): Puce[] => [
@@ -648,10 +650,6 @@ const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libel
 
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
-
-/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
-const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
-  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
 
 /** L'interlude ouvert (`Projection.interlude`) : chaque héros en entité, ses Activités restantes, ses PX, sa bourse et
  *  l'Événement de sa période en puces, puis chaque choix de l'Activité qu'il compose, chaque valeur dite avec son coût,
@@ -1119,6 +1117,11 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'avantage': return puce(`${cle}/avantage/${i}`, t('ecran.avantage'), avecSigne(f.valeur), null, ton);
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'psychologie': return puce(`${cle}/psychologie/${f.id}/${i}`, refLabel('psychologies', { id: f.id }), avecSigne(f.valeur), null, ton);
+    case 'sequelle': {
+      const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
+      const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
+      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), detail || null, ton);
+    }
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
@@ -1160,9 +1163,6 @@ function issueDeLEtape(etat: Jeu): Element[] {
   if (!etape || etape.reveal) return [];
   return (etape.outcome ?? []).flatMap((l, i) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
 }
-
-/** Une jauge de `courant` sur `max`. */
-const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number]): Element => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: t('ecran.jauge', { courant, max }) });
 
 /** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste. */
 const mouvementEnJetons = ([restant, total]: readonly [number, number]): Entite => ({

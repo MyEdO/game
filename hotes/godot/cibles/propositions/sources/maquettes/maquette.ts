@@ -5,6 +5,7 @@
  * de rendu (`../rendu.js`) le dessine avec les pièces du kit (`../gestes.js`, `../../kit.md`), `../rendre.mjs` la
  * capture.
  */
+import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
@@ -12,7 +13,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
-  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EditeurDeScene | EditeurDeLaCarte;
+  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | Compagnie | Compendium | Coop | EditeurDeScene | EditeurDeLaCarte;
 
 /* ───────── le combat ───────── */
 
@@ -1880,32 +1881,13 @@ export interface Sauvegardes {
   refus?: string;
 }
 
-/** Un voyageur à recruter, debout dans la salle : son id (son buste et sa silhouette), son nom, sa carrière ; `vise`. */
-export interface Voyageur {
-  id: string;
-  nom: string;
-  carriere: string;
-  vise?: true;
-}
-
-/** Le genre d'une campagne, que son pictogramme dit : la route, le fleuve, l'arène, l'enquête. */
-export type GenreDeCampagne = 'route' | 'fleuve' | 'arene' | 'enquete';
-
-/** La nouvelle partie, dans la salle de l'auberge-relais : le titre et les places du groupe ; l'onglet ouvert (les
- *  pré-tirés ou mes personnages), les voyageurs dans la salle sur leur total ; la campagne choisie et les autres ; le
- *  groupe et la place libre (ce qu'elle dit, ou le siège qui la tiendra) ; `modifier`, la création se rouvre sur un héros. */
-export interface NouvellePartie {
+/** La compagnie à composer, dans la salle de l'auberge-relais : les zones de l'hôte que nomme le gabarit `gestion` du kit
+ *  (`monterLeGabarit`). */
+export interface Compagnie {
   nom: string;
   gabarit: 'gestion';
   decor: 'compagnie';
-  titre: { nom: string; sous: string; places: Compte };
-  onglet: 'pretires' | 'roster';
-  salle: { voyageurs: Voyageur[]; total: number };
-  campagne: { sur: string; nom: string; chapitre: string; texte: string; genre: GenreDeCampagne };
-  campagnes: { id: string; nom: string; genre: GenreDeCampagne }[];
-  groupe: HerosDuGroupe[];
-  libre: { nom: string; sous: string; dit?: string; siege?: { valeurs: string[]; tenue: number } };
-  modifier?: true;
+  zones: Parameters<typeof monterLeGabarit<'gestion'>>[1];
 }
 
 /** Une entrée d'une liste du Compendium : son nom, le sigle de son livre ; `pointee`, celle dont la fiche est lue. */

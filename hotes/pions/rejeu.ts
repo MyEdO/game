@@ -3,7 +3,8 @@
  * posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son apparence projetée, gisant s'il est tombé
  * hors du combat ou Inconscient, estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
  * le joue au kit commun (`ouvrirLeRejeu`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot
- * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), l'ordre du round, la vitesse, le journal, les
+ * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin
+ * pendant que le pion le parcourt, l'ordre du round, la vitesse, le journal, les
  * annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
  */
@@ -11,7 +12,7 @@ import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
-import { calqueDEffets, mouvementReduit, PROJECTILES, secouer, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
+import { calqueDEffets, mouvementReduit, PROJECTILES, secouer, TRAINEES, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
@@ -276,8 +277,9 @@ type CaseDEffet = NonNullable<Extract<Effet, { quoi: 'flottant' }>['case']>;
 /** Le trajet d'un coup ou d'une zone. */
 type Trajet = NonNullable<DuCoup['trajet']>;
 /** Le visuel d'une phase, tel que le noyau le nomme (`rendus.json`) : le kit en peint chacun (`VISUELS`), comme chaque
- *  projectile d'un trajet (`PROJECTILES`). */
+ *  projectile d'un trajet (`PROJECTILES`) et chaque traînée d'un déplacement (`TRAINEES`). */
 type VisuelDuRendu = NonNullable<NonNullable<DuCoup['arrivee']>['visuel']>;
+type DuDeplacement = Extract<Effet, { quoi: 'deplacement' }>;
 
 /** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
 const CRENEAU_MS = 720;
@@ -299,6 +301,8 @@ const REACTION_PX: Record<DuCoup['issue'], number> = { touche: 6, critique: 12, 
 const PIXELS_PAR_METRE = 30;
 /** Le temps entre deux flottants d'un même effet. */
 const ECART_DES_FLOTTANTS_MS = 150;
+/** Le glissé d'un pion d'une case à l'autre (`.pion`, `pions.css`), le temps que sa traînée suit son chemin. */
+const GLISSE_DU_PION_MS = 450;
 
 /** Les millisecondes des effets d'un pas, à la vitesse 1 : un créneau par coup, incantation ou zone, le vol des plus
  *  longs compris, et le battement des flottants seuls. */
@@ -309,7 +313,7 @@ const dureeDuVol = (t: Trajet) => t.dureeS * 1000;
 
 /** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'un coup de son arrêt
  *  sur image, celui d'une incantation, le battement d'un flottant seul ; rien pour un déplacement, que le plateau montre
- *  en posant le pas, ni pour un son, que l'hôte 2D ne joue pas (#5792). */
+ *  en posant le pas, sa traînée avec lui, ni pour un son, que l'hôte 2D ne joue pas (#5792). */
 function creneauDe(e: Effet): number {
   if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
   if (e.quoi === 'incantation') return CRENEAU_MS;
@@ -463,6 +467,16 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
   if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
 }
 
+/** La traînée d'un déplacement, peinte le long des cases de son chemin, de pied en pied, le temps que son pion les
+ *  parcourt ; aucune sans pion posé ou sans traînée. */
+function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
+  const qui = figureDe(e.qui);
+  const nom = e.trainee?.visuel;
+  if (!qui || !nom) return;
+  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1));
+  peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * rejeu!.vitesse }), t0);
+}
+
 /** Joue les effets d'un pas, chacun dans son créneau, à la suite. */
 function jouerLesEffets(effets: readonly Effet[]) {
   let t = 0;
@@ -471,6 +485,7 @@ function jouerLesEffets(effets: readonly Effet[]) {
     if (e.quoi === 'coup') jouerLeCoup(e, t, graine);
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
+    else if (e.quoi === 'deplacement') jouerLaTrainee(e, t, graine);
     else if (e.quoi === 'flottant') flottants(e.sur === null ? e.case : figureDe(e.sur), [e.flottant], t);
     t += creneauDe(e);
   });

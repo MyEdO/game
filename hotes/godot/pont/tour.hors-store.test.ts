@@ -201,7 +201,7 @@ describe('un tour complet par le pont', () => {
     const deplace = jouer({ type: CLIC_DU_CHAMP, args: [vers] });
     suite = deplace.suite;
     expect(actifDe(suite).pos, 'le second clic déplace le héros').toEqual([vers.x, vers.y, vers.z ?? 0]);
-    expect(deplace.effets.find((e) => e.quoi === 'deplacement'), 'il parcourt son chemin, de sa case à celle où la vue le pose (#3822)').toEqual({ quoi: 'deplacement', qui: second.id, cases: [{ x, y, z, metres: 0 }, { x: vers.x, y: vers.y, z: vers.z ?? 0, metres: expect.any(Number) }] });
+    expect(deplace.effets.find((e) => e.quoi === 'deplacement'), 'il parcourt son chemin, de sa case à celle où la vue le pose (#3822)').toEqual({ quoi: 'deplacement', qui: second.id, cases: [{ x, y, z, metres: 0 }, { x: vers.x, y: vers.y, z: vers.z ?? 0, metres: expect.any(Number) }], allure: null, trainee: null });
     expect(suite.vue.occupants[`${vers.x},${vers.y},${vers.z ?? 0}`], 'la case porte son occupant').toBe(second.id);
 
     let journal: ReturnType<typeof jouer>['journal'];

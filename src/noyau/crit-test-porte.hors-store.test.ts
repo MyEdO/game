@@ -17,7 +17,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snaps
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
-import { donneeDe, faitDEtat, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -265,7 +265,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
       { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false },
       faitDEtat('e', 'sonne'),
       faitDEtat('e', 'a-terre'),
-      'e : Amputation et Main/bras amputé (Bras gauche).',
+      faitDeSequelle('e', ['amputation-plaie', 'main-bras-ampute'], 'brasG'),
       { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: 'Plaie d’amputation' }, roll: 1, cible: 5, dr: 1 }, reussi: true },
     ]);
   });
@@ -290,7 +290,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false } },
       { kind: 'detail', text: faitDEtat('e', 'sonne') },
       { kind: 'detail', text: faitDEtat('e', 'a-terre') },
-      { kind: 'detail', text: 'e : Amputation et Main/bras amputé (Bras gauche).' },
+      { kind: 'detail', text: faitDeSequelle('e', ['amputation-plaie', 'main-bras-ampute'], 'brasG') },
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: 'Plaie d’amputation' }, roll: 1, cible: 5, dr: 1 }, reussi: true } },
       { kind: 'mort', text: 'e est mis hors de combat !' },
     ]);

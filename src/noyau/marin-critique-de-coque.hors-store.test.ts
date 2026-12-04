@@ -16,7 +16,7 @@ import { hasCondition, COND } from '../engine/conditions';
 import { draineCascade } from './cascade.testkit';
 import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -87,7 +87,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     expect(enJeu('marin').wounds.current).toBe(13 - attendu);
     expect(enJeu('marin').criticalWounds ?? 0).toBe(0);
     expect(enJeu('nav').criticalWounds ?? 0, "la coque ne prend pas le Critique d'Équipage").toBe(avantCoque);
-    expect(log.map((l) => texteDe(l)).join('\n')).toContain('marin subit 8 Blessure(s).');
+    expect(faitsDe(log).filter((f) => f.genre === 'blessures').map((f) => [f.cible, f.valeur]), 'un fait des Blessures que perd le marin').toEqual([['marin', -attendu]]);
     expect(log.filter((l) => l.sorte === 'fait' && l.fait.genre === 'blessures' && l.fait.valeur === 0), 'aucun fait de 0 Blessure').toEqual([]);
   });
 

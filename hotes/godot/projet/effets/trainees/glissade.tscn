@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="1_gls01"]
+
+[sub_resource type="Gradient" id="Gradient_gls02"]
+offsets = PackedFloat32Array(0, 0.1, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_gls03"]
+colors = PackedColorArray(0.3, 0.23, 0.15, 1, 0.3, 0.23, 0.15, 0)
+
+[node name="glissade" type="Node3D" unique_id=702938415]
+
+[node name="Sillons" type="CPUParticles3D" parent="." unique_id=1590247316 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+amount = 120
+lifetime = 1.5
+preprocess = 1.5
+local_coords = false
+mesh = ExtResource("1_gls01")
+emission_shape = 3
+emission_box_extents = Vector3(0.16, 0.01, 0.16)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.1
+scale_amount_max = 0.16
+color_ramp = SubResource("Gradient_gls02")
+
+[node name="Mottes" type="CPUParticles3D" parent="." unique_id=319846027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+amount = 30
+lifetime = 0.6
+preprocess = 0.6
+randomness = 0.5
+local_coords = false
+mesh = ExtResource("1_gls01")
+emission_shape = 3
+emission_box_extents = Vector3(0.18, 0.02, 0.18)
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+scale_amount_min = 0.05
+scale_amount_max = 0.09
+color_ramp = SubResource("Gradient_gls03")

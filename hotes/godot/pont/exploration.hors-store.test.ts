@@ -82,6 +82,7 @@ describe('l’exploration par le pont', () => {
     expect(clic.effets.find((e) => e.quoi === 'deplacement'), 'le meneur, le seul héros dessiné, parcourt le chemin par la porte, chaque pas à sa longueur (#3822)').toEqual({
       quoi: 'deplacement', qui: meneur,
       cases: [{ x: 1, y: 1, z: 0, metres: 0 }, { x: 2, y: 1, z: 0, metres: 2 }, { x: 3, y: 1, z: 0, metres: 2 }, { x: 4, y: 0, z: 0, metres: 2 * Math.SQRT2 }],
+      allure: null, trainee: null,
     });
   });
 

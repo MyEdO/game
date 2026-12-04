@@ -49404,5 +49404,276 @@
       "page": 108,
       "note": "CRB 018 l.3947"
     }
+  },
+  {
+    "id": "brise-fer-1",
+    "type": "careerLevels",
+    "label": "Combattant des tunnels",
+    "labelF": "Combattante des tunnels",
+    "career": {
+      "id": "brise-fer"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "choix": true
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "bataille"
+      },
+      {
+        "id": "resistance"
+      }
+    ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
+    "talents": [
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bouclier-grand"
+      },
+      {
+        "id": "brassards"
+      },
+      {
+        "id": "arme-simple",
+        "apparence": {
+          "id": "hache"
+        },
+        "spec": "Hache"
+      },
+      {
+        "id": "heaume-ouvert"
+      },
+      {
+        "id": "jambieres-d-acier"
+      },
+      {
+        "id": "plastron"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "endurance",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 4
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 81,
+      "note": "LRCC 70 l.19"
+    }
+  },
+  {
+    "id": "brise-fer-2",
+    "type": "careerLevels",
+    "label": "Brise-fer",
+    "career": {
+      "id": "brise-fer"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "parade"
+      },
+      {
+        "id": "projectiles",
+        "spec": "explosifs"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "survie-en-exterieur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "battement"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "porte-bouclier"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bombe-calcinante",
+        "count": {
+          "fixed": 3
+        }
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 81
+    }
+  },
+  {
+    "id": "brise-fer-3",
+    "type": "careerLevels",
+    "label": "Barbe de fer",
+    "career": {
+      "id": "brise-fer"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "perception"
+      }
+    ],
+    "talents": [
+      {
+        "id": "frappe-precise"
+      },
+      {
+        "id": "frappe-reactive"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grande-hache"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 81
+    }
+  },
+  {
+    "id": "brise-fer-4",
+    "type": "careerLevels",
+    "label": "Vieux garde",
+    "labelF": "Vieille garde",
+    "career": {
+      "id": "brise-fer"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre"
+      }
+    ],
+    "talents": [
+      {
+        "id": "coeur-vaillant"
+      },
+      {
+        "id": "endurci"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "presence-imposante"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Unité de brise-fers",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 81
+    }
   }
 ]

@@ -23,6 +23,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
+  compagnieParId,
   effectifDeLaCompagnie,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -49,7 +50,16 @@ export {
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export {
+  nomDeSource,
+  type DureeDEtat,
+  type FaitApplique,
+  type FaitDAcquisition,
+  type FaitDeBlessures,
+  type FaitDeSequelle,
+  type FaitDEtat,
+} from '../engine/faits';
+export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export {
   ligneDeTexte,
   type ContexteDuJet,
@@ -133,7 +143,7 @@ export {
   findTalentById,
   findTrappingById,
   idDObjet,
-  names,
+  races,
   skills,
   spells,
   symptomLabel,
@@ -598,7 +608,7 @@ export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
-export { refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { siteEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
@@ -645,6 +655,7 @@ export {
   type RosterEntry,
 } from './persistance/roster';
 export {
+  candidatsOfferts,
   engagement,
   herosDuRosterOfferts,
   intentionDAffectationAuPatron,

@@ -8090,6 +8090,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "jambeG",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -8331,6 +8332,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "jambeD",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -11500,6 +11502,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "brasG",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -11686,6 +11689,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "brasD",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -14944,6 +14948,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "jambeG",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -15160,6 +15165,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "jambeD",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -19723,6 +19729,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "brasG",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",
@@ -19909,6 +19916,7 @@
     "traumas": [
       {
         "label": "Amputation",
+        "traumaId": "amputation-plaie",
         "location": "brasD",
         "needsSurgery": true,
         "desc": "Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.",

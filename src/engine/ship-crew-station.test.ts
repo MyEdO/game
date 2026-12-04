@@ -21,14 +21,15 @@
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyCrewHit, applyHullCritical, rollShipCritical, shipStationOuverte } from './shipCritical';
+import { applyCrewHit, applyHullCritical, appliquerCritiqueDeNavire, rollShipCritical, shipStationOuverte } from './shipCritical';
+import { faitsDe } from './faits';
+import { critiquesDeNavireDe } from './journal.testkit';
 import { makeRNG } from './dice';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey, type ShipCritSet } from '../data/shipCriticals';
 import { shipStations } from '../data';
 import { hullNavalTraits } from './navalTraits';
 import type { Combatant } from './types';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 
 /** Marin minimal — `applyOps` (BE 3, PA 0) et `exposedCrew` (vivant, PB > 0) ont ce qu'il leur faut. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
@@ -109,8 +110,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     const hull = coque('cogue');
     const out = applyHullCritical(hull, [], 'voile', makeRNG(7), idsDeTest, null, 1, 1);
     expect(out.location, 'le coup se perdait en silence (`shipCrit.crewNoneExposed` + abandon)').toBe('coque');
-    expect(texteDe(out.lines[0]), 'le repli n’est pas DIT au joueur').toContain('aucun marin exposé');
-    expect(out.lines[1], 'aucune rangée de coque n’a été résolue derrière le repli').toMatchObject({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque' } });
+    expect(out.lines[0], 'le Critique résolu sur la coque dit son repli').toMatchObject({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque', repliSansExpose: true } });
   });
 
   it('5. coque SANS `creatureId` : aucune station gatée n’est ouverte, et elle est NOMMÉE (jamais un silence)', () => {
@@ -132,5 +132,24 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     const out = applyCrewHit(coque('barque-fluviale'), [enHaut, surLePont], hit, makeRNG(1), idsDeTest, null);
     expect(out.victims, 'le pont touche, le nid-de-pie absent n’emporte pas le reste').toEqual(['matelot']);
     expect(out.stationsFermees).toEqual(['nid-de-pie']);
+  });
+
+  it('7. coup CERTAIN (MSRC 07 l.82) : le journal du Critique porte un fait `blessures` par marin touché', () => {
+    const rameurs = [marin('r1', { shipStation: 'avirons' }), marin('r2', { shipStation: 'avirons' })];
+    const pontier = marin('pontier', { shipStation: 'pont' });
+    const tire = rangee(RIVER_CRIT_SET, 'avirons', 1);
+    const out = appliquerCritiqueDeNavire(coque('barge-fluviale'), [...rameurs, pontier], tire, makeRNG(1), idsDeTest, null, { set: RIVER_CRIT_SET });
+    expect(out.crewHit?.hits.map((h) => h.crewId), 'prémisse : les deux rameurs encaissent').toEqual(['r1', 'r2']);
+    expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures').map((f) => [f.cible, f.valeur]), '+5 Dégâts − BE 3, un fait par rameur')
+      .toEqual([['r1', -2], ['r2', -2]]);
+  });
+
+  it('8. une station visée que la coque n’a pas (MSRC 07 l.94) est portée par l’entrée du Critique', () => {
+    const tire = rangee(RIVER_CRIT_SET, 'superstructure', 1);
+    const enCale = () => [marin('soutier', { shipStation: 'cale' })];
+    const sansCale = appliquerCritiqueDeNavire(coque('barque-fluviale'), enCale(), tire, makeRNG(1), idsDeTest, null, { set: RIVER_CRIT_SET });
+    expect(critiquesDeNavireDe(sansCale.lines)[0]).toEqual({ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}), stationsFermees: ['cale'] });
+    const avecCale = appliquerCritiqueDeNavire(coque('barge-fluviale'), enCale(), tire, makeRNG(1), idsDeTest, null, { set: RIVER_CRIT_SET });
+    expect(critiquesDeNavireDe(avecCale.lines)[0], 'la barge a sa cale : rien n’est fermé').toEqual({ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}) });
   });
 });

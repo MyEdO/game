@@ -199,6 +199,7 @@ func _ready() -> void:
 	%Attaquer.pressed.connect(_attaquer)
 	%Parcourir.pressed.connect(func() -> void: _jouer_l_effet(_vitrine.deplacement))
 	_effets.deplacement.connect(_parcourir)
+	_effets.trainee.connect(_trainer)
 	%AProduire.toggled.connect(func(montre: bool) -> void:
 		%ListeAProduire.visible = montre
 		_publier())
@@ -725,7 +726,9 @@ func _vehicule_publie() -> Variant:
 ## un repère et le `rapport` de `modeles` s'il n'est pas vide. « Effets » montre la vitrine (`vitrine`, section «
 ## Effets », #3777) : « Armes » et « Sorts », une rangée par entrée, à son `label`, qui porte un bouton par variante
 ## (`cle` `effet/<id>/<variante>`) ; « Zones et souffles », un bouton par manœuvre de zone et par Type de Souffle
-## (`cle` `manoeuvre/<id>`, `souffle/<id>`) ; « Lumières », un bouton par ton (`cle` `lumiere/<id>`), qui pose son
+## (`cle` `manoeuvre/<id>`, `souffle/<id>`) ; « Allures », un bouton par allure, qui fait parcourir au modèle posé le
+## chemin de la vitrine à sa traînée (`cle` `allure/<id>`) ;
+## « Lumières », un bouton par ton (`cle` `lumiere/<id>`), qui pose son
 ## `Foyer` sur la cible à sa hauteur, à la place du précédent ; « Sons », un bouton par son (`cle` `son/<id>`) ;
 ## « Flottants », un bouton par flottant (`cle` `flottant/<id>`) ; « Musiques », un bouton à bascule par musique (`cle`
 ## `musique/<id>`), qui la joue par le nœud `Musique` de l'atelier à la place de la précédente, relâché le silence. Chaque
@@ -1253,8 +1256,8 @@ func _palette_posee() -> Dictionary:
 
 
 ## La vitrine des effets (`vitrine`) : la cible posée à sa distance, puis, par rendu d'arme et par sort, une rangée à son
-## `label` qui porte un bouton par variante, un bouton par manœuvre de zone et par Type de Souffle (#3783), un bouton par
-## son et par flottant, un bouton par ton de lumière, qui pose son foyer sur la cible, un bouton à bascule par musique
+## `label` qui porte un bouton par variante, un bouton par manœuvre de zone et par Type de Souffle (#3783), par allure
+## (#5871), un bouton par son et par flottant, un bouton par ton de lumière, qui pose son foyer sur la cible, un bouton à bascule par musique
 ## (#3825), par zone qui dure, qui la pose autour de la cible, par État, qui pose sa marque sur la cible (#3834), et par
 ## météo, qui la pose sur la bande de l'auteur à la cible (#4081).
 func _poser_la_vitrine() -> void:
@@ -1272,7 +1275,7 @@ func _poser_la_vitrine() -> void:
 				bouton.set_meta("cle", "effet/%s/%s" % [entree.id, variante.variante])
 				bouton.pressed.connect(_jouer_l_effet.bind(variante.effet))
 				rangee.add_child(bouton)
-	for famille in [["manoeuvre", _vitrine.manoeuvres, %VitrineZones], ["souffle", _vitrine.souffles, %VitrineZones], ["son", _vitrine.sons, %VitrineSons], ["flottant", _vitrine.flottants, %VitrineFlottants]]:
+	for famille in [["manoeuvre", _vitrine.manoeuvres, %VitrineZones], ["souffle", _vitrine.souffles, %VitrineZones], ["allure", _vitrine.allures, %VitrineAllures], ["son", _vitrine.sons, %VitrineSons], ["flottant", _vitrine.flottants, %VitrineFlottants]]:
 		for entree in famille[1]:
 			var bouton := Button.new()
 			bouton.text = entree.label
@@ -1407,6 +1410,20 @@ func _parcourir(_qui: String, lieux: Array, metres: Array) -> void:
 	_parcours = create_tween()
 	Combattant.parcourir_les_lieux(_parcours, racine, racine, lieux, metres.map(_montage.duree_du_pas))
 	_parcours.tween_callback(_etats.jouer.bind(EtatsDuCorps.REPOS))
+
+
+## Le modèle posé porte la traînée `trace` le long du parcours en cours (`_parcourir`), puis l'éteint à sa fin
+## (`Effets.eteindre`) ; sans modèle posé, elle se libère.
+func _trainer(_qui: String, trace: Node3D) -> void:
+	var racine := _montage.modele
+	if racine == null:
+		trace.free()
+		return
+	racine.add_child(trace)
+	if _parcours == null or not _parcours.is_running():
+		Effets.eteindre(trace)
+	else:
+		_parcours.finished.connect(Effets.eteindre.bind(trace), CONNECT_ONE_SHOT)
 
 
 ## L'engin posé attaque, comme au combat : son coup, et l'état de son rôle de tir s'il en porte un clip, d'attaque sinon

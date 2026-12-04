@@ -7,7 +7,7 @@
 import { jouerUnReglage, zonesDesReglages } from '../../src/hote/reglages';
 import type { PartieReglee } from '../../src/hote/reglesMaison';
 import type { Stockage } from '../../src/lib/stockage';
-import { dessinerLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
+import { dessinerLesElements, jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 
 /** L'id du choix de la cadence de combat parmi les préférences des réglages (`zonesDesReglages`). */
 const CHOIX_DE_LA_CADENCE = 'preference/combat-cadence';

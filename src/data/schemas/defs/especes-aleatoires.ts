@@ -2,7 +2,7 @@ import { metaDesChamps, nommerNoeud } from '../grammaire/meta';
 /** LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { couvertureDuDeParDocument, plageSchema, raceKeySchema } from '../grammaire/valeurs';
+import { couvertureDuDeParDocument, plageSchema } from '../grammaire/valeurs';
 import type { DiceSpec } from '../../../engine/dice';
 import { raffinementDeCatalogue, ref, refMorte } from '../grammaire/ref';
 import type { DatasetDe } from '../datasets';
@@ -21,11 +21,10 @@ export const rangee = ref('species', {
 
 type Document = { id: string; die: DiceSpec; entries: z.output<typeof rangee>[] };
 
-type Race = z.output<typeof raceKeySchema>;
 type Especes = DatasetDe<typeof import('./species')>;
 type Regles = DatasetDe<typeof import('./reglesOptionnelles')>;
 
-const cleDuJeu = (races: Iterable<Race>): string => [...races].sort().join(', ');
+const cleDuJeu = (races: Iterable<string>): string => [...races].sort().join(', ');
 
 function ouverturesDeLaRegle(regle: FormeDeControle): readonly boolean[] {
   switch (regle.kind) {
@@ -36,13 +35,13 @@ function ouverturesDeLaRegle(regle: FormeDeControle): readonly boolean[] {
 }
 
 function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.RefinementCtx): Iterable<string> {
-  const racesSansCondition = new Set<Race>();
-  const racesParRegle = new Map<string, Set<Race>>();
+  const racesSansCondition = new Set<string>();
+  const racesParRegle = new Map<string, Set<string>>();
   for (const { refChar, gatedByRule } of especes) {
     if (gatedByRule === undefined) {
       racesSansCondition.add(refChar);
     } else {
-      const races = racesParRegle.get(gatedByRule.id) ?? new Set<Race>();
+      const races = racesParRegle.get(gatedByRule.id) ?? new Set<string>();
       races.add(refChar);
       racesParRegle.set(gatedByRule.id, races);
     }
@@ -57,7 +56,7 @@ function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.Refine
       continue;
     }
     const ouvertures = ouverturesDeLaRegle(regle);
-    const suivants = ouvertures.includes(false) ? new Map(jeux) : new Map<string, Set<Race>>();
+    const suivants = ouvertures.includes(false) ? new Map(jeux) : new Map<string, Set<string>>();
     if (ouvertures.includes(true)) {
       for (const jeu of jeux.values()) {
         const union = new Set([...jeu, ...races]);
@@ -71,23 +70,24 @@ function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.Refine
 
 const verifierLesJeuxDeRaces = raffinementDeCatalogue((lire) => {
   const { idsDeLaSousListe } = lire.catalogue('species');
+  const races = lire.catalogue('race');
   const cat = lire.catalogueLu('species', 'regleOptionnelle');
   return (v, ctx) => {
-    const racesParEspece = new Map<string, Race>();
-    for (const race of raceKeySchema.options)
+    const racesParEspece = new Map<string, string>();
+    for (const race of races.ids())
       for (const id of idsDeLaSousListe(race)) racesParEspece.set(id, race);
 
     const premiers = new Map<string, string>();
     for (const [i, d] of (v as Document[]).entries()) {
-      const races = new Set<Race>();
+      const racesDuDocument = new Set<string>();
       for (const [j, { id }] of d.entries.entries()) {
         const race = racesParEspece.get(id);
         if (race === undefined) continue;
-        if (races.has(race))
+        if (racesDuDocument.has(race))
           ctx.addIssue({ code: 'custom', path: [i, 'entries', j, 'id'], message: `${file} › ${d.id} : plusieurs rangées pour la race « ${race} ».` });
-        races.add(race);
+        racesDuDocument.add(race);
       }
-      const cle = cleDuJeu(races);
+      const cle = cleDuJeu(racesDuDocument);
       const premier = premiers.get(cle);
       if (premier === undefined) premiers.set(cle, d.id);
       else ctx.addIssue({ code: 'custom', path: [i, 'entries'], message: `${file} › ${d.id} : le jeu de races « ${cle} » est déjà celui du document « ${premier} » : un seul document par jeu de races.` });

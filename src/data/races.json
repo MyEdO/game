@@ -1,8 +1,9 @@
 [
   {
     "id": "humain",
-    "type": "names",
+    "type": "races",
     "label": "Humain",
+    "individu": "Humain",
     "maison": "Listes de prénoms et de noms de famille choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.594-607).",
     "maleFirstNames": [
       "Abel",
@@ -3766,8 +3767,9 @@
   },
   {
     "id": "halfling",
-    "type": "names",
+    "type": "races",
     "label": "Halfling",
+    "individu": "Halfling",
     "maison": "Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.683-699).",
     "maleFirstNames": [
       "Adam",
@@ -4920,8 +4922,9 @@
   },
   {
     "id": "haut-elfe",
-    "type": "names",
+    "type": "races",
     "label": "Haut-Elfe",
+    "individu": "Haut elfe",
     "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).",
     "maleFirstNames": [
       "Adanedhel",
@@ -6514,8 +6517,9 @@
   },
   {
     "id": "elfe-sylvain",
-    "type": "names",
+    "type": "races",
     "label": "Elfe sylvain",
+    "individu": "Elfe sylvain",
     "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).",
     "maleFirstNames": [
       "Adanedhel",
@@ -8108,8 +8112,9 @@
   },
   {
     "id": "nain",
-    "type": "names",
+    "type": "races",
     "label": "Nain",
+    "individu": "Nain",
     "maison": "Listes de prénoms choisies par l’application, le livre n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631).",
     "maleFirstNames": [
       "Abrak",
@@ -11083,8 +11088,9 @@
   },
   {
     "id": "gnome",
-    "type": "names",
+    "type": "races",
     "label": "Gnome",
+    "individu": "Gnome",
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 88,
@@ -11290,8 +11296,9 @@
   },
   {
     "id": "ogre",
-    "type": "names",
+    "type": "races",
     "label": "Ogre",
+    "individu": "Ogre",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 22,
