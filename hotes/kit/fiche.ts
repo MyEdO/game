@@ -36,7 +36,7 @@ export function fiche(o: { identite: Identite; bande: CaseDeCarac[]; gauche: Pan
     ${precision ? glose({ texte: esc(precision) }) : ''}${mesureDesBlessures(blessures.pv, blessures.max)}${corps}${pied ? `<div class="gestes-ident">${pied}</div>` : ''}`;
   const panneau = (rect: Rect, cote: 'gauche' | 'droite', p: Panneau) => cadreA(rect, p.contenu, { ruban: p.ruban, tete: p.onglets, classe: `fiche-${cote}` });
   return `<div class="fiche-de-personnage" data-primitive="fiche">${cadreA(CADRES.identite, identite, { classe: 'ident' })}
-      ${cadreA(CADRES.bande, o.bande.map(caseDeCarac).join(''), { ruban: 'Caractéristiques', classe: 'bande' })}
-      ${panneau(CADRES.gauche, 'gauche', o.gauche)}
-      ${panneau(CADRES.droite, 'droite', o.droite)}</div>`;
+      ${cadreA(CADRES.profil, o.bande.map(caseDeCarac).join(''), { ruban: 'Caractéristiques', classe: 'bande' })}
+      ${panneau(CADRES['progression-gauche'], 'gauche', o.gauche)}
+      ${panneau(CADRES['progression-droite'], 'droite', o.droite)}</div>`;
 }

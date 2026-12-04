@@ -2,7 +2,7 @@
 // (`sources/passe.mjs`) et des comptes rendus `../*.md`, sous `<sortie>` (`dist/maquettes-page` par défaut, vidé avant) :
 //   - `donnees.json` : les familles (un compte rendu chacune, et `dispositions.md`, transverse), les écrans et leurs
 //     états (le journal de chaque écran de la passe), les « À valider » rattachés aux états de leur section, les
-//     gabarits des états (`sources/maquettes/<écran>.ts`), la table `CADRES` de `sources/rendu.js`, les planches du kit ;
+//     gabarits des états (`sources/maquettes/<écran>.ts`), la table `CADRES` du kit (`hotes/kit/ecran.ts`), les planches du kit ;
 //   - `img/<écran>-<état>.jpg` (1600 de large), `min/` (320) et `kit/<planche>.jpg` (1600), réduits par le navigateur
 //     épinglé (`scripts/recette/navigateur.mjs`), depuis les captures de la passe (`png/`, `png/kit/`) :
 //   node scripts/maquettes/page.mjs [<passe>] [--sortie <dossier>]      `<passe>` : `dist/maquettes-passe` par défaut
@@ -90,8 +90,8 @@ Object.assign(familleDeLEcran, nommeDans)
 for (const e of Object.keys(ecrans)) familleDeLEcran[e] ??= 'autres'
 choix.forEach((c) => { c.id = `${c.famille}-${createHash('sha1').update(c.section + '\n' + c.texte).digest('hex').slice(0, 10)}` })
 
-const src = readFileSync(join(P, 'sources', 'rendu.js'), 'utf8')
-const debut = src.indexOf('const CADRES = {') + 'const CADRES = '.length
+const src = readFileSync(join(P, '..', '..', '..', 'kit', 'ecran.ts'), 'utf8')
+const debut = src.indexOf('export const CADRES = {') + 'export const CADRES = '.length
 let prof = 0, fin = debut
 for (; fin < src.length; fin++) { if (src[fin] === '{') prof++; if (src[fin] === '}' && --prof === 0) break }
 const cadres = Function(`return ${src.slice(debut, fin + 1)}`)()

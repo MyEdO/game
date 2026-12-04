@@ -1,4 +1,4 @@
-/* La plaque et la carte du kit commun (#5236) : une seule source, que `kit.css` et la feuille des maquettes
+/* La plaque, l'action de coin et la carte du kit commun (#5236) : une seule source, que `kit.css` et la feuille des maquettes
    (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après `ronds.css`. Cotes et teintes :
    `hotes/godot/cibles/propositions/kit.md`. */
 /* la plaque : moyenne ou petite ; repos, survol (l'allure montrée, ou le pointeur dessus), armée, fermée */
@@ -25,6 +25,10 @@ button.plaque{border:0;cursor:pointer;color:inherit;font:inherit;text-align:inhe
 button.plaque>div{width:100%}
 button.plaque.armee:hover:not(:disabled)>div{color:var(--encre);filter:brightness(1.06)}
 button.plaque:disabled{cursor:not-allowed}
+/* l'action de coin (`actionDeCoin`), qui concerne tout l'écran : une pile de plaques moyennes, 24 / 28 du coin bas-droit,
+   la principale au-dessus */
+.action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
+.action-de-coin .plaque{flex:none}
 
 /* la carte de choix (`carte`) : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand
    la carte est étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée (`.cartes`) à parts égales ;
