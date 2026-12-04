@@ -6,7 +6,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
-import { describeBargain } from './flowOutcomes';
+import { faitDePrix } from '../engine/faits';
 import type { Combatant, SkillInstance } from '../engine/types';
 
 let banc: Banc;
@@ -44,20 +44,22 @@ describe('#2547 — vente marchandée par un Négociateur (LDB 59 l.54, LDB 10 l
   beforeEach(() => setRule('test-bandes-auto', 'off'));
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it('gagnée sans Stupéfiant : ½ du listé, +10 % — libellé et issue retenue', () => {
+  it('gagnée sans Stupéfiant : ½ du listé, +10 % — le prix journalisé et l’issue retenue', () => {
     marchanderLaVente(70, 40); // 70 sur 80 → DR 1 ; 40 sur 45 → DR 0
     const pb = get().pendingBargain!;
     expect(pb.negotiator).toBe(true);
     expect(pb.result!.attackerWins).toBe(true);
-    expect(describeBargain(pb)).toBe('Gagné (½ du prix listé, +10 %)');
+    const j0 = get().journal.length;
     get().jetValider('marchandage');
+    expect(get().journal.slice(j0).map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([faitDePrix(get().party[0], 120, 'vente')]);
     expect(get().merchant!.bargainSell).toMatchObject({ won: true, negotiator: true });
   });
 
   it('gagnée de 6 DR ou plus : ½ du listé, +20 %', () => {
     marchanderLaVente(5, 95); // 5 sur 80 → DR 7 ; 95 sur 45 → DR −5
-    const pb = get().pendingBargain!;
-    expect(pb.result!.netSL).toBeGreaterThanOrEqual(6);
-    expect(describeBargain(pb)).toBe('Gagné (½ du prix listé, +20 %)');
+    expect(get().pendingBargain!.result!.netSL).toBeGreaterThanOrEqual(6);
+    const j0 = get().journal.length;
+    get().jetValider('marchandage');
+    expect(get().journal.slice(j0).map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([faitDePrix(get().party[0], 140, 'vente')]);
   });
 });

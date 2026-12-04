@@ -245,7 +245,6 @@ import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
-import { describeBargain } from './flowOutcomes';
 import { findSpellById } from '../data/index';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
@@ -2675,8 +2674,6 @@ export const FLOWS = paresseux({
   /** Marchandage (LDB 59 l.43) : Test OPPOSÉ joueur vs opposant (marchand, vendeur de billet) — l'opposant garde son jet figé. */
   marchandage: () => makeRollFlow<PendingBargain>({
     key: 'pendingBargain',
-    // ISSUE au goulot (`apply`) — canal NARRATIF : `jetValider('marchandage')` acquitte, il ne compose plus sa ligne.
-    issue: (p) => describeBargain(p) + '.',
     die: {
       ...trDie<PendingBargain>(() => MARCHANDAGE),
       // Test opposé vs un marchand FIGÉ : le plancher RAW est « l'emporter d'au moins DR +1 » (LDB 17 l.68).
