@@ -18,9 +18,9 @@ import {
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
 import { carte, cartouche } from '../kit/figures';
-import { croix, esc, glose, jauge, plaque, rond, type Apercu } from '../kit/kit';
+import { croix, esc, jauge, plaque, rond, type Apercu } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
-import { ligne, rubrique } from '../kit/textes';
+import { glose, ligne, rubrique } from '../kit/textes';
 import { quandDuMonde } from '../../src/hote/projection';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
@@ -129,7 +129,7 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
     : ligne({ libelle: 'Se tient à', valeur: esc(nomDuLieu(monde, (c.ou as { lieu: string }).lieu)) });
   const liste = c.membres.length
     ? c.membres.map((x) => ligneDeListe({ marque: puce(), nom: esc(x.nom), precision: esc(x.carriere ?? '') })).join('')
-    : `<p class="aucun">${glose('Aucun membre.')}</p>`;
+    : `<p class="aucun">${glose({ texte: 'Aucun membre.' })}</p>`;
   return `<div class="fiche-de-la-carte"><div class="tete">${ecuDeLaCompagnie(teinte, c.membres.length, 48)}<div><div class="nom-propre moyen gothique">${esc(c.nom)}</div><div class="sous-titre">${esc(c.faction?.nom ?? 'Sans faction')}</div></div></div>`
     + `${centrerLaVue(m)}${ligne({ libelle: 'Effectif', valeur: membres(c.membres.length) })}${ou}${rubrique({ texte: 'Membres' })}<div class="membres">${liste}</div></div>`;
 }
@@ -149,7 +149,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMont
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === id);
   const rencontres = m.rencontres.filter((r) => 'lieu' in r.ou && r.ou.lieu === id);
   return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Tenu par', valeur: esc(tenant ?? 'Personne') })}`
-    + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose('Aucune compagnie ici ni en route.')}</p>`)
+    + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')
     + '</div>';
 }
@@ -209,7 +209,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     hud.innerHTML = ecran({
       nom: m.titre.nom, classe: 'lieu', fermer: '',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
-        + (m.avertissement ? `<div class="avertissement-de-la-carte" ${place(PLACES.avertissement)}>${glose(esc(m.avertissement), 'avertissement')}</div>` : '')
+        + (m.avertissement ? `<div class="avertissement-de-la-carte" ${place(PLACES.avertissement)}>${glose({ texte: esc(m.avertissement), variante: 'avertissement' })}</div>` : '')
         + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${p.id === ouvert}"`, 'grand', { arme: p.id === ouvert })).join('')}</div>`
         + panneau()
         + cadreA(PLACES.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })

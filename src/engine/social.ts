@@ -2,9 +2,9 @@
 import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status } from './money';
 import { rollDice, type RNG } from './dice';
 import { findTableEntry } from './tables';
-import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
-import type * as capricieux from '../data/schemas/defs/tableau-capricieux';
+import type { RangeeDe } from '../data/schemas/rangees';
 import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
+import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -101,7 +101,7 @@ export function statusMeets(actual: Status, need: Status): boolean {
 
 /** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
 export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {
-  const roll = rollDice(deDeTirageDe<typeof capricieux>(cat['tableau-capricieux.json'] ?? []), rng);
+  const roll = rollDice(deDuCapricieux(cat), rng);
   return { roll, dr: findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), roll).dr };
 }
 
@@ -112,7 +112,7 @@ export type IssueDeReaction = LigneDeReactionAuStatut['issue'];
 
 /** Un tirage sur la table de Réaction au Statut (LDB 08 l.40-46) : l'issue de sa rangée. PUR. */
 export function tirerLaReactionAuStatut(rng: RNG, cat: Catalogue = catalogueDuProcessus()): IssueDeReaction {
-  const roll = rollDice(deDeTirageDe<typeof reactionAuStatut>(cat['reaction-au-statut.json'] ?? []), rng);
+  const roll = rollDice(deDeReactionAuStatut(cat), rng);
   return findTableEntry(collectionDuCatalogue('reactionAuStatut', cat), roll).issue;
 }
 

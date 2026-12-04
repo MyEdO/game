@@ -1,11 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { lumiereDeLaScene } from './lumiereDeLaScene';
-import { ambiance } from '../data';
+import { catalogueDuBanc } from './banc.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { sceneLightField } from './visionState';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { MISSING_TONE } from './monde/volume/missing';
 import { couleurDeMatiere } from './monde/volume/matieres';
 import type { Combatant } from '../engine/types';
 
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const ambiance = cat['ambiance.json'];
 const MIDI = 12 * 60;
 const MINUIT = 0;
 
@@ -14,6 +19,38 @@ function etat(scene: Scene, gameTime: number, lightLevel: number | null = null) 
 }
 
 describe('lumiereDeLaScene', () => {
+  it('la même vue reçoit le fond tactique du catalogue fourni', () => {
+    const scene = emptyScene('lumiere-privee', 4, 4);
+    const autre = catalogueDeTest({ ...livreDe(cat), 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, stageBg: '#173647' } } });
+    expect(lumiereDeLaScene(etat(scene, MIDI), 'tactique', cat).brume.couleur).toBe(ambiance.iso.stageBg);
+    expect(lumiereDeLaScene(etat(scene, MIDI), 'tactique', autre).brume.couleur).toBe('#173647');
+  });
+  it('le lever du soleil suit l’aube du catalogue de la scène', () => {
+    const livre = livreDe(cat);
+    const aubeTardive = catalogueDeTest({ ...livre, 'calendarPhases.json': cat['calendarPhases.json'].map((phase) =>
+      phase.id === 'aube' ? { ...phase, seuil: 7 * 60 } : phase,
+    ) });
+    const scene = emptyScene('aube-privee', 4, 4);
+    const vue = etat(scene, 6 * 60);
+    expect(lumiereDeLaScene(vue, 'immersion', cat).soleil?.vers.y).toBeGreaterThan(0);
+    expect(lumiereDeLaScene(vue, 'immersion', aubeTardive).soleil).toBeNull();
+  });
+
+  it('le même luminaire privé éclaire le rendu et le champ du jeu sous le catalogue qui le définit', () => {
+    const feu = { ...entreeDe('props', 'feu-camp', cat)!, id: 'feu-prive-de-la-scene' };
+    const livre = livreDe(cat);
+    const avec = catalogueDeTest({ ...livre, 'props.json': [feu] });
+    const sans = catalogueDeTest({ ...livre, 'props.json': [{ ...feu, light: undefined }] });
+    const scene = emptyScene('luminaire-prive', 4, 4);
+    scene.entities = [{ id: 'lampe', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: feu.id } }];
+    const vue = etat(scene, MINUIT, 0);
+    expect(lumiereDeLaScene(vue, 'tactique', avec).sources.map((source) => source.cle)).toEqual(['posee/lampe']);
+    expect(sceneLightField({ ...vue, catalogue: avec }).light.at(1, 1)).toBeGreaterThan(0);
+    expect(lumiereDeLaScene(vue, 'tactique', sans).sources).toEqual([]);
+    expect(sceneLightField({ ...vue, catalogue: sans }).light.at(1, 1)).toBe(0);
+    expect(lumiereDeLaScene(vue, 'tactique', avec).sources).toHaveLength(1);
+  });
+
   it('un extérieur à midi : un soleil au-dessus de l’horizon, un ciel en immersion, une ambiante de jour', () => {
     const s = emptyScene('scene-test', 4, 4);
     const l = lumiereDeLaScene(etat(s, MIDI), 'immersion');

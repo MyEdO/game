@@ -38,7 +38,7 @@
 #attribution .mj{padding:14px 0 4px}
 #attribution .mj .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 #attribution .mj i{font-size:13px;color:#4a3420}
-#attribution .segments b{padding:4px 9px 5px;font-size:13px}
+#attribution .segments>button{padding:4px 9px 5px;font-size:13px}
 
 /* ───────── l'éditeur ───────── */
 #barre .fond{display:flex;align-items:center;gap:8px;padding:0 16px 0 12px}
@@ -46,7 +46,7 @@
 #barre .sous-titre{white-space:nowrap}
 #barre .espace{flex:1}
 #barre .plaque{flex:none}
-#barre .segments b{padding:6px 10px 7px;font-size:13px}
+#barre .segments>button{padding:6px 10px 7px;font-size:13px}
 #barre .croix{position:static}
 #barre .plaque:not(.armee)>div{padding:0 9px}
 /* les lots de la barre : le titre, les documents, chaque lot de gestes, à 17 l’un de l’autre */
@@ -87,7 +87,7 @@
 #inspecteur .geste>.plaque{width:100%}
 #inspecteur [data-place="inspecteur/geste"]{display:flex;flex-direction:column;justify-content:flex-end}
 #inspecteur [data-place="inspecteur/geste"]>.plaque{flex:none}
-#inspecteur .segments b{font-size:11.5px;padding:3px 7px 4px;letter-spacing:.3px}
+#inspecteur .segments>button{font-size:11.5px;padding:3px 7px 4px;letter-spacing:.3px}
 
 .facettes{display:flex;flex-wrap:wrap;gap:6px}
 
@@ -177,7 +177,7 @@
 
 /* l'éditeur : les options d'un outil, la suppression de ce qui est choisi */
 #inspecteur .pinceau .segments{display:flex;margin-top:4px}
-#inspecteur .pinceau .segments b{flex:1;text-align:center;font-size:13px;padding:5px 0 6px}
+#inspecteur .pinceau .segments>button{flex:1;text-align:center;font-size:13px;padding:5px 0 6px}
 .terrains{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin-top:5px}
 .terrains b{font-weight:400;font-size:13px;line-height:26px;height:26px;padding:0 9px;border-radius:2px;color:#2a1d12;background:rgba(255,245,215,.3);box-shadow:0 0 0 1px rgba(60,40,20,.5);white-space:nowrap}
 .terrains b.la{font-weight:600;background:linear-gradient(180deg,#f3dc93,#c39c44 60%,#9a7830);box-shadow:0 0 0 1px rgba(60,40,10,.85)}
