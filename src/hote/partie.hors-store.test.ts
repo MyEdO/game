@@ -8,7 +8,7 @@ import {
   ETAT_DU_LIVRE, GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, GROUPE_PSY_DU_LIVRE, LIVRE_A_UN_GROUPE, LIVRE_D_UN_HEROS, PLAN_DU_LIVRE, poserLeGroupeAModifier,
   remettreLaBibliotheque, renommerLeGroupe,
 } from './catalogue.testkit';
-import { bibliothequeDe, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { remplacerLaBibliotheque } from './catalogue';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
@@ -104,15 +104,16 @@ describe('l’en-tête d’une partie', () => {
 });
 
 describe('l’ouverture d’une partie', () => {
-  it('le héros que le noyau persiste passe par le service `persisterLeHeros` que l’hôte fournit (#3041)', () => {
-    const persistes: Combatant[] = [];
+  it('le héros que le noyau persiste passe par le service `persisterLeHeros` que l’hôte fournit, sous le catalogue de la partie (#3041, MyEdO/game#5218)', () => {
+    const persistes: [Combatant, Catalogue][] = [];
     // Hors combat : en combat, le background ne s'édite pas (`refusDuBackground`, `noyau/verrousDeFiche.ts`).
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'entrainement', { graine: 7 }), (heros) => void persistes.push(heros));
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'entrainement', { graine: 7 }), (heros, cat) => void persistes.push([heros, cat]));
     try {
       expect(partie.etat().battle, 'témoin : la partie s’ouvre hors combat').toBeFalsy();
       const id = partie.etat().party[0].id;
       partie.envoyer({ type: 'ecrireLHistorique', args: [id, { motivation: 'Foi' }] });
-      expect(persistes.map((h) => [h.id, h.motivation])).toEqual([[id, 'Foi']]);
+      expect(persistes.map(([h]) => [h.id, h.motivation])).toEqual([[id, 'Foi']]);
+      expect(persistes[0][1], 'le catalogue de la partie').toBe(partie.etat().catalogue);
     } finally {
       partie.fermer();
     }

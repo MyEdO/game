@@ -13,7 +13,10 @@ import { engagement, rosterExport, type RosterEntry } from '../../../src/noyau/i
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
 import type { Bouton, Entite, Ligne } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
-import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
+import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
+
+/** La clé du roster du jeu de la table. */
+const CLE = `wfrp4.roster.${contenu.id}`;
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -23,7 +26,7 @@ function tableAuRoster(...noms: string[]) {
   const ouverte = table();
   ouvert = ouverte.pont;
   const entrees = noms.map((nom): RosterEntry => engagement(brouillonComplet(nom), rosterDeTest(nom)));
-  for (const e of entrees) ajouterAuRoster(ouverte.stockage, e);
+  for (const e of entrees) ajouterAuRoster(ouverte.roster, ouverte.catalogue, e);
   return { ...ouverte, entrees };
 }
 const carte = (s: Suite, id: string): Entite => s.vue.zones['groupe.roster'].find((e) => e.id === `roster/${id}`)!;
@@ -46,7 +49,7 @@ describe('le roster par le pont', () => {
   });
 
   it('recruté, le héros rejoint le groupe sous l’id que le roster garde, avec sa Richesse, et ne se recrute plus', () => {
-    const { appel, entrees, stockage } = tableAuRoster('Alda', 'Bruno');
+    const { appel, entrees, roster, catalogue } = tableAuRoster('Alda', 'Bruno');
     const [alda, bruno] = entrees.map((e) => e.hero.id);
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const recrute = suiteDe(appel('roster', boutonDe(s, alda, 'recruter').jeu));
@@ -56,23 +59,23 @@ describe('le roster par le pont', () => {
     expect(boutonDe(recrute, alda, 'recruter').refus, 'déjà au groupe').toBe(t('pf.partyDuplicate', { name: 'Alda' }));
     expect(erreurDe(appel('roster', { roster: { recruter: alda } })), 'le bouton refusé se refuse en règle').toEqual({ categorie: 'regle', message: t('pf.partyDuplicate', { name: 'Alda' }) });
     expect(boutonDe(recrute, bruno, 'recruter').refus).toBeNull();
-    expect(chargerLeRoster(stockage).map((e) => e.hero.id), 'le roster garde ses deux héros').toEqual([alda, bruno]);
+    expect(chargerLeRoster(roster, catalogue).map((e) => e.hero.id), 'le roster garde ses deux héros').toEqual([alda, bruno]);
   });
 
   it('retiré, le héros quitte le roster et son stockage, la partie intacte', () => {
-    const { appel, entrees, stockage } = tableAuRoster('Alda', 'Bruno');
+    const { appel, entrees, roster, catalogue } = tableAuRoster('Alda', 'Bruno');
     const [alda, bruno] = entrees.map((e) => e.hero.id);
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const retire = suiteDe(appel('roster', boutonDe(s, alda, 'retirer').jeu));
     expect(retire.vue.zones['groupe.roster'].map((e) => e.id)).toEqual([`roster/${bruno}`]);
     expect([retire.vue.projection.pas, retire.programmes, retire.journal], 'aucun geste de la partie').toEqual([s.vue.projection.pas, [], []]);
-    expect(chargerLeRoster(stockage).map((e) => e.hero.id)).toEqual([bruno]);
+    expect(chargerLeRoster(roster, catalogue).map((e) => e.hero.id)).toEqual([bruno]);
     expect(erreurDe(appel('roster', { roster: { retirer: alda } })).categorie, 'un geste que l’écran n’offre plus').toBe('validation');
     expect(erreurDe(appel('roster', { roster: { oublier: bruno } })).categorie, 'ni un geste inconnu').toBe('validation');
   });
 
   it('exporté, le héros est remis en fichier ; importé de ce fichier, il revient au roster qui l’avait perdu', () => {
-    const { appel, entrees, stockage } = tableAuRoster('Alda', 'Bruno');
+    const { appel, entrees, roster, catalogue } = tableAuRoster('Alda', 'Bruno');
     const [alda, bruno] = entrees.map((e) => e.hero.id);
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const exporte = suiteDe(appel('roster', boutonDe(s, alda, 'exporter').jeu)) as Suite & { fichier?: { nom: string; texte: string } };
@@ -85,28 +88,28 @@ describe('le roster par le pont', () => {
     const importe = suiteDe(appel('roster', { roster: { importe: exporte.fichier!.texte } }));
     expect(importe.vue.zones['groupe.roster'].map((e) => e.id)).toEqual([`roster/${bruno}`, `roster/${alda}`]);
     expect(importe.vue.zones['groupe.avis']).toEqual([]);
-    expect(chargerLeRoster(stockage).map((e) => e.hero), 'le héros importé est celui exporté').toEqual([entrees[1].hero, entrees[0].hero]);
+    expect(chargerLeRoster(roster, catalogue).map((e) => e.hero), 'le héros importé est celui exporté').toEqual([entrees[1].hero, entrees[0].hero]);
   });
 
   it('un export qui lève en `interne` laisse à la `Suite` suivante ce que la partie avait produit avant lui', () => {
-    const { appel, entrees, stockage } = tableAuRoster('Alda');
+    const { appel, entrees, roster, catalogue } = tableAuRoster('Alda');
     const alda = entrees[0].hero.id;
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const pretire = s.vue.zones['groupe.pretires'][0];
     const recrutement = pretire.elements.find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('recruter/'))!;
     expect(erreurDe(appel('jouer', { suite: [recrutement.jeu, { type: 'inconnu' }] })).categorie).toBe('validation');
-    retirerDuRoster(stockage, alda);
+    retirerDuRoster(roster, catalogue, alda);
     expect(erreurDe(appel('roster', boutonDe(s, alda, 'exporter').jeu)).categorie, 'le héros exporté n’est plus au stockage').toBe('interne');
     expect(suiteDe(appel('regarder', { regard: 'tactique' })).journal.map((l) => ('entree' in l && l.entree.sorte === 'ligne' ? l.entree.texte : null)))
       .toEqual([expect.stringContaining(pretire.nom)]);
   });
 
   it('un fichier qui n’est pas un export de héros se refuse en avis, le roster intact ; un import réussi l’efface', () => {
-    const { appel, entrees, stockage } = tableAuRoster('Alda');
+    const { appel, entrees, roster, catalogue } = tableAuRoster('Alda');
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const refuse = suiteDe(appel('roster', { roster: { importe: '{"kind":"autre"}' } }));
     expect(refuse.vue.zones['groupe.avis'].map((l) => [l.texte, l.ton])).toEqual([[t('picker.import.error'), 'alerte']]);
-    expect(chargerLeRoster(stockage).map((e) => e.hero.id)).toEqual([entrees[0].hero.id]);
+    expect(chargerLeRoster(roster, catalogue).map((e) => e.hero.id)).toEqual([entrees[0].hero.id]);
     expect(suiteDe(appel('roster', { roster: { importe: rosterExport(entrees[0]) } })).vue.zones['groupe.avis']).toEqual([]);
     expect(erreurDe(appel('roster', { roster: { importe: 3 } })).categorie, 'un texte, ou null').toBe('validation');
     appel('roster', boutonDe(s, entrees[0].hero.id, 'recruter').jeu);
@@ -116,10 +119,10 @@ describe('le roster par le pont', () => {
 
   it('un roster d’un autre format est retiré, et dit tant que le groupe de cette partie se compose', () => {
     const { appel, stockage } = tableAuRoster();
-    stockage.setItem('wfrp4.roster', '{"version":"ancienne","heros":[]}');
+    stockage.setItem(CLE, '{"version":"ancienne","heros":[]}');
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     expect(s.vue.zones['groupe.avis'].map((l) => [l.texte, l.ton])).toEqual([[t('picker.roster.retire'), 'alerte']]);
-    expect(stockage.getItem('wfrp4.roster'), 'retiré du stockage').toBeNull();
+    expect(stockage.getItem(CLE), 'retiré du stockage').toBeNull();
     const pretire = s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!;
     expect(suiteDe(appel('jouer', pretire.jeu)).vue.zones['groupe.avis'].map((l) => l.texte), 'un geste plus tard, il se dit encore').toEqual([t('picker.roster.retire')]);
     appel('quitter');
@@ -127,13 +130,13 @@ describe('le roster par le pont', () => {
   });
 
   it('la partie lancée ne montre plus le roster, et y met à jour le héros que le noyau persiste', () => {
-    const { appel, entrees, stockage } = tableAuRoster('Alda');
+    const { appel, entrees, roster, catalogue } = tableAuRoster('Alda');
     const alda = entrees[0].hero.id;
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     appel('roster', boutonDe(s, alda, 'recruter').jeu);
     const lancee = suiteDe(appel('lancer', { lancer: campagneDeTest.id }));
     expect([lancee.vue.zones['groupe.roster'], lancee.vue.zones['groupe.avis']]).toEqual([[], []]);
     suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [alda, { motivation: 'Foi' }] }));
-    expect(chargerLeRoster(stockage).map((e) => [e.hero.id, e.hero.motivation, e.draft.motivation])).toEqual([[alda, 'Foi', 'Foi']]);
+    expect(chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.motivation, e.draft.motivation])).toEqual([[alda, 'Foi', 'Foi']]);
   });
 });

@@ -20,7 +20,6 @@ import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../../noyau/etat';
 import { t } from '../../i18n';
 import { engagerSurLeJeu } from '../roster.testkit';
 import { brouillonComplet } from '../../noyau/creation/engagement.testkit';
-import { stockageEnMemoire } from '../../lib/stockage.testkit';
 
 /** L'hôte (banc) d'une table à un invité au siège 1, qui remplit l'emplacement 2, relié par transport à l'invité. */
 function table() {
@@ -92,9 +91,9 @@ describe('Engager en coop : le héros de chaque siège entre au groupe (#2907 S3
     };
     const [antoine, berthe] = [invite(1, 'Antoine'), invite(2, 'Berthe')];
     host.broadcastSnapshot();
-    expect(engagerSurLeJeu(stockageEnMemoire(), hote.getState(), brouillonComplet('Hôte'), rosterDeTest('entropie-hote'))).toBeNull();
-    expect(engagerSurLeJeu(stockageEnMemoire(), antoine(), brouillonComplet('Antoine'), rosterDeTest('entropie-antoine'))).toBeNull();
-    expect(engagerSurLeJeu(stockageEnMemoire(), berthe(), brouillonComplet('Berthe'), rosterDeTest('entropie-berthe'))).toBeNull();
+    expect(engagerSurLeJeu(null, hote.getState(), brouillonComplet('Hôte'), rosterDeTest('entropie-hote'))).toBeNull();
+    expect(engagerSurLeJeu(null, antoine(), brouillonComplet('Antoine'), rosterDeTest('entropie-antoine'))).toBeNull();
+    expect(engagerSurLeJeu(null, berthe(), brouillonComplet('Berthe'), rosterDeTest('entropie-berthe'))).toBeNull();
     host.broadcastSnapshot();
     const groupe = hote.getState().party;
     expect(groupe.map((h) => h.label).slice(1).sort()).toEqual(['Antoine', 'Berthe', 'Hôte']);

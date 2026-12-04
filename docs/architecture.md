@@ -143,7 +143,8 @@ déclare les seules zones du dépôt.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, le catalogue de la partie (règles maison comprises), l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
-  persisté (`persisterLeHeros`, le roster de l'hôte qui a un stockage : `src/hote/roster.ts`), et,
+  persisté sous le catalogue de la partie (`persisterLeHeros`, le roster du jeu de l'hôte qui a un stockage :
+  `src/hote/roster.ts`), et,
   pour `validateScene`, les pistes de musique que l'hôte sait jouer.
 - **La cadence après une approche** (#3839) dépend du parcours présenté. L'autorité du combat arme le geste
   depuis le noyau et le reprend une seule fois. Son jeton donne les identifiants des porteurs dont le déplacement
@@ -643,8 +644,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             de l'écran d'un hôte qui dessine la partie et ses éléments, leurs textes tirés du catalogue
                             et des lecteurs du noyau), `editeur.ts` (`zonesDeLEditeur` : les zones de l'éditeur de carte,
                             lues de la session d'édition du noyau, et la surcouche du geste en cours, #3508),
-                            `roster.ts` (la procédure du roster
-                            sur le `Stockage` que l'hôte fournit : charger, ajouter, retirer, mettre à jour — le
+                            `roster.ts` (la procédure du roster d'un jeu (`RosterDuJeu`, clés à l'id du jeu)
+                            sur le `Stockage` que l'hôte fournit, chaque geste jugé sous le catalogue du jeu qu'il
+                            reçoit : charger, ajouter, retirer, mettre à jour — le
                             service `persisterLeHeros` d'un hôte qui a un stockage ; le chargement REND ses témoins de
                             retrait et d'élagage, que `avisDuRoster` dit ; `rosterAMontrer` rend les héros et l'avis
                             qu'un hôte montre tant que le groupe se compose, zones `groupe.roster` et `groupe.avis` ;

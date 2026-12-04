@@ -832,7 +832,7 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
     ...(texte === undefined ? {} : { destinee: { nature: 'proposee', texte } }),
   })));
   const hero = membreParId(get(), heroId);
-  if (hero) persisterLeHeros(hero);
+  if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
 /** CRB 021 l.203 */
@@ -850,7 +850,7 @@ function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: strin
     destinee: accord ? { nature: 'convenue', texte: prediction.texte } : undefined,
   })));
   const hero = membreParId(get(), heroId);
-  if (hero) persisterLeHeros(hero);
+  if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
 /** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */
