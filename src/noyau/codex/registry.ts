@@ -2178,8 +2178,7 @@ const CODEX_SPECS = {
     label: 'codex.fiche.banqueDeNoms', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
     // LISTE de documents (#1467 L1b V-FLIP-RECORD) : chaque banque porte SON id (le `RaceKey`) et SON
     // libellé — l'affichage se lit sur le document, sans lookup transverse.
-    build: (_bibliotheque, cat) => collectionDuCatalogue('names', cat).map((pool) => ({
-      id: pool.id, label: pool.label,
+    build: (_bibliotheque, cat) => collectionDuCatalogue('names', cat).map((pool) => depuisEnveloppe(pool, {
       sub: pool.firstNamePrefixes && pool.firstNameSuffixes
         ? tr('codex.fiche.composantesDePrenoms', { racines: pool.firstNamePrefixes.length, terminaisons: pool.firstNameSuffixes.length })
         : tr('codex.fiche.noms2', { length: pool.maleFirstNames.length, length2: pool.femaleFirstNames.length, length3: pool.lastNames.length }),
@@ -2193,7 +2192,7 @@ const CODEX_SPECS = {
         pool.firstNamePrefixes ? { title: tr('codex.fiche.racinesDePrenoms'), layout: 'chips', rows: [{ t: 'text', text: pool.firstNamePrefixes.join(', ') }] } : null,
         pool.firstNameSuffixes ? { title: tr('codex.fiche.terminaisonsDePrenoms'), layout: 'chips', rows: [{ t: 'text', text: pool.firstNameSuffixes.join(', ') }] } : null,
       ),
-    })),
+    }, cat)),
   },
   // ── #157 : catalogues de CONTENU app-owned (façade ou module dédié) exposés au Codex. ──
   structures: {
