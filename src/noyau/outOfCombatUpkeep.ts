@@ -106,10 +106,12 @@ function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | 
   return p.sceneId === undefined ? porteurParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
 
-/** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. */
+/** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. Les porteurs,
+ *  mutés en place, se publient (`touchActors`) une fois, à la suite confiée ou à la fin des Rounds. */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs } = reprise;
   let { rounds, index, roundActif, entretien } = reprise;
+  let mute = false;
   while (rounds > 0) {
     for (; index < porteurs.length; index++, entretien = undefined) {
       const p = porteurs[index];
@@ -125,6 +127,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
       const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
+      mute = true;
       if (neuf) {
         roundActif = true;
         const avant = comptePorteursDeSuite(get());
@@ -153,13 +156,13 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         }
       }
       if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
-      set(touchActors(get()));
     }
     if (!roundActif) break;
     rounds--;
     index = 0;
     roundActif = false;
   }
+  if (mute) set(touchActors(get()));
   libererLesPnjsHeberges(get, set);
   return undefined;
 }
