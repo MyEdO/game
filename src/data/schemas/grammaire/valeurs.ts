@@ -38,6 +38,7 @@ import type { Sexe as SexeDApparence } from '../../../lib/sexe';
 import { ARCADES_MARQUEES, JOUES_CREUSES, NEZ_FORT, VISAGE_INVERSE, VISAGE_LONG, type FormeDeTete } from '../../../lib/formesDeTete';
 import {
   affinerAvecCatalogues,
+  raffinementDeCatalogue,
   ref,
   refOuSpec,
   idDe,
@@ -367,23 +368,37 @@ export type TypeDeFoyer = z.infer<typeof typeDeFoyerSchema>;
 export const foyerDeRegleSchema = refTypee(typeDeFoyerSchema);
 export type FoyerDeRegle = RefTypee<TypeDeFoyer>;
 
+/** `page` est absente si et seulement si le livre `book` porte `sansFolio` (`books.json`) : une réf
+ *  sous un livre imprimé cite son folio, une réf sous un livre sans folio n'en invente aucun (#5216). */
+const folioSelonLeLivre = raffinementDeCatalogue<{ book: string; page?: number }>((lire) => {
+  const cat = lire.catalogueLu('book');
+  const sansFolio = (book: string): boolean => entreeDe('books', book, cat())?.sansFolio === true;
+  return ({ book, page }, ctx) => {
+    if (page === undefined && !sansFolio(book))
+      ctx.addIssue({ code: 'custom', path: ['page'], message: `source : le livre « ${book} » a des folios imprimés — la \`page\` est requise.` });
+    if (page !== undefined && sansFolio(book))
+      ctx.addIssue({ code: 'custom', path: ['page'], message: `source : le livre « ${book} » n’a aucun folio imprimé (\`sansFolio\`) — la \`page\` ${page} n’a pas lieu d’être.` });
+  };
+});
+
 /**
  * Réf de source récurrente `{ book, page }` — vue sur 2-3 datasets (`characteristics.json`,
  * `species.json`/`SpeciesData.source`, `careers.json`/`CareerData.source` dans `src/data/index.ts`) :
  * même forme partout. `book` = id de `books.json` (id-pur, cf. commit `21aa4881`) ; `page` = folio
  * IMPRIMÉ du livre, JAMAIS l'index de la ré-extraction Marker (piège prouvé par la garde
- * `scripts/guards/lib/folioIntegrity.mjs`, qui recoupe la `desc` verbatim et les `data-folio`).
+ * `scripts/guards/lib/folioIntegrity.mjs`, qui recoupe la `desc` verbatim et les `data-folio`), absente
+ * sous un livre `sansFolio` (`folioSelonLeLivre`).
  */
 export const sourceRefSchema = nommerChamps(z.strictObject({
   book: idDe('book', undefined, { nue: true }),
-  page: z.number().int(),
+  page: z.number().int().optional(),
   /** Précision optionnelle (ch./l. du passage, portée VERBATIM…). Aucune LOGIQUE DE JEU ne la lit ;
    *  une GARDE la lit : quand elle est de la forme `<ABRÉV> <ch> l.<ligne>`,
    *  `scripts/guards/lib/folioLineAlign.mjs` la confronte au marqueur `data-folio` qui gouverne cette
    *  ligne — `page` et `note` doivent désigner le même endroit (#1318). Toute autre forme est
    *  ignorée par la garde (aucune contrainte de saisie ajoutée). */
   note: z.string().optional(),
-}), { book: { label: "livre" }, page: { label: "page" }, note: { label: "note" } });
+}).check(folioSelonLeLivre), { book: { label: "livre" }, page: { label: "page" }, note: { label: "note" } });
 
 /** Vue TS de `sourceRefSchema` — SEULE forme à importer côté `src/data/index.ts` (jamais `{ book:
  *  string; page: number }` inline, F20). Réf de source UNIQUE du repo (#278) : posée par ENTRÉE sur
@@ -410,11 +425,12 @@ export const maisonSchema = z.string().min(1);
  * où le `label` de l'entrée n'apparaît pas tel quel dans ce span (ex. une TABLE imprime un nom
  * différent — `zweihander-flamberge`) : charge de la preuve sur l'auteur, comme `desc` pour l'ancre.
  */
-export const secondarySourceRefSchema = nommerChamps(sourceRefSchema.extend({
+export const secondarySourceRefSchema = nommerChamps(z.strictObject({
+  ...sourceRefSchema.shape,
   /** Preuve verbatim authorée que l'entrée est bien à cet emplacement (ligne de stats d'une table,
    *  phrase distinctive…) — distinct de `note` (display-only, jamais vérifié). */
   quote: z.string().optional(),
-}), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
+}).check(folioSelonLeLivre), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
 /** Vue TS de `secondarySourceRefSchema` — porté par le champ `alsoIn?: SecondaryRef[]` de toute
  *  entrée multi-emplacement. Accesseurs `allLocations`/`sourceBooks` (`src/data/index.ts`). */
 export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;

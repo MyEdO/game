@@ -67,13 +67,13 @@ const CARACTERISTIQUES_DU_LIVRE = { 'capacite-de-combat': 20, 'capacite-de-tir':
 /** Le livre d'un jeu de fixture : son entrée `books`, et l'espèce `ESPECE_DU_LIVRE`, jouable sous les deux procédures
  *  de création, ses cinq compétences d'espèce du CRB prises à `BIBLIOTHEQUE` (MyEdO/game#5218). */
 export const LIVRE_D_UNE_ESPECE: Livre = {
-  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LDP', language: null, folder: null }],
+  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LDP', language: null, folder: null, sansFolio: true }],
   'species.json': [{
-    id: ESPECE_DU_LIVRE, type: 'species', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET, page: 1 }, family: 'Test', refChar: 'humain',
+    id: ESPECE_DU_LIVRE, type: 'species', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, family: 'Test', refChar: 'humain',
     refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar: CARACTERISTIQUES_DU_LIVRE,
   }],
   'especesCrb.json': [{
-    id: ESPECE_DU_LIVRE, type: 'especesCrb', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET, page: 1 }, movement: 4, fate: 0, fortune: 0,
+    id: ESPECE_DU_LIVRE, type: 'especesCrb', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, movement: 4, fate: 0, fortune: 0,
     baseChar: CARACTERISTIQUES_DU_LIVRE, langues: [], skills: ['soin-aux-animaux', 'charme', 'calme', 'evaluation', 'ragot'].map((id) => ({ id })), talents: [],
   }],
 };
