@@ -726,7 +726,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             puce, la ligne de liste, le séparateur), `jauges.css` (la jauge, le rang de pas, la réglette,
                             les segments), `portraits.css` (le portrait à ses camps et ses tailles, le rang),
                             `pages.css` (le défilé, la colonne d'un panneau, la bannière d'issue), `onglets.css`
-                            (les onglets et les signets, en boutons),
+                            (les onglets et les signets, en boutons), `bourses.css` (qui paie, la rangée des bourses),
+                            `saisies.css` (le champ de texte),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
                             `kit.css` : pièces en flux, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte

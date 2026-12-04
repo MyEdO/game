@@ -1,7 +1,8 @@
 /* Le kit d'interface web commun (#5220) : sa tête (`jetons.css`, polices, jetons de teinte, matières), ses ronds
    (`ronds.css`), sa plaque et sa carte (`plaques.css`), ses titres (`titres.css`), son cadre et son cartouche (`cadres.css`), ses lignes et
    ses listes (`lignes.css`), ses jauges, ses pas, sa réglette et ses segments (`jauges.css`), son portrait et son rang
-   (`portraits.css`), son défilé, sa colonne et son issue (`pages.css`), ses onglets et ses signets (`onglets.css`), puis chaque pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
+   (`portraits.css`), son défilé, sa colonne et son issue (`pages.css`), ses onglets et ses signets (`onglets.css`), ses bourses
+   (`bourses.css`), son champ de texte (`saisies.css`), puis chaque pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
    cotes et teintes dans `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
 @import url(jetons.css);
 @import url(ronds.css);
@@ -13,6 +14,8 @@
 @import url(portraits.css);
 @import url(pages.css);
 @import url(onglets.css);
+@import url(bourses.css);
+@import url(saisies.css);
 
 /* l'aperçu au survol : une largeur, la pointe vers l'élément survolé (`--pointe` : sa place le long du bord) */
 .apercu{position:absolute;width:300px;padding:11px 14px;font-size:14px;line-height:19px;border-radius:2px;box-shadow:0 10px 22px var(--ombre),0 0 0 1px var(--contour),inset 0 0 18px var(--brou)}
@@ -37,31 +40,4 @@
 .bulle-refus{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);width:max-content;max-width:320px;padding:4px 11px 5px;font-family:"Spectral";font-style:italic;font-weight:400;font-size:13px;line-height:17px;letter-spacing:0;white-space:normal;color:var(--encre);box-shadow:0 6px 14px var(--ombre),0 0 0 1px var(--contour),inset 0 0 14px var(--brou);border-radius:2px;z-index:4}
 .bulle-refus::before{content:"";position:absolute;left:calc(50% - 5px);bottom:-5px;width:9px;height:9px;background:var(--parchemin);transform:rotate(45deg);translate:var(--pointe,0) 0;box-shadow:2px 2px 0 var(--contour)}
 .bulle-refus.dessous::before{top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
-/* qui paie */
-.qui-paie{display:flex;align-items:center;gap:11px}
-.qui-paie.parts{align-items:flex-start}
-.qui-paie .q{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px}
-.qui-paie.parts .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 10px;grid-auto-rows:minmax(19px,auto)}
-.qui-paie.parts .q>:is(.rubrique,.total){grid-column:1 / -1}
-.qui-paie b{font-size:13.5px;white-space:nowrap}
-.qui-paie .part{display:contents;font-size:13.5px}
-.qui-paie .part>span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qui-paie .part .moins-plus b{min-width:74px;text-align:center}
-.qui-paie .part i{font-size:12px;opacity:.75;text-align:right;white-space:nowrap}
-.qui-paie .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;padding-top:4px;border-top:1px solid currentColor}
-.bourses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;height:100%}
-.case-bourse{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid currentColor;border-radius:3px;border-color:rgba(60,40,20,.35)}
-.case-bourse .moins-plus{gap:4px}
-.case-bourse b{font-size:12.5px;white-space:nowrap;line-height:15px}
-.case-bourse.total b{font-size:13.5px}
-/* saisir un texte : le champ, sur parchemin ou sur bois */
-.champ{display:block}
-.champ>span{display:block;font-size:13px;color:var(--rouille);margin-bottom:4px}
-.champ>input,.champ>textarea{display:block;width:100%;height:38px;margin:0;padding:0 12px;border:0;outline:0;font-family:"Spectral",serif;font-weight:400;font-size:17px;color:var(--encre);caret-color:var(--encre);background:var(--voile-fort);border-radius:2px;box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--trait-encre)}
-.champ>textarea{height:auto;min-height:76px;padding:8px 12px;resize:vertical}
-.champ>input:focus,.champ>textarea:focus{box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--laiton),0 0 6px var(--halo)}
-.champ>input::placeholder,.champ>textarea::placeholder{font-style:italic;color:var(--encre-2);opacity:1}
-.fond.bois .champ>span{color:var(--creme-2)}
-.fond.bois .champ>input,.fond.bois .champ>textarea{color:var(--ivoire);caret-color:var(--ivoire);background:var(--lit);box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
-.fond.bois .champ>input::placeholder,.fond.bois .champ>textarea::placeholder{color:var(--eteint)}
 

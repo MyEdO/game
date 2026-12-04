@@ -190,7 +190,7 @@ de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
 
 | Nature, primitive | Signature cible | Variantes d'aujourd'hui | Portée | Cible |
 |---|---|---|---|---|
-| Bourse : `bourse`, `rangeeDeBourses` ; `S/gestes.js:455`, `:461` | `bourse({ heros, avoir, parts, total, reglable })`, sans mot écrit | `seule`, `a-parts`, `rangee` | C | 3 |
+| Bourse : `bourse`, `rangeeDeBourses` de `hotes/kit/figures.ts`, `.qui-paie`, `.bourses`, `.case-bourse` de `hotes/kit/bourses.css` | `bourse({ icone, heros, avoir } \| { icone, parts, total })`, chaque part `{ nom, part, avoir, reglage }` ; `rangeeDeBourses({ icone, parts, total })`, chaque part avec son `portrait`, son détail en `data-bulle` | `seule`, `a-parts`, `rangee` | C | 3 |
 | Réserve : `reserves` de `hotes/kit/marques.ts`, `.en-reserve` de `hotes/kit/ronds.css` | `reserves(jetons, taille)`, au kit | `petit`, `grand` ; le compteur nommé est parti (fiche du combat en `grand`, nom au survol) | C | 2 |
 | Conséquence : `consequences` ; `S/combat/jet.js:40` | `consequences({ liste })` | `avec-icone`, `sans-icone` | C | 2 |
 | Issue d'un jet : `verdict` ; `S/combat/jet.js:29` | `verdict({ … })` | `mot-du-jet`, `issue-de-camp` (`S/combat/jet.js:13`), `issue-subie` (`R:233`, `R:246`) | C | 2 |
@@ -211,7 +211,7 @@ Lues dans `voyage`, la fiche du héros et la création seulement (`docs/plans/20
 | Chemin : `chemin({ etapes, rang })` | étapes de création `R:1478`, stations de carrière `R:1692` | 1 |
 | Tirage : `tirage({ sceau, rubrique, valeur })` | `R:1521`, `R:1576` | 1 |
 | Objet : `objet({ illustration, nom, note, choisi })` | `R:1575` | 1 |
-| Saisie : `saisie({ libelle, texte, enSaisie })` | ligne écrite `R:1586`, `champ` du kit `S/gestes.js:466` | 1 |
+| Saisie : `saisie({ libelle, texte, enSaisie })` | ligne écrite `R:1586`, `champ(libelle, attrs, { valeur, attente, nature })` de `hotes/kit/saisies.ts` (`.champ` de `hotes/kit/saisies.css`) | 1 |
 | Prose : `prose({ texte, variante })` | `prose`, `pied`, `nature` (`R:1519`, `R:1562`, `R:1643`) | 1 |
 | Fond : `fond({ matiere })` | le mur, `R:1652` | 1 |
 | Récit : `recit({ rubrique, texte })` | `R:884` | 1 |

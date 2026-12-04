@@ -1,4 +1,4 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`) ses portraits et rangs (`hotes/kit/portraits.css`) son défilé, sa colonne et son issue (`hotes/kit/pages.css`) et ses onglets et signets (`hotes/kit/onglets.css`), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`) ses portraits et rangs (`hotes/kit/portraits.css`) son défilé, sa colonne et son issue (`hotes/kit/pages.css`) ses onglets et signets (`hotes/kit/onglets.css`) ses bourses (`hotes/kit/bourses.css`) et son champ (`hotes/kit/saisies.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
 @import url(../../../../kit/ronds.css);
@@ -10,6 +10,8 @@
 @import url(../../../../kit/portraits.css);
 @import url(../../../../kit/pages.css);
 @import url(../../../../kit/onglets.css);
+@import url(../../../../kit/bourses.css);
+@import url(../../../../kit/saisies.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
@@ -62,31 +64,4 @@ button.plaque{display:block}
 .bulle-refus.cote-gauche::before{left:auto;right:-5px;box-shadow:2px -2px 0 var(--contour)}
 /* la raison qui prend la place de la ligne secondaire de l'élément refusé, faute de place pour la bulle : à la taille de cette ligne */
 #ui [data-secondaire].raison-de-refus{font-family:"Spectral";font-style:italic;font-variant:normal;letter-spacing:0;text-transform:none}
-/* qui paie */
-.qui-paie{display:flex;align-items:center;gap:11px}
-.qui-paie.parts{align-items:flex-start}
-.qui-paie .q{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px}
-.qui-paie.parts .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 10px;grid-auto-rows:minmax(19px,auto)}
-.qui-paie.parts .q>:is(.rubrique,.total){grid-column:1 / -1}
-.qui-paie b{font-size:13.5px;white-space:nowrap}
-.qui-paie .part{display:contents;font-size:13.5px}
-.qui-paie .part>span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qui-paie .part .moins-plus b{min-width:74px;text-align:center}
-.qui-paie .part i{font-size:12px;opacity:.75;text-align:right;white-space:nowrap}
-.qui-paie .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;padding-top:4px;border-top:1px solid currentColor}
-.bourses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;height:100%}
-.case-bourse{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid currentColor;border-radius:3px;border-color:rgba(60,40,20,.35)}
-.case-bourse .moins-plus{gap:4px}
-.case-bourse b{font-size:12.5px;white-space:nowrap;line-height:15px}
-.case-bourse.total b{font-size:13.5px}
-/* saisir un texte : le champ, sur parchemin ou sur bois */
-.champ{display:block}
-.champ>span{display:block;font-size:13px;color:var(--rouille);margin-bottom:4px}
-.champ>b{display:flex;align-items:center;height:38px;padding:0 12px;font-weight:400;font-size:17px;color:var(--encre);background:var(--voile-fort);border-radius:2px;box-shadow:inset 0 1px 3px var(--brou),0 0 0 1px var(--trait-encre);white-space:nowrap}
-.champ>b.vide{font-style:italic;color:var(--encre-2)}
-.curseur-texte{width:1px;height:20px;margin-left:3px;background:var(--encre)}
-.fond.bois .champ>span{color:var(--creme-2)}
-.fond.bois .champ>b{color:var(--ivoire);background:var(--lit);box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
-.fond.bois .champ>b.vide{color:var(--eteint)}
-.fond.bois .curseur-texte{background:var(--ivoire)}
 
