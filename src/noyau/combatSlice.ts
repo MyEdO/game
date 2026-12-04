@@ -3502,7 +3502,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!c) return;
       const log = [
         ...(sansTemoin ? [entreeDuJetDeFrenesie(c, lance)] : []),
-        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null }) : []),
+        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: { kind: 'psychologie', id: PSY.frenesie } }) : []),
       ];
       set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...evLines(log, 'frenesie', c.id)] } });
       checkBattleOver(get, set);

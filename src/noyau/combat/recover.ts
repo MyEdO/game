@@ -105,7 +105,7 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
   ];
-  return ops.length ? applyOps(porteur, ops, { idNeuf: get().forgerUnId, rng: battleRng(), caster: porteur, auteurId: sourceDeLEtat(porteur, etat) }) : [];
+  return ops.length ? applyOps(porteur, ops, { idNeuf: get().forgerUnId, rng: battleRng(), caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue: get().catalogue, source: { kind: 'etat', id: etat } }) : [];
 }
 
 /** L'entrée d'une tentative de récupération qu'aucune surface n'a montrée, joueur ou IA : le jet de `porteur`, ou son
