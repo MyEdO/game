@@ -629,7 +629,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const gel = opposedAttackerFreeze(opp);
     const libelle = gel.attackerLabel != null
       ? dataLabel(gel.attackerLabel)
-      : dataLabel(testSkillLabel(gel.test, cat), 'Test');
+      : testSkillLabel(gel.test, cat);
     enfilerAuJournal(ctx.get, ctx.set, [{
       sorte: 'opposition',
       attaquant: { nom: nomDe(attacker), sujet: { libelle }, roll: aT.roll, cible: aT.target, dr: aT.sl },
