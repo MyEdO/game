@@ -49,6 +49,9 @@ import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import { ligneDeTexte, type ContexteDuJet, type EntreeDuJournal, type SujetDuCamp } from './journal';
 import { effectiveTalents } from './talentEffects';
+import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet } from './items';
+import type { FabriqueDId } from './fabriqueDId';
+import { entreeDeFait, faitDAcquisition, type Applique } from './faits';
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
@@ -112,6 +115,20 @@ export function isRation(it: ItemInstance): boolean {
 /** Nombre de rations portées par un héros. */
 export function rationCount(c: Combatant): number {
   return (c.items ?? []).filter(isRation).length;
+}
+
+/** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
+ *  par membre ; rend le fait d'acquisition de chaque receveur, avec son nombre de rations, dans l'ordre du premier don.
+ *  Mute les sacs. LDB 09 l.554, l.558-560 */
+export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue): Applique {
+  const recues = new Map<Combatant, ItemInstance[]>();
+  for (let i = 0; i < n && membres.length; i++) {
+    const h = membres.reduce((moins, m) => (rationCount(m) < rationCount(moins) ? m : moins));
+    const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+    recevoirLObjet(h, ration, cat);
+    recues.set(h, [...(recues.get(h) ?? []), ration]);
+  }
+  return [...recues].map(([h, [ration, ...autres]]) => entreeDeFait(h, faitDAcquisition(h, { trapping: 'ration', nom: ration.label }, 1 + autres.length)));
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.338. */

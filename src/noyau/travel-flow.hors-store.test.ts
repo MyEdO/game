@@ -226,7 +226,8 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('GOLDEN — issues figées à graine égale', () => {
 
-  it('Approvisionnement seed 1 : fourrage réussi (DR 7), 1 ration reçue', () => {
+  // EDOC 8 l.145 ; LDB 09 l.558-560
+  it('Approvisionnement seed 1 : fourrage réussi (DR 7), 8 rations reçues par le seul héros', () => {
     reglerLaPartie('voyage-etapes', true);
     seedBattleRng(1);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
@@ -235,12 +236,13 @@ describe('GOLDEN — issues figées à graine égale', () => {
     drainCascade();
     const st = get();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
-    expect((st.party[0].items ?? []).length).toBe(1); // ration trouvée
+    expect((st.party[0].items ?? []).length).toBe(1 + 7);
     const j = st.journal.map((e) => texteDe(e)).join('\n');
     // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — succès sans effet PROPRE (le
     // gain de ration vient de l'agrégation de fin d'Étape) → aucune ligne de verdict (#295 Lot 5).
     expect(j).not.toContain('réussi (DR');
-    expect(j).toContain('reçoit une ration trouvée en chemin');
+    expect(faitsDe(st.journal).flatMap((f) => (f.genre === 'acquisition' ? [[f.cible, f.objet, f.valeur]] : [])), 'un fait par receveur, ses 8 rations')
+      .toEqual([[h.id, { trapping: 'ration', nom: expect.any(String) }, 8]]);
   });
 
   it('Approvisionnement seed 5 : échec 78/70 → Exténué, 0 ration', () => {

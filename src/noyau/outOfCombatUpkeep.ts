@@ -54,8 +54,8 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
-function effetsDEtatEnFinDeRound(get: Get, c: Combatant): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c, objetDuNarratif(get().campaignNarratif)).flatMap(({ effects, stacks }) =>
+function effetsDEtatEnFinDeRound(c: Combatant): EffetDEtatEnFinDeRound[] {
+  return sourcesDEtats(c).flatMap(({ effects, stacks }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1 })));
 }
 
@@ -120,7 +120,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       if (!lu || lu.dead) continue;
       const neuf = !entretien;
       if (!entretien) {
-        const effets = effetsDEtatEnFinDeRound(get, lu);
+        const effets = effetsDEtatEnFinDeRound(lu);
         const avecAgonie = lu.wounds.current <= 0 || effets.some(infligeDesDegats);
         const aUnTest = effets.some(({ effet }) => flowHasTest(effet.flow));
         if (!avecAgonie && !aUnTest && !faitPasserUnRound(lu)) continue;
@@ -143,7 +143,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
 
       const { avecAgonie } = entretien;
-      const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(get, c)
+      const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c)
         .filter(({ effet }) => avecAgonie || flowHasTest(effet.flow));
       for (const [position, { effet, stacks }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());

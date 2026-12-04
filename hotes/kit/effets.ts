@@ -1462,6 +1462,7 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
   const ctx = toile.getContext('2d')!;
   const actifs: { dessin: Dessin; debut: number; enBoucle: boolean }[] = [];
   let horloge = 0;
+  let vitesse = 1;
   let fige = 0;
   let avant = 0;
   let boucle = 0;
@@ -1483,21 +1484,36 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     }
   };
 
-  const peindre = (maintenant: number) => {
-    const dt = Math.min(64, maintenant - avant);
+  /** Avance l'horloge des effets jusqu'à maintenant, l'arrêt sur image d'abord : son âge ne tient qu'au temps écoulé,
+   *  jamais au découpage des images. */
+  const avancer = () => {
+    const maintenant = performance.now();
+    const dt = maintenant - avant;
     avant = maintenant;
-    if (fige > 0) fige -= dt;
-    else horloge += dt * calque.vitesse;
+    const arret = Math.min(fige, dt);
+    fige -= arret;
+    horloge += (dt - arret) * vitesse;
+  };
+
+  const peindre = () => {
+    avancer();
     image();
     boucle = actifs.length && toile.isConnected ? requestAnimationFrame(peindre) : 0;
   };
 
   const calque: CalqueDEffets = {
     toile,
-    vitesse: 1,
+    get vitesse() {
+      return vitesse;
+    },
+    set vitesse(v) {
+      if (boucle) avancer();
+      vitesse = v;
+    },
     poser(dessin, enBoucle = false) {
       const reduit = mouvementReduit();
       if (reduit && !enBoucle) return () => {};
+      if (boucle) avancer();
       const actif = { dessin, debut: horloge, enBoucle };
       actifs.push(actif);
       if (reduit) image();
@@ -1513,7 +1529,9 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       };
     },
     figer(ms) {
-      if (boucle) fige = Math.max(fige, ms);
+      if (!boucle) return;
+      avancer();
+      fige = Math.max(fige, ms);
     },
   };
   return calque;

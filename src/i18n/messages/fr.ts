@@ -2994,6 +2994,8 @@ export const fr = {
   'step.marcheForcee': 'Marche forcée',
   'step.contagion': 'Contagion',
   'step.abriDeFortune': 'Abri de fortune',
+  'step.campement': 'Camp',
+  'step.campementResistance': 'Nuit sans abri',
   'step.recuperation': 'Récupération',
   'step.cauchemars': 'Cauchemars',
   // Voyage terrestre
@@ -4161,7 +4163,6 @@ export const fr = {
   'tp.refusPosteNonTenu': 'Poste refusé : {label} se tient avec une Compétence nommée de sa liste.',
   'tp.countsAsRest': '{name} prend soin de ne pas se surmener — cette Étape compte comme un repos.',
   'tp.gatherInfo': '{name} glane des informations en route.',
-  'tp.rationFound': '{name} reçoit une ration trouvée en chemin.',
   'tp.campChoice': 'Monter un camp · {name} · {n} DR à répartir',
   'tp.campRemoveFatigue': 'Retirer un Exténué à {name}',
   'tp.campHeal': 'Rendre {n} PB à {name}',
@@ -4310,6 +4311,7 @@ export const fr = {
   'profil.budgetDeLaRecrue': 'carrière « {carriere} » : {refus}',
   'profil.effectif': 'effectif hors de 1 à {recrues} recrues ou non entier : {effectif}',
   'profil.periode': 'période non entière ou non positive : {periode}',
+  'profil.allure': 'allure hors des heures de route par jour de la carte ou non entière : {heures}',
   'bareme.posteFixe': 'le poste « {poste} » vaut {px} PX : aucune valeur à choisir.',
   'bareme.horsFourchette': 'le poste « {poste} » exige une valeur entière entre {min} et {max} PX.',
   'compagnie.tenueParLIA': 'La compagnie « {compagnie} » se mène seule : ni elle, ni ses membres, ni leurs biens ne reçoivent vos ordres.',
@@ -4396,6 +4398,7 @@ export const fr = {
   'tour.refus.autresMembres': 'Ce rapport ne rend pas les membres des compagnies de la rencontre.',
   'tour.refus.autrePossession': 'Ce rapport rend une possession qui n’est à aucun membre de la rencontre.',
   'tour.refus.voyage': 'Au tour de campagne, la compagnie se déplace par son ordre.',
+  'tour.refus.allure': 'Allure refusée : {heures} heures de route par jour, entier de 1 à {max}.',
   'tour.reglage.duree': 'durée du tour non entière ou nulle : {duree}',
   'tour.depart.profilInconnu': 'le lieu « {lieu} » déclare la compagnie « {compagnie} » sous le profil « {profil} », que le jeu ne déclare pas',
   'tour.reglage.sceneAbsente': 'le lieu « {lieu} » mène à la scène « {scene} », absente de la partie',
@@ -4686,7 +4689,6 @@ export const fr = {
   'trv.forcedMarchLabel': 'marche forcée : Test de {skill}',
   'trv.issueHold': "il tient l'allure",
   'trv.issueFail': 'ÉCHEC, +{n} Exténué{over}',
-  'trv.fatigue': '{name} termine la journée fourbu sous sa charge : +{n} Exténué (Encombrement).',
 
   // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`,
   // LDB 07 l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.

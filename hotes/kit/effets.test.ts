@@ -86,6 +86,43 @@ describe('le calque d’effets', () => {
     return { calque, hote, images, jouer };
   };
 
+  it('l’âge d’un effet ne tient qu’au temps écoulé, arrêt sur image et vitesse compris, jamais au découpage des images', () => {
+    /** L'âge peint au dernier instant de `instants`, un effet posé à 10 ms, figé 30 ms à 20 ms, la vitesse doublée à 50 ms. */
+    const ageFinal = (instants: number[]) => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
+      let maintenant = 0;
+      const images: FrameRequestCallback[] = [];
+      vi.spyOn(performance, 'now').mockImplementation(() => maintenant);
+      vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
+      const hote = document.createElement('div');
+      document.body.append(hote);
+      const calque = calqueDEffets(hote, { x: 0, y: 0, largeur: 10, hauteur: 10 }, 1);
+      const ages: number[] = [];
+      calque.poser({ dureeMs: 10_000, peindre: () => {} });
+      const gestes: [number, () => void][] = [
+        [10, () => void calque.poser({ dureeMs: 10_000, peindre: (_ctx, ms) => void ages.push(ms) })],
+        [20, () => calque.figer(30)],
+        [50, () => (calque.vitesse = 2)],
+      ];
+      for (const t of instants) {
+        while (gestes.length && gestes[0][0] <= t) {
+          const [quand, faire] = gestes.shift()!;
+          maintenant = quand;
+          faire();
+        }
+        maintenant = t;
+        images.shift()!(t);
+      }
+      hote.remove();
+      vi.restoreAllMocks();
+      return ages[ages.length - 1];
+    };
+    expect(ageFinal([16, 32, 48, 64, 80, 96, 112])).toBe(10 + 62 * 2);
+    expect(ageFinal([5, 112])).toBe(10 + 62 * 2);
+    expect(ageFinal([45, 70, 112])).toBe(10 + 62 * 2);
+  });
+
   it('un dessin posé en boucle se peint au temps pris modulo sa durée, n’expire jamais, et se retire quand on le demande', () => {
     const { calque, hote, images, jouer } = calqueALaMain(false);
     const ages: number[] = [];
