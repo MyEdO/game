@@ -10,6 +10,8 @@ export const SORTS_IMPRIMES = ['alerte', 'bruits'] as const;
 export const SORT_SANS_DOMAINE = 'arcane-sans-domaine-de-test';
 /** Sort d'Arcane sans Domaine propre que le Domaine du Feu de test liste (`extraSpells`). MyEdO/game#5868 */
 export const SORT_LISTE_PAR_LE_FEU = 'arcane-liste-par-le-feu-de-test';
+/** Sort de Magie mineure que la liste propre du Groupe `skaven` de test tient (`pettySpells`). MyEdO/game#5888 */
+export const SORT_MINEUR_PROPRE = 'mineur-propre-de-test';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
@@ -55,12 +57,17 @@ const LIVRE: LivreDeTest = {
     talent('magie-du-chaos', 'Magie du Chaos de test', 'chaos', 'cultChaos'),
   ],
   'gods.json': [SHALLYA, SIGMAR, ULRIC, TAAL, TZEENTCH, NURGLE, SLAANESH],
+  'groups.json': [{ id: 'skaven', type: 'groups', label: 'Skaven de test', race: true, pettySpells: [idDeFixture('spell', SORT_MINEUR_PROPRE)] }],
+  'reglesOptionnelles.json': [{
+    type: 'reglesOptionnelles', id: 'magie-skaven-sorts-ordinaires', label: 'Lanceurs skavens : sorts ordinaires',
+    ref: 'LRCC 23 l.15, l.37', group: 'Magie', kind: 'flag', default: false,
+  }],
   'domains.json': [
     { id: 'feu', type: 'domains', label: 'Feu de test', extraSpells: [idDeFixture('spell', SORT_LISTE_PAR_LE_FEU)] },
     { id: 'ombres', type: 'domains', label: 'Ombres de test' },
   ],
   'spells.json': [
-    ...['alerte', 'bruits', 'choc', 'conservation', 'flechette', 'drain'].map((id) => sort(id, 'mineure', 'Magie mineure')),
+    ...['alerte', 'bruits', 'choc', 'conservation', 'flechette', 'drain', SORT_MINEUR_PROPRE].map((id) => sort(id, 'mineure', 'Magie mineure')),
     { ...sort('arme-aethyrique', 'arcane', 'Magie des Arcanes'), commun: true },
     sort(SORT_SANS_DOMAINE, 'arcane', 'Magie des Arcanes'),
     sort(SORT_LISTE_PAR_LE_FEU, 'arcane', 'Magie des Arcanes'),

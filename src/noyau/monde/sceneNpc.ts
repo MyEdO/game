@@ -27,7 +27,7 @@ import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { isNamed, profilsStandardDe } from '../../data/schemas/catalogue/porteurs';
 import { sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import { raceKeySchema, type RaceKey, type Sexe } from '../../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 import { generateName } from '../../engine/names';
 import { tirerLesDetails } from '../../engine/creation';
 import { hashSeed, makeRNG } from '../../engine/dice';
@@ -52,17 +52,26 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   return undefined;
 }
 
+/** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : sa créature, ou celle de son preset
+ *  (`porteurDeFiche`) ; ses Caractéristiques aléatoires y sont sans objet (`creatureToCombatant`). LDB 77 l.85,
+ *  MyEdO/game#5883 */
+export function ficheNommee(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const p = porteurDeFiche(ent, presetDe, cat)?.porteur;
+  const creature = p?.presetCreature ?? (p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat));
+  return creature !== undefined && isNamed(creature);
+}
+
 /** L'INDIVIDU DE RACE qu'est l'entité `ent` (#3712) : un personnage d'une fiche du bestiaire (un preset n'en porte pas),
  *  sous un statbloc comme sans (#5766), qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
- *  l'auteur sinon celle de la fiche, est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). Son nom d'auteur
+ *  l'auteur sinon celle de la fiche, est d'une race du catalogue ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). Son nom d'auteur
  *  (`label`) n'y change rien : il ne prime que sur le nom tiré (`nomDEntite`), jamais sur les détails tirés (`fiche`, MyEdO/game#5746). */
-function individuDeRace(ent: SceneEntity, cat: Catalogue): { race: RaceKey; sexe: Sexe } | undefined {
+function individuDeRace(ent: SceneEntity, cat: Catalogue): { race: string; sexe: Sexe } | undefined {
   if (ent.kind !== 'personnage') return undefined;
   const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
   if (!ent.heros && (!creature || isNamed(creature))) return undefined;
   const espece = ent.appearance?.species ?? ent.heros?.species.id ?? creature?.appearance?.species;
-  const race = entreeDe('species', espece, cat)?.refChar ?? raceKeySchema.safeParse(espece).data;
-  return race && { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature?.id }, cat) ?? 'M' };
+  const race = entreeDe('species', espece, cat)?.refChar ?? entreeDe('races', espece, cat)?.id;
+  return race === undefined ? undefined : { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature?.id }, cat) ?? 'M' };
 }
 
 /**

@@ -1196,6 +1196,30 @@
       "page": 45,
       "note": "LRCC 23 l.179-185"
     },
+    "casterOps": [
+      {
+        "op": "charDRBonus",
+        "characteristic": "initiative",
+        "bonus": 1,
+        "durationRounds": {
+          "tire": "duree",
+          "de": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        }
+      },
+      {
+        "op": "charDRBonus",
+        "characteristic": "agilite",
+        "bonus": 1,
+        "durationRounds": {
+          "tire": "duree"
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181)."
   },
   {
@@ -1231,6 +1255,20 @@
       "page": 46,
       "note": "LRCC 23 l.281-287"
     },
+    "casterOps": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "perturbant"
+        },
+        "durationRounds": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283)."
   },
   {
@@ -1266,6 +1304,20 @@
       "page": 48,
       "note": "LRCC 23 l.413-419"
     },
+    "casterOps": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "furtif"
+        },
+        "durationRounds": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588)."
   },
   {

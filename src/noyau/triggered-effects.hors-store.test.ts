@@ -86,6 +86,35 @@ it('récolte et joue le Test de fin de Round du seul catalogue de la partie', ()
   expect(jouer('force')).toEqual(avecForce);
 });
 
+it('évalue les vues de la cible et du porteur avec le catalogue de l’effet', () => {
+  const id = 'immunite-du-temoin';
+  const immunite = entreeDe('traits', 'immunite', cat)!;
+  expect(entreeDe('traits', id, cat)).toBeUndefined();
+  const livre = livreDe(cat);
+  const catalogueAvecImmunite = catalogueDeTest({
+    ...livre,
+    'traits.json': [...(livre['traits.json'] ?? []), { ...immunite, id }],
+  });
+  const flow: Flow = {
+    kind: 'si',
+    condition: {
+      kind: 'all', of: [
+        { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } },
+        { kind: 'has', who: 'caster', what: 'immunity', ref: { id: 'electrique' } },
+      ],
+    },
+    alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } },
+  };
+  const jouer = (catalogue: typeof cat) => {
+    const get = () => ({ ...banc.getState(), catalogue });
+    const porteur = mk({ id: 'porteur', traits: [{ id, arg: 'electrique' }] });
+    const cible = mk({ id: 'cible', traits: [{ id, arg: 'poison' }] });
+    applyTriggeredEffects(get, porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: cible, rng: desDuTest });
+    return cible.wounds.current;
+  };
+  expect([jouer(catalogueAvecImmunite), jouer(cat), jouer(catalogueAvecImmunite)]).toEqual([12, 15, 12]);
+});
+
 describe('fireTriggers — Traits et Atouts sur le même système flow+déclencheur', () => {
   it('TRAIT Toile : à la touche, la victime gagne Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] }); // l'Indice est descriptif ; l'effet est en donnée

@@ -2,14 +2,16 @@
  * LES EFFETS DU KIT (#5784) : ce qui jaillit d'un coup, d'un sort ou d'une zone, peint à l'encre et au lavis, à la manière
  * des gravures du kit, jamais en pixels. Un effet est un `Dessin` : sa durée, et ce qu'il peint à chaque instant, tiré
  * d'avance d'une graine (le même effet se rejoue à l'identique). `VISUELS` dessine chaque visuel d'une phase à son point,
- * `PROJECTILES` chaque chose qui vole d'un point à un autre ; un `CalqueDEffets` les
- * peint par-dessus ce qu'il couvre, `secouer` ébranle une scène. Les noms de `VISUELS` et de `PROJECTILES` sont ceux du
- * catalogue des rendus du noyau (`src/data/schemas/defs/rendus.ts`), que l'affichage qui les joue confronte.
+ * `PROJECTILES` chaque chose qui vole d'un point à un autre, `TRAINEES` ce qu'un déplacement laisse le long de son chemin ;
+ * un `CalqueDEffets` les peint par-dessus ce qu'il couvre, `secouer` ébranle une scène. Les noms de `VISUELS`, de
+ * `PROJECTILES` et de `TRAINEES` sont ceux du catalogue des rendus du noyau (`src/data/schemas/defs/rendus.ts`), que
+ * l'affichage qui les joue confronte.
  * Méthode inspirée de pixelfx (https://github.com/patch-gg/pixelfx, MIT) : l'effet en code, la palette en paramètre,
  * l'arrêt sur image au contact.
  */
 import {
   anneau,
+  borne,
   bosses,
   brisee,
   cloche,
@@ -76,6 +78,14 @@ function foudroyer(ctx: CanvasRenderingContext2D, pts: readonly Point[], largeur
 
 /** Une étincelle de foudre : un éclat brisé de trois coudes, né de `r`, de `de` vers l'angle `a` sur `long`. */
 const crepitement = (r: () => number, de: Point, a: number, long: number): Point[] => brisee(r, de, [de[0] + Math.cos(a) * long, de[1] + Math.sin(a) * long], 3, long * 0.3);
+
+/** Une bouffée de poussière claire en (`x`, `y`), de rayon `rayon`, aux bords `b`, teinte de `couleur`, d'opacité `vie` :
+ *  un lavis cerné d'encre, lisible sur un sol clair comme sur un sol sombre. */
+function bouffee(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], couleur: string, vie: number) {
+  if (vie <= 0.01) return;
+  tache(ctx, x, y, rayon, b, melange(couleur, LUMIERE, 0.35, 0.7 * vie), melange(ENCRE, ENCRE, 0, 0.45 * vie));
+  hachures(ctx, x, y + rayon * 0.3, rayon * 0.6, 4, 0.15 * vie);
+}
 
 // ─── Les visuels d'une phase ──────────────────────────────────────────────────────────────────────────────────
 
@@ -1171,6 +1181,154 @@ export const PROJECTILES = Object.fromEntries(Object.entries(VOLS).map(([nom, f]
 /** Le nom d'un projectile du kit. */
 export type NomDeProjectile = keyof typeof PROJECTILES;
 
+// ─── Les traînées d'un déplacement ────────────────────────────────────────────────────────────────────────────
+
+/** Un parcours : la durée (ms) que met une figure à parcourir son chemin. */
+export interface Parcours extends Encre {
+  dureeMs: number;
+}
+
+/** Le chemin `chemin` (au moins deux points) parcouru d'un bout à l'autre : la place et le cap (radians) à la part `u`
+ *  de sa longueur. */
+function leLongDe(chemin: readonly Point[]): (u: number) => { place: Point; cap: number } {
+  const longueurs = chemin.slice(1).map((p, i) => Math.hypot(p[0] - chemin[i][0], p[1] - chemin[i][1]));
+  const total = longueurs.reduce((a, l) => a + l, 0) || 1;
+  return (u) => {
+    let reste = borne(u) * total;
+    let i = 0;
+    while (i < longueurs.length - 1 && reste > longueurs[i]) reste -= longueurs[i++];
+    const [a, b] = [chemin[i], chemin[i + 1]];
+    const s = longueurs[i] ? reste / longueurs[i] : 0;
+    return { place: [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s], cap: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  };
+}
+
+/** Les `n` + 1 places du chemin `le` des parts `de` à `a`. */
+const troncon = (le: ReturnType<typeof leLongDe>, de: number, a: number, n: number): Point[] => Array.from({ length: n + 1 }, (_, i) => le(de + ((a - de) * i) / n).place);
+
+/** Le point `p` écarté de `d` sur la normale du cap `cap`. */
+const ecarte = (p: Point, cap: number, d: number): Point => [p[0] - Math.sin(cap) * d, p[1] + Math.cos(cap) * d];
+
+type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours>) => Dessin;
+
+/** Les traînées d'un déplacement, peintes le long du chemin de la figure (de pied en pied) tant qu'elle le parcourt, par
+ *  le nom que leur donne le catalogue des rendus ; chacune s'éteint après l'arrivée. */
+export const TRAINEES = {
+  /** Les bouffées de poussière que soulèvent les talons d'une Course, et ses traits de vitesse. LDB 15 l.39-41 */
+  'poussiere-de-course': (chemin, { couleur, echelle: k, graine, dureeMs }) => {
+    const r = hasard(graine);
+    const le = leLongDe(chemin);
+    const bouffees = Array.from({ length: 7 }, (_, i) => ({ u: (i + 0.2 + r() * 0.6) / 7, cote: (r() - 0.5) * 12, t: 4 + r() * 4, b: bosses(r, 7, 0.55), monte: 6 + r() * 12, vie: 380 + r() * 260 }));
+    const traits = [{ ecart: -8, long: 0.2 }, { ecart: 0, long: 0.28 }, { ecart: 8, long: 0.16 }].map((t) => ({ ...t, retard: r() * 0.04 }));
+    const fin = dureeMs + 640;
+    return {
+      dureeMs: fin,
+      peindre(ctx, ms) {
+        const u = fenetre(ms, 0, dureeMs);
+        for (const b of bouffees) {
+          const ne = b.u * dureeMs;
+          const v = fenetre(ms, ne, ne + b.vie);
+          if (v <= 0 || v >= 1) continue;
+          const { place, cap } = le(b.u);
+          const [px, py] = ecarte(place, cap, b.cote * k);
+          bouffee(ctx, px - Math.cos(cap) * 8 * k * sortie(v), py - b.monte * k * sortie(v), b.t * k * (0.5 + sortie(v) * 1.1), b.b, couleur, 1 - v);
+        }
+        const vie = 1 - fenetre(ms, dureeMs - 60, dureeMs + 160);
+        if (vie <= 0) return;
+        const cap = le(u).cap;
+        for (const t of traits) {
+          const tete = Math.max(0, u - 0.06 - t.retard);
+          const queue = Math.max(0, tete - t.long);
+          if (tete - queue < 0.03) continue;
+          const pts = troncon(le, queue, tete, 6).map((p) => ecarte([p[0], p[1] - 24 * k], cap, t.ecart * k));
+          pinceau(ctx, pts, 3 * k * vie + 1.2, melange(ENCRE, ENCRE, 0, 0.75 * vie), true);
+          pinceau(ctx, pts, 1.6 * k * vie, melange(couleur, LUMIERE, 0.5, vie), true);
+        }
+      },
+    };
+  },
+  /** L'élan d'une Charge : un fort trait d'encre qui pousse vers l'avant, ses chevrons appuyés, et la gerbe de poussière
+   *  qu'elle soulève à l'arrivée. LDB 15 l.33-37 */
+  'elan-de-charge': (chemin, { couleur, echelle: k, graine, dureeMs }) => {
+    const r = hasard(graine);
+    const le = leLongDe(chemin);
+    const arrivee = le(1);
+    const nuees = gerbe(r, 5, { v: [60, 130], t: [6, 9], ouverture: Math.PI * 1.1, axe: -Math.PI / 2 });
+    const cailloux = gerbe(r, 9, { v: [60, 130], t: [1.4, 2.6], ouverture: Math.PI, axe: -Math.PI / 2 });
+    const fin = dureeMs + 650;
+    return {
+      dureeMs: fin,
+      peindre(ctx, ms) {
+        const u = sortie(fenetre(ms, 0, dureeMs) ** 1.4);
+        const vie = 1 - fenetre(ms, dureeMs, dureeMs + 320);
+        const queue = Math.max(0, u - 0.6) + fenetre(ms, dureeMs, dureeMs + 320) * 0.4;
+        if (u - queue > 0.02 && vie > 0) {
+          const pts = troncon(le, queue, u, 12).map((p): Point => [p[0], p[1] - 12 * k]);
+          pinceau(ctx, pts, 15 * k * vie + 2.4, melange(ENCRE, ENCRE, 0, 0.85 * vie), true);
+          pinceau(ctx, pts, 15 * k * vie, melange(couleur, '#7a3a12', 0.15, 0.9 * vie), true);
+          pinceau(ctx, pts.slice(5), 3.4 * k * vie, melange(couleur, LUMIERE, 0.6, vie), true);
+        }
+        if (ms < dureeMs) {
+          const { place, cap } = le(u);
+          [0, 1, 2].forEach((i) => {
+            const avance = (20 - i * 9) * k;
+            const pointe: Point = [place[0] + Math.cos(cap) * avance, place[1] + Math.sin(cap) * avance - 26 * k];
+            const bras = (s: number): Point => [pointe[0] - Math.cos(cap + s * 0.75) * 11 * k, pointe[1] - Math.sin(cap + s * 0.75) * 11 * k];
+            const pts = [bras(1), pointe, bras(-1)];
+            const force = 1 - i * 0.28;
+            pinceau(ctx, pts, 4 * k * force + 1.6, melange(ENCRE, ENCRE, 0, 0.85 * force));
+            pinceau(ctx, pts, 4 * k * force, melange(couleur, LUMIERE, 0.3, force));
+          });
+          return;
+        }
+        const s = (ms - dureeMs) / 1000;
+        const v = fenetre(ms, dureeMs, fin);
+        for (const g of nuees) {
+          const [px, py] = placeDeLEclat(g, arrivee.place[0], arrivee.place[1], s * 0.8, -8);
+          bouffee(ctx, px, py, g.t * k * (0.7 + sortie(v) * 1.4), g.b, SABLE, 1 - v);
+        }
+        for (const c of cailloux) {
+          const [px, py] = placeDeLEclat(c, arrivee.place[0], arrivee.place[1] - 4 * k, s * 0.6, 320);
+          if (py <= arrivee.place[1] + 6 * k) tache(ctx, px, py, c.t * k, c.b, melange(TERRE, ENCRE, 0.4), ENCRE);
+        }
+        etoile(ctx, arrivee.place[0], arrivee.place[1] - 20 * k, 18 * k * (1 - fenetre(ms, dureeMs, dureeMs + 110)), [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, graine);
+      },
+    };
+  },
+  /** Les traces d'un combattant repoussé qui glisse : deux sillons creusés dans le sol, et les mottes qu'ils rejettent.
+   *  LDB 62 l.272-274 */
+  glissade: (chemin, { couleur, echelle: k, graine, dureeMs }) => {
+    const r = hasard(graine);
+    const le = leLongDe(chemin);
+    const mottes = gerbe(r, 10, { v: [30, 70], t: [1.8, 3.2], d: [0, dureeMs] }).map((m) => ({ ...m, ecart: (r() - 0.5) * 1.4 }));
+    const fin = dureeMs + 900;
+    return {
+      dureeMs: fin,
+      peindre(ctx, ms) {
+        const u = sortie(fenetre(ms, 0, dureeMs));
+        const vie = 1 - fenetre(ms, dureeMs + 300, fin);
+        if (u > 0.02) {
+          for (const d of [-1, 1]) {
+            const pts = troncon(le, 0, u, 10).map((p, i, tous) => ecarte(p, le((u * i) / (tous.length - 1)).cap, d * 7 * k));
+            pinceau(ctx, pts, 5 * k * vie + 1.4, melange(ENCRE, ENCRE, 0, 0.75 * vie));
+            pinceau(ctx, pts, 4 * k * vie, melange(TERRE, couleur, 0.3, 0.9 * vie));
+            pinceau(ctx, pts.map((p): Point => [p[0], p[1] - 1.6 * k]), 1.2 * k * vie, melange(LUMIERE, TERRE, 0.5, 0.6 * vie));
+          }
+        }
+        for (const m of mottes) {
+          if (ms < m.d) continue;
+          const { place, cap } = le(m.d / dureeMs);
+          const [px, py] = placeDeLEclat({ ...m, a: cap + Math.PI + m.ecart }, place[0], place[1] - 3 * k, ((ms - m.d) / 1000) * 0.7, 260);
+          if (py <= place[1] + 8 * k) tache(ctx, px, py, m.t * k * vie, m.b, melange(TERRE, ENCRE, 0.4), ENCRE);
+        }
+      },
+    };
+  },
+} satisfies Record<string, FaiseurDeTrainee>;
+
+/** Le nom d'une traînée du kit. */
+export type NomDeTrainee = keyof typeof TRAINEES;
+
 // ─── Le calque ────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Vrai quand l'écran demande à réduire le mouvement (`prefers-reduced-motion`). */
@@ -1207,6 +1365,7 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
   const ctx = toile.getContext('2d')!;
   const actifs: { dessin: Dessin; debut: number; enBoucle: boolean }[] = [];
   let horloge = 0;
+  let vitesse = 1;
   let fige = 0;
   let avant = 0;
   let boucle = 0;
@@ -1228,21 +1387,36 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     }
   };
 
-  const peindre = (maintenant: number) => {
-    const dt = Math.min(64, maintenant - avant);
+  /** Avance l'horloge des effets jusqu'à maintenant, l'arrêt sur image d'abord : son âge ne tient qu'au temps écoulé,
+   *  jamais au découpage des images. */
+  const avancer = () => {
+    const maintenant = performance.now();
+    const dt = maintenant - avant;
     avant = maintenant;
-    if (fige > 0) fige -= dt;
-    else horloge += dt * calque.vitesse;
+    const arret = Math.min(fige, dt);
+    fige -= arret;
+    horloge += (dt - arret) * vitesse;
+  };
+
+  const peindre = () => {
+    avancer();
     image();
     boucle = actifs.length && toile.isConnected ? requestAnimationFrame(peindre) : 0;
   };
 
   const calque: CalqueDEffets = {
     toile,
-    vitesse: 1,
+    get vitesse() {
+      return vitesse;
+    },
+    set vitesse(v) {
+      if (boucle) avancer();
+      vitesse = v;
+    },
     poser(dessin, enBoucle = false) {
       const reduit = mouvementReduit();
       if (reduit && !enBoucle) return () => {};
+      if (boucle) avancer();
       const actif = { dessin, debut: horloge, enBoucle };
       actifs.push(actif);
       if (reduit) image();
@@ -1258,7 +1432,9 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       };
     },
     figer(ms) {
-      if (boucle) fige = Math.max(fige, ms);
+      if (!boucle) return;
+      avancer();
+      fige = Math.max(fige, ms);
     },
   };
   return calque;

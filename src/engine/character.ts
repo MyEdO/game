@@ -24,6 +24,7 @@ import { garanti } from '../lib/garanti';
 import { armuresRapides, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
+import { magieMineureOuverte } from './grimoire';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -582,8 +583,9 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
 
   // Sorts de Magie mineure (LDB 10 l.714).
   const quota = pettySpellQuotaFor(heroSoFar, cat);
-  const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => entreeDe('spells', id, cat)?.family !== 'mineure');
-  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : absents du catalogue des sorts mineurs (LDB 10 l.714).`);
+  const ouverts = magieMineureOuverte(heroSoFar, cat);
+  const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => !ouverts.includes(id));
+  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
 
   const hero = assemblerLeHeros({
     espece: sp,

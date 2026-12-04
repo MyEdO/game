@@ -302,7 +302,7 @@ import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/defs/criticals';
 import { critiqueDie } from '../data/schemas/catalogue/criticals';
-import { canCastFromGrimoire, GRIMOIRE_NI_MODS } from '../engine/grimoire';
+import { auDomaineDuLancement, canCastFromGrimoire, GRIMOIRE_NI_MODS } from '../engine/grimoire';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
 import {
@@ -502,7 +502,7 @@ import { scatter } from '../engine/scatter';
 import { dissipateSpell } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { findSpell, findSpellById } from '../data/index';
+import { findSpell, findSpellById, type ActionId } from '../data/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -7411,8 +7411,10 @@ export function applyCast(
     if (battle && ancre) bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, defense: 'aucune' });
   }
 
-  // Attributs de Domaine (LDB 48 — L14) : riders post-lancement d'un Sort « issu du Domaine ».
+  // Attributs de Domaine (LDB 48 — L14) : riders post-lancement d'un Sort « issu du Domaine », celui où le lanceur
+  // le lance (LRCC 23 l.105).
   if (res.cast) {
+    const sortDuDomaine = auDomaineDuLancement(caster, spell);
     for (const t of targets) {
       // Une cible qui a EMPORTÉ l'opposition (spec.opposed) résiste au Sort entier : pas de rider de Domaine.
       if (extras?.opposedOutcome?.[t.id]?.resisted) continue;
@@ -7420,12 +7422,12 @@ export function applyCast(
       if (immuneToSpellDomain(t.traits, spell.domainId?.id)) continue;
       // Riders « à la touche » du Domaine = DONNÉE (`domains.json`), dispatchés comme les autres onHit ;
       // le gating « cible adverse / vivante / résiste par Talent » vit dans les Conditions Flow.
-      logLines.push(...applyTriggeredEffects(get, caster, domainOnHitEffects(spell), 'onHit', { victim: t, rng: battleRng(), set }));
+      logLines.push(...applyTriggeredEffects(get, caster, domainOnHitEffects(sortDuDomaine), 'onHit', { victim: t, rng: battleRng(), set }));
     }
     // (L'arc de zone des Cieux/Azyr est un `effects` AUTHORÉ du domaine — ciblage `on:{near:'victime'}` +
     //  op `wounds bypassArmour:'metal'` — dispatché par le `domainOnHitEffects` ci-dessus, plus de code dédié.)
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
-    logLines.push(...domainCasterOps(caster, spell, battleRng(), get().forgerUnId));
+    logLines.push(...domainCasterOps(caster, sortDuDomaine, battleRng(), get().forgerUnId));
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     if (spellOps(spell.effects, 'caster').length) {
@@ -7716,11 +7718,12 @@ export function castContextMods(
 ): { mods: ModLine[]; total: number; ward: number; domain: number; env: number } {
   const wardLine = opts?.skipWard ? null : castWardLine(s, target, spell);
   const ward = wardLine?.value ?? 0;
-  const domain = domainCastBonus(s, caster, spell, cat);
-  const env = domainEnvironmentBonus(spell, s.scene?.environment, cat);
+  const sortDuDomaine = auDomaineDuLancement(caster, spell, cat); // LRCC 23 l.105
+  const domain = domainCastBonus(s, caster, sortDuDomaine, cat);
+  const env = domainEnvironmentBonus(sortDuDomaine, s.scene?.environment, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.157/690).
-  const dref = spell.domainId ? { category: 'domains', id: spell.domainId.id } : undefined;
+  const dref = sortDuDomaine.domainId ? { category: 'domains', id: sortDuDomaine.domainId.id } : undefined;
   const mods: ModLine[] = [
     ...(wardLine ? [wardLine] : []),
     ...(domain ? [{ label: 'Domaine', value: domain, famille: 'jet' as const, ref: dref }] : []),
@@ -9026,10 +9029,11 @@ function porteursDuDeplacement(acteur: Combatant, geom: Combatant): readonly str
   return geom === acteur ? [acteur.id] : [acteur.id, geom.id];
 }
 
-/** Émet les effets de l’approche et désigne les porteurs dont l’hôte peut attendre la marche. */
-export function emettreLApproche(acteur: Combatant, geom: Combatant, parcours: Pt[]): readonly string[] | undefined {
+/** Émet les effets de l’approche, à l'`allure` de l'action qui la résout, et désigne les porteurs dont l’hôte peut
+ *  attendre la marche. */
+export function emettreLApproche(acteur: Combatant, geom: Combatant, parcours: Pt[], allure?: ActionId): readonly string[] | undefined {
   const porteurs = porteursDuDeplacement(acteur, geom);
-  for (const id of porteurs) bus.emit(EVT.ANIM_MOVE, { id, path: parcours });
+  for (const id of porteurs) bus.emit(EVT.ANIM_MOVE, { id, path: parcours, allure });
   return parcours.length > 1 ? porteurs : undefined;
 }
 

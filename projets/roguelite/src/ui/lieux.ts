@@ -24,11 +24,10 @@ import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { actionDeCoin, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
-import { cartouche } from '../../../../hotes/kit/figures';
 import { glose, nom } from '../../../../hotes/kit/textes';
 import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
-import { CADRES, cadreA, place } from '../../../../hotes/kit/ecran';
+import { CADRES, cadreA, cartoucheAuTitre, place } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
@@ -107,8 +106,8 @@ function maitres(e: J.PartieDuRoguelite): string {
   return `<div class="but">${nom({ texte: J.victoireFinale(e) ? 'L’Autel du Chaos est tombé' : 'Maîtres vaincus', taille: 'petit' })}<span data-bulle="${esc(purgees.length ? `Purgées : ${purgees.join(', ')}` : 'Aucune route purgée')}">${rangDePas({ pleins: purgees.length, total: J.DESTINATIONS.length, taille: 'petit' })}</span></div>`;
 }
 
-/** Le cartouche de titre d'un lieu (`cartouche` du kit), posé à sa place de la scène. */
-const titreDuLieu = (id: IconId, nom: string, sous: string) => `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: icone(id), nom: esc(nom), sous: esc(sous), taille: 'titre' })}</div>`;
+/** Le cartouche de titre d'un lieu (`cartoucheAuTitre` du kit). */
+const titreDuLieu = (id: IconId, nom: string, sous: string) => cartoucheAuTitre({ icone: icone(id), nom: esc(nom), sous: esc(sous) });
 
 /** L'action du coin : partir, ou, quand personne n'est en état de partir, attendre une semaine. */
 const actionDuHameau = (e: J.PartieDuRoguelite) => actionDeCoin(J.compagnieEpuisee(e)

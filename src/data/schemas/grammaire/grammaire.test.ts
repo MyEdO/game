@@ -659,7 +659,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
   const adopte = (schema: unknown): boolean => defDe(enfantsDe(schema).find((e) => e.segment === '[]')?.noeud)?.type === 'pipe';
 
   /** Dataset RÉEL complet (jamais une entrée isolée : `affinerDataset` peut exiger la liste entière —
-   *  `names.json` refuse tout tableau qui n'a pas ses 7 races). */
+   *  `mutation-nature.json` refuse un dataset où une race du catalogue n'a pas son document). */
   const dataset = (fichier: string): Record<string, unknown>[] | undefined => {
     const brut = JSON.parse(readFileSync(join(RACINE, fichier), 'utf8')) as unknown;
     return Array.isArray(brut) && brut.length ? (brut as Record<string, unknown>[]) : undefined;

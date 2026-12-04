@@ -1,7 +1,7 @@
 /**
- * Les SOUS-TABLES du document de race (`names.json`) : les jets d'Âge et de Taille, et les tableaux de couleur des
- * yeux et des cheveux, chacun à sa propre provenance (`source` ou `maison`, `refuserSansProvenance`).
- * LDB 05 l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315.
+ * Les SOUS-TABLES du document de race (`races.json`) : les jets d'Âge et de Taille, et les tableaux de couleur des
+ * yeux et des cheveux, chacun à sa propre provenance (`source` ou `maison`, `refuserSansProvenance`) ; les suffixes
+ * patronymiques sexués. LDB 05 l.627-633, l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315.
  *
  * Structures du domaine (`structureDuDomaine`) : le document de race seul les compose.
  */
@@ -49,3 +49,9 @@ export const tableauDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictOb
   entries: { label: 'Rangées', hint: 'Couleurs de la race, chacune à sa fourchette du dé du tableau' },
 }), DU_DOCUMENT_DE_RACE);
 export type TableauDeCouleurDeRace = z.output<typeof tableauDeCouleurSchema>;
+
+/** Suffixes patronymiques sexués d'une race. LDB 05 l.627-633 */
+export const suffixesPatronymiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  M: z.array(z.string()),
+  F: z.array(z.string()),
+}), { M: { label: 'Masculin' }, F: { label: 'Féminin' } }), DU_DOCUMENT_DE_RACE);

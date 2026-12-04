@@ -16,10 +16,11 @@ import { casesAtteignables, casesDesCiblesDe, champDuClic, clicDuCombattant, occ
 import { temoinDeLaRencontre } from '../../src/hote/rencontre';
 import { SANS_ROSTER } from '../../src/hote/roster';
 import type { Stockage } from '../../src/lib/stockage';
+import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { esc } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { brancherLaCadence, dessinerLaCadence } from './cadence';
-import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from './elements';
+import { dessinerLesZones } from './elements';
 import type { Habillage } from './plateau';
 import { cadrerLePlateau, poserLePas } from './rejeu';
 

@@ -524,7 +524,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
 
 /**
  * SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
- * Consommée par le Codex (`registry.races`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
+ * Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
  * sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
  * restent au Codex —, pour qu'elles ne puissent plus diverger. Données tirées des MÊMES tables que le
  * créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
@@ -652,7 +652,7 @@ const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCod
 
 /** Libellé de la facette hiérarchique (`group`) par catégorie. */
 const GROUP_FACET_LABEL: Partial<Record<CleCodex, MsgKey>> = {
-  races: 'codex.fiche.famille', careers: 'codex.fiche.classe', mutations: 'codex.fiche.type', psychologie: 'codex.fiche.type',
+  especes: 'codex.fiche.famille', careers: 'codex.fiche.classe', mutations: 'codex.fiche.type', psychologie: 'codex.fiche.type',
   creatures: 'codex.fiche.dossier', locations: 'codex.fiche.lieuParent', books: 'codex.fiche.dossier', careerLevels: 'codex.fiche.carriere',
   arcanePhenomena: 'codex.fiche.rubrique',
 };
@@ -1472,8 +1472,8 @@ const CODEX_SPECS = {
     }, cat)),
   },
 
-  races: {
-    label: 'codex.fiche.races', group: 'personnage',
+  especes: {
+    label: 'codex.fiche.especes', group: 'personnage',
     build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => ({
       id: s.id,
       label: s.label,
@@ -2122,7 +2122,7 @@ const CODEX_SPECS = {
         id: 'details', label: tr('codex.fiche.detailsDeCreation'),
         sections: sections({
           title: tr('codex.fiche.jetsDAgeDeTaille'), layout: 'list',
-          rows: collectionDuCatalogue('names', cat).map((race) => ({
+          rows: collectionDuCatalogue('races', cat).map((race) => ({
             t: 'kv', k: race.label,
             v: tr('codex.fiche.ageTailleCm', { v: formatDice(race.age.dice), v2: formatDice(race.taille.dice) }),
           } as CodexRow)),
@@ -2174,11 +2174,9 @@ const CODEX_SPECS = {
       }];
     },
   },
-  names: {
-    label: 'codex.fiche.banqueDeNoms', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
-    // LISTE de documents (#1467 L1b V-FLIP-RECORD) : chaque banque porte SON id (le `RaceKey`) et SON
-    // libellé — l'affichage se lit sur le document, sans lookup transverse.
-    build: (_bibliotheque, cat) => collectionDuCatalogue('names', cat).map((pool) => depuisEnveloppe(pool, {
+  races: {
+    label: 'codex.fiche.races', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('races', cat).map((pool) => depuisEnveloppe(pool, {
       sub: pool.firstNamePrefixes && pool.firstNameSuffixes
         ? tr('codex.fiche.composantesDePrenoms', { racines: pool.firstNamePrefixes.length, terminaisons: pool.firstNameSuffixes.length })
         : tr('codex.fiche.noms2', { length: pool.maleFirstNames.length, length2: pool.femaleFirstNames.length, length3: pool.lastNames.length }),
@@ -2868,7 +2866,7 @@ const CODEX_SPECS = {
   },
   especesAleatoires: {
     label: 'codex.fiche.especesAleatoires', group: 'tables',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('especesAleatoires', cat).map((t) => ficheDeTableDeRefs(t, t, 'races', cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('especesAleatoires', cat).map((t) => ficheDeTableDeRefs(t, t, 'especes', cat)),
   },
   cargaisonsAleatoires: {
     label: 'codex.fiche.cargaisonsAleatoires', group: 'tables',
@@ -3032,7 +3030,7 @@ function couleursDuTableau(tableau: TableauDeCouleur, cat: Catalogue): CodexItem
   const de = deDuTableauDeCouleur(tableau, cat);
   return [depuisEnveloppe(table, {
     sub: formatDice(de),
-    sections: sections(...collectionDuCatalogue('names', cat).map((race): CodexSection => ({
+    sections: sections(...collectionDuCatalogue('races', cat).map((race): CodexSection => ({
       title: race.label, layout: 'list',
       rows: race[tableau].entries.map((r) => ({ t: 'kv', k: bandeAuDe(de, r.min, r.max), v: r.label })),
     }))),
