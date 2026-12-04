@@ -284,10 +284,9 @@ func eclater(visuel: String, point: Vector3, teinte: Color) -> Node3D:
 	add_child(eclat, true)
 	var oeil := get_viewport().get_camera_3d()
 	if oeil != null:
-		var vers_l_oeil := oeil.global_position - eclat.global_position
-		vers_l_oeil.y = 0.0
-		if not vers_l_oeil.is_zero_approx():
-			eclat.look_at(eclat.global_position + vers_l_oeil, Vector3.UP, true)
+		var visee := MiseEnPage.visee_a_plat(oeil.global_position, eclat.global_position.y)
+		if not visee.is_equal_approx(eclat.global_position):
+			eclat.look_at(visee, Vector3.UP, true)
 	return eclat
 
 

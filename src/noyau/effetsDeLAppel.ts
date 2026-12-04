@@ -50,8 +50,8 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
  */
 export type Effet =
   /**
-   * Un `coup` (une arme, une attaque naturelle, l'attaque spéciale d'une créature sur sa cible, un Projectile magique) va du combattant `de` au combattant `vers` : la
-   * phase `depart` joue à l'attaquant (`de`, `depart` et `trajet` valent `null` quand l'attaquant est hors de la vue du
+   * Un `coup` (une arme, une attaque naturelle, l'attaque spéciale d'une créature sur sa cible, un Projectile magique)
+   * va du combattant `de` au combattant `vers` : la phase `depart` joue à l'attaquant (`de`, `depart` et `trajet` valent `null` quand l'attaquant est hors de la vue du
    * groupe : seule l'arrivée se joue), le projectile du `trajet` (`null` en mêlée) vole jusqu'à la cible en `dureeS`
    * secondes, sa cloche haute de `hauteurM` mètres à mi-vol (la vitesse et la cloche de son rendu sur la distance des
    * deux combattants, bornée par un vol le plus court), puis la phase `arrivee` de son `issue` joue sur la cible :
