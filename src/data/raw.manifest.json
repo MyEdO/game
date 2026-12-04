@@ -99,6 +99,12 @@
     "ticket": "#1816"
   },
   {
+    "id": "5e/bestiaire",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Bestiaire & Profils de créature",
+    "ticket": "#5216"
+  },
+  {
     "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",
