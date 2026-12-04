@@ -302,6 +302,8 @@ Les Caractéristiques inexistantes (« – » → 0) **ne sont pas tirées**.
 
 Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
+Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule est sans objet sur sa fiche (RAW déduit, `LDB 77 l.85` : un PNJ nommé est le produit de la variation, pas un profil moyen de type ; MyEdO/game#5883).
+
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairecaracteristiques-aleatoires)
 
 ---

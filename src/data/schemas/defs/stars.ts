@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { document, sousTirage } from '../grammaire/document';
 import { executeesDe, mecaniqueDe } from '../grammaire/mecanique';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
-import { ecartsDuDeDeLaTable, plageEntiereSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageEntiereSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 
 export const file = 'stars.json';
@@ -25,7 +25,7 @@ export const rangee = nommerChamps(z.strictObject({
    *  Désignateur : `createHero` (`engine/character.ts`), via `applyStarOps` (`engine/creation.ts`). */
   ops: executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
   /** ADE II 03 l.63. */
-  sub: plageEntiereSchema.optional(),
+  sub: plageDeSousTirageSchema.optional(),
   desc: z.string().min(1),
   source: sourceRefSchema,
 }), {

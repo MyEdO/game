@@ -16,8 +16,6 @@ import type { Bouton, Choix, Entite, Formulaire } from '../../../src/hote/elemen
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { datasetArray, datasetObject, setDataset, setEnTete } from '../../../src/data/overrides';
 import { hash32 } from '../../../src/lib/hash';
-import { tableTotale } from '../../../src/lib/tableTotale';
-import { raceKeySchema } from '../../../src/data/schemas/grammaire/valeurs';
 import { rangee } from '../../../src/data/schemas/defs/mutationTables';
 import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/traits';
 import { validateDataset } from '../../../src/data/schemas/validate';
@@ -111,22 +109,22 @@ describe('compendium', () => {
     const { appel } = table();
     const ouvert = zonesDe(appel('compendium', { ouvrir: true, categorie: 'skills', id: competence.id }));
     expect(ouvert['compendium.fiche'][0].nom).toBe(competence.label);
-    const ids = ['section/0/0', 'section/1/0', 'renvoi/races', 'renvoi/careers'];
+    const ids = ['section/0/0', 'section/1/0', 'renvoi/especes', 'renvoi/careers'];
     const sections = (zones: ZonesDuCompendium) => zones['compendium.fiche'].filter((e) => ids.includes(e.id));
     const attendues = [
       ['section/0/0', 'Races'],
       ['section/1/0', 'Carrières (par rang)'],
-      ['renvoi/races', 'Races'],
+      ['renvoi/especes', 'Races'],
       ['renvoi/careers', 'Carrières (par rang)'],
     ];
-    const [races, carrieres, renvoiRaces, renvoiCarrieres] = sections(ouvert);
+    const [especes, carrieres, renvoiEspeces, renvoiCarrieres] = sections(ouvert);
     expect(sections(ouvert).map(({ id, nom }) => [id, nom])).toEqual(attendues);
     const liens = (section: Entite) => section.elements
       .filter((e): e is Bouton => e.type === 'bouton')
       .map(({ libelle, jeu }) => ({ libelle, jeu }));
     const lien = (categorie: string, id: string, libelle: string) => ({ libelle, jeu: { compendium: { geste: 'suivre', categorie, id } } });
-    expect(liens(races)).toEqual([lien('races', alizes.id, alizes.label), lien('races', zephyrs.id, zephyrs.label)]);
-    expect(liens(renvoiRaces)).toEqual(liens(races));
+    expect(liens(especes)).toEqual([lien('especes', alizes.id, alizes.label), lien('especes', zephyrs.id, zephyrs.label)]);
+    expect(liens(renvoiEspeces)).toEqual(liens(especes));
     expect(liens(carrieres)).toEqual([lien('careers', carriere.id, `${carriere.label} (N1, N4)`)]);
     expect(liens(renvoiCarrieres)).toEqual(liens(carrieres));
     const suivie = zonesDe(appel('compendium', boutonDe(ouvert, `careers/${carriere.id}`).jeu));
@@ -372,8 +370,7 @@ describe('compendium', () => {
   });
 
   describe('édition des plages de création', () => {
-    const couleur = { id: 'couleur-test', label: 'Une couleur', color: tableTotale(raceKeySchema.options, () => 'Gris'), min: 2, max: 6 };
-    const deEnTete = { ancetre: '', champ: 'die', valeur: { n: 2, sides: 3 } };
+    const couleur = { id: 'couleur-test', label: 'Une couleur', min: 2, max: 20 };
     const signe = {
       id: 'signe-test', label: 'Un signe', min: 1, max: 100, desc: 'Un signe', signe: 'Signe',
       classique: 'Classique', ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
@@ -390,17 +387,9 @@ describe('compendium', () => {
 
     it.each([
       {
-        categorie: 'eyes', id: couleur.id, chemin: '', max: 6,
+        categorie: 'races', id: 'gnome', chemin: 'hairs/entries/0', max: 20,
         poser: () => {
-          setEnTete('eyes', [deEnTete]);
-          setDataset('eyes', [couleur]);
-        },
-      },
-      {
-        categorie: 'hairs', id: couleur.id, chemin: 'plageParRace/gnome', max: 6,
-        poser: () => {
-          setEnTete('hairs', [deEnTete]);
-          setDataset('hairs', [{ ...couleur, plageParRace: { gnome: { min: 2, max: 6 } } }]);
+          setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, hairs: { ...race.hairs, entries: [couleur] } } : race)));
         },
       },
       {
@@ -443,15 +432,18 @@ describe('compendium', () => {
 
   it('un geste de liste ne porte que l’élément à son rang : le plus gros jeu de l’atelier d’une table de noms, l’élément le plus gros d’une de ses listes et son enveloppe (#4020)', () => {
     const { appel } = table();
-    const [entree] = datasetArray('names');
-    const atelier = zonesDe(appel('compendium', boutonDe(zonesDe(appel('compendium', { ouvrir: true, categorie: 'names', id: entree.id })), 'modifier').jeu))['compendium.atelier'];
+    const [entree] = datasetArray('races');
+    const atelier = zonesDe(appel('compendium', boutonDe(zonesDe(appel('compendium', { ouvrir: true, categorie: 'races', id: entree.id })), 'modifier').jeu))['compendium.atelier'];
     const jeux = atelier.flatMap((e) => (e.type === 'bouton' ? [e.jeu] : e.type === 'choix' || e.type === 'liste' ? e.valeurs.map((v) => v.jeu) : []));
     const valeurDe = (jeu: unknown): unknown => {
       const j = jeu as { compendium?: { valeur?: unknown }; args?: unknown[] };
       return j.compendium ? j.compendium.valeur : j.args?.[2];
     };
     const taille = (v: unknown): number => (v === undefined ? 0 : JSON.stringify(v).length);
-    const elements = Object.values(entree).flatMap((v) => (Array.isArray(v) ? v.map(taille) : []));
+    const elementsDe = (v: unknown): number[] => (Array.isArray(v)
+      ? [...v.map(taille), ...v.flatMap(elementsDe)]
+      : typeof v === 'object' && v !== null ? Object.values(v).flatMap(elementsDe) : []);
+    const elements = elementsDe(entree);
     const enveloppe = Math.max(...jeux.map((j) => taille(j) - taille(valeurDe(j))));
     expect(Math.max(...elements), 'l’entrée porte des listes').toBeGreaterThan(0);
     expect(Math.max(...jeux.map(taille))).toBeLessThanOrEqual(Math.max(...elements) + enveloppe);

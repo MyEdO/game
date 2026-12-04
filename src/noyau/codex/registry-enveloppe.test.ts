@@ -66,7 +66,7 @@ const CLES: Record<string, string> = {
   "imparfaiteMajeureVdm": '73266016a0d1fdd2',
   "colereDesDieux": '73266016a0d1fdd2',
   "stakes": 'e000836b3d2f2f58',
-  "races": '6b2e87edeb415f0c',
+  "especes": '6b2e87edeb415f0c',
   "especesCrb": 'c36032d40e3c6576',
   "careers": '1b3fc0301485ef89',
   "cargoes": '4ac9ce4d7d904873',
@@ -129,7 +129,7 @@ const CLES: Record<string, string> = {
   "details": '8617635e65741ec9',
   "semencesDeScene": '8617635e65741ec9',
   "defautsDeCompilation": '8617635e65741ec9',
-  "names": 'a98fa4eded20b737',
+  "races": '03e58e76a8dddb06',
   "structures": '3cfcbcc97343fd44',
   "terrains": 'ccbd49ae53a50267',
   "buildings": '7b343ef76a1171dd',
@@ -216,7 +216,7 @@ const FORME: Record<string, string> = {
   "imparfaiteMajeureVdm": 'id label meta sections source sub',
   "colereDesDieux": 'id label meta sections source sub',
   "stakes": 'desc group id label sections source',
-  "races": 'desc group id label meta source tabs',
+  "especes": 'desc group id label meta source tabs',
   "especesCrb": 'id label meta sections source',
   "careers": 'desc group id label maison meta source sub tabs',
   "cargoes": 'group id label meta source sub',
@@ -279,7 +279,7 @@ const FORME: Record<string, string> = {
   "details": 'id label sections',
   "semencesDeScene": 'id label sections',
   "defautsDeCompilation": 'id label sections',
-  "names": 'id label sections sub',
+  "races": 'id label maison sections source sub',
   "structures": 'desc id label maison meta sections source sub',
   "terrains": 'id label maison meta sections',
   "buildings": 'id label maison meta',
@@ -401,6 +401,12 @@ const ORPHELINS: string[] = [
   "ship-criticals.json#0",
 ];
 
+/** Un fichier qui déclare sa catégorie (`CATEGORIE_CODEX_DU_FICHIER`) ne se compare qu'à elle : un id
+ *  partagé avec une autre catégorie n'est pas une projection (#5600). Même déduction pour les deux
+ *  cliquets de provenance ci-dessous. */
+const seCompareA = (fichier: string, categorie: string): boolean =>
+  CATEGORIE_CODEX_DU_FICHIER[fichier] === undefined || CATEGORIE_CODEX_DU_FICHIER[fichier] === categorie;
+
 const clesDe = (items: readonly object[]): string =>
   createHash('sha256').update([...new Set(items.map((i) => Object.keys(i).sort().join(',')))].sort().join('\n')).digest('hex').slice(0, 16);
 
@@ -480,6 +486,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
           if (couverts === 0) continue;
           if (couverts < ids.length) { if (etat === 'orphelin') etat = 'partiel'; continue; }
           etat = 'total';
+          if (!seCompareA(f, c.key)) continue;
           let m = 0;
           for (const e of arr) {
             const item = byId.get(e.id as string)!;
@@ -530,15 +537,14 @@ describe('depuisEnveloppe — le défaut lui-même', () => {
     // INVARIANT, pas un cardinal : le défaut d’enveloppe ne prouve rien seul — c’est le PASSAGE par
     // les catégories qui compte. Même déduction du mapping que le test de PROVENANCE ci-dessus
     // (inclusion des ids), donc aucune table à tenir ; une catégorie qui perdrait la projection se
-    // dénoncerait ici avec le NOM de l’entrée muette. Un fichier qui déclare sa catégorie (`CATEGORIE_CODEX_DU_FICHIER`)
-    // ne se compare qu'à elle : un id partagé avec une autre catégorie n'est pas une projection (#5600).
+    // dénoncerait ici avec le NOM de l’entrée muette (catégorie comparée : `seCompareA`).
     const muets: string[] = [];
     for (const f of DATASETS) {
       for (const arr of tableauxIdentifies(JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8')))) {
         const porteuses = arr.filter((e) => typeof e.maison === 'string' && e.maison.length > 0);
         if (!porteuses.length) continue;
         for (const c of CODEX) {
-          if (CATEGORIE_CODEX_DU_FICHIER[f] !== undefined && c.key !== CATEGORIE_CODEX_DU_FICHIER[f]) continue;
+          if (!seCompareA(f, c.key)) continue;
           const byId = new Map(c.items.map((i) => [i.id, i]));
           if (arr.some((e) => !byId.has(e.id as string))) continue; // couverture PARTIELLE : hors mapping
           for (const e of porteuses) if (byId.get(e.id as string)!.maison !== e.maison) muets.push(`${c.key}/${e.id}`);

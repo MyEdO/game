@@ -86,22 +86,22 @@
         },
         {
           "files": [
-            "names.json"
+            "races.json"
           ],
-          "desc": "Générateur de noms par espèce"
+          "desc": "Document de chaque race : noms, dés d'âge et de taille, tableaux de couleur des yeux et des cheveux"
         },
         {
           "files": [
             "details.json"
           ],
-          "desc": "Détails physiques aléatoires (âge, taille, textes)"
+          "desc": "Textes d'aide des détails physiques"
         },
         {
           "files": [
             "eyes.json",
             "hairs.json"
           ],
-          "desc": "Couleurs d'yeux / de cheveux (tirage)"
+          "desc": "Dé du tableau de couleur des yeux / des cheveux, commun aux races"
         },
         {
           "files": [

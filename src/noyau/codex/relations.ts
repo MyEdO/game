@@ -161,7 +161,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   }
 
   for (const s of collectionDuCatalogue('species', cat)) {
-    const by = { category: 'races', id: s.id, label: s.label };
+    const by = { category: 'especes', id: s.id, label: s.label };
     for (const c of careersForSpecies(s, false, cat)) inverser('career', c.id, by);
   }
 
@@ -212,7 +212,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
 
 // ── Titres éditoriaux des sections, par catégorie de cible puis de référant ─────
 const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  careers: { races: 'Races y accédant' },
+  careers: { especes: 'Races y accédant' },
   classes: { careers: 'Carrières de la classe' },
   skills: { careers: 'Carrières (par rang)', talents: 'Talents le conférant' },
   talents: { careers: 'Carrières (par rang)', talents: 'Talents le conférant' },
@@ -233,7 +233,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, string>>>
 };
 
 const GENERIC_PLURAL: Record<string, string> = {
-  races: 'Races', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
+  especes: 'Races', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
   weaponGroups: 'Groupes d’objet', characteristics: 'Caractéristiques', etats: 'États',
@@ -243,7 +243,7 @@ const reverseTitle = (targetCat: string, refCat: string): string =>
 
 /** Ordre stable des catégories (référants d'une fiche ET contenu d'un livre) — les plus parlantes
  *  d'abord ; une catégorie hors liste est repoussée en fin (via `orderOf`). */
-const REF_CAT_ORDER = ['races', 'classes', 'careers', 'characteristics', 'skills', 'talents', 'creatures', 'mutations', 'mutationTables', 'trappings', 'siegeEngines', 'qualities', 'weaponGroups', 'spells', 'domains', 'gods', 'traits', 'maneuvers', 'etats', 'maladies', 'stars', 'locations'];
+const REF_CAT_ORDER = ['especes', 'classes', 'careers', 'characteristics', 'skills', 'talents', 'creatures', 'mutations', 'mutationTables', 'trappings', 'siegeEngines', 'qualities', 'weaponGroups', 'spells', 'domains', 'gods', 'traits', 'maneuvers', 'etats', 'maladies', 'stars', 'locations'];
 const orderOf = (cat: string): number => (REF_CAT_ORDER.indexOf(cat) + 1) || 99;
 
 /**
@@ -282,7 +282,7 @@ export function reverseGroups(
 interface CatalogEntry { category: string; id: string; label: string; book?: string; }
 
 const CATEGORIES_DU_CATALOGUE = [
-  'races', 'careers', 'classes', 'skills', 'talents', 'trappings', 'siegeEngines', 'qualities', 'etats',
+  'especes', 'careers', 'classes', 'skills', 'talents', 'trappings', 'siegeEngines', 'qualities', 'etats',
   'maneuvers', 'domains', 'spells', 'creatures', 'traits', 'mutations', 'stars', 'locations', 'characteristics',
   'gods', 'maladies',
 ] as const satisfies readonly CleCodex[];

@@ -18,6 +18,9 @@ import { marcheDuLieu, type WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
+import { redigerLEntree } from '../hote/journal';
+import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
@@ -271,8 +274,9 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     }
   });
 
-  it('le marché en vue, en données : bourse, prix par Enc et estimation en Money, le lot par son id de cargaison, le vin mal évalué à son rang faux, non fiable (MSRC 13 l.95)', () => {
-    const id = 'vin-eau-de-vie';
+  /** Ouvre la halle de Grünburg avec son lot de Vin/Eau-de-vie, puis évalue le vin au d100 `d100` ; rend les entrées que
+   *  l'Évaluation écrit au journal. */
+  function evaluerLeVinAuDe(d100: number): EntreeDuJournal[] {
     seedBattleRng(3);
     const rng = battleRng();
     const tirer = rng.int;
@@ -284,14 +288,42 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     } finally {
       rng.int = tirer;
     }
-    setCarrierCargo([{ uid: 'lot-a', cargoId: 'metal', enc: 10, basePriceGold: 3 }]);
-    imposerLesD100(100);
+    const j0 = get().journal.length;
+    imposerLesD100(d100);
     try {
-      get().evaluerLeVin(id);
+      get().evaluerLeVin('vin-eau-de-vie');
       drainCascade();
     } finally {
       vi.restoreAllMocks();
     }
+    return get().journal.slice(j0);
+  }
+
+  it('l’Évaluation du vin écrit exactement la qualité jugée, réussie comme ratée, sans le dé (MSRC 13 l.95)', () => {
+    const bon = evaluerLeVinAuDe(5);
+    freshState();
+    const mediocre = evaluerLeVinAuDe(95);
+    expect([bon, mediocre]).toEqual([
+      [{ sorte: 'qualiteJugee', evaluateur: 'Sorcier', lot: 'Vin/Eau-de-vie', qualite: 'Bon' }],
+      [{ sorte: 'qualiteJugee', evaluateur: 'Sorcier', lot: 'Vin/Eau-de-vie', qualite: 'Médiocre' }],
+    ]);
+    expect([...bon, ...mediocre].map(redigerLEntree)).toEqual([
+      'Sorcier — Évaluation du Vin/Eau-de-vie : qualité jugée « Bon ».',
+      'Sorcier — Évaluation du Vin/Eau-de-vie : qualité jugée « Médiocre ».',
+    ]);
+  });
+
+  it('forme : l’évaluateur, le lot et la qualité jugée sont des textes joueur', () => {
+    const entree: EntreeDuJournal = { sorte: 'qualiteJugee', evaluateur: fixtureText('Sorcier'), lot: fixtureText('Vin/Eau-de-vie'), qualite: fixtureText('Bon') };
+    // @ts-expect-error -- la qualité jugée est un texte joueur, jamais une chaîne nue
+    const nue: EntreeDuJournal = { sorte: 'qualiteJugee', evaluateur: fixtureText('Sorcier'), lot: fixtureText('Vin/Eau-de-vie'), qualite: 'Bon' };
+    expect([entree, nue].map((e) => e.sorte)).toEqual(['qualiteJugee', 'qualiteJugee']);
+  });
+
+  it('le marché en vue, en données : bourse, prix par Enc et estimation en Money, le lot par son id de cargaison, le vin mal évalué à son rang faux, non fiable (MSRC 13 l.95)', () => {
+    const id = 'vin-eau-de-vie';
+    setCarrierCargo([{ uid: 'lot-a', cargoId: 'metal', enc: 10, basePriceGold: 3 }]);
+    evaluerLeVinAuDe(100);
     const m = marcheEnVue(get())!;
     const vin = m.offres.find((o) => o.id === id)!;
     expect(m.bourse).toEqual(partyMoneyTotal(get));

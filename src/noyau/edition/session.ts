@@ -24,7 +24,7 @@ import type {
 import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
 import { inventaireApres, type IntentionDObjet, type TrappingResolver } from '../../engine/items';
-import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
@@ -686,7 +686,7 @@ export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(scene
 /** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
-  return { catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
+  return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
 }
 
 /** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
@@ -860,7 +860,7 @@ function batir(s: SessionDEdition, ouvrage: Ouvrage): SessionDEdition {
     const out = addArchitecturePart(scene, corps!.id, etage!.id, caseSeule!)!;
     return ecrire(s, out.scene, { type: 'architecturePart', bodyId: corps!.id, storeyId: etage!.id, id: out.id });
   }
-  const out = addBuildingMass(scene, corps!.id, caseSeule!, s.z)!;
+  const out = addBuildingMass(scene, corps!.id, caseSeule!, s.z, s.catalogue)!;
   return ecrire(s, out.scene, { type: 'roofSection', bodyId: corps!.id, id: out.id });
 }
 

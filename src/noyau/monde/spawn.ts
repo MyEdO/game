@@ -31,7 +31,7 @@ import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
-import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
+import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
@@ -280,7 +280,7 @@ export interface SpawnExtras {
   optionals?: OptionalEntry[];
   /** Sorts choisis par l'auteur (`combat.spells`), complétés au spawn (`sortsDuPnj`). */
   spells?: string[];
-  /** Caractéristiques aléatoires (LDB 77 l.108). */
+  /** Caractéristiques aléatoires (LDB 77 l.108), sans objet sur un individu nommé (`isNamed`, LDB 77 l.85). */
   randomChars?: boolean;
   /** Graine du tirage de `randomChars`, mêlée à l'id ; absente, l'id seul. MyEdO/game#5815 */
   graineDuTirage?: number;
@@ -393,8 +393,9 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
 }
 
 export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142.
-  const auteur = profilDAuteur(charsFrom(creature.char, 0), {}, tailleDuProfil({ ...creature, talents: talentsDAuteur(creature.talents, extras) }, cat), id, extras, cat);
+  // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.85, MyEdO/game#5883.
+  const deLAuteur = isNamed(creature) ? { ...extras, randomChars: undefined } : extras;
+  const auteur = profilDAuteur(charsFrom(creature.char, 0), {}, tailleDuProfil({ ...creature, talents: talentsDAuteur(creature.talents, extras) }, cat), id, deLAuteur, cat);
   const { optPoses, size } = auteur;
   let { chars } = auteur;
   const talents = talentsFromBook(talentsDAuteur(creature.talents, extras), cat);

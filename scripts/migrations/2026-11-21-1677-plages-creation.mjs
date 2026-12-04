@@ -3,7 +3,7 @@
  *
  * ADE II 03 l.42-63, l.504-514 ; LDB 05 l.744-768 ; NADJ 15 l.86-104 ; ADE II 02 l.286-311.
  * Entrées : src/data/astrology.json, src/data/eyes.json, src/data/hairs.json, src/data/stars.json.
- * Les données déjà migrées sont laissées à l'octet. Toute anomalie de la forme historique
+ * Les données déjà migrées, ou dont les rangées sont passées au document de chaque race (#5892), sont laissées à l'octet. Toute anomalie de la forme historique
  * est signalée avant la moindre écriture.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
-import { estMonoTable, lignesDe } from './lib/monoTable.mjs';
+import { estMonoTable, estReduitASonDe, lignesDe } from './lib/monoTable.mjs';
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const BORNES_COULEUR = [2, 3, 4, 7, 11, 14, 17, 18, 19, 20];
@@ -74,6 +74,7 @@ function preparer({ fichier, premier, bornes, die }) {
   const brut = readFileSync(chemin, 'utf8');
   const doc = JSON.parse(brut);
   exiger(serializeDataset(doc) === brut, fichier + ' : forme non canonique');
+  if (die && estReduitASonDe(doc)) return null;
   exiger(die ? estMonoTable(doc) : Array.isArray(doc), fichier + ' : enveloppe inattendue');
   const rangees = lignesDe(doc);
   exiger(rangees.every((r) => typeof r?.id === 'string'), fichier + ' : rangée sans identifiant');

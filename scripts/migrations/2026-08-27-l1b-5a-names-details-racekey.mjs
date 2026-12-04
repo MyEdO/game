@@ -21,7 +21,8 @@
  *
  * ORDRE PRÉSERVÉ : chaque clé est réécrite à sa place (les entrées ne sont pas retriées).
  *
- * ENTRÉES : `src/data/names.json`, `src/data/details.json` (les seules données lues et écrites).
+ * ENTRÉES : `src/data/names.json` (`src/data/races.json` depuis `2026-12-04-5892-race-entite.mjs`), `src/data/details.json`
+ * (les seules données lues et écrites).
  *
  * PREUVE POST-ÉCRITURE : toute clé des records porteurs est une `RaceKey`, les 7 pools de `names` ET
  * les feuilles de texte de `details` (verbatim LDB 05) sont comparés AVANT/APRÈS, ordre compris.
@@ -100,7 +101,7 @@ function lire(fichier) {
 const idsDeNoms = (d) => (Array.isArray(d) ? d.map((e) => e?.id) : Object.keys(d));
 
 // ── names.json RECORD : clés de racine converties, exigées 7⟺7 ─────────────────────────────────────────
-const noms = lire('src/data/names.json');
+const noms = lire(fs.existsSync(path.join(ROOT, 'src/data/names.json')) ? 'src/data/names.json' : 'src/data/races.json');
 let sortieNoms = noms?.data ?? null;
 const nomsRecord = noms !== null && !Array.isArray(noms.data);
 if (nomsRecord) {

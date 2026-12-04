@@ -4,110 +4,47 @@
   "label": "Détails de création",
   "source": {
     "book": "livre-de-base",
-    "page": 39,
-    "note": "LDB 05 l.705-728"
+    "page": 37,
+    "note": "LDB 05 l.596-787"
   },
   "alsoIn": [
     {
       "book": "nuits-agitees-et-dures-journees",
+      "page": 88,
+      "note": "NADJ 15 l.57",
+      "quote": "Les gnomes ont généralement un prénom et un nom de clan, même si ceux qui sont intégrés dans d'autres cultures peuvent se conformer aux pratiques locales en la matière."
+    },
+    {
+      "book": "nuits-agitees-et-dures-journees",
       "page": 89,
       "note": "NADJ 15 l.80",
-      "quote": "Pour déterminer un âge de départ aléatoire, lancez 10d10+20."
+      "quote": "La durée de vie naturelle des gnomes est d'environ 500 ans, bien que peu atteignent cet âge."
     },
     {
       "book": "nuits-agitees-et-dures-journees",
       "page": 89,
       "note": "NADJ 15 l.112",
-      "quote": "Pour déterminer une taille de départ aléatoire, lancez 1d10 × 2,5 cm + 100 cm."
+      "quote": "Les gnomes mesurent en moyenne 1,15 m, ce qui les rend à peine plus grands que les halflings, mais un peu plus petits que la plupart des nains."
     },
     {
       "book": "archives-de-l-empire-2",
       "page": 21,
       "note": "ADE II 02 l.278",
-      "quote": "Pour déterminer un âge de départ aléatoire, lancez 5d10 + 15."
+      "quote": "Bien que l'espérance de vie naturelle des ogres soit d'environ 120 ans, très peu d'entre eux meurent de vieillesse."
     },
     {
       "book": "archives-de-l-empire-2",
       "page": 21,
       "note": "ADE II 02 l.315",
-      "quote": "Pour déterminer une taille de manière aléatoire, lancez 6d10 + 235 cm."
+      "quote": "En moyenne, les ogres mâles mesurent plus de 2,75 m et les femelles sont à peine plus petites. Il convient de préciser que culturellement, la taille ne signifie pas grand-chose pour un ogre. C'est le poids qui compte : plus il est lourd, mieux c'est."
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "page": 21,
+      "note": "ADE II 02 l.327",
+      "quote": "De nombreux ogres impériaux portent des noms propres à l'Empire, qu'ils ont adoptés des noms typiques de l'Empire."
     }
   ],
-  "age": {
-    "humain": {
-      "n": 1,
-      "sides": 10,
-      "plus": 15
-    },
-    "halfling": {
-      "n": 5,
-      "sides": 10,
-      "plus": 15
-    },
-    "nain": {
-      "n": 10,
-      "sides": 10,
-      "plus": 15
-    },
-    "haut-elfe": {
-      "n": 10,
-      "sides": 10,
-      "plus": 30
-    },
-    "elfe-sylvain": {
-      "n": 10,
-      "sides": 10,
-      "plus": 30
-    },
-    "gnome": {
-      "n": 10,
-      "sides": 10,
-      "plus": 20
-    },
-    "ogre": {
-      "n": 5,
-      "sides": 10,
-      "plus": 15
-    }
-  },
-  "taille": {
-    "humain": {
-      "n": 5,
-      "sides": 10,
-      "plus": 145
-    },
-    "halfling": {
-      "n": 2,
-      "sides": 10,
-      "plus": 90
-    },
-    "nain": {
-      "n": 3,
-      "sides": 10,
-      "plus": 130
-    },
-    "haut-elfe": {
-      "n": 2,
-      "sides": 10,
-      "plus": 180
-    },
-    "elfe-sylvain": {
-      "n": 2,
-      "sides": 10,
-      "plus": 180
-    },
-    "gnome": {
-      "n": 1,
-      "sides": 10,
-      "fois": 2.5,
-      "plus": 100
-    },
-    "ogre": {
-      "n": 6,
-      "sides": 10,
-      "plus": 235
-    }
-  },
   "texts": {
     "nom": {
       "all": "",

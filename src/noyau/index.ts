@@ -23,6 +23,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
+  compagnieParId,
   effectifDeLaCompagnie,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -133,7 +134,7 @@ export {
   findTalentById,
   findTrappingById,
   idDObjet,
-  names,
+  races,
   skills,
   spells,
   symptomLabel,
@@ -478,7 +479,7 @@ export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
 export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE, toitureEffective } from './sceneEdit';
-export { ficheDEntite, nomDEntite } from './monde/sceneNpc';
+export { ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
 export { libelleDuBord } from './monde/fireArc';
 export { objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
@@ -598,7 +599,7 @@ export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
-export { refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { siteEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
@@ -645,6 +646,7 @@ export {
   type RosterEntry,
 } from './persistance/roster';
 export {
+  candidatsOfferts,
   engagement,
   herosDuRosterOfferts,
   intentionDAffectationAuPatron,

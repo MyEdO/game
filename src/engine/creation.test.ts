@@ -1,7 +1,6 @@
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
-import { raceKeySchema } from '../data/schemas/grammaire/valeurs';
 import { deMax, desEnSuite } from './dice.testkit';
 import { makeRNG } from './dice';
 import { findTableEntry } from './tables';
@@ -28,7 +27,7 @@ import {
   XP_STAR_ROLLED,
 } from './creation';
 import { careersForSpecies, offreDuJet } from '../data/schemas/catalogue/carrieresAleatoires';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -108,7 +107,7 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
   it('applique les charMod (±carac) — Wymund : +2 Soc, +2 I, -3 Int', () => {
     const chars = baseChars();
     const talents: RefASpecialisation[] = [];
-    applyStarOps('wymund-l-anachorete', chars, (t) => talents.push(t), cat); // id STABLE
+    applyStarOps('wymund-l-anachorete', chars, CHAR_KEYS, (t) => talents.push(t), cat); // id STABLE
     expect(chars.sociabilite).toBe(32);
     expect(chars.initiative).toBe(32);
     expect(chars.intelligence).toBe(27);
@@ -118,20 +117,20 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
   it('octroie le Talent + applique la pénalité — Mummit le Fou : Chanceux, -3 FM', () => {
     const chars = baseChars();
     const talents: RefASpecialisation[] = [];
-    applyStarOps('mummit-le-fou', chars, (t) => talents.push(t), cat); // id STABLE
+    applyStarOps('mummit-le-fou', chars, CHAR_KEYS, (t) => talents.push(t), cat); // id STABLE
     expect(chars['force-mentale']).toBe(27);
     expect(talents).toEqual([{ id: 'chanceux' }]);
   });
 
   it('un Talent octroyé « Au choix » est un emplacement `choix`, à l\'adresse de son op — Les Deux Bœufs', () => {
     const recus: [RefASpecialisation, number][] = [];
-    applyStarOps('les-deux-boeufs', baseChars(), (t, k) => recus.push([t, k]), cat);
+    applyStarOps('les-deux-boeufs', baseChars(), CHAR_KEYS, (t, k) => recus.push([t, k]), cat);
     expect(recus).toEqual([[{ id: 'maitre-artisan', choix: true }, 1]]);
   });
 
   it('signe inconnu = aucun effet (pas d\'appel à addTalent)', () => {
     const chars = baseChars();
-    applyStarOps('Inexistant', chars, () => { throw new Error('addTalent ne doit pas être appelé'); }, cat);
+    applyStarOps('Inexistant', chars, CHAR_KEYS, () => { throw new Error('addTalent ne doit pas être appelé'); }, cat);
     expect(CHAR_KEYS.every((k) => chars[k] === 30)).toBe(true);
   });
 });
@@ -300,18 +299,23 @@ describe('Détails (LDB 05 l.701-768)', () => {
 });
 
 describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
-  const color = tableTotale(raceKeySchema.options, () => 'Noir');
-  const rangees: EntreeDuDataset<'eyes'>[] = [
-    { id: 'seconde', label: 'Seconde', min: 4, max: 6, color, plageParRace: { gnome: { min: 5, max: 6 } } },
-    { id: 'premiere', label: 'Première', min: 2, max: 3, color, plageParRace: { gnome: { min: 2, max: 4 } } },
+  const source = { book: 'livre-de-base', page: 40 };
+  const rangees = (race: string) => [
+    { id: 'seconde', label: 'Seconde', min: race === 'gnome' ? 5 : 4, max: 6 },
+    { id: 'premiere', label: 'Première', min: 2, max: race === 'gnome' ? 4 : 3 },
   ];
   it.each([
-    { fichier: 'eyes.json', tirer: rollEyes, nom: 'yeux' },
-    { fichier: 'hairs.json', tirer: rollHair, nom: 'cheveux' },
-  ] as const)('$fichier suit les plages par colonne et nomme les jets hors bande', ({ fichier, tirer, nom }) => {
-    const sous = (sides: number) => catalogueDeTest({ [fichier]: { ...cat[fichier], entries: rangees, die: { n: 2, sides } } });
+    { tableau: 'eyes', tirer: rollEyes },
+    { tableau: 'hairs', tirer: rollHair },
+  ] as const)('$tableau suit les plages du document de chaque race et nomme les jets hors bande', ({ tableau, tirer }) => {
+    const fichier = `${tableau}.json` as const;
+    const sous = (sides: number) => catalogueDeTest({
+      ...livre,
+      'races.json': livre['races.json']!.map((race) => ({ ...race, [tableau]: { source, entries: rangees(race.id) } })),
+      [fichier]: { ...livre[fichier]!, tirage: { die: { n: 2, sides } } },
+    });
     const court = sous(3);
-    for (const race of raceKeySchema.options) {
+    for (const { id: race } of court['races.json']!) {
       for (let total = 2; total <= 6; total++) {
         const face = Math.min(3, total - 1);
         const seuil = race === 'gnome' ? 4 : 3;
@@ -319,7 +323,7 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
         expect(tirer(race, desEnSuite([face, total - face]), court)).toEqual({ id, colonne: race });
       }
     }
-    expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`tableau de couleur des ${nom}, colonne gnome.*8`, 'i'));
+    expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`${tableau}, race gnome.*8`, 'i'));
   });
 });
 

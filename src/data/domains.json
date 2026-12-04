@@ -1206,6 +1206,30 @@
       "page": 45,
       "note": "LRCC 23 l.179-185"
     },
+    "casterOps": [
+      {
+        "op": "charDRBonus",
+        "characteristic": "initiative",
+        "bonus": 1,
+        "durationRounds": {
+          "tire": "duree",
+          "de": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        }
+      },
+      {
+        "op": "charDRBonus",
+        "characteristic": "agilite",
+        "bonus": 1,
+        "durationRounds": {
+          "tire": "duree"
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181)."
   },
   {
@@ -1245,6 +1269,20 @@
       "page": 46,
       "note": "LRCC 23 l.281-287"
     },
+    "casterOps": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "perturbant"
+        },
+        "durationRounds": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283)."
   },
   {
@@ -1284,6 +1322,20 @@
       "page": 48,
       "note": "LRCC 23 l.413-419"
     },
+    "casterOps": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "furtif"
+        },
+        "durationRounds": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11)."
   },
   {

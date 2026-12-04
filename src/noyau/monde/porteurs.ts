@@ -22,11 +22,14 @@ import { inBattleId } from './combatants';
  *  chaque lecteur dit lesquels comptent (un déclencheur écarte les hors d'action, la fin d'une affliction garde
  *  l'Inconscient). Paresseux : un lecteur qui cherche le premier s'arrête au premier. Sans position, rien n'est
  *  en vue. */
-export function* sourcesEnVue(battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true): Generator<Combatant, void, undefined> {
+export function* sourcesEnVue(
+  battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true,
+  cat: Catalogue = catalogueDuProcessus(),
+): Generator<Combatant, void, undefined> {
   const depuis = porteur.pos;
   if (!depuis) return;
-  const voit = makeLosMemo(scene, smokeOf(battle)).clear;
-  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit)) yield s;
+  const voit = makeLosMemo(scene, smokeOf(battle), cat).clear;
+  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis
@@ -35,7 +38,7 @@ export function sourcesPsyEnVue(
   battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean, resolveTrapping: TrappingResolver,
   cat: Catalogue = catalogueDuProcessus(),
 ): SourceEnVue[] {
-  const combattants = [...sourcesEnVue(battle, scene, porteur, retenu)];
+  const combattants = [...sourcesEnVue(battle, scene, porteur, retenu, cat)];
   return [
     ...combattants.map(sourceCombattant),
     ...etiquetteDeScene(scene),

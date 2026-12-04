@@ -433,6 +433,13 @@ horizontal_scroll_mode = 0
 theme_type_variation = &"PileSerree"
 size_flags_horizontal = 3
 
+[node name="Titre" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile"]
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile/Titre" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "groupe.titre"
+masque = NodePath("../../../../..")
+
 [node name="Avis" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile"]
 
 [node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile/Avis" node_paths=PackedStringArray("masque")]
@@ -455,6 +462,15 @@ theme_type_variation = &"PileSerree"
 [node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile/Roster" node_paths=PackedStringArray("masque")]
 script = ExtResource("1_zone")
 source = "groupe.roster"
+masque = NodePath("../../../../..")
+repli = true
+
+[node name="Candidats" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile"]
+theme_type_variation = &"PileSerree"
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile/Candidats" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "groupe.candidats"
 masque = NodePath("../../../../..")
 repli = true
 

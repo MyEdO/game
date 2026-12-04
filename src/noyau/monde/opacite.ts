@@ -25,7 +25,7 @@ function calculerGrilleDesMasses(scene: Scene, cat: Catalogue): GrilleDesMasses 
   const topH = new Float64Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const terrain = tileAt(scene, x, y);
+      const terrain = tileAt(scene, x, y, 0, cat);
       if (!terrainOpaque(terrain, cat)) continue;
       const i = y * w + x;
       g[i] = 1;

@@ -1,21 +1,15 @@
-/** LDB 05 l.756-768 ; NADJ 15 l.82-104 ; ADE II 02 l.284-311. */
-import { document } from '../grammaire/document';
-import { couvertureDeLaTableDeCouleur, rangeeDeCouleurSchema } from '../grammaire/valeurs';
+/** LDB 05 l.758 */
+import { document, sousTirage } from '../grammaire/document';
 
 export const file = 'hairs.json';
 export const famille = 'config';
 
-export const rangee = rangeeDeCouleurSchema;
-
 const doc = document(
   'hairs',
   famille,
-  {},
-  {},
-  {
-    edit: { niche: { categories: { hairs: 'entries' } } },
-  },
-  { rangee, deDeTirage: true, affinerDataset: couvertureDeLaTableDeCouleur(file) },
+  { tirage: sousTirage },
+  { tirage: { label: 'Tirage', hint: 'Dé du tableau de couleur des cheveux, commun aux races ; les rangées vivent dans le document de chaque race' } },
+  { codex: { keys: ['hairs'] }, edit: { object: 'unique' } },
 );
 
 export const schema = doc.schema;

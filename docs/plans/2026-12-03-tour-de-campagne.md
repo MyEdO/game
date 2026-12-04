@@ -237,8 +237,10 @@ carte sans tenant : son lieu de départ est déjà à conquérir et l'IA y tient
   compagnie remise par l'appelant ; la réouverture d'une save et la partie dérivée en remettent,
   `src/hote/partie.ts:186`, `src/hote/tour.ts:42`) et `chargerLeProjet` après la pose de sa carte
   (`src/noyau/entreeEnScene.ts:110-113`). Verdict d'ouverture : le profil est déclaré par le jeu (`creerLaCompagnie`
-  le refuserait en silence). Les ids forgés suivent cet ordre fixe, donc le rejeu forge les mêmes. Les membres viennent
-  du pilote, une recrue par période (`piloteDesCompagnies.ts`).
+  le refuserait en silence). Les ids forgés suivent cet ordre fixe, donc le rejeu forge les mêmes. Chacune naît à son
+  effectif : à sa pose, toutes les recrues manquantes de son profil sont engagées dans l'ordre du profil, par la porte du
+  pilote (`engagerLEffectifDeDepart`, `piloteDesCompagnies.ts`, #5906) ; le pilote remplace ensuite les pertes, une
+  recrue par période.
 - **Prise sans combat**, valeur maison du tour (lacune du système, révisable), sœur de la prise après rencontre : à la
   clôture `reprendreLeTour`, après les arrivées et les collisions, chaque lieu (ordre de `worldMap.places`) où ne se
   tiennent que des compagnies à membre vivant d'une seule faction, et que cette faction doit conquérir (le prédicat
