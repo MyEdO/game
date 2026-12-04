@@ -133,6 +133,13 @@ describe('convertisseur v1', () => {
     expect(lu.rapport).toEqual([]);
   });
 
+  /** PDTC 27 l.53, l.103, l.198 ; PDTC 35 l.13 ; PDTC 76 l.27. MyEdO/game#5924 */
+  it('apparie au catalogue les sorts du guide entrés depuis le Pouvoir derrière le trône Compagnon', () => {
+    const lu = converti([{ ...NU, sp: ['guide-crush-the-weak', 'guide-snitch', 'guide-leer', 'guide-cursed-caress', 'guide-chaos-spawn'] }]);
+    expect(lu.pnj[0].entite.combat).toEqual({ spells: ['aneantissement-des-faibles', 'mouchard', 'regard-lubrique', 'caresse-maudite', 'engeance-du-chaos'] });
+    expect(lu.rapport).toEqual([]);
+  });
+
   it('résout par la porte la spécialisation ou l’argument écrit en libellé ou en id, et retire seul ce qui ne se résout pas ni ne se désigne, le PNJ restant', () => {
     const valeur = (adv: number) => NU.base[CHAR_KEYS.indexOf(caracteristiqueDeLaCompetence(aSpecs)) + 1]! + adv;
     const lu = converti([{

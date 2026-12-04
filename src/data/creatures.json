@@ -32827,7 +32827,8 @@
       "fureur-d-ulric",
       "peau-de-loup-d-hiver",
       "morsure-de-l-hiver",
-      "courage-du-loup"
+      "courage-du-loup",
+      "aneantissement-des-faibles"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53630,7 +53631,9 @@
       "choc",
       "consentement",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53798,7 +53801,10 @@
       "consentement",
       "pouvoir-du-chaos",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite",
+      "engeance-du-chaos"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53966,7 +53972,10 @@
       "consentement",
       "pouvoir-du-chaos",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite",
+      "engeance-du-chaos"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -73867,7 +73876,8 @@
       "armure-aethyrique",
       "relever-les-morts",
       "reanimation",
-      "forme-spectrale"
+      "forme-spectrale",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74180,7 +74190,8 @@
       "relever-les-morts",
       "reanimation",
       "l-appel-de-vanhel",
-      "forme-spectrale"
+      "forme-spectrale",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74553,7 +74564,8 @@
       "reanimation",
       "l-appel-de-vanhel",
       "forme-spectrale",
-      "perturber-la-magie"
+      "perturber-la-magie",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",

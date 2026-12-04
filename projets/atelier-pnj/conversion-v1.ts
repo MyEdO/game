@@ -94,6 +94,11 @@ const SORTS_V1: Readonly<Record<string, string>> = {
   'guide-poisonous-pustule': 'pustule-toxique',
   'guide-skitterleap': 'bond-sournois',
   'guide-favour-of-the-horned-rat': 'faveur-du-rat-cornu',
+  'guide-crush-the-weak': 'aneantissement-des-faibles',
+  'guide-snitch': 'mouchard',
+  'guide-leer': 'regard-lubrique',
+  'guide-cursed-caress': 'caresse-maudite',
+  'guide-chaos-spawn': 'engeance-du-chaos',
 };
 
 /** Les libellés que l'atelier d'origine montrait pour ses Traits et sorts du guide de Frenchy absents du catalogue
@@ -108,11 +113,6 @@ const LIBELLES_V1: Readonly<Record<string, string>> = {
   'guide-rat-thrall': 'Rat Esclave',
   'guide-toxic-rain': 'Brume Acide',
   'guide-warp-star-infusion': 'Shurikens Enchantés',
-  'guide-chaos-spawn': 'Rejeton de Slaanesh',
-  'guide-crush-the-weak': 'Haine du Faible',
-  'guide-cursed-caress': 'Décharge Cérébrale',
-  'guide-leer': 'Regard Lubrique',
-  'guide-snitch': 'Mouchard',
   'guide-soporific-lull': 'Berceuse Soporifique',
   'guide-beast-tongue': 'Langue des Gors',
   'guide-zone-of-sanctuary': 'Sanctuaire',
