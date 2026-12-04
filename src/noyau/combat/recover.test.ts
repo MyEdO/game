@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { resolveRecoverTest } from './recover';
 import type { Combatant } from '../../engine/types';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 /**
@@ -12,10 +13,25 @@ const mk = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({ id: 'c', name: 'C', kind: 'ennemi', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
      wounds: blessuresDeBase(10), ...over }) as unknown as Combatant);
 
+const source = { book: 'livre-de-base', page: 167 } as const;
+const etat = { type: 'etats', source, marqueCouleur: '#779966' } as const;
+const catalogue = catalogueDeTest({
+  'skills.json': [{ id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source }],
+  'etats.json': [
+    { ...etat, id: 'sonne', label: 'Sonné' },
+    { ...etat, id: 'en-flammes', label: 'En flammes', recover: {
+      skill: { id: 'athletisme' }, enjeu: 'Éteindre les flammes.', form: 'descripteur',
+    } },
+    { ...etat, id: 'empetre', label: 'Empêtré', recover: {
+      characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur',
+    } },
+  ],
+});
+
 describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', () => {
   it('En flammes : Test d’Athlétisme SIMPLE (l.84)', () => {
     const c = mk({ conditions: [{ id: 'en-flammes', value: 1 }] });
-    const r = resolveRecoverTest(c, 'en-flammes')!;
+    const r = resolveRecoverTest(c, 'en-flammes', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
     expect(r.skillLabel).toBe('Athlétisme');
     expect(r.difficulty).toBe('intermediaire');
@@ -23,7 +39,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
 
   it('Empêtré + escapeStrength FIGÉE : Test OPPOSÉ de Force contre cette valeur (priorité, même source absente)', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeStrength: 55, sourceId: 'ghost' }] });
-    const r = resolveRecoverTest(c, 'empetre')!; // pas de battle → source vivante introuvable, mais escapeStrength prime
+    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!; // pas de battle → source vivante introuvable, mais escapeStrength prime
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(55);
     expect(r.skillLabel).toBe('Force');
@@ -32,7 +48,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
   it('Empêtré + source VIVANTE (sans escapeStrength) : opposé contre la Force de la source', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, sourceId: 's' }] });
     const src = mk({ id: 's', label: 'Toile', characteristics: { force: 62 } as never });
-    const r = resolveRecoverTest(c, 'empetre', { combatants: [c, src] })!;
+    const r = resolveRecoverTest(c, 'empetre', { combatants: [c, src] }, catalogue)!;
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(62); // Force de la source vivante
     expect(r.opposition?.label).toBe('Toile');
@@ -40,19 +56,19 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
 
   it('Empêtré sans source ni escapeStrength : Test SIMPLE (pas d’opposition)', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1 }] });
-    const r = resolveRecoverTest(c, 'empetre')!;
+    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
     expect(r.skillLabel).toBe('Force');
   });
 
   it('État sans `recover` (Sonné) : non récupérable par Action → null', () => {
     const c = mk({ conditions: [{ id: 'sonne', value: 1 }] });
-    expect(resolveRecoverTest(c, 'sonne')).toBeNull();
+    expect(resolveRecoverTest(c, 'sonne', undefined, catalogue)).toBeNull();
   });
 
   it('Empêtré (Filet, Zoo Impérial p.29) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, sourceId: 'gobelin' }] });
-    const r = resolveRecoverTest(c, 'empetre')!; // priorité sur escapeStrength/source vivante
+    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!; // priorité sur escapeStrength/source vivante
     expect(r.opposition).toBeUndefined();
     expect(r.opposition?.value).toBeUndefined();
     expect(r.requireSl).toBe(3);
@@ -62,8 +78,38 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
 
   it('escapeThreshold prioritaire sur escapeStrength si les deux sont posées (mutuellement exclusifs en donnée)', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, escapeStrength: 55 }] });
-    const r = resolveRecoverTest(c, 'empetre')!;
+    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.requireSl).toBe(3);
     expect(r.opposition).toBeUndefined();
   });
+});
+
+it('lit la récupération et son opposition dans le catalogue privé du même acteur', () => {
+  const id = 'entrave-du-temoin';
+  const entrave = { ...etat, id, label: 'Entrave du témoin' };
+  const livre: LivreDeTest = {
+    'skills.json': [{
+      id: 'athletisme', type: 'skills', label: 'Athlétisme du témoin', characteristic: 'force', acces: 'base', source,
+    }],
+  };
+  const avec = catalogueDeTest({
+    ...livre,
+    'etats.json': [{
+      ...entrave, recover: {
+        skill: { id: 'athletisme' }, difficulty: 'facile', opposedBy: 'source', opposedDifficulty: 'difficile',
+        enjeu: 'Se libérer de l’entrave.', form: 'descripteur',
+      },
+    }],
+  });
+  const sans = catalogueDeTest({ ...livre, 'etats.json': [entrave] });
+  const acteur = mk({ conditions: [{ id, value: 1, sourceId: 's' }] });
+  const sourceVivante = mk({ id: 's', label: 'Toile', characteristics: { force: 62 } as never });
+  const bataille = { combatants: [acteur, sourceVivante] };
+  const premier = resolveRecoverTest(acteur, id, bataille, avec);
+  expect(premier).toMatchObject({
+    skillLabel: 'Athlétisme du témoin', skillValue: 40, skillBase: 40, difficulty: 'facile',
+    opposition: { label: 'Toile', value: 62, base: 62, difficulty: 'difficile', jet: { porteur: 's' } },
+  });
+  expect(resolveRecoverTest(acteur, id, bataille, sans)).toBeNull();
+  expect(resolveRecoverTest(acteur, id, bataille, avec)).toEqual(premier);
 });

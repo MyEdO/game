@@ -10,7 +10,9 @@ import { testValue, skillBaseValue, type TestDesigne } from '../../engine/skills
 import type { JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { isOutOfAction } from '../../engine/conditions';
-import { findConditionById, testSkillLabel } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 
 /** L'entrave d'un Test de récupération OPPOSÉ : sa valeur, sa nue, son libellé — posés ENSEMBLE. */
 /** Le Test de l'entrave : Force contre Force. LDB 16 l.66 */
@@ -62,23 +64,26 @@ export interface RecoverResolution {
  * simple. Renvoie `null` si l'État ne déclare pas de `recover` (non récupérable par Action).
  */
 export function resolveRecoverTest(
-  actor: Combatant, state: string, battle?: { combatants: Combatant[] },
+  actor: Combatant,
+  state: string,
+  battle: { combatants: Combatant[] } | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): RecoverResolution | null {
-  const etat = findConditionById(state);
+  const etat = entreeDe('etats', state, cat);
   if (!etat?.recover) return null;
   const rec = etat.recover;
-  const skillValue = testValue(actor, rec);
-  const skillBase = skillBaseValue(actor, rec);
-  const skillLabel = testSkillLabel(rec) ?? 'Test';
+  const skillValue = testValue(actor, rec, undefined, cat);
+  const skillBase = skillBaseValue(actor, rec, cat);
+  const skillLabel = testSkillLabel(rec, cat) ?? 'Test';
   let opposition: RecoverOpposition | undefined, requireSl: number | undefined;
   let entangleOnFail: boolean | undefined, struggleDamage: number | undefined;
   if (rec.opposedBy === 'source') {
     const cond = actor.conditions.find((c) => c.id === state);
     const source = cond?.sourceId && battle ? battle.combatants.find((c) => c.id === cond.sourceId) : undefined;
-    const src = source && !isOutOfAction(source) ? source : undefined;
+    const src = source && !isOutOfAction(source, cat) ? source : undefined;
     if (cond?.escapeThreshold != null) { requireSl = cond.escapeThreshold; }
     else if (cond?.escapeStrength != null) opposition = { value: cond.escapeStrength, base: cond.escapeStrength, label: source ? nomDe(source) : etat.label, difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: null, teste: FORCE } };
-    else if (src) opposition = { value: testValue(src, FORCE), base: skillBaseValue(src, FORCE), label: nomDe(src), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: src.id, teste: FORCE } };
+    else if (src) opposition = { value: testValue(src, FORCE, undefined, cat), base: skillBaseValue(src, FORCE, cat), label: nomDe(src), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: src.id, teste: FORCE } };
     entangleOnFail = cond?.entangleOnFail;
     struggleDamage = cond?.struggleDamage;
   }
