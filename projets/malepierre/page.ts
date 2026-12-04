@@ -20,12 +20,10 @@ import {
   gesteDuRepos,
   ICON_DEFS,
   membresDeLaCompagnieDuGroupe,
-  preferenceDef,
-  refLabel,
-  texteDeLEtat,
   totalDesBourses,
   type AdversaireDuCombat,
   type ResultatDeLAppel,
+  preferenceDef,
 } from '../../src/noyau';
 import { esc, onglets, plaque } from '../../hotes/kit/kit';
 import { glose } from '../../hotes/kit/textes';
@@ -146,7 +144,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     ouvrirLeRejeu(combat, {
       issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},
       icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+      gloser: () => {},
     });
   };
 

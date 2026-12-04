@@ -78,11 +78,11 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect(lignes(2).map(([, , dy]) => dy)).toEqual(proches([(1.4 / 4) * 1.3]));
   });
 
-  it('un écran pose l’aperçu de chaque lieu au survol, à la place de son nom en titre, et dessine par-dessus les noms (#5858)', () => {
+  it('un écran pose l’aperçu de chaque lieu au survol, à la place de son nom en titre, et dessine son calque sous les noms, sur les lieux (#5858)', () => {
     const racine = document.createElement('div');
-    racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, VUE_D_ENSEMBLE, { apercuDuLieu: (l) => ({ nom: l.nom, nature: 'Lieu' }), dessus: '<g class="calque-de-test"/>' });
+    racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, VUE_D_ENSEMBLE, { apercuDuLieu: (l) => ({ nom: l.nom, nature: 'Lieu' }), calque: '<g class="calque-de-test"/>' });
     expect([JSON.parse(lieuDe(racine, 'gue').dataset.apercu!), lieuDe(racine, 'gue').querySelector('title')]).toEqual([{ nom: 'Le Gué', nature: 'Lieu' }, null]);
-    expect(racine.querySelector('g.noms')!.nextElementSibling!.getAttribute('class')).toBe('calque-de-test');
+    expect([racine.querySelector('g.lieux')!.nextElementSibling!.getAttribute('class'), racine.querySelector('g.noms')!.previousElementSibling!.getAttribute('class')]).toEqual(['calque-de-test', 'calque-de-test']);
   });
 
   it('pose chaque dessin une fois, et chaque lieu à symbole le cite, centré sur sa position, large du symbole au niveau s’il y est nommé ; un lieu sans symbole garde son cercle', () => {

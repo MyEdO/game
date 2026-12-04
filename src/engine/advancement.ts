@@ -19,7 +19,7 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
+import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
@@ -39,6 +39,12 @@ const tablesDeCout = memoParIdentite((cat: Catalogue) => {
   for (const b of tableOuverte(collectionDuCatalogue('advancementCosts', cat))) tables[b.progression ?? '4e'].push(b);
   return tables;
 });
+
+/** `hero` n'a-t-il pas la Caractéristique `char` : `null` à la base de son espèce sous son modèle (`especeDuModele`) ?
+ *  LDB 77 l.108 */
+export function caracteristiqueInexistante(hero: Pick<Combatant, 'species' | 'progression'>, char: CharKey, cat: Catalogue): boolean {
+  return !!hero.species && especeDuModele(cleDeProgression(hero), hero.species, cat)?.baseChar[char] === null;
+}
 
 /** Ce qu'une Augmentation augmente : une Caractéristique, ou une Compétence par sa référence (LDB 09 l.44). */
 export type CibleDAugmentation = { kind: 'caracteristique'; char: CharKey } | { kind: 'competence'; competence: RefDesignee };
@@ -61,8 +67,10 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: string
 
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
- *  d'une table fermée, l'Augmentation est refusée. LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 */
+ *  d'une table fermée, ou d'une Caractéristique inexistante (`caracteristiqueInexistante`), l'Augmentation est refusée.
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
+  if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: t('adv.caracteristiqueInexistante') };
   const m = modeleDe(hero);
   const deja = augmentationsAchetees(hero, cible);
   const table = tablesDeCout(cat)[cleDeProgression(hero)];
@@ -154,7 +162,8 @@ export function slotRef(slot: CareerSlot, designations: Record<string, string>):
   return key ? parseRefKey(key) : null;
 }
 
-/** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles, `CAREER_SKILLS_ADVANCED`
+/** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles (hors inexistantes,
+ *  `caracteristiqueInexistante`), `CAREER_SKILLS_ADVANCED`
  *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.124 */
 export function isCareerLevelComplete(
   hero: Combatant,
@@ -172,7 +181,7 @@ export function isCareerLevelComplete(
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const req = careerCompletionAdvances(level);
-  const charKeys = opts.careerChars; // déjà des CharKey
+  const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
   if (competencesDeCompletionValidees(hero, level, opts, cat) < CAREER_SKILLS_ADVANCED) return false;

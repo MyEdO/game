@@ -5,6 +5,9 @@ import { makeRNG } from './dice';
 import { deFixe, desEnSuite } from './dice.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+const catalogue = catalogueDuProcessus();
 
 type OpTable = Extract<GameOp, { op: 'rollTable' }>;
 type TableEnLigne = Extract<OpTable, { entries: unknown }>;
@@ -31,12 +34,12 @@ function appliquerLesRangees(o: OpTable, ctx: Omit<OpsCtx, 'idNeuf'>) {
 
 describe('tirerLaTable — mêmes rangées qu’applyOps sur la table', () => {
   const cas: [string, OpTable, Omit<OpsCtx, 'idNeuf' | 'rng'>][] = [
-    ['table en ligne', enLigne(), { auteurId: null,}],
-    ['table référencée', parLaTable, { auteurId: null, defaultDurationRounds: 5 }],
-    ['`addNegativeSL` sur le `sl` du contexte', enLigne({ addNegativeSL: true }), { auteurId: null, sl: -3 }],
-    ['`mod`', enLigne({ mod: 2 }), { auteurId: null,}],
-    ['`extraRollsPerStep` aux pas alloués', enLigne({ extraRollsPerStep: 1 }), { auteurId: null, overcastDurationSteps: 2, defaultDurationRounds: 3 }],
-    ['`extraRollsPerStep` aux pas choisis', enLigne({ extraRollsPerStep: 1 }), { auteurId: null, overcastDurationSteps: 3, chosenTableRolls: 1, defaultDurationRounds: 3 }],
+    ['table en ligne', enLigne(), { catalogue, auteurId: null,}],
+    ['table référencée', parLaTable, { catalogue, auteurId: null, defaultDurationRounds: 5 }],
+    ['`addNegativeSL` sur le `sl` du contexte', enLigne({ addNegativeSL: true }), { catalogue, auteurId: null, sl: -3 }],
+    ['`mod`', enLigne({ mod: 2 }), { catalogue, auteurId: null,}],
+    ['`extraRollsPerStep` aux pas alloués', enLigne({ extraRollsPerStep: 1 }), { catalogue, auteurId: null, overcastDurationSteps: 2, defaultDurationRounds: 3 }],
+    ['`extraRollsPerStep` aux pas choisis', enLigne({ extraRollsPerStep: 1 }), { catalogue, auteurId: null, overcastDurationSteps: 3, chosenTableRolls: 1, defaultDurationRounds: 3 }],
   ];
   for (const [nom, o, ctx] of cas) {
     it(nom, () => {
@@ -50,18 +53,18 @@ describe('tirerLaTable — mêmes rangées qu’applyOps sur la table', () => {
 
   it('la rangée rendue est celle du dé, modificateurs compris, et porte le dé tiré', () => {
     const o = enLigne({ mod: 1, addNegativeSL: true });
-    expect([...tirerLaTable(o, { sl: -3 }, deFixe(5))]).toEqual([{ ops: o.entries[2].ops, rolled: 5 }]);
+    expect([...tirerLaTable(o, { catalogue, sl: -3 }, deFixe(5))]).toEqual([{ ops: o.entries[2].ops, rolled: 5 }]);
   });
 
   it('la référence `table` désigne la rangée dans tables.json', () => {
-    const [r] = [...tirerLaTable(parLaTable, {}, deFixe(3))];
+    const [r] = [...tirerLaTable(parLaTable, { catalogue }, deFixe(3))];
     expect(r).toEqual({ ops: [{ op: 'grantTrait', trait: { id: 'demoniaque', value: 7 } }], rolled: 3 });
   });
 
   it('`extraRollsPerStep` : un jet de plus par pas choisi, borné aux pas alloués', () => {
     const o = enLigne({ extraRollsPerStep: 1 });
-    expect([...tirerLaTable(o, { overcastDurationSteps: 2, chosenTableRolls: 5 }, desEnSuite([1, 5, 9]))].map((r) => r.rolled)).toEqual([1, 5, 9]);
-    expect([...tirerLaTable(o, { overcastDurationSteps: 2, chosenTableRolls: 0 }, desEnSuite([4]))].map((r) => r.rolled)).toEqual([4]);
+    expect([...tirerLaTable(o, { catalogue, overcastDurationSteps: 2, chosenTableRolls: 5 }, desEnSuite([1, 5, 9]))].map((r) => r.rolled)).toEqual([1, 5, 9]);
+    expect([...tirerLaTable(o, { catalogue, overcastDurationSteps: 2, chosenTableRolls: 0 }, desEnSuite([4]))].map((r) => r.rolled)).toEqual([4]);
   });
 });
 
@@ -83,7 +86,7 @@ describe('exposerALaMaladie — fusion d’une exposition', () => {
     const c = combattantDeTest({ diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -1 }] });
     const op = { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' } as const;
     const attendu = exposerALaMaladie(c.diseaseExposure, op);
-    applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(c, [op], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(c.diseaseExposure).toEqual(attendu);
   });
 });

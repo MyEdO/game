@@ -6,12 +6,14 @@
  * bâti d'où une arête tire son côté sortant (`dehorsDeScene`, `outwardSide`). Le volume du monde les pose
  * (`posesDuVolume`, `./volume.ts`). PUR.
  */
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs';
 import { heightAt, porteNonSecrete, sceneMetresPerTile, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
 import { DEFAUTS_D_OUVERTURE, effectiveArchitecture } from '../../sceneEdit';
 import { interiorCells } from '../../planDefects';
-import { memoByRef } from '../sceneMemo';
+import { memoByRefDeps } from '../sceneMemo';
 import { edgeKey, facadeFeatureViz } from '../facades';
 import { WALL_H_M } from '../iso';
 import { DIR8_DELTA, rotateDir8, type Dir4, type Dir8 } from '../../../geometry/dir8';
@@ -32,14 +34,16 @@ const xyKey = (x: number, y: number) => `${x},${y}`;
  *  avant-toit déborde le mur PAR CONSTRUCTION, la case qu'il surplombe reste DEHORS ; confondre « sous
  *  un toit » et « à l'intérieur » neutralisait 31 arêtes d'étage sur 58 côté La Diligence, mur en
  *  alternance visible/invisible). Une masse à plusieurs niveaux bâtit TOUS les étages qu'elle porte
- *  (`z − levels + 1 … z`), pas seulement son plancher sommet. Mémoïsé PAR SCÈNE (`memoByRef`). */
-export const dehorsDeScene = memoByRef((scene: SceneDesToits) => {
+ *  (`z − levels + 1 … z`), pas seulement son plancher sommet. Mémoïsé par scène et catalogue. */
+const dehorsRetenu = memoByRefDeps<SceneDesToits, (x: number, y: number, z: number) => boolean>();
+
+export const dehorsDeScene = (scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()) => dehorsRetenu(scene, [cat], () => {
   const builtByZ = new Map<number, Set<string>>();
   const build = (z: number, x: number, y: number) => {
     const set = builtByZ.get(z) ?? (builtByZ.set(z, new Set()).get(z)!);
     set.add(xyKey(x, y));
   };
-  for (const body of effectiveArchitecture(scene))
+  for (const body of effectiveArchitecture(scene, cat))
     for (const mass of body.masses) {
       const cells = massFootprintCells(mass.footprint);
       for (const key of cells) {
@@ -58,11 +62,12 @@ export const dehorsDeScene = memoByRef((scene: SceneDesToits) => {
 export function outwardSide(
   scene: SceneDesToits,
   edge: Pick<WallSeg, 'x' | 'y' | 'side'> & { z?: number },
+  cat: Catalogue = catalogueDuProcessus(),
 ): Dir4 | null {
   const [nx, ny] = WALL_NB[edge.side];
   if (nx === 0 && ny === 0) return null;
   const z = edge.z ?? 0;
-  const isDehors = dehorsDeScene(scene);
+  const isDehors = dehorsDeScene(scene, cat);
   if (isDehors(edge.x + nx, edge.y + ny, z)) return edge.side === 'N' ? 'N' : 'E';
   if (isDehors(edge.x, edge.y, z)) return edge.side === 'N' ? 'S' : 'O';
   return null;
@@ -172,7 +177,7 @@ function buildingDoor(scene: SceneDesToits, f: RectDeCases, z: number): { frontC
  *  à l'aplomb de son ancre (`FacadeFeatureViz.base`), sans décalage quand aucune nappe ne la couvre ; un ornement de
  *  faîte s'ancre au sommet du pignon que borde son arête (`sommetDuPignon`), et sans pignon ne se pose pas ;
  *  `feature.appearance` prime sur `viz.prop`. */
-function ornementsDeFacade(scene: SceneDesToits, nappes: ReturnType<typeof resolveNappes>): OrnementDuBati[] {
+function ornementsDeFacade(scene: SceneDesToits, nappes: ReturnType<typeof resolveNappes>, cat: Catalogue): OrnementDuBati[] {
   const physicalEdges = new Set((scene.walls ?? []).map((wall) => edgeKey(wall)));
   const emis = new Set<string>();
   const out: OrnementDuBati[] = [];
@@ -186,7 +191,7 @@ function ornementsDeFacade(scene: SceneDesToits, nappes: ReturnType<typeof resol
         if (emis.has(id) || !sectionEdges.has(edgeId) || !physicalEdges.has(edgeId)) continue;
         const viz = facadeFeatureViz(section.appearance, feature.kind);
         if (!viz) continue;
-        const sommet = viz.base === 'faite' ? sommetDuPignon(scene, edge) : null;
+        const sommet = viz.base === 'faite' ? sommetDuPignon(scene, edge, cat) : null;
         if (viz.base === 'faite' && !sommet) continue;
         emis.add(id);
         const offset = feature.offset ?? DEFAUTS_D_OUVERTURE.offset;
@@ -194,7 +199,7 @@ function ornementsDeFacade(scene: SceneDesToits, nappes: ReturnType<typeof resol
         const ancre = sommet ? { x: sommet.x, y: sommet.y } : { x: a.x + (b.x - a.x) * offset, y: a.y + (b.y - a.y) * offset };
         const [nx, ny] = WALL_NB[edge.side];
         const cotes = [{ x: edge.x, y: edge.y }, { x: edge.x + nx, y: edge.y + ny }] as const;
-        const sortant = outwardSide(scene, edge);
+        const sortant = outwardSide(scene, edge, cat);
         const solM = heightAt(scene, edge.x, edge.y, edge.z);
         const couverture = sommet
           ? { hauteurM: sommet.hM, nappe: sommet.nappe }
@@ -226,10 +231,10 @@ function ornementsDeFacade(scene: SceneDesToits, nappes: ReturnType<typeof resol
  *  (`capDuFaite`, `formeDeLaNappe`) ; un ornement de
  *  façade (`facade`) ou de devant (`front`) s'ancre à la case juste à l'extérieur de la porte (`buildingDoor`),
  *  l'enseigne une demi-case plus au large et haut sur la façade, l'étal au sol, tournés vers le dehors. */
-function ornementsDIdentite(scene: SceneDesToits, nappes: ReturnType<typeof resolveNappes>): OrnementDuBati[] {
+function ornementsDIdentite(scene: SceneDesToits, nappes: ReturnType<typeof resolveNappes>, cat: Catalogue): OrnementDuBati[] {
   const out: OrnementDuBati[] = [];
-  for (const body of effectiveArchitecture(scene)) {
-    const feats = buildingFeatures(body.style);
+  for (const body of effectiveArchitecture(scene, cat)) {
+    const feats = buildingFeatures(body.style, cat);
     if (!feats.length) continue;
     for (const mass of body.masses) {
       const z = mass.z;
@@ -283,12 +288,12 @@ export const SOUCHE = { prop: 'cheminee', liftM: -0.3 } as const;
  *  auquel il s'adosse, l'arête au dos de son empreinte (`propFootTiles`) selon son cap (`decorEnVolume`), en son milieu.
  *  Elle s'assied sur la plus haute nappe qui couvre une case de l'empreinte, à l'aplomb de son ancre
  *  (`hauteurDeCouverture`), tournée vers le dos du foyer ; un foyer qu'aucune nappe ne couvre n'en pose pas. */
-function souchesDesFoyers(scene: SceneDuBati, nappes: ReturnType<typeof resolveNappes>): OrnementDuBati[] {
+function souchesDesFoyers(scene: SceneDuBati, nappes: ReturnType<typeof resolveNappes>, cat: Catalogue): OrnementDuBati[] {
   const mpt = sceneMetresPerTile(scene);
   return scene.entities.flatMap((ent): OrnementDuBati[] => {
-    const resolu = ent.kind === 'prop' ? decorEnVolume(ent.decor?.id, ent.facing) : null;
+    const resolu = ent.kind === 'prop' ? decorEnVolume(ent.decor?.id, ent.facing, cat) : null;
     if (!resolu?.prop.conduit) return [];
-    const empreinte = propFootTiles(resolu.prop.id, ent.pos, resolu.cap, mpt);
+    const empreinte = propFootTiles(resolu.prop.id, ent.pos, resolu.cap, mpt, cat);
     const xs = empreinte.map((c) => c.x), ys = empreinte.map((c) => c.y);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const dos = rotateDir8(resolu.cap, 4) as Dir4;
@@ -318,7 +323,7 @@ function souchesDesFoyers(scene: SceneDuBati, nappes: ReturnType<typeof resolveN
 /** Les ornements du bâti de `scene` : ceux de ses façades (`ornementsDeFacade`), les souches de ses foyers
  *  (`souchesDesFoyers`), puis ceux de l'identité de ses bâtiments (`ornementsDIdentite`), sur les nappes résolues
  *  (`resolveNappes`). PUR. */
-export function ornementsDuBati(scene: SceneDuBati): OrnementDuBati[] {
-  const nappes = resolveNappes(scene);
-  return [...ornementsDeFacade(scene, nappes), ...souchesDesFoyers(scene, nappes), ...ornementsDIdentite(scene, nappes)];
+export function ornementsDuBati(scene: SceneDuBati, cat: Catalogue = catalogueDuProcessus()): OrnementDuBati[] {
+  const nappes = resolveNappes(scene, cat);
+  return [...ornementsDeFacade(scene, nappes, cat), ...souchesDesFoyers(scene, nappes, cat), ...ornementsDIdentite(scene, nappes, cat)];
 }

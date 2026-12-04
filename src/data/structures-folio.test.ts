@@ -37,7 +37,7 @@ const verdictsAuxArmes = () => (verdicts ??= new Map(violationsDesLivres(
     declare: auditFolio({ book, page, desc }, lecteur).verdict,
     croise: auditFolio({ book, page: croise(page), desc }, lecteur).verdict,
   }] as const),
-  { cites: AUX_ARMES.filter((s) => s.desc).map((s) => ({ id: s.id, book: s.source.book, page: s.source.page, desc: s.desc! })) },
+  { cites: AUX_ARMES.flatMap(({ id, source: { book, page }, desc }) => (desc && page !== undefined ? [{ id, book, page, desc }] : [])) },
 ).map(({ violation }) => violation)));
 
 describe('structures.json — folio de source confronté à l’extraction (#1467 L1b)', () => {

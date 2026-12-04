@@ -10,9 +10,7 @@
  *    + bonus d'espèce) = 0 PX.
  *  - Richesse initiale (LDB 05 l.578-583) : Bronze 2d10 sous × Standing ; Argent 1d10 pistoles
  *    × Standing ; Or 1 couronne d'or × Standing.
- *  - Détails (LDB 05 l.701-768) : âge Humain 15+1d10, Nain 15+10d10, Halfling 15+5d10,
- *    Elfe 30+10d10 ; taille Humain 145+5d10 cm, Nain 130+3d10, Halfling 90+2d10,
- *    Elfe 180+2d10 ; yeux/cheveux : au dé de leur table (eyes.json / hairs.json).
+ *  - Détails (LDB 05 l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315) : dans le document de la race (`names.json`).
  */
 import { RNG, roll, rollDice } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
@@ -21,9 +19,18 @@ import { Money, gainDeStatut, enPieces, type Status } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { tableDeCarrieres, type varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
-import { deDAge, deDesCheveux, deDesYeux, deDeTaille, deDuSousTirageDesSignes, starDie, tableDesRacesAleatoires } from '../data/schemas/catalogue/creation';
+import {
+  deDAge,
+  deDeTaille,
+  deDuSousTirageDesSignes,
+  deDuTableauDeCouleur,
+  documentDeRace,
+  starDie,
+  tableDesRacesAleatoires,
+  type TableauDeCouleur,
+} from '../data/schemas/catalogue/creation';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
-import { plageDeCouleur, type RaceKey } from '../data/schemas/grammaire/valeurs';
+import type { RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
 import { bonus } from './characteristics';
 import { baseWithTalents } from './talentEffects';
@@ -111,15 +118,22 @@ export interface BornesDesPoints { min: number; max: number }
 /** LDB 05 l.341 */
 export const BORNES_DES_POINTS_LDB: BornesDesPoints = { min: 4, max: 18 };
 
-export function validatePointBuy(alloc: Record<CharKey, number>, { min, max }: BornesDesPoints = BORNES_DES_POINTS_LDB): { ok: true } | { ok: false; reason: string } {
-  for (const k of CHAR_KEYS) {
+/** Les Caractéristiques que portent les Points, et leur total à atteindre. */
+export interface PointsARepartir { cles: readonly CharKey[]; total: number }
+
+/** La répartition `alloc` tient-elle les bornes sur chacune des `cles` et atteint-elle le `total` ? LDB 05 l.341 ;
+ *  CRB 014 l.17 */
+export function validatePointBuy(
+  alloc: Record<CharKey, number>, { min, max }: BornesDesPoints = BORNES_DES_POINTS_LDB, { cles, total }: PointsARepartir = { cles: CHAR_KEYS, total: POINT_BUY_TOTAL },
+): { ok: true } | { ok: false; reason: string } {
+  for (const k of cles) {
     const v = alloc[k];
     if (v == null || !Number.isInteger(v)) return { ok: false, reason: `${k} : valeur manquante` };
     if (v < min) return { ok: false, reason: `${k} : minimum ${min} Points` };
     if (v > max) return { ok: false, reason: `${k} : maximum ${max} Points` };
   }
-  const total = CHAR_KEYS.reduce((a, k) => a + alloc[k], 0);
-  if (total !== POINT_BUY_TOTAL) return { ok: false, reason: `total ${total}/${POINT_BUY_TOTAL} Points` };
+  const pose = cles.reduce((a, k) => a + alloc[k], 0);
+  if (pose !== total) return { ok: false, reason: `total ${pose}/${total} Points` };
   return { ok: true };
 }
 
@@ -134,19 +148,19 @@ export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): Tira
   return { faces, montant: enPieces(unite, faces.reduce((a, f) => a + f, (de.plus ?? 0) + termeFixe)) };
 }
 
-/** Âge, colonne de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
+/** Âge, au document de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
 export function rollAge(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
   return rollDice(deDAge(race, cat), rng);
 }
 
-/** Taille en cm, colonne de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
+/** Taille en cm, au document de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
 export function rollHeight(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
   return rollDice(deDeTaille(race, cat), rng);
 }
 
-/** Couleur des yeux, colonne de la race `race`. LDB 05 l.742-754 */
+/** Couleur des yeux, au document de la race `race`. LDB 05 l.742-754 ; NADJ 15 l.86-92 ; ADE II 02 l.286-297 */
 export function rollEyes(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
-  return rollDetail(collectionDuCatalogue('eyes', cat), rollDice(deDesYeux(cat), rng), race, 'tableau de couleur des yeux');
+  return rollDetail('eyes', race, rng, cat);
 }
 
 /** LDB 05 l.716 */
@@ -154,9 +168,9 @@ export function nombreDeTiragesDesYeux(race: RaceKey): 1 | 2 {
   return race === 'haut-elfe' || race === 'elfe-sylvain' ? 2 : 1;
 }
 
-/** Couleur des cheveux, colonne de la race `race`. LDB 05 l.756-768 */
+/** Couleur des cheveux, au document de la race `race`. LDB 05 l.756-768 ; NADJ 15 l.98-104 ; ADE II 02 l.305-311 */
 export function rollHair(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
-  return rollDetail(collectionDuCatalogue('hairs', cat), rollDice(deDesCheveux(cat), rng), race, 'tableau de couleur des cheveux');
+  return rollDetail('hairs', race, rng, cat);
 }
 
 /** Âge, taille, yeux et cheveux de la race `race`, tirés dans cet ordre sur `rng`. LDB 05 l.701-768 */
@@ -170,10 +184,11 @@ export function tirerLesDetails(race: RaceKey, rng: RNG, cat: Catalogue = catalo
   return { age, height, eyes, hair: rollHair(race, rng, cat) };
 }
 
-function rollDetail(table: readonly EntreeDuDataset<'eyes'>[], r: number, race: RaceKey, nom: string): ReferenceDeCouleur {
-  const index = findTableEntryIndex(table.map((e) => plageDeCouleur(e, race)), r);
-  const entry = garanti(table[index], r, `${nom}, colonne ${race}`);
-  return { id: entry.id, colonne: race };
+function rollDetail(tableau: TableauDeCouleur, race: RaceKey, rng: RNG, cat: Catalogue): ReferenceDeCouleur {
+  const r = rollDice(deDuTableauDeCouleur(tableau, cat), rng);
+  const rangees = documentDeRace(race, cat)[tableau].entries;
+  const rangee = garanti(rangees[findTableEntryIndex(rangees, r)], r, `${tableau}, race ${race}`);
+  return { id: rangee.id, colonne: race };
 }
 
 /** ADE II 03 l.36-63. */
@@ -191,12 +206,12 @@ export function rollStar(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { r
 }
 
 /** Applique les `ops` ADE II d'un signe astral AUX ATTRIBUTS DE DÉPART (ch.03 l.38) : `charMod` ajuste
- *  une Caractéristique de départ, `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
+ *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
  *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans le signe
  *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. */
-export function applyStarOps(starId: string, chars: Characteristics, addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
+export function applyStarOps(starId: string, chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
   (entreeDe('stars', starId, cat)?.ops ?? []).forEach((op, k) => {
-    if (op.op === 'charMod') chars[op.characteristic] += op.mod;
+    if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });
 }

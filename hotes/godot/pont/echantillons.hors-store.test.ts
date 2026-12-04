@@ -7,7 +7,9 @@ import { describe, it, expect } from 'vitest';
 import { erreurDe, table } from './pont.testkit';
 import { echantillonDessine, famillesDEchantillons, type FamilleDEchantillons } from '../../../src/noyau/index';
 
-const { appel } = table();
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
+
+const { appel, catalogue } = table();
 
 describe('les échantillons par le pont', () => {
   it('`echantillons` sert les familles du noyau, hors partie', () => {
@@ -23,6 +25,17 @@ describe('les échantillons par le pont', () => {
       expect(ok, `${famille.id} ${id}`).toBe(true);
       expect(dessine, `${famille.id} ${id}`).toEqual(JSON.parse(JSON.stringify({ ...echantillonDessine(famille.id, id), decors: {}, saisons: [] })));
     }
+  });
+
+  it('le pont de l’atelier sert le décor ajouté au livre de son jeu', () => {
+    const decor = { ...catalogue['props.json'][0], id: 'decor-du-pont-prive', label: 'Décor du pont privé' };
+    const prive = table(undefined, null, {
+      ...contenuDeTest,
+      composition: { ...contenuDeTest.composition, livre: { 'props.json': [decor] } },
+    }).appel;
+    const familles = (prive('echantillons') as unknown as { familles: FamilleDEchantillons[] }).familles;
+    expect(familles.find((f) => f.id === 'decor')?.entrees).toContainEqual({ id: decor.id, libelle: decor.label });
+    expect(prive('echantillon', { famille: 'decor', id: decor.id })).toMatchObject({ ok: true });
   });
 
   it('`echantillon` refuse une famille ou une entrée hors de `echantillons`', () => {

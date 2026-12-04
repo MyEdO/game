@@ -205,13 +205,21 @@ export interface FaitDAcquisition extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1). LDB 21 l.9 */
+export interface FaitDePsychologie extends FaitSurUneCible {
+  genre: 'psychologie';
+  /** Id de l'état psychologique. */
+  id: string;
+  valeur: 1 | -1;
+}
+
 /** CRB 048 l.165, l.169 */
 export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
   & ({ valeur: 1; bonus: number } | { valeur: -1 });
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 

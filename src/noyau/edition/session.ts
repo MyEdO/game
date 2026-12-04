@@ -860,7 +860,7 @@ function batir(s: SessionDEdition, ouvrage: Ouvrage): SessionDEdition {
     const out = addArchitecturePart(scene, corps!.id, etage!.id, caseSeule!)!;
     return ecrire(s, out.scene, { type: 'architecturePart', bodyId: corps!.id, storeyId: etage!.id, id: out.id });
   }
-  const out = addBuildingMass(scene, corps!.id, caseSeule!, s.z)!;
+  const out = addBuildingMass(scene, corps!.id, caseSeule!, s.z, s.catalogue)!;
   return ecrire(s, out.scene, { type: 'roofSection', bodyId: corps!.id, id: out.id });
 }
 

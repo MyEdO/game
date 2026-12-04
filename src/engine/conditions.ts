@@ -499,7 +499,7 @@ function opPorteuseDEtat(c: Combatant, conditionId: string, cat: Catalogue): Ext
  * de son porteur : rien ici ne nomme une famille d'entité.
  */
 export function fenetreDetermination(c: Combatant, conditionId: string, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
-  return resolveWindowDuration(opPorteuseDEtat(c, conditionId, cat)?.resolveWindow, c, now, rng);
+  return resolveWindowDuration(opPorteuseDEtat(c, conditionId, cat)?.resolveWindow, c, now, rng, cat);
 }
 
 /**
@@ -1050,7 +1050,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
 /** LDB 17 l.60 */
 export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, cat: Catalogue = catalogueDuProcessus()): void {
   removeActiveEffects(c, annulateurDeSequelles.designe, undefined, cat);
-  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true });
+  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, cat);
 }
 
 /** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.311) ? Lookup

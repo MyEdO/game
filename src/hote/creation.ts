@@ -143,7 +143,7 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
   choixSecondeCouleur: 'crea.vue.secondeCouleurDesYeux',
 };
 
-/** Le libellé d'un choix : ce qu'il règle (une Caractéristique, son Augmentation, une Compétence, sa spécialisation,
+/** Le libellé d'un choix : ce qu'il règle (une Caractéristique, le jet écarté, son Augmentation, une Compétence, sa spécialisation,
  *  un Talent, son utilisation, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
  *  (`LIBELLE_DU_CHOIX`). */
 function libelleDuChoix(r: Rubrique<'choix'>): string {
@@ -151,6 +151,7 @@ function libelleDuChoix(r: Rubrique<'choix'>): string {
   if (!s) return t(LIBELLE_DU_CHOIX[r.id]);
   switch (s.genre) {
     case 'carac': return charAbr(s.cle);
+    case 'jetEcarte': return t('crea.vue.jetEcarte');
     case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle) });
     case 'competence': case 'talent': case 'dotation': return s.nom;
     case 'specialite': return t('crea.vue.specialite', { nom: s.competence.nom });

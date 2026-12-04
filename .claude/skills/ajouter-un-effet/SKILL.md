@@ -1,11 +1,11 @@
 ---
 name: ajouter-un-effet
-description: Ajouter ou changer un effet Godot (coup, sort, zone, souffle, lumière, son) : rendu en donnée, son CC0, visuel, recette.
+description: Ajouter ou changer un effet de combat (coup, sort, zone, son), Godot ou hôte 2D : rendu en donnée, son CC0, visuel.
 ---
 
 # Ajouter un effet visuel ou sonore
 
-Le noyau résout chaque effet au catalogue ; Godot dessine et joue ce qu'il reçoit, sans rien décider.
+Le noyau résout chaque effet au catalogue ; Godot et l'hôte 2D dessinent et jouent ce qu'ils reçoivent, sans rien décider.
 Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et « Lumière ». Épique #3770.
 
 ## 1. Le rendu, en donnée
@@ -24,7 +24,8 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
   un son de la partie (pas, heurt, victoire, dés) : son id dans `SONS_DE_LA_PARTIE` (`effetsDeLAppel.ts`).
 - Une zone qui dure (`battle.zones`) : la nappe de son rendu, son son en boucle `zoneBoucle` ; une zone de scène
   ne se voit qu'avec son `rendu`. Ses cases changent sous la même `cle` (`caseDeZoneEnVue`) : réconcilier par case ; une zone qui coupe la vue se
-  montre entière dès que le groupe en voit le bord. Un État : sa marque (`etats.json` : `marqueCouleur`, `marqueVisuel` de lumière, `marqueSon` en boucle).
+  montre entière dès que le groupe en voit le bord. Un État : sa marque (`etats.json` : `marqueCouleur`, `marqueVisuel` de marque (`effets/marques/`) ou de lumière
+  (`effets/flammes/`), sa famille rendue par `marquesDesEtats`, `marqueSon` en boucle).
   Une météo : ses valeurs (nombre, vitesse, sens, taille, teinte, opacité, couches de brume) et son `son` en boucle
   (`ambiance.json › iso.weather`), que le noyau rend par regard (`meteoDuRegard`, `src/noyau/monde/meteo.ts`).
 - Une musique : une définition `music: true` du registre (`src/data/schemas/sons/defs/`) ; le noyau la choisit
@@ -47,14 +48,21 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
   verse sans écraser et supprime la branche.
 
 ## 3. Le visuel, s'il est neuf
-Le vocabulaire est fermé des deux côtés, à étendre ensemble :
-- schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema` (`lightTones.ts`), puis le
+Le vocabulaire est fermé de chaque côté, à étendre ensemble :
+- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), ou de `MARQUES` pour la marque d'un
+  État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
+  d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
+  (`marqueCouleur`). Le rejeu des pions (`hotes/pions/rejeu.ts`) ne peint que les phases et
+  trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; le son de l'hôte 2D est #5792 ;
+- schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema` (`lightTones.ts`),
+  `visuelDeMarqueSchema` (`etats.ts`, qui reprend les visuels de lumière), puis le
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
-- Godot : une scène sous `hotes/godot/projet/effets/<famille>/<id>.tscn` (`visuels`, `projectiles`, `flammes` ; le nom
+- Godot : une scène sous `hotes/godot/projet/effets/<famille>/<id>.tscn` (`visuels`, `projectiles`, `flammes`, `marques` ; le nom
   du fichier est l'id de la donnée), réglée dans l'éditeur par `npm run godot:ouvrir`. Un éclat : ses gerbes
   `CPUParticles3D` en enfants directs, son `OmniLight3D` `Eclair`, son `AnimationPlayer` dont l'animation `eclat`
-  (jouée à la pose) pose l'émission à 0, éteint l'éclair et retire la scène au bout de sa vie. Une flamme : ses gerbes
-  enregistrées continues. Une météo : sa structure dans `effets/meteo/averse.tscn` (repère, boîte, alignement, goutte et
+  (jouée à la pose) pose l'émission à 0, éteint l'éclair et retire la scène au bout de sa vie. Une flamme ou une marque : ses gerbes
+  enregistrées continues, sans autre enfant ; une marque place les siennes depuis `MiseEnPage.point_du_visuel_de_marque`
+  (la tête au-dessus, les jambes en dessous). Une météo : sa structure dans `effets/meteo/averse.tscn` (repère, boîte, alignement, goutte et
   sa matière, locales à la scène) et `effets/meteo/nappe.tscn`, que `Meteo`
   (`hotes/godot/projet/scripts/meteo.gd`) instancie en n'y écrivant que la donnée (#4081). Un projectile : `Corps`, sa
   maille, et s'il luit sa traînée et sa lampe. Les gerbes prennent leur quad dans `effets/particule_lumineuse.tres` ou
@@ -69,6 +77,27 @@ Le vocabulaire est fermé des deux côtés, à étendre ensemble :
   visuel, projectile et fichier de la vitrine est connu de Godot : sa scène existe (`Effets.chemin_de_l_effet`).
 - Ce qui change l'image se prouve sous les deux rendus, Forward+ hors d'une page et compatibilité dans la page
   (#3951) : une recette `const RECETTE_RENDUE := true`, lue aux pixels, que `npm run godot:rendus` joue sous chacun.
+- Hôte 2D : la planche du kit (`npx vite hotes/kit`, `planche.html`) rejoue chaque effet en boucle ; le rejeu d'une
+  bataille de Malepierre le montre en jeu.
+
+## 5. La méthode : planche, regard, correction
+Méthode du skill pixelfx (github.com/patch-gg/pixelfx, MIT), pour les deux hôtes. Un effet écrit d'un trait est
+médiocre ; un brouillon rendu, regardé et corrigé devient bon.
+- Dire l'effet en une ligne : ce qu'il est, comment il bouge, sa teinte, sa durée. Direction ouverte : 3 à 5 brouillons
+  vraiment différents, tous rendus, le meilleur gardé, les autres supprimés.
+- Le rendre en planche d'images (8 instants du début à la fin ; un `Dessin` du kit se peint à tout instant par
+  `peindre(ctx, ms)`, une scène Godot par sa recette rendue), sur un fond clair et sur un sol sombre, et la regarder
+  (Read sur le PNG).
+- Corriger le pire défaut, re-rendre ; trois tours au moins. Défauts et remèdes usuels :
+  - illisible à sa taille : moins de teintes, une silhouette nette, un seul foyer, des formes plus grandes ;
+  - mou, sans impact : entrée vive et sortie lente, une image de contact blanche d'une ou deux images, durée plus courte ;
+  - raide, mécanique : chaque particule varie (taille, vitesse, retard, vie), un mouvement secondaire (étincelles,
+    fumée, débris) ;
+  - délavé : un contour d'encre, des valeurs plus sombres au bord, le blanc réservé au cœur le plus chaud ;
+  - un effet qui disparaît d'un coup : il rétrécit, se dissout ou retombe avant sa fin.
+- Un coup se joue par les corps : élan à rebours du coup, pose de frappe au contact exact (sa constante, jamais un temps
+  estimé à l'œil), arrêt sur image au contact (jusqu'à 0,2 s, effets et figures ensemble), cible qui réagit à l'opposé
+  de l'attaquant, retour.
 
 ## Pièges connus
 - Sous le rendu de compatibilité, une particule `CPUParticles3D` pas encore née se peint en noir : un éclat naît d'un

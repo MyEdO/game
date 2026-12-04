@@ -68,10 +68,10 @@ export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string 
 }
 
 /** Ce qu'un écran pose sur la carte : l'aperçu de chaque lieu au survol (`apercuDe` du kit ; sans lui, son nom en
- *  `<title>`), ce qu'il dessine par-dessus les noms (`dessus`, au repère du cadre), l'échelle de chaque nom autour de
- *  son ancre (`echelle`, 1 par défaut : le corps que le plan lui donne pour sa boîte, `Plan.ecran`), et le lieu choisi,
- *  cerclé (`choisi`). */
-export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; dessus?: string; echelle?: number; choisi?: string | null }
+ *  `<title>`), son calque entre les marques des lieux et leurs noms (`calque`, au repère du cadre : un nom reste lisible
+ *  sur un pion), l'échelle de chaque nom autour de son ancre (`echelle`, 1 par défaut : le corps que le plan lui donne
+ *  pour sa boîte, `Plan.ecran`), et le lieu choisi, cerclé (`choisi`). */
+export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; calque?: string; echelle?: number; choisi?: string | null }
 
 /** Le `<svg>` du sol du plan `monde`, au repère de son cadre, sans `viewBox` (l'écran la pose) : son décor, ses symboles
  *  dessinés par `motifs`, et chaque route en segment d'un lieu à l'autre. Il ne change pas d'un niveau de zoom à l'autre. */
@@ -136,5 +136,5 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
   return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
-    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs><g class="lieux">${marques.join('')}</g><g class="noms">${noms.join('')}</g>${o.dessus ?? ''}</svg>`;
+    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs><g class="lieux">${marques.join('')}</g>${o.calque ?? ''}<g class="noms">${noms.join('')}</g></svg>`;
 }

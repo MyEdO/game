@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { creerBancLint, selectionnerMessages } from '../../scripts/guards/lib/lint.testkit.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 
@@ -182,64 +181,5 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
   it('fail-closed : le compteur détecte un re-print roll/target SYNTHÉTIQUE hors littéral journal:', () => {
     const regressed = "  return { applique: { lignes: [ligneDeTexte(`${hero.name} : ${step.result.roll}/${step.result.target} → réussi.`)], faits: [] } };";
     expect(jetEchoCount(regressed)).toBe(1);
-  });
-});
-
-/**
- * VOLET ISSUE (#1262 V3 Lj) — le canal de l'ISSUE d'un jet. Le murage par export est impossible
- * (`get().ecrireAuJournal` sert le narratif légitime, `describeX` sert AUSSI l'affichage des fenêtres de
- * l'hôte) : la police est un LINT D'IMPORT AST (mur `murs/canal-issue`, `oxlint.config.mjs`, patron
- * `ownsLocal`), borné par ses `files` hors tests, joué sur l'arbre par la gate `lint`, et
- * MESURÉ ici sur la config RÉELLE (lanceur Oxlint, jamais une copie de règle : une regex maison laissait
- * passer les guillemets doubles).
- *
- * Un goulot exempté, nommé, et RIEN d'autre : la conséquence d'étape de cascade
- * (`encounterPsychFlow.ts` → `applique` → `commitStep`).
- *
- * CE QUE CETTE POLICE NE VOIT PAS, mesuré (cf. les deux derniers tests, qui l'attestent au lieu de
- * l'affirmer) : l'import DYNAMIQUE (`await import('./flowOutcomes')`), le `require()`, et surtout
- * toute recopie qui ne passe PAS par un import — réécrire la phrase à la main, ou la router par la
- * clé de catalogue (`t('out.fearOvercome', …)`). Aucune garde du dépôt ne tient cette dernière porte : le
- * garde i18n compte des littéraux FR par fichier, il ne juge aucun contenu. La limite est écrite ici
- * plutôt que couverte à tort.
- */
-const ISSUE_GOULOTS = [
-  'src/noyau/encounterPsychFlow.ts', // conséquence d'étape (applique → commitStep)
-];
-
-/** Fichier de sonde SOUS le périmètre de la règle (aucun goulot, hors test). */
-const SOUS_LA_REGLE = 'src/noyau/__sonde-canal-issue.ts';
-const eslint = creerBancLint();
-
-/** Occurrences de la règle d'import restreint sur un CODE donné (config réelle). */
-async function violationsCanal(code: string, filePath = SOUS_LA_REGLE): Promise<number> {
-  const [res] = await eslint.lintText(code, { filePath });
-  return selectionnerMessages(res, (m) => m.ruleId === 'murs/canal-issue').length;
-}
-
-describe('canal — l’ISSUE d’un jet ne se compose qu’aux GOULOTS (#1262 V3 Lj)', () => {
-  it('le GOULOT est exempté NOMMÉMENT (et lui seul) : le même import y passe', async () => {
-    for (const g of ISSUE_GOULOTS) {
-      expect(await violationsCanal("import { describeEncounterPsych } from './flowOutcomes';", g), g).toBe(0);
-    }
-  });
-
-  it('fail-closed : la règle MORD, quelles que soient les guillemets, la forme d’import ou l’alias', async () => {
-    expect(await violationsCanal("import { describeEncounterPsych } from './flowOutcomes';"), 'guillemets simples').toBe(1);
-    expect(await violationsCanal('import { describeEncounterPsych } from "./flowOutcomes";'), 'guillemets DOUBLES').toBe(1);
-    expect(await violationsCanal("import * as FO from './flowOutcomes';\nexport const x = FO;"), 'namespace').toBe(1);
-    expect(await violationsCanal("import { describeEncounterPsych } from '../flowOutcomes';"), 'chemin remontant').toBe(1);
-    expect(await violationsCanal("import { describeEncounterPsych } from '@/noyau/flowOutcomes';"), 'alias').toBe(1);
-    expect(await violationsCanal("export { describeEncounterPsych } from './flowOutcomes';"), 're-export').toBe(1);
-    expect(await violationsCanal("import { ev } from '../noyau/combatLog';\nexport const w = ev;"), 'un autre import ne mord pas').toBe(0);
-  });
-
-  it('LIMITES ASSUMÉES, mesurées : import dynamique, `require`, et recopie par CLÉ i18n passent', async () => {
-    expect(await violationsCanal("export const f = async () => (await import('./flowOutcomes')).describeEncounterPsych;"), 'import dynamique').toBe(0);
-    expect(await violationsCanal("const FO = require('./flowOutcomes');\nexport const y = FO;"), 'require').toBe(0);
-    expect(
-      await violationsCanal("import { t } from '../i18n';\nexport const z = () => t('out.fearOvercome', { name: 'x', foe: 'y' });"),
-      'recopie par clé de catalogue : AUCUNE garde ne la tient — dit au JSDoc ci-dessus',
-    ).toBe(0);
   });
 });

@@ -41,6 +41,7 @@ import { listesDeSorts } from '../../engine/sortsDuPnj';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -881,6 +882,13 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
       eyes: [{ id: 'gris-pale', colonne: 'halfling' }],
       hair: { id: 'noir', colonne: 'halfling' },
     });
+  });
+
+  it('sans documents de race au catalogue, le catalogue ne porte pas les détails et la fiche de l’anonyme se pose sans eux', () => {
+    const { 'names.json': _noms, ...sansNoms } = documents;
+    const sans = catalogueDeTest(sansNoms);
+    expect([porteLesDetails(cat), porteLesDetails(sans)]).toEqual([true, false]);
+    expect(ficheDEntite(humain('garde-1'), sansPreset, undefined, sans).details).toBeUndefined();
   });
 
   it('le nom d’auteur ne prime que sur le nom tiré : ses détails restent tirés à la graine de son id (MyEdO/game#5746)', () => {
