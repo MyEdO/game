@@ -5,8 +5,8 @@
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
-import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Ligne, Plan, Saisie, Ton } from '../../src/hote/elements';
-import { carte } from './figures';
+import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Saisie, Ton } from '../../src/hote/elements';
+import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque } from './kit';
 import { separateur } from './listes';
 import { d10 } from './marques';
@@ -163,21 +163,34 @@ function element(e: Element, d: DessinsDeLHote): string {
 /** Les éléments `elements`, dans leur ordre. */
 export const dessinerLesElements = (elements: readonly Element[], d: DessinsDeLHote): string => elements.map((e) => element(e, d)).join('');
 
+/** Les parts de l'entité `e` : ses boutons, son portrait ou son icône, ses lignes en sous-titre (`separateur`), ses
+ *  autres éléments au corps. */
+function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
+  const portrait = e.elements.find((x) => x.type === 'portrait' || x.type === 'icone');
+  return {
+    boutons: e.elements.filter((x): x is Bouton => x.type === 'bouton'),
+    portrait: portrait ? dessinerLesElements([portrait], d) : '',
+    sous: e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(separateur()),
+    corps: dessinerLesElements(e.elements.filter((x) => x.type !== 'bouton' && x.type !== 'ligne' && x !== portrait), d),
+  };
+}
+
 /** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
- *  éléments au corps ; ses boutons suivants en plaques, hors de la carte. MyEdO/game#5236 */
+ *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
-  const [principal, ...autres] = e.elements.filter((x): x is Bouton => x.type === 'bouton');
-  const portrait = e.elements.find((x) => x.type === 'portrait' || x.type === 'icone');
-  const lignes = e.elements.filter((x): x is Ligne => x.type === 'ligne');
-  const corps = e.elements.filter((x) => x.type !== 'bouton' && x.type !== 'ligne' && x !== portrait);
+  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite(e, d);
   const geste = principal
     ? { attrs: `${nomme('bouton', principal.id)} ${joue(principal.jeu)}`, armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({
-    nom: esc(e.nom), sous: lignes.map((l) => esc(l.texte)).join(separateur()), portrait: portrait ? dessinerLesElements([portrait], d) : '',
-    corps: dessinerLesElements(corps, d), ...geste,
-  })}${dessinerLesElements(autres, d)}</div>`;
+  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}</div>`;
+}
+
+/** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses
+ *  autres éléments au corps, et tous ses boutons en plaques petites au bout du rang. MyEdO/game#5236 */
+export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
+  const { boutons, portrait, sous, corps } = partsDeLEntite(e, d);
+  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
 }
 
 /** Le texte `texte` lu en JSON, `null` s'il est illisible (`JSON.parse_string`, `saisie.gd`). */

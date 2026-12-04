@@ -744,8 +744,11 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             les dessins que le projet donne, `DessinsDeLHote` et `MotifsDuProjet` ; `brancherLesElements`,
                             `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire` : le `Jeu` que joue un clic ou un réglage ;
                             `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
-                            boutons à sa suite), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans, chaque cadre
-                            à son rôle de `CADRES`, son ruban et les zones de `ZonesDeLEcran` et `ZonesDuSalon` qu'il porte ;
+                            boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
+                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans, chaque cadre
+                            à son rôle de `CADRES`, son ruban et les zones de `ZonesDeLEcran` et `ZonesDuSalon` qu'il porte,
+                            chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
+                            socle, chaque entité en carte ;
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
                             `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
