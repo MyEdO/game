@@ -11,7 +11,7 @@ import {
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -451,6 +451,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       : t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
+    case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'fuite': return t('deroute.fuite', { name });
     case 'resilience': return t('resilience.sacrifiee', { name });
     case 'prix': {

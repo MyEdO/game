@@ -29,7 +29,7 @@
  * de nuit.
  *
  * Importe le moteur, les données, l'i18n et, du noyau : `battleRng`, `rollSeam`, le bus d'horloge (`clockHooks`, `bus`,
- * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
+ * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
 import { battleRng } from './battleRng';
@@ -80,19 +80,26 @@ import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { compagnieAuMonde, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
-import { lieuALaBorne, sceneDuLogement, sejourEnAttente, serviceDuLieu } from './lieuDeLaReserve';
-import { contagionsDesOffres, deferredUpkeepSteps, etapesDuCamp } from './restFlow';
+import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
+import { payFromGroup, refusDuMontant } from './bourseFlow';
+import { contagionsDesOffres, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
 import { ecrireActeur, estReservisteHorsGroupe } from './monde/combatants';
 import { bandesDeContagion, type ContagionSpec } from './contagion';
-import type { Logement } from './etat';
+import type { Logement, MembreDeLaReserve } from './etat';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
-import type { Applique } from '../engine/faits';
+import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
+import { fromBrass, toBrass } from '../engine/money';
+import { garanti } from '../lib/garanti';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+
+/** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
+ *  note impayée (`sejourClos`). */
+interface ServicesDuMembre { membre: MembreDeLaReserve; services: Map<Logement, ServiceDuLieu> }
 
 interface LigneDEntretien {
   entree: EntreeDuJournal;
@@ -330,7 +337,8 @@ function maladiesEtConvalescence(
  *  + nuits de la réserve et purge des effets d'horloge. Appelé par le pas
  *  d'horloge (`preparerLEntretienQuotidien`), la nuit (`buildNightCascade`) et le sommeil d'office (`sleepParty`).
  *  Le temps passe pour le groupe engagé ET pour les réservistes suivis (`reserveSoumiseALEntretien`), chaque membre
- *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302) ; un membre non logé d'une
+ *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302), la note de chaque repas et de chaque
+ *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
  *  groupe y campe, son Test joué d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803). Les Tests vont à `onDeferTest`, les
  *  Contractions des offres prises à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
@@ -354,7 +362,7 @@ export function runDailyUpkeep(
   const reserve = reserveSoumiseALEntretien(etat);
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
   const idsAuMonde = new Set(etat.compagnies.flatMap((c) => (compagnieAuMonde(etat, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
-  const servicesDeLaReserve = reserve.map((membre) => {
+  const servicesDeLaReserve = reserve.map((membre): ServicesDuMembre => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat.worldMap, cat)] as const));
     return { membre, services };
@@ -391,12 +399,31 @@ export function runDailyUpkeep(
   const incubation = incubationPendantLeVoyage(get);
   const rng = battleRng();
   const contagion = contracte(get, set, opts.onContagion);
+  // LDB 66 l.12-16 ; MyEdO/game#5906
+  const notes = new Map<string, number>();
+  const expulses = new Set<ServicesDuMembre>();
+  const paieLaNote = (entree: ServicesDuMembre, lieu: Logement, prise: PendingRest['perHero'][string], borne: number): boolean => {
+    const h = entree.membre.heros;
+    const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, cat));
+    const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
+    if (prix === 0) return true;
+    const note = (notes.get(h.id) ?? 0) + prix;
+    if (!refusDuMontant(get(), fromBrass(note), { heros: h.id })) {
+      notes.set(h.id, note);
+      lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
+      return true;
+    }
+    entree.membre = sejourClos(entree.membre, lieu, borne - 1);
+    expulses.add(entree);
+    lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, 0, true)), actorId: h.id });
+    return false;
+  };
   for (let d = Math.min(last, derniereAube) + 1; d <= today; d++) {
     if (d > last) {
       const minuit = d * MINUTES_PER_DAY;
       const debut = minuit - MINUTES_PER_DAY;
-      const reserveDuJour = servicesDeLaReserve.map(({ membre, services }) => ({
-        heros: membre.heros, lieu: lieuALaBorne(membre, minuit), services,
+      const reserveDuJour = servicesDeLaReserve.map((entree) => ({
+        entree, heros: entree.membre.heros, lieu: lieuALaBorne(entree.membre, minuit), services: entree.services,
       })).filter(({ heros, lieu }) => lieu !== null || idsDeLaReserveDuGroupe.has(heros.id) || idsAuMonde.has(heros.id));
       const groupeAuLieu = (id: string | undefined) => id !== undefined && scene?.id === id && enSceneDepuis !== null && enSceneDepuis <= debut;
       const logesDepuisLaVeille = (loge: (lieu: Logement) => boolean) => reserveDuJour
@@ -432,12 +459,14 @@ export function runDailyUpkeep(
         if (jour.ration && !cale) rations++;
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
-      for (const { heros: h, lieu, services } of reserveDuJour) {
+      for (const { entree, heros: h, lieu: borne, services } of reserveDuJour) {
         if (h.dead) continue;
-        const service = lieu ? services.get(lieu) : undefined;
-        if (service?.pitance) {
+        const service = borne ? services.get(borne) : undefined;
+        const prise = service?.pitance ? { lodging: 'dehors', food: service.pitance } as const : null;
+        const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
+        if (lieu && prise) {
           feedFromMeal(h);
-          for (const c of contagionsDesOffres(service.nuit, { lodging: 'dehors', food: service.pitance }, h, rng, cat)) contagion(c);
+          for (const c of contagionsDesOffres(service!.nuit, prise, h, rng, cat)) contagion(c);
         }
         const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h), hasWater: eauDuPays, soigne: soigne(h, lieu) }, differe(get, set, h, d, opts.onDeferTest, cat), cat);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
@@ -448,16 +477,17 @@ export function runDailyUpkeep(
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
     const dormeurs: Combatant[] = [];
-    for (const { membre, services } of servicesDeLaReserve) {
-      const { heros } = membre;
-      const lieu = lieuALaBorne(membre, aube);
-      if (heros.dead || (!lieu && !idsAuMonde.has(heros.id))) continue;
+    for (const entree of servicesDeLaReserve) {
+      const { heros } = entree.membre;
+      const borne = lieuALaBorne(entree.membre, aube);
+      if (heros.dead) continue;
       // LDB 18 l.296 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15
-      if (lieu) {
-        const service = services.get(lieu);
-        if (!service?.couchage || aubeApresNuits(lieu.depuis, 1, cat) > aube) continue;
-        for (const c of contagionsDesOffres(service.nuit, { lodging: service.couchage, food: 'rien' }, heros, rng, cat)) contagion(c);
-      }
+      const service = borne ? entree.services.get(borne) : undefined;
+      if (borne && (!service?.couchage || aubeApresNuits(borne.depuis, 1, cat) > aube)) continue;
+      const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
+      const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
+      if (!lieu && !idsAuMonde.has(heros.id)) continue;
+      if (lieu && prise) for (const c of contagionsDesOffres(service!.nuit, prise, heros, rng, cat)) contagion(c);
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), cat), heros.id));
       dormeurs.push(heros);
     }
@@ -511,7 +541,13 @@ export function runDailyUpkeep(
   // Persiste faim/eau/maladies/convalescence du groupe, de la réserve et des PNJ gardés AVANT le débit des gages.
   const aubeTraitee = Math.max(derniereAube, jourDeLaDerniereAube);
   const servicesParMembre = new Map(servicesDeLaReserve.map(({ membre, services }) => [membre.heros.id, services] as const));
-  const compagnies = ecrireActeur(get(), reserve.map((m) => m.heros.id), (h) => h).compagnies;
+  const clos = new Map([...expulses].map(({ membre }) => [membre.heros.id, membre] as const));
+  const sejoursDuMembre = (m: MembreDeLaReserve): MembreDeLaReserve => {
+    const lu = clos.get(m.heros.id);
+    return lu ? { ...m, lieu: lu.lieu, sejoursPasses: lu.sejoursPasses } : m;
+  };
+  const compagnies = ecrireActeur(get(), reserve.map((m) => m.heros.id), (h) => h).compagnies
+    .map((compagnie) => (compagnie.reserve.some((m) => clos.has(m.heros.id)) ? { ...compagnie, reserve: compagnie.reserve.map(sejoursDuMembre) } : compagnie));
   set({
     ...(entretienDu ? { lastUpkeepDay: today, party: [...party] } : {}),
     derniereAubeDeLaReserve: aubeTraitee,
@@ -529,6 +565,8 @@ export function runDailyUpkeep(
       }),
     } : compagnie)),
   });
+  // LDB 66 l.12-16 ; MyEdO/game#5906
+  for (const [id, note] of notes) garanti(payFromGroup(get, set, fromBrass(note), { motif: 'auberge' }, { heros: id }), id, 'note de logement couverte');
   if (entretienDu) {
     garderSousLeursScenes(get, set, gardees);
     if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);

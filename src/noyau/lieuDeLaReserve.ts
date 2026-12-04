@@ -1,8 +1,8 @@
 /**
  * LE LOGEMENT DE LA RÉSERVE (MyEdO/game#5302, MyEdO/game#5474) : un membre de la réserve se tient à l'établissement de la
  * carte de l'état où le projet le loge (`Logement`). Le temps qui passe lui joue l'entretien, le repas, la veille et la
- * nuit de cet établissement (`runDailyUpkeep`) : son repos se lit dans la `worldMap` de l'état, ses veilleurs dans la
- * scène de l'établissement (`PlaceService.scene`).
+ * nuit de cet établissement, dont il paie la note de sa bourse (`runDailyUpkeep`, MyEdO/game#5906) : son repos se lit dans
+ * la `worldMap` de l'état, ses veilleurs dans la scène de l'établissement (`PlaceService.scene`).
  */
 import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
@@ -10,10 +10,11 @@ import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeMembre } from './designations';
 import { carteAvecLeNoeud, placeById, placeServices, refusDuNoeud, type ReposDAuberge, type ResolvedPlaceService, type WorldMap } from './worldMap';
-import { appariementEnChambres, chambreDeTroupe, lodgingOptions, pitancesDuLieu, prixDeLOffre } from './restFlow';
+import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu } from './restFlow';
 import { avecLaCompagnie, reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
-import { toBrass } from '../engine/money';
+import { toBrass, type Money } from '../engine/money';
+import { garanti } from '../lib/garanti';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -36,30 +37,33 @@ export const sceneDuLogement = (ref: RefDeLieu, carte: WorldMap | null, cat: Cat
 /** Ce qu'un logement sert à un membre : la nuit qu'il offre, le couchage sous toit et la pitance que le membre y prend. */
 export interface ServiceDuLieu {
   nuit: Pick<PendingRest, 'places' | 'offres' | 'quality'>;
-  /** La chambre de troupe, sinon la salle commune ou le logis ; `null` : le logement n'offre aucun toit, le membre n'y
-   *  dort pas. */
+  /** Le couchage sous toit le moins cher ; `null` : le logement n'offre aucun toit, le membre n'y dort pas. */
   couchage: RestLodging | null;
   /** Le repas d'une offre, sinon la table du logis ; `null` : le membre mange son sac. */
   pitance: Extract<RestFood, 'repas' | 'maison'> | null;
 }
 
-/** Ce que le logement `ref` de la carte `carte` sert au membre `h`, aux défauts du repos du groupe (`ouvrirLeRepos`) : la
- *  nuit de l'établissement d'hébergement (`placeServices`), la chambre de troupe, sinon le premier couchage sous toit, et
- *  la première pitance (`pitancesDuLieu`). LDB 66 */
+/** Ce que le membre vivant `h` paie pour la prise `prise` de la nuit `nuit` (`partsDuRepos`). LDB 66 l.12-16, l.28 */
+export const noteDuService = (h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money =>
+  garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, days: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
+
+/** Ce que le logement `ref` de la carte `carte` sert au membre `h` : la nuit de l'établissement d'hébergement
+ *  (`placeServices`), son couchage sous toit le moins cher (`noteDuService`) et la première pitance (`pitancesDuLieu`).
+ *  LDB 66 l.12-16 */
 export function serviceDuLieu(h: Combatant, ref: RefDeLieu, carte: WorldMap | null, cat: Catalogue = catalogueDuProcessus()): ServiceDuLieu {
-  const { nuit, chambre, autreCouchage, pitance } = offresDuLogement(etablissementDuLogement(ref, carte, cat));
-  const couchage = chambre ? appariementEnChambres([h], chambre)[h.id] : autreCouchage;
-  return { nuit, couchage, pitance };
+  const nuit = nuitDuLogement(etablissementDuLogement(ref, carte, cat));
+  const prix = (lodging: RestLodging) => toBrass(noteDuService(h, nuit, { lodging, food: 'rien' }, cat));
+  const couchage = couchagesSousToit(nuit).reduce<RestLodging | null>((moins, id) => (moins === null || prix(id) < prix(moins) ? id : moins), null);
+  return { nuit, couchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
 }
 
 const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', offres: [] };
 
-function offresDuLogement(etablissement: ResolvedPlaceService | undefined) {
-  const nuit = etablissement?.rest ?? NUIT_SANS_SERVICE;
-  const chambre = chambreDeTroupe(nuit);
-  const autreCouchage = lodgingOptions(nuit).find((l) => l === 'commune' || l === 'maison') ?? null;
-  return { nuit, chambre, autreCouchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
-}
+const nuitDuLogement = (etablissement: ResolvedPlaceService | undefined): ServiceDuLieu['nuit'] => etablissement?.rest ?? NUIT_SANS_SERVICE;
+
+/** Les couchages sous toit de la nuit `nuit` : ses chambres, sa salle commune, son logis. LDB 66 l.12-16, l.28 */
+const couchagesSousToit = (nuit: ServiceDuLieu['nuit']): RestLodging[] => couchagesDeLaNuit({ ...nuit, perHero: {} }, [])
+  .filter((c) => c.chambre !== null || c.id === 'commune' || c.id === 'maison').map((c) => c.id);
 
 /** Le logement qui porte la borne `minute`. Un déplacement à la borne vient après son entretien. */
 export function lieuALaBorne(membre: MembreDeLaReserve, minute: number): Logement | null {
@@ -78,13 +82,12 @@ export function sejourEnAttente(
   return prochaineAube <= sejour.jusqua;
 }
 
-/** LDB 66 l.12-16 */
-function refusDuLogement(etablissement: ResolvedPlaceService, sousToitRequis: boolean, cat: Catalogue): string | null {
-  const { nuit, chambre, autreCouchage, pitance } = offresDuLogement(etablissement);
-  const prises = [chambre ?? (autreCouchage === 'commune' ? 'commune' : undefined), pitance === 'repas' ? 'repas' : undefined];
-  const prix = nuit.offres.filter((o) => prises.includes(o.id)).reduce((n, o) => n + toBrass(prixDeLOffre(o, nuit.quality, 1, cat)), 0);
-  if (prix > 0) return t('reserve.lieuPayant', { lieu: etablissement.label });
-  return sousToitRequis && !chambre && !autreCouchage ? t('reserve.lieuACiel', { lieu: etablissement.label }) : null;
+/** Le membre `m` dont le séjour `lieu` se clôt à la minute `fin`, avant la borne dont il ne paie pas la note : il quitte
+ *  l'établissement. LDB 66 l.12-16 */
+export function sejourClos(m: MembreDeLaReserve, lieu: Logement, fin: number): MembreDeLaReserve {
+  const clos = { noeud: lieu.noeud, depuis: lieu.depuis, jusqua: fin };
+  if (m.lieu === lieu) return { ...m, lieu: null, sejoursPasses: [...(m.sejoursPasses ?? []), clos] };
+  return { ...m, sejoursPasses: m.sejoursPasses?.map((sejour) => (sejour === lieu ? clos : sejour)) };
 }
 
 type PorteeDeLInstallation = 'groupe' | 'toutes';
@@ -95,9 +98,7 @@ function refusDInstallerLeReserviste(
 ): string | null {
   const reserve = reserveDuHeros(s, membreId);
   if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return t('pf.horsDeLaReserve');
-  if (logement === undefined) return null;
-  const etablissement = etablissementDuLogement(logement, s.worldMap, s.catalogue);
-  return refusDuNoeud(s, logement) ?? (etablissement ? refusDuLogement(etablissement, false, s.catalogue) : null);
+  return logement === undefined ? null : refusDuNoeud(s, logement);
 }
 
 /** Loge le membre `membreId` de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, depuis la
@@ -130,7 +131,7 @@ export function installerLeReserviste(get: Get, set: Set, membreId: string, loge
 }
 
 /** La carte de l'état où l'établissement `ref` porte le repos `rest`, ou le refus de l'y poser : un nœud que la carte ne
- *  porte pas, un établissement qui n'offre aucun toit ou fait payer, une borne d'entretien due d'un membre logé à ce nœud
+ *  porte pas, un établissement qui n'offre aucun toit, une borne d'entretien due d'un membre logé à ce nœud
  *  ou qui l'a quitté. LDB 09 l.265 ; LDB 66 l.12-16 */
 export function preparerLeReposDeLEtablissement(
   s: Jeu & Partial<CatalogueDeLaPartie>, ref: Required<RefDeLieu>, rest: ReposDAuberge,
@@ -139,8 +140,7 @@ export function preparerLeReposDeLEtablissement(
   const carte = s.worldMap && carteAvecLeNoeud(s.worldMap, ref, (noeud) => ({ ...noeud, rest: structuredClone(rest) }));
   const etablissement = carte ? etablissementDuLogement(ref, carte, cat) : undefined;
   if (!carte || !etablissement) return { refus: t('carte.refus.lieuInconnu', { lieu: ref.etablissement }) };
-  const refus = refusDuLogement(etablissement, true, cat);
-  if (refus) return { refus };
+  if (!couchagesSousToit(nuitDuLogement(etablissement)).length) return { refus: t('reserve.lieuACiel', { lieu: etablissement.label }) };
   const cle = cleDuNoeud(ref);
   for (const { reserve } of s.compagnies) for (const { heros, lieu, sejoursPasses } of reserve) {
     if (heros.dead) continue;

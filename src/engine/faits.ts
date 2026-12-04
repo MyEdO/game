@@ -108,6 +108,17 @@ export interface FaitDeGages extends FaitSurUneCible {
   depart?: true;
 }
 
+/** La note d'un membre de la réserve logé à un établissement payant : son couchage ou sa pitance payés de sa bourse, ou
+ *  impayés et il quitte l'établissement. LDB 66 l.12-16 ; MyEdO/game#5906 */
+export interface FaitDeLogement extends FaitSurUneCible {
+  genre: 'logement';
+  /** Ce qu'il a payé, en sous de cuivre, négatif ; 0 quand il part impayé. */
+  valeur: number;
+  /** Ce que la note paie. */
+  prise: 'couchage' | 'pitance';
+  depart?: true;
+}
+
 /** Un membre d'une bande en déroute fuit la rencontre. MSRC 14 l.163-165 ; LDB 13 l.19 ; MyEdO/game#5539 */
 export interface FaitDeFuite extends FaitSurUneCible {
   genre: 'fuite';
@@ -200,7 +211,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
@@ -230,6 +241,10 @@ export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number):
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
+
+/** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
+export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>
+  ({ genre: 'logement', cible: cible.id, camp: campOf(cible), valeur, prise, ...(depart ? { depart } : {}) });
 
 /** Le fait de fuite de `cible`. */
 export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });

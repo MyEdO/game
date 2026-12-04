@@ -233,6 +233,17 @@ export interface DetailDeGages {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `logement`.
+ */
+export interface DetailDeLogement {
+  /** Ce que la note paie : `couchage` ou `pitance`. */
+  prise: 'couchage' | 'pitance';
+  /** Présent si le membre part impayé. */
+  depart?: true;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `planDInvention`.
  */
 export interface DetailDePlanDInvention {
@@ -267,6 +278,8 @@ export type DetailDeConsequence =
   | DetailDAcquisition
   /** Genre `gages`. */
   | DetailDeGages
+  /** Genre `logement`. */
+  | DetailDeLogement
   /** Genre `planDInvention`. */
   | DetailDePlanDInvention
   /** Genre `effet`. */
@@ -280,10 +293,11 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
+   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
-   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, −1 d'un membre qui fuit,
+   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
+   *  sous de cuivre, négative, −1 d'un membre qui fuit,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
