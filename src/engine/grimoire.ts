@@ -21,11 +21,12 @@
 import { Combatant } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
+import { groupesDe, groupMatch } from './groups';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -66,12 +67,13 @@ export function knownCount(c: Combatant, family: CasterTalent['kind'], cat: Cata
   return n;
 }
 
-/** Nombre de Sorts connus d'un Domaine PRÉCIS (`SpellData.domainId`) — `VDM 02 l.190` (« appris au
- *  moins 8 Sorts s'y rapportant »/« du Domaine précédent »). */
+/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, ou que le Domaine liste (`extraSpells`) —
+ *  `VDM 02 l.190` (« appris au moins 8 Sorts s'y rapportant »/« du Domaine précédent »), LRCC 23 l.105. */
 export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): number {
+  const listes = entreeDe('domains', domainId, cat)?.extraSpells ?? [];
   let n = 0;
   for (const x of c.spells ?? []) {
-    if (entreeDe('spells', x, cat)?.domainId?.id === domainId) n++;
+    if (listes.some((id) => id === x) || entreeDe('spells', x, cat)?.domainId?.id === domainId) n++;
   }
   return n;
 }
@@ -115,6 +117,47 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: Spell
   return true;
 }
 
+/**
+ * Le porteur des Groupes `groupes` peut-il apprendre `spell` au regard des listes PROPRES d'un Groupe (`groups.json`
+ * `pettySpells`) : un sort qu'un Groupe liste n'est ouvert qu'à ses membres (LRCC 23 l.37) ; le membre d'un Groupe à
+ * listes propres n'apprend ni la Magie mineure ordinaire ni les Sorts d'Arcane communs (LRCC 23 l.15, l.37), sauf
+ * règle `magie-skaven-sorts-ordinaires`. MyEdO/game#5888
+ */
+export function ouvertAuxGroupes(groupes: readonly string[], spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const aListesPropres = collectionDuCatalogue('groups', cat).filter((g) => g.pettySpells?.length);
+  const listants = aListesPropres.filter((g) => g.pettySpells!.includes(spell.id));
+  if (listants.length) return listants.some((g) => groupMatch(g.id, groupes, cat));
+  if (spell.family !== 'mineure' && spell.commun !== true) return true;
+  return !aListesPropres.some((g) => groupMatch(g.id, groupes, cat)) || regle('magie-skaven-sorts-ordinaires', cat);
+}
+
+/** Ids des sorts de Magie mineure que `c` peut apprendre (`ouvertAuxGroupes`). LDB 10 l.714 ; LRCC 23 l.37 */
+export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const groupes = groupesDe(c, cat);
+  return collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'mineure' && ouvertAuxGroupes(groupes, sp, cat)).map((sp) => sp.id);
+}
+
+/**
+ * Le Domaine où `c` lance `spell` : un Sort qu'un Domaine du lanceur liste (`arcaneDomainsOf`) est un sort de CE
+ * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; à défaut, son `domainId`.
+ * MyEdO/game#5888
+ */
+export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const sp = entreeDe('spells', spell.id, cat);
+  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : null;
+  const pratiques = casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : []));
+  return admis?.find((d) => pratiques.includes(d)) ?? spell.domainId?.id;
+}
+
+/** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */
+type SortAuDomaine = { id?: string; domainId?: { id: string } };
+
+/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), pour les lecteurs d'attributs de Domaine. */
+export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spell: S, cat: Catalogue = catalogueDuProcessus()): S {
+  const id = domaineDuLancement(c, spell, cat);
+  return id === spell.domainId?.id ? spell : { ...spell, domainId: id ? { id } : undefined };
+}
+
 /** Sorts connus que seule la Magie du Chaos ouvre : un par prise du Talent (LDB 10 l.706-708). */
 function sortsDesPrises(c: Combatant, cat: Catalogue): number {
   const talents = casterTalents(c, cat);
@@ -125,6 +168,7 @@ function sortsDesPrises(c: Combatant, cat: Catalogue): number {
 
 /** Le Talent du héros qui rend CE sort apprenable (`talentOuvre`). */
 export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
+  if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat)) return undefined;
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 

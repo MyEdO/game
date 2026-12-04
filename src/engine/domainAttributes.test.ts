@@ -32,6 +32,7 @@ import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
+import { charDRBonusOf } from './ops';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
 type Rider = NonNullable<DomaineDeTest['effects']>[number];
@@ -466,5 +467,24 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
       });
       expect(m.source).toEqual({ book: 'vents-de-la-magie', page: 55 });
     }
+  });
+});
+
+describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 Rounds, un seul jet (LRCC 23 l.183) — MyEdO/game#5888', () => {
+  const RUINE = catalogueDeTest({
+    'domains.json': [{
+      id: 'ruine', type: 'domains', label: 'Domaine de la Ruine de test',
+      casterOps: [
+        { op: 'charDRBonus', characteristic: 'initiative', bonus: 1, durationRounds: { tire: 'duree', de: { dice: { n: 1, sides: 10 } } } },
+        { op: 'charDRBonus', characteristic: 'agilite', bonus: 1, durationRounds: { tire: 'duree' } },
+      ],
+    }],
+  });
+  it('les deux bonus tiennent la même durée, tirée une fois', () => {
+    const w = mk({ id: 'w' });
+    domainCasterOps(w, { domainId: { id: 'ruine' } }, seq([4, 9]), idsDeTest, RUINE);
+    expect(charDRBonusOf(w, 'initiative')).toBe(1);
+    expect(charDRBonusOf(w, 'agilite')).toBe(1);
+    expect(w.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 4 }, { scale: 'rounds', left: 4 }]);
   });
 });

@@ -49,6 +49,7 @@
 - [Malepierre](#malepierre)
 - [Magie Naturelle](#magie-naturelle)
 - [Sorcellerie (domaine hors-Collège)](#sorcellerie-domaine-hors-collège)
+- [Magie skaven (LRCC 23)](#magie-skaven-lrcc-23)
 - [Bilan de fidélité](#bilan-de-fidélité)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -758,6 +759,21 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 > **Verbatim** (LDB 49 l.5-5) : « À chaque fois qu'un pratiquant de la Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de Corruption. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesorcellerie-domaine-hors-college)
+
+---
+
+## Magie skaven (LRCC 23)
+
+**Sources RAW :** `LRCC 23 l.15`, `LRCC 23 l.37`, `LRCC 23 l.105`, `LRCC 23 l.183`, `LRCC 23 l.285`, `LRCC 23 l.417`
+
+- **Listes propres** (`LRCC 23 l.15`) : les lanceurs skavens ont « leur propre liste » de sorts mineurs et d'Arcane ; l'accès aux Sorts d'Arcane communs (`LDB 47 l.305`) est laissé au MJ. Les Domaines de la Peste, de la Ruse et de la Ruine sont interdits aux non-skavens.
+- **Magie mineure skaven** (`LRCC 23 l.37`) : choisie comme la Magie mineure ordinaire ; l'accès d'un skaven à la Magie mineure ordinaire (`LDB 47 l.39`) est laissé au MJ ; seuls les skavens apprennent la Magie mineure skaven. Six sorts : `LRCC 23 l.39`, `l.51`, `l.59`, `l.71`, `l.85`, `l.93`.
+- **Magie des Arcanes skaven** (`LRCC 23 l.105`) : options supplémentaires de chaque Domaine skaven, sorts de Domaine « à tous les égards ».
+- **Effets de Domaine**, à chaque lancement réussi, pour 1d10 Rounds : Ruine, +1 DR aux Tests basés sur l'Initiative ou l'Agilité (`LRCC 23 l.183`) ; Peste, Trait Perturbant (`LRCC 23 l.285`) ; Ruse, Trait Furtif (`LRCC 23 l.417`).
+
+**Arbitrage (règle 7)** : `magie-skaven-sorts-ordinaires` (`src/data/reglesOptionnelles.json`, maison), désactivée par défaut.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiemagie-skaven-lrcc-23)
 
 ---
 
