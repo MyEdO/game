@@ -399,11 +399,11 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
   const { save, retraits } = elaguerSave(lue);
   const data = save.data;
   const scene = data.scene?.seatAssignments
-    ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length) }
+    ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
     : data.scene;
   const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel, cat) : null;
   const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
-    ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew) }
+    ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew, cat) }
     : data.pendingCouncil ?? null;
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(save.gameTime),

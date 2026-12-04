@@ -75,10 +75,10 @@ export type IssueDeLIncantation =
   | { id: 'puissanceTotale' }
   | { id: 'nonMaitrisee'; competence: TestDesigne };
 
-/** L'issue d'un Round de Focalisation : réussi à son DR, raté, forcé par Résilience, ou impossible sans la Compétence
- *  Focalisation que le sort demande, spécialisée au Vent de son Domaine. LDB 46 l.128-132 ; LDB 17 l.68 */
+/** L'issue d'un Round de Focalisation : réussi à son DR, raté, ou impossible sans la Compétence Focalisation que le sort
+ *  demande, spécialisée au Vent de son Domaine. LDB 46 l.128-132 */
 export type IssueDeLaFocalisation =
-  | { id: 'reussie'; dr: number } | { id: 'echec' | 'forcee' } | { id: 'nonMaitrisee'; competence: TestDesigne };
+  | { id: 'reussie'; dr: number } | { id: 'echec' } | { id: 'nonMaitrisee'; competence: TestDesigne };
 
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
 type Coup =

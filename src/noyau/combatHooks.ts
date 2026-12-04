@@ -4,7 +4,7 @@
  * sorts…) se DÉCLARE dans les tables du jeu (`TablesDuJeu.crochetsDeCombat`, module `combat/roundHooks`) au lieu
  * d'éditer le monolithe combatFlow ; le cœur ne connaît pas les features,
  * il DISPATCHE via `runCombatHooks`. L'activation passe par le registre de règles optionnelles
- * (`policy.rule(enabledIf)`).
+ * de la partie (`regle(enabledIf, catalogue)`).
  *
  * RÈGLE D'OR (la résolution de combat N'EST PAS atomique : `applyAttackResult` peut poser `pendingFateSave`
  * et SUSPENDRE) : un hook qui doit suspendre (modale/choix) POUSSE une étape de cascade (`pushCombatStep`,
@@ -18,7 +18,8 @@ import type { BattleState } from './etat';
 import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { AttackResult } from '../engine/combat';
-import { rule, type RegleOptionnelleId } from '../engine/policy';
+import type { RegleOptionnelleId } from '../engine/policy';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import type { EffectTrigger } from '../engine/flowCore';
 import { tablesPosees } from './tablesPosees';
 
@@ -76,5 +77,5 @@ function hooksPosesDe(phase: EffectTrigger): readonly CombatHook[] {
 /** Joue les hooks d'un événement, dans l'ordre `order`, en sautant ceux dont la règle optionnelle
  *  `enabledIf` est inactive. SOURCE UNIQUE du dispatch machinerie — appelé par `emitCombatEvent`. */
 export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
-  for (const h of hooksPosesDe(phase)) if (!h.enabledIf || rule(h.enabledIf)) h.run(ctx);
+  for (const h of hooksPosesDe(phase)) if (!h.enabledIf || regle(h.enabledIf, ctx.get().catalogue)) h.run(ctx);
 }

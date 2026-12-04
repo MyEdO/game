@@ -160,9 +160,9 @@ export interface RollLineParts {
 /** Composantes de `testValue` HORS pénalité d'États : `testValueParts` les NOMME EN TÊTE (il ouvre sur
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
-function partsHorsEtats(actor: Combatant, t: RollLineBase['test'] = {}): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease }).filter((p) => p.value !== 0).length;
-  return testValueParts(actor, t, t.sense).slice(etats);
+function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
+  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease }, cat).filter((p) => p.value !== 0).length;
+  return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 
 /** DÉFAIT une valeur de COMBAT en base NUE + composantes NOMMÉES — jumeau de `testValueSplit` pour le
@@ -174,17 +174,17 @@ function partsHorsEtats(actor: Combatant, t: RollLineBase['test'] = {}): ModLine
  *  séquelle « Fracture −30 ») vivent DANS `combatBaseValue` via `effectiveChar` : le canal les
  *  RETIRE de la base à mesure qu'il les pose en lignes, jamais l'un sans l'autre. */
 function combatValueSplit(
-  actor: Combatant | undefined, canal: RollLineCombat, t: RollLineBase['test'],
-  value: number, support?: SupportDetail, fused = 0,
+  actor: Combatant | undefined, canal: RollLineCombat, t: NonNullable<RollLineBase['test']>,
+  value: number, support: SupportDetail | undefined, fused: number, cat: Catalogue,
 ): { base: number; mods: ModLine[]; exact: boolean } {
-  const sup = supportSplit(value, support);
+  const sup = supportSplit(value, support, cat);
   if (!actor) return { ...sup, exact: true };
   const charLines = canal.kind === 'test' ? [] : volatileCharLines(actor, combatCharKey(canal.kind, canal.weapon));
   const nue = canal.kind === 'test'
-    ? skillBaseValue(actor, t ?? {})
+    ? skillBaseValue(actor, t, cat)
     : combatBaseValue(actor, canal.kind, canal.weapon) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease })]
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease })]
     : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
@@ -192,10 +192,10 @@ function combatValueSplit(
 }
 
 /** Valeur DÉRIVÉE d'un canal de combat quand l'appelant n'en fournit aucune. */
-function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat, t: RollLineBase['test']): number {
+function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat, t: NonNullable<RollLineBase['test']>, cat: Catalogue): number {
   if (!actor) return 0;
   return canal.kind === 'test'
-    ? rawCombatTestBase(actor, t ?? {}, t?.sense)
+    ? rawCombatTestBase(actor, t, t.sense, cat)
       + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease }).reduce((s, m) => s + m.value, 0)
     : combatBaseValue(actor, canal.kind, canal.weapon) + combatValueModParts(actor, canal.kind, canal.weapon).reduce((s, m) => s + m.value, 0);
 }
@@ -267,10 +267,10 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
       + '— la porte le jouerait sur 0 (auto-échec muet). Nommer `test.skill`/`test.characteristic`, ou passer `valeur`.');
   }
   const value = spec.valeur ?? (spec.combat
-    ? combatChannelValue(spec.actor, spec.combat, t)
+    ? combatChannelValue(spec.actor, spec.combat, t, cat)
     : (spec.actor ? testValue(spec.actor, t, t.sense, cat) : 0));
   const split = spec.combat
-    ? combatValueSplit(spec.actor, spec.combat, t, value, spec.soutien, fusedSum)
+    ? combatValueSplit(spec.actor, spec.combat, t, value, spec.soutien, fusedSum, cat)
     : testValueSplit(spec.actor, value, {
       support: spec.soutien, sujet: t, sense: t.sense, fused: fusedSum,
     }, cat);

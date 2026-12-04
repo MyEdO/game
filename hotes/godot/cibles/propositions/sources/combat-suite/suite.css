@@ -1,8 +1,5 @@
 /* Suite du combat (#3935) : ce que les états de magie et de réaction ajoutent à `../combat/combat.css`. */
 
-/* la carte funeste */
-.plaque.carte.funeste .n{color:#f0a48e}
-
 /* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
 #verdict.surinc{display:grid;grid-template-columns:1fr 236px;column-gap:16px;height:116px;padding:0 14px 0 16px;text-align:left}
 .surinc .sort .sous-titre{margin-bottom:4px}

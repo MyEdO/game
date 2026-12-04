@@ -31,7 +31,9 @@ import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue } from './pages';
-import { champ, segments } from './saisies';
+import { caseACocher, champ, listeAChoisir, segments } from './saisies';
+import { ecran } from './ecran';
+import { fiche } from './fiche';
 import { etiquette, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -116,11 +118,11 @@ const plaques = () => feuille('Plaques et cartes', 'bois',
     piece("{ taille: 'appel', armee }", plaque('Commencer', '', { taille: 'appel', armee: true, icone: D.voyage }), 230), piece('{ numero: 2 }', plaque('Parlons.', '', { numero: '2' }), 190)),
   suite(piece('carte({ nom, sous, portrait })', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) }))),
     piece('{ armee, marque }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', armee: true, marque: 'Action et Mouvement', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) }))),
-    piece('{ fermee, refus }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, refus: 'Il attend au hameau.', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) })))),
+    piece('{ fermee, titre }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) })))),
   suite(piece('{ corps, choisie }', large(250, carte({ nom: 'Thurrikz Faziksdottir', sous: 'Soldate · Ligne de front', attrs: '', choisie: true, corps: mesure('Blessures', '13 / 13', 1) + glose('400 PX · Destin 2'), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) }))),
     piece('{ corps }', large(250, carte({ nom: 'Kunegunde Bischoff', sous: 'Nonne', attrs: '', corps: mesure('Blessures', '9 / 9', 1) + glose('400 PX · Destin 4'), portrait: portrait(B.hote, 'heros', { taille: 'moyen' }) }))),
     piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose('Hors de combat', 'avertissement'), portrait: portrait(B.bjorn, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps, retrait, fermee }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, refus: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose('revient dans 3 jours'), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) })))),
+    piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose('revient dans 3 jours'), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) })))),
   suite(piece('onglets(noms, actif)', scene(40, onglets([['etat', 'État'], ['charge', 'Charge'], ['cargaison', 'Cargaison']], 'etat')), 360),
     piece("signets(sections, 'combat')", scene(180, signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat', compte: 22, marque: true }, { id: 'destin', nom: 'Destin & Résistance', compte: 1 }], 'combat'), 200), 200)));
 
@@ -134,7 +136,12 @@ const saisies = (fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fo
     piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
   suite(piece("segments(options, 'bois', attrs)", segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', 'data-a="matiere"')),
     piece('{ egaux }', segments([['non', 'Non'], ['oui', 'Oui']], 'oui', 'data-a="oui-non"', { egaux: true })),
-    piece('valeur refusée', segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir', 'Aucun cuir en réserve']], 'fer', 'data-a="matiere"'))));
+    piece('valeur refusée', segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir', 'Aucun cuir en réserve']], 'fer', 'data-a="matiere"'))),
+  suite(piece("listeAChoisir(groupes, 'reiklander', attrs, { libelle, coche })", large(300, listeAChoisir([
+    { nom: 'Humains', entrees: [{ cle: 'reiklander', nom: 'Reiklander', precision: 'Humains (Reikland)' }, { cle: 'middenlander', nom: 'Middenlander' }] },
+    { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }], 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
+    piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
+    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))));
 
 const portraits = () => feuille('Portraits et figures', 'bois',
   suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(B.bjorn, 'heros', { taille: t })))),
@@ -196,5 +203,18 @@ const pages = () => feuille('Pages et survols', 'bois',
   suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
   suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(B.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton', balise: 'div' }), 960), 960)));
 
+/** L'écran de gestion et la fiche d'un personnage, réduits de moitié : la réduction tient l'écran, fixe, dans sa scène. */
+const ecrans = () => feuille('Écrans', 'bois',
+  suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Bjorn', fermer: D.fermer,
+    cadres: fiche({
+      identite: { portrait: portrait(B.bjorn, 'heros', { taille: 'grand' }), nom: 'Bjorn', lignes: ['Humain', 'Soldat', 'Destin 2'], precision: 'Pour l’Empereur !', blessures: { pv: 9, max: 13 }, pied: plaque('Renvoyer', '', { taille: 'petite' }) },
+      bande: [{ abr: 'CC', valeur: 41, marquee: true }, { abr: 'CT', valeur: 30 }, { abr: 'F', valeur: 35, reglage: reglage() }],
+      gauche: { contenu: ligneDeListe({ marque: puce(), nom: 'Corps à corps' }), ruban: 'Compétences' },
+      droite: { contenu: ligneDeListe({ marque: puce(D.fait), nom: 'Frénésie' }), onglets: onglets([['talents', 'Talents'], ['equipement', 'Équipement']], 'talents') },
+    }),
+    socle: { cartes: [carte({ nom: 'Bjorn', sous: 'Soldat', attrs: '', portrait: portrait(B.bjorn, 'heros', { taille: 'grand' }), choisie: true })] },
+  })}</div></div>`, 640)));
+
 /** La planche entière, ses feuilles l'une sous l'autre. */
-export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages()].join('');
+export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages(), ecrans()].join('');

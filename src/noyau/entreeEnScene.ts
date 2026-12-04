@@ -176,7 +176,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
       // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
       // courant n'atteint pas).
-      const scene = applySceneMutation(JSON.parse(JSON.stringify(target)), sceneInstances[target.id], get().party.length);
+      const scene = applySceneMutation(JSON.parse(JSON.stringify(target)), sceneInstances[target.id], get().party.length, get().catalogue);
       set((s) => ({
         ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id) : {}),
         scene,

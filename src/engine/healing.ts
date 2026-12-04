@@ -233,8 +233,7 @@ export interface HealWoundsOptions {
 }
 
 /** Montant de PB effectivement rendus par un `delta` positif (plafond munitions Empaleuses logées,
- *  LDB 62 l.250) — calcul PUR, SOURCE UNIQUE partagée par `applyHealWounds` (mutation) et la
- *  PRÉVISUALISATION du jet (`describeHeal`, #473 : la popin annonçait le brut, pas le plafonné). */
+ *  LDB 62 l.250) — calcul PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
 export function cappedHealAmount(target: Combatant, delta: number): number {
   if (delta <= 0) return delta;
   const before = target.wounds.current;
@@ -275,16 +274,10 @@ export function applyHealWounds(
   return log;
 }
 
-/** L'arrêt d'Hémorragie sur les États que `target` porte : SOURCE UNIQUE de l'application (`applyStopBleed`) et de
- *  l'annonce (`describeHeal`). */
-export function arretDHemorragie(target: Combatant, dr: number, success: boolean, p: ParametresDeSoin): number {
-  return stopBleedOutcome(dr, stacks(target, 'hemorragique'), success, p);
-}
-
 /** Applique l'arrêt d'Hémorragie (mutation). `dr` = DR du Test réussi. */
 export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoin): EntreeDuJournal[] {
   const sortie: Applique = [];
-  const [fait] = faitsDesPoses(target, ['hemorragique'], () => removeCondition(target, 'hemorragique', arretDHemorragie(target, dr, true, p), sortie));
+  const [fait] = faitsDesPoses(target, ['hemorragique'], () => removeCondition(target, 'hemorragique', stopBleedOutcome(dr, stacks(target, 'hemorragique'), true, p), sortie));
   const retires = -(fait?.valeur ?? 0);
   if (retires <= 0) return [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
   return [ligneDeTexte(t('heal.bleedStopped', { name: nomDe(target), n: retires })), ...sortie];

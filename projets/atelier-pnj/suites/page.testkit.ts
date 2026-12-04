@@ -10,17 +10,19 @@ import { demarrer } from '../page';
 
 export const cat = composerLeJeu({ regles: {} });
 export const POS = { x: 0, y: 0 };
+/** La graine que la page tire pour chaque rencontre lancée. */
+export const GRAINE = 1;
 
 /** Le stockage du navigateur de la page (`stockageWeb`). */
 const stockage = (): Storage => stockageWeb('localStorage')!;
 
-/** La page démarrée sur un stockage qui porte `document`, ou vide. */
+/** La page démarrée sur un stockage qui porte `document`, ou vide, chaque rencontre tirée à `GRAINE`. */
 export function page(document_?: string): HTMLElement {
   stockage().clear();
   if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
-  demarrer(racine);
+  demarrer(racine, () => GRAINE);
   return racine;
 }
 

@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc } from '../banc.testkit';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
-import { setRule, resetRule } from '../../engine/policy';
+import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { battleRng, seedBattleRng } from '../battleRng';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
@@ -19,20 +21,43 @@ const combatant = (over: Partial<Combatant>): Combatant =>
     characteristics: { ...CHARS, ...over.characteristics }, // profil complet : le retrait d'un effet (`removeActiveEffects`) réconcilie les Blessures
   })) as unknown as Combatant;
 
-const ctx = (combatants: Combatant[]): CombatHookCtx => {
+const ctx = (combatants: Combatant[], catalogue = banc.getState().catalogue): CombatHookCtx => {
   // runCombatHooks('onRoundEnd') exécute TOUTE la séquence : `get` doit renvoyer un état valide
   // (broken-recovery/fireTriggers lisent get().battle/scene). Combattants nus → les autres hooks no-op
   // sans tirer le RNG (pas de condition/Brisé/zone) → se-fatiguer obtient bien le 1ᵉʳ tirage seedé.
   const battle = { combatants, zones: [], round: 1 } as never;
   const net = { mode: 'local', mySeat: 0 }; // `humanControlled` (se-fatiguer) lit `pilotedByHuman` (mode local → contrôlé)
-  return { get: (() => ({ battle, scene: undefined, net, pendingLogQueue: [], party: [], compagnies: [], possessions: [] })) as never, set: (() => {}) as never, battle, sink: () => {} };
+  return { get: (() => ({ battle, catalogue, scene: undefined, net, pendingLogQueue: [], party: [], compagnies: [], possessions: [] })) as never, set: (() => {}) as never, battle, sink: () => {} };
 };
 
-beforeEach(() => { ouvrirLeBanc(); });
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+
+it('joue les options du catalogue du round, indépendamment de la partie branchée', () => {
+  const livre = livreDe(banc.getState().catalogue);
+  const optionsActives = catalogueDeTest({
+    ...livre,
+    regles: { ...livre.regles, 'combat-se-fatiguer': true, 'vents-tourbillonnants': 'round' },
+    'vents-tourbillonnants.json': {
+      id: 'force-des-vents', type: 'vents-tourbillonnants', label: 'Vents privés',
+      die: { n: 1, sides: 6 },
+      entries: [{ id: 'vent-du-catalogue-prive', min: 1, max: 6, mod: 47, label: 'Vent privé' }],
+    },
+  });
+  const optionsInactives = catalogueDeTest(livre);
+  const jouer = (catalogue: Catalogue) => {
+    seedBattleRng(4);
+    const c = combatant({ characteristics: { endurance: 35 } as never, effortRounds: 0 });
+    const cadre = ctx([c], catalogue);
+    runCombatHooks('onRoundEnd', cadre);
+    return [c.effortRounds, cadre.battle.windsOfMagic?.mod];
+  };
+  expect([jouer(optionsActives), jouer(optionsInactives), jouer(optionsActives)]).toEqual([
+    [1, 47], [0, undefined], [1, 47],
+  ]);
+});
 
 describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
-  beforeEach(() => resetRule('combat-se-fatiguer'));
-
   it('règle OFF (défaut) : aucun effet, le compteur ne bouge pas', () => {
     const c = combatant({ effortRounds: 5 });
     runCombatHooks('onRoundEnd', ctx([c]));
@@ -41,7 +66,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 
   it('sous le seuil (Bonus d’Endurance Rounds) : accumule sans Test ni État', () => {
-    setRule('combat-se-fatiguer', true);
+    reglerLaPartie('combat-se-fatiguer', true);
     const c = combatant({ characteristics: { endurance: 35 } as never, effortRounds: 0 }); // BE=3 → seuil 3
     runCombatHooks('onRoundEnd', ctx([c]));
     expect(c.effortRounds).toBe(1);
@@ -49,7 +74,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 
   it('au seuil, Test de Résistance raté → État Exténué, compteur remis à zéro', () => {
-    setRule('combat-se-fatiguer', true);
+    reglerLaPartie('combat-se-fatiguer', true);
     seedBattleRng(4); // 1ᵉʳ d100 = 93 → Test de Résistance raté (cible ≈ Endurance basse)
     const c = combatant({ effortRounds: 0 }); // E=1 → seuil 1
     runCombatHooks('onRoundEnd', ctx([c]));
@@ -58,7 +83,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 
   it('au seuil, Test de Résistance réussi (DR obtenu) → délai repoussé de DR Rounds, pas 1+DR (LDB 16 l.97)', () => {
-    setRule('combat-se-fatiguer', true);
+    reglerLaPartie('combat-se-fatiguer', true);
     seedBattleRng(9); // 1ᵉʳ d100 = 20 → cible 40 (E) : réussite, DR = 2
     const c = combatant({ characteristics: { endurance: 40 } as never, effortRounds: 3 }); // BE=4 → seuil 4 (atteint après incrément)
     runCombatHooks('onRoundEnd', ctx([c]));
@@ -102,15 +127,25 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 });
 
 describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
-  it('quatre adversaires Engagés font perdre un Avantage au défenseur qui compte pour deux', () => {
-    const cible = combatant({ id: 'c', kind: 'heros', advantage: 2, talents: [{ talentId: 'maitrise-du-combat', times: 1 }] });
-    const adversaires = ['e1', 'e2', 'e3', 'e4'].map((id) => combatant({ id }));
-    for (const e of adversaires.slice(0, 3)) engage(cible, e);
-    const bataille = ctx([cible, ...adversaires]);
-    runCombatHooks('onRoundEnd', bataille);
-    expect(cible.advantage).toBe(2);
-    engage(cible, adversaires[3]);
-    runCombatHooks('onRoundEnd', bataille);
-    expect(cible.advantage).toBe(1);
+  it('compte le défenseur pour deux si son Talent privé le déclare', () => {
+    const id = 'maitrise-du-temoin-de-round';
+    const livre = livreDe(banc.getState().catalogue);
+    const sansMaitrise = catalogueDeTest(livre);
+    const avecMaitrise = catalogueDeTest({
+      ...livre,
+      'talents.json': [...(livre['talents.json'] ?? []), {
+        id, type: 'talents', label: 'Maîtrise du témoin', max: 1, test: null,
+        source: { book: 'livre-de-base', page: 141 }, combat: { outnumberCount: true },
+      }],
+    });
+    const avantageRestant = (catalogue: Catalogue, nombre: number) => {
+      const cible = combatant({ id: 'c', kind: 'heros', advantage: 2, talents: [{ talentId: id, times: 1 }] });
+      const adversaires = Array.from({ length: nombre }, (_, index) => combatant({ id: `e${index}` }));
+      for (const e of adversaires) engage(cible, e);
+      runCombatHooks('onRoundEnd', ctx([cible, ...adversaires], catalogue));
+      return cible.advantage;
+    };
+    expect([avantageRestant(avecMaitrise, 3), avantageRestant(sansMaitrise, 3),
+      avantageRestant(avecMaitrise, 3), avantageRestant(avecMaitrise, 4)]).toEqual([2, 1, 2, 1]);
   });
 });

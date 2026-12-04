@@ -8,7 +8,9 @@ import {
   type WallSeg,
 } from './scene';
 import { pointDeCase, tileKey, walkComponentAt, walkComponentsFrom, walkNeighbors, type Pt } from './path';
-import { memoByRef } from './sceneMemo';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { memoByRefDeps } from './sceneMemo';
 import { aretesA } from './wallIndex';
 import { occupiedRoomIds, roomsByTile } from './rooms';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
@@ -48,14 +50,14 @@ function portalKind(scene: Scene, wall: WallSeg | undefined): RoomPortalKind | n
   return porteEnJeu(scene, wall) ? 'door-closed' : null;
 }
 
-function connected(scene: Scene, from: Pt, to: Pt): boolean {
-  return walkNeighbors(scene, from).some((neighbor) =>
+function connected(scene: Scene, from: Pt, to: Pt, cat: Catalogue): boolean {
+  return walkNeighbors(scene, from, cat).some((neighbor) =>
     neighbor.x === to.x
     && neighbor.y === to.y
     && (neighbor.z ?? 0) === (to.z ?? 0));
 }
 
-function roomPortalsUncached(scene: Scene): RoomPortal[] {
+function roomPortalsUncached(scene: Scene, cat: Catalogue): RoomPortal[] {
   const indexed = roomsByTile(scene);
   const portals = new Map<string, RoomPortal>();
   const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
@@ -70,8 +72,8 @@ function roomPortalsUncached(scene: Scene): RoomPortal[] {
       if (!kind) continue;
       const toZoneIds = indexed.get(tileKey(to.x, to.y, z))?.zoneIds ?? [];
       if (
-        !connected(scene, from, to)
-        && (kind !== 'door-closed' || (!toZoneIds.length && !isWalkable(scene, to.x, to.y, z)))
+        !connected(scene, from, to, cat)
+        && (kind !== 'door-closed' || (!toZoneIds.length && !isWalkable(scene, to.x, to.y, z, undefined, cat)))
       ) continue;
 
       for (const fromZoneId of fromZoneIds) {
@@ -98,20 +100,23 @@ function roomPortalsUncached(scene: Scene): RoomPortal[] {
   return [...portals.values()].sort((a, b) => parUnitesDeCode(a.id, b.id));
 }
 
+const portailsRetenus = memoByRefDeps<Scene, readonly RoomPortal[]>();
+
 /** Accès de pièce d'une SCÈNE — dérivés de ses zones intérieures, de ses murs et de l'état runtime de
- *  ses portes/structures (`scene.flags`), donc fonction de la seule `scene`. Mémoïsé par IDENTITÉ
- *  (`memoByRef`, patron canonique) : keyé sur `scene` et NON sur `scene.walls`, car ouvrir une porte
- *  ne change que `flags` — une clé sur les murs seuls raterait l'invalidation. Un pas qui ne modifie
+ *  ses portes/structures (`scene.flags`) et de la marchabilité du catalogue. Mémoïsé par identité
+ *  de la scène et du catalogue (`memoByRefDeps`). Ouvrir une porte ne change que `flags` — une clé sur les murs seuls raterait l'invalidation. Un pas qui ne modifie
  *  pas la scène ne réénumère donc rien. Le tableau rendu est PARTAGÉ : d'où le type en lecture seule.
  *  Aucune invalidation manuelle — toute mutation de scène passe par un spread (`setDoorOpen`,
  *  `setStructureDown`) et fournit une réf neuve. */
-export const roomPortals = memoByRef((scene: Scene): readonly RoomPortal[] => roomPortalsUncached(scene));
+export const roomPortals = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly RoomPortal[] =>
+  portailsRetenus(scene, [cat], () => roomPortalsUncached(scene, cat));
 
 export function portalsFromRooms(
   scene: Scene,
   occupiedZoneIds: ReadonlySet<string>,
+  cat: Catalogue = catalogueDuProcessus(),
 ): RoomPortal[] {
-  return roomPortals(scene).filter((portal) =>
+  return roomPortals(scene, cat).filter((portal) =>
     portal.fromZoneId !== null && occupiedZoneIds.has(portal.fromZoneId));
 }
 
@@ -119,28 +124,28 @@ export function portalsFromRooms(
  *  composantes marchables de la scène (`walkComponentsFrom`/`walkComponentAt`, `path.ts`), bâti UNE
  *  fois par scène et partagé par tous les pas : même étiquette = relié à pied. `from` compte toujours
  *  (un départ est joignable de lui-même, comme un chemin de longueur nulle). */
-function reachedOnFootFrom(scene: Scene, from: Pt): (p: Pt) => boolean {
+function reachedOnFootFrom(scene: Scene, from: Pt, cat: Catalogue): (p: Pt) => boolean {
   const startKey = tileKey(from.x, from.y, from.z ?? 0);
-  const components = walkComponentsFrom(scene, from);
+  const components = walkComponentsFrom(scene, from, cat);
   return (p: Pt) => {
     const z = p.z ?? 0;
     if (tileKey(p.x, p.y, z) === startKey) return true;
-    const id = walkComponentAt(scene, p.x, p.y, z);
+    const id = walkComponentAt(scene, p.x, p.y, z, cat);
     return id !== null && components.has(id);
   };
 }
 
 /** Accès de pièce qu'un mobile posé en `partyPos` peut emprunter : ceux des pièces qu'il occupe
  *  (`occupiedRoomIds`), et hors de toute pièce, les entrées que sa composante marchable rejoint. */
-export function portalsForParty(scene: Scene, partyPos: Pt): RoomPortal[] {
+export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = catalogueDuProcessus()): RoomPortal[] {
   const occupiedZoneIds = occupiedRoomIds(scene, [partyPos]);
-  if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds);
+  if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds, cat);
   // Sorties ACCESSIBLES au groupe. L'environnement de traversée est FIXE ici — aucune case bloquée,
   // empreinte 1×1, aucun saut, aucune capacité de nage/escalade : « il existe un chemin jusqu'à cette
   // porte » se réduit donc exactement à « sa case est dans la composante marchable du groupe ». La
-  // composante ne dépend QUE de la scène : un pas ne la recalcule pas, il ne fait que la relire.
-  const reached = reachedOnFootFrom(scene, partyPos);
-  return roomPortals(scene)
+  // composante dépend de la scène et du catalogue : un pas ne la recalcule pas, il ne fait que la relire.
+  const reached = reachedOnFootFrom(scene, partyPos, cat);
+  return roomPortals(scene, cat)
     .filter((portal) =>
       portal.exterior
       && portal.toZoneId === null

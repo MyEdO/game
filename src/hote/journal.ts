@@ -11,7 +11,7 @@ import {
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: false, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -268,14 +268,13 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
   }
 }
 
-/** La ligne d'un Round de Focalisation. LDB 46 l.128-132 ; LDB 17 l.68 */
+/** La ligne d'un Round de Focalisation. LDB 46 l.128-132 */
 function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
   switch (i.id) {
     case 'reussie': return t('focalisation.reussie', { ...nom, dr: i.dr });
     case 'echec': return t('focalisation.echec', nom);
-    case 'forcee': return t('focalisation.forcee', { name: e.lanceur });
     case 'nonMaitrisee': return t('focalisation.nonMaitrisee', { name: e.lanceur, competence: testSkillLabel(i.competence) });
   }
 }
@@ -450,6 +449,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'fuite': return t('deroute.fuite', { name });
+    case 'resilience': return t('resilience.sacrifiee', { name });
     case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {

@@ -1,6 +1,7 @@
 // Construit la page de l'Atelier des PNJ pour le navigateur, sous `dist/atelier-pnj/` à la racine du dépôt (ignoré par
 // git, hors de toute zone), par la construction commune d'une page de projet (`scripts/web/construire-une-page.mjs`) : la
-// façade du noyau (`atelier.ts`), la page et ses feuilles (celle du kit dans une page, `hotes/kit/page.css`, puis la sienne).
+// façade du noyau (`atelier.ts`), la page et ses feuilles (celle du kit dans une page, `hotes/kit/page.css`, celle des
+// pions, où se rejoue une rencontre, puis la sienne). MyEdO/game#5706
 // Usage : npm run atelier-pnj:construire
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,6 @@ if (import.meta.main) {
     sortie: SORTIE,
     facade: 'atelier.ts',
     entree: 'page.ts',
-    feuilles: ['../../hotes/kit/page.css', 'atelier.css'],
+    feuilles: ['../../hotes/kit/page.css', '../../hotes/pions/pions.css', 'atelier.css'],
   });
 }
