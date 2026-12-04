@@ -5,6 +5,7 @@ import { architectureSelectionForWarning, validateScene, type Warning } from './
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { enjeuParle } from '../data/schemas/catalogue/enjeux';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
@@ -969,5 +970,18 @@ describe('#5473 — le lieu d’un Effet `openPort` se juge dans la carte du pro
     const sansLeQuai = carte([], [lieu('port', 0), lieu('quai', 50), lieu('ile', 90)]);
     expect(erreurs([enScene(ouvrir('ile'))], sansLeQuai)).toEqual([]);
     expect(erreurs([enScene(ouvrir('ile'))], { ...sansLeQuai, places: sansLeQuai.places.filter((p) => p.id !== 'ile') })).toContain(`déclencheur « t » › effet Ouvrir un port › lieu › identifiant : ${refus('ile')}`);
+  });
+});
+
+describe('enjeu dérivé sous catalogue', () => {
+  it('juge le porteur dans le catalogue qui contient sa fiche', () => {
+    const trait = { ...CAT['traits.json'][0], id: 'trait-prive-de-lenjeu' };
+    const avec = catalogueDeTest({ ...livreDe(CAT), 'traits.json': [trait] });
+    const sans = catalogueDeTest({ ...livreDe(CAT), 'traits.json': [] });
+    const enjeu = { from: { kind: 'trait', id: trait.id } } as const;
+
+    expect(enjeuParleSousCatalogue(enjeu, avec)).toBe(true);
+    expect(enjeuParleSousCatalogue(enjeu, sans)).toBe(false);
+    expect(enjeuParleSousCatalogue(enjeu, avec)).toBe(true);
   });
 });
