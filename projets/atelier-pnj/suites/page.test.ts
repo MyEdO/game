@@ -23,7 +23,7 @@ import {
 } from '../../../src/noyau';
 import { profilsDuBestiaire } from '../atelier';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { auNomDuNoyau, cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, POS, presser } from './page.testkit';
+import { auNomDuNoyau, cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, GRAINE, montreLaFiche, page, POS, presser } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
@@ -100,8 +100,8 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'ajouterTenu', sort, { sorte: 'sort' });
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
     choisir(racine, 'ajouterTenu', possession, { sorte: 'possession' });
-    cocher(racine, 'variation', true);
-    const anonyme: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true }, mutations: [mutation], inventaire: { [possession]: true } };
+    presser(racine, 'varier');
+    const anonyme: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true, graineDuTirage: GRAINE }, mutations: [mutation], inventaire: { [possession]: true } };
     montreLaFiche(racine, anonyme);
     expect(ecrite(racine)).toEqual(auNomDuNoyau(anonyme));
     choisir(racine, 'nom', 'Nom de test');

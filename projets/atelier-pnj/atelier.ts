@@ -3,6 +3,7 @@
  *  du schéma de Scène que chaque geste de la page fait. Un outil sans partie : son état durable est son document ; la
  *  rencontre de deux camps de ses PNJ se joue dans une partie jetable, par la capacité commune de combat.
  *  MyEdO/game#5705, MyEdO/game#5706 */
+import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
 import { ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
@@ -11,27 +12,37 @@ import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   availableChars,
   candidatsDuSlot,
+  careerLabelFor,
+  charModLines,
+  choixDeLaSpec,
   carriereActuelle,
   CHAR_KEYS,
+  champsDeChoix,
   careersForSpecies,
   categoryByKey,
   emptyNarratif,
   ennemiAuthoreDe,
   entreeDe,
+  estSpecialisable,
   especesOffertes,
   fautesDeLEntite,
   isOutOfAction,
+  apresLeGeste,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
   fillDraftDefaults,
   levelsForCareer,
+  libelleDuStatut,
   libelleDeCouleur,
   listesDeSorts,
   newDraft,
   nomDEntite,
   parseRefKey,
+  parserSousCatalogue,
   refKey,
+  refusDeLaPage,
+  rubriquesDeLaPage,
   skillSlots,
   talentsDuParcours,
   parseSkillRef,
@@ -43,11 +54,15 @@ import {
   withCareer,
   withSpecies,
   type CharKey,
+  type ChoixDeCreation,
   type CodexItem,
+  type CreatorDraft,
   type Faute,
   type FicheDuPorteur,
+  type GesteDuBrouillon,
   type ParcoursDeCarriere,
   type SceneEntity,
+  type TraitPose,
 } from '../../src/noyau';
 
 export {
@@ -62,7 +77,9 @@ export {
   type CharKey,
   type CodexItem,
   type Faute,
+  type CreatorDraft,
   type FicheDuPorteur,
+  type GesteDuBrouillon,
   type Money,
   type SceneEntity,
 } from '../../src/noyau';
@@ -159,16 +176,152 @@ const sansCorps = ({ creature: _c, carrieres: _p, heros: _h, statblock: _s, ...r
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres } : {}) });
 
-/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon de création de graine `graine`, à l'espèce `espece`, rempli
- *  jusqu'à sa présentation (`fillDraftDefaults`), au parcours `carrieres`, dont la première carrière est celle du
- *  brouillon (`ficheDeHerosDuBrouillon`). */
-export function faconPJ(ent: SceneEntity, espece: string, carrieres: Parcours, graine: number): SceneEntity {
-  const [carriere] = Object.keys(carrieres);
-  const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(graine), espece), carriere), 'presentation');
+/** Le brouillon de création d'un PNJ créé façon PJ, de graine `graine`, à l'espèce `espece` et à la carrière `carriere`,
+ *  rempli jusqu'à sa présentation (`fillDraftDefaults`). */
+export const brouillonDuPJ = (espece: string, carriere: string, graine: number): CreatorDraft =>
+  fillDraftDefaults(withCareer(withSpecies(newDraft(graine), espece), carriere), 'presentation');
+
+/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon `brouillon`
+ *  (`brouillonDuPJ`) au parcours `carrieres`, dont la première carrière est celle du brouillon
+ *  (`ficheDeHerosDuBrouillon`). */
+export function faconPJ(ent: SceneEntity, brouillon: CreatorDraft, carrieres: Parcours): SceneEntity {
   const { appearance, ...reste } = sansCorps(ent);
   const { species: _e, ...apparence } = appearance ?? {};
   return { ...reste, ...(Object.keys(apparence).length ? { appearance: apparence } : {}), heros: ficheDeHerosDuBrouillon(brouillon, carrieres, CATALOGUE) };
 }
+
+/** Les entrées de `tenus` changées de l'écart de `de` à `vers`, chacune à sa désignation (`refKey`) et à son nombre `n`
+ *  (`poser`) : gardée à un nombre positif, ou à zéro si `vers` la tient, ou si `tenus` la tient sans que `de` la tienne. */
+function decalees<T extends { id: string; spec?: string }>(tenus: readonly T[], de: readonly T[], vers: readonly T[], n: (x: T) => number, poser: (x: T, k: number) => T, zeroGarde: boolean): T[] {
+  const cle = (x: T) => refKey(x.id, x.spec);
+  const dans = (l: readonly T[], k: string) => l.find((x) => cle(x) === k);
+  const toutes = new Map<string, T>();
+  for (const x of [...tenus, ...vers]) if (!toutes.has(cle(x))) toutes.set(cle(x), x);
+  return [...toutes].flatMap(([k, x]) => {
+    const [t, a, b] = [dans(tenus, k), dans(de, k), dans(vers, k)];
+    const v = (t ? n(t) : 0) + (b ? n(b) : 0) - (a ? n(a) : 0);
+    return v > 0 || (zeroGarde && v === 0 && (b || (t && !a))) ? [poser(t ?? x, Math.max(0, v))] : [];
+  });
+}
+
+/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres` : ses Compétences et ses Talents
+ *  changés de l'écart des deux fiches (`ficheDeHerosDuBrouillon`), ce que l'auteur y a écrit gardé. MyEdO/game#5815 */
+export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: CreatorDraft): SceneEntity {
+  const heros = ent.heros!;
+  const [a, b] = [avant, apres].map((d) => ficheDeHerosDuBrouillon(d, heros.carrieres, CATALOGUE));
+  return { ...ent, heros: {
+    ...heros,
+    skills: decalees(heros.skills, a.skills, b.skills, (x) => x.advances, (x, advances) => ({ ...x, advances }), true),
+    talents: decalees(heros.talents, a.talents, b.talents, (x) => x.times ?? 1, ({ times: _t, ...x }, k) => (k > 1 ? { ...x, times: k } : x), false),
+  } };
+}
+
+/** Une Compétence d'espèce du brouillon (LDB 05 l.484) : son nom, son palier, et le geste du palier suivant dans le
+ *  cycle 0, +5, +3, que la procédure admet (`undefined` si aucun autre ne l'admet). MyEdO/game#5815 */
+export interface CompetenceDEspece { nom: string; palier: number; suivant?: GesteDuBrouillon }
+const CYCLE_DES_PALIERS = [0, 5, 3];
+/** Les Compétences d'espèce du brouillon `d` (`rubriquesDeLaPage`, `skills.race`). MyEdO/game#5815 */
+export const competencesDEspece = (d: CreatorDraft): CompetenceDEspece[] => rubriquesDeLaPage(d, 'skills.race', {}, CATALOGUE).flatMap((r) => {
+  if (r.genre !== 'choix' || r.sujet?.genre !== 'competence') return [];
+  const paliers = r.options.flatMap((o) => (o.genre === 'palier' ? [o] : []));
+  const palier = paliers.find((o) => o.choisie)?.n ?? 0;
+  const rang = CYCLE_DES_PALIERS.indexOf(palier);
+  const suivant = [1, 2].map((k) => CYCLE_DES_PALIERS[(rang + k) % 3]).map((n) => paliers.find((o) => o.n === n && !o.refus)).find(Boolean);
+  return [{ nom: r.sujet.nom, palier, ...(suivant ? { suivant: suivant.geste } : {}) }];
+});
+
+/** Les Talents d'espèce du brouillon `d` (`rubriquesDeLaPage`, `skills.talents`) : chaque entrée « A ou B » et ses
+ *  options, chaque Talent tiré, sa relance s'il est un doublon (LDB 05 l.484). MyEdO/game#5815 */
+export interface TalentsDEspece {
+  auChoix: { options: { nom: string; choisie: boolean; geste: GesteDuBrouillon }[] }[];
+  tires: { nom: string; relance?: GesteDuBrouillon }[];
+}
+export function talentsDEspece(d: CreatorDraft): TalentsDEspece {
+  const rubriques = rubriquesDeLaPage(d, 'skills.talents', {}, CATALOGUE);
+  const relance = (adresse: string) => rubriques.find((r) => r.id === `relance/${adresse}`);
+  return {
+    auChoix: rubriques.flatMap((r) => (r.genre === 'choix' && r.id.startsWith('option/') ? [{ options: r.options.flatMap((o) => (o.genre === 'nom' ? [{ nom: o.nom, choisie: o.choisie, geste: o.geste }] : [])) }] : [])),
+    tires: rubriques.flatMap((r) => {
+      if (r.genre !== 'valeur' || !r.id.startsWith('tire/') || r.donnee.genre !== 'talent') return [];
+      const g = relance(r.id.slice('tire/'.length));
+      return [{ nom: r.donnee.nom, ...(g?.genre === 'geste' ? { relance: g.geste } : {}) }];
+    }),
+  };
+}
+
+/** Le brouillon que suit un PNJ créé façon PJ : celui que l'auteur règle, et le dernier dont la répartition des
+ *  Compétences d'espèce est soldée, que sa fiche suit (`refusDeLaPage`, `skills.race`). MyEdO/game#5815 */
+export interface BrouillonSuivi { brouillon: CreatorDraft; applique: CreatorDraft }
+
+/** Le brouillon suivi neuf du PNJ créé façon PJ d'espèce `espece` et de carrière `carriere`, sur la graine `graine`
+ *  (`brouillonDuPJ`). MyEdO/game#5815 */
+export function brouillonSuiviNeuf(espece: string, carriere: string, graine: number): BrouillonSuivi {
+  const brouillon = brouillonDuPJ(espece, carriere, graine);
+  return { brouillon, applique: brouillon };
+}
+
+/** Ce que Mes PNJ garde du brouillon suivi : les choix d'espèce que sa fiche suit (`ChoixDeCreation`). MyEdO/game#5815 */
+export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled' | 'specChoices'>;
+
+/** Les choix du brouillon que suit la fiche de `suivi`. MyEdO/game#5815 */
+export const choixDuBrouillon = ({ applique: d }: BrouillonSuivi): ChoixDuBrouillon => ({
+  seed: d.seed, speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 }, speciesTalentChoices: d.speciesTalentChoices,
+  randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls, ...(d.talentsRolled === undefined ? {} : { talentsRolled: d.talentsRolled }), specChoices: d.specChoices,
+});
+
+/** Le brouillon suivi que reprend `ent`, créé façon PJ, gardé avec les choix `c` (`choixDuBrouillon`) : celui de leur
+ *  graine, à son espèce et à sa première carrière, sous ces choix ; lève si ses choix le refusent. MyEdO/game#5815 */
+export function brouillonRepris(ent: SceneEntity, c: ChoixDuBrouillon): BrouillonSuivi {
+  const heros = ent.heros!;
+  const { brouillon: neuf } = brouillonSuiviNeuf(heros.species.id, Object.keys(heros.carrieres)[0], c.seed);
+  const brouillon: CreatorDraft = {
+    ...neuf, speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [], speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [],
+    speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {}, talentRerolls: c.talentRerolls ?? {},
+    talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
+  };
+  ficheDeHerosDuBrouillon(brouillon, heros.carrieres, CATALOGUE);
+  return { brouillon, applique: brouillon };
+}
+
+/** La forme des choix du brouillon gardés (`ChoixDuBrouillon`), clé à clé celle des choix de création. */
+const choixDuBrouillonSchema = z.strictObject({
+  seed: champsDeChoix.seed, speciesSkillAdvances: champsDeChoix.speciesSkillAdvances, speciesTalentChoices: champsDeChoix.speciesTalentChoices,
+  randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: champsDeChoix.talentRerolls, talentsRolled: champsDeChoix.talentsRolled, specChoices: champsDeChoix.specChoices,
+});
+
+/** Les choix du brouillon `brut` lus d'un document, gardés avec `ent` : jugés sous le catalogue, puis repris
+ *  (`brouillonRepris`) ; leur refus, sinon. MyEdO/game#5815 */
+export function lireLeBrouillon(ent: SceneEntity, brut: unknown): { brouillon: ChoixDuBrouillon } | { refus: string } {
+  if (!ent.heros) return { refus: 'brouillon d’un PNJ qui n’est pas créé façon PJ' };
+  const lu = parserSousCatalogue(choixDuBrouillonSchema, brut, CATALOGUE);
+  if (!lu.success) return { refus: `brouillon illisible : ${lu.error.issues[0].message}` };
+  const brouillon = lu.data as ChoixDuBrouillon;
+  try {
+    brouillonRepris(ent, brouillon);
+    return { brouillon };
+  } catch (err) {
+    return { refus: `brouillon refusé : ${(err as Error).message}` };
+  }
+}
+
+/** Ce qui reste à répartir des Compétences d'espèce du brouillon suivi `suivi`, `null` s'il est soldé. MyEdO/game#5815 */
+export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDeLaPage(suivi.brouillon, 'skills.race', CATALOGUE);
+
+/** `ent` créé façon PJ, de brouillon suivi `suivi`, quand ce brouillon devient `brouillon` : sa fiche le suit
+ *  (`selonLeBrouillon`) si la répartition de ses Compétences d'espèce est soldée. */
+function suivre(ent: SceneEntity, suivi: BrouillonSuivi, brouillon: CreatorDraft): { ent: SceneEntity; suivi: BrouillonSuivi } {
+  if (refusDeLaPage(brouillon, 'skills.race', CATALOGUE) !== null) return { ent, suivi: { brouillon, applique: suivi.applique } };
+  return { ent: selonLeBrouillon(ent, suivi.applique, brouillon), suivi: { brouillon, applique: brouillon } };
+}
+
+/** `ent` créé façon PJ, de brouillon suivi `suivi`, après le geste `g` de ce brouillon (`apresLeGeste`). MyEdO/game#5815 */
+export const apresLeGesteDEspece = (ent: SceneEntity, suivi: BrouillonSuivi, g: GesteDuBrouillon): { ent: SceneEntity; suivi: BrouillonSuivi } =>
+  suivre(ent, suivi, apresLeGeste(suivi.brouillon, g, CATALOGUE));
+
+/** `ent` créé façon PJ, de brouillon suivi `suivi`, dont les Talents d'espèce tirés le sont de nouveau, sur la graine
+ *  `graine` (LDB 05 l.484). MyEdO/game#5815 */
+export const talentsDEspeceRetires = (ent: SceneEntity, suivi: BrouillonSuivi, graine: number): { ent: SceneEntity; suivi: BrouillonSuivi } =>
+  suivre(ent, suivi, { ...suivi.brouillon, seed: graine });
 
 /** `ent` à l'identifiant `id`. */
 export const aLIdentifiant = (ent: SceneEntity, id: string): SceneEntity => ({ ...ent, id });
@@ -189,8 +342,12 @@ function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: Scene
   return Object.keys(neuf).length ? { ...reste, combat: neuf } : reste;
 }
 
-/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.108) si `oui`. */
-export const varie = (ent: SceneEntity, oui: boolean): SceneEntity => auCombat(ent, 'randomChars', oui ? true : undefined);
+/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.108) si `oui`, tirées sur la graine
+ *  `graine` (`combat.graineDuTirage`) si elle est donnée ; sinon au profil du livre. */
+export function varie(ent: SceneEntity, oui: boolean, graine?: number): SceneEntity {
+  const tire = auCombat(ent, 'randomChars', oui ? true : undefined);
+  return oui && graine === undefined ? tire : auCombat(tire, 'graineDuTirage', oui ? graine : undefined);
+}
 /** `ent` aux sorts choisis `sorts` (`combat.spells`). */
 export const auxSorts = (ent: SceneEntity, sorts: readonly string[]): SceneEntity => auCombat(ent, 'spells', sorts.length ? [...sorts] : undefined);
 
@@ -245,6 +402,17 @@ export const caracteristiqueDeLaCompetence = (id: string): CharKey => entreeDe('
 export function auStatblocDuProfil(ent: SceneEntity, profil: string): SceneEntity {
   const statblock = statblockDeLaCreature(entreeDe('creatures', profil, CATALOGUE)!, ent.id);
   return { ...sansCorps(ent), creature: { id: profil }, statblock, label: ent.label ?? statblock.label };
+}
+
+/** L'accroche du profil du bestiaire `id` : le premier paragraphe de sa description, en texte, `undefined` sans
+ *  description. MyEdO/game#5815 */
+export const accrocheDuProfil = (id: string): string | undefined =>
+  entreeDe('creatures', id, CATALOGUE)?.desc?.split(/\n{2,}/)[0].replace(/[*_]/g, '').trim() || undefined;
+
+/** `ent` au statbloc vide d'un PNJ fait à partir de rien, hors du bestiaire, nommé du sien. MyEdO/game#5815 */
+export function aPartirDeRien(ent: SceneEntity): SceneEntity {
+  const statblock: Statbloc = { type: 'statblock', label: 'PNJ', char: {} };
+  return { ...sansCorps(ent), statblock, label: ent.label ?? statblock.label };
 }
 
 /** `ent` au statbloc `statblock`. */
@@ -406,6 +574,23 @@ export function apparenceTiree(ent: SceneEntity, graine: number): string | undef
   return [d.age !== undefined && `${d.age} ans`, d.height !== undefined && `${d.height} cm`, yeux && `yeux ${yeux}`, cheveux && `cheveux ${cheveux}`].filter((x) => x).join(', ');
 }
 
+/** Le sous-titre d'office de l'encadré de `ent` : son espèce, son Niveau de carrière actuel (sa carrière accordée à son
+ *  sexe et son rang), ses carrières passées, puis le Statut de ce Niveau. MyEdO/game#5815 */
+export function sousTitreDOffice(ent: SceneEntity): string {
+  const c = ficheEditee(ent, NARRATIF, CATALOGUE);
+  const f = c && ficheDuCombattant(c, () => undefined);
+  const carriere = (id: string) => careerLabelFor({ career: id, appearanceOverride: ent.appearance, creatureId: ent.creature?.id });
+  const etapes = Object.entries(parcoursDuPersonnage(ent));
+  const actuelle = etapes[etapes.length - 1] as [string, number] | undefined;
+  const niveau = actuelle && levelsForCareer(actuelle[0], CATALOGUE).find((l) => l.level === actuelle[1]);
+  const tete = [
+    f?.espece?.libelle,
+    actuelle ? `${niveau?.label ?? carriere(actuelle[0])} (${carriere(actuelle[0])} ${actuelle[1]})` : f?.carriere?.libelle,
+    ...etapes.slice(0, -1).map(([id]) => `ex-${carriere(id)}`),
+  ].filter((x) => x).join(', ');
+  return niveau ? `${tete} — ${libelleDuStatut(niveau.status)}` : tete;
+}
+
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
 export const parcoursDuPersonnage = (ent: SceneEntity): Parcours => ent.heros?.carrieres ?? ent.carrieres ?? {};
 
@@ -427,7 +612,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
   if (!c) return undefined;
   const f = ficheDuCombattant(c, () => undefined)!;
   const { carrieres: _c, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, ...sansParcours } = ent;
-  const base = ent.heros ? ent.heros.initiales : ent.carrieres ? ficheEditee(sansParcours, NARRATIF, CATALOGUE)?.characteristics ?? c.characteristics : c.characteristics;
+  const base = ent.heros ? ent.heros.initiales : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, CATALOGUE)?.characteristics ?? c.characteristics;
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? availableChars(actuel.levels, actuel.niveau) : []);
   return {
@@ -440,13 +625,24 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
   };
 }
 
-/** `ent`, créé façon PJ, où la Caractéristique `k` a `voulues` augmentations : ses augmentations de fiche
- *  (`heros.charAdvances`) changées de l'écart à celles que montre sa grille. MyEdO/game#5815 */
+/** Les sources des modificateurs des Caractéristiques de `ent` (`charModLines`) : chacune, la Caractéristique qu'elle
+ *  porte, en abrégé, et sa valeur ; `[]` s'il est refusé. MyEdO/game#5815 */
+export function sourcesDesModificateurs(ent: SceneEntity): { source: string; abrege: string; valeur: number }[] {
+  const c = ficheEditee(ent, NARRATIF, CATALOGUE);
+  if (!c) return [];
+  return ficheDuCombattant(c, () => undefined)!.caracteristiques.flatMap((x) => charModLines(c, x.cle, CATALOGUE).map((l) => ({ source: l.label, abrege: x.abrege, valeur: l.value })));
+}
+
+/** `ent`, hors statbloc, où la Caractéristique `k` a `voulues` augmentations : celles qu'écrit l'auteur (`heros.charAdvances`
+ *  d'un PNJ façon PJ, sinon `combat.charAdvances` par-dessus le profil du bestiaire et son parcours) changées de l'écart
+ *  à celles que montre sa grille. MyEdO/game#5815 */
 export function aLAugmentationDeCaracteristique(ent: SceneEntity, k: CharKey, voulues: number): SceneEntity {
   const montree = grilleDuPersonnage(ent)?.caracteristiques.find((x) => x.cle === k)?.augm ?? 0;
-  const { [k]: actuelles = 0, ...autres } = ent.heros!.charAdvances;
+  const { [k]: actuelles = 0, ...autres } = (ent.heros ? ent.heros.charAdvances : ent.combat?.charAdvances) ?? {};
   const n = actuelles + voulues - montree;
-  return { ...ent, heros: { ...ent.heros!, charAdvances: n > 0 ? { ...autres, [k]: n } : autres } };
+  const avances = n > 0 ? { ...autres, [k]: n } : autres;
+  if (ent.heros) return { ...ent, heros: { ...ent.heros, charAdvances: avances } };
+  return auCombat(ent, 'charAdvances', Object.keys(avances).length ? avances : undefined);
 }
 
 /** `ent` au statbloc dont les Blessures sont calculées (`char.B` retiré) si `oui`, sinon saisies à leur valeur calculée. */
@@ -512,25 +708,66 @@ export function aLAugmentationDeCompetence(ent: SceneEntity, ref: { id: string; 
 export const sansLaCompetence = (ent: SceneEntity, ref: { id: string; spec?: string }): SceneEntity =>
   auxCompetencesEcrites(ent, competencesEcrites(ent).filter((s) => !(s.id === ref.id && s.spec === ref.spec)));
 
+/** La Compétence ou le Talent `x` est-il celui que désigne `ref` ? */
+const memeRef = (x: { id: string; spec?: string }, ref: { id: string; spec?: string }) => x.id === ref.id && x.spec === ref.spec;
+
+/** Les spécialisations connues de la Compétence (`skills`) ou du Talent (`talents`) `id`, `undefined` s'il n'en prend
+ *  aucune. MyEdO/game#5815 */
+export function specialisationsDe(sorte: 'skills' | 'talents', id: string): Choix[] | undefined {
+  const type = sorte === 'skills' ? 'skill' : 'talent';
+  return estSpecialisable(type, id, CATALOGUE) ? choixDeLaSpec({ type, id }, CATALOGUE) : undefined;
+}
+
+/** `ent` où la Compétence (`skills`) ou le Talent (`talents`) `ref` que son auteur écrit prend la spécialisation
+ *  `spec`, aucune si elle est vide. MyEdO/game#5815 */
+export function aLaSpecialisation(ent: SceneEntity, sorte: 'skills' | 'talents', ref: { id: string; spec?: string }, spec: string): SceneEntity {
+  const specialise = <T extends { id: string; spec?: string }>(x: T): T => {
+    if (!memeRef(x, ref)) return x;
+    const { spec: _ancienne, ...sans } = x;
+    return (spec ? { ...sans, spec } : sans) as T;
+  };
+  return sorte === 'skills' ? auxCompetencesEcrites(ent, competencesEcrites(ent).map(specialise)) : auxTalentsEcrits(ent, talentsEcrits(ent).map(specialise));
+}
+
 /** Un Talent de la fiche de `ent` : sa désignation, son nom, son rang, son maximum (`talentMaxById`, `null` sans
- *  maximum), si l'auteur peut changer son rang (sa fiche de héros l'écrit). MyEdO/game#5815 */
-export interface TalentDuPersonnage { id: string; spec?: string; libelle: string; rang: number; max: number | null; rangEditable: boolean }
+ *  maximum), si l'auteur peut changer son rang (sa fiche de héros, son profil du bestiaire ou ses Talents d'auteur
+ *  l'écrivent, pas son parcours), si l'auteur le tient (et peut le retirer). MyEdO/game#5815 */
+export interface TalentDuPersonnage { id: string; spec?: string; libelle: string; rang: number; max: number | null; rangEditable: boolean; deLAuteur: boolean }
+
+/** Les Talents que `ent`, hors statbloc, écrit lui-même : ceux de sa fiche de héros, ou ses Talents d'auteur
+ *  (`combat.talents`). */
+const talentsEcrits = (ent: SceneEntity): readonly { id: string; spec?: string; times?: number }[] => (ent.heros ? ent.heros.talents : ent.combat?.talents ?? []);
+/** `ent` aux Talents écrits `liste` (`talentsEcrits`), chacun pris une fois sans `times`. */
+function auxTalentsEcrits(ent: SceneEntity, liste: readonly { id: string; spec?: string; times?: number }[]): SceneEntity {
+  const propres = liste.map(({ times, ...t }) => (times && times > 1 ? { ...t, times } : t));
+  return ent.heros ? { ...ent, heros: { ...ent.heros, talents: propres } } : auCombat(ent, 'talents', propres.length ? propres : undefined);
+}
 
 /** Les Talents de la fiche de `ent`, `[]` s'il est refusé. MyEdO/game#5815 */
 export function talentsDuPersonnage(ent: SceneEntity): TalentDuPersonnage[] {
   const c = ficheEditee(ent, NARRATIF, CATALOGUE);
   if (!c) return [];
-  const ecrits = ent.heros?.talents;
-  return c.talents.map((x) => ({
-    id: x.talentId, ...(x.spec ? { spec: x.spec } : {}), libelle: `${libelleDe('talents', x.talentId)}${x.spec ? ` (${x.spec})` : ''}`, rang: x.times,
-    max: talentMaxById(c, x.talentId, x.spec, CATALOGUE) ?? null, rangEditable: !!ecrits?.some((t) => t.id === x.talentId && t.spec === x.spec),
-  }));
+  const ecrits = talentsEcrits(ent);
+  const imprimes = ent.heros ? [] : entreeDe('creatures', ent.creature?.id, CATALOGUE)?.talents ?? [];
+  return c.talents.map((x) => {
+    const ref = { id: x.talentId, ...(x.spec ? { spec: x.spec } : {}) };
+    const deLAuteur = ecrits.some((t) => memeRef(t, ref));
+    return {
+      ...ref, libelle: `${libelleDe('talents', x.talentId)}${x.spec ? ` (${x.spec})` : ''}`, rang: x.times,
+      max: talentMaxById(c, x.talentId, x.spec, CATALOGUE) ?? null, rangEditable: deLAuteur || imprimes.some((t) => memeRef(t, ref)), deLAuteur,
+    };
+  });
 }
 
-/** `ent`, créé façon PJ, où le Talent `ref` de sa fiche est pris `rang` fois, retiré à 0. MyEdO/game#5815 */
-export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: string }, rang: number): SceneEntity {
-  const talents = ent.heros!.talents.flatMap(({ times: _f, ...t }) => (t.id === ref.id && t.spec === ref.spec ? (rang > 0 ? [rang > 1 ? { ...t, times: rang } : t] : []) : [{ ...t, ...(_f ? { times: _f } : {}) }]));
-  return { ...ent, heros: { ...ent.heros!, talents } };
+/** `ent`, hors statbloc, où le Talent `ref` est pris `demande` fois, au plus son Maxi (LDB 10 l.18) : écrit à sa fiche de héros ou en Talent d'auteur
+ *  par-dessus son profil (LDB 10 l.9) ; à 0, retiré de ce que l'auteur écrit. MyEdO/game#5815 */
+export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: string }, demande: number): SceneEntity {
+  const ecrits = talentsEcrits(ent);
+  const c = ficheEditee(ent, NARRATIF, CATALOGUE);
+  const max = c && talentMaxById(c, ref.id, ref.spec, CATALOGUE);
+  const rang = max == null ? demande : Math.min(demande, max);
+  if (rang <= 0) return auxTalentsEcrits(ent, ecrits.filter((t) => !memeRef(t, ref)));
+  return auxTalentsEcrits(ent, ecrits.some((t) => memeRef(t, ref)) ? ecrits.map((t) => (memeRef(t, ref) ? { ...ref, times: rang } : t)) : [...ecrits, { ...ref, times: rang }]);
 }
 
 /** Les Talents de carrière de `ent` par carrière et Niveau atteint (`talentsDuParcours`) : chacun que ce Niveau offre et
@@ -552,15 +789,14 @@ export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; 
   });
 }
 
-/** `ent` qui prend le Talent `cle` (`refKey`) : ajouté à sa fiche de héros, son rang augmenté s'il le tient (LDB 10 l.9),
- *  sinon choisi à son parcours de PNJ de carrière pour sa carrière `carriere` (`talentsDeCarriere`). MyEdO/game#5815 */
-export function avecLeTalent(ent: SceneEntity, cle: string, carriere: string): SceneEntity {
+/** `ent` qui prend le Talent `cle` (`refKey`), son rang augmenté s'il le tient (LDB 10 l.9) : choisi à son parcours de
+ *  PNJ de carrière pour sa carrière `carriere` (`talentsDeCarriere`), sinon écrit à sa fiche de héros ou en Talent
+ *  d'auteur. MyEdO/game#5815 */
+export function avecLeTalent(ent: SceneEntity, cle: string, carriere?: string): SceneEntity {
   const ref = parseRefKey(cle);
-  if (ent.heros) {
-    const tenu = ent.heros.talents.find((t) => t.id === ref.id && t.spec === ref.spec);
-    return tenu ? auRangDuTalent(ent, ref, (tenu.times ?? 1) + 1) : { ...ent, heros: { ...ent.heros, talents: [...ent.heros.talents, ref] } };
-  }
-  return { ...ent, talentsDeCarriere: { ...ent.talentsDeCarriere, [carriere]: [...(ent.talentsDeCarriere?.[carriere] ?? []), ref] } };
+  if (carriere && !ent.heros) return { ...ent, talentsDeCarriere: { ...ent.talentsDeCarriere, [carriere]: [...(ent.talentsDeCarriere?.[carriere] ?? []), ref] } };
+  const tenu = talentsDuPersonnage(ent).find((t) => memeRef(t, ref));
+  return auRangDuTalent(ent, ref, (tenu?.rang ?? 0) + 1);
 }
 
 /** Les talents de carrière d'un PNJ de carrière : un par Niveau, tiré par le noyau là où l'auteur n'en choisit pas
@@ -591,6 +827,48 @@ export function auxTalentsDeCarriere(ent: SceneEntity, sorte: TalentsDeCarriere)
     n = Object.values(choisis).flat().length;
   }
   return { ...reste, talentsDeCarriere: choisis };
+}
+
+/** Un Trait que l'auteur pose sur un profil du bestiaire (`combat.optionals`, LDB 76 l.45) : sa place dans la liste, son
+ *  id et son nom, sa Précision et son Indice, s'il les a. MyEdO/game#5815 */
+export interface TraitDAuteur { rang: number; id: string; libelle: string; arg?: string; value?: string }
+
+/** Le libellé d'un Trait posé `t` : son nom, sa Précision, son Indice. */
+const libelleDuTrait = (t: { id: string; arg?: string; value?: unknown }): string =>
+  `${libelleDe('traits', t.id)}${t.arg ? ` (${t.arg})` : ''}${t.value !== undefined ? ` ${String(t.value)}` : ''}`;
+
+/** Les Traits que l'auteur pose sur `ent` (`combat.optionals`), hors notes du Bestiaire. MyEdO/game#5815 */
+export const traitsDAuteur = (ent: SceneEntity): TraitDAuteur[] => (ent.combat?.optionals ?? []).flatMap((o, rang) =>
+  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: String(o.value) } : {}) }]));
+
+/** `ent` aux options `optionals` (`combat.optionals`), retirées vides. */
+const auxOptions = (ent: SceneEntity, optionals: NonNullable<NonNullable<SceneEntity['combat']>['optionals']>): SceneEntity =>
+  auCombat(ent, 'optionals', optionals.length ? optionals : undefined);
+
+/** `ent` où le Trait d'auteur de rang `rang` a `valeur` pour Précision (`arg`) ou Indice (`value`, chiffré s'il l'est),
+ *  le champ retiré vide. MyEdO/game#5815 */
+export function auTraitDAuteur(ent: SceneEntity, rang: number, champ: 'arg' | 'value', valeur: string): SceneEntity {
+  const optionals = [...(ent.combat?.optionals ?? [])];
+  const { [champ]: _v, ...reste } = optionals[rang] as Record<string, unknown>;
+  const v = valeur.trim();
+  optionals[rang] = (v === '' ? reste : { ...reste, [champ]: champ === 'value' && /^-?\d+$/.test(v) ? Number(v) : v }) as (typeof optionals)[number];
+  return auxOptions(ent, optionals);
+}
+
+/** `ent` sans l'option de rang `rang`. MyEdO/game#5815 */
+export const sansLOption = (ent: SceneEntity, rang: number): SceneEntity => auxOptions(ent, (ent.combat?.optionals ?? []).filter((_, i) => i !== rang));
+
+/** `ent` qui porte de plus le Trait posé `pose`. MyEdO/game#5815 */
+export const avecLeTrait = (ent: SceneEntity, pose: TraitPose): SceneEntity => auxOptions(ent, [...(ent.combat?.optionals ?? []), pose]);
+
+/** Les Traits à proposer à `ent` en puces (LDB 76 l.11, l.35) : ses Traits facultatifs, que son profil du bestiaire
+ *  imprime, puis les Traits standard (drapeau `standard`), chacun qu'il ne porte pas encore. MyEdO/game#5815 */
+export function traitsAProposer(ent: SceneEntity): { facultatifs: { pose: TraitPose; libelle: string }[]; standard: Choix[] } {
+  const c = ficheEditee(ent, NARRATIF, CATALOGUE);
+  const portes = new Set((c?.traits ?? []).map((t) => t.id));
+  const facultatifs = (entreeDe('creatures', ent.creature?.id, CATALOGUE)?.optionals ?? []).flatMap((o) => ('note' in o || portes.has(o.id) ? [] : [{ pose: o, libelle: libelleDuTrait(o) }]));
+  const standard = entreesDe('traits').filter((t) => entreeDe('traits', t.id, CATALOGUE)?.standard && !portes.has(t.id)).map(({ id, label }) => ({ id, label }));
+  return { facultatifs, standard };
 }
 
 export type { IssueDuCombat } from '../../src/hote/combat';

@@ -569,6 +569,48 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect(c.skills.find((s) => s.id === 'perception')!.advances).toBe(5);
   });
 
+  it('un Talent d’auteur (`combat.talents`) remplace celui du profil de même id et Spécialisation (`memeSpecialisation`), à son rang ; les autres s’ajoutent (MyEdO/game#5815)', () => {
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: { force: 30, endurance: 30, 'force-mentale': 30 }, talents: [{ id: 'menacant' }] };
+    const c = statblockToCombatant(sb, 'e1', at, undefined, { talents: [{ id: 'menacant', spec: '', times: 2 }, { id: 'dur-a-cuire' }] });
+    expect(c.talents.filter((t) => t.talentId === 'menacant').map((t) => t.times)).toEqual([2]);
+    expect(c.talents.some((t) => t.talentId === 'dur-a-cuire')).toBe(true);
+  });
+
+  it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 05 l.463, LDB 77 l.91-95, MyEdO/game#5815)', () => {
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: { force: 30, endurance: 30, 'force-mentale': 30, B: 99 } };
+    const c = statblockToCombatant(sb, 'e1', at, undefined, { charAdvances: { force: 5, endurance: 10 } });
+    expect([c.characteristics.force, c.characteristics.endurance]).toEqual([35, 40]);
+    expect(c.wounds.max).toBe(101);
+    const cr = findCreatureById('enfant-d-ulric')!;
+    const ne = creatureToCombatant(cr, 'p1').wounds.max;
+    expect([creatureToCombatant(cr, 'p1', undefined, { charAdvances: { agilite: 1 } }).wounds.max, creatureToCombatant(cr, 'p1', undefined, { charAdvances: {} }).wounds.max]).toEqual([ne, ne]);
+  });
+
+  it('un Talent de Taille d’auteur (`combat.talents`) donne sa Taille comme imprimé au profil (LDB 10 l.943, MyEdO/game#5815)', () => {
+    const cr = findCreatureById('humain')!;
+    const imprime = creatureToCombatant({ ...cr, talents: [...cr.talents, { id: 'petit' }] }, 'p1');
+    expect(creatureToCombatant(cr, 'p1', undefined, { talents: [{ id: 'petit' }] }).size).toBe(imprime.size);
+    const sb: CustomStatblock = { type: 'statblock', label: 'G', char: { force: 30, endurance: 30, 'force-mentale': 30 } };
+    expect(statblockToCombatant(sb, 's1', undefined, undefined, { talents: [{ id: 'petit' }] }).size).toBe(statblockToCombatant({ ...sb, talents: [{ id: 'petit' }] }, 's1').size);
+    expect(imprime.size).not.toBe(creatureToCombatant(cr, 'p1').size);
+  });
+
+  it('le schéma refuse un rang de Talent d’auteur non entier ou sous 1, et au-delà d’un Maxi chiffré (LDB 10 l.18, MyEdO/game#5815)', () => {
+    const ent = (combat: object) => ({ id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, combat });
+    const admis = (combat: object) => parserSousCatalogue(sceneEntitySchema, ent(combat), catalogueDuProcessus()).success;
+    expect([0, -1, 1.5, 3].map((times) => admis({ talents: [{ id: 'tres-fort', times }] }))).toEqual([false, false, false, false]);
+    expect(admis({ talents: [{ id: 'tres-fort', times: 1 }] })).toBe(true);
+  });
+
+  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.108, MyEdO/game#5815)', () => {
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: Object.fromEntries(CHAR_KEYS.map((k) => [k, 40])) };
+    const tirage = (graineDuTirage?: number) => CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', at, undefined, { randomChars: true, ...(graineDuTirage === undefined ? {} : { graineDuTirage }) }).characteristics[k]);
+    expect(tirage(1)).toEqual(tirage(1));
+    expect(tirage(1)).not.toEqual(tirage(2));
+    expect(tirage()).not.toEqual(tirage(1));
+    expect(tirage()).toEqual(CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', at, undefined, { randomChars: true }).characteristics[k]));
+  });
+
   it('skillsFromBook : ref structurée (id + value) → SkillInstance ; id inconnu du catalogue → ignoré', () => {
     const chars = { 'capacite-de-combat': 45 } as any;
     const [cc] = skillsFromBook([{ id: 'corps-a-corps', spec: 'bagarre', value: 50 }], chars, 'spec:t');

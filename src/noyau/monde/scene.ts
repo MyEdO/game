@@ -188,11 +188,17 @@ export interface SceneEntity {
     /** Sorts choisis par l'auteur (ids de spells.json), bornés par `refusDesSortsChoisis` et complétés au spawn
      *  (`sortsDuPnj`, `engine/sortsDuPnj.ts`) ; un profil qui imprime ses sorts n'en prend aucun. #3715 */
     spells?: string[];
-    /** Caractéristiques aléatoires au spawn (LDB 77 l.108 : −10 + 2d10, graine stable par id). */
+    /** Caractéristiques aléatoires au spawn. LDB 77 l.108 */
     randomChars?: boolean;
+    /** Graine du tirage de `randomChars`, qui le refait sans changer d'id ; absente, l'id seul. MyEdO/game#5815 */
+    graineDuTirage?: number;
     /** Compétences d'AUTEUR ajoutées (réfs `SkillRefDesignee`) — fusionnées par-dessus celles du bestiaire au spawn.
      *  Qualifie p.ex. un servant de pièce pour le Groupe de Projectiles APPROPRIÉ à son engin (AA 10 l.230). */
     skills?: import('../../data').SkillRefDesignee[];
+    /** Talents d'AUTEUR posés par-dessus ceux du profil au spawn, chacun à son rang (LDB 10 l.9). MyEdO/game#5815 */
+    talents?: import('../../data/schemas/catalogue/refFormatLivre').TalentRef[];
+    /** Augmentations d'AUTEUR de Caractéristiques, ajoutées au profil au spawn (LDB 05 l.463). MyEdO/game#5815 */
+    charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
     /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;

@@ -33,9 +33,6 @@ const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey, (f: FicheDuPorte
 const colonnes = (f: FicheDuPorteur): [string, number][] =>
   [[t('ecran.statbloc.m'), f.mouvement], ...f.caracteristiques.map((c): [string, number] => [c.abrege, c.valeur]), [t('ecran.statbloc.b'), f.blessures[1]]];
 
-/** L'espèce et la carrière de `f`. */
-const qui = (f: FicheDuPorteur): string => [f.espece?.libelle, f.carriere?.libelle].filter((x) => x).join(' · ');
-
 /** Les sections non vides de `f`, avec leur bandeau et leurs entrées. */
 const sections = (f: FicheDuPorteur) => SECTIONS_DE_LA_FICHE.flatMap(([cle, bandeau, entrees]) => {
   const liste = entrees(f);
@@ -49,11 +46,11 @@ export function pieces(m: Partial<Money>): string {
   return `<span class="pieces">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => `<span class="piece ${sorte}">${n}</span>`).join('')}</span>`;
 }
 
-/** Ce que l'auteur imprime autour de la fiche du noyau : l'apparence et la description d'accroche sous l'en-tête, les
- *  notes du MJ à la fin. MyEdO/game#5815 */
-export interface Habillage { apparence?: string; description?: string; notes?: string }
+/** Ce que l'auteur imprime autour de la fiche du noyau : le sous-titre, l'apparence et la description d'accroche sous
+ *  l'en-tête, les notes du MJ à la fin. MyEdO/game#5815 */
+export interface Habillage { sousTitre?: string; apparence?: string; description?: string; notes?: string }
 
-/** La fiche `f` en HTML du kit : son nom, son espèce et sa carrière, l'apparence et la description de l'habillage `h`,
+/** La fiche `f` en HTML du kit : son nom, le sous-titre, l'apparence et la description de l'habillage `h`,
  *  son profil, sa bourse, chaque section non vide, ses notes, la source de son profil. */
 export function ficheEnHtml(f: FicheDuPorteur, h: Habillage = {}): string {
   const cols = colonnes(f);
@@ -66,7 +63,7 @@ export function ficheEnHtml(f: FicheDuPorteur, h: Habillage = {}): string {
   const source = f.source ? sousTitre({ texte: esc(t('ecran.statbloc.source', { source: f.source.libelle })) }) : '';
   const tete = `${h.apparence ? `<p class="apparence" data-section="apparence">${esc(h.apparence)}</p>` : ''}${h.description ? `<p class="description" data-section="description"><i>${esc(h.description)}</i></p>` : ''}`;
   const notes = h.notes ? `<div class="notes" data-section="notes">${rubrique({ texte: 'Notes' })}<p>${esc(h.notes)}</p></div>` : '';
-  return `${nom({ texte: esc(f.nom) })}${qui(f) ? sousTitre({ texte: esc(qui(f)) }) : ''}${tete}${profil}${bourse}${corps}${notes}${source}`;
+  return `${nom({ texte: esc(f.nom) })}${h.sousTitre ? sousTitre({ texte: esc(h.sousTitre) }) : ''}${tete}${profil}${bourse}${corps}${notes}${source}`;
 }
 
 /** Une entrée de section en une ligne de texte. */
@@ -80,7 +77,7 @@ export function ficheEnTexte(f: FicheDuPorteur, markdown = false, h: Habillage =
     : [cols.map(([a, v]) => `${a} ${v}`).join('  ')];
   return [
     markdown ? `## ${f.nom}` : f.nom.toUpperCase(),
-    ...(qui(f) ? [markdown ? `*${qui(f)}*` : qui(f)] : []),
+    ...(h.sousTitre ? [markdown ? `*${h.sousTitre}*` : h.sousTitre] : []),
     ...(h.apparence ? [h.apparence] : []),
     ...(h.description ? [markdown ? `*${h.description}*` : h.description] : []),
     '',

@@ -45,13 +45,17 @@ export const parGroupe = (cle: CleDuCodex) => (id: string): (string | undefined)
 
 /** Le nom du livre d'abréviation `abr`. */
 const livre = (abr: string): string => entreesDuCodex('books').find((b) => b.sub === abr)?.label ?? abr;
-/** Les profils du bestiaire, par livre puis par chapitre. */
+/** La clé du profil « Aucun » : un statbloc à partir de rien, hors du bestiaire. MyEdO/game#5815 */
+export const AUCUN_PROFIL = '(aucun)';
+
+/** Les profils du bestiaire, par livre puis par chapitre, après « Aucun » (`AUCUN_PROFIL`). */
 export const arbreDesProfils = (): Branche => {
   const profils = entreesDuCodex('creatures');
-  return arbre(profils, (id) => {
+  const branche = arbre(profils, (id) => {
     const p = entreeDuCodex('creatures', id)!;
     return [p.source?.book && livre(p.source.book), p.group];
   });
+  return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
 
 /** Le texte Markdown `md` du catalogue en paragraphes, son gras et son italique rendus, échappé. */
@@ -78,8 +82,8 @@ function rangees(rows: NonNullable<CodexItem['sections']>[number]['rows']): [str
   return parts.filter(([, l]) => l.length).map(([s, l]) => [s, esc(l.join(', '))]);
 }
 
-/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveau` : d'une carrière, ce seul Niveau. */
-export function ficheDuCodex(cle: CleDuCodex, id: string, niveau?: number): string {
+/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux. */
+export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly number[]): string {
   const x = entreeDuCodex(cle, id);
   if (!x) return '';
   const prix = cle === 'trappings' ? prixDeLaPossession(id) : undefined;
@@ -97,8 +101,8 @@ export function ficheDuCodex(cle: CleDuCodex, id: string, niveau?: number): stri
     return ficheDe(x, faits, textes);
   }
   if (cle === 'careers') {
-    const niveaux = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveau === undefined || i === niveau - 1);
-    return ficheDe(x, faits, niveaux.map((s) => `<div class="niveau"><div class="rub">${esc(s.title)}</div>${rangees(s.rows).map(([l, v]) => ligne({ libelle: esc(l), valeur: v })).join('')}</div>`).join(''));
+    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || niveaux.includes(i + 1));
+    return ficheDe(x, faits, montres.map((s) => `<div class="niveau"><div class="rub">${esc(s.title)}</div>${rangees(s.rows).map(([l, v]) => ligne({ libelle: esc(l), valeur: v, variante: 'empilee' })).join('')}</div>`).join(''));
   }
   return ficheDe(x, faits);
 }

@@ -11,6 +11,8 @@ import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pion
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
+import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
+import { parseRefKey, refKey } from '../../src/noyau';
 import type { Aide } from './aides';
 import {
   aidesDeCreation,
@@ -26,9 +28,22 @@ import {
   auRangDuTalent,
   auStatbloc,
   auStatblocDuProfil,
+  accrocheDuProfil,
+  aLaSpecialisation,
+  aPartirDeRien,
+  apresLeGesteDEspece,
   auxMutations,
+  brouillonRepris,
+  brouillonSuiviNeuf,
+  choixDuBrouillon,
+  competencesDEspece,
+  resteARepartir,
+  sourcesDesModificateurs,
+  sousTitreDOffice,
   auxSorts,
   auxTalentsDeCarriere,
+  auTraitDAuteur,
+  avecLeTrait,
   avecLeTalent,
   blessuresCalculees,
   carrieresOuvertes,
@@ -48,6 +63,9 @@ import {
   jouerLaRencontre,
   libelleDe,
   mutationsDuCatalogue,
+  specialisationsDe,
+  talentsDEspece,
+  talentsDEspeceRetires,
   niveauxDeLaCarriere,
   nomme,
   nomTire,
@@ -59,11 +77,14 @@ import {
   refLabel,
   refusDesAides,
   sansLaCompetence,
+  sansLOption,
   sortsAChoisir,
   talentsDeCarriereDe,
   talentsDeCarriereNonPris,
   talentsDuCatalogue,
   talentsDuPersonnage,
+  traitsAProposer,
+  traitsDAuteur,
   texteDeLEtat,
   traitsDuCatalogue,
   varie,
@@ -71,19 +92,19 @@ import {
   survivantsDeLaRencontre,
   type AidesChoisies,
   type CampsDeLaRencontre,
-  type CaracteristiqueDeLaGrille,
   type CharKey,
   type CleDuProfil,
   type IssueDuCombat,
   type Faute,
   type Choix,
+  type BrouillonSuivi,
   type Parcours,
   type SceneEntity,
   type Statbloc,
 } from './atelier';
 import { convertirLExportV1 } from './conversion-v1';
 import { ficheEnHtml, ficheEnTexte, pieces, type Habillage } from './fiche';
-import { arbre, arbreDesProfils, ficheDeLAide, ficheDuCodex, parGroupe, parSousTitre, type CleDuCodex } from './listes';
+import { arbre, arbreDesProfils, AUCUN_PROFIL, ficheDeLAide, ficheDuCodex, parGroupe, parSousTitre, type CleDuCodex } from './listes';
 import { chargerMesPnj, ecrireLeDocument, garderMesPnj, lireLeDocument, type PnjGarde } from './mesPnj';
 
 /** Les modes de création d'un PNJ. */
@@ -95,7 +116,10 @@ type Onglet = 'profil' | 'caracteristiques' | 'talents' | 'equipement' | 'magie'
 const ONGLETS: [Onglet, string][] = [['profil', 'Profil'], ['caracteristiques', 'Caractéristiques'], ['talents', 'Talents et traits'], ['equipement', 'Équipement'], ['magie', 'Magie'], ['encadre', 'Encadré']];
 /** Les gestes de saisie d'un texte : ils ne redessinent que l'encadré et les blocs de la saisie qui en montrent des
  *  valeurs calculées (`data-rafraichir`), le reste de la saisie restant en place (MyEdO/game#5814, MyEdO/game#5815). */
-const GESTES_DE_TEXTE = new Set(['nom', 'notes', 'rencontre', 'car', 'champDuStatbloc', 'apparence', 'description', 'apparenceDansLEncadre', 'notesDansLEncadre', 'augmCar', 'augmComp', 'rangTalent']);
+const GESTES_DE_TEXTE = new Set(['nom', 'notes', 'rencontre', 'sousTitre', 'car', 'champDuStatbloc', 'apparence', 'description', 'apparenceDansLEncadre', 'notesDansLEncadre', 'augmCar', 'augmComp', 'rangTalent', 'champDuTrait']);
+
+/** La longueur de l'accroche d'un profil sous son menu, en caractères ; la complète en infobulle. MyEdO/game#5815 */
+const LONGUEUR_DE_L_ACCROCHE = 160;
 
 /** Les sortes d'entrées d'un statbloc que la page édite, leur titre, et les champs de chacune. */
 type SorteDuStatbloc = 'skills' | 'talents' | 'traits';
@@ -124,6 +148,7 @@ interface Etat {
   notes: string;
   rencontre: string;
   /** L'apparence et la description d'accroche du PNJ, et ce que l'encadré en imprime (MyEdO/game#5815). */
+  sousTitre: string;
   apparence: string;
   description: string;
   apparenceDansLEncadre: boolean;
@@ -137,6 +162,10 @@ interface Etat {
   niveauDAide: number;
   /** Le statbloc avant les aides appliquées, et ces aides : réappliquer une aide repart de lui. */
   aides?: { base: Statbloc; choisies: AidesChoisies };
+  /** La Compétence ou le Talent choisi à l'ajout qui attend sa spécialisation (MyEdO/game#5815). */
+  aSpecialiser?: { sorte: 'skills' | 'talents'; id: string };
+  /** Le brouillon de création du PNJ créé façon PJ, tant que sa fiche le suit (MyEdO/game#5815). */
+  brouillon?: BrouillonSuivi;
   /** Les deux camps de la rencontre, composés de Mes PNJ, un même PNJ pouvant y entrer plusieurs fois ; non gardés au
    *  document. */
   camps: { allies: SceneEntity[]; ennemis: SceneEntity[] };
@@ -184,7 +213,7 @@ const bloc = (titreDuBloc: string, corps: readonly string[]): string => `<sectio
 function ficheDeLaListe(liste: HTMLElement, cle: string): string {
   const lu = (nom: string) => new RegExp(`data-${nom}="([^"]*)"`).exec(liste.dataset.attrs!)?.[1];
   const carriere = lu('carriere-du-niveau');
-  if (carriere) return ficheDuCodex('careers', carriere, Number(cle));
+  if (carriere) return ficheDuCodex('careers', carriere, [Number(cle)]);
   const aide = lu('a') === 'aide' ? aidesDeCreation().find((x) => cleDAide(x) === cle) : undefined;
   if (aide) return ficheDeLAide(aide);
   const codex = lu('codex');
@@ -218,7 +247,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   const lu = chargerMesPnj();
   const e: Etat = {
     ent: personnageDuProfil(premier, 'pnj-0'), onglet: 'profil', mode: 'profil', profil: premier, ignorer: false, tirage: 0,
-    notes: '', rencontre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, mes: lu.pnj, recherche: '', choisis: new Set(), message: lu.refus.join('\n'),
+    notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, mes: lu.pnj, recherche: '', choisis: new Set(), message: lu.refus.join('\n'),
     aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, camps: { allies: [], ennemis: [] },
   };
 
@@ -228,7 +257,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       const sp = espece ?? e.ent.heros?.species.id ?? especesDeCreation()[0].id;
       const parcours = Object.keys(p).length ? p : { [carrieresOuvertes(sp, e.ignorer)[0].id]: 1 };
       try {
-        e.ent = faconPJ(e.ent, sp, parcours, e.tirage);
+        const suivi = brouillonSuiviNeuf(sp, Object.keys(parcours)[0], e.tirage);
+        e.ent = faconPJ(e.ent, suivi.brouillon, parcours);
+        e.brouillon = suivi;
       } catch (err) {
         e.message = `Fiche refusée : ${(err as Error).message}`;
       }
@@ -237,14 +268,16 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     }
   }
 
-  /** Le PNJ ouvert : son entité, son mode, ses notes et sa rencontre. */
+  /** Le PNJ ouvert : son entité, son mode, ses notes, sa rencontre et, créé façon PJ, le brouillon que sa fiche suit. */
   function ouvrir(p: PnjGarde): void {
     e.ent = p.entite;
+    e.brouillon = p.brouillon && p.entite.heros ? brouillonRepris(p.entite, p.brouillon) : undefined;
     e.ouvert = p.entite.id;
     e.mode = p.entite.heros ? 'heros' : p.entite.carrieres ? 'carriere' : p.entite.statblock ? 'statbloc' : 'profil';
     if (p.entite.creature) e.profil = p.entite.creature.id;
     e.notes = p.notes ?? '';
     e.rencontre = p.rencontre ?? '';
+    e.sousTitre = p.sousTitre ?? '';
     e.apparence = p.apparence ?? '';
     e.description = p.description ?? '';
     e.apparenceDansLEncadre = !!p.apparenceDansLEncadre;
@@ -254,11 +287,16 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** Les ids des PNJ gardés. */
   const pris = (): Set<string> => new Set(e.mes.map((m) => m.entite.id));
 
-  /** Le PNJ courant à un tirage neuf, d'id libre dans Mes PNJ, sa fiche façon PJ tirée sur sa graine. */
-  function nouveauTirage(): void {
+  /** Le PNJ courant sous un id libre dans Mes PNJ, au tirage suivant. */
+  function aUnIdLibre(): void {
     const ids = pris();
     do e.tirage += 1; while (ids.has(`pnj-${e.tirage}`));
     e.ent = aLIdentifiant(e.ent, `pnj-${e.tirage}`);
+  }
+
+  /** Le PNJ courant à un tirage neuf, d'id libre dans Mes PNJ, sa fiche façon PJ tirée sur sa graine. */
+  function nouveauTirage(): void {
+    aUnIdLibre();
     if (e.mode === 'heros') auParcours(parcoursDe(e.ent));
   }
 
@@ -276,11 +314,13 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** L'enveloppe du PNJ courant. */
   const courant = (): PnjGarde => ({
     entite: e.ent, ...(e.notes ? { notes: e.notes } : {}), ...(e.rencontre ? { rencontre: e.rencontre } : {}),
-    ...(e.apparence ? { apparence: e.apparence } : {}), ...(e.description ? { description: e.description } : {}),
+    ...(e.sousTitre ? { sousTitre: e.sousTitre } : {}), ...(e.apparence ? { apparence: e.apparence } : {}), ...(e.description ? { description: e.description } : {}),
     ...(e.apparenceDansLEncadre ? { apparenceDansLEncadre: true } : {}), ...(e.notesDansLEncadre ? { notesDansLEncadre: true } : {}),
+    ...(brouillonSuivi() ? { brouillon: choixDuBrouillon(brouillonSuivi()!) } : {}),
   });
   /** Ce que l'encadré de `p` imprime autour de sa fiche. */
   const habillageDe = (p: PnjGarde): Habillage => ({
+    sousTitre: p.sousTitre || sousTitreDOffice(p.entite),
     ...(p.description ? { description: p.description } : {}),
     ...(p.apparenceDansLEncadre && p.apparence ? { apparence: p.apparence } : {}), ...(p.notesDansLEncadre && p.notes ? { notes: p.notes } : {}),
   });
@@ -299,7 +339,11 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     switch (onglet) {
       case 'profil': {
         const corps: string[] = [segments(MODES.map(([k, n]) => [k, esc(n)] as const), e.mode, 'data-a="mode"')];
-        if (e.mode !== 'heros') corps.push(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', arbreDesProfils(), ent.creature?.id ?? e.profil));
+        if (e.mode !== 'heros') {
+          corps.push(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', arbreDesProfils(), ent.creature?.id ?? (ent.statblock ? AUCUN_PROFIL : e.profil)));
+          const accroche = ent.creature && accrocheDuProfil(ent.creature.id);
+          if (accroche) corps.push(`<p class="accroche" title="${esc(accroche)}">${esc(coupeAuMot(accroche, LONGUEUR_DE_L_ACCROCHE))}</p>`);
+        }
         const espece = e.mode === 'heros' ? ent.heros?.species.id : especeDuPersonnage(ent);
         if (e.mode === 'carriere') {
           const especes = especesDuProfil(ent);
@@ -318,10 +362,13 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         }
         return [
           bloc('Profil et carrière', corps),
+          recapitulatif(),
           aides(),
           bloc('Identité', [
             `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}</div>`,
             `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}</div>`,
+            peuple(),
+            champ('Sous-titre', 'data-a="sousTitre"', { valeur: e.sousTitre, attente: sousTitreDOffice(ent) }),
             `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: e.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
             coche('Apparence dans l’encadré', 'data-a="apparenceDansLEncadre"', e.apparenceDansLEncadre),
             champ('Description d’accroche', 'data-a="description"', { valeur: e.description, nature: 'lignes' }),
@@ -332,13 +379,15 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       }
       case 'caracteristiques': return [
         grille(),
-        e.mode !== 'heros' ? bloc('Variation', [coche('Variation du profil', 'data-a="variation"', !!ent.combat?.randomChars)]) : '',
+        e.mode !== 'heros' ? bloc('Variation', [`<div class="barre">${plaque('Varier au hasard', 'data-a="varier"', { taille: 'petite' })}${plaque('Revenir au profil du livre', 'data-a="revenir"', { taille: 'petite', fermee: !ent.combat?.randomChars })}</div>`]) : '',
+        competencesDEspeceDuPJ(),
         sb ? sorteDuStatbloc(sb, SORTES_DU_STATBLOC[0]) : competences(),
       ].join('');
       case 'talents': return [
         ...(sb ? [sorteDuStatbloc(sb, SORTES_DU_STATBLOC[1])] : [talents()]),
+        talentsDEspeceDuPJ(),
         talentsDeCarriere(),
-        sb ? sorteDuStatbloc(sb, SORTES_DU_STATBLOC[2]) : bloc('Traits', [glose('Les Traits viennent du profil du bestiaire : le mode Statbloc les rend éditables.')]),
+        sb ? sorteDuStatbloc(sb, SORTES_DU_STATBLOC[2]) : traits(),
         liste('Mutations', 'mutation', 'mutations', ent.mutations ?? [], mutationsDuCatalogue(), parGroupe('mutations'), (id) => esc(libelleDe('mutations', id))),
       ].join('');
       case 'equipement': return liste('Possessions', 'possession', 'trappings', Object.keys(ent.inventaire ?? {}), possessionsDuCatalogue(), parSousTitre('trappings'),
@@ -373,46 +422,81 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const sb = e.ent.statblock;
     const nombre = (attrs: string, v: number | undefined) => champ('', attrs, { valeur: v === undefined ? '' : String(v), nature: 'nombre' });
     const signe = (n: number) => (n > 0 ? `+${n}` : n ? String(n) : '');
-    const rangee = (titreDeLaRangee: string, m: string, cellule: (x: CaracteristiqueDeLaGrille) => string, b: string) =>
-      `<tr><th scope="row">${titreDeLaRangee}</th><td>${m}</td>${g.caracteristiques.map((x) => `<td>${cellule(x)}</td>`).join('')}<td>${b}</td></tr>`;
-    const table = `<table class="grille-des-caracteristiques"><tr><th></th><th title="Mouvement">${esc(abrege('M'))}</th>${g.caracteristiques.map((x) => `<th title="${esc(x.libelle)}${x.deCarriere ? ' (de carrière)' : ''}">${esc(x.abrege)}${x.deCarriere ? '*' : ''}</th>`).join('')}<th title="Blessures">${esc(abrege('B'))}</th></tr>${[
-      rangee('Profil', sb ? nombre('data-a="car" data-k="M"', sb.char.M) : '', (x) => (sb ? nombre(`data-a="car" data-k="${x.cle}"`, sb.char[x.cle]) : String(x.profil)), sb && sb.char.B !== undefined ? nombre('data-a="car" data-k="B"', sb.char.B) : ''),
-      rangee('Augm.', '', (x) => (e.ent.heros ? nombre(`data-a="augmCar" data-k="${x.cle}"`, x.augm) : signe(x.augm)), ''),
-      rangee('Modif.', '', (x) => signe(x.modif), ''),
-      rangee('Total', String(g.mouvement), (x) => String(x.total), String(g.blessures)),
-    ].join('')}</table>`;
+    /** Chaque colonne de la grille : son en-tête, puis ses cellules Profil, Augm., Modif. et Total. */
+    const colonnes: [string, string[]][] = [
+      [`<th title="Mouvement">${esc(abrege('M'))}</th>`, [sb ? nombre('data-a="car" data-k="M"', sb.char.M) : '', '', '', String(g.mouvement)]],
+      ...g.caracteristiques.map((x): [string, string[]] => [`<th title="${esc(x.libelle)}${x.deCarriere ? ' (de carrière)' : ''}">${esc(x.abrege)}${x.deCarriere ? '*' : ''}</th>`, [
+        sb ? nombre(`data-a="car" data-k="${x.cle}"`, sb.char[x.cle]) : String(x.profil),
+        sb ? signe(x.augm) : nombre(`data-a="augmCar" data-k="${x.cle}"`, x.augm), signe(x.modif), String(x.total)]]),
+      [`<th title="Blessures">${esc(abrege('B'))}</th>`, [sb && sb.char.B !== undefined ? nombre('data-a="car" data-k="B"', sb.char.B) : '', '', '', String(g.blessures)]],
+    ];
+    const tableDe = (cols: typeof colonnes) => `<table class="grille-des-caracteristiques"><tr><th></th>${cols.map(([th]) => th).join('')}</tr>${
+      ['Profil', 'Augm.', 'Modif.', 'Total'].map((titreDeLaRangee, r) => `<tr><th scope="row">${titreDeLaRangee}</th>${cols.map(([, cellules]) => `<td>${cellules[r]}</td>`).join('')}</tr>`).join('')}</table>`;
+    const moitie = Math.ceil(colonnes.length / 2);
+    const table = `<div class="grilles">${tableDe(colonnes.slice(0, moitie))}${tableDe(colonnes.slice(moitie))}</div>`;
+    const sources = sourcesDesModificateurs(e.ent).map((x) => `${x.source} (${x.abrege} ${signe(x.valeur)})`);
+    const modif = sources.length ? `<p class="sources-des-modif">Modif. : ${esc(sources.join(', '))}</p>` : '';
     const blessures = sb ? coche('Blessures calculées', 'data-a="blessuresCalculees"', sb.char.B === undefined) : glose('Blessures calculées par le noyau sur le profil.');
-    return `<section class="bloc grille" data-rafraichir="grille">${rubrique({ texte: 'Caractéristiques' })}${table}${blessures}</section>`;
+    return `<section class="bloc grille" data-rafraichir="grille">${rubrique({ texte: 'Caractéristiques' })}${table}${modif}${blessures}</section>`;
   }
 
   /** La clé d'une Compétence ou d'un Talent dans ses attributs : son id, sa Spécialisation après « | ». */
-  const cleDeRef = (r: { id: string; spec?: string }) => esc(r.spec ? `${r.id}|${r.spec}` : r.id);
-  /** La Compétence ou le Talent que désigne la clé `k` (`cleDeRef`). */
-  const refDeCle = (k: string): { id: string; spec?: string } => {
-    const [id, spec] = k.split('|');
-    return spec ? { id, spec } : { id };
-  };
+  const cleDeRef = (r: { id: string; spec?: string }) => esc(refKey(r.id, r.spec));
 
   /** Les Compétences de la fiche du PNJ hors statbloc (`competencesDuPersonnage`) : chacune, « * » si sa carrière
    *  l'offre, sa Caractéristique, ses Augm. saisies, son Total, retirable si l'auteur l'écrit ; la liste qui en ajoute
    *  une. MyEdO/game#5815 */
   function competences(): string {
-    const lignes = competencesDuPersonnage(e.ent).map((x) => `<div class="competence">${`<span>${esc(x.libelle)}${x.deCarriere ? '<b title="De carrière">*</b>' : ''}</span>`}<span class="carac">${esc(charAbr(x.caracteristique))}</span>${
+    const lignes = competencesDuPersonnage(e.ent).map((x) => `<div class="competence">${`<span>${nomSpecialise('skills', x)}${x.deCarriere ? '<b title="De carrière">*</b>' : ''}</span>`}<span class="carac">${esc(charAbr(x.caracteristique))}</span>${
       champ('', `data-a="augmComp" data-k="${cleDeRef(x)}" aria-label="Augm. ${esc(x.libelle)}"`, { valeur: String(x.augm), nature: 'nombre' })}<span class="total">${x.valeur}</span>${
       x.deLAuteur ? plaque('Retirer', `data-a="retirerComp" data-k="${cleDeRef(x)}"`, { taille: 'petite' }) : '<span></span>'}</div>`).join('');
     return `<section class="bloc competences-du-pnj" data-rafraichir="competences">${rubrique({ texte: 'Compétences' })}<div class="competence entete"><span>Compétence</span><span>Carac.</span><span>Augm.</span><span>Total</span><span></span></div>${lignes}${
-      choix('', 'data-a="ajouterComp" data-codex="skills"', arbre(competencesDuCatalogue()), '', 'Ajouter : compétences')}</section>`;
+      ajout('skills', 'data-a="ajouterComp" data-codex="skills"', competencesDuCatalogue(), 'Ajouter : compétences')}</section>`;
   }
 
-  /** Les Talents de la fiche du PNJ hors statbloc (`talentsDuPersonnage`) : chacun, son rang, saisi s'il est écrit par
-   *  sa fiche de héros, sur son maximum, rouge s'il le dépasse ; la liste qui en ajoute un à la fiche de héros.
+  /** La liste qui ajoute une Compétence ou un Talent (`sorte`) de `offerts` ; celui qui y est choisi et prend une
+   *  spécialisation l'attend dans la liste de ses spécialisations connues, une autre saisissable (`specialisationsDe`).
+   *  MyEdO/game#5815 */
+  function ajout(sorte: 'skills' | 'talents', attrs: string, offerts: readonly Choix[], attente: string): string {
+    const attendu = e.aSpecialiser?.sorte === sorte ? e.aSpecialiser.id : undefined;
+    return `${choix('', attrs, arbre(offerts), attendu ?? '', attente)}${attendu === undefined ? '' : listeAChoisir(arbre(specialisationsDe(sorte, attendu)!), '', `data-a="specialiserLAjout" data-sorte="${sorte}"`, { coche: COCHE, attente: 'Spécialisation', libre: true })}`;
+  }
+
+  /** Le nom de la Compétence ou du Talent `x` de la fiche : celui qu'écrit son auteur et qui prend une spécialisation,
+   *  son nom et la liste de ses spécialisations connues, une autre saisissable (`specialisationsDe`) ; sinon son
+   *  libellé. MyEdO/game#5815 */
+  function nomSpecialise(sorte: 'skills' | 'talents', x: { id: string; spec?: string; libelle: string; deLAuteur: boolean }): string {
+    const specs = x.deLAuteur ? specialisationsDe(sorte, x.id) : undefined;
+    if (!specs) return esc(x.libelle);
+    return `${esc(libelleDe(sorte, x.id))} ${listeAChoisir(arbre(specs), x.spec ?? '', `data-a="specialisation" data-sorte="${sorte}" data-ref="${cleDeRef(x)}"`, { coche: COCHE, attente: 'À préciser', libre: true })}`;
+  }
+
+  /** Les Talents de la fiche du PNJ hors statbloc (`talentsDuPersonnage`) : chacun, son rang, saisi si l'auteur ou son
+   *  profil l'écrit, sur son maximum, rouge s'il le dépasse, retirable si l'auteur l'écrit ; la liste qui en ajoute un.
    *  MyEdO/game#5815 */
   function talents(): string {
-    const lignes = talentsDuPersonnage(e.ent).map((x) => `<div class="talent"><span>${esc(x.libelle)}</span>${
+    const lignes = talentsDuPersonnage(e.ent).map((x) => `<div class="talent"><span>${nomSpecialise('talents', x)}</span>${
       x.rangEditable ? champ('', `data-a="rangTalent" data-k="${cleDeRef(x)}" aria-label="Rang ${esc(x.libelle)}"`, { valeur: String(x.rang), nature: 'nombre' }) : `<span class="rang">${x.rang}</span>`
-    }<span class="max${x.max !== null && x.rang > x.max ? ' depasse' : ''}">${x.max === null ? '' : `/ ${x.max}`}</span>${x.rangEditable ? plaque('Retirer', `data-a="retirerTalent" data-k="${cleDeRef(x)}"`, { taille: 'petite' }) : '<span></span>'}</div>`).join('');
+    }<span class="max${x.max !== null && x.rang > x.max ? ' depasse' : ''}">${x.max === null ? '' : `/ ${x.max}`}</span>${x.deLAuteur ? plaque('Retirer', `data-a="retirerTalent" data-k="${cleDeRef(x)}"`, { taille: 'petite' }) : '<span></span>'}</div>`).join('');
     return `<section class="bloc talents-du-pnj">${rubrique({ texte: 'Talents' })}${lignes || '<p class="message">Aucun Talent.</p>'}${
-      e.ent.heros ? choix('', 'data-a="ajouterTalent" data-codex="talents"', arbre(talentsDuCatalogue()), '', 'Ajouter : talents') : ''}</section>`;
+      ajout('talents', 'data-a="ajouterTalent" data-codex="talents"', talentsDuCatalogue(), 'Ajouter : talents')}</section>`;
+  }
+
+  /** Les Traits que l'auteur pose sur le profil du PNJ (`traitsDAuteur`), chacun sa Précision, son Indice, retirable ;
+   *  la liste qui en ajoute un ; les puces de ses Traits facultatifs et des Traits standard (`traitsAProposer`). Un PNJ
+   *  façon PJ n'en porte pas. MyEdO/game#5815 */
+  function traits(): string {
+    if (e.ent.heros) return bloc('Traits', [glose('Un PNJ créé façon PJ ne porte pas de Traits.')]);
+    const lignes = traitsDAuteur(e.ent).map((x) => `<div class="trait" data-rang="${x.rang}"><span>${esc(x.libelle)}</span>${
+      champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
+      champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${
+      plaque('Retirer', 'data-a="retirerTrait"', { taille: 'petite' })}</div>`).join('');
+    const { facultatifs, standard } = traitsAProposer(e.ent);
+    const puces = (titreDesPuces: string, liste: string[]) => (liste.length ? `<div class="niveau-de-carriere"><span class="rubrique">${titreDesPuces}</span><div class="puces">${liste.join('')}</div></div>` : '');
+    return `<section class="bloc traits-du-pnj">${rubrique({ texte: 'Traits ajoutés au profil' })}${lignes}${
+      choix('', 'data-a="ajouterTrait" data-codex="traits"', arbre(traitsDuCatalogue()), '', 'Ajouter : traits')}${
+      puces('Facultatifs', facultatifs.map((x, i) => plaque(esc(`+ ${x.libelle}`), `data-a="traitFacultatif" data-i="${i}"`, { taille: 'petite' })))}${
+      puces('Standard', standard.map((x) => plaque(esc(`+ ${x.label}`), `data-a="traitStandard" data-k="${esc(x.id)}"`, { taille: 'petite' })))}</section>`;
   }
 
   /** Les talents de carrière que le PNJ ne tient pas, par carrière et Niveau (`talentsDeCarriereNonPris`), chacun une
@@ -424,6 +508,53 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     return `<section class="bloc talents-de-carriere">${rubrique({ texte: 'Talents de carrière non pris' })}${niveaux.map((n) => `<div class="niveau-de-carriere"><span class="rubrique">${esc(`${libelleDe('careers', n.carriere)} ${n.niveau}. ${n.libelle}`)}</span><div class="puces">${
       n.talents.map((x) => plaque(esc(`+ ${x.libelle}${x.max === null ? '' : ` · max ${x.max}`}`), `data-a="talentDeCarriere" data-carriere="${esc(n.carriere)}" data-k="${esc(x.cle)}"`, { taille: 'petite' })).join('')
     }</div></div>`).join('')}</section>`;
+  }
+
+  /** Le récapitulatif de ce que donne au PNJ chaque carrière de son parcours, Niveau par Niveau jusqu'à celui atteint,
+   *  et chaque aide de création appliquée à son statbloc, avec leurs sources (`ficheDuCodex`, `ficheDeLAide`).
+   *  MyEdO/game#5815 */
+  function recapitulatif(): string {
+    const carrieres = Object.entries(parcoursDe(e.ent)).map(([id, niveau]) => ficheDuCodex('careers', id, Array.from({ length: niveau }, (_, k) => k + 1)));
+    const appliquees = Object.entries(e.aides?.choisies ?? {}).flatMap(([sorte, c]) => aidesDeCreation().filter((a) => a.sorte === sorte && a.id === c.id).map(ficheDeLAide));
+    const fiches = [...carrieres, ...appliquees];
+    return fiches.length ? `<details class="bloc recapitulatif"><summary>${rubrique({ texte: 'Récapitulatif' })}</summary>${fiches.join('')}</details>` : '';
+  }
+
+  /** Le peuple d'un PNJ de profil ou de statbloc, dont il tire son nom et son apparence (`appearance.species`) : un de
+   *  ceux de l'espèce de son profil, ou de toute espèce de création s'il n'en désigne aucune. MyEdO/game#5815 */
+  function peuple(): string {
+    if (e.mode !== 'profil' && e.mode !== 'statbloc') return '';
+    const duProfil = especesDuProfil(e.ent);
+    return choix('Peuple', 'data-a="peuple" data-codex="races"', arbre(duProfil.length ? duProfil : especesDeCreation()), especeDuPersonnage(e.ent) ?? '');
+  }
+
+  /** Le brouillon du PNJ créé façon PJ que sa fiche suit encore, `undefined` hors façon PJ. */
+  const brouillonSuivi = (): BrouillonSuivi | undefined => (e.mode === 'heros' && e.ent.heros ? e.brouillon : undefined);
+
+  /** Les Compétences d'espèce d'un PNJ créé façon PJ (`competencesDEspece`) : chacune une puce à son palier, que la
+   *  presser passe au suivant (0, +5, +3), et le compte des paliers. MyEdO/game#5815 */
+  function competencesDEspeceDuPJ(): string {
+    const suivi = brouillonSuivi();
+    if (!suivi) return '';
+    const liste = competencesDEspece(suivi.brouillon);
+    const compte = [5, 3].map((n) => `${liste.filter((x) => x.palier === n).length}×+${n}`).join(', ');
+    const reste = resteARepartir(suivi);
+    return `<section class="bloc competences-d-espece">${rubrique({ texte: `Compétences d’espèce · ${compte}` })}<div class="puces">${
+      liste.map((x, i) => plaque(esc(`${x.nom}${x.palier ? ` +${x.palier}` : ''}`), `data-a="palierDEspece" data-i="${i}"`, { taille: 'petite', fermee: !x.suivant })).join('')}</div>${
+      reste ? `<p class="message">${esc(reste)} La fiche suit la répartition une fois soldée.</p>` : ''}</section>`;
+  }
+
+  /** Les Talents d'espèce d'un PNJ créé façon PJ (`talentsDEspece`) : chaque « A ou B » en segments, chaque Talent tiré,
+   *  sa relance s'il est un doublon, et « Relancer » qui les tire de nouveau. MyEdO/game#5815 */
+  function talentsDEspeceDuPJ(): string {
+    const suivi = brouillonSuivi();
+    if (!suivi) return '';
+    const { auChoix, tires } = talentsDEspece(suivi.brouillon);
+    if (!auChoix.length && !tires.length) return '';
+    return `<section class="bloc talents-d-espece">${rubrique({ texte: 'Talents d’espèce' })}${
+      auChoix.map((c, i) => `<div class="au-choix">${segments(c.options.map((o, k) => [String(k), esc(o.nom)] as const), String(c.options.findIndex((o) => o.choisie)), `data-a="talentDEspece" data-i="${i}"`)}</div>`).join('')}${
+      tires.map((x, i) => `<div class="tire"><span>${esc(x.nom)}</span>${x.relance ? plaque('Relancer le doublon', `data-a="doublonDEspece" data-i="${i}"`, { taille: 'petite' }) : ''}</div>`).join('')}${
+      tires.length ? plaque('Relancer', 'data-a="relancerLesTalentsDEspece"', { taille: 'petite' }) : ''}</section>`;
   }
 
   /** Les aides de création : leur liste, le Niveau d'un modèle, le bouton qui l'applique ; ou pourquoi elles ne
@@ -609,7 +740,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     switch (a) {
       case 'onglet': e.onglet = el.dataset.k as Onglet; break;
       case 'nouveau':
-        Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, ouvert: undefined, aides: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, onglet: 'profil' });
+        Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, ouvert: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, onglet: 'profil' });
         e.ent = personnageDuProfil(premier, e.ent.id);
         nouveauTirage();
         break;
@@ -634,6 +765,11 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         break;
       }
       case 'profil':
+        if (valeur === AUCUN_PROFIL) {
+          e.mode = 'statbloc';
+          e.ent = aPartirDeRien(sansLibelleDuStatbloc(e.ent));
+          break;
+        }
         e.ent = e.mode === 'statbloc' ? auStatblocDuProfil(sansLibelleDuStatbloc(e.ent), valeur) : auProfil(e.ent, valeur, e.mode === 'carriere' ? parcoursDe(e.ent) : undefined);
         e.profil = valeur;
         break;
@@ -702,6 +838,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'tirerNom': e.ent = nomme(e.ent, nomTire(e.ent, tirerUneGraine())); break;
       case 'sexe': e.ent = duSexe(e.ent, el.dataset.k as 'M' | 'F'); break;
       case 'apparence': e.apparence = valeur; break;
+      case 'sousTitre': e.sousTitre = valeur; break;
+      case 'peuple': e.ent = dEspece(e.ent, valeur); break;
       case 'tirerApparence': {
         const tiree = apparenceTiree(e.ent, tirerUneGraine());
         if (tiree === undefined) e.message = 'Ce profil n’est d’aucune espèce dont l’apparence se tire.';
@@ -713,14 +851,38 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'notesDansLEncadre': e.notesDansLEncadre = (el as HTMLInputElement).checked; break;
       case 'talentsDeCarriere': e.ent = auxTalentsDeCarriere(e.ent, el.dataset.k as 'un' | 'tous'); break;
       case 'talentDeCarriere': e.ent = avecLeTalent(e.ent, el.dataset.k!, el.dataset.carriere!); break;
-      case 'ajouterTalent': if (valeur) e.ent = avecLeTalent(e.ent, valeur, ''); break;
-      case 'rangTalent': case 'retirerTalent': e.ent = auRangDuTalent(e.ent, refDeCle(el.dataset.k!), a === 'retirerTalent' ? 0 : Math.max(0, Number(valeur) || 0)); break;
+      case 'ajouterTalent': case 'ajouterComp': {
+        const sorte = a === 'ajouterComp' ? 'skills' : 'talents';
+        e.aSpecialiser = valeur && specialisationsDe(sorte, valeur) ? { sorte, id: valeur } : undefined;
+        if (valeur && !e.aSpecialiser) e.ent = sorte === 'skills' ? aLAugmentationDeCompetence(e.ent, { id: valeur }, 0) : avecLeTalent(e.ent, valeur);
+        break;
+      }
+      case 'palierDEspece': case 'talentDEspece': case 'doublonDEspece': {
+        const d = e.brouillon!.brouillon;
+        const g = a === 'palierDEspece' ? competencesDEspece(d)[i].suivant
+          : a === 'talentDEspece' ? talentsDEspece(d).auChoix[i].options[Number(valeur)].geste : talentsDEspece(d).tires[i].relance;
+        if (g) ({ ent: e.ent, suivi: e.brouillon } = apresLeGesteDEspece(e.ent, e.brouillon!, g));
+        break;
+      }
+      case 'relancerLesTalentsDEspece': ({ ent: e.ent, suivi: e.brouillon } = talentsDEspeceRetires(e.ent, e.brouillon!, tirerUneGraine())); break;
+      case 'specialiserLAjout': {
+        const { sorte, id } = e.aSpecialiser!;
+        e.aSpecialiser = undefined;
+        e.ent = sorte === 'skills' ? aLAugmentationDeCompetence(e.ent, { id, spec: valeur }, 0) : avecLeTalent(e.ent, refKey(id, valeur));
+        break;
+      }
+      case 'champDuTrait': e.ent = auTraitDAuteur(e.ent, Number(el.closest<HTMLElement>('[data-rang]')!.dataset.rang), el.dataset.champ as 'arg' | 'value', valeur); break;
+      case 'retirerTrait': e.ent = sansLOption(e.ent, Number(el.closest<HTMLElement>('[data-rang]')!.dataset.rang)); break;
+      case 'ajouterTrait': if (valeur) e.ent = avecLeTrait(e.ent, { id: valeur }); break;
+      case 'traitFacultatif': e.ent = avecLeTrait(e.ent, traitsAProposer(e.ent).facultatifs[i].pose); break;
+      case 'traitStandard': e.ent = avecLeTrait(e.ent, { id: el.dataset.k! }); break;
+      case 'rangTalent': case 'retirerTalent': e.ent = auRangDuTalent(e.ent, parseRefKey(el.dataset.k!), a === 'retirerTalent' ? 0 : Math.max(0, Number(valeur) || 0)); break;
       case 'augmCar': e.ent = aLAugmentationDeCaracteristique(e.ent, el.dataset.k as CharKey, Math.max(0, Number(valeur) || 0)); break;
       case 'blessuresCalculees': e.ent = blessuresCalculees(e.ent, (el as HTMLInputElement).checked); break;
-      case 'augmComp': e.ent = aLAugmentationDeCompetence(e.ent, refDeCle(el.dataset.k!), Math.max(0, Number(valeur) || 0)); break;
-      case 'ajouterComp': if (valeur) e.ent = aLAugmentationDeCompetence(e.ent, { id: valeur }, 0); break;
-      case 'retirerComp': e.ent = sansLaCompetence(e.ent, refDeCle(el.dataset.k!)); break;
-      case 'variation': e.ent = varie(e.ent, (el as HTMLInputElement).checked); break;
+      case 'augmComp': e.ent = aLAugmentationDeCompetence(e.ent, parseRefKey(el.dataset.k!), Math.max(0, Number(valeur) || 0)); break;
+      case 'specialisation': e.ent = aLaSpecialisation(e.ent, el.dataset.sorte as 'skills' | 'talents', parseRefKey(el.dataset.ref!), valeur); break;
+      case 'retirerComp': e.ent = sansLaCompetence(e.ent, parseRefKey(el.dataset.k!)); break;
+      case 'varier': case 'revenir': e.ent = varie(e.ent, a === 'varier', tirerUneGraine()); break;
       case 'retirer': nouveauTirage(); break;
       case 'ajouterTenu': case 'retirerTenu': {
         const sorte = el.dataset.sorte!;
@@ -735,7 +897,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'notes': e.notes = valeur; break;
       case 'rencontre': e.rencontre = valeur.trim(); break;
       case 'garder':
-        if (e.ouvert !== e.ent.id && pris().has(e.ent.id)) nouveauTirage();
+        if (e.ouvert !== e.ent.id && pris().has(e.ent.id)) aUnIdLibre();
         e.ent = auNomFixe(e.ent);
         garder([courant()]);
         e.message ||= `${nomDe(e.ent)} est gardé.`;
