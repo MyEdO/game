@@ -27,14 +27,9 @@ export type MethodeTenue = 'tire' | 'reassigne' | 'autre';
  *  Caractéristiques de carrière. */
 export interface Gain { px?: number; fortune?: number; dotations?: number; bonusDeCarriere?: number }
 
-/** D'où viennent les espèces : `species.json` (celles que `ouvertParSaRegle` ouvre), ou les entrées de
- *  `especesCrb.json`, chacune surchargeant l'espèce de même id, ses langues à `pointsDesLangues`. */
-export type EspecesDeLaProcedure = { type: 'ldb' } | { type: 'crb'; pointsDesLangues: number };
-
 export interface ProcedureDeCreation {
   /** Modèle de progression du héros créé (`Combatant.progression`). */
   progression?: Combatant['progression'];
-  especes: EspecesDeLaProcedure;
   /** Gain du premier tirage d'espèce gardé. */
   especeAcceptee: Gain;
   /** Gain du premier jet de carrière gardé, puis d'une carrière choisie parmi les trois premiers jets. */
@@ -68,7 +63,6 @@ export const CAREER_CHAR_ADVANCES = 5;
 
 export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, ProcedureDeCreation>> = {
   '4e': {
-    especes: { type: 'ldb' },
     especeAcceptee: { px: XP_SPECIES_ACCEPTED }, // LDB 04 l.91
     carriere: { premier: { px: XP_CAREER_FIRST }, troisJets: { px: XP_CAREER_TOP3 } }, // LDB 05 l.210-211
     caracteristiques: {
@@ -86,7 +80,6 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
   },
   '5e': {
     progression: '5e',
-    especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55
     especeAcceptee: { fortune: 1 }, // CRB 006 l.7
     carriere: { premier: { dotations: 2 }, troisJets: { dotations: 1 } }, // CRB 013 l.11-13
     caracteristiques: {

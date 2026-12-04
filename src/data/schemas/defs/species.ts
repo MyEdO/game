@@ -35,7 +35,8 @@ const doc = document(
       resilience: { label: 'Résilience' },
       extra: { label: 'Points supplémentaires' },
     }),
-    baseChar: z.record(charKeySchema, z.number()),
+    /** `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.108 */
+    baseChar: z.record(charKeySchema, z.number().nullable()),
     /** Compétences d'espèce (positionnel +5/+3 — lu via `advancementLabel`). */
     skills: z.array(avancement('skill')),
     /** LDB 05 l.484, l.499-512 */

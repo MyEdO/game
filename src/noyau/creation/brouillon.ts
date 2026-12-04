@@ -29,6 +29,7 @@ import {
   rollVariante,
   validatePointBuy,
   POINT_BUY_TOTAL,
+  type PointsARepartir,
   rollInitialWealth,
   type TirageDeRichesse,
   tirerLesDetails,
@@ -50,6 +51,7 @@ import {
   cleDOption,
   optionsDesTalentsDEspece,
   baseDEspece,
+  caracteristiquesDeLEspece,
   type ChoixDeCreation,
   type ReservesDeDepart,
   type CompetenceDeCarriere,
@@ -81,7 +83,7 @@ import {
   portionDeLaColonne,
 } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
-import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
+import { MODELES_DE_PROGRESSION, especeDuModele, modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
@@ -247,31 +249,16 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   };
 }
 
-/** L'espèce `id` telle que la procédure du brouillon la joue : celle de `species.json`, ou surchargée par son entrée
- *  d'`especesCrb.json` (sans entrée : absente). Une espèce du CRB n'a ni Résilience ni points supplémentaires de Destin.
- *  CRB 006 l.19-29 */
-export function especeDuBrouillon(d: Pick<CreatorDraft, 'procedure'>, id: string, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined {
-  const sp = entreeDe('species', id, cat);
-  const especes = procedureDe(d).especes;
-  switch (especes.type) {
-    case 'ldb': return sp;
-    case 'crb': {
-      const e = entreeDe('especesCrb', id, cat);
-      return sp && e ? { ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, fate: { fate: e.fate, resilience: 0, extra: 0 } } : undefined;
-    }
-  }
-}
 /** Les espèces que la procédure du brouillon offre, dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
 export function especesOffertes(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
-  const especes = procedureDe(d).especes;
-  switch (especes.type) {
+  switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
     case 'ldb': return collectionDuCatalogue('species', cat).filter((e) => ouvertParSaRegle(e, cat));
-    case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuBrouillon(d, e.id, cat) ?? []);
+    case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuModele(d.procedure, e.id, cat) ?? []);
   }
 }
 /** Les langues d'espèce du brouillon et leurs points. CRB 008 l.55 */
 export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { refs: RefDesignee[]; points: number } {
-  const especes = procedureDe(d).especes;
+  const especes = MODELES_DE_PROGRESSION[d.procedure].especes;
   switch (especes.type) {
     case 'ldb': return { refs: [], points: 0 };
     case 'crb': return { refs: entreeDe('especesCrb', d.speciesId, cat)?.langues ?? [], points: especes.pointsDesLangues };
@@ -282,9 +269,8 @@ export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProc
  *  CRB 006 l.7, l.27 ; CRB 016 l.69 */
 export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): ReservesDeDepart {
   const sp = draftSpecies(d, cat);
-  const especes = procedureDe(d).especes;
   const base: ReservesDeDepart = (() => {
-    switch (especes.type) {
+    switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
       case 'ldb': return { fate: (sp?.fate.fate ?? 0) + d.fateSplit.fate, resilience: (sp?.fate.resilience ?? 0) + d.fateSplit.resilience };
       case 'crb': {
         const e = entreeDe('especesCrb', d.speciesId, cat);
@@ -299,7 +285,7 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
 }
 
 /** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
-export const draftSpecies = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined => (d.speciesId ? especeDuBrouillon(d, d.speciesId, cat) : undefined);
+export const draftSpecies = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
 /** Porteur d'arme du brouillon : celui de sa race (`porteurDeLEspece`), sans Taille ni Groupe sans race (Moyenne,
  *  `effectiveSize`). */
 export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => {
@@ -315,7 +301,9 @@ export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalog
  *  partagée par la grille d'allocation et `validateStep` (plus de re-dérivation divergente). */
 export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CharKey[] => {
   const niveau = draftLevel(d, 1, cat);
-  return niveau ? availableChars([niveau], 1) : [];
+  const sp = draftSpecies(d, cat);
+  const caracs = sp ? caracteristiquesDeLEspece(sp) : CHAR_KEYS;
+  return niveau ? availableChars([niveau], 1).filter((k) => caracs.includes(k)) : [];
 };
 
 // ── 1) Espèce ──
@@ -517,20 +505,33 @@ export function charRollPairs(d: CreatorDraft): [number, number][] {
 export function charRolls(d: CreatorDraft): number[] {
   return charRollPairs(d).map(([a, b]) => a + b);
 }
-/** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). */
+/** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Une Caractéristique inexistante
+ *  vaut 0 sans jet ni Point, son jet réassigné écarté ; un total négatif est ramené à 0 sous la règle
+ *  `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
 export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Characteristics {
   const sp = draftSpecies(d, cat);
   const rolls = charRolls(d);
   const out = {} as Characteristics;
   if (!sp) { for (const k of CHAR_KEYS) out[k] = 0; return out; } // page blanche : aucune base d'espèce
+  const plancher = regle('creation-plancher-des-caracteristiques', cat);
   for (let i = 0; i < CHAR_KEYS.length; i++) {
     const k = CHAR_KEYS[i];
     const base = baseDEspece(sp, k);
-    if (d.charMode === 'repartition') out[k] = base + d.pointBuy[k];
-    // Agentivité (#393) : avant le geste « Tirer aux dés », aucun jet n'existe — base d'espèce seule.
-    else out[k] = base + (d.charsRolled ? rolls[d.charMode === 'reassigne' ? d.assignment[k] : i] : 0);
+    if (base === null) { out[k] = 0; continue; }
+    const total = d.charMode === 'repartition'
+      ? base + d.pointBuy[k]
+      // Agentivité (#393) : avant le geste « Tirer aux dés », aucun jet n'existe — base d'espèce seule.
+      : base + (d.charsRolled ? rolls[d.charMode === 'reassigne' ? d.assignment[k] : i] : 0);
+    out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
+}
+/** Les Caractéristiques que portent les 100 Points, celles de l'espèce, et leur total : 100, moins
+ *  `creation-points-caracteristique-inexistante` par Caractéristique inexistante. LDB 05 l.341 ; CRB 014 l.15, l.17 */
+export function pointsARepartir(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): PointsARepartir {
+  const sp = draftSpecies(d, cat);
+  const cles = sp ? caracteristiquesDeLEspece(sp) : CHAR_KEYS;
+  return { cles, total: POINT_BUY_TOTAL - regle('creation-points-caracteristique-inexistante', cat) * (CHAR_KEYS.length - cles.length) };
 }
 /** Pose le geste « Tirer aux dés » des dix 2d10 (LDB 05 l.337) — FIGÉ côté valeurs (`charRollPairs`
  *  dérive du seed), ce geste n'en découvre que l'affichage (#393 agentivité : jamais un résultat
@@ -1013,7 +1014,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (!sp) return t('crea.choisirRace');
     if (d.charMode !== 'repartition' && !d.charsRolled) return t('crea.tirerCaracteristiques');
     if (d.charMode === 'repartition') {
-      const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points);
+      const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
       if (!v.ok) return t('crea.repartitionDesPoints', { raison: v.reason });
     }
     if (d.charMode === 'reassigne') {
@@ -1143,8 +1144,10 @@ export type Repartition = Compteur['genre'];
 /** Le total posé et le quota de la répartition `r` ; l'étape la valide quand ils sont égaux. */
 export function repartition(d: CreatorDraft, r: Repartition, cat: Catalogue = catalogueDuProcessus()): { total: number; quota: number } {
   switch (r) {
-    case 'points':
-      return { total: CHAR_KEYS.reduce((a, k) => a + d.pointBuy[k], 0), quota: POINT_BUY_TOTAL };
+    case 'points': {
+      const { cles, total } = pointsARepartir(d, cat);
+      return { total: cles.reduce((a, k) => a + d.pointBuy[k], 0), quota: total };
+    }
     case 'augmentation': {
       const quota = procedureDe(d).caracteristiques.augmentationsDeCarriere + (gainDesCaracteristiques(d, cat).bonusDeCarriere ?? 0);
       return { total: Object.values(d.charAdvancesAlloc).reduce((a, b) => a + (b ?? 0), 0), quota: careerCharKeys(d, cat).length ? quota : 0 };
@@ -1180,9 +1183,11 @@ export function plafondDeLaCompetence(d: CreatorDraft, cle: string): number {
 export const pasDuCompteur = (d: CreatorDraft, c: Compteur): number => (c.genre === 'competence' ? procedureDe(d).competencesDeCarriere.pas : 1);
 
 /** Les bornes du compteur `c` : les 100 Points dans les bornes de la procédure ; une Augmentation, Destin ou Résilience
- *  jusqu'à ce que reste de sa répartition, une Compétence de carrière au plus `plafondDeLaCompetence`. */
+ *  jusqu'à ce que reste de sa répartition, une Compétence de carrière au plus `plafondDeLaCompetence`. Une
+ *  Caractéristique hors des Points (`pointsARepartir`) ou hors carrière (`careerCharKeys`) est bornée à 0. */
 export function bornesDuCompteur(d: CreatorDraft, c: Compteur, cat: Catalogue = catalogueDuProcessus()): { min: number; max: number } {
-  if (c.genre === 'points') return procedureDe(d).caracteristiques.points;
+  if (c.genre === 'points') return pointsARepartir(d, cat).cles.includes(c.k) ? procedureDe(d).caracteristiques.points : { min: 0, max: 0 };
+  if (c.genre === 'augmentation' && !careerCharKeys(d, cat).includes(c.k)) return { min: 0, max: 0 };
   const { total, quota } = repartition(d, c.genre, cat);
   const plafond = c.genre === 'competence' ? plafondDeLaCompetence(d, c.cle) : quota;
   return { min: 0, max: Math.min(plafond, valeurDuCompteur(d, c) + quota - total) };
