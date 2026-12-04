@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { projeter, terrainEnVue } from './projection';
+import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, terrainEnVue } from './projection';
+import { CLIC_DU_CHAMP } from '../noyau/index';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { frenzyTarget } from '../noyau/combatFlow';
 import type { Combatant } from '../engine/types';
@@ -75,6 +76,31 @@ describe('projection d’un combattant hors du combat (MyEdO/game#5203)', () => 
       const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
       const pion = (id: string) => vue.combat!.voisins.liste.find((c) => c.id === id);
       expect([pion(fuyard!.id), pion(mort!.id)]).toMatchObject([{ horsCombat: true, sorti: true }, { horsCombat: true, sorti: false }]);
+    } finally {
+      banc.abandonner();
+    }
+  });
+});
+
+describe('la désignation au clic du champ (#5209)', () => {
+  it('chaque combattant posé occupe sa case, hors de combat exclu ; le clic du combattant joue sa case et son id, barre ouverte seulement', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 })] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      const [vivant, mort] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+      banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === mort!.id ? { ...c, dead: true } : c)) } }));
+      const etat = banc.getState();
+      const projection = projeter(etat, 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const occupants = occupantsEnVue(etat, projection);
+      const cle = (id: string) => Object.keys(occupants).find((k) => occupants[k] === id);
+      const { x, y } = vivant!.pos!;
+      expect([cle(vivant!.id), cle(mort!.id)], 'le vivant à sa case, le mort sans case').toEqual([`${x},${y},${vivant!.pos!.z ?? 0}`, undefined]);
+      expect(champDuClic(etat, projection), 'le champ ne suit pas la barre de l’actif').toBe(projection.combat!.barre.forme === 'ouverte' ? CLIC_DU_CHAMP : null);
+      expect(clicDuCombattant({ projection, champ: CLIC_DU_CHAMP, occupants }, vivant!.id)).toEqual({ type: CLIC_DU_CHAMP, args: [{ x, y }, vivant!.id] });
+      expect(clicDuCombattant({ projection, champ: CLIC_DU_CHAMP, occupants }, mort!.id), 'un combattant sans case se clique').toBeNull();
+      expect(clicDuCombattant({ projection, champ: null, occupants }, vivant!.id), 'le champ fermé se clique').toBeNull();
+      expect(clicDuCombattant({ projection: { combat: null }, champ: CLIC_DU_CHAMP, occupants }, vivant!.id), 'hors combat, le clic désigne un combattant').toBeNull();
     } finally {
       banc.abandonner();
     }

@@ -190,15 +190,17 @@ export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Rec
 
 /** Joue le geste des réglages `geste` sur `stockage` et le persiste ; `partie` : la partie ouverte, `null` sans partie.
  *  Rend les règles maison de l'hôte après le geste, d'après ses règles `regles`, une règle maison réglée se composant
- *  aussi dans le catalogue de `partie` (`hote/reglesMaison.ts`). Lève l'erreur de validation d'un geste, d'un id ou
+ *  aussi dans le catalogue de `partie` (`hote/reglesMaison.ts`), et `reprise`, le résultat de la reprise de la cadence
+ *  de `partie` quand le geste change la cadence de combat (`reprendreLaCadence`), que l'hôte remet à son
+ *  `apresLAppel` comme celui de tout appel, `null` sinon. Lève l'erreur de validation d'un geste, d'un id ou
  *  d'une valeur que la table ou le registre refuse, et l'erreur de règle du verrou du noyau (`reglesMaisonMutables` :
  *  un combat en cours, un invité). */
-export function jouerUnReglage(
+export function jouerUnReglage<R>(
   stockage: Stockage | null,
   regles: Readonly<Record<string, RuleValue>>,
   geste: { type: unknown; args: unknown },
-  partie: (PartieReglee & { reprendreLaCadence: () => void }) | null,
-): Readonly<Record<string, RuleValue>> {
+  partie: (PartieReglee & { reprendreLaCadence: () => R }) | null,
+): { regles: Readonly<Record<string, RuleValue>>; reprise: R | null } {
   const args = Array.isArray(geste.args) ? geste.args : [];
   const [id, valeur] = args;
   const refuser = (categorie: 'validation' | 'regle', raison: string): never => {
@@ -212,8 +214,7 @@ export function jouerUnReglage(
     const lireCadence = preferenceDef('combat-cadence')!.get;
     const cadenceAvant = lireCadence();
     if (!reglerUnePreference(stockage, id, conforme)) return refuser('validation', t('ecran.reglages.nonConforme', { valeur: JSON.stringify(valeur), id }));
-    if (cadenceAvant !== lireCadence()) partie?.reprendreLaCadence();
-    return regles;
+    return { regles, reprise: partie && cadenceAvant !== lireCadence() ? partie.reprendreLaCadence() : null };
   }
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
@@ -223,5 +224,5 @@ export function jouerUnReglage(
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);
-  return reglees ?? refuser('regle', reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason);
+  return { regles: reglees ?? refuser('regle', reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason), reprise: null };
 }

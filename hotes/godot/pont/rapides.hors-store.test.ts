@@ -9,7 +9,8 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, type Reponse, enFocus, gestesDessines } from './pont.testkit';
 import { CLIC_DU_CHAMP, findSpellById } from '../../../src/noyau/index';
 import { TOUCHES_RAPIDES, type Appel, type Bouton, type Choix, type Ligne } from '../../../src/hote/elements';
-import { clicDuCombattant, type Suite } from './pont';
+import { type Suite } from './pont';
+import { clicDuCombattant } from '../../../src/hote/projection';
 
 const { appel } = table();
 const jouer = (r: Reponse): Suite => drainer(appel, r).suite;
