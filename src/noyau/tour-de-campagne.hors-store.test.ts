@@ -906,8 +906,8 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
   });
 });
 
-/** L'auberge payante des compagnies : la salle commune à 8 sous de cuivre, la chambre plus chère, le repas à 3. LDB 66
- *  l.12-16 */
+/** L'auberge payante des compagnies : la salle commune à 8 sous de cuivre, la chambre plus chère, le repas à 3.
+ *  LDB 66 l.12-16 */
 const AUBERGE_PAYANTE = etablissementDeTest('auberge-payante');
 const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
 const offreAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
