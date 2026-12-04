@@ -659,7 +659,10 @@
         "desc": "Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen."
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
+    "extraSpells": [
+      "peau-d-ecorce-et-d-os"
+    ]
   },
   {
     "id": "cieux",
@@ -996,7 +999,10 @@
         "desc": "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR."
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
+    "extraSpells": [
+      "peau-d-ecorce-et-d-os"
+    ]
   },
   {
     "id": "gueule",
@@ -1117,5 +1123,142 @@
       "id": "poison"
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Mòna erre dans les marais en quête de champignons vénéneux (VDM 15 l.240)."
+  },
+  {
+    "id": "ruine",
+    "type": "domains",
+    "label": "Ruine",
+    "arcane": {
+      "id": "feu"
+    },
+    "onlyGroups": [
+      "skaven"
+    ],
+    "extraSpells": [
+      "rage-meurtriere-hcvm",
+      "avatar-du-rat-cornu"
+    ],
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-ruine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "617ec61d42a1f726"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 45,
+      "note": "LRCC 23 l.179-185"
+    },
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181)."
+  },
+  {
+    "id": "peste",
+    "type": "domains",
+    "label": "Peste",
+    "arcane": {
+      "id": "poison"
+    },
+    "onlyGroups": [
+      "skaven"
+    ],
+    "extraSpells": [
+      "rage-meurtriere-hcvm",
+      "avatar-du-rat-cornu"
+    ],
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-peste",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "65811e0e71b031d7"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.281-287"
+    },
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283)."
+  },
+  {
+    "id": "ruse",
+    "type": "domains",
+    "label": "Ruse",
+    "arcane": {
+      "id": "fumee"
+    },
+    "onlyGroups": [
+      "skaven"
+    ],
+    "extraSpells": [
+      "rage-meurtriere-hcvm",
+      "avatar-du-rat-cornu"
+    ],
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-ruse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e5d5b63a8baba76f"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.413-419"
+    },
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588)."
+  },
+  {
+    "id": "waaagh-mineure",
+    "type": "domains",
+    "label": "Waaagh mineure",
+    "arcane": {
+      "id": "froid"
+    },
+    "onlyGroups": [
+      "peau-verte"
+    ],
+    "source": {
+      "book": "guide-frenchy",
+      "page": 449
+    },
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+  },
+  {
+    "id": "waaagh-majeure",
+    "type": "domains",
+    "label": "Waaagh majeure",
+    "arcane": {
+      "id": "froid"
+    },
+    "onlyGroups": [
+      "peau-verte"
+    ],
+    "source": {
+      "book": "guide-frenchy",
+      "page": 473
+    },
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
   }
 ]

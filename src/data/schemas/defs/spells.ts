@@ -141,6 +141,8 @@ const champs = {
   ecole: z.string(),
   subType: z.string().nullable(),
   domainId: ref('domain').optional(),
+  /** LDB 47 l.309 ; VDM 02 l.268-270. MyEdO/game#5868 */
+  commun: z.literal(true).optional(),
   /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
@@ -210,6 +212,7 @@ const doc = document(
     },
     subType: { label: 'Sous-type' },
     domainId: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
+    commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
     isRitual: { label: 'Est un Rituel' },
     ritual: {
       label: 'Rubriques de Rituel',
@@ -242,6 +245,11 @@ const doc = document(
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const e = v as { target?: z.output<typeof spellTargetSchema> | null; duration?: { kind?: string } | null; effects?: unknown };
+        // MyEdO/game#5868
+        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
+        if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
+        }
         if (e.target?.kind === 'area' && e.target.anchor === 'target' && e.target.choixDeCibles) {
           ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'Le choix des cibles exige une Zone d’Effet centrée sur le lanceur ou sur un point.' });
         }
