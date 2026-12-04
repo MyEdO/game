@@ -51,7 +51,7 @@ const GROUPE_TIRE = idDeFixture('groupe', 'groupe-tire-du-livre-de-test');
 const REGLE = 'regle-du-livre-de-test';
 
 /** Les champs d'une espèce que les jeux de races ne lisent pas. */
-const PROFIL_D_ESPECE = { family: 'Livre de test', refCareer: 'humain' as const, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: tableTotale(CHAR_KEYS, () => 0), skills: [], talents: [], grantGroups: [], source: SOURCE };
+const PROFIL_D_ESPECE = { refCareer: 'humain' as const, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: tableTotale(CHAR_KEYS, () => 0), skills: [], talents: [], grantGroups: [], source: SOURCE };
 /** Les races des deux espèces. */
 const RACES = ['humain', 'gnome'].map((race) => documentDeRaceDeTest(race, SOURCE));
 /** Une espèce ouverte (humaine) et une espèce gnome gardée par la règle du livre de test. */

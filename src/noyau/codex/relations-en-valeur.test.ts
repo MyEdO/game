@@ -53,7 +53,7 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const bibliotheque = {
       'species.json': [{
-        id: 'humains-reiklander', type: 'species', label: 'Espèce auteur', source, family: 'Humains',
+        id: 'humains-reiklander', type: 'species', label: 'Espèce auteur', source,
         refChar: 'humain', refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
         skills: [], talents: [], grantGroups: [],
         baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0,

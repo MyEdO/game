@@ -52,7 +52,7 @@ const CAT = catalogueDeTest({
   ],
   'careers.json': [{ id: 'soldat', type: 'careers', label: 'Soldat de la suite', class: { id: 'guerriers' }, source: SOURCE }],
   'species.json': [{
-    id: 'halflings', type: 'species', label: 'Espèce de la suite', family: 'Suite', refChar: 'halfling', refCareer: 'halfling',
+    id: 'halflings', type: 'species', label: 'Espèce de la suite', refChar: 'halfling', refCareer: 'halfling',
     movement: 4, fate: { fate: 1, resilience: 1, extra: 1 }, skills: [], talents: [], grantGroups: [], source: SOURCE,
     baseChar: {
       'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0,

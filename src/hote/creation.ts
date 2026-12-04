@@ -47,8 +47,7 @@ const bouton = (id: string, libelle: string, creation: GesteDeLaCreation | null,
 
 type Rubrique<G extends RubriqueDeCreation['genre']> = Extract<RubriqueDeCreation, { genre: G }>;
 
-/** Le libellé d'un geste qui ne tire rien, par son verbe ; le nom humain d'un ogre (`nom-humain`) est le tirage de nom
- *  sans donnée. */
+/** Le libellé d'un geste qui ne tire rien, par son verbe. */
 const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   tirerLesCaracteristiques: 'crea.vue.tirerCaracteristiques',
   relancerLesCaracteristiques: 'crea.vue.relancerCaracteristiques',
@@ -57,7 +56,6 @@ const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   restrictions: 'crea.vue.restrictions',
   cotiers: 'crea.vue.cotiers',
   tirerLaBourse: 'crea.vue.tirerBourse',
-  tirerUnNom: 'crea.vue.tirerNomHumain',
   tirerLePhysique: 'crea.vue.tirerPhysique',
 };
 
@@ -102,7 +100,7 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
     case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
     case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
     case 'relanceDeTalent': return t('crea.vue.relancerTalent', { nom: d.talent.nom });
-    case 'nom': return t(d.ogre ? 'crea.vue.tirerNomOgre' : 'crea.vue.tirerNom');
+    case 'nom': return d.race ? t('crea.vue.tirerNomDeRace', { race: d.race.toLocaleLowerCase('fr') }) : t('crea.vue.tirerNom');
     case undefined: return t(LIBELLE_DU_GESTE[r.geste.geste]!);
   }
 }

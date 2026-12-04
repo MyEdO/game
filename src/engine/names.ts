@@ -7,17 +7,11 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { RNG } from './dice';
 
-/** Le document de la race `refChar`, l'id que porte `species.refChar`. */
-const poolOf = (refChar: string, cat: Catalogue) => entreeDe('races', refChar, cat);
-
 const pick = <T>(arr: T[], rng: RNG): T => arr[rng.int(0, arr.length - 1)];
 
-/**
- * Nom aléatoire pour l'espèce et le sexe — null si l'espèce n'a pas de banque.
- * `refChar` : l'id de race que porte `species.refChar`.
- */
-export function generateName(refChar: string, sex: Sexe, rng: RNG, style: 'humain' | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
-  const pool = poolOf(refChar === 'ogre' && style === 'humain' ? 'humain' : refChar, cat);
+/** Nom aléatoire tiré à la banque de la race `race`, pour le sexe `sex` — null si la race n'a pas de document. */
+export function generateName(race: string, sex: Sexe, rng: RNG, cat: Catalogue = catalogueDuProcessus()): string | null {
+  const pool = entreeDe('races', race, cat);
   if (!pool) return null;
   if (pool.firstNamePrefixes && pool.firstNameSuffixes) {
     return `${pick(pool.firstNamePrefixes, rng)}${pick(pool.firstNameSuffixes, rng)}`;
