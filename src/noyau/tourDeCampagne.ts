@@ -40,6 +40,7 @@ import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
 import { creerLaCompagnie } from './partyFlow';
+import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
@@ -130,7 +131,8 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
  *  dans l'ordre de `worldMap.places` puis de chaque liste : chacune créée sous son profil (`creerLaCompagnie`), posée à son
- *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`. */
+ *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`, puis engagée à son
+ *  effectif (`engagerLEffectifDeDepart`). */
 function poserLesCompagniesDeDepart(get: Get, set: Set): void {
   for (const lieu of get().worldMap?.places ?? []) {
     for (const { label, profil, faction } of lieu.compagnies ?? []) {
@@ -138,6 +140,7 @@ function poserLesCompagniesDeDepart(get: Get, set: Set): void {
       const { compagnies } = get();
       const { id } = compagnies[compagnies.length - 1];
       jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu.id } } }, { op: 'changerDeFaction', compagnie: { id }, faction }]);
+      engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
     }
   }
 }
