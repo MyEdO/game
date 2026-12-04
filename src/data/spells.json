@@ -28880,7 +28880,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous touchez une créature vivante avec le Trait Bestial et l'imprégnez de *Ghur*, l'incitant à succomber à ses instincts primaires. Votre cible gagne l'un des Traits de créature suivant s(**WFJDR**, page 338) : Arboricole, Arme (Bonus de Force +2), Armure 2, Belliqueux, Grand, Intelligent, Magique, Morsure (Bonus de Force +1), Peur 1, Rage, Rapide. Pour chaque DR supplémentaire, vous pouvez choisir un autre Trait.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "allie-de-wyssan",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "513756c12b8e6ca4"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -28892,7 +28905,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Allié de Wyssan : une créature vivante dotée du Trait Bestial gagne un Trait au choix dans la liste du Sort, plus un par DR supplémentaire."
+                "text": "Votre cible gagne l'un des Traits de créature suivant s(**WFJDR**, page 338) : Arboricole, Arme (Bonus de Force +2), Armure 2, Belliqueux, Grand, Intelligent, Magique, Morsure (Bonus de Force +1), Peur 1, Rage, Rapide. Pour chaque DR supplémentaire, vous pouvez choisir un autre Trait."
               }
             ]
           }
@@ -28932,7 +28945,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous lancez un hurlement, un rugissement ou tout autre appel approprié, précisément adapté à une espèce particulière de créature possédant le Trait Bestial. L'appel agit comme une sommation générale, transmettant d'ordinaire un message simple tel que « nourriture ici ». Les animaux qui l'entendent ne sont pas obligés de venir à vous, mais s'ils ont une bonne raison de le faire (comme une meute de loups affamés répondant à l'appel de la nourriture), ils seront susceptibles d'y répondre favorablement. Les créatures approchent de votre emplacement à l'allure classique de l'espèce. Si vous l'utilisez pour appeler des créatures dans un endroit inhabituel ou non naturel, comme le milieu d'une ville ou un sous-sol, peu de bêtes, voire aucune, ne répondront.\n\nCe Sort n'accorde aucun contrôle particulier sur les créatures ciblées. Elles se comportent comme le ferait une créature normale. Si vous avez déjà utilisé le Sort *Maître de la bête* sur une créature, vous pouvez utiliser ce Sort pour n'appeler qu'elles. Les autres membres de son espèce ne répondront pas si le Sort est utilisé de cette façon.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "appel-sauvage",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "abeb4064609dc389"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -28944,7 +28970,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Appel sauvage : les créatures d'une espèce dotée du Trait Bestial entendent l'appel et peuvent venir à vous, sans contrôle."
+                "text": "L'appel agit comme une sommation générale, transmettant d'ordinaire un message simple tel que « nourriture ici »."
               }
             ]
           }
@@ -28984,7 +29010,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "En touchant une seule créature et en focalisant *Ghur* dans son corps, vous la soignez de ses blessures. Ce Sort fonctionne sur toutes les créatures avec le Trait Bestial, et soigne Bonus de Force Mentale + DR Blessures. De plus, vous gagnez +20 aux Tests d'**Emprise sur les animaux** sur les créatures que vous avez soignées récemment.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bete-en-forme",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bbc3bab7b20217be"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29026,7 +29065,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Bête en forme : +20 aux Tests d'Emprise sur les animaux sur les créatures soignées récemment."
+                "text": "De plus, vous gagnez +20 aux Tests d'**Emprise sur les animaux** sur les créatures que vous avez soignées récemment."
               }
             ]
           }
@@ -29070,7 +29109,20 @@
       },
       "unit": "days"
     },
-    "desc": "Vous touchez une créature vivante disposant du Trait Bestial et créez une subtile marque de *Ghur* sur son corps, l'identifiant comme allié privilégié d'un Sorcier d'Ambre. Les autres créatures avec le Trait Bestial l'éviteront instinctivement à moins d'être attaquées. Toute personne voyant la créature pour la première fois et réussissant un Test d'**Intuition Difficile (-20)** aura une vague impression qu'elle est protégée et qu'il ne faut pas lui faire de mal. Tous ceux qui blessent ou font du mal à la créature marquée subissent -10 en Sociabilité pour la durée du Sort. D'autre part, les congénères de la créature blessée éviteront l'agresseur et deviendront agressifs s'il s'approche d'eux.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repousser-la-cruaute",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "be7f5dd0f08131ff"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29082,7 +29134,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Repousser la cruauté : la créature marquée est évitée par les autres bêtes ; qui la blesse subit -10 en Sociabilité pour la durée du Sort."
+                "text": "Tous ceux qui blessent ou font du mal à la créature marquée subissent -10 en Sociabilité pour la durée du Sort."
               }
             ]
           }
@@ -29126,7 +29178,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous tissez une toile de magie persistante autour d'un unique objet, ne lui conférant aucune propriété particulière si ce n'est qu'il devient abject pour les créatures du Chaos et tous leurs serviteurs. Les créatures dotées des Traits Démoniaque ou Mort-vivant, ou toute personne ayant 3 points ou plus de Corruption, trouveront l'objet assez dégoûtant. Si elles tentent de dissimuler leur réaction, elles doivent faire un Test opposé de **Calme** contre l'**Intuition** de l'observateur ou être visiblement révulsées.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "degout",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6835ab83f51b7c94"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29138,7 +29203,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Dégoût : l'objet devient abject pour les Démoniaques, Morts-vivants et porteurs de 3 points de Corruption ou plus (Test opposé Calme contre Intuition pour dissimuler)."
+                "text": "Les créatures dotées des Traits Démoniaque ou Mort-vivant, ou toute personne ayant 3 points ou plus de Corruption, trouveront l'objet assez dégoûtant."
               }
             ]
           }
@@ -29185,7 +29250,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous infusez une source de lumière avec *Hysh*, ce qui la rend beaucoup plus brillante, sans pour autant dégager de chaleur supplémentaire ou risquer de provoquer un incendie. La flamme d'une bougie émet autant de lumière qu'un feu de camp, tandis qu'un feu de camp brille autant que le soleil de midi. Cet effet illumine les environs comme une source naturelle d'intensité équivalente.\n\nDans un environnement assombri, comme à l'intérieur ou de nuit, toute personne regardant la source de lumière lorsqu'elle est illuminée pour la première fois doit réussir un Test d'**Initiative Intermédiaire (+0)** pour fermer les yeux, ou recevoir un État *Aveuglé*, à moins qu'elle ne possède également le Talent Magie des Arcanes (Lumière). Cet effet ne se produit que pendant le Round où la cible est éclairée pour la première fois, après quoi la vue des personnes présentes s'adapte à la nouvelle lumière.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "illuminer",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "d2b393dc3cdd2315"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29197,7 +29275,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Illuminer : une source de lumière brille beaucoup plus fort ; dans l'obscurité, qui la regarde au premier Round réussit un Test d'Initiative Intermédiaire (+0) ou est Aveuglé."
+                "text": "Dans un environnement assombri, comme à l'intérieur ou de nuit, toute personne regardant la source de lumière lorsqu'elle est illuminée pour la première fois doit réussir un Test d'**Initiative Intermédiaire (+0)** pour fermer les yeux, ou recevoir un État *Aveuglé*, à moins qu'elle ne possède également le Talent Magie des Arcanes (Lumière)."
               }
             ]
           }
@@ -29237,7 +29315,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous concentrez votre esprit et imprégnez un objet, que vous pouvez tenir, d'une touche d'*Hysh* pur. L'objet brille pendant un instant, avant d'être complètement restauré à son état originel. La saleté et la rouille disparaissent, les lames émoussées deviennent tranchantes, les tissus déchirés sont recousus et toutes les autres imperfections mineures sont éliminées. Les éléments manquants ne sont pas reconstitués, mais tant que l'objet d'origine est présent dans son intégralité, il sera réparé, même s'il était auparavant brisé en plusieurs morceaux.\n\nLes créatures vivantes peuvent aussi être la cible de ce Sort. Dans ce cas, elles et leurs vêtements profitent de tous les avantages d'un bain rapide. Par ailleurs, une créature vivante subit 1 Blessure pour chaque point de Corruption qu'elle possède.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "restauration",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "310e8abbb26563f4"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29249,7 +29340,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Restauration : l'objet est restauré à son état originel ; une créature vivante subit 1 Blessure par point de Corruption."
+                "text": "Par ailleurs, une créature vivante subit 1 Blessure pour chaque point de Corruption qu'elle possède."
               }
             ]
           }
@@ -29289,7 +29380,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous arrachez une particule de *Chamon* à un objet ciblé et le faites murmurer l'histoire de son existence. Vous apprenez l'histoire de l'objet, où et quand il a été forgé, et tous les moments importants de son existence, comme les fois où il a été cassé, reforgé, modifié, etc. Vous apprenez également quelles utilisations ont été faites de l'objet au cours de la dernière journée. Ces informations ont tendance à être données en lien avec l'objet lui-même (une épée peut dire si elle a été tirée, si elle a goûté au sang, etc.). Une pièce de monnaie sait combien de fois elle a changé de mains et si elle a été pesée ou testée, tandis qu'une charrue sait quand elle a été tirée pour la dernière fois et par quel type de bête.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "histoire-du-metal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "4af57b3450727469"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29301,7 +29405,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Histoire du métal : vous apprenez l'histoire de l'objet et ses utilisations de la dernière journée."
+                "text": "Vous apprenez également quelles utilisations ont été faites de l'objet au cours de la dernière journée."
               }
             ]
           }
@@ -29345,7 +29449,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous infusez une impulsion de puissance à un objet qui n'est normalement pas dans le Domaine de *Chamon*, l'imprégnant des propriétés du métal. Bien que son apparence ne soit pas modifiée, l'objet devient plus dur, plus lourd, et peut être utilisé pour n'importe quel usage auquel une version métallique de l'objet touché pourrait habituellement servir.\n\nLes épées en bois deviennent tranchantes comme l'acier, le tissu devient aussi protecteur que de la maille, et les armures en bois ou en cuir offrent la même protection que la plate. Les objets ainsi modifiés acquièrent tous les Atouts et Défauts d'un objet métallique de ce type. Vous pouvez choisir les autres propriétés du métal que l'objet acquiert lorsque vous lancez ce Sort.\n\nInfuser *Chamon* dans des matériaux qui n'en contiennent pas habituellement, provoque un stress et une usure de l'objet. À la fin de la durée du Sort, lancez 1d10. Sur un résultat de 2-3, l'objet est dégradé, il se déchire et s'abîme. Si l'objet est à nouveau sujet à ce Sort, il fonctionnera, mais à la fin de cette durée, l'objet sera détruit. Un résultat de 1 sur le d10 entraîne la destruction immédiate de l'objet. Un jet de 4 à 10 n'a aucun effet supplémentaire sur l'objet.\n\nCe Sort ne peut en aucun cas affecter les objets déjà enchantés.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rigidite-de-l-acier",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "2775da86311827a7"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29357,7 +29474,11 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Rigidité de l'acier : l'objet acquiert les propriétés, Atouts et Défauts de sa version métallique ; à la fin du Sort, 1d10 : 1 détruit, 2-3 dégradé."
+                "text": "Les objets ainsi modifiés acquièrent tous les Atouts et Défauts d'un objet métallique de ce type."
+              },
+              {
+                "op": "narrative",
+                "text": "À la fin de la durée du Sort, lancez 1d10. Sur un résultat de 2-3, l'objet est dégradé, il se déchire et s'abîme."
               }
             ]
           }
@@ -29403,7 +29524,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous ouvrez vos sens au parfum âpre et âcre de *Chamon,* attirant son essence à vous. Cela vous rend conscient de toutes les concentrations importantes de métal dans la portée du Sort. Vous connaissez le type de métal dont sont faits tous les objets proches, leurs formes approximatives et leurs emplacements précis. Ce sens fonctionne à travers les murs de pierre ou de bois, mais pas à travers les objets métalliques solides tels que les portes en fer. Aucun Test n'est nécessaire pour simplement sentir la présence de métaux à proximité, mais si vous voulez apprendre plus de détails, comme l'alliage exact utilisé dans la fabrication d'une épée ou le nombre total de pistoles d'argent dans la bourse d'un marchand, faites un Test de **Perception Intermédiaire (+0)**.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sentir-le-metal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b067d9496f4b5a80"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29415,7 +29549,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Sentir le métal : vous percevez les concentrations de métal à portée ; un Test de Perception Intermédiaire (+0) en apprend le détail."
+                "text": "Cela vous rend conscient de toutes les concentrations importantes de métal dans la portée du Sort."
               }
             ]
           }
@@ -29455,7 +29589,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Il se murmure que certaines communautés elfes connaissent des magies qui permettent de communier avec les arbres eux-mêmes et de s'attirer ainsi leurs faveurs. Même si cela semble simplement être raconté pour étayer la grande discrétion et la subtilité dont font preuve les elfes sylvains, ou les rumeurs de dryades apparaissant dans certaines clairières à plusieurs lieues de distance, il pourrait y avoir une part de vérité dans ces rumeurs.\n\nEn se concentrant sur la création d'une petite poche de *Ghyran* et en murmurant certains mots en elthárin sur un ton suppliant, on peut déposer un objet ou une minuscule créature vivante de 1 d'Encombrement maximum dans le feuillage de tout arbre vivant.\n\nLa cible disparaît dans un autre royaume d'existence, qui doit être associé d'une manière ou d'autres choses qui poussent de manière générale, en particulier des arbres. Une seconde incantation de ce Sort peut être utilisée pour récupérer tout objet envoyé dans ce royaume à partir de n'importe quel arbre de la même espèce n'importe où dans le Vieux Monde.\n\nLa cible peut peser +1 Encombrement pour chaque DR supplémentaire sur le Test d'**Incantation du Sort**. Récupérer des cibles plus lourdes ne nécessite pas de succès supplémentaires, ils ne sont nécessaires que pour le test qui a permis de les mettre de côté. Les créatures vivantes touchées par ce Sort sont perdues, pour immuablement ne jamais être retrouvées, bien que le sorcier puisse être troublé par des rêves de ces bêtes lorsqu'il dort sous un arbre.\n\nIl n'est généralement pas possible de récupérer les objets déposés de cette manière par un autre sorcier, bien qu'il soit arrivé que les esprits des arbres aient du mal à distinguer les gens.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coffre-en-bois",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 8,
+          "sum": "5bafd5125dc71d6b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29467,7 +29614,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Coffre en bois : un objet d'Encombrement 1 (+1 par DR supplémentaire) est déposé dans le feuillage d'un arbre vivant, récupérable par une seconde incantation."
+                "text": "La cible peut peser +1 Encombrement pour chaque DR supplémentaire sur le Test d'**Incantation du Sort**."
               }
             ]
           }
@@ -29507,7 +29654,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous insufflez votre volonté dans le Vent de Jade et le concentrez dans un objet approprié, augmentant ainsi de façon spectaculaire le rythme des processus naturels qui l'affectent. Toutes les matières qui pourraient normalement être fermentées ou vieillies de manière bénéfique, comme les alcools, les fromages, les viandes séchées et autres, sont instantanément amenées à leur niveau optimal de consommation. Un tonneau de céréales écrasées, de houblon et d'eau se transforme en une bière tout à fait passable, tandis qu'un plat de lait caillé devient un fromage au choix du lanceur de sorts.\n\nPour créer des versions de meilleure qualité de ces produits, faites un Test de **Métier** approprié lorsque vous lancez le Sort.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fermentation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "79882379649de85e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29519,7 +29679,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Fermentation : la matière est amenée à son niveau optimal de consommation ; un Test de Métier approprié en améliore la qualité."
+                "text": "Pour créer des versions de meilleure qualité de ces produits, faites un Test de **Métier** approprié lorsque vous lancez le Sort."
               }
             ]
           }
@@ -29560,7 +29720,20 @@
       "kind": "special",
       "text": "Spécial (voir ci-dessous)"
     },
-    "desc": "En imprégnant vos sens de *Ghyran*, vous devenez capable de ressentir quand un environnement naturel a été perturbé par le passage d'une créature. Vous pouvez immédiatement faire un Test de **Pistage** avec un bonus +2 DR. Si vous réussissez, vous repérez les traces de toutes les créatures qui sont passées dans un rayon de Bonus de Force Mentale mètres de votre position. Le Sort persiste aussi longtemps que vous suivez une série de traces, qui semblent briller d'une faible lumière verte devant vous. Tout autre Test de **Pistage** effectué pour suivre cette piste bénéficie de +2 DR. Vous pouvez suivre cette piste au-delà de tout élément qui la dissimulerait, comme à travers une eau courante ou d'affleurements lisses en pierre.\n\nCe Sort ne peut être lancé que dans un milieu naturel et rural. Il prend fin lorsque vous trouvez votre proie, ou lorsque sa piste croise une route artificielle ou entre dans un milieu urbain ou tout autre environnement artificiel.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passe-de-la-piste",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "6ef1ff5b21f572aa"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29579,7 +29752,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Passé de la piste : en milieu naturel et rural seulement ; le Sort prend fin quand la proie est trouvée ou que la piste rejoint une route ou un milieu artificiel."
+                "text": "Ce Sort ne peut être lancé que dans un milieu naturel et rural. Il prend fin lorsque vous trouvez votre proie, ou lorsque sa piste croise une route artificielle ou entre dans un milieu urbain ou tout autre environnement artificiel."
               }
             ]
           }
@@ -29627,7 +29800,20 @@
       "kind": "special",
       "text": "(Bonus de Force Mentale) Rounds/heures"
     },
-    "desc": "Vous invoquez une grande rafale de puissance et la pliez à votre volonté, soufflant des vents violents sur une zone de votre choix qui durent Bonus de Force Mentale Rounds. Les torches et les feux de camp sont éteints, et les cibles souffrant d'États *En flammes* en perdent un au début de chaque Round où elles restent dans la zone affectée. Les objets petits et sans surveillance sont envoyés en l'air, et les cibles doivent réussir un Test de **Résistance Intermédiaire (+0)** ou être projetées à 1d10 mètres en arrière et obtenir l'État *À terre*.\n\nVous pouvez aussi invoquer un vent plus doux qui dure votre Bonus de Force Mentale heures. Ce vent souffle dans la direction de votre choix. Cet effet ne menace pas les cibles dans la zone affectée, bien que la forte brise dissipe immédiatement les zones de fumée, de brouillard ou de gaz. S'il est utilisé pour gonfler la voile d'un navire convenable, celui-ci peut se déplacer à sa vitesse maximale pendant la durée de l'effet.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coup-de-vent",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "c3dbea6fca4980b2"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29675,8 +29861,25 @@
             "on": "caster",
             "ops": [
               {
+                "op": "zone",
+                "shape": "disc",
+                "perRound": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 1
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Coup de vent : torches et feux de camp éteints, petits objets emportés ; une cible En flammes en perd un au début de chaque Round passé dans la zone. Variante douce : vent de (Bonus de Force Mentale) heures qui dissipe fumée, brouillard et gaz et pousse un navire à sa vitesse maximale."
+                "text": "Les torches et les feux de camp sont éteints"
+              },
+              {
+                "op": "narrative",
+                "text": "Vous pouvez aussi invoquer un vent plus doux qui dure votre Bonus de Force Mentale heures."
               }
             ]
           }
@@ -29714,7 +29917,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "En tournant votre regard vers le ciel et en respirant l'*Azyr,* vous obtenez un aperçu des prévisions météorologiques. Vous apprenez précisément quel temps il fera à l'endroit où vous vous trouvez pour le reste de la journée, ainsi que pour le lendemain. Cela inclut les précipitations, le vent, l'ensoleillement, etc. Vous êtes aussi informé des événements météorologiques importants, tels que les tempêtes, les chutes de neige hors saison ou d'autres conditions météorologiques inhabituelles.\n\nPour chaque tranche de +2 DR, vous pouvez étendre votre prévision plus loin dans le futur : +2 DR vous permettent de savoir quel temps il fera la semaine suivante, +4 DR quel temps il fera le mois suivant, et à +6 vous pouvez prédire les conditions pour le reste de la saison.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "girouette",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "8d926d1e34603ec7"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29726,7 +29942,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Girouette : prévision du temps du jour et du lendemain ; +2 DR la semaine, +4 DR le mois, +6 DR la saison."
+                "text": "Vous apprenez précisément quel temps il fera à l'endroit où vous vous trouvez pour le reste de la journée, ainsi que pour le lendemain."
               }
             ]
           }
@@ -29768,7 +29984,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "En tant que créatures du ciel, la plupart des oiseaux sont soumis à l'*Azyr*, bien qu'ils fassent partie des bêtes et qu'ils relèvent du Domaine du Vent d'Ambre. En lançant ce Sort, vous devenez capable de comprendre et de communiquer avec n'importe quel oiseau ordinaire. Si les affaires des humains ne représentent que peu d'intérêt pour l'oiseau moyen, la majorité d'entre eux connaissent bien le vent et le temps qu'il fait, les bruits des rats et des autres proies, et la présence de nouveaux prédateurs dans une zone. Certains oiseaux peuvent répondre à des sollicitations simples, comme apporter de petits objets à des personnes éloignées, mais la plupart demandent quelque chose en retour.\n\nVous pouvez faire un Test de **Ragot Intermédiaire (+0)** pour extraire une seule rumeur compréhensible d'une volée d'oiseaux, qui est généralement transmise d'une manière mettant en évidence l'intérêt d'un événement précis pour une créature à plumes. Tant que le Sort fait effet, vous ne pouvez parler que dans un langage d'oiseau gazouillant qui est totalement inintéressant et incompréhensible pour les personnes qui ne sont pas affectées par ce Sort.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parole-d-oiseau",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "2952aef60ec79ddd"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29780,7 +30009,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Parole d'oiseau : vous comprenez les oiseaux ordinaires et communiquez avec eux ; un Test de Ragot (+0) en tire une rumeur ; vous ne parlez qu'en langage d'oiseau."
+                "text": "En lançant ce Sort, vous devenez capable de comprendre et de communiquer avec n'importe quel oiseau ordinaire."
               }
             ]
           }
@@ -29822,7 +30051,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Ce Sort tisse un voile d'ombres autour de vous, présentant au monde une vision entièrement fausse de vos actions. Alors que vous semblez toujours être à l'endroit où vous vous trouvez, vous pouvez à chaque Round décrire vos actions au MJ comme d'habitude, et en plus décrire ce que vous paraissez faire. Pour tous les observateurs, vous avez l'air d'effectuer l'action que vous souhaitez, par exemple regarder attentivement un livre, alors qu'en fait vous pouvez effectuer une tout autre action, comme ranger le livre dans votre sac. Les sons que vous émettez ne sont pas affectés, et votre illusion ne crée pas d'elle-même de sons supplémentaires.\n\nLes actions qui impliquent une interaction avec une autre personne lui accordent un Test d'**Intuition Intermédiaire (+0)** pour se rendre compte que quelque chose de non naturel se produit. Si le MJ décide que vous faites quelque chose qui semble totalement improbable, les observateurs peuvent également tenter ce Test pour se rendre compte que quelque chose d'étrange se produit. Si vous tentez d'embrouiller les mêmes individus à plusieurs reprises, le MJ peut diminuer la Difficulté des Tests d'**Intuition**, et si vous attaquez carrément un individu, il réussit automatiquement (en supposant qu'il survive).",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cape-d-activite",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "a4d90d13a3ac6eba"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29834,7 +30076,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Cape d'activité : les observateurs voient une fausse action ; une interaction leur accorde un Test d'Intuition (+0) pour s'en apercevoir, une attaque le réussit automatiquement."
+                "text": "Pour tous les observateurs, vous avez l'air d'effectuer l'action que vous souhaitez, par exemple regarder attentivement un livre, alors qu'en fait vous pouvez effectuer une tout autre action, comme ranger le livre dans votre sac."
               }
             ]
           }
@@ -29877,7 +30119,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous infusez de fils d'*Ulgu* soigneusement confectionnés un objet d'un maximum de 70 points d'Encombrement, le modifiant subtilement pour qu'il paraisse soit extraordinairement précieux, soit sans aucune valeur. Les détails grossiers restent les mêmes, mais une multitude de petits changements soutiennent l'effet désiré. Des incrustations d'or semblent courir autour de l'objet, des ornementations élaborées apparaissent, ou peut-être l'objet prend-il le style d'un artiste notable ou d'un artisan accompli. Aux yeux de tous les observateurs, l'objet semble avoir autant de valeur qu'un objet de ce type peut en avoir. À la discrétion du lanceur de sorts, il peut sembler valoir jusqu'à cinq fois la valeur indiquée dans le Guide de l'équipement (**WFJDR**, page 288).\n\nÀ l'inverse, un objet peut être rendu sans valeur. Il paraît usé, cassé, il lui manque des pièces essentielles ou il prend l'apparence d'une contrefaçon évidente. Bien que sa fonction reste inchangée, l'objet semble sur le point de s'effondrer à tout moment.\n\nCeux avec le Talent Seconde vue qui inspectent l'objet peuvent faire un Test d'**Intuition Difficile (-20)** pour reconnaître qu'il est enchanté d'une quelconque façon. Il n'existe aucun moyen ordinaire de détecter cette fausse apparence.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "splendeur-ombreuse",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "8ee1671eb8ee87a1"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29889,7 +30144,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Splendeur ombreuse : un objet d'au plus 70 Encombrement paraît précieux (jusqu'à cinq fois sa valeur) ou sans valeur ; Seconde vue et Test d'Intuition (-20) pour déceler l'enchantement."
+                "text": "Aux yeux de tous les observateurs, l'objet semble avoir autant de valeur qu'un objet de ce type peut en avoir."
               }
             ]
           }
@@ -29938,7 +30193,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous épaississez les ombres naturelles d'une zone, plongeant la zone dans une inquiétante obscurité profonde. Il devient impossible de voir à travers, et les créatures se trouvant dans la zone d'effet reçoivent 3 États *Aveuglé* jusqu'à ce qu'elles la quittent.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-de-tenebres",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "fb9ac41014ea7be1"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30011,7 +30279,20 @@
       },
       "unit": "days"
     },
-    "desc": "Vous touchez n'importe quel objet (comme un sac de nourriture contenant plusieurs jours de rations, un tonneau de boisson, un véhicule ou un bâtiment de la taille d'un grand bateau de rivière) et le protégez contre le pourrissement. La nourriture et les boissons restent pures et saines pendant toute la durée du Sort, et les objets sont protégés des dégâts de l'environnement tels que la pluie, la grêle, le soleil brûlant, les vents violents, etc. Les objets sont également protégés de l'usure et des déchirures qu'ils subiraient dans le cours normal de leur utilisation. Les roues de chariot et les coques de bateau sont protégées contre la casse, les tentes résistent à tous les coups de vent et les voiles ne se déchirent pas, même dans les vents les plus forts. Les armes ou les armures conservent leur tranchant et leur éclat sans entretien, mais elles n'obtiennent pas l'Atout Incassable.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "preservation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "92a8591415d9470f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30023,7 +30304,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Préservation : l'objet touché est protégé du pourrissement, des intempéries et de l'usure ; une arme ou une armure n'obtient pas l'Atout Incassable."
+                "text": "La nourriture et les boissons restent pures et saines pendant toute la durée du Sort, et les objets sont protégés des dégâts de l'environnement tels que la pluie, la grêle, le soleil brûlant, les vents violents, etc."
               }
             ]
           }
@@ -30065,7 +30346,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous touchez une créature vivante ou une créature qui vient de mourir, et vous repoussez la marée de *Shyish* de son corps. Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts. Bien que la puissance de ce Sort soit suffisante pour écarter tout risque de mort liée à un État *Hémorragique*, si la cible est *En flammes*, elle continue de brûler à chaque Round, tant qu'elle n'est pas éteinte. Une fois ce Sort terminé, si la cible n'a pas reçu de traitement médical suffisant ou n'a pas été guérie par la Magie, le flux et le reflux de *Shyish* l'emportent dans l'étreinte de Morr et elle meurt immédiatement.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "suspendre-la-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "eec5a8b8434b2ba3"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30077,7 +30371,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Suspendre la Mort : la cible ne peut mourir pendant la durée tant qu'elle ne subit pas d'autres dégâts (En flammes continue de brûler) ; à la fin, sans traitement médical suffisant ni guérison magique, elle meurt."
+                "text": "Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts."
               }
             ]
           }
@@ -30119,7 +30413,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous touchez une créature et enveloppez ses yeux de *Shyish*, lui conférant une version limitée du Talent Seconde vue. Pour la durée du Sort, la cible peut sentir *Shyish*, mais pas les autres Vents de Magie. De plus, la cible peut voir les esprits défunts normalement invisibles pour ceux qui n'ont pas de sens spéciaux.\n\nSi elle a été suffisamment alertée à l'avance, la cible peut se sentir submergée par ce Sort, mais ne subit aucun effet défavorable. Cependant, si la cible ne s'attend pas à être la destinataire de ce Sort, elle doit immédiatement faire un Test de **Calme Intermédiaire (+0)** ou gagner un État *Brisé*. La Difficulté de ce Test peut être augmentée dans les zones où il y a une forte présence de *Shyish*, comme au Morrspark, dans un abattoir ou sur un champ de bataille récent.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vision-de-la-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "a0095f6a76f0bd49"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30131,9 +30438,41 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Vision de la Mort : la cible sent Shyish et voit les esprits invisibles ; si elle ne s'attend pas au Sort, Test de Calme (+0) ou Brisé."
+                "text": "Pour la durée du Sort, la cible peut sentir *Shyish*, mais pas les autres Vents de Magie. De plus, la cible peut voir les esprits défunts normalement invisibles pour ceux qui n'ont pas de sens spéciaux."
               }
             ]
+          }
+        },
+        {
+          "kind": "choix",
+          "invite": "La cible ne s’attend pas à être la destinataire de ce Sort",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -30181,7 +30520,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous tissez soigneusement des brins d'*Aqshy* en une toile délicate, chauffant légèrement la zone alentour. Ce Sort crée une confortable zone de chaleur dans un environnement autrement glacial, prévenant les effets de l'exposition au froid (**WFJDR**, page 181). L'air chaud crée des tourbillons de vent autour de la zone ciblée, détournant les vents forts et les intempéries. En utilisant ce Sort pour établir un camp, la Difficulté de n'importe quel Test de **Survie en extérieur** ne pourra aller en deçà d'**Accessible (+20)**.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "confort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "db0c6cc189a65f84"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30189,11 +30541,14 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
+                "op": "weatherWard"
+              },
+              {
                 "op": "narrative",
-                "text": "Confort : la zone est protégée du froid, des vents forts et des intempéries ; au camp, la Difficulté des Tests de Survie en extérieur ne descend pas sous Accessible (+20)."
+                "text": "En utilisant ce Sort pour établir un camp, la Difficulté de n'importe quel Test de **Survie en extérieur** ne pourra aller en deçà d'**Accessible (+20)**."
               }
             ]
           }
@@ -30232,7 +30587,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous forcez une soudaine explosion de chaleur dans un morceau de viande, une marmite de ragoût ou une portion de nourriture de taille similaire. La nourriture est instantanément et totalement cuite à la perfection, comme souhaité. Notez que cela n'ajoute pas d'assaisonnement ou d'autres ingrédients, et qu'un Test de **Métier (Cuisine)** est toujours nécessaire pour créer un repas vraiment appétissant.\n\nS'il est lancé sur une créature vivante, ce Sort crée une douleur soudaine et intense et des brûlures conséquentes. Traitez-le comme un *Projectile magique* infligeant +3 Dégâts, et un État *Sonné* à toute cible capable de ressentir la douleur. De plus, si la zone touchée est un bras, la cible doit faire un Test de **Résistance Intermédiaire (+0)** ou lâcher ce qu'elle tient.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cuisson-instantanee",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "638a89c1fd2870b8"
+        }
+      ]
+    },
     "missile": true,
     "damage": 3,
     "effects": {
@@ -30261,7 +30629,11 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Cuisson instantanée : sur de la nourriture, la cuit à la perfection ; si la zone touchée est un bras, Test de Résistance (+0) ou la cible lâche ce qu'elle tient."
+                "text": "La nourriture est instantanément et totalement cuite à la perfection, comme souhaité."
+              },
+              {
+                "op": "narrative",
+                "text": "De plus, si la zone touchée est un bras, la cible doit faire un Test de **Résistance Intermédiaire (+0)** ou lâcher ce qu'elle tient."
               }
             ]
           }
@@ -30304,7 +30676,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous infusez soigneusement un objet inflammable avec une boucle d'*Aqshy* conçue à la fois pour alimenter une petite flamme et pour attirer plus de Vent de Magie rouge vers l'objet. Une flamme de la taille d'une petite bougie jaillit de la cible et continue de brûler sans utiliser de combustible. La flamme ne peut pas être étouffée, soufflée ou éteinte d'une autre manière, même entièrement immergée dans l'eau. La flamme peut embraser d'autres objets inflammables si suffisamment de temps d'exposition et de combustible le permettent. Tout feu allumé de cette manière est entièrement naturel et peut être éteint normalement.",
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flamme-incessante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "34c484425650b63b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30316,7 +30701,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Flamme incessante : une flamme de bougie brûle sur l'objet sans combustible et ne peut être éteinte ; un feu qu'elle allume est naturel."
+                "text": "Une flamme de la taille d'une petite bougie jaillit de la cible et continue de brûler sans utiliser de combustible."
               }
             ]
           }
