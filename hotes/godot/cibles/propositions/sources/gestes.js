@@ -1,7 +1,7 @@
-/* Le kit des images d'intention (#3935, #4411) : le fond commun (dessin du décor, textures, ferrures) et la définition
+/* Le kit des images d'intention (#3935, #4411) : le fond commun (dessin du décor, textures) et la définition
    unique de chaque pièce d'interface, quel que soit le socle de la page. Cotes, teintes et signatures :
    `../kit.md`. Se charge avant tout socle. Maquette hors du jeu. */
-/* ───────── le fond commun : dessin du décor, textures, ferrures ───────── */
+/* ───────── le fond commun : dessin du décor, textures ───────── */
 const NS = 'http://www.w3.org/2000/svg';
 const W = 1280, H = 720;
 const el = (hote, tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; hote.appendChild(e); return e; };
@@ -13,7 +13,6 @@ document.documentElement.style.setProperty('--tex-parchemin', svgUrl(`<svg xmlns
 const S = document.getElementById('scene');
 const defs = el(S, 'defs');
 const grad = (id, stops, attrs = { x1: 0, y1: 0, x2: 0, y2: 1 }, type = 'linearGradient') => { const g = el(defs, type, { id, ...attrs }); stops.forEach(([o, c, a]) => el(g, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': a ?? 1 })); return g; };
-const ferrures = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="ferrure bg"></i><i class="ferrure bd"></i>';
 /* la place d'un cadre du kit (`Kit.cadre({ attrs })`) au relevé du rendu : son `id`, son rôle `piece` (son `id` sans autre
    rôle), sa géométrie en px quand la feuille ne la pose pas */
 const pose = (id, { piece = id, ...geometrie } = {}) => `id="${id}" data-piece="${piece}"${Object.keys(geometrie).length ? ` style="${Object.entries(geometrie).map(([k, v]) => `${k}:${v}px`).join(';')}"` : ''}`;
@@ -312,7 +311,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const champ = (libelle, valeur, { attente = '', classe = '', defile = false } = {}) => `<label class="champ ${classe}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}<b class="${valeur ? '' : 'vide'}"${defile ? ' data-defile' : ''}>${valeur || attente}${valeur ? '<i class="curseur-texte"></i>' : ''}</b></label>`;
 
   Object.assign(globalThis, {
-    W, H, alea, melange, ferrures, pose, AU_TITRE,
+    W, H, alea, melange, pose, AU_TITRE,
     dessin, BASE, BUSTES, portrait, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
     puce, ligneDeListe, separateur, filet, segments, ouiNon, reglette, jauge, vie, rangDePas, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
   });

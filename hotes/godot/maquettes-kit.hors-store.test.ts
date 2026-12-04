@@ -51,6 +51,17 @@ describe('data-primitive', () => {
   });
 });
 
+/** Les lignes de `fichiers` hors de `hotes/kit/` qui écrivent la classe `cadre` à la main, `chemin:ligne`. PURE. */
+const cadresALaMain = (fichiers: { chemin: string; texte: string }[]) => fichiers
+  .filter(({ chemin }) => !chemin.startsWith('hotes/kit/'))
+  .flatMap(({ chemin, texte }) => texte.split('\n').flatMap((l, k) => (/class="[^"]*(?<![\w-])cadre(?![\w-])/.test(l) ? [`${chemin}:${k + 1}`] : [])));
+
+describe('le cadre', () => {
+  it('ne s’écrit que par `Kit.cadre`', () => {
+    expect(cadresALaMain(fichiersDe(SOURCES).map((chemin) => ({ chemin, texte: readFileSync(join(RACINE, chemin), 'utf8') })))).toEqual([]);
+  });
+});
+
 describe('les pages des maquettes', () => {
   it('chargent le paquet du kit commun juste avant gestes.js ; rendu.html, puis rendu.js', () => {
     const scripts = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/<script src="([^"]+)"/g)]

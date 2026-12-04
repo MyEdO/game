@@ -419,7 +419,7 @@
      `cede` : un mobile (l'aperçu d'une cible, la fiche d'un combattant) prend le rect du journal, qui revient quand il
      se ferme */
   const combat = (c, { fin = false, lu = null, journal = false, cede = false } = {}) => [
-    `<div id="round" class="cadre bois" data-piece="round"><div class="fond bois">${Kit.titre({ texte: `Round ${c.round}` })}${Kit.rubrique({ texte: c.tour ? `tour ${c.tour.rang}<br>sur ${c.tour.sur}` : 'le round<br>débute' })}</div>${ferrures}</div>`,
+    Kit.cadre(`${Kit.titre({ texte: `Round ${c.round}` })}${Kit.rubrique({ texte: c.tour ? `tour ${c.tour.rang}<br>sur ${c.tour.sur}` : 'le round<br>débute' })}`, { fond: 'bois', attrs: pose('round') }),
     `<div id="ordre" data-piece="ordre">${[...c.ordre.slice(c.tour ? 1 : 0).map((id) => rangDe(id, id === lu ? 'lu' : '')), borne(c.round + 1), ...c.suivant.map((id, k) => rangDe(id, k ? 'fantome loin' : 'fantome'))].reverse().join('')}${places('ordre', { actif: c.tour && rangDe(c.ordre[0], 'actif') })}</div>`,
     ...(cede ? [] : [`<div id="journal" data-piece="journal">${Kit.rubrique({ texte: 'Journal', fin: Kit.rond(dessin('journal'), 'Journal', '', 'petit', { arme: journal }) })}${defile(c.journal.map(entree).join(''), 'au-pied', { liste: true })}</div>`]),
     `<div id="fin" class="${fin ? '' : 'ferme'}" data-piece="fin-du-tour">${Kit.rond(dessin('fin'), 'Fin du tour', '', 'maitre', { ferme: !fin })}<span class="rubrique ombre">Fin du tour</span></div>`,
@@ -482,14 +482,14 @@
   const ficheDuCombattant = (f) => {
     const c = qui(f.qui);
     return [`<div id="fiche-lue"${mobile('ancre')}>`,
-      `<div id="f-identite" class="cadre bois" data-piece="fiche-identite"><div class="fond parchemin">
+      Kit.cadre(`
         <div class="tete">${portrait(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}<div>${Kit.nom({ texte: echapper(c.nom), taille: 'grand' })}${Kit.sousTitre({ texte: echapper(f.peuple) })}${Kit.sousTitre({ texte: echapper(f.carriere) })}</div></div>
         ${mesure('Blessures', `${c.blessures} / ${c.max}`)}${filet({ losange: true })}
         ${Kit.reserves(f.reserves.map(jetonDe), 'grand')}
-      </div>${ferrures}</div>`,
-      `<div id="f-profil" class="cadre bois" data-piece="fiche-profil"><div class="fond parchemin">${f.caracteristiques.map((k) => `<div class="carac"><span class="rubrique">${echapper(k.nom)}</span><b class="chiffres">${k.valeur}</b></div>`).join('')}</div>${Kit.ruban('Caractéristiques')}${ferrures}</div>`,
-      `<div id="f-figure" class="cadre bois" data-piece="fiche-figure"><div class="fond bois"><div class="niche laiton"><div><svg viewBox="-34 -82 68 96" id="figure-lue"></svg></div></div></div>${ferrures}</div>`,
-      `<div id="f-sections" class="cadre bois" data-piece="fiche-sections"><div class="fond parchemin">${f.armes.map(armeDeLaFiche).join('')}</div>${onglets(f.sections.map(echapper), echapper(f.ouverte))}${ferrures}</div>`,
+      `, { fond: 'parchemin', attrs: pose('f-identite', { piece: 'fiche-identite' }) }),
+      Kit.cadre(`${f.caracteristiques.map((k) => `<div class="carac"><span class="rubrique">${echapper(k.nom)}</span><b class="chiffres">${k.valeur}</b></div>`).join('')}`, { fond: 'parchemin', ruban: 'Caractéristiques', attrs: pose('f-profil', { piece: 'fiche-profil' }) }),
+      Kit.cadre(`<div class="niche laiton"><div><svg viewBox="-34 -82 68 96" id="figure-lue"></svg></div></div>`, { fond: 'bois', attrs: pose('f-figure', { piece: 'fiche-figure' }) }),
+      Kit.cadre(f.armes.map(armeDeLaFiche).join(''), { fond: 'parchemin', tete: onglets(f.sections.map(echapper), echapper(f.ouverte)), attrs: pose('f-sections', { piece: 'fiche-sections' }) }),
       Kit.croix(dessin('croix'), 'data-piece="fermer"'), '</div>',
     ];
   };
@@ -506,9 +506,9 @@
         pied: echapper(p.note) }) })}</div>`];
     },
     /* le journal entier défile, la ligne neuve en vue au pied */
-    journal: (p) => [`<div id="journal-entier" class="cadre bois" data-piece="journal-entier"><div class="fond parchemin">
+    journal: (p) => [Kit.cadre(`
       ${defile(p.rounds.map((r) => `${filet()}${Kit.rubrique({ texte: `Round ${r.round}` })}${r.lignes.map((l, k) => `<p data-texte="journal ${r.round}.${k}">${echapper(l)}</p>`).join('')}`).join(''), 'au-pied', { liste: true })}
-    </div>${Kit.ruban('Journal')}${ferrures}</div>`],
+    `, { fond: 'parchemin', ruban: 'Journal', attrs: pose('journal-entier') })],
     fiche: (p) => ficheDuCombattant(p.fiche),
   };
   /* une offre posée sur l'entité du champ qui la porte (`surface: 'pastille-entite'`) : sa case et sa hauteur au-dessus */
@@ -520,7 +520,7 @@
     SYSTEME,
     ...combat(e.combat, { fin: !e.barre.adverse, lu: e.pose?.role === 'fiche' ? e.pose.fiche.qui : null, journal: e.pose?.role === 'journal', cede: CEDENT_LE_JOURNAL.includes(e.pose?.role) }),
     ...barre(e.barre),
-    ...(e.liste ? [`<div id="liste" class="cadre bois" data-piece="liste"${mobile('ancre')}><div class="fond">${Kit.rubrique({ texte: echapper(e.liste.titre) })}${e.liste.lignes.map((l, k) => (typeof l === 'string' ? Kit.plaque(echapper(l), '', { armee: k === e.liste.choisie, gauche: true }) : Kit.plaque(echapper(l.nom), '', { armee: k === e.liste.choisie, gauche: true, prix: `${l.enSoute} en soute` }))).join('')}</div>${ferrures}</div>`] : []),
+    ...(e.liste ? [Kit.cadre(`${Kit.rubrique({ texte: echapper(e.liste.titre) })}${e.liste.lignes.map((l, k) => (typeof l === 'string' ? Kit.plaque(echapper(l), '', { armee: k === e.liste.choisie, gauche: true }) : Kit.plaque(echapper(l.nom), '', { armee: k === e.liste.choisie, gauche: true, prix: `${l.enSoute} en soute` }))).join('')}`, { attrs: `${pose('liste')}${mobile('ancre')}` })] : []),
     ...(e.pose ? POSES[e.pose.role](e.pose, e) : []),
     ...(e.offres ?? []).map(offre),
   ];
@@ -551,7 +551,7 @@
     const modifiees = ouvert.gauche.concat(ouvert.droite).filter((r) => r.modifiee).length;
     return [fondDeTable(),
       Kit.cartouche({ icone: dessin('systeme'), nom: echapper(o.titre.nom), sous: echapper(o.titre.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-      `<div id="preferences" class="cadre bois" data-piece="colonne-gestion"><div class="fond bois">${o.son.map(pref).join('')}${filet()}${o.jeu.map(pref).join('')}</div>${Kit.ruban('Préférences')}${ferrures}</div>`,
+      Kit.cadre(`${o.son.map(pref).join('')}${filet()}${o.jeu.map(pref).join('')}`, { fond: 'bois', ruban: 'Préférences', attrs: pose('preferences', { piece: 'colonne-gestion' }) }),
       signets(o.domaines.map((d) => ({ nom: echapper(d.nom), compte: d.regles, marque: !!d.modifiees })), echapper(ouvert.domaine)),
       `<div id="registre" class="reglages${o.verrou ? ' verrou' : ''}" data-piece="registre"><div class="tranche"></div>
         <div class="feuille g parchemin">
@@ -574,12 +574,12 @@
   const instantDe = (i) => `${echapper(i.lieu)}${separateur('median')}${dateDe(i)}${separateur('median')}${i.heure}`;
   /* les sauvegardes : un feuillet par emplacement, ce que la sauvegarde porte ; « Charger » si plein, « Sauvegarder » sur
      un emplacement manuel, fermé avec sa raison ; l'avis d'un emplacement retiré */
-  const emplacementDe = (s) => (e) => `<div class="feuillet cadre bois${e.vise ? ' vise' : ''}${e.partie ? '' : ' vide'}"><div class="fond parchemin">
+  const emplacementDe = (s) => (e) => Kit.cadre(`
     ${e.partie ? `${Kit.titre({ texte: echapper(e.partie.instant.lieu), cle: `lieu ${echapper(e.partie.instant.lieu)}` })}<div class="date rubrique">${dateDe(e.partie.instant)}${separateur('median')}${e.partie.instant.heure}</div>
       ${filet({ losange: true })}<div class="reel chiffres">Sauvegardée le ${e.partie.le.date} ${e.partie.le.heure}</div>`
     : `<div class="blanc">${filet({ losange: true })}<em>— vide —</em>${filet({ losange: true })}</div>`}
     <div class="gestes">${e.partie ? Kit.plaque('Charger', '', { armee: !!e.vise }) : ''}${e.auto ? '' : s.refus ? Kit.plaque('Sauvegarder', '', { fermee: true, bulle: e.survol ? raison(echapper(s.refus)) : '' }) : Kit.plaque('Sauvegarder', '')}</div>
-  </div>${Kit.ruban(echapper(e.nom))}${ferrures}</div>`;
+  `, { fond: 'parchemin', ruban: echapper(e.nom), classe: `feuillet${e.vise ? ' vise' : ''}${e.partie ? '' : ' vide'}` });
   const sauvegardes = (s) => [fondDeTable(),
     Kit.cartouche({ icone: dessin('disque'), nom: echapper(s.titre.nom), sous: instantDe(s.titre.instant), taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     `<div id="feuillets" data-piece="emplacements">${s.emplacements.map(emplacementDe(s)).join('')}</div>`,
@@ -597,17 +597,17 @@
   const ecritDe = (texte, absent) => `<p class="ecrit${texte ? '' : ' absent'}">${echapper(texte ?? absent)}</p>`;
   const ambitionDe = (s, h, t) => blocDeSeance(`Ambition à ${TERMES[t]} terme`, '', `${ecritDe(h[t], `Aucune Ambition à ${TERMES[t]} terme notée`)}${caseDAmbition(s, h, t)}
     ${h.nouvelle === t ? `<div class="nouvelle-ambition">${Kit.picto(dessin('plume'), 15, '#5a2a12')}<em>Nouvelle Ambition à ${TERMES[t]} terme</em><i></i></div>` : ''}`);
-  const feuilletDeSeance = (s) => (h) => `<div class="seance-heros cadre bois"><div class="fond parchemin">
+  const feuilletDeSeance = (s) => (h) => Kit.cadre(`
     <div class="tete">${portrait(h.id)}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
     ${blocDeSeance('Motivation', `Détermination ${h.determination.n} / ${h.determination.sur}`, `${ecritDe(h.motivation)}${caseDeMotivation(h)}`)}
     ${ambitionDe(s, h, 'courte')}${ambitionDe(s, h, 'longue')}
-  </div>${ferrures}</div>`;
+  `, { fond: 'parchemin', classe: 'seance-heros' });
   /* la fin de séance, sur le jeu assombri : un feuillet par héros, le groupe, l'action de coin ; la croix referme sans
      rien octroyer */
   const finDeSeance = (f) => [
     Kit.cartouche({ icone: dessin('plume'), nom: echapper(f.titre.nom), sous: instantDe(f.titre.instant), taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     `<div id="feuillets" data-piece="feuillets-de-seance">${f.seance.heros.map(feuilletDeSeance(f.seance)).join('')}</div>`,
-    `<div id="groupe" class="cadre bois" data-piece="groupe-de-seance"><div class="fond bois"><div class="cases">${casesDuGroupe(f.seance)}</div><p data-texte="chance">${echapper(f.seance.chance)}</p></div>${Kit.ruban('Le groupe')}${ferrures}</div>`,
+    Kit.cadre(`<div class="cases">${casesDuGroupe(f.seance)}</div><p data-texte="chance">${echapper(f.seance.chance)}</p>`, { fond: 'bois', ruban: 'Le groupe', attrs: pose('groupe', { piece: 'groupe-de-seance' }) }),
     `<div class="action-de-coin" data-piece="action-de-coin">${Kit.plaque(echapper(f.action), '', { armee: true })}</div>`,
   ];
 
@@ -648,9 +648,9 @@
   /* la fin de séance que la clôture ouvre : une colonne par héros, ses trois cases ; celle du groupe */
   const colonneDeSeance = (s) => (h) => `<div class="col"><div class="tete">${portrait(h.id, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
     ${caseDeMotivation(h)}${caseDAmbition(s, h, 'courte')}${caseDAmbition(s, h, 'longue')}</div>`;
-  const seanceDuChapitre = (s) => `<div id="seance" class="cadre bois" data-piece="seance-du-chapitre"><div class="fond bois">${s.heros.map(colonneDeSeance(s)).join('')}
+  const seanceDuChapitre = (s) => Kit.cadre(`${s.heros.map(colonneDeSeance(s)).join('')}
     <div class="col groupe"><div class="tete"><div class="qui">${Kit.nom({ texte: 'Le groupe' })}${Kit.sousTitre({ texte: echapper(s.chance), cle: 'chance' })}</div></div>${casesDuGroupe(s)}</div>
-  </div>${Kit.ruban('Fin de séance')}${ferrures}</div>`;
+  `, { fond: 'bois', ruban: 'Fin de séance', attrs: pose('seance', { piece: 'seance-du-chapitre' }) });
   /* le chapitre qui s'ouvre (la campagne, le texte du chapitre, la compagnie au bandeau) ou se clôt (sa clôture, la fin de
      séance) ; ses gestes en action de coin */
   const chapitre = (c) => [
@@ -768,7 +768,7 @@
       <div class="tient">${s.heros.length ? s.heros.map((h) => portrait(h, { taille: 'petit' })).join('') : '<i>Aucun héros</i>'}</div></div>`
     : '<div class="siege vide"><div class="q"><div><b>Un siège à pourvoir</b></div></div></div>');
   const tableeDe = (c) => `<div id="tablee" data-piece="tablee">${tableDuSalon()}${c.sieges.map(siegeDe).join('')}<div class="legende rubrique ombre">${echapper(c.legende)}</div></div>`;
-  const feuilletCoop = (id, piece, titre, corps) => `<div id="${id}" class="feuillet-coop cadre bois" data-piece="${piece}"><div class="fond parchemin">${corps}</div>${Kit.ruban(titre)}${ferrures}</div>`;
+  const feuilletCoop = (id, piece, titre, corps) => Kit.cadre(corps, { fond: 'parchemin', ruban: titre, classe: 'feuillet-coop', attrs: pose(id, { piece }) });
   /* un joueur, nommé de ce qu'il est : vous, ou l'hôte ; connecté, ou en reconnexion */
   const nomDuJoueur = (j) => `${echapper(j.nom)}${j.vous ? ' (vous)' : j.hote ? `${separateur('median')}hôte` : ''}`;
   const joueurDe = (j) => (j.absent ? ligneDeListe({ marque: Kit.sceau(dessin('reseau'), 'menu'), nom: `${nomDuJoueur(j)} — reconnexion…`, refusee: true }) : ligneDeListe({ puce: 'losange', nom: nomDuJoueur(j) }));
@@ -790,10 +790,10 @@
      leur pictogramme (`../dispositions.md`, « Outil d'édition ») ; la croix au bout */
   const gesteDeLaBarre = (g) => (g.principal ? Kit.plaque(echapper(g.libelle), '', { icone: dessin(g.id), armee: true, taille: 'petite' })
     : Kit.plaque('', '', { icone: dessin(g.id), fermee: !!g.ferme, taille: 'petite' }));
-  const barreDe = (e) => `<div id="barre" class="cadre bois" data-piece="barre-d-outils"><div class="fond bois">${Kit.medaillon(dessin('plume'), { taille: 'moyen', inerte: true })}
+  const barreDe = (e) => Kit.cadre(`${Kit.medaillon(dessin('plume'), { taille: 'moyen', inerte: true })}
     <div>${Kit.titre({ texte: echapper(e.projet.nom), cle: 'titre', ecran: true })}${Kit.sousTitre({ texte: echapper(e.projet.sous) })}</div>
     ${segments(e.documents.map(echapper), echapper(e.document))}<div class="espace"></div>
-    ${e.gestes.map((g) => `<div class="lot-de-gestes">${g.map(gesteDeLaBarre).join('')}</div>`).join('')}${Kit.croix(dessin('croix'), '')}</div>${ferrures}</div>`;
+    ${e.gestes.map((g) => `<div class="lot-de-gestes">${g.map(gesteDeLaBarre).join('')}</div>`).join('')}${Kit.croix(dessin('croix'), '')}`, { fond: 'bois', attrs: pose('barre', { piece: 'barre-d-outils' }) });
   /* les volets de gauche, une seule colonne en onglets : l'ouvert, son contenu au plein de la grille des colonnes, ses
      gestes au pied (`colonne`) */
   const voletsDe = (e, contenu) => Kit.cadre(colonne('volets', contenu), { fond: 'bois', tete: onglets(e.volets.map(echapper), echapper(e.volet)), attrs: pose('volets') });
@@ -830,9 +830,9 @@
   const editeurDeScene = (e) => [fondDeTable(), barreDe(e),
     voletsDe(e, e.volet === e.volets[0] ? { corps: e.scenes.noms.map((n) => ligneDeListe({ nom: echapper(n), choisie: n === e.scenes.ouverte })).join(''), liste: true,
       geste: `<div class="gestes">${e.scenes.gestes.map((g, k) => Kit.plaque(echapper(g), '', { icone: k ? '' : dessin('plus'), taille: 'petite' })).join('')}</div>` } : { corps: paletteDe(e) }),
-    `<div id="plan" class="cadre bois" data-piece="plan"><div class="fond">${planDeScene(e.plan)}</div>
+    Kit.cadre(planDeScene(e.plan), { attrs: pose('plan'), tete: `
       <div id="couches">${e.couches.noms.map((n, k) => Kit.plaque(echapper(n), '', { armee: k === e.couches.tenue, icone: k === e.couches.tenue ? dessin('couches') : '', taille: 'petite' })).join('')}${Kit.plaque(echapper(e.couches.ajouter), '', { icone: dessin('plus'), taille: 'petite' })}${e.couches.retirer ? Kit.plaque(echapper(e.couches.retirer.libelle), '', { fermee: true, taille: 'petite', bulle: raison(echapper(e.couches.retirer.refus)) }) : ''}</div>
-      <div id="nord" class="rubrique ombre">${Kit.picto(dessin('route'), 18)}Nord : ${e.nord}° dans le sens horaire</div>${ferrures}</div>`,
+      <div id="nord" class="rubrique ombre">${Kit.picto(dessin('route'), 18)}Nord : ${e.nord}° dans le sens horaire</div>` }),
     `<div id="pied" class="bois" data-piece="pied">${Kit.picto(dessin(PICTO_DU_POINTE[e.outil]), 16)}<span data-texte="pointé">${e.pointe.map(echapper).join(separateur('median'))}</span><span class="v">${e.taille.cases[0]} × ${e.taille.cases[1]} cases${separateur('median')}${pluriel(e.taille.entites, 'entité')}</span></div>`,
     inspecteurDe(e.inspecteur, e.validation)];
   /* l'éditeur de la carte du monde : les lieux, les routes ou la palette ; la carte ; l'inspecteur du lieu choisi */
@@ -846,7 +846,7 @@
     ];
     return [fondDeTable(), barreDe(e),
       voletsDe(e, VOLETS[e.volets.indexOf(e.volet)]()),
-      `<div id="plan" class="cadre bois" data-piece="plan"><div class="fond parchemin">${carteDeLEditeur({ titre: echapper(e.carte), lieux: e.lieux.map((l) => ({ nom: echapper(l.nom), genre: l.genre, place: l.place, choisi: l.id === e.choisi })), routes: e.routes.map((r) => ({ de: e.lieux.indexOf(lieu(r.de)), vers: e.lieux.indexOf(lieu(r.vers)), km: r.km })) })}</div>${ferrures}</div>`,
+      Kit.cadre(carteDeLEditeur({ titre: echapper(e.carte), lieux: e.lieux.map((l) => ({ nom: echapper(l.nom), genre: l.genre, place: l.place, choisi: l.id === e.choisi })), routes: e.routes.map((r) => ({ de: e.lieux.indexOf(lieu(r.de)), vers: e.lieux.indexOf(lieu(r.vers)), km: r.km })) }), { fond: 'parchemin', attrs: pose('plan') }),
       `<div id="pied" class="bois" data-piece="pied">${Kit.picto(dessin('epingle'), 16)}<span>${pluriel(e.lieux.length, 'lieu')}${separateur('median')}${pluriel(e.routes.length, 'route')}${separateur('median')}Modes : ${[...new Set(e.routes.flatMap((r) => r.modes))].map(echapper).join(', ')}</span></div>`,
       inspecteur({ genre: 'Lieu', sous: `${echapper(e.document)}${separateur('median')}${e.lieu.coordonnees.join(', ')}`, validation: e.validation, corps: `${champ('Nom', echapper(choisi.nom))}${ligne({ libelle: 'Scène', valeur: VALEURS_DE_PROPRIETE.defile({ defile: e.lieu.scene }) })}
         ${Kit.rubrique({ texte: 'Plan du lieu' })}<div class="plan-du-lieu">${echapper(e.lieu.plan)}</div>
@@ -957,7 +957,7 @@
       texte: defile(`<p data-texte="texte du livre">${echapper(a.texte)}</p>`, 'suite'),
       choix: a.choix && !a.choix.parts && `<div class="choix">${cartes}</div>`,
       paies: a.choix?.parts && `<div class="choix paies">${cartes}</div>`,
-      parts: a.choix?.parts && `<div class="cadre bois"><div class="fond bois">${partsDu(a.choix.parts)}</div></div>`,
+      parts: a.choix?.parts && Kit.cadre(partsDu(a.choix.parts), { fond: 'bois', ferre: false }),
       geste: a.choix && Kit.plaque(echapper(a.choix.geste.libelle), '', { armee: !!a.choix.geste.principal }),
     })}${a.de ? Kit.sceau(a.de.valeur, 'maitre', { de: a.de.de }) : ''}`, { fond: 'parchemin', ruban: echapper(a.ruban), attrs: pose('evenement', { piece: 'carton' }) });
   };
@@ -1081,7 +1081,7 @@
       Kit.cadre(colonne('colonne-gauche', { tete: `${Kit.titre({ texte: 'Activités restantes' })}${Kit.sousTitre({ texte: 'Une par semaine, trois au plus' })}`,
         corps: i.restantes.map((r) => rang(r.qui, { taille: 'petit', choisi: r.qui === choisi, nom: nomDe(r.qui), gothique: 'moyen', sous: `Événement${separateur('median')}${echapper(r.evenement)}`, fin: `<div class="r">${pips(r.activites)}</div>` })).join('') }), { fond: 'bois', ruban: 'L’interlude', attrs: pose('interlude', { piece: 'colonne-gauche' }) }),
       `<div id="avis" data-piece="note">${Kit.sceau(dessin('pieces'))}<span class="ombre" data-texte="avis">${echapper(i.avis)}</span></div>`,
-      `<div id="carte" class="cadre bois" data-piece="carte-de-la-ville"><div class="fond parchemin"><svg viewBox="0 0 844 572" preserveAspectRatio="none"></svg>${i.lieux.map(lieuSurLaCarte).join('')}</div>${ferrures}</div>`,
+      Kit.cadre(`<svg viewBox="0 0 844 572" preserveAspectRatio="none"></svg>${i.lieux.map(lieuSurLaCarte).join('')}`, { fond: 'parchemin', attrs: pose('carte', { piece: 'carte-de-la-ville' }) }),
       Kit.cadre(colonne('colonne-droite', { tete: `${Kit.titre({ texte: echapper(i.lieu.nom), cle: 'lieu' })}${i.lieu.forces ? `<div class="forces rubrique">Armée des Personnages ${i.lieu.forces.allies}${separateur('median')}Horde ennemie ${i.lieu.forces.ennemis}</div>` : ''}`,
         corps: `${i.lieu.hote ? `<div class="pnj">${portrait(i.lieu.hote.buste)}<div><b>${echapper(i.lieu.hote.nom)}</b><p>${echapper(i.lieu.hote.dit)}</p></div></div>` : ''}
         ${prises.map(activiteDu).join('')}${autres.length + fermees.length ? `<div class="activites-breves">${[...autres, ...fermees].map(activiteBreve).join('')}</div>` : ''}`,
@@ -1150,7 +1150,7 @@
     ${d.parts ? partsDu(d.parts) : ''}`, geste: Kit.plaque(echapper(d.action), '', { armee: true, icone: dessin('lune') }) }), { fond: 'bois', ruban: 'La nuit', attrs: pose('dortoir', { piece: 'colonne-droite' }) });
   /* la partie d'un jeu de taverne : le jeu et sa règle, les jeux de la maison, la table ; la mise au pied */
   const PILE = `<svg width="38" height="34" viewBox="0 0 38 34">${[28, 23, 18, 13].map((y) => `<ellipse cx="15" cy="${y}" rx="12" ry="4.200" fill="#c9a44c" stroke="#5d4313" stroke-width="1"/>`).join('')}<ellipse cx="28" cy="27" rx="8" ry="3" fill="#c9a44c" stroke="#5d4313" stroke-width="1"/></svg>`;
-  const partieDu = (p) => `<div id="partie" class="page cadre bois" data-piece="page"><div class="fond parchemin">${colonne('page', { tete: `${Kit.titre({ texte: echapper(p.jeu.nom), cle: 'jeu' })}${Kit.sousTitre({ texte: echapper(p.jeu.sous) })}`,
+  const partieDu = (p) => Kit.cadre(`${colonne('page', { tete: `${Kit.titre({ texte: echapper(p.jeu.nom), cle: 'jeu' })}${Kit.sousTitre({ texte: echapper(p.jeu.sous) })}`,
     corps: `<p>${echapper(p.jeu.regle)}</p>
     <div class="autres">${p.jeux.map((j) => Kit.plaque(echapper(j.nom), '', { armee: j.id === p.jeu.id, icone: dessin(PICTO_DU_ROLE[j.id]), taille: 'petite' })).join('')}</div>
     ${filet()}${Kit.rubrique({ texte: 'À la table' })}
@@ -1158,7 +1158,7 @@
     pied: `<div class="mise">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div class="somme">${PILE}<b>${prix(p.mise.mise)}</b></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}
       <table class="compte">${ligne({ libelle: `Le pot, à ${p.mise.joueurs}`, valeur: prix(p.mise.pot), variante: 'tabulaire', format: 'nombre' })}${ligne({ libelle: `Bourse ${de(prenomDe(p.mise.heros))}`, valeur: prix(p.mise.avoir), variante: 'tabulaire', format: 'nombre' })}</table></div>`,
     geste: Kit.plaque(echapper(p.action), '', { armee: true, icone: dessin('des') }) })}
-  </div>${Kit.ruban('La partie')}${ferrures}</div>`;
+  `, { fond: 'parchemin', ruban: 'La partie', classe: 'page', attrs: pose('partie', { piece: 'page' }) });
   /* la nuit : l'hôte ou le rail de la maison à gauche, les postes dans la scène, qui dort où ou la partie à droite ; à la
      halte, le récit sous le cartouche et ce que chacun mange sur sa carte du bandeau */
   const nuit = (n) => [
@@ -1266,7 +1266,7 @@
   /* qui joue un héros du bandeau, en coop : son joueur, le sceau du réseau s'il se reconnecte */
   const joueDe = (j) => `<div class="joue">${j.absent ? Kit.sceau(dessin('reseau'), 'menu') : ''}${etiquette({ texte: nomDuJoueur(j), teinte: j.vous ? 'or' : 'fer' })}</div>`;
   /* qui tient la main, en coop : le joueur, ce qu'il fait, la partie */
-  const mainAilleurs = (m) => `<div id="main" class="cadre bois" data-piece="note"><div class="fond bois">${Kit.medaillon(dessin('reseau'), { taille: 'moyen' })}<div>${Kit.nom({ texte: `La main est à ${m.tient.hote ? 'l’hôte' : echapper(m.tient.nom)}`, taille: 'grand', cle: 'main' })}<span class="rubrique">${echapper(m.tient.nom)} ${echapper(m.fait)}${separateur('median')}partie ${echapper(m.partie)}</span></div></div>${ferrures}</div>`;
+  const mainAilleurs = (m) => Kit.cadre(`${Kit.medaillon(dessin('reseau'), { taille: 'moyen' })}<div>${Kit.nom({ texte: `La main est à ${m.tient.hote ? 'l’hôte' : echapper(m.tient.nom)}`, taille: 'grand', cle: 'main' })}<span class="rubrique">${echapper(m.tient.nom)} ${echapper(m.fait)}${separateur('median')}partie ${echapper(m.partie)}</span></div>`, { fond: 'bois', attrs: pose('main', { piece: 'note' }) });
   /* le décor du commerce (`commerce/commerce.js`) : la charrette chargée quand elle porte un lot ; la cour du relais
      (`voyage/voyage.js`), son coin haut assombri sous le cartouche et le récit */
   const CHARGE_DE_LA_CHARRETTE = 3;
@@ -1308,7 +1308,7 @@
       identiteDe(p.genre, p.saisie ? champ('', echapper(p.nom)) : echapper(p.nom), lignes, d.mesures, `<div class="reserves">${d.compteurs.map(compteurNomme).join('')}</div>`),
       bandeDu(d.profil.caracs, (c) => caseDuProfil(c.ab, c.valeur === null ? '–' : c.signe ? signe(c.valeur) : c.valeur, `${echapper(c.nom)}${c.unite ? ` : ${pluriel(c.valeur, echapper(c.unite))}` : ''}`), echapper(d.profil.titre)),
       figureDe(SILHOUETTES[p.genre]),
-      `<div id="f-sections" class="cadre bois dossier" data-piece="sections"><div class="fond parchemin">${defile(d.blocs.map((b) => BLOCS_DU_DOSSIER[b.bloc](b, d)).join(''), '', { liste: true })}</div>${onglets(d.sections.map(echapper), echapper(d.ouverte), 'sections')}${ferrures}</div>`,
+      Kit.cadre(defile(d.blocs.map((b) => BLOCS_DU_DOSSIER[b.bloc](b, d)).join(''), '', { liste: true }), { fond: 'parchemin', classe: 'dossier', tete: onglets(d.sections.map(echapper), echapper(d.ouverte), 'sections'), attrs: pose('f-sections', { piece: 'sections' }) }),
       bandeauDu(d.groupe), Kit.croix(dessin('croix'), 'data-piece="fermer"'), coinsHorsCombat(),
     ];
   };
@@ -1325,7 +1325,7 @@
   const REGARDS = { tactique: 'Isométrique', plateau: 'Dessus', immersion: 'Première personne' };
   const TOUCHES = { regard: 'V', agir: 'E' };
   const touche = (t) => `<kbd class="touche chiffres">${t}</kbd>`;
-  const regardDu = (r) => `<div id="regard" class="cadre bois" data-piece="regard"><div class="fond bois"><span class="rubrique">Regard</span>${segments(Object.values(REGARDS), REGARDS[r])}${touche(TOUCHES.regard)}</div></div>`;
+  const regardDu = (r) => Kit.cadre(`<span class="rubrique">Regard</span>${segments(Object.values(REGARDS), REGARDS[r])}${touche(TOUCHES.regard)}`, { fond: 'bois', ferre: false, attrs: pose('regard') });
   /* le journal hors combat, au bord droit au-dessus du bandeau ou de la fenêtre du bas : la ligne neuve en dernier */
   const journalDu = (lignes) => `<div id="fil" data-piece="journal">${Kit.rubrique({ texte: 'Journal' })}${defile(lignes.map((l, k) => (typeof l === 'string'
     ? `<p class="${k === lignes.length - 1 ? '' : 'vieux '}ombre">${echapper(l)}</p>` : `<p class="moment ombre">${echapper(l.moment)}</p>`)).join(''), 'au-pied', { liste: true })}</div>`;
@@ -1427,7 +1427,7 @@
     return `<div class="lieu bois${l.choisi ? ' choisi' : ''}${l.ici ? ' sous' : ''}" style="left:${(100 * x) / 1225}%;top:${(100 * y) / 572}%">${Kit.medaillon(dessin(icone), { taille: 'petit' })}<div>${Kit.nom({ texte: echapper(l.nom), taille: 'petit' })}<span class="rubrique">${[echapper(l.nature), l.distance && `${l.distance} km`, l.ici && 'le groupe est ici'].filter(Boolean).join(separateur('median'))}</span></div>${l.ici ? `<div class="ici">${groupe.map((h) => portrait(h.id, { taille: 'menu' })).join('')}</div>` : ''}</div>`; };
   const carteDuMonde = (c) => [
     titreDuLieu(c.titre, 'carte'),
-    `<div id="reikland" class="cadre bois" data-piece="carte-du-monde"><div class="fond parchemin"><svg viewBox="0 0 1225 572" preserveAspectRatio="none"></svg>${c.lieux.map((l) => lieuDuMonde(l, c.groupe)).join('')}</div>${ferrures}</div>`,
+    Kit.cadre(`<svg viewBox="0 0 1225 572" preserveAspectRatio="none"></svg>${c.lieux.map((l) => lieuDuMonde(l, c.groupe)).join('')}`, { fond: 'parchemin', attrs: pose('reikland', { piece: 'carte-du-monde' }) }),
     destinationDu(c.destination),
     ...(c.fenetre ? [fenetre(c.fenetre)] : [bandeauDu(c.groupe)]),
     Kit.retour(echapper(c.retour), dessin('porte'), 'data-piece="retour"'), coinsHorsCombat(),
@@ -1445,9 +1445,9 @@
       Kit.cartouche({ icone: dessin('livre'), nom: echapper(c.titre.nom), sous: echapper(c.titre.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
       rail('Affaires', [['epingle', 'Épinglés', false, c.epingles], ...c.affaires.map((a) => ['oeil', echapper(a.nom), a.id === c.ouverte, a.indices])], 'Un indice caché ne s’y lit pas', 'colonne-gestion',
         places('colonne-gestion', { documents: `<div class="documents">${Kit.rubrique({ texte: 'Documents remis' })}${c.documents.map((d) => Kit.plaque(echapper(d), '', { icone: dessin('lettre') })).join('')}${glose({ texte: 'Un document remis se relit ici' })}</div>` })),
-      `<div id="affaire" class="page cadre bois" data-piece="affaire"><div class="fond parchemin">
+      Kit.cadre(`
         <div class="tete">${Kit.titre({ texte: echapper(affaire.nom), cle: 'affaire' })}${Kit.sousTitre({ texte: pluriel(affaire.indices, 'indice') })}</div>${filet()}
-        ${c.indices.map(indiceDu).join('')}</div>${ferrures}</div>`,
+        ${c.indices.map(indiceDu).join('')}`, { fond: 'parchemin', classe: 'page', attrs: pose('affaire') }),
       Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     ];
   };

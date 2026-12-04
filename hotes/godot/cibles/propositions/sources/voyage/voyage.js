@@ -175,12 +175,12 @@ const carteDuTrajet = ({ titre: t, de, vers, part = .5, eau = 'fleuve' }) => {
     ? `<path d="M0 0H130C150 40 120 70 90 90S40 150 0 160z" fill="rgba(90,60,30,.16)" stroke="#3a2a18" stroke-width="1.2"/><path d="M342 0H250C240 30 262 44 280 70S310 110 342 120z" fill="rgba(90,60,30,.16)" stroke="#3a2a18" stroke-width="1.2"/>${V.vagues(20, 200, '#5f7a80', 26, 6).replace(/M(\d+\.?\d*) /g, (m, x) => 'M' + (x / 5) + ' ')}`
     : `${V.encreArbres([[10, 16, 190, 100, 20], [190, 130, 330, 205, 16], [10, 186, 110, 210, 4]], 4)}${V.encreMonts([[36, 56], [66, 44, 30]])}`;
   const voie = eau === 'fleuve-voie' ? `<path d="M${fait}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${reste}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${fait}L${reste}" fill="none" stroke="#a9bdbd" stroke-width="8"/>` : eau === 'fleuve' ? '<path d="M0 92C80 76 190 106 250 82S320 46 342 26" fill="none" stroke="#5f7a80" stroke-width="10" opacity=".9"/><path d="M0 92C80 76 190 106 250 82S320 46 342 26" fill="none" stroke="#a9bdbd" stroke-width="7"/>' : '';
-  return `<div id="trajet" class="cadre bois" data-piece="vignette"><div class="fond parchemin"><svg viewBox="0 0 342 214" preserveAspectRatio="none">${terre}${voie}
+  return Kit.cadre(`<svg viewBox="0 0 342 214" preserveAspectRatio="none">${terre}${voie}
     <path d="M${reste}" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-dasharray="6 4" opacity=".8"/><path d="M${fait}" fill="none" stroke="#8a2416" stroke-width="3" stroke-linecap="round"/>
     <circle cx="${a[0]}" cy="${a[1]}" r="4.500" fill="#e6d5ad" stroke="#3a2a18" stroke-width="1.6"/><g transform="translate(${b[0]} ${b[1]})" fill="#3a2a18"><path d="M-11 4v-8h4v-4h3v4h3v-8h5v8h3v-4h4v12z"/></g>
     <circle cx="${ix}" cy="${iy}" r="7" fill="#9c2a1a" stroke="#5a130b" stroke-width="2"/>
     <g font-family="Fell SC" letter-spacing="1" fill="#2a1d12"><text x="${a[0] + 12}" y="${a[1] + 16}" font-size="12">${de}</text><text x="${b[0]}" y="${b[1] - 14}" text-anchor="middle" font-size="12.500">${vers}</text></g>
-    ${V.rose(310, 184, 17)}</svg></div>${Kit.ruban(t)}${ferrures}</div>`;
+    ${V.rose(310, 184, 17)}</svg>`, { fond: 'parchemin', ruban: t, attrs: pose('trajet', { piece: 'vignette' }) });
 };
 /* les vignettes des arrêts, à l'encre deux tons sur 250 × 250 : le pont effondré, le barrage de débris, le port, la paie,
    la chaudière */
