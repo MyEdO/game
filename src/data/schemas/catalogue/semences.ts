@@ -1,0 +1,13 @@
+import { collectionDuCatalogue, type Catalogue } from './catalogue';
+import { trappingsInstanciables } from './trappingsInstanciables';
+
+/** Ce qu'un pinceau ou un effet neuf porte avant tout choix d'auteur (#877, #1882). */
+export const premierOffert = <E extends { readonly id: string }>(catalogue: readonly E[], quoi: string): E['id'] => {
+  const premier = catalogue[0];
+  if (!premier) throw new Error(`${quoi} : le catalogue est VIDE — l’outil n’a plus de pinceau dérivable.`);
+  return premier.id;
+};
+
+/** Les champs d’un brouillon restent à saisir si le catalogue ne fournit aucune semence. */
+export const objetSeme = (cat: Catalogue): string => trappingsInstanciables(cat)[0]?.id ?? '';
+export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions', cat)[0]?.id;
