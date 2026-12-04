@@ -7,7 +7,7 @@ import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
 import type { HerosEngage } from './creation/engagement';
-import type { OptionsDeRecrutement } from './partyFlow';
+import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
 import type { VerbesDeJet } from './rollFlowSpecs';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import type { VerbeDeReglage } from './reglagesDuJet';
@@ -187,7 +187,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
    *  de la compagnie du groupe ; passe un héros engagé à cette réserve ; passe un héros d'une réserve à celle d'une autre
    *  compagnie (#5303), à gages selon `options` (#5236). */
-  creerLaCompagnie: (label: TexteLibre, profil?: IdDeProfil) => void;
+  creerLaCompagnie: (label: TexteLibre, profil?: IdDeProfil, o?: OptionsDeCreationDeCompagnie) => void;
   engagerLeHeros: (membreId: IdDeMembre) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie, options?: OptionsDeRecrutement) => void;

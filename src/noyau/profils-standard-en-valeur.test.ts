@@ -15,7 +15,7 @@ it('déduplique les profils standard des espèces et nomme les créatures du cat
     agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0,
   };
   const espece = {
-    type: 'species' as const, source, family: 'Famille de test', refChar: 'humain' as const, refCareer: 'humain' as const,
+    type: 'species' as const, source, refChar: 'humain' as const, refCareer: 'humain' as const,
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar, skills: [], talents: [], grantGroups: [],
   };
   const creature = {

@@ -42,7 +42,7 @@ const CONQUERANTS: ProfilDeCompagnie = {
   periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
 };
 const JEU: JeuOuvert = {
-  tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
+  tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE, composition: { regles: {} },
 };
 

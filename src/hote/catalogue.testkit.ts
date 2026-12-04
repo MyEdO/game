@@ -71,7 +71,7 @@ export const CARACTERISTIQUES_DU_LIVRE = { 'capacite-de-combat': 20, 'capacite-d
 export const livreDUneEspece = (baseChar: Readonly<Record<keyof typeof CARACTERISTIQUES_DU_LIVRE, number | null>>): Livre => ({
   'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LDP', language: null, folder: null, sansFolio: true }],
   'species.json': [{
-    id: ESPECE_DU_LIVRE, type: 'species', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, family: 'Test', refChar: 'humain',
+    id: ESPECE_DU_LIVRE, type: 'species', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, refChar: 'humain',
     refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar,
   }],
   'especesCrb.json': [{
@@ -132,7 +132,7 @@ export const LIVRE_D_UNE_RECRUE = {
     characteristics, status: { tier: 'argent', standing: level }, trappings: [],
   } as const)),
   'species.json': [{
-    id: ESPECE_DE_LA_RECRUE, type: 'species', label: 'Espèce de la recrue', source: SOURCE_DE_LA_RECRUE, family: 'Test', refChar: 'humain',
+    id: ESPECE_DE_LA_RECRUE, type: 'species', label: 'Espèce de la recrue', source: SOURCE_DE_LA_RECRUE, refChar: 'humain',
     refCareer: COLONNE_DE_LA_RECRUE, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, talents: [], grantGroups: [],
     skills: [{ id: 'calme' }, { id: 'charme' }, { id: 'commandement' }, { id: 'evaluation' }, { id: 'marchandage' }, { id: 'ragot' }],
     baseChar: CARACTERISTIQUES_DU_LIVRE,

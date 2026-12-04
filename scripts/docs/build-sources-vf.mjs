@@ -124,8 +124,9 @@ Au moindre doute, **lire le \`.md\` et citer**
   Critiques sur navire (ch.13), tests d'équipage & moral (ch.14), longs voyages/commerce/**activités & maladies en mer**
   (ch.15), classe **Côtier** (ch.9) + carrières norses (ch.7), cultes **Manann/Stromfels** + miracles
   (ch.10-11), magie des mers (ch.2), **bestiaire marin** + capitaines nommés (ch.16). Comme AA/ZI : extraction curée à la main.
-- **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **deux passages** :
-  l'**offre d'un établissement d'hébergement** (ACE 04 l.247 : prix absolus et risque de maladie de la salle commune et du
+- **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **trois passages** :
+  les **armoiries d'Altdorf** (ACE 03 l.91-93 : couronne, marteau, tête de griffon ; l'emblème \`armoiries-d-altdorf\` de
+  \`garde-robe.json\`, #5638) ; l'**offre d'un établissement d'hébergement** (ACE 04 l.247 : prix absolus et risque de maladie de la salle commune et du
   repas de l'asile de nuit, forme de \`PlaceService.rest.offres\`, #4277) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
   Entraînement à une arme inhabituelle, Tester des objets magiques, Mécénat, Recherche universitaire) — cf. \`activities.json\`
   (\`book: "${book('altdorf-couronne-de-l-empire').id}"\`, l'id de \`books.json\` ; \`where: ["altdorf"]\`). Le reste du livre = contenu de campagne (tout passage de

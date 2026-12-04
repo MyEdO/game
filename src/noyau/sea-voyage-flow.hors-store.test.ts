@@ -5317,7 +5317,6 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
             echec: EMPTY_FLOW,
           },
         },
-        note: 'Le gréement est endommagé.',
       };
       applyVesselCritical(get, set, crit);
       const slot = get().pendingCascade!;

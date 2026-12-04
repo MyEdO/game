@@ -152,11 +152,6 @@ export function rollEyes(race: string, rng: RNG, cat: Catalogue = catalogueDuPro
   return rollDetail('eyes', race, rng, cat);
 }
 
-/** LDB 05 l.716 */
-export function nombreDeTiragesDesYeux(race: string): 1 | 2 {
-  return race === 'haut-elfe' || race === 'elfe-sylvain' ? 2 : 1;
-}
-
 /** Couleur des cheveux, au document de la race `race`. LDB 05 l.756-768 ; NADJ 15 l.98-104 ; ADE II 02 l.305-311 */
 export function rollHair(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
   return rollDetail('hairs', race, rng, cat);
@@ -167,7 +162,7 @@ export function tirerLesDetails(race: string, rng: RNG, cat: Catalogue = catalog
   const age = rollAge(race, rng, cat);
   const height = rollHeight(race, rng, cat);
   const premiereCouleur = rollEyes(race, rng, cat);
-  const eyes: CouleursDesYeux = nombreDeTiragesDesYeux(race) === 2
+  const eyes: CouleursDesYeux = documentDeRace(race, cat).eyes.tirages === 2
     ? [premiereCouleur, rollEyes(race, rng, cat)]
     : [premiereCouleur];
   return { age, height, eyes, hair: rollHair(race, rng, cat) };

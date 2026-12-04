@@ -785,7 +785,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   ];
   const fixture = {
     ...livre,
-    'races.json': livre['races.json']!.map((race) => ({ ...race, eyes: { source, entries: rangees(race.id) }, hairs: { source, entries: rangees(race.id) } })),
+    'races.json': livre['races.json']!.map((race) => ({ ...race, eyes: { source, tirages: 1, entries: rangees(race.id) }, hairs: { source, entries: rangees(race.id) } })),
     'eyes.json': { ...livre['eyes.json']!, tirage: { die: { n: 2, sides: 3 } } },
     'hairs.json': { ...livre['hairs.json']!, tirage: { die: { n: 2, sides: 3 } } },
   } satisfies LivreDeTest;

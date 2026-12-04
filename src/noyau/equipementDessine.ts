@@ -20,6 +20,7 @@ import {
   isShieldItem,
 } from '../engine/items';
 import { isWeaponActive } from '../engine/weaponLoad';
+import { factionDe } from '../engine/groups';
 import { renderWeaponsFromTraits, traitsDevantLEquipement } from '../engine/creatureEquip';
 import type { TraitInstance } from '../engine/statEntry';
 import { porteurDuProfil, traitsDeLIndividu } from './monde/spawn';
@@ -76,13 +77,18 @@ function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiemen
   return { tenues: tenues.sort(parPosition).map(({ arme, hand, mains }) => ({ arme, hand, mains })), surplus: surplus.sort(parPosition).map((s) => s.arme) };
 }
 
-/** L'emblème d'un porteur : celui de son apparence d'auteur, sinon celui de sa créature. */
+/** L'emblème d'un porteur : celui de son apparence d'auteur, sinon celui de sa créature, sinon celui de la faction dont
+ *  il est membre (`factionDe`). MyEdO/game#5638 */
 export function emblemeDe(
-  override: Pick<EntityAppearance, 'embleme'> | undefined,
-  creatureId: string | undefined,
+  porteur: Pick<Combatant, 'id' | 'appearanceOverride' | 'creatureId' | 'faction'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): EmblemeResolu | undefined {
-  return emblemeDuPorteur(override?.embleme ?? entreeDe('creatures', creatureId, cat)?.appearance?.embleme, cat);
+  return emblemeDuPorteur(
+    porteur.appearanceOverride?.embleme
+      ?? entreeDe('creatures', porteur.creatureId, cat)?.appearance?.embleme
+      ?? entreeDe('factions', factionDe(porteur), cat)?.embleme,
+    cat,
+  );
 }
 
 /** Armes RANGÉES d'un combattant : les objets des slots `main`/`secondaire` de TOUS ses sets (`objetDeSlot`), sauf

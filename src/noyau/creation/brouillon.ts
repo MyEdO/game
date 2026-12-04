@@ -33,7 +33,6 @@ import {
   rollInitialWealth,
   type TirageDeRichesse,
   tirerLesDetails,
-  nombreDeTiragesDesYeux,
   rollStar,
   XP_STAR_ROLLED,
   pettySpellQuotaFor,
@@ -929,9 +928,10 @@ export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProces
 } {
   const colonne = draftSpecies(d, cat)?.refChar;
   if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
-  const couleurs = documentDeRace(colonne, cat).eyes.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
+  const yeux = documentDeRace(colonne, cat).eyes;
+  const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
   const actuelle = d.eyes?.[0];
-  const premierePourUnePaire = nombreDeTiragesDesYeux(colonne) === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
+  const premierePourUnePaire = yeux.tirages === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
     ? couleurs.find((c) => c.id === actuelle.id)
     : undefined;
   return { couleurs, premierePourUnePaire };
@@ -959,11 +959,13 @@ export function withSexeSuivant(d: CreatorDraft): CreatorDraft {
   const options = sexeSchema.options;
   return withSexe(d, options[(options.indexOf(d.apparence.sex) + 1) % options.length]);
 }
-/** Nom tiré au générateur de l'espèce (`generateName`) avec la graine `graine` ; sans espèce ni table de noms, le
- *  brouillon est INCHANGÉ. */
-export function rollDraftName(d: CreatorDraft, graine: number, style: 'humain' | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+/** Nom tiré au générateur (`generateName`) avec la graine `graine`, à la banque de la race de l'espèce, ou à celle de son
+ *  nom d'emprunt (`emprunt`, `nomDEmprunt` du document de race) ; sans espèce ni table de noms, le brouillon est INCHANGÉ.
+ *  ADE II 02 l.327 */
+export function rollDraftName(d: CreatorDraft, graine: number, emprunt = false, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const sp = draftSpecies(d, cat);
-  const label = sp ? generateName(sp.refChar, d.apparence.sex, makeRNG(graine), style, cat) : null;
+  const race = sp && (emprunt ? documentDeRace(sp.refChar, cat).nomDEmprunt?.id : sp.refChar);
+  const label = race ? generateName(race, d.apparence.sex, makeRNG(graine), cat) : null;
   return label ? withEtatCivil(d, { label }) : d;
 }
 /** Geste « Aux dés » du physique ; sans espèce, le brouillon est INCHANGÉ. */

@@ -179,13 +179,13 @@ function combatValueSplit(
 ): { base: number; mods: ModLine[]; exact: boolean } {
   const sup = supportSplit(value, support, cat);
   if (!actor) return { ...sup, exact: true };
-  const charLines = canal.kind === 'test' ? [] : volatileCharLines(actor, combatCharKey(canal.kind, canal.weapon));
+  const charLines = canal.kind === 'test' ? [] : volatileCharLines(actor, combatCharKey(canal.kind, canal.weapon), cat);
   const nue = canal.kind === 'test'
     ? skillBaseValue(actor, t, cat)
-    : combatBaseValue(actor, canal.kind, canal.weapon) - charLines.reduce((s, l) => s + l.value, 0);
+    : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease })]
-    : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon)];
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease }, cat)]
+    : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon, cat)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
@@ -196,8 +196,8 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
   if (!actor) return 0;
   return canal.kind === 'test'
     ? rawCombatTestBase(actor, t, t.sense, cat)
-      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease }).reduce((s, m) => s + m.value, 0)
-    : combatBaseValue(actor, canal.kind, canal.weapon) + combatValueModParts(actor, canal.kind, canal.weapon).reduce((s, m) => s + m.value, 0);
+      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease }, cat).reduce((s, m) => s + m.value, 0)
+    : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) + combatValueModParts(actor, canal.kind, canal.weapon, cat).reduce((s, m) => s + m.value, 0);
 }
 
 /**
@@ -289,8 +289,8 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   // Mode plafonné (`LDB 14 l.91-96`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
   // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/combat.ts`).
   const plafonne = spec.plafond === 'difficultes';
-  const combine = plafonne ? combineMods(surLaCible) : brut;
-  const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible) : undefined;
+  const combine = plafonne ? combineMods(surLaCible, cat) : brut;
+  const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const { target, clamped } = clampTarget(cibleDuTest(value, spec.difficulty, combine));
   return {

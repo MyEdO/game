@@ -2588,7 +2588,7 @@ export function applyVesselCritical(
     ...(travelPlan && coqueEnVoyage === coque ? { travelPlan: { ...travelPlan } } : {}),
     ...(outcome.shrapnel.length || outcome.crewHit?.hits.length ? { party: [...party] } : {}),
   });
-  tell(get, set, [...outcome.lines, ligneDeTexte(`→ ${crit.note}`)]);
+  tell(get, set, outcome.lines);
   const coup = outcome.crewHit;
   if (!coup?.testFlow) return;
   const victimes = coup.victims.flatMap((id) => party.find((c) => c.id === id) ?? []);

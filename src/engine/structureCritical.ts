@@ -15,8 +15,6 @@ export interface StructureCriticalResolved {
   critique: CritiqueDeStructure;
   /** AA 10 l.116-127 */
   wounds: number;
-  /** Effets verbatim sur les PERSONNES (débris, Tests d'Athlétisme, couvert) — journalisés, non simulés ici. */
-  note: string;
 }
 
 /** AA 10 l.116-127 */
@@ -27,5 +25,5 @@ export function lireCritiqueDeStructure(roll: number, cat: Catalogue): Structure
     ...(entry.trivial ? { triviale: true as const } : {}),
     ...(entry.destroyed ? { effondree: true as const } : {}),
   };
-  return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.wounds ?? 0), note: entry.note };
+  return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.wounds ?? 0) };
 }

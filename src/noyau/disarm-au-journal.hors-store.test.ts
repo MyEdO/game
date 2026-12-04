@@ -12,9 +12,15 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, donneeDe } from '../engine/journal.testkit';
+import { zonesDeLEtat } from '../hote/ecran.testkit';
+import { codexLookupById } from './codex/registry';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+
+/** Les lignes de la fenêtre de l'étape courante, et la prose de la rangée du Critique `crit` au Codex. */
+const lignesDeLaFenetre = (b: Banc): string[] => zonesDeLEtat(b.getState())['fenetre.corps'].flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
+const proseDe = (crit: ReturnType<typeof resolveCritique>) => codexLookupById(crit.critique.rangee.category, crit.critique.rangee.id)?.desc;
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -48,8 +54,8 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
       { genre: 'localisation', cible: 'h', camp: 'groupe', valeur: 'brasD' },
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' },
     ]);
-    expect(etape.reveal!.details?.map((d) => d.text)).toEqual(['Héros lâche Arme simple.', crit.desc]);
-    expect(log.filter((l) => l.rattache).map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, 'Héros lâche Arme simple.', crit.desc]);
+    expect(lignesDeLaFenetre(banc), 'la prose de la rangée, puis la ligne de disarm').toEqual([proseDe(crit), 'Héros lâche Arme simple.']);
+    expect(log.filter((l) => l.rattache).map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, 'Héros lâche Arme simple.']);
   });
 
   // LDB 18 l.74
@@ -64,7 +70,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     const etape = c.participants[c.participants.length - 1];
     expect(etape.faits?.[0]).toEqual({ genre: 'localisation', cible: 'h', camp: 'groupe', valeur: 'tete' });
     expect(etape.faits?.flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []))).toEqual([['assourdi', 1], ['hemorragique', 2], ['sonne', sonne], ['extenue', 1]]);
-    expect(etape.reveal!.details?.map((d) => d.text), 'la ligne d’un fait reste au journal, le fait la porte').not.toContain(`Héros reçoit ${sonne} État Sonné.`);
+    expect(lignesDeLaFenetre(banc), 'la ligne d’un fait reste au journal, le fait la porte').toEqual([proseDe(crit)]);
   });
 });
 

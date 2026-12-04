@@ -58,7 +58,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // suite des brouillons et la session coop.
       // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
       const {
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
         compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
@@ -70,7 +70,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
         ...groupe,
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
         compagnies, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons,
         lignesAuJournal: lignesAuJournal + journal.length,

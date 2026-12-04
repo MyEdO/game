@@ -41,7 +41,7 @@ describe('carrières d’une espèce à la porte, sous le catalogue passé', () 
       die: { n: 1, sides: 10 }, entries: [{ id: 'agitateur', min: 1, max: 5 }, { id: 'artisan', min: 6, max: 10 }] }],
     'careers.json': [carriere('agitateur'), carriere('artisan')],
     'species.json': [{
-      id: 'humains-reiklander', type: 'species', label: 'Espèce', source, family: 'Espèce', refChar: 'humain', refCareer: 'humain',
+      id: 'humains-reiklander', type: 'species', label: 'Espèce', source, refChar: 'humain', refCareer: 'humain',
       movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
       baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
         dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },

@@ -1,21 +1,27 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { attackModifiers, combineMods, defenseModifiers, rangeBandModifier, rangeBandName, weaponReachPenalty } from './combat';
-import { setRule, resetRule } from './policy';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import type { Combatant, ModLine, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import type { Composition } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const livre = livreDe(catalogueDuBanc());
+const sousRegles = (regles: Composition['regles']) => catalogueDeTest({ ...livre, regles: { ...livre.regles, ...regles } });
+const cat = sousRegles({});
 
 describe('combineMods — Combiner les Difficultés (LDB 14 l.91-96)', () => {
   it('plafonne la somme des malus à -30', () => {
-    expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }])).toBe(-30);
+    expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], cat)).toBe(-30);
   });
   it('plafonne la somme des bonus à +60', () => {
-    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }])).toBe(60);
+    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }], cat)).toBe(60);
   });
   it('mélange bonus + malus se somme (plafonds séparés)', () => {
-    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }])).toBe(20);
+    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], cat)).toBe(20);
   });
   it('un modificateur du JETEUR (Avantage) est hors plafond — seules les circonstances se combinent', () => {
     // Avantage +70 (`famille: 'jet'`, hors table l.48) + deux circonstances −20 plafonnées à −30 → +40.
@@ -24,25 +30,25 @@ describe('combineMods — Combiner les Difficultés (LDB 14 l.91-96)', () => {
         { label: 'Avantage', value: 70, famille: 'jet' },
         { label: 'x', value: -20, famille: 'circonstance' },
         { label: 'y', value: -20, famille: 'circonstance' },
-      ]),
+      ], cat),
     ).toBe(40);
   });
   it('les ÉTATS du jeteur s’accumulent SANS plafond (LDB 16 l.11 : « 3 États Exténué […] −30 à tous vos Tests »)', () => {
     // 4 pions Exténué = −40 sec : plafonner ici rendrait la règle d'accumulation muette au 4ᵉ pion.
     const extenue = (n: number) => Array.from({ length: n }, () => ({ label: 'Exténué', value: -10, famille: 'jet' as const }));
-    expect(combineMods(extenue(3))).toBe(-30);
-    expect(combineMods(extenue(4))).toBe(-40);
+    expect(combineMods(extenue(3), cat)).toBe(-30);
+    expect(combineMods(extenue(4), cat)).toBe(-40);
   });
   it('un ÉTAT n’est JAMAIS absorbé par des circonstances saturées (le delta vaut exactement l’État)', () => {
     // Brouillard −20 + Localisation visée −20 : la combinaison des CIRCONSTANCES sature à −30 (l.95).
     const circ = [{ label: 'Brouillard', value: -20, famille: 'circonstance' as const }, { label: 'Localisation visée', value: -20, famille: 'circonstance' as const }];
     const empoisonne = { label: 'Empoisonné', value: -10, famille: 'jet' as const };
-    expect(combineMods(circ)).toBe(-30);
-    expect(combineMods([...circ, empoisonne])).toBe(-40); // −30 (circonstances saturées) + −10 (l'État, sec)
-    expect(combineMods([...circ, empoisonne]) - combineMods(circ)).toBe(empoisonne.value);
+    expect(combineMods(circ, cat)).toBe(-30);
+    expect(combineMods([...circ, empoisonne], cat)).toBe(-40); // −30 (circonstances saturées) + −10 (l'État, sec)
+    expect(combineMods([...circ, empoisonne], cat) - combineMods(circ, cat)).toBe(empoisonne.value);
   });
   it('liste vide → 0', () => {
-    expect(combineMods([])).toBe(0);
+    expect(combineMods([], cat)).toBe(0);
   });
   it('BONUS : l’Avantage s’ajoute PAR-DESSUS la circonstance déjà au maximum (+40 + +60 = +100)', () => {
     // « Tirer dans une foule (13+ cibles) » EST le barreau +60 de la table (l.52) : la combinaison des
@@ -50,7 +56,7 @@ describe('combineMods — Combiner les Difficultés (LDB 14 l.91-96)', () => {
     expect(combineMods([
       { label: 'Avantage', value: 40, famille: 'jet' },
       { label: 'Tirer dans le tas (13+)', value: 60, famille: 'circonstance' },
-    ])).toBe(100);
+    ], cat)).toBe(100);
   });
   /** Les DEUX exemples chiffrés du livre (l.95 et l.96), rejoués nommément : ils ne portent que des
    *  entrées de la table, donc le lot ne les déplace pas d'un point. */
@@ -58,13 +64,13 @@ describe('combineMods — Combiner les Difficultés (LDB 14 l.91-96)', () => {
     expect(combineMods([
       { label: 'Brouillard', value: -20, famille: 'circonstance' },
       { label: 'Localisation visée', value: -20, famille: 'circonstance' },
-    ])).toBe(-30);
+    ], cat)).toBe(-30);
   });
   it('exemple RAW l.96 — neige −30 + cible À Terre +20 : « le Test sera Difficile (-10) »', () => {
     expect(combineMods([
       { label: 'Neige épaisse', value: -30, famille: 'circonstance' },
       { label: 'À Terre', value: 20, famille: 'circonstance' },
-    ])).toBe(-10);
+    ], cat)).toBe(-10);
   });
 });
 
@@ -105,8 +111,8 @@ describe('combineMods — séparabilité des familles (balayage aléatoire déte
       cas++;
       const circ = mods.filter((m) => m.famille === 'circonstance');
       const chips = mods.filter((m) => m.famille === 'jet');
-      const combine = combineMods(mods);
-      const attendu = combineMods(circ) + chips.reduce((s, m) => s + m.value, 0);
+      const combine = combineMods(mods, cat);
+      const attendu = combineMods(circ, cat) + chips.reduce((s, m) => s + m.value, 0);
       const brut = mods.reduce((s, m) => s + m.value, 0);
       const ecretage = combine - brut;
       if (ecretage !== 0) mordu++;
@@ -121,75 +127,73 @@ describe('combineMods — séparabilité des familles (balayage aléatoire déte
 });
 
 describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.95, règle optionnelle)', () => {
-  afterEach(() => { resetRule('combat-plafond-bonus-difficulte'); resetRule('combat-plafond-malus-difficulte'); });
   it('combat-plafond-bonus-difficulte → 20 : la somme des bonus plafonne à +20 (défaut +60)', () => {
-    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }])).toBe(60);
-    setRule('combat-plafond-bonus-difficulte', 20);
-    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }])).toBe(20);
+    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }], cat)).toBe(60);
+    const modifie = sousRegles({ 'combat-plafond-bonus-difficulte': 20 });
+    expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }], modifie)).toBe(20);
   });
   it('combat-plafond-malus-difficulte → 10 : la somme des malus plafonne à −10 (défaut −30)', () => {
-    expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }])).toBe(-30);
-    setRule('combat-plafond-malus-difficulte', 10);
-    expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }])).toBe(-10);
+    expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], cat)).toBe(-30);
+    const modifie = sousRegles({ 'combat-plafond-malus-difficulte': 10 });
+    expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], modifie)).toBe(-10);
   });
 });
 
 describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.172, règle optionnelle)", () => {
-  afterEach(() => resetRule('combat-longueur-arme'));
   const w = (reach: string | null) => ({ type: 'melee', reach }) as unknown as Weapon;
   it('off (défaut) : aucun malus de longueur', () => {
-    expect(weaponReachPenalty(w('Très courte'), w('Longue'))).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBe(0);
   });
   it('on : arme adverse PLUS LONGUE → −10 pour la toucher', () => {
-    setRule('combat-longueur-arme', true);
-    expect(weaponReachPenalty(w('Très courte'), w('Longue'))).toBe(-10);
+    const cat = sousRegles({ 'combat-longueur-arme': true });
+    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBe(-10);
   });
   it('on : mon arme plus longue ou égale → pas de malus ; adversaire mains nues → pas de malus', () => {
-    setRule('combat-longueur-arme', true);
-    expect(weaponReachPenalty(w('Longue'), w('Très courte'))).toBe(0);
-    expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'))).toBe(0);
-    expect(weaponReachPenalty(w('Moyenne'), undefined)).toBe(0);
+    const cat = sousRegles({ 'combat-longueur-arme': true });
+    expect(weaponReachPenalty(w('Longue'), w('Très courte'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Moyenne'), undefined, cat)).toBe(0);
   });
   // LDB 62 l.172 compare deux LONGUEURS ; l.31 donne « Variable » à l'Arme improvisée, et l.156-164
   // n'échelonnent que les sept Allonges. Une longueur non ordonnable n'affirme donc rien.
   it('on : Allonge « Variable » (LDB 62 l.31) — aucune comparaison, dans les DEUX sens', () => {
-    setRule('combat-longueur-arme', true);
-    expect(weaponReachPenalty(w('Très courte'), w('Variable'))).toBe(0);
-    expect(weaponReachPenalty(w('Variable'), w('Longue'))).toBe(0);
+    const cat = sousRegles({ 'combat-longueur-arme': true });
+    expect(weaponReachPenalty(w('Très courte'), w('Variable'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Variable'), w('Longue'), cat)).toBe(0);
   });
   it('on : Allonge absente d’une arme de mêlée → aucune comparaison', () => {
-    setRule('combat-longueur-arme', true);
-    expect(weaponReachPenalty(w('Très courte'), w(null))).toBe(0);
-    expect(weaponReachPenalty(w(null), w('Longue'))).toBe(0);
+    const cat = sousRegles({ 'combat-longueur-arme': true });
+    expect(weaponReachPenalty(w('Très courte'), w(null), cat)).toBe(0);
+    expect(weaponReachPenalty(w(null), w('Longue'), cat)).toBe(0);
   });
 });
 
 describe('rangeBandModifier / rangeBandName — table de portée unique (identité du refactor)', () => {
   const R = 10; // Portée 10 m ; échelle 1 case = 2 m
   it('modificateurs aux 5 bandes + hors de portée', () => {
-    expect(rangeBandModifier(0, R, 2)).toBe(40); // bout portant (m=0 ≤ 1)
-    expect(rangeBandModifier(2, R, 2)).toBe(20); // courte (m=4 ≤ 5)
-    expect(rangeBandModifier(5, R, 2)).toBe(0); // moyenne (m=10 ≤ 10)
-    expect(rangeBandModifier(8, R, 2)).toBe(-10); // longue (m=16 ≤ 20)
-    expect(rangeBandModifier(14, R, 2)).toBe(-30); // extrême (m=28 ≤ 30)
-    expect(rangeBandModifier(16, R, 2)).toBeNull(); // m=32 > 30
+    expect(rangeBandModifier(0, R, 2, cat)).toBe(40); // bout portant (m=0 ≤ 1)
+    expect(rangeBandModifier(2, R, 2, cat)).toBe(20); // courte (m=4 ≤ 5)
+    expect(rangeBandModifier(5, R, 2, cat)).toBe(0); // moyenne (m=10 ≤ 10)
+    expect(rangeBandModifier(8, R, 2, cat)).toBe(-10); // longue (m=16 ≤ 20)
+    expect(rangeBandModifier(14, R, 2, cat)).toBe(-30); // extrême (m=28 ≤ 30)
+    expect(rangeBandModifier(16, R, 2, cat)).toBeNull(); // m=32 > 30
   });
   it('noms de bande alignés sur les mêmes seuils', () => {
-    expect(rangeBandName(0, R, 2)).toBe('Bout portant');
-    expect(rangeBandName(2, R, 2)).toBe('Courte portée');
-    expect(rangeBandName(5, R, 2)).toBe('Moyenne');
-    expect(rangeBandName(8, R, 2)).toBe('Longue');
-    expect(rangeBandName(14, R, 2)).toBe('Extrême');
-    expect(rangeBandName(16, R, 2)).toBeNull();
+    expect(rangeBandName(0, R, 2, cat)).toBe('Bout portant');
+    expect(rangeBandName(2, R, 2, cat)).toBe('Courte portée');
+    expect(rangeBandName(5, R, 2, cat)).toBe('Moyenne');
+    expect(rangeBandName(8, R, 2, cat)).toBe('Longue');
+    expect(rangeBandName(14, R, 2, cat)).toBe('Extrême');
+    expect(rangeBandName(16, R, 2, cat)).toBeNull();
   });
 });
 
 describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées (B1, parité avec l’attaque)', () => {
   it('l’Avantage de la DÉFENSE est `famille: \'jet\'` → +80 NON plafonné à +60', () => {
     const d = { advantage: 8, conditions: [], weapons: [], defensiveStance: false } as unknown as Combatant;
-    const mods = defenseModifiers(d, 'esquive');
+    const mods = defenseModifiers(d, 'esquive', undefined, undefined, cat);
     expect(ligneDe(mods, refDeRegle('avantage'))).toMatchObject({ value: 80, famille: 'jet' });
-    expect(combineMods(mods)).toBe(80);
+    expect(combineMods(mods, cat)).toBe(80);
   });
 
   it('la CIRCONSTANCE se plafonne (LDB 14 l.95), les modificateurs du jeteur s’ajoutent à côté', () => {
@@ -197,11 +201,11 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
     // deux armes (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige :
     // −30 (circonstances) + (30 − 20 − 10) = −30.
     const d = { advantage: 3, conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
-    const neige = ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile');
-    const mods = defenseModifiers(d, 'esquive', [neige]);
+    const neige = ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat);
+    const mods = defenseModifiers(d, 'esquive', [neige], undefined, cat);
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'etats', id: 'aveugle' }, -20, 'jet'], [neige.ref, -30, 'circonstance'], [RULE_REF['combat-deux-armes'], -10, 'jet']]);
-    expect(combineMods(mods)).toBe(-30);
+    expect(combineMods(mods, cat)).toBe(-30);
   });
 });
 
@@ -213,7 +217,6 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
  * absorbe (−30).
  */
 describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)', () => {
-  afterEach(() => resetRule('combat-longueur-arme'));
 
   const fighter = (over: Record<string, unknown>): Combatant => (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'ennemi',
@@ -226,18 +229,18 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
   const melee = (reach: string): Weapon => ({ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], reach } as unknown as Weapon);
 
   it('sous une circonstance SATURÉE, les deux −10 sont absorbés par le plafond (−30, pas −50)', () => {
-    setRule('combat-longueur-arme', true);
+    const cat = sousRegles({ 'combat-longueur-arme': true });
     const arme = melee('Très courte');
     const attaquant = fighter({ id: 'a', weapons: [arme] });
     const cible = fighter({ id: 't', traits: [{ id: 'parasite' }], weapons: [melee('Longue')] });
     // Neige épaisse −30 (`LDB 14 l.82`) : les circonstances sont DÉJÀ au plafond avant les deux −10.
-    const env: ModLine[] = [ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile')];
-    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env });
+    const env: ModLine[] = [ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)];
+    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env }, cat);
 
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'traits', id: 'parasite' }, -10, 'circonstance'], [refDeRegle('allonge-longueur-d-arme'), -10, 'circonstance'], [env[0].ref, -30, 'circonstance']]);
     expect(mods.reduce((s, m) => s + m.value, 0), 'somme BRUTE inchangée').toBe(-50);
-    expect(combineMods(mods), 'le plafond de combinaison les absorbe').toBe(-30);
+    expect(combineMods(mods, cat), 'le plafond de combinaison les absorbe').toBe(-30);
   });
 
   /** BORD EXACT de la bascule — le plafond mord dès que l'environnement atteint −20 (et non −30) :
@@ -249,13 +252,13 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
     { env: -20, circonstance: -30, jet: -40 }, // 1ᵉʳ palier où le classement DÉPLACE un chiffre (+10)
     { env: -30, circonstance: -30, jet: -50 },
   ])('saturation env=$env → combiné $circonstance (en famille jet : $jet)', ({ env, circonstance, jet }) => {
-    setRule('combat-longueur-arme', true);
+    const cat = sousRegles({ 'combat-longueur-arme': true });
     const arme = melee('Très courte');
     const attaquant = fighter({ id: 'a', weapons: [arme] });
     const cible = fighter({ id: 't', traits: [{ id: 'parasite' }], weapons: [melee('Longue')] });
     const envLines: ModLine[] = env ? [{ label: 'Terrain difficile', value: env, famille: 'circonstance' }] : [];
-    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env: envLines });
+    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env: envLines }, cat);
     expect(mods.reduce((s, m) => s + m.value, 0), 'somme BRUTE = ce que valait la famille `jet`').toBe(jet);
-    expect(combineMods(mods)).toBe(circonstance);
+    expect(combineMods(mods, cat)).toBe(circonstance);
   });
 });

@@ -21,7 +21,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
  * ni celui de l'Amputation (LDB 18 l.237) : il les REND en `testFlow` (ou les ARME sur
  * `Trauma.pendingAmputation`), la porte les joue. Leur issue n'est donc PAS déterministe par seed, et
  * n'a pas à l'être : c'est une fenêtre de joueur (Chance = relance). Restent invariants, et ce test les
- * fige : le d100 de SÉVÉRITÉ (`roll`), la RANGÉE atteinte (`critique`/`label`/`desc`), les
+ * fige : le d100 de SÉVÉRITÉ (`roll`), la RANGÉE atteinte (`critique`/`label`), les
  * effets immédiats, les séquelles, et les nœuds RENDUS eux-mêmes (branches + enjeu posé).
  *
  * Référence #1675 : 444 cas identiques et 36 Flows d'amputation actualisés, dont 30 immédiats
