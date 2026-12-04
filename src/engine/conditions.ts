@@ -329,7 +329,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (acte != null) return t(inst.unlockBy == null ? 'cond.lockedJusquALaFinDeLaRencontre' : 'cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, acte) });
   const type = entreeDe('etats', inst.id, cat);
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
-  const vue = conditionLockCtx(c);
+  const vue = conditionLockCtx(c, cat);
   if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue)) return t('cond.locked');
   if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue)) return type.lockedReason ?? t('cond.locked');
   return undefined;
@@ -421,7 +421,7 @@ function retireEtat(c: Combatant, name: string, value: number, parSaSource: bool
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
-  settleHealedCriticals(c);
+  settleHealedCriticals(c, cat);
 }
 
 /** Les États que la sortie de `id` pose à un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
@@ -458,7 +458,7 @@ export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolea
   const avant = new Set(c.conditions.map((x) => x.id));
   c.conditions = c.conditions.filter((x) => !pred(x));
   sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
-  settleHealedCriticals(c);
+  settleHealedCriticals(c, cat);
 }
 
 /** Vérifie un état déjà porté, y compris pendant une partie composée sans sa déclaration. */
