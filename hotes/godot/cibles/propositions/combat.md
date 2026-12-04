@@ -83,7 +83,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - À valider : le numéro du round dans une case de 96 px, « tour 1 sur 4 » ou « le round débute » toujours au même x
   (`#round .n`, `sources/combat/combat.css`).
 - À valider : les lignes du journal dans une liste de hauteur fixe sous sa tête de 34 px, qui défile au pied
-  (`defile(…, 'au-pied')`, `sources/rendu.js`) ; la tête garde sa hauteur quand le journal est vide.
+  (`Kit.defile(…, { classe: 'au-pied' })`, `sources/rendu.js`) ; la tête garde sa hauteur quand le journal est vide.
 - À valider : la liste d'un meuble a une seule largeur, 300 px, qu'elle porte des prix (pièces de bord) ou non (sorts)
   (`#liste`, `sources/rendu.css`).
 - À valider : l'actif de l'ordre remplit sa place de 158 px, avec ou sans état porté (`#ordre .rang.actif`).

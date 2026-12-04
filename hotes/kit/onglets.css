@@ -1,0 +1,23 @@
+/* Les onglets et les signets du kit (`onglets`, `signets` de `kit.ts`) : les sections d'un cadre sur son bord haut, ou au
+   bord droit d'un registre. */
+.onglets{position:absolute;left:30px;top:-9px;display:flex;align-items:center;gap:9px;z-index:2}
+.onglets .ruban{position:static;transform:none}
+.onglets .plaque{flex:none}
+/* l'onglet à sa place (`onglets`, `place`) : la largeur de la place, actif ou non */
+.onglets .place{display:flex;align-items:center}
+.onglets .place>:is(.ruban,.plaque){width:100%;text-align:center}
+.onglets .place>.ruban{padding-left:12px;padding-right:12px}
+/* les signets : la forme verticale des onglets, au bord droit du registre */
+.signets{position:absolute;left:calc(100% - 184px);top:66px;display:flex;flex-direction:column;gap:4px}
+/* le signet est un `<button>` */
+button.signet{border:0;cursor:pointer;font:inherit;text-align:left}
+.signet{display:flex;align-items:center;gap:7px;width:176px;height:38px;padding:0 36px 2px 13px;color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre));box-shadow:inset 0 0 0 1px var(--filet-or);clip-path:polygon(0 0,calc(100% - 16px) 0,calc(100% - 26px) 50%,calc(100% - 16px) 100%,0 100%);filter:drop-shadow(0 2px 3px var(--ombre))}
+.signet span{font-size:13px;white-space:nowrap;letter-spacing:.6px}
+.signet em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--creme-2)}
+.signet .cire{flex:none;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--or-eclat),var(--or-moyen))}
+.signet.ouvert{padding-right:20px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre)}
+.signet.ouvert span{font-size:14.5px}
+.signet.ouvert em{color:var(--encre-2)}
+.signet.ouvert .cire{background:radial-gradient(circle at 38% 30%,var(--cire-clair),var(--cire) 50%,var(--cire-sombre))}
+.signet.ouvert.serre{gap:5px;padding-right:17px}
+.signet.ouvert.serre span{font-size:12.5px;letter-spacing:.2px}
