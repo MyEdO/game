@@ -9,7 +9,7 @@
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { pasDePeur, fearSourceFor, sansPeurVs, psychBranchOps, sousPeur, issueDePeur, sansPeurLabel, psychTest, sourceCombattant } from './psychology';
+import { pasDePeur, fearSourceFor, sansPeurVs, psychBranchOps, sousPeur, sansPeurLabel, psychTest, sourceCombattant } from './psychology';
 import { refLabel, talents } from '../data';
 import { applyOps } from './ops';
 import type { Combatant } from './types';
@@ -64,14 +64,10 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
     expect(sousPeur(sansTalent.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });
 
-  it('« ignore la peur » n’est dit que d’un Sans Peur RÉUSSI ; un raté que le Test étendu surmonte reste « surmontée » (LDB 10 l.1051 ; LDB 21 l.25)', () => {
-    const rate = { success: false, ...pasDePeur(0, { success: false, sl: -2 }, 0, true) };
-    expect(rate).toMatchObject({ success: false, surmontee: true });
-    expect(issueDePeur(rate, true)).toBe('surmontee');
-    const reussi = { success: true, ...pasDePeur(0, { success: true, sl: 1 }, 3, true) };
-    expect(issueDePeur(reussi, true)).toBe('ignoree');
-    expect(issueDePeur(reussi, false)).toBe('surmontee');
-    expect(issueDePeur({ success: false, surmontee: false }, true)).toBe('tient');
+  it('Sans Peur RÉUSSI ignore la Peur d’un seul Test ; RATÉ, le Test étendu reprend (LDB 10 l.1051 ; LDB 21 l.25)', () => {
+    expect(pasDePeur(0, { success: true, sl: 1 }, 3, true)).toEqual({ calmeDR: 3, surmontee: true });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true)).toEqual({ calmeDR: 0, surmontee: false });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 0, true), 'une Peur 0 : le Test étendu la surmonte').toEqual({ calmeDR: 0, surmontee: true });
   });
 
   it('le nom du Talent est son LIBELLÉ de donnée, jamais écrit en dur', () => {

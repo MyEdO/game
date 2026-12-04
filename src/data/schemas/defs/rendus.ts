@@ -26,6 +26,19 @@ export const visuelDEffetSchema = enumNomme({
   nuage: 'Nuage',
   onde: 'Onde',
   'nappe-de-flammes': 'Nappe de flammes',
+  entaille: 'Entaille',
+  sillage: 'Sillage',
+  choc: 'Choc',
+  foudre: 'Foudre',
+  eblouissement: 'Éblouissement',
+  'poussiere-d-or': 'Poussière d’or',
+  'brume-rampante': 'Brume rampante',
+  'griffes-d-ambre': 'Griffes d’ambre',
+  ronces: 'Ronces',
+  suaires: 'Suaires',
+  bourbier: 'Bourbier',
+  'crocs-du-sol': 'Crocs du sol',
+  dechirure: 'Déchirure',
 });
 export type VisuelDEffet = z.infer<typeof visuelDEffetSchema>;
 
@@ -40,6 +53,8 @@ export const projectileSchema = enumNomme({
   'trait-magique': 'Trait magique',
   'jet-de-flammes': 'Jet de flammes',
   'jet-de-souffle': 'Jet de souffle',
+  eclair: 'Éclair',
+  rayon: 'Rayon',
 });
 export type Projectile = z.infer<typeof projectileSchema>;
 

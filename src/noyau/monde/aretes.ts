@@ -5,11 +5,9 @@
  * (`StructureAppearanceDef.kit`, par l'apparence de l'arête, `apparenceDArete`, ou du mur qui porte sa porte), de
  * quelle palette (`paletteDeLApparence`, #4471), et à quelle hauteur.
  */
-import { findStructureById, structureAppearances } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoorEdgeStructure } from '../../engine/structures';
-import type { FamilleDuKit, StructureAppearanceDef } from '../../data';
 import type { EntreeVivante } from '../../data/schemas/datasets';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import { apparenceDArete, edgeKey, facadeEdges } from './facades';
@@ -40,7 +38,7 @@ import {
 } from './scene';
 import { estAbsent } from './terrain';
 import { versionDesDatasets } from '../../data/versionDataset';
-import { memoByRef, memoByRefDeps } from './sceneMemo';
+import { memoByRefDeps } from './sceneMemo';
 import { hash32, hash32AuMillieme } from '../../lib/hash';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { spaceCellKey } from './volume/architectureVisibility';
@@ -81,7 +79,7 @@ export interface AreteDessinee {
   pied: number;
   piece: PieceDArete;
   position: PositionDansLOuverture;
-  famille: FamilleDuKit | null;
+  famille: Apparence['kit'] | null;
   palette: Record<string, string>;
   hauteurM: number;
   bloc: string;
@@ -94,7 +92,8 @@ export interface AreteDegagee { cle: string; abattueSous: Rot[] }
 
 const CRANS: readonly Rot[] = [0, 1, 2, 3];
 
-const APPARENCES: ReadonlyMap<string, EntreeVivante<StructureAppearanceDef>> = new Map(structureAppearances.map((a) => [a.id, a]));
+const apparenceDe = (id: string, cat: Catalogue): Apparence | undefined =>
+  entreeDeLaCollection(cat['structureAppearance.json'] ?? [], id, cat);
 
 /** La pièce de l'arête du segment `seg` de `scene` : une porte en jeu (`porteEnJeu`) ouverte si elle laisse passer
  *  (`wallIsOpen`), une brèche pour tout autre segment qui laisse passer, une fenêtre (`window`, `shuttered`), une échelle
@@ -115,13 +114,13 @@ const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'ladder';
  *  (`climbEdgeBetween`), d'une case qu'elle sépare à sa couche, où l'on se tient (`solPraticable`), à la case de l'autre
  *  côté à sa couche ou à une couche au-dessus, celui de plus de mètres (`metresDEscalade`), son pied la plus basse de
  *  ses deux cases ; aucune hors d'une échelle ou sans pas qui monte. */
-function escaladeDeLEchelle(scene: Scene, seg: WallSeg): { pied: Pt; arrivee: Pt; metres: number } | null {
+function escaladeDeLEchelle(scene: Scene, seg: WallSeg, cat: Catalogue): { pied: Pt; arrivee: Pt; metres: number } | null {
   if (!estUneEchelle(seg)) return null;
   const z = seg.z ?? 0;
   const [a, b] = casesDeFace(seg, 'les-deux');
   const pas = [[a, b], [b, a]].flatMap(([pied, arrivee]) => scene.layers.filter((l) => l.z >= z).flatMap((l) => {
     const [de, vers] = [{ ...pied, z }, { ...arrivee, z: l.z }];
-    if (![de, vers].every((c) => inMapBounds(scene.dimensions, c) && solPraticable(scene, c.x, c.y, c.z))) return [];
+    if (![de, vers].every((c) => inMapBounds(scene.dimensions, c) && solPraticable(scene, c.x, c.y, c.z, undefined, cat))) return [];
     const portee = climbEdgeBetween(scene, de, vers);
     if (!portee || edgeKey(portee) !== edgeKey(seg)) return [];
     const bas = piedDEscalade(scene, de, vers);
@@ -134,30 +133,30 @@ function escaladeDeLEchelle(scene: Scene, seg: WallSeg): { pied: Pt; arrivee: Pt
 
 /** Le dehors du segment `seg` de `scene`, en pas de grille : pour une échelle, vers le pied de son escalade la plus
  *  haute (`escaladeDeLEchelle`), d'où on la monte ; sinon son dehors (`outwardSide`), s'il en a un. */
-function dehorsDuSegment(scene: Scene, seg: WallSeg): { gx: number; gy: number } | null {
-  const escalade = escaladeDeLEchelle(scene, seg);
+function dehorsDuSegment(scene: Scene, seg: WallSeg, cat: Catalogue): { gx: number; gy: number } | null {
+  const escalade = escaladeDeLEchelle(scene, seg, cat);
   if (escalade) return { gx: escalade.pied.x - escalade.arrivee.x, gy: escalade.pied.y - escalade.arrivee.y };
-  const dehors = outwardSide(scene, seg);
+  const dehors = outwardSide(scene, seg, cat);
   return dehors ? DIR8_DELTA[dehors] : null;
 }
 
 /** Les deux bouts du segment `seg` de `scene` (`wallEnds`), dans l'ordre où son dehors (`dehorsDuSegment`) est à
  *  `(-sens.y, sens.x)` du sens qui va du premier au second ; dans l'ordre de `wallEnds` sans dehors. */
-function sensDeLArete(scene: Scene, seg: WallSeg): [Pt, Pt] {
+function sensDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue): [Pt, Pt] {
   const [a, b] = wallEnds(seg);
-  const dehors = dehorsDuSegment(scene, seg);
+  const dehors = dehorsDuSegment(scene, seg, cat);
   if (!dehors) return [a, b];
   const { gx, gy } = dehors;
   return gy * (b.x - a.x) - gx * (b.y - a.y) < 0 ? [b, a] : [a, b];
 }
 
-type Apparence = EntreeVivante<StructureAppearanceDef>;
+type Apparence = EntreeVivante<Catalogue['structureAppearance.json'][number]>;
 
 /** La nature d'ouverture du segment `seg` de `scene` : une porte en jeu (`porteEnJeu`), une porte de ville (un segment
  *  sans porte authorée dont la Structure se pose comme une fermeture, `isDoorEdgeStructure`), sinon aucune. */
-export function natureDOuverture(scene: Scene, seg: WallSeg): 'porte-en-jeu' | 'porte-de-ville' | null {
+export function natureDOuverture(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): 'porte-en-jeu' | 'porte-de-ville' | null {
   if (porteEnJeu(scene, seg)) return 'porte-en-jeu';
-  const structure = seg.structure ? findStructureById(seg.structure) : undefined;
+  const structure = entreeDe('structures', seg.structure, cat);
   return !porteAuteur(seg) && structure && isDoorEdgeStructure(structure) ? 'porte-de-ville' : null;
 }
 
@@ -181,13 +180,15 @@ interface DansLOuverture { position: PositionDansLOuverture; bouts: [Pt, Pt]; po
  *  d'ouverture (`natureDOuverture`) et de même apparence. Son sens est celui de sa première arête qui a un dehors
  *  (`outwardSide`), sinon de sa première ; le mur qui porte une ouverture de portes est l'arête sans nature
  *  d'ouverture qui la prolonge sur sa ligne, au bout -X, sinon au bout +X, d'une apparence du catalogue. Retenues par
- *  scène et par la version des datasets (`memoByRef`). */
-const ouverturesDeLaScene = memoByRef((scene: Scene): ReadonlyMap<string, DansLOuverture> => {
+ *  scène et catalogue (`memoByRefDeps`). */
+const ouverturesRetenues = memoByRefDeps<Scene, ReadonlyMap<string, DansLOuverture>>();
+
+function calculerLesOuvertures(scene: Scene, cat: Catalogue): ReadonlyMap<string, DansLOuverture> {
   const lignes = new Map<string, { d: Pt; poses: Posee[] }>();
-  for (const seg of aretesHorsDesNavires(scene)) {
+  for (const seg of aretesHorsDesNavires(scene, cat)) {
     const { ligne, d } = ligneDuSegment(seg);
     const [t0, t1] = wallEnds(seg).map((p) => p.x * d.x + p.y * d.y).sort((u, v) => u - v);
-    const posee = { seg, t0, t1, nature: natureDOuverture(scene, seg), apparence: apparenceDArete(scene, seg) };
+    const posee = { seg, t0, t1, nature: natureDOuverture(scene, seg, cat), apparence: apparenceDArete(scene, seg) };
     (lignes.get(ligne) ?? lignes.set(ligne, { d, poses: [] }).get(ligne)!).poses.push(posee);
   }
   const ouvertures = new Map<string, DansLOuverture>();
@@ -200,10 +201,10 @@ const ouverturesDeLaScene = memoByRef((scene: Scene): ReadonlyMap<string, DansLO
         p?.nature === nature && p.t0 === t && p.apparence === apparence;
       while (prolonge(poses[j], poses[j - 1].t1)) j++;
       const suite = poses.slice(i, j);
-      const [ra, rb] = sensDeLArete(scene, (suite.find((p) => outwardSide(scene, p.seg)) ?? suite[0]).seg);
+      const [ra, rb] = sensDeLArete(scene, (suite.find((p) => outwardSide(scene, p.seg, cat)) ?? suite[0]).seg, cat);
       const croissant = (rb.x - ra.x) * d.x + (rb.y - ra.y) * d.y > 0;
       const bord = (p: Posee | undefined, t: number, bout: 't0' | 't1') =>
-        nature === 'porte-en-jeu' && p && !p.nature && p[bout] === t ? APPARENCES.get(p.apparence) : undefined;
+        nature === 'porte-en-jeu' && p && !p.nature && p[bout] === t ? apparenceDe(p.apparence, cat) : undefined;
       const [avant, apres] = [bord(poses[i - 1], suite[0].t0, 't1'), bord(poses[j], suite[suite.length - 1].t1, 't0')];
       const porteur = croissant ? avant ?? apres : apres ?? avant;
       const rangees = croissant ? suite : [...suite].reverse();
@@ -217,7 +218,10 @@ const ouverturesDeLaScene = memoByRef((scene: Scene): ReadonlyMap<string, DansLO
     }
   }
   return ouvertures;
-});
+}
+
+const ouverturesDeLaScene = (scene: Scene, cat: Catalogue): ReadonlyMap<string, DansLOuverture> =>
+  ouverturesRetenues(scene, [cat], () => calculerLesOuvertures(scene, cat));
 
 /** Par emplacement de palette (les `surfaces` d'un modèle d'arête), la partie de mur dont il prend la couleur : celles
  *  du mur, puis celles de la menuiserie. */
@@ -230,25 +234,25 @@ const PARTIES_DE_LA_MENUISERIE = {
 } as const satisfies Partial<Record<Slot, WallPart>>;
 
 /** Par emplacement de `parties`, la couleur de sa partie de mur dans l'apparence `apparence` (`wallPartColor`). */
-const teintes = (apparence: Apparence, parties: Partial<Record<Slot, WallPart>>): Record<string, string> =>
+const teintes = (apparence: Apparence, parties: Partial<Record<Slot, WallPart>>, cat: Catalogue): Record<string, string> =>
   Object.fromEntries(Object.entries(parties).map(([emplacement, partie]) => [
-    emplacement, wallPartColor(apparence, partie),
+    emplacement, wallPartColor(apparence, partie, cat),
   ]));
 
 /** Par emplacement de palette, la couleur de sa partie de mur : celles du mur (`PARTIES_DU_MUR`) dans l'apparence du
  *  mur `porteur`, celles de la menuiserie (`PARTIES_DE_LA_MENUISERIE`) dans l'apparence `apparence` (`wallPartColor`) ;
  *  aucune sans apparence. */
-export function paletteDeLApparence(apparence: Apparence | undefined, porteur = apparence): Record<string, string> {
+export function paletteDeLApparence(apparence: Apparence | undefined, porteur = apparence, cat: Catalogue = catalogueDuProcessus()): Record<string, string> {
   if (!apparence || !porteur) return {};
-  return { ...teintes(porteur, PARTIES_DU_MUR), ...teintes(apparence, PARTIES_DE_LA_MENUISERIE) };
+  return { ...teintes(porteur, PARTIES_DU_MUR, cat), ...teintes(apparence, PARTIES_DE_LA_MENUISERIE, cat) };
 }
 
 /** L'arête dessinée du segment `seg` de `scene` : dans son ouverture (`ouverturesDeLaScene`), une porte prend la
  *  famille et les teintes de mur du mur qui la porte. */
-export function areteDessinee(scene: Scene, seg: WallSeg): AreteDessinee {
-  const ouverture = ouverturesDeLaScene(scene).get(edgeKey(seg));
-  const [a, b] = ouverture?.bouts ?? sensDeLArete(scene, seg);
-  const apparence = APPARENCES.get(apparenceDArete(scene, seg));
+export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): AreteDessinee {
+  const ouverture = ouverturesDeLaScene(scene, cat).get(edgeKey(seg));
+  const [a, b] = ouverture?.bouts ?? sensDeLArete(scene, seg, cat);
+  const apparence = apparenceDe(apparenceDArete(scene, seg), cat);
   const z = seg.z ?? 0;
   const piece = pieceDArete(scene, seg);
   return {
@@ -256,27 +260,27 @@ export function areteDessinee(scene: Scene, seg: WallSeg): AreteDessinee {
     cases: casesDeFace(seg, 'les-deux').filter((c) => inMapBounds(scene.dimensions, c)).map((c) => ({ ...c, z })),
     milieu: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
     sens: { x: b.x - a.x, y: b.y - a.y },
-    pied: piedDeLArete(scene, seg),
+    pied: piedDeLArete(scene, seg, cat),
     piece,
     position: ouverture?.position ?? 'seule',
     famille: (ouverture?.porteur ?? apparence)?.kit ?? null,
-    palette: paletteDeLApparence(apparence, ouverture?.porteur),
-    hauteurM: piece === 'echelle' ? escaladeDeLEchelle(scene, seg)?.metres ?? 0 : (ouverture?.porteur ?? apparence)?.wallHeightM ?? METRES_PER_LEVEL,
+    palette: paletteDeLApparence(apparence, ouverture?.porteur, cat),
+    hauteurM: piece === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : (ouverture?.porteur ?? apparence)?.wallHeightM ?? METRES_PER_LEVEL,
     bloc: blocDeLaCase({ x: seg.x, y: seg.y, z }),
   };
 }
 
 /** Les arêtes dessinées de la couche `z` de `scene`, hors des ponts de ses navires, que leur modèle montre
  *  (`aretesHorsDesNavires`). */
-export function aretesDeLaCouche(scene: Scene, z: number): AreteDessinee[] {
-  return aretesHorsDesNavires(scene).filter((seg) => (seg.z ?? 0) === z).map((seg) => areteDessinee(scene, seg));
+export function aretesDeLaCouche(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] {
+  return aretesHorsDesNavires(scene, cat).filter((seg) => (seg.z ?? 0) === z).map((seg) => areteDessinee(scene, seg, cat));
 }
 
 /** Les clés (`edgeKey`) des couronnes crénelées de `scene` (`couronnesDuMonde`) tombées avec leur mur abattu
  *  (`structureIsDown`) ; celle d'un corps de garde (`door`) reste sur le linteau de son passage. */
-function couronnesAbattues(scene: Scene, dessinees: readonly WallSeg[]): string[] {
+function couronnesAbattues(scene: Scene, dessinees: readonly WallSeg[], cat: Catalogue): string[] {
   return dessinees.filter((seg) => {
-    const apparence = APPARENCES.get(apparenceDArete(scene, seg));
+    const apparence = apparenceDe(apparenceDArete(scene, seg), cat);
     return !!apparence?.parapet && !apparence.door && !!seg.structure && structureIsDown(scene, seg);
   }).map(edgeKey);
 }
@@ -324,15 +328,15 @@ export function regardDuJeu(voulu: Regard, enCombat: boolean): Regard {
 /** Le sol (m) de la case d'un allié (`heightAt`). */
 const piedDe = (scene: Scene, a: Pt): number => heightAt(scene, a.x, a.y, a.z ?? 0);
 
-const couvrantsRetenus = memoByRef((_scene: Scene) => new Map<number, ReadonlySet<string>>());
+const couvrantsRetenus = memoByRefDeps<Scene, Map<number, ReadonlySet<string>>>();
 
 /** Les cases `x,y,z` de `scene` qui couvrent la couche `couche` : celles d'une couche plus basse dont le sol
  *  (`heightAt`) dépasse celui de la case de `couche` à leur verticale (la hune élevée par le Nid-de-pie au-dessus de la
  *  passerelle, #4040). Retenues par scène et par la version des datasets (`versionDesDatasets` : la présence d'une case
  *  lit le catalogue des terrains, `estAbsent`), chaque couche au premier appel. */
-function couvrantsDeLaCouche(scene: Scene, couche: number): ReadonlySet<string> {
-  const parCouche = couvrantsRetenus(scene);
-  const present = (x: number, y: number, z: number): boolean => !estAbsent(tileAt(scene, x, y, z));
+function couvrantsDeLaCouche(scene: Scene, couche: number, cat: Catalogue): ReadonlySet<string> {
+  const parCouche = couvrantsRetenus(scene, [cat], () => new Map());
+  const present = (x: number, y: number, z: number): boolean => !estAbsent(tileAt(scene, x, y, z, cat), cat);
   const { w, h } = scene.dimensions;
   return parCouche.get(couche) ?? parCouche.set(couche, new Set(scene.layers.filter(({ z }) => z < couche).flatMap(({ z }) =>
     Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w) }))
@@ -345,9 +349,9 @@ function couvrantsDeLaCouche(scene: Scene, couche: number): ReadonlySet<string> 
  *  (le haut d'une échelle de trappe, au niveau du pont du dessus), se tient à la couche de ce voisin. Un allié debout
  *  sur une case qui couvre une couche plus haute (`couvrantsDeLaCouche`, la hune au-dessus de la passerelle) se tient
  *  à cette couche. */
-const coucheDuGroupe = (scene: Scene, allies: readonly Pt[]): number => Math.max(0, ...allies.map((a) => Math.max(a.z ?? 0,
-  ...walkNeighbors(scene, a).filter((n) => (n.z ?? 0) > (a.z ?? 0) && piedDe(scene, n) <= piedDe(scene, a)).map((n) => n.z ?? 0),
-  ...scene.layers.map(({ z }) => z).filter((z) => couvrantsDeLaCouche(scene, z).has(spaceCellKey(a.x, a.y, a.z ?? 0))))));
+const coucheDuGroupe = (scene: Scene, allies: readonly Pt[], cat: Catalogue): number => Math.max(0, ...allies.map((a) => Math.max(a.z ?? 0,
+  ...walkNeighbors(scene, a, cat).filter((n) => (n.z ?? 0) > (a.z ?? 0) && piedDe(scene, n) <= piedDe(scene, a)).map((n) => n.z ?? 0),
+  ...scene.layers.map(({ z }) => z).filter((z) => couvrantsDeLaCouche(scene, z, cat).has(spaceCellKey(a.x, a.y, a.z ?? 0))))));
 
 /** Ce qu'un regard retire du volume du monde : les couches au-dessus de `activeZ`, les cases du `couvercle` (clés
  *  `x,y,z`) ; et, par id de navire, la hauteur (m) de sa coupe. */
@@ -363,14 +367,14 @@ interface RetraitDuRegard {
  *  dépasse le pied le plus haut du groupe) ; en immersion, rien. Un navire dont il ôte des cases de ses ponts
  *  (`provenanceDesNavires`) est coupé au plus bas de leurs sols (`coupes`, en mètres) : son modèle ne montre rien de cette
  *  hauteur et au-dessus, et le volume rien des cases de ses ponts aux couches au-dessus du groupe dont le sol y est. */
-function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard): RetraitDuRegard {
-  const couche = coucheDuGroupe(scene, allies);
+function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue): RetraitDuRegard {
+  const couche = coucheDuGroupe(scene, allies, cat);
   const activeZ = regard === 'plateau' ? couche : undefined;
   const pied = Math.max(-Infinity, ...allies.map((a) => piedDe(scene, a)));
   const auDessus = (cle: string): boolean => { const [x, y, z] = cle.split(',').map(Number); return heightAt(scene, x, y, z) > pied; };
   const couvercle = regard === 'tactique' ? new Set([...clearedSpace(scene, allies).overheadCells].filter(auDessus))
-    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche)].filter(auDessus)) : new Set<string>();
-  const ponts = [...provenanceDesNavires(scene).cases].map(([cle, navire]) => {
+    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter(auDessus)) : new Set<string>();
+  const ponts = [...provenanceDesNavires(scene, cat).cases].map(([cle, navire]) => {
     const [x, y, z] = cle.split(',').map(Number);
     return { cle, navire, z, sol: heightAt(scene, x, y, z) };
   });
@@ -383,15 +387,15 @@ function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard): R
 
 /** Le masque de ce que le regard `regard` retire du volume du monde de `scene` (`retraitDuMonde`) pour le groupe posé
  *  sur `allies` (`retraitDuRegard`). PUR. */
-export function masqueDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard): RetraitDuMonde {
-  const { activeZ, couvercle } = retraitDuRegard(scene, allies, regard);
+export function masqueDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): RetraitDuMonde {
+  const { activeZ, couvercle } = retraitDuRegard(scene, allies, regard, cat);
   return retraitDuMonde(scene, activeZ, couvercle);
 }
 
 /** L'empreinte de ce que `provenanceDesNavires` rend de `scene` : les cases, les arêtes et la flottaison de chaque
  *  navire posé. */
-const empreinteDesNavires = (scene: Scene): string => {
-  const { cases, aretes, flottaison } = provenanceDesNavires(scene);
+const empreinteDesNavires = (scene: Scene, cat: Catalogue): string => {
+  const { cases, aretes, flottaison } = provenanceDesNavires(scene, cat);
   return jsonCanonique([[...cases], [...aretes], [...flottaison]]);
 };
 
@@ -404,7 +408,7 @@ const clesRetenues = memoByRefDeps<Scene, { deLaScene: number; parRegard: Map<Re
  *  au premier appel. */
 function cleDuMonde(scene: Scene, regard: Regard, cat: Catalogue): string {
   const { deLaScene, parRegard } = clesRetenues(scene, [cat], () => ({
-    deLaScene: hash32(empreinteDesDecors(scene), tuilesEffondreesSignature(scene), empreinteDesNavires(scene), String(versionDesDatasets())),
+    deLaScene: hash32(empreinteDesDecors(scene), tuilesEffondreesSignature(scene), empreinteDesNavires(scene, cat), String(versionDesDatasets())),
     parRegard: new Map(),
   }));
   return parRegard.get(regard) ?? parRegard.set(regard, hash32(deLaScene, jsonCanonique(meteoDuRegard(scene, regard, cat))).toString(36)).get(regard)!;
@@ -413,13 +417,15 @@ function cleDuMonde(scene: Scene, regard: Regard, cat: Catalogue): string {
 /** La hauteur de l'œil de chaque case marchable de `scene` où elle est plus basse que debout (`hauteurDeLOeil`), par
  *  sa clé `x,y,z` (`spaceCellKey`). Retenue par scène et par la version des datasets (`versionDesDatasets` : la marche
  *  et le plafond lisent le catalogue des terrains, `solPraticable`, `estAbsent`). */
-const oeilsSousPlafond = memoByRef((scene: Scene): Record<string, number> => {
+const oeilsRetenus = memoByRefDeps<Scene, Record<string, number>>();
+
+const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
   const { w, h } = scene.dimensions;
   const oeils: Record<string, number> = {};
   for (const { z } of scene.layers)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        if (!solPraticable(scene, x, y, z)) continue;
+        if (!solPraticable(scene, x, y, z, undefined, cat)) continue;
         const oeil = hauteurDeLOeil(scene, { x, y, z });
         if (oeil < EYE_H) oeils[spaceCellKey(x, y, z)] = oeil;
       }
@@ -516,13 +522,15 @@ export interface PlateauDeLaScene {
  * `piecesDeToitDeLaScene`). Retenues par
  * scène et par la version des datasets (`versionDesDatasets` : les ponts d'un navire se lisent à la fiche de son véhicule, le pied d'une arête au catalogue des terrains).
  */
-const aretesEtEmpreinte = memoByRef((scene: Scene): { aretes: AreteDessinee[]; cle: string } => {
-  const aretes = aretesHorsDesNavires(scene).map((seg) => areteDessinee(scene, seg));
+const aretesRetenues = memoByRefDeps<Scene, { aretes: AreteDessinee[]; cle: string }>();
+
+const aretesEtEmpreinte = (scene: Scene, cat: Catalogue) => aretesRetenues(scene, [cat], () => {
+  const aretes = aretesHorsDesNavires(scene, cat).map((seg) => areteDessinee(scene, seg, cat));
   return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene).map(jsonCanonique), ...piecesDeToitDeLaScene(scene).map(jsonCanonique)).toString(36) };
 });
 
 /** Les arêtes dessinées de toutes les couches de `scene` hors des ponts de ses navires (`aretesEtEmpreinte`). */
-export const aretesDeLaScene = (scene: Scene): AreteDessinee[] => aretesEtEmpreinte(scene).aretes;
+export const aretesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] => aretesEtEmpreinte(scene, cat).aretes;
 
 const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
 
@@ -545,20 +553,20 @@ export function plateauDeLaScene(scene: Scene, allies: readonly Pt[], regard: Re
 
 function plateauDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue): PlateauDeLaScene {
   const { w, h } = scene.dimensions;
-  const { activeZ, couvercle, coupes } = retraitDuRegard(scene, allies, regard);
-  const dessinees = aretesHorsDesNavires(scene);
+  const { activeZ, couvercle, coupes } = retraitDuRegard(scene, allies, regard, cat);
+  const dessinees = aretesHorsDesNavires(scene, cat);
   const aretesRetirees = (): AreteDegagee[] => {
     if (regard === 'tactique') return aretesDegagees(scene, dessinees, clearedSpace(scene, allies));
     if (regard === 'immersion') return [];
-    return surLesAretes(scene, dessinees).filter(({ panneau }) => (panneau.z ?? 0) > coucheDuGroupe(scene, allies)).map(({ cle }) => ({ cle, abattueSous: [...CRANS] }));
+    return surLesAretes(scene, dessinees).filter(({ panneau }) => (panneau.z ?? 0) > coucheDuGroupe(scene, allies, cat)).map(({ cle }) => ({ cle, abattueSous: [...CRANS] }));
   };
   return {
-    w, h, zoneJouable: rectJouable(scene), metresParCase: sceneMetresPerTile(scene), oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(scene), regard, regardSuivant: REGARDS[(REGARDS.indexOf(regard) + 1) % REGARDS.length],
+    w, h, zoneJouable: rectJouable(scene), metresParCase: sceneMetresPerTile(scene), oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(scene, cat), regard, regardSuivant: REGARDS[(REGARDS.indexOf(regard) + 1) % REGARDS.length],
     cleDuMonde: cleDuMonde(scene, regard, cat),
     cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle)).toString(36),
-    cleDesAretes: aretesEtEmpreinte(scene).cle, aretesDegagees: aretesRetirees(),
+    cleDesAretes: aretesEtEmpreinte(scene, cat).cle, aretesDegagees: aretesRetirees(),
     toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies) : regard === 'plateau' ? toutesLesNappes(scene) : [],
-    couronnesAbattues: couronnesAbattues(scene, dessinees),
+    couronnesAbattues: couronnesAbattues(scene, dessinees, cat),
     coupesDesNavires: coupes,
   };
 }

@@ -10,7 +10,9 @@ import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import {
   activeCombatant,
+  boitesAuNiveau,
   CLIC_DU_CHAMP,
+  coupe,
   enTeteDuPorteur,
   isEngagedWith,
   offreArmee,
@@ -67,6 +69,8 @@ import {
   type LieuMisEnPage,
   montreAuNiveau,
   type Catalogue,
+  marquesDesEtats,
+  type MarqueDEtat,
   type DayPhaseId,
   type ImperialDate,
   type VoyageEnVue,
@@ -91,6 +95,14 @@ import {
   type Pt,
   type VehiculeDuCombattant,
 } from '../noyau/index';
+
+/** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
+ *  chaque nom à l'échelle `echelle` autour de son ancre (`boitesAuNiveau`). Le même pour tout hôte
+ *  (`hotes/pions/compagnies.ts`, `piedsDesPions`). PUR. */
+export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: number): (b: { x: number; y: number; l: number; h: number }) => boolean {
+  const noms = boitesAuNiveau(monde, niveau, echelle).textes.flatMap((t) => t.boites);
+  return (b) => !noms.some((n) => coupe(n, b));
+}
 
 /** Le nom posé du lieu `l` montré au niveau de zoom d'indice `niveau` (`montreAuNiveau`), `null` sinon. Le même
  *  pour tout hôte (`hotes/pions/carte.ts`, `pointDuLieu`). PUR. */
@@ -413,6 +425,10 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
     .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
   return { w, h, cases, aretes, decors: entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z) };
 }
+
+/** Par id de chacun de `combattants`, les marques de ses États (`marquesDesEtats`). */
+export const marquesEnVue = (combattants: readonly Pick<CombattantProjete, 'id' | 'etats'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
+  Object.fromEntries(combattants.map((c) => [c.id, marquesDesEtats(c.etats, catalogue)]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));

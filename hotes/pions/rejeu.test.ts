@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
+import { teteDeLaFigurine } from './figures';
+import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
-
+import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -15,6 +16,14 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect(['victoire', 'defaite']).toContain(issue.issue);
   });
 
+  it('chaque pas relève ce que ses coups donnent à voir (`effetsDeLAppel`) : chaque coup rendu est un coup relevé du même pas', () => {
+    const rendus = issue.pas.flatMap((p) => p.effets.filter((e) => e.quoi === 'coup').map((e) => ({ p, e })));
+    expect(rendus.length, 'le combat donne des coups à voir').toBeGreaterThan(0);
+    for (const { p, e } of rendus) {
+      expect(p.coups.some((c) => c.vers === e.vers && (e.de === null || c.de === e.de)), `${e.de} → ${e.vers}`).toBe(true);
+    }
+  });
+
   it('chaque pas montre le plateau de son terrain et exactement ses pions, chacun à sa case', () => {
     for (const pas of issue.pas) {
       const plateau = poserLePas(conteneur, pas);
@@ -23,6 +32,13 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       const poses = [...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => [el.dataset.id, Number(el.dataset.px), Number(el.dataset.py)]);
       const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte)]);
       expect(poses.sort()).toEqual(attendus.sort());
+    }
+  });
+
+  it('chaque pas porte, par combattant de son plateau, les marques de ses États telles que le noyau les donne', () => {
+    for (const p of issue.pas) {
+      expect(Object.keys(p.marques).sort()).toEqual(p.plateau.map((c) => c.id).sort());
+      for (const c of p.plateau) expect(p.marques[c.id].map((m) => m.id)).toEqual(c.etats.map((e) => e.id));
     }
   });
 
@@ -80,6 +96,127 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   });
 });
 
+describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effetsDeLAppel`, #5784)', () => {
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
+  const issue = jouerLeCombat(o, [o.lancement]);
+  o.partie.fermer();
+  const base = issue.pas[0];
+  const [a, b] = pionsDu(base);
+  type Effet = Pas['effets'][number];
+  type DuCoup = Extract<Effet, { quoi: 'coup' }>;
+  const pasAvec = (effets: Effet[]): Pas => ({ ...base, effets, coups: [], journal: [] });
+  const blessures = { genre: 'blessures', texte: '-4', couleur: '#ff5a5a', critique: false } as const;
+  const coup = (o: Partial<DuCoup> = {}): DuCoup => ({ quoi: 'coup', de: a.id, vers: b.id, issue: 'touche', couleur: '#d8d8e0', depart: null, trajet: null, arrivee: null, flottants: [blessures], ...o });
+  let ecran: HTMLElement;
+  const ouvrir = (effets: Effet[]) => {
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+  };
+  const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
+  const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
+
+  poserLEcranDeJsdom();
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    fermerLeRejeu();
+    fermerLeRejeu();
+    ecran.remove();
+    vi.useRealTimers();
+  });
+
+  it('un flottant porté par une case monte de la place d’un pion sur cette case, et s’en va avec son repère', () => {
+    ouvrir([{ quoi: 'flottant', sur: null, case: { x: b.pos![0], y: b.pos![1], z: 0 }, flottant: { genre: 'rate', texte: 'Dévie', couleur: '#b8b8c0', critique: false } }]);
+    vi.advanceTimersByTime(10);
+    const repere = ecran.querySelector<HTMLElement>('.repere')!;
+    expect([textes(repere), repere.style.left, repere.style.top]).toEqual([['Dévie'], pion(b.id).style.left, pion(b.id).style.top]);
+    vi.advanceTimersByTime(2000);
+    expect(ecran.querySelector('.repere')).toBeNull();
+  });
+
+  it('chaque pion montre les marques de ses États que le pas lui donne, et les perd avec elles', () => {
+    const marque = { id: 'etat-de-test', texte: 'Marqué 2', couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    const marques = { ...base.marques, [b.id]: [marque] };
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
+    expect(noms(b.id)).toEqual([['Marqué 2', 'rgb(18, 52, 86)']]);
+    expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [m.texte, expect.any(String)]));
+    vi.runAllTimers();
+    expect(noms(b.id)).toEqual(base.marques[b.id].map((m) => [m.texte, expect.any(String)]));
+  });
+
+  it('un pion en jeu qui porte un État couchant (`MarqueDEtat.couche`) se couche sans tomber (ni gisant, ni éteint), ses marques sur sa tête couchée, et se relève quand il le perd', () => {
+    const marque = { id: 'etat-de-test', texte: 'Couché', couleur: '#123456', visuel: null, famille: null, son: null, couche: true };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const pose = () => [pion(b.id).classList.contains('couche'), pion(b.id).classList.contains('gisant')];
+    const tete = () => { const el = pion(b.id).querySelector<HTMLElement>('.marques-d-etat')!; return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
+    expect(pose()).toEqual([true, false]);
+    const couchee = tete();
+    vi.runAllTimers();
+    expect(pose()).toEqual([false, false]);
+    expect(tete(), 'ses marques suivent sa tête couchée, puis relevée').not.toEqual(couchee);
+  });
+
+  it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
+    const marque = { id: 'etat-de-test', texte: 'Marqué', couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
+    const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
+    const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
+    const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, sorti: false } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const pile = (id: string) => {
+      const el = pion(id).querySelector<HTMLElement>('.marques-d-etat')!;
+      return [parseFloat(el.style.left), parseFloat(el.style.top)];
+    };
+    const debout = tombes.map((c) => pile(c.id));
+    vi.runAllTimers();
+    tombes.forEach((c, i) => {
+      expect(pion(c.id).classList.contains('gisant'), c.id).toBe(true);
+      const [tx, ty, angle] = (pion(c.id).style.getPropertyValue('--gisant').match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+      const a = (angle * Math.PI) / 180;
+      const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+      const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
+      const [l, t] = pile(c.id);
+      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 6);
+      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 6);
+    });
+  });
+
+  it('« Passer » pendant un coup ne laisse aucune cible marquée', () => {
+    ouvrir([coup()]);
+    vi.advanceTimersByTime(20);
+    expect(pion(b.id).classList.contains('cible'), 'la cible est marquée pendant le coup').toBe(true);
+    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
+  });
+
+  it('un coup dont l’attaquant est hors de vue (`de: null`) joue son arrivée sur la cible, qui réagit sans direction', () => {
+    ouvrir([coup({ de: null, flottants: [{ ...blessures, critique: true }] })]);
+    vi.advanceTimersByTime(1000);
+    const cible = pion(b.id);
+    expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(cible)]).toEqual([true, '0', '0', ['-4']]);
+    expect(cible.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
+  });
+
+  it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {
+    const tir = coup({ trajet: { projectile: 'fleche', dureeS, hauteurM: 0 } });
+    ouvrir([tir]);
+    vi.advanceTimersByTime(dureeS * 1000 - 1);
+    expect(textes(pion(b.id))).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(textes(pion(b.id))).toEqual(['-4']);
+    expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
+  });
+});
+
 describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5850)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
@@ -87,7 +224,7 @@ describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5
   const fin = vi.fn();
   const projet: RejeuDuProjet = {
     issue, suite: '', fin, habillage: {}, icones: { combat: '', journal: '' },
-    libelleDEtat: (id) => id, nomDeSort: (id) => id, gloser: () => {},
+    gloser: () => {},
   };
   /** Ouvre le rejeu et le joue jusqu’au premier pas qui anime des coups ou des États : des minuteurs en vol en plus de
    *  celui du pas suivant. */
@@ -95,6 +232,7 @@ describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5
     ouvrirLeRejeu(ecran, projet);
     while (vi.getTimerCount() === 1) vi.advanceTimersToNextTimer();
   };
+  poserLEcranDeJsdom();
   afterEach(() => vi.useRealTimers());
 
   it('« Passer » au milieu des animations n’en laisse aucun ; fermé à son issue, le rejeu n’en laisse aucun', () => {
@@ -103,7 +241,7 @@ describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5
     ouvrirEnPleineAnimation(ecran);
     expect(vi.getTimerCount(), 'des animations en vol').toBeGreaterThan(1);
     fermerLeRejeu();
-    expect([vi.getTimerCount(), !!ecran.querySelector('#combat-fin'), ecran.querySelectorAll('.flottant, .trait, .cible').length]).toEqual([0, true, 0]);
+    expect([vi.getTimerCount(), !!ecran.querySelector('#combat-fin'), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
     fermerLeRejeu();
     expect([vi.getTimerCount(), rejeuOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
   });
