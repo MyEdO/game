@@ -2,9 +2,9 @@
  * Écrivains de la carte du monde (`./worldMapEdit`) : ce qu'un hôte qui embarque le noyau édite sans
  * écran — défauts, bornes, dédoublonnage, cascades.
  */
-import { afterEach, describe, expect, it } from 'vitest';
-import { resetData, setObjectDataset } from '../data/overrides';
-import { semencesDeScene } from '../data';
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import {
   offresDeLAubergeDeScene,
@@ -25,39 +25,42 @@ const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id),
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
 const carte = (places: MapPlace[] = [], routes: MapRoute[] = []): WorldMap => ({ id: 'm', label: 'Carte', places, routes });
 
-afterEach(() => resetData());
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 describe('ajouterLieu', () => {
   it('pose le libellé de la semence et la première scène du projet', () => {
-    setObjectDataset('semencesDeScene', { ...semencesDeScene, lieu: 'Bourg sans nom' });
-    const m = ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [{ id: 'scene-a' }, { id: 'scene-b' }]);
+    const catalogue = catalogueDeTest({
+      ...livreDe(CAT),
+      'semences-de-scene.json': { ...CAT['semences-de-scene.json'], lieu: 'Bourg sans nom' },
+    });
+    const m = ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [{ id: 'scene-a' }, { id: 'scene-b' }], catalogue);
     expect(m.places).toEqual([{ id: 'l1', label: 'Bourg sans nom', pos: { x: 50, y: 50 }, scene: { id: 'scene-a' } }]);
   });
 
   it('sans scène au projet, la scène liée est vide', () => {
-    expect(ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, []).places[0].scene).toEqual({ id: '' });
+    expect(ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [], CAT).places[0].scene).toEqual({ id: '' });
   });
 
   it('plafonne la position aux bornes de la carte et l’arrondit', () => {
-    const m = ajouterLieu(carte(), 'l1', { x: -20, y: 140.4 }, []);
+    const m = ajouterLieu(carte(), 'l1', { x: -20, y: 140.4 }, [], CAT);
     expect(m.places[0].pos).toEqual({ x: BORNES_DE_CARTE.x.min, y: BORNES_DE_CARTE.y.max });
-    expect(ajouterLieu(carte(), 'l1', { x: 33.6, y: 41.2 }, []).places[0].pos).toEqual({ x: 34, y: 41 });
+    expect(ajouterLieu(carte(), 'l1', { x: 33.6, y: 41.2 }, [], CAT).places[0].pos).toEqual({ x: 34, y: 41 });
   });
 
   it('décale vers la droite un ajout qui chevauche un lieu', () => {
-    const m = ajouterLieu(carte([lieu('a', 50), lieu('b', 58)]), 'l1', { x: 50, y: 50 }, []);
+    const m = ajouterLieu(carte([lieu('a', 50), lieu('b', 58)]), 'l1', { x: 50, y: 50 }, [], CAT);
     expect(m.places[m.places.length - 1].pos).toEqual({ x: 66, y: 50 });
   });
 
   it('un ajout sans place libre à droite s’arrête à la borne, il ne boucle pas', () => {
     let m = carte();
-    for (let i = 0; i < 9; i++) m = ajouterLieu(m, `l${i}`, { x: 50, y: 50 }, []);
+    for (let i = 0; i < 9; i++) m = ajouterLieu(m, `l${i}`, { x: 50, y: 50 }, [], CAT);
     expect(m.places.map((p) => p.pos.x)).toEqual([50, 58, 66, 74, 82, 90, 98, 98, 98]);
   });
 
   it('refuse un id déjà porté', () => {
     const m = carte([lieu('a', 10)]);
-    expect(ajouterLieu(m, 'a', { x: 50, y: 50 }, [])).toBe(m);
+    expect(ajouterLieu(m, 'a', { x: 50, y: 50 }, [], CAT)).toBe(m);
   });
 });
 
@@ -163,14 +166,14 @@ describe('patchs et modes', () => {
 });
 
 describe('établissements d’un lieu (#4277)', () => {
-  const avec = (l: MapPlace, ...kinds: PlaceService['kind']['id'][]) => kinds.reduce((x, k) => ({ ...x, ...etablissementAjoute(x, k) }), l);
+  const avec = (l: MapPlace, ...kinds: PlaceService['kind']['id'][]) => kinds.reduce((x, k) => ({ ...x, ...etablissementAjoute(x, k, CAT) }), l);
 
   it('un établissement neuf prend l’identifiant de son type, puis le premier suffixe libre, jamais celui d’un service automatique du lieu', () => {
     expect(avec(lieu('a', 10), 'auberge', 'auberge', 'temple').services).toEqual([
       { id: 'auberge', kind: { id: 'auberge' } }, { id: 'auberge-2', kind: { id: 'auberge' } }, { id: 'temple', kind: { id: 'temple' } },
     ]);
-    expect(etablissementAjoute({ ...lieu('a', 10), port: { taille: 2, richesse: 2, production: [] } }, 'port').services?.[0].id).toBe('port-2');
-    expect(typesDEtablissement().map((sv) => sv.id)).not.toContain('port');
+    expect(etablissementAjoute({ ...lieu('a', 10), port: { taille: 2, richesse: 2, production: [] } }, 'port', CAT).services?.[0].id).toBe('port-2');
+    expect(typesDEtablissement(CAT).map((sv) => sv.id)).not.toContain('port');
   });
 
   it('un établissement se retire, la liste vidée retirée ; refusé tant qu’un point d’intérêt le vise', () => {
@@ -201,63 +204,63 @@ describe('offres d’auberge d’un établissement (#4277)', () => {
   const offresDe = (patch: ReturnType<typeof offreAjoutee>, id: string) => patch?.services?.find((sv) => sv.id === id)?.rest?.offres?.map((o) => o.id);
 
   it('retirer le repas d’une auberge qui vend les offres du livre lui laisse les trois autres, à leur source', () => {
-    const patch = offreRetiree(avec(auberge), 'auberge', 'repas');
-    expect(patch?.services?.[0].rest).toEqual({ offres: offresDuType('auberge').filter((o) => o.id !== 'repas') });
+    const patch = offreRetiree(avec(auberge), 'auberge', 'repas', CAT);
+    expect(patch?.services?.[0].rest).toEqual({ offres: offresDuType('auberge', CAT).filter((o) => o.id !== 'repas') });
     expect(offresDe(patch, 'auberge')).toEqual(['commune', 'chambre', 'grande']);
   });
 
   it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses offres déclarées et sa qualité gardées', () => {
-    const patch = offreAjoutee(avec(asile, auberge), 'asile', 'chambre');
+    const patch = offreAjoutee(avec(asile, auberge), 'asile', 'chambre', CAT);
     expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', offres: [...ASILE, { id: 'chambre', source: { book: 'livre-de-base', page: 302 } }] });
     expect(patch?.services?.[1], 'l’autre établissement inchangé').toBe(auberge);
   });
 
   it('l’asile retire sa commune ; sans plus rien à vendre, sa liste vide reste, qui ne retombe pas sur les offres du livre', () => {
-    const sansCommune = { ...asile, ...offreRetiree(avec(asile), 'asile', 'commune')!.services![0] };
+    const sansCommune = { ...asile, ...offreRetiree(avec(asile), 'asile', 'commune', CAT)!.services![0] };
     expect(sansCommune.rest?.offres).toEqual([ASILE[1]]);
-    expect(offreRetiree(avec(sansCommune), 'asile', 'repas')?.services?.[0].rest?.offres).toEqual([]);
+    expect(offreRetiree(avec(sansCommune), 'asile', 'repas', CAT)?.services?.[0].rest?.offres).toEqual([]);
   });
 
   it('une offre déjà vendue ne s’ajoute pas, une offre non vendue ne se retire pas, un établissement absent ou qui n’héberge pas ne vend rien', () => {
     const forge: PlaceService = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' } };
     expect([
-      offreAjoutee(avec(auberge), 'auberge', 'repas'),
-      offreRetiree(avec(asile), 'asile', 'grande'),
-      offreAjoutee(avec(forge), 'forge', 'repas'),
-      offreAjoutee(avec(auberge), 'absent', 'repas'),
+      offreAjoutee(avec(auberge), 'auberge', 'repas', CAT),
+      offreRetiree(avec(asile), 'asile', 'grande', CAT),
+      offreAjoutee(avec(forge), 'forge', 'repas', CAT),
+      offreAjoutee(avec(auberge), 'absent', 'repas', CAT),
     ]).toEqual([undefined, undefined, undefined, undefined]);
-    expect(offresDeLEtablissement(avec(forge), 'forge')).toBeUndefined();
+    expect(offresDeLEtablissement(avec(forge), 'forge', CAT)).toBeUndefined();
   });
 
   it('chaque offre du schéma, à son libellé, se dit vendue ou non', () => {
-    expect(offresDeLEtablissement(avec(asile), 'asile')).toEqual([
+    expect(offresDeLEtablissement(avec(asile), 'asile', CAT)).toEqual([
       { id: 'commune', libelle: 'Chambre commune', vendue: true },
       { id: 'chambre', libelle: 'Chambre', vendue: false },
       { id: 'grande', libelle: 'Grande chambre', vendue: false },
       { id: 'repas', libelle: 'Repas', vendue: true },
     ]);
-    expect(offresDeLEtablissement(avec(auberge), 'auberge')?.every((o) => o.vendue), 'sans déclaration, les offres du livre').toBe(true);
+    expect(offresDeLEtablissement(avec(auberge), 'auberge', CAT)?.every((o) => o.vendue), 'sans déclaration, les offres du livre').toBe(true);
   });
 });
 
 describe('offres d’auberge d’une scène (#5149)', () => {
-  const scene = (rest?: Scene['rest'], restZones?: Scene['restZones']): Scene => ({ ...emptyScene('s', 4, 4), ...(rest ? { rest } : {}), ...(restZones ? { restZones } : {}) });
+  const scene = (rest?: Scene['rest'], restZones?: Scene['restZones']): Scene => ({ ...emptyScene('s', 4, 4, CAT), ...(rest ? { rest } : {}), ...(restZones ? { restZones } : {}) });
   const NOTE_NULLE: OffreDAuberge = { id: 'chambre', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } };
 
   it('une scène sans auberge, ni en entier ni en zone, ne vend rien', () => {
-    expect([offresDeLaScene(scene()), offresDeLaScene(scene({ camp: true, offres: [NOTE_NULLE] }))]).toEqual([undefined, undefined]);
+    expect([offresDeLaScene(scene(), CAT), offresDeLaScene(scene({ camp: true, offres: [NOTE_NULLE] }), CAT)]).toEqual([undefined, undefined]);
   });
 
   it('sans déclaration, l’auberge de la scène vend celles de l’auberge de scène ; une zone d’auberge suffit', () => {
-    const attendu = { vendues: offresDeLAubergeDeScene(), duType: offresDeLAubergeDeScene() };
-    expect(offresDeLaScene(scene({ auberge: true }))).toEqual(attendu);
-    expect(offresDeLaScene(scene(undefined, [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true } }]))).toEqual(attendu);
+    const attendu = { vendues: offresDeLAubergeDeScene(CAT), duType: offresDeLAubergeDeScene(CAT) };
+    expect(offresDeLaScene(scene({ auberge: true }), CAT)).toEqual(attendu);
+    expect(offresDeLaScene(scene(undefined, [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true } }]), CAT)).toEqual(attendu);
   });
 
   it('ses offres déclarées se vendent, se disent au choix, s’augmentent à la source du type et se retirent jusqu’à la liste vide', () => {
-    const h = offresDeLaScene(scene({ auberge: true, offres: [NOTE_NULLE] }))!;
-    expect(offresAuChoix(h).filter((o) => o.vendue).map((o) => o.id)).toEqual(['chambre']);
-    expect(offresChangees(h, { ajouter: 'repas' })).toEqual([NOTE_NULLE, { id: 'repas', source: offresDeLAubergeDeScene().find((o) => o.id === 'repas')!.source }]);
+    const h = offresDeLaScene(scene({ auberge: true, offres: [NOTE_NULLE] }), CAT)!;
+    expect(offresAuChoix(h, CAT).filter((o) => o.vendue).map((o) => o.id)).toEqual(['chambre']);
+    expect(offresChangees(h, { ajouter: 'repas' })).toEqual([NOTE_NULLE, { id: 'repas', source: offresDeLAubergeDeScene(CAT).find((o) => o.id === 'repas')!.source }]);
     expect(offresChangees(h, { retirer: 'chambre' })).toEqual([]);
     expect([offresChangees(h, { ajouter: 'chambre' }), offresChangees(h, { retirer: 'repas' })], 'déjà vendue, ou pas vendue : sans objet').toEqual([undefined, undefined]);
   });

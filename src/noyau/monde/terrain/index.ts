@@ -12,6 +12,7 @@ import { memoParIdentite } from '../../../lib/memoParIdentite';
 import type { Terrain } from '../../../data/schemas/defs-scenes/scene';
 import { hash32, seedStream } from '../../../lib/hash';
 import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
+import { ROLES_DES_TERRAINS, type RoleDeTerrain } from '../../../data/schemas/defs/terrains';
 
 
 type TerrainDef = EntreeDuDataset<'terrains'>;
@@ -64,13 +65,14 @@ export function terrainBuilt(id: string, cat: Catalogue = catalogueDuProcessus()
   return terrainEntree(id, cat)?.built === true;
 }
 /**
- * LES DEUX RÔLES ADRESSÉS (#1789) — le moteur ne récite aucun id : il demande au dataset QUI tient le
+ * LES RÔLES ADRESSÉS (#1789) — le moteur ne récite aucun id : il demande au dataset QUI tient le
  * rôle. `absence` = la non-tuile (ce qu'une couche porte là où rien n'est bâti) ; `bordDuMonde` = ce
- * que la grille rend au-delà de ses bornes. Le schéma (`defs/terrains.ts`, `affinerDataset`) exige
+ * que la grille rend au-delà de ses bornes ; `coqueDeNavire` = ce que la pose d'un navire met sous ses
+ * ponts (#4106). Le schéma (`defs/terrains.ts`, `affinerDataset`) exige
  * qu'EXACTEMENT une entrée porte chacun : le porteur est donc une FONCTION du dataset, vivante comme
  * l'index, et l'absence de porteur est un dataset ROMPU, pas un cas à replier en silence.
  */
-function porteurDuRole(lesTerrains: readonly TerrainDef[], role: 'absence' | 'bordDuMonde'): Terrain {
+function porteurDuRole(lesTerrains: readonly TerrainDef[], role: RoleDeTerrain): Terrain {
   const porteurs = lesTerrains.filter((t) => t[role] === true);
   if (porteurs.length !== 1)
     throw new Error(
@@ -81,6 +83,7 @@ function porteurDuRole(lesTerrains: readonly TerrainDef[], role: 'absence' | 'bo
 
 const absenceDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(tousLesTerrains(cat), 'absence'));
 const bordDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(tousLesTerrains(cat), 'bordDuMonde'));
+const coqueDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(tousLesTerrains(cat), 'coqueDeNavire'));
 
 /** Le terrain qui EST l'absence de tuile — ce qu'une couche porte là où rien n'est bâti. */
 export function terrainAbsent(cat: Catalogue = catalogueDuProcessus()): Terrain {
@@ -98,15 +101,20 @@ export function terrainHorsGrille(cat: Catalogue = catalogueDuProcessus()): Terr
   return bordDuCatalogue(cat);
 }
 
+/** Le terrain que la pose d'un navire met sous ses ponts (`poserLeNavire`, `src/noyau/planDeNavire.ts`). */
+export function terrainDeCoque(cat: Catalogue = catalogueDuProcessus()): Terrain {
+  return coqueDuCatalogue(cat);
+}
+
 /**
  * TERRAINS ÉLECTIFS (#1789) — ceux qu'un AUTEUR peut élire comme terrain de référence d'une op
  * (`offTerrainMod` : « la créature se meut dans un élément que le marcheur ne foule pas »). Un porteur
  * de RÔLE n'en est pas : l'absence de tuile n'est pas un élément où l'on nage, et le bord du monde
- * n'est pas un lieu. Le filtre se dérive des DRAPEAUX du dataset, jamais d'une liste d'ids récitée :
+ * n'est pas un lieu, ni la coque sous un pont un élément. Le filtre se dérive des DRAPEAUX du dataset, jamais d'une liste d'ids récitée :
  * un rôle déposé demain sur une autre entrée la retire de la palette le jour même.
  */
 const electifsDuCatalogue = memoParIdentite((cat: Catalogue) =>
-  tousLesTerrains(cat).filter((t) => t.absence !== true && t.bordDuMonde !== true),
+  tousLesTerrains(cat).filter((t) => ROLES_DES_TERRAINS.every((role) => t[role] !== true)),
 );
 
 /** Les terrains ÉLECTIBLES par un auteur — le dataset MOINS les porteurs de rôle, ordre authoré. */

@@ -73,7 +73,7 @@ import {
   type PieceDeToitPosee,
   type AreteDessinee,
   type CoteDeMarches,
-  type Combatant,
+  type EntreesDeLaPartie,
   coquesDeLaScene,
   estPoseParSesPonts,
   stationsDuNavire,
@@ -242,6 +242,7 @@ import {
   mettreAJourLeRoster,
   retirerDuRoster,
   rosterAMontrer,
+  type RosterDuJeu,
   type RosterMontre,
 } from '../../../src/hote/roster';
 import { garanti } from '../../../src/lib/garanti';
@@ -938,8 +939,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** Les lignes des miroirs clos que `nouvelles` dira (`quittee`), le rang de la suivante et le jour dit
    *  (`lignesDuJournal`), `null` sans clôture à dire. */
   let quittee: { lignes: ZonesDeLaSuite['journal.lignes']; rang: number; jour: number | null } | null = null;
-  /** Le service `persisterLeHeros` du pont : le héros déjà au roster de son stockage y est mis à jour (#3041). */
-  const persisterLeHeros = (hero: Combatant): void => mettreAJourLeRoster(stockage, hero);
+  /** Le roster du jeu du pont dans son stockage, `null` sans stockage (MyEdO/game#5218). */
+  const rosterDuJeu: RosterDuJeu | null = stockage && { stockage, jeu: contenu };
+  /** Le service `persisterLeHeros` du pont, celui de toutes ses parties : le héros déjà au roster du jeu y est mis à
+   *  jour, sous le catalogue de la partie (#3041). */
+  const persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'] = (hero, cat) => mettreAJourLeRoster(rosterDuJeu, cat, hero);
   /** Le numéro du premier jeton de la prochaine partie : celui qui suit le dernier de la partie quittée (`quitter`). */
   let premierJeton = 0;
   const erreurs: ErreurGlobale[] = [];
@@ -1159,14 +1163,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * et ce bouton refusé se refuse avec sa raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante
    * tant que la page ouverte ne se quitte pas (`refusDeLaPage`) ; un geste du brouillon (`GesteDuBrouillon`, surface du
    * noyau) le change, chaque tirage aux dés de la graine du brouillon, son résultat dit seulement après le geste ;
-   * `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au roster de l'hôte, sous un id de son
+   * `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au roster du jeu, sous un id de son
    * entropie (`engagerLeHeros`, `src/hote/roster.ts`), envoie l'intention qui engage le brouillon au groupe sous cet
    * id, où le noyau bâtit le héros et crédite sa Richesse de départ, puis ferme la création. Seul l'engagement touche
    * la partie.
    */
   /** Le pont en hôte du panneau de `o` (`panneauApres`) : chaque appel joué compte un pas, ses jetons programmés par
-   *  la file ; l'engagement écrit au roster du stockage du pont. */
-  const hoteDe = (o: Tenue): HoteDuPanneau => ({ apresLAppel: () => { o.pas++; }, stockage });
+   *  la file ; l'engagement écrit au roster du jeu du pont. */
+  const hoteDe = (o: Tenue): HoteDuPanneau => ({ apresLAppel: () => { o.pas++; }, roster: rosterDuJeu });
 
   /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, les règles maison de son catalogue
    *  comprises ; si sa relecture la confirme. */
@@ -1237,14 +1241,16 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /**
    * @contrat Méthodes
-   * Le roster de l'hôte, les héros que le joueur a créés, vit dans le stockage du pont et traverse les parties. Tant
+   * Le roster du jeu, les héros que le joueur y a créés, vit dans le stockage du pont sous l'id du jeu, traverse ses
+   * parties et se lit sous le catalogue de la partie ; un jeu ne voit jamais le roster d'un autre. Tant
    * que le groupe de la partie se compose, le pont le montre (zones `groupe.roster` et `groupe.avis`), relu du
    * stockage à l'ouverture de la partie et après chaque geste qui l'écrit ; ce que son chargement retire se dit
    * jusqu'au lancement. En partie, le héros du roster que le noyau persiste (`persisterLeHeros`) y est mis à jour.
    */
   /** Le roster que `o` montre, relu du stockage tant que son groupe se compose ; aucun, la partie en cours. */
   const relireLeRoster = (o: Tenue): Tenue => {
-    o.roster = partieEnCours(o.partie.etat()) ? SANS_ROSTER : rosterAMontrer(stockage, o.roster.avis);
+    const etat = o.partie.etat();
+    o.roster = partieEnCours(etat) ? SANS_ROSTER : rosterAMontrer(rosterDuJeu, etat.catalogue, o.roster.avis);
     return o;
   };
 
@@ -1307,7 +1313,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns une `Suite` : la partie ouverte au groupe, sans scène ni lancement. Son groupe se
      * compose par les verbes du noyau que portent les zones `groupe.pretires` et `groupe.heros` (`jouer`), par le
-     * roster de l'hôte (`roster`) et par la création d'un héros (`creation`) ; `lancer` la lance. Elle s'ouvre aux
+     * roster du jeu (`roster`) et par la création d'un héros (`creation`) ; `lancer` la lance. Elle s'ouvre aux
      * règles maison, à la cadence et aux dés fixés en vigueur (`reglages`). Refusé quand une partie est ouverte.
      */
     ouvrir(json) {
@@ -1695,7 +1701,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite(g?.geste === 'engager' ? relireLeRoster(o) : o);
     },
     /**
-     * `{ roster }` : un geste sur le roster de l'hôte (`GesteDuRoster`, `src/hote/elements.ts`), celui que porte un
+     * `{ roster }` : un geste sur le roster du jeu (`GesteDuRoster`, `src/hote/elements.ts`), celui que porte un
      * bouton des zones `groupe.roster` et `groupe.import`, ou `{ importe }`, le texte du fichier que le joueur a choisi
      * (`null` s'il renonce), tant que l'écran offre l'import
      *
@@ -1716,8 +1722,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (estObjet(g) && 'importe' in g) {
         valider((g.importe === null || typeof g.importe === 'string') && Object.keys(g).length === 1 && boutonDuRoster(zones, { importer: true }), 'roster : importe, le texte du fichier choisi ou null, tant que l’écran offre l’import');
         if (g.importe === null) return suite(o);
-        const importe = importerAuRoster(stockage, g.importe);
-        o.roster = rosterAMontrer(stockage, 'refus' in importe ? importe.refus : importe.avis);
+        const cat = o.partie.etat().catalogue;
+        const importe = importerAuRoster(rosterDuJeu, cat, g.importe);
+        o.roster = rosterAMontrer(rosterDuJeu, cat, 'refus' in importe ? importe.refus : importe.avis);
         return suite(o);
       }
       const b = boutonDuRoster(zones, g);
@@ -1725,11 +1732,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
       if ('importer' in g) return { ...suite(o), choix: true };
       if ('exporter' in g) {
-        const fichier = garanti(fichierDuHeros(stockage, g.exporter), g.exporter, 'héros du roster');
+        const fichier = garanti(fichierDuHeros(rosterDuJeu, o.partie.etat().catalogue, g.exporter), g.exporter, 'héros du roster');
         return { ...suite(o), fichier };
       }
       if ('retirer' in g) {
-        retirerDuRoster(stockage, g.retirer);
+        retirerDuRoster(rosterDuJeu, o.partie.etat().catalogue, g.retirer);
         return suite(relireLeRoster(o));
       }
       const offert = garanti(herosDuRosterOfferts(o.partie.etat(), o.roster.heros).find((h) => h.id === g.recruter), g.recruter, 'héros du roster');

@@ -2,9 +2,10 @@
  * La planche du kit (#5220) : chaque primitive exportée, à ses tailles et dans ses états, sur bois et sur parchemin, sous
  * l'appel qui la pose ; par feuilles, comme la planche des maquettes (`hotes/godot/cibles/propositions/sources/kit/`).
  * Le kit n'importe rien : ses dessins sont recopiés du catalogue d'icônes (`src/data/schemas/icons/defs/*.ts`, ids en
- * commentaire), ses bustes de ceux des maquettes. `planche.html` la monte ; `npx vite hotes/kit` la sert.
+ * commentaire) ; ses bustes sont les siens (`./bustes`). `planche.html` la monte ; `npx vite hotes/kit` la sert.
  */
 import {
+  actionDeCoin,
   cadre,
   caseObjet,
   coins,
@@ -23,14 +24,18 @@ import {
   rond,
   ruban,
   signets,
+  apercu,
   apercuDe,
+  bulle,
   type Reglage,
 } from './kit';
+import { BUSTES } from './bustes';
 import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue } from './pages';
 import { caseACocher, champ, listeAChoisir, segments } from './saisies';
+import { dialogue } from './dialogues';
 import { ecran } from './ecran';
 import { fiche } from './fiche';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
@@ -72,17 +77,6 @@ const D = {
   blessures: `<path ${F} d="M11.3 7.3 C10.5 6.2 9.4 5.6 8.1 5.6 C5.8 5.6 4.1 7.4 4.1 9.9 C4.1 13.2 6.8 16.5 11.4 19.8 L10.6 15.9 L12.3 13.5 L10.7 11 L12.1 8.5 Z"/><path ${F} d="M12.8 7.1 C13.6 6.2 14.7 5.6 15.9 5.6 C18.2 5.6 19.9 7.4 19.9 9.9 C19.9 13.2 17.3 16.4 12.9 19.6 L12.2 15.7 L13.9 13.3 L12.3 10.8 L13.7 8.3 Z"/>`,
 };
 
-/** Les bustes des maquettes (`gestes.js`, `BUSTES`), rendus comme le projet rend les siens. */
-const BASE = '<path d="M14 90c0-18 8-26 20-28l-2-8c-6-5-8-16-4-24 4-7 18-7 22 0 4 8 2 19-4 24l-2 8c12 2 20 10 20 28z"/>';
-const buste = (corps: string) => `<svg viewBox="0 0 78 90" preserveAspectRatio="xMidYMax slice">${corps}</svg>`;
-const B = {
-  bjorn: buste(`${BASE}<path d="M24 31c0-12 7-19 15-19s15 7 15 19c-10-5-20-5-30 0z" class="s"/>`),
-  mira: buste(`${BASE}<path d="M22 40c-3-17 5-29 17-29s20 12 17 29c4 10 4 22 2 33l-8-6c2-10 1-20-3-27-4-5-12-5-16 0-4 7-5 17-3 27l-8 6c-2-11-2-23 2-33z" class="s"/>`),
-  orc: buste('<path d="M4 90c0-22 11-30 25-32l-1-6c-8-5-11-17-7-26 4-9 32-9 36 0 4 9 1 21-7 26l-1 6c14 2 25 10 25 32z"/><path d="M21 33c7-6 29-6 36 0l-3 5c-9-4-21-4-30 0z" class="s"/><path d="M29 54l-2-11 6 8zM49 54l2-11-6 8z" class="c"/>'),
-  hote: buste(`${BASE}<path d="M22 34c-2-14 6-23 17-23s19 9 17 23c-3-8-9-12-17-12s-14 4-17 12z" class="s"/><circle cx="39" cy="9" r="5" class="s"/>`),
-  esquisse: buste('<path d="M14 90c0-18 8-26 20-28l-2-8c-6-5-8-16-4-24 4-7 18-7 22 0 4 8 2 19-4 24l-2 8c12 2 20 10 20 28"/><path d="M21 26c1-9 9-15 20-14 9 1 15 6 14 13-11-3-23-3-34 1z" class="s"/><path d="M39 2v88M10 42h58" class="repere"/>'),
-};
-
 /** L'appel qui pose une pièce, sous elle. */
 const appel = (texte: string) => `<code class="appel">${texte}</code>`;
 const piece = (libelle: string, html: string, largeur = 0) => `<figure class="piece"${largeur ? ` style="width:${largeur}px"` : ''}>${html}${appel(libelle)}</figure>`;
@@ -114,14 +108,15 @@ const plaques = () => feuille('Plaques et cartes', 'bois',
     piece("{ icone, prix: '2/-' }", plaque('Acheter', '', { icone: D.arme, prix: '2/-' }), 190), piece("{ taille: 'geste' }", large(96, plaque('Utiliser une compétence', '', { taille: 'geste' })), 120),
     piece("plaque('', …, { prix })", plaque('', '', { prix: '25 PX', taille: 'petite' }), 110)),
   suite(...([["{ taille: 'petite' }", {}], ['petite, armee', { armee: true }], ['petite, fermee, titre', { fermee: true, titre: 'Plus de Chance à dépenser.' }]] as const).map(([a, o]) => piece(a, plaque('Réussite', '', { taille: 'petite', ...o }), 150)),
-    piece("{ taille: 'appel', armee }", plaque('Commencer', '', { taille: 'appel', armee: true, icone: D.voyage }), 230), piece('{ numero: 2 }', plaque('Parlons.', '', { numero: '2' }), 190)),
-  suite(piece('carte({ nom, sous, portrait })', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) }))),
-    piece('{ armee, marque }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', armee: true, marque: 'Action et Mouvement', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) }))),
-    piece('{ fermee, titre }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.', portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }) })))),
-  suite(piece('{ corps, choisie }', large(250, carte({ nom: 'Thurrikz Faziksdottir', sous: 'Soldate · Ligne de front', attrs: '', choisie: true, corps: mesure('Blessures', '13 / 13', 1) + glose({ texte: '400 PX · Destin 2' }), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps }', large(250, carte({ nom: 'Kunegunde Bischoff', sous: 'Nonne', attrs: '', corps: mesure('Blessures', '9 / 9', 1) + glose({ texte: '400 PX · Destin 4' }), portrait: portrait(B.hote, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose({ texte: 'Hors de combat', variante: 'avertissement' }), portrait: portrait(B.bjorn, 'heros', { taille: 'moyen' }) }))),
-    piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose({ texte: 'revient dans 3 jours' }), portrait: portrait(B.mira, 'heros', { taille: 'moyen' }) })))),
+    piece("{ taille: 'appel', armee }", plaque('Commencer', '', { taille: 'appel', armee: true, icone: D.voyage }), 230), piece('{ numero: 2 }', plaque('Parlons.', '', { numero: '2' }), 190),
+    piece('actionDeCoin(plaques, attrs)', scene(130, actionDeCoin(plaque('Continuer', '', { armee: true }) + plaque('Plus tard', ''), ''), 200))),
+  suite(piece('carte({ nom, sous, portrait })', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }) }))),
+    piece('{ armee, marque }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', armee: true, marque: 'Action et Mouvement', portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }) }))),
+    piece('{ fermee, titre }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.', portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }) })))),
+  suite(piece('{ corps, choisie }', large(250, carte({ nom: 'Thurrikz Faziksdottir', sous: 'Soldate · Ligne de front', attrs: '', choisie: true, corps: mesure('Blessures', '13 / 13', 1) + glose({ texte: '400 PX · Destin 2' }), portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }) }))),
+    piece('{ corps }', large(250, carte({ nom: 'Kunegunde Bischoff', sous: 'Nonne', attrs: '', corps: mesure('Blessures', '9 / 9', 1) + glose({ texte: '400 PX · Destin 4' }), portrait: portrait(BUSTES.hote, 'heros', { taille: 'moyen' }) }))),
+    piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose({ texte: 'Hors de combat', variante: 'avertissement' }), portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'moyen' }) }))),
+    piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose({ texte: 'revient dans 3 jours' }), portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }) })))),
   suite(piece('onglets(noms, actif)', scene(40, onglets([['etat', 'État'], ['charge', 'Charge'], ['cargaison', 'Cargaison']], 'etat')), 360),
     piece("signets(sections, 'combat')", scene(180, signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat', compte: 22, marque: true }, { id: 'destin', nom: 'Destin & Résistance', compte: 1 }], 'combat'), 200), 200)));
 
@@ -129,7 +124,7 @@ const saisies = (fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fo
   suite(piece('bourse({ icone, heros, avoir })', large(220, bourse({ icone: D.bourse, heros: 'Ilyanwe', avoir: '14/-' }))),
     piece('bourse({ icone, parts, total })', large(300, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage() }, { nom: 'Mira', part: '5/-', avoir: '9/-', reglage: reglage(true, false) }], total: '15/-' }))),
     piece('parts sans reglage', large(260, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }], total: '10/-' })))),
-  suite(piece('rangeeDeBourses({ icone, parts, total })', scene(64, rangeeDeBourses({ icone: D.bourse, parts: [{ portrait: portrait(B.bjorn, 'heros', { taille: 'menu' }), nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage() }, { portrait: portrait(B.mira, 'heros', { taille: 'menu' }), nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }), 340)),
+  suite(piece('rangeeDeBourses({ icone, parts, total })', scene(64, rangeeDeBourses({ icone: D.bourse, parts: [{ portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'menu' }), nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage() }, { portrait: portrait(BUSTES.mira, 'heros', { taille: 'menu' }), nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }), 340)),
     piece("champ('Nom', attrs, { valeur })", large(200, champ('Nom', '', { valeur: 'Bjorn' }))), piece("champ('', attrs, { attente })", large(200, champ('', '', { attente: 'Un nom…' }))),
     piece("{ nature: 'nombre' }", large(120, champ('Dé', 'min="1" max="100"', { valeur: '42', nature: 'nombre' }))),
     piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
@@ -141,16 +136,17 @@ const saisies = (fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fo
     { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
     piece('{ libre }', large(300, listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, 'Bâton de pèlerin', 'data-a="objet"', { libelle: 'Objet', coche: D.fait, libre: true }))),
     piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
-    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))));
+    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))),
+  suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
 
 const portraits = () => feuille('Portraits et figures', 'bois',
-  suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(B.bjorn, 'heros', { taille: t })))),
-  suite(piece("'heros', { taille: 'grand' }", portrait(B.mira, 'heros', { taille: 'grand' })), piece('{ choisi }', portrait(B.mira, 'heros', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(B.hote, 'pnj', { taille: 'grand' })),
-    piece("'pnj', { choisi }", portrait(B.hote, 'pnj', { taille: 'grand', choisi: true })), piece("'ennemi'", portrait(B.orc, 'ennemi', { taille: 'grand' })), piece("'ennemi', { choisi }", portrait(B.orc, 'ennemi', { taille: 'grand', choisi: true })),
-    piece("'esquisse'", portrait(B.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
-  suite(piece('rang({ portrait, nom, sous })', large(220, rang({ portrait: portrait(B.mira, 'heros', { taille: 'moyen' }), nom: 'Mira', sous: 'Éclaireuse' }))),
-    piece("{ gothique: 'moyen', ennemi }", large(220, rang({ portrait: portrait(B.orc, 'ennemi', { taille: 'grand' }), nom: 'Orc', gothique: 'moyen', ennemi: true, sous: 'Cible' }))),
-    piece("{ gothique: 'petit', corps, classe: 'hors' } · nom tronqué", large(220, rang({ portrait: portrait(B.bjorn, 'heros', { taille: 'petit' }), nom: 'Thurrikz Faziksdottir', gothique: 'petit', classe: 'hors', corps: mesure('Blessures', '0 / 13', 0) })))),
+  suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(BUSTES.bjorn, 'heros', { taille: t })))),
+  suite(piece("'heros', { taille: 'grand' }", portrait(BUSTES.mira, 'heros', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'heros', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(BUSTES.hote, 'pnj', { taille: 'grand' })),
+    piece("'pnj', { choisi }", portrait(BUSTES.hote, 'pnj', { taille: 'grand', choisi: true })), piece("'ennemi'", portrait(BUSTES.orc, 'ennemi', { taille: 'grand' })), piece("'ennemi', { choisi }", portrait(BUSTES.orc, 'ennemi', { taille: 'grand', choisi: true })),
+    piece("'esquisse'", portrait(BUSTES.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
+  suite(piece('rang({ portrait, nom, sous })', large(220, rang({ portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }), nom: 'Mira', sous: 'Éclaireuse' }))),
+    piece("{ gothique: 'moyen', ennemi }", large(220, rang({ portrait: portrait(BUSTES.orc, 'ennemi', { taille: 'grand' }), nom: 'Orc', gothique: 'moyen', ennemi: true, sous: 'Cible' }))),
+    piece("{ gothique: 'petit', corps, classe: 'hors' } · nom tronqué", large(220, rang({ portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }), nom: 'Thurrikz Faziksdottir', gothique: 'petit', classe: 'hors', corps: mesure('Blessures', '0 / 13', 0) })))),
   suite(piece('cartouche({ icone, nom, sous })', cartouche({ icone: D.chope, nom: 'Odelina Landau', sous: 'L’aubergiste' })), piece('{ marque }', cartouche({ icone: D.chope, nom: 'Palier 2', marque: 'Neuf', sous: 'Auberge relais' })),
     piece('{ ferme }', cartouche({ icone: D.chope, nom: 'Palier 1', sous: 'en ruine', ferme: true })),
     piece("{ taille: 'titre' }", large(372, cartouche({ icone: D.voyage, nom: 'Lisière du Reikwald', sous: 'Salle 1 sur 6 · jour 12', taille: 'titre' }))),
@@ -200,20 +196,22 @@ const pages = () => feuille('Pages et survols', 'bois',
     piece('data-bulle : la bulle (survols)', `<span class="glose" data-bulle="Bonus de Force">BF, au survol</span>`),
     piece('apercuDe(apercu) : l’aperçu (survols)', `<span class="glose"${apercuDe({ nom: 'Jocelin Brandenstadter', nature: 'Pyromancien · Feu · Lanceur de sorts · Humain', texte: 'Le texte du livre, en romain, sur plusieurs lignes.', pied: 'Hors de combat' })}>un aperçu, au survol</span>`),
 ),
+  suite(piece("apercu({ nom, nature, corps, pied }, { vers: 'gauche' })", scene(150, apercu({ nom: 'Épée', nature: 'Arme', corps: '<p>Dégâts +4.</p>', pied: 'Sac plein' }, { attrs: 'style="left:12px;top:0"' }), 340), 340),
+    piece('bulle(texte)', scene(150, `<span style="position:absolute;left:160px;top:120px">${bulle('Plus de Chance à dépenser.')}</span>`, 320), 320)),
   suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
-  suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(B.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton' }), 960), 960)));
+  suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(BUSTES.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton' }), 960), 960)));
 
 /** L'écran de gestion et la fiche d'un personnage, réduits de moitié : la réduction tient l'écran, fixe, dans sa scène. */
 const ecrans = () => feuille('Écrans', 'bois',
   suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Bjorn', fermer: D.fermer,
     cadres: fiche({
-      identite: { portrait: portrait(B.bjorn, 'heros', { taille: 'grand' }), nom: 'Bjorn', lignes: ['Humain', 'Soldat', 'Destin 2'], precision: 'Pour l’Empereur !', blessures: { pv: 9, max: 13 }, pied: plaque('Renvoyer', '', { taille: 'petite' }) },
+      identite: { portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'grand' }), nom: 'Bjorn', lignes: ['Humain', 'Soldat', 'Destin 2'], precision: 'Pour l’Empereur !', blessures: { pv: 9, max: 13 }, pied: plaque('Renvoyer', '', { taille: 'petite' }) },
       bande: [{ abr: 'CC', valeur: 41, marquee: true }, { abr: 'CT', valeur: 30 }, { abr: 'F', valeur: 35, reglage: reglage() }],
       gauche: { contenu: ligneDeListe({ marque: puce(), nom: 'Corps à corps' }), ruban: 'Compétences' },
       droite: { contenu: ligneDeListe({ marque: puce(D.fait), nom: 'Frénésie' }), onglets: onglets([['talents', 'Talents'], ['equipement', 'Équipement']], 'talents') },
     }),
-    socle: { cartes: [carte({ nom: 'Bjorn', sous: 'Soldat', attrs: '', portrait: portrait(B.bjorn, 'heros', { taille: 'grand' }), choisie: true })] },
+    socle: { cartes: [carte({ nom: 'Bjorn', sous: 'Soldat', attrs: '', portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'grand' }), choisie: true })] },
   })}</div></div>`, 640)));
 
 /** La planche entière, ses feuilles l'une sous l'autre. */

@@ -3,8 +3,9 @@
  * fois par bascule, `onKill` sur l'auteur debout et adversaire (`misHorsDeCombatPar`), qui note sa victime
  * (`misHorsDeCombat`), et `onDeath` au passage à la mort. LDB 85 l.17, l.98.
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import * as donnees from '../data';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, checkBattleOver } from './combatFlow';
 import { evaluateMissile } from '../engine/magic';
@@ -16,8 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { resolveMelee } from '../engine/combat';
 import { applyOps, type GameOp } from '../engine/ops';
 import { COND, hasCondition, poserEtatAAuteur, removeCondition, sortirDeLaRencontre, sourceDeLEtat } from '../engine/conditions';
-import { setRule } from '../engine/policy';
-import { reglerLaPartie } from './reglesDeLaPartie.testkit';
+import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
 import { zonesRoundTick } from './monde/zones';
 import { applyManeuverEffects } from './combatManeuvers';
@@ -33,31 +33,37 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
-const marque = (trigger: string, etat: string) => ({
+type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
+type EffetDuTrait = NonNullable<TraitDeTest['effects']>[number];
+const marque = (trigger: EffetDuTrait['trigger'], etat: string): EffetDuTrait => ({
   trigger, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: etat } }] } },
 });
-const TEMOIN = {
+const TEMOIN: TraitDeTest = {
   id: 'temoin-5347', type: 'traits', label: 'Témoin', desc: 'Trait de test.', source: { book: 'livre-de-base', page: 338 },
   effects: [marque('onSlain', 'sonne'), marque('onKill', 'extenue'), marque('onDeath', 'assourdi')],
 };
-const aMisHorsDeCombat = (c: Combatant) => hasCondition(c, 'sonne');
-const aTue = (c: Combatant) => hasCondition(c, 'extenue');
-const estMort = (c: Combatant) => hasCondition(c, 'assourdi');
-
+const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
+const catalogue = catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), TEMOIN] });
 let banc: Banc;
 const g = () => banc.getState();
+const cat = () => g().catalogue;
+const aMisHorsDeCombat = (c: Combatant) => hasCondition(c, 'sonne', cat());
+const aTue = (c: Combatant) => hasCondition(c, 'extenue', cat());
+const estMort = (c: Combatant) => hasCondition(c, 'assourdi', cat());
+
 beforeEach(() => {
-  banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+  banc = ouvrirLeBanc({ catalogue });
   seedBattleRng(5347);
-  const ns = donnees as unknown as Record<string, unknown>;
-  const vrai = ns.findTraitById as (id: string) => unknown;
-  vi.spyOn(ns, 'findTraitById', 'get').mockReturnValue((id: string) => (id === TEMOIN.id ? TEMOIN : vrai(id)));
-  return () => { vi.restoreAllMocks(); };
 });
+
+function regler<I extends RegleOptionnelleId>(id: I, valeur: ValeurDeRegle[I]): void {
+  const enCours = livreDe(cat());
+  banc.recomposer(catalogueDeTest({ ...enCours, regles: { ...enCours.regles, [id]: valeur } }));
+}
 
 /** Le duel H contre E, un tiers T du camp `tiers` debout, chacun porteur du Témoin. */
 function duel(tiers: 'heros' | 'ennemi'): { H: Combatant; E: Combatant; T: Combatant } {
-  const party = [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 })];
+  const party = [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 }, cat())];
   const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party }, 'enc-mutants', tiers);
   for (const c of [H, E, T!]) {
     c.traits = [...(c.traits ?? []).filter((t) => t.id !== 'corruption'), { id: TEMOIN.id }];
@@ -71,7 +77,7 @@ const vivant = (c: Combatant) => g().battle!.combatants.find((x) => x.id === c.i
 /** H frappe E en mêlée par le vrai chemin du coup, sur les dés imposés. */
 const frappe = (H: Combatant, E: Combatant) => {
   const arme = H.weapons[0];
-  applyAttackResult(g, banc.setState, H, E, arme, resolveMelee(H, E, arme, battleRng()));
+  applyAttackResult(g, banc.setState, H, E, arme, resolveMelee(H, E, arme, battleRng(), {}, cat()));
 };
 /** Après le balayage : `victime` hors de combat par `auteur`, qui la compte et réagit (`onKill`). */
 function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
@@ -85,7 +91,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
 const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
-  applyOps(cible, ops, { rng: battleRng(), idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id });
+  applyOps(cible, ops, { rng: battleRng(), idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
 
 describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait', () => {
   it('le coup de mêlée qui met E hors de combat', () => {
@@ -123,7 +129,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
     E.wounds = blessuresDeBase(40, 40, E);
     imposerLesD100(95, 11, 54, 95, 99, 99, 99);
     const arme = E.weapons[0];
-    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), { defense: 'parade' }));
+    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), { defense: 'parade' }, cat()));
     expectHorsDeCombatPar(E, H);
   });
 
@@ -132,7 +138,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
     E.important = true;
     E.wounds.current = 1;
     imposerLesD100(50, 99, 99, 99, 99);
-    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false });
+    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false }, undefined, 0, cat());
     applyCast(g, banc.setState, H, [E], PROJECTILE, mres, true, undefined, undefined);
     expectHorsDeCombatPar(E, H);
   });
@@ -143,7 +149,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     const { H, E } = duel('ennemi');
     E.important = true;
     E.wounds.current = 1;
-    poserEtatAAuteur(E, COND.hemorragique, 1, null);
+    poserEtatAAuteur(E, COND.hemorragique, 1, null, {}, undefined, cat());
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
     resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
     expectHorsDeCombatPar(E, H);
@@ -162,7 +168,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('la zone d’un sort (`zonesRoundTick`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
     const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
-    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId);
+    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId, undefined, cat());
     expectHorsDeCombatPar(E, H);
   });
 
@@ -170,7 +176,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     const { H, E, T } = duel('heros');
     T.important = true;
     T.wounds.current = 1;
-    poserEtatAAuteur(T, COND.hemorragique, 1, null);
+    poserEtatAAuteur(T, COND.hemorragique, 1, null, {}, undefined, cat());
     H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: T.id }] as never;
     imposerLesD100(23, 95, 99, 99, 99);
     frappe(E, H);
@@ -185,7 +191,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   });
 
   it('la mort-auto d’un Inconscient (LDB 16 l.113) : la mise hors de combat reste à celui qui l’a mis Inconscient', () => {
-    setRule('combat-cible-inconsciente', 'mort-auto');
+    regler('combat-cible-inconsciente', 'mort-auto');
     const { H, E, T } = duel('ennemi');
     sortDe(H, E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp]);
     checkBattleOver(g, banc.setState);
@@ -197,7 +203,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   });
 
   it('l’achèvement par T d’un Inconscient mis hors de combat par H (mort-auto) : chacun son `onKill` et son fait : LDB 85 l.17', () => {
-    setRule('combat-cible-inconsciente', 'mort-auto');
+    regler('combat-cible-inconsciente', 'mort-auto');
     const { H, E, T } = duel('heros');
     sortDe(H, E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp]);
     checkBattleOver(g, banc.setState);
@@ -217,7 +223,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     sortDe(H, E, [{ op: 'condition', id: { id: 'hemorragique' } } as GameOp]);
     const battle = g().battle!;
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle, sink: () => {} });
-    expect(hasCondition(vivant(E), 'inconscient'), 'le saignement à 0 PB pose l’Inconscient').toBe(true);
+    expect(hasCondition(vivant(E), 'inconscient', cat()), 'le saignement à 0 PB pose l’Inconscient').toBe(true);
     expectHorsDeCombatPar(E, H);
   });
 
@@ -234,13 +240,13 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   for (const issue of ['survivre', 'accepter'] as const) {
     it(`le Destin (« ${issue} ») du héros frappé à mort : l’auteur est l’assaillant du coup : LDB 17 l.31`, () => {
-      reglerLaPartie('combat-deviation-critique', false);
+      regler('combat-deviation-critique', false);
       const { H, E } = duel('ennemi');
       H.fate = 2;
       H.important = true;
       imposerLesD100(11, 99, 54, 100, 99, 99, 99);
       const arme = E.weapons[0];
-      applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng()));
+      applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), {}, cat()));
       draineCascade(g, 20);
       expect(g().pendingFateSave?.heroId).toBe(H.id);
       g().fenetreChoisir('destin', 'issue', issue);
@@ -252,7 +258,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 describe('#5347 — sans auteur, ou sur un allié : `onSlain` seul', () => {
   it('la fuite (`sortirDeLaRencontre`, sans auteur) n’émet que `onSlain`', () => {
     const { H, E } = duel('ennemi');
-    sortirDeLaRencontre(E, 'fuite', null);
+    sortirDeLaRencontre(E, 'fuite', null, cat());
     checkBattleOver(g, banc.setState);
     expect(aMisHorsDeCombat(E)).toBe(true);
     expect(estMort(E)).toBe(false);
@@ -277,7 +283,7 @@ describe('#5347 — une bascule, une émission', () => {
     const inconscient: GameOp[] = [{ op: 'condition', id: { id: 'inconscient' } } as GameOp];
     sortDe(H, E, inconscient);
     checkBattleOver(g, banc.setState);
-    removeCondition(vivant(E), COND.inconscient, 1, []);
+    removeCondition(vivant(E), COND.inconscient, 1, [], cat());
     checkBattleOver(g, banc.setState);
     sortDe(H, vivant(E), inconscient);
     checkBattleOver(g, banc.setState);
@@ -285,18 +291,18 @@ describe('#5347 — une bascule, une émission', () => {
   });
 
   it('le héros dont le Destin est en suspens n’est pas constaté ; « Comment ça a pu rater ? » efface le coup : LDB 17 l.32', () => {
-    reglerLaPartie('combat-deviation-critique', false);
+    regler('combat-deviation-critique', false);
     const { H, E } = duel('ennemi');
     H.fate = 2;
     H.important = true;
     H.wounds.current = 1;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, cat());
     imposerLesD100(11, 99, 54, 100, 99, 99, 99);
     const arme = E.weapons[0];
-    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng()));
+    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), {}, cat()));
     draineCascade(g, 20);
     expect(g().pendingFateSave?.heroId).toBe(H.id);
-    expect(hasCondition(vivant(H), COND.inconscient), 'le coup l’a mis hors de combat').toBe(true);
+    expect(hasCondition(vivant(H), COND.inconscient, cat()), 'le coup l’a mis hors de combat').toBe(true);
     checkBattleOver(g, banc.setState);
     g().fenetreChoisir('destin', 'issue', 'eviter');
     draineCascade(g, 20);
@@ -307,14 +313,14 @@ describe('#5347 — une bascule, une émission', () => {
 
 describe('#5347 — un combattant qui entre déjà hors de combat', () => {
   it('le héros Inconscient à l’entrée ne déclenche aucun `onSlain`', () => {
-    const H2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 });
+    const H2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 }, cat());
     H2.traits = [...(H2.traits ?? []), { id: TEMOIN.id }];
     H2.conditions = [{ id: 'inconscient', value: 1 }];
     const { E } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), H2] }, 'enc-mutants');
     E.dead = false;
     checkBattleOver(g, banc.setState);
     const entre = g().battle!.combatants.find((c) => c.id === H2.id)!;
-    expect(hasCondition(entre, 'inconscient')).toBe(true);
+    expect(hasCondition(entre, 'inconscient', cat())).toBe(true);
     expect(aMisHorsDeCombat(entre)).toBe(false);
   });
 });
@@ -327,10 +333,10 @@ describe('#5347 — la source d’un État', () => {
     expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(E.id);
     sortDe(T, H, empetrer);
     expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, sourceId: T.id });
-    applyOps(H, empetrer, { auteurId: null, rng: battleRng(), idNeuf: g().forgerUnId });
+    applyOps(H, empetrer, { auteurId: null, rng: battleRng(), idNeuf: g().forgerUnId, catalogue: cat() });
     expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(T.id);
     // LDB 16 l.66 : sans Force d'évasion figée, se libérer s'oppose à la Force de la source vivante.
-    expect(resolveRecoverTest(H, 'empetre', g().battle!)?.opposition?.jet).toMatchObject({ porteur: T.id });
+    expect(resolveRecoverTest(H, 'empetre', g().battle!, cat())?.opposition?.jet).toMatchObject({ porteur: T.id });
   });
 });
 

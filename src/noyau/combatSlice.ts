@@ -136,7 +136,7 @@ import {
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
 import { hasBattement, hasDistraire, dualStrikeDefensePenalty } from '../engine/combatFeatures/dispatch';
-import { losClear } from './monde/lineOfSight';
+import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
@@ -1537,7 +1537,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const scene = get().scene;
       const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif), scene, hero, target, undefined, battle.combatants);
-      const blocked = !!(hero.pos && target.pos && scene) && !losClear(scene, hero.pos, target.pos, smokeOf(battle));
+      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle)).clear);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, t('cs.refusTirArmeDeMelee', { weapon: weapon.label }));
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif), scene, hero, target, weapon)) return void refuserGeste(get, set, t('cf.horsDePortee'));
@@ -3203,10 +3203,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
     rechargement: () => {
       const { battle, pendingReload: pr } = get();
       if (!battle || !pr) return;
+      const sansTemoin = fenetreSansTemoin(get(), pr.actorId);
       set({ pendingReload: null });
       const porteur = inBattleId(battle, pr.actorId);
       if (!porteur) return;
-      appliquerLaRecharge(get, set, pr, garanti(armeDuJetDeRecharge(pr, porteur), pr.weaponUid, 'arme rechargée'));
+      appliquerLaRecharge(get, set, pr, garanti(armeDuJetDeRecharge(pr, porteur), pr.weaponUid, 'arme rechargée'), sansTemoin);
       // Acteur PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise (comme cast/défense).
       const active = activeCombatant(get().battle!);
       if (active && aiDriven(get(), active)) resumeEnemyTurn(get, set);

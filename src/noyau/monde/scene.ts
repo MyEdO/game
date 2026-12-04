@@ -17,7 +17,15 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
-import type { InventaireDAuteur, OptionalDeScene, ReliefDefaults, restPlacesSchema, SceneRoofDefaults, Terrain } from '../../data/schemas/defs-scenes/scene';
+import type {
+  InventaireDAuteur,
+  ObjetsLibres,
+  OptionalDeScene,
+  ReliefDefaults,
+  restPlacesSchema,
+  SceneRoofDefaults,
+  Terrain,
+} from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
@@ -136,6 +144,8 @@ export interface SceneEntity {
   anim?: RoleAmbiant;
   /** Inventaire d'auteur d'un personnage (`inventaireDAuteurSchema`) : les objets de son combattant au spawn. */
   inventaire?: InventaireDAuteur;
+  /** Objets hors catalogue d'un personnage (`objetsLibresSchema`). MyEdO/game#5816 */
+  objetsLibres?: ObjetsLibres;
   /** Parcours de carrière d'un personnage (`ParcoursDeCarriere`) : chaque carrière au Niveau atteint, la dernière
    *  actuelle ; porté au spawn par `porterAuParcours`. EDO 11 l.17-21 */
   carrieres?: ParcoursDeCarriere['carrieres'];
@@ -188,11 +198,17 @@ export interface SceneEntity {
     /** Sorts choisis par l'auteur (ids de spells.json), bornés par `refusDesSortsChoisis` et complétés au spawn
      *  (`sortsDuPnj`, `engine/sortsDuPnj.ts`) ; un profil qui imprime ses sorts n'en prend aucun. #3715 */
     spells?: string[];
-    /** Caractéristiques aléatoires au spawn (LDB 77 l.108 : −10 + 2d10, graine stable par id). */
+    /** Caractéristiques aléatoires au spawn. LDB 77 l.108 */
     randomChars?: boolean;
+    /** Graine du tirage de `randomChars`, qui le refait sans changer d'id ; absente, l'id seul. MyEdO/game#5815 */
+    graineDuTirage?: number;
     /** Compétences d'AUTEUR ajoutées (réfs `SkillRefDesignee`) — fusionnées par-dessus celles du bestiaire au spawn.
      *  Qualifie p.ex. un servant de pièce pour le Groupe de Projectiles APPROPRIÉ à son engin (AA 10 l.230). */
     skills?: import('../../data').SkillRefDesignee[];
+    /** Talents d'AUTEUR posés par-dessus ceux du profil au spawn, chacun à son rang (LDB 10 l.9). MyEdO/game#5815 */
+    talents?: import('../../data/schemas/catalogue/refFormatLivre').TalentRef[];
+    /** Augmentations d'AUTEUR de Caractéristiques, ajoutées au profil au spawn (LDB 05 l.463). MyEdO/game#5815 */
+    charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
     /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
@@ -549,19 +565,25 @@ export function heightAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number,
 
 /** La couche `z` a-t-elle un plancher en (x,y) : une tuile présente (`estAbsent`) et non effondrée (`tileCollapsed`).
  *  PUR. */
-function plancherPresent(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): boolean {
+export function plancherPresent(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): boolean {
   return !estAbsent(tileAt(scene, x, y, z, cat), cat) && !tileCollapsed(scene, x, y, z);
 }
 
-/** Le plafond (m) de la case `p` : le plus bas des planchers (`plancherPresent`) posés plus haut que son sol sur une
- *  couche au-dessus de la sienne, dans sa colonne ; `Infinity` à ciel ouvert. PUR. */
+/** Le plafond (m) de la case `p` : le plus bas des planchers (`plancherPresent`) posés plus haut que son sol sur toute
+ *  autre couche, dans sa colonne ; `Infinity` à ciel ouvert. L'index de couche ne sert qu'au tri (`heightAt`). PUR. */
 export function plafondDe(scene: SceneDuVolume, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
   const sol = heightAt(scene, p.x, p.y, p.z ?? 0);
   const dessus = scene.layers
-    .filter((l) => l.z > (p.z ?? 0) && plancherPresent(scene, p.x, p.y, l.z, cat))
+    .filter((l) => l.z !== (p.z ?? 0) && plancherPresent(scene, p.x, p.y, l.z, cat))
     .map((l) => heightAt(scene, p.x, p.y, l.z))
     .filter((h) => h > sol);
   return Math.min(Infinity, ...dessus);
+}
+
+/** Un plancher sépare-t-il la case `bas` d'une surface de hauteur `hHaut` (m) : son plafond (`plafondDe`) n'est pas plus
+ *  haut qu'elle. Seul prédicat de la séparation par un sol pour le pas, le coup et les déplacements forcés. PUR. */
+export function solSepare(scene: SceneDuVolume, bas: Pt, hHaut: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return plafondDe(scene, bas, cat) <= hHaut;
 }
 
 /**
@@ -1100,22 +1122,23 @@ export const DEFAULT_TERRAIN: Terrain = semencesDeScene.terrain.id;
  *  scène produite la porte EN CLAIR, comme avant #1716. L'`id` vient de l'appelant : l'hôte le forge
  *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
 /** Le sol d'une scène neuve : une couche au terrain de la semence (`semences-de-scene.json`). */
-function coucheDeSemence(w: number, h: number): Scene['layers'] {
-  return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(semencesDeScene.terrain.id) }];
+function coucheDeSemence(w: number, h: number, terrain: Terrain): Scene['layers'] {
+  return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(terrain) }];
 }
 
-export function emptyScene(id: string, w = 20, h = 15): Scene {
+export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const semence = cat['semences-de-scene.json'];
   return {
     type: 'scene',
     id,
     label: 'Nouvelle scène',
     dimensions: { w, h },
-    ambiance: semencesDeScene.ambiance,
-    metresPerTile: semencesDeScene.metresPerTile,
-    ambientLight: semencesDeScene.ambientLight ?? 'auto',
-    reliefDefaults: structuredClone(semencesDeScene.reliefDefaults), // #2097
-    roofDefaults: structuredClone(semencesDeScene.roofDefaults), // #2097
-    layers: coucheDeSemence(w, h),
+    ambiance: semence.ambiance,
+    metresPerTile: semence.metresPerTile,
+    ambientLight: semence.ambientLight ?? 'auto',
+    reliefDefaults: structuredClone(semence.reliefDefaults), // #2097
+    roofDefaults: structuredClone(semence.roofDefaults), // #2097
+    layers: coucheDeSemence(w, h, semence.terrain.id),
     entities: [],
     dialogues: [],
     triggers: [],
@@ -1129,10 +1152,10 @@ export function emptyScene(id: string, w = 20, h = 15): Scene {
  * sur `Scene`). Appelée APRÈS la porte du schéma, par `parseProject` (`projetSchema`) et
  * `parseSceneDeProjet` (`sceneSchema`) (`worldMap.ts`) : jamais un `?? []` saupoudré côté
  * consommateur. PUR — ne mute pas `s`. */
-export function normalizeScene(s: Scene): Scene {
+export function normalizeScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
   return {
     ...s,
-    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h),
+    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h, cat['semences-de-scene.json'].terrain.id),
     entities: s.entities ?? [],
     dialogues: s.dialogues ?? [],
     triggers: s.triggers ?? [],

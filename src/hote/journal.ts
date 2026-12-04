@@ -3,7 +3,7 @@ import { deElide, elision, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
+  avecSigne, CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
   type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
@@ -11,7 +11,7 @@ import {
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -46,6 +46,8 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'tour': return texteDuTour(e.fait);
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
     case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
+    case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
+    case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t('recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -370,13 +372,14 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
- *  un Effondrement et pour une chute de passerelle. */
+ *  un Effondrement, pour une chute de passerelle et pour un rechargement ; l'échec du groupe pour la méfiance d'un marchand. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': return 'neutre';
+    case 'mefiance': return 'echec';
   }
 }
 
@@ -450,6 +453,12 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'fuite': return t('deroute.fuite', { name });
     case 'resilience': return t('resilience.sacrifiee', { name });
+    case 'prix': {
+      const variation = avecSigne(f.valeur);
+      return f.prix
+        ? t(f.sens === 'achat' ? 'prix.achatConclu' : 'prix.venteConclu', { name, variation, de: formatMoney(f.prix.de), vers: formatMoney(f.prix.vers) })
+        : t(f.sens === 'achat' ? 'prix.achat' : 'prix.vente', { name, variation });
+    }
     case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {

@@ -23,7 +23,7 @@ import { bumperDataset } from '../../../data/versionDataset';
 import { datasetArray, setDataset, type DatasetKey } from '../../../data/overrides';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { scenario as brecheAuCanon } from '../../../scenes/test-scenarios/45-breche-au-canon';
-import { scenario as siegeEnceinte } from '../../../scenes/test-scenarios/siege-enceinte';
+import { sceneDeScenarioPosee } from '../../../scenes/fixtures/scenesPosees.testkit';
 import { RELAIS_COUVERT, relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { edgeKey } from '../facades';
 import { ancreDuDecor } from '../footprint';
@@ -522,7 +522,7 @@ describe('la crénelure du volume (#3476)', () => {
 
 
 describe('la tuile effondrée, absente du volume (#4044)', () => {
-  const siege = poserLesNavires(siegeEnceinte.construire(idsDeTest, CAT).scene);
+  const siege = sceneDeScenarioPosee('siege-enceinte', CAT);
   const herse = siege.walls!.find((w) => w.x === 14 && w.y === 37 && w.side === 'N' && (w.z ?? 0) === 0)!;
   const abattu = () => parapetTilesAbove(siege, herse).reduce((s, c) => setTileCollapsed(s, c.x, c.y, c.z), setStructureDown(siege, 14, 37, 'N', 0, true));
   const empreintes = (v: VolumeDuMonde) => new Map(v.morceaux.map((m) => [m.cle, m.empreinte]));

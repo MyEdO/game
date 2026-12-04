@@ -245,7 +245,6 @@ import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
-import { describeBargain, describeReload } from './flowOutcomes';
 import { findSpellById } from '../data/index';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
@@ -2499,7 +2498,7 @@ export const FLOWS = paresseux({
   }),
 
   /** Rechargement (LDB 62 l.335) : Test ÉTENDU de Projectiles — le DR se cumule à l'Appliquer. */
-  rechargement: () => makeRollFlow<PendingReload, PendingReload, { after: number; weapon: string }>({
+  rechargement: () => makeRollFlow<PendingReload>({
     key: 'pendingReload',
     rolled: (p) => p.roll != null,
     actor: (s, p) => actorIn(s, p.actorId),
@@ -2511,11 +2510,6 @@ export const FLOWS = paresseux({
     // Chance « +1 DR » (le Test étendu cumule le DR) + Résilience GLOBALE via la lentille plate ; le garde du
     // forceSuccess (déjà réussi → rien à forcer, LDB 17 l.68) vit dans `dieTarget` (→ null), pas dans `actorTR`.
     lens: flatRollLens((p) => p.success ? null : cibleBrute(p), testeDuRechargement),
-    // ISSUE au goulot (`apply`) — canal COMBAT : le site tisse la ligne rendue dans son `set({ battle })`.
-    // `ctx` : le DR cumulé RÉALISÉ (bonus de Talent compris) et le NOM résolu de l'arme, connus de la
-    // seule application. La voie IA (aucune fenêtre) acquitte le MÊME goulot avec son pending fourni.
-    issueChannel: 'battle',
-    issue: (p, s, ctx: { after: number; weapon: string }) => describeReload(p, nomDeLActeur(s, p.actorId), ctx.after, ctx.weapon),
   }),
 
   /** Main ensanglantée (AA 07 l.117) : Test de Dextérité Accessible (+20) PAR ACTION, AVANT d'ouvrir une
@@ -2680,8 +2674,6 @@ export const FLOWS = paresseux({
   /** Marchandage (LDB 59 l.43) : Test OPPOSÉ joueur vs opposant (marchand, vendeur de billet) — l'opposant garde son jet figé. */
   marchandage: () => makeRollFlow<PendingBargain>({
     key: 'pendingBargain',
-    // ISSUE au goulot (`apply`) — canal NARRATIF : `jetValider('marchandage')` acquitte, il ne compose plus sa ligne.
-    issue: (p) => describeBargain(p) + '.',
     die: {
       ...trDie<PendingBargain>(() => MARCHANDAGE),
       // Test opposé vs un marchand FIGÉ : le plancher RAW est « l'emporter d'au moins DR +1 » (LDB 17 l.68).

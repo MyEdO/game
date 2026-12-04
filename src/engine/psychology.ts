@@ -811,9 +811,9 @@ type PorteurDeCiblesPsy = {
   activeEffects?: readonly { suppressedPsych?: readonly { cible?: unknown }[] }[];
 };
 
-/** La Cible de `p` est une chaîne qu'aucune Cible ne lit (`ciblePsyLue` : ni Groupe de `groups.json` ni
+/** La Cible de `p` est une chaîne qu'aucune Cible ne lit sous `cat` (`ciblePsyLue` : ni Groupe de `cat` ni
  *  individu, la chaîne vide comprise) ; une Cible absente n'est pas jugée. */
-const cibleInconnue = (p: { cible?: unknown } | null | undefined): boolean => typeof p?.cible === 'string' && ciblePsyLue(p.cible) === undefined;
+const cibleInconnue = (p: { cible?: unknown } | null | undefined, cat: Catalogue): boolean => typeof p?.cible === 'string' && ciblePsyLue(p.cible, cat) === undefined;
 
 /** `v` s'il est une liste, `[]` sinon : un champ persisté se lit sans être présumé. */
 const liste = <T,>(v: readonly T[] | undefined): readonly T[] => (Array.isArray(v) ? v : []);
@@ -822,19 +822,19 @@ const liste = <T,>(v: readonly T[] | undefined): readonly T[] => (Array.isArray(
 const traitsPsyPortes = (c: PorteurDeCiblesPsy | null | undefined) =>
   [...liste(c?.psychTraits), ...liste(c?.psychState), ...liste(c?.activeEffects).flatMap((e) => liste(e?.suppressedPsych))];
 
-/** Les Cibles inconnues (`cibleInconnue`) que nomment les Traits psy de combattants PERSISTÉS (sauvegarde, roster, export
+/** Les Cibles inconnues sous `cat` (`cibleInconnue`) que nomment les Traits psy de combattants PERSISTÉS (sauvegarde, roster, export
  *  de héros), lus tels qu'ils arrivent du stockage : `[]` = rien à nommer (#1463 LD.1, LDB 21 l.17-21). Une Cible
  *  vide se retire sans se nommer. */
-export function ciblesPsyInconnues(porteurs: unknown): string[] {
+export function ciblesPsyInconnues(porteurs: unknown, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (!Array.isArray(porteurs)) return [];
-  return porteurs.flatMap((c: PorteurDeCiblesPsy | null) => traitsPsyPortes(c).filter(cibleInconnue).map((p) => p!.cible as string).filter((id) => id !== ''));
+  return porteurs.flatMap((c: PorteurDeCiblesPsy | null) => traitsPsyPortes(c).filter((p) => cibleInconnue(p, cat)).map((p) => p!.cible as string).filter((id) => id !== ''));
 }
 
-/** `p` sans ses Traits psy (Traits, Traits suspendus d'un effet, afflictions) à Cible inconnue, retirés
+/** `p` sans ses Traits psy (Traits, Traits suspendus d'un effet, afflictions) à Cible inconnue sous `cat`, retirés
  *  ENTIERS (LDB 21 l.17-21), lu tel qu'il arrive du stockage ; `p` lui-même s'il n'en porte aucun. */
-export function sansCiblesPsyInconnues<P extends PorteurDeCiblesPsy>(p: P): P {
-  if (!traitsPsyPortes(p).some(cibleInconnue)) return p;
-  const garder = <T extends { cible?: unknown }>(v: readonly T[]) => v.filter((x) => !cibleInconnue(x));
+export function sansCiblesPsyInconnues<P extends PorteurDeCiblesPsy>(p: P, cat: Catalogue = catalogueDuProcessus()): P {
+  if (!traitsPsyPortes(p).some((x) => cibleInconnue(x, cat))) return p;
+  const garder = <T extends { cible?: unknown }>(v: readonly T[]) => v.filter((x) => !cibleInconnue(x, cat));
   return {
     ...p,
     ...(Array.isArray(p.psychTraits) ? { psychTraits: garder(p.psychTraits) } : {}),

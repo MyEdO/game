@@ -13,26 +13,28 @@ import { estAbsent, terrainAbsent, terrainWalkable, tousLesTerrains } from './mo
 import { gradeBetween, METRES_PER_LEVEL } from './monde/relief';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import type { CellSide } from './monde/scene';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { facadeFeatureViz } from './monde/facades';
 import { sommetDuPignon } from './monde/volume/toits';
 
 /** Terrains BÂTIS : ceux dont l'entrée porte `built` (`TerrainDef.built`) — surface construite qui PORTE
  *  l'étage posé dessus (plancher, dallage, pavage, bloc de maçonnerie). LU au dataset à l'appel : une
  *  entrée retouchée à l'atelier change le verdict d'audit sans rechargement. */
-export const builtTerrains = (): Set<string> => new Set(tousLesTerrains().filter((t) => t.built).map((t) => t.id));
+export const builtTerrains = (cat: Catalogue = catalogueDuProcessus()): Set<string> => new Set(tousLesTerrains(cat).filter((t) => t.built).map((t) => t.id));
 
 /** Sols NUS = complément de `builtTerrains()` sur le dataset des terrains (famille 5, toutes cartes) :
  *  sol naturel (`herbe`, `terre`, `route`, `sable`…) comme la tuile ABSENTE (rien du tout). Un terrain déposé
  *  demain sans `built` tombe donc ICI, et un étage posé dessus se signale au lieu de passer en silence. */
-export const groundTerrains = (): Set<string> => new Set(tousLesTerrains().filter((t) => !t.built).map((t) => t.id));
+export const groundTerrains = (cat: Catalogue = catalogueDuProcessus()): Set<string> => new Set(tousLesTerrains(cat).filter((t) => !t.built).map((t) => t.id));
 
 /** Terrain d'une case pour l'AUDIT DE PLAN : hors bornes et étage absent y valent la tuile ABSENTE
  *  (`terrainAbsent`) — un plan n'a rien à auditer là où rien n'est bâti. Lecture distincte de
  *  `tileAt`, qui rend le terrain du BORD DU MONDE hors grille (#1789). */
-export function terrainAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z: number): string {
-  if (x < 0 || y < 0 || x >= scene.dimensions.w || y >= scene.dimensions.h) return terrainAbsent();
+export function terrainAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): string {
+  if (x < 0 || y < 0 || x >= scene.dimensions.w || y >= scene.dimensions.h) return terrainAbsent(cat);
   const layer = scene.layers.find((l) => l.z === z);
-  if (!layer) return terrainAbsent();
+  if (!layer) return terrainAbsent(cat);
   return layer.tiles[y * scene.dimensions.w + x];
 }
 
@@ -171,7 +173,7 @@ interface Tremie {
   detail: string;
 }
 
-const isFloor = (scene: Scene, x: number, y: number, z: number) => !estAbsent(terrainAt(scene, x, y, z));
+const isFloor = (scene: Scene, x: number, y: number, z: number, cat: Catalogue) => !estAbsent(terrainAt(scene, x, y, z, cat), cat);
 
 /** 4-voisinage d'une case — foyer unique des parcours de grille de ce module. */
 const NEIGHBORS4: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -185,9 +187,9 @@ const NEIGHBORS8: readonly (readonly [number, number])[] = [...NEIGHBORS4, [1, 1
  *  marche même sans `zoneMap` (#823 défaut 1), et tranche par la seule géométrie le vide au-dessus d'une
  *  annexe de plain-pied — il rejoint le dehors, donc EXIGE un mur, quelle que soit la présentation
  *  `interior`/`exterior` de la zone du dessous — contre un puits interne, qui n'en exige aucun. */
-function exteriorVoidCells(scene: Scene, z: number): Set<string> {
+function exteriorVoidCells(scene: Scene, z: number, cat: Catalogue): Set<string> {
   const { w, h } = scene.dimensions;
-  const isVide = (x: number, y: number) => estAbsent(terrainAt(scene, x, y, z));
+  const isVide = (x: number, y: number) => estAbsent(terrainAt(scene, x, y, z, cat), cat);
   const visited = new Set<string>();
   const exterior = new Set<string>();
   for (let y0 = 0; y0 < h; y0++) {
@@ -334,13 +336,13 @@ const SHIFT: Record<CellSide, [number, number][]> = {
  *  jamais un « bâti dans le vide ». La case de `aboveZ` doit être vide : MÊME invariant que le plan de
  *  volée de l'éditeur (`stairFlight.ts`, refus « trémie bouchée »). Le seuil de cran vient de
  *  `gradeBetween` — foyer unique, aucune copie ici. */
-export function stairFlightCells(scene: Pick<Scene, 'dimensions' | 'layers'>, belowZ: number, aboveZ: number): Set<string> {
+export function stairFlightCells(scene: Pick<Scene, 'dimensions' | 'layers'>, belowZ: number, aboveZ: number, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   const baseBelow = belowZ * METRES_PER_LEVEL;
   const floorAbove = aboveZ * METRES_PER_LEVEL;
   const { w, h } = scene.dimensions;
   const eligible = (x: number, y: number): boolean =>
-    !estAbsent(terrainAt(scene, x, y, belowZ))
-    && estAbsent(terrainAt(scene, x, y, aboveZ))
+    !estAbsent(terrainAt(scene, x, y, belowZ, cat), cat)
+    && estAbsent(terrainAt(scene, x, y, aboveZ, cat), cat)
     && heightAt(scene, x, y, belowZ) > baseBelow + 1e-6;
 
   const cells = new Set<string>();
@@ -382,10 +384,11 @@ export function auditFacade(
   belowZ: number,
   applyFilter = true,
   zoneIndex: Map<string, SceneEffectZone> = descriptiveZoneIndex(scene),
+  cat: Catalogue = catalogueDuProcessus(),
 ): Defect[] {
   if (zoneIndex.size === 0) return [];
-  const exterior = exteriorVoidCells(scene, aboveZ);
-  const flight = stairFlightCells(scene, belowZ, aboveZ);
+  const exterior = exteriorVoidCells(scene, aboveZ, cat);
+  const flight = stairFlightCells(scene, belowZ, aboveZ, cat);
   const outside = (x: number, y: number) => {
     const { w, h } = scene.dimensions;
     if (x < 0 || y < 0 || x >= w || y >= h) return true;
@@ -394,12 +397,12 @@ export function auditFacade(
   const out: Defect[] = [];
   for (let y = 0; y < scene.dimensions.h; y++) {
     for (let x = 0; x < scene.dimensions.w; x++) {
-      if (!isFloor(scene, x, y, aboveZ)) continue;
+      if (!isFloor(scene, x, y, aboveZ, cat)) continue;
       for (const side of SIDES4) {
         const nb = NEIGHBOR_EDGE[side];
         const ax = x + nb.x;
         const ay = y + nb.y;
-        if (isFloor(scene, ax, ay, aboveZ)) continue; // arête interne à la dalle
+        if (isFloor(scene, ax, ay, aboveZ, cat)) continue; // arête interne à la dalle
         if (flight.has(`${ax},${ay}`)) continue; // trémie d'une volée de relief (`stairFlightCells`)
         if (applyFilter && !outside(ax, ay)) continue; // vide encerclé par la dalle → écarté
         const hasAbove = edgeExists(scene, x, y, side, aboveZ);
@@ -430,11 +433,11 @@ export function auditFacade(
  *    cases se signale.
  *  Aucun seuil : le verdict ne dépend d'aucune échelle métrique de Scène (`metresPerTile`) ni d'aucune
  *  valeur à régler. Calculé une fois par paire d'étages, partagé par les familles 3 et 5. */
-export function supportedFloorCells(scene: Scene, aboveZ: number, belowZ: number): Set<string> {
+export function supportedFloorCells(scene: Scene, aboveZ: number, belowZ: number, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   const { w, h } = scene.dimensions;
-  const inSlab = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && isFloor(scene, x, y, aboveZ);
-  const batis = builtTerrains();
-  const builtBelow = (x: number, y: number) => batis.has(terrainAt(scene, x, y, belowZ));
+  const inSlab = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && isFloor(scene, x, y, aboveZ, cat);
+  const batis = builtTerrains(cat);
+  const builtBelow = (x: number, y: number) => batis.has(terrainAt(scene, x, y, belowZ, cat));
   const slab: [number, number][] = [];
   const direct = new Set<string>();
   for (let y = 0; y < h; y++) {
@@ -498,17 +501,19 @@ export function auditZoneCoverage(
   aboveZ: number,
   belowZ: number,
   zoneIndex: Map<string, SceneEffectZone> = descriptiveZoneIndex(scene),
-  supported: Set<string> = supportedFloorCells(scene, aboveZ, belowZ),
+  supported: ReadonlySet<string> | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): ZoneDefect[] {
   if (zoneIndex.size === 0) return [];
+  const appuis = supported ?? supportedFloorCells(scene, aboveZ, belowZ, cat);
   const out: ZoneDefect[] = [];
   for (let y = 0; y < scene.dimensions.h; y++) {
     for (let x = 0; x < scene.dimensions.w; x++) {
-      if (!isFloor(scene, x, y, aboveZ)) continue;
+      if (!isFloor(scene, x, y, aboveZ, cat)) continue;
       const zone = zoneIndex.get(`${x},${y},${belowZ}`);
       if (!zone) {
         out.push({ family: 'case-sans-zone', grid: 'zone', z: belowZ, x, y, message: `Case sans pièce — (${x},${y}) est recouverte par l'étage ${aboveZ} mais n'appartient à aucune zone : rattache-la à une pièce en peignant l'emprise de la zone voulue sur elle, ou crée la pièce qui manque.` });
-      } else if (zone.presentation === 'exterior' && !supported.has(`${x},${y}`)) {
+      } else if (zone.presentation === 'exterior' && !appuis.has(`${x},${y}`)) {
         out.push({ family: 'etage-sur-exterior', grid: 'walled', z: aboveZ, x, y, message: `Étage au-dessus du dehors — (${x},${y}) porte un plancher à l'étage ${aboveZ} au-dessus de « ${zone.label} », déclarée en extérieur, sans rien qui le porte : ni repris des deux côtés par du bâti (linteau, arche, porte cochère), ni au contact du bâti (encorbellement). Pose un appui bâti sous ce surplomb, ou retire cette case de plancher.` });
       }
     }
@@ -523,14 +528,16 @@ export function auditUnsupportedFloor(
   scene: Scene,
   aboveZ: number,
   belowZ: number,
-  groundTerrains: Set<string>,
-  supported: Set<string> = supportedFloorCells(scene, aboveZ, belowZ),
+  groundTerrains: ReadonlySet<string>,
+  supported: ReadonlySet<string> | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): Defect[] {
+  const appuis = supported ?? supportedFloorCells(scene, aboveZ, belowZ, cat);
   const out: Defect[] = [];
   for (let y = 0; y < scene.dimensions.h; y++) {
     for (let x = 0; x < scene.dimensions.w; x++) {
-      if (!isFloor(scene, x, y, aboveZ) || supported.has(`${x},${y}`)) continue;
-      const below = terrainAt(scene, x, y, belowZ);
+      if (!isFloor(scene, x, y, aboveZ, cat) || appuis.has(`${x},${y}`)) continue;
+      const below = terrainAt(scene, x, y, belowZ, cat);
       if (groundTerrains.has(below)) out.push({ family: 'etage-sans-appui', grid: 'walled', z: aboveZ, x, y, message: `Étage sans appui — (${x},${y}) porte un plancher à l'étage ${aboveZ} au-dessus de « ${below} », sans rien qui le porte : ni repris des deux côtés par du bâti (linteau, arche, porte cochère), ni au contact du bâti (encorbellement). Pose un appui bâti sous ce surplomb, ou retire cette case de plancher.` });
     }
   }
@@ -546,11 +553,12 @@ export function zoneOutsideBuildingTiles(
   scene: Scene,
   zone: SceneEffectZone,
   outdoor: (x: number, y: number, z: number) => boolean = outdoorLookup(scene),
+  cat: Catalogue = catalogueDuProcessus(),
 ): { x: number; y: number; z: number }[] {
   const z = zone.z ?? 0;
   return roomTiles(zone)
     .map((t) => ({ x: t.x, y: t.y, z }))
-    .filter((t) => outdoor(t.x, t.y, t.z) || !isFloor(scene, t.x, t.y, t.z));
+    .filter((t) => outdoor(t.x, t.y, t.z) || !isFloor(scene, t.x, t.y, t.z, cat));
 }
 
 /** Familles 6 et 7 — la zone de pièce tient-elle DANS le bâtiment ? Sujet : les seules zones descriptives
@@ -558,7 +566,7 @@ export function zoneOutsideBuildingTiles(
  *  rien à refermer. Indépendante de `floorPairs` : une scène de plain-pied a des zones, donc un verdict.
  *  Le défaut porte ses cases fautives (`at.tiles`) : l'auteur les voit toutes allumées d'un coup au lieu
  *  de les déduire du chiffre. */
-export function auditZoneFootprint(scene: Scene): PlanDefect[] {
+export function auditZoneFootprint(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const out: PlanDefect[] = [];
   const outdoor = outdoorLookup(scene); // un seul remplissage par étage, partagé par toutes les zones
   for (const zone of scene.effectZones ?? []) {
@@ -566,7 +574,7 @@ export function auditZoneFootprint(scene: Scene): PlanDefect[] {
     const tiles = roomTiles(zone);
     if (!tiles.length) continue;
     const z = zone.z ?? 0;
-    const off = zoneOutsideBuildingTiles(scene, zone, outdoor);
+    const off = zoneOutsideBuildingTiles(scene, zone, outdoor, cat);
     if (!off.length) continue;
     const inside = tiles.length - off.length;
     const at: PlanDefectAt = { kind: 'zone', zoneId: zone.id, z, tiles: off };
@@ -590,15 +598,15 @@ export function auditZoneFootprint(scene: Scene): PlanDefect[] {
  *  LÉGITIME selon l'un OU l'autre des deux modèles d'escalier du moteur : le char de la grille `walled`
  *  du dessous résout une recette `cells.stair` (`stairChars`), ou la case est une marche de volée de
  *  relief (`stairFlightCells`). Sinon reportée comme trou SUSPECT (à vérifier, jamais un défaut compté). */
-export function auditStairwells(scene: Scene, aboveZ: number, belowZ: number, stairChars: Set<string> | undefined, charAt: (x: number, y: number) => string): Tremie[] {
+export function auditStairwells(scene: Scene, aboveZ: number, belowZ: number, stairChars: Set<string> | undefined, charAt: (x: number, y: number) => string, cat: Catalogue = catalogueDuProcessus()): Tremie[] {
   const out: Tremie[] = [];
-  const flight = stairFlightCells(scene, belowZ, aboveZ);
+  const flight = stairFlightCells(scene, belowZ, aboveZ, cat);
   for (let y = 0; y < scene.dimensions.h; y++) {
     for (let x = 0; x < scene.dimensions.w; x++) {
-      if (isFloor(scene, x, y, aboveZ)) continue;
-      const below = terrainAt(scene, x, y, belowZ);
-      if (estAbsent(below)) continue; // rien à trouer : pas dans le bâti
-      const covered = NEIGHBORS4.filter(([dx, dy]) => isFloor(scene, x + dx, y + dy, aboveZ)).length;
+      if (isFloor(scene, x, y, aboveZ, cat)) continue;
+      const below = terrainAt(scene, x, y, belowZ, cat);
+      if (estAbsent(below, cat)) continue; // rien à trouer : pas dans le bâti
+      const covered = NEIGHBORS4.filter(([dx, dy]) => isFloor(scene, x + dx, y + dy, aboveZ, cat)).length;
       if (covered < 3) continue;
       const ch = charAt(x, y);
       const byRecipe = stairChars?.has(ch) ?? false;
@@ -727,14 +735,14 @@ export function auditOrphanDoors(scene: Scene, z: number): PlanDefect[] {
  *  (`exteriorVoidCells`), refend qui meurt au bord d'un balcon, cloison qui bute sur un rocher. Quand
  *  les DEUX coins d'un segment sont libres, le message le dit isolé. Un coin de degré 3 (jonction en T)
  *  n'est pas une extrémité. */
-export function auditWallDeadEndsInside(scene: Scene, z: number): PlanDefect[] {
+export function auditWallDeadEndsInside(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const { segs, degree } = wallGraph(scene, z);
   /** Le bout du mur se CONTOURNE-t-il ? Vrai quand les 4 quadrants du coin se foulent au pas. */
   const contournable = (v: string) => {
     if (vertexOnBorder(scene, v)) return false;
     const [vx, vy] = v.split(',').map(Number);
     return [[vx - 1, vy - 1], [vx, vy - 1], [vx - 1, vy], [vx, vy]]
-      .every(([cx, cy]) => terrainWalkable(terrainAt(scene, cx, cy, z)));
+      .every(([cx, cy]) => terrainWalkable(terrainAt(scene, cx, cy, z, cat), cat));
   };
   const out: PlanDefect[] = [];
   for (const seg of segs) {
@@ -762,15 +770,15 @@ const SUSPENSION_FAUTIVE: Readonly<Record<DefautDeSuspension, string>> = {
 /** Famille 12 (#700) — hauteur de suspension d'une croisée (`WallSeg.suspendu`, `EDO 01 l.231`) que le
  *  saut n'offre jamais : `defautDeSuspension` (`noyau/fallMove.ts`) juge chaque pas qui traverse
  *  l'arête depuis une case où l'on se tient. */
-export function auditSuspensions(scene: Scene, z: number): PlanDefect[] {
+export function auditSuspensions(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const out: PlanDefect[] = [];
   for (const wall of scene.walls ?? []) {
     if (wall.suspendu === undefined || (wall.z ?? 0) !== z || (wall.side !== 'N' && wall.side !== 'E')) continue;
     const ici = { x: wall.x, y: wall.y, z };
     const la = wall.side === 'N' ? { x: wall.x, y: wall.y - 1, z } : { x: wall.x + 1, y: wall.y, z };
     const defauts = [[ici, la], [la, ici]]
-      .filter(([from]) => solPraticable(scene, from.x, from.y, z))
-      .flatMap(([from, to]) => defautDeSuspension(scene, from, to) ?? []);
+      .filter(([from]) => solPraticable(scene, from.x, from.y, z, undefined, cat))
+      .flatMap(([from, to]) => defautDeSuspension(scene, from, to, cat) ?? []);
     for (const d of new Set(defauts)) {
       out.push({
         family: 'suspension-hors-saut',
@@ -813,31 +821,32 @@ function defectAt(d: Defect | ZoneDefect): PlanDefectAt {
 
 /** Mémo du POINT D'ENTRÉE (`memoByRefDeps`) : clé = les couches de la scène, que garde toute écriture qui ne peint pas ;
  *  dépendances = les champs que lisent les audits (`champsDuPlan`, puis l'architecture et la toiture que lit
- *  `auditFaitages`) ; le mémo est daté par la version des datasets
- *  (`memoByRef` : terrains, et décors lus par la marche). Une écriture non spatiale (libellé, description, météo) ne
+ *  `auditFaitages`) et le catalogue qui fournit les terrains et les décors. Une écriture non spatiale
+ *  (libellé, description, météo) ne
  *  refait donc aucun audit, et chaque scène d'un projet garde le sien. Le tableau rendu est PARTAGÉ entre appels : ses
  *  consommateurs le lisent, ils ne le mutent pas. */
 const planDefectsMemo = memoByRefDeps<Scene['layers'], PlanDefect[]>();
 
 /** POINT D'ENTRÉE UNIQUE — toutes les familles, tous les étages. PUR. */
-export function scenePlanDefects(scene: Scene): PlanDefect[] {
-  return planDefectsMemo(scene.layers, [...champsDuPlan(scene), scene.architecture, scene.roofDefaults], () => buildPlanDefects(scene));
+export function scenePlanDefects(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
+  return planDefectsMemo(scene.layers, [cat, ...champsDuPlan(scene), scene.architecture, scene.roofDefaults], () => buildPlanDefects(scene, cat));
 }
 
-function buildPlanDefects(scene: Scene): PlanDefect[] {
+function buildPlanDefects(scene: Scene, cat: Catalogue): PlanDefect[] {
   const zoneIndex = descriptiveZoneIndex(scene);
+  const solsNus = groundTerrains(cat);
   const out: PlanDefect[] = [];
   for (const [aboveZ, belowZ] of floorPairs(scene)) {
-    const supported = supportedFloorCells(scene, aboveZ, belowZ); // un seul parcours pour les familles 3 et 5
+    const supported = supportedFloorCells(scene, aboveZ, belowZ, cat); // un seul parcours pour les familles 3 et 5
     const perFloor: (Defect | ZoneDefect)[] = [
-      ...auditFacade(scene, aboveZ, belowZ, true, zoneIndex),
-      ...auditZoneCoverage(scene, aboveZ, belowZ, zoneIndex, supported),
-      ...auditUnsupportedFloor(scene, aboveZ, belowZ, groundTerrains(), supported),
+      ...auditFacade(scene, aboveZ, belowZ, true, zoneIndex, cat),
+      ...auditZoneCoverage(scene, aboveZ, belowZ, zoneIndex, supported, cat),
+      ...auditUnsupportedFloor(scene, aboveZ, belowZ, solsNus, supported, cat),
     ];
     for (const d of perFloor) out.push({ family: d.family, at: defectAt(d), grid: d.grid, message: d.message });
   }
-  out.push(...auditZoneFootprint(scene));
-  for (const z of scenesZ(scene)) out.push(...auditEnclosureAtBorder(scene, z), ...auditWallDeadEndsAtBorder(scene, z), ...auditWallDeadEndsInside(scene, z), ...auditOrphanDoors(scene, z), ...auditSuspensions(scene, z));
+  out.push(...auditZoneFootprint(scene, cat));
+  for (const z of scenesZ(scene)) out.push(...auditEnclosureAtBorder(scene, z), ...auditWallDeadEndsAtBorder(scene, z), ...auditWallDeadEndsInside(scene, z, cat), ...auditOrphanDoors(scene, z), ...auditSuspensions(scene, z, cat));
   out.push(...auditFaitages(scene));
   return out;
 }

@@ -4,6 +4,7 @@
  * sans plateforme posée lève.
  */
 import type { Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 declare const marqueDuJeton: unique symbol;
 
@@ -21,7 +22,8 @@ export interface PlateformeDe<J> {
   programmer: (suite: () => void, delai: number, apresDeplacement?: readonly string[]) => J;
   /** Vrai tant que l'appel du jeton n'a ni tiré ni été annulé par l'hôte. */
   enAttente: (jeton: J) => boolean;
-  persisterLeHeros: (heros: Combatant) => void;
+  /** Persiste le héros `heros`, jugé sous le catalogue `cat` de la partie (MyEdO/game#5218). */
+  persisterLeHeros: (heros: Combatant, cat: Catalogue) => void;
 }
 
 export type Plateforme = PlateformeDe<Jeton>;
@@ -52,6 +54,6 @@ export function enAttente(jeton: Jeton): boolean {
   return plateforme().enAttente(jeton);
 }
 
-export function persisterLeHeros(heros: Combatant): void {
-  plateforme().persisterLeHeros(heros);
+export function persisterLeHeros(heros: Combatant, cat: Catalogue): void {
+  plateforme().persisterLeHeros(heros, cat);
 }

@@ -302,7 +302,8 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     // reprise est jouée, puis la valeur et le jet du marchand à l'ouverture du Marchandage, et le jet du
     // marchandeur à son lancer, dans cet ordre.
     expect(get().journal.some((l) => texteDe(l).includes('la moitié (20 Enc) trouve preneur'))).toBe(true);
-    expect(vente).toBe('20 Enc de Vin/Eau-de-vie vendus (mise à prix 105 % du base — Artur — Marchandage (49 vs 77) : +20 %.) : 252 CO.');
+    expect(vente).toBe('20 Enc de Vin/Eau-de-vie vendus (mise à prix 105 % du base) : 252 CO.');
+    expect(get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : []))).toEqual([20]);
   });
 });
 

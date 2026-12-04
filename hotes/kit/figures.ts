@@ -3,7 +3,7 @@
  * et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
 import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type Reglage } from './kit';
-import { etiquette, nom, releve, sousTitre } from './textes';
+import { de, etiquette, nom, releve, sousTitre } from './textes';
 
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
@@ -19,10 +19,11 @@ export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 
 
 /** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son
  *  `nom` ; sinon en petites capitales), tronqué par points de suspension, `sous` ce qu'il est, `corps` sous son nom, `fin`
- *  au bout du rang ; `ennemi` : son nom à la teinte du camp ; `classe` : un état du projet (`hors`). */
-export interface Rang { portrait: string; nom: string; gothique?: '' | 'grand' | 'moyen' | 'petit'; sous?: string; corps?: string; fin?: string; ennemi?: boolean; classe?: string }
-export const rang = ({ portrait, nom: nomme, gothique = '', sous = '', corps = '', fin = '', ennemi = false, classe = '' }: Rang) =>
-  `<div class="rang${ennemi ? ' ennemi' : ''} ${classe}" data-primitive="rang">${portrait}<div class="qui">${gothique ? nom({ texte: nomme, taille: gothique }) : `<div class="nom rubrique ombre">${nomme}</div>`}${sous ? sousTitre({ texte: sous }) : ''}${corps}</div>${fin}</div>`;
+ *  au bout du rang ; `ennemi` : son nom à la teinte du camp ; `classe` : un état du projet (`hors`) ; `cle` : le rôle de
+ *  son nom au relevé. */
+export interface Rang { portrait: string; nom: string; gothique?: '' | 'grand' | 'moyen' | 'petit'; sous?: string; corps?: string; fin?: string; ennemi?: boolean; classe?: string; cle?: string }
+export const rang = ({ portrait, nom: nomme, gothique = '', sous = '', corps = '', fin = '', ennemi = false, classe = '', cle = '' }: Rang) =>
+  `<div class="rang${ennemi ? ' ennemi' : ''} ${classe}" data-primitive="rang">${portrait}<div class="qui">${gothique ? nom({ texte: nomme, taille: gothique, cle }) : `<div class="nom rubrique ombre"${releve(cle)}>${nomme}</div>`}${sous ? sousTitre({ texte: sous }) : ''}${corps}</div>${fin}</div>`;
 
 /** La carte de choix : une plaque haute, son `portrait` (rendu), son nom, son sous-titre, son `corps` dessous (une
  *  mesure, une ligne d'état), son étiquette (`marque`) sur sa ligne. États : `armee` (l'appel principal), `fermee`
@@ -37,8 +38,6 @@ export interface Carte {
 export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', titre = '', bulle = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false, courte = false, funeste = false }: Carte) =>
   `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercu ? apercuDe(apercu) : ''} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
 
-/** « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe »). */
-const de = (n: string) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? `d’${n}` : `de ${n}`);
 /** La part d'un héros dans un paiement commun : son nom, sa part, son avoir ; `reglage`, son −/+ si qui regarde la règle. */
 export interface Part { nom: string; part: string; avoir: string; reglage?: Reglage }
 const chiffres = (texte: string) => `<b class="chiffres">${texte}</b>`;
