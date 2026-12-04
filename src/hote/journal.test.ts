@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
 import { entreeDeDonnee } from '../engine/journal';
+import { entreeDeFait, faitDeResilience } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -55,6 +56,15 @@ describe('le journal rédige l’acquisition et la donnée désignée', () => {
       expect(redigerLEntree(entree), r.id).toBe(r.label);
       expect(tonDeLEntree(entree), r.id).toBe('neutre');
     }
+  });
+});
+
+describe('le journal rédige le Point de Résilience sacrifié (LDB 17 l.65-68)', () => {
+  it('une phrase qui vaut pour « Je ne faillirai pas ! » comme pour « Je te renie ! », au ton d’une perte du groupe', () => {
+    const h = heros();
+    const entree = entreeDeFait(h, faitDeResilience(h));
+    expect(redigerLEntree(entree)).toBe('Cobaye sacrifie un Point de Résilience.');
+    expect(tonDeLEntree(entree)).toBe('echec');
   });
 });
 
@@ -227,10 +237,9 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(redigerLEntree(incantation({ id: 'nonMaitrisee', competence: langue }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(langue)} et ne peut pas incanter ${nomDuSort}.`);
   });
 
-  it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132 ; LDB 17 l.68)', () => {
+  it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132)', () => {
     expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4 }))).toBe(`Elsa focalise ${nomDuSort} (+4 DR).`);
     expect(redigerLEntree(focalisation({ id: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
-    expect(redigerLEntree(focalisation({ id: 'forcee' }))).toBe('Elsa force la focalisation (Résilience).');
     const focalisationBete = { skill: { id: 'focalisation', spec: 'bete' } } as const;
     expect(redigerLEntree(focalisation({ id: 'nonMaitrisee', competence: focalisationBete }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(focalisationBete)}.`);
     expect(redigerLEntree(focalisation({ id: 'nonMaitrisee', competence: { skill: { id: 'focalisation' } } }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel({ skill: { id: 'focalisation' } })}.`);

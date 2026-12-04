@@ -72,6 +72,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
+import { entreeDeFait, type FaitDeResilience } from '../engine/faits';
 
 /**
  * FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
@@ -592,13 +593,17 @@ export function opBonusSL<P extends PendingBase>(
 }
 
 /** Résilience « Je ne faillirai pas ! » — dé PAR DÉFAUT (LDB 17 l.68), AVANT ou après le jet ; sa fenêtre est
- *  `fermetureDuForcage`, jugée par l'appelant. */
+ *  `fermetureDuForcage`, jugée par l'appelant. Le point dépensé se journalise une fois le slot forcé posé, sur le canal
+ *  du moment (`journaliser`). */
 function opForceSuccess<P extends PendingBase>(
-  actor: Combatant, resolveForced: () => Partial<P> | null, commit: Commit<P>,
+  actor: Combatant, resolveForced: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>,
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
-  return commit(patch, { forced: true, touch: true, depense: () => perdreUnPointDeResilience(actor) });
+  let fait: FaitDeResilience | undefined;
+  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = perdreUnPointDeResilience(actor); } });
+  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
+  return commis;
 }
 
 /** Résistance (Menace), LDB 10 l.1020 : auto-succès du premier Test qui résiste à la menace du
@@ -852,7 +857,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), die, tgt, sl, cur?.base), p);
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
-    return opForceSuccess(actor, resolveForced, loc.commit);
+    return opForceSuccess(actor, resolveForced, get, set, loc.commit);
   };
   const handlers: RollFlowHandlers = {
     fermetures(get, pid) {

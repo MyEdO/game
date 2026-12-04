@@ -1,9 +1,9 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { createHero } from '../engine/character';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,13 +83,12 @@ describe('Résilience pré-jet — autres modales (synthèse de succès)', () =>
   });
 
   it('frénésie : avant le jet → entrée garantie, 1 Résilience dépensée', () => {
-    const brute = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brute', seed: 1 }), id: 'e1', resilience: 1 };
-    banc.setState({
-      battle: { combatants: [brute] } as any,
-      pendingFrenzy: { combatantId: 'e1', result: null } as any,
-    });
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    H.traits = [{ id: 'frenesie' }];
+    H.resilience = 1;
+    banc.getState().entrerEnFrenesie();
     banc.getState().jetForcerLaReussite('frenesie');
     expect(banc.getState().pendingFrenzy!.result!.success).toBe(true);
-    expect(banc.getState().battle!.combatants[0].resilience).toBe(0);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.resilience).toBe(0);
   });
 });

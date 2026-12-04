@@ -128,7 +128,6 @@ export const fr = {
   'focalisation.nonMaitrisee': '{name} ne maîtrise pas {competence}.',
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
-  'focalisation.forcee': '{name} force la focalisation (Résilience).',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
   // La ligne d'une Blessure critique d'un combattant (entrée `critique`, `redigerLEntree`, `hote/journal.ts`).
@@ -1935,9 +1934,6 @@ export const fr = {
   'eff.ambitionTenue': 'réussite, sans sombrer',
   'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
   // ── Issues (`out.*`) : phrases d'issue que le noyau rédige (jets, Activités sans Test), titres du marchandage. ──
-  'out.testForced': '{name} ne faillit pas (Résilience) : réussite garantie.',
-  'out.testSuccess': '{name} réussit.',
-  'out.testFail': '{name} échoue.',
   'out.rienNAdvient': '{label} : rien n’advient.',
   'out.cibleMaster': '{name} maîtrise sa psychologie ({psych}).',
   'out.cibleGrip': '{name} est en proie à sa psychologie ({psych}).',
@@ -4105,6 +4101,7 @@ export const fr = {
   'gages.danger': 'Rencontre dangereuse',
   'deroute.test': 'Déroute',
   'deroute.fuite': '{name} prend la fuite.',
+  'resilience.sacrifiee': '{name} sacrifie un Point de Résilience.',
   'trainDeVie.titre': 'Conserver les apparences',
   'trainDeVie.effet': 'Apparences négligées',
   'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
@@ -4206,7 +4203,7 @@ export const fr = {
   'cor.mutationNote': '{label} : {note}',
   'cor.damned': '{name} a BASCULÉ dans le Chaos — damné, perdu pour le groupe.',
   'cor.revealTitle': 'Mutation — {label}',
-  'cor.renounced': '{name} — « Je te renie ! » : la mutation est REFUSÉE (1 Point de Résilience ; les Points de Corruption restent).',
+  'cor.renounced': '{name} — « Je te renie ! » : la mutation est REFUSÉE (les Points de Corruption restent).',
   'cor.renounceTitle': 'Je te renie !',
 
   // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.288-292). Le nom
