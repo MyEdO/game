@@ -28,6 +28,7 @@ import {
 } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
+import { premierOffert } from './schemas/catalogue/semences';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
@@ -77,7 +78,7 @@ import {
 } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
-  derivedStake as enjeuDeriveSousCatalogue, porteurDEnjeu, stakeRef as enjeuSousCatalogue,
+  derivedStake as enjeuDeriveSousCatalogue, enjeuParleSousCatalogue, porteurDEnjeu, stakeRef as enjeuSousCatalogue,
   type CatalogStake, type DerivedStake,
 } from './schemas/catalogue/enjeuDeCascade';
 import {
@@ -561,7 +562,7 @@ export function derivedStake(from: EffectSource | undefined): DerivedStake | und
  *  Une réf de dataset parle par construction (ses portes sont fail-closed à la construction) ; un
  *  enjeu DÉRIVÉ parle si son entité porteuse a toujours sa fiche. PUR. */
 export function stakeSpeaks(stake: StakeRef | undefined): boolean {
-  if (stake && 'from' in stake) return !!porteurDEnjeu(stake.from, catalogueDuProcessus());
+  if (stake && 'from' in stake) return enjeuParleSousCatalogue(stake, catalogueDuProcessus());
   return enjeuParle(stake);
 }
 
@@ -668,7 +669,6 @@ type PlanDEspece = EntreeDe<typeof planDeBestiaireDef>;
 
 import { indexParChamp, indexParId, memoParVersion } from './versionDataset';
 /** Mémo d'une vue dérivée d'un dataset vivant (#1692). */
-export { memoParVersion } from './versionDataset';
 
 export const characteristics = datasetDe<typeof characteristicsDef>(characteristicsJson);
 /** Abréviation FR AFFICHÉE d'une caractéristique à jet (« CC », « Ag »…), dérivée de `characteristics.json`
@@ -1224,22 +1224,13 @@ export function findFicheDeVehicule(id: string): { readonly label: string; reado
   const fiche = (coque?.hull ? coque : undefined) ?? findSiegeEngineById(id);
   return fiche && { label: fiche.label, source: fiche.source };
 }
-/**
- * Ce qu'un pinceau ou un effet neuf porte AVANT tout choix d'auteur : le PREMIER élément OFFERT par son
- * catalogue (#877, #1882). Un catalogue VIDE n'a PAS de défaut : l'appelant le DIT, jamais un littéral.
- */
-export const premierOffert = <E extends { readonly id: string }>(catalogue: readonly E[], quoi: string): E['id'] => {
-  const premier = catalogue[0];
-  if (!premier) throw new Error(`${quoi} : le catalogue est VIDE — l’outil n’a plus de pinceau dérivable.`);
-  return premier.id;
-};
+export { premierOffert };
 /** Ce qu'un effet NEUF sème avant tout choix d'auteur (`givePossession`, `startPursuit`, `setVessel`, `payerEnObjets`,
  *  Conditions `hasItem`, `tenant`, `presente` et `attitude`). */
 export const creatureSemee = (): string => premierOffert(creatures, 'Créature semée par un effet neuf');
 export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule semé par un effet neuf');
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
-export const factionSemee = () => premierOffert(factions, 'Faction semée par une Condition neuve');
 
 /** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
  *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */

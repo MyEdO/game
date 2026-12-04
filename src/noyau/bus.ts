@@ -1,6 +1,7 @@
 /** Bus d'évènements minimal (style mitt) : le noyau émet, chaque hôte écoute. Chaque évènement a sa charge
  *  typée (`ChargesDuBus`), à l'émission comme à l'écoute. */
 import type { AttackResult } from '../engine/combat';
+import type { AttackKind } from '../engine/creatureAttacks';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { ReferenceDeJet } from './jetsEnVue';
@@ -70,11 +71,13 @@ export type NomDuBus = (typeof EVT)[keyof typeof EVT];
 type Case = { x: number; y: number; z?: number };
 
 /** La charge d'`ANIM_ATTACK` : un coup d'arme (l'arme EMPLOYÉE, et celle qui a paré), la touche d'un Projectile ou
- *  l'incantation d'un sort sans projectile (le sort par son id). */
+ *  l'incantation d'un sort sans projectile (le sort par son id), ou l'attaque spéciale à cible unique d'une créature
+ *  sur sa cible, touchée quand ses effets s'y appliquent. */
 export type ChargeDAttaque =
   | { kind: 'melee' | 'distance'; from: string; to: string; result: AttackResult; defense: 'parade' | 'esquive' | 'aucune'; weapon: Weapon; parryWeapon?: Weapon; creatureAttack?: string }
   | { kind: 'spell'; projectile: true; from: string; to: string; result: CastResult & Partial<MissileResult>; spell: string; defense: 'aucune' }
-  | { kind: 'spell'; projectile: false; from: string; to: string; result: CastResult; spell: string; defense: 'aucune' };
+  | { kind: 'spell'; projectile: false; from: string; to: string; result: CastResult; spell: string; defense: 'aucune' }
+  | { kind: 'creature'; from: string; to: string; result: { hit: boolean }; creatureAttack: AttackKind; defense: 'aucune' };
 
 /** La charge d'`ANIM_AOE` (#3783) : la zone d'effet que `de` pose sur `tiles` autour de `centre`, celle du sort d'id
  *  `sort`, ou celle de la manœuvre de rendu `rendu` ; ni l'un ni l'autre pour une zone qu'un déclencheur pose hors d'un

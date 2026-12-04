@@ -35,7 +35,7 @@ import { metaNarratif, narratifSchema } from '../data/schemas/defs-scenes/narrat
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { validerFormeVivante, cheminLisible, rapportDeFautes, type ElementDeLieu, type Faute, type SegmentDeLieu } from '../data/schemas/validate';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { stakeSpeaks } from '../data';
+import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // Registre des effets : les réfs que chaque handler valide (`handler.refs`).
@@ -217,7 +217,7 @@ function fautesDeFormeDuProjet(project: Scene[], cat: Catalogue, worldMap?: Worl
 
 /** Refuse le lancement d'un projet `project` (ses scènes, sa carte, son narratif) d'une forme que la porte du projet
  *  refuserait, en `ProjetRefuse` de cause `schema` : un projet bâti hors du parse n'atteint pas l'exécution. */
-export function exigerUnProjetJouable(project: Scene[], worldMap?: WorldMap | null, narratif?: NarratifBlock, cat: Catalogue = catalogueDuProcessus()): void {
+export function exigerUnProjetJouable(project: Scene[], worldMap: WorldMap | null | undefined = undefined, narratif: NarratifBlock | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const fautes = fautesDeFormeDuProjet(project, cat, worldMap, narratif);
   if (fautes.length) throw new ProjetRefuse('schema', fautes, rapportDeFautes(PROJET_AUTRE_FORMAT, fautes));
 }
@@ -228,7 +228,7 @@ export function exigerUnProjetJouable(project: Scene[], worldMap?: WorldMap | nu
  * du narratif (portée `narratif`, sous la scène `narratif`),
  * zones hors-carte, ids dupliqués, musique inconnue du registre (`allMusicDefs`), chaque id jugé sous `cat`. PUR.
  */
-export function validateScene(project: Scene[], worldMap?: WorldMap | null, narratif?: NarratifBlock, cat: Catalogue = catalogueDuProcessus()): Warning[] {
+export function validateScene(project: Scene[], worldMap: WorldMap | null | undefined = undefined, narratif: NarratifBlock | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Warning[] {
   const presetDe = presetDuNarratif(narratif);
   const resolveTrapping = objetInstanciableDuNarratif(narratif, cat);
   const vocabulaire = vocabulaireDuTag(cat);
@@ -569,7 +569,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
      *  ENJEU (#1117, arbitrage user 2026-08-12 / #1262) : un nœud `test` LANCE un jet, et son enjeu
      *  s'AUTHORE dans le document (`FlowTest.stake`, champ de l'éditeur de Flow) — la validation le
      *  refuse muet. C'est la porte que le catalogue app-owned ne peut pas servir : ce qu'un jet de scène
-     *  met en jeu appartient à la scène. Le critère est celui du RUNTIME (`stakeSpeaks`, `src/data`) :
+     *  met en jeu appartient à la scène. Le critère est partagé avec la résolution de l'enjeu :
      *  un enjeu authoré BLANC est un enjeu absent — sans ce partage, l'authoring déclarerait bon un
      *  document que `resolveStake` refuse d'afficher. */
     const checkFlow = (flow: Flow, refId: string, scope: Warning['scope']) => {
@@ -577,7 +577,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         if (node.kind === 'effet') {
           checkEffect(node.effet, refId, scope);
           for (const { flow: porte } of carriedFlows(node.effet)) checkFlow(porte, refId, scope);
-        } else if (node.kind === 'test' && !stakeSpeaks(node.test.stake)) {
+        } else if (node.kind === 'test' && !enjeuParleSousCatalogue(node.test.stake, cat)) {
           add('error', scope, refId, `Jet « ${node.test.label ?? node.test.skill ?? node.test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
         }
       });

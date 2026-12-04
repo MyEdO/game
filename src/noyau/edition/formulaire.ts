@@ -126,14 +126,14 @@ function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalog
   if (valeur === undefined) return retirable(noeud);
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix.some((o) => o.valeur === valeur);
-  if (champsDeclares(noeud)) return jsonCanonique(valeur) === jsonCanonique(valeurNeuveDe(noeud));
+  if (champsDeclares(noeud)) return jsonCanonique(valeur) === jsonCanonique(valeurNeuveDe(noeud, cat));
   const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;
   const jouee = jsonCanonique(valeur);
-  const union = unionDuNoeud(noeud);
+  const union = unionDuNoeud(noeud, cat);
   if (union) {
     const courante = varianteCourante(union, actuelle)?.noeud;
-    return variantesAChoisir(noeud, actuelle)!.some((v) => jsonCanonique(v.valeur) === jouee)
-      || ((unionDuNoeud(courante) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur, cat)) || parse();
+    return variantesAChoisir(noeud, actuelle, cat)!.some((v) => jsonCanonique(v.valeur) === jouee)
+      || ((unionDuNoeud(courante, cat) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur, cat)) || parse();
   }
   return parse();
 }
@@ -163,7 +163,7 @@ function ecrit(o: unknown, [cle, ...reste]: readonly Segment[], valeur: unknown,
  *  formulaire ne l'offre pas. */
 function noeudDuPas(noeud: unknown, point: unknown, pas: Segment, poses: () => readonly ChoixDuContexte[] | undefined, tenue: readonly string[], cat: Catalogue): unknown {
   if (typeof pas === 'number') {
-    const forme = formeAuPoint(noeud, point)?.noeud ?? noeud;
+    const forme = formeAuPoint(noeud, point, cat)?.noeud ?? noeud;
     const element = elementDuNoeud(forme, pas);
     const longueur = Array.isArray(point) ? point.length : point === undefined ? 0 : -1;
     const dernier = ariteDuNoeud(forme) === undefined ? longueur : longueur - 1;
@@ -176,9 +176,9 @@ function noeudDuPas(noeud: unknown, point: unknown, pas: Segment, poses: () => r
     const offerte = cles ? cles.some((c) => c.refus === null && c.valeur === pas) : parserSousCatalogue(record.cle as z.ZodType, pas, cat).success;
     return offerte || Object.keys(point).includes(pas) ? record.valeur : undefined;
   }
-  const forme = formeAuPoint(noeud, point);
+  const forme = formeAuPoint(noeud, point, cat);
   const n = forme && champsDeclares(forme.noeud)?.find(([cle]) => cle === pas)?.[1];
-  return n !== undefined && !forme!.tenus.includes(pas) && !tenue.includes(pas) ? noeudDuChampAuPoint(noeud, point, pas, n) : undefined;
+  return n !== undefined && !forme!.tenus.includes(pas) && !tenue.includes(pas) ? noeudDuChampAuPoint(noeud, point, pas, n, cat) : undefined;
 }
 
 /** Les nœuds de chaque pas du chemin `chemin` (`noeudDuPas`) depuis la donnée `donnee` de l'objet de schéma `objet`, aux
@@ -195,7 +195,7 @@ function noeudsDuChemin(objet: unknown, donnee: Objet, chemin: readonly Segment[
     if (noeud === undefined) return undefined;
     noeuds.push(noeud);
     const suivant = (point as Record<Segment, unknown> | undefined)?.[pas];
-    tenue = typeof pas === 'number' ? identiteTenue(formeAuPoint(parent, point)?.noeud ?? parent, suivant) : [];
+    tenue = typeof pas === 'number' ? identiteTenue(formeAuPoint(parent, point, cat)?.noeud ?? parent, suivant) : [];
     point = suivant;
   }
   return noeuds.length ? { noeuds, point } : undefined;
@@ -204,8 +204,8 @@ function noeudsDuChemin(objet: unknown, donnee: Objet, chemin: readonly Segment[
 /** L'objet `point`, de nœud `noeud`, porte-t-il une donnée exigée présente hors de sa clé `cle` : un champ déclaré de
  *  sa forme (`formeAuPoint`) présent, dont l'absence n'est pas admise (`retirable`) ou que son porteur exige (`exigee`),
  *  ni `cle` ni un discriminant que tient le choix d'une variante ? */
-function porteUneAutreExigee(noeud: unknown, point: unknown, cle: Segment, exigee: (n: unknown) => boolean): boolean {
-  const forme = formeAuPoint(noeud, point);
+function porteUneAutreExigee(noeud: unknown, point: unknown, cle: Segment, exigee: (n: unknown) => boolean, cat: Catalogue): boolean {
+  const forme = formeAuPoint(noeud, point, cat);
   return (champsDeclares(forme?.noeud) ?? []).some(([k, n]) => k !== cle && !forme!.tenus.includes(k) && (!retirable(n) || exigee(n)) && (point as Objet)[k] !== undefined);
 }
 
@@ -231,7 +231,7 @@ function cheminDuRetrait(objet: unknown, donnee: Objet, chemin: readonly Segment
   const points = [donnee, ...chemin.map((_, i) => auChemin(donnee, chemin.slice(0, i + 1)))];
   for (let rang = noeuds.length - 2; rang >= 0 && typeof chemin[rang + 1] === 'string'; rang--) {
     const soeur = (n: unknown) => (j: number) => (j <= rang + 1 ? prefixe(j) : [n]);
-    if (porteUneAutreExigee(noeuds[rang], points[rang + 1], chemin[rang + 1], (n) => exigeParSonPorteur(soeur(n), rang + 2))) return 'requis';
+    if (porteUneAutreExigee(noeuds[rang], points[rang + 1], chemin[rang + 1], (n) => exigeParSonPorteur(soeur(n), rang + 2), cat)) return 'requis';
     const vide = videAdmis(rang);
     if (vide) return { chemin: chemin.slice(0, rang + 1), vide: vide.vide };
   }
@@ -311,7 +311,7 @@ export function avecLaValeur(objet: unknown, donnee: Objet, chemin: readonly Seg
   const rang = typeof chemin[chemin.length - 1] === 'number';
   const retiree = ecrite === undefined && ((rang && point !== undefined) || recordDuNoeud(noeuds.length > 1 ? noeuds[noeuds.length - 2] : objet) !== undefined);
   const cleNeuve = !rang && recordDuNoeud(noeuds.length > 1 ? noeuds[noeuds.length - 2] : objet) !== undefined;
-  const neuve = () => (rang || cleNeuve) && point === undefined && jsonCanonique(ecrite) === jsonCanonique(valeurNeuveDe(dernier));
+  const neuve = () => (rang || cleNeuve) && point === undefined && jsonCanonique(ecrite) === jsonCanonique(valeurNeuveDe(dernier, cat));
   const ecrivable = poses ? poses.some((c) => c.refus === null && jsonCanonique(c.valeur) === jsonCanonique(ecrite)) : retiree || videe || admise(dernier, point, ecrite, cat) || neuve();
   if (!ecrivable) return { ok: false, refus: valeur === null ? 'illisible' : ecrite === undefined ? 'horsSorte' : refusDeSorte(dernier, ecrite, cat) };
   const apres = ecrit(donnee, chemin, ecrite, (rang) => retirable(noeuds[rang])) as Objet;
