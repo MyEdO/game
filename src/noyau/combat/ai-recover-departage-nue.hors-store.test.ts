@@ -6,8 +6,7 @@ import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
 import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
-import { etats } from '../../data';
-import { setDataset } from '../../data/overrides';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
@@ -81,7 +80,7 @@ describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur l
 
   it('la résolution IA lit les DEUX nues, distinctes des valeurs testées', () => {
     const { foe } = setBattle('e');
-    const rt = resolveRecoverTest(foe, 'empetre', banc.getState().battle!)!;
+    const rt = resolveRecoverTest(foe, 'empetre', banc.getState().battle!, banc.getState().catalogue)!;
     expect([rt.skillBase, rt.skillValue, rt.opposition?.base, rt.opposition?.value])
       .toEqual([60, 30, 50, 40]);
   });
@@ -100,11 +99,17 @@ describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur l
 describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEUR SEUL, l’entrave roule Intermédiaire', () => {
   beforeEach(() => { seedBattleRng(3); });
 
-  /** Donnée DÉVIANTE forgée : `empetre.recover.difficulty` décalée le temps du cas. */
-  function withRecoverDifficulty<T>(difficulty: Difficulty, body: () => T): T {
-    const avant = [...etats];
-    setDataset('etats', etats.map((e) => (e.id === 'empetre' ? { ...e, recover: { ...e.recover!, difficulty } } : e)));
-    try { return body(); } finally { setDataset('etats', avant); }
+  function sousRecuperation<T>(patch: { difficulty?: Difficulty; opposedDifficulty?: Difficulty }, corps: () => T): T {
+    const avant = banc.getState().catalogue;
+    const livre = livreDe(avant);
+    const etats = livre['etats.json']?.map((etat) =>
+      etat.id === 'empetre' && etat.recover ? { ...etat, recover: { ...etat.recover, ...patch } } : etat);
+    banc.recomposer(catalogueDeTest({ ...livre, 'etats.json': etats }));
+    try {
+      return corps();
+    } finally {
+      banc.recomposer(avant);
+    }
   }
 
   it('ASYMÉTRIE MESURÉE (voie joueur) : la cible de l’acteur porte la Difficulté, celle de l’entrave NON', () => {
@@ -118,7 +123,7 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     })();
     expect([nominal.difficulty, nominal.roll!.target, nominal.opponentRoll!.target]).toEqual(['intermediaire', 30, 40]);
 
-    const devie = withRecoverDifficulty('difficile', () => { // −20 (`DIFFICULTY_MODIFIERS`)
+    const devie = sousRecuperation({ difficulty: 'difficile' }, () => { // −20 (`DIFFICULTY_MODIFIERS`)
       setBattle('e');
       const foe = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
       foe.kind = 'heros';
@@ -132,21 +137,14 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     expect([devie.roll!.base, devie.opponentRoll!.base], 'les deux nues restent posées').toEqual([60, 50]);
   });
 
-  /** Donnée DÉVIANTE forgée : `empetre.recover.opposedDifficulty` posée le temps du cas. */
-  function withOpposedDifficulty<T>(difficulty: Difficulty, body: () => T): T {
-    const avant = [...etats];
-    setDataset('etats', etats.map((e) => (e.id === 'empetre' ? { ...e, recover: { ...e.recover!, opposedDifficulty: difficulty } } : e)));
-    try { return body(); } finally { setDataset('etats', avant); }
-  }
-
   it('la Difficulté de l’entrave se lit sur l’État, et les DEUX voies la roulent', () => {
-    const rt = withOpposedDifficulty('difficile', () => {
+    const rt = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
       const { foe } = setBattle('e');
-      return resolveRecoverTest(foe, 'empetre', banc.getState().battle!)!;
+      return resolveRecoverTest(foe, 'empetre', banc.getState().battle!, banc.getState().catalogue)!;
     });
     expect([rt.difficulty, rt.opposition?.difficulty]).toEqual(['intermediaire', 'difficile']);
 
-    const joueur = withOpposedDifficulty('difficile', () => {
+    const joueur = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
       setBattle('e');
       banc.getState().battle!.combatants.find((c) => c.id === 'e')!.kind = 'heros';
       banc.getState().seRemettreDeLEtat('empetre');
@@ -163,7 +161,7 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     };
     const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) => issue(n, 'difficile') && !issue(n, 'intermediaire'));
     expect(seed, 'aucun tirage ne départage les deux Difficultés').toBeDefined();
-    const libre = withOpposedDifficulty('difficile', () => {
+    const libre = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
       const { foe } = setBattle('e');
       seedBattleRng(seed!);
       runEnemyAI(banc.getState, banc.setState, 'e');

@@ -9,18 +9,24 @@
  * (« chaque Spécialisation étant traitée comme une Compétence unique »).
  */
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant } from './spawn';
-import { creatures, findCreatureById, byId, specPoolOf, skillInstanceLabel } from '../../data';
+import { creatureToCombatant, spawnEnemy } from './spawn';
+import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
+import { skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
 import { testValue, actorHasSkill } from '../../engine/skills';
 import { knowsCastingSkill } from '../../engine/magic';
 import { traitCapability } from '../../engine/traits/dispatch';
+import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 const spawn = (creatureId: string, uid = `${creatureId}-1`) => {
-  const c = findCreatureById(creatureId);
+  const c = entreeDe('creatures', creatureId, cat);
   expect(c, `créature « ${creatureId} » absente de creatures.json`).toBeTruthy();
-  return creatureToCombatant(c!, uid, { x: 0, y: 0 });
+  return creatureToCombatant(c!, uid, { x: 0, y: 0 }, undefined, cat);
 };
-const poolDe = (skillId: string) => specPoolOf(byId('skill', skillId)!);
+const poolDe = (skillId: string) => poolDeSpecs(entreeDe('skills', skillId, cat)!, cat);
 
 describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', () => {
   it('heomreth-hibou-geant : Savoir 80 est porté par UNE spec du pool, désignée (ZI 05 l.393)', () => {
@@ -29,22 +35,22 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
     expect(savoir).toHaveLength(1);
     const designee = savoir[0].spec;
     expect(poolDe('savoir')).toContain(designee);
-    expect(testValue(c, { skill: { id: 'savoir', spec: designee } })).toBe(80);
+    expect(testValue(c, { skill: { id: 'savoir', spec: designee } }, undefined, cat)).toBe(80);
     const autre = poolDe('savoir').find((id) => id !== designee)!;
-    expect(testValue(c, { skill: { id: 'savoir', spec: autre } })).not.toBe(80); // Compétence UNIQUE par spéc
-    expect(skillInstanceLabel(savoir[0])).not.toMatch(/au choix/i);
+    expect(testValue(c, { skill: { id: 'savoir', spec: autre } }, undefined, cat)).not.toBe(80); // Compétence UNIQUE par spéc
+    expect(skillInstanceLabel(savoir[0], cat)).not.toMatch(/au choix/i);
   });
 
   it('choix BORNÉ : la désignation reste DANS les ids que la donnée borne', () => {
     const borne = ['armurier', 'forgeron'];
-    const fiche = { ...findCreatureById('humain')!, skills: [{ id: 'metier', choix: borne, value: 50 }] };
+    const fiche = { ...entreeDe('creatures', 'humain', cat)!, skills: [{ id: 'metier', choix: borne, value: 50 }] };
     for (const uid of ['b-1', 'b-2', 'b-3', 'b-4', 'b-5']) {
-      const metier = creatureToCombatant(fiche, uid, { x: 0, y: 0 }).skills.filter((s) => s.id === 'metier');
+      const metier = creatureToCombatant(fiche, uid, { x: 0, y: 0 }, undefined, cat).skills.filter((s) => s.id === 'metier');
       expect(metier).toHaveLength(1);
       expect(borne).toContain(metier[0].spec);
     }
     const vus = new Set(Array.from({ length: 40 }, (_, i) =>
-      creatureToCombatant(fiche, `b-${i}`, { x: 0, y: 0 }).skills.find((s) => s.id === 'metier')!.spec));
+      creatureToCombatant(fiche, `b-${i}`, { x: 0, y: 0 }, undefined, cat).skills.find((s) => s.id === 'metier')!.spec));
     expect([...vus].sort()).toEqual(borne);
   });
 
@@ -70,11 +76,11 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
   // `knowsCastingSkill` DÉCLARE : Trait `spellcaster`, et l'exigence d'≥ 1 Augmentation (`LDB 09 l.32`).
   it('CONCORDANCE `actorHasSkill` ⇄ `knowsCastingSkill` sur tout le bestiaire', () => {
     const ecarts: string[] = [];
-    for (const cr of creatures) {
-      const c = creatureToCombatant(cr, `${cr.id}-cc`, { x: 0, y: 0 });
+    for (const cr of collectionDuCatalogue('creatures', cat)) {
+      const c = creatureToCombatant(cr, `${cr.id}-cc`, { x: 0, y: 0 }, undefined, cat);
       const inst = c.skills.find((s) => s.id === 'langue' && s.spec === 'magick');
       if (actorHasSkill(c, { id: 'langue', spec: 'magick' }) !== (inst != null)) ecarts.push(`${cr.id} : actorHasSkill fantôme`);
-      const attendu = traitCapability(c.traits, 'spellcaster') || (inst != null && inst.advances >= 1);
+      const attendu = traitCapability(c.traits, 'spellcaster', cat) || (inst != null && inst.advances >= 1);
       if (knowsCastingSkill(c, { id: 'langue', spec: 'magick' }) !== attendu) ecarts.push(`${cr.id} : knowsCastingSkill hors contrat`);
     }
     expect(ecarts, ecarts.join(' | ')).toEqual([]);
@@ -82,11 +88,30 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
 
   it('AUCUNE instance de spawn ne porte un emplacement non désigné (tout le bestiaire)', () => {
     const restes: string[] = [];
-    for (const cr of creatures) {
-      for (const s of creatureToCombatant(cr, `${cr.id}-nd`, { x: 0, y: 0 }).skills) {
+    for (const cr of collectionDuCatalogue('creatures', cat)) {
+      for (const s of creatureToCombatant(cr, `${cr.id}-nd`, { x: 0, y: 0 }, undefined, cat).skills) {
         if (s.spec != null && /au choix/i.test(s.spec)) restes.push(`${cr.id} : ${s.id}/${s.spec}`);
       }
     }
     expect(restes, restes.join(' | ')).toEqual([]);
   });
+});
+
+it('désigne une spécialisation et ses avances dans le catalogue de l’apparition', () => {
+  const savoir = entreeDe('skills', 'savoir', cat)!;
+  const docs = livreDe(cat);
+  const selon = (spec: string, characteristic: 'intelligence' | 'force') => catalogueDeTest({
+    ...docs, 'skills.json': [{ ...savoir, characteristic, specs: savoir.specs!.filter((s) => s.id === spec) }],
+  });
+  const a = selon('anatomie', 'intelligence');
+  const b = selon('animaux', 'force');
+  const porteur = { statblock: { type: 'statblock' as const, label: 'Témoin', char: { intelligence: 40, force: 25 },
+    skills: [{ id: 'savoir', choix: true as const, value: 60 }],
+  } };
+
+  expect([a, b, a].map((sous) => spawnEnemy(porteur, 'meme-id', undefined, undefined, sous).skills[0])).toEqual([
+    { id: 'savoir', spec: 'anatomie', characteristic: 'intelligence', advances: 20 },
+    { id: 'savoir', spec: 'animaux', characteristic: 'force', advances: 35 },
+    { id: 'savoir', spec: 'anatomie', characteristic: 'intelligence', advances: 20 },
+  ]);
 });

@@ -150,7 +150,7 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import { auteurDeLaCause, constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
+import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -224,8 +224,6 @@ import {
   soinDeDetermination,
   poseDeterminationCanceller,
   isActionLocked,
-  sortirDeLaRencontre,
-  poserInconscient,
 } from '../engine/conditions';
 import {
   modesDOuverture,
@@ -1802,7 +1800,7 @@ export function createCombatSlice(get: Get, set: Set) {
 
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
-      const { scene, party, partyPos } = get();
+      const { scene, party, partyPos, catalogue: cat } = get();
       const camps = opts?.camps;
       if (!scene || refusDeLancerLeCombat(get(), encounterId, camps)) return;
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
@@ -1909,7 +1907,7 @@ export function createCombatSlice(get: Get, set: Set) {
       for (const hero of heroes) {
         const mp = heroCombatMount(hero, get().possessions);
         if (!mp) continue;
-        const mount = projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 });
+        const mount = projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat);
         mount.mountable = true;
         mountUp(hero, mount); // câble mountId/riderId + partage la case (LDB 14 l.179)
         mountCombatants.push(mount);
@@ -1921,7 +1919,7 @@ export function createCombatSlice(get: Get, set: Set) {
       for (const hero of heroes) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions)) {
-          const compagnon = projeterLaBete(bete, undefined);
+          const compagnon = projeterLaBete(bete, undefined, cat);
           const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
           if (!pos) continue;
           compagnon.pos = pos;
@@ -1949,7 +1947,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Hauteur métrique au SPAWN : stampe `pos.h` (relief de la scène) sur TOUS les combattants posés —
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).
-      for (const c of all) if (c.pos) placeCombatant(c, scene, c.pos);
+      for (const c of all) if (c.pos) placeCombatant(c, scene, c.pos, cat);
       // Surprise (LDB 13) : si l'encounter le déclare, le camp embusqué teste Perception vs Discrétion.
       // EDOC 08 l.157.
       const groupeProtege = enc.surprise === 'groupe'
@@ -2340,13 +2338,10 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (!hero) return;
-      if (get().battle) {
-        hero.fate = (hero.fate ?? 0) - 1;
-        sortirDeLaRencontre(hero, 'destin', auteurDeLaCause(p.cause)); // #237 : lu « hors-combat » (endState)
-      } else if (!sauverParLeDestin(hero)) return; // LDB 17 l.31 ; LDB 18 l.34
-      if (!hero.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(hero, auteurDeLaCause(p.cause));
+      const sortie: Applique = [];
+      if (!survivreParLeDestin(hero, auteurDeLaCause(p.cause), !!get().battle, sortie)) return; // #237 : lu « hors-combat » (endState)
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
-      journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
+      journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) })), ...sortie], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');

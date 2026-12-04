@@ -8,7 +8,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { corpsDe, drainer, erreurDe, fautesDeLaFenetre, gesteDe, gestesDessines, table, type Reponse } from './pont.testkit';
-import { clicDuCombattant, type Suite } from './pont';
+import { type Suite } from './pont';
+import { clicDuCombattant } from '../../../src/hote/projection';
 import { ACTIONS, CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Bouton, Choix, Entite, Jet, Ligne, Puce } from '../../../src/hote/elements';
 import { t } from '../../../src/i18n';

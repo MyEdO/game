@@ -5,41 +5,81 @@ import { expect } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
+import type { Branche } from '../../../hotes/kit/saisies';
 import { CLE_DU_STOCKAGE } from '../mesPnj';
 import { demarrer } from '../page';
 
 export const cat = composerLeJeu({ regles: {} });
 export const POS = { x: 0, y: 0 };
+/** La graine que la page tire pour chaque rencontre lancée. */
+export const GRAINE = 1;
 
 /** Le stockage du navigateur de la page (`stockageWeb`). */
 const stockage = (): Storage => stockageWeb('localStorage')!;
 
-/** La page démarrée sur un stockage qui porte `document`, ou vide. */
+/** La page démarrée sur un stockage qui porte `document`, ou vide, chaque rencontre tirée à `GRAINE`. */
 export function page(document_?: string): HTMLElement {
   stockage().clear();
   if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
-  demarrer(racine);
+  demarrer(racine, () => GRAINE);
   return racine;
 }
 
-/** Choisit `valeur` dans le champ `a` de la page, comme à la main. */
-export function choisir(racine: HTMLElement, a: string, valeur: string, rang = 0): void {
-  const el = racine.querySelectorAll<HTMLSelectElement | HTMLInputElement>(`[data-a="${a}"]`)[rang];
-  if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === valeur)) el.add(new Option(valeur, valeur));
-  el.value = valeur;
-  el.dispatchEvent(new Event('change', { bubbles: true }));
+/** Le premier élément que `chercher` trouve sur la page, sous l'onglet courant ou, comme à la main, sous l'onglet de la
+ *  saisie qui le montre. MyEdO/game#5814 */
+function trouver<T extends Element>(racine: HTMLElement, chercher: () => T | null | undefined): T {
+  const vu = chercher();
+  if (vu) return vu;
+  for (const k of [...racine.querySelectorAll<HTMLElement>('.onglets button[data-a="onglet"]')].map((b) => b.dataset.k!)) {
+    racine.querySelector<HTMLElement>(`.onglets button[data-a="onglet"][data-k="${k}"]`)!.click();
+    const el = chercher();
+    if (el) return el;
+  }
+  throw new Error('introuvable sous chaque onglet');
+}
+
+/** La liste à choisir de geste `a` (de la sorte `sorte`), sa `rang`-ième. */
+const listeDe = (racine: HTMLElement, a: string, rang: number, sorte?: string) => [...racine.querySelectorAll<HTMLElement>('.liste-a-choisir')]
+  .filter((l) => l.dataset.attrs!.includes(`data-a="${a}"`) && (!sorte || l.dataset.attrs!.includes(`data-sorte="${sorte}"`)))[rang];
+/** Les entrées de l'arbre `b` d'une liste à choisir, dans l'ordre. */
+const entreesDe = (b: Branche): { cle: string; nom: string }[] => [...(b.groupes ?? []).flatMap(entreesDe), ...(b.entrees ?? [])];
+
+/** Les clés qu'offre la liste à choisir de geste `a` (de la sorte `sorte`). */
+export const cles = (racine: HTMLElement, a: string, sorte?: string): string[] =>
+  entreesDe(JSON.parse(trouver(racine, () => listeDe(racine, a, 0, sorte)).dataset.arbre!) as Branche).map((x) => x.cle);
+
+/** Choisit `valeur` dans le champ `a` de la page (sa `rang`-ième, de la sorte `sorte`), comme à la main : une liste à
+ *  choisir filtrée par son nom puis son entrée cliquée, une clé hors de sa liste choisie par son bouton ; un champ saisi
+ *  et quitté. */
+export function choisir(racine: HTMLElement, a: string, valeur: string, { rang = 0, sorte }: { rang?: number; sorte?: string } = {}): void {
+  const el = trouver(racine, () => listeDe(racine, a, rang, sorte) ?? racine.querySelectorAll<HTMLInputElement>(`[data-a="${a}"]`)[rang]);
+  if (!el.matches('.liste-a-choisir')) {
+    (el as HTMLInputElement).value = valeur;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  const nom = entreesDe(JSON.parse((el as HTMLElement).dataset.arbre!) as Branche).find((x) => x.cle === valeur)?.nom;
+  if (nom === undefined) {
+    el.insertAdjacentHTML('beforeend', `<button type="button" hidden ${(el as HTMLElement).dataset.attrs} data-k="${valeur}"></button>`);
+    return (el.lastElementChild as HTMLElement).click();
+  }
+  const champ = el.querySelector<HTMLInputElement>('[data-filtre]')!;
+  champ.focus();
+  champ.value = nom;
+  champ.dispatchEvent(new Event('input', { bubbles: true }));
+  el.querySelector<HTMLElement>(`.deroulant button[data-k="${valeur}"]`)!.click();
 }
 /** Coche ou décoche la case `a`. */
 export function cocher(racine: HTMLElement, a: string, oui: boolean): void {
-  const el = racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;
+  const el = trouver(racine, () => racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`));
   el.checked = oui;
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 /** Presse le bouton `a` (sa clé `k`). */
 export function presser(racine: HTMLElement, a: string, k?: string): void {
-  racine.querySelector<HTMLElement>(`button[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)!.click();
+  trouver(racine, () => racine.querySelector<HTMLElement>(`button[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
 }
 /** Les PNJ du document gardé au stockage. */
 export const gardes = (): { entite: SceneEntity; notes?: string; rencontre?: string }[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).pnj;

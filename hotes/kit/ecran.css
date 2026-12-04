@@ -1,0 +1,23 @@
+/* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, ses cadres placés,
+   le socle des cartes en rangée, la croix ; sur un écran étroit, les cadres s'empilent. */
+.ecran-plein { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
+.scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.place-cadre { position: absolute; display: flex; }
+.place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
+.place-cadre > .cadre > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+.socle-compagnie .rang-heros { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n, 4) - 1) * 8px) / var(--n, 4)); gap: 8px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x mandatory; }
+.socle-compagnie .carte { min-width: 0; max-width: none; scroll-snap-align: start; }
+.socle-compagnie .rang-heros.serre .carte > div { gap: 6px; padding: 4px; }
+.socle-compagnie .rang-heros.serre .carte .portrait { width: 56px; height: 70px; }
+.socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }
+.socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { visibility: hidden; }
+@media (max-width: 899px) {
+  .ecran-plein { overflow-y: auto; }
+  .scene-fixe { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
+  .place-cadre { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 16px 14px; }
+  .place-cadre > .cadre > .fond { overflow: visible; }
+  .socle-compagnie .rang-heros { grid-auto-columns: 78%; }
+  .scene-fixe > .croix { position: fixed; right: 16px; top: 12px; z-index: 3; }
+}
+.socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
+.socle-compagnie.a-choisir > .ruban { font-size: 17px; }

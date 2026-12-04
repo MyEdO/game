@@ -127,7 +127,7 @@ export const equipementDAuteurDe = (ent: Pick<SceneEntity, 'id' | 'appearance' |
 function traitsDeLEntite(ref: string | undefined, opts: EquipementDAuteur, cat: Catalogue): TraitInstance[] {
   const rec = opts.traits ? undefined : entreeDe('creatures', ref, cat);
   const poses = opts.traits ?? rec?.traits ?? [];
-  return traitsDeLIndividu(poses, porteurDuProfil(opts.porteur ?? ref ?? '', (opts.traits ? opts.char : rec?.char) ?? {}));
+  return traitsDeLIndividu(poses, porteurDuProfil(opts.porteur ?? ref ?? '', (opts.traits ? opts.char : rec?.char) ?? {}, cat));
 }
 
 /** Armes du porteur d’auteur : celles de son inventaire, puis celles des traits explicites ou d’une entité enrôlée qui

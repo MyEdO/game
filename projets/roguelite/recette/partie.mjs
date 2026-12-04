@@ -102,7 +102,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   await geste(p, 'fermer-panneau'); await geste(p, 'batiment', 'salle'); await p.click('.tete-service [data-a="ameliorer"]');
   const pxDe = async () => Number(await p.textContent('.bourse-px .chiffres'));
   const px = await pxDe();
-  await p.click('.page-service .c.carr [data-a="pas"]');
+  await p.click('.page-service .carac.marquee [data-a="pas"]');
   constater((await pxDe()) < px, 'la salle d’armes augmente une Caractéristique d’un pas de +5 contre des PX');
   await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte');
   const pxDeLaFiche = await pxDe();

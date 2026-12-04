@@ -1,8 +1,11 @@
 /** La façade du noyau de l'Atelier des PNJ (`construire.mjs`) : ce que sa page lit du noyau, par sa porte et
  *  `src/hote`, sous le catalogue de la bibliothèque de l'hôte sans règle maison, et l'écriture de l'entité personnage
- *  du schéma de Scène que chaque geste de la page fait. Un outil sans partie : son état durable est son document.
- *  MyEdO/game#5705 */
+ *  du schéma de Scène que chaque geste de la page fait. Un outil sans partie : son état durable est son document ; la
+ *  rencontre de deux camps de ses PNJ se joue dans une partie jetable, par la capacité commune de combat.
+ *  MyEdO/game#5705, MyEdO/game#5706 */
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
+import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
+import { ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
@@ -10,9 +13,11 @@ import {
   careersForSpecies,
   categoryByKey,
   emptyNarratif,
+  ennemiAuthoreDe,
   entreeDe,
   especesOffertes,
   fautesDeLEntite,
+  isOutOfAction,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
@@ -41,6 +46,9 @@ export {
   charAbr,
   cheminLisible,
   formatMoney,
+  ICON_DEFS,
+  refLabel,
+  texteDeLEtat,
   weaponStatParts,
   type CharKey,
   type CodexItem,
@@ -50,8 +58,14 @@ export {
   type SceneEntity,
 } from '../../src/noyau';
 
+/** Ce que l'atelier déclare à la partie jetable de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
+ *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison. MyEdO/game#5706 */
+const JEU_DE_L_ATELIER = {
+  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
+  composition: { regles: {} },
+} as const satisfies JeuOuvert;
 /** Le catalogue de l'atelier. */
-const CATALOGUE = composerLeJeu({ regles: {} });
+const CATALOGUE = composerLeJeu(JEU_DE_L_ATELIER.composition);
 /** L'atelier n'a aucun narratif de projet. */
 const NARRATIF = emptyNarratif();
 
@@ -62,6 +76,9 @@ export interface Choix { id: string; label: string; group?: string }
 
 /** Les entrées de la catégorie `cle` du Compendium. */
 const entreesDe = (cle: string): readonly CodexItem[] => categoryByKey(cle, bibliothequeDeLHote(), CATALOGUE)!.items;
+/** Les entrées du Compendium de la catégorie `cle`, telles qu'il les liste : ce que les listes de la page montrent et la
+ *  matière de leurs fiches. MyEdO/game#5814 */
+export const entreesDuCodex = (cle: string): readonly CodexItem[] => entreesDe(cle);
 /** Les entrées `liste` en choix de menu. */
 const options = (liste: readonly { id: string; label: string }[]): Choix[] => liste.map(({ id, label }) => ({ id, label }));
 
@@ -347,4 +364,36 @@ export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: Ai
 export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 'traits', id: string): Statbloc {
   if (sorte === 'skills') return aLaCompetence(sb, { id }, (a) => a ?? 0);
   return sorte === 'talents' ? { ...sb, talents: [...(sb.talents ?? []), { id }] } : { ...sb, traits: [...(sb.traits ?? []), { id }] };
+}
+
+export type { IssueDuCombat } from '../../src/hote/combat';
+
+/** Les deux camps d'une rencontre de l'atelier : ses PNJ alliés et ses PNJ ennemis, chacun une entité personnage. */
+export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: readonly SceneEntity[] }
+
+/** Joue à la graine `graine` la rencontre des `camps`, sans héros, jusqu'à son issue : chaque PNJ passé en ennemi
+ *  authoré (`ennemiAuthoreDe`), les alliés du camp du groupe, qui voient pour lui et que la cadence `auto` pilote, sur
+ *  l'arène commune en plein jour (`areneDuCombat`), dans une partie jetable fermée ensuite (`jouerLeCombat`). L'issue se
+ *  lit pour le camp allié. MyEdO/game#5706 */
+export function jouerLaRencontre(camps: CampsDeLaRencontre, graine: number): IssueDuCombat {
+  const adversaires = [...camps.ennemis.map(ennemiAuthoreDe), ...camps.allies.map((ent) => ({ ...ennemiAuthoreDe(ent), side: 'allie' as const }))];
+  const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
+  const o = ouvrirLeLancement({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
+  try {
+    return jouerLeCombat(o, [o.lancement]);
+  } finally {
+    o.partie.fermer();
+  }
+}
+
+/** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */
+export interface Survivant { nom: string; blessures: [restantes: number, max: number]; etats: { id: string; valeur: number }[] }
+
+/** Les survivants de chaque camp de la rencontre `issue`, lus sur l'état de chaque combattant de la bataille à sa fin
+ *  (`IssueDuCombat.combattants`) : ceux qui ne sont pas hors de combat (`isOutOfAction`), les alliés du camp du groupe.
+ *  MyEdO/game#5706 */
+export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<keyof CampsDeLaRencontre, Survivant[]> {
+  const debout = (kind: 'heros' | 'ennemi'): Survivant[] => issue.combattants.filter((c) => c.kind === kind && !isOutOfAction(c, CATALOGUE))
+    .map((c) => ({ nom: c.label, blessures: [c.wounds.current, c.wounds.max], etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })) }));
+  return { allies: debout('heros'), ennemis: debout('ennemi') };
 }

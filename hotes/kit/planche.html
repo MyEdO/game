@@ -6,6 +6,8 @@
 <title>Planche du kit</title>
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="ecran.css">
+<link rel="stylesheet" href="fiche.css">
 <style>
   /* la planche : ses feuilles l'une sous l'autre, ses pièces en rangées sous leur appel */
   body { font-family: "Spectral", serif; color: var(--creme); background: #120c08; }
@@ -30,8 +32,10 @@
   import { poserLesTextures } from './kit.ts';
   import { installerLesSurvols } from './survols.ts';
   import { planche } from './planche.ts';
+  import { installerLesListesAChoisir } from './saisies.ts';
   poserLesTextures();
   document.getElementById('planche').innerHTML = planche();
+  installerLesListesAChoisir();
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
 </script>
 </body>
