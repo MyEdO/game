@@ -2,7 +2,7 @@ import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../../../engine/type
 import type { IdsParEspace } from '../_ids.generated';
 import type { Catalogue } from './catalogue';
 import { texteDeLEnjeu, type StakeDataset, type StakeKey } from './enjeux';
-import { libelleDeLEntreeCodex } from './libelles';
+import { entreeDuCodex } from './libelles';
 
 /** Coordonnée de l'enjeu et valeurs calculées par l'étape. */
 export interface CatalogStake {
@@ -44,8 +44,8 @@ export interface DerivedStake {
 export function porteurDEnjeu(from: EffectSource, cat: Catalogue): { category: string; label: string } | undefined {
   const category = CATEGORY_BY_SOURCE_KIND[from.kind];
   if (!category) return undefined;
-  const label = libelleDeLEntreeCodex(category, from.id, cat);
-  return label === undefined ? undefined : { category, label };
+  const entree = entreeDuCodex(category, from.id, cat);
+  return entree && { category, label: entree.label };
 }
 
 /** Un Enjeu dérivé se forme quand la source nomme une entrée sous `cat`. */

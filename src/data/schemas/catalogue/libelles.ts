@@ -163,24 +163,24 @@ export function specLabel(category: string, refId: string, specId: string, cat: 
   return entry ? specEntryLabel(entry) : dataLabel(specId);
 }
 
-/** Le libellé d'une entrée Codex qui existe sous `cat`. */
-export function libelleDeLEntreeCodex(category: string, id: string, cat: Catalogue): string | undefined {
+/** L’entrée nommable d’une catégorie Codex, lue par id sous `cat`. */
+export function entreeDuCodex(category: string, id: string, cat: Catalogue): { id: string; label: string } | undefined {
   switch (category) {
-    case 'qualitySubtypes': return entreeDe('qualitySubtypes', id, cat)?.label;
-    case 'breathTypes': return entreeDe('breathTypes', id, cat)?.label;
-    case 'damageTypes': return entreeDe('damageTypes', id, cat)?.label;
-    case 'qualityTypes': return entreeDe('qualityTypes', id, cat)?.label;
+    case 'qualitySubtypes': return entreeDe('qualitySubtypes', id, cat);
+    case 'breathTypes': return entreeDe('breathTypes', id, cat);
+    case 'damageTypes': return entreeDe('damageTypes', id, cat);
+    case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
   }
   if (!Object.prototype.hasOwnProperty.call(DATASET_DE_LA_CATEGORIE, category)) return undefined;
   const d = DATASET_DE_LA_CATEGORIE[category];
-  const label = entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat)?.label;
-  return typeof label === 'string' ? label : undefined;
+  const entree = entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
+  return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;
 }
 
 /** Libellé d'une référence, avec sa spécialisation ou son choix. */
 export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): PlayerText {
   if (ref.choix != null) return choixLabel(category, ref.id, ref.choix, cat);
-  const base = dataLabel(libelleDeLEntreeCodex(category, ref.id, cat), repli ?? ref.id);
+  const base = dataLabel(entreeDuCodex(category, ref.id, cat)?.label, repli ?? ref.id);
   return ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : base;
 }
 
