@@ -33,7 +33,7 @@
 .recit-lieu p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .coins { position: absolute; display: grid; gap: 14px; justify-items: center; align-content: end; }
 .coins.haut { display: flex; justify-content: flex-end; align-items: flex-start; gap: 12px; }
-.action-de-coin { position: absolute; display: flex; justify-content: center; }
+.action-de-coin { justify-content: center; }
 .action-de-coin .plaque { width: 100%; }
 .recit-lieu .but { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--filet-or); font-style: normal; }
 .recit-lieu .but .nom-propre { color: var(--or-eclat); }

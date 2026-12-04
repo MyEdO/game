@@ -117,7 +117,7 @@ Variantes : **2**, celles du kit. Toute infobulle native (`title`) est devenue u
 
 #### Plaques et boutons : `plaque`, `rond`, `outil`, `medaillon`
 
-Signature : `plaque(libelle, attrs, { taille, armee, fermee, survol, gauche, icone, numero, prix, titre, bulle })`, `plaque` de `hotes/kit/kit.ts`, `.plaque` de `hotes/kit/plaques.css` ; les maquettes la lisent sous `Kit`. Ni `classe` ni `style` : son placement est celui de son conteneur dans la feuille de l'écran ; `bulle` : sa bulle de refus montrée ouverte (`raison`). Libellé du kit à quatre tailles : `petite` 13, `moyenne` 15, `appel` 18, `geste` (la rangée des gestes de la fenêtre du bas, au centre, trois lignes au plus, 13 / 12) ; un nombre seul va dans `prix` (Chiffres 12,5, `.prix.seul` sans marge). Le médaillon (`medaillon` de `hotes/kit/kit.ts`, `.medaillon` de `hotes/kit/ronds.css`) a l'état `vise`, à la place des halos écrits à la main.
+Signature : `plaque(libelle, attrs, { taille, armee, fermee, survol, gauche, icone, numero, prix, titre, bulle })`, `plaque` de `hotes/kit/kit.ts`, `.plaque` de `hotes/kit/plaques.css` ; les maquettes la lisent sous `Kit`. Ni `classe` ni `style` : son placement est celui de son conteneur dans la feuille de l'écran ; `bulle` : sa bulle de refus montrée ouverte (`raison`). Libellé du kit à quatre tailles : `petite` 13, `moyenne` 15, `appel` 18, `geste` (la rangée des gestes de la fenêtre du bas, au centre, trois lignes au plus, 13 / 12) ; un nombre seul va dans `prix` (Chiffres 12,5, `.prix.seul` sans marge). Le médaillon (`medaillon` de `hotes/kit/kit.ts`, `.medaillon` de `hotes/kit/ronds.css`) a l'état `vise`, à la place des halos écrits à la main. L'action de coin (`actionDeCoin(plaques, attrs)` de `hotes/kit/kit.ts`, `.action-de-coin` de `hotes/kit/plaques.css`) empile ses plaques moyennes au coin bas-droit, la principale au-dessus.
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
@@ -262,7 +262,7 @@ pages ou qui s'accorde avec la pièce voisine, et la raison le dit.
 
 Les jetons vivent dans `hotes/kit/jetons.css`, seule source de la tête du kit (polices, `:root`, matières), que
 `S/gestes.css` importe (#5236). Les couleurs en dur des deux socles se rangent sous les jetons
-ci-dessous ; aucune autre couleur n'est écrite hors de `:root`. Les textures SVG (`gestes.js`, grain) gardent
+ci-dessous ; aucune autre couleur n'est écrite hors de `:root`. Les textures SVG (`poserLesTextures` de `hotes/kit/kit.ts`, le grain de `gestes.js`) gardent
 leurs matrices telles quelles : ce sont des images, pas des teintes.
 
 | Jeton | Valeur | Remplace (valeurs voisines fondues) | Emploi |

@@ -22,9 +22,9 @@ describe('la fiche d’un personnage du kit', () => {
 
   it('pose l’identité, la bande et les deux panneaux à leurs rôles du gabarit', () => {
     expect(role('identite').classList.contains('ident')).toBe(true);
-    expect(role('bande').querySelector('.ruban')!.textContent).toBe('Caractéristiques');
-    expect(role('gauche').querySelector('.ruban')!.textContent).toBe('Compétences');
-    expect(role('droite').querySelector(':scope > .onglets')).not.toBeNull();
+    expect(role('profil').querySelector('.ruban')!.textContent).toBe('Caractéristiques');
+    expect(role('progression-gauche').querySelector('.ruban')!.textContent).toBe('Compétences');
+    expect(role('progression-droite').querySelector(':scope > .onglets')).not.toBeNull();
   });
 
   it('l’identité dit son nom échappé, ses lignes, ses Blessures et porte son pied', () => {
@@ -36,7 +36,7 @@ describe('la fiche d’un personnage du kit', () => {
   });
 
   it('chaque case de la bande dit son abréviation et sa valeur ; la marquée se distingue, la réglée porte son −/+', () => {
-    const cases = [...role('bande').querySelectorAll<HTMLElement>('.carac')];
+    const cases = [...role('profil').querySelectorAll<HTMLElement>('.carac')];
     expect(cases.map((c) => [c.querySelector('.ab')!.textContent, c.querySelector('.v')!.textContent])).toEqual([['CC', '41'], ['F', '35']]);
     expect(cases.map((c) => c.classList.contains('marquee'))).toEqual([true, false]);
     expect(cases[0].querySelector('.v + .crans')).not.toBeNull();

@@ -11,56 +11,23 @@
   const largeur = innerWidth / echelle, hauteur = innerHeight / echelle;
   Object.assign(ecran.style, { width: `${largeur}px`, height: `${hauteur}px`, transform: `scale(${echelle})`, transformOrigin: '0 0' });
 
-  /* ───────── les cadres : un rectangle par rôle ───────── */
-  /* la table rôle → rect (x, y, largeur, hauteur) de la vue 1280 × 720 : chaque cadre récurrent y a sa ligne, la même
-     dans tous les états et sur tous les écrans, et son contenu s'y adapte (fiche
-     `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `../dispositions.md`) ; une ligne de deux cotes place sans
-     dimensionner. Ce qui suit ce qu'il désigne porte `data-mobile` (`mobile`, `gestes.js`) et n'y figure pas */
-  const CADRES = {
-    /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
-    socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
-    retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
-    /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
-    cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
-    hotes: [412, 20, 340, 480], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
-    'colonne-droite': [896, 20, 360, 420], vignette: [896, 20, 360, 180], 'colonne-droite-basse': [896, 220, 360, 220],
-    'ouvrir-1': [1120, 460, 136, 44], 'ouvrir-2': [1120, 512, 136, 44], journal: [956, 316, 300, 132],
-    regard: [823, 20, 433, 58], 'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44],
-    'carte-du-monde': [24, 136, 852, 364], 'carte-de-la-ville': [412, 20, 468, 420],
-    /* le combat */
-    round: [22, 16, 214, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
-    'journal-entier': [856, 70, 400, 236],
-    /* la fiche : l'identité, le profil, ses panneaux ; la création */
-    identite: [26, 20, 340, 536], profil: [384, 20, 800, 96], figure: [384, 136, 180, 420], sections: [582, 136, 674, 420],
-    'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
-    etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 460], detail: [527, 96, 370, 460], 'heros-neuf': [914, 96, 340, 460],
-    /* la gestion et l'ouverture */
-    fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], signets: [1096, 66, 176, 626],
-    affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-    'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468],
-    tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
-    'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75], 'seance-du-chapitre': [24, 509, 1072, 203],
-    /* l'outil d'édition */
-    /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
-    'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
-    'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
-  };
+  /* ───────── les cadres : un rectangle par rôle, de la table `Kit.CADRES` (`hotes/kit/ecran.ts`) ───────── */
   /* la place d'une ligne dans une vue plus large ou plus haute que 1280 × 720 : centrée si elle l'est, sinon ancrée au
      bord le plus proche ; aucune ne grandit (`../dispositions.md`, « Vue de référence et ancrages ») */
-  const placeDe = ([x, y, l = 0, h = 0]) => [x + l / 2 === VUE.largeur / 2 ? x + (largeur - VUE.largeur) / 2 : x + l / 2 > VUE.largeur / 2 ? x + largeur - VUE.largeur : x,
+  const placeDe = ([x, y, l, h]) => [x + l / 2 === VUE.largeur / 2 ? x + (largeur - VUE.largeur) / 2 : x + l / 2 > VUE.largeur / 2 ? x + largeur - VUE.largeur : x,
     y + h / 2 > VUE.hauteur / 2 ? y + hauteur - VUE.hauteur : y];
   const poserLesCadres = () => document.querySelectorAll('#ui [data-piece]').forEach((e) => {
-    const ligne = CADRES[e.dataset.piece];
+    const ligne = Kit.CADRES[e.dataset.piece];
     if (!ligne || e.closest('[data-mobile]')) return;
     const [x, y] = placeDe(ligne);
-    Object.assign(e.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto', ...(ligne.length > 2 ? { width: `${ligne[2]}px`, height: `${ligne[3]}px` } : {}) });
+    Object.assign(e.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto', width: `${ligne[2]}px`, height: `${ligne[3]}px` });
   });
   /* le rect qu'une pièce doit avoir dans la page, au relevé `bouge` de `rendre.mjs` */
   globalThis.CADRE_ATTENDU = (piece) => {
-    const ligne = CADRES[piece];
+    const ligne = Kit.CADRES[piece];
     if (!ligne) return null;
     const [x, y] = placeDe(ligne);
-    return { x: x * echelle, y: y * echelle, ...(ligne.length > 2 ? { width: ligne[2] * echelle, height: ligne[3] * echelle } : {}) };
+    return { x: x * echelle, y: y * echelle, width: ligne[2] * echelle, height: ligne[3] * echelle };
   };
 
   /* ───────── l'intérieur des cadres : un rectangle par place ───────── */
@@ -161,7 +128,7 @@
     'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   };
   /* le rect d'une place dans la page, au relevé `place` de `rendre.mjs` : sa ligne, depuis le fond que la ligne de son
-     cadre lui donne (le rect de `CADRES`, moins le bois) */
+     cadre lui donne (le rect de `Kit.CADRES`, moins le bois) */
   globalThis.PLACE_ATTENDUE = (e) => {
     const ligne = PLACES[e.dataset.place], piece = e.closest('[data-piece]'), cadre = piece && globalThis.CADRE_ATTENDU(piece.dataset.piece);
     if (!ligne || !cadre) return null;
@@ -608,7 +575,7 @@
     Kit.cartouche({ icone: dessin('plume'), nom: echapper(f.titre.nom), sous: instantDe(f.titre.instant), taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     `<div id="feuillets" data-piece="feuillets-de-seance">${f.seance.heros.map(feuilletDeSeance(f.seance)).join('')}</div>`,
     Kit.cadre(`<div class="cases">${casesDuGroupe(f.seance)}</div><p data-texte="chance">${echapper(f.seance.chance)}</p>`, { fond: 'bois', ruban: 'Le groupe', attrs: pose('groupe', { piece: 'groupe-de-seance' }) }),
-    `<div class="action-de-coin" data-piece="action-de-coin">${Kit.plaque(echapper(f.action), '', { armee: true })}</div>`,
+    Kit.actionDeCoin(Kit.plaque(echapper(f.action), '', { armee: true }), 'data-piece="action-de-coin"'),
   ];
 
   /* ───────── l'ouverture ───────── */
@@ -659,7 +626,7 @@
       corps: `${(c.texte ?? []).map((p, k) => `<p class="ombre" data-texte="texte ${k + 1}">${echapper(p)}</p>`).join('')}${c.cloture ? clotureDe(c.cloture) : ''}` }),
     ...(c.groupe ? [bandeauDu(c.groupe, undefined, 'La compagnie')] : []),
     ...(c.cloture ? [seanceDuChapitre(c.cloture.seance)] : []),
-    `<div class="action-de-coin" data-piece="action-de-coin">${c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join('')}</div>`,
+    Kit.actionDeCoin(c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join(''), 'data-piece="action-de-coin"'),
   ];
 
   /* la nouvelle partie, dans la salle commune : recruter (l'onglet, les voyageurs dans la salle, en créer, en importer) ;
@@ -1343,8 +1310,8 @@
      marque */
   const LARGEUR_DU_POSTE = 160, HAUTEUR_DU_POSTE = 92, JEU_DE_LA_POINTE = LARGEUR_DU_POSTE / 2 - 8;
   const signaleeDe = (c, [x, y], basDesEcrans, journal) => {
-    const haut = y + 17 - HAUTEUR_DU_POSTE, [, jy, , jh] = CADRES.journal;
-    const bordDroit = Math.min(VUE.largeur - (haut < basDesEcrans ? 250 : 24), journal && haut < jy + jh && haut + HAUTEUR_DU_POSTE > jy ? placeDe(CADRES.journal)[0] - 12 : Infinity);
+    const haut = y + 17 - HAUTEUR_DU_POSTE, [, jy, , jh] = Kit.CADRES.journal;
+    const bordDroit = Math.min(VUE.largeur - (haut < basDesEcrans ? 250 : 24), journal && haut < jy + jh && haut + HAUTEUR_DU_POSTE > jy ? placeDe(Kit.CADRES.journal)[0] - 12 : Infinity);
     const cx = Math.max(24 + LARGEUR_DU_POSTE / 2, Math.min(x, bordDroit - LARGEUR_DU_POSTE / 2));
     return poste(cx, haut, { nom: echapper(c.nom), sous: echapper(c.geste.libelle), icone: PICTO_DU_GESTE_DE_SCENE[c.geste.id], vise: true,
       piece: `chose ${echapper(c.nom)}`, pointe: Math.max(-JEU_DE_LA_POINTE, Math.min(x - cx, JEU_DE_LA_POINTE)) });

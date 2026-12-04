@@ -51,14 +51,16 @@ describe('data-primitive', () => {
   });
 });
 
-/** Les lignes de `fichiers` hors de `hotes/kit/` qui écrivent la classe `cadre` à la main, `chemin:ligne`. PURE. */
-const cadresALaMain = (fichiers: { chemin: string; texte: string }[]) => fichiers
+/** Les classes que seule leur primitive du kit écrit : la classe, la primitive. */
+const CLASSES_DU_KIT = [['cadre', 'cadre'], ['action-de-coin', 'actionDeCoin']];
+/** Les lignes de `fichiers` hors de `hotes/kit/` qui écrivent la classe `classe` à la main, `chemin:ligne`. PURE. */
+const ecriteALaMain = (classe: string, fichiers: { chemin: string; texte: string }[]) => fichiers
   .filter(({ chemin }) => !chemin.startsWith('hotes/kit/'))
-  .flatMap(({ chemin, texte }) => texte.split('\n').flatMap((l, k) => (/class="[^"]*(?<![\w-])cadre(?![\w-])/.test(l) ? [`${chemin}:${k + 1}`] : [])));
+  .flatMap(({ chemin, texte }) => texte.split('\n').flatMap((l, k) => (new RegExp(`class="[^"]*(?<![\\w-])${classe}(?![\\w-])`).test(l) ? [`${chemin}:${k + 1}`] : [])));
 
-describe('le cadre', () => {
-  it('ne s’écrit que par `Kit.cadre`', () => {
-    expect(cadresALaMain(fichiersDe(SOURCES).map((chemin) => ({ chemin, texte: readFileSync(join(RACINE, chemin), 'utf8') })))).toEqual([]);
+describe('les classes du kit', () => {
+  it.each(CLASSES_DU_KIT)('%s ne s’écrit que par `Kit.%s`', (classe) => {
+    expect(ecriteALaMain(classe, fichiersDe(SOURCES).map((chemin) => ({ chemin, texte: readFileSync(join(RACINE, chemin), 'utf8') })))).toEqual([]);
   });
 });
 

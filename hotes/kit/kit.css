@@ -1,8 +1,8 @@
 /* Le kit d'interface web commun (#5220) : sa tête (`jetons.css`, polices, jetons de teinte, matières), ses ronds
-   (`ronds.css`), sa plaque et sa carte (`plaques.css`), ses titres (`titres.css`), son cadre et son cartouche (`cadres.css`), ses lignes et
+   (`ronds.css`), sa plaque, son action de coin et sa carte (`plaques.css`), ses titres (`titres.css`), son cadre et son cartouche (`cadres.css`), ses lignes et
    ses listes (`lignes.css`), ses jauges, ses pas, sa réglette et ses segments (`jauges.css`), son portrait et son rang
    (`portraits.css`), son défilé, sa colonne et son issue (`pages.css`), ses onglets et ses signets (`onglets.css`), ses bourses
-   (`bourses.css`), son champ de texte (`saisies.css`), son aperçu et sa bulle (`bulles.css`), puis chaque pièce. Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
+   (`bourses.css`), son champ de texte (`saisies.css`), son aperçu et sa bulle (`bulles.css`). Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
    cotes et teintes dans `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
 @import url(jetons.css);
 @import url(ronds.css);
@@ -17,9 +17,3 @@
 @import url(bourses.css);
 @import url(saisies.css);
 @import url(bulles.css);
-
-/* l'action de coin, qui concerne tout l'écran : une pile de plaques moyennes, 24 / 28 du coin bas-droit, la principale
-   au-dessus */
-.action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
-.action-de-coin .plaque{flex:none}
-

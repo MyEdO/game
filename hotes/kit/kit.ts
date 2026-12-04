@@ -1,6 +1,6 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
- * plaque, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
+ * plaque, action de coin, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
  * portrait, onglets et signets, case d'objet, fond de carton, et ce qui se pose au survol : l'aperçu d'une chose
  * (`apercu`, que `apercuDe` lui fait porter) et la bulle (`bulle`), posés par `./survols`. Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
  * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
@@ -95,6 +95,10 @@ export const croix = (trace: string, attrs: string, taille: 'petit' | 'moyen' = 
 
 /** Les ronds du coin bas-droit de l'écran (le journal, et le système sous lui) ; `attrs`, ceux de leur pile. */
 export const coins = (ronds: string, attrs = ''): string => `<div class="coins-de-l-ecran" ${attrs} data-primitive="coins">${ronds}</div>`;
+
+/** L'action de coin, qui concerne tout l'écran : la pile de ses `plaques` (`plaque`), la principale au-dessus ; `attrs`,
+ *  ceux de la pile. */
+export const actionDeCoin = (plaques: string, attrs: string): string => `<div class="action-de-coin" ${attrs} data-primitive="actionDeCoin">${plaques}</div>`;
 
 /** Quitter un lieu ou un écran : le grand rond du coin bas-gauche, son libellé au-dessus dit où l'on retourne. */
 export const retour = (libelle: string, trace: string, attrs: string): string =>
