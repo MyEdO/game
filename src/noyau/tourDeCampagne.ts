@@ -27,7 +27,13 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { condCtx } from './bourseFlow';
-import { devisDeTrajet, type DevisDeTrajet } from './travelFlow';
+import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, type DevisDeTrajet } from './travelFlow';
+import { applyTravelFatigue } from '../engine/travel';
+import { ligneDeTexte } from '../engine/journal';
+import { openSequence } from './rollSeam';
+import { etapeDeMarcheForcee } from './restFlow';
+import { nightBands } from './nightBands';
+import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
@@ -44,8 +50,9 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
 
-/** L'ordre d'une compagnie pour un tour : tenir son lieu, ou marcher par la route `route` vers le lieu `vers`. */
-export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu };
+/** L'ordre d'une compagnie pour un tour : tenir son lieu, ou marcher par la route `route` vers le lieu `vers`, à
+ *  `heuresParJour` heures de route par jour (absent : la base de la carte, `baseHoursPerDay`). LDB 51 l.195 ; plan § 3.17 */
+export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; heuresParJour?: number };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu) : sa minute de départ
  *  (`depart`), ses heures de marche pour la route entière (`heures`) et ses heures de route par jour (`H`), lues au devis
@@ -151,11 +158,11 @@ const routesOuvertes = (s: Jeu, lieu: IdDeLieu): MapRoute[] =>
   (s.worldMap ? routesFrom(s.worldMap, lieu, condCtx(() => s)) : []).filter((r) => modeDeLaCompagnie(r) !== null);
 
 /** Le devis de la marche de la compagnie `id` par la route `route` depuis `lieu`, au mode de la route pour elle
- *  (`modeDeLaCompagnie`) : le devis de son effectif vivant (`devisDeTrajet`) ; `null` quand la route ne lui est pas
- *  ouverte. */
-function devisDeMarche(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu): DevisDeTrajet | null {
+ *  (`modeDeLaCompagnie`), à l'allure `heuresParJour` : le devis de son effectif vivant (`devisDeTrajet`) ; `null` quand la
+ *  route ne lui est pas ouverte. */
+function devisDeMarche(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number): DevisDeTrajet | null {
   const mode = modeDeLaCompagnie(route);
-  return mode && devisDeTrajet(s, effectifDeLaCompagnie(s, id).filter((h) => !h.dead), route, lieu, mode);
+  return mode && devisDeTrajet(s, effectifDeLaCompagnie(s, id).filter((h) => !h.dead), route, lieu, mode, { hoursPerDay: heuresParJour });
 }
 
 /** Le plan de la marche de la compagnie `id` par la route `route` depuis `lieu` (`devisDeMarche`) ; `null` quand elle ne
@@ -168,11 +175,11 @@ const planDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu
 function marcheOrdonnee(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne) {
   const depuis = compagnieParId(s, id)?.position;
   const route = ordre.verbe === 'deplacer' ? s.worldMap?.routes.find((r) => r.id === ordre.route) : undefined;
-  return route && depuis ? { route, depuis, devis: devisDeMarche(s, id, route, depuis.lieu) } : undefined;
+  return route && depuis ? { route, depuis, devis: devisDeMarche(s, id, route, depuis.lieu, ordre.verbe === 'deplacer' ? ordre.heuresParJour : undefined) } : undefined;
 }
 
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, et marcher par chaque route ouverte de son lieu
- *  (`routesOuvertes`) dont la marche a un plan (`planDeMarche`). */
+ *  (`routesOuvertes`) dont la marche a un plan (`planDeMarche`), l'allure absente. */
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu === undefined) return [TENIR];
@@ -180,6 +187,8 @@ function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
     .map((r): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) } }))];
 }
 
+/** Les ordres `a` et `b` sont-ils le même : même verbe, et pour une marche, même route vers le même lieu ; l'allure n'y
+ *  entre pas (plan § 3.17). */
 const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
   a.verbe === 'tenir' ? b.verbe === 'tenir'
     : b.verbe === 'deplacer' && a.route === b.route && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
@@ -187,10 +196,14 @@ const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
 const refusSansTour = (s: Jeu): string | null => (s.reglageDuTour && s.tourDeCampagne ? null : t('tour.refus.aucunTour'));
 
+/** L'allure `heures` est-elle refusée sur la carte `carte` : un entier hors de [1, `maxHoursPerDay`]. LDB 51 l.195 */
+export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =>
+  !Number.isInteger(heures) || heures < 1 || heures > maxHoursPerDay(carte);
+
 /** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre qui tient la main (`surfaceTientLaMain`), tour
- *  révélé, compagnie inconnue, en route (son trajet la mène), sans membre vivant, hors carte, marche sans plan par une route
- *  ouverte de son lieu (`routesOuvertes`, `planDeMarche`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre
- *  est donné.
+ *  révélé, compagnie inconnue, en route (son trajet la mène), sans membre vivant, hors carte, allure refusée
+ *  (`allureRefusee`), marche sans plan par une route ouverte de son lieu (`routesOuvertes`, `planDeMarche`), ou ordre hors
+ *  de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné.
  *  PUR. */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): string | null {
   const sansTour = refusSansTour(s);
@@ -202,6 +215,9 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
   if (s.tourDeCampagne!.trajets[compagnie]) return t('tour.refus.enRoute', { compagnie: c.label });
   if (!aUnMembreVivant(s, compagnie)) return t('tour.refus.sansMembre', { compagnie: c.label });
   if (!c.position || !noeudDe(s.worldMap, c.position)) return t('tour.refus.horsCarte', { compagnie: c.label });
+  if (ordre.verbe === 'deplacer' && ordre.heuresParJour !== undefined && allureRefusee(ordre.heuresParJour, s.worldMap)) {
+    return t('tour.refus.allure', { heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) });
+  }
   const lieu = c.position.lieu;
   const route = ordre.verbe === 'deplacer' ? routesOuvertes(s, lieu).find((r) => r.id === ordre.route) : undefined;
   if (route && !planDeMarche(s, compagnie, route, lieu)) return t('tour.refus.sansPlan', { compagnie: c.label });
@@ -234,7 +250,8 @@ export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
 
 /** L'ordre que l'IA donne à la compagnie `id` sous son profil : sans `ordres`, tenir ; sous `conquerir`, marcher par la
  *  route du premier pas vers le lieu le plus proche (Dijkstra en km sur les routes ouvertes, `routesOuvertes`, égalité par id) dont le tenant
- *  n'est pas sa faction ; tenir sur un tel lieu, ou s'il n'en est aucun. Aucun dé. PUR. */
+ *  n'est pas sa faction, à l'allure du profil (`ordres.heuresParJour`) ; tenir sur un tel lieu, ou s'il n'en est aucun.
+ *  Aucun dé. PUR. */
 export function ordreDeLIA(s: Jeu, id: IdDeCompagnie): OrdreDeCampagne {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -254,7 +271,8 @@ export function ordreDeLIA(s: Jeu, id: IdDeCompagnie): OrdreDeCampagne {
     atteints.add(ici);
     if (aConquerir(s, faction, ici)) {
       const pas = premierPas.get(ici);
-      return pas ? { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) } } : TENIR;
+      const { heuresParJour } = profil.ordres;
+      return pas ? { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, ...(heuresParJour === undefined ? {} : { heuresParJour }) } : TENIR;
     }
     for (const r of routesOuvertes(s, ici)) {
       const la = otherEnd(r, ici);
@@ -328,6 +346,43 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 
 /** La fin du tour de `s` : son début et la durée du réglage. */
 const finDuTour = (s: Jeu): number => s.tourDeCampagne!.debut + s.reglageDuTour!.duree;
+
+/** Les heures marchées de chaque tranche de 24 h du trajet `tr` (loi de `heuresMarchees`, comptée de son départ) dont la
+ *  marche finit, à la fin de ses heures ou à l'arrivée, dans la fenêtre ]`debut`, `fin`]. PUR. */
+function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: number): number[] {
+  const total = heuresMarchees(tr.arrivee - tr.depart, tr.H);
+  const tranches: number[] = [];
+  for (let k = 0; k * tr.H < total - 1e-9; k++) {
+    const heures = Math.min(tr.H, total - k * tr.H);
+    const finDeMarche = Math.min(tr.depart + k * MINUTES_PER_DAY + Math.round(heures * 60), tr.arrivee);
+    if (finDeMarche > debut && finDeMarche <= fin) tranches.push(heures);
+  }
+  return tranches;
+}
+
+/** La fatigue de marche du trajet `tr` de la compagnie `id`, à pied seulement (`modeDeLaCompagnie`), pour chaque tranche
+ *  dont la marche finit dans la fenêtre du tour (`tranchesFinissantEntre`), aux seuils du groupe (`travelFlow.ts`) : des
+ *  heures qui atteignent la base (`baseHoursPerDay`) donnent à chaque membre vivant la Fatigue d'Encombrement
+ *  (`applyTravelFatigue`), des heures qui la passent lui font passer le Test de marche forcée, étape `marche-forcee` jouée
+ *  par la porte des jets (`openSequence`). LDB 61 l.35-48 ; LDB 51 l.195 ; plan § 3.17 */
+function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie, tr: TrajetDuTour): void {
+  const s = get();
+  const route = s.worldMap?.routes.find((r) => r.id === tr.route);
+  if (!route || modeDeLaCompagnie(route) !== 'pied') return;
+  const base = baseHoursPerDay(s.worldMap);
+  for (const heures of tranchesFinissantEntre(tr, s.tourDeCampagne!.debut, finDuTour(s))) {
+    const { catalogue } = get();
+    const membres = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead);
+    if (heures >= base - 1e-9) {
+      const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue));
+      set(touchActors(get()));
+      if (fatigue.length) get().ecrireAuJournal(fatigue.map((l) => ligneDeTexte(l)));
+    }
+    if (heures <= base + 1e-9) continue;
+    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, catalogue) ?? []);
+    openSequence(get, set, { title: t('step.marcheForcee'), purpose: 'test', steps: nightBands(etapes) });
+  }
+}
 
 /** Les croisements à confronter au tour de `s` entre les compagnies `ids`, hostiles deux à deux (`hostilite`) : leurs
  *  minutes. PUR. */
@@ -417,7 +472,8 @@ function revelerEtPartir(get: Get, set: Set): void {
   }
 }
 
-/** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), les arrivées échues hors
+/** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), la fatigue de marche des
+ *  trajets qu'aucune rencontre en chemin ne retient (`jugerLaMarche`), les arrivées échues hors
  *  des compagnies qui se battent en chemin, les rencontres de lieu, les rencontres révélées (de route, puis de lieu), la
  *  prise sans combat (`prendreLesLieuxSansCombat`), et sans rencontre, la clôture du tour (numéro suivant, début à
  *  `gameTime`, ordres vidés, graine de reprise du tirage). */
@@ -425,6 +481,10 @@ function reprendreLeTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   const enChemin = rencontresDesRoutes(get());
   const retenues = new Set(enChemin.flatMap(compagniesDe));
+  for (const { id } of get().compagnies) {
+    const trajet = get().tourDeCampagne!.trajets[id];
+    if (trajet && !retenues.has(id)) jugerLaMarche(get, set, id, trajet);
+  }
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime || retenues.has(id)) continue;
@@ -576,7 +636,7 @@ function prendreLeLieu(get: Get, set: Set, r: RencontreDuTour & { lieu: RefDeLie
  *  du tour : chaque trajet vaincu d'une compagnie à membre vivant garde `depart` et `heures`, échange `depuis` et `vers`,
  *  arrive à la minute où ses heures marchées atteignent le double de celles marchées jusqu'à la minute `m` de la rencontre
  *  (`minuteDeMarche`), le premier croisement de ses compagnies (`croisementsEntre`), et reste à confronter depuis `m` ; le
- *  vainqueur poursuit sa marche, une impasse aussi. */
+ *  vainqueur poursuit sa marche, une impasse aussi. Chaque trajet réécrit juge sa fatigue de marche (`jugerLaMarche`). */
 function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeRencontre['issue']): void {
   const s = get();
   const m = Math.min(...croisementsEntre(s, compagniesDe(r)));
@@ -591,6 +651,7 @@ function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour, issue:
     return [[id, { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
+  for (const [id, tr] of apres) jugerLaMarche(get, set, id, tr);
 }
 
 /** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la

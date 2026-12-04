@@ -19,6 +19,9 @@ import { t } from '../i18n';
 import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
 import type { RuleValue } from '../engine/policy';
+import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/scene';
+import { resetSceneRegistry } from './monde/registreDesScenes';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
@@ -52,7 +55,7 @@ const budgetRefuse = (px: number, or: number, argent: number, cuivre: number) =>
 
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
-    expect(refusDuProfil(PROFIL, CATALOGUE)).toBeNull();
+    expect(refusDuProfil(PROFIL, CATALOGUE, null)).toBeNull();
   });
 
   it.each([
@@ -78,7 +81,25 @@ describe('la frontière du profil de compagnie', () => {
     ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 30.5 } }, 'le poste « bonus » exige une valeur entière entre 25 et 50 PX.'],
     ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, 'le poste « survie » vaut 50 PX : aucune valeur à choisir.'],
   ] as const)('refuse %s', (_cas, profil, refus) => {
-    expect(refusDuProfil(profil, CATALOGUE)).toBe(refus);
+    expect(refusDuProfil(profil, CATALOGUE, null)).toBe(refus);
+  });
+
+  /** Le profil de base, à l'allure `heuresParJour`. */
+  const allure = (heuresParJour: number): ProfilDeCompagnie => ({ ...PROFIL, ordres: { cible: 'conquerir', heuresParJour } });
+  /** Une carte vide de plafond de marche forcée `forcedMaxHours`. */
+  const carte = (forcedMaxHours: number): WorldMap => ({ id: 'carte', label: 'Carte', places: [], routes: [], params: { forcedMaxHours } });
+
+  it.each([
+    ['nulle', 0],
+    ['non entière', 7.5],
+    ['au-delà de la marche forcée de la carte', 11],
+  ] as const)('refuse sur une carte de plafond 10 une allure %s', (_cas, heures) => {
+    expect(refusDuProfil(allure(heures), CATALOGUE, carte(10))).toBe(t('profil.allure', { heures }));
+  });
+
+  it('juge l’allure aux bornes de la carte (`forcedMaxHours`) : 11 h admises sous 12, 8 h refusées sous 7 (MyEdO/game#5803)', () => {
+    expect(refusDuProfil(allure(11), CATALOGUE, carte(12))).toBeNull();
+    expect(refusDuProfil(allure(8), CATALOGUE, carte(7))).toBe(t('profil.allure', { heures: 8 }));
   });
 
   it('le schéma du terme de barème refuse une valeur non entière par le refus du barème', () => {
@@ -93,6 +114,33 @@ describe('la frontière du profil de compagnie', () => {
   });
   const ouvrirLeJeu = (errants: ProfilDeCompagnie, regles: Record<string, RuleValue> = {}) => () =>
     ouvrirAuGroupe({ graine: 1, regles, cadence: 'manuel', desFixes: false }, jeuDeclarant(errants), () => {});
+
+  it('une partie neuve s’ouvre sans carte et juge l’allure sur la carte du projet qu’elle charge : 11 h admises sous 12, refusées sous 10 (MyEdO/game#5803)', () => {
+    const charger = (forcedMaxHours: number) => {
+      resetSceneRegistry();
+      const { partie } = ouvrirLeJeu(allure(11))();
+      try {
+        const place = emptyScene('place', 6, 6);
+        partie.etat().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap: carte(forcedMaxHours), projet: null });
+      } finally { partie.fermer(); }
+    };
+    expect(() => charger(12)).not.toThrow();
+    expect(() => charger(10)).toThrow(`chargerLeProjet : profil de compagnie « errants » refusé : ${t('profil.allure', { heures: 11 })}`);
+  });
+
+  it('la sauvegarde rouverte juge l’allure sur la carte de la save : 11 h refusées sous 10, et ferme la partie (MyEdO/game#5803)', () => {
+    resetSceneRegistry();
+    const { partie } = ouvrirLeJeu(allure(7))();
+    let save: SaveGame;
+    try {
+      partie.etat().chargerLeProjet({ scenes: [emptyScene('place', 6, 6)], entryId: 'place', worldMap: carte(10), projet: null });
+      save = lireSave(JSON.stringify(snapshotSave(partie.etat(), '2026-12-03T00:00:00Z')), null) as SaveGame;
+    } finally { partie.fermer(); }
+    expect(save.data.worldMap?.params?.forcedMaxHours, 'la save garde la carte').toBe(10);
+    expect(() => rouvrirLaSauvegarde(save, jeuDeclarant(allure(11)), () => {}))
+      .toThrow(`profil de compagnie « errants » refusé : ${t('profil.allure', { heures: 11 })}`);
+    expect(jeuBranche()).toBeNull();
+  });
 
   it('l’ouverture de la partie refuse le jeu qui déclare un profil refusé, et ferme la partie', () => {
     expect(ouvrirLeJeu({ ...PROFIL, periode: -60 })).toThrow('profil de compagnie « errants » refusé : période non entière ou non positive : -60');

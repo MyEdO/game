@@ -103,11 +103,11 @@ describe('le tour d’une compagnie de l’IA', () => {
     const profil: ProfilDeCompagnie = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
-    expect(refusDuProfil(profil, g().catalogue), 'admis à l’ouverture, sous sa règle').toBeNull();
+    expect(refusDuProfil(profil, g().catalogue, null), 'admis à l’ouverture, sous sa règle').toBeNull();
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
     banc.recomposer(catalogueDuBanc());
-    expect(refusDuProfil(profil, g().catalogue), 'la règle retirée en cours de partie').toBe(`aucune espèce n'offre la carrière « ${OUVERTE_PAR_SA_REGLE} »`);
+    expect(refusDuProfil(profil, g().catalogue, null), 'la règle retirée en cours de partie').toBe(`aucune espèce n'offre la carrière « ${OUVERTE_PAR_SA_REGLE} »`);
     g().avancerLeTemps(PERIODE);
     expect(fiches(effectifDeLaCompagnie(g(), id))).toEqual([['chasseur', undefined]]);
   });

@@ -811,11 +811,11 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
     const refus = refusSansJet(row);
     if (refus != null) { out.push(ligneDeTexte(refus)); continue; }
     if (!estJete(row.result)) continue;
-    const porteur = actorIn(get(), row.id);
+    const porteur = porteurParId(get(), row.id);
     out.push(entreeDuTest(porteur ? nomDe(porteur) : null, row, row.result));
   }
   const refusMono = refusSansJet(step);
-  const acteurDuPas = step.actorId ? actorIn(get(), step.actorId) : undefined;
+  const acteurDuPas = step.actorId ? porteurParId(get(), step.actorId) : undefined;
   const nomDuPas = acteurDuPas ? nomDe(acteurDuPas) : null;
   if (unwitnessed && !step.participants && refusMono != null) out.push(ligneDeTexte(refusMono));
   if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {

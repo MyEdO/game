@@ -166,31 +166,7 @@ export function effectSourcesOf(actor: Combatant, resolveTrapping: TrappingResol
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = findMutationById(m.id); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  for (const cond of actor.conditions ?? []) {
-    const d = findConditionById(cond.id);
-    if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id)) continue;
-    const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature) : 0; // Hémorragique − Endurci…
-    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc
-    // elle n'est ni récupérable ni dissipable (`retireEtat` y est déjà inerte). Un pion ENTIÈREMENT
-    // dérivé n'est donc PAS une source d'effets déclenchés : AUCUN de ses `effects` ne tire, quel que
-    // soit leur `trigger` — on ne roule pas un Test qui ne peut rien lever (#1695, LDB 48 l.495).
-    // MESURÉ (`etats.json`) : les 11 États porteurs d'`effects` ne déclarent que `onRoundEnd`.
-    // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
-    const derive = cond.derivedFrom?.stacks ?? 0;
-    if (derive >= (cond.value ?? 1)) continue;
-    // LDB 18 l.120, l.150, l.179
-    const effects = pionsRetirables(actor, cond.id) > 0 ? d.effects : d.effects.filter(({ trigger, flow }) =>
-      trigger !== 'onRoundEnd' || flow.kind !== 'test' || !spellEffectOps(flow.reussite).some((op) => op.op === 'removeCondition' && op.id?.id === cond.id));
-    if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce) });
-  }
-  // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
-  // voyage avec la source (`affliction`).
-  for (const p of actor.psychState ?? []) {
-    const d = findPsychologyById(p.type);
-    if (!d?.effects?.length || (estCibleType(p.type) && !isAfflictionActive(p))) continue;
-    out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });
-  }
+  out.push(...sourcesDEtats(actor), ...sourcesPsychologiques(actor));
   return out;
 }
 
@@ -646,12 +622,44 @@ function fireStatusEffects(
  * Chaque État est joué avec `ctx.stacks = ses pions`, RÉDUITS d'une capacité de la cible s'il le déclare
  * (Hémorragique − Endurci `bleedIgnore`, LDB 10 — générique, jamais par-nom). Inerte sans `effects`.
  */
-export function sourcesDEtats(c: Combatant, resolveTrapping: TrappingResolver): TriggerSource[] {
-  return effectSourcesOf(c, resolveTrapping).filter((s) => s.key.startsWith('cond:'));
+export function sourcesDEtats(actor: Combatant): TriggerSource[] {
+  const out: TriggerSource[] = [];
+  for (const cond of actor.conditions ?? []) {
+    const d = findConditionById(cond.id);
+    if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id)) continue;
+    const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature) : 0; // Hémorragique − Endurci…
+    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc
+    // elle n'est ni récupérable ni dissipable (`retireEtat` y est déjà inerte). Un pion ENTIÈREMENT
+    // dérivé n'est donc PAS une source d'effets déclenchés : AUCUN de ses `effects` ne tire, quel que
+    // soit leur `trigger` — on ne roule pas un Test qui ne peut rien lever (#1695, LDB 48 l.495).
+    // MESURÉ (`etats.json`) : les 11 États porteurs d'`effects` ne déclarent que `onRoundEnd`.
+    // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
+    const derive = cond.derivedFrom?.stacks ?? 0;
+    if (derive >= (cond.value ?? 1)) continue;
+    // LDB 18 l.120, l.150, l.179
+    const effects = pionsRetirables(actor, cond.id) > 0 ? d.effects : d.effects.filter(({ trigger, flow }) =>
+      trigger !== 'onRoundEnd' || flow.kind !== 'test' || !spellEffectOps(flow.reussite).some((op) => op.op === 'removeCondition' && op.id?.id === cond.id));
+    if (!effects.length) continue;
+    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce) });
+  }
+  return out;
+}
+
+/** Les sources des états psychologiques de `actor`, dans l'ordre de `effectSourcesOf`. */
+function sourcesPsychologiques(actor: Combatant): TriggerSource[] {
+  const out: TriggerSource[] = [];
+  // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
+  // voyage avec la source (`affliction`).
+  for (const p of actor.psychState ?? []) {
+    const d = findPsychologyById(p.type);
+    if (!d?.effects?.length || (estCibleType(p.type) && !isAfflictionActive(p))) continue;
+    out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });
+  }
+  return out;
 }
 
 export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
-  return fireStatusEffects(get, c, trigger, ctx, sourcesDEtats(c, objetDuNarratif(get().campaignNarratif)).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1 })));
+  return fireStatusEffects(get, c, trigger, ctx, sourcesDEtats(c).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1 })));
 }
 
 /**
@@ -660,7 +668,7 @@ export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrig
  * vit dans `psychology.json`. Inerte tant que `psychState` ne porte aucun type doté d'`effects`.
  */
 export function firePsychEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
-  return fireStatusEffects(get, c, trigger, ctx, effectSourcesOf(c, objetDuNarratif(get().campaignNarratif)).filter((s) => s.key.startsWith('psy:')).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1, affliction: s.affliction })));
+  return fireStatusEffects(get, c, trigger, ctx, sourcesPsychologiques(c).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1, affliction: s.affliction })));
 }
 
 /** Effets AUTHORÉS d'une MANŒUVRE, tagués de leur manœuvre source (`withSource`) — SOURCE UNIQUE des

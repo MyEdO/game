@@ -187,7 +187,7 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
     persisterLeHeros,
   });
   for (const [id, profil] of Object.entries(profilsDeCompagnie)) {
-    const refus = refusDuProfil(profil, catalogue);
+    const refus = refusDuProfil(profil, catalogue, partie.etat().worldMap);
     if (refus === null) continue;
     partie.fermer();
     throw new ErreurDeGeste('validation', `profil de compagnie « ${id} » refusé : ${refus}`);

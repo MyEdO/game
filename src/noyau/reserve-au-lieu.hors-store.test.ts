@@ -36,6 +36,7 @@ import { DESIGNATIONS } from './designations';
 import type { MapPlace, OffreDAuberge, PlaceService, ReposDAuberge, WorldMap } from './worldMap';
 import { attachMutation } from '../engine/corruption';
 import { makeRNG } from '../engine/dice';
+import { seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
 import { datasetArray, setDataset } from '../data/overrides';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -44,6 +45,9 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
+import { faitsDe } from '../engine/faits';
+import { runDailyUpkeep } from './upkeep';
+import type { ContagionSpec } from './contagion';
 
 const SOURCE = { book: 'livre-de-base', page: 302 };
 const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence' as const }];
@@ -391,7 +395,7 @@ describe('le logement de la réserve', () => {
     } finally { partie.fermer(); }
   });
 
-  it('la récupération à l’aube roule le candidat d’office dans la bande que le membre joue (LDB 18 l.296)', () => {
+  it('à l’aube, le candidat hors du groupe roule sa récupération d’office à son instant, et le membre joue sa bande seul (LDB 18 l.296)', () => {
     const partie = partieAvecUnCandidat([blesse('membre')], blesse('candidat'));
     try {
       expect(partie.installerLeReserviste('membre', a('logis')).refus).toBeUndefined();
@@ -404,23 +408,16 @@ describe('le logement de la réserve', () => {
         const cascade = partie.etat().pendingCascade;
         return cascade?.participants[cascade.cursor];
       };
+      expect(snapshotSave(partie.etat(), 'test').tirage, 'le seul dé tiré est celui du candidat').toBe(rng.graine());
+      expect(reserveDuHeros(partie.etat(), 'candidat')!.membre.heros.wounds.current, 'récupéré avant la bande du membre').toBeGreaterThan(3);
       expect(active()?.kind).toBe('recuperation');
-      expect(active()?.participants).toMatchObject([
-        { id: 'membre', interactive: true, result: null },
-        { id: 'candidat', interactive: false, result: expect.any(Object) },
-      ]);
-      expect(snapshotSave(partie.etat(), 'test').tirage).toBe(rng.graine());
-      const resultatDuCandidat = active()?.participants?.[1].result;
+      expect(active()?.participants?.map(({ id, interactive, result }) => [id, interactive, result])).toEqual([['membre', true, null]]);
 
       partie.envoyer({ type: 'jetLancer', args: ['cascadeEnBande', 'membre'] });
-      expect(active()?.participants?.[0].result).toBeTruthy();
-      expect(active()?.participants?.[1].result).toEqual(resultatDuCandidat);
       partie.envoyer({ type: 'jetValider', args: ['cascade'] });
 
       expect(active()?.kind).not.toBe('recuperation');
-      for (const id of ['membre', 'candidat']) {
-        expect(reserveDuHeros(partie.etat(), id)!.membre.heros.wounds.current).toBeGreaterThan(3);
-      }
+      expect(reserveDuHeros(partie.etat(), 'membre')!.membre.heros.wounds.current).toBeGreaterThan(3);
     } finally { partie.fermer(); }
   });
 
@@ -673,6 +670,15 @@ const herosDe = (banc: Banc, id: string) => reserveDuHeros(banc.getState(), id)!
 const recuperationsDe = (banc: Banc, id: string) =>
   banc.getState().pendingCascade?.participants.filter((s) => s.kind === 'recuperation' && s.actorId === id).length ?? 0;
 const saigne = (id: string) => hero(id, { wounds: blessuresDeBase(12, 0), fate: 0, conditions: [{ id: 'hemorragique', value: 1 }, { id: 'inconscient', value: 1 }] });
+const ration = (uid: string) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
+/** Un campeur sans ration, à Survie en extérieur (Intelligence 30, 40 Augmentations). */
+const campeur = (id: string, p: Partial<Combatant> = {}) => hero(id, { items: [], skills: [{ id: 'survie-en-exterieur', advances: 40, characteristic: 'intelligence' }], ...p });
+/** Les Tests de Survie en extérieur du journal du banc (le Test du camp) : leur réussite. */
+const campsDe = (banc: Banc) => banc.getState().journal.flatMap((e) =>
+  (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'survie-en-exterieur' ? [e.reussi] : []));
+/** Les rations reçues au journal du banc : un fait d'acquisition par receveur, son id et son nombre. */
+const rationsRecues = (banc: Banc) => faitsDe(banc.getState().journal).flatMap((f) =>
+  (f.genre === 'acquisition' && 'trapping' in f.objet && f.objet.trapping === 'ration' ? [[f.cible, f.valeur] as const] : []));
 
 describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-campagne § 3.15)', () => {
   it('le membre sans logement d’une compagnie de l’IA posée dort où elle se tient : son Test de récupération se joue d’office, sans fenêtre, et il regagne des Blessures', () => {
@@ -714,19 +720,14 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     expect(!!h.dead || !hasCondition(h, 'hemorragique')).toBe(true);
   });
 
-  it.each([
-    ['active, le membre de l’IA vit sur le pays : un repas, aucune ration, aucune Faim', true, [3, 0, 0]],
-    ['désactivée, le membre de l’IA mange une ration de son sac', false, [2, 0, 1]],
-  ] as const)('compagnies-vivent-sur-le-pays %s ; le membre sans logement de la compagnie du groupe mange toujours son sac', (_cas, active, jourDeLIA) => {
-    const banc = bancAuLieu([hero('temoin')], [hero('du-groupe')], catalogueDuBanc({ 'compagnies-vivent-sur-le-pays': active }));
-    compagnieDeLIA(banc, [hero('de-l-ia')]);
-    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+  it('le membre sans logement de la compagnie du groupe posée mange son sac et ne campe pas (plan § 3.17, MyEdO/game#5859)', () => {
+    const banc = bancAuLieu([hero('temoin')], [hero('du-groupe', { items: [ration('g1')] })]);
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
     draineCascade(banc.getState);
-    const ia = herosDe(banc, 'de-l-ia');
-    expect([rations(ia), ia.hunger?.days ?? 0, ia.regimeDeBord?.joursSansVivreFrais], 'rations, jours de Faim, jours sans repas frais').toEqual(jourDeLIA);
-    expect(rations(herosDe(banc, 'du-groupe'))).toBe(2);
+    const membre = herosDe(banc, 'du-groupe');
+    expect([rations(membre), membre.hunger?.days ?? 0], 'rations, jours de Faim').toEqual([0, 0]);
+    expect(campsDe(banc)).toEqual([]);
   });
-
   it('le membre logé d’une compagnie posée garde la nuit de son logement : une seule nuit par aube sous un toit, aucune sans toit', () => {
     const banc = bancAuLieu([hero('temoin')], [blesse('blesse'), blesse('au-village')]);
     banc.getState().installerLeMembre('blesse', a('chambre'));
@@ -746,5 +747,99 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
     expect(banc.getState().journal.map(texteDe)).toContain(t('dz.symptomsOnset', { name: 'malade', disease: refLabel('maladies', { id: 'infection-mineure' }, undefined, CATALOGUE) }));
     expect(surfaceTientLaMain(banc.getState())).toBe(false);
+  });
+});
+
+describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne § 3.17, LDB 09 l.554)', () => {
+  it('chaque aube, le meilleur membre sans logement d’une compagnie de l’IA fait le Test de Survie en extérieur, et le camp de l’aube nourrit le minuit suivant : aucun jour de Faim', () => {
+    const banc = bancAuLieu([hero('temoin')], []);
+    seedBattleRng(3);
+    compagnieDeLIA(banc, [campeur('a'), campeur('b'), campeur('c')]);
+    banc.getState().laisserPasserLeTemps(3 * MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    expect(campsDe(banc), 'trois aubes, trois camps réussis').toEqual([true, true, true]);
+    expect(rationsRecues(banc).every(([id, n]) => ['a', 'b', 'c'].includes(id) && n > 0), 'un fait par receveur, avec ses rations').toBe(true);
+    expect(['a', 'b', 'c'].map((id) => herosDe(banc, id).hunger?.days ?? 0), 'jours de Faim').toEqual([0, 0, 0]);
+    expect(surfaceTientLaMain(banc.getState()), 'le Test se joue d’office').toBe(false);
+  });
+
+  it('le camp manqué impose au testeur le Test de Résistance Intermédiaire, et son échec l’État Exténué', () => {
+    const banc = bancAuLieu([hero('temoin')], [], catalogueDuBanc({ 'campement-difficulte': 'tresDifficile' }));
+    seedBattleRng(2);
+    const fragile = { intelligence: 5, endurance: 1 };
+    compagnieDeLIA(banc, [hero('seul', { items: [], characteristics: { ...hero('x').characteristics, ...fragile } })]);
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    expect(campsDe(banc)).toEqual([false]);
+    expect(rationsRecues(banc)).toEqual([]);
+    expect(hasCondition(herosDe(banc, 'seul'), 'extenue')).toBe(true);
+  });
+
+  it('le testeur blessé et nourri garde l’Exténué de son camp manqué : la récupération de sa nuit se joue avant le camp (LDB 16 l.92 ; LDB 09 l.554)', () => {
+    const banc = bancAuLieu([hero('temoin')], [], catalogueDuBanc({ 'campement-difficulte': 'tresDifficile' }));
+    seedBattleRng(2);
+    const fragile = { intelligence: 5, endurance: 1 };
+    compagnieDeLIA(banc, [hero('seul', { wounds: blessuresDeBase(12, 3), characteristics: { ...hero('x').characteristics, ...fragile } })]);
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    expect(campsDe(banc)).toEqual([false]);
+    expect(hasCondition(herosDe(banc, 'seul'), 'extenue')).toBe(true);
+  });
+
+  it('sur un appel de trois jours, la récupération de chaque nuit d’un réserviste hors du groupe se joue à son aube, avant le camp de cette aube et la nuit suivante', () => {
+    const banc = bancAuLieu([hero('temoin')], []);
+    seedBattleRng(3);
+    compagnieDeLIA(banc, [campeur('blesse', { wounds: blessuresDeBase(40, 1) })]);
+    banc.getState().laisserPasserLeTemps(3 * MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    const ordre = banc.getState().journal.flatMap((e) => {
+      if (e.sorte !== 'jet' || !('teste' in e.camp.sujet)) return [];
+      const { teste, difficulte } = e.camp.sujet;
+      if (teste.skill?.id === 'survie-en-exterieur') return ['camp'];
+      return teste.skill?.id === 'resistance' && difficulte === 'accessible' ? ['recuperation'] : [];
+    });
+    expect(ordre, 'chaque aube : la récupération de la nuit, puis le camp').toEqual(['recuperation', 'camp', 'recuperation', 'camp', 'recuperation', 'camp']);
+  });
+
+  it('le membre logé ne campe pas : il a sa pitance, et seul le membre sans logement reçoit les rations du camp', () => {
+    const banc = bancAuLieu([hero('temoin')], []);
+    seedBattleRng(3);
+    compagnieDeLIA(banc, [campeur('loge'), campeur('dehors')]);
+    expect(installerLeReserviste(banc.getState, banc.setState, 'loge', a('relais'), 'toutes')).toBeNull();
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    expect(campsDe(banc)).toEqual([true]);
+    expect(rationsRecues(banc).map(([id]) => id)).toEqual(['dehors']);
+    expect(rations(herosDe(banc, 'loge'))).toBe(0);
+    expect(rations(herosDe(banc, 'dehors'))).toBeGreaterThan(0);
+  });
+
+  it('les lignes de journal du Test de camp manqué d’un membre hors du groupe et de sa Résistance portent son nom (MyEdO/game#5803)', () => {
+    const banc = bancAuLieu([hero('temoin')], [], catalogueDuBanc({ 'campement-difficulte': 'tresDifficile' }));
+    seedBattleRng(2);
+    compagnieDeLIA(banc, [hero('seul', { items: [], characteristics: { ...hero('x').characteristics, intelligence: 5, endurance: 1 } })]);
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    const noms = banc.getState().journal.flatMap((e) => {
+      if (e.sorte !== 'jet' || !('teste' in e.camp.sujet)) return [];
+      const { teste, difficulte } = e.camp.sujet;
+      if (teste.skill?.id === 'survie-en-exterieur') return [['camp', e.camp.nom]];
+      return teste.skill?.id === 'resistance' && difficulte === 'intermediaire' ? [['resistance', e.camp.nom]] : [];
+    });
+    expect(noms).toEqual([['camp', 'seul'], ['resistance', 'seul']]);
+  });
+
+  it('la Contraction d’un membre hors du groupe logé à une salle commune à risque se résout dans l’appel d’entretien : l’appelant n’en reçoit aucune (MyEdO/game#5803)', () => {
+    const asile = etablissement('asile', { offres: [offre('commune', 0, { maladie: { id: 'courante-galopante' }, pourcent: 100 })] });
+    const banc = bancAuLieu([hero('temoin')], []);
+    banc.setState({ worldMap: carteDeTest([asile]) });
+    seedBattleRng(10);
+    compagnieDeLIA(banc, [hero('dormeur', { characteristics: { ...hero('x').characteristics, endurance: 1 } })]);
+    expect(installerLeReserviste(banc.getState, banc.setState, 'dormeur', a('asile'), 'toutes')).toBeNull();
+    banc.setState({ gameTime: MINUTES_PER_DAY + aubeApresNuits(0, 1) });
+    const recues: ContagionSpec[] = [];
+    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c) });
+    expect(recues, 'aucune Contraction remise à l’appelant').toEqual([]);
+    expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
   });
 });
