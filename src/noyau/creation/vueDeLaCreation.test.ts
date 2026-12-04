@@ -46,7 +46,7 @@ import { schema as schemaDesNoms } from '../../data/schemas/defs/names';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { serializeDataset } from '../../data/schemas/serialize';
 import { versDisque } from '../../data/schemas/grammaire/prose';
-import { procedureDe } from './procedure';
+import { MODELES_DE_PROGRESSION } from '../../engine/modeleDeProgression';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { codexLookupById } from '../codex/registry';
@@ -585,7 +585,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   it('la langue courante et ses points, les seuls paliers que la procédure ouvre, les Augmentations par pas de 5', () => {
     const d = garde();
     const race = rubriquesDeLaPage(d, 'skills.race', undefined, cat);
-    const especes = procedureDe(d).especes;
+    const especes = MODELES_DE_PROGRESSION[d.procedure].especes;
     if (especes.type !== 'crb') throw new Error('la procédure 5e porte ses espèces CRB');
     const [ref] = languesDEspece(d, cat).refs;
     expect(donnee(race, 'langue/0')).toEqual({ genre: 'langue', id: ref.id, spec: ref.spec, nom: refLabel('skills', ref, undefined, cat), points: especes.pointsDesLangues });

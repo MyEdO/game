@@ -531,11 +531,11 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
  * créateur (`careersForSpecies`, `details`, `eyes`, `hairs`). Les faits-clés (M/Destin/Résilience)
  * restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
  */
-/** Base d'espèce d'une Caractéristique et son écart à la colonne Humain, signé (`undefined` sans écart).
- *  Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 */
-export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number; ecart: string | undefined } {
+/** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
+ *  écart). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
+export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
   const base = baseDEspece(s, k);
-  const diff = base - BASE_HUMAINE;
+  const diff = base === null ? 0 : base - BASE_HUMAINE;
   return { base, ecart: diff !== 0 ? `${diff > 0 ? '+' : ''}${diff}` : undefined };
 }
 
@@ -546,7 +546,7 @@ export function raceCharSection(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>,
     return {
       t: 'kv',
       k: charAbr(k, cat),
-      v: ecart ? `${base} (${ecart})` : String(base),
+      v: base === null ? '–' : ecart ? `${base} (${ecart})` : String(base),
       kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] },
     };
   });

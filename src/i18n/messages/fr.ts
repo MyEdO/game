@@ -4715,6 +4715,7 @@ export const fr = {
   'adv.newCareerFirstLevel': 'nouvelle carrière : 1er niveau uniquement',
   'adv.especeFermee': 'carrière fermée à son Espèce',
   'adv.tableEpuisee': 'au-delà de la table des coûts d’Augmentation',
+  'adv.caracteristiqueInexistante': 'son espèce n’a pas cette Caractéristique',
   'adv.descenteFermee': 'redescendre dans sa carrière n’est pas permis',
 
   // Refus de la porte du projet (`noyau/persistance/refusDeLaPorte.ts`) : les fautes après la première, COMPTÉES.
@@ -4979,6 +4980,7 @@ export const fr = {
   'crea.vue.tirerBourse': 'Tirer la bourse',
   'crea.vue.bourse': 'Bourse',
   'crea.vue.auChoix': 'Au choix',
+  'crea.vue.jetEcarte': 'Jet écarté',
   'crea.vue.sexe': 'Sexe',
   'crea.vue.nom': 'Nom',
   'crea.vue.tirerNom': 'Nom aux dés',

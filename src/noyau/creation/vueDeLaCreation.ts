@@ -8,7 +8,7 @@
  */
 import {
   apercuDuHeros, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRolls, gainDesCaracteristiques, choixDesYeux,
-  gainDeLaMethode, coastalSwapAvailable, draftChars, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
+  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftCareer, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftSpecies, rollDraftStar,
@@ -177,6 +177,7 @@ type JetDeCreation =
 /** Ce qu'un choix règle ; `null` quand son id le dit. */
 type SujetDuChoix =
   | { genre: 'carac'; cle: CharKey }
+  | { genre: 'jetEcarte' }
   | { genre: 'augmentation'; cle: CharKey }
   | { genre: 'competence'; id: string; spec?: string; nom: PlayerText }
   | { genre: 'specialite'; competence: Nomme }
@@ -332,9 +333,12 @@ const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
 function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const valeurs = draftChars(d, cat);
   const jets = charRolls(d);
+  const { cles } = pointsARepartir(d, cat);
   const carac = (cle: CharKey): RubriqueDeCreation => {
+    const existe = cles.includes(cle);
+    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, jets.map((j, i) => nombre(j, geste('assigner', cle, i), d.assignment[cle] === i)));
+    if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] });
     if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle }, cat);
-    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, { genre: 'carac', cle }, jets.map((j, i) => nombre(j, geste('assigner', cle, i), d.assignment[cle] === i)));
     return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: d.charsRolled ? valeurs[cle] : null });
   };
   return [

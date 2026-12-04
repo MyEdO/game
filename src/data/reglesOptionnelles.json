@@ -794,6 +794,31 @@
     "hint": "Le créateur suit la procédure du livre de base 5e : espèces et listes du CRB, Augmentations de +5, cases de carrière. Le héros créé progresse selon le barème 5e, même si la règle est désactivée ensuite. Désactivé par défaut."
   },
   {
+    "id": "creation-plancher-des-caracteristiques",
+    "type": "reglesOptionnelles",
+    "label": "Caractéristique de départ au moins à 0",
+    "ref": "CRB 102 l.19",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : sous la création du livre de base 5e, une Caractéristique dont le total sort négatif est ramenée à 0. Errata maison révisable (#5216).",
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Une Caractéristique de départ dont le total (modificateur d’espèce plus jet ou Points) serait négatif vaut 0."
+  },
+  {
+    "id": "creation-points-caracteristique-inexistante",
+    "type": "reglesOptionnelles",
+    "label": "Points retirés par Caractéristique inexistante",
+    "ref": "CRB 014 l.17",
+    "maison": "Le livre répartit 100 Points entre dix Caractéristiques (LDB 05 l.341 ; CRB 014 l.17) sans dire ce que devient ce total pour une espèce qui n’a pas l’une d’elles. Comme la réassignation, où l’une des dix valeurs tirées reste écartée (CRB 014 l.15), le total perd la part d’une Caractéristique, 100 / 10 = 10 Points : 90 Points pour neuf Caractéristiques. Valeur maison révisable (#5216).",
+    "group": "Création",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 16,
+    "step": 1,
+    "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
+  },
+  {
     "id": "marche-mode",
     "type": "reglesOptionnelles",
     "label": "Système d’achat / vente",

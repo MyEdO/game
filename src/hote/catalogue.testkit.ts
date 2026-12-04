@@ -58,25 +58,30 @@ export const LIVRE_D_UN_HEROS: Livre = {
   'groups.json': [{ id: GROUPE_PSY_DU_LIVRE, type: 'groups', label: 'Groupe du livre' }],
 };
 
-/** L'espèce de fixture qu'ajoute `LIVRE_D_UNE_ESPECE`, et le livre du projet qui la source (MyEdO/game#5218). */
+/** L'espèce de fixture qu'ajoute `livreDUneEspece`, et le livre du projet qui la source (MyEdO/game#5218). */
 export const ESPECE_DU_LIVRE = 'espece-du-livre-de-la-composition';
 const LIVRE_DU_PROJET = 'livre-du-projet-de-la-composition';
-const CARACTERISTIQUES_DU_LIVRE = { 'capacite-de-combat': 20, 'capacite-de-tir': 20, force: 20, endurance: 20, initiative: 20, agilite: 20,
+/** Les Caractéristiques de base de l'espèce de fixture : 20 partout. */
+export const CARACTERISTIQUES_DU_LIVRE = { 'capacite-de-combat': 20, 'capacite-de-tir': 20, force: 20, endurance: 20, initiative: 20, agilite: 20,
   dexterite: 20, intelligence: 20, 'force-mentale': 20, sociabilite: 20 };
 
-/** Le livre d'un jeu de fixture : son entrée `books`, et l'espèce `ESPECE_DU_LIVRE`, jouable sous les deux procédures
- *  de création, ses cinq compétences d'espèce du CRB prises à `BIBLIOTHEQUE` (MyEdO/game#5218). */
-export const LIVRE_D_UNE_ESPECE: Livre = {
+/** Le livre d'un jeu de fixture : son entrée `books`, et l'espèce `ESPECE_DU_LIVRE` de Caractéristiques de base
+ *  `baseChar`, jouable sous les deux procédures de création, ses cinq compétences d'espèce du CRB prises à
+ *  `BIBLIOTHEQUE` (MyEdO/game#5218). */
+export const livreDUneEspece = (baseChar: Readonly<Record<keyof typeof CARACTERISTIQUES_DU_LIVRE, number | null>>): Livre => ({
   'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LDP', language: null, folder: null, sansFolio: true }],
   'species.json': [{
     id: ESPECE_DU_LIVRE, type: 'species', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, family: 'Test', refChar: 'humain',
-    refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar: CARACTERISTIQUES_DU_LIVRE,
+    refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar,
   }],
   'especesCrb.json': [{
     id: ESPECE_DU_LIVRE, type: 'especesCrb', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, movement: 4, fate: 0, fortune: 0,
-    baseChar: CARACTERISTIQUES_DU_LIVRE, langues: [], skills: ['soin-aux-animaux', 'charme', 'calme', 'evaluation', 'ragot'].map((id) => ({ id })), talents: [],
+    baseChar, langues: [], skills: ['soin-aux-animaux', 'charme', 'calme', 'evaluation', 'ragot'].map((id) => ({ id })), talents: [],
   }],
-};
+});
+
+/** `livreDUneEspece` aux Caractéristiques de base `CARACTERISTIQUES_DU_LIVRE`. */
+export const LIVRE_D_UNE_ESPECE: Livre = livreDUneEspece(CARACTERISTIQUES_DU_LIVRE);
 
 /** La couleur de fixture que modifient les suites de la composition d'un jeu servie par le pont (`catalogues`,
  *  `nuancier`) (#5232). */

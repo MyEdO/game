@@ -111,15 +111,22 @@ export interface BornesDesPoints { min: number; max: number }
 /** LDB 05 l.341 */
 export const BORNES_DES_POINTS_LDB: BornesDesPoints = { min: 4, max: 18 };
 
-export function validatePointBuy(alloc: Record<CharKey, number>, { min, max }: BornesDesPoints = BORNES_DES_POINTS_LDB): { ok: true } | { ok: false; reason: string } {
-  for (const k of CHAR_KEYS) {
+/** Les Caractéristiques que portent les Points, et leur total à atteindre. */
+export interface PointsARepartir { cles: readonly CharKey[]; total: number }
+
+/** La répartition `alloc` tient-elle les bornes sur chacune des `cles` et atteint-elle le `total` ? LDB 05 l.341 ;
+ *  CRB 014 l.17 */
+export function validatePointBuy(
+  alloc: Record<CharKey, number>, { min, max }: BornesDesPoints = BORNES_DES_POINTS_LDB, { cles, total }: PointsARepartir = { cles: CHAR_KEYS, total: POINT_BUY_TOTAL },
+): { ok: true } | { ok: false; reason: string } {
+  for (const k of cles) {
     const v = alloc[k];
     if (v == null || !Number.isInteger(v)) return { ok: false, reason: `${k} : valeur manquante` };
     if (v < min) return { ok: false, reason: `${k} : minimum ${min} Points` };
     if (v > max) return { ok: false, reason: `${k} : maximum ${max} Points` };
   }
-  const total = CHAR_KEYS.reduce((a, k) => a + alloc[k], 0);
-  if (total !== POINT_BUY_TOTAL) return { ok: false, reason: `total ${total}/${POINT_BUY_TOTAL} Points` };
+  const pose = cles.reduce((a, k) => a + alloc[k], 0);
+  if (pose !== total) return { ok: false, reason: `total ${pose}/${total} Points` };
   return { ok: true };
 }
 
@@ -191,12 +198,12 @@ export function rollStar(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { r
 }
 
 /** Applique les `ops` ADE II d'un signe astral AUX ATTRIBUTS DE DÉPART (ch.03 l.38) : `charMod` ajuste
- *  une Caractéristique de départ, `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
+ *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
  *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans le signe
  *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. */
-export function applyStarOps(starId: string, chars: Characteristics, addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
+export function applyStarOps(starId: string, chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
   (entreeDe('stars', starId, cat)?.ops ?? []).forEach((op, k) => {
-    if (op.op === 'charMod') chars[op.characteristic] += op.mod;
+    if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });
 }
