@@ -23,11 +23,11 @@ import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
 import { DIR4_ORDER, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import type { Scene, SceneEffectZone, SceneEntity, WallSeg } from './monde/scene';
-import { edgeOf, heightAt, porteAuteur, sceneMetresPerTile, tileAt } from './monde/scene';
+import { edgeOf, heightAt, plancherPresent, porteAuteur, sceneMetresPerTile, tileAt } from './monde/scene';
 import { edgeKey } from './monde/facades';
 import type { Pt } from './monde/path';
 import { coteDeLEmpreinte, estCoqueTerrestrePosee, propFootTiles } from './monde/footprint';
-import { estAbsent } from './monde/terrain';
+import { estAbsent, terrainDeCoque } from './monde/terrain';
 import { vehiculeDuCombattant, type VehiculeDuCombattant } from './apparence/combattant';
 import { ficheDEntite } from './monde/sceneNpc';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -207,7 +207,20 @@ const naviresPoses = (scene: SceneDesNavires, cat: Catalogue) =>
     navire: buildScene(pontsDuNavire(pose.ref, pose.upgrades, cat), cat),
   })));
 
-/** `hote` avec les ponts de `navire` (la scène compilée de `pontsDuNavire`) posés selon `pose` ; une pièce ou un décor
+/** Les cases de `scene` sous les ponts `cases` : dans la colonne d'une case des ponts, présentes (`plancherPresent`), non
+ *  posées par eux (ADE II 02 l.606-608) et plus basses que le pont le plus haut de leur colonne. */
+function casesSousLesPonts(scene: Scene, cases: readonly (Pt & { z: number; hauteur: number })[], cat: Catalogue): (Pt & { z: number })[] {
+  const hautDeColonne = new Map<string, number>();
+  for (const c of cases) hautDeColonne.set(`${c.x},${c.y}`, Math.max(hautDeColonne.get(`${c.x},${c.y}`) ?? -Infinity, c.hauteur));
+  const posees = new Set(cases.map((c) => `${c.x},${c.y},${c.z}`));
+  return scene.layers.flatMap(({ z }) => [...hautDeColonne].flatMap(([colonne, haut]) => {
+    const [x, y] = colonne.split(',').map(Number);
+    return !posees.has(`${x},${y},${z}`) && plancherPresent(scene, x, y, z, cat) && heightAt(scene, x, y, z) < haut ? [{ x, y, z }] : [];
+  }));
+}
+
+/** `hote` avec les ponts de `navire` (la scène compilée de `pontsDuNavire`) posés selon `pose`, et sa coque
+ *  (`terrainDeCoque`) sous ses ponts (`casesSousLesPonts`) ; une pièce ou un décor
  *  déjà posé sous le même id est remplacé : poser deux fois la même pose rend la même scène. */
 function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Catalogue): Scene {
   const z0 = pose.z;
@@ -216,6 +229,7 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
   let s = navire.layers.reduce((acc, couche) => addLayer(acc, z0 + couche.z, cat), hote);
   for (const c of cases) s = paintHeight(paintTiles(s, c, c.terrain, 1, c.z), c, c.hauteur, 1, c.z);
   for (const c of sols) s = paintHeight(s, c, c.hauteur, 1, c.z);
+  for (const c of casesSousLesPonts(s, cases, cat)) s = paintTiles(s, c, terrainDeCoque(cat), 1, c.z);
   for (const { arete, place } of aretes)
     s = patchWall(setEdgeWall(s, place.x, place.y, place.side, place.z, porteAuteur(arete) ? 'door' : 'wall'), place.x, place.y, place.side, place.z, champsDeLArete(arete));
   const pieces: SceneEffectZone[] = (navire.effectZones ?? []).map((zone) => {

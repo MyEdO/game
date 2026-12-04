@@ -1,21 +1,22 @@
 /** Le convertisseur des exports de l'atelier d'origine (document `atelier-des-pnj` version 1) en PNJ de l'atelier
  *  (version 2), par l'entrée « Convertir un export v1 » de la page, distincte de l'import. Un PNJ v1 devient un statbloc,
- *  ses mutations, ses sorts, ses possessions du catalogue et son nom ; le reste va à ses notes, et chaque perte au
+ *  ses mutations, ses sorts, ses possessions (du catalogue à leur nombre, ou hors catalogue), sa bourse et son nom ; son
+ *  sous-titre, sa description d'accroche et son apparence passent à l'encadré ; le reste va à ses notes, et chaque perte au
  *  rapport de conversion. Chaque entité convertie est jugée comme à l'import (`fautesDuPersonnage`).
  *  À retirer, avec ses tables, le 2027-06-03. MyEdO/game#5705 */
 import { z } from 'zod';
 import { RENFORTS, MODELES_DE_CARRIERE } from './aides';
 import {
+  aLaBourse,
   auCatalogue,
   CHAR_KEYS,
   cheminLisible,
   fautesDuPersonnage,
-  formatMoney,
   libelleDe,
   lisCompetence,
   lisTalent,
   lisTrait,
-  portees,
+  type ObjetDAuteur,
   type SceneEntity,
   type Statbloc,
   valeurDeLaCompetence,
@@ -139,6 +140,7 @@ const pnjV1Schema = z.looseObject({
   nom: z.string().optional(),
   genre: z.enum(['m', 'f']).optional(),
   desc: z.string().optional(),
+  sous: z.string().optional(),
   model: z.string().optional(),
   career: z.string().optional(),
   level: z.number().optional(),
@@ -157,6 +159,7 @@ const pnjV1Schema = z.looseObject({
   mu: z.array(z.string()).optional(),
   app: z.boolean().optional(),
   appV: z.string().optional(),
+  notesOn: z.boolean().optional(),
   purse: z.boolean().optional(),
   purseV: z.union([z.array(z.number()), z.string()]).nullish(),
   notes: z.string().optional(),
@@ -272,9 +275,13 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
     return commun ? [commun] : [];
   });
   const mutations = (v1.mu ?? []).flatMap((idV1) => garde('Mutation', 'mutations', idV1, idV1));
-  const inventaire = v1.it.flatMap((x) => (x.i ? garde('Possession', 'trappings', x.i, x.i) : []));
-  for (const x of v1.it) if (x.i && x.nb && x.nb > 1 && auCatalogue('trappings', x.i)) pertes.push(`Possession « ${libelleDe('trappings', x.i)} » : ${x.nb} exemplaires, l’inventaire n’en porte qu’un`);
-  const texte = v1.it.flatMap((x) => (x.t ? [x.t] : x.c ? [libelleDe('creatures', x.c)] : []));
+  const inventaire = Object.fromEntries(v1.it.flatMap((x) => (x.i ? garde('Possession', 'trappings', x.i, x.i) : [])
+    .map((id): [string, ObjetDAuteur] => [id, x.nb && x.nb > 1 ? { porte: true, nombre: x.nb } : true])));
+  const objetsLibres = v1.it.flatMap((x) => {
+    const text = x.t ?? (x.c ? libelleDe('creatures', x.c) : undefined);
+    return text ? [{ text, ...(x.nb && x.nb > 1 ? { count: { fixed: x.nb } } : {}) }] : [];
+  });
+  const bourse = bourseV1(v1.purseV);
   const espece = v1.origin && auCatalogue('species', v1.origin) ? v1.origin : undefined;
   if (v1.origin && !espece) pertes.push(`espèce « ${libelleV1(v1.origin)} » hors du catalogue, perdue`);
 
@@ -289,22 +296,22 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
     ...(traits.length ? { traits } : {}), ...(skills.length ? { skills } : {}), ...(talents.length ? { talents } : {}),
   };
   const apparence = { ...(espece ? { species: espece } : {}), ...(v1.genre ? { sex: v1.genre === 'f' ? 'F' as const : 'M' as const } : {}) };
-  const entite: SceneEntity = {
+  const sansBourse: SceneEntity = {
     id, kind: 'personnage', pos: { x: 0, y: 0 }, label: nom, ...(profil ? { creature: { id: profil } } : {}), statblock,
     ...(mutations.length ? { mutations } : {}),
     ...(sorts.length ? { combat: { spells: sorts } } : {}),
-    ...(inventaire.length ? { inventaire: portees(inventaire) } : {}),
+    ...(Object.keys(inventaire).length ? { inventaire } : {}), ...(objetsLibres.length ? { objetsLibres } : {}),
     ...(Object.keys(apparence).length ? { appearance: apparence } : {}),
   };
-  const bourse = v1.purse ? bourseV1(v1.purseV) : undefined;
-  const notes = [
-    v1.notes?.trim(),
-    v1.desc?.trim() && `Description : ${v1.desc.trim()}`,
-    v1.app && v1.appV?.trim() && `Apparence : ${v1.appV.trim()}`,
-    bourse && `Bourse : ${formatMoney({ gold: bourse[0], silver: bourse[1], brass: bourse[2] })}`,
-    texte.length && `Possessions : ${texte.join(', ')}`,
-  ].filter((x): x is string => !!x).join('\n');
-  return { pnj: { entite, ...(notes ? { notes } : {}), ...(v1.renc ? { rencontre: v1.renc } : {}) }, pertes };
+  const entite = bourse ? aLaBourse(sansBourse, { gold: bourse[0], silver: bourse[1], brass: bourse[2] }) : sansBourse;
+  const notes = v1.notes?.trim() ?? '';
+  const [sousTitre, description, texteDApparence] = [v1.sous, v1.desc, v1.appV].map((x) => x?.trim());
+  const habillage = {
+    ...(sousTitre ? { sousTitre } : {}), ...(description ? { description } : {}), ...(texteDApparence ? { apparence: texteDApparence } : {}),
+    ...(v1.app && texteDApparence ? { apparenceDansLEncadre: true as const } : {}), ...(v1.notesOn && v1.notes?.trim() ? { notesDansLEncadre: true as const } : {}),
+    ...(v1.purse ? { bourseDansLEncadre: true as const } : {}),
+  };
+  return { pnj: { entite, ...(notes ? { notes } : {}), ...(v1.renc ? { rencontre: v1.renc } : {}), ...habillage }, pertes };
 }
 
 /** L'export v1 `texte` converti : ses PNJ admis, chacun jugé comme à l'import et d'un id hors de `pris`, et le rapport

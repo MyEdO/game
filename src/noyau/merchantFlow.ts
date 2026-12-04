@@ -14,9 +14,10 @@ import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
 import { isHeld } from '../engine/weaponLoad';
 import {
-  bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, type BargainOutcome,
+  bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
 import { SL_ASTOUNDING, cibleMesuree, estJete } from '../engine/tests';
+import { entreeDeFait, faitDePrix, type FaitDePrix } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
@@ -70,7 +71,7 @@ import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
-import { FLOWS, type CloturesDuJet } from './rollFlowSpecs';
+import type { CloturesDuJet } from './rollFlowSpecs';
 import { startCascade } from './cascade';
 import { choiceStep, dieStep, monoStep, openPartyTest, stepDetail, worldStep } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
@@ -79,7 +80,7 @@ import { rollLine } from './ligneDeJet';
 import { actorIn, ecrireActeur } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
-import type { CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
+import type { CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage, PendingBargain } from './pendings';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -1301,25 +1302,37 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: ficheDuPnjDeScene(s, m.entityId) }, porteursDeLaVisite(s, m));
 }
 
-/** « Conclure » le Marchandage : fige l'issue sur sa contrepartie — les prix de la visite du marchand
- *  (LDB 59 l.43), ou le billet (`marchandagesDeBillet`, EDO 01 l.142). */
+/** Le prix que le Marchandage tranché `pb` fait aux prix du marchand : la variation que lisent `bargainBuyFactor` et
+ *  `bargainSellFactor`, prévue par sa fenêtre tant qu'elle attend sa validation (`jetsEnVue`) et écrite à son
+ *  acquittement. Aucun pour un billet, qui lit son palier (`prixParPassager`), ni pour une variation nulle.
+ *  LDB 59 l.43, l.54 */
+export function prixDuMarchandage(s: Jeu, pb: PendingBargain): FaitDePrix | null {
+  const c = pb.contrepartie;
+  const joueur = actorIn(s, pb.playerId);
+  if (!pb.result || c.kind !== 'marchand' || !joueur) return null;
+  const variation = variationDuMarchandage(issueDuMarchandage(pb.result, pb.negotiator), c.mode);
+  return variation ? faitDePrix(joueur, variation, c.mode) : null;
+}
+
+/** « Conclure » le Marchandage : fige l'issue sur sa contrepartie — les prix de la visite du marchand, ou le billet
+ *  (`marchandagesDeBillet`, EDO 01 l.142) — et journalise le prix qu'elle fait (`prixDuMarchandage`) ou la méfiance du
+ *  marchand. LDB 59 l.43 */
 function acquitterLeMarchandage(get: Get, set: Set): void {
-  const pb = get().pendingBargain;
+  const s = get();
+  const pb = s.pendingBargain;
   if (!pb) return;
   const outcome = issueDuMarchandage(garanti(pb.result, pb.playerId, 'jet du Marchandage'), pb.negotiator);
-  const { won, drNet } = outcome;
-  // ACQUITTEMENT par le goulot (`FLOWS.marchandage.apply`) : le verdict est déclaré AU FLUX (`spec.issue`),
-  // journalisé là — ici on acquitte, avant de fermer le pending qui le porte.
-  FLOWS.marchandage.apply(get);
   const c = pb.contrepartie;
-  // « Rater de beaucoup » (LDB 59 l.43) = perdre l'opposé par un net DR ≥ 6 (symétrique du Succès Stupéfiant
-  // +6) → le marchand se méfie de votre monnaie : plus aucun marchandage cette visite.
-  const botch = !won && drNet >= SL_ASTOUNDING;
+  // LDB 59 l.43
+  const mefiance = c.kind === 'marchand' && !outcome.won && outcome.drNet >= SL_ASTOUNDING;
+  const prix = prixDuMarchandage(s, pb);
+  if (prix) s.ecrireAuJournal(entreeDeFait(garanti(actorIn(s, pb.playerId), pb.playerId, 'marchandeur'), prix));
+  if (mefiance) s.ecrireAuJournal({ sorte: 'mefiance', marchand: dataLabel(pb.opposant.label) });
   set((s) => ({
     pendingBargain: null,
     ...(c.kind === 'billet'
       ? { marchandagesDeBillet: { ...s.marchandagesDeBillet, [cleDeBillet(c.routeId, c.vehicule, c.depuis)]: outcome } }
-      : { merchant: s.merchant ? { ...s.merchant, ...(c.mode === 'achat' ? { bargainBuy: outcome } : { bargainSell: outcome }), soured: s.merchant.soured || botch } : s.merchant }),
+      : { merchant: s.merchant ? { ...s.merchant, ...(c.mode === 'achat' ? { bargainBuy: outcome } : { bargainSell: outcome }), soured: s.merchant.soured || mefiance } : s.merchant }),
   }));
 }
 

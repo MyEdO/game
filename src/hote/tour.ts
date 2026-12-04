@@ -10,6 +10,7 @@ import {
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type ResultatDeLAppel,
 } from '../noyau/index';
 import { jouerLeCombat, type IssueDuCombat } from './combat';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
@@ -44,7 +45,7 @@ const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
 /** Joue dans sa partie dérivée la première rencontre en attente du monde `o`, du jeu `jeu`, sur la scène de son lieu, ou
  *  sur la scène de route du réglage pour une rencontre en chemin (`ReglageDuTour.sceneDeRoute`), et en rend le rapport au
  *  monde, dont les entrées du journal vont à `journal` ; `ecoute` répond aux choix sans défaut du combat (`jouerLeCombat`). */
-function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>, journal: EntreeDuJournal[]): RencontreJouee {
+function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>, journal: EntreeDuJournal[]): RencontreJouee {
   const monde = o.partie.etat();
   const reglage = monde.reglageDuTour;
   valider(reglage, 'aucun réglage du tour');
@@ -78,7 +79,7 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omi
  * rouverte comprises. Rend les rencontres jouées, dans l'ordre, et le journal de ses appels au monde (`TourJoue`). Lève
  * une erreur de règle quand le tour refuse de se résoudre (`gesteDeResoudreLeTour`).
  */
-export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): TourJoue {
+export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): TourJoue {
   const journal: EntreeDuJournal[] = [];
   if (!o.partie.etat().tourDeCampagne?.rencontres.length) {
     const etat = o.partie.etat();

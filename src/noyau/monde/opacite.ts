@@ -3,7 +3,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { propFootTiles } from './footprint';
 import type { Pt } from './path';
 import { METRES_PER_LEVEL } from './relief';
-import { heightAt, sceneMetresPerTile, tileAt, type Scene } from './scene';
+import { heightAt, plafondDe, plancherPresent, sceneMetresPerTile, tileAt, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';
 
@@ -61,31 +61,87 @@ function caseAuDepart(coord: number, pas: number): number {
   return pas < 0 && coord === centre - 0.5 ? centre - 1 : centre;
 }
 
-/** Cherche une case dont le rayon traverse l'intérieur, extrémités exclues. */
-export function rayonTraverse(
-  grille: GrilleDesMasses,
-  from: Pt,
-  to: Pt,
-  correspond: (x: number, y: number, index: number) => boolean,
-): boolean {
+/** Visite d'une colonne du rayon : sa case, son index de grille, l'intervalle paramétrique `[tIn, tOut]` du rayon (0 au
+ *  départ, 1 à l'arrivée) qui la traverse, et si elle est une extrémité. Rend `true` pour arrêter le parcours. */
+export type VisiteDeColonne = (x: number, y: number, index: number, tIn: number, tOut: number, extremite: boolean) => boolean;
+
+/** Parcourt chaque colonne de la grille que le rayon `from`→`to` traverse, extrémités comprises, dans l'ordre ; un coin
+ *  franchi exactement n'en ajoute aucune. Rend `true` dès qu'une visite le rend. */
+export function colonnesDuRayon(grille: Scene['dimensions'], from: Pt, to: Pt, visite: VisiteDeColonne): boolean {
   const dx = to.x - from.x, dy = to.y - from.y;
   if (!Number.isFinite(dx) || !Number.isFinite(dy)) return false;
   const pasX = Math.sign(dx), pasY = Math.sign(dy);
   const distX = Math.abs(dx), distY = Math.abs(dy);
   let x = caseAuDepart(from.x, pasX);
   let y = caseAuDepart(from.y, pasY);
+  const x0 = x, y0 = y;
   const finX = caseAuDepart(to.x, -pasX);
   const finY = caseAuDepart(to.y, -pasY);
   if ((pasX === 0 && from.x === x - 0.5) || (pasY === 0 && from.y === y - 0.5)) return false;
-  while (x !== finX || y !== finY) {
+  let tIn = 0;
+  for (;;) {
+    const fin = x === finX && y === finY;
+    const tOutX = x === finX ? Infinity : Math.abs(x + pasX / 2 - from.x) / distX;
+    const tOutY = y === finY ? Infinity : Math.abs(y + pasY / 2 - from.y) / distY;
+    const tOut = fin ? 1 : Math.min(tOutX, tOutY);
+    if (caseDansGrille(grille, x, y) && visite(x, y, y * grille.w + x, tIn, tOut, fin || (x === x0 && y === y0))) return true;
+    if (fin) return false;
+    tIn = tOut;
     // Temps de franchissement mis au même dénominateur. Au coin, les deux axes avancent.
     const frontX = x === finX ? Infinity : Math.abs(x + pasX / 2 - from.x) * distY;
     const frontY = y === finY ? Infinity : Math.abs(y + pasY / 2 - from.y) * distX;
     if (frontX <= frontY) x += pasX;
     if (frontY <= frontX) y += pasY;
-    if (x === finX && y === finY) return false;
-    if (!caseDansGrille(grille, x, y)) continue;
-    if (correspond(x, y, y * grille.w + x)) return true;
   }
-  return false;
+}
+
+/** Hauteurs (m) des planchers de chaque colonne qui ont un dessous : ceux qui sont le plafond (`plafondDe`) d'un plancher
+ *  présent (`plancherPresent`) de la même colonne. Le relief d'une scène à une couche n'en porte aucun. */
+export interface GrilleDesPlanchers {
+  hauteurs: (readonly number[] | undefined)[];
+}
+
+function calculerGrilleDesPlanchers(scene: Scene, cat: Catalogue): GrilleDesPlanchers {
+  const { w, h } = scene.dimensions;
+  const hauteurs: (number[] | undefined)[] = new Array(w * h);
+  if (scene.layers.length > 1) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const plafonds = new Set<number>();
+        for (const { z } of scene.layers) {
+          if (!plancherPresent(scene, x, y, z, cat)) continue;
+          const plafond = plafondDe(scene, { x, y, z }, cat);
+          if (Number.isFinite(plafond)) plafonds.add(plafond);
+        }
+        if (plafonds.size) hauteurs[y * w + x] = [...plafonds];
+      }
+    }
+  }
+  return { hauteurs };
+}
+
+const planchersRetenus = memoByRefDeps<Scene, GrilleDesPlanchers>();
+
+export function grilleDesPlanchers(scene: Scene, cat: Catalogue = catalogueDuProcessus()): GrilleDesPlanchers {
+  return planchersRetenus(scene, [cat], () => calculerGrilleDesPlanchers(scene, cat));
+}
+
+const TOLERANCE_M = 1e-9;
+
+/** Le segment de hauteur `zDepart` (m, en `t = 0`) à `zArrivee` (en `t = 1`) franchit-il strictement, sur l'intervalle
+ *  `[tIn, tOut]` de la colonne `index`, un de ses planchers (`grilleDesPlanchers`) ? Un intervalle de longueur nulle (un
+ *  coin) n'en franchit aucun. */
+export function plancherFranchi(
+  planchers: GrilleDesPlanchers,
+  index: number,
+  tIn: number,
+  tOut: number,
+  zDepart: number,
+  zArrivee: number,
+): boolean {
+  const hauteurs = planchers.hauteurs[index];
+  if (!hauteurs || tOut - tIn <= TOLERANCE_M) return false;
+  const zIn = zDepart + tIn * (zArrivee - zDepart), zOut = zDepart + tOut * (zArrivee - zDepart);
+  const lo = Math.min(zIn, zOut) + TOLERANCE_M, hi = Math.max(zIn, zOut) - TOLERANCE_M;
+  return hauteurs.some((hf) => lo < hf && hf < hi);
 }

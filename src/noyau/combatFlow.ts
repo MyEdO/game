@@ -140,6 +140,7 @@ import {
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDeRegle, modDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
+  cibleDeMeleeOuverte,
   engage,
   engagesDe,
   markAttacked,
@@ -171,7 +172,7 @@ import { sizeGap } from '../engine/size';
 import { budgetsDAllure, refusDeCharge, refusDeCourse, refusMouvementEntame, refusPriereImposee, refusRampe } from './refusDuTour';
 import { adversairesEngages, departLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
-import { corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
+import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
 import { isUnbreakable, hasQuality, dangerousNine, hasBladeTrap, strikesLast, reloadDRTarget } from '../engine/qualities/dispatch';
 import {
   applyTriggeredEffects,
@@ -343,7 +344,7 @@ import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libel
 import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
-import { isInanimate, isStructure, structureAimCell, ramVsNonDoor } from '../engine/structures';
+import { isInanimate, isStructure, ramVsNonDoor } from '../engine/structures';
 import {
   CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
   lireCritiqueDeStructure,
@@ -550,7 +551,17 @@ import {
   meleeWeaponInRange,
   pickAttackWeaponList,
 } from './mount';
-import { couvertDuCoup, couvertDuTir, lineOfSightCover, losClear, tilesBetween, tileSeenByFoe, makeLosMemo } from './monde/lineOfSight';
+import {
+  cibleDegagee,
+  couvertDuCoup,
+  couvertDuTir,
+  lineOfSightCover,
+  losClear,
+  pointVise,
+  tilesBetween,
+  tileSeenByFoe,
+  makeLosMemo,
+} from './monde/lineOfSight';
 import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { coverModifier, couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
 import { couvertDuPoste } from '../engine/navalTraits';
@@ -1267,13 +1278,13 @@ export function attackEnv(
   const couvrir = (cover: CoverClass) => {
     if (cover !== 'none') env.push({ label: tr('cf.libelleDuCouvert', { cover }), value: coverModifier(cover), famille: 'circonstance', ref: RULE_REF['cible-sous-couverture'] });
   };
-  // Coup sur une STRUCTURE : on vise sa FACE exposée (la case côté attaquant) — sinon l'arête de la structure
-  // elle-même coupe la LdV vers la case DERRIÈRE elle (un canon ne « voit pas à travers » la porte qu'il vise).
-  const viseeDe = (from: Pt): Pt => (isStructure(target) ? structureAimCell(from, target) : target.pos!);
+  // Le point visé de la cible (`pointVise`) : la face exposée d'une structure, le pont d'un navire sur ses ponts.
+  const voit = makeLosMemo(scene, enBataille ? smokeOf(enBataille) : []).clear;
+  const viseeDe = (from: Pt): Pt => pointVise(scene, from, target, voit);
   // Corps du couvert d'arête : l'attaquant par sa géométrie d'attaque (`attackGeomOf`) ; la cible avec sa monture
-  // (`mountOf`, LDB 14), ou la face visée d'une Structure.
+  // (`mountOf`, LDB 14), ou son point visé quand sa `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`).
   const corpsA = corpsDe(enBataille ? attackGeomOf(enBataille, attacker, weapon) : attacker);
-  const corpsC = isStructure(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
+  const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
     const occupants = battle.combatants
@@ -1738,6 +1749,13 @@ export function castSightBlocked(get: Get<Jeu>, from: Pt, to: Pt): boolean {
   return !losClear(scene, from, to, battle ? smokeOf(battle) : []);
 }
 
+/** `castSightBlocked` vers le point que `from` vise sur `cible` (`pointVise`). */
+export function castTargetSightBlocked(get: Get<Jeu>, from: Pt, cible: Combatant): boolean {
+  const { scene, battle } = get();
+  if (!scene) return false;
+  return !cibleDegagee(scene, from, cible, makeLosMemo(scene, battle ? smokeOf(battle) : []).clear);
+}
+
 /** Raisons pour lesquelles `resolveMovement` refuse une case. `course-non-armee` et `frenesie-eloigne`
  *  ne se jugent que si l'appelant fournit l'intention de Course (`resolveMovement(…, { courseArmee })`). */
 export type MovementBlockReason =
@@ -1836,7 +1854,7 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
   for (const c of battle.combatants) {
     if (c.kind === active.kind || isOutOfAction(c) || !c.pos) continue; // camp RELATIF
-    if (castSightBlocked(get, active.pos, c.pos)) ids.add(c.id);
+    if (castTargetSightBlocked(get, active.pos, c)) ids.add(c.id);
   }
   return ids;
 }
@@ -3976,18 +3994,18 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && canPreemptRanged(s) && canTakeAction(s) && !s.loseNextAction && !isOutOfAction(s) && !!s.pos)
     .sort((a, b) => tirRapideTimes(b) - tirRapideTimes(a)); // LDB 11 l.103
   const scene = get().scene!;
-  const smoke = smokeOf(battle);
+  const voit = makeLosMemo(scene, smokeOf(battle)).clear;
   let vus = faits;
   for (const shooter of shooters) {
     vus = [...vus, shooter.id];
-    // Cible à portée et en Ligne de Vue : LDB 13 l.114 ; le plus proche d'abord est un choix de code. La LdV se tranche ici (`losClear`, même
-    // `losTo` que `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
+    // Cible à portée et en Ligne de Vue : LDB 13 l.114 ; le plus proche d'abord est un choix de code. La LdV se tranche ici (`cibleDegagee`, au
+    // point visé `pointVise` que vise aussi `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
     const t0 = battle.combatants
       .filter((f) => f.kind !== shooter.kind && !isOutOfAction(f) && !!f.pos)
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif), get().scene, shooter, f, undefined, battle.combatants) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif), get().scene, shooter, x.f, x.weapon))
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f) - distanceDeCombat(get().scene, shooter, b.f))
-      .find((x) => losClear(scene, shooter.pos!, isStructure(x.f) ? structureAimCell(shooter.pos!, x.f) : x.f.pos!, smoke))?.f;
+      .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit))?.f;
     if (!t0) continue;
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif), get().scene, shooter, t0, undefined, battle.combatants);
     // Main ensanglantée (AA 07 l.117) : point IA UNIQUE `aiHandGate` ; Échec → l'arme glisse, pas de tir.
@@ -5825,7 +5843,7 @@ export function castTargetBlock(get: Get<Jeu>, caster: Combatant, spell: SpellDa
     : spellRangeTiles(spell.range, caster, sceneMetresPerTile(get().scene));
   if (range != null && distanceDeCombat(get().scene, caster, target) > range)
     return { reason: 'range', detail: tr('cf.sortHorsDePortee', { spell: spell.label, range }) };
-  if (castSightBlocked(get, caster.pos, target.pos))
+  if (castTargetSightBlocked(get, caster.pos, target))
     return { reason: 'los', detail: tr('cf.sansLigneDeVue', { spell: spell.label }) };
   return null;
 }
@@ -6487,7 +6505,7 @@ export function resoudreLeSortDeZone(
  *  (LDB 46 l.121). Absent/null (hors combat, tests purs) : pas de filtre. */
 export type SpellSight = { scene: Scene; smoke?: Pt[] } | null;
 const spellSightBlocked = (sight: SpellSight | undefined, caster: Combatant, t: Combatant): boolean =>
-  !!sight && !!caster.pos && !!t.pos && !losClear(sight.scene, caster.pos, t.pos, sight.smoke ?? []);
+  !!sight && !!caster.pos && !!t.pos && !cibleDegagee(sight.scene, caster.pos, t, makeLosMemo(sight.scene, sight.smoke).clear);
 /** SpellSight depuis l'état courant (scène + fumée du combat), null hors combat. */
 export const spellSightOf = (get: Get<Jeu>): SpellSight =>
   get().scene && get().battle ? { scene: get().scene!, smoke: smokeOf(get().battle!) } : null;
@@ -6767,7 +6785,7 @@ export function counterspellCandidates(
     if (c.id === target.id) return true;
     if (!c.pos || !target.pos) return false;
     if (distanceDeCombat(scene, c, target) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
-    return !scene || losClear(scene, c.pos, target.pos, smokeOf(battle));
+    return !scene || cibleDegagee(scene, c.pos, target, makeLosMemo(scene, smokeOf(battle)).clear);
   });
 }
 
@@ -10023,7 +10041,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
     const skittish = isSkittishMount(enemy.traits); // Nerveux (LDB 14 l.182) → la monture passe son tour
     const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
     const foe = skittish ? undefined
-      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c) && !!c.pos && !refusees.includes(c.id) && distanceDeContact(get().scene, enemy, c) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
+      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants) && distanceDeContact(get().scene, enemy, c) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
   }

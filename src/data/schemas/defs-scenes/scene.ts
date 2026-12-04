@@ -26,6 +26,7 @@ import { reposDAubergeSchema } from '../grammaire/hebergement';
 import {
   amateurSchema,
   cell2Schema,
+  charKeySchema,
   deckCoverSchema,
   difficultySchema,
   dir8Schema,
@@ -38,7 +39,14 @@ import {
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
 import { conditionSchema, executeesDe, porteeDeCotisationSchema, prixSchema, testDeSceneSchema, variante } from '../grammaire/mecanique';
-import { navalTraitRefSchema, optionalSwapSchema, traitInstanceSchema } from '../grammaire/reference';
+import {
+  dotationDeTexteSchema,
+  navalTraitRefSchema,
+  objetDAuteurSchema,
+  optionalSwapSchema,
+  talentRefSchema,
+  traitInstanceSchema,
+} from '../grammaire/reference';
 import {
   competenceChiffreeSchema,
   couvreSchema,
@@ -218,13 +226,17 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   portee: porteeDeCotisationSchema.optional(),
 }), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
 
-/** L'inventaire d'auteur d'un personnage : chaque objet par son id, vrai s'il le porte (`isWearable` ;
- *  une arme se tient par les sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */
-export const inventaireDAuteurSchema = recordDIds('trapping', nommerNoeud(z.boolean(), { nom: 'porté' }), INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET });
+/** L'inventaire d'auteur d'un personnage : chaque objet par son id (`objetDAuteurSchema` ; une arme se tient par les
+ *  sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */
+export const inventaireDAuteurSchema = recordDIds('trapping', objetDAuteurSchema, INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET });
 export type InventaireDAuteur = z.input<typeof inventaireDAuteurSchema>;
+/** Les objets hors catalogue d'un personnage, chacun son texte et son nombre, comme une ligne de possession de fiche
+ *  (`dotationDeTexteSchema`). MyEdO/game#5816 */
+export const objetsLibresSchema = listeSansCle(z.array(dotationDeTexteSchema));
+export type ObjetsLibres = z.output<typeof objetsLibresSchema>;
 
 /** Le personnage que juge `refusDuPnjDeCarriere` : son parcours de carrière et ce qui le contredit. */
-type PnjAJuger = Partial<ParcoursDeCarriere> & { statblock?: unknown; presetId?: string; creature?: { id: string }; heros?: FicheDeHerosEcrite; appearance?: { tenue?: string } };
+type PnjAJuger = Partial<ParcoursDeCarriere> & { statblock?: unknown; presetId?: string; creature?: { id: string }; heros?: FicheDeHerosEcrite; appearance?: { tenue?: string }; objetsLibres?: ObjetsLibres };
 
 /** La faute d'un personnage porté à un parcours de carrière (`parcoursDe`), `undefined` s'il est admis ou n'en porte
  *  pas : un parcours part d'un profil du Bestiaire (`creature`), sans statbloc ni preset, et la carrière actuelle
@@ -267,6 +279,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   anim: roleAmbiantSchema.optional(),
   /** Inventaire d'auteur d'un personnage. */
   inventaire: inventaireDAuteurSchema.optional(),
+  /** Les objets hors catalogue d'un personnage (`objetsLibresSchema`). */
+  objetsLibres: objetsLibresSchema.optional(),
   /** Parcours de carrière d'un personnage (`ParcoursDeCarriere`, `engine/pnjDeCarriere.ts`) : chaque carrière au
    *  Niveau atteint, la dernière actuelle ; les Talents choisis et les Compétences des emplacements à choix, par
    *  carrière ; les choix de dotation de la carrière actuelle. EDO 11 l.17-21 */
@@ -299,13 +313,19 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       spells: refs('spell').optional(),
       /** Caractéristiques aléatoires au spawn (`LDB 77 l.108`). */
       randomChars: z.boolean().optional(),
+      /** Graine du tirage de `randomChars` (LDB 77 l.108). MyEdO/game#5815 */
+      graineDuTirage: z.number().int().optional(),
       skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
+      /** Talents d'auteur posés par-dessus ceux du profil, à leur rang (LDB 10 l.9). MyEdO/game#5815 */
+      talents: listeSansCle(z.array(talentRefSchema)).optional(),
+      /** Augmentations d'auteur de chaque Caractéristique, ajoutées au profil (LDB 05 l.463). MyEdO/game#5815 */
+      charAdvances: z.partialRecord(charKeySchema, z.number().int().min(1)).optional(),
       /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. */
       hiddenUntilCombat: z.boolean().optional(),
-    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, skills: { label: "Compétences" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
+    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
     .optional(),
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, pos: { label: "position" }, z: { label: "étage" }, facing: { label: "orientation"  }, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, pos: { label: "position" }, z: { label: "étage" }, facing: { label: "orientation"  }, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 /** Branche d'une entité de scène : les champs partagés, son `kind` et son corps. Le littéral
  *  DISCRIMINE la branche, `entityKindSchema` en NOMME la valeur (vocabulaire à libellés). */
@@ -327,7 +347,7 @@ export interface FauteDEntite { chemin: readonly (string | number)[]; message: s
 
 /** Les champs de combat d'un personnage que seul le profil d'un corps ou d'un statbloc lit (`creatureToCombatant`,
  *  `statblockToCombatant`, `noyau/monde/spawn.ts`), et qu'une fiche de héros n'a pas. */
-export const HORS_DE_LA_FICHE_DE_HEROS = ['optionals', 'randomChars', 'skills'] as const;
+export const HORS_DE_LA_FICHE_DE_HEROS = ['optionals', 'randomChars', 'graineDuTirage', 'skills', 'talents', 'charAdvances'] as const;
 
 /** L'entité que jugent les fautes croisées (`refusDeLEntite`). */
 export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & { combat?: Partial<Record<(typeof HORS_DE_LA_FICHE_DE_HEROS)[number], unknown>> } & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
@@ -355,6 +375,13 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
         if (ent.combat?.[k] !== undefined) fautes.push({ chemin: ['combat', k], message: `« combat.${k} » sans effet sur un PNJ créé façon PJ : sa fiche de héros (« heros ») porte son profil entier` });
       }
     }
+    ((ent.combat?.talents ?? []) as readonly { id: string; times?: number }[]).forEach((t, rang) => {
+      const max = entreeDe('talents', t.id, cat)?.max;
+      if (typeof max === 'number' && (t.times ?? 1) > max) fautes.push({ chemin: ['combat', 'talents', rang, 'times'], message: `Talent « ${t.id} » ×${t.times} au-delà de son Maxi ${max} (LDB 10 l.18)` });
+    });
+    ent.objetsLibres?.forEach((l, rang) => {
+      if (l.count && 'roll' in l.count) fautes.push({ chemin: ['objetsLibres', rang, 'count'], message: `objet hors catalogue « ${l.text} » au nombre tiré aux dés : son nombre est fixé` });
+    });
     const carriere = refusDuPnjDeCarriere(ent, cat);
     if (carriere) fautes.push({ chemin: ['carrieres'], message: carriere });
     if (estUnNavireAPonts(ent.vehicule?.id, cat) && ent.facing && !estCardinal(ent.facing))

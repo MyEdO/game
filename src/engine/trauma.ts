@@ -1050,10 +1050,16 @@ export function sommeAttrMods(mods: readonly PassiveMod[], attr: 'wounds' | 'for
   return mods.reduce((s, m) => s + (m.op.op === 'attrMod' && m.op.attr === attr ? valeurSansTirage(m.op.mod, ref) : 0), 0);
 }
 
-/** Σ des `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key` — sommés
- *  dans la BASE par `effectiveChar` (un corps transformé n'est pas un bonus magique : hors pool des Sorts). */
+/** Les `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key`, chacun nommé par
+ *  son émetteur (`passivePartLine`). MyEdO/game#5815 */
+export function passiveCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
+  return pmodsFull(c, 'charMod', true, cat).flatMap((m) => (m.op.op === 'charMod' && m.op.characteristic === key ? [passivePartLine(m, m.op.mod, cat)] : []));
+}
+
+/** Σ des `charMod` ADDITIFS (`passiveCharLines`) — sommés dans la BASE par `effectiveChar` (un corps transformé n'est
+ *  pas un bonus magique : hors pool des Sorts). */
 export function passiveCharSum(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return pmods(c, 'charMod', true, cat).filter((o) => o.characteristic === key).reduce((s, o) => s + o.mod, 0);
+  return passiveCharLines(c, key, cat).reduce((s, l) => s + l.value, 0);
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs

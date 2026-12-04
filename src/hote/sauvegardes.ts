@@ -23,6 +23,7 @@ import {
   type SaveGame,
 } from '../noyau/index';
 import { t, type MsgKey } from '../i18n';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
@@ -43,7 +44,7 @@ export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu'> {
 }
 
 /** Le jeu qui relit ses sauvegardes, et sa composition, sous laquelle il les lit (`composerLeJeu`, MyEdO/game#5081). */
-export type JeuQuiRelitSesSauvegardes = JeuQuiSauvegarde & Pick<JeuOuvert, 'composition'>;
+export type JeuQuiRelitSesSauvegardes = JeuQuiSauvegarde & Pick<JeuOuvert<Livre>, 'composition'>;
 
 /** La clé de stockage de l'emplacement `slot` du jeu `jeu` (#898). */
 export const cleDEmplacement = (jeu: JeuQuiSauvegarde, slot: AnySlot): string => `wfrp4.save.${jeu.id}.${slot}`;

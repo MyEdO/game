@@ -502,6 +502,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   StarData: ['apparence', 'classique'],
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'grantSpecGroups', 'specsOpen'],
+  TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'specsOpen'],
   TrappingData: [
     'bladed', 'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects',
@@ -529,6 +530,8 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
   'MaterialEntry.roughness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
   'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
+  'TerrainDef.bordDuMonde': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
+  'TerrainDef.coqueDeNavire': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
   'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',

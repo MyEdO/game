@@ -13,6 +13,7 @@ import { telecharger } from './telechargement';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { portsDeLaPage } from '../../../src/hote/coop/page';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
+import type { Livre } from '../../../src/noyau/index';
 
 /**
  * @contrat Transport
@@ -23,7 +24,7 @@ import type { ContenuDUnJeu } from '../../../src/hote/contenu';
  *   déclaré ni compté à son nombre de lectures dans `HORS_DU_PROCESSUS` ; elle l'exécute dans un contexte qui ne porte
  *   que les API déclarées, et rougit sur tout écart aux appels qu'y joue `executer` (`construire.mjs`).
  */
-export function demarrerLePont(contenu: ContenuDUnJeu): void {
+export function demarrerLePont(contenu: ContenuDUnJeu<Livre>): void {
   (globalThis as typeof globalThis & { wfrpPont: Pont & { choisirUnFichier: typeof choisirUnFichier; resoudreLaPile: typeof resoudreLaPile; telecharger: typeof telecharger } }).wfrpPont = { ...creerPont(stockageWeb('localStorage'), {
     ...portsDeLaPage(),
     minuterie: { programmer: (suite, delai) => { const id = setTimeout(suite, delai); return () => clearTimeout(id); } },

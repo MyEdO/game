@@ -323,11 +323,6 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * le « a-t-il été lancé ? » reste porté par `rolled(slot)` (Chance : LDB 12, jet propre raté, 1× max).
    */
   outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => TestOutcome;
-  /**
-   * ISSUE JOURNALISÉE du flux (`describeX` de `flowOutcomes`), DÉCLARÉE ici et écrite au journal par le verbe terminal
-   * `apply` : le site d'acquittement acquitte, sans composer la ligne. Chaîne vide / `null` = rien à journaliser.
-   */
-  issue?: (p: P, s: Jeu) => string | string[] | null | undefined;
   /** Chance « +1 DR » (absent → le flux ne l'offre pas). `guard` → cas interdits (ex. Test binaire). */
   bonus?: { guard?: (slot: Slot) => boolean; derive: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
   /**
@@ -486,12 +481,6 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
-  /**
-   * VERBE TERMINAL — acquittement : DÉRIVE l'issue du flux (`spec.issue`) de son pending et l'écrit, UNE fois, au
-   * journal. C'est LE point de journalisation des flux à fenêtre : un site d'acquittement ne compose plus de ligne, il
-   * appelle `apply` (avant de fermer le pending — l'issue se lit sur le pending qui l'a produite).
-   */
-  apply(get: Get): void;
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable
    *  (chaque usage corrompt). Héros only. */
@@ -899,16 +888,6 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         .map((slot) => multi.idOf(slot))
         .filter((id) => !multi.refusDuSlot?.(s, id));
       for (const id of aLancer) handlers.lancer(get, set, id);
-    },
-    // GOULOT d'acquittement des flux à fenêtre : l'issue est DÉRIVÉE de la déclaration du flux
-    // (`spec.issue`), jamais composée au site. La LIGNE DE DÉ n'y est pas ré-émise : la fenêtre l'a
-    // montrée (les jets SANS fenêtre reçoivent la leur du dériveur, au goulot des cascades).
-    apply(get) {
-      const s = get();
-      const p = pendingOf(s);
-      if (!p || !spec.issue) return;
-      const out = spec.issue(p, s);
-      for (const l of Array.isArray(out) ? out : [out]) if (l) s.ecrireAuJournal(ligneDeTexte(l));
     },
     actorOf(get, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return undefined;

@@ -52,11 +52,12 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   return undefined;
 }
 
-/** L'individu ANONYME qu'est l'entité `ent` (#3712) : un personnage sans nom d'auteur ni preset, d'une fiche du bestiaire,
+/** L'INDIVIDU DE RACE qu'est l'entité `ent` (#3712) : un personnage d'une fiche du bestiaire (un preset n'en porte pas),
  *  sous un statbloc comme sans (#5766), qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
- *  l'auteur sinon celle de la fiche, est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). */
-function individuAnonyme(ent: SceneEntity, cat: Catalogue): { race: RaceKey; sexe: Sexe } | undefined {
-  if (ent.kind !== 'personnage' || ent.label || ent.presetId) return undefined;
+ *  l'auteur sinon celle de la fiche, est d'une race (`RaceKey`) ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). Son nom d'auteur
+ *  (`label`) n'y change rien : il ne prime que sur le nom tiré (`nomDEntite`), jamais sur les détails tirés (`fiche`, MyEdO/game#5746). */
+function individuDeRace(ent: SceneEntity, cat: Catalogue): { race: RaceKey; sexe: Sexe } | undefined {
+  if (ent.kind !== 'personnage') return undefined;
   const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
   if (!ent.heros && (!creature || isNamed(creature))) return undefined;
   const espece = ent.appearance?.species ?? ent.heros?.species.id ?? creature?.appearance?.species;
@@ -66,7 +67,7 @@ function individuAnonyme(ent: SceneEntity, cat: Catalogue): { race: RaceKey; sex
 
 /**
  * Le NOM d'une entité de scène (#1463 S3, #1882) : celui que l'auteur écrit (`label`), sinon celui que l'individu
- * anonyme tire sur la graine de son id (`generateName`, #3712), sinon celui de sa fiche, dans l'ordre de
+ * de race (`individuDeRace`) tire sur la graine de son id (`generateName`, #3712), sinon celui de sa fiche, dans l'ordre de
  * `porteurDeFiche` (preset, statbloc, réf). `presetDe` résout un preset : le narratif de la partie en jeu, celui du
  * projet édité dans l'éditeur (`presetDuNarratif`).
  */
@@ -75,8 +76,8 @@ export function nomDEntite(
 ): SansMarqueNonAffichable | undefined {
   if (ent.label) return ent.label;
   if (ent.kind !== 'personnage') return undefined;
-  const anonyme = individuAnonyme(ent, cat);
-  const tire = anonyme && generateName(anonyme.race, anonyme.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), undefined, cat);
+  const individu = individuDeRace(ent, cat);
+  const tire = individu && generateName(individu.race, individu.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), undefined, cat);
   if (tire) return tire;
   if (ent.presetId) {
     const preset = presetDe(ent.presetId);
@@ -101,16 +102,17 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
 }
 
 /** La fiche sous le NOM de l'entité (`nomDEntite`) et sa faction (`SceneEntity.faction`) : la fiche donne les valeurs,
- *  l'entité le nom et l'appartenance — en combat comme hors combat. L'individu anonyme y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
+ *  l'entité le nom et l'appartenance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
  *  graine de son id (`tirerLesDetails`, #3712). */
 function fiche(
   ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche>>, presetDe: ResolveurDePreset,
   resolveTrapping: TrappingResolver | undefined, cat: Catalogue,
 ): Combatant {
   const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, {
-    appearance: p.appearance, inventaire: ent.inventaire, resolveTrapping,
-    optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, // LDB 76/78
+    appearance: p.appearance, inventaire: ent.inventaire, objetsLibres: ent.objetsLibres, resolveTrapping,
+    optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 10 l.142-146
+    talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 05 l.463
     crewIds: ent.crewIds, // MDG 14
     postes: ent.postes, // MDG 12-13
     upgrades: ent.upgrades, // MDG 12
@@ -119,9 +121,9 @@ function fiche(
   const nom = nomDEntite(ent, presetDe, cat);
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
-  const anonyme = individuAnonyme(ent, cat);
-  if (anonyme && porteLesDetails(cat)) {
-    c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
+  const individu = individuDeRace(ent, cat);
+  if (individu && porteLesDetails(cat)) {
+    c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
   }
   return c;
 }

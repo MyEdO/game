@@ -1,6 +1,6 @@
 /**
  * Schéma de `terrains.json` — LE dataset des sols de la grille (#1690), consommé comme
- * `TerrainDef[]` (`EntreeDe`, `src/data/index.ts`). 25 entrées, UNE forme, aucun discriminant : tous
+ * `TerrainDef[]` (`EntreeDe`, `src/data/index.ts`). UNE forme, aucun discriminant : tous
  * les terrains portent les mêmes clés requises et se distinguent par leurs VALEURS.
  *
  * RÈGLE et RENDU dans la MÊME entrée : `walkable`/`priority`/`opaque`/`built` sont lus par la
@@ -25,6 +25,10 @@ import { ref, refs } from '../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
 
 export const file = 'terrains.json';
+
+/** Les RÔLES que le moteur adresse (#1789) : chacun porté par EXACTEMENT UNE entrée. */
+export const ROLES_DES_TERRAINS = ['absence', 'bordDuMonde', 'coqueDeNavire'] as const;
+export type RoleDeTerrain = (typeof ROLES_DES_TERRAINS)[number];
 export const famille = 'entite';
 
 /** Offset d'un arrêt de rampe : un POURCENTAGE entier `0%` à `100%`, tel que `<stop offset>` l'écrit. */
@@ -42,6 +46,7 @@ const doc = document(
     built: z.literal(true).optional(),
     absence: z.literal(true).optional(),
     bordDuMonde: z.literal(true).optional(),
+    coqueDeNavire: z.literal(true).optional(),
     // Message NOMMANT la valeur refusée : le défaut zod (issue `too_big`) dit la BORNE, jamais le
     // glyphe qu'on lisait ni à quoi il sert.
     ascii: z
@@ -82,6 +87,10 @@ const doc = document(
       label: 'Rôle : bord du monde',
       hint: 'Ce que la grille rend au-delà de ses bornes ; UN SEUL terrain porte ce rôle',
     },
+    coqueDeNavire: {
+      label: 'Rôle : coque d’un navire posé',
+      hint: 'Ce que la pose d’un navire met sous ses ponts, dans les cases de la scène qu’elle ne pose pas ; UN SEUL terrain porte ce rôle',
+    },
     ascii: {
       label: 'Glyphe d’authoring',
       hint: 'Le caractère qui pose ce terrain dans une carte ASCII — un seul, jamais un mot de la grammaire du plan (mur, porte, fenêtre, diagonale, jonction, fond)',
@@ -116,12 +125,13 @@ const doc = document(
   {
     exiges: ['maison'],
     // Chaque RÔLE que le moteur ADRESSE (#1789) est porté par EXACTEMENT UNE entrée : `absence` (la
-    // non-tuile des couches sans bâti) et `bordDuMonde` (ce que la grille rend au-delà de ses bornes).
+    // non-tuile des couches sans bâti), `bordDuMonde` (ce que la grille rend au-delà de ses bornes) et
+    // `coqueDeNavire` (ce que la pose d'un navire met sous ses ponts, #4106).
     // C'est une propriété de la COLLECTION : un refine d'ENTRÉE ne sait pas compter ses voisines.
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
         const entrees = (Array.isArray(v) ? v : []) as readonly Record<string, unknown>[];
-        for (const role of ['absence', 'bordDuMonde'] as const) {
+        for (const role of ROLES_DES_TERRAINS) {
           const porteurs = entrees.filter((e) => e[role] === true).map((e) => (typeof e.id === 'string' ? e.id : '?'));
           if (porteurs.length === 1) continue;
           ctx.addIssue({

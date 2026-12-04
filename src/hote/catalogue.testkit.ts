@@ -97,3 +97,43 @@ export function poserLaCouleurAModifier(): void {
 
 /** Les modifications qui renomment la couleur de fixture en `label`, un objet neuf à chaque appel. */
 export const renommerLaCouleur = (label: string): Modifications => ({ materials: { [COULEUR_A_MODIFIER]: { label } } });
+
+/** L'espèce, la carrière et le plan de carrière de fixture qu'ajoute `LIVRE_D_UNE_RECRUE` (MyEdO/game#5849). */
+export const ESPECE_DE_LA_RECRUE = 'espece-de-la-recrue-du-livre';
+export const CARRIERE_DE_LA_RECRUE = 'carriere-de-la-recrue-du-livre';
+export const PLAN_DE_LA_RECRUE = 'plan-de-la-recrue-du-livre';
+const COLONNE_DE_LA_RECRUE = 'colonne-de-la-recrue-du-livre';
+const SOURCE_DE_LA_RECRUE = { book: 'livre-de-base', page: 1 } as const;
+const COMPETENCES_DE_LA_RECRUE = (['athletisme', 'calme', 'escalade', 'esquive', 'resistance', 'intuition', 'perception', 'charme'] as const).map((id) => ({ id }));
+const TALENTS_DE_LA_RECRUE = (['guerrier-ne', 'infatigable', 'maitrise-des-des', 'tireur-de-precision'] as const).map((id) => ({ id }));
+
+/** Le livre littéral (`as const`) d'un jeu de fixture : l'espèce `ESPECE_DE_LA_RECRUE`, dont la colonne de carrières
+ *  n'offre que `CARRIERE_DE_LA_RECRUE`, ses quatre niveaux, et le plan `PLAN_DE_LA_RECRUE` qui la vise, compétences et
+ *  talents pris à `BIBLIOTHEQUE` : ses ids typent les profils de compagnie de son jeu
+ *  (`JeuOuvert<typeof LIVRE_D_UNE_RECRUE>`, MyEdO/game#5849). */
+export const LIVRE_D_UNE_RECRUE = {
+  'carrieres-aleatoires.json': [{
+    id: COLONNE_DE_LA_RECRUE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la recrue', source: SOURCE_DE_LA_RECRUE,
+    die: { n: 1, sides: 1 }, entries: [{ id: CARRIERE_DE_LA_RECRUE, min: 1, max: 1 }],
+  }],
+  'careers.json': [{
+    id: CARRIERE_DE_LA_RECRUE, type: 'careers', label: 'Carrière de la recrue', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: SOURCE_DE_LA_RECRUE,
+  }],
+  'careerLevels.json': ([
+    [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
+  ] as const).map(([level, characteristics]) => ({
+    id: `${CARRIERE_DE_LA_RECRUE}-${level}`, type: 'careerLevels', label: `Niveau ${level} de la recrue`, source: SOURCE_DE_LA_RECRUE,
+    career: { id: CARRIERE_DE_LA_RECRUE }, level, skills: level === 1 ? COMPETENCES_DE_LA_RECRUE : [], talents: level === 1 ? TALENTS_DE_LA_RECRUE : [],
+    characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+  } as const)),
+  'species.json': [{
+    id: ESPECE_DE_LA_RECRUE, type: 'species', label: 'Espèce de la recrue', source: SOURCE_DE_LA_RECRUE, family: 'Test', refChar: 'humain',
+    refCareer: COLONNE_DE_LA_RECRUE, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, talents: [], grantGroups: [],
+    skills: [{ id: 'calme' }, { id: 'charme' }, { id: 'commandement' }, { id: 'evaluation' }, { id: 'marchandage' }, { id: 'ragot' }],
+    baseChar: CARACTERISTIQUES_DU_LIVRE,
+  }],
+  'plans-de-carriere.json': [{
+    id: PLAN_DE_LA_RECRUE, type: 'plans-de-carriere', label: 'Plan de la recrue', maison: 'plan de test', carriere: { id: CARRIERE_DE_LA_RECRUE },
+    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: {},
+  }],
+} as const satisfies Livre;

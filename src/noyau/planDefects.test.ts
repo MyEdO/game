@@ -1,3 +1,6 @@
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from './banc.testkit';
 /**
  * Défauts de plan (`scenePlanDefects`) et leur remontée à l'ÉDITEUR par `validateScene`. Fixtures
  * SYNTHÉTIQUES : jamais les comptes d'une scène réelle, qui bougent dès que l'auteur corrige sa carte.
@@ -365,6 +368,19 @@ function slabScene(builtAt: string[], slab: string[] = ['1,1', '2,1', '3,1'], zo
 }
 
 describe('APPUI d’une dalle d’étage — porter, ce n’est pas avoir du bâti sous chaque case', () => {
+  it('rejuge le même étage quand son sol change de rôle structurel dans un autre catalogue', () => {
+    const cat = catalogueDuBanc();
+    const terrains = collectionDuCatalogue('terrains', cat);
+    const autre = catalogueDeTest({ ...livreDe(cat), 'terrains.json': terrains.map((terrain) =>
+      terrain.id === 'route' ? { ...terrain, built: true } : terrain) });
+    const scene = slabScene([]);
+    const appuisManquants = (catalogue: typeof cat) =>
+      scenePlanDefects(scene, catalogue).filter((defaut) => defaut.family === 'etage-sans-appui');
+    expect(appuisManquants(cat)).toHaveLength(3);
+    expect(appuisManquants(autre)).toEqual([]);
+    expect(appuisManquants(cat)).toHaveLength(3);
+  });
+
   it('une dalle qui ne repose NULLE PART flotte : toutes ses cases sont signalées', () => {
     const defects = auditUnsupportedFloor(slabScene([]), 1, 0, groundTerrains());
     expect(defects.map((d) => `${d.x},${d.y}`)).toEqual(['1,1', '2,1', '3,1']);

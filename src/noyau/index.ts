@@ -112,6 +112,9 @@ export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
+export { parserSousCatalogue } from '../data/schemas/catalogue/references';
+export type { ChoixDeCreation } from '../engine/character';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -176,6 +179,7 @@ export {
   unitesDuTrapping,
   wornArmourPoints,
   type DotationResolue,
+  type ObjetDAuteur,
   type GabaritDObjet,
 } from '../engine/items';
 export {
@@ -187,8 +191,10 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
+  availableChars,
   candidatsDuSlot,
   parseRefKey,
   prisParLesAutres,
@@ -283,7 +289,7 @@ export type { Sexe } from '../data/schemas/grammaire/valeurs';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
 export { distanceDeCombat, footprintN } from './monde/footprint';
-export { bonusDe, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
+export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
@@ -688,6 +694,7 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
+export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   gesteDeResoudreLeTour,
   ouDeLaRencontre,
@@ -749,5 +756,9 @@ export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
+export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
+export { estSpecialisable } from '../data/schemas/catalogue/ids';
+export type { TraitPose } from '../data/schemas/grammaire/reference';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';

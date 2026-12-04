@@ -7,19 +7,37 @@
  * — la classification des décors/créatures est une extrapolation des étalons ; celle des STRUCTURES
  * d'arête est authored et sourcée (`couvertPenalty`, `AA 10 l.23`).
  */
-import { Scene, tileAt, wallOnSight, hauteurDe, sceneMetresPerTile, edgeOf, structureIsDown, croiseeOuverte, type WallSeg } from './scene';
+import {
+  Scene,
+  tileAt,
+  wallOnSight,
+  hauteurDe,
+  heightAt,
+  plancherPresent,
+  sceneMetresPerTile,
+  edgeOf,
+  structureIsDown,
+  croiseeOuverte,
+  type WallSeg,
+} from './scene';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
-import { caseDansGrille, grilleDesMasses, masseOcculte, rayonTraverse } from './opacite';
+import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi } from './opacite';
+import { oeilDeLaCase } from './iso';
 import { findPropById, findStructureById } from '../../data';
 import { decorsEnCase } from './decorIndex';
-import { pairesEnRegard, type Corps } from './footprint';
+import { ancreDeLaScene, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
 import { pointDeCase, type Pt } from './path';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
 import { chebyshev } from '../../engine/grid';
+import { isStructure, structureAimCell } from '../../engine/structures';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const worst = couvertLePlusProtecteur;
+
+/** Hauteur (m) des pieds de la cible au-dessus du sol de sa case, que le tireur vise quand son œil est caché. LDB 14 l.86. */
+const PIEDS_VISES_M = 0.05;
 
 /** Couvert d'un terrain partiel. */
 const TERRAIN_COVER: Record<string, CoverClass> = { bois: 'imparfaite' };
@@ -144,6 +162,10 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
  * est requise pour tirer, `13` l.114) ; un bloqueur de vue ADJACENT à la cible = couverture totale
  * −30 (« derrière un mur de pierre », `14` l.86) sans empêcher le tir. Le couvert des arêtes qui
  * abritent la cible se mesure entre CORPS (`couvertDuTir`), jamais ici.
+ *
+ * Un plancher (`grilleDesPlanchers`) bloque le tir quand il cache à l'œil de la case du tireur (`oeilDeLaCase`) à la
+ * fois l'œil de la case de la cible et ses pieds (`PIEDS_VISES_M`) : le segment le franchit (`plancherFranchi`) dans
+ * une colonne qu'il traverse, extrémités comprises.
  */
 export function lineOfSightCover(
   scene: Scene,
@@ -179,8 +201,18 @@ export function lineOfSightCover(
     if (dzM > horizM) return { blocked: true, cover: 'totale' };
   }
   const grille = grilleDesMasses(scene);
+  const planchers = grilleDesPlanchers(scene);
   const obstacleDistant = (p: Pt): boolean => chebyshev(p, to) > 1;
-  if (rayonTraverse(grille, from, to, (x, y, index) => masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y }))) {
+  const oeil = shooterH + oeilDeLaCase(scene, from);
+  const sol = hauteurDe(scene, to);
+  const oeilCible = sol + oeilDeLaCase(scene, to), piedsCible = sol + PIEDS_VISES_M;
+  let oeilCache = false, piedsCaches = false;
+  if (colonnesDuRayon(grille, from, to, (x, y, index, tIn, tOut, extremite) => {
+    if (!extremite && masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y })) return true;
+    oeilCache ||= plancherFranchi(planchers, index, tIn, tOut, oeil, oeilCible);
+    piedsCaches ||= plancherFranchi(planchers, index, tIn, tOut, oeil, piedsCible);
+    return oeilCache && piedsCaches;
+  })) {
     return { blocked: true, cover: 'totale' };
   }
   const trajet = tilesBetween(from, to);
@@ -210,6 +242,39 @@ export function lineOfSightCover(
  *  s'y branchent au lieu de recopier le `!...blocked`. */
 export const losClear = (scene: Scene, from: Pt, to: Pt, smoke: Pt[] = []): boolean =>
   !lineOfSightCover(scene, from, to, [], smoke).blocked;
+
+/** Une cible posée (`pos`), telle que `pointVise` la lit. */
+export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint'>;
+
+/** La case de plancher la plus haute (`plancherPresent`, `heightAt`) de la colonne (x, y), `undefined` sans plancher. */
+function plancherLePlusHaut(scene: Scene, x: number, y: number): NonNullable<Combatant['pos']> | undefined {
+  const cat = catalogueDuProcessus();
+  let haut: NonNullable<Combatant['pos']> | undefined;
+  for (const { z } of scene.layers) {
+    if (!plancherPresent(scene, x, y, z, cat)) continue;
+    const h = heightAt(scene, x, y, z);
+    if (!haut || h > (haut.h ?? 0)) haut = { x, y, z, h };
+  }
+  return haut;
+}
+
+/** Le point (case et hauteur) que vise depuis `depuis` sur `cible` toute Ligne de Vue de combat, toute distance de tir, et
+ *  chaque site qui vise une cible. Une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`) se vise par la
+ *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
+ *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
+ *  proche. Toute autre cible : sa `pos`. #4106 */
+export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear']): NonNullable<Combatant['pos']> {
+  if (!ancreDeLaScene(cible)) return cible.pos!;
+  if (isStructure(cible)) return structureAimCell(depuis, cible);
+  const pont = footprintTiles(cible.pos!, footprintN(cible))
+    .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y) ?? [])
+    .sort((a, b) => chebyshev(a, depuis) - chebyshev(b, depuis));
+  return pont.find((c) => voit(depuis, c)) ?? pont[0] ?? cible.pos!;
+}
+
+/** La Ligne de Vue de `depuis` vers `cible` est-elle dégagée au point qu'il en vise (`pointVise`) ? */
+export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear']): boolean =>
+  voit(depuis, pointVise(scene, depuis, cible, voit));
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).

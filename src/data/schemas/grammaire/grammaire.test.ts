@@ -800,7 +800,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // `source` NI `maison`.
     'ship-stations.json · desc',
     // #1690 — `terrains` naît adopté : le document est SANS LIVRE (aucun folio n'imprime de catalogue
-    // de sols), mais ses 25 entrées portent chacune quatre champs de RÈGLE (`walkable`, `priority`,
+    // de sols), mais chacune de ses entrées porte quatre champs de RÈGLE (`walkable`, `priority`,
     // `opaque`, `built`) que l'exemption de document ne couvre pas — `maison` est donc exigée à
     // l'entrée, même patron que les 41 règles de `props.json` (#1680).
     'terrains.json · maison',

@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+/** L'écran de la carte du monde des pions joué au clic (MyEdO/game#5858) : son cartouche, ses pions, son socle d'une
+ *  carte par compagnie ; un clic sur une carte du socle, un pion ou un lieu le choisit et ouvre son panneau, un clic dans
+ *  le vide, la croix ou Échap le lâche ; un rond ouvre et referme le panneau du projet ; les ronds du zoom changent de
+ *  cran, fermés à leur borne ; un redessin relit le projet et garde le choix. */
+import { describe, expect, it } from 'vitest';
+import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
+import { MONDE } from '../../src/hote/mondeDeTest.testkit';
+import { MOTIFS } from './carte.testkit';
+
+/** Le modèle de fixture, la ligne du cartouche à `sous`. */
+const modele = (sous: string): EcranDeLaCarte => ({
+  titre: { nom: 'Le Pays', sous, marque: 'Tour 1', icone: '' },
+  monde: MONDE, motifs: MOTIFS,
+  rencontres: [{ ou: { lieu: 'bourg' }, apercu: { nom: 'Rencontre au bourg', nature: 'Tour 1' }, attrs: 'data-revoir="0"', geste: 'Revoir' }],
+  panneaux: [{ id: 'chronique', nom: 'Chronique', icone: '', contenu: '<p class="contenu-du-projet">Tour 1</p>' }],
+  appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: '' },
+  avertissement: null,
+  icones: { fermer: '', zoomAvant: '', zoomArriere: '', centrer: '' },
+});
+
+let sous = 'Premier jour';
+const racine = document.createElement('main');
+document.body.replaceChildren(racine);
+const ecran = ouvrirLEcranDeLaCarte(racine, () => modele(sous));
+const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
+const cliquer = (sel: string) => racine.querySelector<Element>(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+/** Le ruban du panneau ouvert, `null` sans panneau. */
+const panneau = () => $('.panneau-de-la-carte > .ruban')?.textContent ?? null;
+
+describe('l’écran de la carte du monde des pions (#5858)', () => {
+  it('le cartouche, la carte, un pion et une carte du socle par compagnie, la rencontre marquée, l’appel du projet', () => {
+    expect([$('.cartouche .n')!.textContent, $('.cartouche .sous-titre')!.textContent]).toEqual(['Le PaysTour 1', 'Premier jour']);
+    expect([...racine.querySelectorAll<SVGGElement>('svg.carte-du-monde .pion-de-compagnie')].map((g) => g.dataset.compagnie)).toEqual(['lanciers', 'garde', 'colonne']);
+    expect([...racine.querySelectorAll<HTMLElement>('.socle-compagnie [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie)).toEqual(['lanciers', 'garde', 'colonne']);
+    expect([racine.querySelectorAll('svg.carte-du-monde .rencontre[data-revoir="0"]').length, $('[data-tour]')!.textContent]).toEqual([1, 'Tour suivant']);
+    expect(panneau(), 'rien de choisi').toBeNull();
+  });
+
+  it('une carte du socle choisit sa compagnie : son panneau, ses membres, sa carte et son pion marqués', () => {
+    cliquer('.socle-compagnie [data-choisir-compagnie="lanciers"]');
+    expect([panneau(), $('.panneau-de-la-carte .nom-propre')!.textContent]).toEqual(['Compagnie', 'Les Lanciers Gris']);
+    expect([...racine.querySelectorAll('.panneau-de-la-carte .membres .ligne-de-liste')].map((l) => l.textContent)).toEqual(['UllaSoldat', 'Rolf']);
+    expect([$('[data-choisir-compagnie="lanciers"]')!.getAttribute('aria-pressed'), $('.pion-de-compagnie.choisie')!.dataset.compagnie]).toEqual(['true', 'lanciers']);
+  });
+
+  it('un pion choisit sa compagnie : la compagnie en marche dit d’où elle vient, où elle va et quand elle arrive', () => {
+    cliquer('.pion-de-compagnie[data-compagnie="colonne"] .ecu');
+    expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
+    expect([...racine.querySelectorAll('.panneau-de-la-carte .libelle-valeur')].map((l) => l.querySelector('.valeur')!.textContent)).toEqual(['0 membre', 'Le Bourg → Le Gué', expect.stringMatching(/·/)]);
+    expect($('.trajet.choisie')!.dataset.trajet).toBe('colonne');
+  });
+
+  it('un lieu choisit son panneau : son tenant, ses compagnies, chacune qu’un clic choisit, celle qui y marche, et ses rencontres', () => {
+    cliquer('.lieux .lieu[data-lieu="bourg"] circle');
+    expect(panneau()).toBe('Le Bourg');
+    expect($('.panneau-de-la-carte .libelle-valeur .valeur')!.textContent).toBe('La Guilde du Sel');
+    expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie)).toEqual(['lanciers', 'garde']);
+    expect($('.panneau-de-la-carte [data-revoir="0"]')!.textContent).toBe('Revoir');
+    cliquer('.lieux .lieu[data-lieu="gue"] circle');
+    expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie), 'la colonne y marche').toEqual(['colonne']);
+    cliquer('.panneau-de-la-carte [data-choisir-compagnie="colonne"]');
+    expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
+  });
+
+  it('un clic dans le vide, la croix ou Échap lâche le choix', () => {
+    cliquer('svg.carte-du-monde g.decor');
+    expect(panneau(), 'le vide').toBeNull();
+    cliquer('[data-choisir-compagnie="garde"]');
+    cliquer('.panneau-de-la-carte [data-lacher]');
+    expect(panneau(), 'la croix').toBeNull();
+    cliquer('[data-choisir-compagnie="garde"]');
+    $('.fond-de-carte')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(panneau(), 'Échap').toBeNull();
+  });
+
+  it('le rond d’un panneau du projet l’ouvre, armé, puis le referme', () => {
+    cliquer('[data-panneau="chronique"]');
+    expect([panneau(), $('.panneau-de-la-carte .contenu-du-projet')!.textContent, $('[data-panneau="chronique"]')!.getAttribute('aria-pressed')]).toEqual(['Chronique', 'Tour 1', 'true']);
+    cliquer('[data-panneau="chronique"]');
+    expect(panneau()).toBeNull();
+  });
+
+  it('les ronds du zoom changent de cran, chacun fermé à sa borne', () => {
+    const niveau = () => $('svg.carte-du-monde')!.getAttribute('data-niveau');
+    const ferme = (pas: string) => $(`[data-zoom="${pas}"]`)!.hasAttribute('disabled');
+    expect([niveau(), ferme('-1'), ferme('1')]).toEqual(['0', true, false]);
+    cliquer('[data-zoom="1"]');
+    cliquer('[data-zoom="1"]');
+    expect([niveau(), ferme('-1'), ferme('1')]).toEqual(['2', false, true]);
+    cliquer('[data-zoom="-1"]');
+    expect(niveau()).toBe('1');
+  });
+
+  it('un redessin relit le projet, et garde le cran et le choix', () => {
+    cliquer('[data-choisir-compagnie="lanciers"]');
+    sous = 'Second jour';
+    ecran.redessiner({ anime: true });
+    expect([$('.cartouche .sous-titre')!.textContent, $('svg.carte-du-monde')!.getAttribute('data-niveau'), $('.panneau-de-la-carte .nom-propre')!.textContent])
+      .toEqual(['Second jour', '1', 'Les Lanciers Gris']);
+  });
+});

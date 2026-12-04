@@ -181,7 +181,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const before = partyMoneyTotal(get).gold;
     lesDesA(1, 99, () => acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20));
     marchanderAuDe(deDuMarchandeur(marchander(get), 6));
-    expect(get().journal.some((l) => /remise de 30 %/.test(texteDe(l))), get().journal.map((e) => texteDe(e)).join('\n')).toBe(true);
+    expect(get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : [])), get().journal.map((e) => texteDe(e)).join('\n')).toEqual([-30]);
     expect(before - partyMoneyTotal(get).gold).toBe(140); // 20 Enc × 10 CO × 0,7
   });
 
@@ -193,8 +193,8 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     setCarrierCargo([{ uid: 'lot-2', cargoId: 'vivres', enc: 20, basePriceGold: 2 }]);
     seedBattleRng(2);
     get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
-    const ligne = marchanderEtLire(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 40), 1));
-    expect(ligne, get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Marchandage \(.*\) : \+20 %/);
+    const variation = marchanderEtLire(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 40), 1));
+    expect(variation, get().journal.map((e) => texteDe(e)).join('\n')).toBe(20);
   });
 
   it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, l.160)', () => {

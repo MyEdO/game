@@ -11,7 +11,7 @@
  */
 import { etiquetteAuNiveau, marqueAuNiveau, type Projection } from '../../src/hote/projection';
 import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
-import { esc } from '../kit/kit';
+import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
 export type MondeAMontrer = NonNullable<Projection['monde']>;
@@ -44,8 +44,13 @@ export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string 
   return `${centre.x * L - l / 2} ${centre.y * H - h / 2} ${l} ${h}`;
 }
 
-/** Le `<svg>` du plan `monde` à la vue `vue`, au repère de son cadre, ses symboles dessinés par `motifs`. */
-export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vue: VueDeLaCarte): string {
+/** Ce qu'un écran pose sur la carte : l'aperçu de chaque lieu au survol (`apercuDe` du kit ; sans lui, son nom en
+ *  `<title>`), et ce qu'il dessine par-dessus les noms (`dessus`, au repère du cadre). */
+export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; dessus?: string }
+
+/** Le `<svg>` du plan `monde` à la vue `vue`, au repère de son cadre, ses symboles dessinés par `motifs`, les lignes
+ *  de tenant sous chaque nom (une compagnie se dessine en pion, `dessinerLesCompagnies`). */
+export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vue: VueDeLaCarte, o: OptionsDeLaCarte = {}): string {
   const { w: L, h: H } = monde.cadre;
   const { niveau } = bornerLaVue(monde, vue);
   const z = monde.niveaux[niveau];
@@ -65,7 +70,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     const largeur = 'cartouche' in e ? ` textLength="${(e.largeur * L) / z}" lengthAdjust="spacing"` : '';
     const sousLeNom = c ? ((c.dy + c.hauteur - e.dy) * H) / z : corpsDuNom * monde.interligne;
     return `${ruban}<text x="${ex}" y="${y + (e.dy * H) / z}" text-anchor="${ANCRE[e.ancre]}"><tspan class="nom" x="${ex}"${largeur} style="${style(corpsDuNom)}">${esc(l.nom)}</tspan>`
-      + l.lignes.map((g, i) => `<tspan class="${g.genre}" x="${ex}" dy="${i ? corps * monde.interligne : sousLeNom}" style="${style(corps)}">${esc(g.nom)}</tspan>`).join('')
+      + l.lignes.filter((g) => g.genre === 'tenant').map((g, i) => `<tspan class="${g.genre}" x="${ex}" dy="${i ? corps * monde.interligne : sousLeNom}" style="${style(corps)}">${esc(g.nom)}</tspan>`).join('')
       + '</text>';
   };
   const routes = monde.routes.map((r) => {
@@ -74,7 +79,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
   /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
-  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}">${contenu}</g>`;
+  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}"${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
   /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
    *  sans symbole. */
   const marques = monde.lieux.map((l) => {
@@ -83,7 +88,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     const marque = m
       ? poseDuSymbole(ref.get(m.symbole)!, motifs, x, y, cote * m.echelle)
       : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
-    return noeud(l, `<title>${esc(l.nom)}</title>${marque}`);
+    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${marque}`);
   });
   /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
   const noms = monde.lieux.flatMap((l) => {
@@ -91,5 +96,5 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vu
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
   return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
-    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g><g class="lieux">${marques.join('')}</g><g class="noms">${noms.join('')}</g></svg>`;
+    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g><g class="lieux">${marques.join('')}</g><g class="noms">${noms.join('')}</g>${o.dessus ?? ''}</svg>`;
 }

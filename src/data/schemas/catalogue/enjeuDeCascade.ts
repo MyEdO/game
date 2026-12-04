@@ -1,6 +1,8 @@
+import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../../../engine/types';
 import type { IdsParEspace } from '../_ids.generated';
 import type { Catalogue } from './catalogue';
 import { texteDeLEnjeu, type StakeDataset, type StakeKey } from './enjeux';
+import { entreeDuCodex } from './libelles';
 
 /** Coordonnée de l'enjeu et valeurs calculées par l'étape. */
 export interface CatalogStake {
@@ -31,4 +33,23 @@ export function combatStakeRef(
   id: IdsParEspace['stakes.json?cascade=combat'], opts: OptionsDEnjeu | undefined, cat: Catalogue,
 ): CatalogStake {
   return stakeRef('combat', id, opts, cat);
+}
+
+/** Un Enjeu dérivé garde l'identité de l'entité qui exige le Test. */
+export interface DerivedStake {
+  from: EffectSource;
+}
+
+/** Le libellé et la catégorie Codex du porteur d'un Enjeu, sous le catalogue de la partie. */
+export function porteurDEnjeu(from: EffectSource, cat: Catalogue): { category: string; label: string } | undefined {
+  const category = CATEGORY_BY_SOURCE_KIND[from.kind];
+  if (!category) return undefined;
+  const entree = entreeDuCodex(category, from.id, cat);
+  return entree && { category, label: entree.label };
+}
+
+/** Un Enjeu dérivé se forme quand la source nomme une entrée sous `cat`. */
+export function derivedStake(from: EffectSource | undefined, cat: Catalogue): DerivedStake | undefined {
+  if (!from || !porteurDEnjeu(from, cat)) return undefined;
+  return { from: { kind: from.kind, id: from.id } };
 }
