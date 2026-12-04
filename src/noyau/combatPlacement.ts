@@ -98,13 +98,13 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
  *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
  *  dans la même écriture. */
 export function removeEntities(get: Get, set: SetFn, ids: string[]) {
-  const scene = get().scene;
+  const { scene, catalogue } = get();
   if (!scene || !ids.length) return;
   const drop = new Set(ids);
   const sans = sansLesEntites(scene, drop);
   if (sans.entities.length === scene.entities.length) return; // aucun id présent → rien à faire
-  const elague: Scene = normaliserLesAppuis(sans);
-  const seatAssignments = pruneSeatAssignments(elague, get().party.length);
+  const elague: Scene = normaliserLesAppuis(sans, catalogue);
+  const seatAssignments = pruneSeatAssignments(elague, get().party.length, catalogue);
   const objetsAuSol = Object.fromEntries(Object.entries(get().objetsAuSol).filter(([id]) => !drop.has(id)));
   const fichesDesPnj = get().fichesDesPnj.filter((g) => g.sceneId !== scene.id || !drop.has(g.fiche.id));
   set({
