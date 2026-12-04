@@ -26,6 +26,7 @@ import { ficheDEntite, nomDEntite } from './sceneNpc';
 import { actorStatus } from '../../engine/social';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyScene, type SceneEntity } from './scene';
 import { poserUneTroupe } from '../sceneEdit';
 import { bourseOf } from '../../engine/bourse';
@@ -882,9 +883,22 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     });
   });
 
-  it('ce que l’auteur pose prime : son nom, un statbloc, un individu nommé du bestiaire', () => {
+  it('le nom d’auteur ne prime que sur le nom tiré : ses détails restent tirés à la graine de son id (MyEdO/game#5746)', () => {
     const nomme = ficheDEntite(humain('garde', { label: 'Garde du Bourg' }), sansPreset, undefined, cat);
-    expect([nomme.label, nomme.details]).toEqual(['Garde du Bourg', undefined]);
+    expect(nomme.label).toBe('Garde du Bourg');
+    expect(nomme.details?.age).toBeGreaterThan(0);
+    expect(nomme.details).toEqual(ficheDEntite(humain('garde'), sansPreset, undefined, cat).details);
+  });
+
+  it('un preset ou un individu nommé du bestiaire, nommé par l’auteur, ne reçoit aucun détail tiré (MyEdO/game#5746)', () => {
+    const preset: PresetPnj = { id: 'preset-de-la-fixture', base: { id: 'humain' } };
+    const presetDe = (id: string) => (id === preset.id ? preset : undefined);
+    expect(ficheDEntite(humain('aubergiste', { creature: undefined, presetId: preset.id, label: 'Aubergiste de la fixture' }), presetDe, undefined, cat).details).toBeUndefined();
+    expect(ficheDEntite(humain('eusapia', { creature: { id: 'eusapia-balacanon' }, label: 'Eusapia de la fixture' }), sansPreset, undefined, cat).details).toBeUndefined();
+  });
+
+  it('ce que l’auteur pose prime sur le nom tiré : son nom, un statbloc, un individu nommé du bestiaire', () => {
+    expect(nomDEntite(humain('garde', { label: 'Garde du Bourg' }), sansPreset, cat)).toBe('Garde du Bourg');
     expect(nomDEntite(humain('eusapia', { creature: { id: 'eusapia-balacanon' } }), sansPreset, cat)).toBe(entreeDe('creatures', 'eusapia-balacanon', cat)!.label);
     expect(nomDEntite(humain('timonier', { creature: undefined, statblock: { type: 'statblock', label: 'Timonier', char: {} } }), sansPreset, cat)).toBe('Timonier');
     expect(nomDEntite(humain('loup', { creature: { id: 'loup' } }), sansPreset, cat), 'une créature sans race garde le nom de sa fiche').toBe(entreeDe('creatures', 'loup', cat)!.label);
