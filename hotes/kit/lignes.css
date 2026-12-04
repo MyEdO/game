@@ -1,0 +1,90 @@
+/* Les lignes et les listes du kit (#5236) : la ligne libellé-valeur et sa mesure, la note, l'étiquette, le filet, la
+   puce, la ligne de liste et le séparateur (`textes.ts`, `listes.ts`), et la racine de la mesure des Blessures
+   (`fiche.ts`), une seule source, que `kit.css` et la feuille des maquettes
+   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après `cadres.css`. Cotes et teintes :
+   `hotes/godot/cibles/propositions/kit.md`. */
+/* la ligne libellé-valeur : le libellé en rubrique, la valeur sur la ligne du libellé, en Fell 15 ou en chiffres 14 ;
+   empilée, la valeur dessous ; la jauge d'une mesure sous les deux ; tabulaire, une entrée en Spectral 13,5 et sa
+   valeur à droite, sur 24 */
+div.libelle-valeur{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px}
+div.libelle-valeur>.valeur{font-family:"Fell",serif;font-size:15px;line-height:20px;color:var(--ivoire);text-align:right}
+.parchemin div.libelle-valeur>.valeur{color:var(--encre)}
+div.libelle-valeur>.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px;letter-spacing:.2px}
+div.libelle-valeur.empilee{grid-template-columns:minmax(0,1fr)}
+/* la mesure : libellé Fell SC 12 interlettré 0,6, chiffres 12, sa jauge collée dessous */
+div.libelle-valeur.mesure{row-gap:2px}
+div.libelle-valeur.mesure>.rub{font-size:12px;line-height:15px;letter-spacing:.6px}
+div.libelle-valeur.mesure>.valeur{font-size:12px;line-height:15px}
+div.libelle-valeur.mesure>.pas{margin-top:4px}
+div.libelle-valeur.empilee>.valeur{text-align:left}
+div.libelle-valeur>:nth-child(n+3){grid-column:1/-1}
+table:has(tr.libelle-valeur){border-collapse:collapse;width:100%}
+tr.libelle-valeur>td{padding:0;vertical-align:baseline;font-family:"Spectral",serif;font-size:13.5px;line-height:24px;color:var(--encre)}
+tr.libelle-valeur>td:first-child{padding-right:10px;white-space:nowrap}
+tr.libelle-valeur>td.valeur{text-align:right;white-space:nowrap}
+:where(.bois) tr.libelle-valeur>td{color:var(--ivoire)}
+:where(.bois .parchemin) tr.libelle-valeur>td{color:var(--encre)}
+tr.libelle-valeur.somme>td{border-top:1px solid var(--filet-encre);font-weight:600}
+tr.libelle-valeur.tombee>td{color:var(--sang);font-weight:600}
+tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px;line-height:20px}
+/* la note : Spectral italique 12,5 / 16 ; sur parchemin, à l'encre brune ; la consigne 17 / 23 à l'encre, son filet à gauche ; l'avertissement au sang */
+.glose{display:block;font-family:"Spectral",serif;font-style:italic;font-weight:400;font-size:12.5px;line-height:16px;letter-spacing:0;color:var(--creme-2)}
+.parchemin .glose{color:var(--encre-2)}
+.glose.consigne{font-size:17px;line-height:23px;color:var(--encre);padding-left:24px;border-left:1px solid var(--filet-encre)}
+.glose.avertissement{color:var(--sang)}
+/* l'étiquette : rectangle, pastille ou compte (en chiffres) ; au repos, le voile de son fond : sur bois, l'ivoire sur l'ombre au liseré d'or,
+   sur parchemin, l'encre sur le voile au trait d'encre ; teintes or, cire, fer ; la valeur qui suit le texte, en chiffres */
+.etiquette{display:inline-flex;align-items:center;gap:5px;flex:none;box-sizing:border-box;margin:0;white-space:nowrap;font-style:normal;text-shadow:none;text-transform:none;border:1px solid var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
+:where(.parchemin) .etiquette{border-color:var(--trait-encre);color:var(--encre);background:var(--voile)}
+:where(.parchemin .bois) .etiquette{border-color:var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
+.etiquette.or{border-color:var(--laiton-ombre);color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen))}
+.etiquette.cire{border-color:var(--cire-sombre);color:var(--ivoire);background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
+.etiquette.fer{border-color:var(--noir);color:var(--eteint);background:linear-gradient(180deg,var(--fer-clair),var(--fer-sombre))}
+.etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"Fell SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
+.etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
+.etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Chiffres",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
+.etiquette em{font-family:"Chiffres",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
+/* la mesure des Blessures ne fait pas de boîte : sa ligne se pose dans le flux de son hôte */
+.mesure-des-blessures{display:contents}
+/* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
+.filet{display:flex;align-items:center;color:var(--creme-2)}
+.parchemin .filet{color:var(--encre-2)}
+.filet.or{color:var(--or)}
+.filet::before,.filet::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
+.filet.fondu::before{background:linear-gradient(90deg,transparent,currentColor)}
+.filet.fondu::after{background:linear-gradient(90deg,currentColor,transparent)}
+.filet .losange{margin:0 10px}
+/* la puce : le losange plein de 7, la coche ; de la teinte du texte */
+.losange{flex:none;width:7px;height:7px;transform:rotate(45deg);background:currentColor}
+.coche{flex:none;display:flex}
+/* la ligne de liste : 28 de haut, 34 avec une plaque, 44 avec sa précision dessous ou son nom sur deux lignes (`plier`
+   des maquettes) ; le nom trop long tronqué ; Fell 15, marge 0 8, filet dessous ; choisie, bordure de laiton sur un fond
+   clair ; refusée, pâlie */
+.ligne-de-liste{position:relative;display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:2px solid transparent;border-bottom:1px solid var(--filet-encre);font-family:"Fell",serif;font-size:15px;color:var(--encre);white-space:nowrap;min-width:0}
+:where(.bois) .ligne-de-liste{border-bottom-color:var(--filet-creme);color:var(--ivoire)}
+:where(.bois .parchemin) .ligne-de-liste{border-bottom-color:var(--filet-encre);color:var(--encre)}
+.ligne-de-liste:is(.a-precision,.a-deux-lignes){height:44px}
+/* une ligne qui porte une plaque : la plaque à 3 du filet, deux plaques voisines à 6 */
+.ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
+/* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
+.ligne-de-liste:has(>:is(.medaillon,.portrait)):not(.a-precision,.a-deux-lignes){height:44px}
+.ligne-de-liste.a-deux-lignes>.n{white-space:normal;line-height:19px}
+.ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}
+.ligne-de-liste>.n small{font-size:13px;color:var(--encre-2)}
+:where(.bois) .ligne-de-liste>.n small{color:var(--creme-2)}
+:where(.bois .parchemin) .ligne-de-liste>.n small{color:var(--encre-2)}
+.ligne-de-liste>.n>.precision{font-family:"Spectral",serif;font-style:italic;font-size:12.5px;line-height:16px;overflow:hidden;text-overflow:ellipsis}
+.ligne-de-liste>.losange{margin:0 4px}
+.ligne-de-liste>svg{flex:none}
+.ligne-de-liste>em.chiffres{flex:none;font-style:normal;font-size:11.5px;color:var(--encre-2)}
+:where(.bois) .ligne-de-liste>em.chiffres{color:var(--creme-2)}
+:where(.bois .parchemin) .ligne-de-liste>em.chiffres{color:var(--encre-2)}
+.ligne-de-liste.choisie>em.chiffres{color:var(--encre-2)}
+.ligne-de-liste.choisie{border:2px solid var(--laiton);border-radius:3px;background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou);color:var(--encre)}
+.ligne-de-liste.choisie>.n small{color:var(--encre-2)}
+.ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
+:where(.bois) .ligne-de-liste.refusee{color:rgba(243,230,198,.42)}
+.ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
+/* le séparateur ne fait pas de boîte : son texte se lit avec celui qu'il sépare, dans une rangée flexible comme ailleurs */
+.separateur{display:contents}

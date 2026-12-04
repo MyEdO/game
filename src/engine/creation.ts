@@ -21,7 +21,7 @@ import { Money, gainDeStatut, enPieces, type Status } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { tableDeCarrieres, type varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
-import { starDie, tableDesRacesAleatoires } from '../data/schemas/catalogue/creation';
+import { deDAge, deDesCheveux, deDesYeux, deDeTaille, deDuSousTirageDesSignes, starDie, tableDesRacesAleatoires } from '../data/schemas/catalogue/creation';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { plageDeCouleur, type RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
@@ -136,17 +136,17 @@ export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): Tira
 
 /** Âge, colonne de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
 export function rollAge(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollDice(cat['details.json'].age[race], rng);
+  return rollDice(deDAge(race, cat), rng);
 }
 
 /** Taille en cm, colonne de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
 export function rollHeight(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollDice(cat['details.json'].taille[race], rng);
+  return rollDice(deDeTaille(race, cat), rng);
 }
 
 /** Couleur des yeux, colonne de la race `race`. LDB 05 l.742-754 */
 export function rollEyes(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
-  return rollDetail(collectionDuCatalogue('eyes', cat), rollDice(deDeLaTableTiree(cat['eyes.json']), rng), race, 'tableau de couleur des yeux');
+  return rollDetail(collectionDuCatalogue('eyes', cat), rollDice(deDesYeux(cat), rng), race, 'tableau de couleur des yeux');
 }
 
 /** LDB 05 l.716 */
@@ -156,7 +156,7 @@ export function nombreDeTiragesDesYeux(race: RaceKey): 1 | 2 {
 
 /** Couleur des cheveux, colonne de la race `race`. LDB 05 l.756-768 */
 export function rollHair(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
-  return rollDetail(collectionDuCatalogue('hairs', cat), rollDice(deDeLaTableTiree(cat['hairs.json']), rng), race, 'tableau de couleur des cheveux');
+  return rollDetail(collectionDuCatalogue('hairs', cat), rollDice(deDesCheveux(cat), rng), race, 'tableau de couleur des cheveux');
 }
 
 /** Âge, taille, yeux et cheveux de la race `race`, tirés dans cet ordre sur `rng`. LDB 05 l.701-768 */
@@ -185,7 +185,7 @@ export function rollStar(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { r
 
   const variantes = starsTable.flatMap(({ id, min, max, sub }) =>
     min === hit.min && max === hit.max && sub ? [{ ...sub, id }] : []);
-  const sousJet = rollDice(deDeLaTableTiree(cat['stars.json'].sub), rng);
+  const sousJet = rollDice(deDuSousTirageDesSignes(cat), rng);
   const variante = garanti(variantes[findTableEntryIndex(variantes, sousJet)], sousJet, 'sous-tirage des signes astrologiques');
   return { roll: r, id: variante.id };
 }

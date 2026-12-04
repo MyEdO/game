@@ -1,3 +1,4 @@
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from '../../engine/items';
@@ -199,6 +200,14 @@ describe('computeVisible — union de tous les viewers', () => {
 });
 
 describe('ambientScalar — niveau de lumière de la scène (dataset)', () => {
+  it('garde un champ et une portée définis quand le catalogue ne fournit aucun palier', () => {
+    const prive = catalogueDeTest({});
+    const s = { ...scene(2, 2), ambiance: 'exterieur' } as const;
+    expect(ambientScalar(s, DAY, null, prive)).toBe(0);
+    expect(baseSightTiles(s, DAY, prive)).toBe(0);
+    expect(ambientScalar(s, DAY, 0.3, prive)).toBeCloseTo(0.3);
+    expect(ambientScalar(s, DAY)).toBe(1);
+  });
   const out = (ambientLight?: string) => ({ ...scene(2, 2), ambiance: 'exterieur', ambientLight } as unknown as Scene);
   it('niveau explicite lit le dataset', () => {
     expect(ambientScalar(out('jour'), DAY)).toBeCloseTo(1);
