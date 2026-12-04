@@ -40,6 +40,13 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
   [{ genre: 'prix', ...sur, valeur: -10, sens: 'achat' }, 'Cobaye marchande le prix d’achat : −10 %.'],
   [{ genre: 'prix', ...sur, valeur: 20, sens: 'vente', prix: { de: { gold: 200, silver: 0, brass: 0 }, vers: { gold: 240, silver: 0, brass: 0 } } }, 'Cobaye marchande le prix de vente : 240 CO au lieu de 200 CO (+20 %).'],
+  // LDB 18 l.233-285
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur: 1 }, 'Cobaye : Amputation (Bras droit).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }, { fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 2 }, 'Cobaye : Amputation et Main/bras amputé (Bras droit).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: 1 }, 'Cobaye : Déchirure musculaire (Mineure) (Bras gauche).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'langue-amputee', unites: 1 }, { fiche: 'dents-perdues', unites: 5 }], localisation: 'tete', valeur: 2 }, 'Cobaye : Langue amputée et 5 × Dents perdues (Tête).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } }, 'Cobaye : Cécité — −30 en Esquive, Chevaucher, Perception (2 × Œil perdu).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1, cumul: { nombre: 4, de: 'doigt-ampute' } }, 'Cobaye : Main/bras amputé (Bras droit) — plus d’arme à deux mains (4 × Doigts amputés).'],
 ];
 
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {

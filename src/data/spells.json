@@ -3983,6 +3983,13 @@
           "page": 98
         }
       }
+    ],
+    "alsoIn": [
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Bouclier céruléen"
+      }
     ]
   },
   {
@@ -4132,6 +4139,11 @@
         "book": "vents-de-la-magie",
         "page": 99,
         "quote": "Tous les alliés situés dans la Zone d'Effet, hormis ceux qui possèdent le Talent *Magie des Arcanes (Cieux)*, forment une unique réserve de Points de Chance."
+      },
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Ironie du Destin"
       }
     ],
     "domainId": {
@@ -4192,6 +4204,11 @@
         "book": "vents-de-la-magie",
         "page": 100,
         "quote": "Vous gagnez +1 Point de Chance. Pour chaque +2 DR, vous gagnez 1 Point de Chance supplémentaire."
+      },
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Le Premier Signe d'Amul"
       }
     ],
     "domainId": {
@@ -4256,6 +4273,11 @@
         "book": "vents-de-la-magie",
         "page": 99,
         "quote": "Vous gagnez +DR Points de Chance. Pour chaque +2 DR, vous gagnez 1 Point de Chance supplémentaire."
+      },
+      {
+        "book": "monuments-du-reikland",
+        "page": 15,
+        "quote": "Le Second Signe d'Amul"
       }
     ],
     "domainId": {
@@ -8715,7 +8737,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Horreur obsédante"
+      }
+    ]
   },
   {
     "id": "malediction-de-douleur-paralysante",
@@ -8767,7 +8796,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Malédiction de douleur paralysante"
+      }
+    ]
   },
   {
     "id": "malediction-de-malchance",
@@ -8824,7 +8860,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Malédiction de malchance"
+      }
+    ]
   },
   {
     "id": "mauvais-oeil",
@@ -8879,7 +8922,14 @@
     "family": "arcane",
     "domainId": {
       "id": "sorcellerie"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Mauvais œil"
+      }
+    ]
   },
   {
     "id": "menace-rampante",
@@ -10113,6 +10163,11 @@
         "book": "pouvoir-derriere-le-trone-compagnon",
         "page": 37,
         "note": "PDTC 27 l.115"
+      },
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 52,
+        "quote": "Consentement"
       }
     ],
     "family": "chaos"
@@ -31487,5 +31542,2075 @@
       "note": "Le guide en fait un sort ordinaire ; VDM 02 l.375 en fait un Rituel dérivé de Créer un Fabriqué (VDM 02 l.428), dont il ne fixe ni les PX, ni les Conditions, ni les Sacrifices, ni les Conséquences ; MyEdO/game#5888"
     },
     "titreVO": "Create Construct"
+  },
+  {
+    "id": "allie-de-wyssan",
+    "type": "spells",
+    "label": "Allié de Wyssan",
+    "ecole": "Magie des Arcanes",
+    "subType": "Bête",
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "allie-de-wyssan",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "513756c12b8e6ca4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Votre cible gagne l'un des Traits de créature suivant s(**WFJDR**, page 338) : Arboricole, Arme (Bonus de Force +2), Armure 2, Belliqueux, Grand, Intelligent, Magique, Morsure (Bonus de Force +1), Peur 1, Rage, Rapide. Pour chaque DR supplémentaire, vous pouvez choisir un autre Trait."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 5
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 13,
+        "quote": "Vous touchez une créature vivante avec le Trait Bestial et l'imprégnez de *Ghur*, l'incitant à succomber à ses instincts primaires."
+      }
+    ],
+    "domainId": {
+      "id": "bete"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "appel-sauvage",
+    "type": "spells",
+    "label": "Appel sauvage",
+    "ecole": "Magie des Arcanes",
+    "subType": "Bête",
+    "cn": 2,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "special",
+      "text": "ZdE (Bonus de Force Mentale) kilomètres"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "appel-sauvage",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "abeb4064609dc389"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "L'appel agit comme une sommation générale, transmettant d'ordinaire un message simple tel que « nourriture ici »."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 5
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 13,
+        "quote": "Vous lancez un cri approprié, adapté à une espèce particulière de créature possédant le Trait Bestial."
+      }
+    ],
+    "domainId": {
+      "id": "bete"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "bete-en-forme",
+    "type": "spells",
+    "label": "Bête en forme",
+    "ecole": "Magie des Arcanes",
+    "subType": "Bête",
+    "cn": 3,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bete-en-forme",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bbc3bab7b20217be"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "bestial"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "heal",
+                  "amount": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "perSL": {
+                    "every": 1,
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "De plus, vous gagnez +20 aux Tests d'**Emprise sur les animaux** sur les créatures que vous avez soignées récemment."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 5
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 13,
+        "quote": "En touchant une seule créature et en focalisant *Ghur* dans son corps, vous la soignez de ses blessures."
+      }
+    ],
+    "domainId": {
+      "id": "bete"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "repousser-la-cruaute",
+    "type": "spells",
+    "label": "Repousser la cruauté",
+    "ecole": "Magie des Arcanes",
+    "subType": "Bête",
+    "cn": 2,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repousser-la-cruaute",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "be7f5dd0f08131ff"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Tous ceux qui blessent ou font du mal à la créature marquée subissent -10 en Sociabilité pour la durée du Sort."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 5
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 13,
+        "quote": "Vous touchez une créature vivante disposant du Trait Bestial et créez une subtile marque de *Ghur* sur son corps, l'identifiant comme allié privilégié d'un Sorcier d'Ambre."
+      }
+    ],
+    "domainId": {
+      "id": "bete"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "degout",
+    "type": "spells",
+    "label": "Dégoût",
+    "ecole": "Magie des Arcanes",
+    "subType": "Lumière",
+    "cn": 5,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "degout",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6835ab83f51b7c94"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Les créatures dotées des Traits Démoniaque ou Mort-vivant, ou toute personne ayant 3 points ou plus de Corruption, trouveront l'objet assez dégoûtant."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 6
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 15,
+        "quote": "Vous tissez une toile de magie persistante autour d'un unique objet, lui conférant aucune propriété particulière si ce n'est qu'il devient abject pour les créatures du Chaos et tous leurs serviteurs."
+      }
+    ],
+    "domainId": {
+      "id": "lumiere"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "illuminer",
+    "type": "spells",
+    "label": "Illuminer",
+    "ecole": "Magie des Arcanes",
+    "subType": "Lumière",
+    "cn": 3,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "illuminer",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "d2b393dc3cdd2315"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Dans un environnement assombri, comme à l'intérieur ou de nuit, toute personne regardant la source de lumière lorsqu'elle est illuminée pour la première fois doit réussir un Test d'**Initiative Intermédiaire (+0)** pour fermer les yeux, ou recevoir un État *Aveuglé*, à moins qu'elle ne possède également le Talent Magie des Arcanes (Lumière)."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 6
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 15,
+        "quote": "Vous infusez une source de lumière avec *Hysh*, ce qui la rend beaucoup plus brillante, mais sans dégager de chaleur supplémentaire ni risquer de provoquer un incendie."
+      }
+    ],
+    "domainId": {
+      "id": "lumiere"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "restauration",
+    "type": "spells",
+    "label": "Restauration",
+    "ecole": "Magie des Arcanes",
+    "subType": "Lumière",
+    "cn": 3,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "restauration",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "310e8abbb26563f4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Par ailleurs, une créature vivante subit 1 Blessure pour chaque point de Corruption qu'elle possède."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 6
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 15,
+        "quote": "Vous concentrez votre esprit et imprégnez un objet, que vous pouvez tenir, d'une touche d'*Hysh* pur."
+      }
+    ],
+    "domainId": {
+      "id": "lumiere"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "histoire-du-metal",
+    "type": "spells",
+    "label": "Histoire du métal",
+    "ecole": "Magie des Arcanes",
+    "subType": "Métal",
+    "cn": 3,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "histoire-du-metal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "4af57b3450727469"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Vous apprenez également quelles utilisations ont été faites de l'objet au cours de la dernière journée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 7
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 15,
+        "quote": "Vous arrachez une particule de *Chamon* à un objet ciblé et le faites murmurer l'histoire de son existence."
+      }
+    ],
+    "domainId": {
+      "id": "metal"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "rigidite-de-l-acier",
+    "type": "spells",
+    "label": "Rigidité de l'acier",
+    "ecole": "Magie des Arcanes",
+    "subType": "Métal",
+    "cn": 3,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rigidite-de-l-acier",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "2775da86311827a7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Les objets ainsi modifiés acquièrent tous les Atouts et Défauts d'un objet métallique de ce type."
+              },
+              {
+                "op": "narrative",
+                "text": "À la fin de la durée du Sort, lancez 1d10. Sur un résultat de 2-3, l'objet est dégradé, il se déchire et s'abîme."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 7
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 17,
+        "quote": "Vous infusez un objet hors du Domaine de *Chamon*, l'imprégnant des propriétés du métal."
+      }
+    ],
+    "domainId": {
+      "id": "metal"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "sentir-le-metal",
+    "type": "spells",
+    "label": "Sentir le métal",
+    "ecole": "Magie des Arcanes",
+    "subType": "Métal",
+    "cn": 1,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sentir-le-metal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b067d9496f4b5a80"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Cela vous rend conscient de toutes les concentrations importantes de métal dans la portée du Sort."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 7
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 17,
+        "quote": "Vous ouvrez vos sens au parfum âpre et âcre de *Chamon,* attirant son essence à vous."
+      }
+    ],
+    "domainId": {
+      "id": "metal"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "coffre-en-bois",
+    "type": "spells",
+    "label": "Coffre en bois",
+    "ecole": "Magie des Arcanes",
+    "subType": "Vie",
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coffre-en-bois",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 8,
+          "sum": "5bafd5125dc71d6b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La cible peut peser +1 Encombrement pour chaque DR supplémentaire sur le Test d'**Incantation du Sort**."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 8
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 17,
+        "quote": "En se concentrant sur la création d'une petite poche de *Ghyran* et en murmurant certains mots en Elthárin, on peut déposer un objet ou une minuscule créature vivante de 1 d'Encombrement maximum dans le feuillage de tout arbre vivant."
+      }
+    ],
+    "domainId": {
+      "id": "vie"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "fermentation",
+    "type": "spells",
+    "label": "Fermentation",
+    "ecole": "Magie des Arcanes",
+    "subType": "Vie",
+    "cn": 3,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fermentation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "79882379649de85e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Pour créer des versions de meilleure qualité de ces produits, faites un Test de **Métier** approprié lorsque vous lancez le Sort."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 8
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 17,
+        "quote": "Vous insufflez votre volonté dans le Vent de Jade et le concentrez dans un objet approprié, augmentant ainsi de façon spectaculaire le rythme des processus naturels qui l'affectent."
+      }
+    ],
+    "domainId": {
+      "id": "vie"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "passe-de-la-piste",
+    "type": "spells",
+    "label": "Passé de la piste",
+    "ecole": "Magie des Arcanes",
+    "subType": "Vie",
+    "cn": 3,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Spécial (voir ci-dessous)"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passe-de-la-piste",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "6ef1ff5b21f572aa"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "pistage"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "narrative",
+                "text": "Ce Sort ne peut être lancé que dans un milieu naturel et rural. Il prend fin lorsque vous trouvez votre proie, ou lorsque sa piste croise une route artificielle ou entre dans un milieu urbain ou tout autre environnement artificiel."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 8
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 19,
+        "quote": "En infusant vos sens avec *Ghyran*, vous devenez capable de ressentir quand un environnement naturel a été perturbé par le passage d'une créature."
+      }
+    ],
+    "domainId": {
+      "id": "vie"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "coup-de-vent-iss",
+    "type": "spells",
+    "label": "Coup de vent",
+    "ecole": "Magie des Arcanes",
+    "subType": "Cieux",
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "special",
+      "text": "(Bonus de Force Mentale) Rounds/heures"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coup-de-vent",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "c3dbea6fca4980b2"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "push",
+                  "meters": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "perRound": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "Les torches et les feux de camp sont éteints"
+              },
+              {
+                "op": "narrative",
+                "text": "Vous pouvez aussi invoquer un vent plus doux qui dure votre Bonus de Force Mentale heures."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 9
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 18
+      }
+    ],
+    "domainId": {
+      "id": "cieux"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "girouette",
+    "type": "spells",
+    "label": "Girouette",
+    "ecole": "Magie des Arcanes",
+    "subType": "Cieux",
+    "cn": 2,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "girouette",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "8d926d1e34603ec7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Vous apprenez précisément quel temps il fera à l'endroit où vous vous trouvez pour le reste de la journée, ainsi que pour le lendemain."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 9
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 18
+      }
+    ],
+    "domainId": {
+      "id": "cieux"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "parole-d-oiseau",
+    "type": "spells",
+    "label": "Parole d'oiseau",
+    "ecole": "Magie des Arcanes",
+    "subType": "Cieux",
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parole-d-oiseau",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "2952aef60ec79ddd"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "En lançant ce Sort, vous devenez capable de comprendre et de communiquer avec n'importe quel oiseau ordinaire."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 9
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 18
+      }
+    ],
+    "domainId": {
+      "id": "cieux"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "cape-d-activite",
+    "type": "spells",
+    "label": "Cape d'activité",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ombres",
+    "cn": 6,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cape-d-activite",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "a4d90d13a3ac6eba"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Pour tous les observateurs, vous avez l'air d'effectuer l'action que vous souhaitez, par exemple regarder attentivement un livre, alors qu'en fait vous pouvez effectuer une tout autre action, comme ranger le livre dans votre sac."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 10
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 20
+      }
+    ],
+    "domainId": {
+      "id": "ombres"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "splendeur-ombreuse",
+    "type": "spells",
+    "label": "Splendeur ombreuse",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ombres",
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "splendeur-ombreuse",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "8ee1671eb8ee87a1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Aux yeux de tous les observateurs, l'objet semble avoir autant de valeur qu'un objet de ce type peut en avoir."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 10
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 20
+      }
+    ],
+    "domainId": {
+      "id": "ombres"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "voile-de-tenebres",
+    "type": "spells",
+    "label": "Voile de ténèbres",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ombres",
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-de-tenebres",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "fb9ac41014ea7be1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "aveugle"
+                },
+                "value": 3,
+                "carried": true
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "blocksLoS": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 10
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 20
+      }
+    ],
+    "domainId": {
+      "id": "ombres"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "preservation",
+    "type": "spells",
+    "label": "Préservation",
+    "ecole": "Magie des Arcanes",
+    "subType": "Mort",
+    "cn": 5,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "preservation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "92a8591415d9470f"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La nourriture et les boissons restent pures et saines pendant toute la durée du Sort, et les objets sont protégés des dégâts de l'environnement tels que la pluie, la grêle, le soleil brûlant, les vents violents, etc."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 11
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 20
+      }
+    ],
+    "domainId": {
+      "id": "mort"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "suspendre-la-mort",
+    "type": "spells",
+    "label": "Suspendre la Mort",
+    "ecole": "Magie des Arcanes",
+    "subType": "Mort",
+    "cn": 3,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "suspendre-la-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "eec5a8b8434b2ba3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 11
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 22
+      }
+    ],
+    "domainId": {
+      "id": "mort"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "vision-de-la-mort",
+    "type": "spells",
+    "label": "Vision de la Mort",
+    "ecole": "Magie des Arcanes",
+    "subType": "Mort",
+    "cn": 2,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vision-de-la-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "a0095f6a76f0bd49"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Pour la durée du Sort, la cible peut sentir *Shyish*, mais pas les autres Vents de Magie. De plus, la cible peut voir les esprits défunts normalement invisibles pour ceux qui n'ont pas de sens spéciaux."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "choix",
+          "invite": "La cible ne s’attend pas à être la destinataire de ce Sort",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 11
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 22
+      }
+    ],
+    "domainId": {
+      "id": "mort"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "confort",
+    "type": "spells",
+    "label": "Confort",
+    "ecole": "Magie des Arcanes",
+    "subType": "Feu",
+    "cn": 3,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "confort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "db0c6cc189a65f84"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "weatherWard"
+              },
+              {
+                "op": "narrative",
+                "text": "En utilisant ce Sort pour établir un camp, la Difficulté de n'importe quel Test de **Survie en extérieur** ne pourra aller en deçà d'**Accessible (+20)**."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 12
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 22
+      }
+    ],
+    "domainId": {
+      "id": "feu"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "cuisson-instantanee",
+    "type": "spells",
+    "label": "Cuisson instantanée",
+    "ecole": "Magie des Arcanes",
+    "subType": "Feu",
+    "cn": 2,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cuisson-instantanee",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "638a89c1fd2870b8"
+        }
+      ]
+    },
+    "missile": true,
+    "damage": 3,
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "sonne"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La nourriture est instantanément et totalement cuite à la perfection, comme souhaité."
+              },
+              {
+                "op": "narrative",
+                "text": "De plus, si la zone touchée est un bras, la cible doit faire un Test de **Résistance Intermédiaire (+0)** ou lâcher ce qu'elle tient."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 12
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 22
+      }
+    ],
+    "domainId": {
+      "id": "feu"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "flamme-incessante",
+    "type": "spells",
+    "label": "Flamme incessante",
+    "ecole": "Magie des Arcanes",
+    "subType": "Feu",
+    "cn": 2,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flamme-incessante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "34c484425650b63b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Une flamme de la taille d'une petite bougie jaillit de la cible et continue de brûler sans utiliser de combustible."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 12
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 24
+      }
+    ],
+    "domainId": {
+      "id": "feu"
+    },
+    "family": "arcane"
+  },
+  {
+    "id": "invitation-de-vanhel-a-la-danse-macabre",
+    "type": "spells",
+    "label": "Invitation de Vanhel à la danse macabre",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Nécromancie",
+    "domainId": {
+      "id": "necromancie"
+    },
+    "cn": 16,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 100
+        }
+      }
+    },
+    "duration": {
+      "kind": "untilDawn"
+    },
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invitation-de-vanhel-a-la-danse-macabre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "561af4da917a2b89"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Tous les cadavres situés dans un rayon égal à votre Bonus de Force Mentale x 100 mètres sont ressuscités sous forme de squelettes ou de zombies, selon votre préférence."
+              },
+              {
+                "op": "narrative",
+                "text": "Pour chaque 100 mètres de rayon, arrondis au supérieur, vous gagnez un point de Corruption."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 11
+    }
+  },
+  {
+    "id": "excretions-incontrolables",
+    "type": "spells",
+    "label": "Excrétions incontrôlables",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-sort-excretions-incontrolables",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "422427495e859a28"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La cible reçoit alors d10 - Bonus de FM symptômes parmi ceux figurant dans la liste suivante : Convulsions, Toux et éternuements, Fièvre, Intoxication alimentaire et Nausées."
+              },
+              {
+                "op": "narrative",
+                "text": "Une fois la durée du sort écoulée, la cible guérit de tout État résultant de ses symptômes"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 51
+    }
+  },
+  {
+    "id": "torpeur-soporifique",
+    "type": "spells",
+    "label": "Torpeur soporifique",
+    "family": "chaos",
+    "ecole": "Magie du Chaos",
+    "subType": "Slaanesh",
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 2
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-sort-torpeur-soporifique",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9e67c14b8f08b0c0"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "La cible reçoit d10 – Bonus de FM États *Exténué*."
+              },
+              {
+                "op": "narrative",
+                "text": "Si le nombre d'États *Exténué* reçus par la cible est supérieur à son Bonus de FM, alors la cible s'endort comme si elle était sous l'emprise du sort Sommeil."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 51
+    }
   }
 ]

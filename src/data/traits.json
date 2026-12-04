@@ -2312,7 +2312,14 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 148
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "nuit-de-sang",
+        "page": 9,
+        "quote": "Si le démon subit une Blessure Critique ou l'intégralité de ses Blessures, il se divise en deux Horreurs bleues plus petites"
+      }
+    ]
   },
   {
     "id": "feu-de-tzeentch",
@@ -3470,7 +3477,14 @@
     "source": {
       "book": "bestiaire-non-officiel",
       "page": 6
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 36,
+        "quote": "le PNJ peut prendre la forme d'une créature à l'apparence humaine de Taille Moyenne."
+      }
+    ]
   },
   {
     "id": "elementaire",
