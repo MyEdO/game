@@ -750,7 +750,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
                             socle, chaque entité en carte ;
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
-                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi) ; leur pictogramme est le
+                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et le geste qui fait avancer
+                            l'écran, que le projet lui passe, en `actionDeCoin`) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
                             buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
                             des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au

@@ -2,7 +2,7 @@
  * LES CANDIDATS À ENGAGER À GAGES (MyEdO/game#5236, lot B1.6) : la zone `groupe.candidats` liste la réserve d'une autre
  * compagnie au lieu de la compagnie du groupe ; « Engager », au prix de la première semaine, joue l'intention
  * `changerDeCompagnie` à gages par la porte de l'hôte (`jouerLAppel`) ; refusé avant le clic de la raison que le clic dit
- * au journal.
+ * au journal ; la bourse de la compagnie du groupe, au titre (`groupe.titre`), suit la semaine payée.
  * LDB 75 l.5 ; CRB 101 l.13
  */
 import { describe, expect, it } from 'vitest';
@@ -39,6 +39,7 @@ function partie(vider = false) {
 const candidats = (etat: Jeu) => zonesDeLaPartie(etat, SANS_ROSTER, [])['groupe.candidats'];
 const engager = (etat: Jeu): Bouton => candidats(etat).find((e) => e.id === 'candidat/m')!.elements.find((x): x is Bouton => x.type === 'bouton')!;
 const bourse = (etat: Jeu, id: string) => toBrass(bourseOf(placeDuHeros(etat, id)!.heros));
+const bourseAuTitre = (etat: Jeu) => zonesDeLaPartie(etat, SANS_ROSTER, [])['groupe.titre'][0].elements.find((x): x is Puce => x.type === 'puce' && x.id === 'bourse');
 
 describe('la zone des candidats à engager à gages', () => {
   it('liste le candidat : sa puce des gages, « Engager » au prix de sa première semaine', () => {
@@ -76,6 +77,18 @@ describe('la zone des candidats à engager à gages', () => {
       expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
       expect({ b1: bourse(s, 'b1'), m: bourse(s, 'm') }).toEqual({ b1: avant.b1 - avant.semaine, m: avant.m });
       expect(candidats(s), 'engagé, il n’est plus candidat').toEqual([]);
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it('« Engager » joué : la bourse au titre, ce que portent les membres de la Bande, suit la semaine payée et le nouveau membre', () => {
+    const { p } = partie();
+    try {
+      const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
+      expect(bourseAuTitre(p.etat()), 'la Bande porte la bourse de b1').toMatchObject({ libelle: t('ecran.bourse'), valeur: formatMoney(fromBrass(avant.b1)) });
+      jouerLAppel(p, engager(p.etat()).jeu as Appel);
+      expect(bourseAuTitre(p.etat())!.valeur, 'b1 moins la semaine, plus ce que porte m').toBe(formatMoney(fromBrass(avant.b1 - avant.semaine + avant.m)));
     } finally {
       p.fermer();
     }

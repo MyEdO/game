@@ -24,6 +24,7 @@ const ZONES = {
   'groupe.titre': [entite('compagnie', 'La Compagnie', [
     { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
     { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 / 4' },
+    { type: 'puce', id: 'bourse', ton: 'neutre', libelle: 'Bourse', valeur: '7 CO', detail: null, jeu: null },
   ])],
   'groupe.candidats': [entite('candidat/kurt', 'Kurt', [
     { type: 'ligne', id: 'fiche', ton: 'neutre', texte: 'Humain · Mercenaire', detail: null, touche: null },
@@ -40,6 +41,7 @@ const ZONES = {
     bouton('exporter/astrid', 'Exporter', { roster: { exporter: 'astrid' } }),
   ])],
   'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
+  'groupe.gestes': [bouton('creation', 'Nouveau héros', { creation: { geste: 'ouvrir', args: [] } })],
   'groupe.campagnes': [entite('campagne/ennemi', 'L’Ennemi Intérieur', [bouton('lancer/ennemi', 'Lancer', { lancer: 'ennemi' })])],
   'groupe.heros': [
     entite('heros/bjorn', 'Bjorn', [{ type: 'portrait', id: 'portrait', combattant: 'bjorn' }, bouton('fiche/bjorn', 'Fiche', { fiche: { porteur: 'bjorn' } })]),
@@ -48,8 +50,8 @@ const ZONES = {
   'salon.sieges': [],
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
-const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1]) => {
-  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS);
+const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], geste?: Bouton) => {
+  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, geste);
   return document.body;
 };
 /** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
@@ -58,7 +60,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 describe('le gabarit de la gestion', () => {
   it('un cadre dont toutes les zones sont vides ne se pose pas', () => {
-    const page = poser({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [] });
+    const page = poser({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.gestes': [] });
     expect(cadreAuRole(page, 'colonne-gauche')).toBeNull();
     expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
   });
@@ -68,7 +70,7 @@ describe('le gabarit de la gestion', () => {
     const colonne = cadreAuRole(page, 'colonne-gauche')!;
     expect(colonne.querySelector('.ruban')!.textContent).toBe('Recruter');
     expect([...colonne.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['candidat/kurt', 'pretire/wanda', 'roster/astrid']);
-    expect(colonne.querySelector('[data-element="bouton"][data-id="importer"]')).not.toBeNull();
+    expect([...colonne.querySelectorAll(':scope [data-defile] > [data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['importer', 'creation']);
     expect(cadreAuRole(page, 'campagnes')!.querySelector('.ruban')!.textContent).toBe('Campagnes');
   });
 
@@ -87,11 +89,11 @@ describe('le gabarit de la gestion', () => {
     expect(page.querySelector('[data-entite][data-id="pretire/wanda"] .sous-titre')!.textContent).toBe('Humaine · Sorcière');
   });
 
-  it('le cartouche porte le nom de la compagnie, puis un seul sous-titre : ce que fait l’écran et ses places', () => {
+  it('le cartouche porte le nom de la compagnie, puis deux lignes : l’aide, puis les comptes', () => {
     const page = poser(ZONES);
     const titre = cadreAuRole(page, 'cartouche')!;
     expect(titre.querySelector('.cartouche .n')!.textContent).toBe('La Compagnie');
-    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe · Places 3 / 4']);
+    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 / 4 · Bourse 7 CO']);
     expect(titre.querySelector('[data-element="jauge"]')).toBeNull();
     expect(page.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('La Compagnie');
   });
@@ -145,6 +147,23 @@ describe('le gabarit de la gestion', () => {
     const [kurt] = ZONES['groupe.candidats'];
     const ouvert = poser({ ...ZONES, 'groupe.candidats': [{ ...kurt, elements: kurt.elements.map((x) => (x.type === 'bouton' ? { ...x, refus: null } : x)) }] });
     expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
+  });
+
+  it('sans geste passé, aucune action de coin ; le geste passé s’y pose, son clic joue son jeu', () => {
+    expect(poser(ZONES).querySelector('[data-primitive="actionDeCoin"]')).toBeNull();
+    const avancer = bouton('avancer', 'Fonder la bande', { type: 'fonder', args: [] });
+    const coin = poser(ZONES, avancer).querySelector('[data-primitive="actionDeCoin"]')!;
+    expect(coin.getAttribute('data-rect')).toBe(CADRES['action-de-coin'].join(' '));
+    expect([...coin.querySelectorAll('[data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['avancer']);
+    expect(jeuDuClic(coin.querySelector('[data-id="avancer"] span'))).toEqual({ type: 'fonder', args: [] });
+  });
+
+  it('le geste refusé de l’action de coin est fermé et porte sa raison en bulle', () => {
+    const coin = poser(ZONES, bouton('avancer', 'Fonder la bande', { type: 'fonder', args: [] }, 'Le chef manque.')).querySelector('[data-primitive="actionDeCoin"]')!;
+    const avancer = coin.querySelector<HTMLButtonElement>('[data-id="avancer"]')!;
+    expect(avancer.disabled).toBe(true);
+    expect(avancer.dataset.bulle).toBe('Le chef manque.');
+    expect(jeuDuClic(avancer.querySelector('span'))).toBeNull();
   });
 
   it('la table des gabarits est sérialisable', () => {

@@ -8,6 +8,7 @@
  * chaque refus.
  */
 import {
+  bourseDeLaCompagnie,
   candidatsOfferts,
   compagnieParId,
   formatMoney,
@@ -31,8 +32,9 @@ import type { RosterMontre } from './roster';
  */
 export interface ZonesDeLaPartie {
   /**
-   * la compagnie du groupe en entité (`compagnieDuGroupe`) : son nom, ce que l'écran fait (« Composer le groupe »), et
-   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge.
+   * la compagnie du groupe en entité (`compagnieDuGroupe`) : son nom, ce que l'écran fait (« Composer le groupe »),
+   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge, et sa bourse
+   * (`bourseDeLaCompagnie`, ce que portent ses membres) en puce.
    */
   'groupe.titre': Entite[];
   /**
@@ -108,7 +110,8 @@ export function zonesDeLaPartie(
     'partie.menu': menu,
     'groupe.titre': [{
       type: 'entite', id: 'compagnie', ton: 'neutre', nom: garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe').label,
-      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe])],
+      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe]),
+        puce('bourse', t('ecran.bourse'), formatMoney(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)))],
     }],
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),

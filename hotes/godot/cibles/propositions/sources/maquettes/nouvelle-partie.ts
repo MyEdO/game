@@ -1,7 +1,8 @@
 /**
  * La nouvelle partie (#4411, #5236) : composer le groupe et choisir la campagne, dans la salle commune d'une
- * auberge-relais, en zones de l'hôte (`zonesDeLaPartie`, `src/hote/groupe.ts` ; `herosDuGroupe`, `src/hote/ecran.ts` ;
- * `zonesDuSalon`, `src/hote/salon.ts`) (`../../accueil-et-systeme.md`, section `nouvelle-partie`). États : `pretires` ;
+ * auberge-relais, en zones de l'hôte (`zonesDeLaPartie`, `src/hote/groupe.ts` ; `zonesDeLaCreation`,
+ * `src/hote/creation.ts` ; `herosDuGroupe`, `src/hote/ecran.ts` ; `zonesDuSalon`, `src/hote/salon.ts`)
+ * (`../../accueil-et-systeme.md`, section `nouvelle-partie`). États : `pretires` ;
  * `roster`, les héros du roster, chacun « Recruter », « Supprimer », « Exporter » ; `coop`, chez l'hôte d'une session,
  * le siège de chaque héros, de la place libre et du pilotage du monde (`siegesOfferts`, `src/noyau/sieges.ts`).
  */
@@ -15,6 +16,7 @@ type Entite = Zones['groupe.heros'][number];
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], presse = false): Bouton => ({ type: 'bouton', id, libelle, jeu, presse, focus: false, detail: null, touche: null, refus: null });
 const ligne = (id: string, texte: string) => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null }) as const;
 const jauge = (id: string, libelle: string, courant: number, max: number) => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: `${courant} / ${max}` }) as const;
+const puce = (id: string, libelle: string, valeur: string) => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail: null, jeu: null }) as const;
 /** L'entité d'un héros que le groupe recrute : son nom, son espèce et sa carrière, puis ses boutons. */
 const carte = (id: string, nom: string, espece: string, carriere: string, boutons: Bouton[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements: [ligne('fiche', `${espece} · ${carriere}`), ...boutons] });
 
@@ -39,11 +41,12 @@ const ROSTER = ([
 const GROUPE = groupe().slice(0, 3);
 
 const ZONES: Zones = {
-  'groupe.titre': [{ type: 'entite', id: 'compagnie', ton: 'neutre', nom: 'La Compagnie', elements: [ligne('sous', 'Composer le groupe'), jauge('places', 'Places', GROUPE.length, 4)] }],
+  'groupe.titre': [{ type: 'entite', id: 'compagnie', ton: 'neutre', nom: 'La Compagnie', elements: [ligne('sous', 'Composer le groupe'), jauge('places', 'Places', GROUPE.length, 4), puce('bourse', 'Bourse', '7 CO 4/6')] }],
   'groupe.candidats': [],
   'groupe.pretires': PRETIRES,
   'groupe.roster': [],
   'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
+  'groupe.gestes': [bouton('creation', 'Nouveau héros', { creation: { geste: 'ouvrir', args: [] } })],
   'groupe.campagnes': [
     { type: 'entite', id: 'campagne/arene', ton: 'neutre', nom: 'L’Arène', elements: [bouton('lancer/arene', 'Lancer', { lancer: 'arene' })] },
     { type: 'entite', id: 'campagne/loup-et-saumure', ton: 'neutre', nom: 'Le Loup et la Saumure', elements: [bouton('lancer/loup-et-saumure', 'Lancer', { lancer: 'loup-et-saumure' })] },
