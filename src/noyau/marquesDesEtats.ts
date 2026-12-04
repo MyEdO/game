@@ -1,6 +1,6 @@
 /**
  * Les marques des États (#3834) : ce que chaque État montre sur son porteur, sa marque en donnée (`etats.json ›
- * marqueCouleur`, `marqueVisuel`, `marqueSon`). L’hôte dessine et joue ce qu’il reçoit, sans rien décider. Aucune
+ * marqueCouleur`, `marqueVisuel`, `marqueSon`, `couche`). L’hôte dessine et joue ce qu’il reçoit, sans rien décider. Aucune
  * conséquence de règle.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -13,7 +13,8 @@ import { t as tr } from '../i18n';
 
 /**
  * Une marque d'État (`vue.marques`, #3834) montre un État porté au-dessus de son porteur, tant qu'il le porte : son nom
- * à sa teinte, son visuel et son son en boucle, en donnée (`etats.json › marqueCouleur`, `marqueVisuel`, `marqueSon`).
+ * à sa teinte, son visuel, son son en boucle et s'il couche son porteur, en donnée (`etats.json › marqueCouleur`,
+ * `marqueVisuel`, `marqueSon`, `couche`).
  * @contrat Effets
  */
 export interface MarqueDEtat {
@@ -30,6 +31,8 @@ export interface MarqueDEtat {
   famille: 'flammes' | 'marques' | null;
   /** le son joué en boucle sur le porteur ; `null` : aucun. */
   son: SonDEffet | null;
+  /** son porteur se dessine couché tant qu'il le porte (`etats.json › couche`). */
+  couche: boolean;
 }
 
 const familleDuVisuel = (visuel: VisuelDeMarque): 'flammes' | 'marques' =>
@@ -44,7 +47,7 @@ export function texteDeLEtat(id: string, valeur: number, cat: Catalogue = catalo
 /** Les marques des États `etats` (`{ id, valeur }`, ceux d'un combattant projeté), dans leur ordre. */
 export function marquesDesEtats(etats: readonly { id: string; valeur: number }[], cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   return etats.map(({ id, valeur }) => {
-    const { marqueCouleur, marqueVisuel, marqueSon } = entreeDe('etats', id, cat)!;
+    const { marqueCouleur, marqueVisuel, marqueSon, couche } = entreeDe('etats', id, cat)!;
     return {
       id,
       texte: texteDeLEtat(id, valeur, cat),
@@ -52,6 +55,7 @@ export function marquesDesEtats(etats: readonly { id: string; valeur: number }[]
       visuel: marqueVisuel ?? null,
       famille: marqueVisuel ? familleDuVisuel(marqueVisuel) : null,
       son: marqueSon ? sonDEffet(marqueSon.id) : null,
+      couche: !!couche,
     };
   });
 }

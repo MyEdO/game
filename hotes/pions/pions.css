@@ -35,7 +35,7 @@
 @keyframes flotte { 50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); } }
 .pion .pv-fig { position: absolute; left: 31px; width: 38px; top: calc(130px - var(--haut)); height: 6px; background: #0d0806; box-shadow: 0 0 0 .8px rgba(233,220,192,.55); border-radius: 1px; }
 .pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #b9412c; transition: width .3s; }
-.pion.gisant .corps { transform: var(--gisant); }
+.pion.couche .corps { transform: var(--gisant); }
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }
@@ -45,7 +45,7 @@
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }
 @keyframes frappe { 0% { filter: brightness(2.6) sepia(1) saturate(5) hue-rotate(-25deg); } 30% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction))) scale(.97, 1.03); } 60% { transform: translate(calc(var(--ux) * var(--reaction) * -.4), calc(var(--uy) * var(--reaction) * -.4)); } 100% { filter: none; } }
-.pion.gisant.frappe .corps { animation: frappe-au-sol .45s ease-out; }
+.pion.couche.frappe .corps { animation: frappe-au-sol .45s ease-out; }
 @keyframes frappe-au-sol { 0% { filter: brightness(2.6) sepia(1) saturate(5) hue-rotate(-25deg); } 100% { filter: none; } }
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }

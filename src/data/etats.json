@@ -88,6 +88,7 @@
     "icon": "etat/a-terre",
     "severity": 75,
     "aiThreat": 3,
+    "couche": true,
     "marqueCouleur": "#b08a5a"
   },
   {
@@ -597,6 +598,7 @@
     "icon": "etat/inconscient",
     "severity": 100,
     "aiThreat": 8,
+    "couche": true,
     "marqueCouleur": "#6a6a90",
     "marqueVisuel": "sommeil"
   },

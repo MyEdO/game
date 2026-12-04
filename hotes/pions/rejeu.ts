@@ -25,19 +25,22 @@ const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
 export const pionsDu = (p: Pas): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
 
-/** Un pion gisant : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
- *  `recul` px et se lève de `levee` px (`.gisant .corps`, `pions.css`). */
+/** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
+ *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */
 const GISANT = { angle: 84, recul: 28, levee: 6 };
 /** La pose couchée d'une figure tournée vers `sens` (1 : vers la droite), sa transformation CSS. */
 const poseGisante = (sens: number) => `translate(${-sens * GISANT.recul}px, ${-GISANT.levee}px) rotate(${sens * GISANT.angle}deg)`;
 /** Le point `[x, y]` d'une figure (repère de son pied) une fois couchée vers `sens` (`poseGisante`). */
-const couche = ([x, y]: Point, sens: number): Point => {
+const coucher = ([x, y]: Point, sens: number): Point => {
   const a = (sens * GISANT.angle * Math.PI) / 180;
   return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
 };
 
 /** Le pion gît-il : tombé hors du combat (pas sorti de la rencontre), ou Inconscient ? */
 export const gisant = (c: CombattantProjete): boolean => (c.horsCombat && !c.sorti) || c.etats.some((e) => e.id === 'inconscient');
+
+/** La figure du pion est-elle couchée : il gît, ou il porte un État qui couche son porteur (`MarqueDEtat.couche`) ? */
+export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => gisant(c) || marques.some((m) => m.couche);
 
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
@@ -82,6 +85,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     el.style.zIndex = String(place.rang);
     el.style.setProperty('--s', String(place.echelle));
     el.classList.toggle('gisant', gisant(c));
+    el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
     el.classList.toggle('actif', c.id === pas.actif);
@@ -127,13 +131,15 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
   x: number;
   y: number;
   hors: boolean;
+  /** Sa figure est couchée (`seCouche`). */
+  couche: boolean;
 }
 
 /** Les pions du plateau d'un pas, du camp des héros ou de leurs adversaires. */
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
     id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], hors: gisant(c), portee: c.portee, forme: c.forme,
+    x: c.pos![0], y: c.pos![1], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme,
   }));
 }
 
@@ -470,11 +476,11 @@ function annoncerLesCoupsSurUnAllie(coups: readonly Coup[]) {
   }
 }
 
-/** Le pied et la tête de la figure d'un pion dans sa boîte, couchés s'il gît (`couche`) : là où se posent les marques
+/** Le pied et la tête de la figure d'un pion dans sa boîte, couchés avec elle (`coucher`) : là où se posent les marques
  *  de ses États. */
 function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
   const sens = q.camp === 'heros' ? 1 : -1;
-  const [pied, tete] = ([[0, 0], teteDeLaFigurine(q, q.camp)] as Point[]).map((pt) => (q.hors ? couche(pt, sens) : pt));
+  const [pied, tete] = ([[0, 0], teteDeLaFigurine(q, q.camp)] as Point[]).map((pt) => (q.couche ? coucher(pt, sens) : pt));
   return { pied: [PIED_DU_PION[0] + pied[0], PIED_DU_PION[1] + pied[1]], tete: [PIED_DU_PION[0] + tete[0], PIED_DU_PION[1] + tete[1]] };
 }
 /** La graine stable des marques d'un pion, tirée de son id. */

@@ -137,7 +137,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
   });
 
   it('chaque pion montre les marques de ses États que le pas lui donne, et les perd avec elles', () => {
-    const marque = { id: 'etat-de-test', texte: 'Marqué 2', couleur: '#123456', visuel: null, famille: null, son: null };
+    const marque = { id: 'etat-de-test', texte: 'Marqué 2', couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
     ecran = document.createElement('section');
     document.body.append(ecran);
     const marques = { ...base.marques, [b.id]: [marque] };
@@ -149,8 +149,23 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     expect(noms(b.id)).toEqual(base.marques[b.id].map((m) => [m.texte, expect.any(String)]));
   });
 
+  it('un pion en jeu qui porte un État couchant (`MarqueDEtat.couche`) se couche sans tomber (ni gisant, ni éteint), ses marques sur sa tête couchée, et se relève quand il le perd', () => {
+    const marque = { id: 'etat-de-test', texte: 'Couché', couleur: '#123456', visuel: null, famille: null, son: null, couche: true };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const pose = () => [pion(b.id).classList.contains('couche'), pion(b.id).classList.contains('gisant')];
+    const tete = () => { const el = pion(b.id).querySelector<HTMLElement>('.marques-d-etat')!; return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
+    expect(pose()).toEqual([true, false]);
+    const couchee = tete();
+    vi.runAllTimers();
+    expect(pose()).toEqual([false, false]);
+    expect(tete(), 'ses marques suivent sa tête couchée, puis relevée').not.toEqual(couchee);
+  });
+
   it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
-    const marque = { id: 'etat-de-test', texte: 'Marqué', couleur: '#123456', visuel: null, famille: null, son: null };
+    const marque = { id: 'etat-de-test', texte: 'Marqué', couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
     const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
     const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, sorti: false } : c)) };
