@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ambiance } from '../../data';
+import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sonDEffet } from '../../data/schemas/sons/registre';
 import { MAX_PRECIP, meteoDuRegard, meteoSurLesBandes, openSkyRuns, sceneGroundSpan, scenePrecip, sceneWeatherFx } from './meteo';
 import { emptyScene, sceneMetresPerTile, type BuildingMass, type Scene } from './scene';
 import { isSheltered, shelterField } from './volume/toits';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const ambiance = cat['ambiance.json'];
 
 /** Une masse qui coiffe le carré (3,3)-(6,6). */
 const TOIT: BuildingMass = {
@@ -24,6 +28,18 @@ function sceneCouverte(weather?: Scene['weather']): Scene {
 }
 
 describe('porte de la météo : le registre décide', () => {
+  it('le même regard montre la pluie du catalogue reçu', () => {
+    const scene = { ...emptyScene('pluie-privee', 4, 4), weather: 'pluie' as const };
+    const pluie = ambiance.iso.weather.pluie!;
+    const avec = catalogueDeTest({ 'ambiance.json': { ...ambiance, iso: {
+      ...ambiance.iso, weather: { ...ambiance.iso.weather, pluie: { ...pluie, precip: { ...pluie.precip!, color: '#ff0000' } } },
+    } } });
+    const sans = catalogueDeTest({ 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, weather: {} } } });
+    expect(meteoDuRegard(scene, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
+    expect(meteoDuRegard(scene, 'tactique', sans)).toBeNull();
+    expect(meteoDuRegard(scene, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
+  });
+
   it('un type présent au catalogue rend son entrée, telle quelle', () => {
     expect(sceneWeatherFx({ weather: 'pluie' })).toBe(ambiance.iso.weather.pluie);
     expect(sceneWeatherFx({ weather: 'brouillard' })).toBe(ambiance.iso.weather.brouillard);

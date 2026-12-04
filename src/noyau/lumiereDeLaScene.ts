@@ -6,8 +6,10 @@
  * flamme et le son en boucle de son ton (#3783). Les énergies et les teintes de nuit sont des choix de RENDU, aucune
  * règle ne les chiffre. Repère des builders : X = est, Y = haut, Z = sud, en cases.
  */
-import { ambiance, DEFAULT_LIGHT_TONE_ID, findLightToneById, type LightToneDef, type VisuelDeLumiere } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../data/schemas/datasets';
+import type { VisuelDeLumiere } from '../data/schemas/defs/lightTones';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { parseHex } from '../lib/couleurHex';
 import type { Regard } from './monde/aretes';
@@ -21,6 +23,8 @@ import { ambientScalar, FLAME_LIFT_M } from './monde/vision';
 import { sceneSun } from './monde/soleil';
 import { sceneLightSources } from './visionState';
 import type { Jeu } from './etat';
+
+type LightToneDef = EntreeVivante<EntreeDuDataset<'lightTones'>>;
 import { caseEnVue, porteurEnVue, type EntreesDeLaConnaissance } from './visionDuGroupe';
 
 /** Énergie du soleil haut, et l'élévation (degrés) sous laquelle il s'allume en fondu depuis l'horizon. */
@@ -41,8 +45,10 @@ const AMBIANTE_INTERIEURE = '#e8c9a0';
 const FONDU_DU_HORS_CARTE_CASES = 6;
 /** Énergie d'une source de ton d'intensité 1. */
 const ENERGIE_DES_SOURCES = 2.5;
+/** Ton d'une source qui ne nomme pas le sien. */
+const TON_PAR_DEFAUT = 'flamme';
 /** Le ton de repli visible d'un id hors de `lightTones.json` : la couleur d'alarme, sans vacillement. */
-const TON_HORS_CATALOGUE: EntreeVivante<LightToneDef> = { id: MISSING_ID, type: 'lightTones', label: MISSING_LABEL, color: MISSING_TONE, intensity: 1 };
+const TON_HORS_CATALOGUE: LightToneDef = { id: MISSING_ID, type: 'lightTones', label: MISSING_LABEL, color: MISSING_TONE, intensity: 1 };
 
 export interface SourceDeLumiere {
   /** Sa clé, la même d'une vue à l'autre : ce qui la porte (`LightSource.srcId`), posé (`posee/<id>`) ou qui se
@@ -64,7 +70,7 @@ export interface SourceDeLumiere {
 }
 
 /** La source du ton `ton` (`lightTones.json`) au foyer `foyer`, sous sa clé, qui éclaire `rayonCases` cases. */
-export function sourceDuTon(ton: EntreeVivante<LightToneDef>, foyer: Pick<SourceDeLumiere, 'cle' | 'x' | 'y' | 'z' | 'hM'>, rayonCases: number): SourceDeLumiere {
+export function sourceDuTon(ton: LightToneDef, foyer: Pick<SourceDeLumiere, 'cle' | 'x' | 'y' | 'z' | 'hM'>, rayonCases: number): SourceDeLumiere {
   return {
     ...foyer,
     rayonCases,
@@ -137,30 +143,31 @@ function melange(a: string, b: string, t: number): string {
 /** Le sol du pourtour de `scene`, que le hors-carte prolonge : le terrain le plus fréquent parmi les cases de sol du
  *  bord de sa couche 0 (marchables, sans le vantail opaque d'une porte), le premier rencontré à égalité ; `null` en
  *  intérieur ou sans case de sol au bord. */
-function solDuPourtour(scene: Scene): SolDuHorsCarte | null {
+function solDuPourtour(scene: Scene, cat: Catalogue): SolDuHorsCarte | null {
   if (isIndoor(scene)) return null;
   const { w, h } = scene.dimensions;
   const comptes = new Map<string, number>();
   for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) {
     if (x > 0 && y > 0 && x < w - 1 && y < h - 1) continue;
-    const terrain = tileAt(scene, x, y);
-    if (terrainWalkable(terrain) && !terrainOpaque(terrain)) comptes.set(terrain, (comptes.get(terrain) ?? 0) + 1);
+    const terrain = tileAt(scene, x, y, 0, cat);
+    if (terrainWalkable(terrain, cat) && !terrainOpaque(terrain, cat)) comptes.set(terrain, (comptes.get(terrain) ?? 0) + 1);
   }
   const [premier] = [...comptes].sort(([, a], [, b]) => b - a);
   if (!premier) return null;
   const ref = { domain: 'terrain', id: premier[0] } as const;
-  return { matiere: nomDeMatiere(ref), couleur: couleurDeMatiere(ref) };
+  return { matiere: nomDeMatiere(ref), couleur: couleurDeMatiere(ref, cat) };
 }
 
 /** La lumière de la scène de `etat` à son heure, sous le regard `regard`, telle que le groupe la voit. */
-export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard): LumiereDeLaScene {
+export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
   const { scene, gameTime } = etat;
+  const vue = { ...etat, catalogue: cat };
   const interieur = isIndoor(scene);
-  const palier = ambientScalar(scene, gameTime, etat.lightLevel);
-  const meteo = sceneWeatherFx(scene);
+  const palier = ambientScalar(scene, gameTime, etat.lightLevel, cat);
+  const meteo = sceneWeatherFx(scene, cat);
   const sousLaMeteo = (c: string): string => (meteo ? melange(c, meteo.tint, meteo.alpha) : c);
   const deNuit = (c: string): string => sousLaMeteo(melange(NUIT, c, palier));
-  const course = sceneSun(scene, gameTime);
+  const course = sceneSun(scene, gameTime, cat);
   const soleil = course && course.elevationDeg > 0
     ? {
         vers: course.dir,
@@ -168,12 +175,13 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaiss
         energie: ENERGIE_DU_SOLEIL * palier * Math.min(1, course.elevationDeg / FONDU_DU_SOLEIL_DEG) * (1 - (meteo?.alpha ?? 0)),
       }
     : null;
+  const ambiance = cat['ambiance.json'];
   const { pov } = ambiance;
   const depuisLOeil = regard === 'immersion';
   const dedans = interieur || (depuisLOeil && shelterSectionAt(shelterField(scene), etat.partyPos.x, etat.partyPos.y) !== null);
   const profondeur = dedans ? pov.depth.indoor : pov.depth.outdoor;
-  const resserrement = depuisLOeil && !dedans ? sceneBrume(scene)?.povTightenK ?? 1 : 1;
-  const sol = solDuPourtour(scene);
+  const resserrement = depuisLOeil && !dedans ? sceneBrume(scene, cat)?.povTightenK ?? 1 : 1;
+  const sol = solDuPourtour(scene, cat);
   return {
     soleil,
     ambiante: {
@@ -190,9 +198,9 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaiss
       courbe: profondeur.fogGamma,
       depuisLOeil,
     },
-    sources: sceneLightSources(etat).flatMap((s): SourceDeLumiere[] => {
-      if (s.carried && s.srcId && !porteurEnVue(etat, s.srcId)) return [];
-      const ton = catalogEntry(findLightToneById, s.tone ?? DEFAULT_LIGHT_TONE_ID, 'lightTones', TON_HORS_CATALOGUE);
+    sources: sceneLightSources(vue, cat).flatMap((s): SourceDeLumiere[] => {
+      if (s.carried && s.srcId && !porteurEnVue(vue, s.srcId)) return [];
+      const ton = catalogEntry((id) => entreeDe('lightTones', id, cat), s.tone ?? TON_PAR_DEFAUT, 'lightTones', TON_HORS_CATALOGUE);
       const z = s.z ?? 0;
       const source = sourceDuTon(ton, {
         cle: `${s.carried ? 'portee' : 'posee'}/${s.srcId ?? ''}`,
@@ -201,7 +209,7 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaiss
         z,
         hM: heightAt(scene, s.pos.x, s.pos.y, z) + (s.foyer?.h ?? FLAME_LIFT_M),
       }, s.radiusTiles);
-      return [s.carried || caseEnVue(etat, { x: s.pos.x, y: s.pos.y, z }) ? source : { ...source, visuel: null, son: null }];
+      return [s.carried || caseEnVue(vue, { x: s.pos.x, y: s.pos.y, z }) ? source : { ...source, visuel: null, son: null }];
     }),
   };
 }

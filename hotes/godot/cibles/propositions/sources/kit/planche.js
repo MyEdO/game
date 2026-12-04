@@ -7,14 +7,14 @@ const appel = (texte) => `<code style="display:block;margin-top:6px;font:10px/13
 const piece = (libelle, html, style = '') => `<figure style="margin:0;display:flex;flex-direction:column;align-items:center;${style}">${html}${appel(libelle)}</figure>`;
 const suite = (...pieces) => `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-bottom:12px">${pieces.join('')}</div>`;
 const large = (l, html) => `<div style="width:${l}px">${html}</div>`;
-const page = (id, x, y, w, h, matiere, titre, ...rangs) => cadre(id, x, y, w, h, matiere, `<div style="padding:26px 22px 0;${matiere === 'parchemin' ? 'color:var(--encre-2)' : 'color:var(--creme-2)'}">${rangs.join('')}</div>`, { ruban: titre });
+const page = (id, x, y, w, h, matiere, titre, ...rangs) => Kit.cadre(`<div style="padding:26px 22px 0;${matiere === 'parchemin' ? 'color:var(--encre-2)' : 'color:var(--creme-2)'}">${rangs.join('')}</div>`, { fond: matiere, ruban: titre, attrs: pose(id, { left: x, top: y, width: w, height: h }) });
 const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'];
 const repere = (x, y, libelle) => `<div style="position:absolute;left:${x}px;top:${y}px;color:var(--creme-2)">${appel(libelle)}</div>`;
 const marques = (matiere) => [
-  suite(piece("segments([…], 'Bois')", segments(['Fer', 'Bois', 'Cuir'], 'Bois')), piece("{ egaux: true }", segments(['1', '2', '3'], '2', { egaux: true })), piece('ouiNon(true)', ouiNon(true))),
-  suite(piece('reglette(.6)', reglette(.6)), piece('reglette(.3, null)', large(140, reglette(.3, null))), piece('rangDePas({ pleins: 3, total: 5 })', rangDePas({ pleins: 3, total: 5 })), piece("{ forme: 'clous' }", rangDePas({ pleins: 6, total: 8, forme: 'clous' }))),
-  suite(piece('vie(8, 14)', large(140, vie(8, 14))), piece("jauge(.6, { taille: 'forte' })", large(140, jauge(.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, jauge(.5, { teinte: 'or', taille: 'forte', ajout: .2 })))),
-  suite(piece('filet()', large(100, filet())), piece('{ fondu: true }', large(100, filet({ fondu: true }))), piece('{ losange: true }', large(100, filet({ losange: true }))), piece(matiere === 'bois' ? '{ or: true, losange: true }' : '{ fondu, losange }', large(100, filet(matiere === 'bois' ? { or: true, losange: true } : { fondu: true, losange: true })))),
+  suite(piece("segments([…], 'Bois')", Kit.segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', '')), piece("{ egaux: true }", Kit.segments([['1', '1'], ['2', '2'], ['3', '3']], '2', '', { egaux: true })), piece('ouiNon(true)', ouiNon(true))),
+  suite(piece('reglette(.6)', Kit.reglette(.6)), piece('reglette(.3, null)', large(140, Kit.reglette(.3, null))), piece('rangDePas({ pleins: 3, total: 5 })', Kit.rangDePas({ pleins: 3, total: 5 })), piece("{ forme: 'clous' }", Kit.rangDePas({ pleins: 6, total: 8, forme: 'clous' }))),
+  suite(piece('jauge(8 / 14)', large(140, Kit.jauge(8 / 14))), piece("jauge(.6, { taille: 'forte' })", large(140, Kit.jauge(.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, Kit.jauge(.5, { teinte: 'or', taille: 'forte', ajout: .2 })))),
+  suite(piece('filet()', large(100, Kit.filet())), piece('{ fondu: true }', large(100, Kit.filet({ fondu: true }))), piece('{ losange: true }', large(100, Kit.filet({ losange: true }))), piece(matiere === 'bois' ? '{ or: true, losange: true }' : '{ fondu, losange }', large(100, Kit.filet(matiere === 'bois' ? { or: true, losange: true } : { fondu: true, losange: true })))),
 ];
 const FEUILLES = {
   boutons: () => [
@@ -56,7 +56,7 @@ const FEUILLES = {
         piece("portrait('esquisse')", portrait('esquisse', { taille: 'grand' })), piece('portrait(null) : place libre', portrait(null, { taille: 'grand' })))),
     page('rangs', 868, 376, 388, 320, 'bois', 'rang(genre, …) · cartouche(…)',
       suite(piece("rang('mira', { nom, sous })", rang('mira', { nom: 'Mira', sous: 'Éclaireuse' })), piece("{ gothique: 'moyen', taille }", rang('orc', { camp: 'ennemi', nom: 'Orc', gothique: 'moyen', taille: 'grand' }))),
-      suite(piece('cartouche({ icone, nom, sous })', cartouche({ icone: 'chope', nom: 'Odelina Landau', sous: 'L’aubergiste' })))),
+      suite(piece('cartouche({ icone, nom, sous })', Kit.cartouche({ icone: dessin('chope'), nom: 'Odelina Landau', sous: 'L’aubergiste' })))),
     page('pictos', 868, 22, 388, 330, 'bois', "Kit.picto(dessin(nom), taille, couleur)",
       suite(piece("Kit.picto(dessin('epee'), 16)", Kit.picto(dessin('epee'), 16)), piece("Kit.picto(dessin('epee'))", Kit.picto(dessin('epee'))), piece("Kit.picto(dessin('epee'), 32)", Kit.picto(dessin('epee'), 32))),
       suite(piece("Kit.picto(dessin('carte'), 22, 'var(--cire)')", Kit.picto(dessin('carte'), 22, 'var(--cire)')))),
@@ -71,13 +71,13 @@ const FEUILLES = {
       suite(piece("Kit.sceau(4, 'maitre', { de: 'd10' })", Kit.sceau(4, 'maitre', { de: 'd10' })))),
     page('marques-bois', 488, 22, 768, 236, 'bois', 'Marques · bois', ...marques('bois')),
     page('marques-parchemin', 488, 282, 768, 236, 'parchemin', 'Marques · parchemin', ...marques('parchemin')),
-    cadre('clous', 488, 542, 240, 154, 'bois', `<div style="padding:48px 14px 0;color:var(--creme-2)">${appel('{ ruban, tete: clouer() }')}</div>`, { ruban: 'ruban(libelle)', tete: clouer() }),
-    cadre('quarts', 752, 542, 240, 154, 'parchemin', `<div style="padding:48px 14px 0;color:var(--encre-2)">${appel('cadre(…, { tete: clouer(4) })')}</div>`, { tete: clouer(4) }),
-    cadre('rubans', 1016, 542, 240, 154, 'bois', `<div style="position:relative;height:100%;color:var(--creme-2)"><div style="position:relative;top:45px">${Kit.ruban('Rubrique')}</div><div style="position:absolute;left:14px;top:72px">${appel("ruban('Rubrique')")}</div></div>`),
+    Kit.cadre(`<div style="padding:48px 14px 0;color:var(--creme-2)">${appel('{ ruban, tete: Kit.clouer() }')}</div>`, { fond: 'bois', ruban: 'ruban(libelle)', tete: Kit.clouer(), attrs: pose('clous', { left: 488, top: 542, width: 240, height: 154 }) }),
+    Kit.cadre(`<div style="padding:48px 14px 0;color:var(--encre-2)">${appel('cadre(…, { tete: Kit.clouer(4) })')}</div>`, { fond: 'parchemin', tete: Kit.clouer(4), attrs: pose('quarts', { left: 752, top: 542, width: 240, height: 154 }) }),
+    Kit.cadre(`<div style="position:relative;height:100%;color:var(--creme-2)"><div style="position:relative;top:45px">${Kit.ruban('Rubrique')}</div><div style="position:absolute;left:14px;top:72px">${appel("ruban('Rubrique')")}</div></div>`, { fond: 'bois', attrs: pose('rubans', { left: 1016, top: 542, width: 240, height: 154 }) }),
   ],
   /* les pièces d'un écran de gestion et d'une issue : leur place est celle de leur gabarit (`../../dispositions.md`) */
   annonces: () => [
-    cartouche({ icone: 'carte', nom: 'La planche', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre' }),
+    Kit.cartouche({ icone: dessin('carte'), nom: 'La planche', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
     Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     signets([{ nom: 'Tests', compte: 11 }, { nom: 'Combat', compte: 22, marque: true }, { nom: 'Destin & Résistance', compte: 1 }, { nom: 'Voyage', compte: 32, marque: true }], 'Combat'),
     repere(1096, 262, "signets(sections, 'Combat')"),
@@ -92,10 +92,10 @@ const FEUILLES = {
 const titres = () => [
   suite(piece("titre({ texte })", Kit.titre({ texte: 'Un héritage à Bögenhafen' }))),
   suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Compétences de carrière', note: 'une Augmentation à la fois' })),
-    piece("filet() + Kit.rubrique({ texte })", large(220, `${filet()}${Kit.rubrique({ texte: 'Lots en cale' })}`))),
+    piece("filet() + Kit.rubrique({ texte })", large(220, `${Kit.filet()}${Kit.rubrique({ texte: 'Lots en cale' })}`))),
 ];
 FEUILLES.titres = () => [
-  cartouche({ icone: 'carte', nom: 'Carnet d’enquête', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre' }),
+  Kit.cartouche({ icone: dessin('carte'), nom: 'Carnet d’enquête', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
   `<div class="bois" style="position:absolute;left:420px;top:34px;padding:12px 16px">${Kit.titre({ texte: 'Compendium', ecran: true })}${appel("titre({ texte, ecran: true })")}</div>`,
   page('titres-bois', 24, 160, 600, 250, 'bois', "ruban(libelle) · bois", ...titres()),
   page('titres-parchemin', 656, 160, 600, 250, 'parchemin', "ruban(libelle) · parchemin", ...titres()),
@@ -103,16 +103,16 @@ FEUILLES.titres = () => [
 /* les textes (#4585) : la ligne libellé-valeur et ses quatre variantes, la rubrique, le sous-titre, la note et le nom, sur
    bois et sur parchemin */
 const textes = () => [
-  suite(piece("ligne({ libelle, valeur })", large(230, ligne({ libelle: 'Poursuivant', valeur: 'Cogue pirate' }))),
-    piece("{ format: 'nombre' }", large(150, ligne({ libelle: 'Blessures', valeur: '10 / 14', format: 'nombre' })))),
-  suite(piece("{ variante: 'empilee' }", large(160, ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' }))),
-    piece("{ variante: 'mesure', dessous }", large(200, ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
-  suite(piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table style="width:100%;border-collapse:collapse">${ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
+  suite(piece("ligne({ libelle, valeur })", large(230, Kit.ligne({ libelle: 'Poursuivant', valeur: 'Cogue pirate' }))),
+    piece("{ format: 'nombre' }", large(150, Kit.ligne({ libelle: 'Blessures', valeur: '10 / 14', format: 'nombre' })))),
+  suite(piece("{ variante: 'empilee' }", large(160, Kit.ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' }))),
+    piece("{ variante: 'mesure', dessous }", large(200, Kit.ligne({ libelle: 'Blessures', valeur: '5 / 8', variante: 'mesure', format: 'nombre', dessous: Kit.rangDePas({ pleins: 5, total: 8, taille: 'petit' }) })))),
+  suite(piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table style="width:100%;border-collapse:collapse">${Kit.ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${Kit.ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
   suite(piece("rubrique({ texte, note })", Kit.rubrique({ texte: 'Blessures', note: 'Changer coûte 100 PX.' })), piece("sousTitre({ texte })", Kit.sousTitre({ texte: 'Chasseur · Argent 1' }))),
-  suite(piece("glose({ texte })", glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", glose({ texte: 'Coût doublé', variante: 'avertissement' }))),
+  suite(piece("glose({ texte })", Kit.glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", Kit.glose({ texte: 'Coût doublé', variante: 'avertissement' }))),
   suite(...['grand', 'moyen', 'petit'].map((t) => piece(t === 'moyen' ? 'nom({ texte })' : `{ taille: '${t}' }`, Kit.nom({ texte: 'Aldric Haas', taille: t })))),
 ];
-const consigne = () => suite(piece("glose({ texte, variante: 'consigne' })", large(220, glose({ texte: 'Choisissez une cible.', variante: 'consigne' }))));
+const consigne = () => suite(piece("glose({ texte, variante: 'consigne' })", large(220, Kit.glose({ texte: 'Choisissez une cible.', variante: 'consigne' }))));
 FEUILLES.textes = () => [
   page('textes-bois', 24, 22, 600, 490, 'bois', 'ligne(…) · rubrique · note · nom — bois', ...textes()),
   page('textes-parchemin', 656, 22, 600, 490, 'parchemin', 'ligne(…) · rubrique · note · nom — parchemin', ...textes(), consigne()),
@@ -120,15 +120,15 @@ FEUILLES.textes = () => [
 /* les listes (#4585) : l'étiquette et ses teintes, la ligne de liste et ses états, la puce et le séparateur, sur bois et sur
    parchemin */
 const listes = () => [
-  suite(piece("etiquette({ texte })", etiquette({ texte: 'Orc a peur' })), ...['or', 'cire', 'fer'].map((t) => piece(`{ teinte: '${t}' }`, etiquette({ texte: 'Hôte', teinte: t })))),
-  suite(piece("{ variante: 'pastille' }", etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece("{ texte, valeur }", etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
-  suite(piece("ligneDeListe({ puce: 'losange', nom, fin })", large(260, ligneDeListe({ puce: 'losange', nom: 'Apothicaire', fin: etiquette({ texte: '100 PX', variante: 'compte' }) }))),
-    piece("{ precision }", large(260, ligneDeListe({ puce: 'losange', nom: 'Garder les jets', precision: 'Intelligence · Ténacité' })))),
-  suite(piece("{ puce: 'coche', choisie: true }", large(260, ligneDeListe({ puce: 'coche', nom: 'Lettrés', choisie: true }))),
-    piece("{ marque, refusee: true }", large(260, ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refusee: true })))),
-  suite(piece("{ nom: Kit.nom({ taille: 'petit' }) }", large(260, ligneDeListe({ nom: Kit.nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
-    piece("nom trop long : deux lignes", large(260, ligneDeListe({ puce: 'losange', nom: 'Composant d’incantation · Mur de feu de Kaldor' })))),
-  suite(piece("puce('losange')", puce('losange')), piece("puce('coche')", puce('coche')), piece("separateur('median')", `<span>Fer${separateur('median')}Bois</span>`)),
+  suite(piece("etiquette({ texte })", Kit.etiquette({ texte: 'Orc a peur' })), ...['or', 'cire', 'fer'].map((t) => piece(`{ teinte: '${t}' }`, Kit.etiquette({ texte: 'Hôte', teinte: t })))),
+  suite(piece("{ variante: 'pastille' }", Kit.etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", Kit.etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece("{ texte, valeur }", Kit.etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
+  suite(piece("ligneDeListe({ marque: Kit.puce(), nom, fin })", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Apothicaire', fin: Kit.etiquette({ texte: '100 PX', variante: 'compte' }) }))),
+    piece("{ precision }", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité' })))),
+  suite(piece("{ marque: Kit.puce(dessin('coche')), choisie: true }", large(260, Kit.ligneDeListe({ marque: Kit.puce(dessin('coche')), nom: 'Lettrés', choisie: true }))),
+    piece("{ marque, refusee: true }", large(260, Kit.ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refusee: true })))),
+  suite(piece("{ nom: Kit.nom({ taille: 'petit' }) }", large(260, Kit.ligneDeListe({ nom: Kit.nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
+    piece("nom trop long : deux lignes", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Composant d’incantation · Mur de feu de Kaldor' })))),
+  suite(piece("Kit.puce()", Kit.puce()), piece("Kit.puce(dessin('coche'))", Kit.puce(dessin('coche'))), piece("Kit.separateur()", `<span>Fer${Kit.separateur()}Bois</span>`)),
 ];
 FEUILLES.listes = () => [
   page('listes-bois', 24, 22, 600, 600, 'bois', 'etiquette(…) · ligneDeListe(…) · puce · séparateur — bois', ...listes()),

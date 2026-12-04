@@ -478,10 +478,10 @@ export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ t
  *  qu'il en tient et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
  *  compte ses unités. MyEdO/game#5816 */
 export const objetDAuteurSchema = z.union([
-  nommerNoeud(z.boolean(), { nom: 'porté' }),
+  nommerNoeud(z.boolean(), { nom: 'porté', label: 'porté seulement' }),
   structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().min(1).optional(), money: moneySchema.optional() }), {
     porte: { label: 'porté' }, nombre: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
-  }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
+  }, { label: 'avec nombre ou somme' }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
 ]);
 
 /** Ce qu'un effet `givePossession` donne hors du sac : une bête du bestiaire ou un véhicule (SOCLE POSSESSIONS #615). */

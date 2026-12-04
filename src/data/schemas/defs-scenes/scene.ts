@@ -236,7 +236,7 @@ export const objetsLibresSchema = listeSansCle(z.array(dotationDeTexteSchema));
 export type ObjetsLibres = z.output<typeof objetsLibresSchema>;
 
 /** Le personnage que juge `refusDuPnjDeCarriere` : son parcours de carrière et ce qui le contredit. */
-type PnjAJuger = Partial<ParcoursDeCarriere> & { statblock?: unknown; presetId?: string; creature?: { id: string }; heros?: FicheDeHerosEcrite; appearance?: { tenue?: string } };
+type PnjAJuger = Partial<ParcoursDeCarriere> & { statblock?: unknown; presetId?: string; creature?: { id: string }; heros?: FicheDeHerosEcrite; appearance?: { tenue?: string }; objetsLibres?: ObjetsLibres };
 
 /** La faute d'un personnage porté à un parcours de carrière (`parcoursDe`), `undefined` s'il est admis ou n'en porte
  *  pas : un parcours part d'un profil du Bestiaire (`creature`), sans statbloc ni preset, et la carrière actuelle
@@ -378,6 +378,9 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
     ((ent.combat?.talents ?? []) as readonly { id: string; times?: number }[]).forEach((t, rang) => {
       const max = entreeDe('talents', t.id, cat)?.max;
       if (typeof max === 'number' && (t.times ?? 1) > max) fautes.push({ chemin: ['combat', 'talents', rang, 'times'], message: `Talent « ${t.id} » ×${t.times} au-delà de son Maxi ${max} (LDB 10 l.18)` });
+    });
+    ent.objetsLibres?.forEach((l, rang) => {
+      if (l.count && 'roll' in l.count) fautes.push({ chemin: ['objetsLibres', rang, 'count'], message: `objet hors catalogue « ${l.text} » au nombre tiré aux dés : son nombre est fixé` });
     });
     const carriere = refusDuPnjDeCarriere(ent, cat);
     if (carriere) fautes.push({ chemin: ['carrieres'], message: carriere });

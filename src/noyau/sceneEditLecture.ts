@@ -678,9 +678,9 @@ interface FormulaireDuPorteur<D> {
 const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.map((k) => ['combat', k]);
 
 /** Les champs que le formulaire d'un personnage offre : de son rôle au combat, ceux que seul le profil d'un corps ou d'un
- *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`) et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; sa contrepartie d'amateur
+ *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`) et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; ses objets hors catalogue ; sa contrepartie d'amateur
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son apparence, son animation. */
-const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
+const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
 
 /** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
  *  et sa fiche de héros. */
@@ -708,7 +708,8 @@ const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
 /** Les champs que le formulaire du personnage `ent` offre (`CHAMPS_DU_PERSONNAGE`), dans son cadre : son preset s'il en
  *  porte un ou si son narratif en déclare ; son dialogue s'il en porte un ou si sa scène en déclare
- *  (`dialoguesDeLaScene`) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
+ *  (`dialoguesDeLaScene`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
+ *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
  *  ses Améliorations et ses postes (MDG 12) ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
@@ -719,7 +720,8 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche) && listesDeSorts(fiche).length) ? [SORTS_CHOISIS] : [];
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
-  const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...sorts, ...coque];
+  const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
+  const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque];
   if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => jsonCanonique(h) === jsonCanonique(c)));
   if (!parcoursDe(ent)) return champs;
   return champs.flatMap((c) => (PROFILS_D_AUTEUR.includes(c[0]) ? [] : c[0] === 'appearance' ? APPARENCE_DU_PNJ_DE_CARRIERE : [c]));

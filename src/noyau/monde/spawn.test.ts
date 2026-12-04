@@ -824,6 +824,12 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
     const c = ficheDEntite(pnj({ objetsLibres: [{ text: 'Lettre de la fixture', count: { fixed: 2 } }, { text: 'Clé de la fixture' }] }), sansPreset, undefined, cat);
     expect((c.items ?? []).filter((i) => !i.trappingId).map((i) => i.label)).toEqual(['Lettre de la fixture', 'Lettre de la fixture', 'Clé de la fixture']);
   });
+
+  it('le schéma refuse un objet hors catalogue au nombre tiré aux dés, à son champ', () => {
+    const issues = (count: object) => parserSousCatalogue(sceneEntitySchema, pnj({ objetsLibres: [{ text: 'Lettre de la fixture', count } as never] }), cat).error?.issues.map((i) => i.path.join('.')) ?? [];
+    expect(issues({ fixed: 2 })).toEqual([]);
+    expect(issues({ roll: { n: 1, sides: 10 } })).toEqual(['objetsLibres.0.count']);
+  });
 });
 
 describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine de son id (LDB 05 l.701-768 ; #3712)', () => {

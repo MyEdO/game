@@ -8,12 +8,12 @@
  *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
-import { cadre, esc, glose as gloseDuKit, onglets, picto, plaque } from '../../hotes/kit/kit';
+import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
 import { installerLesSurvols } from '../../hotes/kit/survols';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
-import { rubrique, titre } from '../../hotes/kit/textes';
+import { glose, rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { parseRefKey, refKey } from '../../src/noyau';
@@ -176,8 +176,6 @@ import {
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
 const MODES: [Mode, string][] = [['profil', 'Profil du bestiaire'], ['carriere', 'PNJ de carrière'], ['heros', 'Façon PJ'], ['statbloc', 'Statbloc']];
 
-/** Une glose de la page, le seul site qui appelle celle du kit. MyEdO/game#5817 */
-const glose = (texte: string): string => gloseDuKit(texte);
 
 /** Les onglets de la saisie ; l'encadré n'en est un que sous 900 px. MyEdO/game#5814 */
 type Onglet = 'profil' | 'caracteristiques' | 'talents' | 'equipement' | 'magie' | 'encadre';
@@ -588,7 +586,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const table = `<div class="grilles">${tableDe(colonnes.slice(0, moitie))}${tableDe(colonnes.slice(moitie))}</div>`;
     const sources = sourcesDesModificateurs(e.ent).map((x) => `${x.source} (${x.abrege} ${signe(x.valeur)})`);
     const modif = sources.length ? `<p class="sources-des-modif">Modif. : ${esc(sources.join(', '))}</p>` : '';
-    const blessures = sb ? coche('Blessures calculées', 'data-a="blessuresCalculees"', sb.char.B === undefined) : glose('Blessures calculées par le noyau sur le profil.');
+    const blessures = sb ? coche('Blessures calculées', 'data-a="blessuresCalculees"', sb.char.B === undefined) : glose({ texte: 'Blessures calculées par le noyau sur le profil.' });
     return `<section class="bloc grille" data-rafraichir="grille">${rubrique({ texte: 'Caractéristiques' })}${table}${modif}${blessures}</section>`;
   }
 
@@ -638,7 +636,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
    *  la liste qui en ajoute un ; les puces de ses Traits facultatifs et des Traits standard (`traitsAProposer`). Un PNJ
    *  façon PJ n'en porte pas. MyEdO/game#5815 */
   function traits(): string {
-    if (e.ent.heros) return bloc('Traits', [glose('Un PNJ créé façon PJ ne porte pas de Traits.')]);
+    if (e.ent.heros) return bloc('Traits', [glose({ texte: 'Un PNJ créé façon PJ ne porte pas de Traits.' })]);
     const lignes = traitsDAuteur(e.ent).map((x) => `<div class="trait" data-rang="${x.rang}"><span>${esc(x.libelle)}</span>${
       champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
       champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${
@@ -755,7 +753,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       return `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${cle}" min="0" aria-label="${esc(nomDeLaPiece)}"`, { valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]), nature: 'nombre' })}${piece(sorte, abr)}</span>`;
     }).join('');
     return `<section class="bloc bourse-du-pnj">${rubrique({ texte: 'Bourse' })}<div class="barre">${champs}${
-      plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière (EDO 11 l.44).') })}${
+      // EDO 11 l.44
+      plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière.') })}${
       coche('Dans l’encadré', 'data-a="bourseDansLEncadre"', e.bourseDansLEncadre)}</div></section>`;
   }
 
@@ -780,7 +779,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     return `<section class="bloc magie-du-pnj">${rubrique({ texte: 'Magie et foi' })}${reglages}${aFaire.length ? `<p class="message a-faire">${esc(`À faire : ${aFaire.join(' ; ')}.`)}</p>` : ''}${
       tenus || '<p class="message">Aucun sort connu.</p>'}${reserves}${ecrits
       ? choix('', 'data-a="ajouterSort" data-codex="spells"', arbre(entreesDuCodex('spells'), parSousTitre('spells')), '', 'Ajouter un sort ou une prière')
-      : glose('Ce profil du bestiaire imprime ses sorts : passez-le en Statbloc pour les changer.')}</section>`;
+      : glose({ texte: 'Ce profil du bestiaire imprime ses sorts : passez-le en Statbloc pour les changer.' })}</section>`;
   }
 
   /** La liste des `tenus` d'une sorte `sorte` (les mutations), chacun retirable, et la liste qui en ajoute un de
@@ -828,7 +827,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     return dialogue({
       titre: `Mes PNJ (${e.mes.length})`, fermer: 'data-a="fermerDialogue"',
       corps: [
-        glose('Vos PNJ sont gardés dans ce navigateur seulement : exportez-les pour les retrouver ailleurs.'),
+        glose({ texte: 'Vos PNJ sont gardés dans ce navigateur seulement : exportez-les pour les retrouver ailleurs.' }),
         `<div class="barre">${champ('', 'data-a="recherche"', { valeur: e.recherche, attente: 'Chercher un nom, une carrière, une rencontre, une note' })}${segments(TRIS.map(([k, t]) => [k, esc(t)] as const), e.tri, 'data-a="tri"')}</div>`,
         `<div class="barre">${plaque('Tout', 'data-a="toutChoisir"', { taille: 'petite' })}${plaque('Aucun', 'data-a="aucunChoisir"', { taille: 'petite' })}<span class="compte-de-la-selection">${n} choisi${n > 1 ? 's' : ''}</span></div>`,
         `<div class="liste mes-pnj">${mesPnj()}</div>`,

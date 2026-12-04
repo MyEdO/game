@@ -22,9 +22,10 @@ import { Pt } from './path';
 import { chebyshev } from '../../engine/grid';
 import { isHeld } from '../../engine/weaponLoad';
 import { effectiveTalents, type PorteurDeTalents } from '../../engine/talentEffects';
-import { findLightLevelById, findTraitById, findPropById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, CAP_IDENTITE_PROP, type PropData } from '../../data/schemas/props.types';
-import { memoByRef } from './sceneMemo';
+import { memoByRef, memoByRefDeps } from './sceneMemo';
 
 /** Un observateur : sa case, son rayon de vue (cases éclairées qu'il distingue) et sa portée de
  *  vision nocturne (cases qu'il distingue même dans le noir). */
@@ -133,21 +134,21 @@ function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: Pt, to: Pt): boolea
 
 /** Niveau de lumière effectif d'une scène : `Scene.ambientLight` explicite, sinon `auto`/absent →
  *  dérivé de l'horloge (`sceneIsDark` : extérieur de nuit = sombre). */
-function levelOf(scene: Scene, gameTime: number) {
+function levelOf(scene: Scene, gameTime: number, cat: Catalogue) {
   const id = scene.ambientLight && scene.ambientLight !== 'auto' ? scene.ambientLight : sceneIsDark(scene, gameTime) ? 'nuit' : 'jour';
-  return findLightLevelById(id) ?? findLightLevelById('jour')!;
+  return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat);
 }
 
 /** Scalaire d'éclairement 0..1 de la scène (assombrissement du rendu + plancher du champ de lumière).
  *  `override` = `setLight` runtime (prime sur le niveau authored). */
-export function ambientScalar(scene: Scene, gameTime: number, override: number | null = null): number {
+export function ambientScalar(scene: Scene, gameTime: number, override: number | null = null, cat: Catalogue = catalogueDuProcessus()): number {
   if (override != null) return Math.max(0, Math.min(1, override));
-  return levelOf(scene, gameTime).scalar;
+  return levelOf(scene, gameTime, cat)?.scalar ?? 0;
 }
 
 /** Rayon de vue de base (cases) du niveau de lumière — réglage MAISON (data, éditable au Codex). */
-export function baseSightTiles(scene: Scene, gameTime: number): number {
-  return levelOf(scene, gameTime).baseSightTiles;
+export function baseSightTiles(scene: Scene, gameTime: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return levelOf(scene, gameTime, cat)?.baseSightTiles ?? 0;
 }
 
 /**
@@ -160,9 +161,13 @@ export function baseSightTiles(scene: Scene, gameTime: number): number {
 export const rayonEnCases = (radiusM: number, mpt: number): number => radiusM / mpt;
 
 /** Sources de lumière POSÉES sur la carte : props dont le TYPE (`props.json` `light`) émet, ou
- *  override d'instance `SceneEntity.light`. Retenues par `scene` et la version des datasets qu'elles lisent
- *  (`memoByRef`). PUR. */
-export const mapLights = memoByRef((scene: SceneDuVolume): readonly LightSource[] => {
+ *  override d'instance `SceneEntity.light`. Retenues par la scène et le catalogue. */
+const lumieresPosees = memoByRefDeps<SceneDuVolume, readonly LightSource[]>();
+
+export const mapLights = (scene: SceneDuVolume, cat: Catalogue = catalogueDuProcessus()): readonly LightSource[] =>
+  lumieresPosees(scene, [cat], () => placerLesLumieres(scene, cat));
+
+function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly LightSource[] {
   const out: LightSource[] = [];
   const mpt = sceneMetresPerTile(scene);
   for (const e of scene.entities) {
@@ -170,13 +175,13 @@ export const mapLights = memoByRef((scene: SceneDuVolume): readonly LightSource[
     // Rayon et TON se surchargent CHAMP PAR CHAMP : une instance qui ne pose qu'un rayon garde le ton
     // de son type de prop, et réciproquement — un override d'instance ne déshabille pas le reste.
     const inst = e.light;
-    const prop = findPropById(e.decor?.id);
+    const prop = entreeDe('props', e.decor?.id, cat);
     const type = prop?.light;
     const rM = inst?.radiusM ?? type?.radiusM;
-    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt) });
+    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt, cat) });
   }
   return out;
-});
+}
 
 /** Hauteur (m) par DÉFAUT d'une flamme au-dessus du sol de sa case — le foyer d'un émetteur qui n'a
  *  AUCUNE primitive déclarée : un billboard (dont le dessin n'a pas de volume monde où pointer) ou une
@@ -202,12 +207,12 @@ export const FLAME_LIFT_M = 1;
  *
  * Rien à rendre sans type résolu : la source garde alors le défaut du rendu. PUR.
  */
-function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefined, mpt: number): { foyer?: LightSource['foyer'] } {
+function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefined, mpt: number, cat: Catalogue): { foyer?: LightSource['foyer'] } {
   if (!prop) return {};
   const emettrice = prop.volume.primitives.find((p) => p.emet);
-  const ancre = ancreDuDecor(ent, mpt);
+  const ancre = ancreDuDecor(ent, mpt, cat);
   const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent.facing ?? CAP_IDENTITE_PROP) : [0, 0];
-  const surleve = piedDuDecor(scene, ent) - heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+  const surleve = piedDuDecor(scene, ent, cat) - heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
   return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: surleve + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
 }
 
@@ -247,15 +252,15 @@ export function combatantLights(c: {
 /** Portée de vision dans le noir (cases) d'un combattant : max des `darkSightTiles` de ses traits ;
  *  le talent Vision nocturne réutilise la valeur du trait homonyme. `null` : LDB 85 l.191, portée du
  *  niveau de lumière `jour`. 0 = aveugle dans le noir. */
-export function darkSightTiles(c: PorteurDeTalents<{ talentId: string }>): number {
+export function darkSightTiles(c: PorteurDeTalents<{ talentId: string }>, cat: Catalogue = catalogueDuProcessus()): number {
   const porteeDuTrait = (id: string): number => {
-    const caps = findTraitById(id)?.capabilities;
-    if (caps?.darkSightTiles === null) return findLightLevelById('jour')!.baseSightTiles;
+    const caps = entreeDe('traits', id, cat)?.capabilities;
+    if (caps?.darkSightTiles === null) return entreeDe('lightLevels', 'jour', cat)?.baseSightTiles ?? 0;
     return caps?.darkSightTiles ?? 0;
   };
   let m = 0;
   for (const t of c.traits ?? []) m = Math.max(m, porteeDuTrait(t.id));
-  if (effectiveTalents(c).some((t) => t.talentId === 'vision-nocturne')) m = Math.max(m, porteeDuTrait('vision-nocturne'));
+  if (effectiveTalents(c, cat).some((t) => t.talentId === 'vision-nocturne')) m = Math.max(m, porteeDuTrait('vision-nocturne'));
   return m;
 }
 

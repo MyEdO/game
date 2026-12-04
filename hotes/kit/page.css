@@ -1,5 +1,5 @@
 /* Le kit dans une page web libre, lu après `kit.css` : ses pièces remises dans le flux de la page, la matière
-   parchemin, les signets en boutons (le rond et ses gestes : `ronds.css`, la plaque : `plaques.css`), les notes, la case d'objet,
+   parchemin, les signets en boutons (le rond et ses gestes : `ronds.css`, la plaque : `plaques.css`), la case d'objet,
    le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
 .cadre { position: relative; padding: 9px; }
 .cadre > .fond { height: auto; padding: 22px 18px 18px; }
@@ -9,7 +9,6 @@ button.plaque { flex: none; }
 button.signet { border: 0; cursor: pointer; font: inherit; text-align: left; }
 .plaque .prix { margin-left: 10px; }
 .parchemin { color: var(--encre); }
-.parchemin .glose { color: var(--encre-2); }
 .lien { background: none; border: 0; padding: 4px 2px; font-family: "Fell SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .lien:disabled { cursor: default; color: var(--encre-2); text-decoration: none; opacity: .6; }
 .gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
