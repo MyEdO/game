@@ -1896,6 +1896,82 @@
     }
   },
   {
+    "id": "bombe-calcinante",
+    "type": "trappings",
+    "label": "Bombe calcinante",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 14
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "a-explosion",
+        "value": 3
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bombe-calcinante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "084e2a25eac36150"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.49"
+    },
+    "alsoIn": [
+      {
+        "book": "rat-cornu-compagnon",
+        "page": 81,
+        "quote": "3 bombes soufflebraise"
+      }
+    ],
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
     "id": "bombe-incendiaire",
     "type": "trappings",
     "label": "Bombe incendiaire",

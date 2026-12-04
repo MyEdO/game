@@ -49554,13 +49554,10 @@
     ],
     "trappings": [
       {
-        "text": "bombes soufflebraise",
+        "id": "bombe-calcinante",
         "count": {
           "fixed": 3
         }
-      },
-      {
-        "text": "une arme ou une pièce d'armure en gromril"
       }
     ],
     "characteristics": [
@@ -49615,9 +49612,6 @@
     "trappings": [
       {
         "id": "grande-hache"
-      },
-      {
-        "text": "armure complète de gromril"
       }
     ],
     "characteristics": [
@@ -49668,9 +49662,6 @@
       {
         "label": "Unité de brise-fers",
         "nature": "personne"
-      },
-      {
-        "text": "arme portant une Rune majeure"
       }
     ],
     "characteristics": [
