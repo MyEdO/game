@@ -202,6 +202,14 @@ function animer(el: HTMLElement, classe: 'fente' | 'tire' | 'frappe' | 'esquive'
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
 
+/** Les minuteurs des animations du rejeu ouvert, que sa fermeture annule : aucune ne survit à l'écran qui la montrait. */
+const animations = new Set<number>();
+/** Joue `f` dans `ms` millisecondes, sauf si le rejeu se ferme avant. */
+function plusTard(f: () => void, ms: number) {
+  const id = window.setTimeout(() => { animations.delete(id); f(); }, ms);
+  animations.add(id);
+}
+
 const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
 
 function flotter(el: HTMLElement | null, texte: string, genre: string) {
@@ -210,7 +218,7 @@ function flotter(el: HTMLElement | null, texte: string, genre: string) {
   f.className = `flottant ${genre}`;
   f.textContent = texte;
   el.append(f);
-  setTimeout(() => f.remove(), 1500);
+  plusTard(() => f.remove(), 1500);
 }
 
 /** Un coup : la fente ou le trait, puis l'impact et son issue, écrite. */
@@ -229,13 +237,13 @@ function jouerLeCoup(c: Coup, vitesse: number, nomDeSort: RejeuDuProjet['nomDeSo
     $('#tour').innerHTML = ruban(esc(annonce.ruban));
   }
   vers.classList.add('cible');
-  setTimeout(() => vers.classList.remove('cible'), impact + 500 / vitesse);
+  plusTard(() => vers.classList.remove('cible'), impact + 500 / vitesse);
   if (c.genre === 'distance' || c.genre === 'spell') {
     const t = document.createElement('i');
     t.className = `trait ${c.genre}`;
     t.style.cssText = `left:${x0}px;top:${y0 - 50}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px;--duree:${impact}ms;--angle:${Math.atan2(y1 - y0, x1 - x0)}rad`;
     de.parentElement!.append(t);
-    setTimeout(() => t.remove(), impact + 60);
+    plusTard(() => t.remove(), impact + 60);
     animer(de, 'tire');
   } else {
     const n = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -244,13 +252,13 @@ function jouerLeCoup(c: Coup, vitesse: number, nomDeSort: RejeuDuProjet['nomDeSo
     de.style.setProperty('--duree', `${560 / vitesse}ms`);
     animer(de, 'fente');
   }
-  setTimeout(() => {
+  plusTard(() => {
     if (c.touche && allie && c.genre === 'spell') {
       flotter(vers, c.sort ? nomDeSort(c.sort) : 'Sort', 'etat');
     } else if (c.touche) {
       animer(vers, 'frappe');
       flotter(vers, c.blessures ? `−${c.blessures}` : 'Touché', c.critique ? 'degat critique' : 'degat');
-      if (c.critique) setTimeout(() => flotter(vers, 'Critique !', 'critique-mot'), 120);
+      if (c.critique) plusTard(() => flotter(vers, 'Critique !', 'critique-mot'), 120);
     } else if (c.genre === 'spell') {
       flotter(de, 'Échec', 'evite');
     } else {
@@ -267,9 +275,9 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
   const vitesse = r.vitesse;
   plateau = poserLePas($('.plateau'), p, r.habillage);
   if (anime) {
-    p.coups.forEach((c, k) => setTimeout(() => jouerLeCoup(c, vitesse, r.nomDeSort), (k * 720) / vitesse));
+    p.coups.forEach((c, k) => plusTard(() => jouerLeCoup(c, vitesse, r.nomDeSort), (k * 720) / vitesse));
     const apres = (p.coups.length * 720 + 200) / vitesse;
-    p.etats.forEach((e, k) => setTimeout(() => flotter(figureDe(e.porteur), r.libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
+    p.etats.forEach((e, k) => plusTard(() => flotter(figureDe(e.porteur), r.libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
   }
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ');
@@ -321,6 +329,8 @@ export function fermerLeRejeu() {
   if (!rejeu) return;
   if (!$('#combat-fin-place').innerHTML) return passer();
   clearTimeout(rejeu.minuteur);
+  for (const id of animations) clearTimeout(id);
+  animations.clear();
   const { fin, scene: ecran } = rejeu;
   rejeu = null;
   ecran.hidden = true;

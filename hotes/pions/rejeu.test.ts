@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { partieDuScenario } from './partie.testkit';
-import { gisant, pionsDu, poserLePas } from './rejeu';
+import { cliquerDansLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
 
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
@@ -76,6 +76,26 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     for (const c of vaincus) {
       const pion = conteneur.querySelector(`.pion[data-id="${c.id}"]`)!;
       expect([gisant(c) !== c.sorti, pion.classList.contains('gisant'), pion.classList.contains('sorti')], c.id).toEqual([true, gisant(c), c.sorti]);
+    }
+  });
+
+  it('le rejeu fermé à son issue n’a plus aucun minuteur : ses animations en cours s’annulent avec lui', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const ecran = document.createElement('div');
+      document.body.append(ecran);
+      ouvrirLeRejeu(ecran, {
+        issue, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' },
+        libelleDEtat: (e) => String(e), nomDeSort: () => 'Sort', gloser: () => {},
+      });
+      while (vi.getTimerCount() === 1) vi.advanceTimersToNextTimer();
+      const enCours = vi.getTimerCount();
+      cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+      cliquerDansLeRejeu(ecran.querySelector('#combat-fin')!);
+      expect([enCours > 1, ecran.hidden, vi.getTimerCount()]).toEqual([true, true, 0]);
+      ecran.remove();
+    } finally {
+      vi.useRealTimers();
     }
   });
 });
