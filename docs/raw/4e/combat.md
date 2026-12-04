@@ -1510,6 +1510,44 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 ---
 
+### Tenue sous un plafond plus bas que le corps (grille)
+
+Le RAW ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
+
+> « Les ogres sont grands. À vrai dire, ils sont même énormes. Si l'on considère que la taille moyenne d'un Reiklander est de 1,75 m, la majorité des bâtiments de l'Empire seront trop étroits pour les ogres, sans compter que de nombreuses aventures se déroulent dans des endroits étriqués, comme des égouts ou des tunnels. » — `ADE II 02 l.606`
+
+> « Dans la mesure du possible, essayez de tourner la taille d'un ogre en dérision. Nul besoin d'exclure votre Joueur ogre de certaines scènes juste parce qu'il ne peut pas entrer dans une pièce. Au lieu de cela, proposez-lui de se déplacer à quatre pattes ou décrivez la manière dont il se tord le cou et traîne les pieds dans une boutique naine exiguë. Assurez-vous de bien expliquer cette situation au Joueur avant qu'il ne choisisse de créer un Personnage ogre, sinon il pourrait très vite être agacé par son sort dans le Vieux Monde. Il est indispensable de s'assurer que tout le monde est prêt à relever les défis qui pourraient survenir lors d'un voyage en compagnie d'un ogre. » — `ADE II 02 l.608`
+
+**Arbitrage (#4106)** : un corps se tient là où il entre, à Mouvement entier ; **aucune bride de Mouvement sur la plage de vide 1,40-1,98 m** (sol à plafond). Règle de jeu tranchée au plus juste, valeur maison révisable jusqu'à la revue du module. La coque d'un navire posé, sous ses ponts, est un volume où l'on ne se tient ni à pied ni à la nage (terrain au rôle `coqueDeNavire`, `src/data/terrains.json`), les ponts restant des planchers.
+
+**Alternatives écartées**, chacune propre à un lieu de scénario, aucune générale :
+
+> « Le plafond descend à environ 1 mètre au-dessus du sol. Même les nains et les halflings sont obligés de s'accroupir pour se déplacer. Les Personnages dépourvus du Talent Combattant en espace clos voient leurs mouvements réduits de moitié et tous les Tests de Compétence physiques sont de deux rangs plus difficiles que la normale. Les arcs ne peuvent pas être utilisés ; les arbalètes et les armes à feu chargées peuvent être utilisées une fois sans pénalité, mais ne peuvent pas être rechargées tant que le porteur ne se trouve pas dans un tunnel normal. Le Danger Bas de plafond reste en vigueur jusqu'à ce que le Danger suivant soit résolu ou que l'objectif soit atteint. » — `LRC 019 l.57`
+
+> « Pendant votre tour, votre Mouvement ne peut être utilisé que pour vous relever ou encore ramper de la moitié de votre Mouvement en mètres (Note : s'il ne vous reste plus aucune Blessure, vous ne pouvez que ramper). Vous subissez une pénalité de -20 à tout Test qui implique un déplacement quelconque, et tout adversaire qui tente de vous attaquer en Combat au Corps à corps gagne un bonus de +20 pour vous toucher. » — `LDB 16 l.35`
+
+> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1396` (malus de Test sous plafond bas : #5848)
+
+> « Le couloir est assez bas de plafond (environ 1,80 m), et les Personnages de grande taille doivent baisser la tête pour ne pas se cogner. Le sol est recouvert d'une fine couche de boue glissante : si les Personnages veulent aller plus vite que leur vitesse de marche normale, ils devront faire un Test d'**Athlétisme Accessible (+20)** pour ne pas tomber. » — `PDTC 63 l.27`
+
+Les tailles du corps, bornes de la plage :
+
+> « Les tailles moyennes sont : nain (1,45 mètre), elfe (1,90 mètre), halfling (1 mètre). Les humains ont des tailles qui varient beaucoup plus, se situant dans une moyenne de 1m75 dans le Reikland. Si vous voulez une taille vraiment aléatoire pour les humains, si l'un des dés obtient un 10, lancez un dé supplémentaire et ajoutez le résultat à la hauteur totale. » — `LDB 05 l.724`
+>
+> | Humain        | Nain          | Elfe          | Halfling    |
+> |---------------|---------------|---------------|-------------|
+> | 145 + 5d10 cm | 130 + 3d10 cm | 180 + 2d10 cm | 90 + 2d10cm |
+>
+> — `LDB 05 l.726-728`
+
+**Sources RAW** :
+- `ADE II 02 l.606-608` — les ogres trop grands pour les bâtiments, égouts et tunnels de l'Empire ; le MJ ne les exclut pas d'une scène, il les fait passer à quatre pattes ou courbés.
+- `LDB 05 l.724-728` — tailles moyennes et tirage de la taille par race.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-sous-un-plafond-plus-bas-que-le-corps-grille)
+
+---
+
 ## Désengagement et Fuite
 
 Quand un combattant est **Engagé** en combat (à portée de Corps à corps d'un adversaire) et qu'il ne veut plus échanger de coups, il peut quitter le contact de deux manières « propres » (**Désengagement**) ou d'une manière risquée et souvent involontaire (**Fuite**). Ces règles vivent dans le chapitre Déplacement du Livre de base, sous les titres *Désengagement* et *Fuite*.

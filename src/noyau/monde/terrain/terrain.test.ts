@@ -9,7 +9,7 @@ import { emptyScene, type Scene } from '../scene';
 import {
   tousLesTerrains, terrainIds, terrainEntree, terrainLabel, terrainWalkable, terrainPriority,
   terrainOpaque, terrainBuilt, terrainSolidHeightM, decorDuTerrain, terrainsElectifs,
-  terrainAbsent, estAbsent, terrainHorsGrille, glypheDe, terrainsAvecGlyphe, terrainStopsOrdonnes,
+  terrainAbsent, estAbsent, terrainHorsGrille, terrainDeCoque, glypheDe, terrainsAvecGlyphe, terrainStopsOrdonnes,
 } from './index';
 
 type TerrainDeTest = EntreeVivante<EntreeDuDataset<'terrains'>>;
@@ -35,7 +35,8 @@ const vide = terrain('vide', { absence: true });
 const mur = terrain('mur', { bordDuMonde: true, opaque: true, built: true, solidHeightM: 2 });
 const bois = terrain('bois', { overlayProps: essences });
 const eau = terrain('eau');
-const terrains = [herbe, pave, vide, mur, bois, eau];
+const coque = terrain('coque', { coqueDeNavire: true });
+const terrains = [herbe, pave, vide, mur, bois, eau, coque];
 const cat = catalogueDeTest({ 'terrains.json': terrains });
 
 describe('lectures des terrains', () => {
@@ -70,19 +71,21 @@ describe('lectures des terrains', () => {
   it('recalcule les rôles, les terrains électifs et la légende pour un autre catalogue', () => {
     const autre = catalogueDeTest({ 'terrains.json': [
       { ...herbe, ascii: '§' }, pave, terrain('vide'), terrain('mur'), bois,
-      { ...eau, absence: true }, terrain('roche', { bordDuMonde: true }),
+      { ...eau, absence: true }, terrain('roche', { bordDuMonde: true }), terrain('coque'), terrain('cale', { coqueDeNavire: true }),
     ] });
     expect(terrainAbsent(cat)).toBe('vide');
     expect(terrainHorsGrille(cat)).toBe('mur');
     expect(terrainAbsent(autre)).toBe('eau');
     expect(terrainHorsGrille(autre)).toBe('roche');
+    expect(terrainDeCoque(cat)).toBe('coque');
+    expect(terrainDeCoque(autre)).toBe('cale');
     expect(terrainAbsent(cat)).toBe('vide');
     expect(terrainHorsGrille(cat)).toBe('mur');
     expect(estAbsent('eau', autre)).toBe(true);
     expect(estAbsent('vide', autre)).toBe(false);
     expect(estAbsent('', autre)).toBe(false);
     expect(terrainsElectifs(cat).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'bois', 'eau']);
-    expect(terrainsElectifs(autre).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'vide', 'mur', 'bois']);
+    expect(terrainsElectifs(autre).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'vide', 'mur', 'bois', 'coque']);
     expect(glypheDe('herbe', autre)).toBe('§');
     expect(glypheDe('eau', autre)).toBeUndefined();
     expect(terrainsAvecGlyphe(autre)).toEqual({ '§': 'herbe', p: 'pave' });
@@ -93,6 +96,7 @@ describe('lectures des terrains', () => {
   it('un catalogue sans porteur d’un rôle lève en nommant ce rôle', () => {
     expect(() => terrainAbsent(sansTerrain)).toThrow(/absence.*0 entrée/s);
     expect(() => terrainHorsGrille(sansTerrain)).toThrow(/bordDuMonde.*0 entrée/s);
+    expect(() => terrainDeCoque(sansTerrain)).toThrow(/coqueDeNavire.*0 entrée/s);
   });
 });
 

@@ -15,7 +15,7 @@ import {
 } from './planDeNavire';
 import { planDeLaCaraque } from './planDeLaCaraque';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
-import { heightAt, isWalkable, sceneMetresPerTile, tileAt, wallBetween, type Scene } from './monde/scene';
+import { heightAt, isWalkable, plafondDe, sceneMetresPerTile, tileAt, wallBetween, type Scene } from './monde/scene';
 import { ancreDuDecor, propFootTiles } from './monde/footprint';
 import { piedDuDecor } from './monde/poseDuDecor';
 import { facesDuDecor } from './monde/volume/propVolumes';
@@ -23,7 +23,8 @@ import { walkReachableFrom } from './monde/path';
 import { catalogueBranche } from '../engine/policy';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { estAbsent } from './monde/terrain';
+import { estAbsent, terrainsElectifs } from './monde/terrain';
+import { sceneDeScenarioPosee } from '../scenes/fixtures/scenesPosees.testkit';
 import { edgeKey } from './monde/facades';
 import { aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, plateauDeLaScene } from './monde/aretes';
 import { parseSceneDeProjet } from './worldMap';
@@ -39,7 +40,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { instantaneDeLaCoop, appliquerLInstantane } from './coop';
 import { lireSave, chargerLaSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
-import { walkNeighbors } from './monde/path';
+import { reachable, walkNeighbors } from './monde/path';
 import { garanti } from '../lib/garanti';
 import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
@@ -490,5 +491,36 @@ describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', 
       const atteint = reseau(scene, marchables[0]);
       expect(marchables.filter((c) => !atteint.has(k(c))).map(k), `${ref} au cap ${cap}`).toEqual([]);
     }
+  });
+});
+
+/** #4106 : la coque d'un navire posé est un volume où l'on ne se tient pas, sous des ponts qui restent des planchers. */
+describe('la coque d’un navire posé, sous ses ponts (#4106)', () => {
+  const CAT = catalogueDuBanc();
+  const vide = (s: Scene, p: { x: number; y: number; z: number }) => plafondDe(s, p, CAT) - heightAt(s, p.x, p.y, p.z);
+
+  it.each(['embuscade-fluviale', 'a-bord-de-la-barge', 'a-bord-de-la-caraque'])('%s : sous le pont le plus haut de chaque colonne de ses ponts, aucune case hors des ponts ne se tient, à pied ni à la nage', (id) => {
+    const s = sceneDeScenarioPosee(id, CAT);
+    const nage = new Set(terrainsElectifs(CAT).map((t) => t.id));
+    const ponts = [...provenanceDesNavires(s, CAT).cases.keys()];
+    const hautDeColonne = new Map<string, number>();
+    for (const [x, y, z] of ponts.map((cle) => cle.split(',').map(Number)))
+      hautDeColonne.set(`${x},${y}`, Math.max(hautDeColonne.get(`${x},${y}`) ?? -Infinity, heightAt(s, x, y, z)));
+    const posees = new Set(ponts);
+    const tenables = s.layers.flatMap(({ z }) => [...hautDeColonne].flatMap(([colonne, haut]) => {
+      const [x, y] = colonne.split(',').map(Number);
+      return !posees.has(`${x},${y},${z}`) && heightAt(s, x, y, z) < haut && isWalkable(s, x, y, z, nage, CAT) ? [`${x},${y},${z}`] : [];
+    }));
+    expect(hautDeColonne.size, id).toBeGreaterThan(0);
+    expect(tenables).toEqual([]);
+  });
+
+  it('a-bord-de-la-barge : un humain en (7,3,0) atteint chaque case de la cale sous le pont, un pas par case (ADE II 02 l.608)', () => {
+    const s = sceneDeScenarioPosee('a-bord-de-la-barge', CAT);
+    const atteintes = reachable(s, { x: 7, y: 3, z: 0 }, 2, { blocked: new Set<string>(), foot: 1 }, CAT);
+    const cale = { '7,3': 0, '8,3': 1, '7,4': 1, '7,2': 1, '9,3': 2, '6,4': 2, '6,2': 2 };
+    expect(Object.fromEntries([...atteintes].filter(([k]) => k.split(',').length === 2))).toEqual(cale);
+    const plusBasQueLHumain = Object.keys(cale).map((k) => k.split(',').map(Number)).filter(([x, y]) => vide(s, { x, y, z: 0 }) < 1.75); // LDB 05 l.724
+    expect(plusBasQueLHumain).toHaveLength(Object.keys(cale).length);
   });
 });

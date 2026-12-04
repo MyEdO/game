@@ -7,18 +7,32 @@
  * — la classification des décors/créatures est une extrapolation des étalons ; celle des STRUCTURES
  * d'arête est authored et sourcée (`couvertPenalty`, `AA 10 l.23`).
  */
-import { Scene, tileAt, wallOnSight, hauteurDe, sceneMetresPerTile, edgeOf, structureIsDown, croiseeOuverte, type WallSeg } from './scene';
+import {
+  Scene,
+  tileAt,
+  wallOnSight,
+  hauteurDe,
+  heightAt,
+  plancherPresent,
+  sceneMetresPerTile,
+  edgeOf,
+  structureIsDown,
+  croiseeOuverte,
+  type WallSeg,
+} from './scene';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { findPropById, findStructureById } from '../../data';
 import { decorsEnCase } from './decorIndex';
-import { pairesEnRegard, type Corps } from './footprint';
+import { ancreDeLaScene, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
 import { pointDeCase, type Pt } from './path';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
 import { chebyshev } from '../../engine/grid';
+import { isStructure, structureAimCell } from '../../engine/structures';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const worst = couvertLePlusProtecteur;
 
@@ -228,6 +242,39 @@ export function lineOfSightCover(
  *  s'y branchent au lieu de recopier le `!...blocked`. */
 export const losClear = (scene: Scene, from: Pt, to: Pt, smoke: Pt[] = []): boolean =>
   !lineOfSightCover(scene, from, to, [], smoke).blocked;
+
+/** Une cible posée (`pos`), telle que `pointVise` la lit. */
+export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint'>;
+
+/** La case de plancher la plus haute (`plancherPresent`, `heightAt`) de la colonne (x, y), `undefined` sans plancher. */
+function plancherLePlusHaut(scene: Scene, x: number, y: number): NonNullable<Combatant['pos']> | undefined {
+  const cat = catalogueDuProcessus();
+  let haut: NonNullable<Combatant['pos']> | undefined;
+  for (const { z } of scene.layers) {
+    if (!plancherPresent(scene, x, y, z, cat)) continue;
+    const h = heightAt(scene, x, y, z);
+    if (!haut || h > (haut.h ?? 0)) haut = { x, y, z, h };
+  }
+  return haut;
+}
+
+/** Le point (case et hauteur) que vise depuis `depuis` sur `cible` toute Ligne de Vue de combat, toute distance de tir, et
+ *  chaque site qui vise une cible. Une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`) se vise par la
+ *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
+ *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
+ *  proche. Toute autre cible : sa `pos`. #4106 */
+export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear']): NonNullable<Combatant['pos']> {
+  if (!ancreDeLaScene(cible)) return cible.pos!;
+  if (isStructure(cible)) return structureAimCell(depuis, cible);
+  const pont = footprintTiles(cible.pos!, footprintN(cible))
+    .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y) ?? [])
+    .sort((a, b) => chebyshev(a, depuis) - chebyshev(b, depuis));
+  return pont.find((c) => voit(depuis, c)) ?? pont[0] ?? cible.pos!;
+}
+
+/** La Ligne de Vue de `depuis` vers `cible` est-elle dégagée au point qu'il en vise (`pointVise`) ? */
+export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear']): boolean =>
+  voit(depuis, pointVise(scene, depuis, cible, voit));
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).

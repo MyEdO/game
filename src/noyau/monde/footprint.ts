@@ -25,6 +25,7 @@ import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
 import { chebyshev } from '../../engine/grid';
 import { verticalTiles } from './relief';
+import { losClear, pointVise } from './lineOfSight';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -165,19 +166,20 @@ export function footprintsOverlap(aPos: Pt, an: number, bPos: Pt, bn: number): b
 
 /**
  * Distance de COMBAT, en cases, entre deux combattants : Chebyshev d'empreinte et séparation verticale
- * (`verticalTiles` sur `pos.h`, à l'échelle `sceneMetresPerTile` de `scene`) ; `Infinity` si l'un n'est pas posé.
- * Mesure de la PORTÉE. LDB 15 l.12.
+ * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
+ * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
  */
 export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const vertical = verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene));
+  const hauteurVisee = (depuis: Pt, cible: Combatant) => (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers)) : cible.pos!).h ?? 0;
+  const vertical = verticalTiles(hauteurVisee(b.pos, a), hauteurVisee(a.pos, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }
 
 /** La `pos` de `c` n'est-elle qu'une ancre, sa géométrie étant celle de la scène : une structure de siège (ses arêtes), un
  *  navire sur ses ponts (leurs cloisons) ? */
-const ancreDeLaScene = (c: Pick<Combatant, 'bodyShape' | 'surSesPonts'>): boolean => isStructure(c) || !!c.surSesPonts;
+export const ancreDeLaScene = (c: Pick<Combatant, 'bodyShape' | 'surSesPonts'>): boolean => isStructure(c) || !!c.surSesPonts;
 
 /** Le corps de `c` est-il porté par la scène, qui tient ses cases et ne le déplace pas : une ancre de la scène
  *  (`ancreDeLaScene`), ou une coque terrestre, que l'index de la scène bloque (`aUnCorpsSolide`, #4471) ? */

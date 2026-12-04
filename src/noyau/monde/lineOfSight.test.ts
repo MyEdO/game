@@ -333,7 +333,7 @@ describe('un plancher sépare le dessous du dessus, au tir et à la vue (#4106)'
   const surLePont = { x: 4, y: 8, z: 1 };
   const PLEIN_JOUR = { at: () => 1 };
 
-  it('embuscade-fluviale : le pont (3,8,1) bloque le tir entre la berge dessous et le pont, dans les deux sens', () => {
+  it('embuscade-fluviale : le pont (3,8,1) bloque le tir entre la cale dessous et le pont, dans les deux sens', () => {
     expect(lineOfSightCover(fluviale, sousLePont, surLePont, [])).toEqual({ blocked: true, cover: 'totale' });
     expect(lineOfSightCover(fluviale, surLePont, sousLePont, [])).toEqual({ blocked: true, cover: 'totale' });
   });
@@ -342,9 +342,9 @@ describe('un plancher sépare le dessous du dessus, au tir et à la vue (#4106)'
     const troue = setTileCollapsed(fluviale, 3, 8, 1);
     expect(lineOfSightCover(troue, sousLePont, surLePont, [])).toEqual({ blocked: false, cover: 'none' });
     expect(lineOfSightCover(troue, surLePont, sousLePont, [])).toEqual({ blocked: false, cover: 'none' });
-    const auDela = { x: 2, y: 8, z: 0 };
-    expect(lineOfSightCover(fluviale, surLePont, auDela, []).blocked).toBe(true);
-    expect(lineOfSightCover(troue, surLePont, auDela, []).blocked).toBe(false);
+    const [deLAutreBord, auDela] = [{ x: 2, y: 8, z: 1 }, { x: 4, y: 8, z: 0 }];
+    expect(lineOfSightCover(fluviale, deLAutreBord, auDela, []).blocked).toBe(true);
+    expect(lineOfSightCover(troue, deLAutreBord, auDela, []).blocked).toBe(false);
   });
 
   it('embuscade-fluviale : toute paire adjacente que `solSepare` sépare a son tir bloqué, dans les deux sens', () => {
