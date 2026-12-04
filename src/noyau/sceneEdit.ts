@@ -54,7 +54,7 @@ import {
 import { aretesA } from './monde/wallIndex';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import { translaterLaScene } from './translationDeLaScene';
-import { memoByRef } from './monde/sceneMemo';
+import { memoByRefDeps } from './monde/sceneMemo';
 import type { FireArc, AuthoredShipPoste } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -2257,7 +2257,7 @@ export function putLayer(scene: Scene, z: number, tiles: Terrain[], height?: num
  *  `z>0` sur le PLANCHER RÉEL (terrain non-vide, PAS `isWalkable` — un décor multi-cases ne change pas
  *  la structure) : un étage est BÂTI par construction, y compris au-dessus d'une cour (galerie en
  *  anneau), mesuré sur La Diligence (#825ter). */
-export function realFloorAt(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'walls'>): (z: number) => ReadonlySet<string> {
+export function realFloorAt(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'walls'>, cat: Catalogue = catalogueDuProcessus()): (z: number) => ReadonlySet<string> {
   const layerZs = new Set(scene.layers.map((l) => l.z));
   const { w, h } = scene.dimensions;
   const cache = new Map<number, Set<string>>();
@@ -2267,7 +2267,7 @@ export function realFloorAt(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'l
     if (cached) return cached;
     const out = new Set<string>();
     if (layerZs.has(z))
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!estAbsent(tileAt(scene, x, y, z))) out.add(`${x},${y}`);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!estAbsent(tileAt(scene, x, y, z, cat), cat)) out.add(`${x},${y}`);
     cache.set(z, out);
     return out;
   };
@@ -2470,10 +2470,10 @@ function enclosedHolesOf(sheet: ReadonlySet<string>, w: number, h: number): Set<
  *  trou n'est une trémie que s'il y a un plancher à trouer, et au dernier étage l'ouverture au-dessus
  *  d'une case est le CIEL. Indexée par l'étage de DÉBOUCHÉ, jamais par celui de la marche : c'est la
  *  seule nappe qu'une volée puisse ouvrir. */
-export function flightOpeningsAt(scene: Pick<Scene, 'dimensions' | 'layers'>, z: number): ReadonlySet<string> {
+export function flightOpeningsAt(scene: Pick<Scene, 'dimensions' | 'layers'>, z: number, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<string> {
   const storeyZs = new Set(scene.layers.map((l) => l.z));
   if (!storeyZs.has(z) || !storeyZs.has(z - 1)) return new Set<string>();
-  return stairFlightCells(scene, z - 1, z);
+  return stairFlightCells(scene, z - 1, z, cat);
 }
 
 /** Cases qu'une nappe d'étage `z` peut légitimement COIFFER sans porter de plancher à `z` — les deux
@@ -2483,10 +2483,10 @@ export function flightOpeningsAt(scene: Pick<Scene, 'dimensions' | 'layers'>, z:
  *  qu'une masse a le droit de couvrir sans plancher au sommet est exactement ce que la dérivation
  *  sait adopter. Hors de ces deux lectures, une case sans plancher est un trou d'authoring — et le
  *  ciel se DÉCLARE (`roofExclusions`). */
-export function adoptableOpeningsAt(scene: Scene, z: number): ReadonlySet<string> {
+export function adoptableOpeningsAt(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<string> {
   const { w, h } = scene.dimensions;
-  const out = enclosedHolesOf(realFloorAt(scene)(z), w, h);
-  for (const key of flightOpeningsAt(scene, z)) out.add(key);
+  const out = enclosedHolesOf(realFloorAt(scene, cat)(z), w, h);
+  for (const key of flightOpeningsAt(scene, z, cat)) out.add(key);
   return out;
 }
 
@@ -2630,8 +2630,8 @@ export function gableSpanMaxTiles(scene: Pick<Scene, 'metresPerTile'>): number {
  *  `body.roofDefaults` — un profil et une pente AUTHORÉS passent avant la lecture de portée, croupe
  *  comprise ; faîtage TOUJOURS explicite pour ne jamais tomber sur le fail-fast
  *  « emprise carrée ». */
-export function deriveArchitectureMasses(scene: SceneDesToits): ArchitectureBody[] {
-  const floorAt = realFloorAt(scene);
+export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ArchitectureBody[] {
+  const floorAt = realFloorAt(scene, cat);
   const layerZs = [...new Set(scene.layers.map((l) => l.z))].sort((a, b) => b - a);
   const { w, h } = scene.dimensions;
   const bodies = scene.architecture ?? [];
@@ -2650,7 +2650,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits): ArchitectureBody
   // Indexées par l'étage de DÉBOUCHÉ (`flightOpeningsAt`), jamais par celui de la marche : une volée
   // n'ouvre QUE vers la nappe où elle monte.
   const openings = new Map<number, ReadonlySet<string>>();
-  for (const z of layerZs) openings.set(z, flightOpeningsAt(scene, z));
+  for (const z of layerZs) openings.set(z, flightOpeningsAt(scene, z, cat));
 
   const claimed = new Set<string>(); // `${x},${y},${z}` déjà pris (surcharge/exclusion de N'IMPORTE quel corps)
   for (const body of bodies) {
@@ -2803,21 +2803,20 @@ export function deriveArchitectureMasses(scene: SceneDesToits): ArchitectureBody
  *  ajouter un étage fait suivre la toiture sans qu'aucune mutation n'ait à le savoir. Les masses
  *  AUTHORÉES (sans `derived`) traversent telles quelles — elles sont l'intention de l'auteur.
  *
- *  Mémoïsée par scène et version des datasets (`memoByRef`, la dérivation lit les terrains : `estAbsent`) (mesuré :
- *  19 ms de dérivation pour 12 corps sur 64×64×3, soit 34 % du coût de `buildRoofs`, et trois builders la lisent). */
-const derivedArchitecture = memoByRef(deriveArchitectureMasses);
+ *  Mémoïsée par scène et catalogue, car la dérivation lit quels terrains représentent le vide. */
+const derivedArchitecture = memoByRefDeps<SceneDesToits, ArchitectureBody[]>();
 
-export function effectiveArchitecture(scene: SceneDesToits): readonly ArchitectureBody[] {
+export function effectiveArchitecture(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): readonly ArchitectureBody[] {
   if (!scene.architecture?.length) return scene.architecture ?? [];
-  return derivedArchitecture(scene);
+  return derivedArchitecture(scene, [cat], () => deriveArchitectureMasses(scene, cat));
 }
 
 /** MATÉRIALISE la dérivation DANS la scène : forme sous laquelle `buildScene` compile les masses et
  *  sous laquelle l'inspecteur les écrit. Instantané rejoué à la lecture par `effectiveArchitecture` —
  *  aucun consommateur ne s'y adosse. */
-export function rederiveRoofMasses(scene: Scene): Scene {
+export function rederiveRoofMasses(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
   if (!scene.architecture?.length) return scene;
-  return { ...scene, architecture: deriveArchitectureMasses(scene) };
+  return { ...scene, architecture: deriveArchitectureMasses(scene, cat) };
 }
 
 /** Ce qu'un geste d'outil porte en plus de sa case : la couche active, la taille du pinceau, la

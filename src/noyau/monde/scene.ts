@@ -1100,22 +1100,23 @@ export const DEFAULT_TERRAIN: Terrain = semencesDeScene.terrain.id;
  *  scène produite la porte EN CLAIR, comme avant #1716. L'`id` vient de l'appelant : l'hôte le forge
  *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
 /** Le sol d'une scène neuve : une couche au terrain de la semence (`semences-de-scene.json`). */
-function coucheDeSemence(w: number, h: number): Scene['layers'] {
-  return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(semencesDeScene.terrain.id) }];
+function coucheDeSemence(w: number, h: number, terrain: Terrain): Scene['layers'] {
+  return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(terrain) }];
 }
 
-export function emptyScene(id: string, w = 20, h = 15): Scene {
+export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const semence = cat['semences-de-scene.json'];
   return {
     type: 'scene',
     id,
     label: 'Nouvelle scène',
     dimensions: { w, h },
-    ambiance: semencesDeScene.ambiance,
-    metresPerTile: semencesDeScene.metresPerTile,
-    ambientLight: semencesDeScene.ambientLight ?? 'auto',
-    reliefDefaults: structuredClone(semencesDeScene.reliefDefaults), // #2097
-    roofDefaults: structuredClone(semencesDeScene.roofDefaults), // #2097
-    layers: coucheDeSemence(w, h),
+    ambiance: semence.ambiance,
+    metresPerTile: semence.metresPerTile,
+    ambientLight: semence.ambientLight ?? 'auto',
+    reliefDefaults: structuredClone(semence.reliefDefaults), // #2097
+    roofDefaults: structuredClone(semence.roofDefaults), // #2097
+    layers: coucheDeSemence(w, h, semence.terrain.id),
     entities: [],
     dialogues: [],
     triggers: [],
@@ -1132,7 +1133,7 @@ export function emptyScene(id: string, w = 20, h = 15): Scene {
 export function normalizeScene(s: Scene): Scene {
   return {
     ...s,
-    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h),
+    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h, semencesDeScene.terrain.id),
     entities: s.entities ?? [],
     dialogues: s.dialogues ?? [],
     triggers: s.triggers ?? [],

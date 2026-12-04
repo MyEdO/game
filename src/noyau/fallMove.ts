@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage } from './monde/scene';
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
@@ -45,11 +47,11 @@ const refus = (raison: RefusFranchissement): Analyse => ({ plan: { kind: 'none',
 /** Croisée franchissable, son allège authorée (`LDB 15 l.55` ; #700 issuecomment-5984719806). */
 const estCroiseeFranchissable = (w: WallSeg): w is WallSeg & { allege: number } => !!w.window && !!w.crossable && w.allege !== undefined;
 
-function analyser(scene: Scene, from: Pt, to: Pt): Analyse {
+function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
   const e = edgeOf(from.x, from.y, to.x, to.y);
   if (!e) return refus('non-adjacente');
   const hDepart = heightAt(scene, from.x, from.y, from.z ?? 0);
-  const atterrissage = surfaceDAtterrissage(scene, to.x, to.y, hDepart);
+  const atterrissage = surfaceDAtterrissage(scene, to.x, to.y, hDepart, 'pas-ou-chute', undefined, cat);
   if (atterrissage.kind === 'aucune-surface') return refus('aucune-surface');
   // L'arête se lit à la couche la PLUS HAUTE du pas (patron `path.ts::neighborsOf`).
   const zHaut = Math.max(from.z ?? 0, atterrissage.to.z ?? 0);
@@ -72,13 +74,13 @@ function analyser(scene: Scene, from: Pt, to: Pt): Analyse {
 
 /** `from` = case du mobile (couche comprise), `to` = case cardinale adjacente visée — sa couche
  *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. PUR. */
-export function planFranchissement(scene: Scene, from: Pt, to: Pt): PlanFranchissement {
-  return analyser(scene, from, to).plan;
+export function planFranchissement(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus()): PlanFranchissement {
+  return analyser(scene, from, to, cat).plan;
 }
 
 /** Le défaut d'auteur de la hauteur de suspension sur ce pas, s'il y en a un. PUR. */
-export function defautDeSuspension(scene: Scene, from: Pt, to: Pt): DefautDeSuspension | undefined {
-  return analyser(scene, from, to).defaut;
+export function defautDeSuspension(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus()): DefautDeSuspension | undefined {
+  return analyser(scene, from, to, cat).defaut;
 }
 
 /** Mouvement (cases) que coûte l'allège `allege` (m) de la croisée franchie — LDB 15 l.55.

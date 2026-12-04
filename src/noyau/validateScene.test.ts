@@ -3,14 +3,16 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { architectureSelectionForWarning, validateScene, type Warning } from './validateScene';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { resolveStake, matieresDe, terrains } from '../data';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { enjeuParle } from '../data/schemas/catalogue/enjeux';
+import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyScene, startOf, type Scene } from './monde/scene';
 import * as zones from './monde/zones';
 import { scenePlanDefects } from './planDefects';
 import { unreachableDescriptiveZones } from './mapQC';
 import { addEntity, deleteSel, paintTiles, setSceneFlags, setSceneLabel, setSceneScalaires, toggleEdgeWall } from './sceneEdit';
-import { resetData, setDataset } from '../data/overrides';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { scenario as fenetreEcuries } from '../scenes/test-scenarios/23-fenetre-ecuries';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -179,13 +181,13 @@ describe('validateScene', () => {
     validateScene([massesToit(materiau)]).filter((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error');
 
   it('architecture : toute couverture DÉCLARÉE par la donnée est admise sur une masse', () => {
-    const couvertures = matieresDe('roof').filter((m) => m.couverture).map((m) => m.id);
+    const couvertures = matieresDuCatalogue('roof', CAT).filter((m) => m.couverture).map((m) => m.id);
     expect(couvertures.length).toBeGreaterThan(0);
     for (const id of couvertures) expect(erreursDeToit(id), id).toEqual([]);
   });
 
   it('architecture : un matériau SANS `couverture` (plan vu du dessus) est REFUSÉ, nommément', () => {
-    const plan = matieresDe('roof').find((m) => !m.couverture);
+    const plan = matieresDuCatalogue('roof', CAT).find((m) => !m.couverture);
     expect(plan, 'le catalogue doit porter une entrée non couvrante pour que ce banc morde').toBeDefined();
     const erreurs = erreursDeToit(plan!.id);
     expect(erreurs).toHaveLength(1);
@@ -503,12 +505,12 @@ describe('validateScene', () => {
   });
 
   /**
-   * G1 — le validateur juge l'enjeu au MÊME critère que le runtime (`stakeSpeaks`) : un enjeu authoré
+   * G1 — le validateur juge l'enjeu au MÊME critère que le runtime (`enjeuParle`) : un enjeu authoré
    * BLANC est un enjeu absent. Un document de campagne est PORTABLE (édité hors app, à la main ou par
    * un outil tiers) : tester la seule présence laisserait passer `'   '`, que `resolveStake` refuse
    * ensuite d'afficher — l'authoring déclarerait bon ce qui casse au jeu.
    */
-  it('enjeu authoré BLANC = enjeu absent (même critère que `resolveStake`)', () => {
+  it('enjeu authoré BLANC = enjeu absent (même critère que le runtime)', () => {
     const s = base();
     s.triggers.push({
       id: 't-blanc',
@@ -517,7 +519,7 @@ describe('validateScene', () => {
     });
     const w = validateScene([s]).filter((x) => x.level === 'error' && /sans enjeu/.test(x.message));
     expect(w).toHaveLength(1);
-    expect(() => resolveStake({ authored: '   ' }), 'le runtime refuse déjà ce blanc — les deux portes disent la même chose').toThrow();
+    expect(enjeuParle({ authored: '   ' }), 'le critère du runtime refuse le même blanc').toBe(false);
   });
 
   /**
@@ -717,6 +719,19 @@ describe('validateScene — assise authorée (`Scene.seatAssignments`)', () => {
     expect(validateScene([attable({ 'table-1': { 'place-4': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.ouest)])).toEqual([]);
   });
 
+  it('juge la même assise selon les places du meuble dans chaque catalogue privé', () => {
+    const table = entreeDe('props', 'table-ronde-4-tabourets', CAT)!;
+    const livre = livreDe(CAT);
+    const avecPlace = catalogueDeTest({ ...livre, 'props.json': [table] });
+    const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, seatSlots: [] }] });
+    const scene = attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } });
+    expect(validateScene([scene], undefined, undefined, avecPlace)).toEqual([]);
+    expect(msgs(validateScene([scene], undefined, undefined, sansPlace))).toContainEqual(
+      expect.stringContaining("n'offre pas de place « place-1 »"),
+    );
+    expect(validateScene([scene], undefined, undefined, avecPlace)).toEqual([]);
+  });
+
   it('meuble, place et personnage inexistants portent chacun leur erreur NOMMÉE', () => {
     const absent = attable({ 'nulle-part': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } });
     expect(msgs(validateScene([absent])).some((m) => /« nulle-part\/place-1 ».*« pnj-1 ».*aucun décor/.test(m))).toBe(true);
@@ -787,7 +802,7 @@ describe('architectureSelectionForWarning', () => {
 });
 
 describe('validateScene — une écriture rend les avertissements d’une validation entière (#4043)', () => {
-  afterEach(() => { resetData(); vi.restoreAllMocks(); });
+  afterEach(() => vi.restoreAllMocks());
 
   /** Un projet de deux scènes bâties (relais à étage, fenêtre sur les écuries), reliées par sa carte du monde, et
    *  un narratif qui porte un objet de campagne. */
@@ -800,8 +815,7 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     return { scenes, worldMap, narratif: { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT)] } };
   };
 
-  /** Les retouches de l'éditeur sur la première scène du projet, par ses écrivains réels, et une écriture au
-   *  catalogue des terrains par le seam (`setDataset`). */
+  /** Les retouches réelles de l'éditeur sur la première scène du projet. */
   const RETOUCHES: readonly [string, (s: Scene) => Scene][] = [
     ['peindre une case', (s) => paintTiles(s, { x: 1, y: 1 }, 'dalle', 1)],
     ['poser un mur', (s) => toggleEdgeWall(s, 5, 5, 'E', 0, 'wall')],
@@ -812,10 +826,6 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     ['décrire', (s) => setSceneScalaires(s, { desc: 'Une description retouchée.' })],
     ['changer la météo', (s) => setSceneScalaires(s, { weather: 'brouillard' })],
     ['poser un drapeau', (s) => setSceneFlags(s, { sonde: true })],
-    ['écrire au catalogue des terrains', (s) => {
-      setDataset('terrains', terrains.map((t) => (t.id === 'plancher' ? { ...t, walkable: !t.walkable } : t)));
-      return s;
-    }],
   ];
 
   it('après chaque retouche, ceux du projet cloné (identités neuves), ordre compris', { timeout: 60_000 }, () => {
@@ -824,8 +834,14 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     for (const [nom, retouche] of RETOUCHES) {
       scenes = [retouche(scenes[0]), ...scenes.slice(1)];
       const clone = structuredClone({ scenes, worldMap: projet.worldMap, narratif: projet.narratif });
-      expect(validateScene(scenes, projet.worldMap, projet.narratif), nom).toEqual(validateScene(clone.scenes, clone.worldMap, clone.narratif));
+      expect(validateScene(scenes, projet.worldMap, projet.narratif, CAT), nom).toEqual(validateScene(clone.scenes, clone.worldMap, clone.narratif, CAT));
     }
+    const terrains = collectionDuCatalogue('terrains', CAT).map((terrain) =>
+      terrain.id === 'plancher' ? { ...terrain, walkable: !terrain.walkable } : terrain);
+    const cat = catalogueDeTest({ ...livreDe(CAT), 'terrains.json': terrains });
+    const clone = structuredClone({ scenes, worldMap: projet.worldMap, narratif: projet.narratif });
+    expect(validateScene(scenes, projet.worldMap, projet.narratif, cat))
+      .toEqual(validateScene(clone.scenes, clone.worldMap, clone.narratif, cat));
   });
 
   /** Les cases de zone que lisent les défauts de plan et les pièces inatteignables pendant `f` (`sceneZoneTiles`,
