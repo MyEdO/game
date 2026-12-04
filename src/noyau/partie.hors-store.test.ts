@@ -29,6 +29,7 @@ import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMais
 import { unpackHouseRules } from './persistance/save';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { entiteDeLaLigne, evDAction } from './combatLog';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -258,6 +259,48 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       expect(partie.etat().party.map((h) => h.id)).not.toContain(BRUNA.id);
     } finally {
       partie.fermer();
+    }
+  });
+});
+
+describe('creerPartie — le geste d’une ligne de combat (#5876)', () => {
+  it('l’action jouée pousse son geste à son auteur, à son rang parmi les événements ; toute ligne qui nomme son entité porte son auteur', () => {
+    const { H, partie } = duel();
+    try {
+      const appel = partie.envoyer({ type: 'prendreLaDefensive', args: [] });
+      expect(appel.evenements.filter((e) => e.type === 'geste')).toEqual([{ type: 'geste', de: H.id, entite: { kind: 'action', id: 'defensive' } }]);
+      const log = partie.etat().battle!.log;
+      expect(log.filter((l) => entiteDeLaLigne(l) !== undefined).length, 'aucune ligne ne nomme son entité').toBeGreaterThan(0);
+      expect(log.filter((l) => entiteDeLaLigne(l) !== undefined && l.actorId === undefined && l.entree.sorte !== 'fait')).toEqual([]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('une ligne poussée en place avant un événement émis pousse son geste avant lui (`capter` avant chaque émission)', () => {
+    const { H, partie } = duel();
+    try {
+      partie.relever();
+      partie.etat().battle!.log.push(evDAction('defensive', 'defensive', ligneDeTexte('Geste.'), H.id));
+      bus.emit(EVT.SCENE_DIRTY);
+      expect(partie.relever().evenements.map((e) => e.type)).toEqual(['geste', 'emis']);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('chez l’invité, la ligne de combat reçue de l’hôte pousse le geste qu’elle nomme', () => {
+    const { H, partie: hote } = duel((etat) => ({ ...etat, net: { ...etat.net, mode: 'hote', mySeat: 0, roomCode: 'ABCDEF' } }));
+    const avant = instantane(hote);
+    hote.envoyer({ type: 'prendreLaDefensive', args: [] });
+    const apres = instantane(hote);
+    hote.fermer();
+    const invite = creerPartie(chezLInvite(etatInitialDuJeu()), ENTREES);
+    try {
+      expect(invite.recevoir(avant).evenements.filter((e) => e.type === 'geste'), 'le premier instantané est la référence').toEqual([]);
+      expect(invite.recevoir(apres).evenements.filter((e) => e.type === 'geste')).toEqual([{ type: 'geste', de: H.id, entite: { kind: 'action', id: 'defensive' } }]);
+    } finally {
+      invite.fermer();
     }
   });
 });

@@ -4,7 +4,7 @@ import { chebyshev } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ev } from './combatLog';
+import { evDAction } from './combatLog';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { mountMovement } from './mount';
@@ -45,7 +45,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     if (servant) servant.loseNextMovement = true;
   }
   const dist = chebyshev(delta, { x: 0, y: 0 });
-  const log = [...battle.log, ev('deplacement', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id)];
+  const log = [...battle.log, evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id)];
   set({
     battle: {
       ...get().battle!,

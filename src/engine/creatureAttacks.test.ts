@@ -24,7 +24,7 @@ const cat = catalogueDeTest({
     grantsManeuvers: [{ id: idDeFixtureSousCatalogue('maneuver', manoeuvre, undefined, vide) }],
   })),
   'maneuvers.json': manoeuvres.map(([, id, kind, activation, coutEnAvantage]) => ({
-    id, type: 'maneuvers', label: id, source, kind, activation, coutEnAvantage,
+    id, type: 'maneuvers', rendu: null, label: id, source, kind, activation, coutEnAvantage,
     ciblage: kind === 'souffle' ? 'zone' : 'melee',
     magic: kind === 'souffle' || kind === 'etreinte',
     effects: kind === 'souffle' ? [{

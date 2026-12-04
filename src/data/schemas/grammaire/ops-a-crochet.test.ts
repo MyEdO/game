@@ -196,7 +196,7 @@ describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que da
 describe('#5676 — l’attaque gratuite passive d’un État psychologique ne se joue que « proposée »', () => {
   const livre = idDeFixture('book', 'livre-de-la-fixture-5676');
   const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }] } as never);
-  const etat = (when: string) => [{ id: 'etat-de-la-fixture-5676', type: 'psychology', label: 'État', desc: 'Texte.', source: { book: livre, page: 1 }, passive: [{ ...GRATUITE, when }] }];
+  const etat = (when: string) => [{ id: 'etat-de-la-fixture-5676', type: 'psychology', label: 'État', desc: 'Texte.', source: { book: livre, page: 1 }, rendu: null, passive: [{ ...GRATUITE, when }] }];
   const refus = (when: string) => {
     const r = parserSousCatalogue(psychologiesSchema, etat(when), CAT);
     return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);

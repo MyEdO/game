@@ -17,6 +17,7 @@
 import type { Get } from './flowTypes';
 import { computeChargeReach, computeRunReach, displayedReach } from './combatFlow';
 import { ACTIONS, findActionById } from '../data/index';
+import { memoParVersion } from '../data/versionDataset';
 import { unSiegeAgit } from './netOwnership';
 import type { Jeu } from './etat';
 import type { ActionDeClasse } from './classesDesActions';
@@ -152,13 +153,13 @@ const armerChezLEmetteur = (verbe: keyof VerbesDeLaBarre): PreparationLocale => 
   const verdict = refusDuGeste(get(), { verbe, args: [...args] });
   if ('def' in verdict) armerLOffre(get, verdict.def);
 };
-export const INTENT_PREPARATION_LOCALE: Readonly<Record<string, PreparationLocale>> = Object.fromEntries(
+const preparationsLocales = memoParVersion('actions', (): Readonly<Record<string, PreparationLocale>> => Object.fromEntries(
   ACTIONS.flatMap((def) => (def.intent && def.run && def.run !== 'armerLIntention' ? [[def.run, armerChezLEmetteur(def.run as keyof VerbesDeLaBarre)]] : [])),
-) satisfies { readonly [A in ActionDeClasse<'invité'>]?: PreparationLocale };
+) satisfies { readonly [A in ActionDeClasse<'invité'>]?: PreparationLocale });
 
-/** Prépare chez l'émetteur l'intent `action` qu'il envoie (`INTENT_PREPARATION_LOCALE`). */
+/** Prépare chez l'émetteur l'intent `action` qu'il envoie (`preparationsLocales`). */
 export function preparerLIntentLocal(get: Get, action: string, args: readonly unknown[]): void {
-  INTENT_PREPARATION_LOCALE[action]?.(get, args);
+  preparationsLocales()[action]?.(get, args);
 }
 
 /** Args d'un intent, enrichis de l'intention armée LOCALE quand l'action en demande une (`INTENTION_JOINTE_AUX_ARGS`). */

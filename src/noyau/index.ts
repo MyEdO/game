@@ -40,12 +40,14 @@ export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
+  CATEGORY_BY_SOURCE_KIND,
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_LABELS,
   LOCALISATIONS_DE_COUP,
   locationLabel,
   type Difficulty,
+  type EffectSource,
 } from '../engine/types';
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
@@ -67,6 +69,7 @@ export {
   type EntreeDuJournal,
   type FaitDuTour,
   type RecapTone,
+  type SourceDuFait,
   type SujetDuCamp,
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';

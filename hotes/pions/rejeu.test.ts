@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
-import { TRAINEES } from '../kit/effets';
+import { TRAINEES, VISUELS } from '../kit/effets';
+import { toileEnregistree } from '../kit/toileEnregistree.testkit';
+import { libelleDeLEntite } from '../../src/hote/journal';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -216,6 +218,24 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     const plateau = poserLePas(document.createElement('div'), base);
     expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1)), '#5e4d3c']]);
     trainee.mockRestore();
+  });
+
+  it('un geste peint sur son auteur sa vignette, qui porte le nom de son entité, et l’impact de son rendu, dans le créneau qu’il prend (#5876)', () => {
+    // Sans mouvement réduit : la vignette se pose sur le calque, qui la peint.
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    onTestFinished(() => void vi.stubGlobal('matchMedia', () => ({ matches: true })));
+    const toile = toileEnregistree();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
+    const fureur = vi.spyOn(VISUELS, 'fureur');
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-5876' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    ouvrir([geste]);
+    vi.advanceTimersByTime(400);
+    const plateau = poserLePas(document.createElement('div'), base);
+    expect(toile.appels.filter((x) => x.startsWith('fillText(')).map((x) => x.split(',')[0]), 'la vignette porte le nom de l’entité')
+      .toContain(`fillText(${libelleDeLEntite(geste.entite)}`);
+    expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1), '#c0392b']]);
+    expect(dureeDesEffets([geste])).toBeGreaterThan(0);
+    fureur.mockRestore();
   });
 
   it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {
