@@ -654,7 +654,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             `prendreLeTemoinDesReglesMaison` consomme au montage du panneau des règles ; une règle
                             réglée en partie recompose son catalogue), `catalogue.ts` (la bibliothèque de l'hôte,
                             que remplace une écriture confirmée du Compendium, et `composerLeJeu` : cette
-                            bibliothèque sous la composition d'un jeu (règles et modifications), le catalogue que
+                            bibliothèque sous la composition d'un jeu (règles, modifications et livre), le catalogue que
                             l'hôte remet à la partie),
                             `reglages.ts` (les préférences et les règles maison en zones `reglages.*`, chaque entrée
                             rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une,

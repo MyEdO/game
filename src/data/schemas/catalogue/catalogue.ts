@@ -11,15 +11,16 @@ import type { RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
-import type { ModificationsJugees } from './composition';
+import type { Livre, LivreJuge, ModificationsJugees } from './composition';
 
 export type { Catalogue };
 
-/** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque, et les
- *  modifications de ses entrées, jugées par `composerLaComposition` (`./composition`). */
+/** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque, les
+ *  modifications de ses entrées et le livre de son jeu, jugés par `composerLaComposition` (`./composition`). */
 export interface Composition {
   readonly regles: Readonly<Record<string, RuleValue>>;
   readonly modifications?: ModificationsJugees;
+  readonly livre?: LivreJuge;
 }
 
 /** Une clé de dataset dont la collection est une liste d'entrées à `id`. */
@@ -120,6 +121,15 @@ const enCatalogue = (documents: Readonly<Record<string, unknown>>, composition: 
 
 type Champs = Readonly<Record<string, unknown>>;
 
+/** `bibliotheque` augmentée de `livre` : chaque document du livre s'ajoute, à la suite, à la liste de même fichier, ou
+ *  la pose si la bibliothèque n'en porte aucune. */
+export const avecLeLivre = (
+  bibliotheque: Readonly<Record<string, unknown>>, livre: Livre | undefined,
+): Readonly<Record<string, unknown>> =>
+  livre
+    ? { ...bibliotheque, ...Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) => [fichier, [...((bibliotheque[fichier] as readonly unknown[] | undefined) ?? []), ...ajout]])) }
+    : bibliotheque;
+
 /** Les modifications de `modifications`, par fichier puis par id d'entrée. */
 const modificationsParFichier = (modifications: ModificationsJugees | undefined): ReadonlyMap<string, ReadonlyMap<string, Champs>> =>
   new Map(Object.entries(modifications ?? {}).map(([cle, parId]) => [
@@ -129,12 +139,14 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
- * version. Chaque entrée à variantes d'une liste de racine y est EFFECTIVE (`entreeEffective`) sous les règles de la
- * composition, puis chaque entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune
- * entrée n'est retirée.
+ * version. Les entrées du livre de la composition s'ajoutent à la bibliothèque (`avecLeLivre`) ; chaque entrée à
+ * variantes d'une liste de racine y est EFFECTIVE (`entreeEffective`) sous les règles de la composition, puis chaque
+ * entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
+ * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
-  const brut = enCatalogue(bibliotheque, composition);
+  const documents = avecLeLivre(bibliotheque, composition.livre);
+  const brut = enCatalogue(documents, composition);
   const lire: LectureDeRegle = (id) => regle(id, brut);
   const modificationsDu = modificationsParFichier(composition.modifications);
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
@@ -149,7 +161,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
     return effective;
   }
   const effectifs = Object.fromEntries(
-    Object.entries(bibliotheque).map(([fichier, racine]) => {
+    Object.entries(documents).map(([fichier, racine]) => {
       const modifications = modificationsDu.get(fichier);
       return [
         fichier,

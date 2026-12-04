@@ -27,20 +27,13 @@ import {
 } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import {
-  estDotationDObjet,
-  estMention,
-  byId,
-  findTalentById,
-  tailleDuProfil,
-  specPoolOf,
-  CreatureData,
-  type SkillData,
-  type SkillRef,
-  type SkillRefDesignee,
-  type TalentRef,
-} from '../../data';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
+import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
+import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
+import type { CreatureData } from '../../data/schemas/creatures.types';
+import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
+import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { vehicleCombatant } from '../../engine/vehicle';
 import type { Possession } from '../../engine/possession';
 import { estNavire } from '../../engine/coque';
@@ -82,11 +75,12 @@ import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../e
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
-import { rollMutation, mutationById } from '../../data/mutations';
+import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
 import type { Mutation } from '../../engine/corruption';
-import { heroDeLaFiche } from '../../data/pregens';
-import { possessionsAuxDes, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
+import { heroDeFiche } from '../../engine/heroDeFiche';
+import { memoParIdentite } from '../../lib/memoParIdentite';
+import { partDeLaFiche, possessionsAuxDes, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
 import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
@@ -106,18 +100,18 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) ne quitte pas sa case : `false`, rien ne bouge.
  */
-export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }): boolean {
+export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   const z = p.z ?? 0;
-  if (c.pos && porteParLaScene(c) && (c.pos.x !== p.x || c.pos.y !== p.y || (c.pos.z ?? 0) !== z)) return false;
+  if (c.pos && porteParLaScene(c, cat) && (c.pos.x !== p.x || c.pos.y !== p.y || (c.pos.z ?? 0) !== z)) return false;
   c.pos = positionPosee(scene, p);
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
-  const req = c.traits ? requiredTerrains(c as Combatant) : [];
-  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, p.x, p.y, z));
+  const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
+  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, p.x, p.y, z, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
-  if (scene && estPoseParSesPonts(scene, c.id)) c.surSesPonts = true;
+  if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
   return true;
 }
@@ -125,14 +119,14 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
 /** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le
  *  dataset déclare comme l'ABSENCE (`terrainAbsent`, `noyau/monde/terrain`) — aucun porteur ne l'élit, le
  *  drapeau `offTerrain` tombe donc à VRAI, comme avec le repli d'id récité qui vivait ici (#1789). */
-function tileAt2(scene: Scene | null, x: number, y: number, z: number): string {
-  return scene ? tileAt(scene, x, y, z) : terrainAbsent();
+function tileAt2(scene: Scene | null, x: number, y: number, z: number, cat: Catalogue): string {
+  return scene ? tileAt(scene, x, y, z, cat) : terrainAbsent(cat);
 }
 
 /** Forme du corps d'un Combattant aux Traits `traits` (Tableau de Localisation, LDB 76 l.15-29), lue de même par le spawn
  *  d'une créature et celui d'un statbloc : celle de son espèce (`bodyShapeForSpecies`), la table par défaut pour une Nuée. */
-function formeDuCorps(traits: TraitsDesignes, species: string | undefined): BodyShape {
-  return isSwarm(traits) ? 'humanoide' : bodyShapeForSpecies(species);
+function formeDuCorps(traits: TraitsDesignes, species: string | undefined, cat: Catalogue): BodyShape {
+  return isSwarm(traits, cat) ? 'humanoide' : bodyShapeForSpecies(species);
 }
 
 function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): Characteristics {
@@ -156,12 +150,12 @@ function applySwarmBuild(chars: Characteristics): Characteristics {
 /** Mutation / Corruption mentale (LDB 85 l.92/245) : les mutations d'un statbloc, tirées sur les Tableaux
  *  des Corruptions avec le `rng` SEEDÉ du porteur ; seul l'arg ABSENT tire. Un `arg` irrésolu LÈVE : le
  *  schéma d'instance le refuse (`refusDArgHorsRegistre`, `data/schemas/grammaire/reference.ts`) — #1853. */
-function spawnMutations(traits: TraitList | undefined, rng: RNG): Mutation[] {
-  const specs = mutationsAtSpawn(traits);
-  const mark = markMutationsAtSpawn(traits);
+function spawnMutations(traits: TraitList | undefined, rng: RNG, cat: Catalogue): Mutation[] {
+  const specs = mutationsAtSpawn(traits, cat);
+  const mark = markMutationsAtSpawn(traits, cat);
   const mutations = specs.map((s) => {
-    if (!s.mutationId) return rollMutation(s.kind, rng);
-    const m = mutationById(s.mutationId);
+    if (!s.mutationId) return rollMutation(s.kind, rng, undefined, cat);
+    const m = mutationById(s.mutationId, cat);
     if (!m) throw new Error(`spawn : la mutation « ${s.mutationId} » d'un trait de statbloc ne résout aucune entrée (#1853).`);
     return m;
   });
@@ -172,7 +166,7 @@ function spawnMutations(traits: TraitList | undefined, rng: RNG): Mutation[] {
     const other = mark.first === 'mentale' ? 'physique' : 'mentale';
     for (let i = 0; i < count; i++) {
       const kind = i % 2 === 0 ? mark.first : other;
-      mutations.push(rollMutation(kind === 'mentale' ? mark.mentalTable : mark.physTable, rng));
+      mutations.push(rollMutation(kind === 'mentale' ? mark.mentalTable : mark.physTable, rng, undefined, cat));
     }
   }
   return mutations;
@@ -181,17 +175,17 @@ function spawnMutations(traits: TraitList | undefined, rng: RNG): Mutation[] {
 /** Le porteur NÉ avec ses mutations les porte comme celui qui les a GAGNÉES en jeu : armé de ses Traits
  *  (`weaponsFromTraits`), chaque instance attachée par `porterLesMutations`, graine STABLE dérivée de l'id
  *  (déterministe, rejouable). LDB 85 l.245 ; #1853. */
-function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined): void {
+function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined, cat: Catalogue): void {
   const rng = makeRNG(hashSeed(`mut:${c.id}`));
-  c.weapons = weaponsFromTraits(c.traits ?? []);
-  porterLesMutations(c, spawnMutations(traits, rng), rng, catalogueDuProcessus());
+  c.weapons = weaponsFromTraits(c.traits ?? [], cat);
+  porterLesMutations(c, spawnMutations(traits, rng, cat), rng, cat);
 }
 
 /** Les mutations que l'auteur choisit au personnage `c` (`SceneEntity.mutations`), attachées après celles de son profil
  *  par `porterLesMutations`, sans tirage. #5704 */
 function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], cat: Catalogue): void {
   porterLesMutations(c, ids.map((id) => {
-    const m = mutationById(id);
+    const m = mutationById(id, cat);
     if (!m) throw new Error(`spawn : la mutation choisie « ${id} » de « ${c.id} » ne résout aucune entrée (#5704).`);
     return m;
   }), makeRNG(hashSeed(`mutations-choisies:${c.id}`)), cat);
@@ -211,21 +205,21 @@ function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: R
  *  valeur imprimée), jamais un parsing de chaînes. */
 /** Une `SkillInstance` (id + spec) depuis l'`id` STABLE (pour la Caractéristique) + valeur de Test
  *  IMPRIMÉE. Carac résolue par id (`skillCharacteristicById`, ≠ re-lookup par libellé — multilangue-safe). */
-function skillInstance(skillId: string, spec: string | undefined, value: number, printedChars: Characteristics): SkillInstance {
-  const ch = skillCharacteristicById(skillId);
+function skillInstance(skillId: string, spec: string | undefined, value: number, printedChars: Characteristics, cat: Catalogue): SkillInstance {
+  const ch = skillCharacteristicById(skillId, cat);
   return { id: skillId, spec, characteristic: ch, advances: Math.max(0, value - printedChars[ch]) };
 }
 
 /**
  * DÉSIGNATION au spawn de la spécialisation qu'un statbloc laisse à choisir (`SkillRef.choix`) :
  * tirage SEEDÉ (déterministe et rejouable, même idiome que `spawnMutations` ci-dessus) parmi les ids
- * que la donnée BORNE (`choix: [ids]`), sinon parmi le POOL de la Compétence (`specPoolOf`).
+ * que la donnée BORNE (`choix: [ids]`), sinon parmi le POOL de la Compétence (`poolDeSpecs`).
  * L'instance qui en sort est CONCRÈTE : aucun emplacement non désigné ne survit au spawn.
  * `LDB 09 l.40`, `LDB 09 l.44` ; AGENTS.md règle 7 (le RAW confie ce choix au MJ, il n'y a pas de MJ).
  * Pool VIDE = arrêt : il n'y a rien à désigner, et rien à inventer.
  */
-function designateSpec(sk: SkillData, choix: true | string[], seed: string): string {
-  const pool = Array.isArray(choix) && choix.length ? choix : specPoolOf(sk);
+function designateSpec(sk: EntreeDuDataset<'skills'>, choix: true | string[], seed: string, cat: Catalogue): string {
+  const pool = Array.isArray(choix) && choix.length ? choix : poolDeSpecs(sk, cat);
   if (!pool.length) throw new Error(`spawn : la Compétence « ${sk.id} » n'offre aucune spécialisation à désigner (réf à choix).`);
   return pool[makeRNG(hashSeed(seed)).int(0, pool.length - 1)];
 }
@@ -234,27 +228,27 @@ function designateSpec(sk: SkillData, choix: true | string[], seed: string): str
  *  tiré (`designateSpec`), « toutes » déployée sur le pool. Réf. inconnue du catalogue ignorée (rien d'inventé). `seed` =
  *  graine STABLE du porteur : elle rend la désignation déterministe par uid (deux projections du même pion désignent la
  *  même spécialisation). */
-export function competencesDesignees(list: readonly SkillRef[] | undefined, seed: string): SkillRefDesignee[] {
+export function competencesDesignees(list: readonly SkillRef[] | undefined, seed: string, cat: Catalogue = catalogueDuProcessus()): SkillRefDesignee[] {
   return (list ?? []).flatMap((ref, i) => {
-    const sk = byId('skill', ref.id);
+    const sk = entreeDe('skills', ref.id, cat);
     if (!sk) return [];
-    if (ref.choix === 'toutes') return specPoolOf(sk).map((spec) => ({ id: sk.id, spec, value: ref.value }));
-    const spec = ref.choix != null ? designateSpec(sk, ref.choix, `${seed}:${sk.id}:${i}`) : ref.spec;
+    if (ref.choix === 'toutes') return poolDeSpecs(sk, cat).map((spec) => ({ id: sk.id, spec, value: ref.value }));
+    const spec = ref.choix != null ? designateSpec(sk, ref.choix, `${seed}:${sk.id}:${i}`, cat) : ref.spec;
     return [{ id: sk.id, ...(spec === undefined ? {} : { spec }), value: ref.value }];
   });
 }
 
 /** Les Compétences désignées de `list` (`competencesDesignees`), leurs avances lues sur le profil imprimé. */
-export function skillsFromBook(list: readonly SkillRef[] | undefined, printedChars: Characteristics, seed: string): SkillInstance[] {
-  return competencesDesignees(list, seed).map((ref) => skillInstance(ref.id, ref.spec, ref.value, printedChars));
+export function skillsFromBook(list: readonly SkillRef[] | undefined, printedChars: Characteristics, seed: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance[] {
+  return competencesDesignees(list, seed, cat).map((ref) => skillInstance(ref.id, ref.spec, ref.value, printedChars, cat));
 }
 
 /** Talents d'une créature/statbloc → `TalentInstance[]` (`talentId` + `spec` + `times`), depuis les refs
  *  STRUCTURÉES `TalentRef` ; un id hors catalogue est écarté. */
-export function talentsFromBook(list: TalentRef[] | undefined): TalentInstance[] {
+export function talentsFromBook(list: readonly TalentRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): TalentInstance[] {
   const out: TalentInstance[] = [];
   for (const ref of list ?? []) {
-    const t = findTalentById(ref.id);
+    const t = entreeDe('talents', ref.id, cat);
     if (t) out.push({ talentId: t.id, spec: ref.spec, times: ref.times ?? 1 });
   }
   return out;
@@ -308,9 +302,9 @@ function posesApprises(poses: readonly TraitPose[], extras?: SpawnExtras): Pick<
 
 /** Le porteur d'un profil IMPRIMÉ (« – » → 0, #2304) : ses Indices formulés se lisent sur ce profil. Rendu
  *  d'exploration d'une entité, invocation. Middenheim 04 l.29 */
-export const porteurDuProfil = (id: string, char: Partial<Record<string, number | null>>): PorteurDeTraits => {
+export const porteurDuProfil = (id: string, char: Partial<Record<string, number | null>>, cat: Catalogue = catalogueDuProcessus()): PorteurDeTraits => {
   const profil = charsFrom(char, 0);
-  return { id, indice: indiceSurLeProfil((k) => profil[k]) };
+  return { id, indice: indiceSurLeProfil((k) => profil[k], cat) };
 };
 
 /** Profil de l'individu au spawn : le tirage FIGÉ d'une Possession (`charsRolled`, seedé sur l'uid, jamais
@@ -320,16 +314,16 @@ const profilDeLIndividu = (chars: Characteristics, id: string, charsRolled: Char
 
 /** Profil + modificateurs de PROFIL des traits `live` (Élite/Coriace/Brutal…) — pour les Indices formulés
  *  lus au spawn, qui doivent refléter les traits, alors que `characteristics` ne stocke que la base. */
-function withTraitChars(chars: Characteristics, live: TraitsDesignes | undefined): Characteristics {
+function withTraitChars(chars: Characteristics, live: TraitsDesignes | undefined, cat: Catalogue): Characteristics {
   const out = { ...chars };
-  for (const [k, v] of Object.entries(traitCharMods(live))) out[k as keyof Characteristics] += v ?? 0;
+  for (const [k, v] of Object.entries(traitCharMods(live, cat))) out[k as keyof Characteristics] += v ?? 0;
   return out;
 }
 
 /** Ce qu'ajoutent au profil de base les Traits `traits` d'un profil imprimé : leurs `charMod`, la construction d'une Nuée. */
-function modsDesTraitsImprimes(traits: TraitsDesignes): Partial<Record<CharKey, number>> {
-  const mods = traitCharMods(traits);
-  if (isSwarm(traits)) for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) mods[k as CharKey] = (mods[k as CharKey] ?? 0) + v;
+function modsDesTraitsImprimes(traits: TraitsDesignes, cat: Catalogue): Partial<Record<CharKey, number>> {
+  const mods = traitCharMods(traits, cat);
+  if (isSwarm(traits, cat)) for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) mods[k as CharKey] = (mods[k as CharKey] ?? 0) + v;
   return mods;
 }
 
@@ -341,7 +335,7 @@ function modsDesTraitsImprimes(traits: TraitsDesignes): Partial<Record<CharKey, 
  *  (LDB 77 l.108) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
  *  avances des Compétences imprimées, `imprimes` ce que les Traits imprimés y ajoutent, et où se lisent, de plus, celles de
  *  l'auteur. */
-function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, number>>, tailleDeBase: SizeCategory, id: string, extras: SpawnExtras | undefined) {
+function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, number>>, tailleDeBase: SizeCategory, id: string, extras: SpawnExtras | undefined, cat: Catalogue) {
   const optEntries = extras?.optionals ?? [];
   const optPoses = optEntries.filter((e): e is TraitPose => !isOptionalNote(e));
   const swaps = optEntries.filter((e): e is OptionalSwap => isOptionalNote(e) && e.note === 'swap');
@@ -353,7 +347,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     for (const [k, v] of Object.entries(imprimes)) out[k as CharKey] += v;
     return out;
   };
-  const competencesDAuteur = skillsFromBook(extras?.skills, surLImprime(avantTirage), `spec:auteur:${id}`);
+  const competencesDAuteur = skillsFromBook(extras?.skills, surLImprime(avantTirage), `spec:auteur:${id}`, cat);
   let chars = profilDeLIndividu(avantTirage, id, extras?.charsRolled, extras?.randomChars);
   const optSize = sizeFromTraits(optPoses) ?? swaps.map((s) => s.size).find((x): x is SizeCategory => !!x) ?? null;
   const resize = optSize != null && optSize !== tailleDeBase;
@@ -366,32 +360,32 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     profilChange: !!extras?.randomChars || !!extras?.charsRolled || resize,
     retires: new Set(swaps.flatMap((s) => s.remove)),
     blessuresImposees: swaps.map((s) => s.wounds).find((w): w is number => w != null),
-    competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`)],
+    competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`, cat)],
   };
 }
 
 export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142.
-  const auteur = profilDAuteur(charsFrom(creature.char, 0), {}, tailleDuProfil(creature), id, extras);
+  const auteur = profilDAuteur(charsFrom(creature.char, 0), {}, tailleDuProfil(creature, cat), id, extras, cat);
   const { optPoses, size } = auteur;
   let { chars } = auteur;
-  const talents = talentsFromBook(creature.talents);
+  const talents = talentsFromBook(creature.talents, cat);
   const poses = [...creature.traits, ...optPoses];
   const appris = posesApprises(poses, extras);
-  const charsEff = withTraitChars(chars, [...optPoses, ...appris]);
+  const charsEff = withTraitChars(chars, [...optPoses, ...appris], cat);
   // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.29). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
-  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k]) }, { appris });
+  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, { appris });
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
   const ajoutes = new Set(individu.slice(creature.traits.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
-  const skills = [...skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`), ...auteur.competences];
-  const swarm = isSwarm(traits);
+  const skills = [...skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`, cat), ...auteur.competences];
+  const swarm = isSwarm(traits, cat);
   const imprimes = traits.filter((t) => !ajoutes.has(t));
-  if (swarm && !isSwarm(imprimes)) chars = applySwarmBuild(chars);
+  if (swarm && !isSwarm(imprimes, cat)) chars = applySwarmBuild(chars);
   const movement = typeof creature.char.M === 'number' ? creature.char.M : 4; // facultatifs → liveTraits (effectiveMovement)
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
@@ -406,13 +400,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     weapons: [],
     armour: emptyArmour(),
     size,
-    bodyShape: formeDuCorps(traits, creature.appearance?.species),
+    bodyShape: formeDuCorps(traits, creature.appearance?.species, cat),
     ...(creature.followsCharacterRules ? { followsCharacterRules: true } : {}), // #152 : bestiaire HUMAIN rétro-flagué (CreatureData) — même prédicat unique que statblockToCombatant (#143)
     ...(creature.corruption != null ? { corruption: creature.corruption } : {}), // EDO 01 l.504 ; LDB 19
-    ...parsePsychTraits(traits), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
+    ...parsePsychTraits(traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
     ...(swarm ? { swarm: true } : {}), // LDB 85 l.253
     ...(creature.spells.length ? { spells: creature.spells } : {}), // imprimés ; choix d'auteur et quotas : `sortsDuPnj`
-    groups: groupsFor({ creature }), // Groupes déclarés par l'entrée et son genre ; Traits et culte lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ creature }, cat), // Groupes déclarés par l'entrée et son genre ; Traits et culte lus en direct (`groupesDe`). LDB 21
     traits, // conservés (facultatifs inclus) → attaques gratuites de créature en combat
     skills,
     talents,
@@ -424,7 +418,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const imprime: Omit<Combatant, 'wounds'> = { ...sansBlessures, traits: imprimes, liveTraits: [] };
   const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
-  attacherMutationsDeSpawn(combattant, traits);
+  attacherMutationsDeSpawn(combattant, traits, cat);
   appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
 }
@@ -434,18 +428,18 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
  *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods` de ses Traits, `CONSTRUCTION_DE_NUEE`), les
  *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences désignées pour `id`
  *  (`competencesDesignees`) à leur valeur sur ce profil ; ses Traits, Talents, sorts et sa dotation, par id. */
-export function statblockDeLaCreature(c: CreatureData, id: string): CustomStatblock {
-  const retire = modsDesTraitsImprimes(c.traits);
-  const nuee = isSwarm(c.traits);
+export function statblockDeLaCreature(c: CreatureData, id: string, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
+  const retire = modsDesTraitsImprimes(c.traits, cat);
+  const nuee = isSwarm(c.traits, cat);
   const char: CustomStatblock['char'] = {};
   for (const k of CHAR_KEYS) char[k] = (c.char[k] ?? 0) - (retire[k] ?? 0);
-  const mouvement = traitPassiveMods(c.traits).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
+  const mouvement = traitPassiveMods(c.traits, cat).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
   if (typeof c.char.M === 'number') char.M = c.char.M - mouvement;
-  if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, id)) : c.char.B;
-  const skills = competencesDesignees(c.skills, `spec:${id}`);
+  if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, id, undefined, undefined, cat), cat) : c.char.B;
+  const skills = competencesDesignees(c.skills, `spec:${id}`, cat);
   return {
     type: 'statblock', label: c.label, char, traits: c.traits,
-    ...(skills.length ? { skills: skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id)] ?? 0) })) } : {}),
+    ...(skills.length ? { skills: skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id, cat)] ?? 0) })) } : {}),
     ...(c.talents.length ? { talents: c.talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
@@ -457,22 +451,22 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   // Traits à modificateurs de PROFIL (Élite, Coriace, Brutal, Rapide… — LDB 85) : un statbloc d'ÉDITEUR
   // part d'un profil standard et AJOUTE les Traits (LDB 77) → tous appliqués en DIRECT via `liveTraits`
   // (collecteur passif). `characteristics` reste le profil de BASE saisi ; `effectiveChar` ajoute les traits.
-  const auteur = profilDAuteur(charsFrom(sb.char), modsDesTraitsImprimes(sb.traits ?? []), tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }), id, extras);
+  const auteur = profilDAuteur(charsFrom(sb.char), modsDesTraitsImprimes(sb.traits ?? [], cat), tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }, cat), id, extras, cat);
   const { size } = auteur;
   let { chars } = auteur;
   const poses = [...sb.traits ?? [], ...auteur.optPoses];
   const appris = posesApprises(poses, extras);
   const designes = [...poses, ...appris];
-  const skills = [...skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`), ...auteur.competences];
-  const talents = talentsFromBook(sb.talents);
+  const skills = [...skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, cat), ...auteur.competences];
+  const talents = talentsFromBook(sb.talents, cat);
   // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.91-95), écart figé à la naissance
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
-  const charsEff = withTraitChars(chars, designes);
-  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k]) }, { appris }); // Middenheim 04 l.29
+  const charsEff = withTraitChars(chars, designes, cat);
+  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, { appris }); // Middenheim 04 l.29
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
   const ajoutes = new Set(individu.slice(sb.traits?.length ?? 0));
-  const swarm = isSwarm(traits);
+  const swarm = isSwarm(traits, cat);
   if (swarm) chars = applySwarmBuild(chars);
   const movement = typeof sb.char.M === 'number' ? (sb.char.M as number) : 4; // traits → liveTraits (effectiveMovement)
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -486,13 +480,13 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
     weapons: [],
     armour: emptyArmour(),
     size,
-    bodyShape: formeDuCorps(traits, appearance?.species),
+    bodyShape: formeDuCorps(traits, appearance?.species, cat),
     ...(sb.inert ? { inert: true } : {}), // affût inerte servi (AA/MDG 12) : ciblable, sans réaction de combat ni tour
     ...(sb.followsCharacterRules ? { followsCharacterRules: true } : {}), // #143 : PNJ humain hostile MODÉLISÉ (Corruption/composant/maladie de personnage)
-    ...parsePsychTraits(traits), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
+    ...parsePsychTraits(traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
     ...(swarm ? { swarm: true } : {}), // LDB 85 l.253
     ...(sb.spells?.length ? { spells: sb.spells } : {}), // ids d'auteur, prouvés par le schéma de scène (`refs('spell')`) : au parse, et à `validateScene` pour une scène vivante
-    groups: groupsFor({ extras: sb.groups }), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ extras: sb.groups }, cat), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
     traits, // structurés → attaques gratuites + lecture sans re-parsing
     skills,
     talents,
@@ -500,10 +494,10 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
     ...(pos ? { pos } : {}),
   };
   // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253 ; facultatifs hors de l'écart : LDB 77 l.91-95.
-  const horsNuee = traits.filter((t) => !isSwarm([t]) && !ajoutes.has(t));
+  const horsNuee = traits.filter((t) => !isSwarm([t], cat) && !ajoutes.has(t));
   const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees({ ...sansBlessures, traits: horsNuee, liveTraits: horsNuee }, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
-  attacherMutationsDeSpawn(combattant, traits);
+  attacherMutationsDeSpawn(combattant, traits, cat);
   appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
 }
@@ -532,7 +526,7 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
     // AA 10 l.175-193
     const t = entreeDe('siegeEngines', porteur.engin, cat);
     if (!t) throw new RefIrresoluble(porteur.engin, id);
-    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }), kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
   }
   const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);
@@ -595,12 +589,12 @@ function equiperDeLInventaire(
   recomputeLoadout(c, cat);
 }
 
-/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeLaFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
+/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
  *  d'appoint est celui de son espèce. #5704 */
 function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
   let n = 0;
   const label = entreeDe('species', fiche.species.id, cat)?.label ?? fiche.species.id;
-  const c = heroDeLaFiche(fiche, { id, label }, () => `${id}-heros-${n++}`, cat);
+  const c = heroDeFiche({ ...partDeLaFiche(fiche), id, label }, () => `${id}-heros-${n++}`, cat);
   return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
 }
 
@@ -617,7 +611,7 @@ export function spawnEnemy(
     : ficheDuCorps(porteur, cat, id, pos, opts);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, cat);
-  const sorts = sortsDuPnj(c, opts?.spells ?? []);
+  const sorts = sortsDuPnj(c, opts?.spells ?? [], cat);
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
   if (opts?.postes) c.postes = opts.postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`, cat)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
@@ -625,9 +619,9 @@ export function spawnEnemy(
   // Blindage (MDG 12 l.234/236) : PA de coque depuis les Traits du TYPE (`ship.traits`) + les Améliorations
   // d'INSTANCE (`upgrades`). Self-contained → posé ici (pas de post-pass type `applyShipPostes`). Consommé par
   // les dégâts navals (`applyOps` op `wounds` déduit `armour.corps`).
-  if (estNavire(c)) {
-    const navalTraits = hullNavalTraits(c);
-    const ap = hullArmourBonus(navalTraits);
+  if (estNavire(c, cat)) {
+    const navalTraits = hullNavalTraits(c, cat);
+    const ap = hullArmourBonus(navalTraits, cat);
     if (ap) c.armour.corps = (c.armour.corps ?? 0) + ap;
   }
 
@@ -665,22 +659,19 @@ export function spawnEnemy(
 
 /** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé, ses Traits
  *  appris, ses Blessures courantes bornées au maximum du profil. Source unique de la rencontre et du repos. #4804 */
-export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined): Combatant {
+export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
-  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris });
+  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
   if (p.blessures !== undefined) c.wounds.current = Math.min(p.blessures, c.wounds.max);
   return c;
 }
 
-const BETES_HORS_RENCONTRE = new WeakMap<Possession, Combatant>();
+const projectionHorsRencontre = memoParIdentite((cat: Catalogue) =>
+  memoParIdentite((p: Possession & { nature: 'bete' }) => projeterLaBete(p, undefined, cat)));
 
-/** La projection hors rencontre de la bête `p` (`projeterLaBete`, sans case), UNE par version de la possession : tant
- *  que `p` n'est pas réécrite, chaque lecteur reçoit le même combattant. #4804 */
-export function laBeteHorsRencontre(p: Possession & { nature: 'bete' }): Combatant {
-  const deja = BETES_HORS_RENCONTRE.get(p);
-  if (deja) return deja;
-  const c = projeterLaBete(p, undefined);
-  BETES_HORS_RENCONTRE.set(p, c);
-  return c;
+/** La projection hors rencontre de la bête `p` (`projeterLaBete`, sans case), une par version de la possession
+ *  et par catalogue. #4804 */
+export function laBeteHorsRencontre(p: Possession & { nature: 'bete' }, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  return projectionHorsRencontre(cat)(p);
 }
