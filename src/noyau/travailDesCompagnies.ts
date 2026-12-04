@@ -52,7 +52,7 @@ export function retenueAuTravail(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie
 }
 
 /** La compagnie `id` qui tient : sans le sou et sans travail, elle se met au travail à la semaine qui suit
- *  (`semaineCourante`) ; au travail, chaque membre vivant qui n'y est pas encore y entre à la semaine qui suit
+ *  (`semaineCourante`) ; au travail, chaque membre vivant absent de `travail.depuis` y entre à la semaine qui suit
  *  (`Compagnie.travail.depuis`), et chaque membre dont la semaine de travail est venue loge à son lieu
  *  (`logerLaCompagnieASonLieu`). */
 export function seMettreAuTravail(get: Get, set: Set, id: IdDeCompagnie): void {
