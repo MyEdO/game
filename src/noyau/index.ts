@@ -577,7 +577,9 @@ export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
   EMPRISE_ENTIERE,
+  boitesAuNiveau,
   carteEnVue,
+  coupe,
   lieuDuPlan,
   mondeEnVue,
   montreAuNiveau,
@@ -696,6 +698,7 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
+export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   gesteDeResoudreLeTour,
   ouDeLaRencontre,

@@ -140,6 +140,7 @@ import {
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDeRegle, modDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
+  cibleDeMeleeOuverte,
   engage,
   engagesDe,
   markAttacked,
@@ -593,28 +594,25 @@ import {
   refreshAllDefendedPsych,
   sansPeurFace,
   sansPeurVs,
-  failConditionAmount,
   isPsychImmune,
   isFrenzied,
   clearPsychOf,
   targetedTriggers,
   supersededLines,
   psychResolution,
-  psychBranchOps,
   psychBranchFlow,
   cibleLabel,
   PSY,
-  type PsychAffliction,
   psychTest,
   sousPeur,
   indiceDePeur,
   vise,
   ciblesDePulsion,
   pasDePeur,
-  issueDePeur,
-  sansPeurLabel,
 } from '../engine/psychology';
 import { subirLaTerreur } from './cibleAcquise';
+import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
+import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { sceneCombatModifiers } from './monde/sceneRules';
 import {
@@ -752,6 +750,7 @@ import {
   jouerLesFenetresDuPiloteIA,
   jouerPourLIA,
   denouerLaRangee,
+  traceDeLaRangee,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
@@ -805,7 +804,7 @@ import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { ligneDeContraction } from './contraction';
 import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
-import { dataLabel, psychologyLabel } from '../data';
+import { dataLabel } from '../data';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -9465,13 +9464,15 @@ export function collectRoundEndPsych(get: Get, c: Combatant, round: number): Psy
   ];
 }
 
-/** Pose sans Test les Peurs neuves de `c` (Sans Peur excepté, testé par `collectRoundStartPsych`) et rend
- *  les lignes de journal. LDB 21 l.25 ; #3045 */
+/** Pose sans Test les Peurs neuves de `c` (Sans Peur excepté, testé par `collectRoundStartPsych`), chacune nommant
+ *  sa source, et rend ce que leurs poses ont fait. LDB 21 l.25 ; #3045 */
 function enregistrerLesPeursNeuves(get: Get, c: Combatant): EntreeDuJournal[] {
   const neuves = (lecturePsy(get, c)?.neuves ?? []).filter((n) => n.kind === PSY.peur && !sansPeurVs(c, n.source));
   if (!neuves.length) return [];
-  c.psychState = [...(c.psychState ?? []), ...neuves.map((n): PsychAffliction => ({ type: PSY.peur, sourceId: n.id, indice: n.indice, calmeDR: 0 }))];
-  return [...neuves.map((n) => ligneDeTexte(tr('turn.fear', { name: nomDe(c), foe: n.label }))), ...supersededLines(c).map((l) => ligneDeTexte(l))];
+  return [
+    ...neuves.flatMap((n) => applyOps(c, [opPsy.pose(PSY.peur, { indice: n.indice, sourceId: n.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: n.label, catalogue: get().catalogue })),
+    ...supersededLines(c).map((l) => ligneDeTexte(l)),
+  ];
 }
 
 /** Verse les lignes de Psychologie `psy` (`psychology.json`) de `c` au journal de combat, à défaut de combat au journal. */
@@ -9581,17 +9582,18 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
   return surfacees;
 }
 
-/** Résout sur-le-champ la rangée jetée d'un porteur que personne ne tient, par la résolution des bandes :
+/** Résout sur-le-champ la rangée jetée d'un porteur qu'aucune fenêtre ne montre, par la résolution des bandes :
  *  la voie Talent de l'inversion (À sang-froid compris) s'y prend d'office, celle qu'une rangée pilotée
- *  offre au clic. LDB 85 l.13 ; #3045 */
+ *  offre au clic ; le journal, seule surface du jet, en reçoit la trace avant la conséquence. LDB 85 l.13 ; #3045 */
 function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDecl, row: BatchParticipant): void {
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
     ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, jet.target,
       (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, target: row.target, base: row.base })))
     : null;
-  const r = inv ? { ...jet, ...inv } : jet;
-  journaliserPsy(get, set, c, decl.kind, recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree));
+  const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
+  const trace = traceDeLaRangee(get, { ...row, result: r });
+  journaliserPsy(get, set, c, decl.kind, [...(trace ? [trace] : []), ...recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree)]);
 }
 
 /** Passe de Psychologie de DÉBUT de Round (LDB 21 l.9, l.25) : les Peurs neuves s'enregistrent, puis les
@@ -9645,52 +9647,36 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
 }
 
 /**
- * Conséquence d'un Test de Calme de COMBAT POUR UNE RANGÉE : pose/met à jour le `psychState` du héros.
- * La résolution kind-agnostique (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on
- * interprète le résultat par `kind`, avec la déclaration COMMUNE de la bande (`cp`) et ce qui est
- * PROPRE au héros (`rm` : DR déjà cumulé, Sans Peur). Peur = Test ÉTENDU : cumule `prevDR + DR` vers
- * l'Indice (vainc à ≥ Indice). SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle
- * pour CHACUNE de ses rangées.
+ * Conséquence d'un Test de Calme de COMBAT POUR UNE RANGÉE : pose/met à jour le `psychState` du héros par la
+ * branche réalisée (`appliquerLaBrancheDePsychologie`) et rend ce qu'elle a fait. La résolution kind-agnostique
+ * (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on interprète le résultat avec la déclaration
+ * COMMUNE de la bande (`cp`) et ce qui est PROPRE au héros (`rm` : DR déjà cumulé, Sans Peur). Peur = Test ÉTENDU :
+ * cumule `prevDR + DR` vers l'Indice (vainc à ≥ Indice) ; la Peur qui tient dit son cumul quand il progresse.
+ * SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle pour CHACUNE de ses rangées.
  */
 function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: CombatPsychDecl, rm: CombatPsychRowMeta, r: { success: boolean; sl: number }, immune: boolean): Applique {
   const battle = get().battle;
   // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE — la Peur/Terreur/Trait est IGNORÉE ce Round,
   // PAS vaincue. On NE cumule PAS le DR, on NE pose PAS de Brisé, on N'active PAS le trait ciblé : le
   // `psychState` (et le `calmeDR` d'une Peur déjà entamée) reste INCHANGÉ. Le collecteur de Round saute
-  // ce héros tant que `psychImmuneRoundsLeft > 0` ; à l'expiration, la source reprend.
-  if (immune) return [ligneDeTexte(tr('cf.immunitePsychologique', { name: nomDe(hero) }))];
-  let line: string;
-  let phobieLine: string | null = null;
+  // ce héros tant que `psychImmuneRoundsLeft > 0` ; à l'expiration, la source reprend. La dépense se
+  // journalise à son verbe.
+  if (immune) return [];
   const res = psychResolution(cp.kind);
-  const cible = estCibleType(cp.kind);
   // Peur = Test ÉTENDU de Calme (LDB 21 l.25) : le pas `pasDePeur`, partagé avec l'IA, porte le cumul et
   // Sans Peur (LDB 10 l.1051). C'est le SEUL terme que la donnée ne porte pas : il voyage dans l'op de
   // pose de la branche.
-  const pas = res.mode === 'terreur' || cible ? undefined : pasDePeur(rm.prevDR, r, cp.indice, rm.sansPeur);
+  const pas = res.mode === 'terreur' || estCibleType(cp.kind) ? undefined : pasDePeur(rm.prevDR, r, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité
-  // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout, même arithmétique que `failConditionAmount`.
-  applyOps(hero, psychBranchOps(cp, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round }), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, sl: r.sl, source: { kind: 'psychologie', id: cp.kind } });
-  if (res.mode === 'terreur') {
-    // 1ʳᵉ rencontre (LDB 21 l.54-56) : échec → État `failCondition` = Indice + |DR négatifs| ; devient
-    // l'état `becomes` (LDB 21 l.56, INCONDITIONNEL, à PLEIN Indice — #1190). Conséquences en DONNÉES.
-    const brise = r.success ? 0 : failConditionAmount(res.failAmount, cp.indice, r.sl);
-    line = r.success ? tr('out.terreurHold', { name: nomDe(hero) }) : tr('cf.terreurPuisPeur', { name: nomDe(hero), foe: cp.sourceName, brise, indice: cp.indice });
-    phobieLine = subirLaTerreur(get, set, hero, { etat: res.failCondition, nombre: brise }, inBattleId(battle, cp.sourceId));
-  } else if (cible) {
-    // Trait ciblé : échec → affliction active ; succès → marqueur inerte (pas de re-déclenchement).
-    const psych = psychologyLabel(cp.kind);
-    line = r.success ? tr('out.cibleMaster', { name: nomDe(hero), psych }) : tr('out.cibleGrip', { name: nomDe(hero), psych });
-  } else {
-    const issue = issueDePeur({ success: r.success, surmontee: !!pas?.surmontee }, rm.sansPeur);
-    if (issue === 'tient') line = tr('cf.peurPersiste', { name: nomDe(hero), dr: pas?.calmeDR ?? 0, indice: cp.indice });
-    else if (issue === 'ignoree') {
-      const talent = sansPeurLabel();
-      line = tr('turn.fearVanquished', { name: nomDe(hero), foe: cp.sourceName, talent });
-    } else line = tr('out.fearOvercome', { name: nomDe(hero), foe: cp.sourceName });
-  }
+  // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout. LDB 21 l.54-56
+  const applique = appliquerLaBrancheDePsychologie(get, hero, cp, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round }, r.sl, cp.sourceName);
+  const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, inBattleId(battle, cp.sourceId)) : null;
+  const progres: EntreeDuJournal[] = pas && !pas.surmontee && pas.calmeDR > rm.prevDR
+    ? [{ sorte: 'peur', porteur: nomDe(hero), source: cp.sourceName, cumul: pas.calmeDR, indice: cp.indice }]
+    : [];
   // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
-  return [line, ...(phobieLine ? [phobieLine] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x));
+  return [...applique, ...progres, ...[...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x))];
 }
 
 // === TRACE DE DÉCISION IA (DEV uniquement) ==================================================
@@ -10052,7 +10038,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
     const skittish = isSkittishMount(enemy.traits); // Nerveux (LDB 14 l.182) → la monture passe son tour
     const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
     const foe = skittish ? undefined
-      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c) && !!c.pos && !refusees.includes(c.id) && distanceDeContact(get().scene, enemy, c) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
+      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants) && distanceDeContact(get().scene, enemy, c) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
   }

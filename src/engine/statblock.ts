@@ -28,14 +28,15 @@ export type CustomStatblock = import('zod').z.output<typeof import('../data/sche
 /** Caractéristiques aléatoires (LDB 77 l.108 : « soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30
  *  se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 ») — graine STABLE
  *  dérivée de l'id (déterministe, rejouable). Utilisée au spawn (`randomChars`) ET par le tirage figé
- *  d'une Possession (`charsRolled`, LDB 77 l.108 — seedé sur l'`uid` d'instance, jamais relancé). */
+ *  d'une Possession (`charsRolled`, LDB 77 l.108 — seedé sur l'`uid` d'instance, jamais relancé). Une Caractéristique
+ *  de 1 à 4 sort inchangée (LDB 77 l.108, MyEdO/game#5748). */
 export function randomizeChars(chars: Characteristics, id: string): Characteristics {
   const rng = makeRNG(hashSeed(`rand:${id}`));
   const out = { ...chars };
   for (const k of CHAR_KEYS) {
     const v = out[k];
     if (v === 5) out[k] = rng.int(1, 10); // cas du livre : « Si une Caractéristique vaut 5 »
-    else if (v > 0) out[k] = v - 10 + rng.int(1, 10) + rng.int(1, 10);
+    else if (v > 5) out[k] = v - 10 + rng.int(1, 10) + rng.int(1, 10);
   }
   return out;
 }

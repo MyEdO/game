@@ -1,9 +1,11 @@
 /**
- * L'ÉCRAN DE LA CARTE DU MONDE DES PIONS (MyEdO/game#5858) : la carte du monde (`dessinerLaCarte`) plein écran, ses
- * compagnies en pions et leurs trajets (`dessinerLesCompagnies`), et par-dessus la scène d'un lieu du kit
- * (`ecran({ classe: 'lieu' })`) : le cartouche de l'écran, les ronds des panneaux du projet, le panneau de ce qu'on a
- * choisi (une compagnie, un lieu, ou un panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin
- * (l'appel du projet) et le socle, chaque compagnie en carte.
+ * L'ÉCRAN DE LA CARTE DU MONDE DES PIONS (MyEdO/game#5858) : la carte du monde plein écran, son sol (`dessinerLeSol`)
+ * dessiné une fois, ses lieux (`dessinerLaCarte`), ses compagnies en pions et leurs trajets (`dessinerLesCompagnies`)
+ * redessinés à chaque cran, les noms au corps que le plan leur donne pour sa boîte (`Plan.ecran`), quelle que soit la
+ * taille de l'écran, et par-dessus les pions ; par-dessus, la scène d'un lieu du kit (`ecran({ classe: 'lieu' })`) : le
+ * cartouche de l'écran, les ronds des panneaux du projet, le panneau du choix du joueur (une compagnie, un lieu, ou un
+ * panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin (l'appel du projet) et le socle,
+ * chaque compagnie en carte.
  *
  * On la glisse au pointeur, on la rapproche à la molette, au double clic, au clavier (flèches, + et −, Échap) et aux
  * ronds du zoom, chaque changement de cran glissé d'une fenêtre à l'autre ; un clic sur un pion, une carte du socle ou
@@ -11,7 +13,7 @@
  * appel, de ses panneaux, de ses rencontres) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
-import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
 import {
   dessinerLesCompagnies, ecuDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions,
   type CompagnieAMontrer, type RencontreAMarquer,
@@ -45,7 +47,7 @@ export interface EcranDeLaCarte {
   icones: { fermer: string; zoomAvant: string; zoomArriere: string; centrer: string };
 }
 
-/** Ce qu'on a choisi : une compagnie, un lieu, ou un panneau du projet. */
+/** Le choix du joueur : une compagnie, un lieu, ou un panneau du projet. */
 type Choix = { compagnie: string } | { lieu: string } | { panneau: string } | null;
 
 /** Les places de l'écran, sur la scène fixe du kit (1280 × 720) : le cartouche du kit, et les ronds des panneaux, le
@@ -83,13 +85,15 @@ const ouEst = (monde: MondeAMontrer, c: CompagnieAMontrer): string => ('lieu' in
 const apercuDeLaCompagnie = (monde: MondeAMontrer, c: CompagnieAMontrer): Apercu =>
   ({ nom: c.nom, nature: `${c.faction?.nom ?? 'Sans faction'} · ${membres(c.membres.length)}`, texte: ouEst(monde, c) });
 
-/** L'aperçu du lieu `l` au survol : son tenant, et les compagnies qui s'y tiennent ou y marchent. */
+/** L'aperçu du lieu `l` au survol : sa Taille et son tenant, les compagnies qui s'y tiennent ou y marchent, et au pied
+ *  le geste qui ouvre son panneau. */
 function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): Apercu {
   const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
+  const nature = [l.taille, tenant ? `tenu par ${tenant}` : ''].filter(Boolean).join(' · ');
   const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === l.id).map((c) => c.nom);
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === l.id).map((c) => c.nom);
   const texte = [ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
-  return { nom: l.nom, ...(tenant ? { nature: `Tenu par ${tenant}` } : {}), ...(texte ? { texte } : {}) };
+  return { nom: l.nom, ...(nature ? { nature: nature[0].toUpperCase() + nature.slice(1) } : {}), ...(texte ? { texte } : {}), pied: 'Un clic ouvre sa fiche.' };
 }
 
 /** La mini-carte du plan `monde` : son sol et ses eaux (les fragments du décor), ses routes, ses lieux en points, ses
@@ -116,7 +120,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: (c: CompagnieAM
     + `<rect class="cadre-de-vue" x="${vx}" y="${vy}" width="${vl}" height="${vh}"/></svg>`;
 }
 
-/** Le geste qui centre la vue sur ce qu'on a choisi. */
+/** Le geste qui centre la vue sur le choix du joueur. */
 const centrerLaVue = (m: EcranDeLaCarte) => `<div class="gestes">${plaque('Centrer la vue', 'data-centrer', { icone: m.icones.centrer, taille: 'petite' })}</div>`;
 
 /** Le panneau de la compagnie `c` : son écu, sa faction, son effectif, où elle se tient ou sa marche, ses membres. */
@@ -134,8 +138,9 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
     + `${centrerLaVue(m)}${ligne({ libelle: 'Effectif', valeur: membres(c.membres.length) })}${ou}${rubrique({ texte: 'Membres' })}<div class="membres">${liste}</div></div>`;
 }
 
-/** Le panneau du lieu `id` : son tenant, les compagnies qui s'y tiennent et celles qui y marchent, chacune qu'un clic
- *  choisit, et les rencontres qui s'y sont tenues. */
+/** Le panneau du lieu `id` : sa Taille, son tenant, les compagnies qui s'y tiennent et celles qui y marchent, chacune
+ *  qu'un clic choisit, les lieux où mènent ses routes, chacun qu'un clic choisit, et les rencontres qui s'y sont
+ *  tenues. */
 function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMontrer) => string): string {
   const { monde } = m;
   const l = monde.lieux.find((x) => x.id === id)!;
@@ -148,8 +153,14 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMont
   const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === id);
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === id);
   const rencontres = m.rencontres.filter((r) => 'lieu' in r.ou && r.ou.lieu === id);
-  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Tenu par', valeur: esc(tenant ?? 'Personne') })}`
+  const voisins = [...new Set(monde.routes.flatMap((r) => (r.de === id ? [r.vers] : r.vers === id ? [r.de] : [])))]
+    .map((v) => monde.lieux.find((x) => x.id === v)!).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  const routes = voisins.length
+    ? `${rubrique({ texte: 'Routes vers' })}${voisins.map((v) => ligneDeListe({ marque: puce(), nom: esc(v.nom), precision: esc(v.taille ?? ''), fin: plaque('Voir', `data-choisir-lieu="${esc(v.id)}"`, { taille: 'petite' }) })).join('')}`
+    : '';
+  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(tenant ?? 'Personne') })}`
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
+    + routes
     + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')
     + '</div>';
 }
@@ -166,19 +177,40 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   let m = modele();
   let vue: VueDeLaCarte = bornerLaVue(m.monde, { niveau: 0, centre: { x: 0.5, y: 0.5 } });
   let choix: Choix = null;
+  let sol = '';
   const svg = () => fond.querySelector<SVGSVGElement>('svg.carte-du-monde')!;
+  /** Les deux `<svg>` de la carte, le sol puis les lieux, qui montrent la même `viewBox`, et le plan qui les porte, que
+   *  le glisser transforme d'un bloc. */
+  const couches = () => fond.querySelectorAll<SVGSVGElement>('svg');
+  const plan = () => fond.querySelector<HTMLElement>('.plan-de-la-carte')!;
   const teinte = () => teintesDesFactions(m.monde.compagnies);
   const compagnieChoisie = () => (choix && 'compagnie' in choix ? choix.compagnie : null);
+  /** L'échelle des noms : celle qui donne à une ligne sous un nom le corps que la boîte du plan lui tient
+   *  (`Plan.ecran.corps`), aux pixels que le fond donne à une unité du cadre (`xMidYMid slice`, le corps de la ligne
+   *  divisé par le zoom du cran comme la fenêtre) ; jamais au-delà de 1, le nom gardant alors sa place dans la carte. */
+  let echelle = 1;
+  const echelleDuFond = () => {
+    const { ecran: b, emprise: e, cadre, corps } = m.monde;
+    const [W, H] = [fond.clientWidth, fond.clientHeight];
+    if (!W || !H) return 1;
+    return Math.min(1, b.corps / (corps * cadre.w * Math.max(W / (e.largeur * cadre.w), H / (e.hauteur * cadre.h))));
+  };
 
-  const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, {
+  const calque = () => dessinerLesCompagnies(m.monde, vue.niveau, echelle, {
     apercu: (c) => apercuDeLaCompagnie(m.monde, c), choisie: compagnieChoisie(),
     rencontres: m.rencontres,
   });
-  const poserLaCarte = () => {
-    fond.innerHTML = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), dessus: calque() });
-    svg().setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  /** Redessine les lieux au cran de la vue, sous la `viewBox` de la carte ; `avecLeSol` : le sol aussi, s'il a changé
+   *  (le modèle relu). */
+  const poserLaCarte = (avecLeSol = false) => {
+    const ancienne = fond.querySelector('svg.carte-du-monde');
+    const viewBox = ancienne?.getAttribute('viewBox') ?? viewBoxDeLaVue(m.monde, vue);
+    const neuf = avecLeSol ? dessinerLeSol(m.monde, m.motifs) : sol;
+    echelle = echelleDuFond();
+    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
+    if (neuf !== sol || !ancienne) { sol = neuf; fond.innerHTML = `<div class="plan-de-la-carte">${sol}${lieux}</div>`; } else ancienne.outerHTML = lieux;
+    for (const c of couches()) { c.setAttribute('preserveAspectRatio', 'xMidYMid slice'); c.setAttribute('viewBox', viewBox); }
   };
-  const poserLeCalque = () => { svg().querySelector('g.compagnies')!.outerHTML = calque(); };
   /** Le cadre de vue de la mini-carte, à la vue. */
   const poserLeCadreDeVue = () => {
     const [x, y, l, h] = boite(viewBoxDeLaVue(m.monde, vue));
@@ -236,31 +268,32 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const k = A.e / B.e;
     return `translate(${A.dx - k * B.dx + A.e * (b[0] - a[0])}px, ${A.dy - k * B.dy + A.e * (b[1] - a[1])}px) scale(${k})`;
   };
+  /** Transforme le plan de la carte par `t`, en `transition`. */
+  const transformer = (t: string, transition = 'none') => {
+    const p = plan();
+    p.style.transition = transition;
+    p.style.transform = t;
+  };
   /** Montre la vue `v` sans redessiner la carte (au glisser) : la carte garde sa `viewBox`, transformée. */
   const montrer = (v: VueDeLaCarte) => {
     vue = bornerLaVue(m.monde, v);
-    const s = svg();
-    s.style.transition = 'none';
-    s.style.transform = transformation(boite(viewBoxDeLaVue(m.monde, vue)), boiteDeLaCarte());
+    transformer(transformation(boite(viewBoxDeLaVue(m.monde, vue)), boiteDeLaCarte()));
     poserLeCadreDeVue();
   };
   /** Pose la `viewBox` de la vue, sans transformation. */
   const fixer = () => {
-    const s = svg();
-    s.setAttribute('viewBox', viewBoxDeLaVue(m.monde, vue));
-    s.style.transition = 'none';
-    s.style.transform = '';
+    const v = viewBoxDeLaVue(m.monde, vue);
+    for (const c of couches()) c.setAttribute('viewBox', v);
+    transformer('');
   };
   /** Pose la `viewBox` de la vue et glisse de la fenêtre `de` à elle, en `GLISSEMENT` ms, par une transformation que le
    *  compositeur joue ; sans mouvement quand l'écran le refuse. */
   const glisser = (de: number[]) => {
     fixer();
-    const s = svg();
     if (!fond.clientWidth || matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    s.style.transform = transformation(de, boiteDeLaCarte());
-    void s.getBoundingClientRect();
-    s.style.transition = `transform ${GLISSEMENT}ms cubic-bezier(.2, .7, .3, 1)`;
-    s.style.transform = '';
+    transformer(transformation(de, boiteDeLaCarte()));
+    void plan().getBoundingClientRect();
+    transformer('', `transform ${GLISSEMENT}ms cubic-bezier(.2, .7, .3, 1)`);
   };
   /** Passe au cran voisin `pas`, en gardant fixe le point `p` du plan : la carte se redessine au nouveau cran, et glisse
    *  de l'ancienne fenêtre à la nouvelle. */
@@ -285,16 +318,16 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     glisser(de);
     poserLeCadreDeVue();
   };
-  /** Le point du plan, en fractions, de ce qu'on a choisi. */
+  /** Le point du plan, en fractions, du choix du joueur. */
   const pointDuChoix = (): { x: number; y: number } | null => {
     if (!choix || 'panneau' in choix) return null;
     if ('lieu' in choix) { const l = m.monde.lieux.find((x) => x.id === (choix as { lieu: string }).lieu)!; return { x: l.x, y: l.y }; }
     return pointDeLaCompagnie(m.monde, m.monde.compagnies.find((c) => c.id === (choix as { compagnie: string }).compagnie)!);
   };
-  /** Choisit `c` : ses pions et le panneau se redessinent ; `centre` : la vue le rejoint. */
+  /** Choisit `c` : les lieux, leurs pions et le panneau se redessinent ; `centre` : la vue le rejoint. */
   const choisir = (c: Choix, centre = false) => {
     choix = c;
-    poserLeCalque();
+    poserLaCarte();
     poserLeHud();
     const p = centre ? pointDuChoix() : null;
     if (p) centrer(p);
@@ -319,21 +352,31 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   racine.addEventListener('pointerdown', (e) => {
     const mini = (e.target as Element).closest<SVGSVGElement>('svg.mini-carte-du-monde');
     if (!mini && !fond.contains(e.target as Node)) return;
+    e.preventDefault();
+    if (!mini) fond.focus({ preventScroll: true });
     if (mini) mini.setPointerCapture?.(e.pointerId);
     appui = { x: e.clientX, y: e.clientY, centre: vue.centre, glisse: false, mini: !!mini };
     if (mini) montrer({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
   });
+  /** La vue que le dernier déplacement du pointeur demande, montrée à l'image suivante : une seule par image. */
+  let aMontrer: VueDeLaCarte | null = null;
+  const montrerALImage = (v: VueDeLaCarte) => {
+    if (!aMontrer) requestAnimationFrame(() => { if (aMontrer) montrer(aMontrer); aMontrer = null; });
+    aMontrer = v;
+  };
   racine.addEventListener('pointermove', (e) => {
     if (!appui) return;
-    if (appui.mini) return montrer({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
+    if (appui.mini) return montrerALImage({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
     if (!appui.glisse && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) < SEUIL_DU_GLISSER) return;
     if (!appui.glisse) fond.setPointerCapture?.(e.pointerId);
     appui.glisse = true;
     fond.classList.add('glisse');
-    const { e: echelle } = ecranDe(boiteDeLaCarte());
-    montrer({ ...vue, centre: { x: appui.centre.x - (e.clientX - appui.x) / echelle / m.monde.cadre.w, y: appui.centre.y - (e.clientY - appui.y) / echelle / m.monde.cadre.h } });
+    const { e: pixels } = ecranDe(boiteDeLaCarte());
+    montrerALImage({ ...vue, centre: { x: appui.centre.x - (e.clientX - appui.x) / pixels / m.monde.cadre.w, y: appui.centre.y - (e.clientY - appui.y) / pixels / m.monde.cadre.h } });
   });
   const lacherLAppui = () => {
+    if (aMontrer) montrer(aMontrer);
+    aMontrer = null;
     if (appui && (appui.glisse || appui.mini)) fixer();
     fond.classList.remove('glisse');
     setTimeout(() => { appui = null; });
@@ -351,6 +394,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     if (cible.closest('[data-centrer]')) { const q = pointDuChoix(); return q ? centrer(q) : undefined; }
     const c = cible.closest<HTMLElement>('[data-choisir-compagnie]')?.dataset.choisirCompagnie;
     if (c) return choisir({ compagnie: c }, true);
+    const voisin = cible.closest<HTMLElement>('[data-choisir-lieu]')?.dataset.choisirLieu;
+    if (voisin) return choisir({ lieu: voisin }, true);
     if (!fond.contains(cible) || cible.closest('.rencontre')) return;
     const pion = cible.closest<SVGGElement>('[data-compagnie]')?.dataset.compagnie;
     if (pion) return choisir({ compagnie: pion });
@@ -377,11 +422,15 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const [, , l, h] = boite(viewBoxDeLaVue(m.monde, vue));
     centrer({ x: vue.centre.x + (fleche[0] * PAS_DU_CLAVIER * l) / m.monde.cadre.w, y: vue.centre.y + (fleche[1] * PAS_DU_CLAVIER * h) / m.monde.cadre.h });
   });
-  addEventListener('resize', () => ajusterLaScene(720));
+  /** Au redimensionnement : la scène du kit suit, et les lieux se redessinent si l'échelle des noms a changé. */
+  addEventListener('resize', () => {
+    ajusterLaScene(720);
+    if (Math.abs(echelleDuFond() - echelle) > 0.02) poserLaCarte();
+  });
 
   /** Glisse chaque pion de son pied `avant` (au repère du cadre) à sa place. */
   const fairePasserLesPions = (avant: ReadonlyMap<string, { x: number; y: number }>) => {
-    const apres = piedsDesPions(m.monde, vue.niveau);
+    const apres = piedsDesPions(m.monde, vue.niveau, echelle);
     if (matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     for (const g of svg().querySelectorAll<SVGGElement>('.pion-de-compagnie')) {
       const a = avant.get(g.dataset.compagnie!);
@@ -397,16 +446,16 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
 
   const redessiner = (o: { anime?: boolean } = {}) => {
-    const avant = piedsDesPions(m.monde, vue.niveau);
+    const avant = piedsDesPions(m.monde, vue.niveau, echelle);
     m = modele();
     vue = bornerLaVue(m.monde, vue);
     const reste = (x: Choix) => !x || ('compagnie' in x ? m.monde.compagnies.some((c) => c.id === x.compagnie) : 'lieu' in x ? m.monde.lieux.some((l) => l.id === x.lieu) : m.panneaux.some((p) => p.id === x.panneau));
     if (!reste(choix)) choix = null;
-    poserLaCarte();
+    poserLaCarte(true);
     poserLeHud();
     if (o.anime) fairePasserLesPions(avant);
   };
-  poserLaCarte();
+  poserLaCarte(true);
   poserLeHud();
   return { redessiner };
 }

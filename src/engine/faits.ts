@@ -196,13 +196,21 @@ export interface FaitDAcquisition extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1). LDB 21 l.9 */
+export interface FaitDePsychologie extends FaitSurUneCible {
+  genre: 'psychologie';
+  /** Id de l'état psychologique. */
+  id: string;
+  valeur: 1 | -1;
+}
+
 /** CRB 048 l.165, l.169 */
 export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
   & ({ valeur: 1; bonus: number } | { valeur: -1 });
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
@@ -251,9 +259,11 @@ export function nomDeSource(ctx: { label?: string } | undefined, nature: NatureD
 /** Le résultat d'une application : ses entrées du journal, faits et lignes, dans leur ordre. */
 export type Applique = EntreeDuJournal[];
 
-/** Ce qui applique le lot d'ops de `ctx` : son entité source, à défaut son libellé, `undefined` sans l'un ni l'autre. */
-export const sourceDuLot = (ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined =>
-  ctx.source ? { entite: ctx.source } : ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
+/** Ce qui applique le lot d'ops de `ctx` : son entité source et son libellé, l'un ou l'autre, `undefined` sans l'un ni l'autre. */
+export const sourceDuLot = (ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined => {
+  const libelle = ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
+  return ctx.source ? { entite: ctx.source, ...libelle } : libelle;
+};
 
 /** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */
 export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: SourceDuFait): EntreeDuJournal =>

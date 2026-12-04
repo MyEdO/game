@@ -138,6 +138,7 @@ import {
   refusDuRenommage,
   paquetDisqueDuJeu,
   ligneDeTexte,
+  type Livre,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -912,7 +913,7 @@ function manifesteServi(texte: unknown): NonNullable<SessionDEdition['source']['
 
 /** Le pont des planches et recettes figées sur le contenu `contenu` du jeu, avec la géométrie de chaque décor
  *  disponible localement. */
-export function creerPontFige(contenu: ContenuDUnJeu) {
+export function creerPontFige(contenu: ContenuDUnJeu<Livre>) {
   return creerPont(null, null, contenu, false);
 }
 
@@ -920,7 +921,7 @@ export function creerPontFige(contenu: ContenuDUnJeu) {
  *  (`null` : aucun, aucun salon) et sur le contenu `contenu` que le jeu lui remet, ses campagnes et ses scénarios de
  *  test joués avec le catalogue commun (`catalogueDeLaPartie`, qui lève sur un id remis déjà au catalogue) : ses
  *  méthodes, chacune appelée par `appeler`. */
-export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, contenu: ContenuDUnJeu, secoursDesDecors = true) {
+export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, contenu: ContenuDUnJeu<Livre>, secoursDesDecors = true) {
   const catalogue = catalogueDeLaPartie(contenu.scenarios);
   const { campagnes } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */

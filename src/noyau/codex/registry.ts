@@ -292,7 +292,7 @@ export interface CodexCategory {
 }
 
 const src = (s: { book?: string; page?: number } | null | undefined, cat: Catalogue): CodexSource | null =>
-  s && s.book ? { book: bookAbr(s.book, cat), page: s.page ?? 0 } : null;
+  s && s.book ? { book: bookAbr(s.book, cat), ...(s.page === undefined ? {} : { page: s.page }) } : null;
 
 /**
  * DÉFAUT D'ENVELOPPE : l'entrée d'un document (`EnveloppeDocument`) projetée en `CodexItem`.

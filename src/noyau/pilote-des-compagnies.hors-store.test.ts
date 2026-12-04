@@ -7,7 +7,7 @@
  * Plans de carrière et profil DÉCLARÉS par la suite.
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc } from './banc.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -16,6 +16,10 @@ import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './pr
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { Livre } from '../data/schemas/catalogue/composition';
+import type { JeuOuvert } from '../hote/partie';
+import { composerLeJeu } from '../hote/catalogue';
+import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE, PLAN_DE_LA_RECRUE } from '../hote/catalogue.testkit';
 
 const PERIODE = 60;
 /** La récompense d'une période : une bonne séance. LDB 51 l.234 */
@@ -31,10 +35,10 @@ const CATALOGUE = catalogueAvec({
   })),
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
-const recrue = (carriere: string, plan: string): RecrueDuProfil => ({
-  carriere: carriere as Id<'career'>, espece: 'humains-reiklander', plan: plan as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
+const recrue = (carriere: Id<'career'>, plan: typeof PLAN_A | typeof PLAN_B): RecrueDuProfil<Livre> => ({
+  carriere, espece: 'humains-reiklander', plan, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
 });
-const PROFIL: ProfilDeCompagnie = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
+const PROFIL: ProfilDeCompagnie<Livre> = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
 
 /** Le banc de graine `graine` sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */
@@ -100,7 +104,7 @@ describe('le tour d’une compagnie de l’IA', () => {
 
   it('une recrue dont la carrière n’est plus offerte depuis l’ouverture ne bloque pas la suivante', () => {
     const regle = { 'creation-chevaucheur-de-blaireau': true };
-    const profil: ProfilDeCompagnie = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
+    const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
     expect(refusDuProfil(profil, g().catalogue), 'admis à l’ouverture, sous sa règle').toBeNull();
@@ -119,6 +123,24 @@ describe('le tour d’une compagnie de l’IA', () => {
       return membres().map((h) => [h.label, h.characteristics]);
     };
     expect(recrues(1)).not.toEqual(recrues(987654));
+  });
+
+  it('la compagnie d’un jeu à livre engage une recrue de l’espèce et de la carrière de ce livre, sous le plan du livre', () => {
+    const jeu: JeuOuvert<typeof LIVRE_D_UNE_RECRUE> = {
+      ...JEU_DE_TEST, tientUneReserve: true, composition: { regles: {}, livre: LIVRE_D_UNE_RECRUE },
+      profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{
+        carriere: CARRIERE_DE_LA_RECRUE, espece: ESPECE_DE_LA_RECRUE, plan: PLAN_DE_LA_RECRUE, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
+      }] } },
+    };
+    const catalogue = composerLeJeu(jeu.composition);
+    expect(refusDuProfil(jeu.profilsDeCompagnie.pillards, catalogue), 'admis sous le catalogue du jeu, livre compris').toBeNull();
+    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: jeu.tientUneReserve, profilsDeCompagnie: jeu.profilsDeCompagnie } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Bande', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    g().avancerLeTemps(PERIODE);
+    expect(effectifDeLaCompagnie(g(), id).map((h) => [h.species, h.career, h.planDeCarriere]))
+      .toEqual([[ESPECE_DE_LA_RECRUE, CARRIERE_DE_LA_RECRUE, PLAN_DE_LA_RECRUE]]);
   });
 
   it('un membre mort se remplace par une recrue de sa carrière', () => {
