@@ -370,6 +370,62 @@ le même combat se rejoue ensuite à chaque tour.
   (`sorte: 'tour'`) y sont tous, écrits par le monde ; la page les garde. Le journal de l'état, plafonné à 40 lignes
   (`src/noyau/journal.ts:15`) et rempli par les pilotes, n'est pas une source de chronique.
 
+### 3.17 L'allure, la fatigue et le camp des compagnies (#5803)
+
+Arbitrages de Clem du 2026-12-03 au ticket : allure et fatigue de voyage pour les compagnies, « par les fonctions du
+groupe ». Mesure du 2026-12-04 (lecteur, à `30ef239def`) : `devisDeMarche` appelle `devisDeTrajet` sans
+`OptionsDeDepart`, donc à `base` heures par jour ; aucune marche forcée, aucune Fatigue d'Encombrement, aucune recherche
+de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par la règle maison
+`compagnies-vivent-sur-le-pays` (§ 3.15).
+
+- **L'allure** est le nombre d'heures de route par jour (`OptionsDeDepart.hoursPerDay`, LDB 51 l.195), que `devisDeTrajet`
+  borne déjà pour des `Combatant[]` à pied et ignore en barge. L'ordre `deplacer` la porte (`heuresParJour`, absent :
+  `base`) ; `devisDeMarche` la passe au devis, `TrajetDuTour.H` la garde. L'offre (`ordresPossibles`) juge la route et
+  la laisse absente ; l'égalité d'ordres (`memeOrdre`, lue par `refusDOrdonner`) ne la compare pas ; le refus de l'ordre
+  juge un entier dans les bornes du devis (`maxHoursPerDay`). L'IA la lit au profil (`ProfilDeCompagnie.ordres.heuresParJour`, absent : `base`) ; Chroniques la donne à ses
+  profils en valeur d'adaptation tracée au ticket. Montures, diligences et allures en selle restent hors de l'offre
+  (`modeDeLaCompagnie`), comme l'a dit Clem.
+- **La fatigue de marche**, à pied seulement (`modeDeLaCompagnie` vaut `'pied'`, comme `plan.mode === 'pied'` du groupe,
+  `src/noyau/travelFlow.ts:737`), se juge par tranche de 24 heures du trajet, la loi de `travelPlanCalc` que suivent
+  `heuresMarchees` et `minuteDeMarche`, aux deux seuils du groupe (`travelFlow.ts:741-742`) : une tranche dont les heures
+  marchées atteignent `base` donne à chaque membre vivant la Fatigue d'Encombrement (`applyTravelFatigue`, LDB 61
+  l.35-48) ; une tranche qui passe `base` lui fait aussi passer le Test de marche forcée (`forcedMarchTarget`,
+  `applyForcedMarch`, LDB 51 l.195). Le Test est une étape `'marche-forcee'` (genre de `NIGHT_TEST_KINDS`, appliqué par
+  `bandeDeNuit`, qui résout son porteur par `porteurParId`), jamais `forcedMarchTest`, qui roule hors de la porte.
+- **Où et quand la fatigue se juge** : une tranche se juge une fois, sur le trajet tel qu'il est marché. Dans
+  `reprendreLeTour`, avant les arrivées, chaque trajet qu'aucune rencontre du tour ne retient juge ses tranches dont la
+  marche finit dans la fenêtre du tour (fin des heures de la tranche, ou arrivée). Un trajet retenu par une rencontre se
+  juge dans `apresLaRencontreEnChemin`, sur le trajet réécrit (le vaincu qui rebrousse chemin marche ce qu'il a
+  réellement marché), pour la même fenêtre. Les étapes se jouent d'office : pendant un tour, aucun porteur n'est surfacé
+  (la compagnie du groupe n'est pas au monde avec un membre vivant, `refusDeResoudreLeTour` ; les autres sont des
+  réservistes hors du groupe, `estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`). Deux valeurs maison : une tranche
+  jugée à une clôture ne se rejuge pas quand une retraite née plus tard d'un croisement rétroactif (§ 3.13) réécrit sa
+  marche ; les tranches se comptent par trajet, si bien qu'avec un tour plus court qu'un jour, deux trajets d'une même
+  journée ne cumulent pas leurs heures.
+- **Le camp** : une compagnie au monde autre que celle du groupe, dont des membres vivants ne sont pas logés, campe à
+  chaque aube franchie. La compagnie du groupe en est exclue : `party` a la nuit de `restFlow`, et ses réservistes sont
+  surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
+  gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
+  l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
+  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Son meilleur membre, avec le
+  Soutien des autres (`partyAssisted`, LDB 12), fait le Test : une étape d'un genre propre au camp, dont l'applicateur
+  donne le rendement et insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu
+  `abri-de-fortune`). Un succès procure la nourriture d'un personnage, plus un par DR : autant de rations, données une
+  par une aux membres qui en ont le moins, sans plafond par membre ; la primitive de distribution est extraite du bilan
+  d'Étape (`bilanDeLEtape`, `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
+  du minuit d+1 : l'étape se joue d'office dans l'itération de son aube (surface `'I'`, `runCascadeImmediate`), pas après
+  la boucle de `runDailyUpkeep`.
+- **Deux valeurs maison du camp**, que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé par le
+  MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est Accessible
+  (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas d'autre effet
+  que l'échec.
+- **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
+  l'IA, comme celle du groupe, vit de son sac et de son camp.
+- **Hors de ce lot** : la nuit du groupe ne fait le Test du campement que sous une météo rude et sans tente
+  (`src/noyau/restFlow.ts:533-553`) et n'en tire aucune nourriture, alors que LDB 09 l.554 le fait à chaque camp ; ce
+  défaut du groupe va à #5859. Le groupe roule encore sa marche forcée hors de la porte (`rollMarchEager`,
+  `travelFlow.ts:941`) : même ticket.
+
 ## 4. Lots (un chantier, `chantier/5753`)
 
 | Lot | Contenu | Preuve |
@@ -445,3 +501,15 @@ Ronde 2 des § 3.15 et § 3.16 (juge neuf, 2026-12-03) : CORRIGER, griefs 1a, 1b
 moitié : la nuit et les vivres changeaient selon que la compagnie posée était celle du groupe (même membre non logé,
 même lieu). Corrigé ci-dessus : la nuit vaut pour toute compagnie au monde, la règle des vivres suit qui ravitaille
 (l'IA) ; trois mineurs intégrés (Exposition, prédicat `party` vide, canal de la règle). Ticket de la logistique : #5803.
+
+Ronde 1 du § 3.17 (juge neuf, 2026-12-04) : CORRIGER. La Fatigue d'Encombrement prenait le seuil du Test (une
+compagnie surchargée à l'allure de base n'en recevait jamais) ; la difficulté du camp sans météo et son Échec
+Stupéfiant n'étaient pas arbitrés ; le plafond d'une ration par membre du bilan d'Étape affamait une compagnie un jour
+sur deux sur un appel de plusieurs aubes ; l'invariant de fatigue jugeait le vaincu sur une marche qu'il n'avait pas
+faite ; le camp n'avait ni genre d'étape ni applicateur. Réécrits ci-dessus.
+
+Ronde 2 du § 3.17 (juge neuf, 2026-12-04) : CORRIGER, griefs 1a à 1d, 2 et 4 soldés. `memeOrdre` comparant l'allure
+aurait refusé toute marche forcée ; la suspension de la clôture visait un porteur que le moteur ne surface jamais ; le
+camp de la compagnie du groupe ne pouvait se jouer dans l'itération de l'aube. Corrigés ci-dessus : l'égalité d'ordres
+ignore l'allure, les étapes de fatigue se jouent d'office, la compagnie du groupe ne campe pas (#5859). Un mineur
+intégré : les tranches se comptent par trajet sous un tour plus court qu'un jour.
