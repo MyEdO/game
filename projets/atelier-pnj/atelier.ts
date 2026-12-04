@@ -132,7 +132,7 @@ export const especesDeCreation = (): Choix[] => options(especesOffertes(newDraft
 export function especesDuProfil(ent: SceneEntity): Choix[] {
   const cle = entreeDe('creatures', ent.creature?.id, CATALOGUE)?.appearance?.species;
   if (entreeDe('species', cle, CATALOGUE)) return [{ id: cle!, label: libelleDe('species', cle!) }];
-  return entreesDe('races').flatMap((r) => (cle !== undefined && entreeDe('species', r.id, CATALOGUE)?.refChar === cle ? [{ id: r.id, label: r.label }] : []));
+  return entreesDe('especes').flatMap((r) => (cle !== undefined && entreeDe('species', r.id, CATALOGUE)?.refChar === cle ? [{ id: r.id, label: r.label }] : []));
 }
 
 /** L'espèce du personnage `ent` : celle que son apparence nomme, sinon la première que son profil désigne. */

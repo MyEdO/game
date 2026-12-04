@@ -504,9 +504,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         const espece = e.mode === 'heros' ? ent.heros?.species.id : especeDuPersonnage(ent);
         if (e.mode === 'carriere') {
           const especes = especesDuProfil(ent);
-          corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="races"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
+          corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
         }
-        if (e.mode === 'heros') corps.push(avecCadenas(choix('Espèce', 'data-a="espece" data-codex="races"', arbre(especesDeCreation()), espece), 'profil'));
+        if (e.mode === 'heros') corps.push(avecCadenas(choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especesDeCreation()), espece), 'profil'));
         if (e.mode !== 'profil') {
           const deLaRace = new Set(carrieresOuvertes(espece, false).map((o) => o.id));
           const ouvertes = carrieresOuvertes(espece, e.ignorer).map((o) => (deLaRace.has(o.id) ? o : { ...o, label: `${o.label} (hors race)` }));
@@ -679,7 +679,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   function peuple(): string {
     if (e.mode !== 'profil' && e.mode !== 'statbloc') return '';
     const duProfil = especesDuProfil(e.ent);
-    return choix('Peuple', 'data-a="peuple" data-codex="races"', arbre(duProfil.length ? duProfil : especesDeCreation()), especeDuPersonnage(e.ent) ?? '');
+    return choix('Peuple', 'data-a="peuple" data-codex="especes"', arbre(duProfil.length ? duProfil : especesDeCreation()), especeDuPersonnage(e.ent) ?? '');
   }
 
   /** Le brouillon du PNJ créé façon PJ que sa fiche suit encore, `undefined` hors façon PJ. */

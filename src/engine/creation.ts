@@ -1,16 +1,6 @@
 /**
- * Tables & bonus de la création de personnage — LDB chapitres 04/05 « Personnage ».
- *
- *  - Races aléatoires (LDB 04 l.91-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121) : au dé de la table de
- *    `especes-aleatoires.json` qui s'applique ; +20 PX si le PREMIER tirage est accepté.
- *  - Classes et Carrières aléatoires (LDB 05 l.208-212) : 1er jet accepté = +50 PX ; sinon
- *    2 jets de plus et choix parmi les 3 = +25 PX ; sinon choix libre / relances = 0 PX.
- *  - Caractéristiques (LDB 05 l.337-341) : tirage 2d10 gardé = +50 PX ; réassignation des dix
- *    jets = +25 PX ; relance ou répartition de 100 Points (min 4, max 18 par Caractéristique,
- *    + bonus d'espèce) = 0 PX.
- *  - Richesse initiale (LDB 05 l.578-583) : Bronze 2d10 sous × Standing ; Argent 1d10 pistoles
- *    × Standing ; Or 1 couronne d'or × Standing.
- *  - Détails (LDB 05 l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315) : dans le document de la race (`names.json`).
+ * Tables et bonus de la création de personnage. LDB 04 l.91-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 ;
+ * LDB 05 l.208-212, l.337-341, l.578-583, l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315
  */
 import { RNG, roll, rollDice } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
@@ -30,12 +20,11 @@ import {
   type TableauDeCouleur,
 } from '../data/schemas/catalogue/creation';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
-import type { RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
 import { bonus } from './characteristics';
 import { baseWithTalents } from './talentEffects';
 
-// Bonus de PX des choix aléatoires acceptés (citations en tête de fichier).
+// Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
 export const XP_CAREER_FIRST = 50; // LDB 05 l.210
 export const XP_CAREER_TOP3 = 25; // LDB 05 l.211
@@ -149,32 +138,32 @@ export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): Tira
 }
 
 /** Âge, au document de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
-export function rollAge(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+export function rollAge(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
   return rollDice(deDAge(race, cat), rng);
 }
 
 /** Taille en cm, au document de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
-export function rollHeight(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+export function rollHeight(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
   return rollDice(deDeTaille(race, cat), rng);
 }
 
 /** Couleur des yeux, au document de la race `race`. LDB 05 l.742-754 ; NADJ 15 l.86-92 ; ADE II 02 l.286-297 */
-export function rollEyes(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
+export function rollEyes(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
   return rollDetail('eyes', race, rng, cat);
 }
 
 /** LDB 05 l.716 */
-export function nombreDeTiragesDesYeux(race: RaceKey): 1 | 2 {
+export function nombreDeTiragesDesYeux(race: string): 1 | 2 {
   return race === 'haut-elfe' || race === 'elfe-sylvain' ? 2 : 1;
 }
 
 /** Couleur des cheveux, au document de la race `race`. LDB 05 l.756-768 ; NADJ 15 l.98-104 ; ADE II 02 l.305-311 */
-export function rollHair(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
+export function rollHair(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ReferenceDeCouleur {
   return rollDetail('hairs', race, rng, cat);
 }
 
 /** Âge, taille, yeux et cheveux de la race `race`, tirés dans cet ordre sur `rng`. LDB 05 l.701-768 */
-export function tirerLesDetails(race: RaceKey, rng: RNG, cat: Catalogue = catalogueDuProcessus()) {
+export function tirerLesDetails(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()) {
   const age = rollAge(race, rng, cat);
   const height = rollHeight(race, rng, cat);
   const premiereCouleur = rollEyes(race, rng, cat);
@@ -184,7 +173,7 @@ export function tirerLesDetails(race: RaceKey, rng: RNG, cat: Catalogue = catalo
   return { age, height, eyes, hair: rollHair(race, rng, cat) };
 }
 
-function rollDetail(tableau: TableauDeCouleur, race: RaceKey, rng: RNG, cat: Catalogue): ReferenceDeCouleur {
+function rollDetail(tableau: TableauDeCouleur, race: string, rng: RNG, cat: Catalogue): ReferenceDeCouleur {
   const r = rollDice(deDuTableauDeCouleur(tableau, cat), rng);
   const rangees = documentDeRace(race, cat)[tableau].entries;
   const rangee = garanti(rangees[findTableEntryIndex(rangees, r)], r, `${tableau}, race ${race}`);

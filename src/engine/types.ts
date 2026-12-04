@@ -15,7 +15,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/communs';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, NatureDeMention, RaceKey } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, NatureDeMention } from '../data/schemas/grammaire/valeurs';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
@@ -209,7 +209,7 @@ export interface TalentInstance {
 
 export interface ReferenceDeCouleur {
   id: string;
-  colonne: RaceKey;
+  colonne: string;
 }
 
 export type CouleurDePersonnage = ReferenceDeCouleur | { label: string };

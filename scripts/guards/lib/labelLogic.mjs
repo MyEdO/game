@@ -1036,8 +1036,7 @@ export function ratchetShortKey(site) {
 // qu'elle ne nomme pas ; la forme retrouve le prochain sans toucher cette lib.
 //
 // CE QUE CE CRITÈRE NE VOIT PAS (faux négatifs assumés) :
-//  - un paramètre nommé autrement que `label` pile (`labelText`, `lbl`, `name` — `speciesSingular`
-//    prend `label` mais ne RÉSOUT rien, il reformate ; son retour `string` l'exclut déjà) ;
+//  - un paramètre nommé autrement que `label` pile (`labelText`, `lbl`, `name`) ;
 //  - un retour hors `XxxData` sous un nom hors `…By…Label` ;
 //  - un résolveur déclaré hors de `src/data/index.ts` (hors périmètre par construction, cf. ci-dessus).
 

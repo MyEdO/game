@@ -17,7 +17,7 @@ const source = { book: 'livre-de-base', page: 40 };
 /** Chaque race reçoit des tables propres : un dé à une face d'Âge et de Taille, une rangée unique de couleur sur le dé du tableau. */
 const fixture: LivreDeTest = {
   ...livre,
-  'names.json': livre['names.json']!.map((race, k) => ({
+  'races.json': livre['races.json']!.map((race, k) => ({
     ...race,
     age: { dice: { n: 1, sides: 1, plus: 100 + k }, source },
     taille: { dice: { n: 1, sides: 1, plus: 200 + k }, source },
@@ -25,7 +25,7 @@ const fixture: LivreDeTest = {
     hairs: { source, entries: [{ id: 'cheveux-de-test', label: `Cheveux ${race.id}`, min: 2, max: 20 }] },
   })),
 };
-const races = fixture['names.json']!.map((r) => r.id);
+const races = fixture['races.json']!.map((r) => r.id);
 
 const PROCEDURES: readonly (readonly [string, Catalogue])[] = [
   ['4e', catalogueDeTest(fixture)],

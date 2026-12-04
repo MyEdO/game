@@ -837,7 +837,7 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
 describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine de son id (LDB 05 l.701-768 ; #3712)', () => {
   const sansPreset = () => undefined;
   const humain = (id: string, ent: Partial<SceneEntity> = {}): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, ...ent });
-  const pool = (race: string) => entreeDe('names', race, cat)!;
+  const pool = (race: string) => entreeDe('races', race, cat)!;
 
   it('le personnage sans nom d’auteur porte un nom de sa race, le même pour un même id, un autre pour un autre id', () => {
     const nom = nomDEntite(humain('garde-1'), sansPreset, cat)!;
@@ -885,7 +885,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   });
 
   it('sans documents de race au catalogue, le catalogue ne porte pas les détails et la fiche de l’anonyme se pose sans eux', () => {
-    const { 'names.json': _noms, ...sansNoms } = documents;
+    const { 'races.json': _noms, ...sansNoms } = documents;
     const sans = catalogueDeTest(sansNoms);
     expect([porteLesDetails(cat), porteLesDetails(sans)]).toEqual([true, false]);
     expect(ficheDEntite(humain('garde-1'), sansPreset, undefined, sans).details).toBeUndefined();
