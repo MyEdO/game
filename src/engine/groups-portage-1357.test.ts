@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { creatures, findCareerById, findClassById, findGodById, findTalentById, findTraitById } from '../data';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { groupesDe } from './groups';
 import { norm } from '../lib/normalize';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const creatures = collectionDuCatalogue('creatures', cat);
 
 /**
  * Garde ANTI-RÉGRESSION du portage #1357 : la dérivation des Groupes par MOT-CLÉ DE DOSSIER
@@ -61,11 +66,11 @@ function groupsForAvant(src: {
     if (rule) push(rule.group);
     // AVANT le portage, `mort-vivant`/`demoniaque` ne portaient PAS de `capabilities.grantGroups` :
     // on rejoue la lecture telle qu'elle était en neutralisant les deux entrées migrées.
-    if (!rule) pushAll(findTraitById(t.id)?.capabilities?.grantGroups);
+    if (!rule) pushAll(entreeDe('traits', t.id, cat)?.capabilities?.grantGroups);
   }
   for (const t of src.talents ?? []) {
-    if (!t.spec || !findTalentById(t.talentId)?.grantSpecGroups) continue;
-    pushAll(findGodById(norm(t.spec))?.grantGroups);
+    if (!t.spec || !entreeDe('talents', t.talentId, cat)?.grantSpecGroups) continue;
+    pushAll(entreeDe('gods', norm(t.spec), cat)?.grantGroups);
   }
   (src.extras ?? []).forEach(push);
   return out;
@@ -80,7 +85,7 @@ describe('#1357 — portage des Groupes vers la donnée : parité avec les table
       const categorie = groupeDuDossier(c.folder);
       const extrasAvant = (c.grantGroups ?? []).filter((g) => g !== categorie);
       const avant = groupsForAvant({ folder: c.folder, extras: extrasAvant, traits: c.traits, talents });
-      const apres = groupesDe({ groups: c.grantGroups, traits: c.traits, talents });
+      const apres = groupesDe({ groups: c.grantGroups, traits: c.traits, talents }, cat);
       if (avant.some((g) => !apres.includes(g))) {
         ecarts.push(`${c.id} [${c.folder}] : tables [${avant}] ≠ donnée [${apres}]`);
       }
@@ -99,9 +104,9 @@ describe('#1357 — portage des Groupes vers la donnée : parité avec les table
   });
 
   it('les deux Traits migrés déclarent leur Groupe en donnée (le canal de remplacement EXISTE)', () => {
-    expect(findTraitById('mort-vivant')?.capabilities?.grantGroups).toEqual(['mort-vivant']);
-    expect(findTraitById('demoniaque')?.capabilities?.grantGroups).toEqual(['demon']);
-    expect(findCareerById('soldat')?.grantGroups).toBeDefined(); // le canal carrière, lui, n'a pas bougé
-    expect(findClassById('roublards')?.grantGroups).toBeDefined();
+    expect(entreeDe('traits', 'mort-vivant', cat)?.capabilities?.grantGroups).toEqual(['mort-vivant']);
+    expect(entreeDe('traits', 'demoniaque', cat)?.capabilities?.grantGroups).toEqual(['demon']);
+    expect(entreeDe('careers', 'soldat', cat)?.grantGroups).toBeDefined(); // le canal carrière, lui, n'a pas bougé
+    expect(entreeDe('classes', 'roublards', cat)?.grantGroups).toBeDefined();
   });
 });

@@ -50,7 +50,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
 import { tableTotale } from '../lib/tableTotale';
 import { effectiveEntry } from '../engine/variants';
-import { CATEGORY_BY_SOURCE_KIND, type CouleurDePersonnage, type EffectSource } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
 import speciesJson from './species.json';
 import classesJson from './classes.json';
@@ -1040,12 +1040,6 @@ export const eyes = rangeesDe<typeof couleurDesYeux>(tableDesYeux);
 type CouleurDeCheveux = RangeeDe<typeof couleurDesCheveux>;
 export const hairs: CouleurDeCheveux[] = rangeesDe<typeof couleurDesCheveux>(tableDesCheveux);
 
-type TableDeCouleur = 'eyes' | 'hairs';
-/** Libellé de la cellule de couleur au Codex. L'ancien libellé non résolu est déjà du texte d'affichage. */
-export function libelleDeCouleur(table: TableDeCouleur, choix: CouleurDePersonnage | undefined): PlayerText | null {
-  return creationSousCatalogue.libelleDeCouleur(table, choix, catalogueDuProcessus());
-}
-
 /** Calendrier impérial — tables de CONTENU éditables au Codex (cf. `engine/clock.ts` pour la mécanique). */
 export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonthsJson);
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
@@ -1318,16 +1312,8 @@ export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
-const classeParId = indexParId('classes', classes);
-/** Résout une Classe par son `id` STABLE (= `CareerData.class`). */
-export function findClassById(id: string | undefined): ClassData | undefined {
-  return classeParId(id);
-}
 export function levelsForCareer(careerId: string): CareerLevelData[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
-}
-export function firstLevel(careerId: string): CareerLevelData | undefined {
-  return levelsForCareer(careerId)[0];
 }
 export function skillIdByLabel(label: string, cat: Catalogue): string {
   const skills = collectionDuCatalogue('skills', cat);

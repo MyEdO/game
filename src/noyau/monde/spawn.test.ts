@@ -44,45 +44,45 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
 
-const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc));
+const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc, cat));
 
 
 /** Traits d'arme FR vérifiés dans L'ennemi dans l'Ombre ch.2 (Knud Cratinx & co). */
 describe('weaponFromTrait — armement des monstres dans les Traits (FR)', () => {
   it('Arme +7 (sans type) → mêlée générique', () => {
-    expect(weaponFromTrait({ id: 'arme', value: 7 })).toMatchObject({ label: 'Arme', type: 'melee', damage: { plusBF: false, flat: 7 } });
+    expect(weaponFromTrait({ id: 'arme', value: 7 }, undefined, cat)).toMatchObject({ label: 'Arme', type: 'melee', damage: { plusBF: false, flat: 7 } });
   });
   it('Arme (Épée) +7 → arme tenue « Épée »', () => {
-    const w = weaponFromTrait({ id: 'arme', value: 7, arg: 'Épée' })!;
+    const w = weaponFromTrait({ id: 'arme', value: 7, arg: 'Épée' }, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 7 } });
   });
   it('Arme (Dague) +4 → dague', () => {
-    expect(weaponFromTrait({ id: 'arme', value: 4, arg: 'dague' })).toMatchObject({ trappingId: 'dague', label: 'Dague', type: 'melee', damage: { plusBF: false, flat: 4 } });
+    expect(weaponFromTrait({ id: 'arme', value: 4, arg: 'dague' }, undefined, cat)).toMatchObject({ trappingId: 'dague', label: 'Dague', type: 'melee', damage: { plusBF: false, flat: 4 } });
   });
   it('À distance (Arbalète) +9 (60) → arbalète à distance, portée 60', () => {
-    const w = weaponFromTrait({ id: 'a-distance', value: 9, arg: 'arbalete', range: 60 })!;
+    const w = weaponFromTrait({ id: 'a-distance', value: 9, arg: 'arbalete', range: 60 }, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60 });
   });
   it('À distance +8 (50) (sans type) → distance générique', () => {
-    expect(weaponFromTrait({ id: 'a-distance', value: 8, range: 50 })).toMatchObject({ type: 'distance', damage: { plusBF: false, flat: 8 }, range: 50 });
+    expect(weaponFromTrait({ id: 'a-distance', value: 8, range: 50 }, undefined, cat)).toMatchObject({ type: 'distance', damage: { plusBF: false, flat: 8 }, range: 50 });
   });
   it('Arme (griffes) marquée natural (donnée) → attaque NATURELLE, aucune arme dessinée', () => {
     // La détection naturelle vit dans la DONNÉE (flag `natural`), pas dans une regex au runtime →
     // le trait porte `natural: true`.
-    const w = weaponFromTrait({ id: 'arme', arg: 'griffes', natural: true })!;
+    const w = weaponFromTrait({ id: 'arme', arg: 'griffes', natural: true }, undefined, cat)!;
     expect(w.type).toBe('melee');
     expect(w.natural).toBe(true);
   });
   it('Morsure +9 → attaque naturelle (pas d’arme tenue)', () => {
-    const w = weaponFromTrait({ id: 'morsure', value: 9 })!;
+    const w = weaponFromTrait({ id: 'morsure', value: 9 }, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Morsure', type: 'melee', damage: { plusBF: false, flat: 9 } });
   });
   it('un trait non-arme → null', () => {
-    expect(weaponFromTrait({ id: 'corruption', arg: 'mineure' })).toBeNull();
-    expect(weaponFromTrait({ id: 'mutation', arg: 'Écailles épineuses' })).toBeNull();
+    expect(weaponFromTrait({ id: 'corruption', arg: 'mineure' }, undefined, cat)).toBeNull();
+    expect(weaponFromTrait({ id: 'mutation', arg: 'Écailles épineuses' }, undefined, cat)).toBeNull();
   });
   it('« 8 Tentacules +9 » (Pieuvre) → UNE arme naturelle Tentacules +9 (pas d’« Arme +BF »)', () => {
-    const w = weaponFromTrait({ id: 'tentacules', count: 8, value: 9 })!;
+    const w = weaponFromTrait({ id: 'tentacules', count: 8, value: 9 }, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Tentacules', type: 'melee', damage: { plusBF: false, flat: 9 } });
   });
 });
@@ -113,7 +113,7 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
     const sb: CustomStatblock = { type: 'statblock', label: 'Homme-bête', char: { B: 12, force: 40 }, traits: [{ id: 'arme', value: 7 }, { id: 'morsure', value: 6 }, { id: 'mutation', arg: 'cornes-asymetriques' }] };
     const c = spawnEnemy({ statblock: sb }, 'hb', { x: 0, y: 0 }, { inventaire: { 'arme-simple': false } }, cat);
     expect(c.weapons.map((w) => w.label)).toEqual(['Arme simple', 'Morsure', 'Cornes']);
-    expect(armourPhysiqueAt(c, 'tete')).toBe(1);
+    expect(armourPhysiqueAt(c, 'tete', cat)).toBe(1);
   });
 
   it('un Trait Arme naturel (Crocs) reste devant une arme tenue', () => {
@@ -127,7 +127,7 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
     const c = spawnEnemy({ ref: 'gobelin' }, 'g-recompose', { x: 0, y: 0 }, undefined, cat);
     const { weapons } = structuredClone(c);
     const armour = paDuCombattant(c);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     expect(c.weapons).toEqual(weapons);
     expect(paDuCombattant(c)).toEqual(armour);
   });
@@ -135,7 +135,7 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
   it('un PNJ sans inventaire garde les armes et l’armure de ses Traits, sans objet', () => {
     const c = spawnEnemy({ statblock: tireur }, 'e-nu', { x: 0, y: 0 }, undefined, cat);
     expect(c.items).toBeUndefined();
-    expect(c.weapons).toEqual(weaponsFromTraits(c.traits ?? []).map((w) => expect.objectContaining({ uid: w.uid, label: w.label })));
+    expect(c.weapons).toEqual(weaponsFromTraits(c.traits ?? [], cat).map((w) => expect.objectContaining({ uid: w.uid, label: w.label })));
     expect(paDuCombattant(c)).toEqual({ tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 });
   });
 
@@ -170,8 +170,8 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.items?.map((item) => item.trappingId)).toEqual(['grande-hache']);
     expect(c.traits?.find((trait) => trait.id === 'armure')).toEqual({ id: 'armure', value: 6, matiere: 'chaos' });
     for (const loc of LOCALISATIONS_DE_COUP) {
-      expect(effectiveArmourAt(c, loc)).toBe(6);
-      expect(sourcesDArmureA(c, loc)).toEqual([{ pa: 6, matiere: 'chaos', portee: true }]);
+      expect(effectiveArmourAt(c, loc, cat)).toBe(6);
+      expect(sourcesDArmureA(c, loc, cat)).toEqual([{ pa: 6, matiere: 'chaos', portee: true }]);
     }
   });
 
@@ -180,22 +180,22 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
       inventaire: { 'coiffe-de-mailles': true, plastron: true },
     }, cat);
     expect(c.items?.filter((item) => item.kind === 'armor').map((item) => item.trappingId)).toEqual(['coiffe-de-mailles']);
-    expect(sourcesDArmureA(c, 'tete')).toEqual([
+    expect(sourcesDArmureA(c, 'tete', cat)).toEqual([
       { pa: 2, matiere: 'metal', portee: true },
       { pa: 6, matiere: 'chaos', portee: true },
     ]);
-    expect(effectiveArmourAt(c, 'tete')).toBe(8);
-    expect(effectiveArmourAt(c, 'corps')).toBe(6);
+    expect(effectiveArmourAt(c, 'tete', cat)).toBe(8);
+    expect(effectiveArmourAt(c, 'corps', cat)).toBe(6);
   });
 
   it('LDB 62 l.270 et LDB 48 l.106/399 : Perforante ignore les 6 PA du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, cat);
     const loc = 'corps';
-    const blessures = (perfore: boolean) => woundsFromHit(perfore ? armePerforante : undefined, c, loc, 30, 0, 1, undefined);
+    const blessures = (perfore: boolean) => woundsFromHit(perfore ? armePerforante : undefined, c, loc, 30, 0, 1, undefined, cat);
     expect(blessures(true) - blessures(false)).toBe(6);
-    const pa = effectiveArmourAt(c, loc);
+    const pa = effectiveArmourAt(c, loc, cat);
     for (const id of ['cieux', 'metal']) {
-      expect(domainMissileMods(c, { domainId: { id } }, loc, pa)).toEqual({ apIgnored: 0, bonusDamage: 0 });
+      expect(domainMissileMods(c, { domainId: { id } }, loc, pa, cat)).toEqual({ apIgnored: 0, bonusDamage: 0 });
     }
   });
 
@@ -215,22 +215,22 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined, undefined, cat);
     expect(piecesPorteesA(vrisk, loc).map((item) => item.trappingId)).toEqual(pieces);
-    expect(sourcesDArmureA(vrisk, loc)).toEqual(pieces.map(() => ({ pa: 2, matiere: 'metal', portee: true })));
-    expect(effectiveArmourAt(vrisk, loc)).toBe(pa);
+    expect(sourcesDArmureA(vrisk, loc, cat)).toEqual(pieces.map(() => ({ pa: 2, matiere: 'metal', portee: true })));
+    expect(effectiveArmourAt(vrisk, loc, cat)).toBe(pa);
 
-    const sansPerforante = woundsFromHit(undefined, vrisk, loc, 30, 0, 1, undefined);
-    const avecPerforante = woundsFromHit(armePerforante, vrisk, loc, 30, 0, 1, undefined);
+    const sansPerforante = woundsFromHit(undefined, vrisk, loc, 30, 0, 1, undefined, cat);
+    const avecPerforante = woundsFromHit(armePerforante, vrisk, loc, 30, 0, 1, undefined, cat);
     expect(avecPerforante - sansPerforante).toBe(1);
-    expect(domainMissileMods(vrisk, { domainId: { id: 'cieux' } }, loc, pa)).toEqual({ apIgnored: pa, bonusDamage: 0 });
-    expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, pa)).toEqual({ apIgnored: pa, bonusDamage: pa });
+    expect(domainMissileMods(vrisk, { domainId: { id: 'cieux' } }, loc, pa, cat)).toEqual({ apIgnored: pa, bonusDamage: 0 });
+    expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, pa, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
   });
 
   it('MDG 16 l.464 : Wulfrik porte plates et mailles à 4 PA sur les zones couvertes', () => {
     const wulfrik = spawnEnemy({ ref: 'wulfrik' }, 'wulfrik', undefined, undefined, cat);
-    expect(sourcesDArmureA(wulfrik, 'tete')).toEqual([]);
+    expect(sourcesDArmureA(wulfrik, 'tete', cat)).toEqual([]);
     for (const loc of LOCALISATIONS_DE_COUP.filter((loc) => loc !== 'tete')) {
-      expect(effectiveArmourAt(wulfrik, loc)).toBe(4);
-      expect(sourcesDArmureA(wulfrik, loc)).toEqual([
+      expect(effectiveArmourAt(wulfrik, loc, cat)).toBe(4);
+      expect(sourcesDArmureA(wulfrik, loc, cat)).toEqual([
         { pa: 2, matiere: 'metal', portee: true },
         { pa: 2, matiere: 'metal', portee: true },
       ]);
@@ -283,9 +283,9 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined, undefined, cat);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });
-    const armeLachee = laisserTomber(c, trident, () => 'aucun-nouvel-objet')!;
+    const armeLachee = laisserTomber(c, trident, () => 'aucun-nouvel-objet', cat)!;
     expect(armeLachee.uid).toBe(trident.uid);
-    expect(weaponFromItem(armeLachee).damage).toMatchObject({ plusBF: true, flat: 6 });
+    expect(weaponFromItem(armeLachee, undefined, undefined, undefined, cat).damage).toMatchObject({ plusBF: true, flat: 6 });
     expect(c.weapons.some((w) => w.trappingId === 'trident-de-triton')).toBe(false);
     expect(c.traits?.some((t) => t.arg === 'trident-de-triton')).toBe(false);
   });
@@ -302,7 +302,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.items?.filter((it) => it.trappingId === 'veste-de-cuir')).toEqual([
       expect.objectContaining({ uid: 'marta-objet-veste-de-cuir', equipped: false }),
     ]);
-    expect(armourPhysiqueAt(c, 'corps')).toBe(0);
+    expect(armourPhysiqueAt(c, 'corps', cat)).toBe(0);
   });
 
   it('seules les possessions de catalogue d’une fiche préréglée deviennent des objets', () => {
@@ -546,7 +546,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
   it('incante par la voie NORMALE (Langue (Magick) 63, sans le Trait Lanceur de Sorts)', () => {
     const c = creatureToCombatant(eusapia, 'e1', at, undefined, cat);
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
-    expect(castingValue(c, incantationArcane())).toBe(63);
+    expect(castingValue(c, incantationArcane(), cat)).toBe(63);
   });
 
   it('arme du trait : « Arme (Bâton de combat) +7 » → arme tenue', () => {
@@ -647,8 +647,8 @@ describe('entiteFootTiles : un corps de scène tient les cases de son combattant
     ['humain', { creature: { id: 'humain' } }, 1],
   ] as const)('%s : le carré de son côté, ancré à sa case, celui de sa fiche', (id, corps, cote) => {
     const ent: SceneEntity = { id, kind: 'personnage', pos, ...corps };
-    expect(entiteFootTiles(ent, 2)).toEqual(footprintTiles(pos, cote));
-    expect(entiteFootTiles(ent, 2)).toEqual(footprintTiles(pos, footprintN(ficheDEntite(ent, () => undefined, undefined, cat))));
+    expect(entiteFootTiles(ent, 2, cat)).toEqual(footprintTiles(pos, cote));
+    expect(entiteFootTiles(ent, 2, cat)).toEqual(footprintTiles(pos, footprintN(ficheDEntite(ent, () => undefined, undefined, cat), cat)));
   });
 });
 
@@ -658,7 +658,7 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
 
   it('l’humain de base porté Doktor (Médecin 3) : Statut Argent 5 et les possessions de l’exemple (EDO 11 l.27, l.33-35)', () => {
     const c = ficheDEntite(langstrasse, sansPreset, undefined, cat);
-    expect(actorStatus(c)).toEqual({ tier: 'argent', standing: 5 });
+    expect(actorStatus(c, cat)).toEqual({ tier: 'argent', standing: 5 });
     expect(c.items?.map((i) => i.trappingId)).toEqual(['bandages', 'potion-de-guerison', 'livre-medecine', 'licence-guilde-des-medecins', 'outils-professionnels-medecin', 'atelier', 'bourse']);
     expect(c.wounds.max).toBe(13);
     expect(c.porteurDeFiche).toEqual({ ref: 'humain', parcours: { carrieres: { medecin: 3 } } });
@@ -669,7 +669,7 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
     const c = ficheDEntite(soldat, sansPreset, undefined, cat);
     expect(c.weapons.map((w) => w.label)).toContain('Hallebarde');
     expect(c.traits?.some((t) => t.id === 'arme')).toBe(false);
-    expect(armourPhysiqueAt(c, 'corps')).toBeGreaterThan(0);
+    expect(armourPhysiqueAt(c, 'corps', cat)).toBeGreaterThan(0);
   });
 
   it('un objet d’inventaire porté par l’auteur ôte la dotation qu’il chevauche', () => {
@@ -736,9 +736,9 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   it('le sexe que pose l’auteur fait le nom, le corps et le libellé de Carrière (#3724)', () => {
     const villageoise = ficheDEntite(humain('villageoise', { appearance: { sex: 'F' } }), sansPreset, undefined, cat);
     expect(pool('humain').femaleFirstNames).toContain(villageoise.label.split(' ')[0]);
-    expect(porteeDuCombattant(villageoise)?.sex).toBe('F');
+    expect(porteeDuCombattant(villageoise, cat)?.sex).toBe('F');
     expect(careerLabelFor({ ...villageoise, career: 'artisan' }, cat)).toBe(entreeDe('careers', 'artisan', cat)!.labelF);
-    expect(porteeDuCombattant(ficheDEntite(humain('garde-1'), sansPreset, undefined, cat))?.sex, 'sans sexe posé : M, #3253').toBe('M');
+    expect(porteeDuCombattant(ficheDEntite(humain('garde-1'), sansPreset, undefined, cat), cat)?.sex, 'sans sexe posé : M, #3253').toBe('M');
   });
 
   it('son âge, sa taille, ses yeux et ses cheveux sont tirés sur les tables de sa race, les mêmes pour un même id', () => {
@@ -790,12 +790,12 @@ describe('les sorts d’un PNJ au spawn : choisis par l’auteur, complétés au
   it('un PNJ du Bestiaire à Magie des Arcanes et Magie mineure : les sorts choisis, et les Sorts mineurs du quota tirés (Yanni Weber)', () => {
     const c = spawnEnemy({ ref: 'yanni-weber' }, 'yanni', at, { spells: ['la-lance-d-ambre'] }, cat);
     expect(c.spells?.[0]).toBe('la-lance-d-ambre');
-    expect(c.spells?.slice(1).map(famille)).toEqual(Array(pettySpellQuotaFor(c)).fill('mineure'));
+    expect(c.spells?.slice(1).map(famille)).toEqual(Array(pettySpellQuotaFor(c, cat)).fill('mineure'));
   });
 
   it('un PNJ de carrière : Magie mineure prise au Niveau 1 donne ses Sorts mineurs, Magie des Arcanes aucun (Pyromancien 2)', () => {
     const c = ficheDEntite({ id: 'pyro', kind: 'personnage', pos: at, creature: { id: 'humain' }, carrieres: { pyromancien: 2 }, talentsDeCarriere: { pyromancien: [{ id: 'magie-mineure' }, { id: 'magie-des-arcanes', spec: 'feu' }] } }, sansPreset, undefined, cat);
-    expect(c.spells?.map(famille)).toEqual(Array(pettySpellQuotaFor(c)).fill('mineure'));
+    expect(c.spells?.map(famille)).toEqual(Array(pettySpellQuotaFor(c, cat)).fill('mineure'));
   });
 
   it('un PNJ de carrière : Invocation prise au Niveau 2 donne un Miracle du culte (Prêtre de Myrmidia 2)', () => {
@@ -855,7 +855,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const heros = ficheDEntite(herboriste({ mutations: ['cornes-asymetriques'] }), sansPreset, undefined, cat);
     expect(mutations(heros)).toEqual(['cornes-asymetriques']);
     expect(heros.weapons.map((w) => w.label)).toContain('Cornes');
-    expect(armourPhysiqueAt(heros, 'tete')).toBe(1);
+    expect(armourPhysiqueAt(heros, 'tete', cat)).toBe(1);
   });
 
   it('une créature sans objet s’arme de l’arme naturelle d’une mutation, née avec, choisie ou gagnée en jeu (`attacherLaMutation`)', () => {
@@ -875,7 +875,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const chien = (mutations?: string[]) => ficheDEntite(entite({ id: 'chien', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'chien' }, ...(mutations ? { mutations } : {}) }), sansPreset, undefined, cat);
     const cornu = chien(['cornes-asymetriques']);
     expect(cornu.items ?? []).toEqual([]);
-    expect(armourPhysiqueAt(cornu, 'tete')).toBe(armourPhysiqueAt(chien(), 'tete') + 1);
+    expect(armourPhysiqueAt(cornu, 'tete', cat)).toBe(armourPhysiqueAt(chien(), 'tete', cat) + 1);
   });
 
   it('une mutation temporisée qui expire rend au porteur, avec ou sans objet, ses armes, son PA et ses Blessures', () => {
@@ -886,7 +886,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
       applyOps(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(83), defaultDurationRounds: 1 });
       expect(mutations(c)).toEqual(['cornes-asymetriques']);
       expect(c.weapons.map((w) => w.label)).toContain('Cornes');
-      tickDurations(c);
+      tickDurations(c, cat);
       expect(etat(c), c.id).toEqual(avant);
     }
   });
