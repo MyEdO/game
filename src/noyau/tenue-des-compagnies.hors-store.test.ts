@@ -42,7 +42,7 @@ const CATALOGUE = catalogueAvec({
 } as never); // id de fixture hors de l'index des ids (`catalogueAvec`)
 const PROFIL: ProfilDeCompagnie = {
   effectif: 1, periode: PERIODE, recompense: { bareme: 'seance/bonne' },
-  recrues: [{ carriere: 'soldat' as Id<'career'>, espece: 'humains-reiklander', plan: PLAN as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
+  recrues: [{ carriere: 'soldat', espece: 'humains-reiklander', plan: PLAN as Id<'planDeCarriere'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
 };
 
 /** La charrette de « g1 », et le navire que détient `membre`. */
