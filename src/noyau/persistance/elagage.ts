@@ -1,7 +1,7 @@
 /**
  * ÉLAGAGE d'un document PERSISTÉ (#1463 LD.1, #2995) — sauvegarde, roster, export de héros, règles maison du
  * stockage : ce qui nomme une règle optionnelle, un État, la Cible d'un Trait psychologique ou une entrée de dataset
- * (`CHAMPS_A_ENTREE`) hors du registre COURANT est retiré, le reste se
+ * (`CHAMPS_A_ENTREE`) hors du catalogue de la partie qui le reprend (`cat`, MyEdO/game#5081) est retiré, le reste se
  * charge, et les ids retirés sont rendus pour être NOMMÉS au joueur. Le document n'est jamais jeté pour une
  * dérive du registre ; seul un changement de FORMAT le jette (`hote/sauvegardes.ts`, `hote/roster.ts`).
  *
@@ -14,7 +14,7 @@ import { etatsPortesInconnus } from '../../engine/conditions';
 import { ciblesPsyInconnues, sansCiblesPsyInconnues } from '../../engine/psychology';
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type CleDeListe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type CleDeListe } from '../../data/schemas/catalogue/catalogue';
 import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
 import { TYPES } from '../../data/schemas/grammaire/ref';
 import { t } from '../../i18n';
@@ -54,9 +54,9 @@ const DATASETS_A_ENTREE: readonly DatasetAEntree[] = Object.values(CHAMPS_A_ENTR
  *  dataset sont lus sans être présumés. */
 type Porteur = { conditions?: ConditionInstance[] } & Partial<Pick<Combatant, 'psychTraits' | 'psychState' | 'activeEffects' | ChampAEntree>>;
 
-/** Les champs de `p` dont l'id ne désigne aucune entrée de son dataset au catalogue de la partie. */
-const champsInconnus = (p: Porteur): ChampAEntree[] =>
-  (Object.keys(CHAMPS_A_ENTREE) as ChampAEntree[]).filter((k) => p[k] !== undefined && !entreeDe(CHAMPS_A_ENTREE[k], p[k], catalogueDuProcessus()));
+/** Les champs de `p` dont l'id ne désigne aucune entrée de son dataset au catalogue `cat`. */
+const champsInconnus = (p: Porteur, cat: Catalogue): ChampAEntree[] =>
+  (Object.keys(CHAMPS_A_ENTREE) as ChampAEntree[]).filter((k) => p[k] !== undefined && !entreeDe(CHAMPS_A_ENTREE[k], p[k], cat));
 
 /** `p` sans ses champs `champs`. */
 const sansLesChamps = <P extends Porteur>(p: P, champs: readonly ChampAEntree[]): P =>
@@ -66,8 +66,8 @@ const sansLesChamps = <P extends Porteur>(p: P, champs: readonly ChampAEntree[])
 const tableDesEntrees = (listes: readonly (readonly [DatasetAEntree, readonly string[]])[]): RetraitsDElagage['entrees'] =>
   Object.fromEntries(listes.filter(([, ids]) => ids.length).map(([cle, ids]) => [cle, [...new Set(ids)]]));
 
-/** Élague `regles` et `porteurs` : rend ce qui se charge, et les ids élagués (`retraits`). */
-export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly<Record<string, unknown>>; porteurs?: readonly P[] }): {
+/** Élague `regles` et `porteurs`, leurs ids jugés sous `cat` : rend ce qui se charge, et les ids élagués (`retraits`). */
+export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly<Record<string, unknown>>; porteurs?: readonly P[] }, cat: Catalogue = catalogueDuProcessus()): {
   regles: Record<string, RuleValue>;
   porteurs: P[];
   retraits: RetraitsDElagage;
@@ -75,13 +75,13 @@ export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly
   const brutes = entree.regles ?? {};
   const reglesRefusees = refusDesSurcharges(brutes).map((r) => r.id);
   const regles = Object.fromEntries(Object.entries(brutes).filter(([id]) => !reglesRefusees.includes(id))) as Record<string, RuleValue>;
-  const etats = [...new Set(etatsPortesInconnus(entree.porteurs ?? []))];
-  const groupes = [...new Set(ciblesPsyInconnues(entree.porteurs ?? []))];
-  const inconnus = (entree.porteurs ?? []).map(champsInconnus);
+  const etats = [...new Set(etatsPortesInconnus(entree.porteurs ?? [], cat))];
+  const groupes = [...new Set(ciblesPsyInconnues(entree.porteurs ?? [], cat))];
+  const inconnus = (entree.porteurs ?? []).map((p) => champsInconnus(p, cat));
   const entrees = tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, (entree.porteurs ?? []).flatMap((p, i) =>
     inconnus[i].filter((k) => CHAMPS_A_ENTREE[k] === cle).map((k) => (typeof p[k] === 'string' ? p[k] : JSON.stringify(p[k]))))]));
   const porteurs = (entree.porteurs ?? []).map((p, i) =>
-    sansLesChamps(sansCiblesPsyInconnues(etatsPortesInconnus([p]).length ? { ...p, conditions: (p.conditions ?? []).filter((x) => !etats.includes(x.id)) } : p), inconnus[i]),
+    sansLesChamps(sansCiblesPsyInconnues(etatsPortesInconnus([p], cat).length ? { ...p, conditions: (p.conditions ?? []).filter((x) => !etats.includes(x.id)) } : p, cat), inconnus[i]),
   );
   return { regles, porteurs, retraits: { regles: reglesRefusees, etats, groupes, entrees, profils: [] } };
 }

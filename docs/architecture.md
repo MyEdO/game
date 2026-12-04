@@ -143,7 +143,8 @@ déclare les seules zones du dépôt.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, le catalogue de la partie (règles maison comprises), l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
-  persisté (`persisterLeHeros`, le roster de l'hôte qui a un stockage : `src/hote/roster.ts`), et,
+  persisté sous le catalogue de la partie (`persisterLeHeros`, le roster du jeu de l'hôte qui a un stockage :
+  `src/hote/roster.ts`), et,
   pour `validateScene`, les pistes de musique que l'hôte sait jouer.
 - **La cadence après une approche** (#3839) dépend du parcours présenté. L'autorité du combat arme le geste
   depuis le noyau et le reprend une seule fois. Son jeton donne les identifiants des porteurs dont le déplacement
@@ -607,8 +608,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             gestes et leurs refus dans les rubriques. Le parcours direct peut élargir les choix aux
                             lignées, carrières et spécialités accessibles et fournir la graine du nom.
   persistance/              documents PERSISTÉS, sans stockage : `elagage.ts` (`elaguerLePersiste`, seul élagage
-                            des ids hors registre — règles, États, Cible d'un Trait psychologique hors
-                            `groups.json`, Trait retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
+                            des ids hors du catalogue `cat` de la partie qui reprend le document — règles, États,
+                            plans de carrière et doctrines, Cible d'un Trait psychologique hors de ses Groupes, Trait
+                            retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
                             export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
                             `savedProjectSchema` : relecture prouvée, refusée ou indésignable, ce qu'une écriture en
@@ -616,7 +618,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte ; `snapshotSave`, la
                             forme texte `lireSave` (la save, au format du contenu de projet du jeu qui lit, ou la
                             cause de son refus, `ObsoleteCause`) avec `exporterLaSauvegarde`,
-                            `chargerLaSave` qui rend l'état de jeu à ouvrir élagué, ses règles
+                            `chargerLaSave` qui rend l'état de jeu à ouvrir élagué sous le catalogue de la partie qui la
+                            reprend (`rouvrirLaSauvegarde` le compose une fois, livre compris, sous ses règles), ses règles
                             maison, la graine qui reprend ses dés (`SaveGame.tirage`) et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et
                             l'export ne se lisent qu'à leur format courant.
@@ -641,8 +644,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             de l'écran d'un hôte qui dessine la partie et ses éléments, leurs textes tirés du catalogue
                             et des lecteurs du noyau), `editeur.ts` (`zonesDeLEditeur` : les zones de l'éditeur de carte,
                             lues de la session d'édition du noyau, et la surcouche du geste en cours, #3508),
-                            `roster.ts` (la procédure du roster
-                            sur le `Stockage` que l'hôte fournit : charger, ajouter, retirer, mettre à jour — le
+                            `roster.ts` (la procédure du roster d'un jeu (`RosterDuJeu`, clés à l'id du jeu)
+                            sur le `Stockage` que l'hôte fournit, chaque geste jugé sous le catalogue du jeu qu'il
+                            reçoit : charger, ajouter, retirer, mettre à jour — le
                             service `persisterLeHeros` d'un hôte qui a un stockage ; le chargement REND ses témoins de
                             retrait et d'élagage, que `avisDuRoster` dit ; `rosterAMontrer` rend les héros et l'avis
                             qu'un hôte montre tant que le groupe se compose, zones `groupe.roster` et `groupe.avis` ;
@@ -724,25 +728,29 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `cadres.css` (le cadre de chêne ferré, ses ferrures et ses clous, le cartouche),
                             `lignes.css` (la ligne libellé-valeur et sa mesure, la note, l'étiquette, le filet, la
                             puce, la ligne de liste, le séparateur), `jauges.css` (la jauge, le rang de pas, la réglette,
-                            les segments),
+                            les segments), `portraits.css` (le portrait à ses camps et ses tailles, le rang),
+                            `pages.css` (le défilé, la colonne d'un panneau, la bannière d'issue), `onglets.css`
+                            (les onglets et les signets, en boutons), `bourses.css` (qui paie, la rangée des bourses),
+                            `saisies.css` (le champ de texte),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
-                            `kit.css` : pièces en flux, signets en boutons, case d'objet,
+                            `kit.css` : pièces en flux, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
                             `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, rond et ses
                             gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton),
                             `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
-                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue) ; les effets peints à
-                            l'encre : `peinture.ts` (les outils du pinceau et du lavis), `effets.ts` (les visuels et
-                            projectiles des rendus, leur calque), `etats.ts` (la marque de chaque État, posée en
-                            boucle sur son porteur, `poserLesMarques`) ; leur pictogramme est le
+                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque
+                            part) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
+                            de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
-                            buste celui que le projet rend. `survols.ts` (la bulle, l'aperçu et le glossaire au
+                            buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
+                            des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin (`planche.html`, servie
                             par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
                             `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
-                            `globalThis.Kit`, #5236) et leur `gestes.css` importe `jetons.css` et `ronds.css`.
+                            `globalThis.Kit`, #5236) et leur `gestes.css` importe les feuilles que `kit.css` importe.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

@@ -11,6 +11,8 @@ import { t } from '../../i18n';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { buildHero, newDraft, rollDraftDetails, withCareer, withSpecies } from '../creation/brouillon';
+import { fillDraftDefaults } from '../creation/defauts';
+import { brouillonComplet } from '../creation/engagement.testkit';
 
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -27,7 +29,7 @@ const GROUPE_CONNU = 'skaven';
 const GROUPE_INCONNU = 'groupe-hors-registre';
 
 const hero = (id: string, label = 'Héros'): HerosDuRoster => ({ id, label, kind: 'heros' }) as unknown as HerosDuRoster;
-const BROUILLON = { label: 'Brouillon', motivation: '', ambitionShort: '', ambitionLong: '' } as unknown as RosterEntry['draft'];
+const BROUILLON = brouillonComplet('Brouillon');
 const entry = (id: string): RosterEntry => ({ hero: hero(id), wealth: { gold: 1, silver: 2, brass: 3 }, draft: BROUILLON });
 const porteur = (id: string, ...etats: string[]): RosterEntry => ({ ...entry(id), hero: { ...hero(id), conditions: etats.map((e) => ({ id: e, value: 1 })) } as unknown as HerosDuRoster });
 
@@ -37,16 +39,16 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
     const heros = [entry('h1'), { ...entry('h2'), draft }];
     const brut = ecrireLeRoster(heros);
     expect(JSON.parse(brut)).toEqual({ version: FORMAT_ROSTER, heros });
-    expect(lireLeRoster(brut)).toEqual({ heros, retraits: null });
+    expect(lireLeRoster(brut, cat)).toEqual({ heros, retraits: null });
   });
 
   it('restitue les couleurs tirées dans le héros et dans le brouillon du roster et de l’export', () => {
     const original = entry('elfe');
-    const draft = rollDraftDetails(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat);
+    const draft = fillDraftDefaults(rollDraftDetails(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat), 'presentation', cat);
     const personnage = buildHero(draft, idsDeTest, original.hero.id, cat);
     const porteur: RosterEntry = { ...original, hero: { ...personnage, id: original.hero.id }, draft };
-    const dansLeRoster = lireLeRoster(ecrireLeRoster([porteur]))?.heros[0];
-    const dansLExport = rosterImport(rosterExport(porteur)).entry;
+    const dansLeRoster = lireLeRoster(ecrireLeRoster([porteur]), cat)?.heros[0];
+    const dansLExport = rosterImport(rosterExport(porteur), cat).entry;
     const attendu = [
       { id: 'marron-fonce', colonne: 'elfe-sylvain' },
       { id: 'gris-pale', colonne: 'elfe-sylvain' },
@@ -59,12 +61,12 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
 
   it('d’un autre format, sans tableau de héros, ou illisible : `null`', () => {
     for (const brut of [JSON.stringify({ version: 'autre-format', heros: [entry('h1')] }), JSON.stringify([entry('h1')]), JSON.stringify({ version: FORMAT_ROSTER }), 'null', '{pas du json']) {
-      expect(lireLeRoster(brut), brut).toBeNull();
+      expect(lireLeRoster(brut, cat), brut).toBeNull();
     }
   });
 
   it('un héros qui porte un État hors du registre est GARDÉ sans cet État, retrait rendu (#1463 LD.1)', () => {
-    const lu = lireLeRoster(ecrireLeRoster([entry('h1'), porteur('h2', ETAT_CONNU, ETAT_INCONNU)]));
+    const lu = lireLeRoster(ecrireLeRoster([entry('h1'), porteur('h2', ETAT_CONNU, ETAT_INCONNU)]), cat);
     expect(lu?.heros.map((e) => e.hero.id), 'aucun héros perdu').toEqual(['h1', 'h2']);
     expect(lu?.heros[1].hero.conditions).toEqual([{ id: ETAT_CONNU, value: 1 }]);
     expect(lu?.retraits).toEqual({ regles: [], etats: [ETAT_INCONNU], groupes: [], entrees: {}, profils: [] });
@@ -85,19 +87,19 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
 
   it('roster lu ET export importé : le Trait est retiré ENTIER (Traits, afflictions, Traits suspendus), Cible nommée, le reste intact', () => {
     const attendu = { ...avecPsy([connu]).hero };
-    const lu = lireLeRoster(ecrireLeRoster([entry('h0'), avecPsy([inconnu, connu])]));
+    const lu = lireLeRoster(ecrireLeRoster([entry('h0'), avecPsy([inconnu, connu])]), cat);
     expect(lu?.heros.map((e) => e.hero.id), 'aucun héros perdu').toEqual(['h0', 'h1']);
     expect(lu?.heros[1].hero).toEqual(attendu);
     expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], entrees: {}, profils: [] });
     expect(nommerLesRetraits(lu!.retraits!)).toBe(t('elagage.groupes', { ids: GROUPE_INCONNU }));
-    const importe = rosterImport(rosterExport(avecPsy([inconnu, connu])));
+    const importe = rosterImport(rosterExport(avecPsy([inconnu, connu])), cat);
     expect(importe.entry?.hero).toEqual(attendu);
     expect(importe.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], entrees: {}, profils: [] });
   });
 
   it('Cibles connues : rien retiré', () => {
-    expect(lireLeRoster(ecrireLeRoster([avecPsy([connu])]))?.retraits).toBeNull();
-    expect(rosterImport(rosterExport(avecPsy([connu]))).retraits).toBeUndefined();
+    expect(lireLeRoster(ecrireLeRoster([avecPsy([connu])]), cat)?.retraits).toBeNull();
+    expect(rosterImport(rosterExport(avecPsy([connu])), cat).retraits).toBeUndefined();
   });
 
   it('porteur mal formé (listes non-listes, entrées `null`) : relu sans lever, le Trait à Cible inconnue retiré et nommé', () => {
@@ -109,7 +111,7 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
       [{ psychTraits: [null, inconnu], psychState: {} }, { psychTraits: [null], psychState: {} }],
     ];
     for (const [champs, attendu] of cas) {
-      const lu = lireLeRoster(ecrireLeRoster([malForme(champs)]));
+      const lu = lireLeRoster(ecrireLeRoster([malForme(champs)]), cat);
       expect(lu?.heros[0].hero).toEqual({ ...hero('h1'), ...attendu });
       expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], entrees: {}, profils: [] });
     }
@@ -117,10 +119,10 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
 
   it('Cible vide : le Trait est retiré sans nommer de Cible', () => {
     const vide = { type: 'haine', cible: '' };
-    const lu = lireLeRoster(ecrireLeRoster([avecPsy([vide, connu, inconnu])]));
+    const lu = lireLeRoster(ecrireLeRoster([avecPsy([vide, connu, inconnu])]), cat);
     expect(lu?.heros[0].hero).toEqual(avecPsy([connu]).hero);
     expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], entrees: {}, profils: [] });
-    const seule = lireLeRoster(ecrireLeRoster([avecPsy([vide])]));
+    const seule = lireLeRoster(ecrireLeRoster([avecPsy([vide])]), cat);
     expect(seule?.heros[0].hero).toEqual(avecPsy([]).hero);
     expect(seule?.retraits).toBeNull();
   });
@@ -143,7 +145,7 @@ describe('roster — mise à jour d’une entrée (`rosterAvecLeHeros`)', () => 
 
 describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)', () => {
   it('round-trip valide → entry restituée', () => {
-    const back = rosterImport(rosterExport(entry('h1')));
+    const back = rosterImport(rosterExport(entry('h1')), cat);
     expect(back).toEqual({ entry: entry('h1') });
   });
 
@@ -154,19 +156,19 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
   it('autre format, numéro de version ou RosterEntry nu → message « autre format » ou invalide, jamais un import silencieux', () => {
     const doc = JSON.parse(rosterExport(entry('h1')));
     for (const autre of [{ ...doc, version: 'autre-format' }, { kind: 'wfrp4-hero', v: 8, hero: doc.hero, wealth: doc.wealth }]) {
-      const res = rosterImport(JSON.stringify(autre));
+      const res = rosterImport(JSON.stringify(autre), cat);
       expect(res.entry).toBeUndefined();
       expect(res.error).toContain('autre format');
     }
-    expect(rosterImport(JSON.stringify(entry('h2'))).error).toBe('Fichier de personnage invalide.');
+    expect(rosterImport(JSON.stringify(entry('h2')), cat).error).toBe('Fichier de personnage invalide.');
   });
 
   it('héros qui porte un État hors du registre : importé sans cet État, retrait rendu (#1463 LD.1)', () => {
-    const res = rosterImport(rosterExport(porteur('h1', ETAT_CONNU, ETAT_INCONNU)));
+    const res = rosterImport(rosterExport(porteur('h1', ETAT_CONNU, ETAT_INCONNU)), cat);
     expect(res.error).toBeUndefined();
     expect(res.entry?.hero.conditions).toEqual([{ id: ETAT_CONNU, value: 1 }]);
     expect(res.retraits).toEqual({ regles: [], etats: [ETAT_INCONNU], groupes: [], entrees: {}, profils: [] });
-    expect(rosterImport(rosterExport(porteur('h1', ETAT_CONNU))).retraits, 'un héros connu entier ne rend aucun retrait').toBeUndefined();
+    expect(rosterImport(rosterExport(porteur('h1', ETAT_CONNU)), cat).retraits, 'un héros connu entier ne rend aucun retrait').toBeUndefined();
   });
 
   it('kind différent, JSON invalide, hero.id manquant ou non-chaîne, brouillon absent → message explicite, jamais null muet', () => {
@@ -178,7 +180,7 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
       JSON.stringify({ kind: 'wfrp4-hero', version: FORMAT_EXPORT_HEROS, hero: { id: 42 }, wealth: {} }),
       JSON.stringify({ kind: 'wfrp4-hero', version: FORMAT_EXPORT_HEROS, hero: { id: 'h5' }, wealth: {} }),
     ]) {
-      const res = rosterImport(brut);
+      const res = rosterImport(brut, cat);
       expect(res.entry, brut).toBeUndefined();
       expect(res.error, brut).toBeTruthy();
     }

@@ -19,6 +19,7 @@ const CAT = catalogueDeTest({
   'vehicles.json': base['vehicles.json'],
   'props.json': base['props.json'],
   'terrains.json': base['terrains.json'],
+  'semences-de-scene.json': base['semences-de-scene.json'],
   'materials.json': base['materials.json'],
   'ship-stations.json': base['ship-stations.json'],
   'naval-traits.json': base['naval-traits.json'],

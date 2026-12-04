@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis le combat tenu (`ouvrirLeCombatTenu`) : ses cases jouables et ses pions désignés ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis le combat tenu (`ouvrirLeCombatTenu`) : ses cases jouables et ses pions désignés ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -94,3 +94,53 @@
 .carte-du-monde .lieu.ville .nom, .carte-du-monde .lieu.capitale .nom { font-family: "Fell SC", serif; text-transform: uppercase; stroke: none; }
 .carte-du-monde .lieu.ville .nom { fill: var(--carte-encre); }
 .carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }
+.carte-du-monde .lieu[data-apercu] { cursor: pointer; }
+.carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle { filter: drop-shadow(0 0 3px var(--or-eclat)); }
+/* les compagnies : la teinte de chaque faction, l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
+.teinte-0 { --teinte: #9c2a1a; } .teinte-1 { --teinte: #5b2a6e; } .teinte-2 { --teinte: #24497a; } .teinte-3 { --teinte: #2f5e33; } .teinte-4 { --teinte: #2b2624; } .teinte-5 { --teinte: #a8801f; } .sans-faction { --teinte: #6b6157; }
+.pion-de-compagnie { cursor: pointer; }
+.pion-de-compagnie .ecu, .ecu-de-compagnie .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
+.pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.ecu-de-compagnie .effectif { font-size: 11px; }
+.pion-de-compagnie:hover .ecu { stroke-width: 2.5; }
+.pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
+.pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: anneau 1.4s ease-in-out infinite; }
+@keyframes anneau { 50% { fill: rgba(255,226,166,.6); } }
+.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
+.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.trajet.choisie line { stroke-width: 5; }
+.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
+.carte-du-monde .rencontre { cursor: pointer; }
+.carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: rencontre 1.6s ease-in-out infinite; }
+.carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+@keyframes rencontre { 50% { filter: drop-shadow(0 0 5px #ff8a5c); } }
+/* l'écran de la carte : la carte plein écran sous la scène du lieu, la mini-carte, le zoom, les ronds, le panneau */
+.ecran-de-la-carte { position: fixed; inset: 0; overflow: hidden; background: var(--chene-nuit); }
+.fond-de-carte { position: absolute; inset: 0; cursor: grab; touch-action: none; outline: none; }
+.fond-de-carte.glisse { cursor: grabbing; }
+.fond-de-carte > .carte-du-monde { width: 100%; height: 100%; overflow: visible; transform-origin: 0 0; will-change: transform; }
+.ecran-de-la-carte .ecran-plein { position: absolute; }
+.ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
+.zoom-de-la-carte { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; }
+.avertissement-de-la-carte { position: absolute; }
+.appel-de-la-carte { position: absolute; display: flex; }
+.appel-de-la-carte .plaque { width: 100%; }
+.mini-carte > .fond { padding: 6px !important; }
+.mini-carte-du-monde { display: block; width: 100%; height: 100%; cursor: crosshair; background: var(--carte-terre); border-radius: 2px; }
+.mini-carte-du-monde .routes line { stroke: var(--laiton); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .7; }
+.mini-carte-du-monde .lieux circle { fill: var(--carte-encre); }
+.mini-carte-du-monde .lieux .capitale { fill: var(--carte-or); stroke: var(--carte-encre); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mini-carte-du-monde .compagnies circle { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mini-carte-du-monde .rencontres circle { fill: none; stroke: #ff8a5c; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.mini-carte-du-monde .cadre-de-vue { fill: rgba(255,240,200,.12); stroke: var(--ivoire); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.panneau-de-la-carte > .croix { right: -10px; top: -10px; z-index: 2; }
+.fiche-de-la-carte { display: grid; gap: 8px; }
+.fiche-de-la-carte .tete { display: flex; align-items: center; gap: 10px; }
+.fiche-de-la-carte .membres { display: grid; gap: 2px; }
+.fiche-de-la-carte .aucun { margin: 0; }
+.fiche-de-la-carte .gestes { justify-content: flex-start; }
+.fiche-de-la-carte .ligne-de-liste > svg { flex: none; }
+.portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }

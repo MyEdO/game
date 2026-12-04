@@ -117,7 +117,7 @@ export function etatExige(id: string, cat: Catalogue = catalogueDuProcessus('bib
   return etat;
 }
 
-/** Les ids d'État hors de `etatConnu` que portent des combattants PERSISTÉS (sauvegarde, roster, export de
+/** Les ids d'État hors de `etatConnu` sous `cat` que portent des combattants PERSISTÉS (sauvegarde, roster, export de
  *  héros), lus tels qu'ils arrivent du stockage : `[]` = le document se charge (#1463 LD.1). */
 export function etatsPortesInconnus(porteurs: unknown, cat: Catalogue = catalogueDuProcessus('bibliotheque')): string[] {
   if (!Array.isArray(porteurs)) return [];

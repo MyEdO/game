@@ -19,10 +19,11 @@ export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 
 
 /** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son
  *  `nom` ; sinon en petites capitales), tronqué par points de suspension, `sous` ce qu'il est, `corps` sous son nom, `fin`
- *  au bout du rang ; `ennemi` : son nom à la teinte du camp ; `classe` : un état du projet (`hors`). */
-export interface Rang { portrait: string; nom: string; gothique?: '' | 'grand' | 'moyen' | 'petit'; sous?: string; corps?: string; fin?: string; ennemi?: boolean; classe?: string }
-export const rang = ({ portrait, nom: nomme, gothique = '', sous = '', corps = '', fin = '', ennemi = false, classe = '' }: Rang) =>
-  `<div class="rang${ennemi ? ' ennemi' : ''} ${classe}" data-primitive="rang">${portrait}<div class="qui">${gothique ? nom({ texte: nomme, taille: gothique }) : `<div class="nom rubrique ombre">${nomme}</div>`}${sous ? sousTitre({ texte: sous }) : ''}${corps}</div>${fin}</div>`;
+ *  au bout du rang ; `ennemi` : son nom à la teinte du camp ; `classe` : un état du projet (`hors`) ; `cle` : le rôle de
+ *  son nom au relevé. */
+export interface Rang { portrait: string; nom: string; gothique?: '' | 'grand' | 'moyen' | 'petit'; sous?: string; corps?: string; fin?: string; ennemi?: boolean; classe?: string; cle?: string }
+export const rang = ({ portrait, nom: nomme, gothique = '', sous = '', corps = '', fin = '', ennemi = false, classe = '', cle = '' }: Rang) =>
+  `<div class="rang${ennemi ? ' ennemi' : ''} ${classe}" data-primitive="rang">${portrait}<div class="qui">${gothique ? nom({ texte: nomme, taille: gothique, cle }) : `<div class="nom rubrique ombre"${releve(cle)}>${nomme}</div>`}${sous ? sousTitre({ texte: sous }) : ''}${corps}</div>${fin}</div>`;
 
 /** La carte de choix : une plaque haute, son `portrait` (rendu), son nom, son sous-titre, son `corps` dessous (une
  *  mesure, une ligne d'état), son étiquette (`marque`) sur sa ligne. États : `armee` (l'appel principal), `fermee`

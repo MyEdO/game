@@ -1,12 +1,10 @@
 /* Le kit dans une page web libre, lu après `kit.css` : ses pièces remises dans le flux de la page, la matière
-   parchemin, les signets en boutons (le rond et ses gestes : `ronds.css`, la plaque : `plaques.css`), la case d'objet,
-   le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
+   parchemin (le rond et ses gestes : `ronds.css`, la plaque : `plaques.css`, le signet : `onglets.css`), la case
+   d'objet, le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
 .cadre { position: relative; padding: 9px; }
 .cadre > .fond { height: auto; padding: 22px 18px 18px; }
 .cadre > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }
 button.plaque { flex: none; }
-/* le rond, les gestes à rond et libellé (outil, retour, ouvrir) et les signets, en bouton */
-button.signet { border: 0; cursor: pointer; font: inherit; text-align: left; }
 .plaque .prix { margin-left: 10px; }
 .parchemin { color: var(--encre); }
 .lien { background: none; border: 0; padding: 4px 2px; font-family: "Fell SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -102,3 +100,12 @@ abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-u
 .case-a-cocher > input:checked + .trou { border-color: var(--laiton); background: linear-gradient(180deg, var(--or-eclat), var(--or-moyen)); }
 .case-a-cocher > input:checked + .trou > svg { visibility: visible; }
 .case-a-cocher > input:focus-visible + .trou { box-shadow: 0 0 0 1px var(--laiton), 0 0 6px var(--halo); }
+/* le dialogue (`dialogues.ts`, MyEdO/game#5817) : la page voilée, la fenêtre sur parchemin, sa tête, son corps qui défile, son pied */
+.voile-du-dialogue { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(13, 8, 6, .62); }
+.dialogue { display: flex; flex-direction: column; width: min(560px, 100%); max-height: calc(100vh - 32px); border-radius: 3px; background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply;
+  box-shadow: 0 12px 28px var(--ombre-forte), 0 0 0 1px var(--contour), 0 0 0 3px var(--laiton); }
+.dialogue > .tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 6px; }
+.dialogue > .tete > .fermer { border: 0; background: none; font-size: 24px; line-height: 1; color: var(--encre); cursor: pointer; }
+.dialogue > .corps { padding: 4px 16px 12px; overflow-y: auto; }
+.dialogue > .corps > * + * { margin-top: 10px; }
+.dialogue > .pied { justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--filet-encre); }
