@@ -10,7 +10,7 @@ import { ligneDeListe, puce } from '../../hotes/kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, refLabel, texteDeLEtat, type EntreeDuJournal } from '../../src/noyau';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, type EntreeDuJournal } from '../../src/noyau';
 import { jourImperial, jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
@@ -152,7 +152,7 @@ export function demarrer(page: HTMLElement): void {
     ouvrirLeRejeu(combat, {
       issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {}, habillage: {},
       icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: () => {},
+      gloser: () => {},
     });
   });
   racine.addEventListener('keydown', (e) => {
