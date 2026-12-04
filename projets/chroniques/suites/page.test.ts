@@ -8,14 +8,14 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { redigerLEntree } from '../../../src/hote/journal';
-import { demarrer } from '../page';
+import { dansLaChronique, demarrer } from '../page';
 import { jouerLeTour, ouvrir } from '../partie';
 
 /** Les faits rédigés de chacun des `n` premiers tours de la partie à la graine 1, et le journal de son état après eux. */
 function temoin(n: number) {
   const o = ouvrir(1);
   try {
-    const tours = Array.from({ length: n }, () => jouerLeTour(o).journal.flatMap((e) => (e.sorte === 'tour' ? redigerLEntree(e) ?? [] : [])));
+    const tours = Array.from({ length: n }, () => jouerLeTour(o).journal.flatMap((e) => (dansLaChronique(e) ? redigerLEntree(e) ?? [] : [])));
     return { tours, journal: o.partie.etat().journal };
   } finally {
     o.partie.fermer();

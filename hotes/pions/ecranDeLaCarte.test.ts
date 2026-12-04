@@ -67,6 +67,12 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
   });
 
+  it('l’aperçu d’un lieu au survol nomme ses établissements ; celui d’un lieu sans établissement n’en dit rien (#5906)', () => {
+    const apercu = (id: string) => JSON.parse($(`.lieux .lieu[data-lieu="${id}"]`)!.dataset.apercu!);
+    expect(apercu('bourg').texte).toBe('Établissements : Auberge, Taverne. Ici : Les Lanciers Gris, La Garde.');
+    expect(apercu('gue').texte).toBe('En route vers lui : La Colonne.');
+  });
+
   it('un clic dans le vide, la croix ou Échap lâche le choix', () => {
     cliquer('svg.carte-du-monde');
     expect(panneau(), 'le vide').toBeNull();
