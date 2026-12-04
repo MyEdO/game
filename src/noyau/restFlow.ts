@@ -37,8 +37,8 @@ import { reposDeLaScene } from './monde/scene';
 import { partyAssisted } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
-import { addCondition, loseWounds } from '../engine/conditions';
-import type { Applique } from '../engine/faits';
+import { addCondition, COND, faitsDesPoses, loseWounds } from '../engine/conditions';
+import { entreeDeFait, type Applique } from '../engine/faits';
 import {
   restRecovery,
   applyRecoveryDay,
@@ -74,7 +74,8 @@ import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './exposi
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture } from './pendings';
-import { isRation, feedFromMeal, applyFaimTest, applySoifTest } from '../engine/provisions';
+import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations } from '../engine/provisions';
+import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -435,6 +436,26 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
 };
 
+/** Le Test de marche forcée du marcheur `h`, étape de nuit. LDB 51 l.195 */
+export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined =>
+  monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: t('step.marcheForcee'), icon: 'voyage/a-pied',
+    rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire', stake: stakeRef('nuit', 'marche-forcee', undefined, cat),
+    ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }, cat);
+
+/** Le Test de Survie en extérieur du camp des `campeurs` d'une compagnie au monde, à l'aube du jour `day` : leur
+ *  meilleur, Soutenu par les autres, à la Difficulté maison `campement-difficulte`. LDB 09 l.554 ; LDB 12 l.187-200 */
+export function etapesDuCamp(campeurs: Combatant[], day: number, cat: Catalogue): BuiltCascadeStep[] {
+  const survie = { skill: { id: 'survie-en-exterieur' } } as const;
+  const best = partyAssisted(campeurs, survie, undefined, undefined, cat);
+  if (!best) return [];
+  const st = monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
+    rollLabel: refLabel('skills', survie.skill, undefined, cat), difficulty: regle('campement-difficulte', cat),
+    stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
+    ligne: { test: survie, valeur: best.value, soutien: best.support },
+    meta: { day, campeurs: campeurs.map((h) => h.id).join(',') } }, cat);
+  return nightBands(st ? [st] : []);
+}
+
 /** Convertit les Tests d'entretien DIFFÉRÉS (`runDailyUpkeep` onDeferTest — Faim/Soif/maladie/
  *  convalescence/dessoûlage, nuit d'un membre de la réserve) en étapes de cascade influençables, chacune au porteur de son
  *  dé (`porteurParId`, héros ou PNJ hébergé), avec leur enjeu verbatim (`stakes.json`)
@@ -510,11 +531,7 @@ function effectuerLEntretienDeLaNuitReglee(
   for (const id of p.travelMarch ?? []) {
     const h = party.find((x) => x.id === id);
     if (!h || h.dead) continue;
-    const st = monoStep({ id: `march-${id}`, kind: 'marche-forcee', actor: h, label: t('step.marcheForcee'), icon: 'voyage/a-pied',
-      rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',
-      stake: stakeRef('nuit', 'marche-forcee', undefined, catalogue),
-      ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }, catalogue);
-    pousseSi(steps, st);
+    pousseSi(steps, etapeDeMarcheForcee(h, catalogue));
   }
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
   steps.push(...deferredUpkeepSteps(s, deferred, steps.length, catalogue));
@@ -1061,7 +1078,7 @@ export function creerActionsDuRepos(get: Get, set: Set) {
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
-  'maladie-persistance', 'contagion', 'suiteDuRepos',
+  'maladie-persistance', 'contagion', 'campement', 'campement-resistance', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1118,6 +1135,28 @@ export const TABLES = {
       }
       return { applique: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, insert };
     },
+    // LDB 09 l.554
+    campement: bandeDeNuit((get, _set, band, row, hero) => {
+      const { catalogue } = get();
+      if (row.result!.success) {
+        const campeurs = String(band.meta?.campeurs ?? '').split(',').flatMap((id) => {
+          const h = porteurParId(get(), id);
+          return h && !h.dead ? [h] : [];
+        });
+        return { applique: donnerLesRations(campeurs, forageYield(row.result!, 'recherche'), get().forgerUnId, catalogue) };
+      }
+      const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
+        icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',
+        stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
+        ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
+        ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue);
+      return { insert: resistance ? [resistance] : [] };
+    }),
+    'campement-resistance': bandeDeNuit((get, _set, _band, row, hero) => {
+      if (row.result!.success) return {};
+      const cat = get().catalogue;
+      return { applique: faitsDesPoses(hero, [COND.extenue], () => addCondition(hero, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(hero, f)) };
+    }),
     'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)] }; // LDB 51 l.195 : échec → +Exténué
     }),

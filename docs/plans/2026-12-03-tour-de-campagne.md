@@ -370,6 +370,97 @@ le même combat se rejoue ensuite à chaque tour.
   (`sorte: 'tour'`) y sont tous, écrits par le monde ; la page les garde. Le journal de l'état, plafonné à 40 lignes
   (`src/noyau/journal.ts:15`) et rempli par les pilotes, n'est pas une source de chronique.
 
+### 3.17 L'allure, la fatigue et le camp des compagnies (#5803)
+
+Arbitrages de Clem du 2026-12-03 au ticket : allure et fatigue de voyage pour les compagnies, « par les fonctions du
+groupe ». Mesure du 2026-12-04 (lecteur, à `30ef239def`) : `devisDeMarche` appelle `devisDeTrajet` sans
+`OptionsDeDepart`, donc à `base` heures par jour ; aucune marche forcée, aucune Fatigue d'Encombrement, aucune recherche
+de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par la règle maison
+`compagnies-vivent-sur-le-pays` (§ 3.15).
+
+- **L'allure** est le nombre d'heures de route par jour (`OptionsDeDepart.hoursPerDay`, LDB 51 l.195), que `devisDeTrajet`
+  borne déjà pour des `Combatant[]` à pied et ignore en barge. L'ordre `deplacer` la porte (`heuresParJour`, absent :
+  `base`) ; `devisDeMarche` la passe au devis, `TrajetDuTour.H` la garde. L'offre (`ordresPossibles`) juge la route et
+  la laisse absente ; l'égalité d'ordres (`memeOrdre`, lue par `refusDOrdonner`) ne la compare pas ; le refus de l'ordre
+  juge un entier dans les bornes du devis (`maxHoursPerDay`). L'IA la lit au profil (`ProfilDeCompagnie.ordres.heuresParJour`, absent : `base`) ; Chroniques la donne à ses
+  profils en valeur d'adaptation tracée au ticket. Montures, diligences et allures en selle restent hors de l'offre
+  (`modeDeLaCompagnie`), comme l'a dit Clem.
+- **La fatigue de marche**, à pied seulement (`modeDeLaCompagnie` vaut `'pied'`, comme `plan.mode === 'pied'` du groupe,
+  `src/noyau/travelFlow.ts:737`), se juge par tranche de 24 heures du trajet, la loi de `travelPlanCalc` que suivent
+  `heuresMarchees` et `minuteDeMarche`, aux deux seuils du groupe (`travelFlow.ts:741-742`) : une tranche dont les heures
+  marchées atteignent `base` donne à chaque membre vivant la Fatigue d'Encombrement (`applyTravelFatigue`, LDB 61
+  l.35-48) ; une tranche qui passe `base` lui fait aussi passer le Test de marche forcée (`forcedMarchTarget`,
+  `applyForcedMarch`, LDB 51 l.195). Le Test est une étape `'marche-forcee'` (genre de `NIGHT_TEST_KINDS`, appliqué par
+  `bandeDeNuit`, qui résout son porteur par `porteurParId`), jamais `forcedMarchTest`, qui roule hors de la porte.
+- **Où et quand la fatigue se juge** : une tranche se juge une fois, sur le trajet tel qu'il est marché. Dans
+  `reprendreLeTour`, avant les arrivées, chaque trajet qu'aucune rencontre du tour ne retient juge ses tranches dont la
+  marche finit dans la fenêtre du tour (fin des heures de la tranche, ou arrivée). Un trajet retenu par une rencontre se
+  juge dans `apresLaRencontreEnChemin`, sur le trajet réécrit (le vaincu qui rebrousse chemin marche ce qu'il a
+  réellement marché), pour la même fenêtre. Les étapes de marche se jouent d'office : leurs porteurs sont des
+  réservistes hors du groupe (`estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`), jamais surfacés. Le groupe, lui,
+  peut l'être pendant un tour quand il est vivant hors de la carte (`refusDeResoudreLeTour` ne refuse qu'un groupe au
+  monde) : un Test surfacé que l'avance du temps ouvre suspend le pas, qui reprend par sa continuation. Deux valeurs maison : une tranche
+  jugée à une clôture ne se rejuge pas quand une retraite née plus tard d'un croisement rétroactif (§ 3.13) réécrit sa
+  marche ; les tranches se comptent par trajet, si bien qu'avec un tour plus court qu'un jour, deux trajets d'une même
+  journée ne cumulent pas leurs heures.
+- **La fatigue tombe à la fin de la marche, avant la nuit qui la suit** (2026-12-04, grief A1 de la ronde 2 du juge de
+  diff ; amende la puce précédente). LDB 61 l.48 : « Des États *Exténué* sont accumulés à la fin d'une journée de
+  voyage et peuvent seulement être annulés grâce à un long repos. » Le groupe la prend en fin de journée, avant sa
+  halte (`travelFlow.ts:730-749`). Sous un tour qui franchit une aube (Chroniques : 24 heures), juger à la clôture
+  plaçait la nuit (`applyRecoveryDay`) avant la fatigue de la veille, qui survivait au long repos.
+- **Le pas** : `resoudreLeTour` n'avance plus le temps d'un bloc. Il l'avance jusqu'à la prochaine fin de tranche à pied
+  non jugée de la fenêtre, strictement après `gameTime` (minute de fin d'une tranche que rend `tranchesFinissantEntre`, toutes
+  compagnies confondues ; sans elle, la fin du tour), y juge les tranches, et recommence jusqu'à la fin du tour, où
+  vient le reste de la clôture (arrivées, rencontres, prises, § 3.9). La clôture `reprendreLeTour` devient ce pas : à
+  chaque entrée, elle juge, puis avance au pas suivant ou clôt ; une séquence ouverte par l'entretien d'un pas la rend
+  comme continuation (`confierLaSuite`), dont la reprise juge à son tour. Une tranche qui finit à la minute d'une aube
+  se juge après la nuit de cette aube, nuit qu'elle a marchée.
+- **Une tranche se juge une fois, par son rang** : la tranche `k` d'un trajet est son `k`-ième jour de marche depuis
+  `depart`. Le trajet porte le nombre de ses tranches jugées (`TrajetDuTour.tranchesJugees`, sauvegardé, requis, posé à 0 au
+  départ par `revelerEtPartir`). `tranchesFinissantEntre` rend, par tranche, son rang, ses heures et sa minute de fin
+  (`finDeMarche`).
+  Juger, c'est juger dans l'ordre chaque tranche de rang au moins ce nombre dont la marche finit dans la fenêtre du
+  tour et au plus tard à `gameTime`, puis porter le nombre au rang suivant. Le jugement est donc idempotent à la
+  reprise, et la borne basse de la fenêtre écarte les jours d'un trajet antérieurs au tour.
+- **Toute tranche se juge à sa fin, sur le trajet tel qu'il est posé au pas**, qu'une rencontre en chemin le retienne
+  ou non : un pas ne lit pas les rencontres, qui ne se lisent qu'à la clôture. Valeur maison, qui étend celle de la
+  rétroactivité ci-dessus : la retraite d'un vaincu, décidée à la clôture, garde `depart`, `H` et `tranchesJugees`, et
+  ne rejuge aucune tranche jugée ; sa tranche qui chevauche le croisement reste jugée sur ses heures ordonnées.
+  `apresLaRencontreEnChemin` juge, sur le trajet réécrit, les tranches non jugées qui finissent dans la fenêtre ; les
+  suivantes se jugent aux pas des tours suivants.
+- **Reste nommé, porté à #5898** : une tranche que seule la retraite d'un vaincu fait naître dans la fenêtre (rang
+  absent du trajet posé, ou fin avancée par la retraite) se juge à la clôture, donc après une aube tombée entre sa fin
+  et la clôture. La cause est la rétroactivité de la rencontre en chemin (§ 3.13), connue à la clôture seulement : elle
+  ne se ferme qu'en jouant la rencontre à la minute de son croisement (#5898), qui fera tomber les deux valeurs maison
+  de ce paragraphe.
+- **La fatigue s'écrit en fait, pas en texte** : `applyTravelFatigue` (`src/engine/travel.ts`) rend les faits d'État
+  qu'elle pose (`faitsDesPoses`, `src/engine/conditions.ts`) au lieu d'une phrase composée (`trv.fatigue`), pour le
+  groupe (`travelFlow.ts`) comme pour la compagnie ; le stock de `ligneDeTexte` ne grandit pas
+  (`src/ligne-de-texte-counter.test.ts`).
+- **Le camp** : une compagnie au monde autre que celle du groupe, dont des membres vivants ne sont pas logés, campe à
+  chaque aube franchie. La compagnie du groupe en est exclue : `party` a la nuit de `restFlow`, et ses réservistes sont
+  surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
+  gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
+  l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
+  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Son meilleur membre, avec le
+  Soutien des autres (`partyAssisted`, LDB 12), fait le Test : une étape d'un genre propre au camp, dont l'applicateur
+  donne le rendement et insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu
+  `abri-de-fortune`). Un succès procure la nourriture d'un personnage, plus un par DR : autant de rations, données une
+  par une aux membres qui en ont le moins, sans plafond par membre ; la primitive de distribution est extraite du bilan
+  d'Étape (`bilanDeLEtape`, `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
+  du minuit d+1 : l'étape se joue d'office dans l'itération de son aube (surface `'I'`, `runCascadeImmediate`), pas après
+  la boucle de `runDailyUpkeep`.
+- **Deux valeurs maison du camp**, que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé par le
+  MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est Accessible
+  (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas d'autre effet
+  que l'échec.
+- **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
+  l'IA, comme celle du groupe, vit de son sac et de son camp.
+- **Hors de ce lot** : la nuit du groupe ne fait le Test du campement que sous une météo rude et sans tente
+  (`src/noyau/restFlow.ts:533-553`) et n'en tire aucune nourriture, alors que LDB 09 l.554 le fait à chaque camp ; ce
+  défaut du groupe va à #5859. Le groupe roule encore sa marche forcée hors de la porte (`rollMarchEager`,
+  `travelFlow.ts:941`) : même ticket.
+
 ## 4. Lots (un chantier, `chantier/5753`)
 
 | Lot | Contenu | Preuve |
@@ -445,3 +536,26 @@ Ronde 2 des § 3.15 et § 3.16 (juge neuf, 2026-12-03) : CORRIGER, griefs 1a, 1b
 moitié : la nuit et les vivres changeaient selon que la compagnie posée était celle du groupe (même membre non logé,
 même lieu). Corrigé ci-dessus : la nuit vaut pour toute compagnie au monde, la règle des vivres suit qui ravitaille
 (l'IA) ; trois mineurs intégrés (Exposition, prédicat `party` vide, canal de la règle). Ticket de la logistique : #5803.
+
+Ronde 1 du § 3.17 (juge neuf, 2026-12-04) : CORRIGER. La Fatigue d'Encombrement prenait le seuil du Test (une
+compagnie surchargée à l'allure de base n'en recevait jamais) ; la difficulté du camp sans météo et son Échec
+Stupéfiant n'étaient pas arbitrés ; le plafond d'une ration par membre du bilan d'Étape affamait une compagnie un jour
+sur deux sur un appel de plusieurs aubes ; l'invariant de fatigue jugeait le vaincu sur une marche qu'il n'avait pas
+faite ; le camp n'avait ni genre d'étape ni applicateur. Réécrits ci-dessus.
+
+Ronde 2 du § 3.17 (juge neuf, 2026-12-04) : CORRIGER, griefs 1a à 1d, 2 et 4 soldés. `memeOrdre` comparant l'allure
+aurait refusé toute marche forcée ; la suspension de la clôture visait un porteur que le moteur ne surface jamais ; le
+camp de la compagnie du groupe ne pouvait se jouer dans l'itération de l'aube. Corrigés ci-dessus : l'égalité d'ordres
+ignore l'allure, les étapes de fatigue se jouent d'office, la compagnie du groupe ne campe pas (#5859). Un mineur
+intégré : les tranches se comptent par trajet sous un tour plus court qu'un jour.
+
+Ronde 1 de « La fatigue tombe à la fin de la marche » (§ 3.17, juge neuf, 2026-12-04, grief A1 du juge de diff) :
+CORRIGER. Renvoyer les trajets retenus à `apresLaRencontreEnChemin` laissait le défaut entier pour toute rencontre en
+chemin de Chroniques ; relire les rencontres à chaque pas rendait le jugement double ou absent, la vivacité d'une
+compagnie changeant dans la fenêtre ; une minute par trajet était ambiguë. Réécrits ci-dessus : toute tranche se juge à
+sa fin sans lire les rencontres, par son rang et un compteur porté par le trajet.
+
+Ronde 2 (juge neuf, 2026-12-04) : CORRIGER. Une tranche que seule la retraite d'un vaincu fait naître se juge encore
+après une aube tombée avant la clôture ; la cause est la rétroactivité du § 3.13, et la fermer exige de jouer la
+rencontre à sa minute : le lot se recadre, ce reste est nommé et porté à #5898. `tranchesFinissantEntre` rendra rang,
+heures et minute de fin ; `tranchesJugees` est requis, posé à 0 au départ.

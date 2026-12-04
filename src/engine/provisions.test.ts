@@ -1,3 +1,4 @@
+import { faitsDe } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
@@ -23,6 +24,7 @@ import {
   lotPerime,
   mangerLaCale,
   vivrePerissable,
+  donnerLesRations,
 } from './provisions';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { lotsDeCale } from './caleDeTest.testkit';
@@ -34,6 +36,7 @@ import { addCondition, stacks } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
 import { texteDe } from './journal.testkit';
 import { MINUTES_PER_DAY } from './clock';
+import { fabriqueLocale } from './fabriqueDId';
 
 /** Le Test d'un jour sans vivres ni eau. LDB 18 l.338 */
 const RESISTANCE = { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' };
@@ -104,6 +107,23 @@ function hero(opts: { endurance?: number; rations?: number; brouet?: boolean; tr
 
 /** RNG forcé : d100 → toujours `roll` (échec/réussite déterministe), d10 → 10. */
 const fixed = (roll: number): RNG => deSelonLaPlage((_min, max) => (max === 100 ? roll : max));
+
+describe('donnerLesRations — une par une au membre qui en a le moins, sans plafond (LDB 09 l.554, l.558-560)', () => {
+  it('3 rations pour 2 héros sans ration : 2 au premier, 1 au second', () => {
+    const a = { ...hero(), id: 'a' };
+    const b = { ...hero(), id: 'b' };
+    const dons = faitsDe(donnerLesRations([a, b], 3, fabriqueLocale('don'), catalogueDu({})));
+    expect(dons.map((f) => [f.genre, f.cible, f.valeur]), 'un fait d’acquisition par receveur').toEqual([['acquisition', 'a', 2], ['acquisition', 'b', 1]]);
+    expect([rationCount(a), rationCount(b)]).toEqual([2, 1]);
+  });
+
+  it('la ration va d’abord au membre qui en porte le moins', () => {
+    const riche = { ...hero({ rations: 2 }), id: 'riche' };
+    const pauvre = { ...hero(), id: 'pauvre' };
+    donnerLesRations([riche, pauvre], 3, fabriqueLocale('don'), catalogueDu({}));
+    expect([rationCount(riche), rationCount(pauvre)]).toEqual([3, 2]);
+  });
+});
 
 describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () => {
   it('le corpus livré donne à la ration le libellé du livre (LDB 66 l.20)', () => {

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="1_1lthz"]
+
+[sub_resource type="Gradient" id="Gradient_ye230"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[node name="sommeil" type="Node3D" unique_id=1409664794]
+
+[node name="Gerbe1" type="CPUParticles3D" parent="." unique_id=1683821863 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.85, 0)
+cast_shadow = 0
+amount = 8
+lifetime = 2.4
+preprocess = 2.4
+local_coords = true
+mesh = ExtResource("1_1lthz")
+direction = Vector3(0.35, 1, 0)
+spread = 15.0
+gravity = Vector3(0, 0.04, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.2
+damping_min = 0.02
+damping_max = 0.04
+scale_amount_min = 0.16
+scale_amount_max = 0.3
+color_ramp = SubResource("Gradient_ye230")

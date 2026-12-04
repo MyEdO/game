@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_bourb1"]
+offsets = PackedFloat32Array(0, 0.15, 0.75, 1)
+colors = PackedColorArray(0.6, 0.6, 0.6, 0, 0.55, 0.55, 0.55, 0.95, 0.4, 0.4, 0.4, 0.8, 0.4, 0.4, 0.4, 0)
+
+[sub_resource type="Curve" id="Curve_bourb2"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_bourb3"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.06, 0.07, 0.04, 0, 0.06, 0.07, 0.04, 0.9, 0.06, 0.07, 0.04, 0)
+
+[sub_resource type="Gradient" id="Gradient_bourb4"]
+offsets = PackedFloat32Array(0, 0.15, 0.75, 1)
+colors = PackedColorArray(0.5, 0.75, 0.25, 0, 0.5, 0.75, 0.25, 0.85, 0.5, 0.75, 0.25, 0.7, 0.5, 0.75, 0.25, 0)
+
+[sub_resource type="Curve" id="Curve_bourb5"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_bourb6"]
+colors = PackedColorArray(0.55, 1, 0.25, 1, 0.4, 0.9, 0.2, 0)
+
+[sub_resource type="Curve" id="Curve_bourb7"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.3), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Animation" id="Animation_bourb8"]
+length = 2.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Vase:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Fond:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Lisere:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Reflets:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Eclair:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.2, 0.0]
+}
+tracks/5/type = "method"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath(".")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(2.2),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_bourb9"]
+_data = {
+&"eclat": SubResource("Animation_bourb8")
+}
+
+[node name="bourbier" type="Node3D" unique_id=1257166525]
+
+[node name="Vase" type="CPUParticles3D" parent="." unique_id=433391314 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+cast_shadow = 0
+amount = 26
+lifetime = 2.0
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.3
+local_coords = true
+mesh = ExtResource("2_mat")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.9
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, -0.25, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.45
+scale_amount_min = 0.45
+scale_amount_max = 0.85
+scale_amount_curve = SubResource("Curve_bourb2")
+color_ramp = SubResource("Gradient_bourb1")
+
+[node name="Fond" type="CPUParticles3D" parent="." unique_id=451788927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 2.0
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("2_mat")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.8
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.05
+scale_amount_min = 0.6
+scale_amount_max = 0.9
+color_ramp = SubResource("Gradient_bourb3")
+
+[node name="Lisere" type="CPUParticles3D" parent="." unique_id=1595519139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 2.0
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.3
+local_coords = true
+mesh = ExtResource("2_mat")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.85
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, -0.2, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+scale_amount_min = 0.22
+scale_amount_max = 0.34
+scale_amount_curve = SubResource("Curve_bourb5")
+color_ramp = SubResource("Gradient_bourb4")
+
+[node name="Reflets" type="CPUParticles3D" parent="." unique_id=1388618713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+amount = 20
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.6
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.4
+emission_ring_radius = 0.9
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 30.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.3
+scale_amount_min = 0.05
+scale_amount_max = 0.1
+scale_amount_curve = SubResource("Curve_bourb7")
+color_ramp = SubResource("Gradient_bourb6")
+
+[node name="Eclair" type="OmniLight3D" parent="." unique_id=2042562003]
+light_color = Color(0.5, 0.95, 0.3, 1)
+light_energy = 1.2
+omni_range = 3.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=442009107]
+libraries/ = SubResource("AnimationLibrary_bourb9")
+autoplay = &"eclat"

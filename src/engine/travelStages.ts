@@ -164,9 +164,9 @@ export function isPhysicalTestChar(char: CharKey, cat: Catalogue): boolean {
 export type ForageMethod = 'recherche' | 'chasse' | 'piegeage';
 
 /** LDB 09 l.562-564 */
-export function forageYield(slTest: number, method: ForageMethod = 'recherche'): number {
-  if (slTest < 0) return 0;
-  const dr = Math.max(0, slTest);
+export function forageYield(test: { success: boolean; sl: number }, method: ForageMethod = 'recherche'): number {
+  if (!test.success) return 0;
+  const dr = Math.max(0, test.sl);
   if (method === 'chasse' || method === 'piegeage') return 2 + 2 * dr;
   return 1 + dr;
 }

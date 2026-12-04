@@ -6,12 +6,14 @@
  * bâti d'où une arête tire son côté sortant (`dehorsDeScene`, `outwardSide`). Le volume du monde les pose
  * (`posesDuVolume`, `./volume.ts`). PUR.
  */
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs';
 import { heightAt, porteNonSecrete, sceneMetresPerTile, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
 import { DEFAUTS_D_OUVERTURE, effectiveArchitecture } from '../../sceneEdit';
 import { interiorCells } from '../../planDefects';
-import { memoByRef } from '../sceneMemo';
+import { memoByRefDeps } from '../sceneMemo';
 import { edgeKey, facadeFeatureViz } from '../facades';
 import { WALL_H_M } from '../iso';
 import { DIR8_DELTA, rotateDir8, type Dir4, type Dir8 } from '../../../geometry/dir8';
@@ -32,14 +34,16 @@ const xyKey = (x: number, y: number) => `${x},${y}`;
  *  avant-toit déborde le mur PAR CONSTRUCTION, la case qu'il surplombe reste DEHORS ; confondre « sous
  *  un toit » et « à l'intérieur » neutralisait 31 arêtes d'étage sur 58 côté La Diligence, mur en
  *  alternance visible/invisible). Une masse à plusieurs niveaux bâtit TOUS les étages qu'elle porte
- *  (`z − levels + 1 … z`), pas seulement son plancher sommet. Mémoïsé PAR SCÈNE (`memoByRef`). */
-export const dehorsDeScene = memoByRef((scene: SceneDesToits) => {
+ *  (`z − levels + 1 … z`), pas seulement son plancher sommet. Mémoïsé par scène et catalogue. */
+const dehorsRetenu = memoByRefDeps<SceneDesToits, (x: number, y: number, z: number) => boolean>();
+
+export const dehorsDeScene = (scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()) => dehorsRetenu(scene, [cat], () => {
   const builtByZ = new Map<number, Set<string>>();
   const build = (z: number, x: number, y: number) => {
     const set = builtByZ.get(z) ?? (builtByZ.set(z, new Set()).get(z)!);
     set.add(xyKey(x, y));
   };
-  for (const body of effectiveArchitecture(scene))
+  for (const body of effectiveArchitecture(scene, cat))
     for (const mass of body.masses) {
       const cells = massFootprintCells(mass.footprint);
       for (const key of cells) {
@@ -58,11 +62,12 @@ export const dehorsDeScene = memoByRef((scene: SceneDesToits) => {
 export function outwardSide(
   scene: SceneDesToits,
   edge: Pick<WallSeg, 'x' | 'y' | 'side'> & { z?: number },
+  cat: Catalogue = catalogueDuProcessus(),
 ): Dir4 | null {
   const [nx, ny] = WALL_NB[edge.side];
   if (nx === 0 && ny === 0) return null;
   const z = edge.z ?? 0;
-  const isDehors = dehorsDeScene(scene);
+  const isDehors = dehorsDeScene(scene, cat);
   if (isDehors(edge.x + nx, edge.y + ny, z)) return edge.side === 'N' ? 'N' : 'E';
   if (isDehors(edge.x, edge.y, z)) return edge.side === 'N' ? 'S' : 'O';
   return null;
