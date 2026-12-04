@@ -140,11 +140,6 @@ describe('Intégrité des données src/data/*.json', () => {
     ).toHaveLength(1);
     expect(probe('spells.json', '$indice'), 'un template hors des deux fichiers porteurs doit rester un placeholder.').toHaveLength(1);
   });
-  it('7 — species.json : family non vide sur chaque espèce (groupage du rail créateur — remplace la regex sur label)', () => {
-    const species = JSON.parse(readFileSync(join(DIR, 'species.json'), 'utf8')) as { id: string; family?: string }[];
-    const missing = species.filter((s) => typeof s.family !== 'string' || !s.family.trim()).map((s) => s.id);
-    expect(missing, `Espèce(s) sans family :\n  ${missing.join('\n  ')}`).toEqual([]);
-  });
   it("8 — activities.json : chaque Activité porte une icône du registre (ActivityDef.icon ∈ ICON_DEFS)", () => {
     const bad = ACTIVITIES.filter((a) => typeof a.icon !== 'string' || !(a.icon in ICON_DEFS)).map((a) => `${a.id} → ${JSON.stringify(a.icon)}`);
     expect(bad, `Activité(s) sans icône du registre (src/data/schemas/icons) :\n  ${bad.join('\n  ')}`).toEqual([]);

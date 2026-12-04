@@ -32834,7 +32834,8 @@
       "fureur-d-ulric",
       "peau-de-loup-d-hiver",
       "morsure-de-l-hiver",
-      "courage-du-loup"
+      "courage-du-loup",
+      "aneantissement-des-faibles"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53637,7 +53638,9 @@
       "choc",
       "consentement",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53805,7 +53808,10 @@
       "consentement",
       "pouvoir-du-chaos",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite",
+      "engeance-du-chaos"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53973,7 +53979,10 @@
       "consentement",
       "pouvoir-du-chaos",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite",
+      "engeance-du-chaos"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -54588,7 +54597,8 @@
       "choc",
       "pouvoir-du-chaos",
       "arme-souillee",
-      "nuee-de-mouches"
+      "nuee-de-mouches",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -54751,7 +54761,8 @@
       "pouvoir-du-chaos",
       "arme-souillee",
       "nuee-de-mouches",
-      "haleine-fetide"
+      "haleine-fetide",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -54914,7 +54925,8 @@
       "pouvoir-du-chaos",
       "arme-souillee",
       "nuee-de-mouches",
-      "haleine-fetide"
+      "haleine-fetide",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -59205,7 +59217,8 @@
       "crepitement-funeste",
       "depecage",
       "bouclier-hcvm",
-      "rafale-hurlante"
+      "rafale-hurlante",
+      "appel-fissurant"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -59585,7 +59598,8 @@
     ],
     "spells": [
       "rage-meurtriere-hcvm",
-      "poudre-d-escampette"
+      "poudre-d-escampette",
+      "bond-sournois"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -59842,7 +59856,8 @@
     "spells": [
       "armure-d-obscurite",
       "rage-meurtriere-hcvm",
-      "poudre-d-escampette"
+      "poudre-d-escampette",
+      "bond-sournois"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60128,7 +60143,8 @@
       "armure-d-obscurite",
       "rage-meurtriere-hcvm",
       "pattes-gluantes",
-      "poudre-d-escampette"
+      "poudre-d-escampette",
+      "bond-sournois"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60463,7 +60479,8 @@
     "spells": [
       "flamme-verdatre",
       "hebetement",
-      "immuno-deficience"
+      "immuno-deficience",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60667,7 +60684,8 @@
       "flamme-verdatre",
       "hebetement",
       "immuno-deficience",
-      "nuee-de-mouches"
+      "nuee-de-mouches",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60889,7 +60907,8 @@
       "flamme-verdatre",
       "hebetement",
       "immuno-deficience",
-      "nuee-de-mouches"
+      "nuee-de-mouches",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -62721,7 +62740,11 @@
       "depecage",
       "immuno-deficience",
       "nuee-de-mouches",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "appel-fissurant",
+      "bond-sournois",
+      "marque-du-rat-cornu",
+      "faveur-du-rat-cornu"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -62997,7 +63020,11 @@
       "depecage",
       "immuno-deficience",
       "nuee-de-mouches",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "appel-fissurant",
+      "bond-sournois",
+      "marque-du-rat-cornu",
+      "faveur-du-rat-cornu"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -73856,7 +73883,8 @@
       "armure-aethyrique",
       "relever-les-morts",
       "reanimation",
-      "forme-spectrale"
+      "forme-spectrale",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74169,7 +74197,8 @@
       "relever-les-morts",
       "reanimation",
       "l-appel-de-vanhel",
-      "forme-spectrale"
+      "forme-spectrale",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74542,7 +74571,8 @@
       "reanimation",
       "l-appel-de-vanhel",
       "forme-spectrale",
-      "perturber-la-magie"
+      "perturber-la-magie",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",

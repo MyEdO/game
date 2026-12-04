@@ -750,8 +750,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
                             socle, chaque entité en carte ;
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
-                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et le geste qui fait avancer
-                            l'écran, que le projet lui passe, en `actionDeCoin`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
+                            qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur

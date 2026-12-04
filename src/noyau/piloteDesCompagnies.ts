@@ -57,7 +57,7 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
   if (typeof espece !== 'string') return undefined;
   const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
-  const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), undefined, cat);
+  const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat);
   const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
 }

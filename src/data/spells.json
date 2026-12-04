@@ -27869,6 +27869,850 @@
     ]
   },
   {
+    "id": "faveur-du-rat-cornu",
+    "type": "spells",
+    "label": "Faveur du Rat Cornu",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Skaven",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 13,
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faveur-du-rat-cornu",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ed6d41fe145d3c4b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": 1,
+                "temporary": true
+              },
+              {
+                "op": "narrative",
+                "text": "Vous ne pouvez bénéficier de ce sort qu'une fois par période de 13 heures."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 42,
+      "note": "LRCC 23 l.57"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 417
+      }
+    ]
+  },
+  {
+    "id": "marque-du-rat-cornu",
+    "type": "spells",
+    "label": "Marque du Rat Cornu",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Skaven",
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marque-du-rat-cornu",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "76f473dbb50fbd36"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "characteristic": "sociabilite"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 42,
+      "note": "LRCC 23 l.81"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 417
+      }
+    ]
+  },
+  {
+    "id": "bond-sournois",
+    "type": "spells",
+    "label": "Bond sournois",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Arcanes skaven",
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bond-sournois",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "15276b373f949ef6"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "teleport",
+                "meters": {
+                  "charOf": "force-mentale"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "La victime peut effectuer un Test de **Calme Complexe (-10)** pour changer sa destination de + DR mètres."
+              },
+              {
+                "op": "narrative",
+                "text": "La cible doit être de taille Moyenne ou plus petite."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 43,
+      "note": "LRCC 23 l.117"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 374
+      }
+    ]
+  },
+  {
+    "id": "appel-fissurant",
+    "type": "spells",
+    "label": "Appel fissurant",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
+    "cn": 11,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Zone d'effet (Force Mentale) mètres"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "appel-fissurant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "cc9717a22bcf4f1d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Ceux qui échouent tombent d'un nombre de mètres égal à votre Bonus de Force Mentale plus le DR de votre Test d'Incantation."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 45,
+      "note": "LRCC 23 l.195"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 368
+      }
+    ]
+  },
+  {
+    "id": "brulure",
+    "type": "spells",
+    "label": "Brûlure",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 10,
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brulure",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "118f35dd3893f60e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                }
+              },
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 45,
+      "note": "LRCC 23 l.211"
+    }
+  },
+  {
+    "id": "malefoudre",
+    "type": "spells",
+    "label": "Malefoudre",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 11,
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malefoudre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1bfc9b55fd7b52b8"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Si la partie du corps touchée est recouverte d'une armure métallique, ignorez les PA de l'armure et ajoutez-les aux Dégâts infligés."
+              },
+              {
+                "op": "narrative",
+                "text": "En cas de Succès Critique au Test d'Incantation, l'énergie de malepierre vous submerge brièvement. En plus de tous les autres effets d'Incantation Critique, vous subissez +1 Dégât."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.257"
+    }
+  },
+  {
+    "id": "maletempete",
+    "type": "spells",
+    "label": "Maletempête",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
+    "cn": 12,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maletempete",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "7bb8bd4ff3299670"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "perRound": [
+                  {
+                    "op": "wounds",
+                    "amount": 10,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "bypassArmour": "metal"
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "Si le lanceur du sort le souhaite, il peut utiliser son Action pour déplacer la tempête en cours vers n'importe quel emplacement situé dans un rayon de (Force Mentale) mètres."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.269"
+    }
+  },
+  {
+    "id": "nuage-de-corruption",
+    "type": "spells",
+    "label": "Nuage de corruption",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 5,
+      "excludesCaster": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nuage-de-corruption",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "464325cc3a64149d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empoisonne"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "infecte"
+                },
+                "durationRounds": {
+                  "bonusOf": "force-mentale"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 47,
+      "note": "LRCC 23 l.323"
+    }
+  },
+  {
+    "id": "pustule-toxique",
+    "type": "spells",
+    "label": "Pustule toxique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pustule-toxique",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "ea8e4680c7467525"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 1,
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "difficile"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "Toute arme enduite de cette sécrétion toxique inflige au moins 1 Blessure."
+              },
+              {
+                "op": "narrative",
+                "text": "Le nombre maximal de pustules actives est égal à votre Bonus d'Endurance."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 47,
+      "note": "LRCC 23 l.359"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 306
+      }
+    ]
+  },
+  {
+    "id": "eclair-fracassant",
+    "type": "spells",
+    "label": "Éclair fracassant",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruse (skaven)",
+    "domainId": {
+      "id": "ruse"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "excludesCaster": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eclair-fracassant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "a1428f5d4d1863a4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "aveugle"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Chaque créature (sauf vous) se trouvant dans la zone d'effet doit réussir un Test de **Résistance Intermédiaire (+0)** ou obtenir un État *Aveuglé* et *Sonné* pour chaque niveau d'échec (**WFJDR**, p. 159)."
+                },
+                {
+                  "op": "narrative",
+                  "text": "En cas de Maladresse, la victime gagne un État *Sonné* supplémentaire."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Ce sort n'affecte pas les Personnages disposant du Talent Magie des Arcanes (Domaine de la Ruse)."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.441"
+    }
+  },
+  {
     "id": "avatar-du-rat-cornu",
     "type": "spells",
     "label": "Avatar du Rat Cornu",

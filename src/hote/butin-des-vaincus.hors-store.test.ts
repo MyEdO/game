@@ -38,7 +38,7 @@ import { tableTotale } from '../lib/tableTotale';
 
 const ENTREES = { graine: 2, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
-const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
+const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];
 const ADVERSES = ['c1', 'c2'];
 /** La recrue de la compagnie adverse que la rencontre n'engage pas : elle reste en réserve. */

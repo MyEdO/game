@@ -21,8 +21,6 @@ const doc = document(
   'species',
   famille,
   {
-    /** Race (famille d'espèces) pour le groupage d'affichage — DONNÉE requise. */
-    family: z.string(),
     /** Variante régionale/sous-espèce — absente pour l'espèce nominale. */
     variant: z.string().optional(),
     /** LDB 04 l.93 ; LDB 05 l.701-768 */
@@ -55,7 +53,6 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
   },
   {
-    family: { label: 'Famille', hint: 'Race regroupant l’espèce, pour l’affichage' },
     variant: { label: 'Variante', hint: 'Variante régionale/sous-espèce' },
     refChar: {
       label: 'Colonne d’apparence',

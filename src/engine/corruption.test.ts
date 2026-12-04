@@ -36,7 +36,7 @@ function tableDeNature(race: Race, dernierePhysique: number): TableDeNature {
 
 function espece(id: string, refChar: Race): NonNullable<LivreDeTest['species.json']>[number] {
   return {
-    id, type: 'species', label: id, family: refChar, refChar, refCareer: 'humain', movement: 4,
+    id, type: 'species', label: id, refChar, refCareer: 'humain', movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
   };
 }

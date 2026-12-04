@@ -13062,6 +13062,9 @@
     },
     "taille": 4,
     "motif": "lieu/capitale",
+    "embleme": {
+     "id": "armoiries-d-altdorf"
+    },
     "scene": {
      "id": "rencontre-altdorf"
     },

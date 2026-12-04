@@ -9,7 +9,6 @@ import { zonesDeLEcran } from '../hote/ecran';
 import type { Bouton } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { SANS_ROSTER } from '../hote/roster';
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -90,7 +89,7 @@ function fermerBilan(g: Lire) {
 function articleDeLEtal(g: Lire, id: string): Bouton | undefined {
   const etat = g();
   const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-  const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, SANS_ROSTER, []);
+  const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, null, []);
   return zones['fenetre.corps'].flatMap((e) => e.type === 'entite' ? e.elements : [])
     .find((e): e is Bouton => e.type === 'bouton' && e.id === id);
 }

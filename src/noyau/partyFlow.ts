@@ -1139,8 +1139,8 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
 const compagnieDeLEntree = (s: Pick<Jeu, 'compagnieDuGroupe'>, entree: EntreeDuRecrute): IdDeCompagnie =>
   (entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie);
 
-/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle ne l'a
- *  jamais versée (`Compagnie.richesseVersee`) ; rien sinon. MyEdO/game#5202 */
+/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
+ *  encore (`Compagnie.richesseVersee`) ; rien sinon. MyEdO/game#5202 */
 function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
   const montant = s.richesseDeDepartDeCompagnie;
   return montant && !compagnieParId(s, compagnie)?.richesseVersee ? { montant, compagnie } : undefined;
@@ -1255,17 +1255,23 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
+/** Ce que la création d'une compagnie engage : levée sans richesse de départ (`Compagnie.richesseVersee`).
+ *  MyEdO/game#5202 ; MyEdO/game#5236 */
+export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
+
 /** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`), pilotée
- *  par le profil `profil` depuis le moment présent ; refusé par `refusEnRoute` ou un profil que le jeu ne déclare pas
- *  (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ; MyEdO/game#5214 */
-export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil): void {
+ *  par le profil `profil` depuis le moment présent, sans richesse de départ due selon `o` ; refusé par `refusEnRoute` ou
+ *  un profil que le jeu ne déclare pas (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ;
+ *  MyEdO/game#5214 */
+export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o: OptionsDeCreationDeCompagnie = {}): void {
   const avant = get();
   const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
   if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
   const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
-  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage }] });
+  const richesse = o.sansRichesseDeDepart ? { richesseVersee: true as const } : {};
+  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage, ...richesse }] });
 }
 
 /** Raison du refus d'ENGAGER au groupe le héros `heroId` de la réserve de la compagnie du groupe, pour le siège qui
@@ -1519,7 +1525,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
-    creerLaCompagnie: (label, profil) => creerLaCompagnie(get, set, label, profil),
+    creerLaCompagnie: (label, profil, o) => creerLaCompagnie(get, set, label, profil, o),
     changerDeCompagnie: (herosPlaceId, compagnie, options) => changerDeCompagnie(get, set, herosPlaceId, compagnie, options),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
-import { MOTIFS } from './carte.testkit';
+import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 /** La carte dessinée à la vue `vue`, dans un conteneur du document. */
 function carteA(vue: VueDeLaCarte) {
@@ -170,5 +170,27 @@ describe('le sol de la carte du monde des pions, le même à tous les niveaux (#
     const cercle = (id: string) => lieuDe(carteA(VUE_D_ENSEMBLE), id).querySelector('circle')!;
     expect(attributs(segments[0], ['x1', 'y1'])).toEqual(attributs(cercle('bourg'), ['cx', 'cy']));
     expect(attributs(segments[0], ['x2', 'y2'])).toEqual(attributs(cercle('gue'), ['cx', 'cy']));
+  });
+});
+
+describe('l’emblème d’un lieu sur la carte (#5638)', () => {
+  /** La carte au premier niveau, la cité à l'emblème de fixture. */
+  function carteAvecEmbleme() {
+    const racine = document.createElement('div');
+    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, embleme: EMBLEME_DE_FIXTURE } : l)) };
+    racine.innerHTML = dessinerLaCarte(monde, MOTIFS, VUE_D_ENSEMBLE);
+    return racine;
+  }
+
+  it('le lieu à emblème le montre en pastille au coin de sa marque, son dessin posé une fois en symbole', () => {
+    const racine = carteAvecEmbleme();
+    const pastille = lieuDe(racine, 'cite').querySelector('.embleme-du-lieu')!;
+    const symbole = racine.querySelector(`defs > symbol#${pastille.querySelector('use')!.getAttribute('href')!.slice(1)}`)!;
+    expect([pastille.getAttribute('data-embleme'), symbole.querySelectorAll('rect.dessin-blason').length]).toEqual([EMBLEME_DE_FIXTURE, 1]);
+  });
+
+  it('un lieu sans emblème n’en montre aucun', () => {
+    const racine = carteAvecEmbleme();
+    expect(['bourg', 'gue', 'tour', 'fort'].map((id) => lieuDe(racine, id).querySelectorAll('.embleme-du-lieu').length)).toEqual([0, 0, 0, 0]);
   });
 });

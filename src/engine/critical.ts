@@ -104,8 +104,6 @@ export interface CriticalResolved {
   testFlow?: Flow;
   /** Traumatismes posés (LDB 18), à la localisation du critique ; leur `uid` leur vient du porteur (`avecSequelles`). */
   traumas: SequelleNeuve[];
-  /** Texte canon (LONG TERME), DISPLAY-ONLY — jamais parsé pour de la mécanique. */
-  desc: string;
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
@@ -445,7 +443,6 @@ export function resolveCritique(
     ops,
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,
-    desc: entry.desc,
     roll,
     naturel: raw,
   };

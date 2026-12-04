@@ -76,7 +76,7 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     expect(r.critique.rangee.id).toBe('mat-brise');
     expect(r.shrapnel).toBe(10);
     expect(r.ops).toEqual([]);
-    expect(r.note).toContain('Éclats 10'); // l'effet verbatim est conservé
+    expect(noteDuCritiqueDeNavire(cleDuCritiqueDeNavire(r))).toContain('Éclats 10'); // l'effet verbatim est conservé
   });
 
   it.each([
@@ -93,9 +93,10 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     const critique = rollShipCritical('greement', makeRNG(1), 10);
     const cle = cleDuCritiqueDeNavire(critique);
     const improvisee = marquerLaVoileImprovisee(cle);
-    expect(noteDuCritiqueDeNavire(critique.note)).toBe(critique.note);
-    expect(avarieDeVoile([critique.note]).bloque).toBe(false);
-    expect(noteDuCritiqueDeNavire(improvisee)).toBe(critique.note);
+    const note = noteDuCritiqueDeNavire(cle);
+    expect(noteDuCritiqueDeNavire(note)).toBe(note);
+    expect(avarieDeVoile([note]).bloque).toBe(false);
+    expect(noteDuCritiqueDeNavire(improvisee)).toBe(note);
     expect(reparationDeVoile(cle)).toEqual({ testType: { id: 'entretien' }, difficulty: 'difficile', dr: 80, facteur: 0.25, improvisee: false });
     expect(reparationDeVoile(improvisee)?.improvisee).toBe(true);
     expect(avarieDeVoile([improvisee])).toMatchObject({ bloque: false, facteur: 0.25 });
@@ -132,7 +133,7 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     const critique: ShipCriticalResolved = {
       critique: { localisation: 'coque', rangee: { category: shipCritEntryCodexCategory(jeuDesCritiquesMaritimes(catalogueDuProcessus()), 'coque'), id: 'critique-de-test' } },
       label: 'Critique de test', roll: null, shrapnel: 0, extraHullCrits: 0,
-      ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }], note: '',
+      ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }],
     };
     appliquerCritiqueDeNavire(coque, [], critique, makeRNG(1), idsDeTest, 'assaillant');
     expect(sourceDeLEtat(coque, 'voie-d-eau')).toBe('assaillant');

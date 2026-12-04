@@ -6,12 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { dessinerLesCompagnies, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { horsDesNoms } from '../../src/hote/projection';
+import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
 /** Les marques de fixture : chaque aperçu à son nom, rien de choisi, une rencontre au gué et une sur la route du gué
  *  à la tour. */
 const MARQUES: MarquesDesCompagnies = {
-  apercu: (c) => ({ nom: c.nom }), choisie: null,
+  apercu: (c) => ({ nom: c.nom }), choisie: null, emblemes: MOTIFS.emblemes,
   rencontres: [
     { ou: { lieu: 'gue' }, apercu: { nom: 'Rencontre au gué' }, attrs: 'data-revoir="0"' },
     { ou: { entre: ['gue', 'tour'] }, apercu: { nom: 'Rencontre en chemin' }, attrs: 'data-revoir="1"' },
@@ -96,5 +97,15 @@ describe('le calque des compagnies (`dessinerLesCompagnies`)', () => {
   it('chaque pion garde sa taille à l’écran : sa taille au plan divisée par le zoom du niveau', () => {
     const largeur = (niveau: number) => Number(calque(niveau).querySelector('.pion-de-compagnie .effectif')!.getAttribute('style')!.match(/[\d.]+/)![0]);
     expect(largeur(2)).toBeCloseTo(largeur(0) / 4, 9);
+  });
+});
+
+describe('l’emblème de la faction d’une compagnie dans son écu (#5638)', () => {
+  it('le pion d’une faction à emblème le montre ; celui d’une faction sans emblème n’en montre aucun', () => {
+    const monde = { ...MONDE, compagnies: MONDE.compagnies.map((c) => (c.id === LANCIERS.id ? { ...c, faction: { ...c.faction!, embleme: EMBLEME_DE_FIXTURE } } : c)) };
+    const racine = document.createElement('div');
+    racine.innerHTML = `<svg>${dessinerLesCompagnies(monde, 0, 1, MARQUES)}</svg>`;
+    const blasons = (id: string) => racine.querySelectorAll(`.pion-de-compagnie[data-compagnie="${id}"] svg.embleme rect.dessin-blason`).length;
+    expect([blasons(LANCIERS.id), blasons(GARDE.id), blasons(COLONNE.id)]).toEqual([1, 0, 0]);
   });
 });

@@ -693,7 +693,6 @@ export const etats = datasetDe<typeof etatsDef>(etatsJson);
  *  `CodexRef` (catégorie `regles`). */
 export type RegleData = EntreeDe<typeof reglesDef>;
 /** Une valeur que le livre chiffre, lue par `engine/reglesChiffrees.ts`. */
-export type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
