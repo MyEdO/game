@@ -562,6 +562,13 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect(c.talents[0]).toEqual({ talentId: 'menacant', times: 1 });
   });
 
+  it('une Compétence d’auteur (`combat.skills`) remplace celle du profil de même id et Spécialisation, les autres s’ajoutent (MyEdO/game#5815)', () => {
+    const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: { agilite: 30, initiative: 30 }, skills: [{ id: 'esquive', value: 40 }] };
+    const c = statblockToCombatant(sb, 'e1', at, undefined, { skills: [{ id: 'esquive', value: 55 }, { id: 'perception', value: 35 }] });
+    expect(c.skills.filter((s) => s.id === 'esquive').map((s) => s.advances)).toEqual([25]);
+    expect(c.skills.find((s) => s.id === 'perception')!.advances).toBe(5);
+  });
+
   it('skillsFromBook : ref structurée (id + value) → SkillInstance ; id inconnu du catalogue → ignoré', () => {
     const chars = { 'capacite-de-combat': 45 } as any;
     const [cc] = skillsFromBook([{ id: 'corps-a-corps', spec: 'bagarre', value: 50 }], chars, 'spec:t');

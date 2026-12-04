@@ -188,6 +188,7 @@ export {
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
+  availableChars,
   candidatsDuSlot,
   parseRefKey,
   prisParLesAutres,
@@ -740,5 +741,6 @@ export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';

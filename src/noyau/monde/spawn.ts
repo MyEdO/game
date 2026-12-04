@@ -249,6 +249,11 @@ export function skillsFromBook(list: readonly SkillRef[] | undefined, printedCha
   return competencesDesignees(list, seed).map((ref) => skillInstance(ref.id, ref.spec, ref.value, printedChars));
 }
 
+/** Les Compétences `livre` d'un profil, celles de l'auteur `auteur` posées par-dessus : une Compétence de l'auteur remplace
+ *  celle du profil de même id et Spécialisation, les autres s'ajoutent. MyEdO/game#5815 */
+const parDessus = (livre: readonly SkillInstance[], auteur: readonly SkillInstance[]): SkillInstance[] =>
+  [...livre.filter((s) => !auteur.some((a) => a.id === s.id && a.spec === s.spec)), ...auteur];
+
 /** Talents d'une créature/statbloc → `TalentInstance[]` (`talentId` + `spec` + `times`), depuis les refs
  *  STRUCTURÉES `TalentRef` ; un id hors catalogue est écarté. */
 export function talentsFromBook(list: TalentRef[] | undefined): TalentInstance[] {
@@ -388,7 +393,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const ajoutes = new Set(individu.slice(creature.traits.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
-  const skills = [...skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`), ...auteur.competences];
+  const skills = parDessus(skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`), auteur.competences);
   const swarm = isSwarm(traits);
   const imprimes = traits.filter((t) => !ajoutes.has(t));
   if (swarm && !isSwarm(imprimes)) chars = applySwarmBuild(chars);
@@ -463,7 +468,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const poses = [...sb.traits ?? [], ...auteur.optPoses];
   const appris = posesApprises(poses, extras);
   const designes = [...poses, ...appris];
-  const skills = [...skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`), ...auteur.competences];
+  const skills = parDessus(skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`), auteur.competences);
   const talents = talentsFromBook(sb.talents);
   // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.91-95), écart figé à la naissance
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).

@@ -4,7 +4,7 @@
  *  de la vue. MyEdO/game#5814 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { profilsDuBestiaire } from '../atelier';
-import { choisir, cles, ecrite, gardes, page, POS, presser } from './page.testkit';
+import { auNomDuNoyau, choisir, cles, ecrite, gardes, page, POS, presser } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 beforeEach(() => localStorage.clear());
@@ -17,7 +17,7 @@ describe('la mise en page de l’atelier', () => {
     const racine = page();
     expect(blocs(racine)).toEqual(['Profil et carrière', 'Aides de création', 'Identité']);
     presser(racine, 'onglet', 'caracteristiques');
-    expect([racine.querySelector('.saisie .onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Variation']]);
+    expect([racine.querySelector('.saisie .onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Variation', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');
     expect(blocs(racine)).toEqual(['Possessions']);
     presser(racine, 'mode', 'statbloc');
@@ -45,7 +45,7 @@ describe('la mise en page de l’atelier', () => {
     presser(racine, 'garder');
     presser(racine, 'nouveau');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['', '']);
-    expect(ecrite(racine)).toEqual({ id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: profils[0].id } });
+    expect(ecrite(racine)).toEqual(auNomDuNoyau({ id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: profils[0].id } }));
   });
 
   it('le focus reste sur la liste après un choix au clavier, qui porte le nom choisi', () => {

@@ -49,9 +49,13 @@ export function pieces(m: Partial<Money>): string {
   return `<span class="pieces">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => `<span class="piece ${sorte}">${n}</span>`).join('')}</span>`;
 }
 
-/** La fiche `f` en HTML du kit : son nom, son espèce et sa carrière, son profil, sa bourse, chaque section non vide,
- *  la source de son profil. */
-export function ficheEnHtml(f: FicheDuPorteur): string {
+/** Ce que l'auteur imprime autour de la fiche du noyau : l'apparence et la description d'accroche sous l'en-tête, les
+ *  notes du MJ à la fin. MyEdO/game#5815 */
+export interface Habillage { apparence?: string; description?: string; notes?: string }
+
+/** La fiche `f` en HTML du kit : son nom, son espèce et sa carrière, l'apparence et la description de l'habillage `h`,
+ *  son profil, sa bourse, chaque section non vide, ses notes, la source de son profil. */
+export function ficheEnHtml(f: FicheDuPorteur, h: Habillage = {}): string {
   const cols = colonnes(f);
   const profil = `<table class="profil"><tr>${cols.map(([a]) => `<th>${esc(a)}</th>`).join('')}</tr><tr>${cols.map(([, v]) => `<td>${v}</td>`).join('')}</tr></table>`;
   const corps = sections(f).map(({ cle, bandeau, liste }) => `<section data-section="${cle}">${rubrique({ texte: esc(bandeau) })}${liste.map((e) => ligneDeListe({
@@ -60,14 +64,16 @@ export function ficheEnHtml(f: FicheDuPorteur): string {
   })).join('')}</section>`).join('');
   const bourse = `<div class="bourse" data-section="bourse">${rubrique({ texte: esc(t('ecran.bourse')), fin: pieces(f.bourse) })}</div>`;
   const source = f.source ? sousTitre({ texte: esc(t('ecran.statbloc.source', { source: f.source.libelle })) }) : '';
-  return `${nom({ texte: esc(f.nom) })}${qui(f) ? sousTitre({ texte: esc(qui(f)) }) : ''}${profil}${bourse}${corps}${source}`;
+  const tete = `${h.apparence ? `<p class="apparence" data-section="apparence">${esc(h.apparence)}</p>` : ''}${h.description ? `<p class="description" data-section="description"><i>${esc(h.description)}</i></p>` : ''}`;
+  const notes = h.notes ? `<div class="notes" data-section="notes">${rubrique({ texte: 'Notes' })}<p>${esc(h.notes)}</p></div>` : '';
+  return `${nom({ texte: esc(f.nom) })}${qui(f) ? sousTitre({ texte: esc(qui(f)) }) : ''}${tete}${profil}${bourse}${corps}${notes}${source}`;
 }
 
 /** Une entrée de section en une ligne de texte. */
 const enLigne = (e: Entree): string => [e.nom, e.valeur === undefined ? '' : ` ${e.valeur}`, e.precision ? ` (${e.precision})` : ''].join('');
 
-/** La fiche `f` en texte brut, ou en Markdown si `markdown`. */
-export function ficheEnTexte(f: FicheDuPorteur, markdown = false): string {
+/** La fiche `f` en texte brut, ou en Markdown si `markdown`, avec l'habillage `h`. */
+export function ficheEnTexte(f: FicheDuPorteur, markdown = false, h: Habillage = {}): string {
   const cols = colonnes(f);
   const profil = markdown
     ? [`| ${cols.map(([a]) => a).join(' | ')} |`, `|${cols.map(() => ':-:').join('|')}|`, `| ${cols.map(([, v]) => v).join(' | ')} |`]
@@ -75,11 +81,14 @@ export function ficheEnTexte(f: FicheDuPorteur, markdown = false): string {
   return [
     markdown ? `## ${f.nom}` : f.nom.toUpperCase(),
     ...(qui(f) ? [markdown ? `*${qui(f)}*` : qui(f)] : []),
+    ...(h.apparence ? [h.apparence] : []),
+    ...(h.description ? [markdown ? `*${h.description}*` : h.description] : []),
     '',
     ...profil,
     '',
     `${markdown ? '**' : ''}${t('ecran.bourse')}${markdown ? '**' : ''} : ${formatMoney(f.bourse)}`,
     ...sections(f).map(({ bandeau, liste }) => `${markdown ? `**${bandeau}**` : bandeau} : ${liste.map(enLigne).join(', ')}`),
+    ...(h.notes ? ['', `${markdown ? '**Notes**' : 'Notes'} : ${h.notes}`] : []),
     ...(f.source ? ['', t('ecran.statbloc.source', { source: f.source.libelle })] : []),
   ].join('\n');
 }

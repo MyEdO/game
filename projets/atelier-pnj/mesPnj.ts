@@ -1,5 +1,5 @@
 /** Le document de l'Atelier des PNJ (version 2) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
- *  son enveloppe (notes, rencontre), gardé au stockage du navigateur, exporté et importé en fichier. Validé à sa
+ *  son enveloppe (notes, rencontre, apparence et description), gardé au stockage du navigateur, exporté et importé en fichier. Validé à sa
  *  frontière : l'enveloppe par son schéma, chaque entité par celui du noyau (`fautesDuPersonnage`), une entité fautive
  *  écartée avec sa faute. MyEdO/game#5705 */
 import { z } from 'zod';
@@ -11,11 +11,18 @@ export const FORMAT = 'atelier-des-pnj';
 /** La clé du document au stockage du navigateur ; `pnj-saved` est celle de la version 1. */
 export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v2';
 
-/** Un PNJ gardé : son entité, ses notes, la rencontre qui le range. */
-export interface PnjGarde { entite: SceneEntity; notes?: string; rencontre?: string }
+/** Un PNJ gardé : son entité, ses notes, la rencontre qui le range ; ce que l'encadré imprime au-dessus de sa fiche, sa
+ *  description d'accroche et, si l'auteur les y met, son apparence et ses notes (MyEdO/game#5815). */
+export interface PnjGarde {
+  entite: SceneEntity; notes?: string; rencontre?: string;
+  apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true;
+}
 
 /** L'enveloppe d'un PNJ, l'entité jugée à part. */
-const enveloppeSchema = z.strictObject({ entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional() });
+const enveloppeSchema = z.strictObject({
+  entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional(),
+  apparence: z.string().optional(), description: z.string().optional(), apparenceDansLEncadre: z.literal(true).optional(), notesDansLEncadre: z.literal(true).optional(),
+});
 /** Le document : sa marque, sa version, ses PNJ. */
 const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) });
 

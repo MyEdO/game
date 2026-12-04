@@ -23,7 +23,7 @@ import {
 } from '../../../src/noyau';
 import { profilsDuBestiaire } from '../atelier';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, POS, presser } from './page.testkit';
+import { auNomDuNoyau, cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, POS, presser } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
@@ -42,7 +42,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'profil', id);
     const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } };
     montreLaFiche(racine, ent);
-    expect(ecrite(racine)).toEqual(ent);
+    expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
   });
 
   it('montre les fautes d’un personnage hors schéma, et aucune fiche', () => {
@@ -68,12 +68,12 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'carriere', suivante.id, { rang: 1 });
     const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profilDEspece }, appearance: { species: especeDuProfil.id }, carrieres: { [premiere.id]: 2, [suivante.id]: 1 } };
     montreLaFiche(racine, ent);
-    expect(ecrite(racine)).toEqual(ent);
+    expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     cocher(racine, 'ignorer', true);
     expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
   });
 
-  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve', () => {
+  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous le nom fixé', () => {
     const racine = page();
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', especeDuProfil.id);
@@ -81,14 +81,15 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const heros = (graine: number) => ficheDeHerosDuBrouillon(fillDraftDefaults(withCareer(withSpecies(newDraft(graine), especeDuProfil.id), premiere.id), 'presentation'), { [premiere.id]: 1 }, cat);
     const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: heros(0) };
     montreLaFiche(racine, ent);
-    expect(ecrite(racine)).toEqual(ent);
+    const garde = ecrite(racine);
+    expect(garde).toEqual(auNomDuNoyau(ent));
     presser(racine, 'retirer');
-    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, heros: heros(1) };
+    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, label: garde.label, heros: heros(1) };
     montreLaFiche(racine, retire);
     expect(ecrite(racine)).toEqual(retire);
   });
 
-  it('options : nom fixé, variation, mutation, possession, sorts d’un lanceur ; re-tirer change l’id', () => {
+  it('options : nom fixé, variation, mutation, possession, sorts d’un lanceur ; garder un PNJ déjà gardé change l’id', () => {
     const lanceur = profils.find((p) => {
       const c = ficheEditee({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: p.id } }, emptyNarratif(), cat);
       return c && !sortsImprimes(c.porteurDeFiche, cat) && listesDeSorts(c, cat).length;
@@ -100,13 +101,12 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
     choisir(racine, 'ajouterTenu', possession, { sorte: 'possession' });
     cocher(racine, 'variation', true);
-    presser(racine, 'retirer');
-    const anonyme: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true }, mutations: [mutation], inventaire: { [possession]: true } };
+    const anonyme: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true }, mutations: [mutation], inventaire: { [possession]: true } };
     montreLaFiche(racine, anonyme);
-    expect(ecrite(racine)).toEqual(anonyme);
+    expect(ecrite(racine)).toEqual(auNomDuNoyau(anonyme));
     choisir(racine, 'nom', 'Nom de test');
     montreLaFiche(racine, { ...anonyme, label: 'Nom de test' });
-    expect(ecrite(racine)).toEqual({ ...anonyme, id: 'pnj-2', label: 'Nom de test' });
+    expect(ecrite(racine)).toEqual({ ...anonyme, id: 'pnj-1', label: 'Nom de test' });
   });
 });
 
@@ -122,7 +122,7 @@ describe('Mes PNJ', () => {
     presser(racine, 'ouvrir');
     choisir(racine, 'nom', 'Nom de test');
     presser(racine, 'garder');
-    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test', undefined]);
+    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test', ficheDuNoyau(gardes()[1].entite).nom]);
   });
 
   it.each([['statbloc'], ['nom fixé']])('garde une troupe de N PNJ en %s', (cas) => {
