@@ -229,7 +229,7 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
   });
 });
 
-describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de la bataille, hors de la vue du groupe', () => {
+describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de la bataille, levée à sa fin', () => {
   const source = { book: 'livre-de-base' as const, page: 1 };
   const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-compte-rendu', undefined, catalogueDeTest({}));
   const CLE_DE_RACE = raceKeySchema.options[0];
@@ -252,11 +252,13 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
     side: 'allie',
   };
 
-  it('le camp allié vaincu : chaque combattant des deux camps rendu, les ennemis debout avec leurs Blessures, qu’aucun pas final ne montre', () => {
+  it('le camp allié vaincu, sans groupe : chaque combattant des deux camps rendu, les ennemis debout avec leurs Blessures, tels que le jeu les montre au dernier pas', () => {
     const issue = combattre(2, [], [{ creature: { id: CREATURE } }, { creature: { id: CREATURE } }, ALLIE]);
     expect(issue.issue).toBe('defaite');
     const etat = (kind: Combatant['kind']) => issue.combattants.filter((c) => c.kind === kind).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
     expect([etat('ennemi'), etat('heros')], 'l’état des deux camps à la fin de la bataille').toEqual([[[19, 20, false], [20, 20, false]], [[0, 6, false]]]);
-    expect(issue.pas[issue.pas.length - 1].plateau.filter((c) => c.camp === 'ennemi'), 'le dernier pas montre un ennemi : le compte rendu ne prouve rien').toEqual([]);
+    const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
+    expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'le compte rendu s’écarte de l’état du jeu au dernier pas')
+      .toEqual(parId(issue.pas[issue.pas.length - 1].plateau).map((c) => [c.id, ...c.pb, c.sorti]));
   });
 });

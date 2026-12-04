@@ -1233,7 +1233,6 @@ export function avecApparenceDObjetDonne<N extends z.ZodType<{ apparence?: { id:
     };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) => {
-    if (!estObjet(valeur)) return [];
     const id = idDeLaReference(refObjet(valeur));
     const apparence = idDeLaReference(valeur.apparence);
     return id === undefined || apparence === undefined || entree(id) === undefined ? [] : fautesDApparence(id, apparence, resolveurDObjet(entree), cat(), ['apparence', 'id']);
@@ -1256,12 +1255,10 @@ export const apparencesDObjetsSchema: z.ZodType<Partial<Record<string, { id: str
     };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) =>
-    estObjet(valeur)
-      ? Object.entries(valeur).flatMap(([trappingId, apparence]) => {
-          const id = idDeLaReference(apparence);
-          return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, resolveurDObjet(entree), cat(), [trappingId, 'id']) : [];
-        })
-      : []);
+    Object.entries(valeur).flatMap(([trappingId, apparence]) => {
+      const id = idDeLaReference(apparence);
+      return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, resolveurDObjet(entree), cat(), [trappingId, 'id']) : [];
+    }));
 })();
 
 /** Refus d'une espèce d'apparence hors de `especeDApparenceSchema`. */
