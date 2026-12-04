@@ -250,6 +250,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const apres = p.gardee();
     const bande = effectifDeLaCompagnie(apres, apres.compagnieDuGroupe);
     expect(bande.map((h) => h.id), 'la bande : le chef et ses engagés').toEqual([chef!.id, ...offerts.map((c) => c.id)]);
+    expect(apres.party.map((h) => h.id), 'tous au groupe').toEqual([chef!.id, ...offerts.map((c) => c.id)]);
     expect(bande.slice(1).map((h) => [!!h.gages, h.patron]), 'à gages et liés au chef').toEqual(offerts.map(() => [true, chef!.id]));
     const engages = avant.compagnies.flatMap((c) => c.reserve).map((m) => m.heros).filter((h) => offerts.some((c) => c.id === h.id));
     expect(toBrass(totalDesBourses([...avant.party, ...engages])) - toBrass(totalDesBourses(bande)), 'la première semaine payée de la bourse')
