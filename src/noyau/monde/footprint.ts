@@ -29,9 +29,9 @@ import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPont
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-/** Côté N de l'empreinte carrée pour une Taille créature (défaut Moyenne = 1). */
+/** Côté de l'empreinte carrée d'une créature. Un catalogue sans table des tailles garde une seule case. */
 export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return cat['sizes.json'].footprintSide[effectiveSize(size)];
+  return cat['sizes.json']?.footprintSide[effectiveSize(size)] ?? 1;
 }
 
 /** Côté N de l'empreinte d'une ENTITÉ — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille de la Taille
