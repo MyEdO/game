@@ -1,12 +1,10 @@
 import { tableTotale } from '../lib/tableTotale';
-import { afterEach, describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { raceKeySchema } from '../data/schemas/grammaire/valeurs';
 import { deMax, desEnSuite } from './dice.testkit';
 import { makeRNG } from './dice';
 import { findTableEntry } from './tables';
-import { effacerLesSurcharges, setRule } from './policy';
-import type { EntreeVivante } from '../data/schemas/datasets';
 import { CHAR_KEYS, CharKey } from './types';
 import {
   randomSpeciesTable,
@@ -29,9 +27,16 @@ import {
   XP_CHARS_REASSIGNED,
   XP_STAR_ROLLED,
 } from './creation';
-import { careersForSpecies, ouvertParSaRegle, findSpeciesById, eyes, hairs, libelleDeCouleur, offreDuJet, species, stars, type SpeciesData } from '../data';
-import { champDEnTete, setDataset, setEnTete } from '../data/overrides';
-import { sousLeDe } from '../data/deDeLaTable.testkit';
+import { careersForSpecies, offreDuJet } from '../data/schemas/catalogue/carrieresAleatoires';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { libelleDeCouleur } from '../data/schemas/catalogue/creation';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest(livre);
+const species = collectionDuCatalogue('species', cat);
+const findSpeciesById = (id: string) => entreeDe('species', id, cat);
 
 describe('bonus de PX des choix aléatoires (LDB 04 l.91 / 05 l.208-341)', () => {
   it('valeurs verbatim', () => {
@@ -50,50 +55,43 @@ describe('rollStar — signe astral (ADE II, table d100)', () => {
     dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
   });
 
-  function avecDeuxGroupes(corps: () => void) {
-    const imprime = [...stars];
-    const sub = champDEnTete('stars', '', 'sub');
-    // Les deux premiers sous-tirages n’ont ni le même rattachement ni la même partition.
-    setDataset('stars', [
-      { ...signe('variante-b2', 6, 8), sub: { min: 3, max: 4 } },
-      { ...signe('variante-a2', 3, 5), sub: { min: 2, max: 4 } },
-      signe('simple', 1, 2),
-      { ...signe('variante-a1', 3, 5), sub: { min: 1, max: 1 } },
-      { ...signe('variante-b1', 6, 8), sub: { min: 1, max: 2 } },
-    ]);
-    setEnTete('stars', [{ ancetre: '', champ: 'sub', valeur: { die: { n: 1, sides: 4 } } }]);
-    try { sousLeDe('stars', { n: 1, sides: 8 }, corps); } finally {
-      setEnTete('stars', [{ ancetre: '', champ: 'sub', valeur: sub }]);
-      setDataset('stars', imprime);
-    }
-  }
+  // Les deux premiers sous-tirages n’ont ni le même rattachement ni la même partition.
+  const groupes = (sides: number) => catalogueDeTest({
+    'stars.json': {
+      ...cat['stars.json'],
+      die: { n: 1, sides },
+      sub: { die: { n: 1, sides: 4 } },
+      entries: [
+        { ...signe('variante-b2', 6, 8), sub: { min: 3, max: 4 } },
+        { ...signe('variante-a2', 3, 5), sub: { min: 2, max: 4 } },
+        signe('simple', 1, 2),
+        { ...signe('variante-a1', 3, 5), sub: { min: 1, max: 1 } },
+        { ...signe('variante-b1', 6, 8), sub: { min: 1, max: 2 } },
+      ],
+    },
+  });
 
   it('chaque résultat est rattaché à sa propre plage principale, dans tout ordre', () => {
-    avecDeuxGroupes(() => {
-      expect(rollStar(desEnSuite([1]))).toEqual({ roll: 1, id: 'simple' });
-      expect(rollStar(desEnSuite([2]))).toEqual({ roll: 2, id: 'simple' });
-      for (let principal = 3; principal <= 8; principal++) {
-        for (let secondaire = 1; secondaire <= 4; secondaire++) {
-          const id = principal <= 5
-            ? (secondaire === 1 ? 'variante-a1' : 'variante-a2')
-            : (secondaire <= 2 ? 'variante-b1' : 'variante-b2');
-          expect(rollStar(desEnSuite([principal, secondaire]))).toEqual({ roll: principal, id });
-        }
+    const cat = groupes(8);
+    expect(rollStar(desEnSuite([1]), cat)).toEqual({ roll: 1, id: 'simple' });
+    expect(rollStar(desEnSuite([2]), cat)).toEqual({ roll: 2, id: 'simple' });
+    for (let principal = 3; principal <= 8; principal++) {
+      for (let secondaire = 1; secondaire <= 4; secondaire++) {
+        const id = principal <= 5
+          ? (secondaire === 1 ? 'variante-a1' : 'variante-a2')
+          : (secondaire <= 2 ? 'variante-b1' : 'variante-b2');
+        expect(rollStar(desEnSuite([principal, secondaire]), cat)).toEqual({ roll: principal, id });
       }
-    });
+    }
   });
 
   it('un jet sans rangée nomme la table et le total, y compris pour le sous-tirage', () => {
-    avecDeuxGroupes(() => {
-      sousLeDe('stars', { n: 1, sides: 9 }, () => {
-        expect(() => rollStar(deMax)).toThrow(/signes astrologiques.*9/i);
-      });
-      expect(() => rollStar(desEnSuite([8, 5]))).toThrow(/sous-tirage des signes astrologiques.*5/i);
-    });
+    expect(() => rollStar(deMax, groupes(9))).toThrow(/signes astrologiques.*9/i);
+    expect(() => rollStar(desEnSuite([8, 5]), groupes(8))).toThrow(/sous-tirage des signes astrologiques.*5/i);
   });
 
   it('les quatre variantes de l’Étoile du Sorcier sont atteintes aux bornes imprimées (ADE II 03 l.63)', () => {
-    expect([1, 4, 7, 10].map((face) => rollStar(desEnSuite([100, face])).id)).toEqual([
+    expect([1, 4, 7, 10].map((face) => rollStar(desEnSuite([100, face]), cat).id)).toEqual([
       'l-etoile-du-sorcier-sixieme-sens', 'l-etoile-du-sorcier-seconde-vue',
       'l-etoile-du-sorcier-magie-mineure', 'l-etoile-du-sorcier-sorcier',
     ]);
@@ -110,7 +108,7 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
   it('applique les charMod (±carac) — Wymund : +2 Soc, +2 I, -3 Int', () => {
     const chars = baseChars();
     const talents: RefASpecialisation[] = [];
-    applyStarOps('wymund-l-anachorete', chars, (t) => talents.push(t)); // id STABLE
+    applyStarOps('wymund-l-anachorete', chars, (t) => talents.push(t), cat); // id STABLE
     expect(chars.sociabilite).toBe(32);
     expect(chars.initiative).toBe(32);
     expect(chars.intelligence).toBe(27);
@@ -120,20 +118,20 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
   it('octroie le Talent + applique la pénalité — Mummit le Fou : Chanceux, -3 FM', () => {
     const chars = baseChars();
     const talents: RefASpecialisation[] = [];
-    applyStarOps('mummit-le-fou', chars, (t) => talents.push(t)); // id STABLE
+    applyStarOps('mummit-le-fou', chars, (t) => talents.push(t), cat); // id STABLE
     expect(chars['force-mentale']).toBe(27);
     expect(talents).toEqual([{ id: 'chanceux' }]);
   });
 
   it('un Talent octroyé « Au choix » est un emplacement `choix`, à l\'adresse de son op — Les Deux Bœufs', () => {
     const recus: [RefASpecialisation, number][] = [];
-    applyStarOps('les-deux-boeufs', baseChars(), (t, k) => recus.push([t, k]));
+    applyStarOps('les-deux-boeufs', baseChars(), (t, k) => recus.push([t, k]), cat);
     expect(recus).toEqual([[{ id: 'maitre-artisan', choix: true }, 1]]);
   });
 
   it('signe inconnu = aucun effet (pas d\'appel à addTalent)', () => {
     const chars = baseChars();
-    applyStarOps('Inexistant', chars, () => { throw new Error('addTalent ne doit pas être appelé'); });
+    applyStarOps('Inexistant', chars, () => { throw new Error('addTalent ne doit pas être appelé'); }, cat);
     expect(CHAR_KEYS.every((k) => chars[k] === 30)).toBe(true);
   });
 });
@@ -141,9 +139,8 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
 describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121)', () => {
   const GNOME = 'creation-gnome-jouable';
   const OGRE = 'creation-ogre-jouable';
-  afterEach(() => { effacerLesSurcharges(); });
   /** Les espèces que le jet `n` offre au joueur, sur la table qui s'applique. */
-  const auJet = (n: number) => findTableEntry(randomSpeciesTable().entries, n).ids;
+  const auJet = (n: number, sous = cat) => findTableEntry(randomSpeciesTable(undefined, sous).entries, n).ids;
   /** Les espèces ouvertes de la race `race`, l'espèce nominale `nominale` en tête (LDB 04 l.91 ; ADE I 02 l.257). */
   const deLaRace = (nominale: string, race: string) => [nominale, ...species.filter((s) => s.refChar === race && s.id !== nominale).map((s) => s.id)];
 
@@ -156,66 +153,60 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
   });
 
   it('Gnome seul : la table de NADJ', () => {
-    setRule(GNOME, true);
-    expect(auJet(98)).toEqual(['gnomes']);
-    expect(auJet(94)).toEqual(deLaRace('nains', 'nain'));
-    expect(auJet(89)).toEqual(deLaRace('humains-reiklander', 'humain'));
+    const sous = catalogueDeTest({ ...livre, regles: { [GNOME]: true } });
+    expect(auJet(98, sous)).toEqual(['gnomes']);
+    expect(auJet(94, sous)).toEqual(deLaRace('nains', 'nain'));
+    expect(auJet(89, sous)).toEqual(deLaRace('humains-reiklander', 'humain'));
   });
 
   it('Ogre seul : la table d’ADE II', () => {
-    setRule(OGRE, true);
-    expect(auJet(98)).toEqual(['ogres']);
-    expect(auJet(90)).toEqual(deLaRace('halflings', 'halfling'));
+    const sous = catalogueDeTest({ ...livre, regles: { [OGRE]: true } });
+    expect(auJet(98, sous)).toEqual(['ogres']);
+    expect(auJet(90, sous)).toEqual(deLaRace('halflings', 'halfling'));
   });
 
   it('Gnome et Ogre : la table maison', () => {
-    setRule(GNOME, true);
-    setRule(OGRE, true);
-    expect(auJet(97)).toEqual(['gnomes']);
-    expect(auJet(98)).toEqual(['ogres']);
-    expect(auJet(89)).toEqual(deLaRace('halflings', 'halfling'));
-    expect(auJet(88)).toEqual(deLaRace('humains-reiklander', 'humain'));
+    const sous = catalogueDeTest({ ...livre, regles: { [GNOME]: true, [OGRE]: true } });
+    expect(auJet(97, sous)).toEqual(['gnomes']);
+    expect(auJet(98, sous)).toEqual(['ogres']);
+    expect(auJet(89, sous)).toEqual(deLaRace('halflings', 'halfling'));
+    expect(auJet(88, sous)).toEqual(deLaRace('humains-reiklander', 'humain'));
   });
 
   it('pour chaque combinaison des règles qui gatent une espèce, exactement une table s’applique, à rangées égales aux races ouvertes', () => {
     const regles = [...new Set(species.flatMap((s) => (s.gatedByRule ? [s.gatedByRule.id] : [])))];
     for (let masque = 0; masque < 2 ** regles.length; masque++) {
-      regles.forEach((r, i) => setRule(r, (masque & (2 ** i)) !== 0));
-      const ouvertes = new Set(species.filter(ouvertParSaRegle).map((s) => s.refChar));
-      const races = randomSpeciesTable().entries.map((e) => findSpeciesById(e.ids[0])!.refChar);
+      const cat = catalogueDeTest({ ...livre, regles: Object.fromEntries(regles.map((r, i) => [r, (masque & (2 ** i)) !== 0])) });
+      const ouvertes = new Set(species.filter((s) => ouvertParSaRegle(s, cat)).map((s) => s.refChar));
+      const races = randomSpeciesTable(undefined, cat).entries.map((e) => entreeDe('species', e.ids[0], cat)!.refChar);
       expect(new Set(races), regles.filter((_, i) => masque & (2 ** i)).join('+') || 'aucune').toEqual(ouvertes);
       expect(races).toHaveLength(ouvertes.size);
     }
   });
 
   it('rollSpecies : au dé de la table, la rangée atteinte', () => {
-    const a = rollSpecies(makeRNG(7));
-    expect(a).toEqual(rollSpecies(makeRNG(7)));
+    const a = rollSpecies(makeRNG(7), undefined, undefined, cat);
+    expect(a).toEqual(rollSpecies(makeRNG(7), undefined, undefined, cat));
     expect(a.ids).toEqual(auJet(a.roll));
   });
 
   it('le gate porte sur l’ESPÈCE (`gatedByRule`), pas sur son livre : une espèce NADJ sans le champ est ouverte dans sa race', () => {
     const gnome = findSpeciesById('gnomes')!;
-    const fictive: EntreeVivante<SpeciesData> = { ...gnome, id: 'sonde-espece-nadj', label: 'Sonde NADJ', refChar: 'halfling' };
+    const fictive: NonNullable<LivreDeTest['species.json']>[number] = { ...gnome, id: 'sonde-espece-nadj', label: 'Sonde NADJ', refChar: 'halfling' };
     delete fictive.gatedByRule;
-    setDataset('species', [...species, fictive]);
-    try {
-      expect(auJet(93)).toContain('sonde-espece-nadj');
-      setRule(GNOME, true);
-      expect(auJet(98)).toEqual(['gnomes']);
-    } finally {
-      setDataset('species', species.filter((s) => s !== fictive));
-    }
+    const documents = { ...livre, 'species.json': [...species, fictive] };
+    expect(auJet(93, catalogueDeTest(documents))).toContain('sonde-espece-nadj');
+    expect(auJet(98, catalogueDeTest({ ...documents, regles: { [GNOME]: true } }))).toEqual(['gnomes']);
   });
 });
 
 describe('Tableau des Classes et Carrières aléatoires (LDB 05 l.214+)', () => {
   it('rollCareer : la borne renvoie des carrières TOUTES accessibles à l\'espèce', () => {
     const sylvain = findSpeciesById('elfes-sylvains')!;
-    const accessibles = new Set(careersForSpecies(sylvain).map((c) => c.id));
+    const accessibles = new Set(careersForSpecies(sylvain, false, cat).map((c) => c.id));
     for (let seed = 1; seed <= 20; seed++) {
-      const r = rollCareer(sylvain, false, makeRNG(seed));
-      for (const id of offreDuJet(sylvain, r)) expect(accessibles, id).toContain(id);
+      const r = rollCareer(sylvain, false, makeRNG(seed), cat);
+      for (const id of offreDuJet(sylvain, r, cat)) expect(accessibles, id).toContain(id);
     }
   });
 });
@@ -253,10 +244,10 @@ describe('Détails (LDB 05 l.701-768)', () => {
     const human = findSpeciesById('humains-reiklander')!;
     const dwarf = findSpeciesById('nains')!;
     for (let seed = 1; seed <= 10; seed++) {
-      const a = rollAge(human.refChar, makeRNG(seed));
+      const a = rollAge(human.refChar, makeRNG(seed), cat);
       expect(a).toBeGreaterThanOrEqual(16); // 15 + 1d10
       expect(a).toBeLessThanOrEqual(25);
-      const t = rollHeight(dwarf.refChar, makeRNG(seed)); // 130 + 3d10
+      const t = rollHeight(dwarf.refChar, makeRNG(seed), cat); // 130 + 3d10
       expect(t).toBeGreaterThanOrEqual(133);
       expect(t).toBeLessThanOrEqual(160);
     }
@@ -264,22 +255,22 @@ describe('Détails (LDB 05 l.701-768)', () => {
   it('Taille gnome : 1d10 × 2,5 cm + 100 cm, bornée 102,5 à 125 (NADJ 15 l.112)', () => {
     const gnome = findSpeciesById('gnomes')!;
     const tailles = new Set<number>();
-    for (let seed = 1; seed <= 200; seed++) tailles.add(rollHeight(gnome.refChar, makeRNG(seed)));
+    for (let seed = 1; seed <= 200; seed++) tailles.add(rollHeight(gnome.refChar, makeRNG(seed), cat));
     expect(Math.min(...tailles)).toBe(102.5);
     expect(Math.max(...tailles)).toBe(125);
     expect([...tailles].every((t) => (t - 100) % 2.5 === 0)).toBe(true);
   });
   it('deux bandes de même couleur gardent chacune leur identité', () => {
-    const a = rollEyes('elfe-sylvain', desEnSuite([4, 4]));
-    const b = rollEyes('elfe-sylvain', desEnSuite([6, 6]));
+    const a = rollEyes('elfe-sylvain', desEnSuite([4, 4]), cat);
+    const b = rollEyes('elfe-sylvain', desEnSuite([6, 6]), cat);
     expect(a).toEqual({ id: 'gris-pale', colonne: 'elfe-sylvain' });
     expect(b).toEqual({ id: 'gris', colonne: 'elfe-sylvain' });
-    expect([libelleDeCouleur('eyes', a), libelleDeCouleur('eyes', b)]).toEqual(['Châtaigne', 'Châtaigne']);
+    expect([libelleDeCouleur('eyes', a, cat), libelleDeCouleur('eyes', b, cat)]).toEqual(['Châtaigne', 'Châtaigne']);
   });
 
   it('Haut Elfe : âge, taille, 2d10 deux fois sur les yeux, puis cheveux (LDB 05 l.716, l.742-768)', () => {
     const rng = desEnSuite([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 2, 3, 10, 10, 1, 2, 9]);
-    expect(tirerLesDetails('haut-elfe', rng)).toEqual({
+    expect(tirerLesDetails('haut-elfe', rng, cat)).toEqual({
       age: 85, height: 183,
       eyes: [{ id: 'bleu', colonne: 'haut-elfe' }, { id: 'noir', colonne: 'haut-elfe' }],
       hair: { id: 'blond-dore', colonne: 'haut-elfe' },
@@ -289,7 +280,7 @@ describe('Détails (LDB 05 l.701-768)', () => {
 
   it('Elfe Sylvain : les deux lancers peuvent atteindre la même rangée (LDB 05 l.716, l.749)', () => {
     const rng = desEnSuite([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 4, 4, 5, 6, 1, 2]);
-    expect(tirerLesDetails('elfe-sylvain', rng)).toEqual({
+    expect(tirerLesDetails('elfe-sylvain', rng, cat)).toEqual({
       age: 85, height: 183,
       eyes: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }],
       hair: { id: 'blond-dore', colonne: 'elfe-sylvain' },
@@ -298,7 +289,7 @@ describe('Détails (LDB 05 l.701-768)', () => {
 
   it('Reiklander : un seul lancer sur les yeux entre la taille et les cheveux (LDB 05 l.716, l.742-768)', () => {
     const rng = desEnSuite([7, 1, 2, 3, 4, 5, 6, 7, 2, 2, 9]);
-    expect(tirerLesDetails('humain', rng)).toEqual({
+    expect(tirerLesDetails('humain', rng, cat)).toEqual({
       age: 22, height: 160,
       eyes: [{ id: 'gris', colonne: 'humain' }],
       hair: { id: 'blond-roux', colonne: 'humain' },
@@ -309,33 +300,25 @@ describe('Détails (LDB 05 l.701-768)', () => {
 
 describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
   const color = tableTotale(raceKeySchema.options, () => 'Noir');
-  const rangees = [
+  const rangees: EntreeDuDataset<'eyes'>[] = [
     { id: 'seconde', label: 'Seconde', min: 4, max: 6, color, plageParRace: { gnome: { min: 5, max: 6 } } },
     { id: 'premiere', label: 'Première', min: 2, max: 3, color, plageParRace: { gnome: { min: 2, max: 4 } } },
   ];
   it.each([
-    { table: 'eyes', tirer: rollEyes, imprime: eyes, nom: 'yeux' },
-    { table: 'hairs', tirer: rollHair, imprime: hairs, nom: 'cheveux' },
-  ] as const)('$table suit les plages par colonne et nomme les jets hors bande', ({ table, tirer, imprime, nom }) => {
-    const precedentes = [...imprime];
-    setDataset(table, rangees);
-    try {
-      sousLeDe(table, { n: 2, sides: 3 }, () => {
-        for (const race of raceKeySchema.options) {
-          for (let total = 2; total <= 6; total++) {
-            const face = Math.min(3, total - 1);
-            const seuil = race === 'gnome' ? 4 : 3;
-            const id = total <= seuil ? 'premiere' : 'seconde';
-            expect(tirer(race, desEnSuite([face, total - face]))).toEqual({ id, colonne: race });
-          }
-        }
-      });
-      sousLeDe(table, { n: 2, sides: 4 }, () => {
-        expect(() => tirer('gnome', deMax)).toThrow(new RegExp(`tableau de couleur des ${nom}, colonne gnome.*8`, 'i'));
-      });
-    } finally {
-      setDataset(table, precedentes);
+    { fichier: 'eyes.json', tirer: rollEyes, nom: 'yeux' },
+    { fichier: 'hairs.json', tirer: rollHair, nom: 'cheveux' },
+  ] as const)('$fichier suit les plages par colonne et nomme les jets hors bande', ({ fichier, tirer, nom }) => {
+    const sous = (sides: number) => catalogueDeTest({ [fichier]: { ...cat[fichier], entries: rangees, die: { n: 2, sides } } });
+    const court = sous(3);
+    for (const race of raceKeySchema.options) {
+      for (let total = 2; total <= 6; total++) {
+        const face = Math.min(3, total - 1);
+        const seuil = race === 'gnome' ? 4 : 3;
+        const id = total <= seuil ? 'premiere' : 'seconde';
+        expect(tirer(race, desEnSuite([face, total - face]), court)).toEqual({ id, colonne: race });
+      }
     }
+    expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`tableau de couleur des ${nom}, colonne gnome.*8`, 'i'));
   });
 });
 
@@ -361,19 +344,19 @@ describe('Couleur des cheveux — bornes 2d10 PAR RACE (rollHair, #420)', () => 
   it('Gnome : chaque 2d10 rend la couleur NADJ — décalée du LDB pour 5,6,8,9,10 (rouge avant #420)', () => {
     for (let d2 = 2; d2 <= 20; d2++) {
       const face = Math.min(10, d2 - 1);
-      expect(libelleDeCouleur('hairs', rollHair(gnome.refChar, desEnSuite([face, d2 - face]))), `2d10=${d2}`).toBe(gnomeHair(d2));
+      expect(libelleDeCouleur('hairs', rollHair(gnome.refChar, desEnSuite([face, d2 - face]), cat), cat), `2d10=${d2}`).toBe(gnomeHair(d2));
     }
   });
   it('Les races LDB gardent les bornes LDB (override race-scopé) — humain reiklander', () => {
     for (let d2 = 2; d2 <= 20; d2++) {
       const face = Math.min(10, d2 - 1);
-      expect(libelleDeCouleur('hairs', rollHair(humain.refChar, desEnSuite([face, d2 - face]))), `2d10=${d2}`).toBe(humainHair(d2));
+      expect(libelleDeCouleur('hairs', rollHair(humain.refChar, desEnSuite([face, d2 - face]), cat), cat), `2d10=${d2}`).toBe(humainHair(d2));
     }
   });
   it('Ogre : chaque 2d10 rend la couleur ADE II — motif LDB confirmé au livre (#423)', () => {
     for (let d2 = 2; d2 <= 20; d2++) {
       const face = Math.min(10, d2 - 1);
-      expect(libelleDeCouleur('hairs', rollHair(ogre.refChar, desEnSuite([face, d2 - face]))), `2d10=${d2}`).toBe(ogreHair(d2));
+      expect(libelleDeCouleur('hairs', rollHair(ogre.refChar, desEnSuite([face, d2 - face]), cat), cat), `2d10=${d2}`).toBe(ogreHair(d2));
     }
   });
 });

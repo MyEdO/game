@@ -1186,9 +1186,6 @@ export const tableDeTalents = (table: TirageDeTalents['table']) => creationSousC
  *  par colonne imprimée, les portions (MDG 09 l.9) et les variantes (AA 02 l.109-128) — app-owned éditable au
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
-/** LDB 05 l.214-299 */
-export const colonneDeCarrieres = (id: string) =>
-  carrieresSousCatalogue.colonneDeCarrieres(id, catalogueDuProcessus());
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
